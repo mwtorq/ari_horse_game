@@ -1,20 +1,62 @@
 name: Build iOS (App Store IPA)
 
-# IPA-only adaptation of dog_show_results_app / jrtca-results App Store job.
-# Native SpriteKit (no Android / SideStore / Gradle) — same Apple signing secret names.
+# Adaptation of dog_show_results_app / jrtca-results iOS jobs for native SpriteKit.
+# Includes App Store (signed) + optional SideStore (unsigned) IPA. No Android/Gradle.
 #
 # - push to main or ongoing → signed App Store IPA
-# - workflow_dispatch → same
+# - workflow_dispatch → App Store IPA; set include_sidestore for unsigned SideStore IPA
 on:
   push:
     branches: [main, ongoing]
   workflow_dispatch:
+    inputs:
+      include_sidestore:
+        description: "Also build an unsigned SideStore IPA"
+        type: boolean
+        default: false
 
 concurrency:
   group: build-ios-ipa-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
+  ios:
+    name: iOS (SideStore IPA)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_sidestore == true }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Use Xcode 26 (iOS 26 SDK)
+        run: |
+          XCODE_APP=""
+          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
+            if [ -d "$c" ]; then XCODE_APP="$c"; break; fi
+          done
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 26 is not installed on this runner." >&2
+            ls /Applications | grep -i xcode || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build unsigned IPA for SideStore
+        run: |
+          chmod +x scripts/package-ios-sidestore.sh
+          ./scripts/package-ios-sidestore.sh
+
+      - name: Upload iOS artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-sidestore
+          path: |
+            releases/horse-game-*-sidestore.ipa
+            releases/ios-build-note.txt
+          if-no-files-found: error
+
   ios-appstore:
     name: iOS (App Store IPA)
     runs-on: macos-15

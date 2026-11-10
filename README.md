@@ -16,13 +16,14 @@ Ride, care, show, race, and quests. This repo currently ships only a minimal Spr
 - `ongoing` — day-to-day working branch (all work lands here)
 - All PRs are **`ongoing` → `main`**
 
-## CI: App Store IPA
+## CI: iOS IPAs
 
-Workflow: `.github/workflows/build-ios-ipa.yml` (IPA-only mirror of the dog_show / jrtca-results App Store job).
+Workflow: `.github/workflows/build-ios-ipa.yml` (mirror of the dog_show / jrtca-results iOS jobs; no Android).
 
-Triggers: push to `main` or `ongoing`, and `workflow_dispatch`.
+- **App Store IPA** (signed): push to `main` / `ongoing`, or `workflow_dispatch`
+- **SideStore IPA** (unsigned): `workflow_dispatch` with `include_sidestore=true` (no signing secrets)
 
-### GitHub Actions secrets (names only)
+### GitHub Actions secrets (App Store job only)
 
 Same names/flow as dog_show_results_app:
 
@@ -35,10 +36,11 @@ Same names/flow as dog_show_results_app:
 
 `BUILD_PROVISION_PROFILE_BASE64` must be an App Store distribution profile for **`com.timberwilde.horse_game`** (not the jrtca_results profile).
 
-### Local packaging (on macOS, after importing cert/profile)
+### Local packaging (on macOS)
 
 ```bash
-./scripts/package-ios-appstore.sh
+./scripts/package-ios-appstore.sh    # needs cert + profile imported
+./scripts/package-ios-sidestore.sh  # unsigned SideStore IPA
 ```
 
 Artifacts land in `releases/`.
