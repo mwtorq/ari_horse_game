@@ -1,0 +1,21 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+xcuserdata/
+
+# CI packaging output (keep directory via .gitkeep)
+releases/*
+!releases/.gitkeep
+
+# Secrets / keys (never commit)
+*.p8
+*.p12
+*.mobileprovision
+AuthKey_*.p8
