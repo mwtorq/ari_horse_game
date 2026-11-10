@@ -1,19 +1,14 @@
 name: Build iOS (App Store IPA)
 
 # Adaptation of dog_show_results_app / jrtca-results iOS jobs for native SpriteKit.
-# Includes App Store (signed) + optional SideStore (unsigned) IPA. No Android/Gradle.
+# Includes App Store (signed) + SideStore (unsigned) IPA. No Android/Gradle.
 #
-# - push to main or ongoing → signed App Store IPA
-# - workflow_dispatch → App Store IPA; set include_sidestore for unsigned SideStore IPA
+# - push to main or ongoing → App Store IPA + SideStore IPA
+# - workflow_dispatch → same
 on:
   push:
     branches: [main, ongoing]
   workflow_dispatch:
-    inputs:
-      include_sidestore:
-        description: "Also build an unsigned SideStore IPA"
-        type: boolean
-        default: false
 
 concurrency:
   group: build-ios-ipa-${{ github.ref_name }}
@@ -22,7 +17,6 @@ concurrency:
 jobs:
   ios:
     name: iOS (SideStore IPA)
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_sidestore == true }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
