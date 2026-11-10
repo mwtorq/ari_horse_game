@@ -21,7 +21,7 @@ Ride, care, show, race, and quests. This repo currently ships only a minimal Spr
 Workflow: `.github/workflows/build-ios-ipa.yml` (mirror of the dog_show / jrtca-results iOS jobs; no Android).
 
 - **App Store IPA** (signed): push to `main` / `ongoing`, or `workflow_dispatch`
-- **SideStore IPA** (unsigned): `workflow_dispatch` with `include_sidestore=true` (no signing secrets)
+- **SideStore IPA** (unsigned): same triggers (no signing secrets)
 
 ### GitHub Actions secrets (App Store job only)
 
