@@ -13,8 +13,8 @@ Ride, care, show, race, and quests. This repo currently ships only a minimal Spr
 ## Branches
 
 - `main` — default / release
-- `ongoing` — day-to-day integration; open feature PRs against `ongoing`
-- Merge `ongoing` → `main` for release cuts
+- `ongoing` — day-to-day working branch (all work lands here)
+- All PRs are **`ongoing` → `main`**
 
 ## CI: App Store IPA
 
