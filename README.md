@@ -36,6 +36,8 @@ Same names/flow as dog_show_results_app:
 
 `BUILD_PROVISION_PROFILE_BASE64` must be an App Store distribution profile for **`com.timberwilde.horse_game`** (not the jrtca_results profile).
 
+Until those secrets exist on this repo, the App Store job **skips** (success) so SideStore remains the clean base CI build.
+
 ### Local packaging (on macOS)
 
 ```bash
