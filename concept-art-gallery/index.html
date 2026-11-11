@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Horse Game — Concept Art Gallery</title>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --ink: #1c1914;
+      --muted: #5c564c;
+      --line: #d7d0c3;
+      --card: #fffdf8;
+      --accent: #2f5d3a;
+      --accepted: #1f4d2e;
+      --accepted-bg: #e5f0e7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #fff8ea 0%, transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, #ebe4d6 0%, transparent 50%),
+        var(--bg);
+      line-height: 1.45;
+    }
+    header {
+      padding: 1.5rem 1.25rem 0.75rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 42rem;
+    }
+    nav.toc {
+      max-width: 1200px;
+      margin: 0.75rem auto 0;
+      padding: 0 1.25rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    nav.toc a:hover { border-color: var(--accent); }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem 3rem;
+    }
+    section {
+      margin-top: 1.75rem;
+      padding-top: 0.25rem;
+      border-top: 1px solid var(--line);
+    }
+    section h2 {
+      margin: 1rem 0 0.35rem;
+      font-size: 1.2rem;
+    }
+    section .note {
+      margin: 0 0 0.9rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    figure {
+      margin: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    figure.accepted {
+      border-color: #9bbb9f;
+      box-shadow: inset 0 0 0 1px #cfe0d2;
+    }
+    figure a {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #e8e2d6;
+    }
+    figcaption {
+      padding: 0.65rem 0.75rem 0.8rem;
+      font-size: 0.86rem;
+      word-break: break-word;
+    }
+    .badge {
+      display: inline-block;
+      margin-bottom: 0.35rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accepted-bg);
+      color: var(--accepted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .path {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Horse Game — Concept Art Gallery</h1>
+    <p>Local static gallery for Chromebook viewing. Prefer the first Western/English tack set marked Accepted. Paths are relative so the folder is self-contained.</p>
+  </header>
+  <nav class="toc" aria-label="Sections">
+    <a href="#accepted-tack">Accepted tack</a>
+    <a href="#base-sheets">Base sheets</a>
+    <a href="#v2">v2</a>
+    <a href="#v3">v3</a>
+    <a href="#nyc-opening">nyc-opening</a>
+  </nav>
+  <main>
+
+    <section id="accepted-tack">
+      <h2>Accepted Western / English tack</h2>
+      <p class="note">Preferred first tack set (<code>*-accepted.jpg</code>).</p>
+      <div class="grid">
+        <figure class="accepted">
+          <a href="morgan-western-english-comparison-accepted.jpg" target="_blank" rel="noopener">
+            <img src="morgan-western-english-comparison-accepted.jpg" alt="morgan-western-english-comparison-accepted" loading="lazy" />
+          </a>
+          <figcaption>
+            <span class="badge">Accepted</span>
+            <div>morgan-western-english-comparison-accepted.jpg</div>
+            <div class="path">./morgan-western-english-comparison-accepted.jpg</div>
+          </figcaption>
+        </figure>
+        <figure class="accepted">
+          <a href="starter-tack-parts-accepted.jpg" target="_blank" rel="noopener">
+            <img src="starter-tack-parts-accepted.jpg" alt="starter-tack-parts-accepted" loading="lazy" />
+          </a>
+          <figcaption>
+            <span class="badge">Accepted</span>
+            <div>starter-tack-parts-accepted.jpg</div>
+            <div class="path">./starter-tack-parts-accepted.jpg</div>
+          </figcaption>
+        </figure>
+        <figure class="accepted">
+          <a href="western-vs-english-tack-accepted.jpg" target="_blank" rel="noopener">
+            <img src="western-vs-english-tack-accepted.jpg" alt="western-vs-english-tack-accepted" loading="lazy" />
+          </a>
+          <figcaption>
+            <span class="badge">Accepted</span>
+            <div>western-vs-english-tack-accepted.jpg</div>
+            <div class="path">./western-vs-english-tack-accepted.jpg</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="base-sheets">
+      <h2>Base sheets (root)</h2>
+      <p class="note">Original / unlabeled root sheets (excluding accepted duplicates listed above).</p>
+      <div class="grid">
+        <figure>
+          <a href="art-direction-rider-and-horse.jpg" target="_blank" rel="noopener">
+            <img src="art-direction-rider-and-horse.jpg" alt="art-direction-rider-and-horse" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>art-direction-rider-and-horse.jpg</div>
+            <div class="path">./art-direction-rider-and-horse.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="character-creator-overview.jpg" target="_blank" rel="noopener">
+            <img src="character-creator-overview.jpg" alt="character-creator-overview" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>character-creator-overview.jpg</div>
+            <div class="path">./character-creator-overview.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="female-base-figure.jpg" target="_blank" rel="noopener">
+            <img src="female-base-figure.jpg" alt="female-base-figure" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>female-base-figure.jpg</div>
+            <div class="path">./female-base-figure.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="male-base-figure.jpg" target="_blank" rel="noopener">
+            <img src="male-base-figure.jpg" alt="male-base-figure" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>male-base-figure.jpg</div>
+            <div class="path">./male-base-figure.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="hair-skin-options-sheet.jpg" target="_blank" rel="noopener">
+            <img src="hair-skin-options-sheet.jpg" alt="hair-skin-options-sheet" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>hair-skin-options-sheet.jpg</div>
+            <div class="path">./hair-skin-options-sheet.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="mix-and-match-outfit-samples.jpg" target="_blank" rel="noopener">
+            <img src="mix-and-match-outfit-samples.jpg" alt="mix-and-match-outfit-samples" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>mix-and-match-outfit-samples.jpg</div>
+            <div class="path">./mix-and-match-outfit-samples.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="morgan-horse-color-lineup.jpg" target="_blank" rel="noopener">
+            <img src="morgan-horse-color-lineup.jpg" alt="morgan-horse-color-lineup" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>morgan-horse-color-lineup.jpg</div>
+            <div class="path">./morgan-horse-color-lineup.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="morgan-western-english-comparison.jpg" target="_blank" rel="noopener">
+            <img src="morgan-western-english-comparison.jpg" alt="morgan-western-english-comparison" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>morgan-western-english-comparison.jpg</div>
+            <div class="path">./morgan-western-english-comparison.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="pants-shoes-options-sheet.jpg" target="_blank" rel="noopener">
+            <img src="pants-shoes-options-sheet.jpg" alt="pants-shoes-options-sheet" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>pants-shoes-options-sheet.jpg</div>
+            <div class="path">./pants-shoes-options-sheet.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="shirts-options-sheet.jpg" target="_blank" rel="noopener">
+            <img src="shirts-options-sheet.jpg" alt="shirts-options-sheet" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>shirts-options-sheet.jpg</div>
+            <div class="path">./shirts-options-sheet.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="starter-tack-parts-detail.jpg" target="_blank" rel="noopener">
+            <img src="starter-tack-parts-detail.jpg" alt="starter-tack-parts-detail" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>starter-tack-parts-detail.jpg</div>
+            <div class="path">./starter-tack-parts-detail.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="western-vs-english-tack-sheet.jpg" target="_blank" rel="noopener">
+            <img src="western-vs-english-tack-sheet.jpg" alt="western-vs-english-tack-sheet" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>western-vs-english-tack-sheet.jpg</div>
+            <div class="path">./western-vs-english-tack-sheet.jpg</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="v2">
+      <h2>v2</h2>
+      <p class="note">Root files with <code>-v2</code> in the name.</p>
+      <div class="grid">
+        <figure>
+          <a href="hair-options-v2.jpg" target="_blank" rel="noopener">
+            <img src="hair-options-v2.jpg" alt="hair-options-v2" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>hair-options-v2.jpg</div>
+            <div class="path">./hair-options-v2.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="morgan-horse-color-lineup-v2.jpg" target="_blank" rel="noopener">
+            <img src="morgan-horse-color-lineup-v2.jpg" alt="morgan-horse-color-lineup-v2" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>morgan-horse-color-lineup-v2.jpg</div>
+            <div class="path">./morgan-horse-color-lineup-v2.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="pants-shoes-options-v2.jpg" target="_blank" rel="noopener">
+            <img src="pants-shoes-options-v2.jpg" alt="pants-shoes-options-v2" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>pants-shoes-options-v2.jpg</div>
+            <div class="path">./pants-shoes-options-v2.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="shirts-options-v2.jpg" target="_blank" rel="noopener">
+            <img src="shirts-options-v2.jpg" alt="shirts-options-v2" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>shirts-options-v2.jpg</div>
+            <div class="path">./shirts-options-v2.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="skin-options-v2.jpg" target="_blank" rel="noopener">
+            <img src="skin-options-v2.jpg" alt="skin-options-v2" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>skin-options-v2.jpg</div>
+            <div class="path">./skin-options-v2.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="tack-catalog-v2.jpg" target="_blank" rel="noopener">
+            <img src="tack-catalog-v2.jpg" alt="tack-catalog-v2" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>tack-catalog-v2.jpg</div>
+            <div class="path">./tack-catalog-v2.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="western-vs-english-tack-v2.jpg" target="_blank" rel="noopener">
+            <img src="western-vs-english-tack-v2.jpg" alt="western-vs-english-tack-v2" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>western-vs-english-tack-v2.jpg</div>
+            <div class="path">./western-vs-english-tack-v2.jpg</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="v3">
+      <h2>v3</h2>
+      <p class="note">Root files with <code>-v3</code> in the name.</p>
+      <div class="grid">
+        <figure>
+          <a href="art-direction-rider-and-horse-v3.jpg" target="_blank" rel="noopener">
+            <img src="art-direction-rider-and-horse-v3.jpg" alt="art-direction-rider-and-horse-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>art-direction-rider-and-horse-v3.jpg</div>
+            <div class="path">./art-direction-rider-and-horse-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="female-base-figure-v3.jpg" target="_blank" rel="noopener">
+            <img src="female-base-figure-v3.jpg" alt="female-base-figure-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>female-base-figure-v3.jpg</div>
+            <div class="path">./female-base-figure-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="hair-options-v3.jpg" target="_blank" rel="noopener">
+            <img src="hair-options-v3.jpg" alt="hair-options-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>hair-options-v3.jpg</div>
+            <div class="path">./hair-options-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="male-base-figure-v3.jpg" target="_blank" rel="noopener">
+            <img src="male-base-figure-v3.jpg" alt="male-base-figure-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>male-base-figure-v3.jpg</div>
+            <div class="path">./male-base-figure-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="mix-and-match-outfit-samples-v3.jpg" target="_blank" rel="noopener">
+            <img src="mix-and-match-outfit-samples-v3.jpg" alt="mix-and-match-outfit-samples-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>mix-and-match-outfit-samples-v3.jpg</div>
+            <div class="path">./mix-and-match-outfit-samples-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="morgan-horse-color-lineup-v3.jpg" target="_blank" rel="noopener">
+            <img src="morgan-horse-color-lineup-v3.jpg" alt="morgan-horse-color-lineup-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>morgan-horse-color-lineup-v3.jpg</div>
+            <div class="path">./morgan-horse-color-lineup-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="pants-shoes-options-v3.jpg" target="_blank" rel="noopener">
+            <img src="pants-shoes-options-v3.jpg" alt="pants-shoes-options-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>pants-shoes-options-v3.jpg</div>
+            <div class="path">./pants-shoes-options-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="shirts-options-v3.jpg" target="_blank" rel="noopener">
+            <img src="shirts-options-v3.jpg" alt="shirts-options-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>shirts-options-v3.jpg</div>
+            <div class="path">./shirts-options-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="skin-options-v3.jpg" target="_blank" rel="noopener">
+            <img src="skin-options-v3.jpg" alt="skin-options-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>skin-options-v3.jpg</div>
+            <div class="path">./skin-options-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="tack-catalog-v3.jpg" target="_blank" rel="noopener">
+            <img src="tack-catalog-v3.jpg" alt="tack-catalog-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>tack-catalog-v3.jpg</div>
+            <div class="path">./tack-catalog-v3.jpg</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="nyc-opening">
+      <h2>nyc-opening</h2>
+      <p class="note">Storyboard / opening sequence frames from <code>nyc-opening/</code>, including the phone-screen couch shot.</p>
+      <div class="grid">
+        <figure>
+          <a href="nyc-opening/00-nyc-opening-storyboard-overview.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/00-nyc-opening-storyboard-overview.jpg" alt="00-nyc-opening-storyboard-overview" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>00-nyc-opening-storyboard-overview.jpg</div>
+            <div class="path">./nyc-opening/00-nyc-opening-storyboard-overview.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/01-ots-couch-nyc.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/01-ots-couch-nyc.jpg" alt="01-ots-couch-nyc" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>01-ots-couch-nyc.jpg</div>
+            <div class="path">./nyc-opening/01-ots-couch-nyc.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/01-ots-couch-nyc-phone-screen.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/01-ots-couch-nyc-phone-screen.jpg" alt="01-ots-couch-nyc-phone-screen" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>01-ots-couch-nyc-phone-screen.jpg</div>
+            <div class="path">./nyc-opening/01-ots-couch-nyc-phone-screen.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/01-ots-couch-nyc-v3.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/01-ots-couch-nyc-v3.jpg" alt="01-ots-couch-nyc-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>01-ots-couch-nyc-v3.jpg</div>
+            <div class="path">./nyc-opening/01-ots-couch-nyc-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/02-pink-phone-childhood-video.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/02-pink-phone-childhood-video.jpg" alt="02-pink-phone-childhood-video" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>02-pink-phone-childhood-video.jpg</div>
+            <div class="path">./nyc-opening/02-pink-phone-childhood-video.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/02b-age-five-riding-lesson-horse.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/02b-age-five-riding-lesson-horse.jpg" alt="02b-age-five-riding-lesson-horse" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>02b-age-five-riding-lesson-horse.jpg</div>
+            <div class="path">./nyc-opening/02b-age-five-riding-lesson-horse.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/03-text-arrives-farm-inheritance.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/03-text-arrives-farm-inheritance.jpg" alt="03-text-arrives-farm-inheritance" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>03-text-arrives-farm-inheritance.jpg</div>
+            <div class="path">./nyc-opening/03-text-arrives-farm-inheritance.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/04-farm-then-vs-now-v3.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/04-farm-then-vs-now-v3.jpg" alt="04-farm-then-vs-now-v3" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>04-farm-then-vs-now-v3.jpg</div>
+            <div class="path">./nyc-opening/04-farm-then-vs-now-v3.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/04-phone-then-vs-now.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/04-phone-then-vs-now.jpg" alt="04-phone-then-vs-now" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>04-phone-then-vs-now.jpg</div>
+            <div class="path">./nyc-opening/04-phone-then-vs-now.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/04a-farm-fifteen-years-ago.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/04a-farm-fifteen-years-ago.jpg" alt="04a-farm-fifteen-years-ago" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>04a-farm-fifteen-years-ago.jpg</div>
+            <div class="path">./nyc-opening/04a-farm-fifteen-years-ago.jpg</div>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="nyc-opening/04b-farm-rundown-now.jpg" target="_blank" rel="noopener">
+            <img src="nyc-opening/04b-farm-rundown-now.jpg" alt="04b-farm-rundown-now" loading="lazy" />
+          </a>
+          <figcaption>
+            <div>04b-farm-rundown-now.jpg</div>
+            <div class="path">./nyc-opening/04b-farm-rundown-now.jpg</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    43 JPG files · self-contained under <code>/workspace/concept-art-gallery/</code>
+  </footer>
+</body>
+</html>
