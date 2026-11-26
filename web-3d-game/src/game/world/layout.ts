@@ -179,8 +179,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
-    rect: { x0: 2, x1: 80, z0: 196, z1: 240 },
-    gate: { ax: 30, az: 195, bx: 50, bz: 195 },
+    rect: { x0: -16, x1: 112, z0: 202, z1: 274 },
+    gate: { ax: 34, az: 201, bx: 62, bz: 201 },
     requirement: "Reach level 5",
     level: 5,
   },
