@@ -439,6 +439,11 @@ function addMinimalSaddle(
   head.add(reinR);
 }
 
+/** On-foot player avatar (Closet Barbie proportions) */
+export function createPlayerAvatar(): THREE.Group {
+  return createRider();
+}
+
 function createRider(): THREE.Group {
   const rider = new THREE.Group();
   const skin = dollMat(0xc48a68, 0.36);

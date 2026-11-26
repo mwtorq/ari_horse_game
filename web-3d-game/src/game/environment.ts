@@ -27,7 +27,7 @@ export type EnvBuild = {
 export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   const group = new THREE.Group();
   const colliders: Collider[] = [];
-  const groundSize = 200;
+  const groundSize = 280;
 
   // Soft adventure fog — bright Barbie outdoor clarity
   scene.fog = new THREE.FogExp2(0xc4dff0, 0.0055);
@@ -69,7 +69,7 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
 
   addArena(group, colliders, 0, 24);
   addRoundPen(group, colliders, 18, -6);
-  addFarmhouse(group, colliders, -38, -18);
+  addFarmhouse(group, colliders, -38, -22);
   addMeadow(group, colliders, 42, 12);
   addCreek(group, colliders, -32, 38);
   addOrchard(group, colliders, 28, -36);
@@ -77,6 +77,7 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   addTrailNetwork(group);
   addPropertyFence(group, colliders);
   addWaymarkers(group, colliders);
+  addDeepWorld(group, colliders);
 
   scene.add(group);
 
@@ -84,8 +85,8 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
     group,
     colliders,
     groundSize,
-    // Face +Z (arena door). Mesh +X → (cos θ, 0, −sin θ); θ = −π/2 → +Z
-    spawn: { x: 0, y: 1.12, z: -6, yaw: -Math.PI / 2 },
+    // Wake in the house each day — face toward barn
+    spawn: { x: -38, y: 1.12, z: -22, yaw: Math.PI * 0.15 },
   };
 }
 
@@ -1027,9 +1028,268 @@ function addFenceSegment(
 }
 
 function addPropertyFence(group: THREE.Group, colliders: Collider[]) {
-  // Soft outer boundary — leave gaps at corners for feel of open ranch
+  // Soft outer boundary — gap on west toward town road
   addFenceSegment(group, colliders, -55, -55, 55, -55);
   addFenceSegment(group, colliders, -55, 55, 55, 55);
-  addFenceSegment(group, colliders, -55, -55, -55, 55);
+  addFenceSegment(group, colliders, -55, -55, -55, 10);
+  addFenceSegment(group, colliders, -55, 30, -55, 55);
   addFenceSegment(group, colliders, 55, -55, 55, 55);
+}
+
+/** Town, beach, forest, caves, mines, show arenas, wash rack, pasture, farms */
+function addDeepWorld(group: THREE.Group, colliders: Collider[]) {
+  // Wash rack beside barn
+  {
+    const rack = new THREE.Group();
+    rack.position.set(8, 0, -14);
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 3.2, 0.08, 20),
+      mat(0xb0c0c8, 0.55),
+    );
+    pad.position.y = 0.04;
+    rack.add(pad);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.4, 8), mat(C.woodDark));
+    post.position.set(1.2, 1.2, 1.2);
+    rack.add(post);
+    const hose = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.04, 6, 14), mat(0x2a6a8a));
+    hose.position.set(1.2, 1.6, 1.2);
+    hose.rotation.x = Math.PI / 2;
+    rack.add(hose);
+    group.add(rack);
+  }
+
+  // Home pasture
+  addFenceSegment(group, colliders, -30, 0, -6, 0);
+  addFenceSegment(group, colliders, -30, 16, -6, 16);
+  addFenceSegment(group, colliders, -6, 0, -6, 16);
+  addFenceSegment(group, colliders, -30, 0, -30, 6);
+  addFenceSegment(group, colliders, -30, 10, -30, 16);
+
+  // Farm plots
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 3; col++) {
+      const bed = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.18, 2.4),
+        mat(0x6a4a28, 0.9),
+      );
+      bed.position.set(-42 + col * 3.2, 0.1, -28 + row * 3.2);
+      bed.receiveShadow = true;
+      group.add(bed);
+    }
+  }
+
+  // Town road ribbon
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 70),
+    stdMat(C.path, { map: Textures.dirt, roughness: 0.9, repeat: 10 }),
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(-55, 0.05, 20);
+  road.rotation.z = -0.35;
+  group.add(road);
+
+  // Town plaza
+  const plaza = new THREE.Mesh(
+    new THREE.CircleGeometry(16, 28),
+    mat(0xc8b090, 0.85),
+  );
+  plaza.rotation.x = -Math.PI / 2;
+  plaza.position.set(-78, 0.06, 40);
+  group.add(plaza);
+
+  const shops: { x: number; z: number; color: number; label: string }[] = [
+    { x: -86, z: 36, color: 0xe87898, label: "Treats" },
+    { x: -70, z: 34, color: 0x8a5a32, label: "Tack" },
+    { x: -88, z: 48, color: 0x6a8ac8, label: "Clothes" },
+    { x: -68, z: 50, color: 0x5a5a60, label: "Equip" },
+    { x: -92, z: 42, color: 0x4aaa48, label: "Plants" },
+    { x: -74, z: 58, color: 0xc4a060, label: "Horses" },
+    { x: -62, z: 58, color: 0xb07040, label: "Breed" },
+  ];
+  for (const s of shops) {
+    addShopBuilding(group, colliders, s.x, s.z, s.color);
+  }
+
+  // Apartments strip
+  for (let i = 0; i < 3; i++) {
+    const apt = new THREE.Mesh(
+      new THREE.BoxGeometry(5, 4.5, 4),
+      mat(0xd8d0c8, 0.75),
+    );
+    apt.position.set(-95 - i * 0.2, 2.25, 55 + i * 5);
+    apt.castShadow = true;
+    group.add(apt);
+  }
+
+  // Beach
+  {
+    const sand = new THREE.Mesh(
+      new THREE.CircleGeometry(22, 32),
+      mat(0xe8d8a8, 0.92),
+    );
+    sand.rotation.x = -Math.PI / 2;
+    sand.position.set(-40, 0.04, 85);
+    group.add(sand);
+    const ocean = new THREE.Mesh(
+      new THREE.PlaneGeometry(50, 18),
+      new THREE.MeshStandardMaterial({
+        color: 0x3a90b8,
+        roughness: 0.15,
+        metalness: 0.35,
+        transparent: true,
+        opacity: 0.85,
+      }),
+    );
+    ocean.rotation.x = -Math.PI / 2;
+    ocean.position.set(-40, 0.02, 100);
+    group.add(ocean);
+  }
+
+  // Forest cluster
+  for (let i = 0; i < 18; i++) {
+    const tx = 70 + (Math.random() - 0.5) * 28;
+    const tz = -20 + (Math.random() - 0.5) * 28;
+    addPine(group, tx, tz);
+  }
+
+  // Cave mouth
+  {
+    const rock = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(5, 0),
+      mat(0x6a6864, 0.95),
+    );
+    rock.position.set(85, 2.2, 25);
+    rock.scale.set(1.4, 1.1, 1);
+    group.add(rock);
+    const dark = new THREE.Mesh(
+      new THREE.CircleGeometry(2.2, 16),
+      mat(0x1a1816, 1),
+    );
+    dark.position.set(82.5, 1.5, 25);
+    dark.rotation.y = Math.PI / 2;
+    group.add(dark);
+  }
+
+  // Mines
+  {
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 5), mat(0x5a5048, 0.9));
+    shaft.position.set(95, 1.5, 45);
+    group.add(shaft);
+    const gem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.45, 0),
+      new THREE.MeshStandardMaterial({
+        color: 0x50e0c8,
+        roughness: 0.2,
+        metalness: 0.6,
+        emissive: 0x104030,
+      }),
+    );
+    gem.position.set(95, 3.4, 45);
+    group.add(gem);
+  }
+
+  // Show arenas
+  addShowRing(group, colliders, 20, 70, 0x88a0c8); // jump
+  addShowRing(group, colliders, -15, 70, 0xc8b8e0); // dressage
+  addShowRing(group, colliders, 40, 65, 0xe0a060); // barrel
+  addShowRing(group, colliders, 55, 75, 0xa0c070, 16); // race
+
+  // Neighbor farms
+  addSmallFarm(group, colliders, -60, -40, 0xc07070);
+  addSmallFarm(group, colliders, -75, -15, 0x70a0c0);
+  addSmallFarm(group, colliders, -50, -55, 0xc0a070);
+
+  // Way markers for deep world
+  for (const [x, z] of [
+    [-55, 20],
+    [-78, 40],
+    [-40, 85],
+    [70, -20],
+    [20, 70],
+  ] as [number, number][]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.2, 8), mat(C.wood));
+    post.position.set(x, 1.1, z);
+    group.add(post);
+  }
+}
+
+function addShopBuilding(
+  group: THREE.Group,
+  colliders: Collider[],
+  x: number,
+  z: number,
+  color: number,
+) {
+  const body = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.2, 4.5), mat(color, 0.7));
+  body.position.set(x, 1.6, z);
+  body.castShadow = true;
+  group.add(body);
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(4.2, 1.6, 4),
+    mat(C.barnRoof, 0.85),
+  );
+  roof.position.set(x, 4.0, z);
+  roof.rotation.y = Math.PI / 4;
+  group.add(roof);
+  pushBox(colliders, x, 1.6, z, 2.6, 1.6, 2.1);
+}
+
+function addShowRing(
+  group: THREE.Group,
+  colliders: Collider[],
+  cx: number,
+  cz: number,
+  tint: number,
+  radius = 11,
+) {
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 28),
+    mat(tint, 0.88),
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(cx, 0.05, cz);
+  group.add(ground);
+  const segs = 10;
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2;
+    const a1 = ((i + 1) / segs) * Math.PI * 2;
+    if (i === 0) continue; // gate gap
+    addFenceSegment(
+      group,
+      colliders,
+      cx + Math.cos(a0) * radius,
+      cz + Math.sin(a0) * radius,
+      cx + Math.cos(a1) * radius,
+      cz + Math.sin(a1) * radius,
+    );
+  }
+}
+
+function addSmallFarm(
+  group: THREE.Group,
+  colliders: Collider[],
+  cx: number,
+  cz: number,
+  color: number,
+) {
+  const house = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 5), mat(color, 0.75));
+  house.position.set(cx, 1.5, cz);
+  house.castShadow = true;
+  group.add(house);
+  pushBox(colliders, cx, 1.5, cz, 3, 1.5, 2.4);
+  addFenceSegment(group, colliders, cx - 8, cz - 8, cx + 8, cz - 8);
+  addFenceSegment(group, colliders, cx - 8, cz + 8, cx + 8, cz + 8);
+}
+
+function addPine(group: THREE.Group, x: number, z: number) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.25, 2.2, 6),
+    mat(C.woodDark),
+  );
+  trunk.position.set(x, 1.1, z);
+  group.add(trunk);
+  const leaf = new THREE.Mesh(new THREE.ConeGeometry(1.6, 4.2, 7), mat(C.pine, 0.85));
+  leaf.position.set(x, 4.0, z);
+  leaf.castShadow = true;
+  group.add(leaf);
 }

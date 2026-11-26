@@ -1,6 +1,18 @@
 import { stepGaitDown, stepGaitUp, type GaitId } from "./gaits.ts";
 
 export type GaitCommand = "up" | "down" | "halt";
+export type ActionCommand =
+  | "feed"
+  | "mount"
+  | "brush"
+  | "lead"
+  | "dismount"
+  | "wash"
+  | "pasture"
+  | "interact"
+  | "fastTurn"
+  | "water"
+  | "mine";
 
 export type InputState = {
   turn: number;
@@ -9,6 +21,9 @@ export type InputState = {
   lookDY: number;
   pointerLocked: boolean;
   gaitCmds: GaitCommand[];
+  actionCmds: ActionCommand[];
+  sprint: boolean;
+  moveZ: number; // on-foot forward
 };
 
 export function createInput(canvas: HTMLCanvasElement): {
@@ -22,6 +37,9 @@ export function createInput(canvas: HTMLCanvasElement): {
     lookDY: 0,
     pointerLocked: false,
     gaitCmds: [],
+    actionCmds: [],
+    sprint: false,
+    moveZ: 0,
   };
 
   const keys = new Set<string>();
@@ -35,14 +53,23 @@ export function createInput(canvas: HTMLCanvasElement): {
   const queueGait = (cmd: GaitCommand) => {
     state.gaitCmds.push(cmd);
   };
+  const queueAction = (cmd: ActionCommand) => {
+    state.actionCmds.push(cmd);
+  };
 
   const syncTurn = () => {
-    // ←/→ primary steer; A/D (Q/E) still work as fine steer
-    const left =
-      keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("KeyQ");
-    const right =
-      keys.has("ArrowRight") || keys.has("KeyD") || keys.has("KeyE");
-    keyTurn = (left ? 1 : 0) + (right ? -1 : 0);
+    const left = keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("KeyQ");
+    const right = keys.has("ArrowRight") || keys.has("KeyD") || keys.has("KeyE");
+    // E is interact — don't use as steer when alone; Q/E fine steer only with Arrow/A/D preferred
+    const left2 = keys.has("ArrowLeft") || keys.has("KeyA");
+    const right2 = keys.has("ArrowRight") || keys.has("KeyD");
+    keyTurn = (left2 ? 1 : 0) + (right2 ? -1 : 0);
+    void left;
+    void right;
+    const fwd = keys.has("KeyW") || keys.has("KeyZ");
+    const back = keys.has("KeyS");
+    state.moveZ = (fwd ? 1 : 0) + (back ? -1 : 0);
+    state.sprint = keys.has("ShiftLeft") || keys.has("ShiftRight");
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -59,9 +86,18 @@ export function createInput(canvas: HTMLCanvasElement): {
     if (!keys.has(e.code)) {
       if (e.code === "ArrowUp") queueGait("up");
       if (e.code === "ArrowDown") queueGait("down");
-      if (e.code === "KeyH" || e.code === "ShiftLeft" || e.code === "ShiftRight") {
-        queueGait("halt");
-      }
+      if (e.code === "KeyH") queueGait("halt");
+      if (e.code === "KeyF") queueAction("feed");
+      if (e.code === "KeyM") queueAction("mount");
+      if (e.code === "KeyB") queueAction("brush");
+      if (e.code === "KeyL") queueAction("lead");
+      if (e.code === "KeyD") queueAction("dismount");
+      if (e.code === "KeyC") queueAction("wash");
+      if (e.code === "KeyP") queueAction("pasture");
+      if (e.code === "KeyR") queueAction("water");
+      if (e.code === "KeyE") queueAction("interact");
+      if (e.code === "KeyT") queueAction("fastTurn");
+      if (e.code === "KeyG") queueAction("mine");
     }
 
     keys.add(e.code);
@@ -223,6 +259,13 @@ export function createInput(canvas: HTMLCanvasElement): {
   bindBtn("btn-jump", () => {
     jumpQueued = true;
   });
+  bindBtn("btn-feed", () => queueAction("feed"));
+  bindBtn("btn-water", () => queueAction("water"));
+  bindBtn("btn-mount", () => queueAction("mount"));
+  bindBtn("btn-brush", () => queueAction("brush"));
+  bindBtn("btn-lead", () => queueAction("lead"));
+  bindBtn("btn-dismount", () => queueAction("dismount"));
+  bindBtn("btn-interact", () => queueAction("interact"));
 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
@@ -243,7 +286,16 @@ export function createInput(canvas: HTMLCanvasElement): {
 
   const proxy = new Proxy(state, {
     get(target, prop, receiver) {
-      if (prop === "turn" || prop === "jump" || prop === "gaitCmds") sample();
+      if (
+        prop === "turn" ||
+        prop === "jump" ||
+        prop === "gaitCmds" ||
+        prop === "actionCmds" ||
+        prop === "sprint" ||
+        prop === "moveZ"
+      ) {
+        sample();
+      }
       return Reflect.get(target, prop, receiver);
     },
   }) as InputState;
@@ -282,6 +334,10 @@ export function consumeJump(state: InputState): boolean {
 
 export function consumeGaitCmds(state: InputState): GaitCommand[] {
   return state.gaitCmds.splice(0, state.gaitCmds.length);
+}
+
+export function consumeActionCmds(state: InputState): ActionCommand[] {
+  return state.actionCmds.splice(0, state.actionCmds.length);
 }
 
 export function applyGaitCommand(current: GaitId, cmd: GaitCommand): GaitId {
