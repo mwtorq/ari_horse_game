@@ -20,7 +20,7 @@ import {
 } from "./systems/playerState.ts";
 import { formatPlayTime } from "./systems/profiles.ts";
 import { MAIN_QUESTS, SIDE_QUESTS, npcQuestFor, questProgressText } from "./systems/quests.ts";
-import { BREED_TIERS, BUYERS, itemById, itemsForShop, SHOP_LABELS } from "./systems/shops.ts";
+import { BREED_TIERS, BUYERS, itemById, itemsForShop, SHOP_LABELS, standable, standPrice } from "./systems/shops.ts";
 import type { HorseRecord, ManeStyle, ShopId, TailStyle } from "./systems/types.ts";
 import { button, el } from "./ui.ts";
 import type { Interactable } from "./world/builders.ts";
@@ -403,11 +403,11 @@ export class Menus {
   private groom() {
     const p = this.p;
     const g = this.g;
-    const a = g.activeActor();
-    if (!a || a.pos.distanceTo(g.pos) > 7 || a.state === "stall" || a.state === "pasture")
-      return this.ui.toast("Lead your horse to the wash rack first (L).", "warn");
+    const a = g.horseOnWashRack();
+    if (!a) return this.ui.toast("Lead your horse onto the wash rack first (tap Lead, then walk onto the gray pad).", "warn");
     this.ui.modal(`Wash Rack — ${a.rec.name}`, (body, close) => {
-      button("Bathe & rinse", () => {
+      button("Give a bath", () => {
+        g.bathe(a);
         washHorse(a.rec);
         g.audio.splash();
         a.model.setCondition(0, a.rec.fancy / 100);
@@ -488,6 +488,74 @@ export class Menus {
     });
   }
 
+  farmStand() {
+    const p = this.p;
+    const g = this.g;
+    if (p.level < 3) return this.ui.toast("Reach level 3 to open your own farm stand.", "warn");
+    this.ui.modal(`${p.farmName} Farm Stand`, (body, close) => {
+      const render = () => {
+        body.innerHTML = "";
+        const st = p.stand;
+        if (!st.open) {
+          el("p", "", "Set out crops, apples and things you find. Customers stop by while you play and pay more than the shops do.", body);
+          button("Open my farm stand", () => {
+            st.open = true;
+            g.requestSave();
+            g.ui.toast("Your farm stand is open for business!", "good");
+            render();
+          }, "btn primary", body);
+          return;
+        }
+        el("p", "", `Sold so far: ${st.sold}. A customer comes by about every ${30} seconds while something is on the shelf.`, body);
+        if (st.till > 0)
+          button(`Collect ${st.till} coins from the till`, () => {
+            g.msgs(addCoins(p, st.till) ?? []);
+            g.ui.toast(`+${st.till} coins from your stand.`, "good");
+            st.till = 0;
+            g.audio.pick();
+            g.requestSave();
+            render();
+          }, "btn primary", body);
+        el("h3", "", "On the shelf", body);
+        if (!st.stock.length) el("p", "hint", "Nothing out yet.", body);
+        const shelf = el("div", "item-list", "", body);
+        for (const line of st.stock) {
+          const row = el("div", "item", "", shelf);
+          const info = el("div", "item-info", "", row);
+          el("div", "item-name", `${itemById(line.id)?.name ?? line.id} ×${line.qty}`, info);
+          el("div", "item-desc", `${standPrice(line.id)} coins each`, info);
+          row.appendChild(button("Take back", () => {
+            addItem(p, line.id, line.qty);
+            st.stock = st.stock.filter((l) => l !== line);
+            g.requestSave();
+            render();
+          }));
+        }
+        el("h3", "", "From your bag", body);
+        const bag = p.inventory.filter((i) => i.qty > 0 && standable(i.id));
+        if (!bag.length) el("p", "hint", "Harvest crops, pick apples or collect shells and gems to stock your stand.", body);
+        const list = el("div", "item-list", "", body);
+        for (const inv of bag) {
+          const row = el("div", "item", "", list);
+          const info = el("div", "item-info", "", row);
+          el("div", "item-name", `${itemById(inv.id)?.name ?? inv.id} ×${inv.qty}`, info);
+          el("div", "item-desc", `Sells for ${standPrice(inv.id)} each`, info);
+          row.appendChild(button("Put out all", () => {
+            const n = inv.qty;
+            takeItem(p, inv.id, n);
+            const line = st.stock.find((l) => l.id === inv.id);
+            if (line) line.qty += n;
+            else st.stock.push({ id: inv.id, qty: n });
+            g.requestSave();
+            render();
+          }));
+        }
+        button("Close", close, "btn", body);
+      };
+      render();
+    });
+  }
+
   private plot(idx: number) {
     const p = this.p;
     const g = this.g;
@@ -526,14 +594,18 @@ export class Menus {
         }, "btn primary", body);
       else {
         if (!pl.watered) {
-          const b = button("Water", () => {
+          const hasCan = invQty(p, "watering_can") > 0;
+          const b = button(hasCan ? `Water (can: ${p.canWater}/4)` : "Water", () => {
             pl.watered = true;
+            p.canWater -= 1;
+            { const sp = g.world.places.plotSpots[idx]; if (sp) g.sprayAt(sp.x, heightAt(sp.x, sp.z) + 0.3, sp.z, 1.6); }
             g.audio.pour();
-            done("Watered — grows 50% faster today.");
+            done(`Watered — grows 50% faster today.${p.canWater ? "" : " The can is empty; refill it at the garden well."}`);
           }, "btn", body);
-          if (invQty(p, "watering_can") <= 0) {
+          if (!hasCan || p.canWater <= 0) {
             b.disabled = true;
-            b.title = "Buy a watering can at Frank's";
+            b.title = hasCan ? "Fill the can at the garden well" : "Grab the watering can by the garden";
+            el("p", "hint", hasCan ? "Your watering can is empty — fill it at the little well beside the garden." : "Pick up the watering can on the crate by the garden, then fill it at the garden well.", body);
           }
         }
         if (!pl.nutrients && invQty(p, "nutrients") > 0) button("Add nutrients", () => {

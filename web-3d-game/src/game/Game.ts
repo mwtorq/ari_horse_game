@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { GameAudio, Locale } from "./audio.ts";
 import { Avatar, dressFromLook, type AvatarMode } from "./avatar.ts";
 import { HorseModel, type DressageMove, type HorseGait, type Lead } from "./horseModel.ts";
@@ -31,7 +32,7 @@ import {
   type PlayerState,
 } from "./systems/playerState.ts";
 import { MAIN_QUESTS, SIDE_QUESTS, questProgressText } from "./systems/quests.ts";
-import { CROP_COLOR } from "./systems/shops.ts";
+import { CROP_COLOR, itemById, standPrice } from "./systems/shops.ts";
 import type { CounterKey, HorseRecord } from "./systems/types.ts";
 import { TrailFx } from "./particles.ts";
 import type { UI } from "./ui.ts";
@@ -43,6 +44,9 @@ import { buildWorld, DEBRIS_SPOTS, type Courses, type World } from "./world/worl
 const GAITS: HorseGait[] = ["halt", "walk", "trot", "canter", "gallop"];
 const GAIT_SPEED = [0, 1.7, 3.7, 6.6, 10.8];
 const GAIT_TURN = [1.9, 1.7, 1.45, 1.2, 0.85];
+const CAN_FULL = 4;
+/** real seconds between customers at your farm stand */
+const STAND_EVERY = 30;
 const G = 22;
 
 type HorseState = "stall" | "pasture" | "led" | "tied" | "ridden" | "wild";
@@ -94,7 +98,7 @@ export class Game {
   readonly ui: UI;
   readonly input: Input;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(58, 1, 0.08, 900);
+  readonly camera = new THREE.PerspectiveCamera(58, 1, 0.08, 520);
   world!: World;
   physics!: Physics;
   menus!: Menus;
@@ -179,6 +183,13 @@ export class Game {
 
   async init() {
     this.world = buildWorld(this.scene);
+    {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      this.scene.environmentIntensity = 0.4;
+      pmrem.dispose();
+    }
+    this.setupLightPool();
     this.physics = await Physics.create(this.world.colliders);
     this.menus = new Menus(this);
     this.fx = new TrailFx(this.scene);
@@ -467,15 +478,18 @@ export class Game {
 
   start() {
     this.running = true;
+    // compile every shader up front so the first look at a new area doesn't hitch
+    this.renderer.compile(this.scene, this.camera);
     this.ui.showHudLayer(true);
     this.audio.setMusic(true, "home");
     this.last = performance.now();
     const loop = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - this.last) / 1000);
+      const realDt = Math.min(0.5, (now - this.last) / 1000);
+      const dt = Math.min(0.05, realDt);
       this.last = now;
-      this.frame(dt);
+      this.frame(dt, realDt);
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -502,7 +516,7 @@ export class Game {
 
   private perfT = 0;
   private perfN = 0;
-  private pixelRatio = Math.min(devicePixelRatio, 1.75);
+  private pixelRatio = Math.min(devicePixelRatio, 1.5);
 
   /** Drop render resolution on slow GPUs (Chromebooks), raise it again when there's headroom */
   private adaptResolution(dt: number) {
@@ -514,7 +528,7 @@ export class Game {
     this.perfN = 0;
     let next = this.pixelRatio;
     if (avg > 1 / 30) next = Math.max(0.6, this.pixelRatio - 0.2);
-    else if (avg < 1 / 55) next = Math.min(Math.min(devicePixelRatio, 1.75), this.pixelRatio + 0.1);
+    else if (avg < 1 / 55) next = Math.min(Math.min(devicePixelRatio, 1.5), this.pixelRatio + 0.1);
     if (Math.abs(next - this.pixelRatio) > 0.01) {
       this.pixelRatio = next;
       this.renderer.setPixelRatio(next);
@@ -522,16 +536,18 @@ export class Game {
     }
   }
 
-  private frame(dt: number) {
+  private frame(dt: number, realDt = dt) {
     this.t += dt;
     this.adaptResolution(dt);
     const cmds = this.input.consume();
     const paused = this.ui.modalOpen;
 
+    // the clock runs on real time (24 real minutes = 24 game hours), even with a menu open
+    const { rolled } = tickWorld(this.p, realDt);
+    if (rolled) this.dayRolled(false);
+    this.tickStand(realDt);
     if (!paused) {
       this.p.playSeconds += dt;
-      const { rolled } = tickWorld(this.p, dt);
-      if (rolled) this.dayRolled(false);
       this.handleActions(cmds.actions);
       if (this.mode === "foot" && cmds.jumpPressed) this.footJump();
       if (this.mode === "ride") this.updateRide(dt, cmds);
@@ -569,6 +585,7 @@ export class Game {
       if (this.saveT > 30) this.save(true);
       if (this.saveSoon > 0 && (this.saveSoon -= dt) <= 0) this.save(true);
     }
+    this.updateLightPool();
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -1209,22 +1226,39 @@ export class Game {
 
   private promptFor(it: Interactable): string {
     const riding = this.mode === "ride";
-    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
     if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
     return `E — ${it.label}`;
   }
 
   interact(it: Interactable) {
     const riding = this.mode === "ride";
-    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
-    if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then D).", "warn");
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
+    if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then X).", "warn");
     const p = this.p;
     switch (it.kind) {
       case "well":
+        if (it.id === "garden_well") {
+          if (invQty(p, "watering_can") <= 0) return this.ui.toast("Grab the watering can on the crate by the garden first.", "warn");
+          if (p.canWater >= CAN_FULL) return this.ui.toast("Your watering can is already full.");
+          p.canWater = CAN_FULL;
+          this.audio.pour();
+          this.requestSave();
+          return this.ui.toast(`Filled the watering can — enough for ${CAN_FULL} plots.`, "good");
+        }
         if (invQty(p, "water_bucket") >= 4) return this.ui.toast("You're carrying 4 buckets already.");
         addItem(p, "water_bucket");
         this.audio.pour();
         return this.ui.toast("Filled a water bucket. Press R next to your horse.", "good");
+      case "watering_can":
+        if (invQty(p, "watering_can") > 0) return this.ui.toast("You already have the watering can.");
+        addItem(p, "watering_can");
+        this.syncGardenCan();
+        this.audio.pick();
+        this.requestSave();
+        return this.ui.toast("Got the watering can! Fill it at the little well by the garden.", "good");
+      case "farm_stand":
+        return this.menus.farmStand();
       case "hay":
         if (invQty(p, "hay_flake") >= 6) return this.ui.toast("Your arms are full of hay.");
         addItem(p, "hay_flake", 2);
@@ -1266,6 +1300,107 @@ export class Game {
       default:
         return this.menus.open(it);
     }
+  }
+
+  // ---------------------------------------------------------------- light pool
+
+  /**
+   * The world places many point lights (barn, house, shops, lamps). Each one in
+   * the scene costs every pixel of every lit material, and changing their count
+   * recompiles all shaders. Keep them as hidden anchors and drive a fixed pool
+   * of two real lights from the nearest ones.
+   */
+  private lightAnchors: THREE.PointLight[] = [];
+  private lightPool: THREE.PointLight[] = [];
+  private setupLightPool() {
+    this.scene.traverse((o) => {
+      if ((o as THREE.PointLight).isPointLight) this.lightAnchors.push(o as THREE.PointLight);
+    });
+    for (const l of this.lightAnchors) l.visible = false;
+    for (let i = 0; i < 2; i++) {
+      const l = new THREE.PointLight(0xffffff, 0, 10, 1.5);
+      this.scene.add(l);
+      this.lightPool.push(l);
+    }
+  }
+  private updateLightPool() {
+    const at = this.camera.position;
+    const wp = new THREE.Vector3();
+    const live: { l: THREE.PointLight; d: number; p: THREE.Vector3 }[] = [];
+    for (const l of this.lightAnchors) {
+      if (l.intensity <= 0.01) continue;
+      let shown = true;
+      for (let o = l.parent; o; o = o.parent) if (!o.visible) shown = false;
+      if (!shown) continue;
+      l.getWorldPosition(wp);
+      const d = wp.distanceTo(at);
+      if (d > (l.distance || 30) + 8) continue;
+      live.push({ l, d, p: wp.clone() });
+    }
+    live.sort((a, b) => a.d - b.d);
+    this.lightPool.forEach((pl, i) => {
+      const src = live[i];
+      if (!src) return void (pl.intensity = 0);
+      pl.position.copy(src.p);
+      pl.color.copy(src.l.color);
+      pl.intensity = src.l.intensity;
+      pl.distance = src.l.distance;
+      pl.decay = src.l.decay;
+    });
+  }
+
+  // ---------------------------------------------------------------- garden, wash rack, farm stand
+
+  syncGardenCan() {
+    const can = this.world.group.getObjectByName("gardenCan");
+    if (can) can.visible = invQty(this.p, "watering_can") <= 0;
+  }
+
+  /** Spray water from your hand at a point for a moment (watering, bathing) */
+  sprayAt(x: number, y: number, z: number, seconds: number) {
+    this.sprayTo.set(x, y, z);
+    this.sprayT = seconds;
+  }
+
+  /** The horse on the wash rack (cross-tied), or null when none is standing on it */
+  horseOnWashRack(): HorseActor | null {
+    const a = this.activeActor();
+    if (!a || a.state === "stall" || a.state === "pasture" || a.state === "ridden") return null;
+    return Math.hypot(a.pos.x - L.washRack.x, a.pos.z - L.washRack.z) < 2.6 ? a : null;
+  }
+
+  bathe(a: HorseActor) {
+    if (a.state === "led") {
+      a.state = "tied";
+      this.physics.setMoverEnabled(this.horseMover, false);
+    }
+    a.pos.set(L.washRack.x, a.pos.y, L.washRack.z);
+    a.yaw = 0;
+    this.sprayAt(L.washRack.x - 0.6, a.pos.y + 1.3, L.washRack.z, 1.4);
+    this.later.push({ t: 1.4, fn: () => this.sprayAt(L.washRack.x + 0.6, a.pos.y + 1.4, L.washRack.z, 1.4) });
+    this.later.push({ t: 2.8, fn: () => this.sprayAt(L.washRack.x + 1.1, a.pos.y + 0.6, L.washRack.z, 1.0) });
+  }
+
+  private standT = 0;
+  private tickStand(realDt: number) {
+    const st = this.p.stand;
+    if (!st.notified && this.p.level >= 3) {
+      st.notified = true;
+      this.later.push({ t: 2, fn: () => this.ui.toast("Level 3 — you can open your own Farm Stand by the ranch road!", "good", 6000) });
+    }
+    if (!st.open || !st.stock.length) return;
+    this.standT += realDt;
+    if (this.standT < STAND_EVERY) return;
+    this.standT = 0;
+    const line = st.stock[Math.floor(Math.random() * st.stock.length)]!;
+    const price = standPrice(line.id);
+    line.qty -= 1;
+    if (line.qty <= 0) st.stock = st.stock.filter((l) => l !== line);
+    st.till += price;
+    st.sold += 1;
+    if (Math.hypot(this.pos.x - L.farmStand.x, this.pos.z - L.farmStand.z) < 60)
+      this.ui.toast(`A customer bought ${itemById(line.id)?.name ?? line.id} at your stand (+${price} in the till).`, "info", 3500);
+    this.requestSave();
   }
 
   // ---------------------------------------------------------------- context buttons

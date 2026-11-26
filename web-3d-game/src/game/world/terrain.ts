@@ -1,4 +1,4 @@
-import { BUILD_PADS, CORE_HALF, L, WATER_LEVEL, WORLD_HALF, riverX, type FlatZone } from "./layout.ts";
+import { BUILD_PADS, CORE_HALF, L, WATER_LEVEL, WORLD_HALF, pondK, type FlatZone } from "./layout.ts";
 
 function smooth01(t: number) {
   const c = Math.min(1, Math.max(0, t));
@@ -70,9 +70,12 @@ export function heightAt(x: number, z: number): number {
     h += mz * (16 + ridge * 40 + Math.sin(x * 0.031 + z * 0.02) * 6);
   }
 
-  // Creek bed
-  const creek = Math.exp(-((x - L.creek.x) ** 2 / 140 + (z - L.creek.z) ** 2 / 30));
-  h -= creek * 1.6;
+  // Dry land never dips below the water line — water only sits in ponds and the sea
+  h = 0.3 + Math.log1p(Math.exp((h - 0.3) / 0.45)) * 0.45;
+
+  // Pond basins
+  const pk = pondK(x, z);
+  if (pk > 0) h = h * (1 - pk) + pk * -1.7;
 
   // Beach slope down into the ocean
   // coastline bends south-west beyond the old map so the sea doesn't end in a straight edge
@@ -83,15 +86,6 @@ export function heightAt(x: number, z: number): number {
   // Cave cliff rising east of the caves
   const cliff = smooth01((x - 132) / 6) * smooth01(1 - Math.abs(z - L.caves.z) / 30) * smooth01((190 - x) / 25);
   h += cliff * 7;
-
-  // Mirror Lake
-  const ld = Math.hypot(x - L.lake.x, (z - L.lake.z) * 1.25);
-  const lk = 1 - smooth01((ld - L.lake.r * 0.7) / (L.lake.r * 0.45));
-  if (lk > 0) h = h * (1 - lk) + lk * -3.2;
-
-  // River running south out of the mountains
-  const rk = (1 - smooth01((Math.abs(x - riverX(z)) - 6) / 12)) * smooth01((z + 380) / 60);
-  if (rk > 0) h = h * (1 - rk) + rk * -2.4;
 
   // Edge of world berm
   const edge = cheb - (WORLD_HALF - 14);

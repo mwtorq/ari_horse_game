@@ -64,7 +64,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "seed_strawberry", name: "Strawberry Seeds", price: 18, shop: "plant", kind: "seed", desc: "5 game hrs. Sells for 44.", sell: 44, level: 2 },
   { id: "seed_sunflower", name: "Sunflower Seeds", price: 20, shop: "plant", kind: "seed", desc: "6 game hrs. Sells for 52.", sell: 52, level: 3 },
   { id: "seed_rose", name: "Rose Seeds", price: 30, shop: "plant", kind: "seed", desc: "8 game hrs. Sells for 80.", sell: 80, level: 5 },
-  { id: "watering_can", name: "Watering Can", price: 25, shop: "plant", kind: "tool", desc: "Water a plot: grows 50% faster that day." },
+  { id: "watering_can", name: "Watering Can", price: 0, shop: null, kind: "tool", desc: "Fill it at the garden well, then water a plot: grows 50% faster that day." },
   { id: "rake", name: "Rake", price: 22, shop: "plant", kind: "tool", desc: "Rake a plot before planting: +1 harvest." },
   { id: "nutrients", name: "Nutrients", price: 12, shop: "plant", kind: "boost", desc: "Feed a growing plot: grows 30% faster." },
   { id: "fast_grow", name: "Fast-Grow Elixir", price: 35, shop: "plant", kind: "boost", desc: "Instantly finishes half the remaining growth." },
@@ -154,3 +154,15 @@ export const BREED_TIERS: BreedTier[] = [
   { id: "quality", name: "Quality Breeding", coins: 300, xp: 90, level: 8, resources: { ruby: 1, sapphire: 1 }, statBonus: 8, desc: "Better lines: +8 to foal stats." },
   { id: "elite", name: "Elite Breeding", coins: 650, xp: 220, level: 15, resources: { emerald: 2, crystal: 2, ruby: 1 }, statBonus: 16, desc: "Champion lines: +16 to foal stats." },
 ];
+
+/** What a customer pays at your farm stand — better than selling to a shop */
+export function standPrice(id: string): number {
+  const it = itemById(id);
+  return Math.max(2, Math.round((it?.sell ?? it?.price ?? 2) * 1.5));
+}
+
+/** Items you can put out on your farm stand (anything a shop would buy from you) */
+export function standable(id: string): boolean {
+  const it = itemById(id);
+  return !!it && (it.sell ?? 0) > 0;
+}

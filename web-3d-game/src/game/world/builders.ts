@@ -30,6 +30,8 @@ export type Interactable = {
     | "bed"
     | "stall"
     | "pasture_gate"
+    | "farm_stand"
+    | "watering_can"
     | "plot"
     | "shop"
     | "npc"

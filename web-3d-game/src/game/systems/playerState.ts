@@ -57,6 +57,10 @@ export type PlayerState = {
   mainStep: number;
   /** completed side quest ids */
   sideDone: string[];
+  /** water left in the watering can (fills at the garden well) */
+  canWater: number;
+  /** your own farm stand, unlocked at level 3 */
+  stand: { open: boolean; stock: { id: string; qty: number }[]; till: number; sold: number; notified: boolean };
   market: HorseRecord[];
   marketDay: number;
   harvestedToday: string[];
@@ -135,6 +139,8 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     explored: ["house"],
     mainStep: 0,
     sideDone: [],
+    canWater: 0,
+    stand: { open: false, stock: [], till: 0, sold: 0, notified: false },
     market: [],
     marketDay: 0,
     harvestedToday: [],

@@ -78,8 +78,12 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   const doorH = 4.4;
   wallWithOpenings(wb, wallG, frame, red, { cx: 0, cz: BD / 2, length: BW + 0.3, height: BH, thick: 0.3, rot: 0, openings: [{ at: 0, width: doorW, bottom: 0, top: doorH }] });
   wallWithOpenings(wb, wallG, frame, red, { cx: 0, cz: -BD / 2, length: BW + 0.3, height: BH, thick: 0.3, rot: 0, openings: [] });
+  const SIDE_DOOR_Z = -12.5;
+  const sideDoorW = 2.8;
+  const sideDoorH = 3.3;
   for (const sx of [-1, 1]) {
     const wins = [-9, -3, 3, 9].map((z) => ({ at: -z, width: 1.2, bottom: 2.4, top: 3.4 }));
+    if (sx < 0) wins.push({ at: -SIDE_DOOR_Z, width: sideDoorW, bottom: 0, top: sideDoorH });
     wallWithOpenings(wb, wallG, frame, red, { cx: (sx * BW) / 2, cz: 0, length: BD - 0.3, height: BH, thick: 0.3, rot: Math.PI / 2, openings: wins });
     for (const z of [-9, -3, 3, 9]) {
       const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), new THREE.MeshStandardMaterial({ color: 0xbfe0f0, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
@@ -327,6 +331,24 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       rail.position.set(cx, 2.27, pz);
       g.add(rail);
     }
+    // back wall: solid boards to the rail, bars above
+    {
+      const bx = sp.side * (aisleHalf + stallD);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, stallW + 0.1), wood);
+      back.position.set(bx, 0.75, cz);
+      back.castShadow = true;
+      back.receiveShadow = true;
+      g.add(back);
+      for (let k = 0; k < 9; k++) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 5), metal);
+        bar.position.set(bx, 1.85, cz - stallW / 2 + 0.25 + k * ((stallW - 0.5) / 8));
+        g.add(bar);
+      }
+      const brail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, stallW), metal);
+      brail.position.set(bx, 2.27, cz);
+      g.add(brail);
+      col(bx, 1.1, cz, 0.08, 1.1, stallW / 2);
+    }
     // front (aisle side): fixed panel on the -Z half, sliding door on the +Z half
     const fx = sp.side * aisleHalf;
     const fixedLen = stallW / 2 - 0.1;
@@ -487,7 +509,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     g.add(part);
     col(pcx, 1.4, -4.2, plen / 2, 1.4, 0.08);
     // aisle wall from z=-15 to -4.2 with doorway centered at z=-8
-    const segs: [number, number][] = [[-14.8, -9.1], [-6.9, -4.2]];
+    const segs: [number, number][] = [[-14.8, -9.6], [-6.4, -4.2]];
     for (const [z0, z1] of segs) {
       const len = z1 - z0;
       const w = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.8, len), wood);
@@ -496,13 +518,48 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       g.add(w);
       col(sx * aisleHalf, 1.4, (z0 + z1) / 2, 0.08, 1.4, len / 2);
     }
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 2.2), wood);
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 3.4), wood);
     lintel.position.set(sx * aisleHalf, 2.5, -8);
     g.add(lintel);
   }
   // Room signs
-  wb.label("Tack & Hay", L.barn.x - 2.6, 2.7, L.barn.z - 8, 0.55);
-  wb.label("Feed Room", L.barn.x + 2.6, 2.7, L.barn.z - 8, 0.55);
+  wb.label("Tack & Wash Rack", L.barn.x - 2.6, 2.7, L.barn.z - 8, 0.5);
+  wb.label("Feed & Hay", L.barn.x + 2.6, 2.7, L.barn.z - 8, 0.55);
+  // side door from the house path straight into the wash room
+  {
+    for (const dz of [-sideDoorW / 2, sideDoorW / 2]) {
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.4, sideDoorH, 0.2), trim);
+      jamb.position.set(-BW / 2, sideDoorH / 2, SIDE_DOOR_Z + dz);
+      g.add(jamb);
+    }
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, sideDoorW + 0.4), trim);
+    head.position.set(-BW / 2, sideDoorH + 0.05, SIDE_DOOR_Z);
+    g.add(head);
+    // sliding leaf parked open along the outside wall
+    const leaf = new THREE.Group();
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.12, sideDoorH - 0.1, sideDoorW), red);
+    leaf.add(panel);
+    for (const [h, d, ly, lz, rx] of [
+      [0.16, sideDoorW, (sideDoorH - 0.1) / 2 - 0.08, 0, 0],
+      [0.16, sideDoorW, -(sideDoorH - 0.1) / 2 + 0.08, 0, 0],
+      [sideDoorH - 0.1, 0.16, 0, -sideDoorW / 2 + 0.08, 0],
+      [sideDoorH - 0.1, 0.16, 0, sideDoorW / 2 - 0.08, 0],
+      [Math.hypot(sideDoorW - 0.3, sideDoorH - 0.4), 0.14, 0, 0, Math.atan2(sideDoorW - 0.3, sideDoorH - 0.4)],
+    ] as [number, number, number, number, number][]) {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, d), trim);
+      t.position.set(-0.08, ly, lz);
+      t.rotation.x = rx;
+      leaf.add(t);
+    }
+    leaf.position.set(-BW / 2 - 0.3, (sideDoorH - 0.1) / 2 + 0.05, SIDE_DOOR_Z + sideDoorW + 0.1);
+    g.add(leaf);
+    const track = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, sideDoorW * 2.3), metal);
+    track.position.set(-BW / 2 - 0.3, sideDoorH + 0.15, SIDE_DOOR_Z + sideDoorW * 0.55);
+    g.add(track);
+  }
+  // pasture turnout board just inside the front door
+  wb.signBoard("Pasture", L.barn.x - 4.6, L.barn.z + 13.9, Math.PI, "turnout");
+  wb.interact({ id: "pasture_gate", kind: "pasture_gate", x: L.barn.x - 4.6, z: L.barn.z + 12.5, y: 1.2, r: 1.8, label: "Turn out / bring in from pasture" });
 
   // West back: hay stack + tack rack
   {
@@ -595,24 +652,60 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     wb.interact({ id: "grain", kind: "grain", x: L.grain.x, z: L.grain.z + 1.3, y: 0.9, r: 1.8, label: "Scoop grain (free)" });
   }
 
-  // Aisle props
+  // Wheelbarrow + fork parked in the front corner, out of the aisle
   {
-    const wheel = new THREE.Group();
-    const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.35, 0.4, 12, 1, true), wb.mat(0x4a9a6a, 0.5));
-    tub.position.y = 0.6;
-    tub.scale.z = 0.7;
-    wheel.add(tub);
-    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.06, 8, 14), wb.mat(0x222222, 0.8));
-    tire.position.set(0.55, 0.22, 0);
-    tire.rotation.y = Math.PI / 2;
-    wheel.add(tire);
-    wheel.position.set(-1.6, 0, 12.5);
-    wheel.rotation.y = 0.5;
-    g.add(wheel);
-    col(-1.6, 0.4, 12.5, 0.45, 0.4, 0.45);
+    const wb0 = { x: -9.2, z: 12.4, yaw: 0.35 };
+    const barrow = new THREE.Group();
+    const tubMat = wb.mat(0x4a9a6a, 0.5, { side: THREE.DoubleSide });
+    const tubGeo = new THREE.CylinderGeometry(0.55, 0.36, 0.42, 16, 1, true);
+    const tub = new THREE.Mesh(tubGeo, tubMat);
+    tub.scale.set(1.25, 1, 0.8);
+    tub.position.set(0, 0.62, 0);
+    barrow.add(tub);
+    const bottom = new THREE.Mesh(new THREE.CircleGeometry(0.36, 16), tubMat);
+    bottom.rotation.x = -Math.PI / 2;
+    bottom.scale.set(1.25, 0.8, 1);
+    bottom.position.set(0, 0.415, 0);
+    barrow.add(bottom);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.03, 6, 20), tubMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.set(1.25, 0.8, 1);
+    rim.position.y = 0.83;
+    barrow.add(rim);
+    const steel = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
+    for (const sz of [-0.24, 0.24]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.05, 0.05), steel);
+      arm.position.set(-0.25, 0.5, sz);
+      arm.rotation.z = 0.12;
+      barrow.add(arm);
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), wb.mat(0x222222, 0.8));
+      grip.rotation.z = Math.PI / 2;
+      grip.position.set(-1.15, 0.6, sz);
+      barrow.add(grip);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.04), steel);
+      leg.position.set(-0.55, 0.22, sz);
+      barrow.add(leg);
+    }
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.065, 10, 18), wb.mat(0x222222, 0.8));
+    tire.position.set(0.72, 0.23, 0);
+    barrow.add(tire);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 10), steel);
+    hub.rotation.x = Math.PI / 2;
+    hub.position.copy(tire.position);
+    barrow.add(hub);
+    const muck = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8), straw);
+    muck.scale.set(1.2, 0.35, 0.8);
+    muck.position.y = 0.78;
+    barrow.add(muck);
+    barrow.position.set(wb0.x, 0.08, wb0.z);
+    barrow.rotation.y = wb0.yaw;
+    barrow.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    g.add(barrow);
+    const bw = localToWorld(wb0.x, wb0.z, frame);
+    wb.collider(bw.x, 0.45, bw.z, 0.95, 0.45, 0.5, frame.rotY + wb0.yaw);
     const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.6, 6), wood);
-    fork.position.set(-2.3, 0.85, 11.5);
-    fork.rotation.z = 0.25;
+    fork.position.set(-11.6, 0.85, 11.0);
+    fork.rotation.x = 0.2;
     g.add(fork);
   }
 
@@ -736,7 +829,7 @@ export function buildYard(wb: WorldBuilder) {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
-    const tub = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.9), metal);
+    const tub = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.9), wb.mat(0xa8b2ba, 0.35, { metalness: 0.6 }));
     tub.position.y = 0.4;
     tub.castShadow = true;
     g.add(tub);
@@ -754,7 +847,7 @@ export function buildYard(wb: WorldBuilder) {
     g.position.set(x, 0, z);
     wb.group.add(g);
     const pad = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 3.4), wb.mat(0xc0c4c8, 0.6));
-    pad.position.y = 0.05;
+    pad.position.y = 0.08;
     pad.receiveShadow = true;
     g.add(pad);
     for (const sz of [-1.7, 1.7]) {
@@ -779,15 +872,12 @@ export function buildYard(wb: WorldBuilder) {
     sponge.position.set(-1.8, 0.44, 1.2);
     g.add(sponge);
     wb.label("Wash & Groom", x, 2.8, z, 0.6);
-    wb.interact({ id: "wash", kind: "wash", x, z, y: 1, r: 2.6, label: "Wash, brush & style mane/tail" });
+    const drain = new THREE.Mesh(new THREE.CircleGeometry(0.18, 12), wb.mat(0x55595e, 0.4, { metalness: 0.6 }));
+    drain.rotation.x = -Math.PI / 2;
+    drain.position.y = 0.14;
+    g.add(drain);
+    wb.interact({ id: "wash", kind: "wash", x, z, y: 1, r: 2.8, label: "Wash rack — lead your horse on, then bathe" });
     wb.surface("stone", 6, (px, pz) => Math.abs(px - x) < 2.5 && Math.abs(pz - z) < 1.7);
-  }
-  // Pasture gate
-  {
-    const gx = L.pasture.x1;
-    const gz = 6;
-    wb.interact({ id: "pasture_gate", kind: "pasture_gate", x: gx + 1.2, z: gz, y: 1, r: 2.4, label: "Turn out / bring in from pasture" });
-    wb.signBoard("Pasture", gx + 1.0, gz - 3.2, -Math.PI / 2, "turnout");
   }
   // Trailer parking pad
   {

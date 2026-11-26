@@ -14,7 +14,7 @@ import {
   type RaceCourse,
 } from "./courses.ts";
 import { buildHouse, type HouseInfo } from "./house.ts";
-import { BUILD_PADS, CORE_HALF, L, REGIONS, WORLD_HALF, riverX, type FlatZone } from "./layout.ts";
+import { BUILD_PADS, CORE_HALF, L, REGIONS, WORLD_HALF, type FlatZone } from "./layout.ts";
 import { buildGates, buildGrass, buildRocks, buildSky, buildTerrain, buildTrees, buildWater, windUniform, type SkyRig } from "./nature.ts";
 import { buildPlaces, mulberry, type PlacesInfo } from "./places.ts";
 import { heightAt, isWater } from "./terrain.ts";
@@ -342,8 +342,7 @@ export function buildWorld(scene: THREE.Scene): World {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
     if (x < -228 && z > -285 && z < 20) return 0.85 * n;
     if (z < L.mountainsZ) return heightAt(x, z) > 40 ? 0.02 : 0.5 * n;
-    if (Math.hypot(x - L.lake.x, (z - L.lake.z) * 1.25) < L.lake.r * 1.6) return 0.45 * n;
-    if (Math.abs(x - riverX(z)) < 40) return 0.4 * n;
+    for (const p of L.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r * 1.25) return 0;
     if (x > 150 && z > 150) return 0.04;
     return 0.16 * n;
   };

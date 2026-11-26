@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Textures } from "../materials.ts";
 import type { WorldBuilder } from "./builders.ts";
-import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, riverX } from "./layout.ts";
+import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, pondK } from "./layout.ts";
 import { TERRAIN_SEGS, TERRAIN_SIZE, heightAt } from "./terrain.ts";
 
 /** Shared wind uniform for grass/foliage sway */
@@ -27,10 +27,10 @@ function lerpColor(stops: [number, number][], h: number, out: THREE.Color) {
 }
 
 const TOP: [number, number][] = [
-  [0, 0x0a1230], [5, 0x1a2450], [6.5, 0x6a7ab8], [8, 0x4a98d8], [16, 0x4a98d8], [18.5, 0x5a6ab0], [20, 0x241c4a], [24, 0x0a1230],
+  [0, 0x141a3e], [5, 0x2a2a5e], [6.5, 0x9a8ad0], [8, 0x7ab4ec], [16, 0x7ab4ec], [18.5, 0x9a7ac8], [20, 0x2e2258], [24, 0x141a3e],
 ];
 const HORIZON: [number, number][] = [
-  [0, 0x1a2040], [5, 0x3a3a6a], [6.3, 0xf8a888], [7.5, 0xcfe6f4], [16.5, 0xd8ecf6], [18.6, 0xffa080], [19.6, 0x6a4a7a], [21, 0x1e2448], [24, 0x1a2040],
+  [0, 0x221e48], [5, 0x4a3a72], [6.3, 0xffb0b8], [7.5, 0xffdde8], [16.5, 0xffe2ec], [18.6, 0xffa0b0], [19.6, 0x7a4a86], [21, 0x262650], [24, 0x221e48],
 ];
 
 export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
@@ -96,13 +96,14 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     }
   });
 
-  const hemi = new THREE.HemisphereLight(0xd8ecff, 0x6a9a50, 0.85);
+  const hemi = new THREE.HemisphereLight(0xffe8f4, 0x8ab874, 0.95);
   scene.add(hemi);
-  const ambient = new THREE.AmbientLight(0xfff0f0, 0.25);
+  const ambient = new THREE.AmbientLight(0xffe6f0, 0.3);
   scene.add(ambient);
   const sun = new THREE.DirectionalLight(0xfff2dc, 2.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1536, 1536);
+  sun.shadow.radius = 3;
   const sc = sun.shadow.camera;
   sc.near = 1;
   sc.far = 160;
@@ -115,7 +116,7 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fog = new THREE.Fog(0xcfe6f4, 90, 560);
+  const fog = new THREE.Fog(0xffdde8, 80, 470);
   scene.fog = fog;
   scene.background = null;
 
@@ -134,12 +135,13 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     sun.target.position.copy(focus);
     sun.target.updateMatrixWorld();
     // snap shadow camera to texel grid to stop shimmering
-    sun.intensity = 0.18 + day * 2.1;
-    sun.color.set(day > 0.5 ? 0xfff2dc : 0xffc8a0).lerp(new THREE.Color(0xa8b8ff), 1 - day);
-    hemi.intensity = 0.25 + day * 0.65;
-    hemi.color.set(0xd8ecff).lerp(new THREE.Color(0x4a5a90), 1 - day);
-    hemi.groundColor.set(0x6a9a50).lerp(new THREE.Color(0x1a2030), 1 - day);
-    ambient.intensity = 0.12 + day * 0.18;
+    sun.intensity = 0.18 + day * 1.85;
+    sun.color.set(day > 0.5 ? 0xfff0e8 : 0xffc0b0).lerp(new THREE.Color(0xb8b0ff), 1 - day);
+    hemi.intensity = 0.28 + day * 0.8;
+    hemi.color.set(0xffe8f4).lerp(new THREE.Color(0x5a5a9a), 1 - day);
+    hemi.groundColor.set(0x8ab874).lerp(new THREE.Color(0x1e2034), 1 - day);
+    ambient.intensity = 0.14 + day * 0.2;
+    scene.environmentIntensity = 0.1 + day * 0.32;
     lerpColor(TOP, hour, skyUniforms.top.value);
     lerpColor(HORIZON, hour, skyUniforms.horizon.value);
     skyUniforms.sunDir.value.copy(dir);
@@ -189,7 +191,7 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 14) tmp.lerp(gDry, Math.min(1, (h - 14) / 10) * 0.6);
       if (h > 24) tmp.lerp(rock, Math.min(1, (h - 24) / 10));
       if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
-      if (h < WATER_LEVEL + 0.6 && (Math.abs(x - riverX(z)) < 26 || Math.hypot(x - L.lake.x, (z - L.lake.z) * 1.25) < L.lake.r * 1.25)) tmp.lerp(wetSand, 0.55);
+      if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
     }
     // beach
     if (z > 98 && x < 0 && h < 2) {
@@ -350,28 +352,45 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(fl);
 }
 
+/** Tile size for instanced scatter — each tile is its own mesh so off-screen tiles are culled */
+const SCATTER_TILE = 96;
+function byTile<T extends { x: number; z: number }>(spots: T[]): T[][] {
+  const tiles = new Map<string, T[]>();
+  for (const s of spots) {
+    const k = `${Math.floor(s.x / SCATTER_TILE)},${Math.floor(s.z / SCATTER_TILE)}`;
+    let t = tiles.get(k);
+    if (!t) tiles.set(k, (t = []));
+    t.push(s);
+  }
+  return [...tiles.values()];
+}
+
+function lumpyCrown(detail: number) {
+  const g = new THREE.IcosahedronGeometry(1.5, detail);
+  const p = g.attributes.position!;
+  for (let i = 0; i < p.count; i++) {
+    const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i));
+    const k = 1 + Math.sin(v.x * 3.1) * 0.08 + Math.cos(v.y * 2.7 + v.z) * 0.08;
+    v.multiplyScalar(k);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Instanced trees: rounded deciduous + layered pines, each with a trunk collider */
 export function buildTrees(
   wb: WorldBuilder,
   spots: { x: number; z: number; pine: boolean; s: number }[],
 ) {
-  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.26, 2.2, 8);
+  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.26, 2.2, 7);
   trunkGeo.translate(0, 1.1, 0);
-  const crownGeo = new THREE.IcosahedronGeometry(1.5, 2);
-  // lumpy crown
-  {
-    const p = crownGeo.attributes.position!;
-    for (let i = 0; i < p.count; i++) {
-      const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i));
-      const k = 1 + Math.sin(v.x * 3.1) * 0.08 + Math.cos(v.y * 2.7 + v.z) * 0.08;
-      v.multiplyScalar(k);
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    crownGeo.computeVertexNormals();
-  }
-  const pineGeo = new THREE.ConeGeometry(1.4, 2.0, 9);
+  const crownNear = lumpyCrown(2);
+  const crownFar = lumpyCrown(1);
+  const pineNear = new THREE.ConeGeometry(1.4, 2.0, 9);
+  const pineFar = new THREE.ConeGeometry(1.4, 2.0, 6);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a32, roughness: 0.95, map: Textures.wood });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
   leafMat.onBeforeCompile = (sh) => {
     sh.uniforms.wind = windUniform;
     sh.vertexShader = sh.vertexShader
@@ -385,47 +404,55 @@ export function buildTrees(
          #endif`,
       );
   };
-  const decid = spots.filter((s) => !s.pine);
-  const pines = spots.filter((s) => s.pine);
-  const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, spots.length);
-  const crowns = new THREE.InstancedMesh(crownGeo, leafMat, decid.length * 3);
-  const pineLayers = new THREE.InstancedMesh(pineGeo, leafMat, pines.length * 4);
   const d = new THREE.Object3D();
   const c = new THREE.Color();
-  let ti = 0;
-  let ci = 0;
-  let pi = 0;
-  for (const s of spots) {
-    const y = heightAt(s.x, s.z);
-    d.position.set(s.x, y - 0.1, s.z);
-    d.rotation.set(0, Math.random() * Math.PI * 2, 0);
-    d.scale.setScalar(s.s);
-    d.updateMatrix();
-    trunks.setMatrixAt(ti++, d.matrix);
-    if (s.pine) {
-      for (let k = 0; k < 4; k++) {
-        d.position.set(s.x, y + (1.9 + k * 0.95) * s.s, s.z);
-        d.scale.set(s.s * (1.25 - k * 0.22), s.s * 1.05, s.s * (1.25 - k * 0.22));
-        d.updateMatrix();
-        pineLayers.setMatrixAt(pi, d.matrix);
-        pineLayers.setColorAt(pi++, c.setHSL(0.36 + Math.random() * 0.03, 0.45, 0.24 + k * 0.025));
+  for (const tile of byTile(spots)) {
+    const far = Math.max(Math.abs(tile[0]!.x), Math.abs(tile[0]!.z)) > CORE_HALF + 20;
+    const decid = tile.filter((s) => !s.pine);
+    const pines = tile.filter((s) => s.pine);
+    const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, tile.length);
+    const crowns = new THREE.InstancedMesh(far ? crownFar : crownNear, leafMat, Math.max(1, decid.length * 3));
+    const pineLayers = new THREE.InstancedMesh(far ? pineFar : pineNear, leafMat, Math.max(1, pines.length * 4));
+    let ti = 0;
+    let ci = 0;
+    let pi = 0;
+    for (const s of tile) {
+      const y = heightAt(s.x, s.z);
+      d.position.set(s.x, y - 0.1, s.z);
+      d.rotation.set(0, Math.random() * Math.PI * 2, 0);
+      d.scale.setScalar(s.s);
+      d.updateMatrix();
+      trunks.setMatrixAt(ti++, d.matrix);
+      d.rotation.set(0, 0, 0);
+      if (s.pine) {
+        for (let k = 0; k < 4; k++) {
+          d.position.set(s.x, y + (1.9 + k * 0.95) * s.s, s.z);
+          d.scale.set(s.s * (1.25 - k * 0.22), s.s * 1.05, s.s * (1.25 - k * 0.22));
+          d.updateMatrix();
+          pineLayers.setMatrixAt(pi, d.matrix);
+          pineLayers.setColorAt(pi++, c.setHSL(0.36 + Math.random() * 0.03, 0.5, 0.27 + k * 0.025));
+        }
+      } else {
+        const offs = [[0, 3.0, 0, 1.0], [0.8, 2.6, 0.4, 0.72], [-0.7, 2.7, -0.4, 0.75]];
+        for (const [ox, oy, oz, sc] of offs) {
+          d.position.set(s.x + ox! * s.s, y + oy! * s.s, s.z + oz! * s.s);
+          d.scale.set(s.s * sc! * 1.15, s.s * sc! * 0.95, s.s * sc! * 1.15);
+          d.updateMatrix();
+          crowns.setMatrixAt(ci, d.matrix);
+          crowns.setColorAt(ci++, c.setHSL(0.26 + Math.random() * 0.05, 0.58, 0.38 + Math.random() * 0.1));
+        }
       }
-    } else {
-      const offs = [[0, 3.0, 0, 1.0], [0.8, 2.6, 0.4, 0.72], [-0.7, 2.7, -0.4, 0.75]];
-      for (const [ox, oy, oz, sc] of offs) {
-        d.position.set(s.x + ox! * s.s, y + oy! * s.s, s.z + oz! * s.s);
-        d.scale.set(s.s * sc! * 1.15, s.s * sc! * 0.95, s.s * sc! * 1.15);
-        d.updateMatrix();
-        crowns.setMatrixAt(ci, d.matrix);
-        crowns.setColorAt(ci++, c.setHSL(0.25 + Math.random() * 0.06, 0.5, 0.34 + Math.random() * 0.1));
-      }
+      wb.collider(s.x, y + 1.2, s.z, 0.32 * s.s, 1.2, 0.32 * s.s);
     }
-    wb.collider(s.x, y + 1.2, s.z, 0.32 * s.s, 1.2, 0.32 * s.s);
-  }
-  for (const m of [trunks, crowns, pineLayers]) {
-    m.castShadow = true;
-    m.receiveShadow = true;
-    wb.group.add(m);
+    crowns.count = ci;
+    pineLayers.count = pi;
+    for (const m of [trunks, crowns, pineLayers]) {
+      if (!m.count) continue;
+      m.computeBoundingSphere();
+      m.castShadow = true;
+      m.receiveShadow = !far;
+      wb.group.add(m);
+    }
   }
 }
 
@@ -439,19 +466,22 @@ export function buildRocks(wb: WorldBuilder, spots: { x: number; z: number; s: n
   }
   geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: 0.95, map: Textures.stone });
-  const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
   const d = new THREE.Object3D();
-  spots.forEach((s, i) => {
-    d.position.set(s.x, heightAt(s.x, s.z) + s.s * 0.2, s.z);
-    d.rotation.set(Math.random(), Math.random() * 6, Math.random() * 0.3);
-    d.scale.setScalar(s.s);
-    d.updateMatrix();
-    mesh.setMatrixAt(i, d.matrix);
-    if (s.s > 0.6) wb.collider(s.x, heightAt(s.x, s.z) + s.s * 0.4, s.z, s.s * 0.8, s.s * 0.5, s.s * 0.8);
-  });
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  wb.group.add(mesh);
+  for (const tile of byTile(spots)) {
+    const mesh = new THREE.InstancedMesh(geo, mat, tile.length);
+    tile.forEach((s, i) => {
+      d.position.set(s.x, heightAt(s.x, s.z) + s.s * 0.2, s.z);
+      d.rotation.set(Math.random(), Math.random() * 6, Math.random() * 0.3);
+      d.scale.setScalar(s.s);
+      d.updateMatrix();
+      mesh.setMatrixAt(i, d.matrix);
+      if (s.s > 0.6) wb.collider(s.x, heightAt(s.x, s.z) + s.s * 0.4, s.z, s.s * 0.8, s.s * 0.5, s.s * 0.8);
+    });
+    mesh.computeBoundingSphere();
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    wb.group.add(mesh);
+  }
 }
 
 /** Locked region gates: barrier fence + sign. Returns removers keyed by region. */

@@ -120,7 +120,7 @@ export const MAIN_QUESTS: Milestone[] = [
 
 export const SIDE_QUESTS: Milestone[] = [
   { id: "s_explorer", title: "Explorer", blurb: "Discover 4 of the wild areas beyond the farmland.", coins: 80, xp: 40, done: (p) => p.explored.filter((e) => e.startsWith("wild_")).length >= 4, progress: (p) => `${p.explored.filter((e) => e.startsWith("wild_")).length}/4` },
-  { id: "s_lake", title: "Mirror, Mirror", blurb: "Ride to Mirror Lake in the north-east.", coins: 40, xp: 20, done: (p) => p.explored.includes("wild_lake") },
+  { id: "s_lake", title: "Mirror, Mirror", blurb: "Ride to Mirror Pond in the north-east.", coins: 40, xp: 20, done: (p) => p.explored.includes("wild_lake") },
   { id: "s_peaks", title: "Mountain Air", blurb: "Reach the Blue Ridge Mountains in the far north.", coins: 50, xp: 25, done: (p) => p.explored.includes("wild_mountains") },
   { id: "s_trail", title: "Long Hauler", blurb: "Ride 5,000 meters in total.", coins: 70, xp: 35, done: (p) => count(p, "ride_m") >= 5000, progress: (p) => `${Math.min(5000, Math.floor(count(p, "ride_m")))}/5000 m` },
   { id: "s_care", title: "Devoted Caretaker", blurb: "Feed your horses 15 times.", coins: 50, xp: 25, done: (p) => count(p, "feed") >= 15, progress: (p) => `${Math.min(15, count(p, "feed"))}/15` },

@@ -64,9 +64,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.surface("dirt", 3, (x, z) => distToSeg(x, z, ax, az, bx, bz) < w / 2);
     }
   };
-  road([[L.house.x + 9, L.house.z], [-20, -14], [-4, 6]], 3.6); // house → barn yard
+  road([[L.house.x + 9, L.house.z], [-12.6, -20.6]], 3.6); // house → barn side door (wash room)
+  road([[-19, -21.4], [-16, -2], [-15.5, 9], [-4, 10.5]], 3.2); // house path → barn front door
   road([[0, 8], [0, 15]], 5); // barn → arena
-  road([[-14, 14], [-40, 20], [-56, 20], [-70, 38], [-100, 34], [L.town.x + 30, L.town.z]], 5); // ranch → town
+  road([[-3, 10], [-16, 21], [-40, 22.5], [-56, 22], [-72, 24], [L.town.x + 30, L.town.z]], 5); // ranch → town
   road([[2, 46], [3, 58], [8, 66]], 5); // south gate → show grounds
   road([[8, 66], [8, 98], [40, 104]], 4.5); // → racetrack
   road([[-8, 92], [-40, 100], [-60, 106]], 4.5); // → beach
@@ -148,7 +149,6 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.8 });
     wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.8 });
     wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.8 });
-    wb.signBoard("Garden", gx1 - 1.5, gz1 + 1.4, 0);
     // compost + tool shed
     const shed = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 1.8), wb.mat(0x9ad0c0, 0.7));
@@ -168,6 +168,141 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     shed.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(shed);
     wb.collider(sx, 1.1, sz, 0.9, 1.1, 1.1);
+  }
+
+  // ---------- garden well + watering can ----------
+  {
+    const { x, z } = L.gardenWell;
+    const y = heightAt(x, z);
+    const stone = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.stone, 2, 1), side: THREE.DoubleSide });
+    const wood = wb.mat(0x8a6a48, 0.8);
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    wb.group.add(g);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.8, 16, 1, true), stone);
+    ring.position.y = 0.4;
+    ring.castShadow = true;
+    g.add(ring);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.65, 16), wb.mat(0x2a6a8a, 0.1, { metalness: 0.3 }));
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.3;
+    g.add(water);
+    for (const sx of [-0.7, 0.7]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, 0.12), wood);
+      post.position.set(sx, 0.95, 0);
+      g.add(post);
+    }
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.7, 4, 1, true), wb.mat(0x6a5560, 0.8, { side: THREE.DoubleSide }));
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = 2.2;
+    g.add(roof);
+    const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 8), wood);
+    pump.rotation.z = Math.PI / 2;
+    pump.position.y = 1.5;
+    g.add(pump);
+    wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
+    wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
+    // the watering can waits on a crate by the garden opening
+    const cx = L.plots.x + 5.2;
+    const cz = L.plots.z + 6;
+    const cy = heightAt(cx, cz);
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.7), wb.mat(0xa07a50, 0.85));
+    crate.position.set(cx, cy + 0.25, cz);
+    wb.group.add(crate);
+    wb.collider(cx, cy + 0.25, cz, 0.35, 0.25, 0.35);
+    const can = wateringCanMesh();
+    can.position.set(cx, cy + 0.5, cz);
+    can.name = "gardenCan";
+    wb.group.add(can);
+    wb.interact({ id: "watering_can", kind: "watering_can", x: cx, z: cz + 1.0, y: cy + 0.8, r: 1.5, label: "Pick up the watering can" });
+  }
+
+  // ---------- pasture fence (gate on the east side) ----------
+  {
+    const P = L.pasture;
+    const gate0 = 4.5;
+    const gate1 = 8.5;
+    wb.fence(P.x0, P.z0, P.x1, P.z0);
+    wb.fence(P.x0, P.z1, P.x1, P.z1);
+    wb.fence(P.x0, P.z0, P.x0, P.z1);
+    wb.fence(P.x1, P.z0, P.x1, gate0);
+    wb.fence(P.x1, gate1, P.x1, P.z1);
+    // gate leaf swung open against the fence
+    const leaf = new THREE.Group();
+    const white = wb.mat(0xf4efe6, 0.55);
+    for (const yy of [0.35, 0.75, 1.15]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, gate1 - gate0 - 0.2), white);
+      r.position.set(0, yy, (gate1 - gate0) / 2);
+      leaf.add(r);
+    }
+    const diag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, Math.hypot(gate1 - gate0, 0.8)), white);
+    diag.position.set(0, 0.75, (gate1 - gate0) / 2);
+    diag.rotation.x = Math.atan2(0.8, gate1 - gate0);
+    leaf.add(diag);
+    leaf.position.set(P.x1 + 0.05, heightAt(P.x1, gate0), gate0);
+    leaf.rotation.y = -Math.PI / 2 + 0.25;
+    wb.group.add(leaf);
+  }
+
+  // ---------- your own farm stand (opens at level 3) ----------
+  {
+    const { x, z } = L.farmStand;
+    const y = heightAt(x, z);
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.y = Math.PI; // faces north, toward the road
+    wb.group.add(g);
+    const wood = wb.mat(0xa8784a, 0.8, { map: Textures.wood });
+    const white = wb.mat(0xfbfaf6, 0.6);
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.0, 1.1), wood);
+    counter.position.set(0, 0.5, 0.4);
+    counter.castShadow = true;
+    g.add(counter);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 1.3), white);
+    top.position.set(0, 1.04, 0.4);
+    g.add(top);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 0.12), wood);
+    back.position.set(0, 1.3, -0.9);
+    g.add(back);
+    for (const sx of [-2.05, 2.05])
+      for (const sz of [0.9, -0.9]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 0.14), white);
+        post.position.set(sx, 1.45, sz);
+        g.add(post);
+      }
+    // striped awning
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 16;
+    const ctx = c.getContext("2d")!;
+    for (let k = 0; k < 8; k++) {
+      ctx.fillStyle = k % 2 ? "#ffffff" : "#e85a8a";
+      ctx.fillRect(k * 32, 0, 32, 16);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 2.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+    awning.position.set(0, 2.95, 0.2);
+    awning.rotation.x = 0.22;
+    awning.castShadow = true;
+    g.add(awning);
+    // produce crates
+    const produce = [0xd83a3a, 0xf08a2a, 0x6aaa3a, 0xf0d040];
+    for (let k = 0; k < 4; k++) {
+      const cr = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.6), wb.mat(0x9a6e48, 0.8));
+      cr.position.set(-1.5 + k, 1.18, 0.4);
+      g.add(cr);
+      for (let j = 0; j < 5; j++) {
+        const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat(produce[k]!, 0.5));
+        f.position.set(-1.5 + k - 0.25 + (j % 3) * 0.25, 1.33, 0.3 + Math.floor(j / 3) * 0.2);
+        g.add(f);
+      }
+    }
+    const signY = 2.2;
+    const sign = wb.label("Farm Stand", x, y + signY + 1.4, z - 0.95, 0.7, "#b03a48");
+    void sign;
+    wb.collider(x, y + 0.6, z - 0.4, 2.2, 0.6, 1.0);
+    wb.interact({ id: "farm_stand", kind: "farm_stand", x, z: z - 1.9, y: y + 1.1, r: 2.0, label: "Your farm stand" });
   }
 
   // ---------- orchard (free apples) ----------
@@ -306,7 +441,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   const NB = L.townHomes;
   for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z - 9, 0, [0xfde2e4, 0xe2f0cb, 0xcde7f0, 0xfff1c1, 0xe8dff5][k]!);
   for (let k = 0; k < 3; k++) apartment(wb, NB.x - 16 + k * 16, NB.z + 10, Math.PI, [0xf6d8e0, 0xd8e8f6, 0xf6eed8][k]!);
-  road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 8, NB.z]], 4);
+  road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 
   // ---------- neighbor farms ----------
@@ -698,6 +833,18 @@ function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
 }
 
 /** Walk-up storefront facing local +Z, with a counter, awning, sign and themed display */
+/** Per-store facade style so the storefronts read as different businesses */
+type ShopStyle = { wall: number; wallTex?: "wood" | "stone"; tower: number; panel: number; canopy: number | [number, number]; parapet: number; towerH: number };
+const SHOP_STYLE: Partial<Record<ShopId, ShopStyle>> = {
+  treat: { wall: 0xf9dce6, tower: 0xffffff, panel: 0xbfe8d8, canopy: [0xe0457a, 0xffffff], parapet: 7.6, towerH: 0.92 },
+  tack: { wall: 0x9a6a44, wallTex: "wood", tower: 0x6b4a32, panel: 0xc8a878, canopy: 0x2e5a3a, parapet: 8.6, towerH: 1.0 },
+  clothes: { wall: 0xebe4f6, tower: 0x2a2630, panel: 0xd8c8f0, canopy: 0x1e1c22, parapet: 8.1, towerH: 1.08 },
+  equipment: { wall: 0xb4bac2, tower: 0x5a6068, panel: 0x8a9098, canopy: 0xd03a2a, parapet: 7.7, towerH: 0.9 },
+  plant: { wall: 0xf2ecd8, tower: 0x8a6a48, panel: 0xb8d8a8, canopy: [0x2e8a3a, 0xf6f2e4], parapet: 7.6, towerH: 0.88 },
+  horse_market: { wall: 0xb8563a, wallTex: "wood", tower: 0xf4efe6, panel: 0xe0c49a, canopy: 0x6b4a32, parapet: 8.3, towerH: 0.95 },
+  breeder: { wall: 0xc8beac, wallTex: "stone", tower: 0x8a3a30, panel: 0xe6dcc8, canopy: 0x7a2a2a, parapet: 7.9, towerH: 1.0 },
+};
+
 function shopBuilding(
   wb: WorldBuilder,
   x: number,
@@ -718,8 +865,11 @@ function shopBuilding(
   const D = 12;
   const H = 5.6;
   const F = D / 2; // front wall plane
-  const stucco = wb.mat(0xf4efe4, 0.92);
-  const tan = wb.mat(0xdcc9a6, 0.9);
+  const st = SHOP_STYLE[shop] ?? { wall: 0xf4efe4, tower: 0xf4efe4, panel: 0xdcc9a6, canopy: 0x6b4a32, parapet: 7.7, towerH: 1 };
+  const wallMap = st.wallTex === "wood" ? cloneTex(Textures.wood, 4, 2) : st.wallTex === "stone" ? cloneTex(Textures.stone, 4, 2) : undefined;
+  const stucco = new THREE.MeshStandardMaterial({ color: st.wall, roughness: 0.9, map: wallMap ?? null });
+  const towerMat = wb.mat(st.tower, 0.85);
+  const tan = wb.mat(st.panel, 0.9);
   const white = wb.mat(0xfbfaf6, 0.7);
   const stone = new THREE.MeshStandardMaterial({ color: 0xb4a48c, roughness: 0.95, map: cloneTex(Textures.stone, 1, 1) });
   const brown = wb.mat(0x6b4a32, 0.8);
@@ -922,7 +1072,7 @@ function shopBuilding(
 
   // wall above the glass up to the canopy, and the tall center parapet
   put(W, H - GH, 0.25, stucco, 0, GH + (H - GH) / 2, F + 0.12);
-  const PT = 7.7; // parapet top
+  const PT = st.parapet; // parapet top
   put(2 * GX + 0.9, PT - H, 0.6, white, 0, H + (PT - H) / 2, F - 0.05);
   put(2 * GX + 1.3, 0.22, 0.85, white, 0, PT + 0.11, F - 0.05);
   put(2 * GX + 1.6, 0.16, 1.0, wb.mat(0xffffff, 0.6), 0, PT + 0.3, F - 0.05);
@@ -971,7 +1121,21 @@ function shopBuilding(
   // canopy band over the walkway, carried by the towers
   const CD = 2.7; // canopy depth beyond the wall
   const CY = 3.55;
-  put(W - 0.4, 0.55, CD, brown, 0, CY + 0.27, F + CD / 2);
+  let canopyMat: THREE.Material = brown;
+  if (Array.isArray(st.canopy)) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 8;
+    const ctx = c.getContext("2d")!;
+    for (let k = 0; k < 16; k++) {
+      ctx.fillStyle = `#${st.canopy[k % 2]!.toString(16).padStart(6, "0")}`;
+      ctx.fillRect(k * 16, 0, 16, 8);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    canopyMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
+  } else canopyMat = wb.mat(st.canopy, 0.8);
+  put(W - 0.4, 0.55, CD, canopyMat, 0, CY + 0.27, F + CD / 2);
   put(W - 0.4, 0.06, CD - 0.05, soffit, 0, CY - 0.02, F + CD / 2, false);
   put(W - 0.4, 0.12, 0.08, terra, 0, CY + 0.15, F + CD + 0.02, false);
   for (let k = -3; k <= 3; k++) {
@@ -985,7 +1149,7 @@ function shopBuilding(
   const tower = (tx: number, tw: number, th: number) => {
     const cz = F + CD / 2 - 0.05;
     const td = CD + 0.4;
-    put(tw, th, td, stucco, tx, th / 2, cz);
+    put(tw, th, td, towerMat, tx, th / 2, cz);
     put(tw + 0.12, 1.1, td + 0.12, stone, tx, 0.55, cz);
     put(tw + 0.2, 0.1, td + 0.2, wb.mat(0xcfc3ae, 0.8), tx, 1.15, cz, false);
     put(tw + 0.3, 0.22, td + 0.3, white, tx, th + 0.11, cz);
@@ -997,10 +1161,10 @@ function shopBuilding(
     g.add(sconce);
     put(0.16, 0.06, 0.2, wb.mat(0x2a2a2a, 0.5), tx, 2.35, cz + td / 2 + 0.06, false);
   };
-  tower(-4.15, 1.3, 7.2);
-  tower(4.15, 1.3, 7.2);
-  tower(-7.45, 1.1, 6.3);
-  tower(7.45, 1.1, 6.3);
+  tower(-4.15, 1.3, 7.2 * st.towerH);
+  tower(4.15, 1.3, 7.2 * st.towerH);
+  tower(-7.45, 1.1, 6.3 * st.towerH);
+  tower(7.45, 1.1, 6.3 * st.towerH);
 
   // sidewalk, benches, trash cans, bannered lamp posts
   const SW = 4.6;
@@ -1131,4 +1295,25 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.6, 0.6), wb.mat(0xb07060, 0.9, { map: Textures.brick }));
   chimney.position.set(1.8, 4.2, -0.8);
   g.add(chimney);
+}
+
+/** Little green watering can (also held in the hand while watering) */
+export function wateringCanMesh(): THREE.Group {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3a9a5a, roughness: 0.4, metalness: 0.4 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.26, 14), mat);
+  body.position.y = 0.13;
+  g.add(body);
+  const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.32, 8), mat);
+  spout.position.set(0.2, 0.2, 0);
+  spout.rotation.z = -0.9;
+  g.add(spout);
+  const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 0.04, 10), mat);
+  rose.position.set(0.33, 0.3, 0);
+  rose.rotation.z = -0.9;
+  g.add(rose);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.015, 6, 14, Math.PI), mat);
+  handle.position.set(0, 0.27, 0);
+  g.add(handle);
+  return g;
 }
