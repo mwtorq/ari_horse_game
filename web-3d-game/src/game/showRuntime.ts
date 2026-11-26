@@ -47,6 +47,10 @@ export class ShowRun {
   private side = 0;
   private barrelAng = 0;
   private barrelLast = 0;
+  /** true once the horse is close enough to start counting the current barrel turn */
+  private barrelEngaged = false;
+  private prevZ = 0;
+  private hasPrev = false;
   private stepHold = 0;
   private raceAng = 0;
   private raceLast = 0;
@@ -129,25 +133,49 @@ export class ShowRun {
     const c = this.course;
     if (this.phase === "ready") {
       if (c.kind === "barrel") {
-        if (Math.abs(f.x - c.lineA.x - 3) < 3.5 && f.z < c.lineA.z) this.begin();
+        // Start when you cross the timer line into the arena (south → north, −Z)
+        if (this.hasPrev && this.crossedLine(c, this.prevZ, f.z, f.x, "north")) {
+          this.begin();
+          this.message = "Clock's running — circle barrel 1!";
+        }
       } else if (c.kind === "racing") {
         this.begin();
         this.raceLast = Math.atan2(f.z - c.center.z, f.x - c.center.x);
         for (const r of this.rivals) r.ang = this.raceLast;
       } else if (f.speed > 0.5 || c.kind === "dressage") this.begin();
+      this.prevZ = f.z;
+      this.hasPrev = true;
       return false;
     }
     this.t += f.dt;
-    if (c.kind === "jumping") return this.updJump(c, f, horse);
-    if (c.kind === "dressage") return this.updDressage(c, f, horse);
-    if (c.kind === "barrel") return this.updBarrel(c, f);
-    return this.updRace(c, f, horse);
+    let done = false;
+    if (c.kind === "jumping") done = this.updJump(c, f, horse);
+    else if (c.kind === "dressage") done = this.updDressage(c, f, horse);
+    else if (c.kind === "barrel") done = this.updBarrel(c, f);
+    else done = this.updRace(c, f, horse);
+    this.prevZ = f.z;
+    this.hasPrev = true;
+    return done;
+  }
+
+  /** Timer-line crossing: north = into arena (−Z), south = home (+Z) */
+  private crossedLine(c: BarrelCourse, z0: number, z1: number, x: number, dir: "north" | "south") {
+    const midX = (c.lineA.x + c.lineB.x) / 2;
+    const halfW = Math.abs(c.lineB.x - c.lineA.x) / 2 + 2;
+    if (Math.abs(x - midX) > halfW) return false;
+    const zLine = c.lineA.z;
+    if (dir === "north") return z0 >= zLine && z1 < zLine;
+    return z0 <= zLine && z1 > zLine;
   }
 
   private begin() {
     this.phase = "running";
     this.t = 0;
     this.started = true;
+    this.barrelAng = 0;
+    this.barrelLast = 0;
+    this.barrelEngaged = false;
+    this.next = 0;
     this.message = "Go!";
   }
 
@@ -221,29 +249,44 @@ export class ShowRun {
       const b = c.barrels[this.next]!;
       const a = Math.atan2(f.z - b.z, f.x - b.x);
       const d = Math.hypot(f.x - b.x, f.z - b.z);
-      if (d < 0.75) {
+      if (d < 0.85 && Math.abs(b.mesh.rotation.z) < 0.2) {
         this.faults += 1;
         this.message = "Tipped the barrel! +5 s";
         this.t += 5;
         b.mesh.rotation.z = 1.2;
       }
-      if (d < 5) {
-        let da = a - this.barrelLast;
-        while (da > Math.PI) da -= Math.PI * 2;
-        while (da < -Math.PI) da += Math.PI * 2;
-        this.barrelAng += da;
-        if (Math.abs(this.barrelAng) > Math.PI * 1.75) {
-          this.next++;
+      if (d < 4.8) {
+        if (!this.barrelEngaged) {
+          // Snap the reference angle so the first frame doesn't invent a huge turn
+          this.barrelEngaged = true;
+          this.barrelLast = a;
           this.barrelAng = 0;
-          this.points += 10;
-          this.message = this.next < 3 ? `Barrel ${this.next} done!` : "Home stretch!";
+        } else {
+          let da = a - this.barrelLast;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          // Only count turn in the required direction (dir +1 = clockwise = negative atan2)
+          const signed = b.dir > 0 ? -da : da;
+          if (signed > 0) this.barrelAng += signed;
+          this.barrelLast = a;
+          // ~3/4 turn clears a cloverleaf barrel
+          if (this.barrelAng > Math.PI * 1.55) {
+            this.next++;
+            this.barrelAng = 0;
+            this.barrelEngaged = false;
+            this.points += 10;
+            this.message = this.next < 3 ? `Barrel ${this.next} clear — next!` : "Home stretch — cross the timer line!";
+          }
         }
-      } else this.barrelAng *= 0.9;
-      this.barrelLast = a;
+      } else if (this.barrelEngaged && d > 6.5) {
+        // Drifted away mid-turn — keep partial progress but require re-engage
+        this.barrelEngaged = false;
+      }
       return false;
     }
-    if (f.z > c.lineA.z && Math.abs(f.x - (c.lineA.x + 3)) < 4) return this.finish(null);
-    if (this.t > 70) return this.finish(null);
+    // Finish: cross the timer line back out (north → south)
+    if (this.hasPrev && this.crossedLine(c, this.prevZ, f.z, f.x, "south")) return this.finish(null);
+    if (this.t > 90) return this.finish(null);
     return false;
   }
 

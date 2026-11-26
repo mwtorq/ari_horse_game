@@ -739,7 +739,8 @@ export class Game {
     if (!airborne) a.speed += (target - a.speed) * Math.min(1, dt * (target > a.speed ? 1.6 : 2.6));
     // steering
     this.fastTurnT = Math.max(0, this.fastTurnT - dt);
-    let rate = GAIT_TURN[a.gait]! * turnFactor(h) * (this.fastTurnT > 0 ? 1.9 : 1);
+    const turnMul = this.fastTurnT > 0 && this.show?.kind === "barrel" ? 2.55 : 1;
+    let rate = GAIT_TURN[a.gait]! * turnFactor(h) * turnMul;
     if (a.move === "pirouette") rate = 2.4;
     const steer = airborne ? s.steer * 0.25 : s.steer;
     a.yaw -= steer * rate * dt;
@@ -1132,7 +1133,10 @@ export class Game {
           this.toggleLead();
           break;
         case "fastTurn":
-          if (this.mode === "ride") this.fastTurnT = 0.7;
+          // T = barrel-racing snappy turn only (not a general ride boost)
+          if (this.mode === "ride" && this.show?.kind === "barrel" && this.show.phase === "running") {
+            this.fastTurnT = 0.9;
+          }
           break;
         case "dress1":
         case "dress2":
