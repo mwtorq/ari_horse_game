@@ -106,8 +106,17 @@ export const Textures = {
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(10, 30) * k, rr(8, 24) * k, rgba(rr(110, 170), rr(190, 230), rr(80, 120), rr(0.07, 0.14)));
     for (let i = 0; i < 60; i++)
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(12, 34) * k, rr(10, 26) * k, rgba(rr(188, 214), rr(196, 214), rr(96, 130), rr(0.05, 0.1)));
+    // sun-warmed golden patches, cool shaded hollows and clover specks for ranch-meadow variety
+    for (let i = 0; i < 18; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(46, 100) * k, rr(38, 84) * k, rgba(rr(196, 224), rr(190, 216), rr(88, 124), rr(0.07, 0.14)));
+    for (let i = 0; i < 16; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(40, 92) * k, rr(34, 78) * k, rgba(rr(30, 54), rr(86, 124), rr(78, 112), rr(0.08, 0.16)));
+    for (let i = 0; i < 70; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(3, 8) * k, rr(3, 7) * k, rgba(rr(74, 120), rr(168, 214), rr(70, 108), rr(0.12, 0.22)));
+    for (let i = 0; i < 14; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(1.5, 3) * k, rr(1.5, 3) * k, Math.random() < 0.6 ? rgba(255, 252, 224, rr(0.22, 0.4)) : rgba(255, 220, 90, rr(0.2, 0.34)));
     // faint blade strokes, low alpha so they read as meadow grain, not noise
-    for (let i = 0; i < 700; i++) {
+    for (let i = 0; i < 900; i++) {
       const x = rr(0, s);
       const y = rr(0, s);
       const len = rr(7, 16) * k;
@@ -129,6 +138,12 @@ export const Textures = {
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(5, 12) * k, rr(4, 10) * k, rgba(rr(210, 236), rr(186, 214), rr(150, 180), rr(0.1, 0.2)));
     for (let i = 0; i < 40; i++)
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(4, 9) * k, rr(3, 7) * k, rgba(70, 50, 34, rr(0.12, 0.22)));
+    for (let i = 0; i < 14; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(34, 80) * k, rr(26, 60) * k, rgba(rr(200, 228), rr(160, 188), rr(110, 138), rr(0.07, 0.13)));
+    for (let i = 0; i < 12; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(28, 64) * k, rr(22, 52) * k, rgba(rr(96, 124), rr(104, 128), rr(60, 80), rr(0.06, 0.11)));
+    for (let i = 0; i < 36; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(2, 5) * k, rr(2, 4) * k, rgba(rr(150, 190), rr(138, 172), rr(120, 150), rr(0.2, 0.34)));
     for (let i = 0; i < 90; i++) {
       const x = rr(0, s);
       const y = rr(0, s);
@@ -165,8 +180,12 @@ export const Textures = {
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(14, 30) * k, rr(60, 140) * k, rgba(rr(92, 150), rr(68, 108), rr(40, 70), rr(0.12, 0.22)));
     for (let i = 0; i < 16; i++)
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(10, 24) * k, rr(60, 120) * k, rgba(rr(40, 64), rr(26, 42), rr(14, 26), rr(0.1, 0.18)));
+    for (let i = 0; i < 12; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(20, 44) * k, rr(80, 170) * k, rgba(rr(150, 196), rr(112, 150), rr(70, 100), rr(0.07, 0.13)));
+    for (let i = 0; i < 10; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(18, 40) * k, rr(70, 150) * k, rgba(rr(110, 140), rr(116, 140), rr(98, 118), rr(0.05, 0.1)));
     // long vertical grain lines
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 210; i++) {
       const x = rr(0, s);
       const w = rr(-4, 4) * k;
       tileStroke(ctx, s, x, 0, x + w, s * 0.5, x, s,
@@ -300,6 +319,10 @@ export const Textures = {
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(14, 34) * k, rr(12, 28) * k, rgba(rr(150, 176), rr(120, 140), rr(86, 104), rr(0.1, 0.18)));
     for (let i = 0; i < 10; i++)
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(8, 22) * k, rr(7, 18) * k, rgba(rr(110, 140), rr(150, 176), rr(90, 112), rr(0.1, 0.18)));
+    for (let i = 0; i < 14; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(18, 46) * k, rr(14, 36) * k, rgba(rr(84, 112), rr(122, 150), rr(70, 92), rr(0.07, 0.13)));
+    for (let i = 0; i < 10; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(26, 56) * k, rr(20, 44) * k, rgba(rr(206, 230), rr(200, 222), rr(184, 206), rr(0.07, 0.12)));
     for (let i = 0; i < 90; i++)
       tileBlob(ctx, s, rr(0, s), rr(0, s), rr(3, 8) * k, rr(3, 7) * k, Math.random() < 0.5 ? rgba(60, 56, 52, rr(0.1, 0.2)) : rgba(210, 206, 196, rr(0.1, 0.18)));
     for (let i = 0; i < 20; i++) {

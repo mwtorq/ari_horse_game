@@ -297,20 +297,25 @@ export class HorseModel {
   private buildBody() {
     const rings: Ring[] = BODY.map(([x, cy, rx, ry, sag]) => ({ c: v(x, cy, 0), rx, ry, sag, n: 2.05 }));
     const g = loft(rings, {
-      radial: 40,
+      radial: 52,
       side: v(0, 0, 1),
-      subdiv: 5,
+      subdiv: 6,
       shade: (_i, a, p) => this.shadeFn(p, a),
     });
     mesh(g, this.coatMat, this.coatGroup);
-    // soft shoulder / haunch blend masses so limbs read as continuous skin
+    // soft shoulder / haunch / barrel blend masses so limbs read as continuous skin
     for (const [x, y, z, sx, sy, sz] of [
       [0.55, 1.12, -0.14, 0.14, 0.16, 0.1],
       [0.55, 1.12, 0.14, 0.14, 0.16, 0.1],
+      [0.42, 1.05, -0.16, 0.11, 0.12, 0.08],
+      [0.42, 1.05, 0.16, 0.11, 0.12, 0.08],
       [-0.52, 1.18, -0.15, 0.16, 0.18, 0.12],
       [-0.52, 1.18, 0.15, 0.16, 0.18, 0.12],
+      [-0.38, 1.08, -0.17, 0.12, 0.14, 0.09],
+      [-0.38, 1.08, 0.17, 0.12, 0.14, 0.09],
+      [0.08, 0.98, 0, 0.2, 0.1, 0.18],
     ] as [number, number, number, number, number, number][]) {
-      const mass = mesh(new THREE.SphereGeometry(1, 24, 18), this.coatPlain, this.coatGroup);
+      const mass = mesh(new THREE.SphereGeometry(1, 32, 24), this.coatPlain, this.coatGroup);
       mass.scale.set(sx, sy, sz);
       mass.position.set(x, y, z);
     }
@@ -441,9 +446,9 @@ export class HorseModel {
     this.neckRings = neckRings;
     mesh(
       loft(neckRings, {
-        radial: 32,
+        radial: 44,
         side: v(0, 0, 1),
-        subdiv: 5,
+        subdiv: 6,
         shade: (_i, a, p) => this.shadeFn(p, a) * (a > Math.PI ? 0.96 : 1),
       }),
       this.coatMat,
@@ -457,19 +462,23 @@ export class HorseModel {
     });
     mesh(
       loft(headRings, {
-        radial: 28,
+        radial: 40,
         side: v(0, 0, 1),
-        subdiv: 4,
+        subdiv: 6,
         shade: (_i, a, p) => (p.x > 0.45 ? 0.9 : 1) * (a < 0 ? 1 : 0.92 + 0.08 * Math.sin(a)),
       }),
       this.coatMat,
       this.head,
     );
     for (const s of [-1, 1]) {
-      const jowl = mesh(new THREE.SphereGeometry(1, 22, 16), this.coatPlain, this.head);
+      const jowl = mesh(new THREE.SphereGeometry(1, 28, 20), this.coatPlain, this.head);
       jowl.scale.set(0.088, 0.088, 0.032);
       jowl.position.set(0.06, -0.035, s * 0.07);
     }
+    // soft muzzle pad so the nose reads round, not cut off
+    const muzzlePad = mesh(new THREE.SphereGeometry(1, 28, 20), this.coatPlain, this.head);
+    muzzlePad.scale.set(0.055, 0.048, 0.07);
+    muzzlePad.position.set(0.56, 0.01, 0);
     // soft glossy eyes (Standard + low roughness — no clearcoat plastic)
     const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.18, metalness: 0.15 });
     const glint = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -487,11 +496,14 @@ export class HorseModel {
     }
     for (const s of [-1, 1]) {
       const ear = joint(this.head, -0.02, 0.085, s * 0.05, "ear");
-      const shell = mesh(limb(0.13, [[0, 0.03], [0.5, 0.03], [1, 0.004]], { radial: 18, flatten: 0.58 }), this.coatPlain, ear);
+      const shell = mesh(limb(0.14, [[0, 0.032], [0.35, 0.034], [0.7, 0.022], [1, 0.004]], { radial: 26, flatten: 0.52 }), this.coatPlain, ear);
       shell.rotation.z = Math.PI;
       shell.rotation.x = -s * 0.25;
+      const rim = mesh(new THREE.SphereGeometry(0.028, 20, 14), this.coatPlain, ear);
+      rim.scale.set(0.55, 0.7, 0.35);
+      rim.position.set(0.01, -0.01, 0);
       const inner = mesh(
-        limb(0.1, [[0, 0.018], [1, 0.003]], { radial: 16, flatten: 0.4 }),
+        limb(0.11, [[0, 0.02], [1, 0.003]], { radial: 22, flatten: 0.38 }),
         new THREE.MeshStandardMaterial({ color: 0x2a1e1a, roughness: 0.9 }),
         ear,
       );
@@ -573,7 +585,7 @@ export class HorseModel {
       mesh(
         loft(
           crestPts.map((c) => ({ c: c.clone().setZ(0.02), rx: thick, ry: thick * 0.72 })),
-          { radial: 18, side: v(0, 0, 1), subdiv: 4 },
+          { radial: 24, side: v(0, 0, 1), subdiv: 5 },
         ),
         this.hairMat,
         root,
@@ -586,7 +598,7 @@ export class HorseModel {
               rx: 0.055,
               ry: 0.032,
             })),
-            { radial: 16, side: v(0, 0, 1), subdiv: 3 },
+            { radial: 22, side: v(0, 0, 1), subdiv: 4 },
           ),
           this.hairMat,
           root,
@@ -599,28 +611,23 @@ export class HorseModel {
       const p = crestPts[k]!;
       const g = joint(this.neck, p.x, p.y, 0.014, "mane");
       if (style === "natural") {
-        // multi-ribbon locks swept to one side (Barbie closet volume)
-        const len = 0.42 + Math.sin(k * 2.3) * 0.07 + (k < 10 ? 0.16 : 0.06);
+        // denser multi-ribbon locks swept to one side (Barbie closet volume)
+        const len = 0.44 + Math.sin(k * 2.3) * 0.07 + (k < 10 ? 0.18 : 0.07);
         const layers = [
-          { len: len, thick: 0.055, rot: [-0.1 - (k % 3) * 0.04, 0.45, 0.55 + Math.sin(k * 1.7) * 0.08] as [number, number, number], wave: 0.035, pos: [0, 0, 0] as [number, number, number] },
-          { len: len * 0.92, thick: 0.042, rot: [-0.18, 0.32, 0.68] as [number, number, number], wave: 0.028, pos: [0.012, -0.012, 0.022] as [number, number, number] },
-          { len: len * 0.78, thick: 0.034, rot: [-0.05, 0.55, 0.48] as [number, number, number], wave: 0.04, pos: [-0.008, -0.02, 0.035] as [number, number, number] },
+          { len: len, thick: 0.052, rot: [-0.1 - (k % 3) * 0.04, 0.45, 0.55 + Math.sin(k * 1.7) * 0.08] as [number, number, number], wave: 0.035, pos: [0, 0, 0] as [number, number, number] },
+          { len: len * 0.94, thick: 0.04, rot: [-0.18, 0.32, 0.68] as [number, number, number], wave: 0.028, pos: [0.012, -0.012, 0.022] as [number, number, number] },
+          { len: len * 0.82, thick: 0.034, rot: [-0.05, 0.55, 0.48] as [number, number, number], wave: 0.04, pos: [-0.008, -0.02, 0.035] as [number, number, number] },
+          { len: len * 0.72, thick: 0.028, rot: [-0.22, 0.4, 0.62] as [number, number, number], wave: 0.032, pos: [0.018, -0.028, 0.018] as [number, number, number] },
         ];
         for (const L of layers) {
-          if (k % 3 === 1 && L === layers[2]) continue; // thin density a bit
-          const lock = mesh(strand(L.len, L.thick, { radial: 18, flatten: 0.34, wave: L.wave, taper: 0.08 }), this.hairMat, g);
+          if (k % 4 === 1 && L === layers[3]) continue;
+          const lock = mesh(strand(L.len, L.thick, { radial: 22, flatten: 0.32, wave: L.wave, taper: 0.08 }), this.hairMat, g);
           lock.rotation.set(L.rot[0], L.rot[1], L.rot[2]);
           lock.position.set(L.pos[0], L.pos[1], L.pos[2]);
         }
       } else if (style === "braided") {
-        // tight button braids — stacked beads, no dangling locks
-        for (let b = 0; b < 3; b++) {
-          const bead = mesh(new THREE.SphereGeometry(0.022 - b * 0.003, 10, 8), this.hairMat, g);
-          bead.position.set(0.01, -0.02 - b * 0.038, 0.02);
-        }
-        const tip = mesh(limb(0.07, [[0, 0.014], [1, 0.004]], { radial: 14, flatten: 0.5 }), this.hairMat, g);
-        tip.position.set(0.01, -0.13, 0.02);
-        tip.rotation.x = -0.4;
+        // twisted three-strand braid rope (not bead spheres)
+        this.addTwistedBraid(g, 0.16, 0.018, v(0.01, -0.01, 0.02), [-0.35, 0.15, 0.2]);
       } else if (style === "ribbons") {
         // braids with big hanging pink ribbon bows
         const knot = mesh(new THREE.SphereGeometry(0.024, 10, 8), this.hairMat, g);
@@ -659,19 +666,17 @@ export class HorseModel {
     const fl = joint(this.head, -0.01, 0.1, 0, "forelock");
     if (style === "natural") {
       for (const [len, thick, rot, pos] of [
-        [0.26, 0.04, [0, 0, 2.05], [0, 0, 0]],
-        [0.22, 0.032, [0.15, 0.22, 1.88], [0.02, -0.01, 0.025]],
-        [0.2, 0.028, [-0.1, -0.15, 2.15], [0.01, -0.015, -0.02]],
+        [0.28, 0.04, [0, 0, 2.05], [0, 0, 0]],
+        [0.24, 0.034, [0.15, 0.22, 1.88], [0.02, -0.01, 0.025]],
+        [0.22, 0.03, [-0.1, -0.15, 2.15], [0.01, -0.015, -0.02]],
+        [0.2, 0.026, [0.08, 0.1, 1.95], [-0.01, -0.02, 0.015]],
       ] as [number, number, [number, number, number], [number, number, number]][]) {
-        const lock = mesh(strand(len, thick, { radial: 16, flatten: 0.38, wave: 0.024 }), this.hairMat, fl);
+        const lock = mesh(strand(len, thick, { radial: 20, flatten: 0.36, wave: 0.024 }), this.hairMat, fl);
         lock.rotation.set(rot[0], rot[1], rot[2]);
         lock.position.set(pos[0], pos[1], pos[2]);
       }
     } else if (style === "braided") {
-      for (let b = 0; b < 3; b++) {
-        const bead = mesh(new THREE.SphereGeometry(0.02 - b * 0.002, 10, 8), this.hairMat, fl);
-        bead.position.set(-0.02 - b * 0.03, 0.04 - b * 0.02, 0.04);
-      }
+      this.addTwistedBraid(fl, 0.14, 0.016, v(-0.02, 0.04, 0.04), [0.4, -0.2, 1.2]);
     } else if (style === "ribbons") {
       const knot = mesh(new THREE.SphereGeometry(0.022, 10, 8), this.hairMat, fl);
       knot.position.set(-0.02, 0.05, 0.05);
@@ -695,41 +700,63 @@ export class HorseModel {
     this.mane.push(fl);
   }
 
+  /** Three twisted ribbon strands that read as a rope braid */
+  private addTwistedBraid(
+    parent: THREE.Object3D,
+    len: number,
+    thick: number,
+    at: THREE.Vector3,
+    rot: [number, number, number],
+  ) {
+    const braid = new THREE.Group();
+    braid.position.copy(at);
+    braid.rotation.set(rot[0], rot[1], rot[2]);
+    parent.add(braid);
+    for (let s = 0; s < 3; s++) {
+      const lock = mesh(
+        strand(len, thick * 0.72, { radial: 16, flatten: 0.55, wave: 0.012 + s * 0.004, taper: 0.22 }),
+        this.hairMat,
+        braid,
+      );
+      const a = (s / 3) * Math.PI * 2;
+      lock.position.set(Math.cos(a) * thick * 0.55, 0, Math.sin(a) * thick * 0.55);
+      lock.rotation.y = a;
+      lock.rotation.z = 0.08 * Math.sin(a);
+    }
+    // soft tip taper
+    const tip = mesh(limb(len * 0.22, [[0, thick * 0.55], [1, thick * 0.12]], { radial: 16, flatten: 0.6 }), this.hairMat, braid);
+    tip.position.y = -len * 0.92;
+  }
+
   private buildTail(style: TailStyle = "natural") {
     for (const t of this.tail) t.parent?.remove(t);
     this.tail = [];
     const setY = 1.32 + breedShape(this.breed).tailSet * 0.06;
     let parent: THREE.Object3D = joint(this.body, -0.84, setY, 0, "tailRoot");
     this.tail.push(parent as THREE.Group);
-    const dock = mesh(limb(0.16, [[0, 0.052], [1, 0.036]], { radial: 20 }), this.coatPlain, parent);
+    const dock = mesh(limb(0.16, [[0, 0.052], [1, 0.036]], { radial: 24 }), this.coatPlain, parent);
     dock.rotation.z = -0.5;
     const pink = new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.5 });
     const braided = style === "braided";
     const ribboned = style === "ribbon";
-    const segs = braided ? 7 : 7;
+    const segs = braided ? 8 : 8;
     for (let k = 0; k < segs; k++) {
       const g = joint(parent, k === 0 ? -0.075 : 0, k === 0 ? -0.13 : -0.155, 0, "tail");
       if (braided) {
-        const r = 0.028 - k * 0.0015;
-        for (const lat of [-1, 0, 1] as const) {
-          const bead = mesh(new THREE.SphereGeometry(r * 0.85, 12, 10), this.hairMat, g);
-          bead.position.set(0, -0.04 - (lat === 0 ? 0.02 : 0), lat * r * 0.7);
-          bead.scale.set(0.85, 1.15, 0.85);
-        }
-        const band = mesh(new THREE.TorusGeometry(r + 0.006, 0.007, 8, 16), this.hairMat, g);
-        band.rotation.x = Math.PI / 2;
-        band.position.y = -0.1;
+        // rope-strand braid segments (twisted ribbons, not beads)
+        const r = 0.03 - k * 0.0012;
+        this.addTwistedBraid(g, 0.17, r, v(0, -0.02, 0), [0.05, k * 0.4, 0.02]);
       } else {
-        // fuller flowing bundles — 5 ribbon strands per segment
-        const r0 = 0.058 + Math.sin((k / segs) * Math.PI * 0.85) * 0.06;
+        // fuller flowing bundles — 7 ribbon strands per segment
+        const r0 = 0.06 + Math.sin((k / segs) * Math.PI * 0.85) * 0.065;
         const tip = k === segs - 1;
-        const lats = [-1.2, -0.55, 0, 0.55, 1.2];
+        const lats = [-1.35, -0.85, -0.4, 0, 0.4, 0.85, 1.35];
         for (const lat of lats) {
-          const k0 = Math.abs(lat) < 0.1 ? 1 : 0.55 + 0.2 * (1 - Math.abs(lat) / 1.2);
+          const k0 = Math.abs(lat) < 0.1 ? 1 : 0.52 + 0.22 * (1 - Math.abs(lat) / 1.35);
           const seg = mesh(
-            strand(0.19 + (Math.abs(lat) < 0.1 ? 0.02 : 0), r0 * 0.55 * k0, {
-              radial: 18,
-              flatten: 0.42,
+            strand(0.2 + (Math.abs(lat) < 0.1 ? 0.025 : 0), r0 * 0.52 * k0, {
+              radial: 22,
+              flatten: 0.4,
               wave: 0.022 + k * 0.004,
               taper: tip ? 0.06 : 0.28,
             }),
@@ -921,18 +948,18 @@ export class HorseModel {
       const p = new THREE.Vector3(x - 0.04, 1.14 - Math.cos(a) * 0.02, Math.sin(a) * 0.19);
       bc.push({ c: p, rx: 0.025, ry: 0.008 });
     }
-    mesh(loft(bc, { radial: 12, side: v(0, 1, 0), subdiv: 2 }), leather, this.tackGroup);
+    mesh(loft(bc, { radial: 18, side: v(0, 1, 0), subdiv: 3 }), leather, this.tackGroup);
   }
 
   private girth(x: number, mat: THREE.Material) {
     const pts: Ring[] = [];
-    for (let k = 0; k <= 24; k++) {
-      const a = Math.PI * 0.55 + (k / 24) * Math.PI * 0.9;
+    for (let k = 0; k <= 28; k++) {
+      const a = Math.PI * 0.55 + (k / 28) * Math.PI * 0.9;
       pts.push({ c: bodyPoint(x, a, 0.008), rx: 0.035, ry: 0.006 });
     }
     for (const s of [-1, 1]) {
       const p = pts.map((r) => ({ ...r, c: r.c.clone().setZ(r.c.z * s) }));
-      mesh(loft(p, { radial: 12, side: v(1, 0, 0), subdiv: 2 }), mat, this.tackGroup);
+      mesh(loft(p, { radial: 18, side: v(1, 0, 0), subdiv: 3 }), mat, this.tackGroup);
     }
   }
 
@@ -955,7 +982,7 @@ export class HorseModel {
       const a = (k / 24) * Math.PI * 2;
       ns.push({ c: v(c0.x - 0.8 * Math.cos(a) * 0.235, c0.y + 0.6 * Math.cos(a) * 0.235, Math.sin(a) * 0.15), rx: 0.016, ry: 0.005 });
     }
-    mesh(loft(ns, { radial: 10, side: v(0.6, 0.8, 0), subdiv: 2, capStart: false, capEnd: false }), mat, this.tackGroup);
+    mesh(loft(ns, { radial: 16, side: v(0.6, 0.8, 0), subdiv: 3, capStart: false, capEnd: false }), mat, this.tackGroup);
     const r = mesh(new THREE.TorusGeometry(0.018, 0.004, 6, 12), vinyl(0xc8c8cc, { rough: 0.2 }), this.tackGroup);
     r.position.copy(ring);
   }
@@ -979,7 +1006,7 @@ export class HorseModel {
       const a = -1.2 + (k / 8) * 2.4;
       bb.push({ c: v(0.03, 0.06 + Math.cos(a) * 0.05, Math.sin(a) * 0.085), rx: 0.012, ry: 0.004 });
     }
-    mesh(loft(bb, { radial: 10, side: v(1, 0, 0), subdiv: 2 }), leather, g);
+    mesh(loft(bb, { radial: 16, side: v(1, 0, 0), subdiv: 3 }), leather, g);
     for (const s of [-1, 1]) {
       const a = v(-0.03, 0.0, s * 0.082);
       const b = v(0.47, -0.035, s * 0.06);
