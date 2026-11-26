@@ -121,22 +121,22 @@ function buildDebris(wb: WorldBuilder) {
 /** Overgrowth around the barn and fences while the farm is run-down */
 function buildWeeds(wb: WorldBuilder) {
   const g = new THREE.Group();
-  const mat = wb.mat(0x6a7a3a, 0.9);
-  // Soft lumpy tufts instead of hard cones
-  const geo = new THREE.SphereGeometry(0.28, 10, 8);
+  const mat = wb.mat(0x8a9a48, 0.9);
+  // Soft lumpy golden tufts instead of hard cones
+  const geo = new THREE.SphereGeometry(0.28, 12, 10);
   geo.scale(1, 1.35, 1);
   geo.translate(0, 0.32, 0);
   const rnd = mulberry(5);
   const spots: [number, number][] = [];
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 220; i++) {
     const side = Math.floor(rnd() * 4);
     const t = rnd() * 2 - 1;
     const bx = L.barn.x;
     const bz = L.barn.z;
-    if (side === 0) spots.push([bx + t * 12, bz - 15.4]);
-    else if (side === 1) spots.push([bx - 12.4, bz + t * 15]);
-    else if (side === 2) spots.push([bx + 12.4, bz + t * 15]);
-    else spots.push([L.pasture.x0 + rnd() * (L.pasture.x1 - L.pasture.x0), L.pasture.z1 + 0.4]);
+    if (side === 0) spots.push([bx + t * 12, bz - 15.4 + (rnd() - 0.5) * 1.2]);
+    else if (side === 1) spots.push([bx - 12.4 + (rnd() - 0.5) * 1.2, bz + t * 15]);
+    else if (side === 2) spots.push([bx + 12.4 + (rnd() - 0.5) * 1.2, bz + t * 15]);
+    else spots.push([L.pasture.x0 + rnd() * (L.pasture.x1 - L.pasture.x0), L.pasture.z1 + 0.4 + (rnd() - 0.5)]);
   }
   const inst = new THREE.InstancedMesh(geo, mat, spots.length);
   const m = new THREE.Matrix4();

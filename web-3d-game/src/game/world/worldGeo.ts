@@ -1,11 +1,12 @@
 import * as THREE from "three";
 
-/** Soft box with chamfered edges — reads less Minecraft than BoxGeometry */
-export function beveledBoxGeo(w: number, h: number, d: number, bevel = 0.04, segs = 2): THREE.BufferGeometry {
+/** Soft box with heavy chamfered edges — cannot read as a Minecraft AABB slab */
+export function beveledBoxGeo(w: number, h: number, d: number, bevel = 0.08, segs = 3): THREE.BufferGeometry {
   const hw = w / 2;
   const hh = h / 2;
   const hd = d / 2;
-  const b = Math.min(bevel, hw * 0.45, hh * 0.45, hd * 0.45);
+  // Push bevel hard so edges catch light as soft rounds, not knife corners
+  const b = Math.min(bevel, hw * 0.42, hh * 0.42, hd * 0.42);
   const shape = new THREE.Shape();
   shape.moveTo(-hw + b, -hh);
   shape.lineTo(hw - b, -hh);
@@ -19,23 +20,23 @@ export function beveledBoxGeo(w: number, h: number, d: number, bevel = 0.04, seg
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: d,
     bevelEnabled: true,
-    bevelThickness: b * 0.55,
-    bevelSize: b * 0.45,
-    bevelSegments: segs,
-    curveSegments: 4,
+    bevelThickness: b * 0.7,
+    bevelSize: b * 0.55,
+    bevelSegments: Math.max(2, segs),
+    curveSegments: 5,
   });
   geo.translate(0, 0, -hd);
   return geo;
 }
 
-/** Fence / porch post: tapered cylinder with slight root flare */
-export function taperedPostGeo(height: number, rTop = 0.055, rBot = 0.075, radial = 10): THREE.BufferGeometry {
-  const g = new THREE.CylinderGeometry(rTop, rBot, height, radial, 3);
+/** Fence / porch post: clearly round tapered cylinder with root flare */
+export function taperedPostGeo(height: number, rTop = 0.055, rBot = 0.085, radial = 14): THREE.BufferGeometry {
+  const g = new THREE.CylinderGeometry(rTop, rBot, height, radial, 4);
   const p = g.attributes.position!;
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i);
     const t = (y + height / 2) / height; // 0 at base
-    const flare = 1 + Math.pow(Math.max(0, 1 - t * 5), 2) * 0.35;
+    const flare = 1 + Math.pow(Math.max(0, 1 - t * 4.2), 2) * 0.55;
     p.setX(i, p.getX(i) * flare);
     p.setZ(i, p.getZ(i) * flare);
   }
@@ -43,14 +44,24 @@ export function taperedPostGeo(height: number, rTop = 0.055, rBot = 0.075, radia
   return g;
 }
 
-/** Soft round rail (slight end taper), length along local X */
-export function softRailGeo(len: number, r = 0.045, radial = 8): THREE.BufferGeometry {
-  const g = new THREE.CylinderGeometry(r * 0.92, r, len, radial, 1);
+/** Soft round rail with obvious end taper, length along local X */
+export function softRailGeo(len: number, r = 0.048, radial = 10): THREE.BufferGeometry {
+  // Tip is clearly thinner than mid — reads as turned wood, not a box plank
+  const g = new THREE.CylinderGeometry(r * 0.62, r, len, radial, 3);
   g.rotateZ(Math.PI / 2);
+  const p = g.attributes.position!;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const t = Math.abs(x) / (len / 2); // 0 at center, 1 at ends
+    const squash = 1 - t * t * 0.18;
+    p.setY(i, p.getY(i) * squash);
+    p.setZ(i, p.getZ(i) * squash);
+  }
+  g.computeVertexNormals();
   return g;
 }
 
-/** Thin vertical board battens for wall rhythm (visual only) */
+/** Thin vertical board battens for wall rhythm — rounded half-rounds, not flat boxes */
 export function addBoardRhythm(
   parent: THREE.Object3D,
   mat: THREE.Material,
@@ -68,23 +79,25 @@ export function addBoardRhythm(
     out?: number;
   },
 ) {
-  const boardW = opts.boardW ?? 0.22;
-  const thick = opts.thick ?? 0.035;
+  const boardW = opts.boardW ?? 0.38;
+  const thick = opts.thick ?? 0.055;
   const y0 = opts.y0 ?? 0;
-  const out = opts.out ?? 0.16;
+  const out = opts.out ?? 0.2;
   const dirX = Math.cos(opts.rot);
   const dirZ = -Math.sin(opts.rot);
   const nX = Math.sin(opts.rot);
   const nZ = Math.cos(opts.rot);
-  const n = Math.max(2, Math.floor(opts.length / boardW));
+  const n = Math.max(3, Math.floor(opts.length / boardW));
+  // Half-round batten: cylinder reads as rounded board face from any angle
+  const boardGeo = new THREE.CylinderGeometry(thick * 0.55, thick * 0.62, opts.height * 0.97, 10, 1, false, 0, Math.PI);
   for (let i = 0; i < n; i++) {
     const t = -opts.length / 2 + boardW * 0.5 + i * boardW;
-    if (i % 2 === 0) continue;
+    // Every board — dense rhythm so walls never read as a flat slab
     const lx = opts.cx + dirX * t + nX * out;
     const lz = opts.cz + dirZ * t + nZ * out;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(boardW * 0.42, opts.height * 0.96, thick), mat);
+    const m = new THREE.Mesh(boardGeo, mat);
     m.position.set(lx, y0 + opts.height * 0.5, lz);
-    m.rotation.y = opts.rot;
+    m.rotation.y = opts.rot + Math.PI / 2;
     m.castShadow = true;
     parent.add(m);
   }
