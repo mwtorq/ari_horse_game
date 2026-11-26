@@ -1,0 +1,499 @@
+import * as THREE from "three";
+import { Textures, cloneTex } from "../materials.ts";
+import type { WorldBuilder } from "./builders.ts";
+import { heightAt } from "./terrain.ts";
+
+export type JumpFence = {
+  x: number;
+  z: number;
+  /** direction of travel over the fence */
+  yaw: number;
+  height: number;
+  rails: THREE.Mesh[];
+  railBaseY: number[];
+  marker: THREE.Mesh;
+  /** rails have been knocked off the cups */
+  knocked: boolean;
+  /** 0..1 fall animation progress */
+  knockT: number;
+  /** which way the bars tip (+/− along approach) */
+  knockDir: number;
+};
+
+/** Drop the poles when a horse clips the fence */
+export function knockRails(fence: JumpFence, dir = 1) {
+  if (fence.knocked) return;
+  fence.knocked = true;
+  fence.knockT = 0;
+  fence.knockDir = dir >= 0 ? 1 : -1;
+}
+
+/** Animate falling rails (call every frame) */
+export function tickFenceRails(fence: JumpFence, dt: number) {
+  if (!fence.knocked || fence.knockT >= 1) return;
+  fence.knockT = Math.min(1, fence.knockT + dt * 3.2);
+  const t = fence.knockT;
+  // ease-in so bars leave the cups quickly, then settle
+  const e = t * t * (3 - 2 * t);
+  const dir = fence.knockDir;
+  fence.rails.forEach((r, i) => {
+    const base = fence.railBaseY[i]!;
+    const ground = 0.07 + i * 0.055;
+    r.position.y = base + (ground - base) * e;
+    r.position.z = dir * (0.25 + i * 0.22) * e;
+    r.position.x = (i - (fence.rails.length - 1) / 2) * 0.2 * e;
+    r.rotation.z = Math.PI / 2 + dir * (1.05 + i * 0.12) * e;
+    r.rotation.x = (i % 2 ? 1 : -1) * 0.45 * e;
+    r.rotation.y = (i - 1) * 0.35 * e;
+  });
+}
+
+export function resetRails(fence: JumpFence) {
+  fence.knocked = false;
+  fence.knockT = 0;
+  fence.knockDir = 1;
+  fence.rails.forEach((r, i) => {
+    r.position.set(0, fence.railBaseY[i]!, 0);
+    r.rotation.set(0, 0, Math.PI / 2);
+  });
+}
+
+export type JumpCourse = {
+  kind: "jumping";
+  venue: string;
+  start: { x: number; z: number; yaw: number };
+  fences: JumpFence[];
+  center: { x: number; z: number };
+};
+
+export type DressageCourse = {
+  kind: "dressage";
+  venue: string;
+  center: { x: number; z: number };
+  halfX: number;
+  halfZ: number;
+  letters: Record<string, { x: number; z: number }>;
+  start: { x: number; z: number; yaw: number };
+};
+
+export type BarrelCourse = {
+  kind: "barrel";
+  venue: string;
+  start: { x: number; z: number; yaw: number };
+  /** start/finish line endpoints */
+  lineA: { x: number; z: number };
+  lineB: { x: number; z: number };
+  barrels: { x: number; z: number; mesh: THREE.Group; dir: 1 | -1 }[];
+};
+
+export type RaceCourse = {
+  kind: "racing";
+  venue: string;
+  center: { x: number; z: number };
+  rx: number;
+  rz: number;
+  start: { x: number; z: number; yaw: number };
+  laps: number;
+};
+
+export type Course = JumpCourse | DressageCourse | BarrelCourse | RaceCourse;
+
+const flagRed = 0xe04a5a;
+const flagWhite = 0xffffff;
+
+function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: number) {
+  // Flat pad (not draped) so corners stay square — draped footing looked skewed on slopes
+  const sand = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, map: cloneTex(Textures.sand, w / 6, d / 6) });
+  const y = heightAt(x, z) + 0.06;
+  const geo = new THREE.PlaneGeometry(w, d);
+  geo.rotateX(-Math.PI / 2);
+  const mesh = new THREE.Mesh(geo, sand);
+  mesh.position.set(x, y, z);
+  mesh.receiveShadow = true;
+  wb.group.add(mesh);
+  wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
+}
+
+/** Rectangular white-rail arena with a gate gap on the side facing gateSide */
+export function railArena(
+  wb: WorldBuilder,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  gate: "n" | "s" | "e" | "w",
+  color = 0xffffff,
+) {
+  arenaFooting(wb, x, z, w, d);
+  const x0 = x - w / 2;
+  const x1 = x + w / 2;
+  const z0 = z - d / 2;
+  const z1 = z + d / 2;
+  const gap = 5;
+  const side = (ax: number, az: number, bx: number, bz: number, hasGate: boolean) => {
+    if (!hasGate) {
+      wb.fence(ax, az, bx, bz, { color });
+      return;
+    }
+    const mx = (ax + bx) / 2;
+    const mz = (az + bz) / 2;
+    const len = Math.hypot(bx - ax, bz - az);
+    const ux = (bx - ax) / len;
+    const uz = (bz - az) / len;
+    wb.fence(ax, az, mx - ux * gap / 2, mz - uz * gap / 2, { color });
+    wb.fence(mx + ux * gap / 2, mz + uz * gap / 2, bx, bz, { color });
+  };
+  side(x0, z0, x1, z0, gate === "n");
+  side(x0, z1, x1, z1, gate === "s");
+  side(x0, z0, x0, z1, gate === "w");
+  side(x1, z0, x1, z1, gate === "e");
+}
+
+function standard(wb: WorldBuilder, parent: THREE.Object3D, lx: number, color: number) {
+  const s = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.7, 0.3), wb.mat(color, 0.5));
+  s.position.set(lx, 0.85, 0);
+  s.castShadow = true;
+  parent.add(s);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), wb.mat(color, 0.4));
+  cap.position.set(lx, 1.75, 0);
+  parent.add(cap);
+  // wing
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.08), wb.mat(0xffffff, 0.5));
+  wing.position.set(lx + Math.sign(lx) * 0.55, 0.65, 0);
+  wing.castShadow = true;
+  parent.add(wing);
+  for (let k = 0; k < 4; k++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.1, 0.1), wb.mat(color, 0.5));
+    slat.position.set(lx + Math.sign(lx) * 0.55, 0.25 + k * 0.28, 0.02);
+    parent.add(slat);
+  }
+}
+
+export function buildJumpFence(
+  wb: WorldBuilder,
+  x: number,
+  z: number,
+  yaw: number,
+  height: number,
+  number: number,
+  colors: [number, number],
+): JumpFence {
+  const g = new THREE.Group();
+  g.position.set(x, heightAt(x, z), z);
+  // fence plane is perpendicular to travel direction: rotate so local Z = travel
+  g.rotation.y = yaw - Math.PI / 2;
+  wb.group.add(g);
+  standard(wb, g, -1.9, colors[0]);
+  standard(wb, g, 1.9, colors[0]);
+  const rails: THREE.Mesh[] = [];
+  const railBaseY: number[] = [];
+  const nRails = height > 1.0 ? 3 : 2;
+  for (let k = 0; k < nRails; k++) {
+    const y = height * ((k + 1) / nRails);
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 3.7, 12), wb.mat(k % 2 ? colors[1] : colors[0], 0.45));
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(0, y, 0);
+    rail.castShadow = true;
+    g.add(rail);
+    rails.push(rail);
+    railBaseY.push(y);
+  }
+  // ground line pole + flower boxes
+  const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.7, 8), wb.mat(colors[1], 0.5));
+  gl.rotation.z = Math.PI / 2;
+  gl.position.set(0, 0.1, 0.45);
+  g.add(gl);
+  for (const sx of [-1, 1]) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 0.35), wb.mat(0xffffff, 0.6));
+    box.position.set(sx * 0.9, 0.15, 0.8);
+    g.add(box);
+    for (let k = 0; k < 4; k++) {
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat([0xff7aa8, 0xffe066, 0xff9a60, 0xffffff][k]!, 0.6));
+      f.position.set(sx * 0.9 - 0.4 + k * 0.27, 0.36, 0.8);
+      g.add(f);
+    }
+  }
+  // number plate + direction flags (red on right, white on left)
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = "#c03050";
+  ctx.font = "bold 90px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(number), 64, 70);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide }));
+  plate.position.set(-2.8, 1.35, 0.06);
+  g.add(plate);
+  for (const [sx, col] of [[2.5, flagRed], [-2.5, flagWhite]] as [number, number][]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.9, 6), wb.mat(0xdddddd, 0.4));
+    pole.position.set(sx, 0.95, 0);
+    g.add(pole);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.24), new THREE.MeshStandardMaterial({ color: col, side: THREE.DoubleSide }));
+    flag.position.set(sx + 0.18, 1.75, 0);
+    g.add(flag);
+  }
+  // guide marker (glowing ring on approach), toggled by the show runtime
+  const marker = new THREE.Mesh(
+    new THREE.RingGeometry(1.1, 1.4, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  const back = 6;
+  marker.position.set(x - Math.cos(yaw) * back, heightAt(x, z) + 0.12, z + Math.sin(yaw) * back);
+  marker.visible = false;
+  wb.group.add(marker);
+  // standards are solid; the rail span itself is not (the horse must jump it)
+  for (const sx of [-1.9, 1.9]) {
+    const ox = Math.cos(yaw - Math.PI / 2) * sx;
+    const oz = -Math.sin(yaw - Math.PI / 2) * sx;
+    wb.collider(x + ox, heightAt(x, z) + 0.85, z + oz, 0.2, 0.85, 0.2);
+  }
+  return { x, z, yaw, height, rails, railBaseY, marker, knocked: false, knockT: 0, knockDir: 1 };
+}
+
+export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz: number, scale = 1): JumpCourse {
+  railArena(wb, cx, cz, 46 * scale, 34 * scale, "n");
+  const s = scale;
+  // Figure-eight style course; yaw = direction of travel (facing = cos, -sin)
+  const plan: [number, number, number, number][] = [
+    [-12, -6, 0, 0.8],
+    [6, -10, 0.3, 0.9],
+    [16, 2, -Math.PI / 2, 1.0],
+    [4, 10, Math.PI, 1.0],
+    [-12, 8, Math.PI, 1.1],
+    [-4, -1, 0.6, 1.2],
+  ];
+  const fences = plan.map(([fx, fz, yaw, h], i) =>
+    buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
+  );
+  return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
+}
+
+export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number, cz: number): DressageCourse {
+  const halfX = 20;
+  const halfZ = 10;
+  arenaFooting(wb, cx, cz, halfX * 2 + 6, halfZ * 2 + 6);
+  // low white boards (dressage arena border) with entry gap at A (west end)
+  const board = wb.mat(0xffffff, 0.5);
+  const segs: [number, number, number, number][] = [
+    [cx - halfX, cz - halfZ, cx + halfX, cz - halfZ],
+    [cx - halfX, cz + halfZ, cx + halfX, cz + halfZ],
+    [cx + halfX, cz - halfZ, cx + halfX, cz + halfZ],
+    [cx - halfX, cz - halfZ, cx - halfX, cz - 1.5],
+    [cx - halfX, cz + 1.5, cx - halfX, cz + halfZ],
+  ];
+  for (const [ax, az, bx, bz] of segs) {
+    const len = Math.hypot(bx - ax, bz - az);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.35, 0.08), board);
+    m.position.set((ax + bx) / 2, heightAt((ax + bx) / 2, (az + bz) / 2) + 0.22, (az + bz) / 2);
+    m.rotation.y = -Math.atan2(bz - az, bx - ax);
+    m.castShadow = true;
+    wb.group.add(m);
+  }
+  // spectator rail further out
+  railArena(wb, cx, cz, halfX * 2 + 10, halfZ * 2 + 10, "w", 0xf0d8e0);
+  const letters: Record<string, { x: number; z: number }> = {
+    A: { x: cx - halfX - 0.8, z: cz },
+    C: { x: cx + halfX + 0.8, z: cz },
+    K: { x: cx - halfX + 6, z: cz + halfZ + 0.8 },
+    F: { x: cx - halfX + 6, z: cz - halfZ - 0.8 },
+    E: { x: cx, z: cz + halfZ + 0.8 },
+    B: { x: cx, z: cz - halfZ - 0.8 },
+    H: { x: cx + halfX - 6, z: cz + halfZ + 0.8 },
+    M: { x: cx + halfX - 6, z: cz - halfZ - 0.8 },
+    X: { x: cx, z: cz },
+  };
+  for (const [ch, p] of Object.entries(letters)) {
+    if (ch === "X") {
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), wb.mat(0xffffff, 0.6));
+      dot.rotation.x = -Math.PI / 2;
+      dot.position.set(p.x, heightAt(p.x, p.z) + 0.08, p.z);
+      wb.group.add(dot);
+      continue;
+    }
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = "#3a2a3a";
+    ctx.font = "bold 92px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ch, 64, 70);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.6), [
+      wb.mat(0xffffff), wb.mat(0xffffff), wb.mat(0xffffff), wb.mat(0xffffff),
+      new THREE.MeshStandardMaterial({ map: tex }), new THREE.MeshStandardMaterial({ map: tex }),
+    ]);
+    sign.position.set(p.x, heightAt(p.x, p.z) + 0.45, p.z);
+    sign.lookAt(cx, sign.position.y, cz);
+    sign.castShadow = true;
+    wb.group.add(sign);
+    const flowers = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), wb.mat(0xff9ac0, 0.7));
+    flowers.scale.y = 0.5;
+    flowers.position.set(p.x, heightAt(p.x, p.z) + 0.15, p.z + (p.z > cz ? 0.6 : -0.6));
+    wb.group.add(flowers);
+  }
+  // judge's box at C
+  {
+    const jb = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 2.4), wb.mat(0xffffff, 0.6));
+    body.position.y = 1.1;
+    jb.add(body);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), wb.mat(0x6a8a5a, 0.6));
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = 2.7;
+    jb.add(roof);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), wb.mat(0x2a3a4a, 0.2));
+    win.position.set(-1.21, 1.4, 0);
+    win.rotation.y = -Math.PI / 2;
+    jb.add(win);
+    const px = cx + halfX + 7;
+    jb.position.set(px, heightAt(px, cz), cz);
+    jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    wb.group.add(jb);
+    wb.collider(px, heightAt(px, cz) + 1.1, cz, 1.2, 1.1, 1.2);
+  }
+  return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
+}
+
+export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, cz: number): BarrelCourse {
+  railArena(wb, cx, cz, 36, 34, "s");
+  const barrels: BarrelCourse["barrels"] = [];
+  const spots: [number, number, 1 | -1][] = [
+    [-8, -2, 1],
+    [8, -2, -1],
+    [0, -12, -1],
+  ];
+  for (const [bx, bz, dir] of spots) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.95, 20), wb.mat(0x3a7ac8, 0.4, { metalness: 0.3 }));
+    body.position.y = 0.48;
+    g.add(body);
+    for (const y of [0.15, 0.48, 0.82]) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.025, 6, 22), wb.mat(0xffffff, 0.4));
+      band.rotation.x = Math.PI / 2;
+      band.position.y = y;
+      g.add(band);
+    }
+    const x = cx + bx;
+    const z = cz + bz;
+    g.position.set(x, heightAt(x, z), z);
+    g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    wb.group.add(g);
+    barrels.push({ x, z, mesh: g, dir });
+  }
+  // timer line (electric eye posts)
+  const lineA = { x: cx - 3, z: cz + 11 };
+  const lineB = { x: cx + 3, z: cz + 11 };
+  for (const p of [lineA, lineB]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 8), wb.mat(0xffe066, 0.4));
+    post.position.set(p.x, heightAt(p.x, p.z) + 0.7, p.z);
+    wb.group.add(post);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff3040, emissive: 0xff2030 }));
+    eye.position.set(p.x, heightAt(p.x, p.z) + 1.4, p.z);
+    wb.group.add(eye);
+  }
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.18), wb.mat(0xffffff, 0.6));
+  line.rotation.x = -Math.PI / 2;
+  line.position.set(cx, heightAt(cx, cz + 11) + 0.09, cz + 11);
+  wb.group.add(line);
+  return { kind: "barrel", venue, start: { x: cx, z: cz + 15, yaw: Math.PI / 2 }, lineA, lineB, barrels };
+}
+
+export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: number, rx: number, rz: number): RaceCourse {
+  const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 40, 2) });
+  // track ribbon: ring between inner and outer ellipse
+  const segs = 160;
+  const width = 10;
+  const verts: number[] = [];
+  const uvs: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    for (const k of [-1, 1]) {
+      const r = k * (width / 2);
+      const nx = Math.cos(a) / rx;
+      const nz = Math.sin(a) / rz;
+      const nl = Math.hypot(nx, nz);
+      const x = cx + Math.cos(a) * rx + (nx / nl) * r;
+      const z = cz + Math.sin(a) * rz + (nz / nl) * r;
+      verts.push(x, heightAt(x, z) + 0.06, z);
+      uvs.push(i / 4, k > 0 ? 1 : 0);
+    }
+    if (i < segs) {
+      const b = i * 2;
+      idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const track = new THREE.Mesh(geo, dirt);
+  track.receiveShadow = true;
+  wb.group.add(track);
+  wb.surface("dirt", 9, (x, z) => {
+    const e = Math.hypot((x - cx) / rx, (z - cz) / rz);
+    return Math.abs(e - 1) * Math.min(rx, rz) < width / 2;
+  });
+  // inner & outer rails (white)
+  for (const k of [-1, 1]) {
+    const r = k * (width / 2 + 0.4);
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const nx = Math.cos(a) / rx;
+      const nz = Math.sin(a) / rz;
+      const nl = Math.hypot(nx, nz);
+      pts.push([cx + Math.cos(a) * rx + (nx / nl) * r, cz + Math.sin(a) * rz + (nz / nl) * r]);
+    }
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i]!;
+      const [bx, bz] = pts[i + 1]!;
+      // gap in outer rail at the entry (toward the ranch / lower-z approach)
+      const n = pts.length - 1;
+      if (k > 0 && i >= Math.floor(n * 0.70) && i <= Math.floor(n * 0.78)) continue;
+      wb.fence(ax, az, bx, bz, { spacing: 3.4 });
+    }
+  }
+  // start gate (finish post) at angle 0 (east)
+  const sx = cx + rx;
+  const sz = cz;
+  const gate = new THREE.Group();
+  for (const k of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.8, 0.28), wb.mat(0xffffff, 0.5));
+    post.position.set(k * (width / 2 + 0.7), 1.9, 0);
+    gate.add(post);
+  }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(width + 1.8, 0.7, 0.28), wb.mat(0x6a8a5a, 0.5));
+  beam.position.y = 3.8;
+  gate.add(beam);
+  gate.position.set(sx, heightAt(sx, sz), sz);
+  wb.group.add(gate);
+  // grandstand inside the oval (scaled up with the bigger track)
+  {
+    const gs = new THREE.Group();
+    for (let k = 0; k < 5; k++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 1.35), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.6));
+      step.position.set(0, 0.25 + k * 0.5, -k * 1.3);
+      gs.add(step);
+    }
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(30, 0.18, 8), wb.mat(0x6aa9ad, 0.6));
+    canopy.position.set(0, 4.6, -2.2);
+    gs.add(canopy);
+    gs.position.set(cx, heightAt(cx, cz - 6), cz - 6);
+    gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    wb.group.add(gs);
+    wb.collider(cx, 1.4, cz - 8, 14, 1.4, 3.5);
+  }
+  return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
+}
