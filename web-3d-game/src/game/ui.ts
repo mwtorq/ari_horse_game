@@ -283,6 +283,10 @@ export class UI {
       ["↑", "up"],
       ["↓", "down"],
       ["Jump", "jump"],
+      ["1 Collect", "dress1"],
+      ["2 Passage", "dress2"],
+      ["3 Piaffe", "dress3"],
+      ["4 Pirouette", "dress4"],
       ["Dismount", "dismount"],
       ["Menu", "pause"],
     ] as [string, string][])

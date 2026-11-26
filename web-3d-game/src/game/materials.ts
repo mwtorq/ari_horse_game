@@ -95,8 +95,8 @@ const rgba = (r: number, g: number, b: number, a: number) => `rgba(${r | 0},${g 
 export const Textures = {
   grass: canvasTex((ctx, s) => {
     const k = s / 256;
-    // Sage-olive meadow (ranch neutral) — not toy neon green
-    ctx.fillStyle = "#6a9458";
+    // OBVIOUS meadow shift: warm golden-sage ranch grass (not neon Minecraft green)
+    ctx.fillStyle = "#9aaa58";
     ctx.fillRect(0, 0, s, s);
     // broad value drifts, then mid washes, then fine soft variation
     for (let i = 0; i < 26; i++)

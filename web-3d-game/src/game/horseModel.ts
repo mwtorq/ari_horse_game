@@ -747,19 +747,19 @@ export class HorseModel {
       this.coatMat,
       this.head,
     );
-    // Barbie toy-horse eyes: white sclera, oversized amber iris, long lashes — readable at a glance
-    const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf7f2ea, roughness: 0.22, metalness: 0.02 });
-    const irisMat = new THREE.MeshStandardMaterial({ color: 0x8a4a1c, roughness: 0.2, metalness: 0.08 });
-    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050303, roughness: 0.1 });
+    // OBVIOUS Barbie cue: huge sky-blue doll eyes (not tiny brown dots)
+    const scleraMat = new THREE.MeshStandardMaterial({ color: 0xfffef8, roughness: 0.18, metalness: 0.02 });
+    const irisMat = new THREE.MeshStandardMaterial({ color: 0x3a8ad8, roughness: 0.16, metalness: 0.1 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050303, roughness: 0.08 });
     const glint = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const lashMat = new THREE.MeshStandardMaterial({ color: 0x120c0a, roughness: 0.45 });
+    const lashMat = new THREE.MeshStandardMaterial({ color: 0x120c0a, roughness: 0.4 });
     this.lids = [];
     for (const s of [-1, 1]) {
       const eye = new THREE.Group();
-      eye.position.copy(this.headDrape(0.15, s * 1.05, -0.006));
-      eye.scale.set(1.72, 1.42, 1.05);
+      eye.position.copy(this.headDrape(0.14, s * 1.0, -0.002));
+      eye.scale.set(2.15, 1.85, 1.15);
       this.head.add(eye);
-      const R = 0.048;
+      const R = 0.055;
       mesh(new THREE.SphereGeometry(R, 32, 24), scleraMat, eye);
       const iris = mesh(new THREE.SphereGeometry(R * 1.01, 28, 14, 0, Math.PI * 2, 0, 0.92).rotateX(s * (Math.PI / 2)), irisMat, eye);
       iris.scale.set(0.92, 0.92, 1);
@@ -790,8 +790,17 @@ export class HorseModel {
       mesh(new THREE.SphereGeometry(R * 1.12, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), this.coatPlain, lo);
       this.lids.push({ up, lo, s });
     }
-    // Slightly larger doll head so features read from horseback distance
-    this.head.scale.setScalar(1.12);
+    // Larger doll head + bold white star blaze (reads across the paddock)
+    this.head.scale.setScalar(1.22);
+    {
+      const blaze = new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.55 });
+      const star = mesh(new THREE.SphereGeometry(0.055, 18, 14), blaze, this.head);
+      star.scale.set(0.55, 1.35, 0.35);
+      star.position.copy(this.headDrape(0.22, 0, 0.012));
+      const strip = mesh(new THREE.SphereGeometry(0.04, 14, 12), blaze, this.head);
+      strip.scale.set(0.35, 0.55, 1.8);
+      strip.position.copy(this.headDrape(0.38, 0, 0.008));
+    }
     // ears: lofted leaf cups with inner lining, tips curl forward
     const earMat = new THREE.MeshStandardMaterial({ color: 0x2c201b, roughness: 0.85 });
     this.ears = [];

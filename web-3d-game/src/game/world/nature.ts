@@ -27,12 +27,12 @@ function lerpColor(stops: [number, number][], h: number, out: THREE.Color) {
   return out.set(stops[stops.length - 1]![1]);
 }
 
-/** Natural Emerald Valley daylight: clear blue sky + warm cream horizons (no pink wash) */
+/** Ranch-sky: dusty teal dome + cream horizons (reads different from prior blue day) */
 const TOP: [number, number][] = [
-  [0, 0x12183a], [5, 0x24305a], [6.5, 0x8aa8d8], [8, 0x7ec0f0], [12, 0x6eb4ec], [16, 0x7ec0f0], [18.5, 0x8a90c0], [20, 0x242850], [24, 0x12183a],
+  [0, 0x12183a], [5, 0x24305a], [6.5, 0x7ab0c0], [8, 0x6eb8c8], [12, 0x5aa8b8], [16, 0x6eb8c8], [18.5, 0x8a90c0], [20, 0x242850], [24, 0x12183a],
 ];
 const HORIZON: [number, number][] = [
-  [0, 0x1c2040], [5, 0x3a4068], [6.3, 0xffc8a0], [7.5, 0xffe8d0], [12, 0xf4f0e4], [16.5, 0xffe8d4], [18.6, 0xffb088], [19.6, 0x5a5878], [21, 0x222848], [24, 0x1c2040],
+  [0, 0x1c2040], [5, 0x3a4068], [6.3, 0xffd0a8], [7.5, 0xffecd8], [12, 0xf0e6d0], [16.5, 0xffe0c4], [18.6, 0xffb088], [19.6, 0x5a5878], [21, 0x222848], [24, 0x1c2040],
 ];
 
 export let currentSeason: "spring" | "summer" | "fall" | "winter" = "spring";
@@ -111,8 +111,8 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     }
   });
 
-  // Soft cool sky + meadow ground — Horse Tales natural daylight, not pink closet wash
-  const hemi = new THREE.HemisphereLight(0xe8f2ff, 0x90c878, 1.1);
+  // Warm ranch daylight — cream sky bounce + golden meadow ground
+  const hemi = new THREE.HemisphereLight(0xfff0e0, 0xa8b060, 1.2);
   scene.add(hemi);
   const ambient = new THREE.AmbientLight(0xfff6ea, 0.42);
   scene.add(ambient);
@@ -356,7 +356,8 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
     posA.setX(i, posA.getX(i) * Math.max(0.1, 1 - Math.pow(t, 1.8) * 0.9));
   }
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x6ec860,
+    // Golden-sage blades — obvious vs prior neon Minecraft green
+    color: 0xb8c060,
     roughness: 0.8,
     side: THREE.DoubleSide,
     transparent: true,
@@ -409,7 +410,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
     dummy.scale.set(s, s * (0.85 + Math.random() * 0.55), s);
     dummy.updateMatrix();
     mesh.setMatrixAt(n, dummy.matrix);
-    color.setHSL(0.27 + Math.random() * 0.06, 0.5 + Math.random() * 0.14, 0.36 + Math.random() * 0.16);
+    color.setHSL(0.16 + Math.random() * 0.06, 0.42 + Math.random() * 0.12, 0.42 + Math.random() * 0.14);
     mesh.setColorAt(n, color);
     n++;
   }
@@ -432,7 +433,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
     dummy.scale.set(s * 0.92, s * (0.78 + Math.random() * 0.48), s * 0.92);
     dummy.updateMatrix();
     cross.setMatrixAt(cn, dummy.matrix);
-    color.setHSL(0.28 + Math.random() * 0.05, 0.46 + Math.random() * 0.1, 0.34 + Math.random() * 0.15);
+    color.setHSL(0.17 + Math.random() * 0.05, 0.4 + Math.random() * 0.1, 0.4 + Math.random() * 0.12);
     cross.setColorAt(cn, color);
     cn++;
   }
@@ -661,10 +662,10 @@ export function buildTrees(
           crowns.setMatrixAt(ci, d.matrix);
           // higher lumps catch more sun: lighter on top, deeper green low
           const lift = (oy! - 2.4) * 0.05;
-          // Sage–olive ranch canopy (less neon toy green)
-          const hue = (currentSeason === "fall" ? 0.06 + Math.random() * 0.09 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.24 + Math.random() * 0.04 : 0.26 + Math.random() * 0.05) + hueJit;
-          const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.7 : 0.48;
-          const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.45 : 0.38 + Math.random() * 0.1) + lift;
+          // Dusty olive–gold canopy (clearly not neon Minecraft green)
+          const hue = (currentSeason === "fall" ? 0.08 + Math.random() * 0.08 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.18 + Math.random() * 0.05 : 0.2 + Math.random() * 0.05) + hueJit;
+          const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.72 : 0.42;
+          const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.48 : 0.44 + Math.random() * 0.1) + lift;
           crowns.setColorAt(ci++, c.setHSL(hue, sat, lit));
         }
       }

@@ -1232,29 +1232,40 @@ export class Game {
     const a = this.nearestHorse(3.2);
     if (!a || a.rec.wild) return this.ui.toast("Stand next to your horse to give water (R).", "warn");
     const yt = this.world.barn.yardTrough;
-    const nearYard = Math.hypot(this.pos.x - yt.x, this.pos.z - yt.z) < 4;
-    const stallIdx = a.state === "stall" ? a.rec.stallIndex : null;
-    const stall = stallIdx !== null ? this.world.barn.stalls[stallIdx] : null;
-    const nearStallTrough = !!(stall && Math.hypot(this.pos.x - stall.trough.x, this.pos.z - stall.trough.z) < 3.2);
+    // Nearest stall trough by horse position (works when led/tied, not only state==="stall")
+    let bestStall: (typeof this.world.barn.stalls)[number] | null = null;
+    let bestD = 4.2;
+    for (const s of this.world.barn.stalls) {
+      const d = Math.hypot(a.pos.x - s.trough.x, a.pos.z - s.trough.z);
+      if (d < bestD) {
+        bestD = d;
+        bestStall = s;
+      }
+    }
+    const nearYard = Math.hypot(a.pos.x - yt.x, a.pos.z - yt.z) < 4.5 || Math.hypot(this.pos.x - yt.x, this.pos.z - yt.z) < 4;
     if (invQty(this.p, "spring_water") > 0) {
       takeItem(this.p, "spring_water");
       waterHorse(a.rec, 60, true);
     } else if (invQty(this.p, "water_bucket") > 0) {
       takeItem(this.p, "water_bucket");
       waterHorse(a.rec, 45);
-    } else if (nearStallTrough && stall) {
-      if (stall.getWater() < 0.1) return this.ui.toast("Stall trough is empty — fill it with the hose.", "warn");
-      const sip = Math.min(0.35, stall.getWater());
-      stall.setWater(stall.getWater() - sip);
-      waterHorse(a.rec, sip * 90);
-    } else if (nearYard) {
-      if (yt.getWater() < 0.1) return this.ui.toast("Yard trough is empty — fill it with a water bucket (E).", "warn");
+    } else if (bestStall && bestStall.getWater() >= 0.1) {
+      const sip = Math.min(0.35, bestStall.getWater());
+      bestStall.setWater(bestStall.getWater() - sip);
+      waterHorse(a.rec, Math.max(25, sip * 90));
+    } else if (nearYard && yt.getWater() >= 0.1) {
       const sip = Math.min(0.3, yt.getWater());
       yt.setWater(yt.getWater() - sip);
-      waterHorse(a.rec, sip * 90);
-    } else return this.ui.toast("Fill a bucket at the well (E), or water at a trough.", "warn");
+      waterHorse(a.rec, Math.max(25, sip * 90));
+    } else if (bestStall) {
+      return this.ui.toast("Stall trough is empty — take the hose (aisle reel) and press E at the trough.", "warn");
+    } else if (nearYard) {
+      return this.ui.toast("Yard trough is empty — fill a bucket at the well (E), then E at the trough.", "warn");
+    } else {
+      return this.ui.toast("Bring your horse to a trough, or fill a bucket at the well and press R.", "warn");
+    }
     this.audio.pour();
-    this.ui.toast(`${a.rec.name} drinks happily.`, "good");
+    this.ui.toast(`${a.rec.name} drinks happily (${Math.round(a.rec.needs.thirst)}% thirst).`, "good");
     this.msgs(bump(this.p, "water"));
     this.requestSave();
   }
@@ -1504,26 +1515,34 @@ export class Game {
         return this.ui.toast("Scooped 2 grain. Press F next to your horse.", "good");
       case "trough": {
         const yt = this.world.barn.yardTrough;
+        if (this.hose.held) {
+          yt.setWater(1);
+          this.sprayAt(yt.x, 0.5, yt.z, 1.6);
+          this.audio.pour();
+          this.requestSave();
+          return this.ui.toast("Hose fills the yard trough.", "good");
+        }
         if (invQty(p, "water_bucket") > 0 || invQty(p, "spring_water") > 0) {
           const spring = invQty(p, "spring_water") > 0;
           takeItem(p, spring ? "spring_water" : "water_bucket");
           yt.setWater(1);
           this.audio.pour();
           this.sprayAt(yt.x, 0.5, yt.z, 1.4);
+          this.requestSave();
           return this.ui.toast("You pour into the yard trough — it's full.", "good");
         }
-        const a = this.activeActor();
-        if (a && a.pos.distanceTo(new THREE.Vector3(yt.x, a.pos.y, yt.z)) < 5) {
+        const a = this.nearestHorse(5.5) ?? this.activeActor();
+        if (a && !a.rec.wild && Math.hypot(a.pos.x - yt.x, a.pos.z - yt.z) < 5.5) {
           if (yt.getWater() < 0.1) return this.ui.toast("Trough is empty — fill it with a water bucket from the well.", "warn");
           const sip = Math.min(0.35, yt.getWater());
           yt.setWater(yt.getWater() - sip);
-          waterHorse(a.rec, sip * 90);
+          waterHorse(a.rec, Math.max(25, sip * 90));
           this.audio.pour();
           this.msgs(bump(p, "water"));
           this.requestSave();
           return this.ui.toast(`${a.rec.name} drinks from the trough.`, "good");
         }
-        return this.ui.toast("Bring a water bucket to fill it, or lead your horse here to drink.");
+        return this.ui.toast("Bring a water bucket (or the hose) to fill it, or lead your horse here to drink.");
       }
       case "stall_door":
         return this.toggleStallDoor(Number(it.data?.index ?? 0), it);
@@ -1830,7 +1849,16 @@ export class Game {
     if (this.show) return this.ui.setActions([]);
     if (this.mode === "ride") {
       this.ui.setTouchRiding(true);
-      return this.ui.setActions([{ id: "dismount", label: "Dismount (D)" }]);
+      // Free-play dressage: all four moves available outside the show
+      const a = this.activeActor();
+      const mv = a?.move ?? "none";
+      return this.ui.setActions([
+        { id: "dress1", label: "1 Collect", on: mv === "collected" },
+        { id: "dress2", label: "2 Passage", on: mv === "passage" },
+        { id: "dress3", label: "3 Piaffe", on: mv === "piaffe" },
+        { id: "dress4", label: "4 Pirouette", on: mv === "pirouette" },
+        { id: "dismount", label: "Dismount (D)" },
+      ]);
     }
     this.ui.setTouchRiding(false);
     list.push({ id: "run", label: this.runOn ? "Walk" : "Run", on: this.runOn }, { id: "jump", label: "Jump" }, { id: "interact", label: "E", on: !!this.eTarget() });
@@ -1843,7 +1871,7 @@ export class Game {
       if (h.rec.bonded >= WILD_MOUNT) list.push({ id: "mount", label: "Mount (M)" });
     } else if (h && h.rec.owned) {
       if (h.state !== "stall" && h.state !== "pasture") list.push({ id: "mount", label: "Mount (M)" });
-      list.push({ id: "brush", label: "Brush (B)" });
+      list.push({ id: "brush", label: "Brush (B)" }, { id: "water", label: "Water (R)" });
       list.push(h.state === "led" ? { id: "lead", label: "Stop leading", on: true } : { id: "lead", label: "Lead (L)" });
       const inStall = h.state === "stall" && h.rec.stallIndex !== null && this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z);
       if (this.carryingFood() && (inStall || cur?.kind === "feeder" || h.state !== "stall")) list.push({ id: "feed", label: "Feed (F)" });
@@ -1895,6 +1923,15 @@ export class Game {
         else this.feedNearest();
         break;
       }
+      case "water":
+        this.waterNearest();
+        break;
+      case "dress1":
+      case "dress2":
+      case "dress3":
+      case "dress4":
+        this.handleActions([id]);
+        break;
     }
     this.syncActions();
   }
@@ -2106,7 +2143,7 @@ export class Game {
     else if (here.distanceTo(c[c.length - 1]!) > 0.9) c.push(here.clone());
     let len = here.distanceTo(c[c.length - 1]!);
     for (let i = 1; i < c.length; i++) len += c[i]!.distanceTo(c[i - 1]!);
-    if (len > 46) return this.dropHose("The hose won't stretch any farther — it reeled back in.");
+    if (len > 90) return this.dropHose("The hose won't stretch any farther — it reeled back in.");
     const r = this.world.barn.hoseReel;
     const hand = new THREE.Vector3();
     this.avatar.handR.getWorldPosition(hand);

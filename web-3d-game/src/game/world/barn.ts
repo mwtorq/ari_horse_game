@@ -192,16 +192,19 @@ function openTrough(
   g.add(water);
   parent.add(g);
   let waterLvl = 0;
+  /** Logical fill used by gameplay (drinks / hose). Visual mesh chases this. */
   let waterWant = 0;
   return {
     group: g,
     setWater: (level: number) => {
       waterWant = Math.max(0, Math.min(1, level));
     },
-    getWater: () => waterLvl,
+    // Must return the logical level — returning the animating mesh level made
+    // freshly filled troughs read as empty and drinks drain while still filling.
+    getWater: () => waterWant,
     tick: (_t: number, dt: number) => {
       if (waterLvl === waterWant) return;
-      waterLvl += Math.sign(waterWant - waterLvl) * Math.min(Math.abs(waterWant - waterLvl), dt * 0.55);
+      waterLvl += Math.sign(waterWant - waterLvl) * Math.min(Math.abs(waterWant - waterLvl), dt * 1.4);
       water.visible = waterLvl > 0.02;
       const fill = Math.max(0.04, waterLvl * (h - 0.08));
       water.scale.y = fill / 0.04;
@@ -683,7 +686,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     wb.interact({ id: `stall_${idx}`, kind: "stall", x: plateSpot.x, z: plateSpot.z, y: 1.2, r: 1.1, label: `Stall ${idx + 1}`, data: { index: idx } });
     wb.interact({ id: `stall_door_${idx}`, kind: "stall_door", x: doorSpot.x, z: doorSpot.z, y: 1.2, r: 1.6, label: "Open stall door", data: { index: idx } });
     wb.interact({ id: `feeder_${idx}`, kind: "feeder", x: fs.x, z: fs.z, y: 1.0, r: 1.1, label: "Put food in the feeder", data: { index: idx } });
-    wb.interact({ id: `stall_trough_${idx}`, kind: "stall_trough", x: ts.x, z: ts.z, y: 0.5, r: 1.1, label: "Fill / drink at trough", data: { index: idx } });
+    wb.interact({ id: `stall_trough_${idx}`, kind: "stall_trough", x: ts.x, z: ts.z, y: 0.5, r: 2.2, label: "Fill / drink at trough", data: { index: idx } });
   });
   wb.surface("straw", 6, (x, z) => {
     const lx = x - frame.x;

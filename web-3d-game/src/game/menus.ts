@@ -1123,7 +1123,8 @@ export class Menus {
 Wild: E pet · F feed · M mount (40% trust) · barn Adopt sign (70% trust → stall)
 Horse: M mount · D dismount (halted) · L lead · F feed · R water · B brush
 Riding: ↑ / ↓ (W / S) change gait · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
-        Shift sprint (gallop) · T fast turn (barrel / flat race) · 1–4 dressage moves
+        Shift sprint (gallop) · T fast turn (barrel / flat race)
+        Free ride dressage: 1 collected · 2 passage · 3 piaffe · 4 pirouette (toggle; HUD buttons too)
 Menus: J quests · I bag · N map · V camera · Esc pause`,
         body,
       );

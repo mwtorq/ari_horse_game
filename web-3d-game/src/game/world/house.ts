@@ -38,7 +38,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   });
   const sidingInside = new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.88, envMapIntensity: 0.25 });
   const trim = wb.mat(0xfffaf4, 0.48);
-  const shutter = wb.mat(0x5c7354, 0.55); // sage ranch shutters (not teal/pink)
+  const shutter = wb.mat(0x6a4a32, 0.55); // weathered barn-wood shutters (obvious vs teal/sage)
   const stone = new THREE.MeshStandardMaterial({
     color: 0xb4aea4,
     roughness: 0.92,
@@ -52,8 +52,8 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     envMapIntensity: 0.4,
   });
   const roofMat = new THREE.MeshStandardMaterial({
-    // Soft slate sage roof (ranch, not mauve)
-    color: 0x6a7a72,
+    // Terracotta ranch roof — reads immediately vs prior sage/slate
+    color: 0xb05a3a,
     roughness: 0.8,
     map: cloneTex(Textures.shingles, 4, 3),
     side: THREE.DoubleSide,
