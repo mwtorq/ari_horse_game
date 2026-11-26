@@ -65,7 +65,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "horse_trailer", name: "Horse Trailer", price: 650, shop: "equipment", kind: "upgrade", desc: "Haul to the far show grounds (Highland & Riverside).", effect: "upgrade_trailer", level: 7 },
   { id: "pickaxe", name: "Pickaxe", price: 60, shop: "equipment", kind: "tool", desc: "Needed to mine gems and chip crystals." },
   { id: "axe", name: "Hatchet", price: 40, shop: "equipment", kind: "tool", desc: "Gather twice the firewood." },
-  { id: "lawn_mower", name: "Push Mower", price: 55, shop: "equipment", kind: "tool", desc: "Cut tall ranch grass (E while on foot). Yields Cut Grass for hay. Grass grows back overnight." },
+  { id: "lawn_mower", name: "Push Mower", price: 10, shop: "equipment", kind: "tool", desc: "Cut tall ranch grass (E while on foot). Yields Cut Grass for hay. Grass grows back overnight." },
 
   // ---------- Frank — plants ----------
   { id: "seed_clover", name: "Clover Seeds", price: 8, shop: "plant", kind: "seed", desc: "Fast crop (2 game hrs). Sells for 18.", sell: 18 },
