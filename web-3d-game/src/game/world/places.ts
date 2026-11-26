@@ -1,6 +1,7 @@
 import * as THREE from "three";
+import { HorseModel } from "../horseModel.ts";
 import { Textures, cloneTex } from "../materials.ts";
-import { DEFAULT_FARM_NAME } from "../systems/appearance.ts";
+import { DEFAULT_FARM_NAME, MARKET_COATS } from "../systems/appearance.ts";
 import type { ShopId } from "../systems/types.ts";
 import { focus, localToWorld, mergeStatic, type WorldBuilder } from "./builders.ts";
 import { L, RANCH_GAPS, WATER_LEVEL } from "./layout.ts";
@@ -1044,11 +1045,41 @@ function horseMarketBarn(
   }
   put(doorW + 0.4, 0.9, 0.35, wood, 0, H - 0.45, F - 0.18);
   collide(doorW + 0.4, 0.9, 0.35, 0, H - 0.45, F - 0.18);
-  // Sliding barn doors (visual)
-  for (const s of [-1, 1]) {
-    put(doorW / 2 - 0.1, 3.4, 0.12, timber, s * (doorW / 4 + 0.05), 1.7, F + 0.05);
-    for (let r = 0; r < 3; r++) put(doorW / 2 - 0.2, 0.08, 0.04, trim, s * (doorW / 4 + 0.05), 0.7 + r * 1.0, F + 0.12, false);
+  // Automatic sliding barn doors — open when you walk up
+  const keep = new Set<THREE.Object3D>();
+  const doorLeaves: THREE.Group[] = [];
+  const leafW = doorW / 2 - 0.12;
+  for (const s of [-1, 1] as const) {
+    const leaf = new THREE.Group();
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(leafW, 3.4, 0.12), timber);
+    panel.position.y = 1.7;
+    panel.castShadow = true;
+    leaf.add(panel);
+    for (let r = 0; r < 3; r++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.1, 0.08, 0.04), trim);
+      bar.position.set(0, 0.7 + r * 1.0, 0.08);
+      leaf.add(bar);
+    }
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.08), trim);
+    handle.position.set(-s * (leafW * 0.35), 1.35, 0.1);
+    leaf.add(handle);
+    leaf.position.set(s * (doorW / 4 + 0.04), 0, F + 0.06);
+    g.add(leaf);
+    keep.add(leaf);
+    doorLeaves.push(leaf);
   }
+  const doorWorld = localToWorld(0, F, frame);
+  let doorOpen = 0;
+  wb.updaters.push((_t, dt) => {
+    const near = Math.hypot(focus.x - doorWorld.x, focus.z - doorWorld.z) < 4.4;
+    doorOpen += ((near ? 1 : 0) - doorOpen) * Math.min(1, dt * 4.5);
+    doorLeaves.forEach((leaf, k) => {
+      const s = k ? 1 : -1;
+      const closed = s * (doorW / 4 + 0.04);
+      const open = s * (doorW / 2 + leafW * 0.55);
+      leaf.position.x = closed + (open - closed) * doorOpen;
+    });
+  });
   // Floor + loft beams
   put(W - 0.5, 0.08, D - 0.5, dirt, 0, 0.04, 0, false);
   for (let i = -2; i <= 2; i++) put(0.18, 0.18, D - 0.8, timber, i * 3.2, H - 0.35, 0, false);
@@ -1065,10 +1096,12 @@ function horseMarketBarn(
   put(1.2, 1.4, 1.2, wood, 0, H + 2.4, 0);
   put(1.5, 0.12, 1.5, trim, 0, H + 3.15, 0);
 
-  // Four show stalls along the back — rails, bedding, feed tubs (no merchandise boxes)
+  // Four show stalls along the back — rails, bedding, feed tubs, and horses for sale
   const stallW = 3.6;
   const stallD = 3.8;
   const stallZ = -F + stallD / 2 + 0.5;
+  const stallHorses: HorseModel[] = [];
+  const stallBreeds = ["morgan", "arabian", "quarter", "thoroughbred"] as const;
   for (let i = 0; i < 4; i++) {
     const sx = -6.3 + i * stallW;
     // partition posts + rails
@@ -1090,7 +1123,32 @@ function horseMarketBarn(
     tub.castShadow = true;
     g.add(tub);
     put(0.55, 0.28, 0.4, straw, sx + 0.85, 0.22, stallZ - 1.0);
+    // Display horse facing the aisle
+    const coat = MARKET_COATS[i % MARKET_COATS.length]!;
+    const hm = new HorseModel(coat, stallBreeds[i]!, null);
+    hm.setStyle(i % 2 === 0 ? "natural" : "braided", i === 3 ? "ribbon" : "natural");
+    hm.root.position.set(sx, 0, stallZ - 0.15);
+    hm.root.rotation.y = -Math.PI / 2; // model faces +X → aim toward aisle (+Z)
+    hm.root.scale.setScalar(0.96);
+    g.add(hm.root);
+    keep.add(hm.root);
+    stallHorses.push(hm);
   }
+  wb.updaters.push((_t, dt) => {
+    for (let i = 0; i < stallHorses.length; i++) {
+      const graze = ((_t * 0.35 + i * 1.7) % 8) < 2.4;
+      stallHorses[i]!.update(dt, {
+        gait: "halt",
+        lead: "left",
+        speed: 0,
+        turn: Math.sin(_t * 0.4 + i) * 0.08,
+        jumpT: -1,
+        swim: false,
+        graze,
+        move: "none",
+      });
+    }
+  });
   // Center aisle hay stack + tack trunk (not boxes for sale)
   for (let k = 0; k < 3; k++) {
     put(0.9, 0.55, 0.55, straw, -1.2 + (k % 2) * 0.95, 0.3 + Math.floor(k / 2) * 0.55, 1.2);
@@ -1153,7 +1211,7 @@ function horseMarketBarn(
     return Math.abs(lx) < W / 2 && Math.abs(lz) < F;
   });
 
-  mergeStatic(g, new Set());
+  mergeStatic(g, keep);
   const npc = localToWorld(0, CZ - 1.0, frame);
   const browse = localToWorld(0, 1.0, frame);
   return { npc, browse, inside: { x, z, yaw, hw: W / 2 - 0.4, hd: F - 0.2 } };
