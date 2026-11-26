@@ -23,6 +23,8 @@ export type PlacesInfo = {
   /** world-space parent for crop meshes */
   cropRoot: THREE.Group;
   setFarmName: (name: string) => void;
+  /** show OPEN vs CLOSED on your roadside farm stand */
+  setStandOpen: (open: boolean) => void;
   /** name of the store whose interior contains (x, z) */
   shopAt: (x: number, z: number) => string | null;
 };
@@ -50,6 +52,7 @@ const SHOP_RING = 38;
 
 export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   let setFarmName: (name: string) => void = () => {};
+  let setStandOpen: (open: boolean) => void = () => {};
   const npcSpots: NpcSpot[] = [];
   const resources: ResourceNode[] = [];
   const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 2, 14) });
@@ -286,23 +289,59 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     awning.rotation.x = 0.22;
     awning.castShadow = true;
     g.add(awning);
-    // produce crates
+    // produce crates (hidden while the stand is closed)
+    const produceGroup = new THREE.Group();
+    g.add(produceGroup);
     const produce = [0xd83a3a, 0xf08a2a, 0x6aaa3a, 0xf0d040];
     for (let k = 0; k < 4; k++) {
       const cr = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.6), wb.mat(0x9a6e48, 0.8));
       cr.position.set(-1.5 + k, 1.18, 0.4);
-      g.add(cr);
+      produceGroup.add(cr);
       for (let j = 0; j < 5; j++) {
         const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat(produce[k]!, 0.5));
         f.position.set(-1.5 + k - 0.25 + (j % 3) * 0.25, 1.33, 0.3 + Math.floor(j / 3) * 0.2);
-        g.add(f);
+        produceGroup.add(f);
       }
     }
-    const signY = 2.2;
-    const sign = wb.label("Farm Stand", x, y + signY + 1.4, z - 0.95, 0.7, "#b03a48");
-    void sign;
+    // name board + OPEN / CLOSED plaque on the front
+    {
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 0.08), white);
+      board.position.set(0, 2.35, -0.82);
+      g.add(board);
+      const mkPlaque = (text: string, color: string) => {
+        const c2 = document.createElement("canvas");
+        c2.width = 512;
+        c2.height = 160;
+        const cx = c2.getContext("2d")!;
+        cx.fillStyle = color;
+        cx.fillRect(0, 0, 512, 160);
+        cx.strokeStyle = "#fff8f0";
+        cx.lineWidth = 10;
+        cx.strokeRect(8, 8, 496, 144);
+        cx.fillStyle = "#fff8f0";
+        cx.textAlign = "center";
+        cx.textBaseline = "middle";
+        cx.font = "bold 72px Georgia, serif";
+        cx.fillText(text, 256, 82);
+        const tex2 = new THREE.CanvasTexture(c2);
+        tex2.colorSpace = THREE.SRGBColorSpace;
+        return new THREE.MeshStandardMaterial({ map: tex2, roughness: 0.65 });
+      };
+      const openMat = mkPlaque("OPEN", "#2a8a4a");
+      const closedMat = mkPlaque("CLOSED", "#b03a48");
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), closedMat);
+      plaque.position.set(0, 2.35, -0.77);
+      g.add(plaque);
+      setStandOpen = (open: boolean) => {
+        plaque.material = open ? openMat : closedMat;
+        produceGroup.visible = open;
+        const it = wb.interactables.find((i) => i.id === "farm_stand");
+        if (it) it.label = open ? "Your farm stand — open" : "Your farm stand — closed";
+      };
+      setStandOpen(false);
+    }
     wb.collider(x, y + 0.6, z - 0.4, 2.2, 0.6, 1.0);
-    wb.interact({ id: "farm_stand", kind: "farm_stand", x, z: z - 1.9, y: y + 1.1, r: 2.0, label: "Your farm stand" });
+    wb.interact({ id: "farm_stand", kind: "farm_stand", x, z: z - 1.9, y: y + 1.1, r: 2.0, label: "Your farm stand — closed" });
   }
 
   // ---------- orchard (free apples) ----------
@@ -437,10 +476,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     shopLight.intensity = r ? 9 : 0;
     if (r) shopLight.position.set(r.x, heightAt(r.x, r.z) + 4.2, r.z);
   });
-  // residential street north-west of the plaza: cottages on the north side, apartments on the south
+  // residential street north-west of the plaza: cottages only (no apartments)
   const NB = L.townHomes;
   for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z - 9, 0, [0xfde2e4, 0xe2f0cb, 0xcde7f0, 0xfff1c1, 0xe8dff5][k]!);
-  for (let k = 0; k < 3; k++) apartment(wb, NB.x - 16 + k * 16, NB.z + 10, Math.PI, [0xf6d8e0, 0xd8e8f6, 0xf6eed8][k]!);
+  for (let k = 0; k < 4; k++) cottage(wb, NB.x - 20 + k * 14, NB.z + 10, Math.PI, [0xf6d8e0, 0xd8e8f6, 0xf6eed8, 0xe8dff5][k]!);
   road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 
@@ -778,7 +817,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
   }
 
-  return { npcSpots, resources, plotSpots, cropRoot, setFarmName: (n) => setFarmName(n), shopAt: (x, z) => shopRooms.find((r) => inRoom(r, x, z))?.name ?? null };
+  return {
+    npcSpots,
+    resources,
+    plotSpots,
+    cropRoot,
+    setFarmName: (n) => setFarmName(n),
+    setStandOpen: (open) => setStandOpen(open),
+    shopAt: (x, z) => shopRooms.find((r) => inRoom(r, x, z))?.name ?? null,
+  };
 }
 
 function distToSeg(x: number, z: number, ax: number, az: number, bx: number, bz: number) {
@@ -1213,36 +1260,6 @@ function shopBuilding(
   const npc = localToWorld(0, CZ - 1.1, frame);
   const browse = localToWorld(0, 0.9, frame);
   return { npc, browse, inside: { x, z, yaw, hw: W / 2 - 0.3, hd: F - 0.1 } };
-}
-
-function apartment(wb: WorldBuilder, x: number, z: number, yaw: number, color: number) {
-  const y = heightAt(x, z);
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  g.rotation.y = yaw;
-  wb.group.add(g);
-  const walls = new THREE.MeshStandardMaterial({ color, roughness: 0.8, map: cloneTex(Textures.brick, 3, 3) });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(9, 8, 6), walls);
-  body.position.y = 4;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  g.add(body);
-  wb.collider(x, y + 4, z, 4.5, 4, 3, yaw);
-  for (let fl = 0; fl < 3; fl++)
-    for (let k = 0; k < 4; k++) {
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.3), wb.mat(0xbfe0f0, 0.15, { metalness: 0.3 }));
-      w.position.set(-3.2 + k * 2.15, 1.6 + fl * 2.5, 3.01);
-      g.add(w);
-      const sill = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.2), wb.mat(0xffffff, 0.5));
-      sill.position.set(-3.2 + k * 2.15, 0.9 + fl * 2.5, 3.08);
-      g.add(sill);
-    }
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.2), wb.mat(0x6aa9ad, 0.5));
-  door.position.set(0, 1.1, 3.02);
-  g.add(door);
-  const cornice = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.4, 6.4), wb.mat(0xffffff, 0.5));
-  cornice.position.y = 8.1;
-  g.add(cornice);
 }
 
 function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: number) {

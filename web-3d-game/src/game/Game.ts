@@ -284,6 +284,7 @@ export class Game {
       if (g) g.visible = !open;
       this.physics.setTagEnabled(`gate_${r.id}`, !open);
     }
+    w.places.setStandOpen(!!p.stand?.open);
   }
 
   regionOpen(id: string) {
@@ -625,18 +626,13 @@ export class Game {
     const depth = waterDepth(this.pos.x, this.pos.z);
     this.swimming = depth > 1.05;
     const sprint = s.sprint || this.runOn;
-    let max = this.swimming ? 1.9 : sprint && this.p.person.stamina > 2 ? 7.4 : 3.3;
+    let max = this.swimming ? 1.9 : sprint ? 7.4 : 3.3;
     if (buffActive(this.p, "player_speed")) max *= 1.3;
     if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
-    if (!this.p.person) this.p.person = { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 };
-    if (sprint && mag > 0 && !this.swimming && !buffActive(this.p, "player_sprint")) {
-      this.p.person.stamina = Math.max(0, this.p.person.stamina - dt * 7);
-      this.p.person.energy = Math.max(0, this.p.person.energy - dt * 0.35);
-    } else this.p.person.stamina = Math.min(100, this.p.person.stamina + dt * 6);
-    this.p.stamina = this.p.person.stamina;
-    // low energy or extreme temp slows you a bit
-    if (this.p.person.energy < 20) max *= 0.75;
-    else if (this.p.person.energy < 40) max *= 0.9;
+    if (!this.p.person) this.p.person = { stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+    // stamina never runs out — always full so sprint and jump stay available
+    this.p.person.stamina = 100;
+    this.p.stamina = 100;
     if (this.p.person.temperature < 28 || this.p.person.temperature > 85) max *= 0.85;
     max *= 0.92 + this.p.person.strength / 500;
     const target = mag * max;
@@ -976,13 +972,9 @@ export class Game {
       } else if (a.state === "tied" && a === act) {
         a.graze = this.world.surfaceAt(a.pos.x, a.pos.z) === "grass";
       }
-      if (a.state === "led" || a.state === "tied") {
-        if (a === act) {
-          this.physics.setMoverEnabled(this.horseMover, true);
-          if (a.state === "tied") {
-            this.physics.teleport(this.horseMover, a.pos.x, a.pos.y, a.pos.z);
-          }
-        }
+      // only the led horse uses a physics mover — tied horses stay visual so you don't get wedged
+      if (a.state === "led" && a === act) {
+        this.physics.setMoverEnabled(this.horseMover, true);
       }
       if (!near) continue;
       a.model.root.position.copy(a.pos);
@@ -990,7 +982,7 @@ export class Game {
       a.model.handTarget = null;
       a.model.update(dt, { gait, lead: "left", speed, turn, jumpT: -1, swim: false, graze: a.graze, move: "none" });
     }
-    if (act && act.state !== "led" && act.state !== "tied" && act.state !== "ridden") this.physics.setMoverEnabled(this.horseMover, false);
+    if (act && act.state !== "led" && act.state !== "ridden") this.physics.setMoverEnabled(this.horseMover, false);
   }
 
   // ---------------------------------------------------------------- npcs
@@ -1429,7 +1421,7 @@ export class Game {
         return this.gather(it);
       case "fireplace":
         restPerson(p, "sleep");
-        return this.ui.toast("You warm up by the fire. Stamina restored.", "good");
+        return this.ui.toast("You warm up by the fire.", "good");
       case "show_entry":
         return this.enterShow(String(it.data?.course) as keyof Courses);
       default:
@@ -1509,37 +1501,38 @@ export class Game {
     horse: HorseActor | null;
     t: number;
     startClean: number;
+    resumeLed: boolean;
     suds: THREE.Points | null;
     sponge: THREE.Object3D | null;
-  } = { active: false, horse: null, t: 0, startClean: 0, suds: null, sponge: null };
+  } = { active: false, horse: null, t: 0, startClean: 0, resumeLed: false, suds: null, sponge: null };
 
   bathe(a: HorseActor) {
     if (this.bath.active) return this.ui.toast("Already bathing — hang on a second.");
+    const wasLed = a.state === "led";
     if (a.state === "led") {
       a.state = "tied";
       this.physics.setMoverEnabled(this.horseMover, false);
     }
     const y = heightAt(L.washRack.x, L.washRack.z);
     a.pos.set(L.washRack.x, y, L.washRack.z);
-    a.yaw = Math.PI / 2;
+    // face the wash-room side door (−X)
+    a.yaw = Math.PI;
     a.model.root.position.copy(a.pos);
     a.model.root.rotation.y = a.yaw;
-    // start dirtier so the rinse visibly cleans the coat
     const startClean = a.rec.needs.cleanliness;
-    const startDirt = Math.max(0.2, 1 - startClean / 100);
+    const startDirt = Math.max(0.15, 1 - startClean / 100);
     a.model.setCondition(startDirt, a.rec.fancy / 100);
     this.bath.active = true;
     this.bath.horse = a;
     this.bath.t = 0;
     this.bath.startClean = startClean;
+    this.bath.resumeLed = wasLed;
     this.ensureBathSuds();
     this.showSponge();
     this.audio.splash();
-    this.sprayAt(L.washRack.x - 0.7, a.pos.y + 1.35, L.washRack.z, 1.6);
-    this.later.push({ t: 1.5, fn: () => this.sprayAt(L.washRack.x + 0.2, a.pos.y + 1.45, L.washRack.z + 0.3, 1.6) });
-    this.later.push({ t: 3.0, fn: () => this.sprayAt(L.washRack.x + 0.9, a.pos.y + 0.7, L.washRack.z - 0.2, 1.4) });
-    this.later.push({ t: 4.4, fn: () => this.sprayAt(L.washRack.x - 0.3, a.pos.y + 1.2, L.washRack.z, 1.2) });
-    this.ui.toast(`Bathing ${a.rec.name}…`, "info", 2500);
+    this.sprayAt(L.washRack.x - 0.5, a.pos.y + 1.3, L.washRack.z, 1.0);
+    this.later.push({ t: 1.0, fn: () => this.sprayAt(L.washRack.x + 0.4, a.pos.y + 1.2, L.washRack.z, 1.0) });
+    this.ui.toast(`Bathing ${a.rec.name}…`, "info", 1800);
   }
 
   private ensureBathSuds() {
@@ -1615,26 +1608,37 @@ export class Game {
       }
       pos.needsUpdate = true;
     }
-    // coat clears and clean % climbs as the bath goes on
-    const progress = Math.min(1, this.bath.t / 5.5);
+    // short rinse — coat clears over ~2.2s
+    const progress = Math.min(1, this.bath.t / 2.2);
     a.rec.needs.cleanliness = this.bath.startClean + (100 - this.bath.startClean) * progress;
-    const dirt = Math.max(0, (1 - progress) * Math.max(0.15, 1 - this.bath.startClean / 100));
+    const dirt = Math.max(0, (1 - progress) * Math.max(0.12, 1 - this.bath.startClean / 100));
     a.model.setCondition(dirt, a.rec.fancy / 100 + progress * 0.25);
 
-    if (this.bath.t >= 5.5) {
+    if (this.bath.t >= 2.2) {
       a.rec.needs.cleanliness = this.bath.startClean;
       washHorse(a.rec);
       a.model.setCondition(0, a.rec.fancy / 100);
       this.audio.splash();
-      this.ui.toast(`${a.rec.name} is squeaky clean (${Math.round(a.rec.needs.cleanliness)}% clean)!`, "good", 4000);
+      this.ui.toast(`${a.rec.name} is squeaky clean (${Math.round(a.rec.needs.cleanliness)}% clean)!`, "good", 3500);
       this.msgs(bump(this.p, "wash"));
       this.requestSave();
+      // restore lead so you aren't stuck cross-tied on the pad
+      if (this.bath.resumeLed) {
+        a.state = "led";
+        this.physics.setMoverEnabled(this.horseMover, true);
+        this.physics.teleport(this.horseMover, a.pos.x, a.pos.y, a.pos.z);
+      } else {
+        a.state = "tied";
+        this.physics.setMoverEnabled(this.horseMover, false);
+      }
       this.bath.active = false;
       this.bath.horse = null;
       this.bath.t = 0;
+      this.bath.resumeLed = false;
       if (this.bath.suds) this.bath.suds.visible = false;
       this.bath.sponge?.removeFromParent();
       if (this.carry) this.carry.obj.visible = true;
+      this.renderer.domElement.focus?.();
     }
   }
 
@@ -1675,15 +1679,9 @@ export class Game {
 
   private footJump() {
     if (this.swimming || !this.playerMover.grounded) return;
-    if (this.p.person && this.p.person.energy < 8) return this.ui.toast("You're too tired to jump — rest or have a snack.", "warn");
     const boost = this.p.person ? this.p.person.strength / 80 : 0;
     this.playerMover.vy = 6.6 + boost;
     this.playerMover.grounded = false;
-    if (this.p.person) {
-      this.p.person.stamina = Math.max(0, this.p.person.stamina - 4);
-      this.p.person.energy = Math.max(0, this.p.person.energy - 1.5);
-      this.p.stamina = this.p.person.stamina;
-    }
   }
 
   private carryingFood() {
@@ -2042,7 +2040,6 @@ export class Game {
     this.world.debris.get(id)!.visible = false;
     bumpStrength(this.p, 1.2);
     if (this.p.person) {
-      this.p.person.energy = Math.max(0, this.p.person.energy - 4);
       this.p.person.emotion = Math.min(100, this.p.person.emotion + 3);
     }
     this.audio.chop();
@@ -2311,13 +2308,13 @@ export class Game {
     const p = this.p;
     this.ui.setStats(p.coins, p.level, p.xp, xpForLevel(p.level), p.name);
     this.ui.setClock(p.clock.label(seasonLabel(p.clock.dayIndex)), this.world.sky.daylight() < 0.4);
-    if (!p.person) p.person = { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+    if (!p.person) p.person = { stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+    delete (p.person as { energy?: number }).energy;
     const g = p.person;
     const tempColor = g.temperature < 30 ? "#6aa0e8" : g.temperature > 78 ? "#e86040" : "#5ab86a";
     const nearHorse = !!(this.mode === "ride" ? this.activeActor() : this.nearestHorse(6));
     this.ui.setPerson(p.name.split(" ")[0] || "You", [
-      { label: "Energy", value: g.energy, color: g.energy < 30 ? "#e0605a" : "#7ac86a" },
-      { label: "Stamina", value: g.stamina, color: g.stamina < 25 ? "#e0605a" : "#6ac0e8" },
+      { label: "Stamina", value: g.stamina, color: "#6ac0e8" },
       { label: "Mood", value: g.emotion, color: g.emotion < 35 ? "#c070a0" : "#e88ab0" },
       { label: "Temp", value: g.temperature, color: tempColor },
       { label: "Strength", value: g.strength, color: "#c8a060" },

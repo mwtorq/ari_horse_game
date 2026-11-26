@@ -14,9 +14,7 @@ export type HorseStats = {
 };
 
 export type PersonStats = {
-  /** long-term tiredness — sleep and meals refill it */
-  energy: number;
-  /** short sprint meter */
+  /** short sprint meter (kept full — never runs out) */
   stamina: number;
   /** mood */
   emotion: number;

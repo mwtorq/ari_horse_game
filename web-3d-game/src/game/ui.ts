@@ -269,6 +269,8 @@ export class UI {
     this.onModalClose = null;
     cb?.();
     this.onModalChange?.(false);
+    // return keyboard focus so Space jump / WASD work again after menus
+    (document.querySelector("canvas") as HTMLCanvasElement | null)?.focus?.();
   }
 
   /** Touch controls (shown on coarse pointers) */

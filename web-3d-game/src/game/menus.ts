@@ -539,9 +539,10 @@ export class Menus {
         body.innerHTML = "";
         const st = p.stand;
         if (!st.open) {
-          el("p", "", "Set out crops, apples and things you find. Customers stop by while you play and pay more than the shops do.", body);
+          el("p", "", "The stand shows CLOSED until you open it. Set out crops, apples and things you find — customers pay more than the shops do.", body);
           button("Open my farm stand", () => {
             st.open = true;
+            g.world.places.setStandOpen(true);
             g.requestSave();
             g.ui.toast("Your farm stand is open for business!", "good");
             render();
@@ -592,7 +593,14 @@ export class Menus {
             render();
           }));
         }
-        button("Close", close, "btn", body);
+        button("Close for the day", () => {
+          st.open = false;
+          g.world.places.setStandOpen(false);
+          g.requestSave();
+          g.ui.toast("You hang the CLOSED sign.", "info");
+          render();
+        }, "btn", body);
+        button("Done", close, "btn", body);
       };
       render();
     });
@@ -755,7 +763,7 @@ export class Menus {
     this.ui.modal("Bag", (body) => {
       const render = () => {
         body.innerHTML = "";
-        el("div", "coins-line", `🪙 ${p.coins} · Energy ${Math.round(p.person?.energy ?? p.stamina)}% · Mood ${Math.round(p.person?.emotion ?? 80)}%`, body);
+        el("div", "coins-line", `🪙 ${p.coins} · Mood ${Math.round(p.person?.emotion ?? 80)}%`, body);
         if (!p.inventory.length) el("p", "", "Empty.", body);
         const list = el("div", "item-list", "", body);
         for (const inv of p.inventory) {

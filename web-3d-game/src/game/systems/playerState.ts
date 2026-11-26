@@ -143,7 +143,7 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     counters: {},
     buffs: {},
     stamina: 100,
-    person: { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 },
+    person: { stamina: 100, emotion: 80, temperature: 55, strength: 20 },
     explored: ["house"],
     mainStep: 0,
     sideDone: [],
@@ -597,13 +597,16 @@ export function seasonLabel(dayIndex: number): string {
 }
 
 export function defaultPerson(): PersonStats {
-  return { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+  return { stamina: 100, emotion: 80, temperature: 55, strength: 20 };
 }
 
 /** Keep the flat stamina field mirroring person.stamina */
 export function syncPersonStamina(p: PlayerState) {
   if (!p.person) p.person = defaultPerson();
-  p.stamina = p.person.stamina;
+  // drop legacy energy field from older saves
+  delete (p.person as { energy?: number }).energy;
+  p.person.stamina = 100;
+  p.stamina = 100;
 }
 
 export function bumpStrength(p: PlayerState, amount = 0.4) {
@@ -614,17 +617,13 @@ export function bumpStrength(p: PlayerState, amount = 0.4) {
 /** Drain/recover person stats for real dt seconds (1 s ≈ 1 game minute) */
 export function tickPerson(p: PlayerState, realDt: number, opts: { moving: boolean; sprinting: boolean; swimming: boolean; season: Season; hour: number; indoors: boolean }) {
   if (!p.person) p.person = defaultPerson();
+  delete (p.person as { energy?: number }).energy;
   const g = p.person;
-  // energy: slow drain, faster when sprinting / working
-  g.energy = Math.max(0, g.energy - (opts.sprinting ? 0.35 : opts.moving ? 0.08 : 0.02) * realDt);
-  if (!opts.moving && !opts.sprinting) g.energy = Math.min(100, g.energy + 0.04 * realDt);
-  // stamina handled in movement; mirror
-  if (!opts.sprinting) g.stamina = Math.min(100, g.stamina + realDt * 6);
-  p.stamina = g.stamina;
-  // emotion drifts toward 70, dips with low energy
-  const moodTarget = g.energy < 25 ? 35 : g.energy < 50 ? 55 : 78;
+  g.stamina = 100;
+  p.stamina = 100;
+  // emotion drifts toward a cozy baseline; extreme temps pull it down
+  const moodTarget = 78;
   g.emotion += (moodTarget - g.emotion) * Math.min(1, realDt * 0.05);
-  if (g.emotion < 30) g.energy = Math.max(0, g.energy - realDt * 0.02);
   // temperature from season, time of day, water, indoors
   let ambient = 55;
   if (opts.season === "summer") ambient = 72;
@@ -636,30 +635,26 @@ export function tickPerson(p: PlayerState, realDt: number, opts: { moving: boole
   if (opts.indoors) ambient = 55 + (opts.season === "winter" ? 5 : opts.season === "summer" ? -5 : 0);
   if (opts.swimming) ambient = opts.season === "winter" ? 18 : 40;
   g.temperature += (ambient - g.temperature) * Math.min(1, realDt * 0.15);
-  // extreme temps hurt emotion and energy
   if (g.temperature < 25 || g.temperature > 82) {
     g.emotion = Math.max(0, g.emotion - realDt * 0.08);
-    g.energy = Math.max(0, g.energy - realDt * 0.05);
   }
+  void opts.moving;
+  void opts.sprinting;
 }
 
 export function restPerson(p: PlayerState, kind: "sleep" | "snack" | "meal" | "drink" = "sleep") {
   if (!p.person) p.person = defaultPerson();
   const g = p.person;
+  g.stamina = 100;
   if (kind === "sleep") {
-    g.energy = 100;
-    g.stamina = 100;
     g.emotion = Math.min(100, g.emotion + 25);
     g.temperature = 55;
   } else if (kind === "meal") {
-    g.energy = Math.min(100, g.energy + 35);
     g.emotion = Math.min(100, g.emotion + 10);
   } else if (kind === "snack") {
-    g.energy = Math.min(100, g.energy + 12);
-    g.stamina = Math.min(100, g.stamina + 20);
+    g.emotion = Math.min(100, g.emotion + 4);
   } else {
-    g.stamina = Math.min(100, g.stamina + 40);
     g.temperature = Math.min(70, Math.max(40, g.temperature));
   }
-  p.stamina = g.stamina;
+  p.stamina = 100;
 }
