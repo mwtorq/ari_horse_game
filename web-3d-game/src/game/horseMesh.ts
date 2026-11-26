@@ -715,7 +715,7 @@ export function animateHorse(
 
 const GAIT_REF: Record<GaitId, number> = {
   halt: 1,
-  walk: 1.65,
-  trot: 4.1,
-  canter: 7.2,
+  walk: 1.45,
+  trot: 3.55,
+  canter: 6.1,
 };

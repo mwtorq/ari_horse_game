@@ -14,9 +14,16 @@ import { GAIT_LABEL, GAIT_SPEED, type GaitId } from "./gaits.ts";
 import { AmbientAudio } from "./audio.ts";
 import { TrailFx } from "./particles.ts";
 import { nearestPlace } from "./locations.ts";
+import {
+  completedCount,
+  createAdventures,
+  markVisited,
+  nextAdventure,
+  type Adventure,
+} from "./adventures.ts";
 
 const JUMP_IMPULSE = 9.5;
-const TURN_RATE = 2.4; // rad/s toward camera / steer
+const TURN_RATE = 2.15; // rad/s — gentle trail steering
 const MESH_Y = 0.88; // collider center → hoof level
 
 export class Game {
@@ -53,6 +60,8 @@ export class Game {
   private bodyBob = 0;
   private frameLookDX = 0;
   private frameLookDY = 0;
+  private adventures: Adventure[] = createAdventures();
+  private toastTimer = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -67,7 +76,7 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.toneMappingExposure = 1.18;
 
     this.camera = new THREE.PerspectiveCamera(
       50,
@@ -347,11 +356,47 @@ export class Game {
       placeName.textContent = place.name;
       placeHint.textContent = place.hint;
       placeRoot?.style.setProperty("opacity", "0.95");
+      const newly = markVisited(this.adventures, place.id);
+      if (newly) this.showToast(`Rescued the day: ${newly.title}`);
     } else if (placeRoot) {
       placeRoot.style.opacity = "0.35";
       if (placeName) placeName.textContent = "Emerald Pasture Ranch";
-      if (placeHint) placeHint.textContent = "Explore the grounds · follow the trails";
+      if (placeHint) {
+        placeHint.textContent = "Follow the trails · help friends across the ranch";
+      }
     }
+
+    const next = nextAdventure(this.adventures);
+    const advTitle = document.getElementById("adventure-title");
+    const advBlurb = document.getElementById("adventure-blurb");
+    const advProg = document.getElementById("adventure-progress");
+    const done = completedCount(this.adventures);
+    if (advProg) advProg.textContent = `${done} / ${this.adventures.length} helped`;
+    if (next) {
+      if (advTitle) advTitle.textContent = next.title;
+      if (advBlurb) advBlurb.textContent = next.blurb;
+    } else {
+      if (advTitle) advTitle.textContent = "All trails helped!";
+      if (advBlurb) {
+        advBlurb.textContent =
+          "You checked every corner of the ranch — ride free and enjoy the day.";
+      }
+    }
+
+    if (this.toastTimer > 0) {
+      this.toastTimer -= dt;
+      if (this.toastTimer <= 0) {
+        document.getElementById("toast")?.classList.add("hidden");
+      }
+    }
+  }
+
+  private showToast(msg: string) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    this.toastTimer = 2.8;
   }
 
   dispose() {

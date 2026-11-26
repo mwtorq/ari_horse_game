@@ -10,14 +10,26 @@
     <div id="app">
       <canvas id="game-canvas"></canvas>
       <div id="hud" class="hud">
-        <div class="brand">Emerald Pasture</div>
+        <div class="brand">
+          <div class="brand-title">Emerald Pasture</div>
+          <div class="brand-sub">Ride &amp; Rescue</div>
+        </div>
         <div id="prompt" class="prompt">
-          ↑ gait up · ↓ gait down · ←/→ steer · mouse look
+          ↑ gait · ↓ ease · ←/→ steer · mouse look · explore to help friends
+        </div>
+        <div id="adventure" class="adventure">
+          <div class="adventure-label">Trail adventure</div>
+          <div id="adventure-title" class="adventure-title">Barn Check</div>
+          <div id="adventure-blurb" class="adventure-blurb">
+            Visit the main barn and make sure every stall looks cozy.
+          </div>
+          <div id="adventure-progress" class="adventure-progress">0 / 7 helped</div>
         </div>
         <div id="place" class="place">
           <div id="place-name" class="place-name">Main Barn</div>
-          <div id="place-hint" class="place-hint">Stalls, tack, and the door to the arena</div>
+          <div id="place-hint" class="place-hint">Home base — check stalls, then ride out to help friends</div>
         </div>
+        <div id="toast" class="toast hidden" role="status"></div>
         <div id="gait" class="gait">Halt</div>
         <div id="speed" class="speed">0 mph</div>
       </div>
@@ -39,7 +51,7 @@
         </div>
       </div>
       <div id="loader" class="loader">
-        <p>Saddling up…</p>
+        <p>Saddling up for a rescue ride…</p>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -36,7 +36,7 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   scene.add(new THREE.AmbientLight(0xfff6e8, 0.28));
   const hemi = new THREE.HemisphereLight(0xb8e0f5, 0x6a9a55, 0.7);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff2d0, 1.35);
+  const sun = new THREE.DirectionalLight(0xfff4dc, 1.45);
   sun.position.set(55, 70, 30);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);

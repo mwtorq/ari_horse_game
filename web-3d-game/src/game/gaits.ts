@@ -9,12 +9,12 @@ export const GAIT_LABEL: Record<GaitId, string> = {
   canter: "Canter",
 };
 
-/** Target horizontal speed (m/s) for each gait */
+/** Target horizontal speed (m/s) — paced for trail adventure, not arcade rush */
 export const GAIT_SPEED: Record<GaitId, number> = {
   halt: 0,
-  walk: 1.65,
-  trot: 4.1,
-  canter: 7.2,
+  walk: 1.45,
+  trot: 3.55,
+  canter: 6.1,
 };
 
 export function stepGaitUp(g: GaitId): GaitId {

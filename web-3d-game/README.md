@@ -33,6 +33,10 @@ Touch: ↑/↓ gait, ←/→ steer hold buttons, turn stick, look pad.
 
 Main Barn, Outdoor Arena, Round Pen, Farmhouse, Upper Meadow, Willow Creek, Apple Orchard, Cross-Country Field, trails.
 
+## Adventure framing
+
+Ride & Rescue trail checklist (inspired by classic Barbie Horse Adventures exploration): visit barn, arena, farmhouse, meadow, creek, orchard, and adventure field. Soft toasts celebrate each stop.
+
 ## Scope
 
-Playable explore + ride loop. Not yet: full care/show/race/quests/character creator.
+Playable explore + ride + rescue checklist. Not yet: full care/show/race/character creator.
