@@ -1,5 +1,19 @@
 import * as THREE from "three";
-import { canvasTex, hairMaterial, hex, joint, limb, loft, mesh, softCapsule, strand, v, vinyl, type Ring } from "./dollKit.ts";
+import {
+  canvasTex,
+  hairMaterial,
+  hex,
+  joint,
+  limb,
+  loft,
+  mesh,
+  softCapsule,
+  smoothProfile,
+  strand,
+  v,
+  vinyl,
+  type Ring,
+} from "./dollKit.ts";
 import {
   HAIR_COLOR,
   PANTS,
@@ -210,124 +224,169 @@ function horsePrint(color: string) {
   });
 }
 
-/** Painted doll face on the head sphere (front of SphereGeometry is u = 0.5) */
+/** Soft fabric shade — underside darken + side falloff so clothes read as cloth, not cardboard */
+function fabricShade(under = 0.86, rim = 0.06): (ring: number, ang: number) => number {
+  return (_ring, ang) => {
+    if (ang < 0) return 1;
+    const sa = Math.sin(ang);
+    const ca = Math.cos(ang);
+    return (0.94 + rim * ca - (1 - under) * Math.max(0, -sa)) * (0.97 + 0.03 * Math.sin(ang * 2));
+  };
+}
+
+/** Soft cloth puff along the surface normal (subtle fold swell, not balloon) */
+function fabricPuff(amount = 0.004): (ring: number, ang: number) => number {
+  return (_ring, ang) => {
+    if (ang < 0) return 0;
+    return amount * (0.55 + 0.45 * Math.cos(ang * 2));
+  };
+}
+
+/** Painted fashion-doll face — soft almond hazel eyes, gentle lips (not block discs / not blue Barbie orbs) */
 function faceTexture(d: Dress) {
   const skin = hex(d.skin);
   const brow = hex(d.hairShade);
   const female = d.sex === "female";
   const child = d.age === "child";
   const elder = d.age === "elder";
+  const irisHex = d.eye ?? "#5a3a22";
   return canvasTex(1024, 512, (g) => {
     g.fillStyle = skin;
     g.fillRect(0, 0, 1024, 512);
     const cx = 512;
-    const ey = 252;
-    const ex = child ? 54 : 58;
-    // soft cheek blush
+    const ey = 248;
+    const ex = child ? 50 : 54;
     for (const s of [-1, 1]) {
-      const grd = g.createRadialGradient(cx + s * 78, 300, 2, cx + s * 78, 300, 38);
+      const grd = g.createRadialGradient(cx + s * 72, 298, 4, cx + s * 72, 298, 52);
       grd.addColorStop(0, d.blush);
       grd.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = grd;
-      g.fillRect(cx + s * 78 - 40, 260, 80, 80);
+      g.fillRect(cx + s * 72 - 56, 248, 112, 110);
     }
-    // Oversized Barbie eyes — big whites, round iris, long lashes
-    const ew = child ? 40 : 38;
-    const eh = child ? 28 : 26;
+    const ew = child ? 34 : 32;
+    const eh = child ? 20 : 17.5;
     for (const s of [-1, 1]) {
       const x = cx + s * ex;
-      // eye white
-      g.fillStyle = "#fffef9";
+      const sock = g.createRadialGradient(x, ey + 2, 2, x, ey, ew + 10);
+      sock.addColorStop(0, "rgba(90,50,40,0.12)");
+      sock.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = sock;
       g.beginPath();
-      g.ellipse(x, ey, ew, eh, 0, 0, Math.PI * 2);
+      g.ellipse(x, ey + 2, ew + 8, eh + 10, 0, 0, Math.PI * 2);
       g.fill();
-      // iris + pupil + catch-lights
+      g.fillStyle = "#fbf8f4";
+      g.beginPath();
+      g.moveTo(x - s * ew, ey);
+      g.quadraticCurveTo(x - s * ew * 0.2, ey - eh * 1.05, x + s * ew * 0.15, ey - eh);
+      g.quadraticCurveTo(x + s * ew * 0.85, ey - eh * 0.55, x + s * ew, ey + eh * 0.15);
+      g.quadraticCurveTo(x + s * ew * 0.55, ey + eh * 1.05, x - s * ew * 0.1, ey + eh);
+      g.quadraticCurveTo(x - s * ew * 0.85, ey + eh * 0.45, x - s * ew, ey);
+      g.fill();
       g.save();
       g.beginPath();
-      g.ellipse(x, ey, ew, eh, 0, 0, Math.PI * 2);
+      g.moveTo(x - s * ew, ey);
+      g.quadraticCurveTo(x - s * ew * 0.2, ey - eh * 1.05, x + s * ew * 0.15, ey - eh);
+      g.quadraticCurveTo(x + s * ew * 0.85, ey - eh * 0.55, x + s * ew, ey + eh * 0.15);
+      g.quadraticCurveTo(x + s * ew * 0.55, ey + eh * 1.05, x - s * ew * 0.1, ey + eh);
+      g.quadraticCurveTo(x - s * ew * 0.85, ey + eh * 0.45, x - s * ew, ey);
       g.clip();
-      const ir = g.createRadialGradient(x, ey + 2, 2, x, ey, 22);
-      ir.addColorStop(0, "#1a0e08");
-      ir.addColorStop(0.35, d.eye ?? "#5a3a22");
-      ir.addColorStop(1, "#2a1a10");
+      const ir = g.createRadialGradient(x - 1, ey + 1, 1.5, x, ey, 15);
+      ir.addColorStop(0, "#2a1810");
+      ir.addColorStop(0.28, irisHex);
+      ir.addColorStop(0.7, "#3a2414");
+      ir.addColorStop(1, "#1a1008");
       g.fillStyle = ir;
       g.beginPath();
-      g.arc(x, ey + 1, 20, 0, Math.PI * 2);
+      g.arc(x, ey + 0.5, 14.5, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = "#0c0806";
+      g.strokeStyle = "rgba(20,10,6,0.45)";
+      g.lineWidth = 2.2;
       g.beginPath();
-      g.arc(x, ey + 1, 8, 0, Math.PI * 2);
+      g.arc(x, ey + 0.5, 14.2, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = "#0a0604";
+      g.beginPath();
+      g.arc(x, ey + 0.5, 5.8, 0, Math.PI * 2);
       g.fill();
       g.restore();
-      g.fillStyle = "rgba(255,255,255,0.97)";
+      g.fillStyle = "rgba(255,255,255,0.92)";
       g.beginPath();
-      g.arc(x + 5, ey - 5, 4.4, 0, Math.PI * 2);
+      g.arc(x + 3.5, ey - 3.5, 3.2, 0, Math.PI * 2);
       g.fill();
       g.beginPath();
-      g.arc(x - 5, ey + 6, 2, 0, Math.PI * 2);
+      g.arc(x - 4, ey + 4.5, 1.4, 0, Math.PI * 2);
       g.fill();
-      // upper lid line + lashes
-      g.strokeStyle = "#1a120e";
-      g.lineWidth = female ? 5.5 : 3.2;
+      g.strokeStyle = "#2a1a14";
+      g.lineWidth = female ? 3.6 : 2.6;
       g.lineCap = "round";
       g.beginPath();
-      g.ellipse(x, ey + 1, ew + 1, eh + 1, 0, Math.PI * 1.05, Math.PI * 1.95);
+      g.moveTo(x - s * (ew - 2), ey - eh * 0.15);
+      g.quadraticCurveTo(x, ey - eh - 1.5, x + s * (ew - 1), ey + eh * 0.05);
       g.stroke();
       if (female) {
-        g.lineWidth = 2.8;
-        for (let k = 0; k < 5; k++) {
-          const ax = x + s * (ew * 0.15 + k * (ew * 0.16));
-          const ay = ey - eh * 0.85 + k * 1.2;
+        g.lineWidth = 1.8;
+        g.strokeStyle = "rgba(26,18,14,0.85)";
+        for (let k = 0; k < 4; k++) {
+          const t = k / 3;
+          const ax = x + s * (ew * (-0.55 + t * 1.2));
+          const ay = ey - eh * (0.75 - t * 0.35);
           g.beginPath();
           g.moveTo(ax, ay);
-          g.lineTo(ax + s * 10, ay - 9 - k);
+          g.quadraticCurveTo(ax + s * 4, ay - 5 - k * 0.6, ax + s * 7, ay - 3 - k);
           g.stroke();
         }
       }
-      // lower lid hint
-      g.strokeStyle = "rgba(90,50,40,0.35)";
-      g.lineWidth = 1.5;
+      g.strokeStyle = "rgba(90,50,40,0.28)";
+      g.lineWidth = 1.3;
       g.beginPath();
-      g.ellipse(x, ey, ew - 2, eh, 0, Math.PI * 0.15, Math.PI * 0.85);
+      g.moveTo(x - s * (ew - 4), ey + eh * 0.35);
+      g.quadraticCurveTo(x, ey + eh + 1, x + s * (ew - 3), ey + eh * 0.2);
       g.stroke();
-      // brows
       g.strokeStyle = elder ? "#b8b0a8" : brow;
-      g.lineWidth = female ? 4.5 : 7;
+      g.lineWidth = female ? 3.4 : 5.5;
       g.beginPath();
-      g.moveTo(x - s * 22, ey - 30);
-      g.quadraticCurveTo(x + s * 2, ey - 42, x + s * 26, ey - 32);
+      g.moveTo(x - s * 20, ey - 26);
+      g.quadraticCurveTo(x + s * 2, ey - 36, x + s * 24, ey - 28);
       g.stroke();
       if (elder) {
         g.strokeStyle = "rgba(120,80,60,0.25)";
         g.lineWidth = 1.5;
         g.beginPath();
-        g.moveTo(x + s * 30, ey + 2);
-        g.lineTo(x + s * 40, ey - 2);
-        g.moveTo(x + s * 30, ey + 8);
-        g.lineTo(x + s * 40, ey + 8);
+        g.moveTo(x + s * 28, ey + 2);
+        g.lineTo(x + s * 38, ey - 2);
+        g.moveTo(x + s * 28, ey + 8);
+        g.lineTo(x + s * 38, ey + 8);
         g.stroke();
       }
     }
-    // nose shading
-    g.strokeStyle = "rgba(120,70,50,0.35)";
-    g.lineWidth = 2.5;
+    g.strokeStyle = "rgba(120,70,50,0.28)";
+    g.lineWidth = 2.2;
     g.beginPath();
-    g.moveTo(cx - 9, 300);
-    g.quadraticCurveTo(cx, 306, cx + 9, 300);
+    g.moveTo(cx - 7, 296);
+    g.quadraticCurveTo(cx, 304, cx + 7, 296);
     g.stroke();
-    // lips
-    g.fillStyle = female ? d.lip : "rgba(150,80,70,0.55)";
+    const noseShade = g.createRadialGradient(cx, 292, 1, cx, 292, 16);
+    noseShade.addColorStop(0, "rgba(120,70,50,0.1)");
+    noseShade.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = noseShade;
+    g.fillRect(cx - 16, 276, 32, 32);
+    g.fillStyle = female ? d.lip : "rgba(150,80,70,0.5)";
     g.beginPath();
-    g.moveTo(cx - 20, 330);
-    g.quadraticCurveTo(cx - 8, 322, cx, 326);
-    g.quadraticCurveTo(cx + 8, 322, cx + 20, 330);
-    g.quadraticCurveTo(cx, 344, cx - 20, 330);
+    g.moveTo(cx - 18, 328);
+    g.quadraticCurveTo(cx - 7, 318, cx, 322);
+    g.quadraticCurveTo(cx + 7, 318, cx + 18, 328);
+    g.quadraticCurveTo(cx + 10, 338, cx, 340);
+    g.quadraticCurveTo(cx - 10, 338, cx - 18, 328);
     g.fill();
-    g.strokeStyle = "rgba(60,20,20,0.45)";
-    g.lineWidth = 1.6;
+    g.fillStyle = "rgba(255,220,210,0.35)";
     g.beginPath();
-    g.moveTo(cx - 19, 330);
-    g.quadraticCurveTo(cx, 334, cx + 19, 330);
+    g.ellipse(cx - 4, 326, 5, 2.2, -0.2, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "rgba(60,20,20,0.35)";
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.moveTo(cx - 16, 328);
+    g.quadraticCurveTo(cx, 332, cx + 16, 328);
     g.stroke();
   });
 }
@@ -451,11 +510,15 @@ export class Avatar {
     const d = this.dress;
     const male = d.sex === "male";
     const child = d.age === "child";
-    const skin = vinyl(d.skin, { rough: 0.4, sheen: 0.32 });
+    const skin = vinyl(d.skin, { rough: 0.38, sheen: 0.34 });
     const shirtTex = shirtTexture(d.shirt);
-    const shirt = vinyl(d.shirt.base, { rough: 0.72, map: shirtTex });
+    const shirt = vinyl(d.shirt.base, { rough: 0.68, sheen: 0.12, map: shirtTex });
     if (shirtTex) shirt.color.set(0xffffff);
-    const pants = vinyl(d.pants.color, { rough: 0.78 });
+    const pants = vinyl(d.pants.color, { rough: 0.74, sheen: 0.08 });
+    const shirtCloth = shirt.clone();
+    shirtCloth.vertexColors = true;
+    const pantsCloth = pants.clone();
+    pantsCloth.vertexColors = true;
     let limbShirt = shirt;
     if (shirtTex) {
       const lt = shirtTex.clone();
@@ -478,8 +541,14 @@ export class Avatar {
       { c: v(0.005, 0.14, 0), rx: male ? 0.122 : 0.102, ry: 0.075 },
     ];
     const short = d.pants.length === "short";
-    const pelvisGeo = loft(pelvisRings, { radial: 44, side: v(0, 0, 1), subdiv: 7 });
-    mesh(pelvisGeo, pants, this.hips);
+    const pelvisGeo = loft(pelvisRings, {
+      radial: 56,
+      side: v(0, 0, 1),
+      subdiv: 8,
+      shade: fabricShade(0.84, 0.07),
+      bump: fabricPuff(0.0035),
+    });
+    mesh(pelvisGeo, pantsCloth, this.hips);
     if (d.pants.belt) {
       const belt = mesh(new THREE.TorusGeometry(1, 0.11, 14, 48), vinyl(d.pants.belt, { rough: 0.5 }), this.hips);
       belt.rotation.x = Math.PI / 2;
@@ -500,21 +569,25 @@ export class Avatar {
       { c: v(0.004, -0.02, 0), rx: male ? 0.118 : 0.088, ry: 0.068 },
       { c: v(0.004, 0.02, 0), rx: male ? 0.115 : 0.072, ry: 0.06 },
       { c: v(0.004, 0.05, 0), rx: male ? 0.112 : 0.064, ry: 0.054 },
+      { c: v(0.005, 0.075, 0), rx: male ? 0.113 : 0.061, ry: 0.055 },
       { c: v(0.005, 0.1, 0), rx: male ? 0.114 : 0.062, ry: 0.056 },
       { c: v(0.008 + bust * 0.5, 0.15, 0), rx: chestW - 0.014, ry: 0.086 + bust },
       { c: v(0.007 + bust * 0.55, 0.19, 0), rx: chestW - 0.004, ry: 0.092 + bust * 0.95 },
       { c: v(0.006 + bust * 0.6, 0.225, 0), rx: chestW + 0.004, ry: 0.094 + bust * 0.85 },
+      { c: v(0.002, 0.25, 0), rx: male ? 0.155 : 0.142, ry: 0.084 },
       { c: v(-0.002, 0.275, 0), rx: male ? 0.168 : 0.152, ry: 0.078 },
       { c: v(-0.004, 0.31, 0), rx: male ? 0.182 : 0.162, ry: 0.074 },
       { c: v(-0.006, 0.34, 0), rx: male ? 0.112 : 0.092, ry: 0.054 },
       { c: v(-0.004, 0.365, 0), rx: 0.044, ry: 0.04 },
     ];
-    const torsoGeo = loft(torsoRings, { radial: 44, side: v(0, 0, 1), subdiv: 7 });
+    const clothOpts = { radial: 56, side: v(0, 0, 1), subdiv: 8, shade: fabricShade(0.86, 0.08), bump: fabricPuff(0.0045) };
+    const torsoGeo = loft(torsoRings, clothOpts);
     if (shirtTex) planarUV(torsoGeo, 3.2);
-    mesh(torsoGeo, d.shirt.sleeves === "none" ? skin : shirt, this.spine);
+    const torsoMesh = mesh(torsoGeo, d.shirt.sleeves === "none" ? skin : shirtCloth, this.spine);
+    if (d.shirt.sleeves !== "none") torsoMesh.scale.set(1.025, 1.0, 1.03);
     if (d.shirt.sleeves === "none") {
-      const top = mesh(loft(torsoRings.slice(3, 7), { radial: 44, side: v(0, 0, 1), subdiv: 6 }), shirt, this.spine);
-      top.scale.set(1.02, 1, 1.02);
+      const top = mesh(loft(torsoRings.slice(4, 9), { ...clothOpts, subdiv: 7 }), shirtCloth, this.spine);
+      top.scale.set(1.035, 1, 1.04);
     }
     if (d.shirt.pattern === "print" || d.shirt.pattern === "knit") {
       const print = new THREE.Mesh(
@@ -662,31 +735,48 @@ export class Avatar {
     ] as [THREE.Group, THREE.Group, THREE.Group, number][]) {
       const sr = male ? 0.048 : 0.042;
       const capMat = sleeved ? limbShirt : skin;
-      ball(sh, capMat, sr * 0.9, 1.0, 0.92, 1.0, 32, 22);
+      ball(sh, capMat, sr * 0.92, 1.02, 0.9, 1.02, 36, 24);
       mesh(
-        limb(0.27, [[0, male ? 0.044 : 0.038], [0.2, male ? 0.043 : 0.0375], [0.4, male ? 0.04 : 0.034], [0.75, 0.032], [1, 0.028]], { radial: 32 }),
+        limb(
+          0.27,
+          smoothProfile(
+            [
+              [0, male ? 0.045 : 0.039],
+              [0.18, male ? 0.044 : 0.038],
+              [0.4, male ? 0.041 : 0.035],
+              [0.72, 0.033],
+              [1, 0.029],
+            ],
+            14,
+          ),
+          { radial: 40 },
+        ),
         sleeveMat,
         sh,
       );
       if (d.shirt.sleeves === "short") {
-        const sl = mesh(limb(0.115, [[0, male ? 0.0495 : 0.0435], [0.8, male ? 0.0455 : 0.0395], [1, male ? 0.0445 : 0.0385]], { radial: 32 }), limbShirt, sh);
+        const sl = mesh(softCapsule(0.118, male ? 0.05 : 0.044, male ? 0.045 : 0.039, 36), limbShirt, sh);
         sl.position.y = 0.005;
-        const hem = mesh(new THREE.TorusGeometry(male ? 0.0445 : 0.0385, 0.0042, 10, 32), limbShirt, sh);
+        sl.scale.set(1.04, 1, 1.04);
+        const hem = mesh(new THREE.TorusGeometry(male ? 0.045 : 0.039, 0.0048, 12, 36), limbShirt, sh);
         hem.rotation.x = Math.PI / 2;
         hem.position.y = -0.112;
-        hem.scale.set(1, 1, 1);
       }
-      const elbowBall = ball(el, d.shirt.sleeves === "long" ? limbShirt : skin, 0.0275, 1, 1.0, 1, 28, 20);
-      void elbowBall;
+      ball(el, d.shirt.sleeves === "long" ? limbShirt : skin, 0.0285, 1.05, 1.0, 1.05, 32, 22);
       mesh(
-        limb(0.235, [[0, 0.03], [0.2, 0.0305], [0.35, 0.029], [0.6, 0.0265], [0.8, 0.024], [1, 0.02]], { radial: 30, forward: 0.004 }),
+        limb(
+          0.235,
+          smoothProfile([[0, 0.031], [0.22, 0.0305], [0.45, 0.028], [0.75, 0.0245], [1, 0.0205]], 12),
+          { radial: 36, forward: 0.004 },
+        ),
         d.shirt.sleeves === "long" ? limbShirt : skin,
         el,
       );
       if (d.shirt.sleeves === "long") {
-        const cuff = mesh(softCapsule(0.04, 0.0262, 0.0252, 28), shirt, el);
+        const cuff = mesh(softCapsule(0.042, 0.027, 0.0255, 32), shirt, el);
         cuff.position.y = -0.2;
-        const cuffEdge = mesh(new THREE.TorusGeometry(0.0235, 0.0036, 10, 28), shirt, el);
+        cuff.scale.set(1.05, 1, 1.05);
+        const cuffEdge = mesh(new THREE.TorusGeometry(0.024, 0.004, 12, 32), shirt, el);
         cuffEdge.rotation.x = Math.PI / 2;
         cuffEdge.position.y = -0.2;
       }
@@ -719,28 +809,39 @@ export class Avatar {
       [this.thighR, this.kneeR, this.ankleR],
     ] as [THREE.Group, THREE.Group, THREE.Group][]) {
       const thighR0 = male ? 0.072 : 0.074;
-      const hipBlend = ball(th, legMat, thighR0 + 0.001, 0.95, 0.8, 0.95, 32, 22);
+      const hipBlend = ball(th, legMat, thighR0 + 0.002, 0.98, 0.82, 0.98, 36, 24);
       hipBlend.position.set(0, 0.012, -Math.sign(th.position.z) * 0.014);
       mesh(
-        limb(0.46, [[0, thighR0], [0.2, thighR0 - 0.004], [0.4, 0.06], [0.55, 0.054], [0.85, 0.046], [1, 0.042]], { radial: 36 }),
+        limb(
+          0.46,
+          smoothProfile(
+            [[0, thighR0], [0.18, thighR0 - 0.003], [0.38, 0.061], [0.55, 0.054], [0.82, 0.046], [1, 0.042]],
+            16,
+          ),
+          { radial: 44 },
+        ),
         legMat,
         th,
       );
       if (short) {
         const hl = thighR0 - 0.004;
-        const s = mesh(limb(0.17, [[0, thighR0 + 0.005], [0.85, hl + 0.002], [1, hl]], { radial: 32 }), pants, th);
+        const s = mesh(softCapsule(0.17, thighR0 + 0.006, hl, 36), pants, th);
         s.position.y = 0.01;
-        const hem = mesh(new THREE.TorusGeometry(hl, 0.0045, 10, 36), pants, th);
+        s.scale.set(1.04, 1, 1.04);
+        const hem = mesh(new THREE.TorusGeometry(hl, 0.005, 12, 40), pants, th);
         hem.rotation.x = Math.PI / 2;
         hem.position.y = -0.158;
       }
-      const knee = ball(kn, legMat, 0.044, 1, 1.08, 0.95, 28, 20);
-      void knee;
+      ball(kn, legMat, 0.045, 1.02, 1.1, 0.98, 32, 22);
       mesh(
-        limb(0.42, [[0, 0.041], [0.12, 0.043], [0.25, 0.044], [0.4, 0.041], [0.55, 0.036], [0.75, 0.03], [0.9, 0.026], [1, 0.024]], {
-          radial: 30,
-          forward: -0.012,
-        }),
+        limb(
+          0.42,
+          smoothProfile(
+            [[0, 0.042], [0.14, 0.044], [0.28, 0.0445], [0.45, 0.04], [0.65, 0.034], [0.85, 0.028], [1, 0.024]],
+            16,
+          ),
+          { radial: 40, forward: -0.012 },
+        ),
         legMat,
         kn,
       );
@@ -755,11 +856,7 @@ export class Avatar {
       if (shod) {
         const bootLen = Math.min(0.39, sh.height);
         const tall = sh.height > 0.2;
-        const boot = mesh(
-          limb(bootLen, [[0, tall ? 0.046 : 0.041], [0.12, tall ? 0.041 : 0.038], [0.55, tall ? 0.036 : 0.034], [1, 0.032]], { radial: 30 }),
-          shoeMat,
-          kn,
-        );
+        const boot = mesh(softCapsule(bootLen, tall ? 0.046 : 0.041, 0.032, 36), shoeMat, kn);
         boot.position.y = -0.4 + bootLen;
         const top = mesh(new THREE.TorusGeometry(tall ? 0.042 : 0.038, tall ? 0.0055 : 0.0065, 10, 32), shoeMat, kn);
         top.rotation.x = Math.PI / 2;
@@ -778,9 +875,9 @@ export class Avatar {
             { c: v(0.16, 0.016, 0), rx: 0.018, ry: 0.011 },
           ],
           {
-            radial: 32,
+            radial: 40,
             side: v(0, 0, 1),
-            subdiv: 5,
+            subdiv: 6,
             shade: shod
               ? (_ring, ang) => {
                   if (ang < 0) return 1;
@@ -834,12 +931,15 @@ export class Avatar {
     // lips
     const lipCol = new THREE.Color(female ? d.lip : "#a05a50").lerp(new THREE.Color(d.skin), female ? 0.08 : 0.35);
     const lipMat = new THREE.MeshStandardMaterial({ color: lipCol, roughness: 0.4, metalness: 0 });
-    const up = ball(face, lipMat, 1, 1, 1, 1, 22, 12);
-    up.scale.set(0.0036, 0.0036, 0.0125);
+    const up = ball(face, lipMat, 1, 1, 1, 1, 28, 16);
+    up.scale.set(0.0032, 0.0032, 0.0135);
     up.position.set(0.0885, -0.0455, 0);
-    const lo = ball(face, lipMat, 1, 1, 1, 1, 22, 12);
-    lo.scale.set(0.0038, 0.0043, 0.0108);
+    const lo = ball(face, lipMat, 1, 1, 1, 1, 28, 16);
+    lo.scale.set(0.0034, 0.004, 0.0115);
     lo.position.set(0.0884, -0.0507, 0);
+    const bow = ball(face, lipMat, 1, 1, 1, 1, 18, 12);
+    bow.scale.set(0.0022, 0.002, 0.0045);
+    bow.position.set(0.089, -0.0478, 0);
     // eyes: lids, lashes, wet dome
     const dome = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false });
     const lidMat = vinyl(new THREE.Color(d.skin).multiplyScalar(0.96).getHex(), { rough: 0.55 });
@@ -849,12 +949,12 @@ export class Avatar {
       g.position.set(0.0928, 0.002, s * 0.0319);
       g.rotation.y = -s * 0.36;
       face.add(g);
-      const dm = ball(g, dome, 1, 1, 1, 1, 22, 14);
-      dm.scale.set(0.004, 0.0165, 0.022);
+      const dm = ball(g, dome, 1, 1, 1, 1, 28, 18);
+      dm.scale.set(0.0036, 0.0145, 0.0205);
       dm.castShadow = false;
-      const lid = ball(g, lidMat, 1, 1, 1, 1, 22, 12);
-      lid.scale.set(0.0032, 0.0032, 0.021);
-      lid.position.set(-0.0006, 0.012, 0);
+      const lid = ball(g, lidMat, 1, 1, 1, 1, 26, 14);
+      lid.scale.set(0.0028, 0.0028, 0.0195);
+      lid.position.set(-0.0006, 0.0115, 0);
       const lash = mesh(new THREE.TorusGeometry(0.021, female ? 0.0018 : 0.0011, 6, 28, Math.PI * 0.88), lashMat, g, false);
       lash.rotation.set(0, Math.PI / 2, Math.PI * 0.09);
       lash.position.set(0.0008, 0.0008, 0);
@@ -884,20 +984,23 @@ export class Avatar {
     const style = d.hair;
     const longCut = !(style === "short" || style === "short_pony" || style === "cap" || style === "elder_curls");
     // sculpted crown volume (Barbie solid hair mass)
-    const crown = mesh(new THREE.SphereGeometry(0.11, 72, 40, 0, Math.PI * 2, 0, 0.88), mat, hg);
-    crown.scale.set(1.06, 1.2, 0.94);
-    crown.position.set(-0.004, 0.006, 0);
+    const crown = mesh(new THREE.SphereGeometry(0.112, 96, 56, 0, Math.PI * 2, 0, 0.9), mat, hg);
+    crown.scale.set(1.08, 1.22, 0.96);
+    crown.position.set(-0.004, 0.008, 0);
     const gap = longCut ? 0.92 : 1.05;
     const back = mesh(
-      new THREE.SphereGeometry(0.112, 72, 40, Math.PI + gap, Math.PI * 2 - gap * 2, 0.78, longCut ? 1.2 : 0.92),
+      new THREE.SphereGeometry(0.114, 96, 56, Math.PI + gap, Math.PI * 2 - gap * 2, 0.76, longCut ? 1.25 : 0.95),
       mat,
       hg,
     );
-    back.scale.set(1.05, 1.18, 0.94);
+    back.scale.set(1.06, 1.2, 0.95);
     back.position.set(-0.004, 0.002, 0);
+    const under = mesh(new THREE.SphereGeometry(0.1, 48, 28, 0, Math.PI * 2, 0.55, 1.1), mat, hg);
+    under.scale.set(1.02, 1.05, 0.92);
+    under.position.set(-0.01, -0.01, 0);
     const wavy = style === "wavy_long" || style === "wavy_bob";
     const bangStyle = longCut || style === "short_pony";
-    if (bangStyle) this.hairBangs(hg, mat, style === "bun" ? 7 : 11, wavy);
+    if (bangStyle) this.hairBangs(hg, mat, style === "bun" ? 10 : 15, wavy);
     const sway = (o: THREE.Object3D) => this.hairSwing.push(o);
     const bump = wavy ? (i: number, a: number) => 0.01 * Math.sin(i * 1.4 + a * 2) : undefined;
     if (style === "long" || style === "wavy_long") {
@@ -913,29 +1016,29 @@ export class Avatar {
             { c: v(-0.092, -0.3, 0), rx: 0.12, ry: 0.028 },
             { c: v(-0.088, -0.4, 0), rx: 0.085, ry: 0.016 },
           ],
-          { radial: 36, side: v(0, 0, 1), bump, subdiv: 7 },
+          { radial: 48, side: v(0, 0, 1), bump, subdiv: 8 },
         ),
         mat,
         fall,
       );
-      // dense overlapping ribbon locks (two layers) for flowing ridges
-      const N = 13;
-      for (let layer = 0; layer < 2; layer++) {
+      // denser overlapping ribbon locks (three layers) for soft flowing volume
+      const N = 18;
+      for (let layer = 0; layer < 3; layer++) {
         for (let k = 0; k < N; k++) {
           const u = (k / (N - 1)) * 2 - 1;
           const r = hash(k * 3 + layer * 17);
-          const len = 0.34 + (1 - Math.abs(u)) * 0.07 + r * 0.05 - layer * 0.03;
-          lock(fall, mat, len, 0.03 + r * 0.008, {
-            x: 0.04 - 0.13 * Math.sqrt(1 - 0.7 * u * u) - layer * 0.004,
-            y: 0.036 - layer * 0.01,
-            z: u * (0.088 + layer * 0.004),
+          const len = 0.34 + (1 - Math.abs(u)) * 0.08 + r * 0.05 - layer * 0.025;
+          lock(fall, mat, len, 0.026 + r * 0.007 - layer * 0.002, {
+            x: 0.04 - 0.132 * Math.sqrt(1 - 0.7 * u * u) - layer * 0.005,
+            y: 0.038 - layer * 0.012,
+            z: u * (0.09 + layer * 0.005),
             tz: -0.11 - r * 0.03,
             tx: -u * (0.05 + r * 0.04),
-            flatten: 0.6,
-            wave: wavy ? 0.03 + r * 0.01 : 0.012 + r * 0.008,
-            taper: 0.14,
+            flatten: 0.55,
+            wave: wavy ? 0.032 + r * 0.012 : 0.014 + r * 0.008,
+            taper: 0.12,
             wide: true,
-            radial: 18,
+            radial: 20,
           });
         }
       }
@@ -958,17 +1061,17 @@ export class Avatar {
           lk,
         );
         // face-framing strand ribbons over the shoulder
-        for (let k = 0; k < 4; k++) {
-          lock(lk, mat, 0.24 + k * 0.02, 0.014, {
-            x: 0.012 + k * 0.007,
-            y: 0.03 - k * 0.004,
-            z: s * (0.004 + k * 0.006),
-            tz: 0.08 + k * 0.02,
-            tx: -s * (0.1 + k * 0.05),
-            flatten: 0.55,
-            wave: wavy ? 0.022 : 0.01,
-            taper: 0.12,
-            radial: 14,
+        for (let k = 0; k < 7; k++) {
+          lock(lk, mat, 0.23 + k * 0.018, 0.0125, {
+            x: 0.01 + k * 0.006,
+            y: 0.032 - k * 0.0035,
+            z: s * (0.003 + k * 0.0055),
+            tz: 0.08 + k * 0.018,
+            tx: -s * (0.09 + k * 0.045),
+            flatten: 0.5,
+            wave: wavy ? 0.024 : 0.012,
+            taper: 0.11,
+            radial: 16,
           });
         }
         sway(lk);
@@ -981,16 +1084,16 @@ export class Avatar {
         const r = 0.114 + 0.016 * Math.sin(t * Math.PI * 0.9) + (wavy ? 0.007 * Math.sin(t * 9) : 0);
         pts.push(new THREE.Vector2(r, 0.04 - t * 0.18));
       }
-      const skirt = mesh(new THREE.LatheGeometry(pts, 72, Math.PI / 2 + 1.4, Math.PI * 2 - 2.8), mat, hg);
-      skirt.scale.set(1.04, 1, 0.93);
+      const skirt = mesh(new THREE.LatheGeometry(pts, 96, Math.PI / 2 + 1.4, Math.PI * 2 - 2.8), mat, hg);
+      skirt.scale.set(1.05, 1, 0.94);
       skirt.position.x = -0.004;
       const bobBack = new THREE.Group();
       hg.add(bobBack);
-      for (let k = 0; k < 15; k++) {
-        const u = (k / 14) * 2 - 1;
+      for (let k = 0; k < 22; k++) {
+        const u = (k / 21) * 2 - 1;
         const a = u * 1.2;
         const r = hash(k + 5);
-        lock(bobBack, mat, 0.12 + r * 0.035, 0.021, {
+        lock(bobBack, mat, 0.12 + r * 0.035, 0.019, {
           x: -Math.cos(a) * 0.129 * 1.03,
           y: 0.032,
           z: Math.sin(a) * 0.129 * 0.93,
@@ -1001,13 +1104,13 @@ export class Avatar {
           wave: wavy ? 0.018 : 0.006,
           taper: 0.2,
           wide: true,
-          radial: 14,
+          radial: 16,
         });
       }
       for (const sd of [-1, 1])
-        for (let k = 0; k < 6; k++) {
+        for (let k = 0; k < 9; k++) {
           const r = hash(k * 9 + sd * 4 + 50);
-          lock(bobBack, mat, 0.15 + r * 0.03, 0.02, {
+          lock(bobBack, mat, 0.15 + r * 0.03, 0.018, {
             x: -0.012 - k * 0.003,
             y: 0.045 - k * 0.003,
             z: sd * (0.098 + k * 0.0045),
@@ -1032,20 +1135,20 @@ export class Avatar {
       tail.position.copy(tie.position);
       hg.add(tail);
       const len = style === "ponytail" ? 0.32 : 0.12;
-      const N = style === "ponytail" ? 9 : 6;
+      const N = style === "ponytail" ? 14 : 8;
       for (let k = 0; k < N; k++) {
         const u = (k / (N - 1)) * 2 - 1;
         const r = hash(k * 7 + 2);
-        lock(tail, mat, len * (0.86 + (1 - Math.abs(u)) * 0.14 + r * 0.06), 0.017 + r * 0.004, {
-          x: -0.006 - (k % 2) * 0.006,
-          y: 0,
-          z: u * 0.02,
+        lock(tail, mat, len * (0.86 + (1 - Math.abs(u)) * 0.14 + r * 0.06), 0.015 + r * 0.004, {
+          x: -0.006 - (k % 2) * 0.005,
+          y: (k % 3) * 0.002,
+          z: u * 0.022,
           tz: -0.16 - r * 0.06,
           tx: -u * 0.2,
-          flatten: 0.85,
-          wave: 0.016 + r * 0.01,
+          flatten: 0.8,
+          wave: 0.018 + r * 0.012,
           taper: 0.1,
-          radial: 16,
+          radial: 18,
         });
       }
       sway(tail);
@@ -1084,7 +1187,7 @@ export class Avatar {
           radial: 10,
         });
       }
-      const tie = mesh(new THREE.TorusGeometry(0.0125, 0.0055, 8, 20), vinyl(0xc04a5a), braid);
+      const tie = mesh(new THREE.TorusGeometry(0.0125, 0.0055, 8, 20), vinyl(0x6a4a32), braid);
       tie.position.set(-0.036, -0.368, 0);
       tie.rotation.x = Math.PI / 2;
       sway(braid);
@@ -1094,14 +1197,14 @@ export class Avatar {
         const pt = new THREE.Group();
         pt.position.set(-0.035, -0.01, s * 0.1);
         hg.add(pt);
-        const tie = mesh(new THREE.TorusGeometry(0.017, 0.0065, 10, 20), vinyl(0xd06a8a), pt);
+        const tie = mesh(new THREE.TorusGeometry(0.017, 0.0065, 10, 20), vinyl(0x8a6a48), pt);
         tie.rotation.x = Math.PI / 2;
         const puff = ball(pt, mat, 0.024, 1, 0.8, 1, 20, 14);
         puff.position.y = 0.006;
-        for (let k = 0; k < 6; k++) {
-          const u = (k / 5) * 2 - 1;
+        for (let k = 0; k < 10; k++) {
+          const u = (k / 9) * 2 - 1;
           const r = hash(k * 5 + s * 3 + 9);
-          lock(pt, mat, 0.2 + r * 0.03, 0.017, {
+          lock(pt, mat, 0.2 + r * 0.03, 0.015, {
             x: u * 0.014,
             y: -0.004,
             z: s * (0.004 + (1 - Math.abs(u)) * 0.002),
@@ -1118,10 +1221,10 @@ export class Avatar {
     }
     if (style === "short") {
       // swept fringe strands over the crown + nape and temple locks
-      for (let k = 0; k < 11; k++) {
-        const u = (k / 10) * 2 - 1;
+      for (let k = 0; k < 16; k++) {
+        const u = (k / 15) * 2 - 1;
         const r = hash(k + 31);
-        lock(hg, mat, 0.075 + r * 0.012, 0.0165, {
+        lock(hg, mat, 0.075 + r * 0.012, 0.015, {
           x: 0.036 + (1 - Math.abs(u)) * 0.004,
           y: 0.13 - Math.abs(u) * 0.012,
           z: u * 0.078,
@@ -1146,9 +1249,9 @@ export class Avatar {
             radial: 12,
           });
         }
-      for (let k = 0; k < 7; k++) {
-        const u = (k / 6) * 2 - 1;
-        lock(hg, mat, 0.075, 0.017, {
+      for (let k = 0; k < 11; k++) {
+        const u = (k / 10) * 2 - 1;
+        lock(hg, mat, 0.075, 0.0155, {
           x: -0.1 * Math.cos(u * 0.9),
           y: 0.03,
           z: u * 0.078,
@@ -1161,11 +1264,11 @@ export class Avatar {
       }
     }
     if (style === "elder_curls") {
-      for (let k = 0; k < 26; k++) {
-        const a = (k / 26) * Math.PI * 2;
+      for (let k = 0; k < 36; k++) {
+        const a = (k / 36) * Math.PI * 2;
         if (Math.cos(a) > 0.6) continue;
-        const c = ball(hg, mat, 0.03, 1, 1, 1, 20, 14);
-        c.position.set(Math.cos(a) * 0.1, 0.02 + (k % 3) * 0.035, Math.sin(a) * 0.09);
+        const c = ball(hg, mat, 0.028, 1, 1, 1, 22, 16);
+        c.position.set(Math.cos(a) * 0.1, 0.015 + (k % 4) * 0.03, Math.sin(a) * 0.09);
       }
     }
     if (d.helmet !== undefined) this.setHelmet(true, d.helmet);
@@ -1177,17 +1280,17 @@ export class Avatar {
       const u = (k / (n - 1)) * 2 - 1;
       const r = hash(k * 11 + 4);
       const a = u * 0.85;
-      lock(hg, mat, 0.046 + (1 - Math.abs(u)) * 0.008 + r * 0.006, 0.0185, {
+      lock(hg, mat, 0.048 + (1 - Math.abs(u)) * 0.01 + r * 0.006, 0.0165, {
         x: 0.067 * Math.cos(a) + 0.014,
-        y: 0.092 - Math.abs(u) * 0.006,
-        z: 0.088 * Math.sin(a),
-        tz: 0.6 + Math.abs(u) * 0.3,
-        tx: -u * 0.3,
-        flatten: 0.55,
-        wave: wavy ? 0.008 : 0.003,
-        taper: 0.22,
+        y: 0.094 - Math.abs(u) * 0.006,
+        z: 0.09 * Math.sin(a),
+        tz: 0.62 + Math.abs(u) * 0.28,
+        tx: -u * 0.28,
+        flatten: 0.5,
+        wave: wavy ? 0.01 : 0.004,
+        taper: 0.2,
         wide: true,
-        radial: 12,
+        radial: 16,
       });
     }
   }
@@ -1219,7 +1322,7 @@ export class Avatar {
     const g = new THREE.Group();
     const body = new THREE.Mesh(
       new THREE.BoxGeometry(0.016, 0.15, 0.075),
-      new THREE.MeshStandardMaterial({ color: 0xf4b8c8, roughness: 0.55 }),
+      new THREE.MeshStandardMaterial({ color: 0xd8c8b8, roughness: 0.55 }),
     );
     g.add(body);
     for (const s of [-1, 1]) {
