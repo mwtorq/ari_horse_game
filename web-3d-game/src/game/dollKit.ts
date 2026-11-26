@@ -13,6 +13,8 @@ export type Ring = {
   sag?: number;
 };
 
+export type LoftCtx = { c: THREE.Vector3; s: THREE.Vector3; u: THREE.Vector3; ex: number; ey: number; f: number };
+
 export type LoftOpts = {
   radial?: number;
   /** lateral reference axis (kept perpendicular to the path) */
@@ -21,8 +23,8 @@ export type LoftOpts = {
   capEnd?: boolean;
   /** brightness multiplier per vertex (vertex colors), e.g. darker underside */
   shade?: (ring: number, angle: number, p: THREE.Vector3) => number;
-  /** extra per-vertex offset along the normal */
-  bump?: (ring: number, angle: number) => number;
+  /** extra per-vertex offset along the normal; ctx exposes the ring frame (s = lateral, u = up axis) and unit-ellipse coords */
+  bump?: (ring: number, angle: number, ctx: LoftCtx) => number;
   /** catmull-rom smoothing subdivisions between rings */
   subdiv?: number;
 };
@@ -75,6 +77,7 @@ export function loft(input: Ring[], opts: LoftOpts = {}): THREE.BufferGeometry {
   const u = new THREE.Vector3();
   const p = new THREE.Vector3();
   const useColor = !!opts.shade;
+  const ctx: LoftCtx = { c: new THREE.Vector3(), s, u, ex: 0, ey: 0, f: 0 };
   for (let i = 0; i < rings.length; i++) {
     const r = rings[i]!;
     const prev = rings[Math.max(0, i - 1)]!.c;
@@ -91,7 +94,14 @@ export function loft(input: Ring[], opts: LoftOpts = {}): THREE.BufferGeometry {
       const sa = Math.sin(a);
       const ex = Math.sign(ca) * Math.pow(Math.abs(ca), 2 / n);
       const ey = Math.sign(sa) * Math.pow(Math.abs(sa), 2 / n);
-      const b = opts.bump ? opts.bump(i, a) : 0;
+      let b = 0;
+      if (opts.bump) {
+        ctx.c.copy(r.c);
+        ctx.ex = ex;
+        ctx.ey = ey;
+        ctx.f = i / (rings.length - 1);
+        b = opts.bump(i, a, ctx);
+      }
       p.copy(r.c)
         .addScaledVector(s, ex * (r.rx + b))
         .addScaledVector(u, ey * (r.ry + b) - (r.sag ?? 0) * (ey < 0 ? -ey : 0));
@@ -134,6 +144,175 @@ export function loft(input: Ring[], opts: LoftOpts = {}): THREE.BufferGeometry {
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+/** Merge geometries (optionally transformed) into one indexed position/normal/color buffer — one draw call for many locks */
+export function mergeGeos(parts: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[]): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+  const anyColor = parts.some((p) => !!p.g.getAttribute("color"));
+  const v3 = new THREE.Vector3();
+  const nm = new THREE.Matrix3();
+  for (const { g, m } of parts) {
+    const base = pos.length / 3;
+    const P = g.getAttribute("position") as THREE.BufferAttribute;
+    const N = g.getAttribute("normal") as THREE.BufferAttribute | undefined;
+    const C = g.getAttribute("color") as THREE.BufferAttribute | undefined;
+    if (m) nm.getNormalMatrix(m);
+    for (let i = 0; i < P.count; i++) {
+      v3.fromBufferAttribute(P, i);
+      if (m) v3.applyMatrix4(m);
+      pos.push(v3.x, v3.y, v3.z);
+      if (N) {
+        v3.fromBufferAttribute(N, i);
+        if (m) v3.applyMatrix3(nm).normalize();
+        nor.push(v3.x, v3.y, v3.z);
+      } else nor.push(0, 1, 0);
+      if (anyColor) {
+        if (C) col.push(C.getX(i), C.getY(i), C.getZ(i));
+        else col.push(1, 1, 1);
+      }
+    }
+    const I = g.getIndex();
+    if (I) for (let i = 0; i < I.count; i++) idx.push(base + I.getX(i));
+    else for (let i = 0; i < P.count; i++) idx.push(base + i);
+    g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  if (anyColor) out.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  out.setIndex(idx);
+  return out;
+}
+
+/** Constant vertex tint so lathe/sphere masses match the shaded loft body they blend into */
+export function tint(g: THREE.BufferGeometry, k: number) {
+  const n = (g.getAttribute("position") as THREE.BufferAttribute).count;
+  const c = new Float32Array(n * 3).fill(k);
+  g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+  return g;
+}
+
+/** Cubic-smooth a [t, radius] profile into n samples (feeds limb() for rounded muscle/joint swells) */
+export function smoothProfile(radii: [number, number][], n: number): [number, number][] {
+  const out: [number, number][] = [];
+  const m = radii.length;
+  const at = (i: number) => radii[Math.max(0, Math.min(m - 1, i))]!;
+  for (let k = 0; k < n; k++) {
+    const t = k / (n - 1);
+    let i = 0;
+    while (i < m - 2 && t > radii[i + 1]![0]) i++;
+    const a = radii[i]!;
+    const b = radii[i + 1]!;
+    const u = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
+    const p0 = at(i - 1)[1];
+    const p1 = a[1];
+    const p2 = b[1];
+    const p3 = at(i + 2)[1];
+    const u2 = u * u;
+    const u3 = u2 * u;
+    const r = 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3);
+    out.push([t, Math.max(0.002, r)]);
+  }
+  return out;
+}
+
+export type RibbonOpts = {
+  /** width direction reference (default: lateral Z) */
+  side?: THREE.Vector3;
+  radial?: number;
+  taper?: number;
+  /** vertex brightness at root → tip */
+  tone?: [number, number];
+  /** per-lock brightness jitter */
+  jitter?: number;
+  squareness?: number;
+  /** profile swell: 0 = constant width */
+  swell?: number;
+  /** width fraction at the root (<1 grows the lock out of its bundle instead of starting as a flat chip) */
+  root?: number;
+};
+
+/**
+ * Flowing hair lock: a flattened tube lofted through arbitrary spine points (many overlapping
+ * ribbons read as combed hair). Vertex colors carry a root→tip gradient.
+ */
+export function ribbon(points: THREE.Vector3[], width: number, thick: number, o: RibbonOpts = {}): THREE.BufferGeometry {
+  const n = points.length;
+  const taper = o.taper ?? 0.1;
+  const swell = o.swell ?? 0.2;
+  const [t0, t1] = o.tone ?? [0.78, 1.08];
+  const jit = o.jitter ?? 1;
+  const rings: Ring[] = points.map((c, i) => {
+    const t = i / (n - 1);
+    const prof = 1 - swell + swell * Math.sin(Math.min(1, t * 1.7) * Math.PI * 0.5 + 0.35);
+    const rootK = o.root === undefined ? 1 : o.root + (1 - o.root) * Math.min(1, t / 0.3) ** 0.8;
+    const k = prof * rootK * (1 - (1 - taper) * Math.pow(t, 1.25));
+    return { c, rx: Math.max(0.0015, width * k), ry: Math.max(0.0012, thick * (0.55 + 0.45 * k)), n: o.squareness ?? 2.4 };
+  });
+  return loft(rings, {
+    radial: o.radial ?? 8,
+    side: o.side ?? new THREE.Vector3(0, 0, 1),
+    subdiv: 1,
+    shade: (i, a) => {
+      const t = i / (n - 1);
+      const rim = a < 0 ? 1 : 0.94 + 0.06 * Math.sin(a);
+      return (t0 + (t1 - t0) * t) * jit * rim;
+    },
+  });
+}
+
+/** Three-strand plait: strands wind helically around the spine (twisted bundle, not stacked beads) */
+export function plait(
+  spine: THREE.Vector3[],
+  radius: number,
+  o: { turns?: number; phase?: number; radial?: number; tone?: [number, number]; taper?: number } = {},
+): THREE.BufferGeometry {
+  const n = spine.length;
+  const turns = o.turns ?? 3.2;
+  const phase = o.phase ?? 0;
+  const [t0, t1] = o.tone ?? [0.8, 1.05];
+  const taper = o.taper ?? 0.55;
+  const parts: { g: THREE.BufferGeometry }[] = [];
+  const tan = new THREE.Vector3();
+  const nrm = new THREE.Vector3();
+  const bin = new THREE.Vector3();
+  const frames: { n: THREE.Vector3; b: THREE.Vector3 }[] = [];
+  for (let i = 0; i < n; i++) {
+    tan.subVectors(spine[Math.min(n - 1, i + 1)]!, spine[Math.max(0, i - 1)]!).normalize();
+    nrm.set(0, 0, 1).addScaledVector(tan, -tan.z);
+    if (nrm.lengthSq() < 1e-6) nrm.set(1, 0, 0);
+    nrm.normalize();
+    bin.crossVectors(tan, nrm).normalize();
+    frames.push({ n: nrm.clone(), b: bin.clone() });
+  }
+  for (let sIdx = 0; sIdx < 3; sIdx++) {
+    const pts = spine.map((c, i) => {
+      const t = i / (n - 1);
+      const ang = phase + t * turns * Math.PI * 2 + (sIdx / 3) * Math.PI * 2;
+      const rr = radius * 0.55 * (1 - (1 - taper) * t);
+      const f = frames[i]!;
+      return c.clone().addScaledVector(f.n, Math.cos(ang) * rr).addScaledVector(f.b, Math.sin(ang) * rr);
+    });
+    const rings: Ring[] = pts.map((c, i) => {
+      const t = i / (n - 1);
+      const r = radius * 0.5 * (1 - (1 - taper) * t) * (0.92 + 0.08 * Math.sin(i * 2.4 + sIdx));
+      return { c, rx: r, ry: r * 0.9 };
+    });
+    parts.push({
+      g: loft(rings, {
+        radial: o.radial ?? 7,
+        subdiv: 1,
+        capStart: false,
+        capEnd: sIdx === 0,
+        shade: (i, a) => (t0 + (t1 - t0) * (i / (n - 1))) * (a < 0 ? 1 : 0.92 + 0.08 * Math.sin(a + sIdx * 2)),
+      }),
+    });
+  }
+  return mergeGeos(parts);
 }
 
 /**

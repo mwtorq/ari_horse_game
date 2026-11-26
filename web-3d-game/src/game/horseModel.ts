@@ -2,13 +2,17 @@ import * as THREE from "three";
 import {
   canvasTex,
   coatMaterial,
-  hairMaterial,
   hex,
   joint,
   limb,
   loft,
+  mergeGeos,
   mesh,
-  strand,
+  plait,
+  ribbon,
+  smoothProfile,
+  smoothRings,
+  tint,
   v,
   vinyl,
   type Ring,
@@ -17,8 +21,8 @@ import { breedShape, coatDef, tackDef, type CoatDef, type TackDef } from "./syst
 import type { ManeStyle, TailStyle } from "./systems/types.ts";
 
 /**
- * Slender Barbie-polished Morgan: lofted body, multi-strand mane/tail, soft satin coat.
- * Faces +X, root at ground contact (hooves at y = 0 when standing square).
+ * Slender Barbie-sculpt Morgan: lofted body with blended muscle masses, ribbon-lock mane and tail,
+ * soft satin coat. Faces +X, root at ground contact (hooves at y = 0 when standing square).
  */
 
 export type Lead = "left" | "right";
@@ -51,25 +55,85 @@ type Leg = {
   inStance: boolean;
 };
 
-/** Body cross-sections: x, center y, half-width, half-height, belly sag — denser for smooth Barbie silhouette */
-const BODY: [number, number, number, number, number][] = [
-  [0.92, 1.12, 0.04, 0.07, 0],
-  [0.86, 1.135, 0.1, 0.16, 0],
-  [0.8, 1.15, 0.135, 0.24, 0.005],
-  [0.72, 1.16, 0.155, 0.285, 0.012],
-  [0.6, 1.175, 0.168, 0.308, 0.02],
-  [0.46, 1.175, 0.178, 0.305, 0.028],
-  [0.3, 1.17, 0.185, 0.298, 0.035],
-  [0.12, 1.16, 0.19, 0.285, 0.042],
-  [-0.06, 1.165, 0.19, 0.27, 0.038],
-  [-0.24, 1.18, 0.186, 0.265, 0.022],
-  [-0.4, 1.195, 0.184, 0.275, 0.008],
-  [-0.54, 1.2, 0.178, 0.278, 0.0],
-  [-0.66, 1.185, 0.16, 0.255, -0.008],
-  [-0.76, 1.155, 0.125, 0.2, -0.004],
-  [-0.84, 1.13, 0.08, 0.13, 0],
-  [-0.88, 1.115, 0.04, 0.07, 0],
+const gauss = (x: number, m: number, s: number) => Math.exp(-(((x - m) / s) ** 2));
+const sstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Deterministic rng so mane/tail locks rebuild identically */
+function rngSeed(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Sparse body control stations: x, center y, half-width, half-height (topline-preserving: former spine "sag" folded in) */
+const BODY_CTRL: [number, number, number, number][] = [
+  [0.975, 1.1, 0.008, 0.016],
+  [0.955, 1.105, 0.022, 0.042],
+  [0.92, 1.12, 0.045, 0.075],
+  [0.86, 1.1375, 0.1, 0.1625],
+  [0.8, 1.1525, 0.135, 0.2425],
+  [0.72, 1.166, 0.155, 0.291],
+  [0.6, 1.185, 0.168, 0.318],
+  [0.46, 1.189, 0.178, 0.319],
+  [0.3, 1.1875, 0.185, 0.3155],
+  [0.12, 1.181, 0.19, 0.306],
+  [-0.06, 1.184, 0.19, 0.289],
+  [-0.24, 1.191, 0.186, 0.276],
+  [-0.4, 1.199, 0.184, 0.279],
+  [-0.54, 1.2, 0.178, 0.278],
+  [-0.66, 1.181, 0.16, 0.251],
+  [-0.76, 1.153, 0.125, 0.198],
+  [-0.84, 1.13, 0.08, 0.13],
+  [-0.88, 1.115, 0.04, 0.07],
+  [-0.9, 1.108, 0.016, 0.03],
 ];
+
+function hermite(tab: number[][], col: number, x: number) {
+  let i = 0;
+  while (i < tab.length - 2 && x < tab[i + 1]![0]!) i++;
+  const a = tab[i]!;
+  const b = tab[i + 1]!;
+  const pa = tab[Math.max(0, i - 1)]!;
+  const pb = tab[Math.min(tab.length - 1, i + 2)]!;
+  const h = a[0]! - b[0]!;
+  const t = (a[0]! - x) / h;
+  const ma = ((b[col]! - pa[col]!) / (pa[0]! - b[0]!)) * h;
+  const mb = ((pb[col]! - a[col]!) / (a[0]! - pb[0]!)) * h;
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * a[col]! + (t3 - 2 * t2 + t) * ma + (-2 * t3 + 3 * t2) * b[col]! + (t3 - t2) * mb;
+}
+
+/** Dense body stations (36): smooth Hermite through the controls + withers/croup lift, loin dip, girth belly sag and flank tuck */
+const BODY_N = 36;
+const BODY: [number, number, number, number, number][] = (() => {
+  const out: [number, number, number, number, number][] = [];
+  const x0 = BODY_CTRL[0]![0];
+  const x1 = BODY_CTRL[BODY_CTRL.length - 1]![0];
+  for (let j = 0; j < BODY_N; j++) {
+    const x = x0 + ((x1 - x0) * j) / (BODY_N - 1);
+    const end = Math.min(1, Math.min(x0 - x, x - x1) / 0.05);
+    let cy = hermite(BODY_CTRL, 1, x);
+    let rx = hermite(BODY_CTRL, 2, x);
+    let ry = hermite(BODY_CTRL, 3, x);
+    const lift = 0.016 * gauss(x, 0.5, 0.1) + 0.009 * gauss(x, -0.58, 0.11) - 0.011 * gauss(x, -0.2, 0.13);
+    cy += lift * 0.5 * end;
+    ry += lift * 0.5 * end;
+    rx = Math.max(0.006, rx);
+    ry = Math.max(0.012, ry);
+    const sag = Math.max(0, (0.052 * gauss(x, 0.2, 0.2) + 0.014 * gauss(x, -0.12, 0.28) - 0.014 * gauss(x, -0.55, 0.1)) * end);
+    out.push([x, cy, rx, ry, sag]);
+  }
+  return out;
+})();
 
 function bodyAt(x: number) {
   for (let i = 0; i < BODY.length - 1; i++) {
@@ -94,7 +158,7 @@ function bodyPoint(x: number, a: number, off: number, out = new THREE.Vector3())
 }
 
 /** Shell draped on the body over x ∈ [x0,x1], a ∈ [-aMax(s), aMax(s)] */
-function bodyShell(x0: number, x1: number, aMax: (s: number) => number, off: (s: number, a: number) => number, segX = 16, segA = 20) {
+function bodyShell(x0: number, x1: number, aMax: (s: number) => number, off: (s: number, a: number) => number, segX = 28, segA = 32) {
   const pos: number[] = [];
   const uv: number[] = [];
   const idx: number[] = [];
@@ -127,34 +191,76 @@ function bodyShell(x0: number, x1: number, aMax: (s: number) => number, off: (s:
   return g;
 }
 
-/** Head cross-sections in head-local space (head axis = +X, top line ≈ y 0.1) */
+/** Head cross-sections in head-local space (head axis = +X, top line ≈ y 0.1): x, rx, ry, jowl/chin sag */
 const HEAD: [number, number, number, number][] = [
-  // x, rx, ry, sag — refined Barbie muzzle, no boxy snout
-  [-0.08, 0.065, 0.095, 0.028],
-  [-0.01, 0.08, 0.11, 0.04],
-  [0.06, 0.09, 0.118, 0.048],
-  [0.14, 0.086, 0.102, 0.028],
-  [0.22, 0.074, 0.088, 0.012],
-  [0.3, 0.062, 0.076, 0.004],
-  [0.38, 0.054, 0.068, 0.0],
-  [0.46, 0.052, 0.064, 0.002],
-  [0.52, 0.056, 0.064, 0.004],
-  [0.57, 0.048, 0.054, 0.0],
-  [0.61, 0.022, 0.028, 0.0],
+  [-0.09, 0.062, 0.092, 0.02],
+  [-0.05, 0.072, 0.104, 0.036],
+  [0.0, 0.088, 0.117, 0.064],
+  [0.06, 0.093, 0.122, 0.068],
+  [0.11, 0.09, 0.113, 0.05],
+  [0.17, 0.08, 0.098, 0.028],
+  [0.24, 0.07, 0.086, 0.012],
+  [0.31, 0.061, 0.074, 0.006],
+  [0.38, 0.056, 0.066, 0.002],
+  [0.45, 0.055, 0.062, 0.003],
+  [0.5, 0.064, 0.066, 0.008],
+  [0.545, 0.065, 0.061, 0.006],
+  [0.58, 0.05, 0.05, 0.0],
+  [0.605, 0.034, 0.037, 0.0],
+  [0.62, 0.014, 0.016, 0.0],
 ];
+const HEAD_X0 = HEAD[0]![0];
+const HEAD_X1 = HEAD[HEAD.length - 1]![0];
 function headAt(x: number) {
+  const xc = Math.min(HEAD_X1, Math.max(HEAD_X0, x));
   for (let i = 0; i < HEAD.length - 1; i++) {
     const a = HEAD[i]!;
     const b = HEAD[i + 1]!;
-    if (x >= a[0] && x <= b[0]) {
-      const t = (x - a[0]) / (b[0] - a[0]);
-      const rx = a[1] + (b[1] - a[1]) * t;
-      const ry = a[2] + (b[2] - a[2]) * t;
-      const top = x < 0.32 ? 0.1 : 0.1 - (x - 0.32) * 0.12;
-      return { rx, ry, cy: top - ry, sag: a[3] + (b[3] - a[3]) * t };
+    if (xc >= a[0] && xc <= b[0]) {
+      const t = (xc - a[0]) / (b[0] - a[0]);
+      const sm = t * t * (3 - 2 * t) * 0.4 + t * 0.6;
+      const rx = a[1] + (b[1] - a[1]) * sm;
+      const ry = a[2] + (b[2] - a[2]) * sm;
+      const top = xc < 0.3 ? 0.1 : 0.1 - (xc - 0.3) * 0.12;
+      return { rx, ry, cy: top - ry, sag: a[3] + (b[3] - a[3]) * sm };
     }
   }
   return { rx: 0.02, ry: 0.03, cy: 0.05, sag: 0 };
+}
+
+/** Ranch-palette ribbon / flower tones (no pink): rust, ochre, sage, cream */
+const RIBBON_COLS = [0xb4492f, 0xd7a43c, 0x4e7a68];
+const PETAL_COL = 0xf1e6cf;
+const GOLD_COL = 0xd9a73a;
+
+/** Fade an upper-limb coat toward the lower-leg "points" color via vertex color (no hard seam at the knee/hock) */
+function pointsFade(g: THREE.BufferGeometry, y0: number, y1: number, base: number, pts: number, k: number) {
+  const c0 = new THREE.Color(base);
+  const c1 = new THREE.Color(pts);
+  const ratio = [Math.min(3, c1.r / Math.max(0.02, c0.r)), Math.min(3, c1.g / Math.max(0.02, c0.g)), Math.min(3, c1.b / Math.max(0.02, c0.b))];
+  const P = g.getAttribute("position") as THREE.BufferAttribute;
+  const a = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) {
+    const t = sstep(y0, y1, P.getY(i));
+    a[i * 3] = k * (1 + (ratio[0]! - 1) * t);
+    a[i * 3 + 1] = k * (1 + (ratio[1]! - 1) * t);
+    a[i * 3 + 2] = k * (1 + (ratio[2]! - 1) * t);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(a, 3));
+  return g;
+}
+
+function paintGeo(g: THREE.BufferGeometry, color: number, k = 1) {
+  const c = new THREE.Color(color);
+  const n = (g.getAttribute("position") as THREE.BufferAttribute).count;
+  const a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    a[i * 3] = c.r * k;
+    a[i * 3 + 1] = c.g * k;
+    a[i * 3 + 2] = c.b * k;
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(a, 3));
+  return g;
 }
 
 type GaitSpec = { freq: number; duty: number; aF: number; aH: number; kF: number; kH: number; off: [number, number, number, number]; lift: number; pitch: number; nod: number };
@@ -217,17 +323,22 @@ export class HorseModel {
   readonly bitR = new THREE.Object3D();
   onFootfall: ((leg: number, front: boolean) => void) | null = null;
   private legs: Leg[] = [];
-  private neckRings: Ring[] = [];
+  private neckDense: Ring[] = [];
+  private crestK = 1;
   private tail: THREE.Group[] = [];
   private mane: THREE.Group[] = [];
+  private maneStatic: THREE.Object3D[] = [];
+  private forelock: THREE.Group | null = null;
   private ears: THREE.Group[] = [];
-  private eyes: THREE.Mesh[] = [];
+  private lids: { up: THREE.Group; lo: THREE.Group; s: number }[] = [];
+  private blinkK = 0;
   private coatMat!: THREE.MeshStandardMaterial;
   private coatPlain!: THREE.MeshStandardMaterial;
   private pointsMat!: THREE.MeshStandardMaterial;
   private sockMat!: THREE.MeshStandardMaterial;
   private hoofMat!: THREE.MeshStandardMaterial;
   private hairMat!: THREE.MeshStandardMaterial;
+  private decoMat!: THREE.MeshStandardMaterial;
   private coatGroup = new THREE.Group();
   private tackGroup = new THREE.Group();
   private reinsGroup = new THREE.Group();
@@ -248,6 +359,7 @@ export class HorseModel {
     this.coat = coatDef(coatId);
     this.breed = breed;
     const shape = breedShape(breed);
+    this.crestK = shape.crest;
     this.root.add(this.body);
     this.root.scale.setScalar(shape.height);
     this.body.add(this.coatGroup, this.tackGroup, this.styleGroup);
@@ -279,13 +391,14 @@ export class HorseModel {
     this.pointsMat.color.set(c.points ?? c.body);
     this.sockMat = this.coatPlain.clone();
     this.sockMat.color.set(0xf6f2ea);
-    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.55, metalness: 0.05 });
-    this.hairMat = hairMaterial(c.mane);
+    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.5, metalness: 0.04 });
+    this.hairMat = new THREE.MeshStandardMaterial({ color: c.mane, roughness: 0.55, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
+    this.decoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
   }
 
   private shadeFn(p: THREE.Vector3, a: number) {
     const c = this.coat;
-    let v0 = a < 0 ? 0.95 : 0.84 + 0.16 * (Math.sin(a) * 0.5 + 0.5);
+    let v0 = a < 0 ? 0.95 : 0.86 + 0.14 * (Math.sin(a) * 0.5 + 0.5);
     if (c.dapple) {
       const n = Math.sin(p.x * 31) * Math.sin(p.y * 29 + 1.3) * Math.sin(p.z * 37 + 0.7);
       if (n > 0.18) v0 *= 1.14;
@@ -294,31 +407,36 @@ export class HorseModel {
     return v0;
   }
 
+  /** Muscle masses baked into the body loft so shoulder / haunch / barrel read as one continuous skin */
+  private bodyBump = (_i: number, _a: number, ctx: { c: THREE.Vector3; ex: number; ey: number }) => {
+    const x = ctx.c.x;
+    const ex = Math.abs(ctx.ex);
+    const ey = ctx.ey;
+    const lat2 = ex * ex;
+    let b = 0;
+    b += 0.02 * gauss(x, 0.5, 0.16) * lat2 * Math.max(0.2, 1 - 0.6 * Math.abs(ey - 0.15));
+    b += 0.012 * gauss(x, 0.58, 0.07) * lat2 * Math.max(0, 1 - Math.abs(ey + 0.1) * 1.2);
+    b += 0.026 * gauss(x, -0.55, 0.17) * lat2 * Math.max(0.2, 1 - 0.5 * Math.abs(ey - 0.05));
+    b += 0.013 * gauss(x, -0.63, 0.1) * ex * Math.max(0, -ey);
+    b += 0.007 * gauss(x, 0.08, 0.22) * lat2;
+    b += 0.024 * gauss(x, 0.53, 0.12) * lat2 * Math.max(0, 1 - Math.abs(ey + 0.4) * 1.5);
+    b += 0.028 * gauss(x, -0.56, 0.13) * lat2 * Math.max(0, 1 - Math.abs(ey + 0.3) * 1.5);
+    b -= 0.009 * gauss(x, -0.25, 0.3) * Math.max(0, (ey - 0.7) / 0.3);
+    b -= 0.012 * gauss(x, -0.5, 0.1) * Math.max(0, -ey - 0.3);
+    return b;
+  };
+
   private buildBody() {
-    const rings: Ring[] = BODY.map(([x, cy, rx, ry, sag]) => ({ c: v(x, cy, 0), rx, ry, sag, n: 2.05 }));
+    const rings: Ring[] = BODY.map(([x, cy, rx, ry, sag]) => ({ c: v(x, cy, 0), rx, ry, sag, n: 2.08 }));
     const g = loft(rings, {
       radial: 52,
-      side: v(0, 0, 1),
-      subdiv: 6,
+      // side = -Z so the ring "up" axis is +Y for this front-to-back path (belly sag drops, topline shades light)
+      side: v(0, 0, -1),
+      subdiv: 3,
+      bump: this.bodyBump,
       shade: (_i, a, p) => this.shadeFn(p, a),
     });
     mesh(g, this.coatMat, this.coatGroup);
-    // soft shoulder / haunch / barrel blend masses so limbs read as continuous skin
-    for (const [x, y, z, sx, sy, sz] of [
-      [0.55, 1.12, -0.14, 0.14, 0.16, 0.1],
-      [0.55, 1.12, 0.14, 0.14, 0.16, 0.1],
-      [0.42, 1.05, -0.16, 0.11, 0.12, 0.08],
-      [0.42, 1.05, 0.16, 0.11, 0.12, 0.08],
-      [-0.52, 1.18, -0.15, 0.16, 0.18, 0.12],
-      [-0.52, 1.18, 0.15, 0.16, 0.18, 0.12],
-      [-0.38, 1.08, -0.17, 0.12, 0.14, 0.09],
-      [-0.38, 1.08, 0.17, 0.12, 0.14, 0.09],
-      [0.08, 0.98, 0, 0.2, 0.1, 0.18],
-    ] as [number, number, number, number, number, number][]) {
-      const mass = mesh(new THREE.SphereGeometry(1, 32, 24), this.coatPlain, this.coatGroup);
-      mass.scale.set(sx, sy, sz);
-      mass.position.set(x, y, z);
-    }
     if (this.coat.paint) {
       const white = this.sockMat.clone();
       white.side = THREE.DoubleSide;
@@ -327,17 +445,17 @@ export class HorseModel {
         [-0.3, -0.7, 1.2, 2.6],
       ] as [number, number, number, number][]) {
         for (const s of [-1, 1]) {
-          const patch = mesh(bodyShell(x0, x1, () => 1, () => 0.004, 10, 10), white, this.coatGroup);
-          // re-seat the shell around the patch's own center angle
+          const patch = mesh(bodyShell(x0, x1, () => 1, () => 0.012, 16, 16), white, this.coatGroup);
           const pos = patch.geometry.attributes.position as THREE.BufferAttribute;
+          const uv = patch.geometry.attributes.uv as THREE.BufferAttribute;
           const pnt = new THREE.Vector3();
           for (let k = 0; k < pos.count; k++) {
-            const uvA = (patch.geometry.attributes.uv as THREE.BufferAttribute).getY(k);
-            const sx = (patch.geometry.attributes.uv as THREE.BufferAttribute).getX(k);
+            const uvA = uv.getY(k);
+            const sx = uv.getX(k);
             const x = x0 + (x1 - x0) * (1 - sx);
-            const half = (a1 - a0) * 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * (1 - sx)));
+            const half = (a1 - a0) * 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * (1 - sx))) * (1 + 0.16 * Math.sin(sx * 7.5 + s * 1.3) + 0.08 * Math.sin(sx * 17 + 2));
             const a = s * ((a0 + a1) / 2 + (uvA * 2 - 1) * half);
-            bodyPoint(x, a, 0.004, pnt);
+            bodyPoint(x, a, 0.012, pnt);
             pos.setXYZ(k, pnt.x, pnt.y, pnt.z);
           }
           patch.geometry.computeVertexNormals();
@@ -346,40 +464,66 @@ export class HorseModel {
     }
   }
 
+  private hoofGeo() {
+    const prof: [number, number][] = [
+      [0, -0.0425],
+      [0.038, -0.0425],
+      [0.054, -0.0405],
+      [0.0595, -0.032],
+      [0.0585, -0.016],
+      [0.0545, 0.004],
+      [0.0495, 0.022],
+      [0.0455, 0.035],
+      [0.0438, 0.0425],
+      [0, 0.0425],
+    ];
+    const g = new THREE.LatheGeometry(
+      prof.map(([r, y]) => new THREE.Vector2(r, y)),
+      36,
+    );
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i);
+      const k = 1 - (y + 0.0425) / 0.085;
+      p.setX(i, p.getX(i) * 1.06 + k * 0.012);
+      p.setZ(i, p.getZ(i) * 0.9);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+
   private buildLegs() {
     const c = this.coat;
+    const rnd = rngSeed(4242);
     const defs: [number, number, number, boolean, boolean][] = [
-      [0.53, 1.0, -0.105, true, true],
-      [0.53, 1.0, 0.105, true, false],
-      [-0.55, 1.05, -0.105, false, true],
-      [-0.55, 1.05, 0.105, false, false],
+      [0.53, 1.0, -0.093, true, true],
+      [0.53, 1.0, 0.093, true, false],
+      [-0.55, 1.05, -0.097, false, true],
+      [-0.55, 1.05, 0.097, false, false],
     ];
     defs.forEach(([x, y, z, front, left], i) => {
       const upper = joint(this.body, x, y, z, `leg${i}`);
       const sock = c.socks[i]!;
       const lowerMat = sock ? this.sockMat : this.pointsMat;
+      const skin = c.points !== null ? this.pointsMat : this.coatMat;
       let len: number;
       let mid: THREE.Group;
       let rest = 0;
       let midRest = 0;
-      // soft stump blend into body so the leg doesn't look bolted on
-      const stump = mesh(new THREE.SphereGeometry(front ? 0.095 : 0.11, 22, 16), this.coatPlain, upper);
-      stump.scale.set(1.05, 0.7, 0.85);
-      stump.position.y = 0.02;
+      // limbs start 0.1 above the joint, buried in the body, so the flank bump blends them in
+      const fade = (g: THREE.BufferGeometry, k: number) => (c.points !== null ? pointsFade(g, -0.2, -0.5, c.body, c.points, k) : tint(g, k));
       if (front) {
         mesh(
-          limb(0.53, [[0, 0.098], [0.18, 0.086], [0.55, 0.058], [0.85, 0.05], [1, 0.046]], { radial: 26, flatten: 0.82 }),
-          this.coatPlain,
+          fade(limb(0.63, smoothProfile([[0, 0.06], [0.11, 0.086], [0.222, 0.092], [0.344, 0.082], [0.49, 0.064], [0.683, 0.054], [0.873, 0.05], [1, 0.05]], 18), { radial: 40, flatten: 0.84 }), 0.92),
+          this.coatMat,
           upper,
-        );
-        if (c.points !== null)
-          mesh(limb(0.2, [[0, 0.049], [1, 0.043]], { radial: 22, flatten: 0.86 }), this.pointsMat, upper).position.y = -0.3;
+        ).position.y = 0.1;
         mid = joint(upper, 0, -0.5, 0, "knee");
-        const knee = mesh(new THREE.SphereGeometry(0.046, 20, 16), c.points !== null ? this.pointsMat : this.coatPlain, mid);
-        knee.scale.set(1.0, 1.15, 0.88);
+        const knee = mesh(tint(new THREE.SphereGeometry(0.044, 28, 20), 0.94), skin, mid);
+        knee.scale.set(1.0, 1.2, 0.84);
         mesh(
-          limb(0.35, [[0, 0.044], [0.45, 0.036], [1, 0.037]], { radial: 22, flatten: 0.86 }),
-          c.points !== null ? this.pointsMat : this.coatPlain,
+          tint(limb(0.35, smoothProfile([[0, 0.046], [0.12, 0.04], [0.5, 0.034], [0.85, 0.035], [1, 0.038]], 12), { radial: 32, flatten: 0.84 }), 0.94),
+          skin,
           mid,
         ).position.y = 0.02;
         len = 1.0;
@@ -388,53 +532,181 @@ export class HorseModel {
         midRest = 0.255;
         upper.rotation.z = rest;
         mesh(
-          limb(0.52, [[0, 0.12], [0.2, 0.098], [0.6, 0.058], [0.88, 0.048], [1, 0.045]], { radial: 26, flatten: 0.78 }),
-          this.coatPlain,
+          fade(limb(0.62, smoothProfile([[0, 0.08], [0.113, 0.108], [0.279, 0.11], [0.413, 0.09], [0.623, 0.063], [0.832, 0.051], [1, 0.047]], 18), { radial: 40, flatten: 0.76 }), 0.9),
+          this.coatMat,
           upper,
-        );
+        ).position.y = 0.1;
         mid = joint(upper, 0, -0.517, 0, "hock");
         mid.rotation.z = midRest;
-        const hock = mesh(new THREE.SphereGeometry(0.048, 20, 16), c.points !== null ? this.pointsMat : this.coatPlain, mid);
-        hock.scale.set(1.08, 1.08, 0.82);
-        const point = mesh(new THREE.SphereGeometry(0.032, 16, 14), c.points !== null ? this.pointsMat : this.coatPlain, mid);
-        point.position.set(-0.04, 0.02, 0);
+        const hock = mesh(tint(new THREE.SphereGeometry(0.05, 28, 20), 0.94), skin, mid);
+        hock.scale.set(1.08, 1.1, 0.84);
+        const point = mesh(tint(new THREE.SphereGeometry(0.03, 22, 16), 0.94), skin, mid);
+        point.position.set(-0.04, 0.03, 0);
+        point.scale.set(0.8, 1.4, 0.7);
         mesh(
-          limb(0.4, [[0, 0.046], [0.45, 0.037], [1, 0.038]], { radial: 22, flatten: 0.86 }),
-          c.points !== null ? this.pointsMat : this.coatPlain,
+          tint(limb(0.4, smoothProfile([[0, 0.047], [0.12, 0.04], [0.5, 0.035], [0.85, 0.036], [1, 0.039]], 12), { radial: 32, flatten: 0.86 }), 0.94),
+          skin,
           mid,
         ).position.y = 0.02;
         len = 1.05;
       }
       const fetY = front ? -0.33 : -0.38;
       if (sock) {
-        const s = mesh(limb(0.16, [[0, 0.039], [1, 0.041]], { radial: 20, flatten: 0.88 }), this.sockMat, mid);
+        const s = mesh(limb(0.16, smoothProfile([[0, 0.035], [0.18, 0.0405], [1, 0.0415]], 8), { radial: 30, flatten: 0.88 }), this.sockMat, mid);
         s.position.y = fetY + 0.16;
       }
       const fet = joint(mid, 0, fetY, 0, "fetlock");
-      const fb = mesh(new THREE.SphereGeometry(0.042, 18, 14), lowerMat, fet);
-      fb.scale.set(1.05, 1.0, 0.9);
-      const pastern = mesh(limb(0.095, [[0, 0.036], [1, 0.039]], { radial: 18, flatten: 0.9 }), lowerMat, fet);
+      const fb = mesh(new THREE.SphereGeometry(0.04, 24, 18), lowerMat, fet);
+      fb.scale.set(1.08, 0.92, 0.88);
+      const pastern = mesh(limb(0.095, smoothProfile([[0, 0.036], [0.5, 0.032], [1, 0.039]], 8), { radial: 26, flatten: 0.9 }), lowerMat, fet);
       pastern.rotation.z = 0.32;
-      const hoof = mesh(new THREE.CylinderGeometry(0.046, 0.058, 0.08, 28), this.hoofMat, fet);
+      const hoof = mesh(this.hoofGeo(), this.hoofMat, fet);
       hoof.position.set(0.03, -0.13, 0);
       hoof.rotation.z = 0.05;
-      // soft coronet feathering (small ribbon tufts, not a hard torus block)
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2;
-        const tuft = mesh(strand(0.05, 0.012, { radial: 14, flatten: 0.55, wave: 0.008 }), lowerMat, fet);
-        tuft.position.set(0.03 + Math.cos(a) * 0.02, -0.08, Math.sin(a) * 0.028);
-        tuft.rotation.set(0.9, a, 0.15);
+      const coronet = mesh(
+        new THREE.LatheGeometry(
+          [
+            new THREE.Vector2(0.041, 0.028),
+            new THREE.Vector2(0.0475, 0.036),
+            new THREE.Vector2(0.0505, 0.046),
+            new THREE.Vector2(0.0455, 0.054),
+            new THREE.Vector2(0.038, 0.055),
+          ],
+          28,
+        ),
+        lowerMat,
+        fet,
+      );
+      coronet.position.set(0.03, -0.13, 0);
+      coronet.scale.z = 0.9;
+      coronet.rotation.z = 0.05;
+      // coronet + fetlock feathering: soft ribbon locks (one merged mesh per leg)
+      const tufts: { g: THREE.BufferGeometry }[] = [];
+      for (let k = 0; k < 20; k++) {
+        const a = (k / 20) * Math.PI * 2 + rnd() * 0.1;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const len2 = 0.032 + rnd() * 0.022;
+        const pts: THREE.Vector3[] = [];
+        for (let j = 0; j <= 4; j++) {
+          const t = j / 4;
+          const r = 0.0475 + 0.011 * t * t + (rnd() - 0.5) * 0.0015;
+          pts.push(v(0.03 + ca * r, -0.082 - len2 * t, sa * r * 0.92));
+        }
+        tufts.push({ g: ribbon(pts, 0.0105, 0.0026, { side: v(-sa, 0, ca), radial: 5, taper: 0.35, swell: 0.1 }) });
       }
+      for (let k = 0; k < 8; k++) {
+        const z0 = (k / 7 - 0.5) * 0.034;
+        const len2 = 0.075 + rnd() * 0.035;
+        const pts: THREE.Vector3[] = [];
+        for (let j = 0; j <= 5; j++) {
+          const t = j / 5;
+          pts.push(v(-0.034 - Math.sin(t * Math.PI * 0.8) * 0.02 - t * 0.004, 0.002 - t * len2, z0 * (1 + t * 0.35) + Math.sin(t * 5 + k) * 0.003));
+        }
+        tufts.push({ g: ribbon(pts, 0.0095, 0.003, { side: v(0, 0, 1), radial: 5, taper: 0.1 }) });
+      }
+      mesh(mergeGeos(tufts), lowerMat, fet);
       this.legs.push({ upper, mid, fet, front, left, rest, midRest, len, inStance: true });
     });
+  }
+
+  private neckBump(f: number, ex: number, ey: number) {
+    const aex = Math.abs(ex);
+    let b = 0;
+    b += 0.011 * this.crestK * gauss(f, 0.45, 0.32) * Math.max(0, ey) ** 2;
+    b += 0.007 * gauss(f, 0.04, 0.2) * aex;
+    b -= 0.006 * gauss(f, 0.55, 0.25) * aex * Math.max(0, -ey);
+    b -= 0.004 * gauss(f, 0.95, 0.1) * Math.max(0, -ey);
+    return b;
+  }
+
+  private headBump = (_i: number, _a: number, ctx: { c: THREE.Vector3; ex: number; ey: number }) => {
+    const x = ctx.c.x;
+    const ex = Math.abs(ctx.ex);
+    const ey = ctx.ey;
+    let b = 0;
+    b += 0.01 * gauss(x, 0.045, 0.065) * ex * ex * Math.max(0, 1 - Math.abs(ey + 0.15) * 1.1);
+    b += 0.008 * gauss(x, 0.15, 0.045) * ex * Math.max(0, ey);
+    b += 0.004 * gauss(x, 0.09, 0.08) * Math.max(0, ey);
+    b += 0.007 * gauss(x, 0.575, 0.03) * ex * ex * Math.max(0, 1 - Math.abs(ey - 0.1));
+    b += 0.005 * gauss(x, 0.56, 0.04) * Math.max(0, -ey);
+    return b;
+  };
+
+  /** Point on the head surface at axial station x and angle φ from the top line (± = right/left) */
+  private headDrape(x: number, phi: number, off = 0, out = new THREE.Vector3()) {
+    const h = headAt(x);
+    const cp = Math.cos(phi);
+    return out.set(x, h.cy + cp * (h.ry + off + (cp < 0 ? h.sag * -cp : 0)), Math.sin(phi) * (h.rx + off));
+  }
+
+  /** Smooth neck cross-section frame at dense-ring parameter f (neck-local space) */
+  private neckFrame(f: number) {
+    const nr = this.neckDense;
+    const L = nr.length;
+    const i = Math.min(L - 2, Math.max(0, Math.floor(f)));
+    const t = f - i;
+    const a = nr[i]!;
+    const b = nr[i + 1]!;
+    const c = a.c.clone().lerp(b.c, t);
+    const tan = nr[Math.min(L - 1, i + 2)]!.c.clone().sub(nr[Math.max(0, i - 1)]!.c).normalize();
+    return { c, tan, up: v(-tan.y, tan.x, 0), rx: a.rx + (b.rx - a.rx) * t, ry: a.ry + (b.ry - a.ry) * t, fn: f / (L - 1) };
+  }
+
+  /** Surface point on the neck at ring parameter f, angle φ from the crest (+ = right side) */
+  private neckSurf(f: number, phi: number, off: number, out = new THREE.Vector3()) {
+    const fr = this.neckFrame(f);
+    const cp = Math.cos(phi);
+    const sp = Math.sin(phi);
+    const bump = this.neckBump(fr.fn, sp, cp);
+    return out
+      .copy(fr.c)
+      .addScaledVector(fr.up, cp * (fr.ry + bump + off))
+      .addScaledVector(v(0, 0, 1), sp * (fr.rx + bump + off));
+  }
+
+  /** Basis at a neck surface point: x = along neck, z = outward normal */
+  private neckSurfFrame(f: number, phi: number, off: number) {
+    const fr = this.neckFrame(f);
+    const p = this.neckSurf(f, phi, off);
+    const n = fr.up.clone().multiplyScalar(Math.cos(phi)).addScaledVector(v(0, 0, 1), Math.sin(phi)).normalize();
+    const yAx = new THREE.Vector3().crossVectors(n, fr.tan).normalize();
+    return new THREE.Matrix4().makeBasis(fr.tan, yAx, n).setPosition(p);
+  }
+
+  /** Lock spine: drapes over the neck surface (φ0→φ1) then falls free for `extra` with gravity */
+  private maneLock(f: number, phi0: number, phi1: number, off: number, extra: number, wave: number, ph: number) {
+    const pts: THREE.Vector3[] = [];
+    const fr = this.neckFrame(f);
+    const steps = 7;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const phi = phi0 + (phi1 - phi0) * t;
+      const o = off + 0.006 * Math.sin(Math.PI * t * 0.9);
+      const p = this.neckSurf(f, phi, o);
+      p.addScaledVector(fr.tan, wave * Math.sin(t * Math.PI * 1.5 + ph) * t);
+      pts.push(p);
+    }
+    if (extra > 0) {
+      const dir = pts[steps]!.clone().sub(pts[steps - 1]!).normalize();
+      const down = v(-0.25, -1, 0.2 * Math.sign(phi1 || 1)).normalize();
+      let p = pts[steps]!.clone();
+      for (let j = 1; j <= 3; j++) {
+        dir.lerp(down, 0.3).normalize();
+        p = p.clone().addScaledVector(dir, extra / 3);
+        p.addScaledVector(fr.tan, wave * 0.5 * Math.sin(ph + j * 1.7));
+        pts.push(p);
+      }
+    }
+    return pts;
   }
 
   private buildNeckHead() {
     const shape = breedShape(this.breed);
     const crest = shape.crest;
     const nl = shape.neck;
-    const neckRings: Ring[] = [
-      { c: v(-0.12, -0.1, 0), rx: 0.185, ry: 0.29 },
+    const neckCtrl: Ring[] = [
+      { c: v(-0.12, -0.1, 0), rx: 0.172, ry: 0.29 },
       { c: v(-0.02, 0.02 * nl, 0), rx: 0.16, ry: 0.255 },
       { c: v(0.08, 0.14 * nl, 0), rx: 0.132, ry: 0.22 * (0.92 + crest * 0.08) },
       { c: v(0.18, 0.28 * nl, 0), rx: 0.11, ry: 0.178 * (0.9 + crest * 0.1) },
@@ -442,13 +714,14 @@ export class HorseModel {
       { c: v(0.36, 0.54 * nl, 0), rx: 0.078, ry: 0.112 },
       { c: v(0.42, 0.62 * nl, 0), rx: 0.07, ry: 0.095 },
       { c: v(0.48, 0.68 * nl, 0), rx: 0.064, ry: 0.082 },
-    ];
-    this.neckRings = neckRings;
+    ].map((r) => ({ ...r, n: 2.1 }));
+    this.neckDense = smoothRings(neckCtrl, 4);
     mesh(
-      loft(neckRings, {
+      loft(this.neckDense, {
         radial: 44,
         side: v(0, 0, 1),
-        subdiv: 6,
+        subdiv: 1,
+        bump: (_i, _a, ctx) => this.neckBump(ctx.f, ctx.ex, ctx.ey),
         shade: (_i, a, p) => this.shadeFn(p, a) * (a > Math.PI ? 0.96 : 1),
       }),
       this.coatMat,
@@ -457,88 +730,116 @@ export class HorseModel {
     this.head.position.set(0.44, 0.64 * nl, 0);
     this.head.rotation.z = -0.92;
     const headRings: Ring[] = HEAD.map(([x]) => {
-      const h = headAt(Math.min(0.61, Math.max(-0.08, x)));
+      const h = headAt(x);
       return { c: v(x, h.cy, 0), rx: h.rx, ry: h.ry, sag: h.sag, n: 2.1 };
     });
     mesh(
       loft(headRings, {
-        radial: 40,
+        radial: 44,
         side: v(0, 0, 1),
-        subdiv: 6,
-        shade: (_i, a, p) => (p.x > 0.45 ? 0.9 : 1) * (a < 0 ? 1 : 0.92 + 0.08 * Math.sin(a)),
+        subdiv: 4,
+        bump: this.headBump,
+        shade: (_i, a, p) => (1 - 0.12 * sstep(0.36, 0.56, p.x)) * (a < 0 ? 1 : 0.93 + 0.07 * Math.sin(a)),
       }),
       this.coatMat,
       this.head,
     );
-    for (const s of [-1, 1]) {
-      const jowl = mesh(new THREE.SphereGeometry(1, 28, 20), this.coatPlain, this.head);
-      jowl.scale.set(0.088, 0.088, 0.032);
-      jowl.position.set(0.06, -0.035, s * 0.07);
-    }
-    // soft muzzle pad so the nose reads round, not cut off
-    const muzzlePad = mesh(new THREE.SphereGeometry(1, 28, 20), this.coatPlain, this.head);
-    muzzlePad.scale.set(0.055, 0.048, 0.07);
-    muzzlePad.position.set(0.56, 0.01, 0);
-    // soft glossy eyes (Standard + low roughness — no clearcoat plastic)
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.18, metalness: 0.15 });
+    // eyes: dark ball, amber iris, horizontal pupil, glints, coat-colored soft lids (upper lid blinks)
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x22150d, roughness: 0.16, metalness: 0.1 });
+    const irisMat = new THREE.MeshStandardMaterial({ color: 0x6a3d18, roughness: 0.2, metalness: 0.05 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050303, roughness: 0.15 });
     const glint = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const lidMat = new THREE.MeshStandardMaterial({ color: 0x141010, roughness: 0.65 });
+    const lashMat = new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.6 });
+    this.lids = [];
     for (const s of [-1, 1]) {
-      const e = mesh(new THREE.SphereGeometry(0.032, 22, 16), eyeMat, this.head);
-      e.scale.set(1.15, 0.95, 0.75);
-      e.position.set(0.16, 0.045, s * 0.074);
-      this.eyes.push(e);
-      const gl = mesh(new THREE.SphereGeometry(0.006, 10, 8), glint, e);
-      gl.position.set(0.012, 0.012, s * 0.02);
-      const lid = mesh(new THREE.TorusGeometry(0.032, 0.0045, 8, 22, Math.PI), lidMat, e);
-      lid.rotation.set(s * 0.25, 0, 0);
-      lid.position.set(0, 0.002, s * 0.004);
+      const eye = new THREE.Group();
+      eye.position.copy(this.headDrape(0.16, s * 1.12, -0.011));
+      eye.scale.set(1.12, 1, 0.92);
+      this.head.add(eye);
+      const R = 0.029;
+      mesh(new THREE.SphereGeometry(R, 28, 20), eyeMat, eye);
+      const iris = mesh(new THREE.SphereGeometry(R * 1.004, 24, 12, 0, Math.PI * 2, 0, 0.78).rotateX(s * (Math.PI / 2)), irisMat, eye);
+      iris.scale.set(1, 1, 1);
+      const pupil = mesh(new THREE.SphereGeometry(R * 1.008, 20, 10, 0, Math.PI * 2, 0, 0.36).rotateX(s * (Math.PI / 2)), pupilMat, eye);
+      pupil.scale.set(1.35, 0.8, 1);
+      for (const [gx, gy, gr] of [
+        [0.009, 0.009, 0.0062],
+        [-0.007, -0.006, 0.0034],
+      ] as [number, number, number][]) {
+        const gl = mesh(new THREE.SphereGeometry(gr, 10, 8), glint, eye);
+        gl.position.set(gx, gy, s * R * 0.97);
+      }
+      const up = new THREE.Group();
+      eye.add(up);
+      const lidUp = mesh(new THREE.SphereGeometry(R * 1.1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), this.coatPlain, up);
+      lidUp.castShadow = true;
+      const lash = mesh(new THREE.TorusGeometry(R * 1.1, 0.0017, 6, 22, Math.PI), lashMat, up);
+      lash.rotation.x = s * (Math.PI / 2);
+      const lo = new THREE.Group();
+      eye.add(lo);
+      mesh(new THREE.SphereGeometry(R * 1.1, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), this.coatPlain, lo);
+      this.lids.push({ up, lo, s });
     }
+    // ears: lofted leaf cups with inner lining, tips curl forward
+    const earMat = new THREE.MeshStandardMaterial({ color: 0x2c201b, roughness: 0.85 });
+    this.ears = [];
     for (const s of [-1, 1]) {
       const ear = joint(this.head, -0.02, 0.085, s * 0.05, "ear");
-      const shell = mesh(limb(0.14, [[0, 0.032], [0.35, 0.034], [0.7, 0.022], [1, 0.004]], { radial: 26, flatten: 0.52 }), this.coatPlain, ear);
-      shell.rotation.z = Math.PI;
-      shell.rotation.x = -s * 0.25;
-      const rim = mesh(new THREE.SphereGeometry(0.028, 20, 14), this.coatPlain, ear);
-      rim.scale.set(0.55, 0.7, 0.35);
-      rim.position.set(0.01, -0.01, 0);
-      const inner = mesh(
-        limb(0.11, [[0, 0.02], [1, 0.003]], { radial: 22, flatten: 0.38 }),
-        new THREE.MeshStandardMaterial({ color: 0x2a1e1a, roughness: 0.9 }),
+      const ys = [-0.01, 0.02, 0.058, 0.096, 0.13, 0.158, 0.174];
+      const xs = [0, 0, 0.003, 0.01, 0.02, 0.03, 0.036];
+      const rxs = [0.03, 0.034, 0.033, 0.027, 0.019, 0.01, 0.003];
+      const rys = [0.03, 0.034, 0.031, 0.024, 0.016, 0.008, 0.003];
+      const shell: Ring[] = ys.map((y, k) => ({ c: v(xs[k]!, y, 0), rx: rxs[k]!, ry: rys[k]!, n: 2.2 }));
+      mesh(
+        loft(shell, { radial: 20, side: v(0, 0, 1), subdiv: 3, shade: (_i, a) => (a < 0 ? 0.95 : 0.9 + 0.1 * Math.sin(a)) }),
+        this.coatMat,
         ear,
       );
-      inner.rotation.z = Math.PI;
-      inner.rotation.x = -s * 0.25;
-      inner.position.x = 0.012;
+      const lining: Ring[] = ys.slice(1, 6).map((y, k) => ({ c: v(xs[k + 1]! + rys[k + 1]! * 0.55, y, 0), rx: rxs[k + 1]! * 0.66, ry: rys[k + 1]! * 0.36, n: 2.4 }));
+      mesh(loft(lining, { radial: 14, side: v(0, 0, 1), subdiv: 2 }), earMat, ear);
       ear.rotation.z = 0.25;
       this.ears.push(ear);
     }
-    // nostrils + mouth
+    // nostrils (sunk ellipsoids) + mouth line + chin
     const dark = new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.7 });
     for (const s of [-1, 1]) {
-      const n = mesh(new THREE.SphereGeometry(0.014, 10, 8), dark, this.head);
-      n.scale.set(0.7, 1.2, 0.5);
-      n.position.set(0.565, 0.025, s * 0.036);
+      const n = mesh(new THREE.SphereGeometry(0.013, 14, 10), dark, this.head);
+      n.scale.set(0.85, 1.35, 0.55);
+      n.position.copy(this.headDrape(0.582, s * 1.12, -0.0035));
+      n.rotation.set(0, s * 0.35, s * 0.25);
+      const rim = mesh(tint(new THREE.SphereGeometry(0.0125, 14, 10), 0.9), this.coatMat, this.head);
+      rim.scale.set(1.2, 0.5, 0.55);
+      rim.position.copy(this.headDrape(0.574, s * 0.85, 0.001));
+      const mp: THREE.Vector3[] = [];
+      for (let k = 0; k <= 8; k++) {
+        const t = k / 8;
+        mp.push(this.headDrape(0.598 - t * 0.1, s * (2.3 + 0.05 * Math.sin(t * Math.PI) - t * 0.08), 0.0015));
+      }
+      mesh(ribbon(mp, 0.0024, 0.0021, { radial: 6, taper: 1, swell: 0, tone: [1, 1], squareness: 2 }), dark, this.head);
     }
-    const mouth = mesh(new THREE.TorusGeometry(0.04, 0.003, 4, 14, Math.PI * 0.8), dark, this.head);
-    mouth.position.set(0.53, -0.03, 0);
-    mouth.rotation.set(Math.PI / 2, 0, Math.PI * 0.6);
     // face marking
     const white = this.sockMat;
     const f = this.coat.face;
     if (f !== "none") {
       const pts: Ring[] = [];
-      const xs = f === "star" ? [0.1, 0.15, 0.2] : f === "snip" ? [0.5, 0.54, 0.57] : f === "stripe" ? [0.12, 0.25, 0.38, 0.5] : [0.08, 0.2, 0.34, 0.46, 0.55, 0.585];
-      for (const x of xs) {
+      const xs =
+        f === "star"
+          ? [0.085, 0.105, 0.125, 0.145, 0.165, 0.185, 0.2]
+          : f === "snip"
+            ? [0.5, 0.52, 0.54, 0.56, 0.58]
+            : f === "stripe"
+              ? [0.1, 0.18, 0.26, 0.34, 0.42, 0.5]
+              : [0.08, 0.16, 0.24, 0.32, 0.4, 0.47, 0.53, 0.575, 0.598];
+      xs.forEach((x, i) => {
         const h = headAt(x);
-        const w = f === "star" ? 0.024 + (x === 0.15 ? 0.008 : 0) : f === "stripe" ? 0.012 : x > 0.5 ? 0.03 : 0.022;
-        pts.push({ c: v(x, h.cy + h.ry + 0.0015, 0), rx: w, ry: 0.003 });
-      }
-      mesh(loft(pts, { radial: 16, side: v(0, 0, 1), subdiv: 3 }), white, this.head);
+        const t = i / (xs.length - 1);
+        const bell = Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * t)), 0.75);
+        const w = f === "star" ? 0.006 + 0.022 * bell : f === "snip" ? 0.008 + 0.024 * bell : f === "stripe" ? 0.011 + 0.003 * bell : x > 0.5 ? 0.034 : 0.016 + 0.014 * (x / 0.5);
+        pts.push({ c: v(x, h.cy + h.ry + 0.0035, 0), rx: w, ry: 0.003 });
+      });
+      mesh(loft(pts, { radial: 20, side: v(0, 0, 1), subdiv: 3 }), white, this.head);
     }
-    // forelock + mane
     this.buildMane("natural");
-    // bit anchor (mouth corners)
     this.bitL.position.set(0.48, -0.04, -0.058);
     this.bitR.position.set(0.48, -0.04, 0.058);
     this.head.add(this.bitL, this.bitR);
@@ -554,239 +855,338 @@ export class HorseModel {
     }
   }
 
-  buildMane(style: ManeStyle) {
-    for (const m of this.mane) m.parent?.remove(m);
-    this.mane = [];
-    const crestPts: THREE.Vector3[] = [];
-    const nr = this.neckRings;
-    const N = 20;
-    for (let k = 0; k <= N; k++) {
-      const f = 0.12 + (k / N) * (nr.length - 1.15);
-      const i = Math.min(nr.length - 2, Math.floor(f));
-      const t = f - i;
-      const a = nr[i]!;
-      const b = nr[i + 1]!;
-      const c = a.c.clone().lerp(b.c, t);
-      const ry = a.ry + (b.ry - a.ry) * t;
-      const tan = b.c.clone().sub(a.c).normalize();
-      const upBack = v(-tan.y, tan.x, 0);
-      crestPts.push(c.addScaledVector(upBack, ry - 0.012));
-    }
-    const pink = new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.45 });
-    const blue = new THREE.MeshStandardMaterial({ color: 0x3a6ad8, roughness: 0.45 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0xf0c040, roughness: 0.4, metalness: 0.35 });
-
-    // crest ridge + side-swept shelf (Barbie sculpted fall)
-    {
-      const root = new THREE.Group();
-      root.name = "maneRoot";
-      this.neck.add(root);
-      const thick = style === "natural" ? 0.045 : 0.022;
-      mesh(
-        loft(
-          crestPts.map((c) => ({ c: c.clone().setZ(0.02), rx: thick, ry: thick * 0.72 })),
-          { radial: 24, side: v(0, 0, 1), subdiv: 5 },
-        ),
-        this.hairMat,
-        root,
-      );
-      if (style === "natural") {
-        mesh(
-          loft(
-            crestPts.map((c, i) => ({
-              c: c.clone().add(v(0.025, -0.05 - i * 0.005, 0.055)),
-              rx: 0.055,
-              ry: 0.032,
-            })),
-            { radial: 22, side: v(0, 0, 1), subdiv: 4 },
-          ),
-          this.hairMat,
-          root,
-        );
-      }
-      this.mane.push(root);
-    }
-
-    for (let k = 1; k < crestPts.length; k++) {
-      const p = crestPts[k]!;
-      const g = joint(this.neck, p.x, p.y, 0.014, "mane");
-      if (style === "natural") {
-        // denser multi-ribbon locks swept to one side (Barbie closet volume)
-        const len = 0.44 + Math.sin(k * 2.3) * 0.07 + (k < 10 ? 0.18 : 0.07);
-        const layers = [
-          { len: len, thick: 0.052, rot: [-0.1 - (k % 3) * 0.04, 0.45, 0.55 + Math.sin(k * 1.7) * 0.08] as [number, number, number], wave: 0.035, pos: [0, 0, 0] as [number, number, number] },
-          { len: len * 0.94, thick: 0.04, rot: [-0.18, 0.32, 0.68] as [number, number, number], wave: 0.028, pos: [0.012, -0.012, 0.022] as [number, number, number] },
-          { len: len * 0.82, thick: 0.034, rot: [-0.05, 0.55, 0.48] as [number, number, number], wave: 0.04, pos: [-0.008, -0.02, 0.035] as [number, number, number] },
-          { len: len * 0.72, thick: 0.028, rot: [-0.22, 0.4, 0.62] as [number, number, number], wave: 0.032, pos: [0.018, -0.028, 0.018] as [number, number, number] },
-        ];
-        for (const L of layers) {
-          if (k % 4 === 1 && L === layers[3]) continue;
-          const lock = mesh(strand(L.len, L.thick, { radial: 22, flatten: 0.32, wave: L.wave, taper: 0.08 }), this.hairMat, g);
-          lock.rotation.set(L.rot[0], L.rot[1], L.rot[2]);
-          lock.position.set(L.pos[0], L.pos[1], L.pos[2]);
-        }
-      } else if (style === "braided") {
-        // twisted three-strand braid rope (not bead spheres)
-        this.addTwistedBraid(g, 0.16, 0.018, v(0.01, -0.01, 0.02), [-0.35, 0.15, 0.2]);
-      } else if (style === "ribbons") {
-        // braids with big hanging pink ribbon bows
-        const knot = mesh(new THREE.SphereGeometry(0.024, 10, 8), this.hairMat, g);
-        knot.position.set(0, -0.015, 0.015);
-        if (k % 2 === 0) {
-          for (const s of [-1, 1] as const) {
-            const loop = mesh(new THREE.SphereGeometry(0.028, 10, 8), pink, g);
-            loop.scale.set(0.55, 0.75, 1.35);
-            loop.position.set(0.01, -0.01, 0.04 + s * 0.03);
-          }
-          const streamer = mesh(strand(0.16, 0.012, { radial: 14, flatten: 0.35, wave: 0.015 }), pink, g);
-          streamer.position.set(0.02, -0.04, 0.05);
-          streamer.rotation.set(-0.6, 0, 0.25);
-        }
-      } else {
-        // rosettes — show-ring flower clusters along the crest
-        const knot = mesh(new THREE.SphereGeometry(0.02, 10, 8), this.hairMat, g);
-        knot.position.set(0, -0.01, 0.012);
-        if (k % 3 === 1) {
-          const flower = new THREE.Group();
-          g.add(flower);
-          flower.position.set(0.02, -0.02, 0.045);
-          for (let p = 0; p < 6; p++) {
-            const petal = mesh(new THREE.SphereGeometry(0.018, 8, 6), k % 6 === 1 ? blue : pink, flower);
-            petal.scale.set(0.55, 0.35, 1);
-            const ang = (p / 6) * Math.PI * 2;
-            petal.position.set(Math.cos(ang) * 0.022, Math.sin(ang) * 0.022, 0);
-          }
-          const center = mesh(new THREE.SphereGeometry(0.012, 8, 6), gold, flower);
-          center.position.z = 0.01;
-        }
-      }
-      this.mane.push(g);
-    }
-
-    const fl = joint(this.head, -0.01, 0.1, 0, "forelock");
-    if (style === "natural") {
-      for (const [len, thick, rot, pos] of [
-        [0.28, 0.04, [0, 0, 2.05], [0, 0, 0]],
-        [0.24, 0.034, [0.15, 0.22, 1.88], [0.02, -0.01, 0.025]],
-        [0.22, 0.03, [-0.1, -0.15, 2.15], [0.01, -0.015, -0.02]],
-        [0.2, 0.026, [0.08, 0.1, 1.95], [-0.01, -0.02, 0.015]],
-      ] as [number, number, [number, number, number], [number, number, number]][]) {
-        const lock = mesh(strand(len, thick, { radial: 20, flatten: 0.36, wave: 0.024 }), this.hairMat, fl);
-        lock.rotation.set(rot[0], rot[1], rot[2]);
-        lock.position.set(pos[0], pos[1], pos[2]);
-      }
-    } else if (style === "braided") {
-      this.addTwistedBraid(fl, 0.14, 0.016, v(-0.02, 0.04, 0.04), [0.4, -0.2, 1.2]);
-    } else if (style === "ribbons") {
-      const knot = mesh(new THREE.SphereGeometry(0.022, 10, 8), this.hairMat, fl);
-      knot.position.set(-0.02, 0.05, 0.05);
-      for (const s of [-1, 1] as const) {
-        const loop = mesh(new THREE.SphereGeometry(0.025, 10, 8), pink, fl);
-        loop.scale.set(0.5, 0.7, 1.2);
-        loop.position.set(-0.02, 0.05 + s * 0.02, 0.07);
-      }
-    } else {
-      const flower = new THREE.Group();
-      fl.add(flower);
-      flower.position.set(-0.02, 0.06, 0.06);
-      for (let p = 0; p < 6; p++) {
-        const petal = mesh(new THREE.SphereGeometry(0.016, 8, 6), pink, flower);
-        petal.scale.set(0.55, 0.35, 1);
-        const ang = (p / 6) * Math.PI * 2;
-        petal.position.set(Math.cos(ang) * 0.02, Math.sin(ang) * 0.02, 0);
-      }
-      mesh(new THREE.SphereGeometry(0.01, 8, 6), gold, flower).position.z = 0.01;
-    }
-    this.mane.push(fl);
+  private disposeNode(o: THREE.Object3D) {
+    o.parent?.remove(o);
+    o.traverse((n) => {
+      const m = n as THREE.Mesh;
+      if (m.isMesh) m.geometry.dispose();
+    });
   }
 
-  /** Three twisted ribbon strands that read as a rope braid */
-  private addTwistedBraid(
-    parent: THREE.Object3D,
-    len: number,
-    thick: number,
-    at: THREE.Vector3,
-    rot: [number, number, number],
-  ) {
-    const braid = new THREE.Group();
-    braid.position.copy(at);
-    braid.rotation.set(rot[0], rot[1], rot[2]);
-    parent.add(braid);
-    for (let s = 0; s < 3; s++) {
-      const lock = mesh(
-        strand(len, thick * 0.72, { radial: 16, flatten: 0.55, wave: 0.012 + s * 0.004, taper: 0.22 }),
-        this.hairMat,
-        braid,
-      );
-      const a = (s / 3) * Math.PI * 2;
-      lock.position.set(Math.cos(a) * thick * 0.55, 0, Math.sin(a) * thick * 0.55);
-      lock.rotation.y = a;
-      lock.rotation.z = 0.08 * Math.sin(a);
+  /** Loop-and-streamer bow in a local frame (loops lie in XY, ribbon depth along Z) */
+  private bowParts(col: number, size = 1, flip = 1): { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] {
+    const parts: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
+    for (const sx of [-1, 1]) {
+      const pts: THREE.Vector3[] = [];
+      for (let k = 0; k <= 14; k++) {
+        const a = Math.PI * (-0.82 + (k / 14) * 1.64);
+        pts.push(v(sx * (0.017 * size + Math.cos(a) * 0.016 * size), Math.sin(a) * 0.014 * size, 0));
+      }
+      parts.push({ g: paintGeo(ribbon(pts, 0.0075 * size, 0.0028 * size, { side: v(0, 0, 1), radial: 6, taper: 1, swell: 0, tone: [1, 1], squareness: 3 }), col) });
     }
-    // soft tip taper
-    const tip = mesh(limb(len * 0.22, [[0, thick * 0.55], [1, thick * 0.12]], { radial: 16, flatten: 0.6 }), this.hairMat, braid);
-    tip.position.y = -len * 0.92;
+    const knot = new THREE.SphereGeometry(0.0085 * size, 12, 10);
+    parts.push({ g: paintGeo(knot, col, 0.85) });
+    for (const sx of [-1, 1]) {
+      const pts: THREE.Vector3[] = [];
+      for (let k = 0; k <= 7; k++) {
+        const t = k / 7;
+        pts.push(v(sx * (0.004 + 0.018 * t * t) * size, -0.006 * size - t * 0.1 * size * flip, 0.002 + Math.sin(t * 4 + sx) * 0.003 * size));
+      }
+      parts.push({ g: paintGeo(ribbon(pts, 0.0058 * size, 0.0016 * size, { side: v(1, 0, 0), radial: 6, taper: 0.55, swell: 0, tone: [1, 1] }), col, 0.95) });
+    }
+    return parts;
+  }
+
+  /** Flower rosette in a local frame (z = outward) */
+  private rosetteParts(col: number): { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] {
+    const parts: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
+    const q = new THREE.Quaternion();
+    for (const [n, rad, size, c0, z] of [
+      [7, 0.034, 0.022, PETAL_COL, 0.005],
+      [6, 0.021, 0.018, col, 0.012],
+    ] as [number, number, number, number, number][]) {
+      for (let p = 0; p < n; p++) {
+        const ang = (p / n) * Math.PI * 2 + n;
+        const m = new THREE.Matrix4().compose(
+          v(Math.cos(ang) * rad, Math.sin(ang) * rad, z),
+          q.setFromEuler(new THREE.Euler(0, 0, ang)),
+          v(size * 1.15, size * 0.62, size * 0.45),
+        );
+        parts.push({ g: paintGeo(new THREE.SphereGeometry(1, 10, 8), c0, 0.96 + 0.04 * (p % 2)), m });
+      }
+    }
+    parts.push({ g: paintGeo(new THREE.SphereGeometry(0.014, 12, 10), GOLD_COL), m: new THREE.Matrix4().makeTranslation(0, 0, 0.018) });
+    return parts;
+  }
+
+  buildMane(style: ManeStyle) {
+    for (const m of this.mane) this.disposeNode(m);
+    for (const m of this.maneStatic) this.disposeNode(m);
+    if (this.forelock) this.disposeNode(this.forelock);
+    this.mane = [];
+    this.maneStatic = [];
+    this.forelock = null;
+    const rnd = rngSeed(777);
+    const L = this.neckDense.length - 1;
+    const fA = L * 0.03;
+    const fB = L * 0.972;
+    const natural = style === "natural";
+    const plaited = style === "braided" || style === "ribbons";
+    const NS = natural ? 26 : style === "rosettes" ? 24 : 15;
+    const station = (k: number) => fA + ((fB - fA) * k) / (NS - 1);
+
+    // crest ridge: hair mass at the root of the mane
+    {
+      const rings: Ring[] = [];
+      for (let k = 0; k <= 22; k++) {
+        const fc = fA + ((fB - fA) * k) / 22;
+        const p = this.neckSurf(fc, 0.0, -0.004);
+        rings.push({ c: p, rx: natural ? 0.03 : 0.022, ry: natural ? 0.02 : 0.015, n: 2.2 });
+      }
+      const ridge = mesh(
+        loft(rings, { radial: 14, side: v(0, 0, 1), subdiv: 2, shade: (i, a) => (0.72 + 0.1 * Math.sin(i * 0.5)) * (a < 0 ? 1 : 0.95 + 0.05 * Math.sin(a)) }),
+        this.hairMat,
+        this.neck,
+      );
+      ridge.name = "maneRidge";
+      this.maneStatic.push(ridge);
+    }
+
+    const GROUPS = natural ? 6 : 5;
+    const hairParts: { g: THREE.BufferGeometry }[][] = Array.from({ length: GROUPS }, () => []);
+    const decoParts: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[][] = Array.from({ length: GROUPS }, () => []);
+    const origins: THREE.Vector3[] = [];
+    for (let j = 0; j < GROUPS; j++) origins.push(this.neckSurf(station(Math.floor((j * NS) / GROUPS)), 0, 0));
+
+    for (let k = 0; k < NS; k++) {
+      const fc = station(k);
+      const frac = k / (NS - 1);
+      const gi = Math.min(GROUPS - 1, Math.floor((k * GROUPS) / NS));
+      const lf = 0.72 + 0.42 * Math.sin(Math.PI * (0.08 + 0.84 * frac));
+      if (natural || style === "rosettes") {
+        const layers: { p0: number; p1: number; ex: number; w: number }[] = natural
+          ? [
+              { p0: -0.02, p1: 0.85, ex: 0.02, w: 0.034 },
+              { p0: 0.0, p1: 1.35, ex: 0.045, w: 0.036 },
+              { p0: 0.04, p1: 1.8, ex: 0.075, w: 0.038 },
+              { p0: 0.1, p1: 2.2, ex: 0.11, w: 0.04 },
+              { p0: 0.0, p1: -0.8, ex: 0.03, w: 0.032 },
+            ]
+          : [
+              { p0: 0, p1: 0.75, ex: 0.015, w: 0.03 },
+              { p0: 0.05, p1: 1.15, ex: 0.03, w: 0.032 },
+            ];
+        layers.forEach((ly, li) => {
+          const p1 = ly.p1 * (ly.p1 < 0 ? 0.85 + 0.15 * lf : 0.82 + 0.28 * lf);
+          const pts = this.maneLock(fc + (rnd() - 0.5) * 0.5, ly.p0, p1, 0.0045 + 0.0045 * (layers.length - li - 1) * 0.7, ly.ex * lf * (0.8 + 0.5 * rnd()), 0.004 + 0.007 * rnd(), rnd() * 6);
+          const jit = 0.88 + 0.22 * rnd();
+          hairParts[gi]!.push({
+            g: ribbon(pts, ly.w * (0.8 + 0.45 * rnd()), 0.0058, { side: this.neckFrame(fc).tan, radial: 8, taper: 0.12, tone: [0.7, 1.12], jitter: jit, swell: 0.22 }),
+          });
+        });
+        if (style === "rosettes" && k % 3 === 1) {
+          const fm = this.neckSurfFrame(fc, 0.3, 0.006);
+          const col = RIBBON_COLS[(k / 3) % RIBBON_COLS.length | 0]!;
+          const tmpM = fm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.004));
+          for (const pt of this.rosetteParts(col)) decoParts[gi]!.push({ g: pt.g, m: pt.m ? tmpM.clone().multiply(pt.m) : tmpM.clone() });
+        }
+      } else {
+        const pts = this.maneLock(fc, 0.0, 1.22, 0.015, 0.05, 0, 0);
+        const rad = 0.0165 * (0.92 + 0.16 * rnd()) * (0.85 + 0.2 * lf);
+        hairParts[gi]!.push({ g: plait(pts, rad, { turns: 3.4 + rnd() * 0.5, phase: rnd() * 6, radial: 7, tone: [0.74, 1.08], taper: 0.5 }) });
+        const tip = pts[pts.length - 1]!;
+        const prev = pts[pts.length - 3]!;
+        const dirT = tip.clone().sub(prev).normalize();
+        for (let q = 0; q < 4; q++) {
+          const tp: THREE.Vector3[] = [];
+          for (let j = 0; j <= 4; j++) {
+            const t = j / 4;
+            tp.push(tip.clone().addScaledVector(dirT, t * 0.05).add(v((q - 1.5) * 0.004 * t, -t * 0.03, (rnd() - 0.5) * 0.01 * t)));
+          }
+          hairParts[gi]!.push({ g: ribbon(tp, 0.005, 0.0028, { side: v(0, 0, 1), radial: 5, taper: 0.05, tone: [0.9, 1.15] }) });
+        }
+        const bandF = new THREE.Matrix4().makeTranslation(pts[pts.length - 3]!.x, pts[pts.length - 3]!.y, pts[pts.length - 3]!.z);
+        decoParts[gi]!.push({ g: paintGeo(new THREE.SphereGeometry(rad * 0.78, 12, 10), style === "ribbons" ? RIBBON_COLS[k % 3]! : 0x3a281a, 0.9), m: bandF });
+        if (style === "ribbons" && k % 2 === 0) {
+          const fm = this.neckSurfFrame(fc, 0.5, 0.022);
+          const col = RIBBON_COLS[(k / 2) % 3 | 0]!;
+          for (const pt of this.bowParts(col, 1.3)) decoParts[gi]!.push({ g: pt.g, m: pt.m ? fm.clone().multiply(pt.m) : fm.clone() });
+        }
+      }
+    }
+    for (let j = 0; j < GROUPS; j++) {
+      const gr = new THREE.Group();
+      gr.name = "mane";
+      gr.position.copy(origins[j]!);
+      this.neck.add(gr);
+      const T = new THREE.Matrix4().makeTranslation(-origins[j]!.x, -origins[j]!.y, -origins[j]!.z);
+      if (hairParts[j]!.length) mesh(mergeGeos(hairParts[j]!.map((p) => ({ g: p.g, m: T }))), this.hairMat, gr);
+      if (decoParts[j]!.length) mesh(mergeGeos(decoParts[j]!.map((p) => ({ g: p.g, m: p.m ? T.clone().multiply(p.m) : T }))), this.decoMat, gr);
+      this.mane.push(gr);
+    }
+
+    // forelock draped over the forehead
+    const fl = joint(this.head, -0.02, 0.1, 0, "forelock");
+    const org = v(-0.02, 0.1, 0);
+    const fHair: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
+    const fDeco: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
+    const T = new THREE.Matrix4().makeTranslation(-org.x, -org.y, -org.z);
+    const lock = (phi0: number, phiS: number, len: number, w: number, extraDown: number) => {
+      const pts: THREE.Vector3[] = [];
+      const x0 = -0.035 + (rnd() - 0.5) * 0.02;
+      for (let i = 0; i <= 9; i++) {
+        const t = i / 9;
+        const p = this.headDrape(x0 + len * Math.pow(t, 0.92), phi0 + phiS * Math.pow(t, 1.3), 0.007 + 0.006 * Math.sin(Math.PI * Math.min(1, t * 1.2)));
+        p.y -= extraDown * t * t;
+        p.z += Math.sin(t * 7 + phi0 * 9) * 0.004 * t;
+        pts.push(p);
+      }
+      return ribbon(pts, w, 0.0075, { side: v(0, 0, 1), radial: 8, taper: 0.22, root: 0.5, tone: [0.7, 1.12], jitter: 0.9 + 0.2 * rnd(), swell: 0.2 });
+    };
+    if (natural) {
+      const specs: [number, number, number, number, number][] = [
+        [0.0, 0.1, 0.25, 0.034, 0.04],
+        [0.2, 0.6, 0.23, 0.032, 0.035],
+        [-0.2, -0.55, 0.23, 0.032, 0.035],
+        [0.36, 0.95, 0.2, 0.03, 0.03],
+        [-0.38, -0.95, 0.2, 0.03, 0.03],
+        [0.1, 0.4, 0.27, 0.028, 0.055],
+        [-0.12, -0.35, 0.26, 0.028, 0.05],
+        [0.55, 1.1, 0.15, 0.026, 0.02],
+        [-0.56, -1.1, 0.15, 0.026, 0.02],
+      ];
+      for (const [p0, ps, len, w, ed] of specs) fHair.push({ g: lock(p0, ps, len, w, ed) });
+    } else if (plaited) {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 9; i++) {
+        const t = i / 9;
+        const p = this.headDrape(-0.03 + 0.21 * t, 0.12 * t, 0.014);
+        p.y -= 0.045 * t * t;
+        pts.push(p);
+      }
+      fHair.push({ g: plait(pts, 0.014, { turns: 3, radial: 7, tone: [0.74, 1.08], taper: 0.5 }) });
+      const end = pts[pts.length - 1]!;
+      fDeco.push({ g: paintGeo(new THREE.SphereGeometry(0.0095, 12, 10), style === "ribbons" ? RIBBON_COLS[0]! : 0x3a281a, 0.9), m: new THREE.Matrix4().makeTranslation(end.x, end.y, end.z) });
+      if (style === "ribbons") {
+        const base = this.headDrape(-0.005, 0.0, 0.02);
+        const fm = new THREE.Matrix4().makeBasis(v(1, 0, 0), v(0, 0, -1), v(0, 1, 0)).setPosition(base);
+        for (const pt of this.bowParts(RIBBON_COLS[1]!, 0.9)) fDeco.push({ g: pt.g, m: pt.m ? fm.clone().multiply(pt.m) : fm.clone() });
+      }
+    } else {
+      for (const [p0, ps, len, w, ed] of [
+        [0.0, 0.0, 0.12, 0.022, 0.01],
+        [0.2, 0.3, 0.1, 0.02, 0.01],
+        [-0.2, -0.3, 0.1, 0.02, 0.01],
+      ] as [number, number, number, number, number][])
+        fHair.push({ g: lock(p0, ps, len, w, ed) });
+      const base = this.headDrape(-0.01, 0.0, 0.016);
+      const fm = new THREE.Matrix4().makeBasis(v(1, 0, 0), v(0, 0, -1), v(0, 1, 0)).setPosition(base);
+      for (const pt of this.rosetteParts(RIBBON_COLS[0]!)) fDeco.push({ g: pt.g, m: pt.m ? fm.clone().multiply(pt.m) : fm.clone() });
+    }
+    mesh(mergeGeos(fHair.map((p) => ({ g: p.g, m: p.m ? T.clone().multiply(p.m) : T }))), this.hairMat, fl);
+    if (fDeco.length) mesh(mergeGeos(fDeco.map((p) => ({ g: p.g, m: p.m ? T.clone().multiply(p.m) : T }))), this.decoMat, fl);
+    this.forelock = fl;
   }
 
   private buildTail(style: TailStyle = "natural") {
-    for (const t of this.tail) t.parent?.remove(t);
+    for (const t of this.tail) this.disposeNode(t);
     this.tail = [];
+    const rnd = rngSeed(31337);
     const setY = 1.32 + breedShape(this.breed).tailSet * 0.06;
     let parent: THREE.Object3D = joint(this.body, -0.84, setY, 0, "tailRoot");
     this.tail.push(parent as THREE.Group);
-    const dock = mesh(limb(0.16, [[0, 0.052], [1, 0.036]], { radial: 24 }), this.coatPlain, parent);
-    dock.rotation.z = -0.5;
-    const pink = new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.5 });
     const braided = style === "braided";
     const ribboned = style === "ribbon";
-    const segs = braided ? 8 : 8;
+    mesh(tint(limb(0.17, smoothProfile([[0, 0.056], [0.5, 0.045], [1, 0.037]], 8), { radial: 28 }), 0.92), this.coatMat, parent).rotation.z = -0.5;
+    if (!braided) {
+      // tail-head hair draping from the top of the dock
+      const cover: { g: THREE.BufferGeometry }[] = [];
+      for (let i = 0; i < 9; i++) {
+        const ang = i * 2.399;
+        const pts: THREE.Vector3[] = [];
+        const len = 0.19 + 0.04 * rnd();
+        for (let j = 0; j <= 6; j++) {
+          const t = j / 6;
+          pts.push(v(-0.48 * len * t + Math.cos(ang) * 0.03 * (0.4 + t * 0.4), 0.01 - 0.88 * len * t, Math.sin(ang) * 0.036 * (0.4 + t * 0.6)));
+        }
+        cover.push({ g: ribbon(pts, 0.022, 0.014, { side: v(-Math.sin(ang), 0, Math.cos(ang)), radial: 7, taper: 0.5, root: 0.4, tone: [0.7, 1.05], jitter: 0.9 + 0.2 * rnd() }) });
+      }
+      mesh(mergeGeos(cover), this.hairMat, parent);
+    }
+    const segs = 7;
+    const segLen = 0.155;
+    const radius = (k: number) => 0.027 - k * 0.0017;
     for (let k = 0; k < segs; k++) {
-      const g = joint(parent, k === 0 ? -0.075 : 0, k === 0 ? -0.13 : -0.155, 0, "tail");
+      const g = joint(parent, k === 0 ? -0.075 : 0, k === 0 ? -0.13 : -segLen, 0, "tail");
+      const hair: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
+      const deco: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
       if (braided) {
-        // rope-strand braid segments (twisted ribbons, not beads)
-        const r = 0.03 - k * 0.0012;
-        this.addTwistedBraid(g, 0.17, r, v(0, -0.02, 0), [0.05, k * 0.4, 0.02]);
+        const r = radius(k);
+        const pts: THREE.Vector3[] = [];
+        for (let j = 0; j <= 8; j++) pts.push(v(0, 0.008 - (j / 8) * (segLen + 0.014), 0));
+        hair.push({ g: plait(pts, r, { turns: 2.3, phase: k * 2.3 * Math.PI * 2, radial: 7, tone: [0.74, 1.08], taper: radius(k + 1) / r }) });
+        if (k % 2 === 1 || k === segs - 1) {
+          deco.push({
+            g: paintGeo(new THREE.TorusGeometry(r * 0.78, 0.0055, 7, 18), k === segs - 1 ? 0x3a281a : 0x3a281a, 0.9),
+            m: new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, -segLen * 0.5, 0),
+          });
+        }
+        if (k === segs - 1) {
+          for (let q = 0; q < 9; q++) {
+            const a = (q / 9) * Math.PI * 2;
+            const pts2: THREE.Vector3[] = [];
+            const len = 0.07 + rnd() * 0.05;
+            for (let j = 0; j <= 5; j++) {
+              const t = j / 5;
+              pts2.push(v(Math.cos(a) * 0.01 * (1 + t * 1.6), -segLen - 0.004 - t * len, Math.sin(a) * 0.01 * (1 + t * 1.6)));
+            }
+            hair.push({ g: ribbon(pts2, 0.0075, 0.003, { side: v(-Math.sin(a), 0, Math.cos(a)), radial: 5, taper: 0.05, tone: [0.9, 1.15] }) });
+          }
+        }
       } else {
-        // fuller flowing bundles — 7 ribbon strands per segment
-        const r0 = 0.06 + Math.sin((k / segs) * Math.PI * 0.85) * 0.065;
-        const tip = k === segs - 1;
-        const lats = [-1.35, -0.85, -0.4, 0, 0.4, 0.85, 1.35];
-        for (const lat of lats) {
-          const k0 = Math.abs(lat) < 0.1 ? 1 : 0.52 + 0.22 * (1 - Math.abs(lat) / 1.35);
-          const seg = mesh(
-            strand(0.2 + (Math.abs(lat) < 0.1 ? 0.025 : 0), r0 * 0.52 * k0, {
-              radial: 22,
-              flatten: 0.4,
-              wave: 0.022 + k * 0.004,
-              taper: tip ? 0.06 : 0.28,
+        const last = k === segs - 1;
+        const R = 0.034 + 0.06 * Math.pow(Math.sin(Math.PI * Math.min(1, ((k + 0.7) / segs) * 1.02)), 0.8);
+        const N = last ? 20 : 15;
+        for (let i = 0; i < N; i++) {
+          const ang = i * 2.399 + k * 0.7;
+          const rad = R * Math.sqrt((i + 0.5) / N);
+          const x0 = Math.cos(ang) * rad * 0.85;
+          const z0 = Math.sin(ang) * rad;
+          const len = last ? 0.34 + 0.14 * rnd() : 0.3 + 0.06 * rnd();
+          const ph = rnd() * 6.28;
+          const wv = 0.004 + 0.007 * rnd() + k * 0.0012;
+          const flare = 0.5 + 0.9 * (k / segs);
+          const pts: THREE.Vector3[] = [];
+          for (let j = 0; j <= 10; j++) {
+            const t = j / 10;
+            pts.push(
+              v(
+                x0 * (1 + 0.4 * t) - 0.01 * t * t * (last ? 3 : 1) + wv * Math.sin(t * Math.PI * 1.6 + ph) * t,
+                -t * len,
+                z0 * (1 + flare * t) + wv * 0.8 * Math.cos(t * Math.PI * 1.3 + ph) * t,
+              ),
+            );
+          }
+          const w = 0.02 + 0.012 * rnd();
+          hair.push({
+            g: ribbon(pts, w, w * 0.62, {
+              side: v(-Math.sin(ang), 0, Math.cos(ang)),
+              radial: 7,
+              taper: last ? 0.05 : 0.3,
+              root: 0.25,
+              tone: [0.68, 1.14],
+              jitter: 0.86 + 0.26 * rnd(),
+              swell: 0.25,
+              squareness: 2.1,
             }),
-            this.hairMat,
-            g,
-          );
-          seg.position.z = lat * r0 * 0.42;
-          seg.rotation.x = lat * 0.06 * (k / segs);
-          seg.rotation.z = tip ? 0.08 * Math.sin(lat) : 0;
+          });
         }
       }
+      if (hair.length) mesh(mergeGeos(hair), this.hairMat, g);
+      if (deco.length) mesh(mergeGeos(deco), this.decoMat, g);
       g.rotation.z = k === 0 ? -0.35 : braided ? 0.02 : 0.05;
       this.tail.push(g);
       parent = g;
     }
     if (ribboned) {
-      // big pink bow at the dock — impossible to miss
       const bowRoot = this.tail[1]!;
+      const deco: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
       for (const s of [-1, 1] as const) {
-        const loop = mesh(new THREE.SphereGeometry(0.055, 12, 10), pink, bowRoot);
-        loop.scale.set(0.55, 0.85, 1.4);
-        loop.position.set(0.02, -0.02, s * 0.055);
+        const fm = s > 0 ? new THREE.Matrix4().makeTranslation(0.012, -0.03, 0.062) : new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0.012, -0.03, -0.062);
+        const col = RIBBON_COLS[s > 0 ? 0 : 1]!;
+        for (const pt of this.bowParts(col, 2.0, 1.7)) deco.push({ g: pt.g, m: pt.m ? fm.clone().multiply(pt.m) : fm.clone() });
       }
-      const knot = mesh(new THREE.SphereGeometry(0.028, 10, 8), pink, bowRoot);
-      knot.position.set(0.03, -0.02, 0);
-      for (const s of [-1, 1] as const) {
-        const streamer = mesh(strand(0.28, 0.016, { radial: 16, flatten: 0.3, wave: 0.02 }), pink, bowRoot);
-        streamer.position.set(0.02, -0.06, s * 0.03);
-        streamer.rotation.set(-0.85, s * 0.2, s * 0.15);
-      }
+      mesh(mergeGeos(deco), this.decoMat, bowRoot);
     }
   }
 
@@ -824,7 +1224,7 @@ export class HorseModel {
     else this.buildWestern(t);
     this.buildBridle(t);
     for (const l of this.legs) {
-      const b = mesh(limb(0.2, [[0, 0.05], [1, 0.05]], { radial: 18, flatten: 0.9 }), vinyl(t.boots, { rough: 0.6 }), l.mid);
+      const b = mesh(limb(0.2, smoothProfile([[0, 0.047], [0.4, 0.053], [1, 0.05]], 8), { radial: 32, flatten: 0.9 }), vinyl(t.boots, { rough: 0.6 }), l.mid);
       b.name = "boot";
       b.position.y = l.front ? -0.08 : -0.1;
     }
@@ -868,42 +1268,53 @@ export class HorseModel {
     });
   }
 
+  /** Rounded pad/saddle thickness: puffy in the middle, rolled down onto the coat at every border */
+  private soft(base: (s: number, a: number) => number, aMax: (s: number) => number, floorS = 0) {
+    return (s: number, a: number) => {
+      const u = Math.min(1, Math.abs(a) / Math.max(0.001, aMax(s)));
+      const edgeA = 1 - Math.pow(u, 3.2);
+      const edgeS = floorS + (1 - floorS) * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, s))), 0.45);
+      return 0.007 + Math.max(0, base(s, a) - 0.007) * edgeA * edgeS;
+    };
+  }
+
   private buildEnglish(t: TackDef) {
     const leather = vinyl(t.leather, { rough: 0.38, sheen: 0.2 });
     leather.side = THREE.DoubleSide;
     const padMat = new THREE.MeshStandardMaterial({ map: this.padTexture(t), roughness: 0.85, side: THREE.DoubleSide });
-    const round = (s: number, base: number) => base * (0.7 + 0.3 * Math.sin(Math.PI * Math.min(1, Math.max(0, s * 1.15 - 0.07))));
-    mesh(bodyShell(-0.2, 0.42, (s) => round(s, 1.25), () => 0.012), padMat, this.tackGroup);
+    const round = (s: number, base: number) => base * (0.7 + 0.3 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, s * 1.15 - 0.07))), 0.7));
+    const padA = (s: number) => round(s, 1.25);
+    mesh(bodyShell(-0.2, 0.42, padA, this.soft(() => 0.024, padA)), padMat, this.tackGroup);
     // seat with raised pommel (front) + cantle (back)
+    const seatA = (s: number) => 0.62 + 0.12 * Math.sin(Math.PI * s);
     mesh(
-      bodyShell(-0.12, 0.3, (s) => 0.62 + 0.12 * Math.sin(Math.PI * s), (s) => 0.035 + 0.06 * Math.pow(Math.max(0, 1 - s * 4), 2) + 0.035 * Math.pow(Math.max(0, s * 4 - 3), 2)),
+      bodyShell(-0.12, 0.3, seatA, this.soft((s) => 0.038 + 0.06 * Math.pow(Math.max(0, 1 - s * 4), 2) + 0.038 * Math.pow(Math.max(0, s * 4 - 3), 2), seatA, 0.85)),
       leather,
       this.tackGroup,
     );
     // flaps
     for (const sgn of [-1, 1]) {
-      const flap = mesh(
-        bodyShell(0.0, 0.3, () => 0.36, (_s, a) => 0.03 + Math.abs(a) * 0.0, 8, 8),
-        leather,
-        this.tackGroup,
-      );
+      const flap = mesh(bodyShell(0.0, 0.3, () => 0.36, () => 0.03, 14, 14), leather, this.tackGroup);
       const pos = flap.geometry.attributes.position as THREE.BufferAttribute;
       const uv = flap.geometry.attributes.uv as THREE.BufferAttribute;
       const p = new THREE.Vector3();
       for (let k = 0; k < pos.count; k++) {
-        const x = 0.3 - uv.getX(k) * 0.3;
-        const a = sgn * (0.75 + uv.getY(k) * 0.7);
-        bodyPoint(x, a, 0.03, p);
+        const ux = uv.getX(k);
+        const uy = uv.getY(k);
+        const x = 0.3 - ux * 0.3;
+        const a = sgn * (0.75 + uy * 0.7);
+        const round2 = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, ux))), 0.45) * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, uy))), 0.45);
+        bodyPoint(x, a, 0.009 + 0.02 * round2, p);
         pos.setXYZ(k, p.x, p.y, p.z);
       }
       flap.geometry.computeVertexNormals();
       // stirrup leather + iron
       const top = bodyPoint(0.2, sgn * 0.85, 0.04);
       const iron = new THREE.Vector3(0.27, 0.95, sgn * 0.27);
-      this.strap(top, iron, 0.012, leather, this.tackGroup);
-      const ir = mesh(new THREE.TorusGeometry(0.045, 0.006, 6, 16), vinyl(0xc8c8cc, { rough: 0.2 }), this.tackGroup);
+      this.strap(top, iron, 0.014, leather, this.tackGroup);
+      const ir = mesh(new THREE.TorusGeometry(0.045, 0.0065, 10, 28), vinyl(0xc8c8cc, { rough: 0.2 }), this.tackGroup);
       ir.position.copy(iron).add(v(0, -0.04, 0));
-      ir.rotation.x = 0;
+      ir.scale.y = 1.12;
       ir.rotation.y = Math.PI / 2;
     }
     this.girth(0.36, leather);
@@ -914,76 +1325,82 @@ export class HorseModel {
     const leather = vinyl(t.leather, { rough: 0.42, sheen: 0.2 });
     leather.side = THREE.DoubleSide;
     const padMat = new THREE.MeshStandardMaterial({ map: this.padTexture(t), roughness: 0.9, side: THREE.DoubleSide });
-    mesh(bodyShell(-0.26, 0.42, () => 1.3, () => 0.014), padMat, this.tackGroup);
-    // skirt
-    mesh(bodyShell(-0.2, 0.36, () => 1.05, () => 0.03), leather, this.tackGroup);
-    // seat
+    const rnd = (s: number, base: number) => base * (0.78 + 0.22 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, s))), 0.55));
+    const padA = (s: number) => rnd(s, 1.3);
+    mesh(bodyShell(-0.26, 0.42, padA, this.soft(() => 0.026, padA)), padMat, this.tackGroup);
+    const skirtA = (s: number) => rnd(s, 1.05);
+    mesh(bodyShell(-0.2, 0.36, skirtA, this.soft(() => 0.038, skirtA)), leather, this.tackGroup);
+    const seatA = () => 0.6;
     mesh(
-      bodyShell(-0.12, 0.3, () => 0.6, (s) => 0.05 + 0.09 * Math.pow(Math.max(0, 1 - s * 4), 2) + 0.04 * Math.pow(Math.max(0, s * 4 - 3), 2)),
+      bodyShell(-0.12, 0.3, seatA, this.soft((s) => 0.05 + 0.08 * Math.pow(Math.max(0, 1 - s * 4), 2) + 0.04 * Math.pow(Math.max(0, s * 4 - 3), 2), seatA, 0.85)),
       leather,
       this.tackGroup,
     );
-    // horn
-    const hornBase = bodyPoint(0.3, 0, 0.12);
-    const horn = mesh(new THREE.CylinderGeometry(0.018, 0.025, 0.1, 10), leather, this.tackGroup);
-    horn.position.copy(hornBase).add(v(0, 0.04, 0));
-    const cap = mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.018, 14), leather, this.tackGroup);
-    cap.position.copy(hornBase).add(v(0, 0.095, 0));
+    // horn: tapered stem + rounded cap
+    const hornBase = bodyPoint(0.27, 0, 0.09);
+    const horn = mesh(limb(0.08, smoothProfile([[0, 0.032], [0.5, 0.021], [1, 0.02]], 6), { radial: 20 }), leather, this.tackGroup);
+    horn.position.copy(hornBase).add(v(0, 0.055, 0));
+    const cap = mesh(new THREE.SphereGeometry(1, 22, 14), leather, this.tackGroup);
+    cap.scale.set(0.042, 0.021, 0.042);
+    cap.position.copy(hornBase).add(v(0, 0.065, 0));
+    const wood = vinyl(0x8a5a32, { rough: 0.55 });
     for (const sgn of [-1, 1]) {
       const top = bodyPoint(0.16, sgn * 1.0, 0.045);
       const iron = new THREE.Vector3(0.24, 0.95, sgn * 0.28);
-      // fender
-      const fender = mesh(new THREE.BoxGeometry(0.16, top.y - iron.y, 0.012), leather, this.tackGroup);
-      fender.position.set((top.x + iron.x) / 2, (top.y + iron.y) / 2, (top.z + iron.z) / 2);
-      fender.rotation.x = sgn * -0.12;
-      const box = mesh(new THREE.BoxGeometry(0.1, 0.07, 0.07), vinyl(0x8a5a32, { rough: 0.6 }), this.tackGroup);
-      box.position.copy(iron).add(v(0, -0.04, 0));
+      this.strap(top, iron, 0.072, leather, this.tackGroup, 0.006);
+      const st = mesh(new THREE.TorusGeometry(0.034, 0.0125, 10, 24), wood, this.tackGroup);
+      st.position.copy(iron).add(v(0, -0.04, 0));
+      st.scale.set(1, 1.15, 1.5);
+      st.rotation.y = Math.PI / 2;
     }
     this.girth(0.34, leather);
     // breast collar
     const bc: Ring[] = [];
-    for (let k = 0; k <= 10; k++) {
-      const a = -1.25 + (k / 10) * 2.5;
+    for (let k = 0; k <= 12; k++) {
+      const a = -1.25 + (k / 12) * 2.5;
       const x = 0.86 - Math.cos(a) * 0.06;
       const p = new THREE.Vector3(x - 0.04, 1.14 - Math.cos(a) * 0.02, Math.sin(a) * 0.19);
-      bc.push({ c: p, rx: 0.025, ry: 0.008 });
+      bc.push({ c: p, rx: 0.024, ry: 0.0075 });
     }
-    mesh(loft(bc, { radial: 18, side: v(0, 1, 0), subdiv: 3 }), leather, this.tackGroup);
+    mesh(loft(bc, { radial: 14, side: v(0, 1, 0), subdiv: 3 }), leather, this.tackGroup);
   }
 
   private girth(x: number, mat: THREE.Material) {
     const pts: Ring[] = [];
     for (let k = 0; k <= 28; k++) {
       const a = Math.PI * 0.55 + (k / 28) * Math.PI * 0.9;
-      pts.push({ c: bodyPoint(x, a, 0.008), rx: 0.035, ry: 0.006 });
+      pts.push({ c: bodyPoint(x, a, 0.01), rx: 0.034, ry: 0.0055 });
     }
     for (const s of [-1, 1]) {
       const p = pts.map((r) => ({ ...r, c: r.c.clone().setZ(r.c.z * s) }));
-      mesh(loft(p, { radial: 18, side: v(1, 0, 0), subdiv: 3 }), mat, this.tackGroup);
+      mesh(loft(p, { radial: 14, side: v(1, 0, 0), subdiv: 3 }), mat, this.tackGroup);
     }
   }
 
-  private strap(a: THREE.Vector3, b: THREE.Vector3, w: number, mat: THREE.Material, parent: THREE.Object3D) {
-    const len = a.distanceTo(b);
-    const m = mesh(new THREE.BoxGeometry(w, len, w * 0.3), mat, parent);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(v(0, 1, 0), b.clone().sub(a).normalize());
-    return m;
+  /** Flat lofted leather strap (radial 12, softly rounded edges) */
+  private strap(a: THREE.Vector3, b: THREE.Vector3, w: number, mat: THREE.Material, parent: THREE.Object3D, thick = w * 0.2) {
+    const dir = b.clone().sub(a);
+    const side = Math.abs(dir.clone().normalize().x) > 0.85 ? v(0, 0, 1) : v(1, 0, 0);
+    const rings: Ring[] = [];
+    for (let k = 0; k <= 4; k++) {
+      const t = k / 4;
+      rings.push({ c: a.clone().lerp(b, t), rx: (w / 2) * (1 - 0.1 * Math.sin(Math.PI * t)), ry: thick, n: 2.6 });
+    }
+    return mesh(loft(rings, { radial: 12, side, subdiv: 1 }), mat, parent);
   }
 
   private martingale(mat: THREE.Material) {
     const girthBottom = bodyPoint(0.36, Math.PI, 0.01);
     const ring = new THREE.Vector3(0.86, 1.02, 0);
-    this.strap(girthBottom, ring, 0.02, mat, this.tackGroup);
-    // neck strap looping the base of the neck
+    this.strap(girthBottom, ring, 0.022, mat, this.tackGroup);
     const ns: Ring[] = [];
     const c0 = v(0.8, 1.3, 0);
-    for (let k = 0; k <= 24; k++) {
-      const a = (k / 24) * Math.PI * 2;
-      ns.push({ c: v(c0.x - 0.8 * Math.cos(a) * 0.235, c0.y + 0.6 * Math.cos(a) * 0.235, Math.sin(a) * 0.15), rx: 0.016, ry: 0.005 });
+    for (let k = 0; k <= 32; k++) {
+      const a = (k / 32) * Math.PI * 2;
+      ns.push({ c: v(c0.x - 0.8 * Math.cos(a) * 0.235, c0.y + 0.6 * Math.cos(a) * 0.235, Math.sin(a) * 0.15), rx: 0.015, ry: 0.0045 });
     }
-    mesh(loft(ns, { radial: 16, side: v(0.6, 0.8, 0), subdiv: 3, capStart: false, capEnd: false }), mat, this.tackGroup);
-    const r = mesh(new THREE.TorusGeometry(0.018, 0.004, 6, 12), vinyl(0xc8c8cc, { rough: 0.2 }), this.tackGroup);
+    mesh(loft(ns, { radial: 12, side: v(0.6, 0.8, 0), subdiv: 3, capStart: false, capEnd: false }), mat, this.tackGroup);
+    const r = mesh(new THREE.TorusGeometry(0.018, 0.004, 8, 18), vinyl(0xc8c8cc, { rough: 0.2 }), this.tackGroup);
     r.position.copy(ring);
   }
 
@@ -995,30 +1412,32 @@ export class HorseModel {
     this.head.add(g);
     const band = (x: number, w: number, off = 0.006) => {
       const h = headAt(x);
-      const rings: Ring[] = [{ c: v(x - w / 2, h.cy, 0), rx: h.rx + off, ry: h.ry + off, sag: h.sag }, { c: v(x + w / 2, h.cy, 0), rx: h.rx + off, ry: h.ry + off, sag: h.sag }];
-      return mesh(loft(rings, { radial: 24, side: v(0, 0, 1), subdiv: 1, capStart: false, capEnd: false }), leather, g);
+      const rings: Ring[] = [
+        { c: v(x - w / 2, h.cy, 0), rx: h.rx + off, ry: h.ry + off, sag: h.sag },
+        { c: v(x + w / 2, h.cy, 0), rx: h.rx + off, ry: h.ry + off, sag: h.sag },
+      ];
+      return mesh(loft(rings, { radial: 40, side: v(0, 0, 1), subdiv: 1, capStart: false, capEnd: false }), leather, g);
     };
-    band(-0.03, 0.025, 0.012); // crown / throatlatch line
-    band(0.38, 0.03); // noseband
-    // browband across the forehead in front of the ears
+    band(-0.03, 0.025, 0.014);
+    band(0.38, 0.03, 0.008);
     const bb: Ring[] = [];
-    for (let k = 0; k <= 8; k++) {
-      const a = -1.2 + (k / 8) * 2.4;
-      bb.push({ c: v(0.03, 0.06 + Math.cos(a) * 0.05, Math.sin(a) * 0.085), rx: 0.012, ry: 0.004 });
+    for (let k = 0; k <= 12; k++) {
+      const a = -1.2 + (k / 12) * 2.4;
+      bb.push({ c: v(0.03, 0.062 + Math.cos(a) * 0.05, Math.sin(a) * 0.088), rx: 0.011, ry: 0.0035 });
     }
-    mesh(loft(bb, { radial: 16, side: v(1, 0, 0), subdiv: 3 }), leather, g);
+    mesh(loft(bb, { radial: 12, side: v(1, 0, 0), subdiv: 3 }), leather, g);
     for (const s of [-1, 1]) {
-      const a = v(-0.03, 0.0, s * 0.082);
-      const b = v(0.47, -0.035, s * 0.06);
-      this.strap(a, b, 0.016, leather, g);
-      const ring = mesh(new THREE.TorusGeometry(0.02, 0.004, 6, 14), vinyl(0xc8c8cc, { rough: 0.2 }), g);
+      const a = v(-0.03, 0.0, s * 0.084);
+      const b = v(0.47, -0.035, s * 0.062);
+      this.strap(a, b, 0.015, leather, g);
+      const ring = mesh(new THREE.TorusGeometry(0.02, 0.0042, 8, 22), vinyl(0xc8c8cc, { rough: 0.2 }), g);
       ring.position.copy(b);
     }
-    // reins: two sagging segments each side, re-aimed every frame
+    // reins: sagging segments each side, re-aimed every frame
     const reinMat = vinyl(t.leather, { rough: 0.45 });
     for (const anchor of [this.bitL, this.bitR]) {
       const segs = [0, 1, 2].map(() => {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1, 6), reinMat);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 1, 10), reinMat);
         m.castShadow = true;
         this.reinsGroup.add(m);
         return m;
@@ -1151,25 +1570,31 @@ export class HorseModel {
     // blink
     this.blinkT -= dt;
     const closing = this.blinkT < 0.12;
-    for (const e of this.eyes) e.scale.y = closing ? 0.15 : 0.95;
+    this.blinkK += ((closing ? 1 : 0) - this.blinkK) * Math.min(1, dt * 32);
+    for (const l of this.lids) {
+      l.up.rotation.x = -l.s * (1.0 - this.blinkK * 1.1);
+      l.lo.rotation.x = l.s * (1.15 - this.blinkK * 0.3);
+    }
     if (this.blinkT < 0) this.blinkT = 2.5 + Math.random() * 4;
     // tail
     const gallop = d.gait === "gallop" || d.gait === "canter";
     this.tail.forEach((g, i) => {
       if (i === 0) {
-        ease(g, "z", gallop ? 0.55 : moving ? 0.2 : 0.0, 5);
+        ease(g, "z", d.gait === "gallop" ? -0.75 : d.gait === "canter" ? -0.45 : moving ? -0.18 : 0.0, 5);
         return;
       }
       const swish = Math.sin(t * (moving ? 3 : 1.4) - i * 0.6) * (moving ? 0.07 : 0.12) + (Math.sin(t * 0.23) > 0.85 ? Math.sin(t * 9 - i) * 0.35 : 0);
       ease(g, "x", swish, 10);
-      ease(g, "z", (gallop ? 0.12 : -0.03) - (i === 1 ? 0.12 : 0), 6);
+      ease(g, "z", (gallop ? -0.05 : -0.03) - (i === 1 ? 0.1 : 0), 6);
     });
     // mane sway
     const sway = moving ? Math.sin(this.phase * Math.PI * 4) * (gallop ? 0.2 : 0.08) : Math.sin(t * 1.3) * 0.03;
+    const stream = d.gait === "gallop" ? -0.14 : d.gait === "canter" ? -0.08 : 0;
     this.mane.forEach((m, i) => {
-      m.rotation.x = sway * (0.6 + (i % 3) * 0.2);
-      m.rotation.z = gallop ? 0.25 : 0;
+      m.rotation.x = sway * (0.35 + (i % 3) * 0.15);
+      ease(m, "z", stream, 5);
     });
+    if (this.forelock) this.forelock.rotation.x = sway * 0.35;
     this.updateReins();
   }
 
