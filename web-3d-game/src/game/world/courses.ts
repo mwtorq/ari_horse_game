@@ -409,10 +409,10 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
 }
 
 export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: number, rx: number, rz: number): RaceCourse {
-  const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 30, 2) });
+  const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 40, 2) });
   // track ribbon: ring between inner and outer ellipse
-  const segs = 120;
-  const width = 7;
+  const segs = 160;
+  const width = 10;
   const verts: number[] = [];
   const uvs: number[] = [];
   const idx: number[] = [];
@@ -441,7 +441,7 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   const track = new THREE.Mesh(geo, dirt);
   track.receiveShadow = true;
   wb.group.add(track);
-  wb.surface("dirt", 7, (x, z) => {
+  wb.surface("dirt", 9, (x, z) => {
     const e = Math.hypot((x - cx) / rx, (z - cz) / rz);
     return Math.abs(e - 1) * Math.min(rx, rz) < width / 2;
   });
@@ -449,8 +449,8 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   for (const k of [-1, 1]) {
     const r = k * (width / 2 + 0.4);
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 48; i++) {
-      const a = (i / 48) * Math.PI * 2;
+    for (let i = 0; i <= 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
       const nx = Math.cos(a) / rx;
       const nz = Math.sin(a) / rz;
       const nl = Math.hypot(nx, nz);
@@ -459,9 +459,10 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i]!;
       const [bx, bz] = pts[i + 1]!;
-      // gap in outer rail at the entry (north side, toward the ranch)
-      if (k > 0 && i >= 34 && i <= 37) continue;
-      wb.fence(ax, az, bx, bz, { spacing: 3.2 });
+      // gap in outer rail at the entry (toward the ranch / lower-z approach)
+      const n = pts.length - 1;
+      if (k > 0 && i >= Math.floor(n * 0.70) && i <= Math.floor(n * 0.78)) continue;
+      wb.fence(ax, az, bx, bz, { spacing: 3.4 });
     }
   }
   // start gate (finish post) at angle 0 (east)
@@ -469,30 +470,30 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   const sz = cz;
   const gate = new THREE.Group();
   for (const k of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.4, 0.25), wb.mat(0xffffff, 0.5));
-    post.position.set(k * (width / 2 + 0.6), 1.7, 0);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.8, 0.28), wb.mat(0xffffff, 0.5));
+    post.position.set(k * (width / 2 + 0.7), 1.9, 0);
     gate.add(post);
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(width + 1.6, 0.6, 0.25), wb.mat(0xe85a8a, 0.5));
-  beam.position.y = 3.4;
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(width + 1.8, 0.7, 0.28), wb.mat(0xe85a8a, 0.5));
+  beam.position.y = 3.8;
   gate.add(beam);
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
-  // grandstand inside the oval
+  // grandstand inside the oval (scaled up with the bigger track)
   {
     const gs = new THREE.Group();
-    for (let k = 0; k < 4; k++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(18, 0.5, 1.2), wb.mat(k % 2 ? 0xffffff : 0xf2c6d6, 0.6));
-      step.position.set(0, 0.25 + k * 0.5, -k * 1.2);
+    for (let k = 0; k < 5; k++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 1.35), wb.mat(k % 2 ? 0xffffff : 0xf2c6d6, 0.6));
+      step.position.set(0, 0.25 + k * 0.5, -k * 1.3);
       gs.add(step);
     }
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(19, 0.15, 6), wb.mat(0x6aa9ad, 0.6));
-    canopy.position.set(0, 4.2, -1.8);
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(30, 0.18, 8), wb.mat(0x6aa9ad, 0.6));
+    canopy.position.set(0, 4.6, -2.2);
     gs.add(canopy);
-    gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
+    gs.position.set(cx, heightAt(cx, cz - 6), cz - 6);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);
-    wb.collider(cx, 1.2, cz - 5.8, 9, 1.2, 2.6);
+    wb.collider(cx, 1.4, cz - 8, 14, 1.4, 3.5);
   }
-  return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 2.5, yaw: -Math.PI / 2 }, laps: 2 };
+  return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }

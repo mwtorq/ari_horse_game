@@ -36,7 +36,7 @@ export class ShowRun {
   kind: ShowKind;
   venue: string;
   course: Course;
-  phase: "ready" | "running" | "done" = "ready";
+  phase: "ready" | "countdown" | "running" | "done" = "ready";
   t = 0;
   faults = 0;
   points = 0;
@@ -44,6 +44,8 @@ export class ShowRun {
   message = "";
   finalScore = 0;
   place = 0;
+  /** 3 / 2 / 1 / Go! during the start countdown (null when not counting) */
+  countLabel: string | null = null;
   private side = 0;
   private barrelAng = 0;
   private barrelLast = 0;
@@ -54,6 +56,8 @@ export class ShowRun {
   private stepHold = 0;
   private raceAng = 0;
   private raceLast = 0;
+  private countT = 0;
+  private lastCountN = -1;
   private started = false;
   rivals: Rival[] = [];
   readonly far: boolean;
@@ -93,14 +97,16 @@ export class ShowRun {
   hud(): string[] {
     const lines = [`${this.venue} — ${this.label()}`];
     if (this.phase === "ready") lines.push(this.kind === "barrel" ? "Cross the timer line to start the clock" : "Go when ready");
+    else if (this.phase === "countdown") lines.push(this.countLabel ? `Starting in ${this.countLabel}` : "Get set…");
     else lines.push(`Time ${this.t.toFixed(1)} s · Faults ${this.faults}`);
     const c = this.course;
-    if (this.phase !== "done") {
+    if (this.phase === "running" || this.phase === "ready") {
       if (c.kind === "jumping") lines.push(`Next: fence ${this.next + 1} of ${c.fences.length}`);
       if (c.kind === "dressage") lines.push(DRESSAGE_TEST[this.next]?.text ?? "");
       if (c.kind === "barrel") lines.push(this.next < 3 ? `Barrel ${this.next + 1}: circle it ${c.barrels[this.next]!.dir > 0 ? "clockwise" : "counter-clockwise"}` : "Race home across the line!");
-      if (c.kind === "racing") lines.push(`Lap ${Math.min(c.laps, Math.floor(this.raceAng / (Math.PI * 2)) + 1)} / ${c.laps} · Position ${this.position()}`);
+      if (c.kind === "racing" && this.phase === "running") lines.push(`Lap ${Math.min(c.laps, Math.floor(this.raceAng / (Math.PI * 2)) + 1)} / ${c.laps} · Position ${this.position()}`);
     }
+    if (c.kind === "racing" || c.kind === "barrel") lines.push("T — fast turn");
     if (this.message) lines.push(this.message);
     return lines;
   }
@@ -135,14 +141,19 @@ export class ShowRun {
       if (c.kind === "barrel") {
         // Start when you cross the timer line into the arena (south → north, −Z)
         if (this.hasPrev && this.crossedLine(c, this.prevZ, f.z, f.x, "north")) {
-          this.begin();
-          this.message = "Clock's running — circle barrel 1!";
+          this.beginCountdown();
         }
       } else if (c.kind === "racing") {
-        this.begin();
+        this.beginCountdown();
         this.raceLast = Math.atan2(f.z - c.center.z, f.x - c.center.x);
         for (const r of this.rivals) r.ang = this.raceLast;
       } else if (f.speed > 0.5 || c.kind === "dressage") this.begin();
+      this.prevZ = f.z;
+      this.hasPrev = true;
+      return false;
+    }
+    if (this.phase === "countdown") {
+      this.tickCountdown(f.dt);
       this.prevZ = f.z;
       this.hasPrev = true;
       return false;
@@ -156,6 +167,36 @@ export class ShowRun {
     this.prevZ = f.z;
     this.hasPrev = true;
     return done;
+  }
+
+  /** True while the 3-2-1 start hold is active (horse should stay put) */
+  get holdingStart() {
+    return this.phase === "countdown";
+  }
+
+  private beginCountdown() {
+    this.phase = "countdown";
+    this.countT = 3;
+    this.lastCountN = 3;
+    this.countLabel = "3";
+    this.message = "3…";
+  }
+
+  private tickCountdown(dt: number) {
+    this.countT -= dt;
+    if (this.countT > 0) {
+      const n = Math.max(1, Math.ceil(this.countT));
+      if (n !== this.lastCountN) {
+        this.lastCountN = n;
+        this.countLabel = String(n);
+        this.message = `${n}…`;
+      }
+      return;
+    }
+    this.countLabel = "Go!";
+    this.message = "Go!";
+    this.begin();
+    if (this.kind === "barrel") this.message = "Clock's running — circle barrel 1!";
   }
 
   /** Timer-line crossing: north = into arena (−Z), south = home (+Z) */
@@ -176,6 +217,7 @@ export class ShowRun {
     this.barrelLast = 0;
     this.barrelEngaged = false;
     this.next = 0;
+    this.countLabel = null;
     this.message = "Go!";
   }
 
