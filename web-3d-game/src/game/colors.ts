@@ -1,6 +1,6 @@
 /**
- * Ride & Rescue ranch colors — natural bright console outdoor palette.
- * Pink is character accent only (rider), not a world theme.
+ * Ride & Rescue ranch + Closet “Lychee” / turquoise butterfly accents.
+ * Pink is UI/background only — world stays natural outdoor.
  */
 export const C = {
   skyTop: 0x5aa8d8,
@@ -25,15 +25,19 @@ export const C = {
   flowerPink: 0xe87898,
   flowerLav: 0xa888c8,
   flowerYel: 0xe8d050,
-  horseCoat: 0xc88850,
-  horseMane: 0x3a2818,
-  horseDark: 0x8a5830,
-  saddle: 0x6a4020,
-  saddlePad: 0xe8e0d0,
-  riderSkin: 0xf0c8a8,
-  riderShirt: 0x5a9ec8,
-  riderPants: 0xe8e4d8,
-  riderHair: 0xf0d070,
+  /** Closet Lychee cream coat */
+  horseCoat: 0xf2e6d4,
+  horseMane: 0xf5ecd8,
+  horseDark: 0xd8c8b0,
+  saddle: 0x3a2a22,
+  saddlePad: 0x2ec8c8,
+  turquoise: 0x2ec8c8,
+  turquoiseDeep: 0x1a8aa8,
+  butterflyBlue: 0x3a6ad8,
+  riderSkin: 0xe8b898,
+  riderShirt: 0x3a3a40,
+  riderPants: 0x2e2e34,
+  riderHair: 0x7ec8f0,
   sun: 0xfff0d0,
   hemiSky: 0xb8dcf0,
   hemiGround: 0x6a9a50,

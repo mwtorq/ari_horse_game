@@ -10,7 +10,7 @@ import {
   createInput,
   type InputState,
 } from "./input.ts";
-import { GAIT_LABEL, GAIT_SPEED, type GaitId } from "./gaits.ts";
+import { GAIT_LABEL, GAIT_SPEED, isLeadGait, type GaitId } from "./gaits.ts";
 import { AmbientAudio } from "./audio.ts";
 import { TrailFx } from "./particles.ts";
 import { nearestPlace } from "./locations.ts";
@@ -57,6 +57,8 @@ export class Game {
   private accum = 0;
   private readonly fixedDt = 1 / 60;
   private bodyBob = 0;
+  /** Stride phase for canter/gallop physics rock (0..1) — separate from mesh anim phase */
+  private leadStride = 0;
   private adventures: Adventure[] = createAdventures();
   private toastTimer = 0;
 
@@ -110,10 +112,10 @@ export class Game {
     }
 
     this.rig = createHorseMesh({
-      palette: PALETTES.adventureChestnut,
-      breed: "morgan",
+      palette: PALETTES.lychee,
+      breed: "arabian",
       withRider: true,
-      withEnglishTack: true,
+      withWesternTack: true,
     });
     this.scene.add(this.rig.root);
 
@@ -220,7 +222,9 @@ export class Game {
             ? 1.25
             : this.gait === "trot"
               ? 1.05
-              : 0.9;
+              : this.gait === "canter"
+                ? 0.88
+                : 0.72; // gallop — wider turning radius
       this.horseYaw += manual * TURN_RATE * turnScale * dt;
     }
 
@@ -245,17 +249,49 @@ export class Game {
 
     const lv = this.horseBody.linvel();
     const target = GAIT_SPEED[this.gait];
-    // Critically-ish damped speed chase — no impulse stacking
-    const accel = this.gait === "halt" ? 8 : 5.5;
+    // Slower accel into canter/gallop so the step-up feels distinct (not a snap)
+    const accel =
+      this.gait === "halt"
+        ? 9
+        : this.gait === "walk"
+          ? 6
+          : this.gait === "trot"
+            ? 5.2
+            : this.gait === "canter"
+              ? 3.8
+              : 3.2;
     this.smoothSpeed += (target - this.smoothSpeed) * (1 - Math.exp(-accel * dt));
+
+    // Canter/gallop stride clock for physics rock (mesh anim keeps its own phase)
+    if (isLeadGait(this.gait) && this.smoothSpeed > 1.2) {
+      const strideHz = this.gait === "canter" ? 1.55 : 2.05;
+      this.leadStride = (this.leadStride + dt * strideHz) % 1;
+    } else if (!isLeadGait(this.gait)) {
+      this.leadStride = 0;
+    }
 
     const jump = consumeJump(st);
     const vx = this.facing.x * this.smoothSpeed;
     const vz = this.facing.z * this.smoothSpeed;
 
     if (this.grounded) {
-      let vy = lv.y * Math.exp(-12 * dt);
-      if (Math.abs(vy) < 0.05) vy = 0;
+      let vy = lv.y * Math.exp(-10 * dt);
+      if (Math.abs(vy) < 0.04) vy = 0;
+
+      // Canter: 3-beat rock — soft lift on suspension third of stride (stable, not bounce-spam)
+      // Gallop: flatter 4-beat float with quicker cadence
+      if (isLeadGait(this.gait) && this.smoothSpeed > 2) {
+        const u = this.leadStride;
+        if (this.gait === "canter") {
+          // Suspension window ~0.68–0.92 of stride
+          const susp = u > 0.68 && u < 0.92 ? Math.sin(((u - 0.68) / 0.24) * Math.PI) : 0;
+          vy += susp * 0.55;
+        } else {
+          const float = Math.max(0, Math.sin(u * Math.PI * 2));
+          vy += float * 0.35;
+        }
+      }
+
       this.horseBody.setLinvel({ x: vx, y: vy, z: vz }, true);
       if (jump) {
         this.horseBody.applyImpulse({ x: 0, y: JUMP_IMPULSE, z: 0 }, true);

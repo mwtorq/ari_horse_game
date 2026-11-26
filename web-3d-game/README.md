@@ -19,8 +19,8 @@ npm run dev
 
 | Input | Action |
 | --- | --- |
-| ↑ | Step up gait: Halt → Walk → Trot → Canter |
-| ↓ | Step down: Canter → Trot → Walk → Halt |
+| ↑ | Step up gait: Halt → Walk → Trot → Canter → Gallop |
+| ↓ | Step down: Gallop → Canter → Trot → Walk → Halt |
 | ← / → | Steer left / right |
 | Mouse / look pad | Orbit camera only — never steers, turns, or accelerates |
 | A / D (or Q / E) | Fine turn |
