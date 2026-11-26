@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { heightAt } from "./terrain.ts";
-import { softRailGeo, taperedPostGeo } from "./worldGeo.ts";
+import { beveledBoxGeo, softRailGeo, taperedPostGeo } from "./worldGeo.ts";
 
 export { addBoardRhythm, beveledBoxGeo, softRailGeo, taperedPostGeo } from "./worldGeo.ts";
 
@@ -203,26 +203,29 @@ export class WorldBuilder {
     opts: { color?: number; spacing?: number; tag?: string; height?: number; parent?: THREE.Object3D } = {},
   ) {
     const parent = opts.parent ?? this.group;
-    const railMat = this.mat(opts.color ?? 0xf0e6d4, 0.68);
+    // Cream wood rails — ranch neutral, never pink
+    const railMat = this.mat(opts.color ?? 0xe8dcc4, 0.72);
+    const postMat = this.mat(0x8a6a48, 0.82);
     const len = Math.hypot(bx - ax, bz - az);
     if (len < 0.01) return;
-    const spacing = opts.spacing ?? 2.6;
+    const spacing = opts.spacing ?? 2.45;
     const n = Math.max(1, Math.round(len / spacing));
     const height = opts.height ?? 1.25;
     const ang = Math.atan2(bz - az, bx - ax);
-    const postH = height + 0.18;
-    const postGeo = taperedPostGeo(postH, 0.048, 0.072, 10);
+    const postH = height + 0.22;
+    // Fat rounded posts with obvious taper + root flare
+    const postGeo = taperedPostGeo(postH, 0.055, 0.095, 14);
     for (let i = 0; i <= n; i++) {
       const t = i / n;
       const x = ax + (bx - ax) * t;
       const z = az + (bz - az) * t;
-      const post = new THREE.Mesh(postGeo, railMat);
+      const post = new THREE.Mesh(postGeo, postMat);
       post.position.set(x, heightAt(x, z) + postH / 2 - 0.06, z);
       post.castShadow = true;
       parent.add(post);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), railMat);
-      cap.position.set(x, heightAt(x, z) + postH - 0.04, z);
-      cap.scale.set(1, 0.55, 1);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 8), postMat);
+      cap.position.set(x, heightAt(x, z) + postH - 0.02, z);
+      cap.scale.set(1, 0.5, 1);
       parent.add(cap);
       if (i === n) break;
       const x2 = ax + (bx - ax) * ((i + 1) / n);
@@ -231,8 +234,9 @@ export class WorldBuilder {
       const h1 = heightAt(x, z);
       const h2 = heightAt(x2, z2);
       const pitch = Math.atan2(h2 - h1, segLen);
-      for (const ry of [height * 0.36, height * 0.78]) {
-        const rail = new THREE.Mesh(softRailGeo(segLen + 0.08, 0.042, 8), railMat);
+      // Three tapered round rails — unmistakable vs box planks
+      for (const ry of [height * 0.28, height * 0.55, height * 0.82]) {
+        const rail = new THREE.Mesh(softRailGeo(segLen + 0.1, 0.048, 10), railMat);
         rail.position.set((x + x2) / 2, (h1 + h2) / 2 + ry, (z + z2) / 2);
         rail.rotation.set(0, -ang, pitch, "YXZ");
         rail.castShadow = true;
@@ -469,7 +473,9 @@ export function wallWithOpenings(
     const lx = cx + dirX * mid;
     const lz = cz + dirZ * mid;
     const ly = frame.baseY + (p.y0 + p.y1) / 2;
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), material);
+    // Beveled wall panels — soft edges catch light; no AABB Minecraft slabs
+    const bevel = Math.min(0.1, w * 0.12, h * 0.08, thick * 0.45);
+    const mesh = new THREE.Mesh(beveledBoxGeo(w, h, thick, bevel, 3), material);
     mesh.position.set(lx, (p.y0 + p.y1) / 2, lz);
     mesh.rotation.y = rot;
     mesh.castShadow = true;

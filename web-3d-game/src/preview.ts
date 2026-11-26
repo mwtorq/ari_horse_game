@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Avatar, makeAvatar } from "./game/avatar.ts";
 import { HorseModel, type HorseGait } from "./game/horseModel.ts";
+import { ROUGH, Textures, cloneTex, stdMat } from "./game/materials.ts";
 import { GIRL_HAIR, MORGAN_COATS, defaultLook, type PlayerLook } from "./game/systems/appearance.ts";
 
 /** Dev-only turntable: /model-preview.html?view=people|horses|ride&gait=walk */
@@ -14,23 +15,38 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xa8d4ec);
+// OBVIOUS ranch turntable — warm sky + fog (not flat Minecraft blue/green)
+scene.background = new THREE.Color(0xc4d6e4);
+scene.fog = new THREE.Fog(0xc4d6e4, 14, 42);
 const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 100);
-scene.add(new THREE.HemisphereLight(0xdfefff, 0x6a8a50, 1.1));
-const sun = new THREE.DirectionalLight(0xfff2dc, 2.6);
+scene.add(new THREE.HemisphereLight(0xfff2e4, 0x6a7a4a, 0.95));
+const sun = new THREE.DirectionalLight(0xffe6c8, 2.2);
 sun.position.set(4, 7, 5);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.02;
+sun.shadow.bias = -0.00048;
+sun.shadow.normalBias = 0.048;
+sun.shadow.radius = 6;
 sun.shadow.camera.left = sun.shadow.camera.bottom = -5;
 sun.shadow.camera.right = sun.shadow.camera.top = 5;
 scene.add(sun);
-const ground = new THREE.Mesh(new THREE.CircleGeometry(20, 48), new THREE.MeshStandardMaterial({ color: 0x6ab055, roughness: 0.95 }));
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(22, 64),
+  stdMat(0xc4b070, { map: cloneTex(Textures.grass, 8, 8), roughness: ROUGH.ground, metalness: 0 }),
+);
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
+const apron = new THREE.Mesh(
+  new THREE.CircleGeometry(6.5, 48),
+  stdMat(0xb48a5c, { map: cloneTex(Textures.dirt, 4, 4), roughness: ROUGH.ground, metalness: 0 }),
+);
+apron.rotation.x = -Math.PI / 2;
+apron.position.y = 0.01;
+apron.receiveShadow = true;
+scene.add(apron);
 
 const avatars: Avatar[] = [];
 const horses: HorseModel[] = [];

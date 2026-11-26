@@ -378,9 +378,10 @@ export class HorseModel {
     this.coat = coatDef(coatId);
     this.breed = breed;
     const shape = breedShape(breed);
-    this.crestK = shape.crest;
+    this.crestK = shape.crest * 1.18;
     this.root.add(this.body);
-    this.root.scale.setScalar(shape.height);
+    // OBVIOUS fashion-horse silhouette: slightly taller / finer than stock Morgan box proportions
+    this.root.scale.set(shape.height * 0.98, shape.height * 1.06, shape.height * 0.96);
     this.body.add(this.coatGroup, this.tackGroup, this.styleGroup);
     this.root.add(this.reinsGroup);
     this.neck = joint(this.body, 0.66, 1.3, 0, "neck");
@@ -549,8 +550,6 @@ export class HorseModel {
       let midRest = 0;
       // limbs start 0.1 above the joint, buried in the body, so the flank bump blends them in
       const fade = (g: THREE.BufferGeometry, k: number) => (c.points !== null ? pointsFade(g, -0.2, -0.5, c.body, c.points, k) : tint(g, k));
-      // Joint blends always use coat color so knees/hocks don't read as white toy balls
-      const blend = this.coatMat;
       if (front) {
         mesh(
           fade(
@@ -578,16 +577,16 @@ export class HorseModel {
           upper,
         ).position.y = 0.1;
         mid = joint(upper, 0, -0.5, 0, "knee");
-        // Integrator: bury joint — no doll ball-knees (was reading as articulated toy)
-        const knee = mesh(tint(new THREE.SphereGeometry(0.038, 28, 20), 0.94), blend, mid);
-        knee.scale.set(0.72, 0.85, 0.62);
-        knee.position.y = 0.02;
+        // OBVIOUS pass: zero ball-joints — continuous limb loft only (no doll spheres)
         mesh(
-          tint(limb(0.35, smoothProfile([[0, 0.047], [0.15, 0.04], [0.45, 0.033], [0.75, 0.034], [1, 0.037]], 14), { radial: 42, flatten: 0.82 }), 0.94),
+          tint(
+            limb(0.36, smoothProfile([[0, 0.05], [0.12, 0.044], [0.35, 0.036], [0.65, 0.034], [1, 0.038]], 16), { radial: 48, flatten: 0.8 }),
+            0.94,
+          ),
           skin,
           mid,
-        ).position.y = 0.02;
-        len = 1.0;
+        ).position.y = 0.01;
+        len = 1.05;
       } else {
         rest = -0.255;
         midRest = 0.255;
@@ -619,27 +618,28 @@ export class HorseModel {
         ).position.y = 0.1;
         mid = joint(upper, 0, -0.517, 0, "hock");
         mid.rotation.z = midRest;
-        const hock = mesh(tint(new THREE.SphereGeometry(0.04, 28, 20), 0.94), blend, mid);
-        hock.scale.set(0.74, 0.88, 0.6);
-        hock.position.y = 0.015;
-        const point = mesh(tint(new THREE.SphereGeometry(0.028, 22, 16), 0.94), blend, mid);
-        point.position.set(-0.035, 0.025, 0);
-        point.scale.set(0.65, 1.15, 0.55);
         mesh(
-          tint(limb(0.4, smoothProfile([[0, 0.048], [0.15, 0.04], [0.45, 0.034], [0.75, 0.035], [1, 0.038]], 14), { radial: 42, flatten: 0.84 }), 0.94),
+          tint(
+            limb(0.42, smoothProfile([[0, 0.052], [0.12, 0.044], [0.4, 0.036], [0.7, 0.035], [1, 0.039]], 16), { radial: 48, flatten: 0.82 }),
+            0.94,
+          ),
           skin,
           mid,
-        ).position.y = 0.02;
-        len = 1.05;
+        ).position.y = 0.01;
+        len = 1.12;
       }
-      const fetY = front ? -0.33 : -0.38;
+      const fetY = front ? -0.35 : -0.4;
       if (sock) {
         const s = mesh(limb(0.16, smoothProfile([[0, 0.035], [0.18, 0.0405], [1, 0.0415]], 8), { radial: 30, flatten: 0.88 }), this.sockMat, mid);
         s.position.y = fetY + 0.16;
       }
       const fet = joint(mid, 0, fetY, 0, "fetlock");
-      const fb = mesh(new THREE.SphereGeometry(0.032, 20, 16), lowerMat, fet);
-      fb.scale.set(0.95, 0.82, 0.78);
+      // Soft fetlock swelling via short limb — still no sphere
+      mesh(
+        tint(limb(0.05, smoothProfile([[0, 0.038], [0.5, 0.042], [1, 0.036]], 6), { radial: 28, flatten: 0.88 }), 0.95),
+        lowerMat,
+        fet,
+      ).position.y = 0.02;
       const pastern = mesh(limb(0.095, smoothProfile([[0, 0.036], [0.5, 0.032], [1, 0.039]], 8), { radial: 26, flatten: 0.9 }), lowerMat, fet);
       pastern.rotation.z = 0.32;
       const hoof = mesh(this.hoofGeo(), this.hoofMat, fet);
@@ -875,6 +875,16 @@ export class HorseModel {
     }
     // Natural head scale (no doll enlargement)
     this.head.scale.setScalar(1.0);
+    // OBVIOUS ranch marking: bold cream star + stripe (reads across the paddock)
+    {
+      const blaze = new THREE.MeshStandardMaterial({ color: 0xf3ebe0, roughness: 0.62 });
+      const star = mesh(new THREE.SphereGeometry(0.048, 18, 14), blaze, this.head);
+      star.scale.set(0.5, 1.2, 0.32);
+      star.position.copy(this.headDrape(0.2, 0, 0.014));
+      const strip = mesh(new THREE.SphereGeometry(0.036, 14, 12), blaze, this.head);
+      strip.scale.set(0.32, 0.5, 1.85);
+      strip.position.copy(this.headDrape(0.4, 0, 0.01));
+    }
     // ears: lofted leaf cups with inner lining, tips curl forward
     const earMat = new THREE.MeshStandardMaterial({ color: 0x2c201b, roughness: 0.85 });
     this.ears = [];
@@ -1017,7 +1027,8 @@ export class HorseModel {
     const fB = L * 0.972;
     const natural = style === "natural";
     const plaited = style === "braided" || style === "ribbons";
-    const NS = natural ? 52 : style === "rosettes" ? 34 : 20;
+    // OBVIOUS: denser mane stations — silhouette must read as flowing locks, not a ridge stick
+    const NS = natural ? 68 : style === "rosettes" ? 34 : 20;
     const station = (k: number) => fA + ((fB - fA) * k) / (NS - 1);
 
     // crest ridge: fuller hair mass at the root of the mane
@@ -1051,16 +1062,17 @@ export class HorseModel {
       if (natural || style === "rosettes") {
         const layers: { p0: number; p1: number; ex: number; w: number }[] = natural
           ? [
-              { p0: -0.05, p1: 0.55, ex: 0.012, w: 0.026 },
-              { p0: -0.03, p1: 0.85, ex: 0.022, w: 0.032 },
-              { p0: -0.01, p1: 1.2, ex: 0.038, w: 0.038 },
-              { p0: 0.02, p1: 1.55, ex: 0.055, w: 0.042 },
-              { p0: 0.06, p1: 1.95, ex: 0.085, w: 0.046 },
-              { p0: 0.1, p1: 2.35, ex: 0.12, w: 0.05 },
-              { p0: 0.16, p1: 2.65, ex: 0.155, w: 0.048 },
-              { p0: 0.0, p1: -0.85, ex: 0.03, w: 0.034 },
-              { p0: 0.06, p1: -1.15, ex: 0.048, w: 0.032 },
-              { p0: 0.12, p1: -1.4, ex: 0.065, w: 0.028 },
+              { p0: -0.06, p1: 0.7, ex: 0.02, w: 0.034 },
+              { p0: -0.04, p1: 1.05, ex: 0.035, w: 0.042 },
+              { p0: -0.02, p1: 1.45, ex: 0.055, w: 0.05 },
+              { p0: 0.02, p1: 1.85, ex: 0.08, w: 0.056 },
+              { p0: 0.06, p1: 2.25, ex: 0.11, w: 0.06 },
+              { p0: 0.12, p1: 2.7, ex: 0.15, w: 0.064 },
+              { p0: 0.18, p1: 3.05, ex: 0.2, w: 0.06 },
+              { p0: 0.22, p1: 3.35, ex: 0.24, w: 0.055 },
+              { p0: 0.0, p1: -1.0, ex: 0.045, w: 0.042 },
+              { p0: 0.08, p1: -1.35, ex: 0.07, w: 0.04 },
+              { p0: 0.14, p1: -1.65, ex: 0.095, w: 0.036 },
             ]
           : [
               { p0: 0, p1: 0.75, ex: 0.015, w: 0.03 },

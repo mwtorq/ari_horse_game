@@ -193,10 +193,20 @@ function openTrough(
   rim.scale.set(1, d / Math.max(w, 0.01), 1);
   rim.position.y = h - 0.02;
   g.add(rim);
-  const water = new THREE.Mesh(new THREE.CapsuleGeometry(d / 2 - wallT * 1.1, Math.max(0.05, w - d - wallT * 2), 6, 12), waterMat);
+  // Water capsule sits inside the basin: footprint inset from walls; fill scales
+  // local X (world Y after Rz) so height grows without overflowing the rim.
+  const inset = wallT * 1.45;
+  const waterR = Math.max(0.06, d / 2 - inset);
+  const waterLen = Math.max(0.05, w - d - inset * 2);
+  const water = new THREE.Mesh(new THREE.CapsuleGeometry(waterR, waterLen, 6, 12), waterMat);
   water.rotation.z = Math.PI / 2;
-  water.scale.set(1, 0.08, 1);
-  water.position.y = 0.06;
+  // After Rz(π/2): local X → world −Y (height), local Y → world X (length), local Z → world Z (width).
+  const floorY = 0.04;
+  const rimClear = 0.1;
+  const maxFill = Math.max(0.06, h - floorY - rimClear);
+  const thin = 0.035;
+  water.scale.set(thin / (2 * waterR), 1, 1);
+  water.position.y = floorY + thin / 2;
   water.visible = false;
   g.add(water);
   parent.add(g);
@@ -215,9 +225,11 @@ function openTrough(
       if (waterLvl === waterWant) return;
       waterLvl += Math.sign(waterWant - waterLvl) * Math.min(Math.abs(waterWant - waterLvl), dt * 1.4);
       water.visible = waterLvl > 0.02;
-      const fill = Math.max(0.04, waterLvl * (h - 0.08));
-      water.scale.y = fill / 0.04;
-      water.position.y = 0.05 + fill / 2;
+      const fill = Math.max(thin, waterLvl * maxFill);
+      water.scale.x = fill / (2 * waterR);
+      water.scale.y = 1;
+      water.scale.z = 1;
+      water.position.y = floorY + fill / 2;
     },
   };
 }
@@ -237,14 +249,15 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     wb.collider(p.x, y, p.z, hx, hy, hz, 0);
   };
 
-  const red = new THREE.MeshStandardMaterial({ color: 0xc8505a, roughness: 0.72, map: cloneTex(Textures.wood, 6, 1) });
+  // Terracotta barn red — ranch neutral, never pink/blush
+  const red = new THREE.MeshStandardMaterial({ color: 0xa84838, roughness: 0.74, map: cloneTex(Textures.wood, 6, 1) });
   const redIn = new THREE.MeshStandardMaterial({ color: 0xd8b48c, roughness: 0.85, map: cloneTex(Textures.wood, 6, 1) });
-  const trim = new THREE.MeshStandardMaterial({ color: 0xfdf8f2, roughness: 0.5 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xf5efe4, roughness: 0.52 });
   const wood = new THREE.MeshStandardMaterial({ color: 0xb08458, roughness: 0.8, map: cloneTex(Textures.wood, 2, 1) });
   const darkWood = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.82, map: cloneTex(Textures.wood, 2, 1) });
   const straw = wb.mat(0xe0c47a, 0.95);
   const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x5a5560, roughness: 0.8, map: cloneTex(Textures.shingles, 6, 4), side: THREE.DoubleSide });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6a5a4a, roughness: 0.82, map: cloneTex(Textures.shingles, 6, 4), side: THREE.DoubleSide });
 
   // Floor: packed dirt, rubber-mat aisle
   const floor = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.4, 0.1, BD - 0.4), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 6, 8) }));
@@ -282,8 +295,8 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       }
     }
   }
-  // Exterior board rhythm (battens) — breaks up flat slab walls
-  const batten = new THREE.MeshStandardMaterial({ color: 0xb84852, roughness: 0.78, map: cloneTex(Textures.wood, 1, 4) });
+  // Dense rounded board rhythm — walls cannot read as flat Minecraft slabs
+  const batten = new THREE.MeshStandardMaterial({ color: 0x8a3a2e, roughness: 0.8, map: cloneTex(Textures.wood, 1, 4) });
   for (const s of [-1, 1]) {
     addBoardRhythm(g, batten, {
       cx: s * (doorW / 2 + (BW - doorW) / 4),
@@ -291,12 +304,13 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       length: (BW - doorW) / 2 - 0.4,
       height: BH - 0.3,
       rot: 0,
-      out: 0.18,
+      out: 0.22,
       y0: 0.1,
-      boardW: 0.5,
+      boardW: 0.36,
+      thick: 0.07,
     });
   }
-  addBoardRhythm(g, batten, { cx: 0, cz: -BD / 2, length: BW - 0.8, height: BH - 0.3, rot: 0, out: -0.18, y0: 0.1, boardW: 0.55 });
+  addBoardRhythm(g, batten, { cx: 0, cz: -BD / 2, length: BW - 0.8, height: BH - 0.3, rot: 0, out: -0.22, y0: 0.1, boardW: 0.36, thick: 0.07 });
   for (const sx of [-1, 1]) {
     addBoardRhythm(g, batten, {
       cx: (sx * BW) / 2,
@@ -304,9 +318,10 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       length: BD - 1.2,
       height: BH - 0.3,
       rot: Math.PI / 2,
-      out: sx * 0.18,
+      out: sx * 0.22,
       y0: 0.1,
-      boardW: 0.55,
+      boardW: 0.36,
+      thick: 0.07,
     });
   }
   // Inner wall lining (lighter wood so the inside reads warm and bright)
@@ -323,16 +338,16 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       g.add(seg);
     }
   }
-  // Soft rounded corner posts (not sharp AABB trim boxes)
+  // Fat rounded corner posts — obvious organic silhouette vs AABB corners
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
-      const cb = new THREE.Mesh(taperedPostGeo(BH, 0.14, 0.17, 12), trim);
+      const cb = new THREE.Mesh(taperedPostGeo(BH, 0.18, 0.26, 16), trim);
       cb.position.set((sx * BW) / 2, BH / 2, (sz * BD) / 2);
       cb.castShadow = true;
       g.add(cb);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), trim);
-      cap.position.set((sx * BW) / 2, BH - 0.02, (sz * BD) / 2);
-      cap.scale.set(1, 0.45, 1);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), trim);
+      cap.position.set((sx * BW) / 2, BH + 0.02, (sz * BD) / 2);
+      cap.scale.set(1, 0.42, 1);
       g.add(cap);
     }
   for (const sx of [-1, 1]) {
@@ -389,10 +404,10 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   const roofGeo = new THREE.ExtrudeGeometry(profile, {
     depth: BD + 1.4,
     bevelEnabled: true,
-    bevelThickness: 0.06,
-    bevelSize: 0.05,
-    bevelSegments: 2,
-    curveSegments: 3,
+    bevelThickness: 0.12,
+    bevelSize: 0.1,
+    bevelSegments: 4,
+    curveSegments: 5,
   });
   roofGeo.translate(0, 0, -(BD + 1.4) / 2);
   const roof = new THREE.Mesh(roofGeo, roofMat);
@@ -401,7 +416,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   roof.receiveShadow = true;
   g.add(roof);
   for (const side of [-1, 1]) {
-    const fascia = new THREE.Mesh(beveledBoxGeo(0.14, 0.22, BD + 1.5, 0.03), trim);
+    const fascia = new THREE.Mesh(beveledBoxGeo(0.18, 0.28, BD + 1.5, 0.055), trim);
     fascia.position.set(side * (half - 0.05), BH - 0.12, 0);
     fascia.castShadow = true;
     g.add(fascia);
@@ -868,7 +883,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     loose.scale.set(1.3, 0.45, 1);
     loose.position.set(hl.x + 0.4, 0.2, hl.z + 1.2);
     g.add(loose);
-    wb.interact({ id: "hay", kind: "hay", x: L.hay.x + 0.4, z: L.hay.z + 1.6, y: 0.6, r: 1.8, label: "Grab a flake of hay (free)" });
+    wb.interact({ id: "hay", kind: "hay", x: L.hay.x + 0.4, z: L.hay.z + 1.6, y: 0.6, r: 1.8, label: "Grab hay (free, hold up to 5)" });
 
     const tl = { x: L.tackRack.x - frame.x, z: L.tackRack.z - frame.z };
     // wall-mounted saddle racks + bridle hooks on the partition (facing south)
@@ -882,7 +897,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       saddle.scale.set(0.9, 0.6, 1.2);
       saddle.position.set(rx, 1.38, -4.2 - 0.45);
       g.add(saddle);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.85), wb.mat([0xf4a6c0, 0x6aa9ad, 0xffffff][k]!, 0.8));
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.85), wb.mat([0xc4a878, 0x6a8a5a, 0xf5efe4][k]!, 0.8));
       pad.position.set(rx, 1.3, -4.2 - 0.45);
       g.add(pad);
       const hook = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 6, 12), metal);
@@ -932,7 +947,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       g.add(sack);
     }
     col(gl.x + 1.95, 0.6, gl.z + 0.2, 0.7, 0.6, 0.35);
-    wb.interact({ id: "grain", kind: "grain", x: L.grain.x, z: L.grain.z + 1.3, y: 0.9, r: 1.8, label: "Scoop grain (free)" });
+    wb.interact({ id: "grain", kind: "grain", x: L.grain.x, z: L.grain.z + 1.3, y: 0.9, r: 1.8, label: "Scoop grain (free, hold up to 5)" });
   }
 
   // Wheelbarrow + fork parked in the front corner, out of the aisle
@@ -1032,7 +1047,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
 
   const aisleW = localToWorld(0, 10, frame);
   const fresh = { red: red.color.clone(), trim: trim.color.clone(), roof: roofMat.color.clone() };
-  const aged = { red: new THREE.Color(0x8a7a70), trim: new THREE.Color(0xa8a090), roof: new THREE.Color(0x4a4640) };
+  const aged = { red: new THREE.Color(0x7a6a58), trim: new THREE.Color(0xa8a090), roof: new THREE.Color(0x4a4038) };
   const setWeathered = (t: number) => {
     red.color.copy(fresh.red).lerp(aged.red, t);
     trim.color.copy(fresh.trim).lerp(aged.trim, t);

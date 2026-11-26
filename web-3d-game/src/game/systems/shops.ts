@@ -82,8 +82,8 @@ export const SHOP_ITEMS: ShopItem[] = [
 
   // ---------- resources & crops (not sold in shops; sold to NPCs) ----------
   { id: "cut_grass", name: "Cut Grass", price: 0, shop: null, kind: "resource", desc: "Fresh clippings from the mower. Feed as hay substitute or sell to Mark.", sell: 4 },
-  { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay. Optional — makes your horse a bit faster today.", effect: "hay" },
-  { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room.", effect: "grain" },
+  { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay from the barn loft (hold up to 5). Makes your horse a bit faster today.", effect: "hay" },
+  { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room (hold up to 5).", effect: "grain" },
   { id: "water_bucket", name: "Water Bucket", price: 0, shop: null, kind: "horse_food", desc: "Free well water.", effect: "water" },
   { id: "apple", name: "Orchard Apple", price: 0, shop: null, kind: "horse_food", desc: "Fresh apple — your horse loves it.", effect: "apple", sell: 4 },
   { id: "wood", name: "Firewood", price: 0, shop: null, kind: "resource", desc: "Mark buys firewood.", sell: 6 },
