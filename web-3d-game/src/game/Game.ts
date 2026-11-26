@@ -27,7 +27,12 @@ import {
   savePlayer,
   takeItem,
   tickWorld,
+  tickPerson,
+  restPerson,
+  bumpStrength,
   wildHorses,
+  seasonLabel,
+  seasonOf,
   xpForLevel,
   type PlayerState,
 } from "./systems/playerState.ts";
@@ -45,6 +50,8 @@ const GAITS: HorseGait[] = ["halt", "walk", "trot", "canter", "gallop"];
 const GAIT_SPEED = [0, 1.7, 3.7, 6.6, 10.8];
 const GAIT_TURN = [1.9, 1.7, 1.45, 1.2, 0.85];
 const CAN_FULL = 4;
+/** trust % needed before a wild horse will let you mount */
+const WILD_MOUNT = 40;
 /** real seconds between customers at your farm stand */
 const STAND_EVERY = 30;
 const G = 22;
@@ -333,6 +340,9 @@ export class Game {
   }
 
   activeActor(): HorseActor | null {
+    if (this.mode === "ride") {
+      for (const a of this.horses.values()) if (a.state === "ridden") return a;
+    }
     return this.horses.get(activeHorse(this.p).id) ?? null;
   }
 
@@ -349,11 +359,15 @@ export class Game {
       a.pos.set(x, heightAt(x, z), z);
       a.yaw = Math.random() * 6;
     } else if (a.state === "wild") {
+      const hx = a.rec.homeX ?? L.meadow.x + 80;
+      const hz = a.rec.homeZ ?? L.meadow.z + 40;
       const ang = Math.random() * Math.PI * 2;
-      const x = L.meadow.x + Math.cos(ang) * 9;
-      const z = L.meadow.z + Math.sin(ang) * 9;
+      const r = 4 + Math.random() * 10;
+      const x = hx + Math.cos(ang) * r;
+      const z = hz + Math.sin(ang) * r;
       a.pos.set(x, heightAt(x, z), z);
       a.yaw = Math.random() * 6;
+      a.wander = { x, z, t: 2 + Math.random() * 4 };
     }
     a.model.root.position.copy(a.pos);
     a.model.root.rotation.y = a.yaw;
@@ -516,7 +530,7 @@ export class Game {
 
   private perfT = 0;
   private perfN = 0;
-  private pixelRatio = Math.min(devicePixelRatio, 1.5);
+  private pixelRatio = Math.min(devicePixelRatio, 1.25);
 
   /** Drop render resolution on slow GPUs (Chromebooks), raise it again when there's headroom */
   private adaptResolution(dt: number) {
@@ -528,7 +542,7 @@ export class Game {
     this.perfN = 0;
     let next = this.pixelRatio;
     if (avg > 1 / 30) next = Math.max(0.6, this.pixelRatio - 0.2);
-    else if (avg < 1 / 55) next = Math.min(Math.min(devicePixelRatio, 1.5), this.pixelRatio + 0.1);
+    else if (avg < 1 / 55) next = Math.min(Math.min(devicePixelRatio, 1.25), this.pixelRatio + 0.1);
     if (Math.abs(next - this.pixelRatio) > 0.01) {
       this.pixelRatio = next;
       this.renderer.setPixelRatio(next);
@@ -543,9 +557,18 @@ export class Game {
     const paused = this.ui.modalOpen;
 
     // the clock runs on real time (24 real minutes = 24 game hours), even with a menu open
-    const { rolled } = tickWorld(this.p, realDt);
+        const { rolled } = tickWorld(this.p, realDt);
     if (rolled) this.dayRolled(false);
     this.tickStand(realDt);
+    const indoors = this.world.barn.insideTest(this.pos.x, this.pos.z) || this.world.house.insideTest(this.pos.x, this.pos.z) || !!this.world.places.shopAt(this.pos.x, this.pos.z);
+    tickPerson(this.p, paused ? realDt * 0.4 : realDt, {
+      moving: this.moveSpeed > 0.4,
+      sprinting: this.mode === "foot" && (this.input.state.sprint || this.runOn) && this.moveSpeed > 0.4,
+      swimming: this.swimming,
+      season: seasonOf(this.p.clock.dayIndex),
+      hour: this.p.clock.hour,
+      indoors,
+    });
     if (!paused) {
       this.p.playSeconds += dt;
       this.handleActions(cmds.actions);
@@ -563,7 +586,7 @@ export class Game {
     focus.x = this.pos.x;
     focus.z = this.pos.z;
     for (const u of this.world.updaters) u(this.t, dt);
-    this.world.sky.update(this.p.clock.hour, this.pos);
+    this.world.sky.update(this.p.clock.hour, this.pos, seasonOf(this.p.clock.dayIndex));
     const night = 1 - this.world.sky.daylight();
     if (this.p.upgrades.includes("upgrade_lights"))
       this.world.upgrades.upgrade_lights!.traverse((o) => {
@@ -573,7 +596,7 @@ export class Game {
 
     this.hudT -= dt;
     if (this.hudT <= 0) {
-      this.hudT = 0.25;
+      this.hudT = 0.12;
       this.updateHud();
       this.updatePlace();
       this.syncCarry();
@@ -600,11 +623,20 @@ export class Game {
     const depth = waterDepth(this.pos.x, this.pos.z);
     this.swimming = depth > 1.05;
     const sprint = s.sprint || this.runOn;
-    let max = this.swimming ? 1.9 : sprint && this.p.stamina > 2 ? 7.4 : 3.3;
+    let max = this.swimming ? 1.9 : sprint && this.p.person.stamina > 2 ? 7.4 : 3.3;
     if (buffActive(this.p, "player_speed")) max *= 1.3;
     if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
-    if (sprint && mag > 0 && !this.swimming && !buffActive(this.p, "player_sprint")) this.p.stamina = Math.max(0, this.p.stamina - dt * 7);
-    else this.p.stamina = Math.min(100, this.p.stamina + dt * 6);
+    if (!this.p.person) this.p.person = { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+    if (sprint && mag > 0 && !this.swimming && !buffActive(this.p, "player_sprint")) {
+      this.p.person.stamina = Math.max(0, this.p.person.stamina - dt * 7);
+      this.p.person.energy = Math.max(0, this.p.person.energy - dt * 0.35);
+    } else this.p.person.stamina = Math.min(100, this.p.person.stamina + dt * 6);
+    this.p.stamina = this.p.person.stamina;
+    // low energy or extreme temp slows you a bit
+    if (this.p.person.energy < 20) max *= 0.75;
+    else if (this.p.person.energy < 40) max *= 0.9;
+    if (this.p.person.temperature < 28 || this.p.person.temperature > 85) max *= 0.85;
+    max *= 0.92 + this.p.person.strength / 500;
     const target = mag * max;
     this.moveSpeed += (target - this.moveSpeed) * Math.min(1, dt * 8);
     if (mag > 0.05) {
@@ -764,12 +796,23 @@ export class Game {
     this.ui.setMeter(this.jumpCharge >= 0 ? this.jumpCharge : null, [0.68, 0.9]);
   }
 
-  mount() {
-    const a = this.activeActor();
-    if (!a || this.mode === "ride") return;
-    if (a.pos.distanceTo(this.pos) > 3) return this.ui.toast(`Walk up to ${a.rec.name} to mount (M).`);
+  mount(target?: HorseActor) {
+    if (this.mode === "ride") return;
+    const a = target ?? this.nearestHorse(3.2) ?? this.activeActor();
+    if (!a) return;
+    if (a.pos.distanceTo(this.pos) > 3.2) return this.ui.toast(`Walk up to ${a.rec.name} to mount (M).`);
     if (a.state === "stall") return this.ui.toast(`Lead ${a.rec.name} out of the stall first.`);
     if (a.state === "pasture") return this.ui.toast(`Bring ${a.rec.name} in from the pasture first.`);
+    if (a.rec.wild) {
+      if (a.rec.bonded < WILD_MOUNT) {
+        return this.ui.toast(`${a.rec.name} is still too shy — feed and pet them until trust reaches ${WILD_MOUNT}% (now ${Math.round(a.rec.bonded)}%).`, "warn");
+      }
+      // bareback for wild rides
+      a.model.setTack(null);
+    } else {
+      this.focusHorse(a);
+      a.model.setTack(this.p.tackId);
+    }
     this.dropHose();
     this.mode = "ride";
     a.state = "ridden";
@@ -785,6 +828,7 @@ export class Game {
     this.avatar.setHelmet(true, 0xf4a8c0);
     this.audio.snort();
     this.camYaw = a.yaw;
+    if (a.rec.wild) this.ui.toast(`You're riding wild ${a.rec.name} — keep feeding and petting to make them yours.`, "good", 3500);
   }
 
   dismount(force = false) {
@@ -805,12 +849,15 @@ export class Game {
     this.physics.teleport(this.playerMover, x, this.pos.y + 0.1, z);
     this.physics.setMoverEnabled(this.horseMover, false);
     if (a) {
-      a.state = "tied";
+      a.state = a.rec.wild ? "wild" : "tied";
       a.gait = 0;
       a.speed = 0;
       a.model.handTarget = null;
+      if (a.rec.wild) a.model.setTack(null);
     }
     this.jumpCharge = -1;
+    this.sprayT = 0;
+    if (this.spray) this.spray.visible = false;
     this.ui.setMeter(null);
   }
 
@@ -856,7 +903,7 @@ export class Game {
       } else if (a.state === "pasture" || a.state === "wild") {
         const w = a.wander;
         w.t -= dt;
-        const center = a.state === "wild" ? { x: L.meadow.x, z: L.meadow.z, r: 13 } : null;
+        const center = a.state === "wild" ? { x: a.rec.homeX ?? a.pos.x, z: a.rec.homeZ ?? a.pos.z, r: 22 } : null;
         if (w.t <= 0) {
           w.t = 4 + Math.random() * 8;
           if (center) {
@@ -873,9 +920,10 @@ export class Game {
         let tx = w.x;
         let tz = w.z;
         let run = false;
-        if (a.state === "wild" && this.mode === "foot" && a.pos.distanceTo(this.pos) < 7 && this.moveSpeed > 3 && a.rec.bonded < 60) {
-          tx = a.pos.x + (a.pos.x - this.pos.x) * 3;
-          tz = a.pos.z + (a.pos.z - this.pos.z) * 3;
+        // shy wild horses only bolt if you sprint right at them; calm walking lets you approach
+        if (a.state === "wild" && this.mode === "foot" && a.pos.distanceTo(this.pos) < 5.5 && this.moveSpeed > 4.2 && a.rec.bonded < 50) {
+          tx = a.pos.x + (a.pos.x - this.pos.x) * 4;
+          tz = a.pos.z + (a.pos.z - this.pos.z) * 4;
           run = true;
         }
         const d = Math.hypot(tx - a.pos.x, tz - a.pos.z);
@@ -1086,8 +1134,9 @@ export class Game {
 
   brushNearest() {
     const a = this.nearestHorse(3.2);
-    if (!a || a.rec.wild) return this.ui.toast("Stand next to your horse to brush (B).", "warn");
-    if (this.mode === "ride") return this.ui.toast("Dismount to brush.", "warn");
+    if (!a) return this.ui.toast("Stand next to a horse to pet or brush (B).", "warn");
+    if (this.mode === "ride") return this.ui.toast("Dismount first.", "warn");
+    if (a.rec.wild) return this.petWild(a);
     brushHorse(a.rec);
     if (invQty(this.p, "brush_kit") > 0) brushHorse(a.rec);
     a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 8);
@@ -1095,6 +1144,23 @@ export class Game {
     this.audio.brush();
     a.model.setCondition(1 - a.rec.needs.cleanliness / 100, a.rec.fancy / 100);
     this.ui.toast(`${a.rec.name} gleams (${Math.round(a.rec.needs.cleanliness)}% clean) and looks happier (${Math.round(a.rec.needs.happiness)}% happy).`, "good");
+    this.msgs(bump(this.p, "brush"));
+    if (this.p.person) this.p.person.emotion = Math.min(100, this.p.person.emotion + 2);
+    this.requestSave();
+  }
+
+  /** Pet a wild horse — builds trust so you can mount and eventually adopt them */
+  petWild(a: HorseActor) {
+    if (a.pos.distanceTo(this.pos) > 3.2) return this.ui.toast(`Walk closer to pet ${a.rec.name}.`, "warn");
+    if (this.moveSpeed > 3.5) return this.ui.toast("Slow down — walk calmly to pet a wild horse.", "warn");
+    const gain = 8 + a.rec.stats.calmness * 0.1;
+    a.rec.bonded = Math.min(100, a.rec.bonded + gain);
+    a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 6);
+    this.showBrush();
+    this.audio.nicker();
+    const trust = Math.round(a.rec.bonded);
+    if (trust >= WILD_MOUNT && trust - gain < WILD_MOUNT) this.ui.toast(`${a.rec.name} will let you mount now (${trust}% trust).`, "good", 4000);
+    else this.ui.toast(`You pet ${a.rec.name} — trust ${trust}%.`, "good");
     this.msgs(bump(this.p, "brush"));
     this.requestSave();
   }
@@ -1126,14 +1192,22 @@ export class Game {
   }
 
   tame(a: HorseActor) {
-    const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar"];
+    if (a.pos.distanceTo(this.pos) > 3.5) return this.ui.toast(`Walk closer to feed ${a.rec.name}.`, "warn");
+    if (this.moveSpeed > 4) return this.ui.toast("Approach slowly — don't run at a wild horse.", "warn");
+    const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar", "hay_flake", "grain_scoop"];
     const f = foods.find((id) => invQty(this.p, id) > 0);
-    if (!f) return this.ui.toast("Wild horses trust treats, apples, or carrots.", "warn");
+    if (!f) return this.ui.toast("Wild horses like treats, apples, carrots, hay, or grain.", "warn");
     takeItem(this.p, f);
-    const gain = 14 + a.rec.stats.calmness * 0.15 + (f === "horse_treat" ? 8 : 0);
+    const gain = 12 + a.rec.stats.calmness * 0.15 + (f === "horse_treat" ? 10 : f === "apple" || f === "carrot" || f === "crop_carrot" ? 4 : 2);
     a.rec.bonded = Math.min(100, a.rec.bonded + gain);
+    a.rec.needs.hunger = Math.min(100, a.rec.needs.hunger + 10);
+    a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 8);
     this.audio.nicker();
-    if (a.rec.bonded < 100) return this.ui.toast(`${a.rec.name} trusts you a little more (${Math.round(a.rec.bonded)}%).`, "good");
+    if (a.rec.bonded < 100) {
+      const trust = Math.round(a.rec.bonded);
+      const tip = trust >= WILD_MOUNT ? " You can mount them now." : ` Pet and feed until ${WILD_MOUNT}% to ride.`;
+      return this.ui.toast(`${a.rec.name} trusts you more (${trust}%).${tip}`, "good");
+    }
     const stall = firstEmptyStall(this.p.horses);
     if (stall === null) {
       a.rec.bonded = 95;
@@ -1148,6 +1222,7 @@ export class Game {
     this.ui.toast(`${a.rec.name} is yours! Waiting in stall ${stall + 1}.`, "good", 4500);
     this.msgs(bump(this.p, "tame"));
     this.msgs(addXp(this.p, 30));
+    if (this.p.person) this.p.person.emotion = Math.min(100, this.p.person.emotion + 15);
     this.placeIdle(a);
     a.model.setTack(null);
     this.world.barn.stalls[stall]!.setPlate(a.rec.name);
@@ -1293,7 +1368,7 @@ export class Game {
       case "apple_tree":
         return this.gather(it);
       case "fireplace":
-        p.stamina = 100;
+        restPerson(p, "sleep");
         return this.ui.toast("You warm up by the fire. Stamina restored.", "good");
       case "show_entry":
         return this.enterShow(String(it.data?.course) as keyof Courses);
@@ -1418,8 +1493,15 @@ export class Game {
 
   private footJump() {
     if (this.swimming || !this.playerMover.grounded) return;
-    this.playerMover.vy = 6.6;
+    if (this.p.person && this.p.person.energy < 8) return this.ui.toast("You're too tired to jump — rest or have a snack.", "warn");
+    const boost = this.p.person ? this.p.person.strength / 80 : 0;
+    this.playerMover.vy = 6.6 + boost;
     this.playerMover.grounded = false;
+    if (this.p.person) {
+      this.p.person.stamina = Math.max(0, this.p.person.stamina - 4);
+      this.p.person.energy = Math.max(0, this.p.person.energy - 1.5);
+      this.p.stamina = this.p.person.stamina;
+    }
   }
 
   private carryingFood() {
@@ -1439,13 +1521,16 @@ export class Game {
     if (cur?.kind === "grain") list.push({ id: "grab", label: "Grab grain" });
     else if (cur?.kind === "hay") list.push({ id: "grab", label: "Grab hay" });
     const h = this.nearestHorse(3.2);
-    if (h && h.rec.owned && !h.rec.wild) {
+    if (h?.rec.wild) {
+      list.push({ id: "feed", label: "Feed" }, { id: "brush", label: "Pet" });
+      if (h.rec.bonded >= WILD_MOUNT) list.push({ id: "mount", label: "Mount" });
+    } else if (h && h.rec.owned) {
       if (h.state !== "stall" && h.state !== "pasture") list.push({ id: "mount", label: "Mount" });
       list.push({ id: "brush", label: "Brush" });
       list.push(h.state === "led" ? { id: "lead", label: "Stop leading", on: true } : { id: "lead", label: "Lead" });
+      const inStall = h.state === "stall" && h.rec.stallIndex !== null && this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z);
+      if (this.carryingFood() && (inStall || cur?.kind === "feeder" || h.state !== "stall")) list.push({ id: "feed", label: "Feed" });
     }
-    const inStall = h?.state === "stall" && h.rec.stallIndex !== null && this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z);
-    if (this.carryingFood() && h && h.rec.owned && (inStall || cur?.kind === "feeder" || h.state !== "stall")) list.push({ id: "feed", label: "Feed" });
     this.ui.setActions(list);
   }
 
@@ -1467,8 +1552,7 @@ export class Game {
         break;
       case "mount": {
         const h = this.nearestHorse(3.2);
-        if (h && h.rec.owned && !h.rec.wild) this.focusHorse(h);
-        this.mount();
+        if (h) this.mount(h);
         break;
       }
       case "dismount":
@@ -1477,6 +1561,10 @@ export class Game {
       case "brush": {
         const h = this.nearestHorse(3.2);
         if (h && h.rec.owned && !h.rec.wild) this.focusHorse(h);
+        this.brushNearest();
+        break;
+      }
+      case "pet": {
         this.brushNearest();
         break;
       }
@@ -1495,11 +1583,17 @@ export class Game {
   }
 
   /** What E would do on foot: the nearby prompt first, otherwise feed or brush your own horse */
-  private eTarget(): "prompt" | "feed" | "brush" | null {
+  private eTarget(): "prompt" | "feed" | "brush" | "pet" | "mount" | null {
     if (this.current) return "prompt";
     if (this.mode !== "foot") return null;
     const h = this.nearestHorse(3.2);
-    if (!h || !h.rec.owned || h.rec.wild) return null;
+    if (!h) return null;
+    if (h.rec.wild) {
+      if (this.carryingFood() || ["horse_treat", "apple", "carrot", "crop_carrot", "sugar"].some((id) => invQty(this.p, id) > 0)) return "feed";
+      if (h.rec.bonded >= WILD_MOUNT) return "mount";
+      return "pet";
+    }
+    if (!h.rec.owned) return null;
     if (h.state === "stall" && h.rec.stallIndex !== null && !this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z)) return null;
     return this.carryingFood() ? "feed" : "brush";
   }
@@ -1508,7 +1602,8 @@ export class Game {
     const t = this.eTarget();
     if (t === "prompt") this.interact(this.current!);
     else if (t === "feed") this.doAction("feed");
-    else if (t === "brush") this.doAction("brush");
+    else if (t === "brush" || t === "pet") this.doAction("brush");
+    else if (t === "mount") this.doAction("mount");
   }
 
   private showBrush() {
@@ -1754,6 +1849,11 @@ export class Game {
     if (this.p.debrisCleared.includes(id)) return;
     this.p.debrisCleared.push(id);
     this.world.debris.get(id)!.visible = false;
+    bumpStrength(this.p, 1.2);
+    if (this.p.person) {
+      this.p.person.energy = Math.max(0, this.p.person.energy - 4);
+      this.p.person.emotion = Math.min(100, this.p.person.emotion + 3);
+    }
     this.audio.chop();
     this.msgs(bump(this.p, "clear"));
     const left = DEBRIS_SPOTS.length - this.p.debrisCleared.length;
@@ -1914,7 +2014,7 @@ export class Game {
       p.clock.sleepUntil(7);
       const growMinutes = mins;
       for (const pl of p.plots) if (pl.seedId) pl.grown = Math.min(pl.need, pl.grown + growMinutes * (pl.watered ? 1.5 : 1) * (pl.nutrients ? 1.3 : 1));
-      p.stamina = 100;
+      restPerson(p, "sleep");
       if (p.clock.dayIndex !== before) this.dayRolled(true);
       this.save(true);
       void this.ui.fade(0, 900);
@@ -1922,6 +2022,7 @@ export class Game {
   }
 
   private dayRolled(slept: boolean) {
+    const before = seasonOf(Math.max(1, this.p.clock.dayIndex - 1));
     const report = newDay(this.p);
     for (const pl of this.p.plots) pl.watered = false;
     this.syncHorses();
@@ -1929,6 +2030,8 @@ export class Game {
     this.syncCrops();
     this.applyRanchState();
     for (const a of this.horses.values()) if (a.state === "wild") this.placeIdle(a);
+    const now = seasonOf(this.p.clock.dayIndex);
+    if (now !== before) this.ui.toast(`${seasonLabel(this.p.clock.dayIndex)} has arrived on the farm.`, "good", 5000);
     this.menus.morning(report, slept);
   }
 
@@ -2015,7 +2118,18 @@ export class Game {
   private updateHud() {
     const p = this.p;
     this.ui.setStats(p.coins, p.level, p.xp, xpForLevel(p.level), p.name);
-    this.ui.setClock(p.clock.label(), this.world.sky.daylight() < 0.4);
+    this.ui.setClock(p.clock.label(seasonLabel(p.clock.dayIndex)), this.world.sky.daylight() < 0.4);
+    if (!p.person) p.person = { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+    const g = p.person;
+    const tempColor = g.temperature < 30 ? "#6aa0e8" : g.temperature > 78 ? "#e86040" : "#5ab86a";
+    const nearHorse = !!(this.mode === "ride" ? this.activeActor() : this.nearestHorse(6));
+    this.ui.setPerson(p.name.split(" ")[0] || "You", [
+      { label: "Energy", value: g.energy, color: g.energy < 30 ? "#e0605a" : "#7ac86a" },
+      { label: "Stamina", value: g.stamina, color: g.stamina < 25 ? "#e0605a" : "#6ac0e8" },
+      { label: "Mood", value: g.emotion, color: g.emotion < 35 ? "#c070a0" : "#e88ab0" },
+      { label: "Temp", value: g.temperature, color: tempColor },
+      { label: "Strength", value: g.strength, color: "#c8a060" },
+    ], nearHorse);
     this.ui.setQuests(p.quests.filter((q) => !q.done).slice(0, 5).map((q) => ({ title: q.title, progress: questProgressText(q), done: q.done })));
     const a = this.mode === "ride" ? this.activeActor() : this.nearestHorse(6);
     if (a) {
@@ -2029,7 +2143,11 @@ export class Game {
             { label: "Energy", value: n.energy },
             { label: "Happy", value: n.happiness },
           ];
-      const note = a.rec.wild ? "Wild — offer treats (F), don't run at it" : this.mode === "ride" ? "" : "F feed · R water · B brush · L lead · M mount";
+      const note = a.rec.wild
+        ? `Wild — F feed · B pet${a.rec.bonded >= WILD_MOUNT ? " · M mount" : ""} · walk calmly`
+        : this.mode === "ride"
+          ? ""
+          : "F feed · R water · B brush · L lead · M mount";
       this.ui.setHorse(`${a.rec.name}${a.rec.wild ? " (wild)" : ""}`, bars, note);
     } else this.ui.setHorse(null);
     if (this.mode === "ride") {
@@ -2040,7 +2158,12 @@ export class Game {
     this.current = this.findInteractable();
     const act = this.activeActor();
     let prompt = this.current ? this.promptFor(this.current) : null;
-    if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
+    const near = this.nearestHorse(3.2);
+    if (!prompt && this.mode === "foot" && near?.rec.wild)
+      prompt = near.rec.bonded >= WILD_MOUNT
+        ? `E feed/pet · M mount ${near.rec.name} (${Math.round(near.rec.bonded)}% trust)`
+        : `E feed or pet ${near.rec.name} (${Math.round(near.rec.bonded)}% trust — mount at ${WILD_MOUNT}%)`;
+    else if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
       prompt = `E ${this.carryingFood() ? "feed" : "brush"} · M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
     if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "X — dismount";
     this.ui.prompt(prompt);

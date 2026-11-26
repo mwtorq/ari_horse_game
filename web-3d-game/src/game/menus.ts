@@ -6,6 +6,9 @@ import { npcById, STABLEHANDS } from "./systems/npcs.ts";
 import {
   addBuff,
   addCoins,
+  spendXp,
+  restPerson,
+  seasonLabel,
   addItem,
   bump,
   harvestPlot,
@@ -147,6 +150,34 @@ export class Menus {
       const render = () => {
         body.innerHTML = "";
         el("div", "coins-line", `🪙 ${p.coins} · Stalls used ${ownedHorses(p).filter((h) => h.stallIndex !== null).length}/5`, body);
+        el("h3", "", "Adopt with experience", body);
+        el("p", "hint", `Spend XP instead of coins. You have ${p.xp} XP.`, body);
+        const xpList = el("div", "item-list", "", body);
+        for (const h of p.xpMarket) {
+          const row = el("div", "item", "", xpList);
+          const info = el("div", "item-info", "", row);
+          el("div", "item-name", `${h.name} — ${h.breed} ${h.sex}`, info);
+          el("div", "item-desc", `${STAT_LABEL(h)} · gentle starter`, info);
+          const xp = h.xpCost ?? 40;
+          row.appendChild(
+            button(`${xp} XP`, () => {
+              const stall = firstEmptyStall(p.horses);
+              if (stall === null) return this.ui.toast("All 5 stalls are full.", "warn");
+              if (!spendXp(p, xp)) return this.ui.toast(`Need ${xp} XP (you have ${p.xp}).`, "warn");
+              p.xpMarket = p.xpMarket.filter((x) => x !== h);
+              delete h.xpCost;
+              h.owned = true;
+              h.stallIndex = stall;
+              p.horses.push(h);
+              this.g.syncHorses();
+              this.g.world.barn.stalls[stall]!.setPlate(h.name);
+              this.g.msgs(bump(p, "buy_any"));
+              this.ui.toast(`${h.name} joins for ${xp} XP — stall ${stall + 1}.`, "good");
+              this.g.requestSave();
+              render();
+            }),
+          );
+        }
         el("h3", "", "For sale today", body);
         const list = el("div", "item-list", "", body);
         for (const h of p.market) {
@@ -692,7 +723,7 @@ export class Menus {
           "Tip: hold Space while cantering, then release at the takeoff ring to jump.",
           "Tip: ← / → (or A / D) steer — your canter lead follows the turn. Z / C pick a lead.",
           "Tip: Turned-out horses regain happiness. A pasture shelter helps more.",
-          "Tip: Wild horses in the east meadow trust treats. Approach slowly!",
+          "Tip: Wild herds roam the countryside — walk calmly, feed and pet them, then mount once they trust you.",
           "Tip: Stablehands feed and train your horses every morning.",
           "Mom: Hi sweetie! Call me when you've settled in. Proud of you. ❤",
         ];
@@ -713,7 +744,7 @@ export class Menus {
     this.ui.modal("Bag", (body) => {
       const render = () => {
         body.innerHTML = "";
-        el("div", "coins-line", `🪙 ${p.coins} · Stamina ${Math.round(p.stamina)}%`, body);
+        el("div", "coins-line", `🪙 ${p.coins} · Energy ${Math.round(p.person?.energy ?? p.stamina)}% · Mood ${Math.round(p.person?.emotion ?? 80)}%`, body);
         if (!p.inventory.length) el("p", "", "Empty.", body);
         const list = el("div", "item-list", "", body);
         for (const inv of p.inventory) {
@@ -727,10 +758,10 @@ export class Menus {
             row.appendChild(
               button("Use", () => {
                 takeItem(p, inv.id);
-                if (eff === "player_stamina") p.stamina = 100;
+                if (eff === "player_stamina") restPerson(p, "drink");
                 else if (eff === "player_speed") addBuff(p, "player_speed", 90);
                 else if (eff === "player_sprint") {
-                  p.stamina = 100;
+                  restPerson(p, "snack");
                   addBuff(p, "player_sprint", 60);
                 } else if (eff === "horse_speed") addBuff(p, "horse_speed", 120);
                 else if (eff === "horse_jump") addBuff(p, "horse_jump", 120);
@@ -972,7 +1003,7 @@ Menus: J quests · I bag · N map · V camera · Esc pause`,
 
   morning(report: string[], slept: boolean) {
     const p = this.p;
-    this.ui.modal(`Good morning — Day ${p.clock.dayIndex}`, (body, close) => {
+    this.ui.modal(`Good morning — Day ${p.clock.dayIndex} · ${seasonLabel(p.clock.dayIndex)}`, (body, close) => {
       el("p", "", slept ? "You slept well in Great-Grandma's old quilt." : "A new day dawns over the farm.", body);
       for (const r of report) el("div", "", "• " + r, body);
       el("p", "", "New trail tasks are posted. Rosa has new horses, and the wild herd may have moved on.", body);

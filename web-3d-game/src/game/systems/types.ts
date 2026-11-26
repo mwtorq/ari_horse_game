@@ -13,6 +13,19 @@ export type HorseStats = {
   specialty: Record<ShowKind, number>;
 };
 
+export type PersonStats = {
+  /** long-term tiredness — sleep and meals refill it */
+  energy: number;
+  /** short sprint meter */
+  stamina: number;
+  /** mood */
+  emotion: number;
+  /** body comfort: 0 freezing … 50 cozy … 100 overheating */
+  temperature: number;
+  /** grows with farm work; helps chores and jumps a little */
+  strength: number;
+};
+
 export type HorseNeeds = {
   hunger: number; // 0 = starving, 100 = full
   thirst: number;
@@ -38,6 +51,9 @@ export type HorseRecord = {
   inPasture: boolean;
   /** trust for wild horses, bond for owned */
   bonded: number;
+  /** home meadow for wild horses (world coords); ignored when owned */
+  homeX?: number;
+  homeZ?: number;
   mane: ManeStyle;
   tail: TailStyle;
   /** fanciness from grooming/styling today (0–100) */
@@ -45,6 +61,8 @@ export type HorseRecord = {
   /** hay eaten today → small speed bonus */
   hayToday: boolean;
   tier: number;
+  /** when set, Rosa sells this horse for experience instead of coins */
+  xpCost?: number;
 };
 
 export type InventoryItem = { id: string; qty: number };

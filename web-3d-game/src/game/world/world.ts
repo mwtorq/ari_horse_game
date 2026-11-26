@@ -346,7 +346,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (x > 150 && z > 150) return 0.04;
     return 0.16 * n;
   };
-  for (let i = 0, added = 0; i < 26000 && added < 4200; i++) {
+  for (let i = 0, added = 0; i < 18000 && added < 2600; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;

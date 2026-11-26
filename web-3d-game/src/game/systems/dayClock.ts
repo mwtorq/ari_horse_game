@@ -40,12 +40,13 @@ export class DayClock {
     return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][this.weekday]!;
   }
 
-  label(): string {
+  label(season = ""): string {
     const h = Math.floor(this.hour);
     const m = this.minute.toString().padStart(2, "0");
     const ampm = h >= 12 ? "PM" : "AM";
     const h12 = ((h + 11) % 12) + 1;
-    return `${this.weekdayName()} · Day ${this.dayIndex} · ${h12}:${m} ${ampm}`;
+    const sea = season ? ` · ${season}` : "";
+    return `${this.weekdayName()} · Day ${this.dayIndex}${sea} · ${h12}:${m} ${ampm}`;
   }
 
   serialize() {

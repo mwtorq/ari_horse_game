@@ -483,6 +483,25 @@ body,
 .minimap:hover {
   transform: scale(1.05);
 }
+.hud-person {
+  position: absolute;
+  left: 14px;
+  bottom: 16px;
+  width: 250px;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  z-index: 2;
+}
+.hud-horse:not(.hidden) ~ .hud-person,
+.hud-person.has-horse {
+  /* kept for clarity; Game toggles class */
+}
+.hud-person.with-horse {
+  bottom: 210px;
+}
 .hud-horse {
   position: absolute;
   left: 14px;

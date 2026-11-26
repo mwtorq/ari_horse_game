@@ -59,7 +59,7 @@ export function createStarterHorse(name = "Clover", coat = "morgan_bay"): HorseR
   };
 }
 
-export function createWildHorse(i: number, rng: () => number): HorseRecord {
+export function createWildHorse(i: number, rng: () => number, home?: { x: number; z: number }): HorseRecord {
   const focus = (["jumping", "dressage", "barrel", "racing"] as ShowKind[])[i % 4]!;
   return {
     id: `wild_${i}_${Math.floor(rng() * 1e6)}`,
@@ -79,7 +79,20 @@ export function createWildHorse(i: number, rng: () => number): HorseRecord {
     fancy: 0,
     hayToday: false,
     tier: 1,
+    homeX: home?.x,
+    homeZ: home?.z,
   };
+}
+
+/** Soft starter horses Rosa trades for experience */
+export function createXpHorse(slot: number, xpCost: number, rng: () => number): HorseRecord {
+  const h = createMarketHorse(Math.min(2, slot), rng);
+  h.id = `xp_${slot}_${Math.floor(rng() * 1e9)}`;
+  h.tier = 0;
+  h.bonded = 25;
+  h.xpCost = xpCost;
+  h.fancy = 15;
+  return h;
 }
 
 export function createMarketHorse(tier: number, rng: () => number): HorseRecord {

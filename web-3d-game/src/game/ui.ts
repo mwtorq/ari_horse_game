@@ -27,6 +27,7 @@ export class UI {
   private xpFill: HTMLElement;
   private clock: HTMLElement;
   private quests: HTMLElement;
+  private person: HTMLElement;
   private horse: HTMLElement;
   private gait: HTMLElement;
   private promptEl: HTMLElement;
@@ -60,6 +61,7 @@ export class UI {
     this.clock = el("div", "hud-clock", "", top);
     this.placeEl = el("div", "hud-place", "", this.hud);
     this.quests = el("div", "hud-quests", "", this.hud);
+    this.person = el("div", "hud-person", "", this.hud);
     this.horse = el("div", "hud-horse hidden", "", this.hud);
     this.gait = el("div", "hud-gait hidden", "", this.hud);
     this.promptEl = el("div", "hud-prompt hidden", "", this.hud);
@@ -118,6 +120,20 @@ export class UI {
       el("span", "q-prog", r.progress, row);
     }
     el("div", "hud-hint", "J quests · N map · I bag · Esc menu", this.quests);
+  }
+
+  setPerson(name: string, bars: Bar[], withHorse = false) {
+    this.person.classList.toggle("with-horse", withHorse);
+    this.person.innerHTML = "";
+    el("div", "horse-name", name, this.person);
+    for (const b of bars) {
+      const r = el("div", "bar-row", "", this.person);
+      el("span", "bar-label", b.label, r);
+      const t = el("div", "bar", "", r);
+      const f = el("div", "bar-fill", "", t);
+      f.style.width = `${Math.max(0, Math.min(100, b.value))}%`;
+      f.style.background = b.color ?? (b.value < 30 ? "#e0605a" : b.value < 60 ? "#e8b84a" : "#5ab86a");
+    }
   }
 
   setHorse(name: string | null, bars: Bar[] = [], note = "") {

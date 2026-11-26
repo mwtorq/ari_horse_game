@@ -6,13 +6,15 @@ import {
   createMarketHorse,
   createStarterHorse,
   createWildHorse,
+  createXpHorse,
   firstEmptyStall,
   tickNeeds,
 } from "./horses.ts";
 import { STABLEHANDS } from "./npcs.ts";
 import { issueTrailTasks, questTarget } from "./quests.ts";
 import { BREED_TIERS, SEED_GROW_MIN, itemById } from "./shops.ts";
-import type { CounterKey, CropPlot, HorseRecord, InventoryItem, QuestState, ShowKind, Stablehand } from "./types.ts";
+import { WILD_SPOTS } from "../world/layout.ts";
+import type { CounterKey, CropPlot, HorseRecord, InventoryItem, PersonStats, QuestState, ShowKind, Stablehand } from "./types.ts";
 
 export const MAX_LEVEL = 50;
 export const PLOT_COUNT = 8;
@@ -51,7 +53,9 @@ export type PlayerState = {
   counters: Record<string, number>;
   /** game-minute timestamps when buffs end (absolute minutes since day 1) */
   buffs: Record<string, number>;
+  /** @deprecated use person.stamina — kept in sync for older code */
   stamina: number;
+  person: PersonStats;
   explored: string[];
   /** index of the current main-story quest */
   mainStep: number;
@@ -68,6 +72,9 @@ export type PlayerState = {
   ribbons: { day: number; kind: ShowKind; venue: string; place: number; score: number }[];
   showsEnteredToday: string[];
   wildDay: number;
+  /** horses Rosa offers for experience points */
+  xpMarket: HorseRecord[];
+  xpMarketDay: number;
   lastReport: string[];
 };
 
@@ -113,8 +120,8 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     weathered: 1,
     debrisCleared: [],
     playSeconds: 0,
-    coins: 50,
-    xp: 5,
+    coins: 100,
+    xp: 30,
     level: 1,
     inventory: [
       { id: "horse_treat", qty: 3 },
@@ -136,6 +143,7 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     counters: {},
     buffs: {},
     stamina: 100,
+    person: { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 },
     explored: ["house"],
     mainStep: 0,
     sideDone: [],
@@ -148,11 +156,14 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     ribbons: [],
     showsEnteredToday: [],
     wildDay: 0,
+    xpMarket: [],
+    xpMarketDay: -1,
     lastReport: [],
   };
   p.quests = [storyQuest(), ...issueTrailTasks(clock.dayIndex, p.counters)];
   refreshMarket(p);
   refreshWild(p);
+  refreshXpMarket(p);
   return p;
 }
 
@@ -185,7 +196,46 @@ export function refreshWild(p: PlayerState) {
   if (p.wildDay !== 0 && p.clock.dayIndex - p.wildDay < 3) return;
   p.wildDay = p.clock.dayIndex;
   p.horses = p.horses.filter((h) => !h.wild);
-  for (let i = 0; i < 4; i++) p.horses.push(createWildHorse(i, rng));
+  const spots = [...WILD_SPOTS];
+  for (let i = spots.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [spots[i], spots[j]] = [spots[j]!, spots[i]!];
+  }
+  const n = Math.min(10, spots.length);
+  for (let i = 0; i < n; i++) {
+    const s = spots[i]!;
+    const ang = rng() * Math.PI * 2;
+    const r = rng() * s.r * 0.6;
+    p.horses.push(createWildHorse(i, rng, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }));
+  }
+}
+
+/** Give existing wild horses rural homes if they still huddle by the old ranch meadow */
+export function ensureWildHomes(p: PlayerState) {
+  const wild = p.horses.filter((h) => h.wild);
+  if (!wild.length) return;
+  const need = wild.filter((h) => h.homeX === undefined || h.homeZ === undefined || (Math.abs(h.homeX) < 60 && Math.abs(h.homeZ) < 60));
+  if (!need.length) return;
+  const spots = [...WILD_SPOTS];
+  for (let i = spots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [spots[i], spots[j]] = [spots[j]!, spots[i]!];
+  }
+  need.forEach((h, i) => {
+    const s = spots[i % spots.length]!;
+    const ang = Math.random() * Math.PI * 2;
+    const r = Math.random() * s.r * 0.55;
+    h.homeX = s.x + Math.cos(ang) * r;
+    h.homeZ = s.z + Math.sin(ang) * r;
+  });
+  // top up the herd so the countryside feels alive
+  while (p.horses.filter((h) => h.wild).length < 8) {
+    const i = p.horses.filter((h) => h.wild).length;
+    const s = spots[i % spots.length]!;
+    const ang = Math.random() * Math.PI * 2;
+    const r = Math.random() * s.r * 0.55;
+    p.horses.push(createWildHorse(i + 20, Math.random, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }));
+  }
 }
 
 export function activeHorse(p: PlayerState): HorseRecord {
@@ -198,6 +248,23 @@ export function ownedHorses(p: PlayerState): HorseRecord[] {
 
 export function wildHorses(p: PlayerState): HorseRecord[] {
   return p.horses.filter((h) => h.wild);
+}
+
+export function refreshXpMarket(p: PlayerState) {
+  if (p.xpMarketDay === p.clock.dayIndex && p.xpMarket.length) return;
+  p.xpMarketDay = p.clock.dayIndex;
+  // three gentle starter mounts priced in XP, refreshed daily
+  p.xpMarket = [
+    createXpHorse(1, 20, rng),
+    createXpHorse(2, 45, rng),
+    createXpHorse(3, 80, rng),
+  ];
+}
+
+export function spendXp(p: PlayerState, n: number): boolean {
+  if (p.xp < n) return false;
+  p.xp -= n;
+  return true;
 }
 
 export function addCoins(p: PlayerState, n: number) {
@@ -303,6 +370,7 @@ export function newDay(p: PlayerState): DayReport {
   p.showsEnteredToday = [];
   refreshMarket(p);
   refreshWild(p);
+  refreshXpMarket(p);
   for (const h of p.horses) {
     h.hayToday = false;
     h.fancy = Math.max(0, h.fancy - 25);
@@ -488,6 +556,10 @@ export function hydrate(data: Record<string, unknown>): PlayerState {
   p.farmName = cleanFarmName(p.farmName);
   if (!p.horses.some((h) => h.owned)) p.horses.unshift(createStarterHorse());
   for (const h of p.horses) if (h.coat === "lychee") h.coat = "cream";
+  if (!p.xpMarket) p.xpMarket = [];
+  if (p.xpMarketDay === undefined) p.xpMarketDay = -1;
+  refreshXpMarket(p);
+  ensureWildHomes(p);
   return p;
 }
 
@@ -510,4 +582,84 @@ export function loadPlayer(profileId: string): PlayerState | null {
   } catch {
     return null;
   }
+}
+
+export type Season = "spring" | "summer" | "fall" | "winter";
+
+/** 7 game days per season, year loops every 28 days — always spring on day 1 */
+export function seasonOf(dayIndex: number): Season {
+  const i = Math.floor(((Math.max(1, dayIndex) - 1) % 28) / 7);
+  return (["spring", "summer", "fall", "winter"] as const)[i]!;
+}
+
+export function seasonLabel(dayIndex: number): string {
+  return { spring: "Spring", summer: "Summer", fall: "Fall", winter: "Winter" }[seasonOf(dayIndex)];
+}
+
+export function defaultPerson(): PersonStats {
+  return { energy: 100, stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+}
+
+/** Keep the flat stamina field mirroring person.stamina */
+export function syncPersonStamina(p: PlayerState) {
+  if (!p.person) p.person = defaultPerson();
+  p.stamina = p.person.stamina;
+}
+
+export function bumpStrength(p: PlayerState, amount = 0.4) {
+  if (!p.person) p.person = defaultPerson();
+  p.person.strength = Math.min(100, p.person.strength + amount);
+}
+
+/** Drain/recover person stats for real dt seconds (1 s ≈ 1 game minute) */
+export function tickPerson(p: PlayerState, realDt: number, opts: { moving: boolean; sprinting: boolean; swimming: boolean; season: Season; hour: number; indoors: boolean }) {
+  if (!p.person) p.person = defaultPerson();
+  const g = p.person;
+  // energy: slow drain, faster when sprinting / working
+  g.energy = Math.max(0, g.energy - (opts.sprinting ? 0.35 : opts.moving ? 0.08 : 0.02) * realDt);
+  if (!opts.moving && !opts.sprinting) g.energy = Math.min(100, g.energy + 0.04 * realDt);
+  // stamina handled in movement; mirror
+  if (!opts.sprinting) g.stamina = Math.min(100, g.stamina + realDt * 6);
+  p.stamina = g.stamina;
+  // emotion drifts toward 70, dips with low energy
+  const moodTarget = g.energy < 25 ? 35 : g.energy < 50 ? 55 : 78;
+  g.emotion += (moodTarget - g.emotion) * Math.min(1, realDt * 0.05);
+  if (g.emotion < 30) g.energy = Math.max(0, g.energy - realDt * 0.02);
+  // temperature from season, time of day, water, indoors
+  let ambient = 55;
+  if (opts.season === "summer") ambient = 72;
+  else if (opts.season === "fall") ambient = 50;
+  else if (opts.season === "winter") ambient = 28;
+  else ambient = 58; // spring
+  if (opts.hour < 6 || opts.hour > 20) ambient -= opts.season === "winter" ? 12 : 6;
+  if (opts.hour > 11 && opts.hour < 16 && opts.season === "summer") ambient += 10;
+  if (opts.indoors) ambient = 55 + (opts.season === "winter" ? 5 : opts.season === "summer" ? -5 : 0);
+  if (opts.swimming) ambient = opts.season === "winter" ? 18 : 40;
+  g.temperature += (ambient - g.temperature) * Math.min(1, realDt * 0.15);
+  // extreme temps hurt emotion and energy
+  if (g.temperature < 25 || g.temperature > 82) {
+    g.emotion = Math.max(0, g.emotion - realDt * 0.08);
+    g.energy = Math.max(0, g.energy - realDt * 0.05);
+  }
+}
+
+export function restPerson(p: PlayerState, kind: "sleep" | "snack" | "meal" | "drink" = "sleep") {
+  if (!p.person) p.person = defaultPerson();
+  const g = p.person;
+  if (kind === "sleep") {
+    g.energy = 100;
+    g.stamina = 100;
+    g.emotion = Math.min(100, g.emotion + 25);
+    g.temperature = 55;
+  } else if (kind === "meal") {
+    g.energy = Math.min(100, g.energy + 35);
+    g.emotion = Math.min(100, g.emotion + 10);
+  } else if (kind === "snack") {
+    g.energy = Math.min(100, g.energy + 12);
+    g.stamina = Math.min(100, g.stamina + 20);
+  } else {
+    g.stamina = Math.min(100, g.stamina + 40);
+    g.temperature = Math.min(70, Math.max(40, g.temperature));
+  }
+  p.stamina = g.stamina;
 }

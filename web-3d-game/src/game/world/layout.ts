@@ -215,3 +215,19 @@ export function pondK(x: number, z: number): number {
   }
   return k;
 }
+
+/** Quiet rural meadows where wild herds graze — all well outside the ranch fence */
+export const WILD_SPOTS: { x: number; z: number; r: number }[] = [
+  { x: 95, z: 55, r: 18 },
+  { x: 160, z: -40, r: 22 },
+  { x: 210, z: 90, r: 20 },
+  { x: 280, z: -160, r: 24 },
+  { x: -220, z: -80, r: 22 },
+  { x: -280, z: 40, r: 20 },
+  { x: -90, z: 200, r: 22 },
+  { x: 40, z: 210, r: 20 },
+  { x: -160, z: -200, r: 24 },
+  { x: 120, z: -180, r: 20 },
+  { x: -40, z: 260, r: 18 },
+  { x: 200, z: 250, r: 22 },
+];
