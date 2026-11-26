@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { C } from "./colors.ts";
 import type { GaitId } from "./gaits.ts";
 import { isCanter, isGallop } from "./gaits.ts";
@@ -34,12 +35,11 @@ export type HorseRig = {
 };
 
 export const PALETTES: Record<string, HorsePalette> = {
-  /** Closet “Lychee” — soft matte cream */
   lychee: {
-    coat: 0xf5ebe0,
-    dark: 0xe0d4c4,
-    mane: 0xfaf4e8,
-    muzzle: 0xe8dcd0,
+    coat: 0xe8d2b4,
+    dark: 0xd2bc9c,
+    mane: 0xf4ebda,
+    muzzle: 0xdcc6ae,
   },
   adventureChestnut: {
     coat: 0xc07038,
@@ -91,31 +91,31 @@ export const PALETTES: Record<string, HorsePalette> = {
   },
 };
 
-/** Closet Lychee silhouette — long neck, slender athletic body */
 const BREED_SCALE: Record<BreedKind, { body: number; neck: number; legs: number }> = {
-  morgan: { body: 0.98, neck: 1.12, legs: 1.06 },
-  thoroughbred: { body: 1.0, neck: 1.15, legs: 1.1 },
-  quarter: { body: 1.04, neck: 1.05, legs: 1.0 },
-  arabian: { body: 0.94, neck: 1.22, legs: 1.08 },
-  paint: { body: 1.0, neck: 1.1, legs: 1.04 },
+  morgan: { body: 0.98, neck: 1.08, legs: 1.05 },
+  thoroughbred: { body: 1.0, neck: 1.12, legs: 1.1 },
+  quarter: { body: 1.04, neck: 1.02, legs: 1.0 },
+  arabian: { body: 0.95, neck: 1.16, legs: 1.08 },
+  paint: { body: 1.0, neck: 1.06, legs: 1.04 },
 };
 
-/** Soft matte toy surface — Closet polish, not shiny plastic */
-function mat(color: number, roughness = 0.72, metalness = 0.03) {
-  return new THREE.MeshStandardMaterial({
+function dollMat(color: number, roughness = 0.36): THREE.MeshPhysicalMaterial {
+  return new THREE.MeshPhysicalMaterial({
     color,
     roughness,
-    metalness,
+    metalness: 0.04,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.3,
+    envMapIntensity: 0.75,
     flatShading: false,
-    envMapIntensity: 0.28,
   });
 }
 
 function leather(color: number = C.saddle) {
-  return mat(color, 0.7, 0.08);
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.08 });
 }
 
-function addPart(
+function add(
   parent: THREE.Object3D,
   geo: THREE.BufferGeometry,
   material: THREE.Material,
@@ -133,9 +133,36 @@ function addPart(
   return m;
 }
 
+function placed(
+  geo: THREE.BufferGeometry,
+  pos: [number, number, number],
+  rot?: [number, number, number],
+  scale?: [number, number, number],
+) {
+  const g = geo.clone();
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3(...pos),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(...(rot ?? [0, 0, 0]))),
+    new THREE.Vector3(...(scale ?? [1, 1, 1])),
+  );
+  g.applyMatrix4(m);
+  return g;
+}
+
+/** Soft hair volume — elongated ellipsoid */
+function fluff(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  pos: [number, number, number],
+  scale: [number, number, number],
+  rot?: [number, number, number],
+) {
+  return add(parent, new THREE.SphereGeometry(1, 16, 14), mat, pos, rot, scale);
+}
+
 /**
- * Closet Lychee body — slender cream horse, continuous overlapping prims,
- * long side-draped mane. Tack is minimal (seat only); clothes/tack ignored.
+ * Closet-inspired cream horse + Barbie rider.
+ * Merged torso, single neck capsule, soft mane volumes, clearcoat toy plastic.
  */
 export function createHorseMesh(opts: HorseOptions = {}): HorseRig {
   const palette = opts.palette ?? PALETTES.lychee!;
@@ -149,317 +176,257 @@ export function createHorseMesh(opts: HorseOptions = {}): HorseRig {
   root.name = "horse";
   root.scale.setScalar(s);
 
-  // Matte cream coat
-  const coat = mat(palette.coat, 0.78, 0.02);
+  const coat = dollMat(palette.coat, 0.36);
   if (palette === PALETTES.dappleGrey) {
     coat.map = Textures.coatDapple;
     coat.map.repeat.set(2.5, 2.5);
     coat.color = new THREE.Color(0xffffff);
-    coat.roughness = 0.72;
+    coat.roughness = 0.4;
   }
-  const dark = mat(palette.dark, 0.76, 0.02);
-  const maneMat = mat(palette.mane, 0.82, 0.015);
-  const muzzleMat = mat(palette.muzzle, 0.74, 0.02);
-  const leatherMat = leather(0x4a3428);
-  const leatherDark = leather(0x2e2018);
-  const metalBit = mat(0xb8b4a8, 0.4, 0.45);
+  const dark = dollMat(palette.dark, 0.4);
+  const maneMat = dollMat(palette.mane, 0.42);
+  const maneDeep = dollMat(new THREE.Color(palette.mane).offsetHSL(0, 0, -0.1).getHex(), 0.48);
+  const muzzleMat = dollMat(palette.muzzle, 0.4);
+  const leatherMat = leather(0x3e2c22);
+  const leatherDark = leather(0x2a1c14);
+  const metalBit = new THREE.MeshStandardMaterial({
+    color: 0xc0bcb0,
+    roughness: 0.3,
+    metalness: 0.55,
+  });
 
   const body = new THREE.Group();
   root.add(body);
 
-  // Slender athletic barrel — continuous
-  addPart(
-    body,
-    new THREE.CapsuleGeometry(0.27 * bs.body, 1.12 * bs.body, 10, 18),
-    coat,
-    [0, 1.28, 0],
-    [0, 0, Math.PI / 2],
-  );
-  // Chest — deep overlap into neck
-  addPart(
-    body,
-    new THREE.SphereGeometry(0.3 * bs.body, 16, 14),
-    coat,
-    [0.5, 1.3, 0],
-    undefined,
-    [1.25, 1.02, 1.05],
-  );
-  // Haunches
-  addPart(
-    body,
-    new THREE.SphereGeometry(0.3 * bs.body, 16, 14),
-    coat,
-    [-0.5, 1.28, 0],
-    undefined,
-    [1.28, 1.05, 1.08],
-  );
-  // Withers ridge
-  addPart(
-    body,
-    new THREE.SphereGeometry(0.14, 12, 10),
-    coat,
-    [0.18, 1.5, 0],
-    undefined,
-    [1.8, 0.42, 0.58],
-  );
-  // Soft belly
-  addPart(
-    body,
-    new THREE.SphereGeometry(0.22 * bs.body, 12, 10),
-    coat,
-    [0, 1.05, 0],
-    undefined,
-    [1.9, 0.48, 0.85],
-  );
+  const b = bs.body;
+  // Merged continuous torso — one draw, one surface
+  const torsoGeo = mergeGeometries(
+    [
+      placed(new THREE.SphereGeometry(0.3 * b, 24, 18), [0, 1.28, 0], undefined, [1.9, 0.95, 1.05]),
+      placed(new THREE.SphereGeometry(0.28 * b, 20, 16), [0.5, 1.3, 0], undefined, [
+        1.2,
+        1.05,
+        1.08,
+      ]),
+      placed(new THREE.SphereGeometry(0.3 * b, 20, 16), [-0.48, 1.28, 0], undefined, [
+        1.25,
+        1.08,
+        1.12,
+      ]),
+      placed(new THREE.SphereGeometry(0.14, 16, 12), [0.2, 1.5, 0], undefined, [1.7, 0.48, 0.65]),
+      placed(new THREE.SphereGeometry(0.22 * b, 16, 12), [0.02, 1.06, 0], undefined, [
+        1.85,
+        0.48,
+        0.88,
+      ]),
+      placed(new THREE.SphereGeometry(0.18 * b, 16, 14), [0.62, 1.4, 0], undefined, [
+        1.05,
+        1.1,
+        1.0,
+      ]),
+    ],
+    false,
+  )!;
+  torsoGeo.computeVertexNormals();
+  const torso = new THREE.Mesh(torsoGeo, coat);
+  torso.castShadow = true;
+  torso.receiveShadow = true;
+  body.add(torso);
 
-  // Long arched neck — rooted deep in chest
+  // Neck — ONE capsule, deeply overlapping torso blend
   const neck = new THREE.Group();
-  neck.position.set(0.58, 1.38, 0);
+  neck.position.set(0.6, 1.4, 0);
   body.add(neck);
-  addPart(
+  add(
     neck,
-    new THREE.SphereGeometry(0.2 * bs.neck, 14, 12),
+    new THREE.CapsuleGeometry(0.14 * bs.neck, 0.7 * bs.neck, 8, 20),
     coat,
-    [-0.1, 0.0, 0],
-    undefined,
-    [1.2, 1.2, 1.1],
-  );
-  addPart(
-    neck,
-    new THREE.CapsuleGeometry(0.13 * bs.neck, 0.68 * bs.neck, 6, 14),
-    coat,
-    [0.28, 0.36, 0],
+    [0.24, 0.34, 0],
     [0, 0, -0.72],
   );
-  addPart(
+  add(
     neck,
-    new THREE.SphereGeometry(0.16 * bs.neck, 12, 10),
+    new THREE.SphereGeometry(0.15 * bs.neck, 16, 14),
     coat,
-    [0.12, 0.14, 0],
+    [0.5, 0.66, 0],
     undefined,
-    [1.05, 1.2, 0.95],
-  );
-  // Upper neck into head
-  addPart(
-    neck,
-    new THREE.SphereGeometry(0.14 * bs.neck, 12, 10),
-    coat,
-    [0.42, 0.52, 0],
-    undefined,
-    [1.1, 1.05, 0.95],
+    [1.05, 1.0, 0.95],
   );
 
-  // Fine head — large eyes, delicate muzzle
+  // Head — smooth volumes, features on surface
   const head = new THREE.Group();
-  head.position.set(0.55 * bs.neck, 0.68 * bs.neck, 0);
+  head.position.set(0.58 * bs.neck, 0.78 * bs.neck, 0);
   neck.add(head);
-  addPart(
+
+  add(head, new THREE.SphereGeometry(0.155, 18, 16), coat, [0, 0.02, 0], undefined, [
+    1.35,
+    0.95,
+    0.85,
+  ]);
+  add(head, new THREE.SphereGeometry(0.09, 14, 12), coat, [0.16, -0.03, 0], undefined, [
+    1.2,
+    0.7,
+    0.78,
+  ]);
+  add(
     head,
-    new THREE.SphereGeometry(0.175, 14, 12),
-    coat,
-    [-0.04, 0.0, 0],
-    undefined,
-    [1.4, 0.92, 0.78],
-  );
-  addPart(
-    head,
-    new THREE.CylinderGeometry(0.055, 0.085, 0.28, 12),
+    new THREE.CapsuleGeometry(0.05, 0.16, 6, 12),
     muzzleMat,
-    [0.26, -0.04, 0],
+    [0.3, -0.04, 0],
     [0, 0, Math.PI / 2],
   );
-  addPart(head, new THREE.SphereGeometry(0.06, 10, 8), muzzleMat, [0.4, -0.05, 0]);
-  // Soft nostrils
-  addPart(head, new THREE.SphereGeometry(0.018, 6, 5), mat(0xc8b8a8, 0.7), [0.42, -0.06, 0.03]);
-  addPart(head, new THREE.SphereGeometry(0.018, 6, 5), mat(0xc8b8a8, 0.7), [0.42, -0.06, -0.03]);
-  const earGeo = new THREE.ConeGeometry(0.035, 0.14, 6);
-  addPart(head, earGeo, coat, [0.0, 0.18, 0.08], [0.1, 0, -0.2]);
-  addPart(head, earGeo.clone(), coat, [0.0, 0.18, -0.08], [-0.1, 0, -0.2]);
-  // Large expressive dark eyes
-  const eyeMat = mat(0x1a100c, 0.25, 0.08);
-  addPart(head, new THREE.SphereGeometry(0.038, 10, 8), eyeMat, [0.1, 0.04, 0.115]);
-  addPart(head, new THREE.SphereGeometry(0.038, 10, 8), eyeMat, [0.1, 0.04, -0.115]);
-  addPart(head, new THREE.SphereGeometry(0.012, 6, 5), mat(0xffffff, 0.15), [0.125, 0.055, 0.13]);
-  addPart(head, new THREE.SphereGeometry(0.012, 6, 5), mat(0xffffff, 0.15), [0.125, 0.055, -0.13]);
+  add(head, new THREE.SphereGeometry(0.05, 12, 10), muzzleMat, [0.4, -0.05, 0]);
+  add(head, new THREE.SphereGeometry(0.014, 8, 6), dollMat(0xb89880), [0.44, -0.06, 0.028]);
+  add(head, new THREE.SphereGeometry(0.014, 8, 6), dollMat(0xb89880), [0.44, -0.06, -0.028]);
 
-  // Thick flowing mane — draped to one side (Closet Lychee)
+  const ear = new THREE.ConeGeometry(0.028, 0.11, 8);
+  add(head, ear, coat, [0.02, 0.16, 0.07], [0.12, 0.08, -0.22]);
+  add(head, ear.clone(), coat, [0.02, 0.16, -0.07], [-0.12, -0.08, -0.22]);
+
+  // Large eyes flush on cheeks
+  const eyeW = dollMat(0xfff8f0, 0.22);
+  const eyeD = dollMat(0x1a100c, 0.18);
+  for (const side of [1, -1]) {
+    add(head, new THREE.SphereGeometry(0.036, 12, 10), eyeW, [0.1, 0.05, side * 0.105]);
+    add(head, new THREE.SphereGeometry(0.022, 10, 8), eyeD, [0.118, 0.05, side * 0.11]);
+    add(head, new THREE.SphereGeometry(0.009, 8, 6), dollMat(0xffffff, 0.1), [
+      0.13,
+      0.06,
+      side * 0.118,
+    ]);
+  }
+
+  // Mane — soft side cascade (ellipsoids, not blades)
   const mane = new THREE.Group();
   neck.add(mane);
-  for (let i = 0; i < 14; i++) {
-    const len = 0.32 + (i % 4) * 0.06;
-    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.055, len, 7), maneMat);
-    tuft.position.set(
-      -0.02 + i * 0.048,
-      0.4 - i * 0.028,
-      0.08 + Math.sin(i * 0.4) * 0.03,
-    );
-    tuft.rotation.z = 0.55 + i * 0.025;
-    tuft.rotation.y = 0.55;
-    tuft.rotation.x = 0.15;
-    tuft.castShadow = true;
-    mane.add(tuft);
-  }
-  // Soft layered under-mane
-  for (let i = 0; i < 8; i++) {
-    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.28, 6), maneMat);
-    tuft.position.set(0.05 + i * 0.06, 0.28 - i * 0.02, 0.12);
-    tuft.rotation.z = 0.85;
-    tuft.rotation.y = 0.7;
-    tuft.castShadow = true;
-    mane.add(tuft);
-  }
-  // Forelock bangs
-  addPart(head, new THREE.ConeGeometry(0.065, 0.22, 6), maneMat, [0.04, 0.12, 0.05], [0.15, 0.4, 0.9]);
-  addPart(head, new THREE.ConeGeometry(0.05, 0.18, 6), maneMat, [0.08, 0.1, -0.02], [0, -0.2, 0.95]);
+  fluff(mane, maneMat, [0.12, 0.38, 0.02], [0.2, 0.07, 0.08]);
+  fluff(mane, maneMat, [0.28, 0.5, 0.02], [0.18, 0.065, 0.075]);
+  fluff(mane, maneDeep, [0.1, 0.28, 0.12], [0.1, 0.2, 0.1], [0.4, 0.5, 0.3]);
+  fluff(mane, maneMat, [0.22, 0.36, 0.14], [0.11, 0.24, 0.11], [0.45, 0.45, 0.25]);
+  fluff(mane, maneDeep, [0.34, 0.44, 0.13], [0.1, 0.22, 0.1], [0.5, 0.4, 0.2]);
+  fluff(mane, maneMat, [0.42, 0.52, 0.11], [0.09, 0.18, 0.09], [0.55, 0.35, 0.15]);
+  fluff(mane, maneDeep, [0.16, 0.18, 0.16], [0.09, 0.2, 0.1], [0.7, 0.5, 0.2]);
+  fluff(mane, maneMat, [0.3, 0.26, 0.17], [0.1, 0.22, 0.11], [0.65, 0.45, 0.2]);
+  fluff(head, maneMat, [0.06, 0.12, 0.04], [0.08, 0.12, 0.07], [0.5, 0.2, 0.8]);
+  fluff(head, maneDeep, [0.08, 0.1, -0.02], [0.06, 0.1, 0.05], [0.4, -0.15, 0.85]);
 
-  // Full cream tail from dock
+  // Tail — soft hanging volumes
   const tail = new THREE.Group();
-  tail.position.set(-0.72, 1.32, 0);
+  tail.position.set(-0.7, 1.34, 0);
   body.add(tail);
-  addPart(tail, new THREE.SphereGeometry(0.11, 10, 8), maneMat, [0.06, 0.0, 0]);
-  addPart(tail, new THREE.ConeGeometry(0.12, 1.05, 9), maneMat, [-0.3, -0.32, 0], [0, 0, 0.45]);
-  addPart(
-    tail,
-    new THREE.ConeGeometry(0.09, 0.85, 8),
-    maneMat,
-    [-0.38, -0.5, 0.04],
-    [0.1, 0, 0.5],
-  );
-  addPart(
-    tail,
-    new THREE.ConeGeometry(0.07, 0.65, 7),
-    maneMat,
-    [-0.42, -0.55, -0.04],
-    [-0.08, 0, 0.52],
-  );
+  add(tail, new THREE.SphereGeometry(0.1, 14, 12), maneMat, [0.02, 0, 0]);
+  fluff(tail, maneMat, [-0.2, -0.22, 0], [0.12, 0.28, 0.12], [0.2, 0, 0.5]);
+  fluff(tail, maneDeep, [-0.34, -0.48, 0.03], [0.11, 0.3, 0.11], [0.15, 0.1, 0.55]);
+  fluff(tail, maneMat, [-0.42, -0.68, -0.02], [0.09, 0.26, 0.09], [0.1, -0.05, 0.55]);
+  fluff(tail, maneDeep, [-0.48, -0.82, 0.04], [0.08, 0.2, 0.08], [0.12, 0.08, 0.5]);
 
-  // Slender legs — socketed deep into body
+  // Legs
   const legs: THREE.Group[] = [];
   const legDefs: [number, number][] = [
-    [0.38, 0.15],
-    [0.38, -0.15],
-    [-0.38, 0.15],
-    [-0.38, -0.15],
+    [0.35, 0.135],
+    [0.35, -0.135],
+    [-0.35, 0.135],
+    [-0.35, -0.135],
   ];
   const legLen = bs.legs;
   for (const [x, z] of legDefs) {
     const leg = new THREE.Group();
-    leg.position.set(x, 1.2, z);
+    leg.position.set(x, 1.16, z);
     body.add(leg);
-    addPart(leg, new THREE.SphereGeometry(0.1, 12, 10), coat, [0, 0.04, 0]);
-    addPart(
+    add(leg, new THREE.SphereGeometry(0.095, 14, 12), coat, [0, 0.08, 0]);
+    add(leg, new THREE.CapsuleGeometry(0.052, 0.4 * legLen, 6, 12), coat, [0, -0.22 * legLen, 0]);
+    add(leg, new THREE.SphereGeometry(0.048, 10, 8), coat, [0, -0.45 * legLen, 0]);
+    add(leg, new THREE.CapsuleGeometry(0.038, 0.36 * legLen, 6, 12), dark, [0, -0.7 * legLen, 0]);
+    add(leg, new THREE.SphereGeometry(0.038, 8, 6), dark, [0, -0.92 * legLen, 0.01]);
+    add(
       leg,
-      new THREE.CapsuleGeometry(0.06, 0.4 * legLen, 4, 10),
-      coat,
-      [0, -0.26 * legLen, 0],
-    );
-    addPart(leg, new THREE.SphereGeometry(0.055, 10, 8), coat, [0, -0.48 * legLen, 0]);
-    addPart(
-      leg,
-      new THREE.CapsuleGeometry(0.045, 0.36 * legLen, 4, 10),
-      dark,
-      [0, -0.72 * legLen, 0],
-    );
-    addPart(
-      leg,
-      new THREE.CylinderGeometry(0.042, 0.05, 0.085, 8),
-      mat(0x4a4038, 0.85),
-      [0, -0.98 * legLen, 0.01],
+      new THREE.CylinderGeometry(0.034, 0.046, 0.07, 10),
+      new THREE.MeshStandardMaterial({ color: 0x4a4036, roughness: 0.7 }),
+      [0, -0.99 * legLen, 0.012],
     );
     legs.push(leg);
   }
 
-  if (withTack) {
-    // Minimal saddle for seat — clothes/tack styling ignored
-    addMinimalSaddle(body, neck, head, leatherMat, leatherDark, metalBit);
-  }
+  if (withTack) addMinimalSaddle(body, head, leatherMat, leatherDark, metalBit);
 
   let rider: THREE.Group | null = null;
   if (withRider) {
     rider = createRider();
-    rider.position.set(0.0, 1.5, 0);
-    rider.scale.set(0.9, 1.0, 0.9);
+    rider.position.set(0.02, 1.5, 0);
+    rider.scale.set(1.05, 1.08, 1.05);
     body.add(rider);
   }
 
   if (breed === "paint" || palette === PALETTES.paint) {
-    addPart(
-      body,
-      new THREE.SphereGeometry(0.24, 10, 8),
-      dark,
-      [0.15, 1.28, 0.24],
-      undefined,
-      [1.1, 0.8, 0.4],
-    );
+    add(body, new THREE.SphereGeometry(0.2, 12, 10), dark, [0.1, 1.28, 0.2], undefined, [
+      1.1,
+      0.7,
+      0.35,
+    ]);
   }
 
   return { root, legs, neck, head, tail, mane, rider, body };
 }
 
-/** Simple seat + bridle — not styled to Closet outfit */
 function addMinimalSaddle(
   body: THREE.Group,
-  neck: THREE.Group,
   head: THREE.Group,
   leatherMat: THREE.Material,
   leatherDark: THREE.Material,
   metalBit: THREE.Material,
 ) {
   const saddle = new THREE.Group();
-  saddle.position.set(0.02, 1.45, 0);
+  saddle.position.set(0.02, 1.48, 0);
   body.add(saddle);
-  addPart(saddle, new THREE.BoxGeometry(0.44, 0.07, 0.46), leatherMat, [0, 0.04, 0]);
-  addPart(
-    saddle,
-    new THREE.SphereGeometry(0.18, 10, 8),
-    leatherDark,
-    [0.0, 0.09, 0],
-    undefined,
-    [1.15, 0.5, 0.9],
-  );
-  addPart(saddle, new THREE.BoxGeometry(0.48, 0.03, 0.52), mat(0xe8e0d4, 0.85), [0, -0.02, 0]);
+  add(saddle, new THREE.BoxGeometry(0.4, 0.07, 0.42), leatherMat, [0, 0.04, 0]);
+  add(saddle, new THREE.SphereGeometry(0.15, 12, 10), leatherDark, [0, 0.09, 0], undefined, [
+    1.15,
+    0.5,
+    0.95,
+  ]);
+  add(saddle, new THREE.BoxGeometry(0.46, 0.03, 0.5), dollMat(0xe8e0d8, 0.65), [0, -0.02, 0]);
   for (const side of [1, -1]) {
-    addPart(saddle, new THREE.BoxGeometry(0.028, 0.42, 0.02), leatherDark, [
-      0.04,
-      -0.18,
-      side * 0.26,
+    add(saddle, new THREE.BoxGeometry(0.022, 0.4, 0.016), leatherDark, [
+      0.03,
+      -0.16,
+      side * 0.22,
     ]);
-    const iron = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.012, 5, 10), metalBit);
-    iron.position.set(0.04, -0.4, side * 0.26);
+    const iron = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.01, 5, 10), metalBit);
+    iron.position.set(0.03, -0.38, side * 0.22);
     iron.rotation.x = Math.PI / 2;
     iron.castShadow = true;
     saddle.add(iron);
   }
-  addPart(
+  add(
     body,
-    new THREE.TorusGeometry(0.4, 0.022, 5, 16, Math.PI),
+    new THREE.TorusGeometry(0.36, 0.018, 5, 16, Math.PI),
     leatherDark,
     [0.02, 1.12, 0],
     [Math.PI / 2, 0, 0],
   );
-  addPart(
+  add(
     head,
-    new THREE.TorusGeometry(0.16, 0.012, 5, 14),
+    new THREE.TorusGeometry(0.15, 0.01, 5, 14),
     leatherMat,
-    [0.04, 0.07, 0],
-    [0.3, Math.PI / 2, 0],
+    [0.04, 0.06, 0],
+    [0.25, Math.PI / 2, 0],
   );
-  addPart(
+  add(
     head,
-    new THREE.TorusGeometry(0.11, 0.01, 5, 12),
+    new THREE.TorusGeometry(0.1, 0.009, 5, 12),
     leatherMat,
-    [0.26, -0.02, 0],
+    [0.28, -0.03, 0],
     [0, Math.PI / 2, 0],
   );
   const reinL = new THREE.Mesh(
     new THREE.TubeGeometry(
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.36, -0.04, 0.08),
-        new THREE.Vector3(0.05, 0.12, 0.15),
-        new THREE.Vector3(-0.48, 0.3, 0.18),
+        new THREE.Vector3(0.34, -0.04, 0.07),
+        new THREE.Vector3(0.02, 0.08, 0.12),
+        new THREE.Vector3(-0.48, 0.26, 0.14),
       ]),
       10,
-      0.009,
+      0.007,
       5,
       false,
     ),
@@ -470,130 +437,121 @@ function addMinimalSaddle(
   const reinR = reinL.clone();
   reinR.scale.z = -1;
   head.add(reinR);
-  void neck;
 }
 
-/**
- * Closet Barbie body — slim waist, long legs, warm brown skin, teal sculpted bun.
- * Outfit is plain/minimal (clothes ignored).
- */
 function createRider(): THREE.Group {
   const rider = new THREE.Group();
-  // Warm medium-dark skin from Closet
-  const skin = mat(0xc48a68, 0.65, 0.03);
-  const top = mat(0x4a4a50, 0.7, 0.03);
-  const pants = mat(0x3a3a42, 0.72, 0.03);
-  const boots = mat(0x2a2220, 0.75, 0.05);
-  // Vibrant teal / blue-green hair
-  const hairMat = mat(0x5ec8d8, 0.55, 0.06);
+  const skin = dollMat(0xc48a68, 0.36);
+  const top = dollMat(0x3a3a44, 0.42);
+  const pants = dollMat(0x2e2e38, 0.45);
+  const boots = dollMat(0x2a201c, 0.55);
+  const hairMat = dollMat(0x6ad4e4, 0.3);
+  const hairShade = dollMat(0x3aa8bc, 0.38);
 
-  // Hips → waist → torso continuous (Barbie slim)
-  addPart(rider, new THREE.SphereGeometry(0.11, 12, 10), pants, [0, 0.05, 0], undefined, [
+  add(rider, new THREE.SphereGeometry(0.11, 16, 14), pants, [0, 0.04, 0], undefined, [
+    1.1,
+    0.55,
     1.0,
-    0.6,
-    0.9,
   ]);
-  addPart(rider, new THREE.SphereGeometry(0.07, 10, 8), pants, [0, 0.16, 0]); // tiny waist
-  addPart(rider, new THREE.CapsuleGeometry(0.085, 0.26, 5, 10), top, [0, 0.38, 0]);
-  addPart(rider, new THREE.SphereGeometry(0.095, 12, 10), top, [0, 0.52, 0], undefined, [
-    1.3,
-    0.5,
-    0.85,
+  add(rider, new THREE.SphereGeometry(0.048, 12, 10), pants, [0, 0.15, 0]);
+  add(rider, new THREE.CapsuleGeometry(0.078, 0.28, 6, 14), top, [0, 0.4, 0]);
+  add(rider, new THREE.SphereGeometry(0.095, 16, 14), top, [0, 0.54, 0], undefined, [
+    1.4,
+    0.55,
+    0.95,
   ]);
 
-  // Arms connected at shoulders
   for (const side of [1, -1]) {
-    addPart(rider, new THREE.SphereGeometry(0.04, 8, 6), top, [0.02, 0.5, side * 0.14]);
-    addPart(
+    add(rider, new THREE.SphereGeometry(0.04, 10, 8), top, [0.02, 0.52, side * 0.14]);
+    add(
       rider,
-      new THREE.CapsuleGeometry(0.03, 0.28, 4, 8),
+      new THREE.CapsuleGeometry(0.03, 0.26, 4, 10),
       top,
-      [0.06, 0.38, side * 0.18],
-      [side * 0.9, 0, side * 0.3],
+      [0.08, 0.38, side * 0.17],
+      [side * 0.85, 0.1, side * 0.28],
     );
-    addPart(
+    add(
       rider,
-      new THREE.CapsuleGeometry(0.028, 0.22, 4, 8),
+      new THREE.CapsuleGeometry(0.028, 0.24, 4, 10),
       skin,
-      [0.14, 0.22, side * 0.26],
-      [side * 0.5, 0, side * 0.2],
+      [0.16, 0.2, side * 0.24],
+      [side * 0.45, 0.12, side * 0.18],
     );
-    addPart(rider, new THREE.SphereGeometry(0.028, 8, 6), skin, [0.18, 0.12, side * 0.28]);
+    add(rider, new THREE.SphereGeometry(0.03, 8, 6), skin, [0.2, 0.1, side * 0.26]);
   }
 
-  // Neck + head continuous
-  addPart(rider, new THREE.CylinderGeometry(0.035, 0.042, 0.09, 10), skin, [0, 0.62, 0]);
-  // Petite stylized head
-  addPart(rider, new THREE.SphereGeometry(0.1, 14, 12), skin, [0, 0.74, 0]);
-  // Large stylized eyes
-  const eyeWhite = mat(0xf8f4f0, 0.4);
-  const iris = mat(0x3a2818, 0.3);
-  addPart(rider, new THREE.SphereGeometry(0.022, 8, 6), eyeWhite, [0.06, 0.75, 0.07]);
-  addPart(rider, new THREE.SphereGeometry(0.022, 8, 6), eyeWhite, [0.06, 0.75, -0.07]);
-  addPart(rider, new THREE.SphereGeometry(0.012, 6, 5), iris, [0.075, 0.75, 0.072]);
-  addPart(rider, new THREE.SphereGeometry(0.012, 6, 5), iris, [0.075, 0.75, -0.072]);
-  // Small nose / lips hint
-  addPart(rider, new THREE.SphereGeometry(0.018, 6, 5), skin, [0.09, 0.72, 0], undefined, [
+  add(rider, new THREE.CylinderGeometry(0.036, 0.042, 0.12, 12), skin, [0, 0.68, 0]);
+  add(rider, new THREE.SphereGeometry(0.12, 18, 16), skin, [0, 0.84, 0], undefined, [
+    0.95,
+    1.1,
+    0.92,
+  ]);
+
+  // Face features — large enough to read
+  const eyeW = dollMat(0xfff8f0, 0.28);
+  const iris = dollMat(0x5a3828, 0.22);
+  for (const side of [1, -1]) {
+    add(rider, new THREE.SphereGeometry(0.03, 10, 8), eyeW, [0.1, 0.87, side * 0.048]);
+    add(rider, new THREE.SphereGeometry(0.017, 8, 6), iris, [0.115, 0.87, side * 0.05]);
+    add(rider, new THREE.SphereGeometry(0.008, 6, 5), dollMat(0x120c08, 0.15), [
+      0.122,
+      0.87,
+      side * 0.052,
+    ]);
+    add(rider, new THREE.SphereGeometry(0.005, 6, 4), dollMat(0xffffff, 0.1), [
+      0.126,
+      0.88,
+      side * 0.054,
+    ]);
+  }
+  add(rider, new THREE.SphereGeometry(0.02, 8, 6), skin, [0.11, 0.8, 0], undefined, [
     0.7,
-    0.6,
+    0.55,
     0.5,
   ]);
-  addPart(rider, new THREE.SphereGeometry(0.015, 6, 5), mat(0xc07070, 0.5), [0.08, 0.68, 0]);
+  add(rider, new THREE.SphereGeometry(0.024, 8, 6), dollMat(0xe8708c, 0.35), [0.1, 0.74, 0]);
+  add(rider, new THREE.SphereGeometry(0.03, 8, 6), dollMat(0xd89080, 0.4), [0.08, 0.8, 0.058]);
+  add(rider, new THREE.SphereGeometry(0.03, 8, 6), dollMat(0xd89080, 0.4), [0.08, 0.8, -0.058]);
 
-  // Sculpted teal bun — thick coiled mass on top
-  addPart(
+  // Teal sculpted bun
+  fluff(rider, hairMat, [0, 0.9, -0.03], [0.13, 0.1, 0.13]);
+  fluff(rider, hairMat, [0, 1.06, -0.03], [0.14, 0.12, 0.14]);
+  fluff(rider, hairShade, [0, 1.16, -0.03], [0.1, 0.09, 0.1]);
+  add(
     rider,
-    new THREE.SphereGeometry(0.095, 12, 10),
-    hairMat,
-    [0, 0.78, -0.02],
-    undefined,
-    [1.08, 0.9, 1.05],
-  );
-  addPart(rider, new THREE.SphereGeometry(0.1, 12, 10), hairMat, [0, 0.92, -0.02]);
-  addPart(
-    rider,
-    new THREE.TorusGeometry(0.07, 0.035, 8, 14),
-    hairMat,
-    [0, 0.94, -0.02],
+    new THREE.TorusGeometry(0.085, 0.042, 10, 18),
+    hairShade,
+    [0, 1.06, -0.03],
     [Math.PI / 2, 0, 0],
   );
-  // Side coils
-  addPart(rider, new THREE.SphereGeometry(0.05, 8, 6), hairMat, [0.02, 0.86, 0.08]);
-  addPart(rider, new THREE.SphereGeometry(0.05, 8, 6), hairMat, [0.02, 0.86, -0.08]);
-  // Soft fringe at forehead
-  addPart(
-    rider,
-    new THREE.SphereGeometry(0.04, 8, 6),
-    hairMat,
-    [0.06, 0.8, 0],
-    undefined,
-    [0.9, 0.5, 1.2],
-  );
+  fluff(rider, hairMat, [0.02, 0.98, 0.1], [0.065, 0.07, 0.065]);
+  fluff(rider, hairMat, [0.02, 0.98, -0.1], [0.065, 0.07, 0.065]);
+  fluff(rider, hairShade, [0.09, 0.92, 0], [0.05, 0.045, 0.11]);
+  fluff(rider, hairShade, [-0.04, 0.8, 0], [0.07, 0.08, 0.08]);
 
-  // Long legs — Barbie proportion (thigh+calf longer than torso)
   for (const side of [1, -1]) {
-    addPart(rider, new THREE.SphereGeometry(0.05, 10, 8), pants, [0.02, 0.0, side * 0.09]);
-    addPart(
+    add(rider, new THREE.SphereGeometry(0.05, 12, 10), pants, [0.02, 0.0, side * 0.09]);
+    add(
       rider,
-      new THREE.CapsuleGeometry(0.042, 0.36, 4, 8),
+      new THREE.CapsuleGeometry(0.042, 0.42, 5, 10),
       pants,
-      [0.02, -0.16, side * 0.13],
-      [side * 0.95, 0, 0],
+      [0.02, -0.2, side * 0.14],
+      [side * 1.05, 0, 0],
     );
-    addPart(rider, new THREE.SphereGeometry(0.04, 8, 6), pants, [0.02, -0.36, side * 0.26]);
-    addPart(
+    add(rider, new THREE.SphereGeometry(0.04, 10, 8), pants, [0.02, -0.42, side * 0.3]);
+    add(
       rider,
-      new THREE.CapsuleGeometry(0.038, 0.32, 4, 8),
+      new THREE.CapsuleGeometry(0.036, 0.38, 5, 10),
       pants,
-      [0.02, -0.5, side * 0.3],
-      [side * 0.2, 0, 0],
+      [0.02, -0.58, side * 0.34],
+      [side * 0.25, 0, 0],
     );
-    addPart(
+    add(
       rider,
-      new THREE.CapsuleGeometry(0.035, 0.14, 4, 8),
+      new THREE.CapsuleGeometry(0.032, 0.12, 4, 8),
       boots,
-      [0.02, -0.68, side * 0.32],
-      [side * 0.1, 0, 0],
+      [0.04, -0.78, side * 0.36],
+      [side * 0.15, 0, Math.PI / 2],
     );
   }
 
@@ -622,7 +580,7 @@ export function animateHorse(
   phase.t += dt * cadence * speedFactor;
 
   const blend = 1 - Math.exp(-10 * dt);
-  const baseY = 1.2;
+  const baseY = 1.16;
   let bob = 0;
 
   if (gait === "halt") {
@@ -658,8 +616,8 @@ export function animateHorse(
       (hr * 0.022 + diag * 0.036 + fl * 0.048 + susp * 0.09) * (speed > 0.5 ? 1 : 0.35);
     const rock = Math.sin(u * Math.PI * 2 - 0.55) * 0.05;
     const roll = (diag - hr) * 0.032;
-    rig.neck.rotation.z += (-0.13 + rock - roll - rig.neck.rotation.z) * blend;
-    rig.head.rotation.x += (rock * 0.65 - rig.head.rotation.x) * blend;
+    rig.neck.rotation.z += (-0.12 + rock - roll - rig.neck.rotation.z) * blend;
+    rig.head.rotation.x += (rock * 0.6 - rig.head.rotation.x) * blend;
     if (rig.rider) {
       rig.rider.position.y += (1.5 + bob * 0.9 - rig.rider.position.y) * blend;
       rig.rider.rotation.z += (-rock * 0.5 + roll - rig.rider.rotation.z) * blend;
@@ -696,8 +654,8 @@ export function animateHorse(
       (hr * 0.02 + hl * 0.03 + fr * 0.04 + fl * 0.05 + hang * 0.1) *
       (speed > 0.5 ? 1 : 0.3);
     const rock = Math.sin(u * Math.PI * 2) * 0.06;
-    rig.neck.rotation.z += (-0.16 + rock - rig.neck.rotation.z) * blend;
-    rig.head.rotation.x += (rock * 0.7 - 0.05 - rig.head.rotation.x) * blend;
+    rig.neck.rotation.z += (-0.15 + rock - rig.neck.rotation.z) * blend;
+    rig.head.rotation.x += (rock * 0.65 - 0.04 - rig.head.rotation.x) * blend;
     if (rig.rider) {
       rig.rider.position.y += (1.5 + bob * 1.05 - rig.rider.position.y) * blend;
       rig.rider.rotation.z += (-rock * 0.55 - rig.rider.rotation.z) * blend;
@@ -730,8 +688,8 @@ export function animateHorse(
   }
 
   const neckBase = gait === "halt" ? -0.04 : -0.08;
-  rig.neck.rotation.z += (neckBase + Math.sin(phase.t * 0.45) * 0.035 - rig.neck.rotation.z) * blend;
-  rig.head.rotation.x += (Math.sin(phase.t * 0.55) * 0.028 - rig.head.rotation.x) * blend;
+  rig.neck.rotation.z += (neckBase + Math.sin(phase.t * 0.45) * 0.03 - rig.neck.rotation.z) * blend;
+  rig.head.rotation.x += (Math.sin(phase.t * 0.55) * 0.025 - rig.head.rotation.x) * blend;
   rig.tail.rotation.y += (Math.sin(phase.t * 0.8) * 0.16 - rig.tail.rotation.y) * blend;
   rig.tail.rotation.z += (0.1 + Math.sin(phase.t) * 0.055 - rig.tail.rotation.z) * blend;
 

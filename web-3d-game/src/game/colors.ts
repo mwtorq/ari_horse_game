@@ -25,10 +25,10 @@ export const C = {
   flowerPink: 0xe87898,
   flowerLav: 0xa888c8,
   flowerYel: 0xe8d050,
-  /** Closet Lychee cream coat */
-  horseCoat: 0xf2e6d4,
+  /** Closet Lychee cream coat (warm, not chalk) */
+  horseCoat: 0xe8d5bc,
   horseMane: 0xf5ecd8,
-  horseDark: 0xd8c8b0,
+  horseDark: 0xd4c0a4,
   saddle: 0x3a2a22,
   saddlePad: 0x2ec8c8,
   turquoise: 0x2ec8c8,

@@ -40,7 +40,7 @@ export class Game {
   private horseYaw = 0;
   private camYaw = 0;
   private camPitch = 0.32;
-  private camDist = 7.0;
+  private camDist = 5.6;
   private phase = { t: 0 };
   private grounded = true;
   private clock = new THREE.Clock();
@@ -74,8 +74,9 @@ export class Game {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // Soft fashion-doll look (Closet / Barbie toy lighting)
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
+    this.renderer.toneMappingExposure = 1.35;
 
     this.camera = new THREE.PerspectiveCamera(
       50,

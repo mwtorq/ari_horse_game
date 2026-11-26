@@ -29,15 +29,15 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   const colliders: Collider[] = [];
   const groundSize = 200;
 
-  // Soft outdoor fog — GC adventure clarity
-  scene.fog = new THREE.FogExp2(0xb8d8e8, 0.0062);
+  // Soft adventure fog — bright Barbie outdoor clarity
+  scene.fog = new THREE.FogExp2(0xc4dff0, 0.0055);
   scene.background = new THREE.Color(C.skyTop);
 
-  // Bright natural fill (console outdoor look, not pink-washed)
-  scene.add(new THREE.AmbientLight(0xfff4e8, 0.4));
-  const hemi = new THREE.HemisphereLight(0xb8dcf0, 0x6a9a50, 0.85);
+  // Soft doll-like fill — warm key, gentle cool bounce (Closet polish)
+  scene.add(new THREE.AmbientLight(0xfff0e8, 0.55));
+  const hemi = new THREE.HemisphereLight(0xd0e8f8, 0x7aab58, 0.7);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0d0, 1.4);
+  const sun = new THREE.DirectionalLight(0xfff2dc, 1.15);
   sun.position.set(50, 68, 28);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -49,10 +49,10 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   sun.shadow.camera.bottom = -70;
   sun.shadow.bias = -0.00018;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xa8c8e8, 0.38);
+  const fill = new THREE.DirectionalLight(0xffd8e8, 0.42);
   fill.position.set(-40, 28, -20);
   scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffe0b0, 0.25);
+  const rim = new THREE.DirectionalLight(0xffe8c8, 0.32);
   rim.position.set(10, 18, -50);
   scene.add(rim);
 
@@ -432,9 +432,9 @@ function buildBarn(colliders: Collider[]): THREE.Group {
     barn.add(beam);
   }
 
-  // Warm interior lights
+  // Warm bright interior — keep doll characters readable indoors
   for (const z of [-10, 0, 10]) {
-    const light = new THREE.PointLight(0xffd8a8, 1.6, 24, 2);
+    const light = new THREE.PointLight(0xffe4c8, 2.4, 28, 1.6);
     light.position.set(0, 5.2, z);
     barn.add(light);
   }
