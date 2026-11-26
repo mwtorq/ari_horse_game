@@ -31,7 +31,7 @@ export const PLACES: Place[] = [
   {
     id: "arena",
     name: "Outdoor Arena",
-    hint: "Sand ring for schooling · try left & right canter leads",
+    hint: "Sand ring for schooling · step up to canter with ↑",
     x: 0,
     z: 24,
     radius: 18,

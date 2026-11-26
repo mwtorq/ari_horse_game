@@ -19,28 +19,19 @@ npm run dev
 
 | Input | Action |
 | --- | --- |
-| ↑ | Step up gait: Halt → Walk → Trot |
-| ↓ | Ease down one gait (Canter → Trot → Walk → Halt) |
-| ← | Left-lead canter |
-| → | Right-lead canter |
-| Mouse / look pad | Orbit camera **and steer** (horse follows camera aim while moving) |
-| A / D (or Q / E) | Fine turn / pivot at halt |
+| ↑ | Step up gait: Halt → Walk → Trot → Canter |
+| ↓ | Step down: Canter → Trot → Walk → Halt |
+| ← / → | Steer left / right |
+| Mouse / look pad | Orbit camera (also helps aim while moving) |
+| A / D (or Q / E) | Fine turn |
 | Space / Jump | Jump |
 | Shift / H / Halt | Halt |
 
-Touch: gait buttons + turn stick + look pad (look also steers).
+Touch: ↑/↓ gait, ←/→ steer hold buttons, turn stick, look pad.
 
 ## Explorable ranch
 
-- **Main Barn** — aisle, 8 stalls with varied breeds/colors, tack room, feed room, door to arena
-- **Outdoor Arena** — sand ring, dressage letters, schooling jump
-- **Round Pen** — quiet circle by the barn
-- **Farmhouse** — porch, interiors, lane from the yard
-- **Upper Meadow** — paddock with grazing horses
-- **Willow Creek** — water crossing and willows
-- **Apple Orchard** — tree rows on the south trail
-- **Cross-Country Field** — log, coop, brush
-- Trails and waymarkers connecting the property
+Main Barn, Outdoor Arena, Round Pen, Farmhouse, Upper Meadow, Willow Creek, Apple Orchard, Cross-Country Field, trails.
 
 ## Scope
 

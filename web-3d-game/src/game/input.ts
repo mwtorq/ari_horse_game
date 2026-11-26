@@ -1,11 +1,6 @@
-import type { GaitId } from "./gaits.ts";
+import { stepGaitDown, stepGaitUp, type GaitId } from "./gaits.ts";
 
-export type GaitCommand =
-  | "up"
-  | "down"
-  | "canter_left"
-  | "canter_right"
-  | "halt";
+export type GaitCommand = "up" | "down" | "halt";
 
 export type InputState = {
   turn: number;
@@ -13,7 +8,6 @@ export type InputState = {
   lookDX: number;
   lookDY: number;
   pointerLocked: boolean;
-  /** Queued discrete gait commands (consumed each frame) */
   gaitCmds: GaitCommand[];
 };
 
@@ -37,15 +31,17 @@ export function createInput(canvas: HTMLCanvasElement): {
   let lookTouchId: number | null = null;
   let lookLastX = 0;
   let lookLastY = 0;
-  const edge = new Set<string>(); // edge-trigger for gait keys
 
   const queueGait = (cmd: GaitCommand) => {
     state.gaitCmds.push(cmd);
   };
 
   const syncTurn = () => {
-    const left = keys.has("KeyA") || keys.has("KeyQ");
-    const right = keys.has("KeyD") || keys.has("KeyE");
+    // ←/→ primary steer; A/D (Q/E) still work as fine steer
+    const left =
+      keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("KeyQ");
+    const right =
+      keys.has("ArrowRight") || keys.has("KeyD") || keys.has("KeyE");
     keyTurn = (left ? 1 : 0) + (right ? -1 : 0);
   };
 
@@ -63,12 +59,9 @@ export function createInput(canvas: HTMLCanvasElement): {
     if (!keys.has(e.code)) {
       if (e.code === "ArrowUp") queueGait("up");
       if (e.code === "ArrowDown") queueGait("down");
-      if (e.code === "ArrowLeft") queueGait("canter_left");
-      if (e.code === "ArrowRight") queueGait("canter_right");
       if (e.code === "KeyH" || e.code === "ShiftLeft" || e.code === "ShiftRight") {
         queueGait("halt");
       }
-      edge.add(e.code);
     }
 
     keys.add(e.code);
@@ -78,7 +71,6 @@ export function createInput(canvas: HTMLCanvasElement): {
 
   const onKeyUp = (e: KeyboardEvent) => {
     keys.delete(e.code);
-    edge.delete(e.code);
     syncTurn();
   };
 
@@ -100,7 +92,6 @@ export function createInput(canvas: HTMLCanvasElement): {
       state.lookDY += e.movementY;
       return;
     }
-    // Click-drag look when pointer lock unavailable (Chromebook / permission)
     if (dragLook) {
       state.lookDX += e.clientX - dragLastX;
       state.lookDY += e.clientY - dragLastY;
@@ -208,8 +199,26 @@ export function createInput(canvas: HTMLCanvasElement): {
   };
   bindBtn("btn-gait-up", () => queueGait("up"));
   bindBtn("btn-gait-down", () => queueGait("down"));
-  bindBtn("btn-canter-l", () => queueGait("canter_left"));
-  bindBtn("btn-canter-r", () => queueGait("canter_right"));
+  const bindHold = (id: string, code: string) => {
+    const el = document.getElementById(id);
+    el?.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      keys.add(code);
+      syncTurn();
+      el.setPointerCapture(e.pointerId);
+    });
+    el?.addEventListener("pointerup", () => {
+      keys.delete(code);
+      syncTurn();
+    });
+    el?.addEventListener("pointercancel", () => {
+      keys.delete(code);
+      syncTurn();
+    });
+  };
+  bindHold("btn-steer-l", "ArrowLeft");
+  bindHold("btn-steer-r", "ArrowRight");
+
   bindBtn("btn-halt", () => queueGait("halt"));
   bindBtn("btn-jump", () => {
     jumpQueued = true;
@@ -272,25 +281,15 @@ export function consumeJump(state: InputState): boolean {
 }
 
 export function consumeGaitCmds(state: InputState): GaitCommand[] {
-  const cmds = state.gaitCmds.splice(0, state.gaitCmds.length);
-  return cmds;
+  return state.gaitCmds.splice(0, state.gaitCmds.length);
 }
 
 export function applyGaitCommand(current: GaitId, cmd: GaitCommand): GaitId {
   switch (cmd) {
     case "up":
-      if (current === "halt") return "walk";
-      if (current === "walk") return "trot";
-      return current;
+      return stepGaitUp(current);
     case "down":
-      if (current === "canter_left" || current === "canter_right") return "trot";
-      if (current === "trot") return "walk";
-      if (current === "walk") return "halt";
-      return "halt";
-    case "canter_left":
-      return "canter_left";
-    case "canter_right":
-      return "canter_right";
+      return stepGaitDown(current);
     case "halt":
       return "halt";
   }

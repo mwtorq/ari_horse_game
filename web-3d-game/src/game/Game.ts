@@ -10,12 +10,7 @@ import {
   createInput,
   type InputState,
 } from "./input.ts";
-import {
-  GAIT_LABEL,
-  GAIT_SPEED,
-  canterLead,
-  type GaitId,
-} from "./gaits.ts";
+import { GAIT_LABEL, GAIT_SPEED, type GaitId } from "./gaits.ts";
 import { AmbientAudio } from "./audio.ts";
 import { TrailFx } from "./particles.ts";
 import { nearestPlace } from "./locations.ts";
@@ -228,21 +223,20 @@ export class Game {
     const steer = this.cameraSteerDir();
     const targetYaw = this.yawFromDir(steer);
 
-    // Mouse steers: horse turns toward camera aim while moving.
-    // A/D fine-tunes; at halt, mouse look gently squares the horse.
-    const lead = canterLead(this.gait);
-    let manual = st.turn;
-    if (lead === "left") manual = manual * (manual > 0 ? 1.2 : 0.75);
-    if (lead === "right") manual = manual * (manual < 0 ? 1.2 : 0.75);
+    // ←/→ (and A/D) steer; mouse look also aims the horse while moving.
+    const manual = st.turn;
 
     if (this.gait !== "halt") {
       let yawErr = wrapAngle(targetYaw - this.horseYaw);
-      yawErr += manual * 0.55;
+      // Arrow steer is primary; camera aim blends in
+      yawErr = yawErr * 0.45 + manual * 1.1;
       const maxStep =
-        TURN_RATE * (this.gait === "walk" ? 1.15 : this.gait === "trot" ? 1 : 0.85) * dt;
+        TURN_RATE *
+        (this.gait === "walk" ? 1.25 : this.gait === "trot" ? 1.05 : 0.9) *
+        dt;
       this.horseYaw += clamp(yawErr, -maxStep, maxStep);
     } else if (Math.abs(manual) > 0.05) {
-      this.horseYaw += manual * TURN_RATE * 0.9 * dt;
+      this.horseYaw += manual * TURN_RATE * 1.1 * dt;
     } else if (Math.abs(this.frameLookDX) > 0.5) {
       const yawErr = wrapAngle(targetYaw - this.horseYaw);
       this.horseYaw += clamp(yawErr, -TURN_RATE * 0.45 * dt, TURN_RATE * 0.45 * dt);

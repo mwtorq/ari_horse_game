@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { C } from "./colors.ts";
-import type { CanterLead, GaitId } from "./gaits.ts";
-import { canterLead, isCanter } from "./gaits.ts";
+import type { GaitId } from "./gaits.ts";
+import { isCanter } from "./gaits.ts";
 import { Textures } from "./materials.ts";
 
 export type HorsePalette = {
@@ -661,7 +661,6 @@ export function animateHorse(
   dt: number,
   phase: { t: number },
 ): number {
-  const lead: CanterLead = canterLead(gait);
   const cadence =
     gait === "halt" ? 0 : gait === "walk" ? 3.6 : gait === "trot" ? 6.4 : 5.2;
   const speedFactor =
@@ -673,10 +672,8 @@ export function animateHorse(
 
   let offsets: number[];
   if (isCanter(gait)) {
-    offsets =
-      lead === "left"
-        ? [0.15, Math.PI * 0.85, 0, Math.PI * 0.45]
-        : [Math.PI * 0.85, 0.15, Math.PI * 0.45, 0];
+    // Default left-lead footfall pattern for canter animation
+    offsets = [0.15, Math.PI * 0.85, 0, Math.PI * 0.45];
   } else if (gait === "trot") {
     offsets = [0, Math.PI, Math.PI, 0];
   } else {
@@ -708,8 +705,7 @@ export function animateHorse(
   const headT = Math.sin(phase.t * 0.55) * amp * 0.04;
   rig.head.rotation.x += (headT - rig.head.rotation.x) * blend;
 
-  const leadYaw = lead === "left" ? 0.06 : lead === "right" ? -0.06 : 0;
-  const tailY = leadYaw + Math.sin(phase.t * 0.8) * amp * 0.25;
+  const tailY = Math.sin(phase.t * 0.8) * amp * 0.25;
   const tailZ = 0.1 + Math.sin(phase.t) * amp * 0.08;
   rig.tail.rotation.y += (tailY - rig.tail.rotation.y) * blend;
   rig.tail.rotation.z += (tailZ - rig.tail.rotation.z) * blend;
@@ -721,6 +717,5 @@ const GAIT_REF: Record<GaitId, number> = {
   halt: 1,
   walk: 1.65,
   trot: 4.1,
-  canter_left: 7.2,
-  canter_right: 7.2,
+  canter: 7.2,
 };
