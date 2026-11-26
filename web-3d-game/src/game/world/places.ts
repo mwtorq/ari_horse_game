@@ -83,19 +83,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       [-15.5, 9],
       [-4, 10.5],
       [0, 10],
-      [0, L.arena.z],
+      [0, L.arena.z - 2],
     ],
     3.8,
   ); // house → barn front → arena
+  // Soft apron where dirt meets arena footing (avoids a hard trapezoid cut)
+  wb.groundDisc(0, L.arena.z - 1.2, 4.2, dirt, 0.05, 36);
+  wb.groundDisc(0, L.arena.z + 0.5, 3.2, dirt, 0.048, 32);
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   road([[-3, 10], [-16, 21], [-40, 22.5], [-56, 22], [-72, 24], [L.town.x + 30, L.town.z]], 5); // ranch → town
-  // South gate → show grounds hub → courses + racetrack
-  road([[0, L.arena.z + 8], [2, 46], [3, 80], [8, 120], [8, 160]], 5);
+  // South gate → show grounds hub → courses + racetrack (starts at arena, no orphan gap)
+  road([[0, L.arena.z + 2], [2, 46], [3, 80], [8, 120], [8, 160]], 5);
   road([[8, 160], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.2);
   road([[8, 160], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
   road([[8, 160], [20, 185], [L.showGrounds.barrel.x, L.showGrounds.barrel.z]], 4.2);
   road([[20, 185], [40, L.racetrack.z - L.racetrack.rz - 6]], 4.5);
-  road([[-8, 100], [-40, 110], [-60, 116]], 4.5); // → beach
+  // Beach spur joins the south road (was a disconnected stub at x≈-8)
+  road([[8, 100], [-8, 100], [-40, 110], [-60, 116]], 4.5);
   road([[40, -18], [62, -19], [92, -14], [110, 12], [124, 18]], 4); // → forest/caves
   road([[92, -14], [110, -48], [118, -60]], 4); // → mines
   road([[-30, -30], [-48, -50], [-60, -58], [L.farms.heather.x, L.farms.heather.z]], 4); // → north farms
