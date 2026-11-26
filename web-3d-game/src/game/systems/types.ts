@@ -1,6 +1,7 @@
-/** Shared sim types for Emerald Pasture deep game */
+/** Shared sim types for A Horse Chapter */
 
 export type ShowKind = "jumping" | "dressage" | "barrel" | "racing";
+export const SHOW_KINDS: ShowKind[] = ["jumping", "dressage", "barrel", "racing"];
 
 export type HorseStats = {
   jumping: number;
@@ -20,81 +21,125 @@ export type HorseNeeds = {
   happiness: number;
 };
 
+export type ManeStyle = "natural" | "braided" | "ribbons" | "rosettes";
+export type TailStyle = "natural" | "braided" | "ribbon";
+
 export type HorseRecord = {
   id: string;
   name: string;
   coat: string; // palette key
   breed: string;
+  sex: "mare" | "stallion" | "gelding";
   stats: HorseStats;
   needs: HorseNeeds;
-  stallIndex: number | null; // 0–4 or null if pasture/wild
+  stallIndex: number | null; // 0–4
   owned: boolean;
   wild: boolean;
   inPasture: boolean;
-  bonded: number; // 0–100
+  /** trust for wild horses, bond for owned */
+  bonded: number;
+  mane: ManeStyle;
+  tail: TailStyle;
+  /** fanciness from grooming/styling today (0–100) */
+  fancy: number;
+  /** hay eaten today → small speed bonus */
+  hayToday: boolean;
+  tier: number;
 };
 
-export type InventoryItem = {
-  id: string;
-  qty: number;
-};
+export type InventoryItem = { id: string; qty: number };
 
-export type UnlockId =
-  | "home_ranch"
-  | "town_road"
-  | "town_center"
-  | "beach"
-  | "forest"
-  | "caves"
-  | "mines"
-  | "far_shows"
-  | "north_farms"
-  | "racetrack"
-  | "dressage_arena"
-  | "jump_arena"
-  | "barrel_arena";
+export type ShopId = "treat" | "tack" | "clothes" | "equipment" | "plant" | "horse_market" | "breeder";
 
-export type ShopId =
-  | "treats"
+export type ItemKind =
+  | "consumable"
+  | "horse_food"
   | "tack"
-  | "clothes"
+  | "outfit"
   | "equipment"
-  | "plants"
-  | "horses"
-  | "breeder";
+  | "upgrade"
+  | "seed"
+  | "tool"
+  | "boost"
+  | "service"
+  | "resource"
+  | "crop";
 
 export type ShopItem = {
   id: string;
   name: string;
   price: number;
-  shop: ShopId;
-  kind: "consumable" | "tack" | "outfit" | "equipment" | "seed" | "tool" | "horse" | "boost";
+  shop: ShopId | null;
+  kind: ItemKind;
   desc: string;
-  /** optional effect keys */
   effect?: string;
+  /** level needed to buy */
+  level?: number;
+  /** resources consumed in addition to coins (breeding) */
+  needs?: Record<string, number>;
+  xpCost?: number;
+  /** sell value when traded */
+  sell?: number;
+  color?: number;
 };
+
+export type CounterKey =
+  | "ride_m"
+  | "jumps"
+  | "brush"
+  | "wash"
+  | "feed"
+  | "water"
+  | "harvest"
+  | "plant"
+  | "gather_wood"
+  | "gather_herb"
+  | "gather_gem"
+  | "gather_crystal"
+  | "gather_shell"
+  | "apples"
+  | "swim_s"
+  | "gallop_s"
+  | "buy_any"
+  | "tame"
+  | "pasture"
+  | "style"
+  | "shows"
+  | "clear";
+
+export type Objective =
+  | { type: "count"; key: CounterKey; target: number }
+  | { type: "deliver"; item: string; qty: number }
+  | { type: "visit"; place: string }
+  | { type: "show"; kind: ShowKind; minScore: number };
 
 export type QuestState = {
   id: string;
   title: string;
   blurb: string;
-  npcId?: string;
-  placeId?: string;
-  kind: "daily" | "trail" | "npc" | "explore" | "show";
+  giver?: string;
+  kind: "trail" | "npc" | "show_request";
+  objective: Objective;
+  /** counter baseline when accepted */
+  base: number;
+  progress: number;
   done: boolean;
   rewardCoins: number;
   rewardXp: number;
-  dayIssued: number;
+  day: number;
+  /** region granted on completion */
+  grants?: string;
 };
 
 export type CropPlot = {
-  id: string;
-  x: number;
-  z: number;
   seedId: string | null;
-  plantedAtMs: number;
-  growMs: number;
-  stage: 0 | 1 | 2 | 3; // 3 = harvestable
+  /** game minutes grown */
+  grown: number;
+  need: number;
+  watered: boolean;
+  nutrients: boolean;
+  big: boolean;
+  raked: boolean;
 };
 
 export type StablehandId = "danny" | "joe" | "addie" | "caroline";
@@ -104,10 +149,12 @@ export type Stablehand = {
   name: string;
   hired: boolean;
   hireCost: number;
+  wage: number;
   showFocus: ShowKind;
   speed: number;
   calmness: number;
   workEthic: number;
   horseCare: number;
   desc: string;
+  hiredAt: string;
 };

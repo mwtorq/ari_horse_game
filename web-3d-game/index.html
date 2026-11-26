@@ -4,98 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Emerald Pasture Ride</title>
+    <title>A Horse Chapter</title>
   </head>
   <body>
     <div id="app">
       <canvas id="game-canvas"></canvas>
-      <div id="hud" class="hud">
-        <div class="brand">
-          <div class="brand-title">Emerald Pasture</div>
-          <div class="brand-sub">Ride &amp; Rescue</div>
-        </div>
-
-        <div id="stats" class="stats">
-          <span id="coins">Coins 120</span>
-          <span id="xp">XP 0</span>
-          <span id="level">Lv 1</span>
-          <span id="clock">Day 1 · 8:00 AM</span>
-        </div>
-
-        <div id="prompt" class="prompt">
-          ↑↓ gaits · ←→ steer · Space jump · Shift sprint · F feed · R water · B brush · M/D mount · E interact · mouse look
-        </div>
-
-        <div id="adventure" class="adventure">
-          <div class="adventure-label">Today’s tasks</div>
-          <div id="adventure-title" class="adventure-title">Morning Care</div>
-          <div id="adventure-blurb" class="adventure-blurb">Feed and water your horse.</div>
-          <div id="adventure-progress" class="adventure-progress">0 / 4</div>
-        </div>
-
-        <div id="horse-panel" class="horse-panel">
-          <div id="horse-name" class="horse-name">Lychee</div>
-          <div id="horse-needs" class="horse-needs">Hunger · Thirst · Energy</div>
-          <div id="horse-stats" class="horse-stats">Jump · Speed · Turn</div>
-        </div>
-
-        <div id="place" class="place">
-          <div id="place-name" class="place-name">Your House</div>
-          <div id="place-hint" class="place-hint">Home — you wake here each morning</div>
-        </div>
-
-        <div id="context-actions" class="context-actions hidden">
-          <button type="button" id="btn-feed" class="ctx-btn">F Feed</button>
-          <button type="button" id="btn-water" class="ctx-btn">R Water</button>
-          <button type="button" id="btn-brush" class="ctx-btn">B Brush</button>
-          <button type="button" id="btn-lead" class="ctx-btn">L Lead</button>
-          <button type="button" id="btn-mount" class="ctx-btn">M Mount</button>
-          <button type="button" id="btn-dismount" class="ctx-btn hidden">D Dismount</button>
-          <button type="button" id="btn-interact" class="ctx-btn">E Interact</button>
-        </div>
-
-        <div id="jump-meter" class="jump-meter hidden">
-          <div class="jump-meter-track"><div id="jump-meter-bar" class="jump-meter-bar"></div></div>
-          <div class="jump-meter-label">Jump timing</div>
-        </div>
-
-        <div id="show-banner" class="show-banner hidden"></div>
-
-        <div id="toast" class="toast hidden" role="status"></div>
-        <div id="gait" class="gait">Halt</div>
-        <div id="speed" class="speed">0 mph</div>
-      </div>
-
-      <div id="shop-modal" class="modal hidden">
-        <div class="modal-card">
-          <div class="modal-head">
-            <h2 id="shop-title">Shop</h2>
-            <button type="button" id="shop-close" class="modal-close">Close</button>
-          </div>
-          <div id="shop-list" class="shop-list"></div>
-        </div>
-      </div>
-
-      <div id="touch" class="touch" aria-hidden="true">
-        <div class="gait-pad">
-          <button type="button" id="btn-gait-up" class="action-btn">↑ Gait</button>
-          <button type="button" id="btn-gait-down" class="action-btn">↓ Ease</button>
-          <button type="button" id="btn-steer-l" class="action-btn">← Steer</button>
-          <button type="button" id="btn-steer-r" class="action-btn">Steer →</button>
-          <button type="button" id="btn-halt" class="action-btn halt">Halt</button>
-          <button type="button" id="btn-jump" class="action-btn">Jump</button>
-        </div>
-        <div class="stick-zone" id="turn-stick">
-          <div class="stick-base"><div class="stick-knob" id="turn-knob"></div></div>
-          <span class="touch-label">Turn</span>
-        </div>
-        <div class="look-zone" id="look-pad">
-          <span class="touch-label">Look</span>
-        </div>
-      </div>
-      <div id="loader" class="loader">
-        <p>Opening Emerald Pasture…</p>
-      </div>
+      <div id="loader" class="loading">Saddling up…</div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,1086 +1,1601 @@
 import * as THREE from "three";
-import RAPIER from "@dimforge/rapier3d-compat";
-import { buildEnvironment } from "./environment.ts";
+import type { GameAudio, Locale } from "./audio.ts";
+import { Avatar, dressFromLook, type AvatarMode } from "./avatar.ts";
+import { HorseModel, type DressageMove, type HorseGait, type Lead } from "./horseModel.ts";
+import type { Input } from "./input.ts";
+import { Menus } from "./menus.ts";
+import { Physics, type Mover } from "./physics.ts";
+import { ShowRun, showRewards } from "./showRuntime.ts";
+import { OUTFIT_SLOTS, type PlayerLook } from "./systems/appearance.ts";
+import { brushHorse, careGaitCap, feedHorse, firstEmptyStall, speedFactor, turnFactor, waterHorse, type FoodKind } from "./systems/horses.ts";
+import { HAND_LOOKS, npcById, npcDress } from "./systems/npcs.ts";
 import {
-  animateHorse,
-  createHorseMesh,
-  createPlayerAvatar,
-  PALETTES,
-  type HorseRig,
-} from "./horseMesh.ts";
-import {
-  applyGaitCommand,
-  consumeActionCmds,
-  consumeGaitCmds,
-  consumeJump,
-  consumeLook,
-  createInput,
-  type InputState,
-} from "./input.ts";
-import { GAIT_LABEL, GAIT_SPEED, isLeadGait, type GaitId } from "./gaits.ts";
-import { AmbientAudio } from "./audio.ts";
-import { TrailFx } from "./particles.ts";
-import { nearestPlace, type Place } from "./locations.ts";
-import {
+  absMinutes,
   activeHorse,
   addCoins,
   addItem,
   addXp,
-  hasUnlock,
+  buffActive,
+  bump,
   invQty,
-  loadPlayer,
   markExplored,
+  newDay,
+  ownedHorses,
+  plotStage,
+  recordShowScore,
   savePlayer,
   takeItem,
-  tickPlayerWorld,
-  tryBreed,
-  tryBuyHorse,
-  tryTame,
-  unlock,
+  tickWorld,
+  wildHorses,
+  xpForLevel,
   type PlayerState,
 } from "./systems/playerState.ts";
-import {
-  brushHorse,
-  feedHorse,
-  firstEmptyStall,
-  washHorse,
-  waterHorse,
-} from "./systems/horses.ts";
-import { completeQuest, nextOpenQuest, questProgress } from "./systems/quests.ts";
-import { CROP_SELL, itemById, itemsForShop, SHOP_LABELS } from "./systems/shops.ts";
-import type { ShopId, ShopItem, ShowKind } from "./systems/types.ts";
-import {
-  fastGrowPlot,
-  harvestPlot,
-  nearestPlot,
-  nutrientPlot,
-  plantSeed,
-  tickPlots,
-  waterPlot,
-} from "./systems/farming.ts";
-import {
-  gaitAllowedInShow,
-  placeForShow,
-  showAllowsGallop,
-  showAllowsSprint,
-  showRewards,
-  tryStartShow,
-  updateShow,
-  WEEKLY_SHOW_ROTATION,
-  type ShowSession,
-} from "./systems/shows.ts";
-const JUMP_IMPULSE = 9.5;
-const TURN_RATE = 2.15;
-const MESH_Y = 0.88;
-const NEAR_HORSE = 4.2;
-const FOOT_SPEED = 2.6;
-
-export class Game {
-  private renderer: THREE.WebGLRenderer;
-  private scene = new THREE.Scene();
-  private camera: THREE.PerspectiveCamera;
-  private world!: RAPIER.World;
-  private horseBody!: RAPIER.RigidBody;
-  private horseCollider!: RAPIER.Collider;
-  private rig!: HorseRig;
-  private playerAvatar!: THREE.Group;
-  private input!: { state: InputState; dispose: () => void };
-  private audio = new AmbientAudio();
-  private fx!: TrailFx;
-  private horseYaw = 0;
-  private camYaw = 0;
-  private camPitch = 0.32;
-  private camDist = 5.6;
-  private phase = { t: 0 };
-  private grounded = true;
-  private clock = new THREE.Clock();
-  private running = false;
-  private facing = new THREE.Vector3(0, 0, 1);
-  private tmp = new THREE.Vector3();
-  private camTarget = new THREE.Vector3();
-  private camDesired = new THREE.Vector3();
-  private lookDesired = new THREE.Vector3();
-  private meshQuat = new THREE.Quaternion();
-  private canvas: HTMLCanvasElement;
-  private gait: GaitId = "halt";
-  private smoothSpeed = 0;
-  private accum = 0;
-  private readonly fixedDt = 1 / 60;
-  private bodyBob = 0;
-  private leadStride = 0;
-  private toastTimer = 0;
-  private player!: PlayerState;
-  private leading = false;
-  private show: ShowSession | null = null;
-  private shopOpen: ShopId | null = null;
-  private saveTimer = 0;
-  private hemi!: THREE.HemisphereLight;
-  private sun!: THREE.DirectionalLight;
-  private horseWorldPos = new THREE.Vector3();
-  private playerPos = new THREE.Vector3();
-  private playerYaw = 0;
-  private jumpPressed = false;
-  private fastTurnPressed = false;
-
-  constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.35;
-
-    this.camera = new THREE.PerspectiveCamera(
-      50,
-      window.innerWidth / window.innerHeight,
-      0.15,
-      320,
-    );
-  }
-
-  async start() {
-    await RAPIER.init();
-    this.world = new RAPIER.World({ x: 0, y: -18, z: 0 });
-    this.world.timestep = this.fixedDt;
-
-    this.player = loadPlayer();
-    // Fresh morning: start dismounted at house; horse waits at barn
-    this.player.mounted = false;
-
-    const env = buildEnvironment(this.scene);
-    this.fx = new TrailFx(this.scene);
-    this.hemi = this.scene.children.find((c) => c instanceof THREE.HemisphereLight) as THREE.HemisphereLight;
-    this.sun = this.scene.children.find(
-      (c) => c instanceof THREE.DirectionalLight && (c as THREE.DirectionalLight).castShadow,
-    ) as THREE.DirectionalLight;
-
-    const groundBody = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
-    this.world.createCollider(
-      RAPIER.ColliderDesc.cuboid(env.groundSize / 2, 0.5, env.groundSize / 2)
-        .setTranslation(0, -0.5, 0)
-        .setFriction(1.0),
-      groundBody,
-    );
-
-    for (const c of env.colliders) {
-      const body = this.world.createRigidBody(
-        RAPIER.RigidBodyDesc.fixed().setTranslation(c.x, c.y, c.z),
-      );
-      this.world.createCollider(
-        RAPIER.ColliderDesc.cuboid(c.hx, c.hy, c.hz).setFriction(0.5).setRestitution(0),
-        body,
-      );
-    }
-
-    const ah = activeHorse(this.player);
-    const palette = PALETTES[ah.coat] ?? PALETTES.lychee!;
-    this.rig = createHorseMesh({
-      palette,
-      breed: (ah.breed as "arabian") ?? "arabian",
-      withRider: true,
-      withEnglishTack: true,
-    });
-    this.scene.add(this.rig.root);
-    // Horse starts at barn
-    this.horseWorldPos.set(0, 1.12, -6);
-    this.horseYaw = -Math.PI / 2;
-
-    this.playerAvatar = createPlayerAvatar();
-    this.playerAvatar.scale.setScalar(1.05);
-    this.scene.add(this.playerAvatar);
-    this.playerPos.set(env.spawn.x, 0, env.spawn.z);
-    this.playerYaw = env.spawn.yaw;
-    this.camYaw = this.playerYaw;
-
-    const spawnQ = new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(0, 1, 0),
-      this.horseYaw,
-    );
-    const rbDesc = RAPIER.RigidBodyDesc.dynamic()
-      .setTranslation(this.horseWorldPos.x, this.horseWorldPos.y, this.horseWorldPos.z)
-      .setRotation({ x: spawnQ.x, y: spawnQ.y, z: spawnQ.z, w: spawnQ.w })
-      .setLinearDamping(0.2)
-      .setAngularDamping(8)
-      .setCanSleep(false)
-      .setCcdEnabled(true);
-    this.horseBody = this.world.createRigidBody(rbDesc);
-    this.horseCollider = this.world.createCollider(
-      RAPIER.ColliderDesc.cuboid(0.55, 0.55, 0.22)
-        .setFriction(0.9)
-        .setRestitution(0)
-        .setDensity(2.2),
-      this.horseBody,
-    );
-    this.horseBody.setEnabledRotations(false, true, false, true);
-
-    this.syncMountVisuals();
-
-    this.input = createInput(this.canvas);
-    this.bindShopUi();
-
-    window.addEventListener("resize", this.onResize);
-    const unlockAudio = () => {
-      void this.audio.unlock();
-      window.removeEventListener("pointerdown", unlockAudio);
-      window.removeEventListener("keydown", unlockAudio);
-    };
-    window.addEventListener("pointerdown", unlockAudio);
-    window.addEventListener("keydown", unlockAudio);
-
-    document.getElementById("loader")?.classList.add("hidden");
-    setTimeout(() => document.getElementById("prompt")?.classList.add("fade"), 14000);
-
-    this.showToast("Good morning — feed & water Lychee at the barn (F / R).");
-    this.running = true;
-    this.clock.start();
-    this.loop();
-  }
-
-  private bindShopUi() {
-    document.getElementById("shop-close")?.addEventListener("click", () => this.closeShop());
-    document.getElementById("shop-modal")?.addEventListener("click", (e) => {
-      if (e.target === document.getElementById("shop-modal")) this.closeShop();
-    });
-  }
-
-  private onResize = () => {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-  };
-
-  private loop = () => {
-    if (!this.running) return;
-    requestAnimationFrame(this.loop);
-    const dt = Math.min(this.clock.getDelta(), 0.05);
-    const look = consumeLook(this.input.state);
-    this.camYaw -= look.dx * 0.0038;
-    this.camPitch = clamp(this.camPitch - look.dy * 0.0026, 0.12, 0.72);
-
-    tickPlayerWorld(this.player, dt);
-    tickPlots(this.player.farm);
-    this.applyDaylight();
-
-    this.accum += dt;
-    let steps = 0;
-    while (this.accum >= this.fixedDt && steps < 4) {
-      this.physicsStep(this.fixedDt);
-      this.accum -= this.fixedDt;
-      steps++;
-    }
-    if (this.accum > this.fixedDt) this.accum = 0;
-    this.renderStep(dt);
-    this.renderer.render(this.scene, this.camera);
-
-    this.saveTimer += dt;
-    if (this.saveTimer > 8) {
-      this.saveTimer = 0;
-      savePlayer(this.player);
-    }
-  };
-
-  private applyDaylight() {
-    const d = this.player.clock.daylight();
-    if (this.hemi) this.hemi.intensity = 0.35 + d * 0.55;
-    if (this.sun) this.sun.intensity = 0.35 + d * 1.0;
-    this.renderer.toneMappingExposure = 0.85 + d * 0.55;
-  }
-
-  private facingFromYaw(yaw: number, out: THREE.Vector3) {
-    out.set(Math.cos(yaw), 0, -Math.sin(yaw));
-    return out;
-  }
-
-  private nearHorse(): boolean {
-    const hx = this.player.mounted
-      ? this.horseBody.translation().x
-      : this.horseWorldPos.x;
-    const hz = this.player.mounted
-      ? this.horseBody.translation().z
-      : this.horseWorldPos.z;
-    const px = this.player.mounted ? hx : this.playerPos.x;
-    const pz = this.player.mounted ? hz : this.playerPos.z;
-    return Math.hypot(px - hx, pz - hz) < NEAR_HORSE || this.player.mounted;
-  }
-
-  private syncMountVisuals() {
-    if (this.player.mounted) {
-      this.playerAvatar.visible = false;
-      if (this.rig.rider) this.rig.rider.visible = true;
-    } else {
-      this.playerAvatar.visible = true;
-      if (this.rig.rider) this.rig.rider.visible = false;
-      this.playerAvatar.position.set(this.playerPos.x, 0, this.playerPos.z);
-      this.playerAvatar.rotation.y = this.playerYaw;
-    }
-  }
-
-  private physicsStep(dt: number) {
-    const st = this.input.state;
-    this.jumpPressed = false;
-    this.fastTurnPressed = false;
-
-    for (const cmd of consumeActionCmds(st)) {
-      this.handleAction(cmd);
-    }
-
-    for (const cmd of consumeGaitCmds(st)) {
-      if (!this.player.mounted) continue;
-      let next = applyGaitCommand(this.gait, cmd);
-      if (this.show) {
-        next = gaitAllowedInShow(this.show.kind, next);
-        if (!showAllowsGallop(this.show.kind) && next === "gallop") next = "canter";
-      }
-      this.gait = next;
-    }
-
-    if (this.player.mounted) {
-      this.mountedPhysics(dt, st);
-    } else {
-      this.footPhysics(dt, st);
-      // Keep horse parked
-      this.horseBody.setLinvel({ x: 0, y: this.horseBody.linvel().y, z: 0 }, true);
-      this.horseBody.setTranslation(
-        { x: this.horseWorldPos.x, y: this.horseWorldPos.y, z: this.horseWorldPos.z },
-        true,
-      );
-    }
-
-    this.world.step();
-
-    if (this.player.mounted) {
-      const clean = new THREE.Quaternion().setFromAxisAngle(
-        new THREE.Vector3(0, 1, 0),
-        this.horseYaw,
-      );
-      this.horseBody.setRotation(
-        { x: clean.x, y: clean.y, z: clean.z, w: clean.w },
-        true,
-      );
-      const t = this.horseBody.translation();
-      this.horseWorldPos.set(t.x, t.y, t.z);
-    }
-  }
-
-  private mountedPhysics(dt: number, st: InputState) {
-    const manual = st.turn;
-    const horse = activeHorse(this.player);
-    let turnBoost = 1;
-    if (this.show?.kind === "barrel" && this.fastTurnPressed) turnBoost = 3.2;
-    turnBoost *= 0.7 + horse.stats.turn / 150;
-
-    if (Math.abs(manual) > 0.04) {
-      const turnScale =
-        this.gait === "halt"
-          ? 1.15
-          : this.gait === "walk"
-            ? 1.25
-            : this.gait === "trot"
-              ? 1.05
-              : this.gait === "canter"
-                ? 0.88
-                : 0.72;
-      this.horseYaw += manual * TURN_RATE * turnScale * turnBoost * dt;
-    }
-
-    const q = new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(0, 1, 0),
-      this.horseYaw,
-    );
-    this.horseBody.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true);
-    this.facingFromYaw(this.horseYaw, this.facing);
-
-    const t = this.horseBody.translation();
-    const ray = new RAPIER.Ray({ x: t.x, y: t.y + 0.35, z: t.z }, { x: 0, y: -1, z: 0 });
-    const hit = this.world.castRay(ray, 1.4, true, undefined, undefined, this.horseCollider);
-    this.grounded = hit !== null && hit.timeOfImpact < 1.15;
-
-    const lv = this.horseBody.linvel();
-    let target = GAIT_SPEED[this.gait];
-    // Sprint (energy) — locked in jumping/dressage
-    const canSprint =
-      st.sprint &&
-      this.gait !== "halt" &&
-      (!this.show || showAllowsSprint(this.show.kind)) &&
-      horse.needs.energy > 8;
-    if (canSprint) {
-      target *= 1.35;
-      horse.needs.energy = Math.max(0, horse.needs.energy - 8 * dt);
-    }
-    // Hunger/thirst soft cap
-    if (horse.needs.hunger < 25 || horse.needs.thirst < 25) target *= 0.7;
-
-    const accel =
-      this.gait === "halt" ? 9 : this.gait === "walk" ? 6 : this.gait === "trot" ? 5.2 : 3.5;
-    this.smoothSpeed += (target - this.smoothSpeed) * (1 - Math.exp(-accel * dt));
-
-    if (isLeadGait(this.gait) && this.smoothSpeed > 1.2) {
-      const strideHz = this.gait === "canter" ? 1.55 : 2.05;
-      this.leadStride = (this.leadStride + dt * strideHz) % 1;
-    } else if (!isLeadGait(this.gait)) {
-      this.leadStride = 0;
-    }
-
-    const jump = consumeJump(st);
-    if (jump) this.jumpPressed = true;
-    const vx = this.facing.x * this.smoothSpeed;
-    const vz = this.facing.z * this.smoothSpeed;
-
-    if (this.grounded) {
-      let vy = lv.y * Math.exp(-10 * dt);
-      if (Math.abs(vy) < 0.04) vy = 0;
-      if (isLeadGait(this.gait) && this.smoothSpeed > 2) {
-        const u = this.leadStride;
-        if (this.gait === "canter") {
-          const susp = u > 0.68 && u < 0.92 ? Math.sin(((u - 0.68) / 0.24) * Math.PI) : 0;
-          vy += susp * 0.55;
-        } else {
-          vy += Math.max(0, Math.sin(u * Math.PI * 2)) * 0.35;
-        }
-      }
-      this.horseBody.setLinvel({ x: vx, y: vy, z: vz }, true);
-      if (jump && (!this.show || this.show.kind !== "jumping")) {
-        this.horseBody.applyImpulse({ x: 0, y: JUMP_IMPULSE, z: 0 }, true);
-        this.grounded = false;
-        horse.needs.energy = Math.max(0, horse.needs.energy - 4);
-      } else if (jump && this.show?.kind === "jumping" && this.show.jumpWindow) {
-        this.horseBody.applyImpulse({ x: 0, y: JUMP_IMPULSE * 0.85, z: 0 }, true);
-        this.grounded = false;
-      }
-    } else {
-      this.horseBody.setLinvel({ x: vx, y: lv.y, z: vz }, true);
-    }
-    this.horseBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  }
-
-  private footPhysics(dt: number, st: InputState) {
-    if (Math.abs(st.turn) > 0.04) this.playerYaw += st.turn * 2.4 * dt;
-    this.facingFromYaw(this.playerYaw, this.facing);
-    let spd = FOOT_SPEED;
-    const now = performance.now() / 1000;
-    if (this.player.playerBuffs.speedUntil > now) spd *= 1.35;
-    if (st.sprint || this.player.playerBuffs.sprintUntil > now) spd *= 1.45;
-    const mz = st.moveZ;
-    this.playerPos.x += this.facing.x * mz * spd * dt;
-    this.playerPos.z += this.facing.z * mz * spd * dt;
-    this.smoothSpeed = Math.abs(mz) * spd;
-    this.gait = "halt";
-    if (this.leading) {
-      // Lead horse toward player slowly
-      const hx = this.horseWorldPos.x;
-      const hz = this.horseWorldPos.z;
-      const dx = this.playerPos.x - hx;
-      const dz = this.playerPos.z - hz;
-      const d = Math.hypot(dx, dz);
-      if (d > 2.2) {
-        this.horseWorldPos.x += (dx / d) * 2.1 * dt;
-        this.horseWorldPos.z += (dz / d) * 2.1 * dt;
-        this.horseYaw = Math.atan2(-dz, dx);
-      }
-    }
-    consumeJump(st); // discard jumps on foot
-  }
-
-  private handleAction(cmd: string) {
-    const horse = activeHorse(this.player);
-    const place = this.currentPlace();
-
-    if (cmd === "fastTurn") {
-      this.fastTurnPressed = true;
-      return;
-    }
-
-    if (cmd === "dismount") {
-      if (!this.player.mounted) return;
-      if (this.gait !== "halt" && this.smoothSpeed > 0.4) {
-        this.showToast("Halt before dismounting (↓ or H).");
-        return;
-      }
-      this.player.mounted = false;
-      const t = this.horseBody.translation();
-      this.horseWorldPos.set(t.x, t.y, t.z);
-      this.playerPos.set(t.x + Math.cos(this.horseYaw) * -1.2, 0, t.z + Math.sin(this.horseYaw) * 1.2);
-      this.playerYaw = this.horseYaw;
-      this.smoothSpeed = 0;
-      this.gait = "halt";
-      this.syncMountVisuals();
-      this.showToast("Dismounted.");
-      return;
-    }
-
-    if (cmd === "mount") {
-      if (this.player.mounted) return;
-      if (!this.nearHorse()) {
-        this.showToast("Get closer to your horse to mount.");
-        return;
-      }
-      this.player.mounted = true;
-      this.leading = false;
-      this.horseBody.setTranslation(
-        { x: this.horseWorldPos.x, y: this.horseWorldPos.y, z: this.horseWorldPos.z },
-        true,
-      );
-      this.syncMountVisuals();
-      this.showToast(`Mounted ${horse.name}.`);
-      return;
-    }
-
-    if (!this.nearHorse() && (cmd === "feed" || cmd === "brush" || cmd === "lead" || cmd === "water" || cmd === "wash")) {
-      this.showToast("Move near your horse first.");
-      return;
-    }
-
-    if (cmd === "feed") {
-      const special = invQty(this.player, "boost_grain") > 0;
-      const treat = invQty(this.player, "horse_treat") > 0;
-      if (special && takeItem(this.player, "boost_grain")) feedHorse(horse, "special");
-      else if (treat && takeItem(this.player, "horse_treat")) feedHorse(horse, "treat");
-      else feedHorse(horse, "grain"); // free grain at barn / anywhere for playability
-      horse.bonded = Math.min(100, horse.bonded + 1);
-      this.tryComplete("trail_feed");
-      this.showToast(`Fed ${horse.name}.`);
-      return;
-    }
-
-    if (cmd === "water") {
-      const special = invQty(this.player, "boost_water") > 0 && takeItem(this.player, "boost_water");
-      waterHorse(horse, !!special);
-      this.tryComplete("trail_feed");
-      this.showToast(`Watered ${horse.name}.`);
-      return;
-    }
-
-    if (cmd === "brush") {
-      brushHorse(horse);
-      this.tryComplete("trail_brush");
-      this.showToast(`Brushed ${horse.name}.`);
-      return;
-    }
-
-    if (cmd === "wash") {
-      washHorse(horse);
-      this.showToast(`Washed ${horse.name}.`);
-      return;
-    }
-
-    if (cmd === "lead") {
-      if (this.player.mounted) {
-        this.showToast("Dismount to lead.");
-        return;
-      }
-      this.leading = !this.leading;
-      this.showToast(this.leading ? "Leading…" : "Released lead.");
-      // Tame wild if leading + bonded
-      if (!this.leading && horse.wild) {
-        const msg = tryTame(this.player, horse.id);
-        this.showToast(msg);
-      }
-      return;
-    }
-
-    if (cmd === "pasture") {
-      if (!place || place.id !== "pasture") {
-        this.showToast("Take them to the Home Pasture.");
-        return;
-      }
-      horse.inPasture = !horse.inPasture;
-      if (horse.inPasture) horse.stallIndex = null;
-      else {
-        const s = firstEmptyStall(this.player.horses);
-        horse.stallIndex = s;
-      }
-      this.showToast(horse.inPasture ? `${horse.name} turned out.` : `${horse.name} brought in.`);
-      return;
-    }
-
-    if (cmd === "mine") {
-      if (!place || (place.id !== "mines" && place.id !== "caves" && place.id !== "forest")) {
-        this.showToast("Explore forest, caves, or mines to gather.");
-        return;
-      }
-      const coins = place.id === "mines" ? 12 + Math.floor(Math.random() * 18) : place.id === "caves" ? 8 + Math.floor(Math.random() * 10) : 4 + Math.floor(Math.random() * 6);
-      const xp = place.id === "mines" ? 8 : 5;
-      addCoins(this.player, coins);
-      const lvl = addXp(this.player, xp);
-      this.showToast(`Found resources +${coins} coins` + (lvl ? ` · ${lvl}` : ""));
-      this.tryComplete("trail_explore");
-      return;
-    }
-
-    if (cmd === "interact") {
-      this.interactHere();
-    }
-  }
-
-  private tryComplete(idPrefix: string) {
-    const q = completeQuest(this.player.quests, idPrefix);
-    if (q) {
-      addCoins(this.player, q.rewardCoins);
-      const lvl = addXp(this.player, q.rewardXp);
-      this.showToast(`Quest done: ${q.title} (+${q.rewardCoins}c)` + (lvl ? ` · ${lvl}` : ""));
-    }
-  }
-
-  private currentPlace(): Place | null {
-    const x = this.player.mounted ? this.horseBody.translation().x : this.playerPos.x;
-    const z = this.player.mounted ? this.horseBody.translation().z : this.playerPos.z;
-    return nearestPlace(x, z, this.player.unlocks);
-  }
-
-  private interactHere() {
-    const place = this.currentPlace();
-    if (!place) {
-      this.showToast("Nothing to use here.");
-      return;
-    }
-
-    // Farm plots
-    if (place.id === "farm_plots") {
-      const x = this.player.mounted ? this.horseBody.translation().x : this.playerPos.x;
-      const z = this.player.mounted ? this.horseBody.translation().z : this.playerPos.z;
-      const plot = nearestPlot(this.player.farm, x, z);
-      if (!plot) {
-        this.showToast("Stand on a soil bed.");
-        return;
-      }
-      if (plot.stage >= 3) {
-        const h = harvestPlot(plot);
-        if (h) {
-          addItem(this.player, `harvest_${h.seedId}`, 1);
-          this.showToast(`Harvested! Sell to Frank (+ready).`);
-        }
-        return;
-      }
-      if (!plot.seedId) {
-        for (const seed of ["seed_clover", "seed_wheat", "seed_rose"]) {
-          if (takeItem(this.player, seed)) {
-            plantSeed(plot, seed);
-            this.showToast(`Planted ${seed.replace("seed_", "")}.`);
-            return;
-          }
-        }
-        this.showToast("Buy seeds from Frank first.");
-        return;
-      }
-      if (invQty(this.player, "fast_grow") > 0 && takeItem(this.player, "fast_grow")) {
-        fastGrowPlot(plot);
-        this.showToast("Fast grow elixir used.");
-        return;
-      }
-      if (invQty(this.player, "nutrients") > 0 && takeItem(this.player, "nutrients")) {
-        nutrientPlot(plot);
-        this.showToast("Nutrients added.");
-        return;
-      }
-      waterPlot(plot);
-      this.showToast("Watered the plot.");
-      return;
-    }
-
-    if (place.shop) {
-      // Sell harvests at plant shop
-      if (place.shop === "plants") {
-        let sold = 0;
-        for (const [seed, price] of Object.entries(CROP_SELL)) {
-          const key = `harvest_${seed}`;
-          while (invQty(this.player, key) > 0 && takeItem(this.player, key)) {
-            addCoins(this.player, price);
-            sold += price;
-          }
-        }
-        if (sold > 0) {
-          this.showToast(`Frank bought your crops for ${sold} coins.`);
-          this.tryComplete("npc_frank");
-        }
-      }
-      this.openShop(place.shop);
-      this.tryComplete("trail_town");
-      if (place.shop) this.tryComplete(`npc_`);
-      return;
-    }
-
-    if (place.show) {
-      this.startShow(place.show);
-      return;
-    }
-
-    // Weekly show hint at home arena
-    if (place.id === "arena") {
-      const kind = WEEKLY_SHOW_ROTATION[this.player.weeklyShowKindIndex % 4]!;
-      this.showToast(`Weekly focus: ${kind}. Travel to the proper arena (E).`);
-      return;
-    }
-
-    if (place.id === "wash_rack") {
-      washHorse(activeHorse(this.player));
-      brushHorse(activeHorse(this.player));
-      this.showToast("Washed & brushed at the rack.");
-      this.tryComplete("trail_brush");
-      return;
-    }
-
-    if (place.id === "beach") {
-      this.showToast("Ocean breeze — swim splash! +happiness");
-      activeHorse(this.player).needs.happiness = Math.min(
-        100,
-        activeHorse(this.player).needs.happiness + 8,
-      );
-      markExplored(this.player, "beach");
-      if (!hasUnlock(this.player, "beach")) unlock(this.player, "beach");
-      this.tryComplete("trail_explore");
-      return;
-    }
-
-    this.showToast(`${place.name}: look around · E for shops/shows.`);
-  }
-
-  private openShop(shop: ShopId) {
-    this.shopOpen = shop;
-    const modal = document.getElementById("shop-modal");
-    const title = document.getElementById("shop-title");
-    const list = document.getElementById("shop-list");
-    if (!modal || !list || !title) return;
-    title.textContent = SHOP_LABELS[shop];
-    list.innerHTML = "";
-    for (const item of itemsForShop(shop)) {
-      const row = document.createElement("div");
-      row.className = "shop-row";
-      row.innerHTML = `<div><strong>${item.name}</strong> · ${item.price}c<div class="meta">${item.desc}</div></div>`;
-      const btn = document.createElement("button");
-      btn.textContent = "Buy";
-      btn.addEventListener("click", () => this.buyItem(item));
-      row.appendChild(btn);
-      list.appendChild(row);
-    }
-    modal.classList.remove("hidden");
-  }
-
-  private closeShop() {
-    if (!this.shopOpen) {
-      document.getElementById("shop-modal")?.classList.add("hidden");
-      return;
-    }
-    this.shopOpen = null;
-    document.getElementById("shop-modal")?.classList.add("hidden");
-  }
-
-  private buyItem(item: ShopItem) {
-    if (this.player.coins < item.price) {
-      this.showToast("Not enough coins.");
-      return;
-    }
-    // Horse / hire / breed specials
-    if (item.effect?.startsWith("buy_horse_")) {
-      const tier = Number(item.effect.slice(-1));
-      const msg = tryBuyHorse(this.player, tier);
-      if (msg.startsWith("No empty")) {
-        this.showToast(msg);
-        return;
-      }
-      addCoins(this.player, -item.price);
-      this.showToast(msg);
-      return;
-    }
-    if (item.effect?.startsWith("hire_")) {
-      const id = item.effect.replace("hire_", "") as "danny" | "joe" | "addie" | "caroline";
-      const hand = this.player.stablehands.find((s) => s.id === id);
-      if (hand?.hired) {
-        this.showToast("Already hired.");
-        return;
-      }
-      addCoins(this.player, -item.price);
-      if (hand) hand.hired = true;
-      this.showToast(`Hired ${hand?.name ?? id}!`);
-      return;
-    }
-    if (item.effect?.startsWith("breed_")) {
-      addCoins(this.player, -item.price);
-      const q = item.effect.replace("breed_", "") as "basic" | "quality" | "elite";
-      this.showToast(tryBreed(this.player, q));
-      return;
-    }
-    if (item.effect === "unlock_trailer") {
-      addCoins(this.player, -item.price);
-      this.player.hasTrailer = true;
-      unlock(this.player, "far_shows");
-      this.showToast("Trailer purchased — far shows unlocked!");
-      return;
-    }
-    if (item.kind === "outfit") {
-      addCoins(this.player, -item.price);
-      this.player.outfitId = item.id;
-      this.showToast(`Wearing ${item.name}.`);
-      return;
-    }
-    if (item.kind === "tack") {
-      addCoins(this.player, -item.price);
-      this.player.tackId = item.id;
-      this.showToast(`Equipped ${item.name}.`);
-      return;
-    }
-    if (item.effect === "player_sprint") {
-      addCoins(this.player, -item.price);
-      this.player.playerBuffs.sprintUntil = performance.now() / 1000 + 45;
-      this.showToast("Sprint snack active!");
-      return;
-    }
-    if (item.effect === "player_speed") {
-      addCoins(this.player, -item.price);
-      this.player.playerBuffs.speedUntil = performance.now() / 1000 + 60;
-      this.showToast("Trail chips — faster on foot!");
-      return;
-    }
-    addCoins(this.player, -item.price);
-    addItem(this.player, item.id, 1);
-    this.showToast(`Bought ${item.name}.`);
-  }
-
-  private startShow(kind: ShowKind) {
-    if (!this.player.mounted) {
-      this.showToast("Mount up before entering a show.");
-      return;
-    }
-    const need =
-      kind === "jumping"
-        ? "jump_arena"
-        : kind === "dressage"
-          ? "dressage_arena"
-          : kind === "barrel"
-            ? "barrel_arena"
-            : "racetrack";
-    if (!hasUnlock(this.player, need) && kind !== "racing") {
-      // still allow if place unlocked via level
-    }
-    if (placeForShow(kind) && !hasUnlock(this.player, need as never) && this.player.level < 8) {
-      // soft gate already via locations unlock
-    }
-    const res = tryStartShow(kind, activeHorse(this.player));
-    if (!res.ok) {
-      this.showToast(res.reason);
-      return;
-    }
-    this.show = res.session;
-    this.gait = kind === "jumping" ? "canter" : kind === "dressage" ? "walk" : "trot";
-    document.getElementById("show-banner")?.classList.remove("hidden");
-    this.updateShowBanner();
-    if (kind === "jumping") document.getElementById("jump-meter")?.classList.remove("hidden");
-  }
-
-  private updateShowBanner() {
-    const el = document.getElementById("show-banner");
-    if (!el || !this.show) return;
-    el.textContent = this.show.message;
-  }
-
-  private renderStep(dt: number) {
-    // Show update
-    if (this.show && this.show.phase !== "idle") {
-      const done = updateShow(this.show, dt, activeHorse(this.player), {
-        jumpPressed: this.jumpPressed,
-        fastTurnPressed: this.fastTurnPressed,
-        speed: this.smoothSpeed,
-        gait: this.gait,
-      });
-      this.updateShowBanner();
-      if (this.show.kind === "jumping") {
-        const bar = document.getElementById("jump-meter-bar");
-        if (bar) bar.style.width = `${this.show.jumpMeter * 100}%`;
-      }
-      if (done || this.show.phase === "result") {
-        if (this.show.phase === "result") {
-          const r = showRewards(this.show.score);
-          addCoins(this.player, r.coins);
-          const lvl = addXp(this.player, r.xp);
-          this.showToast(
-            `${this.show.kind} score ${this.show.score} · +${r.coins}c +${r.xp}xp` +
-              (lvl ? ` · ${lvl}` : ""),
-          );
-          this.tryComplete("npc_");
-          activeHorse(this.player).needs.energy = Math.max(
-            5,
-            activeHorse(this.player).needs.energy - 12,
-          );
-          // training bonus from hired hands
-          for (const h of this.player.stablehands) {
-            if (h.hired && h.showFocus === this.show.kind) {
-              activeHorse(this.player).stats.specialty[this.show.kind] = Math.min(
-                99,
-                activeHorse(this.player).stats.specialty[this.show.kind] + 1.5,
-              );
-            }
-          }
-          setTimeout(() => {
-            this.show = null;
-            document.getElementById("show-banner")?.classList.add("hidden");
-            document.getElementById("jump-meter")?.classList.add("hidden");
-          }, 2200);
-          this.show.phase = "idle";
-        }
-      }
-    }
-
-    if (this.player.mounted) {
-      const pos = this.horseBody.translation();
-      const r = this.horseBody.rotation();
-      this.meshQuat.set(r.x, r.y, r.z, r.w);
-      this.rig.root.quaternion.copy(this.meshQuat);
-      const speed = Math.hypot(this.horseBody.linvel().x, this.horseBody.linvel().z);
-      this.bodyBob = animateHorse(this.rig, this.gait, speed, dt, this.phase);
-      this.rig.root.position.set(pos.x, pos.y - MESH_Y + this.bodyBob, pos.z);
-      this.updateCamera(dt, pos.x, pos.y, pos.z, speed);
-      this.fx.emit(this.tmp.set(pos.x, 0, pos.z), speed, this.facing);
-    } else {
-      this.rig.root.position.set(
-        this.horseWorldPos.x,
-        this.horseWorldPos.y - MESH_Y,
-        this.horseWorldPos.z,
-      );
-      this.rig.root.rotation.y = this.horseYaw;
-      animateHorse(this.rig, "halt", 0, dt, this.phase);
-      this.playerAvatar.position.set(this.playerPos.x, 0, this.playerPos.z);
-      this.playerAvatar.rotation.y = this.playerYaw;
-      this.updateCamera(dt, this.playerPos.x, 1.0, this.playerPos.z, this.smoothSpeed);
-      this.fx.emit(this.tmp.set(this.playerPos.x, 0, this.playerPos.z), 0, this.facing);
-    }
-    this.fx.update(dt);
-    this.audio.setGaitIntensity(this.player.mounted ? this.smoothSpeed : 0);
-    this.audio.update(dt);
-
-    this.updateHud(dt);
-  }
-
-  private updateCamera(dt: number, x: number, y: number, z: number, speed: number) {
-    const dist = this.camDist + Math.min(1.8, speed * 0.12);
-    this.camDesired.set(
-      x + Math.cos(this.camYaw) * Math.cos(this.camPitch) * dist,
-      y + Math.sin(this.camPitch) * dist + 0.85,
-      z + Math.sin(this.camYaw) * Math.cos(this.camPitch) * dist,
-    );
-    this.lookDesired.set(x, y + 1.05, z);
-    const camAlpha = 1 - Math.exp(-8 * dt);
-    this.camera.position.lerp(this.camDesired, camAlpha);
-    this.camTarget.lerp(this.lookDesired, camAlpha);
-    this.camera.lookAt(this.camTarget);
-  }
-
-  private updateHud(dt: number) {
-    const horse = activeHorse(this.player);
-    const place = this.currentPlace();
-    if (place) {
-      this.audio.setLocale(place.locale);
-      markExplored(this.player, place.id);
-      // Progress unlocks by exploring the road / leveling
-      if (place.id === "town_road") unlock(this.player, "town_center");
-      if (place.id === "beach" && this.player.level >= 4) unlock(this.player, "beach");
-      if (place.id === "forest" && this.player.level >= 5) unlock(this.player, "forest");
-    }
-
-    const setText = (id: string, t: string) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = t;
-    };
-    setText("coins", `Coins ${this.player.coins}`);
-    setText("xp", `XP ${this.player.xp}`);
-    setText("level", `Lv ${this.player.level}/50`);
-    setText("clock", this.player.clock.label());
-    setText("gait", this.player.mounted ? GAIT_LABEL[this.gait] : "On foot");
-    setText(
-      "speed",
-      `${(this.smoothSpeed * 2.237).toFixed(0)} mph`,
-    );
-    setText("horse-name", `${horse.name}${horse.inPasture ? " · pasture" : ""}`);
-    setText(
-      "horse-needs",
-      `Hunger ${horse.needs.hunger.toFixed(0)} · Thirst ${horse.needs.thirst.toFixed(0)} · Energy ${horse.needs.energy.toFixed(0)} · Clean ${horse.needs.cleanliness.toFixed(0)}`,
-    );
-    setText(
-      "horse-stats",
-      `Jump ${horse.stats.jumping.toFixed(0)} · Spd ${horse.stats.speed.toFixed(0)} · Turn ${horse.stats.turn.toFixed(0)} · Obed ${horse.stats.obedience.toFixed(0)}`,
-    );
-
-    const placeName = document.getElementById("place-name");
-    const placeHint = document.getElementById("place-hint");
-    if (place && placeName && placeHint) {
-      placeName.textContent = place.name;
-      placeHint.textContent = place.hint;
-      // NPC daily auto-complete on visit
-      const q = this.player.quests.find(
-        (x) => !x.done && x.placeId === place.id && (x.kind === "npc" || x.kind === "daily"),
-      );
-      if (q && (q.kind === "npc" || q.id.includes("town") || q.id.includes("explore"))) {
-        // visit-type completion for place-based npc intros
-        if (q.blurb.toLowerCase().includes("visit") || q.blurb.toLowerCase().includes("ride")) {
-          q.done = true;
-          addCoins(this.player, q.rewardCoins);
-          addXp(this.player, q.rewardXp);
-          this.showToast(`Quest: ${q.title}`);
-        }
-      }
-    }
-
-    const next = nextOpenQuest(this.player.quests);
-    const prog = questProgress(this.player.quests);
-    setText("adventure-progress", `${prog.done} / ${prog.total} today`);
-    if (next) {
-      setText("adventure-title", next.title);
-      setText("adventure-blurb", next.blurb);
-    } else {
-      setText("adventure-title", "Day clear!");
-      setText("adventure-blurb", "Free roam · shows · gather · farm · town.");
-    }
-
-    // Context action buttons
-    const ctx = document.getElementById("context-actions");
-    const near = this.nearHorse();
-    if (ctx) {
-      if (near || place?.shop || place?.show || place?.id === "farm_plots" || place?.id === "wash_rack") {
-        ctx.classList.remove("hidden");
-      } else ctx.classList.add("hidden");
-    }
-    const show = (id: string, on: boolean) => {
-      document.getElementById(id)?.classList.toggle("hidden", !on);
-    };
-    show("btn-feed", near && !this.player.mounted);
-    show("btn-water", near && !this.player.mounted);
-    show("btn-brush", near && !this.player.mounted);
-    show("btn-lead", near && !this.player.mounted);
-    show("btn-mount", near && !this.player.mounted);
-    show(
-      "btn-dismount",
-      this.player.mounted && this.gait === "halt" && this.smoothSpeed < 0.5,
-    );
-
-    void itemById;
-    if (this.toastTimer > 0) {
-      this.toastTimer -= dt;
-      if (this.toastTimer <= 0) document.getElementById("toast")?.classList.add("hidden");
-    }
-  }
-
-  private showToast(msg: string) {
-    const el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.remove("hidden");
-    this.toastTimer = 3.0;
-  }
-
-  dispose() {
-    this.running = false;
-    savePlayer(this.player);
-    this.input?.dispose();
-    window.removeEventListener("resize", this.onResize);
-    this.renderer.dispose();
-  }
+import { questProgressText } from "./systems/quests.ts";
+import { CROP_COLOR } from "./systems/shops.ts";
+import type { CounterKey, HorseRecord } from "./systems/types.ts";
+import { TrailFx } from "./particles.ts";
+import type { UI } from "./ui.ts";
+import type { Interactable } from "./world/builders.ts";
+import { L, REGIONS, WORLD_HALF } from "./world/layout.ts";
+import { heightAt, isWater, waterDepth } from "./world/terrain.ts";
+import { buildWorld, DEBRIS_SPOTS, type Courses, type World } from "./world/world.ts";
+
+const GAITS: HorseGait[] = ["halt", "walk", "trot", "canter", "gallop"];
+const GAIT_SPEED = [0, 1.7, 3.7, 6.6, 10.8];
+const GAIT_TURN = [1.9, 1.7, 1.45, 1.2, 0.85];
+const G = 22;
+
+type HorseState = "stall" | "pasture" | "led" | "tied" | "ridden" | "wild";
+
+export type HorseActor = {
+  rec: HorseRecord;
+  model: HorseModel;
+  pos: THREE.Vector3;
+  yaw: number;
+  state: HorseState;
+  gait: number;
+  speed: number;
+  lead: Lead;
+  move: DressageMove;
+  jumpT: number;
+  airT: number;
+  airDur: number;
+  turn: number;
+  graze: boolean;
+  wander: { x: number; z: number; t: number };
+  styleKey: string;
+};
+
+type NpcActor = { id: string; avatar: Avatar; x: number; z: number; yaw: number; baseYaw: number };
+
+export type GameOpts = {
+  player: PlayerState;
+  renderer: THREE.WebGLRenderer;
+  audio: GameAudio;
+  ui: UI;
+  input: Input;
+  onQuit: () => void;
+};
+
+function facing(yaw: number, out = new THREE.Vector3()) {
+  return out.set(Math.cos(yaw), 0, -Math.sin(yaw));
+}
+function angDiff(a: number, b: number) {
+  let d = a - b;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return d;
 }
 
-function clamp(v: number, a: number, b: number) {
-  return Math.max(a, Math.min(b, v));
+export class Game {
+  readonly p: PlayerState;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly audio: GameAudio;
+  readonly ui: UI;
+  readonly input: Input;
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(58, 1, 0.08, 900);
+  world!: World;
+  physics!: Physics;
+  menus!: Menus;
+  private onQuit: () => void;
+
+  // player
+  avatar!: Avatar;
+  private playerMover!: Mover;
+  readonly pos = new THREE.Vector3();
+  yaw = 0;
+  private moveSpeed = 0;
+  private stepT = 0;
+  mode: "foot" | "ride" = "foot";
+  private swimming = false;
+
+  // horses
+  horses = new Map<string, HorseActor>();
+  private horseMover!: Mover;
+  private sprint = 100;
+  private jumpCharge = -1;
+  private fastTurnT = 0;
+  private rideDist = 0;
+  private gallopT = 0;
+  private swimT = 0;
+
+  // npcs
+  private npcs: NpcActor[] = [];
+  private hands: NpcActor[] = [];
+  private npcInteract: Interactable[] = [];
+
+  // camera
+  private camYaw = Math.PI / 2;
+  private camPitch = 0.32;
+  private camDist = 5.2;
+  private camDistCur = 5.2;
+  private lookIdle = 10;
+  private camTarget = new THREE.Vector3();
+
+  // misc
+  show: ShowRun | null = null;
+  private showRivals: { model: HorseModel; rider: Avatar }[] = [];
+  private guide!: THREE.Mesh;
+  private fx!: TrailFx;
+  private crops: THREE.Group[] = [];
+  private current: Interactable | null = null;
+  private t = 0;
+  private saveT = 0;
+  private saveSoon = -1;
+  private hudT = 0;
+  private placeName = "";
+  private locale: Locale = "silent";
+  private running = false;
+  private raf = 0;
+  private last = 0;
+  miniBase: HTMLCanvasElement | null = null;
+  private onVis = () => {
+    if (document.visibilityState === "hidden") this.save(false);
+  };
+  private onHide = () => this.save(false);
+  private onResize = () => this.resize();
+
+  constructor(o: GameOpts) {
+    this.p = o.player;
+    this.renderer = o.renderer;
+    this.audio = o.audio;
+    this.ui = o.ui;
+    this.input = o.input;
+    this.onQuit = o.onQuit;
+  }
+
+  async init() {
+    this.world = buildWorld(this.scene);
+    this.physics = await Physics.create(this.world.colliders);
+    this.menus = new Menus(this);
+    this.fx = new TrailFx(this.scene);
+    this.world.setFarmName(this.p.farmName);
+
+    // player
+    this.buildAvatar();
+    const sp = this.world.house.spawn;
+    this.pos.set(sp.x, sp.y, sp.z);
+    this.yaw = sp.yaw;
+    this.playerMover = this.physics.addMover(sp.x, sp.y, sp.z, "person");
+    this.horseMover = this.physics.addMover(0, -50, 0, "horse");
+    this.physics.setMoverEnabled(this.horseMover, false);
+
+    // world state from save
+    this.applyRanchState();
+    this.syncHorses();
+    for (const h of ownedHorses(this.p)) if (h.stallIndex !== null) this.world.barn.stalls[h.stallIndex]?.setPlate(h.name);
+    this.buildNpcs();
+    this.buildShowEntries();
+    this.buildCrops();
+    this.syncResources();
+
+    const guideMat = new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.85, depthTest: false });
+    this.guide = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.9, 12), guideMat);
+    this.guide.rotation.x = Math.PI;
+    this.guide.visible = false;
+    this.guide.renderOrder = 10;
+    this.scene.add(this.guide);
+
+    this.ui.onModalChange = (open) => (this.input.state.uiOpen = open);
+    this.ui.buildTouch((cmd) => this.input.push(cmd as never));
+    this.buildMinimapBase();
+    addEventListener("resize", this.onResize);
+    document.addEventListener("visibilitychange", this.onVis);
+    addEventListener("pagehide", this.onHide);
+    this.resize();
+    this.camYaw = this.yaw;
+  }
+
+  // ---------------------------------------------------------------- setup
+
+  buildAvatar() {
+    const old = this.avatar;
+    const look = this.currentLook();
+    this.avatar = new Avatar(dressFromLook(look));
+    if (old) {
+      old.root.parent?.add(this.avatar.root);
+      this.avatar.root.position.copy(old.root.position);
+      this.avatar.root.rotation.copy(old.root.rotation);
+      old.root.removeFromParent();
+    } else this.scene.add(this.avatar.root);
+    this.avatar.setHelmet(this.mode === "ride", 0xf4a8c0);
+  }
+
+  currentLook(): PlayerLook {
+    const slot = this.p.outfitId ? OUTFIT_SLOTS[this.p.outfitId] : undefined;
+    return { ...this.p.look, ...(slot ?? {}) };
+  }
+
+  applyRanchState() {
+    const p = this.p;
+    const w = this.world;
+    for (const [id, g] of Object.entries(w.upgrades)) {
+      const on = p.upgrades.includes(id);
+      g.visible = on;
+      this.physics.setTagEnabled(id, on);
+    }
+    w.trailer.visible = p.upgrades.includes("upgrade_trailer");
+    const painted = p.upgrades.includes("upgrade_paint");
+    p.weathered = painted ? 0 : 1;
+    w.barn.setWeathered(p.weathered);
+    for (const [id, m] of w.debris) m.visible = !p.debrisCleared.includes(id);
+    w.weeds.visible = p.debrisCleared.length < DEBRIS_SPOTS.length;
+    for (const r of REGIONS) {
+      const open = this.regionOpen(r.id);
+      const g = w.gates.get(r.id);
+      if (g) g.visible = !open;
+      this.physics.setTagEnabled(`gate_${r.id}`, !open);
+    }
+  }
+
+  regionOpen(id: string) {
+    const r = REGIONS.find((x) => x.id === id);
+    return !r || this.p.level >= r.level || this.p.grants.includes(id);
+  }
+
+  private makeActor(rec: HorseRecord): HorseActor {
+    const tack = rec.id === this.p.activeHorseId ? this.p.tackId : null;
+    const model = new HorseModel(rec.coat, rec.breed, tack);
+    model.setStyle(rec.mane, rec.tail);
+    this.scene.add(model.root);
+    const a: HorseActor = {
+      rec,
+      model,
+      pos: new THREE.Vector3(),
+      yaw: 0,
+      state: rec.wild ? "wild" : rec.inPasture ? "pasture" : "stall",
+      gait: 0,
+      speed: 0,
+      lead: "left",
+      move: "none",
+      jumpT: -1,
+      airT: 0,
+      airDur: 0,
+      turn: 0,
+      graze: false,
+      wander: { x: 0, z: 0, t: 0 },
+      styleKey: `${rec.mane}/${rec.tail}`,
+    };
+    model.onFootfall = () => {
+      if (a.pos.distanceTo(this.pos) < 28) this.audio.hoof(this.world.surfaceAt(a.pos.x, a.pos.z), a.gait);
+    };
+    this.placeIdle(a);
+    return a;
+  }
+
+  /** Create/remove horse actors to match the save */
+  syncHorses() {
+    const want = new Set(this.p.horses.filter((h) => h.owned || h.wild).map((h) => h.id));
+    for (const [id, a] of this.horses) {
+      if (!want.has(id) || (a.state === "wild" && a.rec.owned)) {
+        a.model.dispose();
+        a.model.root.removeFromParent();
+        this.horses.delete(id);
+      }
+    }
+    for (const h of this.p.horses) {
+      if (!want.has(h.id) || this.horses.has(h.id)) continue;
+      this.horses.set(h.id, this.makeActor(h));
+    }
+    const act = this.activeActor();
+    for (const a of this.horses.values()) a.model.setTack(a === act ? this.p.tackId : null);
+  }
+
+  activeActor(): HorseActor | null {
+    return this.horses.get(activeHorse(this.p).id) ?? null;
+  }
+
+  placeIdle(a: HorseActor) {
+    const r = a.rec;
+    if (a.state === "stall" && r.stallIndex !== null) {
+      const s = this.world.barn.stalls[r.stallIndex]!;
+      a.pos.set(s.x, heightAt(s.x, s.z), s.z);
+      a.yaw = s.yaw;
+    } else if (a.state === "pasture") {
+      const P = L.pasture;
+      const x = P.x0 + 3 + Math.random() * (P.x1 - P.x0 - 6);
+      const z = P.z0 + 3 + Math.random() * (P.z1 - P.z0 - 6);
+      a.pos.set(x, heightAt(x, z), z);
+      a.yaw = Math.random() * 6;
+    } else if (a.state === "wild") {
+      const ang = Math.random() * Math.PI * 2;
+      const x = L.meadow.x + Math.cos(ang) * 9;
+      const z = L.meadow.z + Math.sin(ang) * 9;
+      a.pos.set(x, heightAt(x, z), z);
+      a.yaw = Math.random() * 6;
+    }
+    a.model.root.position.copy(a.pos);
+    a.model.root.rotation.y = a.yaw;
+  }
+
+  private buildNpcs() {
+    for (const s of this.world.places.npcSpots) {
+      const def = npcById(s.id);
+      if (!def) continue;
+      const av = new Avatar(npcDress(def.look));
+      av.root.position.set(s.x, heightAt(s.x, s.z), s.z);
+      av.root.rotation.y = s.yaw;
+      this.scene.add(av.root);
+      this.npcs.push({ id: s.id, avatar: av, x: s.x, z: s.z, yaw: s.yaw, baseYaw: s.yaw });
+      const it: Interactable = { id: `npc_${s.id}`, kind: "npc", x: s.x, z: s.z, y: 2, r: 2.4, label: `Talk to ${def.name}`, data: { npc: s.id } };
+      this.npcInteract.push(it);
+    }
+    this.syncHands();
+  }
+
+  syncHands() {
+    for (const h of this.hands) h.avatar.root.removeFromParent();
+    this.hands = [];
+    const hired = this.p.stablehands.filter((s) => s.hired);
+    hired.forEach((s, i) => {
+      const look = HAND_LOOKS[s.id];
+      if (!look) return;
+      const av = new Avatar(npcDress(look));
+      const x = this.world.barn.aisleSpot.x + (i - 1.5) * 1.6;
+      const z = this.world.barn.aisleSpot.z - 4 - i * 3;
+      av.root.position.set(x, heightAt(x, z), z);
+      this.scene.add(av.root);
+      this.hands.push({ id: s.id, avatar: av, x, z, yaw: 0, baseYaw: Math.PI / 2 });
+    });
+  }
+
+  private buildShowEntries() {
+    const c = this.world.courses;
+    const add = (key: keyof Courses, label: string) => {
+      const s = c[key].start;
+      this.world.interactables.push({ id: `show_${key}`, kind: "show_entry", x: s.x, z: s.z, y: heightAt(s.x, s.z) + 2, r: 3.2, label, data: { course: key } });
+    };
+    add("jumping", "Enter the Show Jumping class");
+    add("dressage", "Enter the Dressage test");
+    add("barrel", "Enter Barrel Racing");
+    add("racing", "Enter the Flat Race");
+    add("highland", "Enter the Highland Classic (jumping)");
+    add("riverside", "Enter the Riverside Fair (jumping)");
+  }
+
+  private buildCrops() {
+    const spots = this.world.places.plotSpots;
+    for (let i = 0; i < spots.length; i++) {
+      const g = new THREE.Group();
+      g.position.set(spots[i]!.x, heightAt(spots[i]!.x, spots[i]!.z) + 0.1, spots[i]!.z);
+      this.world.places.cropRoot.add(g);
+      this.crops.push(g);
+    }
+    this.syncCrops();
+  }
+
+  syncCrops() {
+    this.crops.forEach((g, i) => {
+      g.clear();
+      const pl = this.p.plots[i];
+      if (!pl?.seedId) return;
+      const stage = plotStage(pl);
+      const color = CROP_COLOR[pl.seedId] ?? 0x7ad06a;
+      const leaf = new THREE.MeshStandardMaterial({ color: 0x4a9a3a, roughness: 0.8 });
+      const fruit = new THREE.MeshStandardMaterial({ color, roughness: 0.5 });
+      const sc = (pl.big ? 1.5 : 1) * [0.3, 0.55, 0.8, 1][stage]!;
+      for (let k = 0; k < 6; k++) {
+        const sx = ((k % 3) - 1) * 0.6;
+        const sz = (Math.floor(k / 3) - 0.5) * 0.7;
+        const stem = new THREE.Mesh(new THREE.ConeGeometry(0.12 * sc, 0.6 * sc, 6), leaf);
+        stem.position.set(sx, 0.3 * sc, sz);
+        g.add(stem);
+        if (stage >= 2) {
+          const f = new THREE.Mesh(new THREE.SphereGeometry(0.1 * sc + 0.04, 8, 6), fruit);
+          f.position.set(sx, 0.62 * sc, sz);
+          g.add(f);
+        }
+      }
+      if (pl.watered) {
+        const wet = new THREE.Mesh(new THREE.CircleGeometry(1.2, 20), new THREE.MeshStandardMaterial({ color: 0x4a3420, roughness: 0.3, transparent: true, opacity: 0.5 }));
+        wet.rotation.x = -Math.PI / 2;
+        wet.position.y = 0.01;
+        g.add(wet);
+      }
+    });
+  }
+
+  syncResources() {
+    for (const r of this.world.places.resources) r.mesh.visible = !this.p.harvestedToday.includes(r.id);
+  }
+
+  private buildMinimapBase() {
+    const N = 180;
+    const c = document.createElement("canvas");
+    c.width = c.height = N;
+    const g = c.getContext("2d")!;
+    const img = g.createImageData(N, N);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = -WORLD_HALF + ((i + 0.5) / N) * WORLD_HALF * 2;
+        const z = -WORLD_HALF + ((j + 0.5) / N) * WORLD_HALF * 2;
+        const h = heightAt(x, z);
+        const s = isWater(x, z) ? "water" : this.world.surfaceAt(x, z);
+        const col =
+          s === "water" ? [90, 170, 210] : s === "sand" ? [228, 208, 150] : s === "dirt" ? [190, 160, 110] : s === "stone" ? [170, 170, 170] : s === "wood" || s === "straw" ? [200, 150, 110] : [110 + h * 3, 180 + h * 2, 100];
+        const k = (j * N + i) * 4;
+        img.data[k] = col[0]!;
+        img.data[k + 1] = col[1]!;
+        img.data[k + 2] = col[2]!;
+        img.data[k + 3] = 255;
+      }
+    g.putImageData(img, 0, 0);
+    this.miniBase = c;
+  }
+
+  // ---------------------------------------------------------------- loop
+
+  start() {
+    this.running = true;
+    this.ui.showHudLayer(true);
+    this.audio.setMusic(true, "home");
+    this.last = performance.now();
+    const loop = (now: number) => {
+      if (!this.running) return;
+      this.raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      this.frame(dt);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    removeEventListener("resize", this.onResize);
+    document.removeEventListener("visibilitychange", this.onVis);
+    removeEventListener("pagehide", this.onHide);
+    this.ui.showHudLayer(false);
+    this.ui.closeModal();
+    this.audio.setMusic(false);
+    this.audio.setLocale("silent");
+  }
+
+  resize() {
+    const w = innerWidth;
+    const h = innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  private perfT = 0;
+  private perfN = 0;
+  private pixelRatio = Math.min(devicePixelRatio, 1.75);
+
+  /** Drop render resolution on slow GPUs (Chromebooks), raise it again when there's headroom */
+  private adaptResolution(dt: number) {
+    this.perfT += dt;
+    this.perfN++;
+    if (this.perfT < 3) return;
+    const avg = this.perfT / this.perfN;
+    this.perfT = 0;
+    this.perfN = 0;
+    let next = this.pixelRatio;
+    if (avg > 1 / 30) next = Math.max(0.6, this.pixelRatio - 0.2);
+    else if (avg < 1 / 55) next = Math.min(Math.min(devicePixelRatio, 1.75), this.pixelRatio + 0.1);
+    if (Math.abs(next - this.pixelRatio) > 0.01) {
+      this.pixelRatio = next;
+      this.renderer.setPixelRatio(next);
+      this.resize();
+    }
+  }
+
+  private frame(dt: number) {
+    this.t += dt;
+    this.adaptResolution(dt);
+    const cmds = this.input.consume();
+    const paused = this.ui.modalOpen;
+
+    if (!paused) {
+      this.p.playSeconds += dt;
+      const { rolled } = tickWorld(this.p, dt);
+      if (rolled) this.dayRolled(false);
+      this.handleActions(cmds.actions);
+      if (this.mode === "ride") this.updateRide(dt, cmds);
+      else this.updateFoot(dt);
+      this.updateHorses(dt);
+      this.updateShow(dt);
+    } else if (cmds.actions.includes("pause")) this.ui.closeModal();
+
+    this.updateNpcs(dt);
+    this.updateCamera(dt, cmds.look, cmds.zoom, paused);
+    this.physics.step(dt);
+    for (const u of this.world.updaters) u(this.t, dt);
+    this.world.sky.update(this.p.clock.hour, this.pos);
+    const night = 1 - this.world.sky.daylight();
+    if (this.p.upgrades.includes("upgrade_lights"))
+      this.world.upgrades.upgrade_lights!.traverse((o) => {
+        if ((o as THREE.PointLight).isPointLight) (o as THREE.PointLight).intensity = night * 14;
+      });
+    this.fx.update(dt);
+
+    this.hudT -= dt;
+    if (this.hudT <= 0) {
+      this.hudT = 0.25;
+      this.updateHud();
+      this.updatePlace();
+    }
+    if (!paused) {
+      this.saveT += dt;
+      if (this.saveT > 30) this.save(true);
+      if (this.saveSoon > 0 && (this.saveSoon -= dt) <= 0) this.save(true);
+    }
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  // ---------------------------------------------------------------- on foot
+
+  private updateFoot(dt: number) {
+    const s = this.input.state;
+    const look = facing(this.camYaw);
+    const right = new THREE.Vector3(Math.sin(this.camYaw), 0, Math.cos(this.camYaw));
+    const dir = new THREE.Vector3().addScaledVector(look, s.moveY).addScaledVector(right, s.moveX);
+    const mag = Math.min(1, dir.length());
+    const depth = waterDepth(this.pos.x, this.pos.z);
+    this.swimming = depth > 1.05;
+    let max = this.swimming ? 1.5 : s.sprint && this.p.stamina > 2 ? 5.2 : 2.1;
+    if (buffActive(this.p, "player_speed")) max *= 1.3;
+    if (buffActive(this.p, "player_sprint") && s.sprint) max *= 1.15;
+    if (s.sprint && mag > 0 && !this.swimming && !buffActive(this.p, "player_sprint")) this.p.stamina = Math.max(0, this.p.stamina - dt * 9);
+    else this.p.stamina = Math.min(100, this.p.stamina + dt * 6);
+    const target = mag * max;
+    this.moveSpeed += (target - this.moveSpeed) * Math.min(1, dt * 8);
+    if (mag > 0.05) {
+      dir.normalize();
+      const want = Math.atan2(-dir.z, dir.x);
+      this.yaw += angDiff(want, this.yaw) * Math.min(1, dt * 10);
+    }
+    const f = facing(this.yaw);
+    const moveDir = mag > 0.05 ? dir : f;
+    const out = new THREE.Vector3();
+    this.physics.move(this.playerMover, moveDir.x * this.moveSpeed * dt, moveDir.z * this.moveSpeed * dt, dt, out);
+    if (this.swimming) out.y = Math.max(out.y, heightAt(out.x, out.z) + depth - 1.25);
+    this.pos.copy(out);
+    this.avatar.root.position.copy(this.pos);
+    this.avatar.root.rotation.y = this.yaw;
+    const mode: AvatarMode = this.swimming ? "swim" : this.moveSpeed > 3.2 ? "run" : this.moveSpeed > 0.25 ? "walk" : "idle";
+    this.avatar.update(dt, { mode, speed: this.moveSpeed });
+    if (this.swimming) {
+      this.swimT += dt;
+      if (this.swimT > 1) {
+        this.swimT = 0;
+        this.msgs(bump(this.p, "swim_s", 1));
+      }
+    }
+    if (this.moveSpeed > 0.4 && !this.swimming) {
+      this.stepT -= dt * this.moveSpeed;
+      if (this.stepT <= 0) {
+        this.stepT = mode === "run" ? 1.45 : 0.95;
+        this.audio.footstep(this.world.surfaceAt(this.pos.x, this.pos.z), mode === "run");
+      }
+    } else if (this.swimming && this.moveSpeed > 0.3) {
+      this.stepT -= dt;
+      if (this.stepT <= 0) {
+        this.stepT = 0.9;
+        this.audio.splash();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- riding
+
+  private updateRide(dt: number, cmds: ReturnType<Input["consume"]>) {
+    const a = this.activeActor();
+    if (!a) return this.dismount(true);
+    const h = a.rec;
+    const s = this.input.state;
+    const cap = Math.min(careGaitCap(h), this.show && !this.show.allowGallop ? 3 : 4);
+    for (const c of cmds.ride) {
+      if (c === "up") a.gait = Math.min(cap, a.gait + 1);
+      else if (c === "down") a.gait = Math.max(0, a.gait - 1);
+      else if (c === "halt") a.gait = 0;
+      else if (c === "leadLeft" || c === "leadRight") {
+        const lead: Lead = c === "leadLeft" ? "left" : "right";
+        if (a.gait === 0) a.gait = 1;
+        else if (a.gait < 3) a.gait = Math.min(cap, 3);
+        a.lead = lead;
+      }
+      if (c === "up" || c === "down" || c === "halt") if (a.move === "piaffe" || a.move === "pirouette") a.move = "none";
+    }
+    if (a.gait > cap) a.gait = cap;
+    const depth = waterDepth(a.pos.x, a.pos.z);
+    const swim = depth > 1.25;
+    let target = GAIT_SPEED[a.gait]! * speedFactor(h);
+    if (buffActive(this.p, "horse_speed")) target *= 1.15;
+    if (a.move === "collected") target *= 0.7;
+    if (a.move === "passage") target = 1.6;
+    if (a.move === "piaffe") target = 0.15;
+    if (a.move === "pirouette") target = 0.5;
+    const sprinting = s.sprint && a.gait === 4 && this.sprint > 1 && (!this.show || this.show.allowSprint);
+    if (sprinting) {
+      target *= 1.22;
+      this.sprint = Math.max(0, this.sprint - dt * 14);
+      h.needs.energy = Math.max(0, h.needs.energy - dt * 0.25);
+    } else this.sprint = Math.min(100, this.sprint + dt * 7);
+    if (swim) target = Math.min(target, 2.6);
+    const airborne = a.airT > 0;
+    if (!airborne) a.speed += (target - a.speed) * Math.min(1, dt * (target > a.speed ? 1.6 : 2.6));
+    // steering
+    this.fastTurnT = Math.max(0, this.fastTurnT - dt);
+    let rate = GAIT_TURN[a.gait]! * turnFactor(h) * (this.fastTurnT > 0 ? 1.9 : 1);
+    if (a.move === "pirouette") rate = 2.4;
+    const steer = airborne ? s.steer * 0.25 : s.steer;
+    a.yaw -= steer * rate * dt;
+    a.turn += (steer - a.turn) * Math.min(1, dt * 6);
+    // jump: hold space to charge, release to jump
+    if (s.jumpHeld && !airborne && a.gait >= 2) {
+      if (this.jumpCharge < 0) this.jumpCharge = 0;
+      this.jumpCharge = Math.min(1, this.jumpCharge + dt * 1.15);
+    }
+    if ((cmds.jumpReleased || (!s.jumpHeld && this.jumpCharge >= 0)) && this.jumpCharge >= 0 && !airborne) {
+      const power = this.jumpCharge;
+      this.jumpCharge = -1;
+      if (a.gait >= 2 && a.speed > 2.5) {
+        const stat = 0.8 + h.stats.jumping / 250;
+        const vy = 4.4 + power * 2.9 * stat + (buffActive(this.p, "horse_jump") ? 0.7 : 0);
+        this.horseMover.vy = vy;
+        this.horseMover.grounded = false;
+        a.airT = 0.0001;
+        a.airDur = (2 * vy) / G;
+        this.audio.jumpWhoosh();
+        this.msgs(bump(this.p, "jumps", 1));
+      }
+    }
+    if (a.airT > 0) {
+      a.airT += dt;
+      a.jumpT = Math.min(1, a.airT / a.airDur);
+      if (a.airT > 0.15 && this.horseMover.grounded) {
+        a.airT = 0;
+        a.jumpT = -1;
+        this.audio.hoof(this.world.surfaceAt(a.pos.x, a.pos.z), 4);
+      }
+    }
+    const f = facing(a.yaw);
+    const out = new THREE.Vector3();
+    this.physics.setMoverYaw(this.horseMover, a.yaw);
+    const before = a.pos.clone();
+    this.physics.move(this.horseMover, f.x * a.speed * dt, f.z * a.speed * dt, dt, out);
+    if (swim) out.y = Math.max(out.y, heightAt(out.x, out.z) + depth - 1.35);
+    const moved = Math.hypot(out.x - before.x, out.z - before.z);
+    if (moved < a.speed * dt * 0.3 && a.speed > 3 && !airborne) a.speed *= 0.9;
+    a.pos.copy(out);
+    this.rideDist += moved;
+    if (this.rideDist > 10) {
+      this.msgs(bump(this.p, "ride_m", Math.floor(this.rideDist)));
+      this.rideDist %= 1;
+    }
+    if (a.gait === 4) {
+      this.gallopT += dt;
+      if (this.gallopT > 1) {
+        this.gallopT = 0;
+        this.msgs(bump(this.p, "gallop_s", 1));
+      }
+    }
+    if (swim) {
+      this.swimT += dt;
+      if (this.swimT > 1) {
+        this.swimT = 0;
+        this.msgs(bump(this.p, "swim_s", 1));
+      }
+    }
+    h.needs.energy = Math.max(0, h.needs.energy - dt * 0.02 * a.gait);
+    a.model.root.position.copy(a.pos);
+    a.model.root.rotation.y = a.yaw;
+    a.model.update(dt, { gait: GAITS[a.gait]!, lead: a.lead, speed: a.speed, turn: a.turn, jumpT: a.jumpT, swim, graze: false, move: a.move });
+    this.pos.copy(a.pos);
+    this.yaw = a.yaw;
+    // rider
+    const two = a.airT > 0 ? 1 : a.gait >= 3 ? 0.4 : 0;
+    this.avatar.update(dt, { mode: "ride", gaitPhase: a.model.gaitPhase, gait: GAITS[a.gait], twoPoint: two, lean: a.turn });
+    const hl = new THREE.Vector3();
+    const hr = new THREE.Vector3();
+    this.avatar.handL.getWorldPosition(hl);
+    this.avatar.handR.getWorldPosition(hr);
+    a.model.handTarget = hl.add(hr).multiplyScalar(0.5);
+    if (a.speed > 2 && !swim) this.fx.emit(a.pos, a.speed, f);
+    this.ui.setMeter(this.jumpCharge >= 0 ? this.jumpCharge : null, [0.68, 0.9]);
+  }
+
+  mount() {
+    const a = this.activeActor();
+    if (!a || this.mode === "ride") return;
+    if (a.pos.distanceTo(this.pos) > 3) return this.ui.toast(`Walk up to ${a.rec.name} to mount (M).`);
+    if (a.state === "stall") return this.ui.toast(`Lead ${a.rec.name} out of the stall first.`);
+    if (a.state === "pasture") return this.ui.toast(`Bring ${a.rec.name} in from the pasture first.`);
+    this.mode = "ride";
+    a.state = "ridden";
+    a.gait = 0;
+    a.speed = 0;
+    a.move = "none";
+    this.physics.setMoverEnabled(this.playerMover, false);
+    this.physics.setMoverEnabled(this.horseMover, true);
+    this.physics.teleport(this.horseMover, a.pos.x, a.pos.y + 0.05, a.pos.z);
+    a.model.seat.add(this.avatar.root);
+    this.avatar.root.position.set(0, -this.avatar.hipY, 0);
+    this.avatar.root.rotation.set(0, 0, 0);
+    this.avatar.setHelmet(true, 0xf4a8c0);
+    this.audio.snort();
+    this.camYaw = a.yaw;
+  }
+
+  dismount(force = false) {
+    const a = this.activeActor();
+    if (this.mode !== "ride") return;
+    if (!force && a && (a.speed > 0.6 || a.airT > 0)) return this.ui.toast("Halt first (↓ until stopped), then D to dismount.");
+    this.mode = "foot";
+    this.avatar.root.removeFromParent();
+    this.scene.add(this.avatar.root);
+    this.avatar.setHelmet(false);
+    const base = a ? a.pos : this.pos;
+    const yaw = a ? a.yaw : this.yaw;
+    const side = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(1.1);
+    const x = base.x + side.x;
+    const z = base.z + side.z;
+    this.pos.set(x, heightAt(x, z), z);
+    this.physics.setMoverEnabled(this.playerMover, true);
+    this.physics.teleport(this.playerMover, x, this.pos.y + 0.1, z);
+    this.physics.setMoverEnabled(this.horseMover, false);
+    if (a) {
+      a.state = "tied";
+      a.gait = 0;
+      a.speed = 0;
+      a.model.handTarget = null;
+    }
+    this.jumpCharge = -1;
+    this.ui.setMeter(null);
+  }
+
+  // ---------------------------------------------------------------- horses (not ridden)
+
+  private updateHorses(dt: number) {
+    const act = this.activeActor();
+    for (const a of this.horses.values()) {
+      if (a.state === "ridden") continue;
+      const key = `${a.rec.mane}/${a.rec.tail}`;
+      if (key !== a.styleKey) {
+        a.model.setStyle(a.rec.mane, a.rec.tail);
+        a.styleKey = key;
+      }
+      const near = a.pos.distanceTo(this.pos) < 70;
+      let gait: HorseGait = "halt";
+      let speed = 0;
+      let turn = 0;
+      a.graze = false;
+      if (a.state === "led" && a === act) {
+        const back = facing(this.yaw).multiplyScalar(-1.6);
+        const side = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(-0.9);
+        const tx = this.pos.x + back.x + side.x;
+        const tz = this.pos.z + back.z + side.z;
+        const d = Math.hypot(tx - a.pos.x, tz - a.pos.z);
+        if (d > 0.4) {
+          const want = Math.atan2(-(tz - a.pos.z), tx - a.pos.x);
+          const da = angDiff(want, a.yaw);
+          a.yaw += da * Math.min(1, dt * 4);
+          turn = Math.max(-1, Math.min(1, da));
+          speed = Math.min(d * 1.8, d > 5 ? 4.2 : 2.0);
+          gait = speed > 2.6 ? "trot" : "walk";
+          const f = facing(a.yaw);
+          const out = new THREE.Vector3();
+          this.physics.setMoverEnabled(this.horseMover, true);
+          this.physics.move(this.horseMover, f.x * speed * dt, f.z * speed * dt, dt, out, [this.playerMover]);
+          a.pos.copy(out);
+          if (d > 14) {
+            this.physics.teleport(this.horseMover, tx, heightAt(tx, tz), tz);
+            a.pos.set(tx, heightAt(tx, tz), tz);
+          }
+        }
+      } else if (a.state === "pasture" || a.state === "wild") {
+        const w = a.wander;
+        w.t -= dt;
+        const center = a.state === "wild" ? { x: L.meadow.x, z: L.meadow.z, r: 13 } : null;
+        if (w.t <= 0) {
+          w.t = 4 + Math.random() * 8;
+          if (center) {
+            const ang = Math.random() * Math.PI * 2;
+            const r = Math.random() * center.r;
+            w.x = center.x + Math.cos(ang) * r;
+            w.z = center.z + Math.sin(ang) * r;
+          } else {
+            const P = L.pasture;
+            w.x = P.x0 + 3 + Math.random() * (P.x1 - P.x0 - 6);
+            w.z = P.z0 + 3 + Math.random() * (P.z1 - P.z0 - 6);
+          }
+        }
+        let tx = w.x;
+        let tz = w.z;
+        let run = false;
+        if (a.state === "wild" && this.mode === "foot" && a.pos.distanceTo(this.pos) < 7 && this.moveSpeed > 3 && a.rec.bonded < 60) {
+          tx = a.pos.x + (a.pos.x - this.pos.x) * 3;
+          tz = a.pos.z + (a.pos.z - this.pos.z) * 3;
+          run = true;
+        }
+        const d = Math.hypot(tx - a.pos.x, tz - a.pos.z);
+        if (d > 0.8 && (run || w.t < 3)) {
+          const want = Math.atan2(-(tz - a.pos.z), tx - a.pos.x);
+          const da = angDiff(want, a.yaw);
+          a.yaw += da * Math.min(1, dt * 2.5);
+          turn = Math.max(-1, Math.min(1, da));
+          speed = run ? 6.5 : 1.3;
+          gait = run ? "canter" : "walk";
+          const f = facing(a.yaw);
+          a.pos.x += f.x * speed * dt;
+          a.pos.z += f.z * speed * dt;
+          a.pos.y = heightAt(a.pos.x, a.pos.z);
+        } else a.graze = true;
+      } else if (a.state === "tied" && a === act) {
+        a.graze = this.world.surfaceAt(a.pos.x, a.pos.z) === "grass";
+      }
+      if (a.state === "led" || a.state === "tied") {
+        if (a === act) {
+          this.physics.setMoverEnabled(this.horseMover, true);
+          if (a.state === "tied") {
+            this.physics.teleport(this.horseMover, a.pos.x, a.pos.y, a.pos.z);
+          }
+        }
+      }
+      if (!near) continue;
+      a.model.root.position.copy(a.pos);
+      a.model.root.rotation.y = a.yaw;
+      a.model.handTarget = null;
+      a.model.update(dt, { gait, lead: "left", speed, turn, jumpT: -1, swim: false, graze: a.graze, move: "none" });
+    }
+    if (act && act.state !== "led" && act.state !== "tied" && act.state !== "ridden") this.physics.setMoverEnabled(this.horseMover, false);
+  }
+
+  // ---------------------------------------------------------------- npcs
+
+  private updateNpcs(dt: number) {
+    for (const n of [...this.npcs, ...this.hands]) {
+      const d = Math.hypot(n.x - this.pos.x, n.z - this.pos.z);
+      if (d > 60) {
+        n.avatar.root.visible = d < 140;
+        continue;
+      }
+      n.avatar.root.visible = true;
+      const want = d < 7 ? Math.atan2(-(this.pos.z - n.z), this.pos.x - n.x) : n.baseYaw;
+      n.yaw += angDiff(want, n.yaw) * Math.min(1, dt * 3);
+      n.avatar.root.rotation.y = n.yaw;
+      n.avatar.update(dt, { mode: "idle" });
+    }
+  }
+
+  // ---------------------------------------------------------------- camera
+
+  cameraMode = 0;
+  private updateCamera(dt: number, look: { dx: number; dy: number }, zoom: number, paused: boolean) {
+    if (!paused) {
+      this.camYaw -= look.dx * 0.0042;
+      this.camPitch = Math.max(-0.15, Math.min(1.25, this.camPitch + look.dy * 0.0036));
+      this.camDist = Math.max(2.0, Math.min(14, this.camDist + zoom * 0.004));
+    }
+    if (Math.abs(look.dx) + Math.abs(look.dy) > 0.5) this.lookIdle = 0;
+    else this.lookIdle += dt;
+    const riding = this.mode === "ride";
+    const a = this.activeActor();
+    const moving = riding ? (a?.speed ?? 0) > 1 : this.moveSpeed > 0.5;
+    if (this.lookIdle > 1.6 && moving && riding) this.camYaw += angDiff(this.yaw, this.camYaw) * Math.min(1, dt * 1.6);
+    const inside = this.world.house.insideTest(this.pos.x, this.pos.z) || this.world.barn.insideTest(this.pos.x, this.pos.z);
+    let dist = riding ? this.camDist + 1.6 : this.camDist;
+    if (inside) dist = Math.min(dist, 3.4);
+    const target = this.camTarget.set(this.pos.x, this.pos.y + (riding ? 2.45 : 1.45), this.pos.z);
+    const f = facing(this.camYaw);
+    const dir = new THREE.Vector3(-f.x * Math.cos(this.camPitch), Math.sin(this.camPitch), -f.z * Math.cos(this.camPitch)).normalize();
+    const hit = this.physics.rayStatic(target, dir, dist + 0.3);
+    const allowed = Math.max(0.6, Math.min(dist, hit - 0.3));
+    this.camDistCur += (allowed - this.camDistCur) * Math.min(1, dt * (allowed < this.camDistCur ? 20 : 4));
+    const cam = target.clone().addScaledVector(dir, this.camDistCur);
+    const gy = heightAt(cam.x, cam.z) + 0.35;
+    if (cam.y < gy) cam.y = gy;
+    this.camera.position.copy(cam);
+    this.camera.lookAt(target);
+    this.avatar.root.visible = this.camDistCur > 0.9;
+  }
+
+  // ---------------------------------------------------------------- actions & interactions
+
+  private handleActions(actions: string[]) {
+    for (const act of actions) {
+      switch (act) {
+        case "interact":
+          if (this.current) this.interact(this.current);
+          break;
+        case "mount":
+          if (this.mode === "ride") this.dismount();
+          else this.mount();
+          break;
+        case "dismount":
+          if (this.mode === "ride") {
+            const a = this.activeActor();
+            if (a && a.speed < 0.6 && a.airT === 0) this.dismount();
+          }
+          break;
+        case "feed":
+          this.feedNearest();
+          break;
+        case "water":
+          this.waterNearest();
+          break;
+        case "brush":
+          this.brushNearest();
+          break;
+        case "lead":
+          this.toggleLead();
+          break;
+        case "fastTurn":
+          if (this.mode === "ride") this.fastTurnT = 0.7;
+          break;
+        case "dress1":
+        case "dress2":
+        case "dress3":
+        case "dress4": {
+          const a = this.activeActor();
+          if (this.mode !== "ride" || !a) break;
+          const mv: DressageMove = (["collected", "passage", "piaffe", "pirouette"] as const)[Number(act.slice(-1)) - 1]!;
+          a.move = a.move === mv ? "none" : mv;
+          if (mv === "piaffe" || mv === "passage") a.gait = 2;
+          if (mv === "pirouette") a.gait = 3;
+          this.ui.toast(a.move === "none" ? "Working gaits" : a.move[0]!.toUpperCase() + a.move.slice(1));
+          break;
+        }
+        case "map":
+          this.menus.map();
+          break;
+        case "quests":
+          this.menus.quests();
+          break;
+        case "bag":
+          this.menus.bag();
+          break;
+        case "pause":
+          this.menus.pause();
+          break;
+        case "camera":
+          this.cameraMode = (this.cameraMode + 1) % 3;
+          this.camDist = [5.2, 3.0, 9.0][this.cameraMode]!;
+          break;
+      }
+    }
+  }
+
+  /** Horse within reach of the player (owned or wild) */
+  nearestHorse(range = 3): HorseActor | null {
+    let best: HorseActor | null = null;
+    let bd = range;
+    for (const a of this.horses.values()) {
+      if (a.state === "ridden") return a;
+      const d = a.pos.distanceTo(this.pos);
+      if (d < bd) {
+        bd = d;
+        best = a;
+      }
+    }
+    return best;
+  }
+
+  feedNearest() {
+    const a = this.nearestHorse(3.2);
+    if (!a) return this.ui.toast("Stand next to a horse to feed it (F).", "warn");
+    if (a.rec.wild) return this.tame(a);
+    const order: [string, FoodKind][] = [
+      ["hay_flake", "hay"],
+      ["grain_scoop", "grain"],
+      ["crop_carrot", "carrot"],
+      ["carrot", "carrot"],
+      ["apple", "apple"],
+      ["power_grain", "power_grain"],
+      ["energy_mash", "energy_mash"],
+      ["horse_treat", "treat"],
+      ["sugar", "sugar"],
+    ];
+    const pick = order.find(([id]) => invQty(this.p, id) > 0);
+    if (!pick) return this.ui.toast("No food in your bag — take hay or grain in the barn (E).", "warn");
+    takeItem(this.p, pick[0]);
+    const msg = feedHorse(a.rec, pick[1]);
+    this.audio.nicker();
+    this.ui.toast(msg, "good");
+    this.msgs(bump(this.p, "feed"));
+    this.requestSave();
+  }
+
+  waterNearest() {
+    const a = this.nearestHorse(3.2);
+    if (!a || a.rec.wild) return this.ui.toast("Stand next to your horse to give water (R).", "warn");
+    const nearTrough = Math.hypot(this.pos.x - L.trough.x, this.pos.z - L.trough.z) < 4;
+    if (invQty(this.p, "spring_water") > 0) {
+      takeItem(this.p, "spring_water");
+      waterHorse(a.rec, 60, true);
+    } else if (invQty(this.p, "water_bucket") > 0) {
+      takeItem(this.p, "water_bucket");
+      waterHorse(a.rec, 45);
+    } else if (nearTrough) waterHorse(a.rec, 50);
+    else return this.ui.toast("Fill a bucket at the well (E), or water at the trough.", "warn");
+    this.audio.pour();
+    this.ui.toast(`${a.rec.name} drinks happily.`, "good");
+    this.msgs(bump(this.p, "water"));
+    this.requestSave();
+  }
+
+  brushNearest() {
+    const a = this.nearestHorse(3.2);
+    if (!a || a.rec.wild) return this.ui.toast("Stand next to your horse to brush (B).", "warn");
+    if (this.mode === "ride") return this.ui.toast("Dismount to brush.", "warn");
+    brushHorse(a.rec);
+    if (invQty(this.p, "brush_kit") > 0) brushHorse(a.rec);
+    this.audio.brush();
+    a.model.setCondition(1 - a.rec.needs.cleanliness / 100, a.rec.fancy / 100);
+    this.ui.toast(`${a.rec.name} gleams (${Math.round(a.rec.needs.cleanliness)}% clean).`, "good");
+    this.msgs(bump(this.p, "brush"));
+    this.requestSave();
+  }
+
+  toggleLead() {
+    if (this.mode === "ride") return;
+    const a = this.activeActor();
+    if (!a) return;
+    if (a.state === "led") {
+      a.state = "tied";
+      this.physics.teleport(this.horseMover, a.pos.x, a.pos.y, a.pos.z);
+      return this.ui.toast(`${a.rec.name} stands quietly.`);
+    }
+    if (a.pos.distanceTo(this.pos) > 3.5) return this.ui.toast(`Walk up to ${a.rec.name} to take the lead rope (L).`);
+    if (a.state === "stall" || a.state === "pasture") {
+      a.rec.inPasture = false;
+    }
+    a.state = "led";
+    this.physics.setMoverEnabled(this.horseMover, true);
+    this.physics.teleport(this.horseMover, a.pos.x, a.pos.y, a.pos.z);
+    this.ui.toast(`Leading ${a.rec.name}.`);
+  }
+
+  tame(a: HorseActor) {
+    const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar"];
+    const f = foods.find((id) => invQty(this.p, id) > 0);
+    if (!f) return this.ui.toast("Wild horses trust treats, apples, or carrots.", "warn");
+    takeItem(this.p, f);
+    const gain = 14 + a.rec.stats.calmness * 0.15 + (f === "horse_treat" ? 8 : 0);
+    a.rec.bonded = Math.min(100, a.rec.bonded + gain);
+    this.audio.nicker();
+    if (a.rec.bonded < 100) return this.ui.toast(`${a.rec.name} trusts you a little more (${Math.round(a.rec.bonded)}%).`, "good");
+    const stall = firstEmptyStall(this.p.horses);
+    if (stall === null) {
+      a.rec.bonded = 95;
+      return this.ui.toast("All 5 stalls are full. Sell or move a horse to adopt this one.", "warn");
+    }
+    a.rec.wild = false;
+    a.rec.owned = true;
+    a.rec.stallIndex = stall;
+    a.rec.bonded = 60;
+    a.state = "stall";
+    this.audio.whinny();
+    this.ui.toast(`${a.rec.name} is yours! Waiting in stall ${stall + 1}.`, "good", 4500);
+    this.msgs(bump(this.p, "tame"));
+    this.msgs(addXp(this.p, 30));
+    this.placeIdle(a);
+    a.model.setTack(null);
+    this.world.barn.stalls[stall]!.setPlate(a.rec.name);
+    this.requestSave();
+  }
+
+  /** Put the active horse in its stall (or a free one) */
+  stableActive(slot?: number) {
+    const a = this.activeActor();
+    if (!a) return;
+    if (this.mode === "ride") this.dismount(true);
+    const idx = slot ?? a.rec.stallIndex ?? firstEmptyStall(this.p.horses);
+    if (idx === null || idx === undefined) return this.ui.toast("No free stall.", "warn");
+    a.rec.stallIndex = idx;
+    a.rec.inPasture = false;
+    a.state = "stall";
+    this.placeIdle(a);
+    this.physics.setMoverEnabled(this.horseMover, false);
+  }
+
+  /** Make another owned horse the active one and lead it */
+  takeOut(id: string) {
+    const cur = this.activeActor();
+    if (cur && cur.rec.id !== id && (cur.state === "led" || cur.state === "tied" || cur.state === "ridden")) {
+      if (this.mode === "ride") this.dismount(true);
+      if (cur.rec.stallIndex === null) cur.rec.stallIndex = firstEmptyStall(this.p.horses);
+      cur.state = "stall";
+      this.placeIdle(cur);
+    }
+    this.p.activeHorseId = id;
+    this.syncHorses();
+    const a = this.activeActor();
+    if (!a) return;
+    a.rec.inPasture = false;
+    a.state = "led";
+    const x = this.pos.x - Math.cos(this.yaw) * 1.6;
+    const z = this.pos.z + Math.sin(this.yaw) * 1.6;
+    a.pos.set(x, heightAt(x, z), z);
+    this.physics.setMoverEnabled(this.horseMover, true);
+    this.physics.teleport(this.horseMover, x, a.pos.y, z);
+    this.audio.nicker();
+    this.ui.toast(`Leading ${a.rec.name}. Press M to mount.`);
+  }
+
+  turnOut(a: HorseActor) {
+    if (this.mode === "ride" && a === this.activeActor()) this.dismount(true);
+    a.rec.inPasture = true;
+    a.state = "pasture";
+    this.placeIdle(a);
+    this.msgs(bump(this.p, "pasture"));
+    this.ui.toast(`${a.rec.name} trots off to graze.`, "good");
+    this.requestSave();
+  }
+
+  private interactables(): Interactable[] {
+    return [...this.world.interactables, ...this.npcInteract];
+  }
+
+  private findInteractable(): Interactable | null {
+    let best: Interactable | null = null;
+    let bd = Infinity;
+    const riding = this.mode === "ride";
+    for (const it of this.interactables()) {
+      const d = Math.hypot(it.x - this.pos.x, it.z - this.pos.z);
+      const r = it.r + (riding ? 1.6 : 0);
+      if (d > r || d >= bd) continue;
+      if (it.kind === "debris" && this.p.debrisCleared.includes(it.id)) continue;
+      if (it.kind === "resource" || it.kind === "apple_tree") if (this.p.harvestedToday.includes(String(it.data?.node ?? it.id))) continue;
+      if (it.kind === "trailer" && !this.p.upgrades.includes("upgrade_trailer")) continue;
+      if (Math.abs(heightAt(it.x, it.z) + 1 - this.pos.y) > 4 && it.kind !== "npc") continue;
+      bd = d;
+      best = it;
+    }
+    return best;
+  }
+
+  private promptFor(it: Interactable): string {
+    const riding = this.mode === "ride";
+    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall"];
+    if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
+    return `E — ${it.label}`;
+  }
+
+  interact(it: Interactable) {
+    const riding = this.mode === "ride";
+    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall"];
+    if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then D).", "warn");
+    const p = this.p;
+    switch (it.kind) {
+      case "well":
+        if (invQty(p, "water_bucket") >= 4) return this.ui.toast("You're carrying 4 buckets already.");
+        addItem(p, "water_bucket");
+        this.audio.pour();
+        return this.ui.toast("Filled a water bucket. Press R next to your horse.", "good");
+      case "hay":
+        if (invQty(p, "hay_flake") >= 6) return this.ui.toast("Your arms are full of hay.");
+        addItem(p, "hay_flake", 2);
+        this.audio.pick();
+        return this.ui.toast("Took 2 hay flakes. Press F next to your horse.", "good");
+      case "grain":
+        if (invQty(p, "grain_scoop") >= 6) return this.ui.toast("You have plenty of grain.");
+        addItem(p, "grain_scoop", 2);
+        this.audio.pick();
+        return this.ui.toast("Scooped 2 grain. Press F next to your horse.", "good");
+      case "trough": {
+        const a = this.activeActor();
+        if (a && a.pos.distanceTo(new THREE.Vector3(it.x, a.pos.y, it.z)) < 5) {
+          waterHorse(a.rec, 50);
+          this.audio.pour();
+          this.msgs(bump(p, "water"));
+          return this.ui.toast(`${a.rec.name} drinks from the trough.`, "good");
+        }
+        return this.ui.toast("Bring your horse to the trough to drink.");
+      }
+      case "debris":
+        return this.clearDebris(it.id);
+      case "resource":
+      case "apple_tree":
+        return this.gather(it);
+      case "fireplace":
+        p.stamina = 100;
+        return this.ui.toast("You warm up by the fire. Stamina restored.", "good");
+      case "show_entry":
+        return this.enterShow(String(it.data?.course) as keyof Courses);
+      default:
+        return this.menus.open(it);
+    }
+  }
+
+  clearDebris(id: string) {
+    if (this.p.debrisCleared.includes(id)) return;
+    this.p.debrisCleared.push(id);
+    this.world.debris.get(id)!.visible = false;
+    this.audio.chop();
+    this.msgs(bump(this.p, "clear"));
+    const left = DEBRIS_SPOTS.length - this.p.debrisCleared.length;
+    if (left > 0) this.ui.toast(`Cleared! ${left} pile${left === 1 ? "" : "s"} left.`, "good");
+    else {
+      this.world.weeds.visible = false;
+      this.ui.toast("The yard is clean again. Mark's Equipment in town sells barn paint.", "good", 5000);
+    }
+    this.requestSave();
+  }
+
+  private gather(it: Interactable) {
+    const node = String(it.data?.node ?? it.id);
+    const r = this.world.places.resources.find((x) => x.id === node);
+    if (!r) return;
+    const p = this.p;
+    const gem = r.res === "ruby" || r.res === "sapphire" || r.res === "emerald" || r.res === "crystal";
+    if (gem && invQty(p, "pickaxe") <= 0) return this.ui.toast("You need a pickaxe from Mark's Equipment.", "warn");
+    let qty = 1;
+    if (r.res === "wood" && invQty(p, "axe") > 0) qty = 2;
+    if (r.res === "apple") qty = 2;
+    addItem(p, r.res, qty);
+    p.harvestedToday.push(node);
+    r.mesh.visible = false;
+    if (r.res === "wood" || gem) this.audio.chop();
+    else this.audio.pick();
+    const key: Record<string, CounterKey> = {
+      wood: "gather_wood",
+      herb: "gather_herb",
+      mushroom: "gather_herb",
+      crystal: "gather_crystal",
+      ruby: "gather_gem",
+      sapphire: "gather_gem",
+      emerald: "gather_gem",
+      shell: "gather_shell",
+      apple: "apples",
+    };
+    this.msgs(bump(p, key[r.res]!, qty));
+    this.ui.toast(`+${qty} ${r.res}`, "good");
+    this.requestSave();
+  }
+
+  // ---------------------------------------------------------------- shows
+
+  enterShow(key: keyof Courses) {
+    if (this.show) return;
+    const p = this.p;
+    if (this.mode !== "ride") return this.ui.toast("Mount up to enter (M).", "warn");
+    const a = this.activeActor()!;
+    const ready = a.rec.needs.hunger < 30 ? "too hungry" : a.rec.needs.thirst < 30 ? "too thirsty" : a.rec.needs.energy < 25 ? "too tired" : "";
+    if (ready) return this.ui.toast(`${a.rec.name} is ${ready} to compete. Care for them first.`, "warn");
+    const entryKey = `${key}`;
+    if (p.showsEnteredToday.includes(entryKey)) return this.ui.toast("You've already ridden this class today. Come back tomorrow!", "warn");
+    const course = this.world.courses[key];
+    const far = key === "highland" || key === "riverside";
+    p.showsEnteredToday.push(entryKey);
+    this.show = new ShowRun(course, far);
+    const s = course.start;
+    a.pos.set(s.x, heightAt(s.x, s.z), s.z);
+    a.yaw = s.yaw;
+    a.gait = 0;
+    a.speed = 0;
+    this.physics.teleport(this.horseMover, s.x, a.pos.y + 0.05, s.z);
+    this.camYaw = s.yaw;
+    this.audio.setMusic(true, "show");
+    this.audio.chime();
+    this.ui.bannerText(this.show.label(), 2500);
+    this.ui.toast(this.show.message, "info", 6000);
+    if (course.kind === "racing") {
+      for (let i = 0; i < 3; i++) {
+        const coats = ["chestnut", "morgan_black", "dappleGrey"];
+        const m = new HorseModel(coats[i]!, "thoroughbred", "english_race");
+        const r = new Avatar(npcDress({ male: i === 1, skin: i === 2 ? 0x5a3828 : 0xf2d0b8, hair: i === 1 ? "short" : "bun", hairColor: 0x3a2416, shirt: "silks", pants: "breeches_white", shoes: "paddock" }));
+        m.seat.add(r.root);
+        r.root.position.y = -r.hipY;
+        r.setHelmet(true, [0xe04a5a, 0x3a7ac8, 0x6ac04a][i]!);
+        this.scene.add(m.root);
+        this.showRivals.push({ model: m, rider: r });
+      }
+    }
+  }
+
+  private updateShow(dt: number) {
+    const s = this.show;
+    if (!s) {
+      this.guide.visible = false;
+      return;
+    }
+    const a = this.activeActor();
+    if (!a || this.mode !== "ride") {
+      this.endShow(true);
+      return;
+    }
+    const done = s.update({ x: a.pos.x, z: a.pos.z, air: a.pos.y - heightAt(a.pos.x, a.pos.z), speed: a.speed, gait: GAITS[a.gait]!, move: a.move, dt }, a.rec);
+    this.ui.setShowHud(s.hud());
+    const tgt = s.target();
+    this.guide.visible = !!tgt && s.phase !== "done";
+    if (tgt) this.guide.position.set(tgt.x, heightAt(tgt.x, tgt.z) + 3.2 + Math.sin(this.t * 4) * 0.2, tgt.z);
+    const tmp = new THREE.Vector3();
+    s.rivals.forEach((r, i) => {
+      const rv = this.showRivals[i];
+      if (!rv) return;
+      s.rivalPos(r, tmp);
+      const c = this.world.courses.racing;
+      const ang = Math.atan2(tmp.z - c.center.z, tmp.x - c.center.x);
+      rv.model.root.position.copy(tmp);
+      rv.model.root.rotation.y = -(ang + Math.PI / 2);
+      rv.model.update(dt, { gait: "gallop", lead: "left", speed: r.speed, turn: -0.15, jumpT: -1, swim: false, graze: false, move: "none" });
+      rv.rider.update(dt, { mode: "ride", gaitPhase: rv.model.gaitPhase, gait: "gallop", twoPoint: 1, lean: -0.1 });
+    });
+    if (done) this.finishShow(s, a);
+  }
+
+  private finishShow(s: ShowRun, a: HorseActor) {
+    const p = this.p;
+    const weekly = p.clock.weekday === 5;
+    const r = showRewards(s.place, s.finalScore, s.far);
+    const coins = Math.round(r.coins * (weekly ? 1.5 : 1));
+    addCoins(p, coins);
+    const msgs = addXp(p, r.xp);
+    msgs.push(...recordShowScore(p, s.kind, s.finalScore));
+    p.ribbons.push({ day: p.clock.dayIndex, kind: s.kind, venue: s.venue, place: s.place, score: s.finalScore });
+    msgs.push(...bump(p, "shows"));
+    a.rec.needs.energy = Math.max(0, a.rec.needs.energy - 12);
+    a.rec.stats.specialty[s.kind] = Math.min(99, a.rec.stats.specialty[s.kind] + 1);
+    this.audio.levelUp();
+    const ribbon = ["", "🥇 Blue ribbon — 1st place!", "🥈 Red ribbon — 2nd", "🥉 Yellow ribbon — 3rd", "White ribbon — 4th"][s.place] ?? "Thanks for riding";
+    this.menus.result(s, ribbon, coins, r.xp, weekly);
+    this.msgs(msgs);
+    this.endShow(false);
+    this.requestSave();
+  }
+
+  endShow(abandon: boolean) {
+    if (!this.show) return;
+    if (abandon) this.show.cleanup();
+    this.show = null;
+    this.ui.setShowHud(null);
+    this.guide.visible = false;
+    this.audio.setMusic(true, "home");
+    for (const r of this.showRivals) {
+      r.model.dispose();
+      r.model.root.removeFromParent();
+    }
+    this.showRivals = [];
+  }
+
+  // ---------------------------------------------------------------- day, save, hud
+
+  sleep() {
+    const p = this.p;
+    const h = p.clock.hour;
+    if (h > 6 && h < 19) return this.ui.toast("It's too early to sleep. Come back after 7 PM.", "warn");
+    void this.ui.fade(1, 700).then(() => {
+      const mins = ((24 - h + 7) % 24) * 60;
+      for (const hr of ownedHorses(p)) hr.needs.energy = Math.min(100, hr.needs.energy + 40);
+      const before = p.clock.dayIndex;
+      p.clock.sleepUntil(7);
+      const growMinutes = mins;
+      for (const pl of p.plots) if (pl.seedId) pl.grown = Math.min(pl.need, pl.grown + growMinutes * (pl.watered ? 1.5 : 1) * (pl.nutrients ? 1.3 : 1));
+      p.stamina = 100;
+      if (p.clock.dayIndex !== before) this.dayRolled(true);
+      this.save(true);
+      void this.ui.fade(0, 900);
+    });
+  }
+
+  private dayRolled(slept: boolean) {
+    const report = newDay(this.p);
+    for (const pl of this.p.plots) pl.watered = false;
+    this.syncHorses();
+    this.syncResources();
+    this.syncCrops();
+    this.applyRanchState();
+    for (const a of this.horses.values()) if (a.state === "wild") this.placeIdle(a);
+    this.menus.morning(report, slept);
+  }
+
+  requestSave() {
+    this.saveSoon = 1.5;
+  }
+
+  save(indicator: boolean) {
+    this.saveT = 0;
+    this.saveSoon = -1;
+    const ok = savePlayer(this.p);
+    if (ok && indicator) this.ui.saved();
+    return ok;
+  }
+
+  quit() {
+    this.save(false);
+    this.stop();
+    this.onQuit();
+  }
+
+  msgs(list: string[]) {
+    for (const m of list) {
+      const lvl = m.startsWith("Level");
+      this.ui.toast(m, "good", lvl ? 5000 : 3600);
+      if (lvl) {
+        this.audio.levelUp();
+        this.applyRanchState();
+      } else this.audio.coin();
+    }
+    if (list.length) this.requestSave();
+  }
+
+  private updatePlace() {
+    const x = this.pos.x;
+    const z = this.pos.z;
+    let name = "Countryside";
+    let loc: Locale = "farm";
+    if (this.world.house.insideTest(x, z)) {
+      name = "Farmhouse";
+      loc = "house";
+    } else if (this.world.barn.insideTest(x, z)) {
+      name = `${this.p.farmName} Barn`;
+      loc = "barn";
+    } else if (Math.hypot(x - L.town.x, z - L.town.z) < L.town.r + 8) {
+      name = "Willow Creek Town";
+      loc = "town";
+    } else if (Math.abs(x) < L.ranchFence && Math.abs(z) < L.ranchFence) name = this.p.farmName;
+    else {
+      const r = REGIONS.find((rg) => x > rg.rect.x0 && x < rg.rect.x1 && z > rg.rect.z0 && z < rg.rect.z1);
+      if (r) {
+        name = r.name;
+        loc = r.id === "beach" ? "beach" : r.id === "forest" ? "forest" : r.id === "caves" || r.id === "mines" ? "cave" : r.id === "show_grounds" || r.id === "racetrack" ? "show" : "farm";
+        if (markExplored(this.p, r.id)) {
+          this.ui.toast(`Discovered ${r.name}! +20 XP`, "good");
+          this.msgs(addXp(this.p, 20));
+        }
+      }
+    }
+    if (name !== this.placeName) {
+      this.placeName = name;
+      this.ui.setPlace(name);
+    }
+    if (loc !== this.locale) {
+      this.locale = loc;
+      this.audio.setLocale(loc);
+    }
+  }
+
+  private updateHud() {
+    const p = this.p;
+    this.ui.setStats(p.coins, p.level, p.xp, xpForLevel(p.level), p.name);
+    this.ui.setClock(p.clock.label(), this.world.sky.daylight() < 0.4);
+    this.ui.setQuests(p.quests.filter((q) => !q.done).slice(0, 5).map((q) => ({ title: q.title, progress: questProgressText(q), done: q.done })));
+    const a = this.mode === "ride" ? this.activeActor() : this.nearestHorse(6);
+    if (a) {
+      const n = a.rec.needs;
+      const bars = a.rec.wild
+        ? [{ label: "Trust", value: a.rec.bonded, color: "#e88ab0" }]
+        : [
+            { label: "Food", value: n.hunger },
+            { label: "Water", value: n.thirst },
+            { label: "Clean", value: n.cleanliness },
+            { label: "Energy", value: n.energy },
+            { label: "Happy", value: n.happiness },
+          ];
+      const note = a.rec.wild ? "Wild — offer treats (F), don't run at it" : this.mode === "ride" ? "" : "F feed · R water · B brush · L lead · M mount";
+      this.ui.setHorse(`${a.rec.name}${a.rec.wild ? " (wild)" : ""}`, bars, note);
+    } else this.ui.setHorse(null);
+    if (this.mode === "ride") {
+      const r = this.activeActor()!;
+      const gname = r.move !== "none" ? `${GAITS[r.gait]} · ${r.move}` : r.gait >= 3 ? `${GAITS[r.gait]} (${r.lead} lead)` : GAITS[r.gait]!;
+      this.ui.setGait(gname[0]!.toUpperCase() + gname.slice(1), r.speed * 2.237, this.sprint, "Sprint (Shift)");
+    } else this.ui.setGait(null);
+    this.current = this.findInteractable();
+    const act = this.activeActor();
+    let prompt = this.current ? this.promptFor(this.current) : null;
+    if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
+      prompt = `M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
+    if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "D — dismount";
+    this.ui.prompt(prompt);
+    this.drawMinimap();
+  }
+
+  private drawMinimap() {
+    const c = this.ui.minimap;
+    const g = c.getContext("2d")!;
+    const N = c.width;
+    g.clearRect(0, 0, N, N);
+    g.save();
+    g.beginPath();
+    g.arc(N / 2, N / 2, N / 2 - 2, 0, Math.PI * 2);
+    g.clip();
+    const span = 110;
+    const scale = N / span;
+    const base = this.miniBase!;
+    const k = base.width / (WORLD_HALF * 2);
+    const sx = (this.pos.x - span / 2 + WORLD_HALF) * k;
+    const sz = (this.pos.z - span / 2 + WORLD_HALF) * k;
+    g.imageSmoothingEnabled = true;
+    g.drawImage(base, sx, sz, span * k, span * k, 0, 0, N, N);
+    const toMap = (x: number, z: number) => [N / 2 + (x - this.pos.x) * scale, N / 2 + (z - this.pos.z) * scale] as const;
+    for (const r of REGIONS) {
+      if (this.regionOpen(r.id)) continue;
+      const [x0, z0] = toMap(r.rect.x0, r.rect.z0);
+      const [x1, z1] = toMap(r.rect.x1, r.rect.z1);
+      g.fillStyle = "rgba(60,40,70,0.35)";
+      g.fillRect(x0, z0, x1 - x0, z1 - z0);
+    }
+    const dot = (x: number, z: number, col: string, r = 3) => {
+      const [mx, mz] = toMap(x, z);
+      g.fillStyle = col;
+      g.beginPath();
+      g.arc(mx, mz, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    for (const n of this.npcs) dot(n.x, n.z, "#7a5ac8", 2.5);
+    for (const a of this.horses.values()) dot(a.pos.x, a.pos.z, a.rec.wild ? "#e8a040" : "#c0506a", 3);
+    for (const it of this.world.interactables) if (it.kind === "shop") dot(it.x, it.z, "#ffd84a", 3);
+    if (this.show) {
+      const t = this.show.target();
+      if (t) dot(t.x, t.z, "#ffe066", 4);
+    }
+    g.restore();
+    g.save();
+    g.translate(N / 2, N / 2);
+    g.rotate(-this.yaw + Math.PI / 2);
+    g.fillStyle = "#fff";
+    g.strokeStyle = "#b03a48";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(0, -8);
+    g.lineTo(5, 6);
+    g.lineTo(-5, 6);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.restore();
+    g.strokeStyle = "rgba(255,255,255,0.9)";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(N / 2, N / 2, N / 2 - 2, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = "#fff";
+    g.font = "bold 12px sans-serif";
+    g.fillText("N", N / 2 - 4, 14);
+  }
+
+  /** First arrival after the move: stand in the yard facing the barn */
+  arrive() {
+    this.teleportPlayer(-3, 21);
+    this.yaw = Math.PI / 2;
+    this.camYaw = this.yaw;
+    const h = activeHorse(this.p);
+    this.ui.bannerText(`Welcome to ${this.p.farmName}`, 4200);
+    setTimeout(() => this.ui.toast(`${h.name} is waiting in stall ${(h.stallIndex ?? 0) + 1}. Walk into the barn and press E at the stall.`, "info", 7000), 2500);
+    setTimeout(() => this.ui.toast("The yard is a mess. Clear the 6 junk piles (E) to start restoring the farm.", "info", 7000), 6000);
+    setTimeout(() => this.ui.toast("There's a letter in the mailbox by the house.", "info", 6000), 10000);
+  }
+
+  teleportPlayer(x: number, z: number) {
+    const y = heightAt(x, z);
+    this.pos.set(x, y, z);
+    this.physics.teleport(this.playerMover, x, y + 0.1, z);
+    this.avatar.root.position.copy(this.pos);
+  }
+
+  /** Expose for menus */
+  get hourNow() {
+    return this.p.clock.hour;
+  }
+  get minutesNow() {
+    return absMinutes(this.p);
+  }
+  get wild() {
+    return wildHorses(this.p);
+  }
 }

@@ -1,0 +1,414 @@
+import * as THREE from "three";
+import { heightAt } from "./terrain.ts";
+
+export type Collider = {
+  x: number;
+  y: number;
+  z: number;
+  hx: number;
+  hy: number;
+  hz: number;
+  /** Rotation about Y (radians) */
+  rotY?: number;
+  /** Colliders sharing a tag can be removed together (gates) */
+  tag?: string;
+};
+
+export type Interactable = {
+  id: string;
+  kind:
+    | "well"
+    | "trough"
+    | "hay"
+    | "grain"
+    | "tack_rack"
+    | "wash"
+    | "wardrobe"
+    | "bed"
+    | "stall"
+    | "pasture_gate"
+    | "plot"
+    | "shop"
+    | "npc"
+    | "show_entry"
+    | "notice_board"
+    | "trailer"
+    | "resource"
+    | "apple_tree"
+    | "fireplace"
+    | "mailbox"
+    | "debris";
+  x: number;
+  z: number;
+  /** World Y of the item (for prompts / particles) */
+  y: number;
+  r: number;
+  label: string;
+  data?: Record<string, string | number>;
+};
+
+export type Surface = "grass" | "dirt" | "wood" | "sand" | "stone" | "water" | "straw";
+
+export type SurfaceZone = {
+  surface: Surface;
+  test: (x: number, z: number) => boolean;
+  /** higher wins */
+  priority: number;
+};
+
+export class WorldBuilder {
+  readonly group = new THREE.Group();
+  readonly colliders: Collider[] = [];
+  readonly interactables: Interactable[] = [];
+  readonly surfaces: SurfaceZone[] = [];
+  readonly updaters: ((t: number, dt: number) => void)[] = [];
+  private matCache = new Map<string, THREE.MeshStandardMaterial>();
+
+  mat(
+    color: number,
+    roughness = 0.8,
+    opts: { map?: THREE.Texture; metalness?: number; emissive?: number; side?: THREE.Side } = {},
+  ): THREE.MeshStandardMaterial {
+    const key = `${color}|${roughness}|${opts.map?.uuid ?? ""}|${opts.metalness ?? 0}|${opts.emissive ?? 0}|${opts.side ?? 0}`;
+    let m = this.matCache.get(key);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness: opts.metalness ?? 0.02,
+        map: opts.map ?? null,
+        emissive: opts.emissive ?? 0x000000,
+        side: opts.side ?? THREE.FrontSide,
+      });
+      this.matCache.set(key, m);
+    }
+    return m;
+  }
+
+  collider(
+    x: number,
+    y: number,
+    z: number,
+    hx: number,
+    hy: number,
+    hz: number,
+    rotY = 0,
+    tag?: string,
+  ) {
+    this.colliders.push({ x, y, z, hx, hy, hz, rotY, tag });
+  }
+
+  /** Box mesh in world coords; optional collider. y is the box center. */
+  box(
+    parent: THREE.Object3D,
+    w: number,
+    h: number,
+    d: number,
+    material: THREE.Material,
+    x: number,
+    y: number,
+    z: number,
+    opts: { rotY?: number; collide?: boolean; cast?: boolean; tag?: string; world?: { x: number; z: number; rotY: number } } = {},
+  ): THREE.Mesh {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z);
+    m.rotation.y = opts.rotY ?? 0;
+    m.castShadow = opts.cast ?? true;
+    m.receiveShadow = true;
+    parent.add(m);
+    if (opts.collide) {
+      const wp = opts.world
+        ? localToWorld(x, z, opts.world)
+        : { x, z };
+      const wy = opts.world ? y + (parent.position?.y ?? 0) : y;
+      this.collider(
+        wp.x,
+        wy,
+        wp.z,
+        w / 2,
+        h / 2,
+        d / 2,
+        (opts.rotY ?? 0) + (opts.world?.rotY ?? 0),
+        opts.tag,
+      );
+    }
+    return m;
+  }
+
+  interact(i: Interactable) {
+    this.interactables.push(i);
+  }
+
+  surface(surface: Surface, priority: number, test: (x: number, z: number) => boolean) {
+    this.surfaces.push({ surface, priority, test });
+  }
+
+  /**
+   * Post-and-rail fence following the terrain. One oriented collider per span
+   * so diagonal fences never block the space beside them.
+   */
+  fence(
+    ax: number,
+    az: number,
+    bx: number,
+    bz: number,
+    opts: { color?: number; spacing?: number; tag?: string; height?: number; parent?: THREE.Object3D } = {},
+  ) {
+    const parent = opts.parent ?? this.group;
+    const railMat = this.mat(opts.color ?? 0xf4efe6, 0.55);
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 0.01) return;
+    const spacing = opts.spacing ?? 2.6;
+    const n = Math.max(1, Math.round(len / spacing));
+    const height = opts.height ?? 1.25;
+    const ang = Math.atan2(bz - az, bx - ax);
+    const postGeo = new THREE.BoxGeometry(0.14, height + 0.15, 0.14);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const x = ax + (bx - ax) * t;
+      const z = az + (bz - az) * t;
+      const post = new THREE.Mesh(postGeo, railMat);
+      post.position.set(x, heightAt(x, z) + (height + 0.15) / 2 - 0.05, z);
+      post.rotation.y = -ang;
+      post.castShadow = true;
+      parent.add(post);
+      if (i === n) break;
+      const x2 = ax + (bx - ax) * ((i + 1) / n);
+      const z2 = az + (bz - az) * ((i + 1) / n);
+      const segLen = Math.hypot(x2 - x, z2 - z);
+      const h1 = heightAt(x, z);
+      const h2 = heightAt(x2, z2);
+      const pitch = Math.atan2(h2 - h1, segLen);
+      for (const ry of [height * 0.38, height * 0.8]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.04, 0.1, 0.06), railMat);
+        rail.position.set((x + x2) / 2, (h1 + h2) / 2 + ry, (z + z2) / 2);
+        rail.rotation.set(0, -ang, pitch, "YXZ");
+        rail.castShadow = true;
+        parent.add(rail);
+      }
+      const cx = (x + x2) / 2;
+      const cz = (z + z2) / 2;
+      this.collider(cx, (h1 + h2) / 2 + height / 2, cz, segLen / 2 + 0.05, height / 2 + 0.1, 0.12, -ang, opts.tag);
+    }
+  }
+
+  /** Flat textured decal lying on the terrain (path ribbons, pads) */
+  groundStrip(
+    ax: number,
+    az: number,
+    bx: number,
+    bz: number,
+    width: number,
+    material: THREE.Material,
+    lift = 0.05,
+  ) {
+    const len = Math.hypot(bx - ax, bz - az);
+    const segs = Math.max(2, Math.ceil(len / 2));
+    const geo = new THREE.PlaneGeometry(width, len, 2, segs);
+    geo.rotateX(-Math.PI / 2);
+    const ang = Math.atan2(bx - ax, bz - az);
+    const pos = geo.attributes.position!;
+    const cos = Math.cos(ang);
+    const sin = Math.sin(ang);
+    const mx = (ax + bx) / 2;
+    const mz = (az + bz) / 2;
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i);
+      const lz = pos.getZ(i);
+      const wx = mx + lx * cos + lz * sin;
+      const wz = mz - lx * sin + lz * cos;
+      pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
+    }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, material);
+    m.receiveShadow = true;
+    this.group.add(m);
+    return m;
+  }
+
+  /** Disc decal draped over terrain */
+  groundDisc(x: number, z: number, r: number, material: THREE.Material, lift = 0.05, segs = 48) {
+    const geo = new THREE.CircleGeometry(r, segs, 0, Math.PI * 2);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position!;
+    for (let i = 0; i < pos.count; i++) {
+      const wx = x + pos.getX(i);
+      const wz = z + pos.getZ(i);
+      pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
+    }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, material);
+    m.receiveShadow = true;
+    this.group.add(m);
+    return m;
+  }
+
+  /** Rectangle decal draped over terrain */
+  groundRect(x: number, z: number, w: number, d: number, material: THREE.Material, lift = 0.05, rotY = 0) {
+    const geo = new THREE.PlaneGeometry(w, d, Math.ceil(w / 2), Math.ceil(d / 2));
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position!;
+    const c = Math.cos(rotY);
+    const s = Math.sin(rotY);
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i);
+      const lz = pos.getZ(i);
+      const wx = x + lx * c + lz * s;
+      const wz = z - lx * s + lz * c;
+      pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
+    }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, material);
+    m.receiveShadow = true;
+    this.group.add(m);
+    return m;
+  }
+
+  /** Floating name sign (canvas sprite) */
+  label(text: string, x: number, y: number, z: number, scale = 1, color = "#5a3a2a") {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 128;
+    const g = c.getContext("2d")!;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const draw = (t: string) => {
+      g.clearRect(0, 0, 512, 128);
+      g.fillStyle = "rgba(255,250,240,0.92)";
+      roundRect(g, 6, 14, 500, 100, 40);
+      g.fill();
+      g.strokeStyle = "rgba(200,120,150,0.9)";
+      g.lineWidth = 6;
+      g.stroke();
+      g.fillStyle = color;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      let size = 54;
+      do g.font = `bold ${size}px 'Trebuchet MS', sans-serif`;
+      while (g.measureText(t).width > 460 && (size -= 4) > 22);
+      g.fillText(t, 256, 66);
+      tex.needsUpdate = true;
+    };
+    draw(text);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
+    sp.scale.set(3.2 * scale, 0.8 * scale, 1);
+    sp.position.set(x, y, z);
+    sp.userData.setText = draw;
+    this.group.add(sp);
+    return sp;
+  }
+
+  /** Painted wooden sign board with text, standing on two posts */
+  signBoard(text: string, x: number, z: number, rotY: number, sub = "") {
+    const g = new THREE.Group();
+    const wood = this.mat(0x7a5536, 0.85);
+    for (const sx of [-0.7, 0.7]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.8, 0.1), wood);
+      p.position.set(sx, 0.9, 0);
+      p.castShadow = true;
+      g.add(p);
+    }
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 256;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#efe2c8";
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.strokeStyle = "#7a5536";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(7, 7, 498, 242);
+    ctx.fillStyle = "#4a2e1e";
+    ctx.textAlign = "center";
+    ctx.font = "bold 58px 'Trebuchet MS', sans-serif";
+    ctx.fillText(text, 256, sub ? 110 : 140);
+    if (sub) {
+      ctx.font = "36px 'Trebuchet MS', sans-serif";
+      ctx.fillText(sub, 256, 180);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(1.8, 0.9, 0.06),
+      [wood, wood, wood, wood, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), wood],
+    );
+    board.position.set(0, 1.5, 0.06);
+    board.castShadow = true;
+    g.add(board);
+    g.position.set(x, heightAt(x, z), z);
+    g.rotation.y = rotY;
+    this.group.add(g);
+    this.collider(x, heightAt(x, z) + 0.9, z, 0.85, 0.9, 0.12, rotY);
+    return g;
+  }
+}
+
+export function localToWorld(lx: number, lz: number, t: { x: number; z: number; rotY: number }) {
+  const c = Math.cos(t.rotY);
+  const s = Math.sin(t.rotY);
+  return { x: t.x + lx * c + lz * s, z: t.z - lx * s + lz * c };
+}
+
+export function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/**
+ * Wall panel along local X with rectangular openings (doors/windows).
+ * Emits meshes + oriented colliders. Coordinates are in the `frame` space.
+ */
+export function wallWithOpenings(
+  wb: WorldBuilder,
+  parent: THREE.Object3D,
+  frame: { x: number; z: number; rotY: number; baseY: number },
+  material: THREE.Material,
+  opts: {
+    /** wall center in frame-local coords */
+    cx: number;
+    cz: number;
+    length: number;
+    height: number;
+    thick: number;
+    /** wall runs along local X when 0, along local Z when π/2 */
+    rot: number;
+    openings: { at: number; width: number; bottom: number; top: number }[];
+  },
+) {
+  const { cx, cz, length, height, thick, rot } = opts;
+  const pieces: { a: number; b: number; y0: number; y1: number }[] = [];
+  const sorted = [...opts.openings].sort((p, q) => p.at - q.at);
+  let cursor = -length / 2;
+  for (const o of sorted) {
+    const a = o.at - o.width / 2;
+    const b = o.at + o.width / 2;
+    if (a > cursor) pieces.push({ a: cursor, b: a, y0: 0, y1: height });
+    if (o.bottom > 0) pieces.push({ a, b, y0: 0, y1: o.bottom });
+    if (o.top < height) pieces.push({ a, b, y0: o.top, y1: height });
+    cursor = b;
+  }
+  if (cursor < length / 2) pieces.push({ a: cursor, b: length / 2, y0: 0, y1: height });
+  const dirX = Math.cos(rot);
+  const dirZ = -Math.sin(rot);
+  for (const p of pieces) {
+    const w = p.b - p.a;
+    const h = p.y1 - p.y0;
+    if (w < 0.01 || h < 0.01) continue;
+    const mid = (p.a + p.b) / 2;
+    const lx = cx + dirX * mid;
+    const lz = cz + dirZ * mid;
+    const ly = frame.baseY + (p.y0 + p.y1) / 2;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), material);
+    mesh.position.set(lx, (p.y0 + p.y1) / 2, lz);
+    mesh.rotation.y = rot;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    const wp = localToWorld(lx, lz, frame);
+    wb.collider(wp.x, ly, wp.z, w / 2, h / 2, thick / 2 + 0.02, rot + frame.rotY);
+  }
+}

@@ -1,0 +1,667 @@
+import * as THREE from "three";
+import { DEFAULT_FARM_NAME } from "../systems/appearance.ts";
+import { Textures, cloneTex } from "../materials.ts";
+import { localToWorld, wallWithOpenings, type WorldBuilder } from "./builders.ts";
+import { L } from "./layout.ts";
+
+export type StallSlot = {
+  index: number;
+  /** where the horse stands (world) */
+  x: number;
+  z: number;
+  /** yaw so the horse faces the aisle */
+  yaw: number;
+  /** where you stand to interact, in the aisle (world) */
+  frontX: number;
+  frontZ: number;
+  setPlate: (text: string) => void;
+};
+
+export type BarnInfo = {
+  stalls: StallSlot[];
+  aisleSpot: { x: number; z: number; yaw: number };
+  insideTest: (x: number, z: number) => boolean;
+  /** 0 = freshly painted, 1 = inherited run-down look */
+  setWeathered: (t: number) => void;
+  setFarmName: (name: string) => void;
+};
+
+const BW = 24;
+const BD = 30;
+const BH = 6.2;
+
+export function buildBarn(wb: WorldBuilder): BarnInfo {
+  let drawSign: (name: string) => void = () => {};
+  const frame = { x: L.barn.x, z: L.barn.z, rotY: 0, baseY: 0 };
+  const g = new THREE.Group();
+  g.position.set(frame.x, 0, frame.z);
+  wb.group.add(g);
+  const col = (lx: number, y: number, lz: number, hx: number, hy: number, hz: number) => {
+    const p = localToWorld(lx, lz, frame);
+    wb.collider(p.x, y, p.z, hx, hy, hz, 0);
+  };
+
+  const red = new THREE.MeshStandardMaterial({ color: 0xc8505a, roughness: 0.72, map: cloneTex(Textures.wood, 6, 1) });
+  const redIn = new THREE.MeshStandardMaterial({ color: 0xd8b48c, roughness: 0.85, map: cloneTex(Textures.wood, 6, 1) });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xfdf8f2, roughness: 0.5 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0xb08458, roughness: 0.8, map: cloneTex(Textures.wood, 2, 1) });
+  const darkWood = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.82, map: cloneTex(Textures.wood, 2, 1) });
+  const straw = wb.mat(0xe0c47a, 0.95);
+  const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x5a5560, roughness: 0.8, map: cloneTex(Textures.shingles, 6, 4), side: THREE.DoubleSide });
+
+  // Floor: packed dirt, rubber-mat aisle
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.4, 0.1, BD - 0.4), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 6, 8) }));
+  floor.position.y = 0.04;
+  floor.receiveShadow = true;
+  g.add(floor);
+  const aisle = new THREE.Mesh(new THREE.BoxGeometry(5, 0.04, BD - 0.6), wb.mat(0x5a5650, 0.9));
+  aisle.position.set(0, 0.1, 0);
+  aisle.receiveShadow = true;
+  g.add(aisle);
+
+  // Walls
+  const wallG = new THREE.Group();
+  g.add(wallG);
+  const doorW = 5.2;
+  const doorH = 4.4;
+  wallWithOpenings(wb, wallG, frame, red, { cx: 0, cz: BD / 2, length: BW + 0.3, height: BH, thick: 0.3, rot: 0, openings: [{ at: 0, width: doorW, bottom: 0, top: doorH }] });
+  wallWithOpenings(wb, wallG, frame, red, { cx: 0, cz: -BD / 2, length: BW + 0.3, height: BH, thick: 0.3, rot: 0, openings: [] });
+  for (const sx of [-1, 1]) {
+    const wins = [-9, -3, 3, 9].map((z) => ({ at: -z, width: 1.2, bottom: 2.4, top: 3.4 }));
+    wallWithOpenings(wb, wallG, frame, red, { cx: (sx * BW) / 2, cz: 0, length: BD - 0.3, height: BH, thick: 0.3, rot: Math.PI / 2, openings: wins });
+    for (const z of [-9, -3, 3, 9]) {
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), new THREE.MeshStandardMaterial({ color: 0xbfe0f0, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+      glass.position.set((sx * BW) / 2, 2.9, z);
+      glass.rotation.y = Math.PI / 2;
+      g.add(glass);
+      for (const [w, h, dy, dz] of [[0.1, 1.2, 0, 0.65], [0.1, 1.2, 0, -0.65], [0.1, 0.1, 0.55, 0], [0.1, 0.1, -0.55, 0]] as [number, number, number, number][]) {
+        const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, dz === 0 ? 0.1 : h, dz === 0 ? 1.4 : w), trim);
+        f.position.set((sx * BW) / 2, 2.9 + dy, z + dz);
+        g.add(f);
+      }
+    }
+  }
+  // Inner wall lining (lighter wood so the inside reads warm and bright)
+  for (const [x, z, w, d] of [[0, BD / 2 - 0.17, BW - 0.4, 0.02], [0, -BD / 2 + 0.17, BW - 0.4, 0.02]] as [number, number, number, number][]) {
+    if (z > 0) {
+      for (const s of [-1, 1]) {
+        const seg = new THREE.Mesh(new THREE.BoxGeometry((BW - doorW) / 2 - 0.2, BH, 0.02), redIn);
+        seg.position.set(s * (doorW / 2 + ((BW - doorW) / 2 - 0.2) / 2), BH / 2, z);
+        g.add(seg);
+      }
+    } else {
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(w, BH, d), redIn);
+      seg.position.set(x, BH / 2, z);
+      g.add(seg);
+    }
+  }
+  // White trim: corners, door frame, X-braced doors slid open
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      const cb = new THREE.Mesh(new THREE.BoxGeometry(0.34, BH, 0.34), trim);
+      cb.position.set((sx * BW) / 2, BH / 2, (sz * BD) / 2);
+      g.add(cb);
+    }
+  for (const sx of [-1, 1]) {
+    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.22, doorH, 0.4), trim);
+    jamb.position.set((sx * doorW) / 2, doorH / 2, BD / 2);
+    g.add(jamb);
+    // sliding door leaf parked beside the opening
+    const leaf = new THREE.Group();
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(doorW / 2, doorH - 0.1, 0.12), red);
+    leaf.add(panel);
+    const frameParts: [number, number, number, number, number][] = [
+      [0, (doorH - 0.1) / 2 - 0.08, doorW / 2, 0.16, 0],
+      [0, -(doorH - 0.1) / 2 + 0.08, doorW / 2, 0.16, 0],
+      [-doorW / 4 + 0.08, 0, 0.16, doorH - 0.1, 0],
+      [doorW / 4 - 0.08, 0, 0.16, doorH - 0.1, 0],
+    ];
+    for (const [x, y, w, h] of frameParts) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), trim);
+      p.position.set(x, y, 0.02);
+      leaf.add(p);
+    }
+    const diag = Math.hypot(doorW / 2 - 0.3, doorH - 0.4);
+    for (const s of [-1, 1]) {
+      const d = new THREE.Mesh(new THREE.BoxGeometry(diag, 0.14, 0.16), trim);
+      d.rotation.z = s * Math.atan2(doorH - 0.4, doorW / 2 - 0.3);
+      d.position.z = 0.02;
+      leaf.add(d);
+    }
+    leaf.position.set(sx * (doorW / 2 + doorW / 4 + 0.1), (doorH - 0.1) / 2 + 0.05, BD / 2 + 0.25);
+    leaf.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    g.add(leaf);
+  }
+  const track = new THREE.Mesh(new THREE.BoxGeometry(doorW * 2.2, 0.12, 0.12), metal);
+  track.position.set(0, doorH + 0.15, BD / 2 + 0.3);
+  g.add(track);
+  const header = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.4, 0.24, 0.4), trim);
+  header.position.set(0, doorH + 0.02, BD / 2);
+  g.add(header);
+
+  // Gambrel roof (extruded profile along Z)
+  const half = BW / 2 + 0.6;
+  const profile = new THREE.Shape();
+  profile.moveTo(-half, 0);
+  profile.lineTo(-half * 0.62, 2.6);
+  profile.lineTo(0, 4.3);
+  profile.lineTo(half * 0.62, 2.6);
+  profile.lineTo(half, 0);
+  profile.lineTo(half - 0.25, 0);
+  profile.lineTo(half * 0.62 - 0.2, 2.42);
+  profile.lineTo(0, 4.05);
+  profile.lineTo(-half * 0.62 + 0.2, 2.42);
+  profile.lineTo(-half + 0.25, 0);
+  profile.closePath();
+  const roofGeo = new THREE.ExtrudeGeometry(profile, { depth: BD + 1.2, bevelEnabled: false });
+  roofGeo.translate(0, 0, -(BD + 1.2) / 2);
+  const roof = new THREE.Mesh(roofGeo, roofMat);
+  roof.position.y = BH - 0.05;
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  g.add(roof);
+  // Gable fill (front & back)
+  const gable = new THREE.Shape();
+  gable.moveTo(-BW / 2, 0);
+  gable.lineTo(-BW / 2 * 0.62, 2.5);
+  gable.lineTo(0, 4.1);
+  gable.lineTo(BW / 2 * 0.62, 2.5);
+  gable.lineTo(BW / 2, 0);
+  gable.closePath();
+  const gableGeo = new THREE.ExtrudeGeometry(gable, { depth: 0.25, bevelEnabled: false });
+  for (const sz of [-1, 1]) {
+    const gm = new THREE.Mesh(gableGeo, red);
+    gm.position.set(0, BH, sz * (BD / 2) - 0.125);
+    gm.castShadow = true;
+    g.add(gm);
+  }
+  // Hayloft door with trim on front gable
+  {
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 0.1), red);
+    hd.position.set(0, BH + 1.4, BD / 2 + 0.2);
+    g.add(hd);
+    for (const [w, h, x, y] of [[2.6, 0.16, 0, 1.0], [2.6, 0.16, 0, -1.0], [0.16, 2.1, -1.22, 0], [0.16, 2.1, 1.22, 0]] as [number, number, number, number][]) {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.14), trim);
+      t.position.set(x, BH + 1.4 + y, BD / 2 + 0.26);
+      g.add(t);
+    }
+    const d1 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.12, 0.14), trim);
+    d1.rotation.z = Math.atan2(2, 2.4);
+    d1.position.set(0, BH + 1.4, BD / 2 + 0.27);
+    g.add(d1);
+    const d2 = d1.clone();
+    d2.rotation.z = -d1.rotation.z;
+    g.add(d2);
+    // Name sign
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 128;
+    const ctx = c.getContext("2d")!;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    drawSign = (name: string) => {
+      ctx.fillStyle = "#fdf8f2";
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = "#b03a48";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      let size = 64;
+      do ctx.font = `bold ${size}px Georgia, serif`;
+      while (ctx.measureText(name).width > 480 && (size -= 4) > 24);
+      ctx.fillText(name, 256, 68);
+      tex.needsUpdate = true;
+    };
+    drawSign(DEFAULT_FARM_NAME);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+    sign.position.set(0, doorH + 0.9, BD / 2 + 0.17);
+    g.add(sign);
+  }
+  // Cupola with horse weathervane
+  {
+    const cup = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.6), trim);
+    cup.add(base);
+    for (const [x, z, r] of [[0, 0.81, 0], [0, -0.81, 0], [0.81, 0, Math.PI / 2], [-0.81, 0, Math.PI / 2]] as [number, number, number][]) {
+      const louver = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), wb.mat(0x5a3a2a, 0.9));
+      louver.position.set(x, 0, z);
+      louver.rotation.y = r;
+      cup.add(louver);
+    }
+    const top = new THREE.Mesh(new THREE.ConeGeometry(1.25, 1.0, 4), roofMat);
+    top.rotation.y = Math.PI / 4;
+    top.position.y = 1.1;
+    cup.add(top);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), metal);
+    rod.position.y = 2.2;
+    cup.add(rod);
+    const vane = new THREE.Shape();
+    vane.moveTo(-0.5, 0);
+    vane.bezierCurveTo(-0.4, 0.25, 0.1, 0.3, 0.3, 0.25);
+    vane.lineTo(0.5, 0.5);
+    vane.lineTo(0.55, 0.3);
+    vane.lineTo(0.42, 0.1);
+    vane.lineTo(0.3, -0.25);
+    vane.lineTo(0.2, -0.25);
+    vane.lineTo(0.2, -0.05);
+    vane.lineTo(-0.3, -0.05);
+    vane.lineTo(-0.35, -0.25);
+    vane.lineTo(-0.45, -0.25);
+    vane.closePath();
+    const vm = new THREE.Mesh(new THREE.ExtrudeGeometry(vane, { depth: 0.03, bevelEnabled: false }), metal);
+    vm.position.set(0, 2.6, 0);
+    cup.add(vm);
+    cup.position.set(0, BH + 4.3 + 0.5, 0);
+    cup.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    g.add(cup);
+    wb.updaters.push((t) => {
+      vm.rotation.y = Math.sin(t * 0.13) * 0.6;
+    });
+  }
+  // Camera ceiling (invisible) so the camera stays under the loft inside
+  col(0, BH + 0.1, 0, BW / 2, 0.1, BD / 2);
+
+  // Beams + lanterns
+  for (let i = -2; i <= 2; i++) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.6, 0.3, 0.3), darkWood);
+    beam.position.set(0, BH - 0.2, i * 6);
+    beam.castShadow = true;
+    g.add(beam);
+  }
+  const lanternMat = new THREE.MeshStandardMaterial({ color: 0xfff2d0, emissive: 0xffd8a0, emissiveIntensity: 1.4 });
+  for (const z of [-9, -3, 3, 9]) {
+    const lan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.36, 10), lanternMat);
+    lan.position.set(0, BH - 0.9, z);
+    g.add(lan);
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.6, 4), metal);
+    chain.position.set(0, BH - 0.45, z);
+    g.add(chain);
+  }
+  for (const z of [-7, 6]) {
+    const light = new THREE.PointLight(0xffe4c4, 3.2, 22, 1.4);
+    light.position.set(0, BH - 1.1, z);
+    g.add(light);
+  }
+
+  // ---------- Stalls (5) ----------
+  const stalls: StallSlot[] = [];
+  const stallW = 4.2;
+  const stallD = 4.6;
+  const aisleHalf = 2.5;
+  const specs: { side: number; z: number }[] = [
+    { side: -1, z: -1.8 },
+    { side: -1, z: 2.6 },
+    { side: -1, z: 7.0 },
+    { side: 1, z: 2.6 },
+    { side: 1, z: 7.0 },
+  ];
+  specs.forEach((sp, idx) => {
+    const cx = sp.side * (aisleHalf + stallD / 2);
+    const cz = sp.z;
+    // side partitions: solid lower wood, bars above
+    for (const dz of [-stallW / 2, stallW / 2]) {
+      const pz = cz + dz;
+      const p = new THREE.Mesh(new THREE.BoxGeometry(stallD, 1.4, 0.1), wood);
+      p.position.set(cx, 0.75, pz);
+      p.castShadow = true;
+      p.receiveShadow = true;
+      g.add(p);
+      col(cx, 1.1, pz, stallD / 2, 1.1, 0.08);
+      for (let k = 0; k < 10; k++) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 5), metal);
+        bar.position.set(cx - stallD / 2 + 0.25 + k * ((stallD - 0.5) / 9), 1.85, pz);
+        g.add(bar);
+      }
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(stallD, 0.06, 0.08), metal);
+      rail.position.set(cx, 2.27, pz);
+      g.add(rail);
+    }
+    // front (aisle side): lower panel + bars, closed sliding door
+    const fx = sp.side * aisleHalf;
+    const front = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, stallW), darkWood);
+    front.position.set(fx, 0.7, cz);
+    front.castShadow = true;
+    g.add(front);
+    col(fx, 1.1, cz, 0.08, 1.1, stallW / 2);
+    for (let k = 0; k < 12; k++) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.85, 5), metal);
+      bar.position.set(fx, 1.78, cz - stallW / 2 + 0.2 + k * ((stallW - 0.4) / 11));
+      g.add(bar);
+    }
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, stallW), metal);
+    topRail.position.set(fx, 2.22, cz);
+    g.add(topRail);
+    // feed bin + water bucket in the back corners
+    const bx = sp.side * (aisleHalf + stallD - 0.4);
+    const bin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.8), darkWood);
+    bin.position.set(bx, 1.0, cz - 1.2);
+    g.add(bin);
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.34, 12), wb.mat(0x5aa0c8, 0.5));
+    bucket.position.set(bx, 0.95, cz + 1.3);
+    g.add(bucket);
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(stallD - 0.2, 0.08, stallW - 0.2), straw);
+    bed.position.set(cx, 0.12, cz);
+    bed.receiveShadow = true;
+    g.add(bed);
+    // name plate on the front
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 64;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.28), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+    plate.position.set(fx - sp.side * 0.07, 1.45, cz);
+    plate.rotation.y = sp.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    g.add(plate);
+    const setPlate = (text: string) => {
+      const ctx = c.getContext("2d")!;
+      ctx.fillStyle = "#f6ead4";
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.strokeStyle = "#7a5636";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, 250, 58);
+      ctx.fillStyle = "#4a2e1e";
+      ctx.font = "bold 30px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text || `Stall ${idx + 1} · empty`, 128, 34);
+      tex.needsUpdate = true;
+    };
+    setPlate("");
+    const hw = localToWorld(cx - sp.side * 0.3, cz, frame);
+    const fw = localToWorld(sp.side * (aisleHalf - 1.0), cz, frame);
+    stalls.push({ index: idx, x: hw.x, z: hw.z, yaw: sp.side > 0 ? Math.PI : 0, frontX: fw.x, frontZ: fw.z, setPlate });
+    wb.interact({ id: `stall_${idx}`, kind: "stall", x: fw.x, z: fw.z, y: 1.2, r: 1.6, label: `Stall ${idx + 1}`, data: { index: idx } });
+  });
+  wb.surface("straw", 6, (x, z) => {
+    const lx = x - frame.x;
+    const lz = z - frame.z;
+    return Math.abs(lx) > aisleHalf && Math.abs(lx) < aisleHalf + stallD && lz > -4 && lz < 9.2;
+  });
+
+  // ---------- Back rooms ----------
+  // partitions at z = -5 (solid) and aisle-side walls with doorways
+  for (const sx of [-1, 1]) {
+    const pcx = sx * (aisleHalf + (BW / 2 - aisleHalf) / 2);
+    const plen = BW / 2 - aisleHalf;
+    const part = new THREE.Mesh(new THREE.BoxGeometry(plen, 2.8, 0.14), wood);
+    part.position.set(pcx, 1.4, -4.2);
+    part.castShadow = true;
+    g.add(part);
+    col(pcx, 1.4, -4.2, plen / 2, 1.4, 0.08);
+    // aisle wall from z=-15 to -4.2 with doorway centered at z=-8
+    const segs: [number, number][] = [[-14.8, -9.1], [-6.9, -4.2]];
+    for (const [z0, z1] of segs) {
+      const len = z1 - z0;
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.8, len), wood);
+      w.position.set(sx * aisleHalf, 1.4, (z0 + z1) / 2);
+      w.castShadow = true;
+      g.add(w);
+      col(sx * aisleHalf, 1.4, (z0 + z1) / 2, 0.08, 1.4, len / 2);
+    }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 2.2), wood);
+    lintel.position.set(sx * aisleHalf, 2.5, -8);
+    g.add(lintel);
+  }
+  // Room signs
+  wb.label("Tack & Hay", L.barn.x - 2.6, 2.7, L.barn.z - 8, 0.55);
+  wb.label("Feed Room", L.barn.x + 2.6, 2.7, L.barn.z - 8, 0.55);
+
+  // West back: hay stack + tack rack
+  {
+    const hl = { x: L.hay.x - frame.x, z: L.hay.z - frame.z };
+    const baleGeo = new THREE.BoxGeometry(1.1, 0.5, 0.55);
+    for (let lvl = 0; lvl < 3; lvl++)
+      for (let i = 0; i < 4 - lvl; i++)
+        for (let j = 0; j < 2; j++) {
+          const b = new THREE.Mesh(baleGeo, straw);
+          b.position.set(hl.x - 1.6 + i * 1.12 + lvl * 0.56, 0.3 + lvl * 0.5, hl.z - 0.9 + j * 0.58);
+          b.castShadow = true;
+          b.receiveShadow = true;
+          g.add(b);
+          for (const tz of [-0.15, 0.15]) {
+            const twine = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.51, 0.02), wb.mat(0xb89a50, 0.9));
+            twine.position.copy(b.position);
+            twine.position.z += tz;
+            g.add(twine);
+          }
+        }
+    col(hl.x, 0.8, hl.z - 0.6, 2.4, 0.8, 0.7);
+    const loose = new THREE.Mesh(new THREE.SphereGeometry(0.8, 12, 8), straw);
+    loose.scale.set(1.3, 0.45, 1);
+    loose.position.set(hl.x + 0.4, 0.2, hl.z + 1.2);
+    g.add(loose);
+    wb.interact({ id: "hay", kind: "hay", x: L.hay.x + 0.4, z: L.hay.z + 1.6, y: 0.6, r: 1.8, label: "Grab a flake of hay (free)" });
+
+    const tl = { x: L.tackRack.x - frame.x, z: L.tackRack.z - frame.z };
+    // wall-mounted saddle racks + bridle hooks on the partition (facing south)
+    for (let k = 0; k < 3; k++) {
+      const rx = tl.x - 1.6 + k * 1.6;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.6), darkWood);
+      arm.position.set(rx, 1.3, tl.z - 0.1 - 1.2);
+      arm.position.z = -4.2 - 0.4;
+      g.add(arm);
+      const saddle = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat([0x6a3a24, 0x3a2a20, 0xe8d8c8][k]!, 0.5));
+      saddle.scale.set(0.9, 0.6, 1.2);
+      saddle.position.set(rx, 1.38, -4.2 - 0.45);
+      g.add(saddle);
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.85), wb.mat([0xf4a6c0, 0x6aa9ad, 0xffffff][k]!, 0.8));
+      pad.position.set(rx, 1.3, -4.2 - 0.45);
+      g.add(pad);
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 6, 12), metal);
+      hook.position.set(rx + 0.6, 1.9, -4.2 - 0.1);
+      g.add(hook);
+      const bridle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 6, 16), wb.mat(0x4a2e1e, 0.6));
+      bridle.position.set(rx + 0.6, 1.65, -4.2 - 0.12);
+      bridle.scale.y = 1.5;
+      g.add(bridle);
+    }
+    const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 0.6), darkWood);
+    trunk.position.set(tl.x + 2.4, 0.35, -4.2 - 0.5);
+    g.add(trunk);
+    col(tl.x + 2.4, 0.35, -4.2 - 0.5, 0.6, 0.35, 0.3);
+    const brushBox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.3), wb.mat(0xf08cb0, 0.6));
+    brushBox.position.set(tl.x + 2.4, 0.78, -4.2 - 0.5);
+    g.add(brushBox);
+    wb.interact({ id: "tack_rack", kind: "tack_rack", x: L.tackRack.x, z: -4.2 + frame.z - 1.6, y: 1.3, r: 2.0, label: "Change tack / grab brushes" });
+  }
+  // East back: grain bin + sacks + hydrant
+  {
+    const gl = { x: L.grain.x - frame.x, z: L.grain.z - frame.z };
+    const bin = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.9, 0.9), darkWood);
+    body.position.y = 0.45;
+    bin.add(body);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 0.96), wood);
+    lid.position.set(0, 0.95, -0.25);
+    lid.rotation.x = -0.9;
+    lid.position.y = 1.15;
+    bin.add(lid);
+    const grain = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.05, 0.8), wb.mat(0xd8b060, 0.95));
+    grain.position.y = 0.82;
+    bin.add(grain);
+    const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 10, 1, true), metal);
+    scoop.rotation.z = Math.PI / 2;
+    scoop.position.set(0.5, 0.9, 0.1);
+    bin.add(scoop);
+    bin.position.set(gl.x, 0, gl.z);
+    bin.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    g.add(bin);
+    col(gl.x, 0.5, gl.z, 0.9, 0.5, 0.45);
+    for (let k = 0; k < 4; k++) {
+      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), wb.mat(0xe8d8b0, 0.95));
+      sack.scale.set(1, 1.3, 0.75);
+      sack.position.set(gl.x + 1.6 + (k % 2) * 0.7, 0.42 + Math.floor(k / 2) * 0.6, gl.z + 0.2);
+      g.add(sack);
+    }
+    col(gl.x + 1.95, 0.6, gl.z + 0.2, 0.7, 0.6, 0.35);
+    wb.interact({ id: "grain", kind: "grain", x: L.grain.x, z: L.grain.z + 1.3, y: 0.9, r: 1.8, label: "Scoop grain (free)" });
+  }
+
+  // Aisle props
+  {
+    const wheel = new THREE.Group();
+    const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.35, 0.4, 12, 1, true), wb.mat(0x4a9a6a, 0.5));
+    tub.position.y = 0.6;
+    tub.scale.z = 0.7;
+    wheel.add(tub);
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.06, 8, 14), wb.mat(0x222222, 0.8));
+    tire.position.set(0.55, 0.22, 0);
+    tire.rotation.y = Math.PI / 2;
+    wheel.add(tire);
+    wheel.position.set(-1.6, 0, 12.5);
+    wheel.rotation.y = 0.5;
+    g.add(wheel);
+    col(-1.6, 0.4, 12.5, 0.45, 0.4, 0.45);
+    const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.6, 6), wood);
+    fork.position.set(-2.3, 0.85, 11.5);
+    fork.rotation.z = 0.25;
+    g.add(fork);
+  }
+
+  const insideTest = (x: number, z: number) =>
+    Math.abs(x - frame.x) < BW / 2 && Math.abs(z - frame.z) < BD / 2;
+  wb.surface("dirt", 4, insideTest);
+
+  const aisleW = localToWorld(0, 10, frame);
+  const fresh = { red: red.color.clone(), trim: trim.color.clone(), roof: roofMat.color.clone() };
+  const aged = { red: new THREE.Color(0x8a7a70), trim: new THREE.Color(0xa8a090), roof: new THREE.Color(0x4a4640) };
+  const setWeathered = (t: number) => {
+    red.color.copy(fresh.red).lerp(aged.red, t);
+    trim.color.copy(fresh.trim).lerp(aged.trim, t);
+    roofMat.color.copy(fresh.roof).lerp(aged.roof, t);
+  };
+  return { stalls, aisleSpot: { x: aisleW.x, z: aisleW.z, yaw: -Math.PI / 2 }, insideTest, setWeathered, setFarmName: (n) => drawSign(n) };
+}
+
+/** Well, trough, wash rack, pasture gate, trailer spot — barn-yard interactables */
+export function buildYard(wb: WorldBuilder) {
+  const stone = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.stone, 3, 1) });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x9a6e48, roughness: 0.8, map: cloneTex(Textures.wood, 1, 1) });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x8a6670, roughness: 0.8, map: cloneTex(Textures.shingles, 1, 1), side: THREE.DoubleSide });
+  const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
+
+  // Stone well with crank and bucket
+  {
+    const { x, z } = L.well;
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    wb.group.add(g);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.9, 20, 1, true), stone);
+    ring.position.y = 0.45;
+    ring.material.side = THREE.DoubleSide;
+    ring.castShadow = true;
+    g.add(ring);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.1, 8, 24), stone);
+    lip.rotation.x = Math.PI / 2;
+    lip.position.y = 0.9;
+    g.add(lip);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.88, 20), new THREE.MeshStandardMaterial({ color: 0x2a6a8a, roughness: 0.1, metalness: 0.3 }));
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.35;
+    g.add(water);
+    for (const sx of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 0.14), wood);
+      post.position.set(sx * 0.9, 1.1, 0);
+      post.castShadow = true;
+      g.add(post);
+    }
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.9, 10), wood);
+    axle.rotation.z = Math.PI / 2;
+    axle.position.y = 1.65;
+    g.add(axle);
+    const crank = new THREE.Group();
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), metal);
+    arm.position.y = -0.17;
+    crank.add(arm);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6), wood);
+    handle.rotation.z = Math.PI / 2;
+    handle.position.set(0.1, -0.33, 0);
+    crank.add(handle);
+    crank.position.set(1.0, 1.65, 0);
+    g.add(crank);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.7, 4), wb.mat(0xc8a878, 0.9));
+    rope.position.set(0, 1.3, 0);
+    g.add(rope);
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.26, 12), wood);
+    bucket.position.set(0, 0.92, 0);
+    g.add(bucket);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.9, 4, 1, true), roofMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = 2.6;
+    roof.castShadow = true;
+    g.add(roof);
+    wb.collider(x, 0.6, z, 1.05, 0.6, 1.05);
+    wb.interact({ id: "well", kind: "well", x: x + 1.6, z, y: 1.0, r: 1.7, label: "Draw water from the well (free)" });
+    let spin = 0;
+    wb.updaters.push((_t, dt) => {
+      spin += dt * 0.4;
+      crank.rotation.x = Math.sin(spin) * 0.1;
+    });
+  }
+  // Water trough
+  {
+    const { x, z } = L.trough;
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    wb.group.add(g);
+    const tub = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.9), metal);
+    tub.position.y = 0.4;
+    tub.castShadow = true;
+    g.add(tub);
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.8), new THREE.MeshStandardMaterial({ color: 0x4a9ac0, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.85 }));
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.66;
+    g.add(water);
+    wb.collider(x, 0.4, z, 1.2, 0.4, 0.45);
+    wb.interact({ id: "trough", kind: "trough", x, z: z + 1.2, y: 0.7, r: 2.0, label: "Let your horse drink" });
+  }
+  // Wash rack
+  {
+    const { x, z } = L.washRack;
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    wb.group.add(g);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 3.4), wb.mat(0xc0c4c8, 0.6));
+    pad.position.y = 0.05;
+    pad.receiveShadow = true;
+    g.add(pad);
+    for (const sz of [-1.7, 1.7]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 10), wb.mat(0xffffff, 0.4));
+      post.position.set(0, 1.1, sz);
+      post.castShadow = true;
+      g.add(post);
+      wb.collider(x, 1.1, z + sz, 0.1, 1.1, 0.1);
+      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 4), wb.mat(0xe85a8a, 0.6));
+      tie.rotation.x = Math.PI / 2;
+      tie.position.set(0, 1.5, sz * 0.55);
+      g.add(tie);
+    }
+    const reel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.08, 8, 18), wb.mat(0x3a8a5a, 0.5));
+    reel.position.set(2.2, 0.8, -1.4);
+    reel.rotation.y = Math.PI / 2;
+    g.add(reel);
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.3, 12), wb.mat(0xf08cb0, 0.5));
+    bucket.position.set(-1.8, 0.25, 1.2);
+    g.add(bucket);
+    const sponge = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.12), wb.mat(0xffe060, 0.9));
+    sponge.position.set(-1.8, 0.44, 1.2);
+    g.add(sponge);
+    wb.label("Wash & Groom", x, 2.8, z, 0.6);
+    wb.interact({ id: "wash", kind: "wash", x, z, y: 1, r: 2.6, label: "Wash, brush & style mane/tail" });
+    wb.surface("stone", 6, (px, pz) => Math.abs(px - x) < 2.5 && Math.abs(pz - z) < 1.7);
+  }
+  // Pasture gate
+  {
+    const gx = L.pasture.x1;
+    const gz = 6;
+    wb.interact({ id: "pasture_gate", kind: "pasture_gate", x: gx + 1.2, z: gz, y: 1, r: 2.4, label: "Turn out / bring in from pasture" });
+    wb.signBoard("Pasture", gx + 1.0, gz - 3.2, -Math.PI / 2, "turnout");
+  }
+  // Trailer parking pad
+  {
+    const { x, z } = L.trailerSpot;
+    wb.groundRect(x, z, 4.5, 8.5, wb.mat(0xa8a49c, 0.9), 0.04);
+  }
+  void wood;
+}

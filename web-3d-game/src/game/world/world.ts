@@ -1,0 +1,377 @@
+import * as THREE from "three";
+import { buildBarn, buildYard, type BarnInfo } from "./barn.ts";
+import { WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
+import {
+  buildBarrelCourse,
+  buildDressageCourse,
+  buildJumpCourse,
+  buildJumpFence,
+  buildRaceTrack,
+  railArena,
+  type BarrelCourse,
+  type DressageCourse,
+  type JumpCourse,
+  type RaceCourse,
+} from "./courses.ts";
+import { buildHouse, type HouseInfo } from "./house.ts";
+import { BUILD_PADS, L, REGIONS, WORLD_HALF, type FlatZone } from "./layout.ts";
+import { buildGates, buildGrass, buildRocks, buildSky, buildTerrain, buildTrees, buildWater, windUniform, type SkyRig } from "./nature.ts";
+import { buildPlaces, mulberry, type PlacesInfo } from "./places.ts";
+import { heightAt, isWater } from "./terrain.ts";
+
+export type Courses = {
+  jumping: JumpCourse;
+  dressage: DressageCourse;
+  barrel: BarrelCourse;
+  racing: RaceCourse;
+  highland: JumpCourse;
+  riverside: JumpCourse;
+};
+
+export type World = {
+  group: THREE.Group;
+  sky: SkyRig;
+  colliders: Collider[];
+  interactables: Interactable[];
+  updaters: ((t: number, dt: number) => void)[];
+  surfaceAt: (x: number, z: number) => Surface;
+  house: HouseInfo;
+  barn: BarnInfo;
+  places: PlacesInfo;
+  courses: Courses;
+  gates: Map<string, THREE.Group>;
+  upgrades: Record<string, THREE.Group>;
+  debris: Map<string, THREE.Object3D>;
+  weeds: THREE.Group;
+  trailer: THREE.Group;
+  setFarmName: (name: string) => void;
+};
+
+function inPad(x: number, z: number, pad: FlatZone, margin: number) {
+  if (pad.kind === "circle") return Math.hypot(x - pad.x, z - pad.z) < pad.r + margin;
+  if (pad.kind === "rect") return x > pad.x0 - margin && x < pad.x1 + margin && z > pad.z0 - margin && z < pad.z1 + margin;
+  const dx = pad.bx - pad.ax;
+  const dz = pad.bz - pad.az;
+  const t = Math.max(0, Math.min(1, ((x - pad.ax) * dx + (z - pad.az) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - (pad.ax + dx * t), z - (pad.az + dz * t)) < pad.w / 2 + margin;
+}
+
+export const DEBRIS_SPOTS: { id: string; x: number; z: number; kind: "boards" | "tire" | "barrel" | "weeds" | "scrap" | "bales" }[] = [
+  { id: "debris_1", x: -4, z: 15, kind: "boards" },
+  { id: "debris_2", x: 6, z: 9, kind: "tire" },
+  { id: "debris_3", x: -13, z: -3, kind: "barrel" },
+  { id: "debris_4", x: 14, z: -16, kind: "scrap" },
+  { id: "debris_5", x: -24, z: -16, kind: "weeds" },
+  { id: "debris_6", x: 3, z: 22, kind: "bales" },
+];
+
+function buildDebris(wb: WorldBuilder) {
+  const out = new Map<string, THREE.Object3D>();
+  const wood = wb.mat(0x7a6a58, 0.95);
+  const rust = wb.mat(0x8a4a2a, 0.8, { metalness: 0.4 });
+  const rubber = wb.mat(0x1e1e1e, 0.9);
+  const weed = wb.mat(0x5a7a3a, 0.9);
+  const hay = wb.mat(0x9a8a5a, 0.95);
+  const rnd = mulberry(77);
+  for (const d of DEBRIS_SPOTS) {
+    const g = new THREE.Group();
+    g.position.set(d.x, heightAt(d.x, d.z), d.z);
+    if (d.kind === "boards" || d.kind === "scrap") {
+      for (let i = 0; i < 6; i++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(1.6 + rnd() * 0.8, 0.05, 0.18), d.kind === "scrap" && i % 2 ? rust : wood);
+        b.position.set((rnd() - 0.5) * 0.6, 0.05 + i * 0.05, (rnd() - 0.5) * 0.6);
+        b.rotation.set((rnd() - 0.5) * 0.3, rnd() * Math.PI, (rnd() - 0.5) * 0.2);
+        b.castShadow = true;
+        g.add(b);
+      }
+    } else if (d.kind === "tire") {
+      for (let i = 0; i < 2; i++) {
+        const t = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.14, 10, 20), rubber);
+        t.rotation.x = Math.PI / 2;
+        t.position.y = 0.14 + i * 0.28;
+        t.castShadow = true;
+        g.add(t);
+      }
+    } else if (d.kind === "barrel") {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.9, 16), rust);
+      b.rotation.z = Math.PI / 2;
+      b.position.y = 0.32;
+      b.castShadow = true;
+      g.add(b);
+    } else if (d.kind === "bales") {
+      for (let i = 0; i < 3; i++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.5), hay);
+        b.position.set(i * 0.4 - 0.4, 0.22 + (i === 1 ? 0.3 : 0), (rnd() - 0.5) * 0.3);
+        b.rotation.y = rnd() * 0.6;
+        b.castShadow = true;
+        g.add(b);
+      }
+    }
+    for (let i = 0; i < 5; i++) {
+      const w = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.6 + rnd() * 0.5, 5), weed);
+      w.position.set((rnd() - 0.5) * 1.6, 0.3, (rnd() - 0.5) * 1.6);
+      w.rotation.z = (rnd() - 0.5) * 0.5;
+      g.add(w);
+    }
+    wb.group.add(g);
+    wb.interact({ id: d.id, kind: "debris", x: d.x, z: d.z, y: g.position.y + 0.6, r: 1.9, label: "Clear the junk" });
+    out.set(d.id, g);
+  }
+  return out;
+}
+
+/** Overgrowth around the barn and fences while the farm is run-down */
+function buildWeeds(wb: WorldBuilder) {
+  const g = new THREE.Group();
+  const mat = wb.mat(0x6a7a3a, 0.9);
+  const geo = new THREE.ConeGeometry(0.14, 0.9, 5);
+  geo.translate(0, 0.45, 0);
+  const rnd = mulberry(5);
+  const spots: [number, number][] = [];
+  for (let i = 0; i < 90; i++) {
+    const side = Math.floor(rnd() * 4);
+    const t = rnd() * 2 - 1;
+    const bx = L.barn.x;
+    const bz = L.barn.z;
+    if (side === 0) spots.push([bx + t * 12, bz - 15.4]);
+    else if (side === 1) spots.push([bx - 12.4, bz + t * 15]);
+    else if (side === 2) spots.push([bx + 12.4, bz + t * 15]);
+    else spots.push([L.pasture.x0 + rnd() * (L.pasture.x1 - L.pasture.x0), L.pasture.z1 + 0.4]);
+  }
+  const inst = new THREE.InstancedMesh(geo, mat, spots.length);
+  const m = new THREE.Matrix4();
+  spots.forEach(([x, z], i) => {
+    const s = 0.6 + rnd() * 0.9;
+    m.compose(new THREE.Vector3(x, heightAt(x, z), z), new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.4, rnd() * 6, (rnd() - 0.5) * 0.4)), new THREE.Vector3(s, s, s));
+    inst.setMatrixAt(i, m);
+  });
+  inst.castShadow = true;
+  g.add(inst);
+  wb.group.add(g);
+  return g;
+}
+
+function buildTrailer(wb: WorldBuilder) {
+  const g = new THREE.Group();
+  const { x, z } = L.trailerSpot;
+  g.position.set(x, heightAt(x, z), z);
+  g.rotation.y = Math.PI / 2;
+  const body = wb.mat(0xe8e4dc, 0.5, { metalness: 0.2 });
+  const trim = wb.mat(0x2a6a9a, 0.5);
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.3, 2.0), body);
+  shell.position.y = 1.65;
+  shell.castShadow = true;
+  g.add(shell);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.18, 2.02), trim);
+  stripe.position.y = 1.2;
+  g.add(stripe);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 4.6, 16, 1, false, 0, Math.PI), body);
+  roof.rotation.z = Math.PI / 2;
+  roof.rotation.x = Math.PI / 2;
+  roof.scale.set(1, 1, 0.25);
+  roof.position.y = 2.8;
+  g.add(roof);
+  for (const sx of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.25, 18), wb.mat(0x1a1a1a, 0.9));
+    w.rotation.x = Math.PI / 2;
+    w.position.set(sx * 0.6, 0.38, 1.05);
+    g.add(w);
+    const w2 = w.clone();
+    w2.position.z = -1.05;
+    g.add(w2);
+  }
+  const hitch = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.1), wb.mat(0x3a3a3a, 0.5, { metalness: 0.6 }));
+  hitch.position.set(3.0, 0.6, 0);
+  g.add(hitch);
+  for (const zz of [-0.6, 0.6]) {
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.35), wb.mat(0x6a8aa8, 0.2));
+    win.position.set(1.2, 2.2, zz > 0 ? 1.01 : -1.01);
+    if (zz < 0) win.rotation.y = Math.PI;
+    g.add(win);
+  }
+  wb.group.add(g);
+  return g;
+}
+
+export function buildWorld(scene: THREE.Scene): World {
+  const wb = new WorldBuilder();
+  scene.add(wb.group);
+  const sky = buildSky(scene, wb);
+  buildTerrain(wb);
+  buildWater(wb);
+  const house = buildHouse(wb);
+  const barn = buildBarn(wb);
+  buildYard(wb);
+  const places = buildPlaces(wb);
+
+  // home arena + round pen
+  railArena(wb, L.arena.x, L.arena.z, 34, 26, "n");
+  {
+    const { x, z, r } = L.roundPen;
+    const n = 18;
+    for (let i = 0; i < n; i++) {
+      if (i === 13) continue; // gate gap toward the barn
+      const a0 = (i / n) * Math.PI * 2;
+      const a1 = ((i + 1) / n) * Math.PI * 2;
+      wb.fence(x + Math.cos(a0) * r, z + Math.sin(a0) * r, x + Math.cos(a1) * r, z + Math.sin(a1) * r, { spacing: 3 });
+    }
+    wb.surface("sand", 6, (px, pz) => Math.hypot(px - x, pz - z) < r);
+    const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96 });
+    wb.groundDisc(x, z, r, sand, 0.05);
+  }
+
+  const sg = L.showGrounds;
+  const courses: Courses = {
+    jumping: buildJumpCourse(wb, "Show Grounds", sg.jump.x, sg.jump.z, 0.85),
+    dressage: buildDressageCourse(wb, "Show Grounds", sg.dressage.x, sg.dressage.z),
+    barrel: buildBarrelCourse(wb, "Show Grounds", sg.barrel.x, sg.barrel.z),
+    racing: buildRaceTrack(wb, "Bob’s Racetrack", L.racetrack.x, L.racetrack.z, L.racetrack.rx, L.racetrack.rz),
+    highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.6),
+    riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.6),
+  };
+
+  // purchasable ranch upgrades (hidden until bought; colliders tagged)
+  const upgrades: Record<string, THREE.Group> = {};
+  {
+    const g = new THREE.Group();
+    wb.group.add(g);
+    const before = wb.group.children.length;
+    const cs = wb.colliders.length;
+    buildJumpFence(wb, L.arena.x - 7, L.arena.z, 0, 0.7, 1, [0xe85a8a, 0xffffff]);
+    buildJumpFence(wb, L.arena.x + 7, L.arena.z - 5, Math.PI, 0.85, 2, [0x5ab0d8, 0xffffff]);
+    buildJumpFence(wb, L.arena.x + 2, L.arena.z + 7, 0.4, 1.0, 3, [0xe8c040, 0xffffff]);
+    for (const c of wb.group.children.slice(before)) g.add(c);
+    for (const c of wb.colliders.slice(cs)) c.tag = "upgrade_jumps";
+    upgrades.upgrade_jumps = g;
+  }
+  {
+    const g = new THREE.Group();
+    const cs = wb.colliders.length;
+    const mat = wb.mat(0x3a7ac8, 0.4, { metalness: 0.3 });
+    for (const [dx, dz] of [[-6, 4], [6, 4], [0, -7]] as [number, number][]) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.95, 18), mat);
+      const x = L.roundPen.x + dx * 0.9;
+      const z = L.roundPen.z + dz * 0.9;
+      b.position.set(x, heightAt(x, z) + 0.48, z);
+      b.castShadow = true;
+      g.add(b);
+      wb.collider(x, 0.5, z, 0.42, 0.5, 0.42, 0, "upgrade_barrels");
+    }
+    void cs;
+    wb.group.add(g);
+    upgrades.upgrade_barrels = g;
+  }
+  {
+    const g = new THREE.Group();
+    for (const [x, z] of [[-6, 9], [6, 9], [-14, 0], [14, 0], [0, 17], [-30, -14]] as [number, number][]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3, 8), wb.mat(0x2a2a2a, 0.5, { metalness: 0.5 }));
+      post.position.set(x, heightAt(x, z) + 1.5, z);
+      g.add(post);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: 0xffc870, emissiveIntensity: 1.5 }));
+      lamp.position.set(x, heightAt(x, z) + 3.1, z);
+      g.add(lamp);
+      const light = new THREE.PointLight(0xffd8a0, 0, 16, 1.6);
+      light.position.copy(lamp.position);
+      light.name = "ranchLight";
+      g.add(light);
+    }
+    wb.group.add(g);
+    upgrades.upgrade_lights = g;
+  }
+  {
+    const g = new THREE.Group();
+    const x = L.pasture.x0 + 4;
+    const z = L.pasture.z0 + 4;
+    const y = heightAt(x, z);
+    const wood = wb.mat(0x8a6a48, 0.8);
+    for (const [dx, dz] of [[-2, -1.5], [2, -1.5], [-2, 1.5], [2, 1.5]] as [number, number][]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.6, 0.2), wood);
+      p.position.set(x + dx, y + 1.3, z + dz);
+      p.castShadow = true;
+      g.add(p);
+    }
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.15, 3.8), wb.mat(0x5a4a4a, 0.8));
+    roof.position.set(x, y + 2.7, z);
+    roof.rotation.x = 0.12;
+    roof.castShadow = true;
+    g.add(roof);
+    wb.group.add(g);
+    upgrades.upgrade_shelter = g;
+  }
+
+  const trailer = buildTrailer(wb);
+  const debris = buildDebris(wb);
+  const weeds = buildWeeds(wb);
+
+  // surfaces
+  const surfaces = [...wb.surfaces].sort((a, b) => b.priority - a.priority);
+  const surfaceAt = (x: number, z: number): Surface => {
+    if (isWater(x, z)) return "water";
+    for (const s of surfaces) if (s.test(x, z)) return s.surface;
+    return "grass";
+  };
+
+  // trees + rocks (kept off pads, roads, water and region interiors that have their own props)
+  const rnd = mulberry(1234);
+  const treeSpots: { x: number; z: number; pine: boolean; s: number }[] = [];
+  const blocked = (x: number, z: number, m: number) =>
+    BUILD_PADS.some((p) => inPad(x, z, p, m)) || isWater(x, z) || surfaceAt(x, z) !== "grass" || heightAt(x, z) < 0.1;
+  const forest = L.forest;
+  for (let i = 0; i < 1100 && treeSpots.length < 520; i++) {
+    let x: number;
+    let z: number;
+    let pine: boolean;
+    if (i < 420) {
+      const a = rnd() * Math.PI * 2;
+      const r = Math.sqrt(rnd()) * forest.r;
+      x = forest.x + Math.cos(a) * r;
+      z = forest.z + Math.sin(a) * r;
+      pine = rnd() < 0.8;
+    } else {
+      x = (rnd() * 2 - 1) * (WORLD_HALF - 8);
+      z = (rnd() * 2 - 1) * (WORLD_HALF - 8);
+      pine = rnd() < 0.35;
+      if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
+    }
+    if (blocked(x, z, 3)) continue;
+    if (REGIONS.some((r) => r.id !== "forest" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
+    treeSpots.push({ x, z, pine, s: 0.8 + rnd() * 0.7 });
+  }
+  buildTrees(wb, treeSpots);
+  const rocks: { x: number; z: number; s: number }[] = [];
+  for (let i = 0; i < 200 && rocks.length < 90; i++) {
+    const x = (rnd() * 2 - 1) * (WORLD_HALF - 6);
+    const z = (rnd() * 2 - 1) * (WORLD_HALF - 6);
+    if (blocked(x, z, 2)) continue;
+    rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
+  }
+  buildRocks(wb, rocks);
+  buildGrass(wb, (x, z) => surfaceAt(x, z) !== "grass");
+  const gates = buildGates(wb);
+
+  wb.updaters.push((t) => {
+    windUniform.value = t;
+  });
+
+  return {
+    group: wb.group,
+    sky,
+    colliders: wb.colliders,
+    interactables: wb.interactables,
+    updaters: wb.updaters,
+    surfaceAt,
+    house,
+    barn,
+    places,
+    courses,
+    gates,
+    upgrades,
+    debris,
+    weeds,
+    trailer,
+    setFarmName: (name: string) => {
+      barn.setFarmName(name);
+      places.setFarmName(name);
+    },
+  };
+}

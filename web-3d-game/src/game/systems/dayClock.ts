@@ -1,54 +1,51 @@
 /**
- * 24 real minutes = 24 game hours (1 real second ≈ 1 game minute).
- * Day index advances at midnight (hour wraps 0–23).
+ * 24 real minutes = 24 game hours (1 real second = 1 game minute).
+ * Day index advances at midnight.
  */
 export class DayClock {
-  /** Accumulated real seconds since day 0 start */
-  private realSeconds = 8 * 60; // start 8:00 AM game time
+  /** real seconds since midnight of the current day */
+  private realSeconds = 6 * 60;
   dayIndex = 1;
 
-  /** Advance by real dt seconds */
-  tick(dt: number) {
+  tick(dt: number): boolean {
     this.realSeconds += dt;
-    const dayLen = 24 * 60; // real seconds per game day
-    while (this.realSeconds >= dayLen) {
-      this.realSeconds -= dayLen;
+    let rolled = false;
+    while (this.realSeconds >= 24 * 60) {
+      this.realSeconds -= 24 * 60;
       this.dayIndex += 1;
+      rolled = true;
     }
+    return rolled;
   }
 
-  /** Game hour 0–23.999 */
   get hour(): number {
-    return (this.realSeconds / 60) % 24;
-  }
-
-  get hourFloor(): number {
-    return Math.floor(this.hour);
+    return this.realSeconds / 60;
   }
 
   get minute(): number {
     return Math.floor((this.hour % 1) * 60);
   }
 
+  /** Jump forward to the next morning at `hour` (sleeping) */
+  sleepUntil(hour: number) {
+    if (this.hour >= hour) this.dayIndex += 1;
+    this.realSeconds = hour * 60;
+  }
+
+  get weekday(): number {
+    return (this.dayIndex - 1) % 7;
+  }
+
+  weekdayName(): string {
+    return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][this.weekday]!;
+  }
+
   label(): string {
-    const h = this.hourFloor;
+    const h = Math.floor(this.hour);
     const m = this.minute.toString().padStart(2, "0");
     const ampm = h >= 12 ? "PM" : "AM";
     const h12 = ((h + 11) % 12) + 1;
-    return `Day ${this.dayIndex} · ${h12}:${m} ${ampm}`;
-  }
-
-  /** Soft sky tint factor: 0 night → 1 noon */
-  daylight(): number {
-    const h = this.hour;
-    if (h < 5 || h > 21) return 0.15;
-    if (h < 7) return 0.15 + ((h - 5) / 2) * 0.55;
-    if (h < 18) return 0.7 + Math.sin(((h - 7) / 11) * Math.PI) * 0.3;
-    return 0.7 - ((h - 18) / 3) * 0.55;
-  }
-
-  isMorningCareWindow(): boolean {
-    return this.hour >= 6 && this.hour < 10;
+    return `${this.weekdayName()} · Day ${this.dayIndex} · ${h12}:${m} ${ampm}`;
   }
 
   serialize() {

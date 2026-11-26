@@ -1,120 +1,208 @@
+import { cleanFarmName, defaultLook, type PlayerLook } from "./appearance.ts";
 import { DayClock } from "./dayClock.ts";
+import { newProfileId, readProfile, writeProfile } from "./profiles.ts";
 import {
-  createShopHorse,
+  STALL_COUNT,
+  createMarketHorse,
   createStarterHorse,
   createWildHorse,
   firstEmptyStall,
   tickNeeds,
 } from "./horses.ts";
-import { NPCS, STABLEHANDS } from "./npcs.ts";
-import { issueDailyQuests } from "./quests.ts";
-import { createFarmPlots, type FarmState } from "./farming.ts";
-import type {
-  HorseRecord,
-  InventoryItem,
-  QuestState,
-  Stablehand,
-  UnlockId,
-} from "./types.ts";
+import { STABLEHANDS } from "./npcs.ts";
+import { issueTrailTasks, questTarget } from "./quests.ts";
+import { BREED_TIERS, SEED_GROW_MIN, itemById } from "./shops.ts";
+import type { CounterKey, CropPlot, HorseRecord, InventoryItem, QuestState, ShowKind, Stablehand } from "./types.ts";
 
-const SAVE_KEY = "emerald_pasture_v1";
+export const MAX_LEVEL = 50;
+export const PLOT_COUNT = 8;
+
+export type PendingFoal = { foal: HorseRecord; due: number };
 
 export type PlayerState = {
+  profileId: string;
+  name: string;
+  /** player-chosen farm name (signs, story text, title screen) */
+  farmName: string;
+  look: PlayerLook;
+  /** opening (NYC → inheritance → move) seen */
+  introDone: boolean;
+  /** 1 = inherited run-down, 0 = restored */
+  weathered: number;
+  debrisCleared: string[];
+  playSeconds: number;
   coins: number;
   xp: number;
   level: number;
   inventory: InventoryItem[];
-  unlocks: UnlockId[];
+  /** regions granted by quests (level unlocks are computed) */
+  grants: string[];
   horses: HorseRecord[];
   activeHorseId: string;
-  mounted: boolean;
   outfitId: string;
+  ownedOutfits: string[];
   tackId: string;
-  hasTrailer: boolean;
+  ownedTack: string[];
+  upgrades: string[];
   stablehands: Stablehand[];
   quests: QuestState[];
-  farm: FarmState;
+  plots: CropPlot[];
   clock: DayClock;
-  lastNeedTickHour: number;
-  weeklyShowKindIndex: number;
-  playerBuffs: { sprintUntil: number; speedUntil: number };
+  counters: Record<string, number>;
+  /** game-minute timestamps when buffs end (absolute minutes since day 1) */
+  buffs: Record<string, number>;
+  stamina: number;
   explored: string[];
+  market: HorseRecord[];
+  marketDay: number;
+  harvestedToday: string[];
+  pendingFoals: PendingFoal[];
+  ribbons: { day: number; kind: ShowKind; venue: string; place: number; score: number }[];
+  showsEnteredToday: string[];
+  wildDay: number;
+  lastReport: string[];
 };
 
-export function xpForLevel(level: number): number {
-  return Math.floor(40 + level * level * 18);
+export function absMinutes(p: PlayerState) {
+  return (p.clock.dayIndex - 1) * 1440 + p.clock.hour * 60;
 }
 
-export function createNewPlayer(): PlayerState {
-  const horses = [createStarterHorse(), ...[0, 1, 2].map(createWildHorse)];
+export function buffActive(p: PlayerState, id: string) {
+  return (p.buffs[id] ?? 0) > absMinutes(p);
+}
+
+export function addBuff(p: PlayerState, id: string, minutes: number) {
+  p.buffs[id] = Math.max(p.buffs[id] ?? 0, absMinutes(p)) + minutes;
+}
+
+/** XP needed to go from `level` to `level+1` — steep so XP is the scarce currency */
+export function xpForLevel(level: number): number {
+  return Math.floor(60 + level * level * 24 + level * 40);
+}
+
+let rngState = Date.now() % 100000;
+export function rng() {
+  rngState = (rngState * 16807) % 2147483647;
+  return (rngState & 0xffffff) / 0x1000000;
+}
+
+export function emptyPlot(): CropPlot {
+  return { seedId: null, grown: 0, need: 0, watered: false, nutrients: false, big: false, raked: false };
+}
+
+export type NewGameOpts = { name: string; farmName: string; look: PlayerLook; horseName: string; coat: string; tack: string };
+
+export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
   const clock = new DayClock();
-  const quests = issueDailyQuests(clock.dayIndex, []);
-  return {
-    coins: 120,
+  clock.sleepUntil(8);
+  const tack = opts.tack ?? "english_brown";
+  const p: PlayerState = {
+    profileId: newProfileId(),
+    name: opts.name ?? "Ari",
+    farmName: cleanFarmName(opts.farmName),
+    look: opts.look ?? defaultLook("female"),
+    introDone: false,
+    weathered: 1,
+    debrisCleared: [],
+    playSeconds: 0,
+    coins: 150,
     xp: 0,
     level: 1,
     inventory: [
-      { id: "horse_treat", qty: 2 },
-      { id: "seed_clover", qty: 1 },
+      { id: "horse_treat", qty: 3 },
+      { id: "seed_clover", qty: 2 },
+      { id: "apple_snack", qty: 1 },
     ],
-    unlocks: ["home_ranch", "town_road"],
-    horses,
-    activeHorseId: "lychee",
-    mounted: true,
-    outfitId: "outfit_ranch",
-    tackId: "english_pad",
-    hasTrailer: false,
+    grants: [],
+    horses: [createStarterHorse(opts.horseName ?? "Clover", opts.coat ?? "morgan_bay")],
+    activeHorseId: "starter",
+    outfitId: "",
+    ownedOutfits: ["outfit_hoodie"],
+    tackId: tack,
+    ownedTack: ["english_brown", "english_black", "western_brown", "western_black"],
+    upgrades: [],
     stablehands: STABLEHANDS.map((s) => ({ ...s })),
-    quests,
-    farm: createFarmPlots(),
+    quests: [],
+    plots: Array.from({ length: PLOT_COUNT }, emptyPlot),
     clock,
-    lastNeedTickHour: clock.hour,
-    weeklyShowKindIndex: 0,
-    playerBuffs: { sprintUntil: 0, speedUntil: 0 },
-    explored: ["house", "barn_aisle"],
+    counters: {},
+    buffs: {},
+    stamina: 100,
+    explored: ["house"],
+    market: [],
+    marketDay: 0,
+    harvestedToday: [],
+    pendingFoals: [],
+    ribbons: [],
+    showsEnteredToday: [],
+    wildDay: 0,
+    lastReport: [],
+  };
+  p.quests = [storyQuest(), ...issueTrailTasks(clock.dayIndex, p.counters)];
+  refreshMarket(p);
+  refreshWild(p);
+  return p;
+}
+
+/** First quest on the inherited farm */
+export function storyQuest(): QuestState {
+  return {
+    id: "story_cleanup",
+    title: "Great-Grandma Nina's Farm",
+    blurb: "The farm is run-down. Clear the 6 piles of junk around the yard (E).",
+    kind: "npc",
+    giver: "mom",
+    objective: { type: "count", key: "clear", target: 6 },
+    base: 0,
+    progress: 0,
+    done: false,
+    rewardCoins: 120,
+    rewardXp: 40,
+    day: 1,
   };
 }
 
+export function refreshMarket(p: PlayerState) {
+  if (p.marketDay === p.clock.dayIndex) return;
+  p.marketDay = p.clock.dayIndex;
+  p.market = [createMarketHorse(1, rng), createMarketHorse(2, rng), createMarketHorse(3, rng), createMarketHorse(4, rng)];
+}
+
+/** A fresh wild herd appears every 3 days (tamed ones are kept) */
+export function refreshWild(p: PlayerState) {
+  if (p.wildDay !== 0 && p.clock.dayIndex - p.wildDay < 3) return;
+  p.wildDay = p.clock.dayIndex;
+  p.horses = p.horses.filter((h) => !h.wild);
+  for (let i = 0; i < 4; i++) p.horses.push(createWildHorse(i, rng));
+}
+
 export function activeHorse(p: PlayerState): HorseRecord {
-  return p.horses.find((h) => h.id === p.activeHorseId) ?? p.horses[0]!;
+  return p.horses.find((h) => h.id === p.activeHorseId && h.owned) ?? p.horses.find((h) => h.owned)!;
 }
 
 export function ownedHorses(p: PlayerState): HorseRecord[] {
   return p.horses.filter((h) => h.owned);
 }
 
-export function addCoins(p: PlayerState, n: number) {
-  p.coins = Math.max(0, p.coins + n);
+export function wildHorses(p: PlayerState): HorseRecord[] {
+  return p.horses.filter((h) => h.wild);
 }
 
-export function addXp(p: PlayerState, n: number): string | null {
-  p.xp += n;
-  let leveled: string | null = null;
-  while (p.level < 50 && p.xp >= xpForLevel(p.level)) {
+export function addCoins(p: PlayerState, n: number) {
+  p.coins = Math.max(0, Math.round(p.coins + n));
+}
+
+export function addXp(p: PlayerState, n: number): string[] {
+  const msgs: string[] = [];
+  if (p.level >= MAX_LEVEL) return msgs;
+  p.xp += Math.round(n);
+  while (p.level < MAX_LEVEL && p.xp >= xpForLevel(p.level)) {
     p.xp -= xpForLevel(p.level);
     p.level += 1;
-    leveled = `Level ${p.level}!`;
-    if (p.level === 3) unlock(p, "town_center");
-    if (p.level === 5) unlock(p, "beach");
-    if (p.level === 6) unlock(p, "forest");
-    if (p.level === 8) unlock(p, "jump_arena");
-    if (p.level === 9) unlock(p, "dressage_arena");
-    if (p.level === 10) unlock(p, "barrel_arena");
-    if (p.level === 12) unlock(p, "racetrack");
-    if (p.level === 14) unlock(p, "caves");
-    if (p.level === 16) unlock(p, "mines");
-    if (p.level === 18) unlock(p, "north_farms");
-    if (p.level === 20 && p.hasTrailer) unlock(p, "far_shows");
+    msgs.push(`Level ${p.level}!`);
   }
-  return leveled;
-}
-
-export function unlock(p: PlayerState, id: UnlockId) {
-  if (!p.unlocks.includes(id)) p.unlocks.push(id);
-}
-
-export function hasUnlock(p: PlayerState, id: UnlockId): boolean {
-  return p.unlocks.includes(id);
+  if (p.level >= MAX_LEVEL) p.xp = 0;
+  return msgs;
 }
 
 export function invQty(p: PlayerState, id: string): number {
@@ -135,184 +223,279 @@ export function takeItem(p: PlayerState, id: string, qty = 1): boolean {
   return true;
 }
 
-export function tickPlayerWorld(p: PlayerState, realDt: number) {
-  const beforeDay = p.clock.dayIndex;
-  p.clock.tick(realDt);
-  // Approximate: realDt seconds → game minutes = realDt, so hours = realDt/60
-  const gameHours = realDt / 60;
-  if (gameHours > 0) {
-    for (const h of p.horses) {
-      if (h.owned) tickNeeds(h, gameHours, h.inPasture);
+export function hasTool(p: PlayerState, id: string) {
+  return invQty(p, id) > 0;
+}
+
+/** Bump a counter and advance any matching quests; returns completion messages */
+export function bump(p: PlayerState, key: CounterKey, amount = 1): string[] {
+  p.counters[key] = (p.counters[key] ?? 0) + amount;
+  return checkQuests(p);
+}
+
+export function checkQuests(p: PlayerState): string[] {
+  const msgs: string[] = [];
+  for (const q of p.quests) {
+    if (q.done) continue;
+    const o = q.objective;
+    if (o.type === "count") {
+      q.progress = Math.min(o.target, (p.counters[o.key] ?? 0) - q.base);
+      if (q.progress >= o.target) msgs.push(...completeQuest(p, q));
+    } else if (o.type === "deliver") {
+      q.progress = Math.min(o.qty, invQty(p, o.item));
     }
-    p.lastNeedTickHour = p.clock.hour;
   }
-  if (p.clock.dayIndex !== beforeDay) {
-    p.quests = issueDailyQuests(p.clock.dayIndex, p.quests);
-    p.weeklyShowKindIndex =
-      (p.weeklyShowKindIndex + (p.clock.dayIndex % 7 === 1 ? 1 : 0)) % 4;
+  return msgs;
+}
+
+export function recordShowScore(p: PlayerState, kind: ShowKind, score: number): string[] {
+  const msgs: string[] = [];
+  for (const q of p.quests) {
+    if (q.done || q.objective.type !== "show" || q.objective.kind !== kind) continue;
+    q.progress = Math.max(q.progress, score);
+    if (score >= q.objective.minScore) msgs.push(...completeQuest(p, q));
+  }
+  return msgs;
+}
+
+/** Try to hand in a delivery quest at its giver */
+export function tryDeliver(p: PlayerState, npcId: string): string[] | null {
+  const q = p.quests.find((x) => !x.done && x.giver === npcId && x.objective.type === "deliver");
+  if (!q || q.objective.type !== "deliver") return null;
+  if (invQty(p, q.objective.item) < q.objective.qty) return null;
+  takeItem(p, q.objective.item, q.objective.qty);
+  return completeQuest(p, q);
+}
+
+export function completeQuest(p: PlayerState, q: QuestState): string[] {
+  q.done = true;
+  q.progress = questTarget(q);
+  addCoins(p, q.rewardCoins);
+  const msgs = [`Quest complete: ${q.title}  +${q.rewardCoins} coins  +${q.rewardXp} XP`];
+  msgs.push(...addXp(p, q.rewardXp));
+  if (q.grants && !p.grants.includes(q.grants)) {
+    p.grants.push(q.grants);
+    msgs.push(`New area unlocked by quest!`);
+  }
+  return msgs;
+}
+
+export type DayReport = string[];
+
+/** Runs at each new day (midnight rollover or after sleeping) */
+export function newDay(p: PlayerState): DayReport {
+  const report: string[] = [];
+  const day = p.clock.dayIndex;
+  p.quests = [...p.quests.filter((q) => !q.done && q.kind !== "trail" && (q.id.startsWith("story") || q.day >= day - 1)), ...issueTrailTasks(day, p.counters)];
+  p.harvestedToday = [];
+  p.showsEnteredToday = [];
+  refreshMarket(p);
+  refreshWild(p);
+  for (const h of p.horses) {
+    h.hayToday = false;
+    h.fancy = Math.max(0, h.fancy - 25);
+    if (p.upgrades.includes("upgrade_comfort") && h.owned) {
+      h.needs.happiness = Math.min(100, h.needs.happiness + 10);
+      h.needs.energy = Math.min(100, h.needs.energy + 15);
+    }
+  }
+  // foals
+  const due = p.pendingFoals.filter((f) => f.due <= day);
+  for (const f of due) {
+    const stall = firstEmptyStall(p.horses);
+    if (stall === null) {
+      report.push(`${f.foal.name} is waiting at Juan's — free a stall!`);
+      continue;
+    }
+    f.foal.stallIndex = stall;
+    p.horses.push(f.foal);
+    report.push(`A foal was born! ${f.foal.name} is in stall ${stall + 1}.`);
+  }
+  p.pendingFoals = p.pendingFoals.filter((f) => !due.includes(f) || !p.horses.includes(f.foal));
+  // stablehands work the morning shift
+  const hired = p.stablehands.filter((s) => s.hired);
+  for (const s of hired) {
+    if (p.coins >= s.wage) addCoins(p, -s.wage);
+    else {
+      report.push(`${s.name} wasn't paid and skipped work.`);
+      continue;
+    }
+    const diligence = s.workEthic / 100;
+    const care = s.horseCare / 100;
+    const owned = ownedHorses(p);
+    const capacity = Math.max(1, Math.round(1 + (s.speed / 100) * 4));
+    let fed = 0;
+    for (const h of owned.slice(0, capacity)) {
+      if (rng() < diligence) {
+        h.needs.hunger = Math.min(100, h.needs.hunger + 25 + care * 20);
+        h.needs.thirst = Math.min(100, h.needs.thirst + 30 + care * 20);
+        fed++;
+      }
+      if (rng() < care) h.needs.cleanliness = Math.min(100, h.needs.cleanliness + 15);
+      h.needs.happiness = Math.min(100, h.needs.happiness + (s.calmness / 100) * 6);
+      h.stats.specialty[s.showFocus] = Math.min(99, h.stats.specialty[s.showFocus] + 0.4 + diligence * 0.6);
+      if (s.showFocus === "jumping") h.stats.jumping = Math.min(99, h.stats.jumping + 0.2 * diligence);
+      if (s.showFocus === "racing") h.stats.speed = Math.min(99, h.stats.speed + 0.2 * diligence);
+      if (s.showFocus === "dressage") h.stats.obedience = Math.min(99, h.stats.obedience + 0.2 * diligence);
+      if (s.showFocus === "barrel") h.stats.turn = Math.min(99, h.stats.turn + 0.2 * diligence);
+    }
+    report.push(`${s.name} cared for ${fed}/${Math.min(capacity, owned.length)} horses and trained ${s.showFocus === "barrel" ? "barrels" : s.showFocus}.`);
+  }
+  // crops keep growing overnight (handled by tickWorld minutes)
+  p.lastReport = report;
+  return report;
+}
+
+/** Advance needs/crops for real dt seconds (1 s = 1 game minute) */
+export function tickWorld(p: PlayerState, realDt: number): { rolled: boolean } {
+  const rolled = p.clock.tick(realDt);
+  const gameHours = realDt / 60;
+  const autoWater = p.upgrades.includes("upgrade_waterer");
+  for (const h of p.horses) {
+    if (!h.owned) continue;
+    tickNeeds(h, gameHours, autoWater && h.stallIndex !== null && !h.inPasture);
+    if (h.inPasture && p.upgrades.includes("upgrade_shelter")) h.needs.happiness = Math.min(100, h.needs.happiness + gameHours * 1.5);
+  }
+  growPlots(p, realDt);
+  return { rolled };
+}
+
+export function growPlots(p: PlayerState, minutes: number) {
+  for (const pl of p.plots) {
+    if (!pl.seedId || pl.grown >= pl.need) continue;
+    const rate = 1 * (pl.watered ? 1.5 : 1) * (pl.nutrients ? 1.3 : 1);
+    pl.grown = Math.min(pl.need, pl.grown + minutes * rate);
   }
 }
 
-export function tryBuyHorse(p: PlayerState, tier: number): string {
-  const stall = firstEmptyStall(p.horses);
-  if (stall === null) return "No empty stall — sell or pasture a horse first.";
-  const h = createShopHorse(tier);
-  h.owned = true;
-  h.stallIndex = stall;
-  h.wild = false;
-  p.horses.push(h);
-  return `Welcome ${h.name} to stall ${stall + 1}!`;
+export function plantSeed(p: PlayerState, idx: number, seedId: string): string {
+  const pl = p.plots[idx];
+  if (!pl) return "No plot here.";
+  if (pl.seedId) return "Something is already growing here.";
+  if (!takeItem(p, seedId)) return "You don't have that seed.";
+  pl.seedId = seedId;
+  pl.grown = 0;
+  pl.need = SEED_GROW_MIN[seedId] ?? 180;
+  pl.watered = false;
+  pl.nutrients = false;
+  pl.big = false;
+  return `Planted ${itemById(seedId)?.name ?? "seeds"}.`;
 }
 
-export function tryTame(p: PlayerState, horseId: string): string {
-  const h = p.horses.find((x) => x.id === horseId);
-  if (!h || !h.wild) return "Nothing to tame here.";
-  if (h.bonded < 40) return "Bond more — brush/feed while leading nearby.";
-  const stall = firstEmptyStall(p.horses);
-  if (stall === null) return "Need an empty stall to settle a newly tamed horse.";
-  h.owned = true;
-  h.wild = false;
-  h.stallIndex = stall;
-  h.inPasture = false;
-  addXp(p, 35);
-  addCoins(p, 15);
-  return `Tamed ${h.name}! Settled in stall ${stall + 1}.`;
+export function harvestPlot(p: PlayerState, idx: number): string {
+  const pl = p.plots[idx]!;
+  if (!pl.seedId || pl.grown < pl.need) return "Not ready yet.";
+  const crop = pl.seedId.replace("seed_", "crop_");
+  const qty = 1 + (pl.raked ? 1 : 0) + (pl.big ? 2 : 0);
+  addItem(p, crop, qty);
+  const name = itemById(crop)?.name ?? crop;
+  p.plots[idx] = emptyPlot();
+  return `Harvested ${qty}× ${name}!`;
 }
 
-export function tryBreed(p: PlayerState, quality: "basic" | "quality" | "elite"): string {
-  const owned = ownedHorses(p);
-  if (owned.length < 2) return "Need at least two owned horses to breed.";
-  const stall = firstEmptyStall(p.horses);
-  if (stall === null) return "Need an empty stall for the foal.";
-  const xpCost = quality === "basic" ? 20 : quality === "quality" ? 55 : 110;
-  if (p.xp < xpCost && p.level < 5) {
-    // allow if high level with low xp bank — still require some xp
-  }
-  if (p.xp < xpCost) return `Need ${xpCost} XP for this breeding.`;
-  p.xp -= xpCost;
-  const a = owned[0]!;
-  const b = owned[1]!;
-  const mult = quality === "basic" ? 0.55 : quality === "quality" ? 0.72 : 0.9;
+export function plotStage(pl: CropPlot): 0 | 1 | 2 | 3 {
+  if (!pl.seedId) return 0;
+  const t = pl.grown / pl.need;
+  if (t >= 1) return 3;
+  if (t >= 0.45) return 2;
+  return 1;
+}
+
+export function tryBreed(p: PlayerState, tierId: string, mareId: string, stallionId: string): string {
+  const tier = BREED_TIERS.find((t) => t.id === tierId);
+  if (!tier) return "Unknown breeding.";
+  const a = p.horses.find((h) => h.id === mareId && h.owned);
+  const b = p.horses.find((h) => h.id === stallionId && h.owned);
+  if (!a || !b || a === b) return "Choose a mare and a stallion you own.";
+  if (a.sex !== "mare" || b.sex !== "stallion") return "Breeding needs one mare and one stallion.";
+  if (p.level < tier.level) return `Reach level ${tier.level} for ${tier.name}.`;
+  if (p.coins < tier.coins) return `Need ${tier.coins} coins.`;
+  if (p.xp < tier.xp) return `Need ${tier.xp} XP banked (you have ${p.xp}).`;
+  for (const [res, q] of Object.entries(tier.resources)) if (invQty(p, res) < q) return `Need ${q}× ${itemById(res)?.name ?? res}.`;
+  const occupied = ownedHorses(p).filter((h) => h.stallIndex !== null).length + p.pendingFoals.length;
+  if (occupied >= STALL_COUNT) return "All 5 stalls are full — make room for the foal first.";
+  addCoins(p, -tier.coins);
+  p.xp -= tier.xp;
+  for (const [res, q] of Object.entries(tier.resources)) takeItem(p, res, q);
+  const mix = (x: number, y: number) => Math.round(Math.min(99, (x + y) / 2 + (rng() - 0.4) * 10 + tier.statBonus));
   const foal: HorseRecord = {
     id: `foal_${Date.now()}`,
-    name: `${a.name.slice(0, 3)}${b.name.slice(0, 3)}`,
-    coat: a.coat,
-    breed: a.breed,
+    name: `${a.name.slice(0, 3)}${b.name.slice(-3).toLowerCase()}`,
+    coat: rng() < 0.5 ? a.coat : b.coat,
+    breed: rng() < 0.5 ? a.breed : b.breed,
+    sex: rng() < 0.5 ? "mare" : "stallion",
     stats: {
-      jumping: Math.min(99, Math.round((a.stats.jumping + b.stats.jumping) * 0.5 * mult + 15)),
-      speed: Math.min(99, Math.round((a.stats.speed + b.stats.speed) * 0.5 * mult + 15)),
-      turn: Math.min(99, Math.round((a.stats.turn + b.stats.turn) * 0.5 * mult + 15)),
-      obedience: Math.min(99, Math.round((a.stats.obedience + b.stats.obedience) * 0.5 * mult + 12)),
-      calmness: Math.min(99, Math.round((a.stats.calmness + b.stats.calmness) * 0.5 * mult + 12)),
+      jumping: mix(a.stats.jumping, b.stats.jumping),
+      speed: mix(a.stats.speed, b.stats.speed),
+      turn: mix(a.stats.turn, b.stats.turn),
+      obedience: mix(a.stats.obedience, b.stats.obedience),
+      calmness: mix(a.stats.calmness, b.stats.calmness),
       specialty: {
-        jumping: Math.round((a.stats.specialty.jumping + b.stats.specialty.jumping) / 2),
-        dressage: Math.round((a.stats.specialty.dressage + b.stats.specialty.dressage) / 2),
-        barrel: Math.round((a.stats.specialty.barrel + b.stats.specialty.barrel) / 2),
-        racing: Math.round((a.stats.specialty.racing + b.stats.specialty.racing) / 2),
+        jumping: mix(a.stats.specialty.jumping, b.stats.specialty.jumping),
+        dressage: mix(a.stats.specialty.dressage, b.stats.specialty.dressage),
+        barrel: mix(a.stats.specialty.barrel, b.stats.specialty.barrel),
+        racing: mix(a.stats.specialty.racing, b.stats.specialty.racing),
       },
     },
-    needs: { hunger: 70, thirst: 70, cleanliness: 80, energy: 90, happiness: 75 },
-    stallIndex: stall,
+    needs: { hunger: 80, thirst: 80, cleanliness: 90, energy: 90, happiness: 85 },
+    stallIndex: null,
     owned: true,
     wild: false,
     inPasture: false,
-    bonded: 20,
+    bonded: 40,
+    mane: "natural",
+    tail: "natural",
+    fancy: 20,
+    hayToday: false,
+    tier: Math.max(a.tier, b.tier) + (tier.id === "elite" ? 1 : 0),
   };
-  p.horses.push(foal);
-  addXp(p, quality === "elite" ? 60 : quality === "quality" ? 35 : 18);
-  return `Foal ${foal.name} arrived in stall ${stall + 1}!`;
+  p.pendingFoals.push({ foal, due: p.clock.dayIndex + 1 });
+  const xpMsg = addXp(p, tier.id === "elite" ? 80 : tier.id === "quality" ? 40 : 15);
+  return `${tier.name} booked! ${foal.name} will be born tomorrow morning.${xpMsg.length ? " " + xpMsg.join(" ") : ""}`;
 }
 
-export function markExplored(p: PlayerState, placeId: string) {
-  if (!p.explored.includes(placeId)) p.explored.push(placeId);
+export function markExplored(p: PlayerState, id: string): boolean {
+  if (p.explored.includes(id)) return false;
+  p.explored.push(id);
+  return true;
 }
 
-export function savePlayer(p: PlayerState) {
-  const data = {
-    coins: p.coins,
-    xp: p.xp,
-    level: p.level,
-    inventory: p.inventory,
-    unlocks: p.unlocks,
-    horses: p.horses,
-    activeHorseId: p.activeHorseId,
-    mounted: p.mounted,
-    outfitId: p.outfitId,
-    tackId: p.tackId,
-    hasTrailer: p.hasTrailer,
-    stablehands: p.stablehands,
-    quests: p.quests,
-    farm: p.farm,
-    clock: p.clock.serialize(),
-    lastNeedTickHour: p.lastNeedTickHour,
-    weeklyShowKindIndex: p.weeklyShowKindIndex,
-    explored: p.explored,
-  };
+export function serialize(p: PlayerState) {
+  const { clock, ...rest } = p;
+  return { v: 4, ...rest, clock: clock.serialize() };
+}
+
+export function hydrate(data: Record<string, unknown>): PlayerState {
+  const p = createNewPlayer();
+  const { clock, ...rest } = data as { clock?: { realSeconds: number; dayIndex: number } } & Record<string, unknown>;
+  Object.assign(p, rest);
+  if (clock) p.clock.load(clock);
+  for (const s of STABLEHANDS) if (!p.stablehands.find((x) => x.id === s.id)) p.stablehands.push({ ...s });
+  while (p.plots.length < PLOT_COUNT) p.plots.push(emptyPlot());
+  if (!p.look) p.look = defaultLook("female");
+  p.farmName = cleanFarmName(p.farmName);
+  if (!p.horses.some((h) => h.owned)) p.horses.unshift(createStarterHorse());
+  for (const h of p.horses) if (h.coat === "lychee") h.coat = "cream";
+  return p;
+}
+
+/** Autosave into the active profile. Returns false when storage is unavailable. */
+export function savePlayer(p: PlayerState): boolean {
+  const horse = p.horses.find((h) => h.id === p.activeHorseId) ?? p.horses[0];
+  return writeProfile(
+    { id: p.profileId, name: p.name, horseName: horse?.name ?? "", farmName: p.farmName, level: p.level, day: p.clock.dayIndex, playSeconds: Math.round(p.playSeconds) },
+    serialize(p),
+  );
+}
+
+export function loadPlayer(profileId: string): PlayerState | null {
+  const data = readProfile(profileId);
+  if (!data || typeof data !== "object") return null;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-  } catch {
-    /* ignore */
-  }
-}
-
-export function loadPlayer(): PlayerState {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return createNewPlayer();
-    const data = JSON.parse(raw) as ReturnType<typeof serializeSnapshot>;
-    const p = createNewPlayer();
-    Object.assign(p, {
-      coins: data.coins,
-      xp: data.xp,
-      level: data.level,
-      inventory: data.inventory,
-      unlocks: data.unlocks,
-      horses: data.horses,
-      activeHorseId: data.activeHorseId,
-      mounted: data.mounted ?? true,
-      outfitId: data.outfitId,
-      tackId: data.tackId,
-      hasTrailer: data.hasTrailer,
-      stablehands: data.stablehands,
-      quests: data.quests,
-      farm: data.farm,
-      lastNeedTickHour: data.lastNeedTickHour,
-      weeklyShowKindIndex: data.weeklyShowKindIndex,
-      explored: data.explored ?? [],
-    });
-    p.clock.load(data.clock);
-    // refresh npc defs for hire flags
-    for (const s of STABLEHANDS) {
-      const existing = p.stablehands.find((x) => x.id === s.id);
-      if (!existing) p.stablehands.push({ ...s });
-    }
-    void NPCS;
+    const p = hydrate(data as Record<string, unknown>);
+    p.profileId = profileId;
     return p;
   } catch {
-    return createNewPlayer();
+    return null;
   }
 }
-
-function serializeSnapshot(p: PlayerState) {
-  return {
-    coins: p.coins,
-    xp: p.xp,
-    level: p.level,
-    inventory: p.inventory,
-    unlocks: p.unlocks,
-    horses: p.horses,
-    activeHorseId: p.activeHorseId,
-    mounted: p.mounted,
-    outfitId: p.outfitId,
-    tackId: p.tackId,
-    hasTrailer: p.hasTrailer,
-    stablehands: p.stablehands,
-    quests: p.quests,
-    farm: p.farm,
-    clock: p.clock.serialize(),
-    lastNeedTickHour: p.lastNeedTickHour,
-    weeklyShowKindIndex: p.weeklyShowKindIndex,
-    explored: p.explored,
-  };
-}
-

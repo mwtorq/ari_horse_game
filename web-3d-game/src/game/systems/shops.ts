@@ -1,295 +1,104 @@
 import type { ShopId, ShopItem } from "./types.ts";
 
 export const SHOP_ITEMS: ShopItem[] = [
-  // Treats — Mary
-  {
-    id: "apple_snack",
-    name: "Apple Snack",
-    price: 8,
-    shop: "treats",
-    kind: "consumable",
-    desc: "Human snack — short sprint burst on foot.",
-    effect: "player_sprint",
-  },
-  {
-    id: "chips",
-    name: "Trail Chips",
-    price: 10,
-    shop: "treats",
-    kind: "consumable",
-    desc: "Crunchy boost — walk faster for a while.",
-    effect: "player_speed",
-  },
-  {
-    id: "horse_treat",
-    name: "Horse Treat",
-    price: 12,
-    shop: "treats",
-    kind: "consumable",
-    desc: "Sweet bite — raises happiness.",
-    effect: "feed_treat",
-  },
-  {
-    id: "boost_grain",
-    name: "Power Grain",
-    price: 28,
-    shop: "treats",
-    kind: "boost",
-    desc: "Special grain — hunger + energy + slight speed.",
-    effect: "feed_special",
-  },
-  {
-    id: "boost_water",
-    name: "Spring Water",
-    price: 18,
-    shop: "treats",
-    kind: "boost",
-    desc: "Mineral water — thirst + calmness.",
-    effect: "water_special",
-  },
-  // Tack — Gary
-  {
-    id: "english_pad",
-    name: "English Pad",
-    price: 45,
-    shop: "tack",
-    kind: "tack",
-    desc: "Soft schooling pad.",
-  },
-  {
-    id: "western_pad",
-    name: "Western Pad",
-    price: 55,
-    shop: "tack",
-    kind: "tack",
-    desc: "Trail-ready western pad.",
-  },
-  {
-    id: "show_bridle",
-    name: "Show Bridle",
-    price: 70,
-    shop: "tack",
-    kind: "tack",
-    desc: "Polished bridle for arena days.",
-  },
-  // Clothes — Ray
-  {
-    id: "outfit_teal",
-    name: "Teal Trail Set",
-    price: 60,
-    shop: "clothes",
-    kind: "outfit",
-    desc: "Closet-inspired teal riding set.",
-  },
-  {
-    id: "outfit_show",
-    name: "Show Jacket",
-    price: 85,
-    shop: "clothes",
-    kind: "outfit",
-    desc: "Smart jacket for dressage & jump.",
-  },
-  {
-    id: "outfit_ranch",
-    name: "Ranch Denim",
-    price: 40,
-    shop: "clothes",
-    kind: "outfit",
-    desc: "Everyday ranch clothes.",
-  },
-  // Equipment — Mark
-  {
-    id: "practice_jump",
-    name: "Practice Jump",
-    price: 90,
-    shop: "equipment",
-    kind: "equipment",
-    desc: "Add a schooling jump to your ranch.",
-  },
-  {
-    id: "barrel_set",
-    name: "Barrel Set",
-    price: 80,
-    shop: "equipment",
-    kind: "equipment",
-    desc: "Three barrels for home cloverleaf practice.",
-  },
-  {
-    id: "horse_trailer",
-    name: "Horse Trailer",
-    price: 450,
-    shop: "equipment",
-    kind: "equipment",
-    desc: "Haul to far shows — unlocks distant arenas.",
-    effect: "unlock_trailer",
-  },
-  {
-    id: "hire_danny",
-    name: "Hire Danny",
-    price: 120,
-    shop: "equipment",
-    kind: "equipment",
-    desc: "Stablehand — jumping specialist.",
-    effect: "hire_danny",
-  },
-  {
-    id: "hire_joe",
-    name: "Hire Joe",
-    price: 110,
-    shop: "equipment",
-    kind: "equipment",
-    desc: "Stablehand — racing specialist.",
-    effect: "hire_joe",
-  },
-  {
-    id: "hire_addie",
-    name: "Hire Addie",
-    price: 130,
-    shop: "equipment",
-    kind: "equipment",
-    desc: "Stablehand — dressage specialist.",
-    effect: "hire_addie",
-  },
-  {
-    id: "hire_caroline",
-    name: "Hire Caroline",
-    price: 125,
-    shop: "equipment",
-    kind: "equipment",
-    desc: "Stablehand — barrel specialist.",
-    effect: "hire_caroline",
-  },
-  // Plants — Frank
-  {
-    id: "seed_clover",
-    name: "Clover Seed",
-    price: 15,
-    shop: "plants",
-    kind: "seed",
-    desc: "Grows into clover — sell back to Frank.",
-  },
-  {
-    id: "seed_wheat",
-    name: "Wheat Seed",
-    price: 18,
-    shop: "plants",
-    kind: "seed",
-    desc: "Steady crop for the gardener.",
-  },
-  {
-    id: "seed_rose",
-    name: "Rose Seed",
-    price: 25,
-    shop: "plants",
-    kind: "seed",
-    desc: "Fancy bloom — higher sell price.",
-  },
-  {
-    id: "watering_can",
-    name: "Watering Can",
-    price: 30,
-    shop: "plants",
-    kind: "tool",
-    desc: "Speeds plot growth a little when used.",
-  },
-  {
-    id: "rake",
-    name: "Rake",
-    price: 28,
-    shop: "plants",
-    kind: "tool",
-    desc: "Tidies plots — slight growth boost.",
-  },
-  {
-    id: "nutrients",
-    name: "Nutrients",
-    price: 22,
-    shop: "plants",
-    kind: "boost",
-    desc: "Feed a planted plot.",
-  },
-  {
-    id: "fast_grow",
-    name: "Fast Grow Elixir",
-    price: 55,
-    shop: "plants",
-    kind: "boost",
-    desc: "Halves remaining grow time on one plot.",
-  },
-  {
-    id: "big_plant",
-    name: "Bigger Plant Elixir",
-    price: 60,
-    shop: "plants",
-    kind: "boost",
-    desc: "Harvest sells for more.",
-  },
-  // Horses — Rosa
-  {
-    id: "buy_horse_t1",
-    name: "Schooling Horse",
-    price: 200,
-    shop: "horses",
-    kind: "horse",
-    desc: "Solid starter from Rosa’s market.",
-    effect: "buy_horse_1",
-  },
-  {
-    id: "buy_horse_t2",
-    name: "Show Prospect",
-    price: 380,
-    shop: "horses",
-    kind: "horse",
-    desc: "Stronger stats — needs an empty stall.",
-    effect: "buy_horse_2",
-  },
-  {
-    id: "buy_horse_t3",
-    name: "Elite Prospect",
-    price: 620,
-    shop: "horses",
-    kind: "horse",
-    desc: "Top of Rosa’s list — expensive.",
-    effect: "buy_horse_3",
-  },
-  // Breeder — Juan
-  {
-    id: "breed_basic",
-    name: "Basic Breeding",
-    price: 150,
-    shop: "breeder",
-    kind: "boost",
-    desc: "Breed two owned horses — modest foal.",
-    effect: "breed_basic",
-  },
-  {
-    id: "breed_quality",
-    name: "Quality Breeding",
-    price: 320,
-    shop: "breeder",
-    kind: "boost",
-    desc: "Costs more XP & coins — stronger foal.",
-    effect: "breed_quality",
-  },
-  {
-    id: "breed_elite",
-    name: "Elite Breeding",
-    price: 550,
-    shop: "breeder",
-    kind: "boost",
-    desc: "Rare lines — high XP cost, best foals.",
-    effect: "breed_elite",
-  },
+  // ---------- Mary — treats, human snacks & elixirs, boosted food/water ----------
+  { id: "horse_treat", name: "Horse Treat", price: 6, shop: "treat", kind: "horse_food", desc: "Sweet bite. Happiness +, builds trust with wild horses.", effect: "treat" },
+  { id: "carrot", name: "Carrots", price: 4, shop: "treat", kind: "horse_food", desc: "Crunchy favorite. Small hunger + happiness.", effect: "carrot" },
+  { id: "sugar", name: "Sugar Cubes", price: 3, shop: "treat", kind: "horse_food", desc: "Tiny reward. Big smiles, little food.", effect: "sugar" },
+  { id: "power_grain", name: "Power Grain", price: 24, shop: "treat", kind: "horse_food", desc: "Boosted feed: hunger +45, energy +15.", effect: "power_grain" },
+  { id: "energy_mash", name: "Energy Mash", price: 30, shop: "treat", kind: "horse_food", desc: "Warm mash: energy +35 before a show.", effect: "energy_mash", level: 3 },
+  { id: "spring_water", name: "Spring Water", price: 14, shop: "treat", kind: "horse_food", desc: "Boosted water: thirst +60 and a calmer horse.", effect: "spring_water" },
+  { id: "calm_tea", name: "Calm Tea (horse)", price: 26, shop: "treat", kind: "boost", desc: "Calmness +10 for the next show today.", effect: "calm_tea", level: 4 },
+  { id: "apple_snack", name: "Apple (for you)", price: 5, shop: "treat", kind: "consumable", desc: "Restores your stamina and lets you jog faster for 60 s.", effect: "player_sprint" },
+  { id: "chips", name: "Trail Chips (for you)", price: 7, shop: "treat", kind: "consumable", desc: "Walk 30% faster for 90 s.", effect: "player_speed" },
+  { id: "lemonade", name: "Pink Lemonade (for you)", price: 9, shop: "treat", kind: "consumable", desc: "Full stamina refill.", effect: "player_stamina" },
+  { id: "gallop_elixir", name: "Gallop Elixir", price: 40, shop: "treat", kind: "boost", desc: "Horse runs 15% faster for 2 game hours.", effect: "horse_speed", level: 5 },
+  { id: "jump_elixir", name: "Spring-Step Elixir", price: 40, shop: "treat", kind: "boost", desc: "Higher jumps for 2 game hours.", effect: "horse_jump", level: 6 },
+
+  // ---------- Gary — tack ----------
+  { id: "english_brown", name: "English — brown", price: 0, shop: null, kind: "tack", desc: "Brown English saddle, navy quilted pad, bridle + martingale.", color: 0x1e2a4a },
+  { id: "english_black", name: "English — black", price: 0, shop: null, kind: "tack", desc: "Black English saddle, navy quilted pad, bridle + martingale.", color: 0x1e2a4a },
+  { id: "western_brown", name: "Western — brown", price: 0, shop: null, kind: "tack", desc: "Brown Western saddle with horn and patterned blanket.", color: 0x8a2a2a },
+  { id: "western_black", name: "Western — black", price: 0, shop: null, kind: "tack", desc: "Black Western saddle with horn and patterned blanket.", color: 0x1e2a4a },
+  { id: "english_jump", name: "Jumping Set (burgundy)", price: 120, shop: "tack", kind: "tack", desc: "Close-contact saddle + martingale. Jumping +3 in shows.", color: 0x6a1a24, level: 2 },
+  { id: "western_barrel", name: "Barrel Set (turquoise)", price: 140, shop: "tack", kind: "tack", desc: "Western barrel saddle. Turn +3 in shows.", color: 0x2a8a8a, level: 4 },
+  { id: "english_show", name: "Dressage Show Set", price: 160, shop: "tack", kind: "tack", desc: "Black dressage saddle, white pad. Obedience +3 in shows.", color: 0xf4f2ec, level: 5 },
+  { id: "english_race", name: "Racing Set", price: 180, shop: "tack", kind: "tack", desc: "Featherweight racing saddle. Speed +3 in races.", color: 0xf0c020, level: 6 },
+  { id: "brush_kit", name: "Deluxe Brush Kit", price: 35, shop: "tack", kind: "tool", desc: "Brushing gives double cleanliness & fancy." },
+  { id: "ribbons", name: "Mane Ribbons", price: 20, shop: "tack", kind: "tool", desc: "Unlocks ribbon & rosette mane styles at the wash rack." },
+
+  // ---------- Ray — clothes ----------
+  { id: "outfit_hoodie", name: "City Hoodie", price: 0, shop: null, kind: "outfit", desc: "The beige hoodie you wore in New York.", color: 0xc8b49a },
+  { id: "outfit_puffer", name: "Navy Quilted Jacket", price: 60, shop: "clothes", kind: "outfit", desc: "Warm navy jacket with jods and tall boots.", color: 0x1e2a48 },
+  { id: "outfit_swim", name: "Swim Set", price: 45, shop: "clothes", kind: "outfit", desc: "Swimwear for Silver Beach.", color: 0x2a8ab0, level: 3 },
+  { id: "outfit_show", name: "Show Jacket", price: 120, shop: "clothes", kind: "outfit", desc: "Navy jacket, white breeches. +2 in dressage/jumping.", color: 0x1e2a4a, level: 4 },
+  { id: "outfit_racing", name: "Jockey Silks", price: 110, shop: "clothes", kind: "outfit", desc: "Bright silks. +2 in racing.", color: 0xf0c020, level: 5 },
+
+  // ---------- Mark — equipment & ranch upgrades ----------
+  { id: "barn_paint", name: "Barn Paint & Repairs", price: 60, shop: "equipment", kind: "upgrade", desc: "Restore Great-Grandma Nina's barn to its old red.", effect: "upgrade_paint" },
+  { id: "practice_jumps", name: "Practice Jumps (×3)", price: 90, shop: "equipment", kind: "upgrade", desc: "Schooling jumps appear in your home arena.", effect: "upgrade_jumps" },
+  { id: "barrel_set", name: "Barrel Set", price: 80, shop: "equipment", kind: "upgrade", desc: "Cloverleaf barrels in your home arena.", effect: "upgrade_barrels" },
+  { id: "auto_waterer", name: "Automatic Waterers", price: 220, shop: "equipment", kind: "upgrade", desc: "Stall horses get thirsty 3× slower.", effect: "upgrade_waterer", level: 4 },
+  { id: "stall_comfort", name: "Comfort Stall Mats", price: 180, shop: "equipment", kind: "upgrade", desc: "Horses wake happier and rested.", effect: "upgrade_comfort", level: 3 },
+  { id: "ranch_lights", name: "Ranch Lights", price: 120, shop: "equipment", kind: "upgrade", desc: "Lanterns light the barn yard at night.", effect: "upgrade_lights" },
+  { id: "pasture_shelter", name: "Pasture Shelter", price: 200, shop: "equipment", kind: "upgrade", desc: "Turned-out horses gain extra happiness.", effect: "upgrade_shelter", level: 5 },
+  { id: "horse_trailer", name: "Horse Trailer", price: 650, shop: "equipment", kind: "upgrade", desc: "Haul to the far show grounds (Highland & Riverside).", effect: "upgrade_trailer", level: 7 },
+  { id: "pickaxe", name: "Pickaxe", price: 60, shop: "equipment", kind: "tool", desc: "Needed to mine gems and chip crystals." },
+  { id: "axe", name: "Hatchet", price: 40, shop: "equipment", kind: "tool", desc: "Gather twice the firewood." },
+
+  // ---------- Frank — plants ----------
+  { id: "seed_clover", name: "Clover Seeds", price: 8, shop: "plant", kind: "seed", desc: "Fast crop (2 game hrs). Sells for 18.", sell: 18 },
+  { id: "seed_carrot", name: "Carrot Seeds", price: 10, shop: "plant", kind: "seed", desc: "3 game hrs. Feed your horse or sell for 22.", sell: 22 },
+  { id: "seed_wheat", name: "Wheat Seeds", price: 12, shop: "plant", kind: "seed", desc: "4 game hrs. Sells for 30.", sell: 30 },
+  { id: "seed_strawberry", name: "Strawberry Seeds", price: 18, shop: "plant", kind: "seed", desc: "5 game hrs. Sells for 44.", sell: 44, level: 2 },
+  { id: "seed_sunflower", name: "Sunflower Seeds", price: 20, shop: "plant", kind: "seed", desc: "6 game hrs. Sells for 52.", sell: 52, level: 3 },
+  { id: "seed_rose", name: "Rose Seeds", price: 30, shop: "plant", kind: "seed", desc: "8 game hrs. Sells for 80.", sell: 80, level: 5 },
+  { id: "watering_can", name: "Watering Can", price: 25, shop: "plant", kind: "tool", desc: "Water a plot: grows 50% faster that day." },
+  { id: "rake", name: "Rake", price: 22, shop: "plant", kind: "tool", desc: "Rake a plot before planting: +1 harvest." },
+  { id: "nutrients", name: "Nutrients", price: 12, shop: "plant", kind: "boost", desc: "Feed a growing plot: grows 30% faster." },
+  { id: "fast_grow", name: "Fast-Grow Elixir", price: 35, shop: "plant", kind: "boost", desc: "Instantly finishes half the remaining growth." },
+  { id: "big_plant", name: "Bigger-Plant Elixir", price: 40, shop: "plant", kind: "boost", desc: "Giant plant: double harvest." },
+
+  // ---------- resources & crops (not sold in shops; sold to NPCs) ----------
+  { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay. Optional — makes your horse a bit faster today.", effect: "hay" },
+  { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room.", effect: "grain" },
+  { id: "water_bucket", name: "Water Bucket", price: 0, shop: null, kind: "horse_food", desc: "Free well water.", effect: "water" },
+  { id: "apple", name: "Orchard Apple", price: 0, shop: null, kind: "horse_food", desc: "Fresh apple — your horse loves it.", effect: "apple", sell: 4 },
+  { id: "wood", name: "Firewood", price: 0, shop: null, kind: "resource", desc: "Mark buys firewood.", sell: 6 },
+  { id: "herb", name: "Wild Herbs", price: 0, shop: null, kind: "resource", desc: "Frank buys herbs.", sell: 9 },
+  { id: "mushroom", name: "Mushrooms", price: 0, shop: null, kind: "resource", desc: "Mary buys mushrooms.", sell: 8 },
+  { id: "shell", name: "Seashell", price: 0, shop: null, kind: "resource", desc: "Ray buys shells for jewelry.", sell: 7 },
+  { id: "crystal", name: "Cave Crystal", price: 0, shop: null, kind: "resource", desc: "Used in elite breeding. Mark buys them.", sell: 25 },
+  { id: "ruby", name: "Ruby", price: 0, shop: null, kind: "resource", desc: "Gem for quality/elite breeding.", sell: 40 },
+  { id: "sapphire", name: "Sapphire", price: 0, shop: null, kind: "resource", desc: "Gem for quality/elite breeding.", sell: 45 },
+  { id: "emerald", name: "Emerald", price: 0, shop: null, kind: "resource", desc: "Gem for elite breeding.", sell: 55 },
+  { id: "crop_clover", name: "Clover", price: 0, shop: null, kind: "crop", desc: "Sell to Frank.", sell: 18 },
+  { id: "crop_carrot", name: "Carrot Bunch", price: 0, shop: null, kind: "crop", desc: "Sell to Frank or feed your horse.", sell: 22, effect: "carrot" },
+  { id: "crop_wheat", name: "Wheat Sheaf", price: 0, shop: null, kind: "crop", desc: "Sell to Frank.", sell: 30 },
+  { id: "crop_strawberry", name: "Strawberries", price: 0, shop: null, kind: "crop", desc: "Sell to Frank.", sell: 44 },
+  { id: "crop_sunflower", name: "Sunflower", price: 0, shop: null, kind: "crop", desc: "Sell to Frank.", sell: 52 },
+  { id: "crop_rose", name: "Rose Bouquet", price: 0, shop: null, kind: "crop", desc: "Sell to Frank.", sell: 80 },
 ];
 
+/** Which NPC buys which goods (their shop's "Sell" tab) */
+export const BUYERS: Record<ShopId, string[]> = {
+  plant: ["crop_clover", "crop_carrot", "crop_wheat", "crop_strawberry", "crop_sunflower", "crop_rose", "herb"],
+  equipment: ["wood", "crystal", "ruby", "sapphire", "emerald"],
+  treat: ["mushroom", "apple"],
+  clothes: ["shell"],
+  tack: [],
+  horse_market: [],
+  breeder: [],
+};
+
 export const SHOP_LABELS: Record<ShopId, string> = {
-  treats: "Mary’s Treats",
+  treat: "Mary’s Treats",
   tack: "Gary’s Tack",
-  clothes: "Ray’s Clothes",
+  clothes: "Ray’s Boutique",
   equipment: "Mark’s Equipment",
-  plants: "Frank’s Plants",
-  horses: "Rosa’s Horses",
-  breeder: "Juan’s Breeding",
+  plant: "Frank’s Garden",
+  horse_market: "Rosa’s Horses",
+  breeder: "Juan’s Breeding Barn",
 };
 
 export function itemsForShop(shop: ShopId): ShopItem[] {
@@ -300,9 +109,37 @@ export function itemById(id: string): ShopItem | undefined {
   return SHOP_ITEMS.find((i) => i.id === id);
 }
 
-/** Sell prices for harvested crops */
-export const CROP_SELL: Record<string, number> = {
-  seed_clover: 22,
-  seed_wheat: 28,
-  seed_rose: 42,
+export const SEED_GROW_MIN: Record<string, number> = {
+  seed_clover: 120,
+  seed_carrot: 180,
+  seed_wheat: 240,
+  seed_strawberry: 300,
+  seed_sunflower: 360,
+  seed_rose: 480,
 };
+
+export const CROP_COLOR: Record<string, number> = {
+  seed_clover: 0x7ad06a,
+  seed_carrot: 0xff8a30,
+  seed_wheat: 0xe8c860,
+  seed_strawberry: 0xe83a4a,
+  seed_sunflower: 0xffd030,
+  seed_rose: 0xff5a8a,
+};
+
+export type BreedTier = {
+  id: "basic" | "quality" | "elite";
+  name: string;
+  coins: number;
+  xp: number;
+  level: number;
+  resources: Record<string, number>;
+  statBonus: number;
+  desc: string;
+};
+
+export const BREED_TIERS: BreedTier[] = [
+  { id: "basic", name: "Basic Breeding", coins: 120, xp: 30, level: 3, resources: {}, statBonus: 0, desc: "Foal averages its parents." },
+  { id: "quality", name: "Quality Breeding", coins: 300, xp: 90, level: 8, resources: { ruby: 1, sapphire: 1 }, statBonus: 8, desc: "Better lines: +8 to foal stats." },
+  { id: "elite", name: "Elite Breeding", coins: 650, xp: 220, level: 15, resources: { emerald: 2, crystal: 2, ruby: 1 }, statBonus: 16, desc: "Champion lines: +16 to foal stats." },
+];
