@@ -120,7 +120,7 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     weathered: 1,
     debrisCleared: [],
     playSeconds: 0,
-    coins: 100,
+    coins: 350,
     xp: 30,
     level: 1,
     inventory: [
