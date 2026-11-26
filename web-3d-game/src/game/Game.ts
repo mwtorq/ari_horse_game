@@ -8,7 +8,7 @@ import { Menus } from "./menus.ts";
 import { Physics, type Mover } from "./physics.ts";
 import { ShowRun, showRewards } from "./showRuntime.ts";
 import { OUTFIT_SLOTS, type PlayerLook } from "./systems/appearance.ts";
-import { brushHorse, careGaitCap, feedHorse, firstEmptyStall, speedFactor, turnFactor, waterHorse, type FoodKind } from "./systems/horses.ts";
+import { brushHorse, careGaitCap, feedHorse, firstEmptyStall, speedFactor, turnFactor, washHorse, waterHorse, type FoodKind } from "./systems/horses.ts";
 import { HAND_LOOKS, npcById, npcDress } from "./systems/npcs.ts";
 import {
   absMinutes,
@@ -352,6 +352,8 @@ export class Game {
       const s = this.world.barn.stalls[r.stallIndex]!;
       a.pos.set(s.x, heightAt(s.x, s.z), s.z);
       a.yaw = s.yaw;
+      const w = s.wanderPoint();
+      a.wander = { x: w.x, z: w.z, t: 2 + Math.random() * 3 };
     } else if (a.state === "pasture") {
       const P = L.pasture;
       const x = P.x0 + 3 + Math.random() * (P.x1 - P.x0 - 6);
@@ -900,6 +902,38 @@ export class Game {
             a.pos.set(tx, heightAt(tx, tz), tz);
           }
         }
+      } else if (a.state === "stall" && a.rec.stallIndex !== null) {
+        const s = this.world.barn.stalls[a.rec.stallIndex]!;
+        const w = a.wander;
+        w.t -= dt;
+        if (w.t <= 0 || (w.x === 0 && w.z === 0)) {
+          w.t = 3.5 + Math.random() * 5;
+          const p = s.wanderPoint();
+          w.x = p.x;
+          w.z = p.z;
+        }
+        const d = Math.hypot(w.x - a.pos.x, w.z - a.pos.z);
+        if (d > 0.4 && w.t < 2.8) {
+          const want = Math.atan2(-(w.z - a.pos.z), w.x - a.pos.x);
+          const da = angDiff(want, a.yaw);
+          a.yaw += da * Math.min(1, dt * 2.2);
+          turn = Math.max(-1, Math.min(1, da));
+          speed = 0.7;
+          gait = "walk";
+          const f = facing(a.yaw);
+          a.pos.x += f.x * speed * dt;
+          a.pos.z += f.z * speed * dt;
+        } else a.graze = Math.random() > 0.35;
+        const c = s.clampPos(a.pos.x, a.pos.z);
+        a.pos.x = c.x;
+        a.pos.z = c.z;
+        a.pos.y = heightAt(a.pos.x, a.pos.z);
+        // sip from the stall trough when thirsty and water is there
+        if (a.rec.needs.thirst < 55 && s.getWater() > 0.08 && Math.random() < dt * 0.12) {
+          const sip = Math.min(0.22, s.getWater());
+          s.setWater(s.getWater() - sip);
+          waterHorse(a.rec, sip * 80);
+        }
       } else if (a.state === "pasture" || a.state === "wild") {
         const w = a.wander;
         w.t -= dt;
@@ -1117,15 +1151,28 @@ export class Game {
   waterNearest() {
     const a = this.nearestHorse(3.2);
     if (!a || a.rec.wild) return this.ui.toast("Stand next to your horse to give water (R).", "warn");
-    const nearTrough = Math.hypot(this.pos.x - L.trough.x, this.pos.z - L.trough.z) < 4;
+    const yt = this.world.barn.yardTrough;
+    const nearYard = Math.hypot(this.pos.x - yt.x, this.pos.z - yt.z) < 4;
+    const stallIdx = a.state === "stall" ? a.rec.stallIndex : null;
+    const stall = stallIdx !== null ? this.world.barn.stalls[stallIdx] : null;
+    const nearStallTrough = !!(stall && Math.hypot(this.pos.x - stall.trough.x, this.pos.z - stall.trough.z) < 3.2);
     if (invQty(this.p, "spring_water") > 0) {
       takeItem(this.p, "spring_water");
       waterHorse(a.rec, 60, true);
     } else if (invQty(this.p, "water_bucket") > 0) {
       takeItem(this.p, "water_bucket");
       waterHorse(a.rec, 45);
-    } else if (nearTrough) waterHorse(a.rec, 50);
-    else return this.ui.toast("Fill a bucket at the well (E), or water at the trough.", "warn");
+    } else if (nearStallTrough && stall) {
+      if (stall.getWater() < 0.1) return this.ui.toast("Stall trough is empty — fill it with the hose.", "warn");
+      const sip = Math.min(0.35, stall.getWater());
+      stall.setWater(stall.getWater() - sip);
+      waterHorse(a.rec, sip * 90);
+    } else if (nearYard) {
+      if (yt.getWater() < 0.1) return this.ui.toast("Yard trough is empty — fill it with a water bucket (E).", "warn");
+      const sip = Math.min(0.3, yt.getWater());
+      yt.setWater(yt.getWater() - sip);
+      waterHorse(a.rec, sip * 90);
+    } else return this.ui.toast("Fill a bucket at the well (E), or water at a trough.", "warn");
     this.audio.pour();
     this.ui.toast(`${a.rec.name} drinks happily.`, "good");
     this.msgs(bump(this.p, "water"));
@@ -1345,14 +1392,27 @@ export class Game {
         this.audio.pick();
         return this.ui.toast("Scooped 2 grain. Press F next to your horse.", "good");
       case "trough": {
+        const yt = this.world.barn.yardTrough;
+        if (invQty(p, "water_bucket") > 0 || invQty(p, "spring_water") > 0) {
+          const spring = invQty(p, "spring_water") > 0;
+          takeItem(p, spring ? "spring_water" : "water_bucket");
+          yt.setWater(1);
+          this.audio.pour();
+          this.sprayAt(yt.x, 0.5, yt.z, 1.4);
+          return this.ui.toast("You pour into the yard trough — it's full.", "good");
+        }
         const a = this.activeActor();
-        if (a && a.pos.distanceTo(new THREE.Vector3(it.x, a.pos.y, it.z)) < 5) {
-          waterHorse(a.rec, 50);
+        if (a && a.pos.distanceTo(new THREE.Vector3(yt.x, a.pos.y, yt.z)) < 5) {
+          if (yt.getWater() < 0.1) return this.ui.toast("Trough is empty — fill it with a water bucket from the well.", "warn");
+          const sip = Math.min(0.35, yt.getWater());
+          yt.setWater(yt.getWater() - sip);
+          waterHorse(a.rec, sip * 90);
           this.audio.pour();
           this.msgs(bump(p, "water"));
+          this.requestSave();
           return this.ui.toast(`${a.rec.name} drinks from the trough.`, "good");
         }
-        return this.ui.toast("Bring your horse to the trough to drink.");
+        return this.ui.toast("Bring a water bucket to fill it, or lead your horse here to drink.");
       }
       case "stall_door":
         return this.toggleStallDoor(Number(it.data?.index ?? 0), it);
@@ -1444,16 +1504,138 @@ export class Game {
     return Math.hypot(a.pos.x - L.washRack.x, a.pos.z - L.washRack.z) < 2.6 ? a : null;
   }
 
+  private bath: {
+    active: boolean;
+    horse: HorseActor | null;
+    t: number;
+    startClean: number;
+    suds: THREE.Points | null;
+    sponge: THREE.Object3D | null;
+  } = { active: false, horse: null, t: 0, startClean: 0, suds: null, sponge: null };
+
   bathe(a: HorseActor) {
+    if (this.bath.active) return this.ui.toast("Already bathing — hang on a second.");
     if (a.state === "led") {
       a.state = "tied";
       this.physics.setMoverEnabled(this.horseMover, false);
     }
-    a.pos.set(L.washRack.x, a.pos.y, L.washRack.z);
-    a.yaw = 0;
-    this.sprayAt(L.washRack.x - 0.6, a.pos.y + 1.3, L.washRack.z, 1.4);
-    this.later.push({ t: 1.4, fn: () => this.sprayAt(L.washRack.x + 0.6, a.pos.y + 1.4, L.washRack.z, 1.4) });
-    this.later.push({ t: 2.8, fn: () => this.sprayAt(L.washRack.x + 1.1, a.pos.y + 0.6, L.washRack.z, 1.0) });
+    const y = heightAt(L.washRack.x, L.washRack.z);
+    a.pos.set(L.washRack.x, y, L.washRack.z);
+    a.yaw = Math.PI / 2;
+    a.model.root.position.copy(a.pos);
+    a.model.root.rotation.y = a.yaw;
+    // start dirtier so the rinse visibly cleans the coat
+    const startClean = a.rec.needs.cleanliness;
+    const startDirt = Math.max(0.2, 1 - startClean / 100);
+    a.model.setCondition(startDirt, a.rec.fancy / 100);
+    this.bath.active = true;
+    this.bath.horse = a;
+    this.bath.t = 0;
+    this.bath.startClean = startClean;
+    this.ensureBathSuds();
+    this.showSponge();
+    this.audio.splash();
+    this.sprayAt(L.washRack.x - 0.7, a.pos.y + 1.35, L.washRack.z, 1.6);
+    this.later.push({ t: 1.5, fn: () => this.sprayAt(L.washRack.x + 0.2, a.pos.y + 1.45, L.washRack.z + 0.3, 1.6) });
+    this.later.push({ t: 3.0, fn: () => this.sprayAt(L.washRack.x + 0.9, a.pos.y + 0.7, L.washRack.z - 0.2, 1.4) });
+    this.later.push({ t: 4.4, fn: () => this.sprayAt(L.washRack.x - 0.3, a.pos.y + 1.2, L.washRack.z, 1.2) });
+    this.ui.toast(`Bathing ${a.rec.name}…`, "info", 2500);
+  }
+
+  private ensureBathSuds() {
+    if (this.bath.suds) return;
+    const n = 48;
+    const pos = new Float32Array(n * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        color: 0xe8f6ff,
+        size: 0.22,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+        sizeAttenuation: true,
+      }),
+    );
+    pts.visible = false;
+    this.scene.add(pts);
+    this.bath.suds = pts;
+  }
+
+  private showSponge() {
+    if (!this.bath.sponge) {
+      const g = new THREE.Group();
+      const sponge = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.07, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0xffe060, roughness: 0.95 }),
+      );
+      g.add(sponge);
+      const soap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.04, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.4, transparent: true, opacity: 0.7 }),
+      );
+      soap.position.set(0.02, 0.05, 0);
+      g.add(soap);
+      g.position.set(0, -0.08, 0.04);
+      this.bath.sponge = g;
+    }
+    this.avatar.handR.add(this.bath.sponge);
+    if (this.carry) this.carry.obj.visible = false;
+  }
+
+  private updateBath(dt: number) {
+    if (!this.bath.active || !this.bath.horse) return;
+    const a = this.bath.horse;
+    this.bath.t += dt;
+    // keep horse planted on the rack while scrubbing
+    a.pos.set(L.washRack.x, heightAt(L.washRack.x, L.washRack.z), L.washRack.z);
+    a.model.root.position.copy(a.pos);
+    a.model.root.rotation.y = a.yaw;
+    if (this.bath.sponge) {
+      this.bath.sponge.position.z = 0.04 + Math.sin(this.t * 10) * 0.08;
+      this.bath.sponge.position.y = -0.08 + Math.sin(this.t * 7) * 0.03;
+      this.bath.sponge.rotation.z = Math.sin(this.t * 9) * 0.35;
+    }
+    // soap bubbles / spray flecks around the horse
+    const suds = this.bath.suds;
+    if (suds) {
+      suds.visible = true;
+      const pos = suds.geometry.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pos.count; i++) {
+        const ang = this.t * 1.7 + i * 0.9;
+        const r = 0.4 + (i % 5) * 0.18;
+        pos.setXYZ(
+          i,
+          a.pos.x + Math.cos(ang) * r + Math.sin(this.t * 3 + i) * 0.1,
+          a.pos.y + 0.5 + (i % 7) * 0.18 + Math.sin(this.t * 5 + i) * 0.08,
+          a.pos.z + Math.sin(ang) * r * 0.7,
+        );
+      }
+      pos.needsUpdate = true;
+    }
+    // coat clears and clean % climbs as the bath goes on
+    const progress = Math.min(1, this.bath.t / 5.5);
+    a.rec.needs.cleanliness = this.bath.startClean + (100 - this.bath.startClean) * progress;
+    const dirt = Math.max(0, (1 - progress) * Math.max(0.15, 1 - this.bath.startClean / 100));
+    a.model.setCondition(dirt, a.rec.fancy / 100 + progress * 0.25);
+
+    if (this.bath.t >= 5.5) {
+      a.rec.needs.cleanliness = this.bath.startClean;
+      washHorse(a.rec);
+      a.model.setCondition(0, a.rec.fancy / 100);
+      this.audio.splash();
+      this.ui.toast(`${a.rec.name} is squeaky clean (${Math.round(a.rec.needs.cleanliness)}% clean)!`, "good", 4000);
+      this.msgs(bump(this.p, "wash"));
+      this.requestSave();
+      this.bath.active = false;
+      this.bath.horse = null;
+      this.bath.t = 0;
+      if (this.bath.suds) this.bath.suds.visible = false;
+      this.bath.sponge?.removeFromParent();
+      if (this.carry) this.carry.obj.visible = true;
+    }
   }
 
   private standT = 0;
@@ -1680,19 +1862,27 @@ export class Game {
   }
 
   fillTrough(idx: number) {
-    if (!this.hose.held) return this.ui.toast("Grab the hose from the reel at the end of the aisle (E), then bring it here.", "warn");
     const s = this.world.barn.stalls[idx]!;
-    s.setWater(1);
-    this.sprayT = 2.2;
-    this.sprayTo.set(s.trough.x, 0.35, s.trough.z);
+    if (this.hose.held) {
+      if (s.getWater() >= 0.95) return this.ui.toast("This trough is already full.");
+      s.setWater(1);
+      this.sprayT = 2.2;
+      this.sprayTo.set(s.trough.x, 0.4, s.trough.z);
+      this.audio.pour();
+      this.requestSave();
+      return this.ui.toast(`Stall ${idx + 1}'s trough fills with water.`, "good");
+    }
+    const a = this.stallHorse(idx) ?? this.activeActor();
+    if (!a || a.rec.wild) return this.ui.toast("Grab the hose to fill this trough, or bring a horse to drink.", "warn");
+    if (s.getWater() < 0.1) return this.ui.toast("Trough is empty — grab the hose from the aisle reel first.", "warn");
+    if (Math.hypot(a.pos.x - s.trough.x, a.pos.z - s.trough.z) > 4.5) return this.ui.toast(`Bring ${a.rec.name} closer to the trough.`, "warn");
+    const sip = Math.min(0.4, s.getWater());
+    s.setWater(s.getWater() - sip);
+    waterHorse(a.rec, sip * 90);
     this.audio.pour();
-    const a = this.stallHorse(idx);
-    if (!a) return this.ui.toast(`Stall ${idx + 1}'s trough is full and ready.`, "good");
-    waterHorse(a.rec, 60);
-    this.later.push({ t: 8, fn: () => s.setWater(0.55) });
-    this.ui.toast(`Trough filled. ${a.rec.name} takes a long drink.`, "good");
     this.msgs(bump(this.p, "water"));
     this.requestSave();
+    this.ui.toast(`${a.rec.name} drinks from the stall trough.`, "good");
   }
 
   private setHoseLabel(label: string) {
@@ -1745,6 +1935,7 @@ export class Game {
     }
     this.updateHose();
     this.updateBrush(dt);
+    this.updateBath(dt);
     if (this.sprayT > 0) {
       this.sprayT -= dt;
       if (!this.spray) {

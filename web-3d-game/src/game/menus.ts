@@ -1,7 +1,7 @@
 import type { Game } from "./Game.ts";
 import type { ShowRun } from "./showRuntime.ts";
 import { cleanFarmName, FARM_NAME_MAX, BOY_HAIR, GIRL_HAIR, HAIR_COLOR, OUTFIT_SLOTS, PANTS, SHIRTS, SHOES, tackDef, type PlayerLook } from "./systems/appearance.ts";
-import { firstEmptyStall, marketPrice, washHorse } from "./systems/horses.ts";
+import { firstEmptyStall, marketPrice } from "./systems/horses.ts";
 import { npcById, STABLEHANDS } from "./systems/npcs.ts";
 import {
   addBuff,
@@ -438,13 +438,8 @@ export class Menus {
     if (!a) return this.ui.toast("Lead your horse onto the wash rack first (tap Lead, then walk onto the gray pad).", "warn");
     this.ui.modal(`Wash Rack — ${a.rec.name}`, (body, close) => {
       button("Give a bath", () => {
-        g.bathe(a);
-        washHorse(a.rec);
-        g.audio.splash();
-        a.model.setCondition(0, a.rec.fancy / 100);
-        g.msgs(bump(p, "wash"));
-        g.requestSave();
         close();
+        g.bathe(a);
       }, "btn primary", body);
       const ribbons = invQty(p, "ribbons") > 0;
       el("h3", "", "Mane", body);

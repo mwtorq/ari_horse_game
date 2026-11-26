@@ -201,7 +201,8 @@ export function buildWorld(scene: THREE.Scene): World {
   buildWater(wb);
   const house = buildHouse(wb);
   const barn = buildBarn(wb);
-  buildYard(wb);
+  const yard = buildYard(wb);
+  barn.yardTrough = yard.trough;
   const places = buildPlaces(wb);
 
   // home arena + round pen

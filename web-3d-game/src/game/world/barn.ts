@@ -21,9 +21,21 @@ export type StallSlot = {
   setFeed: (on: boolean) => void;
   /** trough water level 0–1 */
   setWater: (level: number) => void;
+  getWater: () => number;
   inside: (x: number, z: number) => boolean;
+  /** keep a horse body inside the stall */
+  clampPos: (x: number, z: number) => { x: number; z: number };
+  /** random idle spot inside the stall */
+  wanderPoint: () => { x: number; z: number };
   feeder: { x: number; z: number };
   trough: { x: number; z: number };
+};
+
+export type WaterTrough = {
+  x: number;
+  z: number;
+  setWater: (level: number) => void;
+  getWater: () => number;
 };
 
 export type BarnInfo = {
@@ -31,11 +43,109 @@ export type BarnInfo = {
   aisleSpot: { x: number; z: number; yaw: number };
   /** world position where the hose leaves the reel */
   hoseReel: { x: number; y: number; z: number };
+  yardTrough: WaterTrough;
   insideTest: (x: number, z: number) => boolean;
   /** 0 = freshly painted, 1 = inherited run-down look */
   setWeathered: (t: number) => void;
   setFarmName: (name: string) => void;
 };
+
+/** Flat wall plaque that stays axis-aligned (not a billboard sprite). */
+function wallPlaque(
+  parent: THREE.Object3D,
+  text: string,
+  x: number,
+  y: number,
+  z: number,
+  rotY: number,
+  scale = 1,
+) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#f6ead4";
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.strokeStyle = "#7a5636";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, 502, 118);
+  ctx.fillStyle = "#4a2e1e";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  let size = 52;
+  do ctx.font = `bold ${size}px Georgia, serif`;
+  while (ctx.measureText(text).width > 460 && (size -= 4) > 22);
+  ctx.fillText(text, 256, 66);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4 * scale, 0.6 * scale, 0.05),
+    [
+      new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.85 }),
+    ],
+  );
+  board.position.set(x, y, z);
+  board.rotation.set(0, rotY, 0);
+  parent.add(board);
+  return board;
+}
+
+/** Open metal trough so the water surface is visible from above. */
+function openTrough(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  waterMat: THREE.MeshStandardMaterial,
+  lx: number,
+  ly: number,
+  lz: number,
+  w: number,
+  d: number,
+  h: number,
+) {
+  const g = new THREE.Group();
+  g.position.set(lx, ly, lz);
+  const wallT = 0.05;
+  const bottom = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), mat);
+  bottom.position.y = 0.025;
+  g.add(bottom);
+  for (const [px, pz, sw, sd] of [
+    [0, d / 2 - wallT / 2, w, wallT],
+    [0, -d / 2 + wallT / 2, w, wallT],
+    [w / 2 - wallT / 2, 0, wallT, d],
+    [-w / 2 + wallT / 2, 0, wallT, d],
+  ] as [number, number, number, number][]) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(sw, h, sd), mat);
+    wall.position.set(px, h / 2, pz);
+    g.add(wall);
+  }
+  const water = new THREE.Mesh(new THREE.BoxGeometry(w - wallT * 2 - 0.04, 0.04, d - wallT * 2 - 0.04), waterMat);
+  water.position.y = 0.06;
+  water.visible = false;
+  g.add(water);
+  parent.add(g);
+  let waterLvl = 0;
+  let waterWant = 0;
+  return {
+    group: g,
+    setWater: (level: number) => {
+      waterWant = Math.max(0, Math.min(1, level));
+    },
+    getWater: () => waterLvl,
+    tick: (_t: number, dt: number) => {
+      if (waterLvl === waterWant) return;
+      waterLvl += Math.sign(waterWant - waterLvl) * Math.min(Math.abs(waterWant - waterLvl), dt * 0.55);
+      water.visible = waterLvl > 0.02;
+      const fill = Math.max(0.04, waterLvl * (h - 0.08));
+      water.scale.y = fill / 0.04;
+      water.position.y = 0.05 + fill / 2;
+    },
+  };
+}
 
 const BW = 24;
 const BD = 30;
@@ -411,38 +521,39 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     feedFill.visible = false;
     g.add(feedFill);
     const troughPos = { x: sp.side * (aisleHalf + 1.7), z: cz - stallW / 2 + 0.38 };
-    const trough = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.34, 0.5), wb.mat(0x8a959e, 0.35, { metalness: 0.6 }));
-    trough.position.set(troughPos.x, 0.27, troughPos.z);
-    trough.castShadow = true;
-    g.add(trough);
-    const tw = localToWorld(troughPos.x, troughPos.z, frame);
-    wb.collider(tw.x, 0.27, tw.z, 0.55, 0.17, 0.25, 0);
+    const troughMetal = wb.mat(0x8a959e, 0.35, { metalness: 0.6 });
     const waterMat = new THREE.MeshStandardMaterial({ color: 0x4aa8d0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 });
-    const water = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.4), waterMat);
-    water.position.set(troughPos.x, 0.12, troughPos.z);
-    water.visible = false;
-    g.add(water);
-    let waterLvl = 0;
-    let waterWant = 0;
-    wb.updaters.push((_t, dt) => {
-      if (waterLvl === waterWant) return;
-      waterLvl += Math.sign(waterWant - waterLvl) * Math.min(Math.abs(waterWant - waterLvl), dt * 0.5);
-      water.visible = waterLvl > 0.02;
-      water.position.y = 0.12 + waterLvl * 0.28;
+    const troughRig = openTrough(g, troughMetal, waterMat, troughPos.x, 0.08, troughPos.z, 1.1, 0.5, 0.34);
+    troughRig.group.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
     });
+    const tw = localToWorld(troughPos.x, troughPos.z, frame);
+    wb.collider(tw.x, 0.25, tw.z, 0.55, 0.17, 0.25, 0);
+    wb.updaters.push(troughRig.tick);
     const bed = new THREE.Mesh(new THREE.BoxGeometry(stallD - 0.2, 0.08, stallW - 0.2), straw);
     bed.position.set(cx, 0.12, cz);
     bed.receiveShadow = true;
     g.add(bed);
-    // name plate on the front
+    // name plate on the fixed front panel, facing the aisle square-on
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 64;
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.28), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
-    plate.position.set(fx - sp.side * 0.07, 1.45, cz);
-    plate.rotation.y = sp.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.04, 0.28, 1.1),
+      [
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }),
+        new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.8 }),
+      ],
+    );
+    // Box +X face carries the text; left stalls need that face toward +X (aisle), right toward -X
+    plate.position.set(fx - sp.side * 0.08, 1.45, fixedZ);
+    plate.rotation.set(0, sp.side > 0 ? Math.PI : 0, 0);
     g.add(plate);
     const setPlate = (text: string) => {
       const ctx = c.getContext("2d")!;
@@ -467,6 +578,15 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const fs = localToWorld(feederPos.x - sp.side * 0.9, feederPos.z - 0.6, frame);
     const ts = localToWorld(troughPos.x, troughPos.z + 0.8, frame);
     const fwd = localToWorld(feederPos.x, feederPos.z, frame);
+    const margin = 0.85;
+    const xMin = Math.min(sp.side * aisleHalf + sp.side * margin, sp.side * (aisleHalf + stallD) - sp.side * margin);
+    const xMax = Math.max(sp.side * aisleHalf + sp.side * margin, sp.side * (aisleHalf + stallD) - sp.side * margin);
+    const zMin = cz - stallW / 2 + margin;
+    const zMax = cz + stallW / 2 - margin;
+    const clampLocal = (lx: number, lz: number) => ({
+      x: Math.max(xMin, Math.min(xMax, lx)),
+      z: Math.max(zMin, Math.min(zMax, lz)),
+    });
     stalls.push({
       index: idx,
       x: hw.x,
@@ -478,11 +598,21 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       doorTag,
       setDoor: (open) => (doorWant = open ? 1 : 0),
       setFeed: (on) => (feedFill.visible = on),
-      setWater: (lvl) => (waterWant = Math.max(0, Math.min(1, lvl))),
+      setWater: troughRig.setWater,
+      getWater: troughRig.getWater,
       inside: (x, z) => {
         const lx = x - frame.x;
         const lz = z - frame.z;
         return Math.abs(lx) > aisleHalf && Math.abs(lx) < aisleHalf + stallD && Math.sign(lx) === sp.side && Math.abs(lz - cz) < stallW / 2;
+      },
+      clampPos: (x, z) => {
+        const c = clampLocal(x - frame.x, z - frame.z);
+        return { x: c.x + frame.x, z: c.z + frame.z };
+      },
+      wanderPoint: () => {
+        const lx = xMin + Math.random() * (xMax - xMin);
+        const lz = zMin + Math.random() * (zMax - zMin);
+        return { x: lx + frame.x, z: lz + frame.z };
       },
       feeder: { x: fwd.x, z: fwd.z },
       trough: { x: tw.x, z: tw.z },
@@ -490,7 +620,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     wb.interact({ id: `stall_${idx}`, kind: "stall", x: plateSpot.x, z: plateSpot.z, y: 1.2, r: 1.1, label: `Stall ${idx + 1}`, data: { index: idx } });
     wb.interact({ id: `stall_door_${idx}`, kind: "stall_door", x: doorSpot.x, z: doorSpot.z, y: 1.2, r: 1.6, label: "Open stall door", data: { index: idx } });
     wb.interact({ id: `feeder_${idx}`, kind: "feeder", x: fs.x, z: fs.z, y: 1.0, r: 1.1, label: "Put food in the feeder", data: { index: idx } });
-    wb.interact({ id: `stall_trough_${idx}`, kind: "stall_trough", x: ts.x, z: ts.z, y: 0.5, r: 1.1, label: "Fill the water trough", data: { index: idx } });
+    wb.interact({ id: `stall_trough_${idx}`, kind: "stall_trough", x: ts.x, z: ts.z, y: 0.5, r: 1.1, label: "Fill / drink at trough", data: { index: idx } });
   });
   wb.surface("straw", 6, (x, z) => {
     const lx = x - frame.x;
@@ -522,9 +652,10 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     lintel.position.set(sx * aisleHalf, 2.5, -8);
     g.add(lintel);
   }
-  // Room signs
-  wb.label("Tack & Wash Rack", L.barn.x - 2.6, 2.7, L.barn.z - 8, 0.5);
-  wb.label("Feed & Hay", L.barn.x + 2.6, 2.7, L.barn.z - 8, 0.55);
+  // Room signs — flat on the aisle walls, not floating billboards
+  // wallPlaque text is on the +X face: rotY 0 → faces +X, π → faces −X, −π/2 → faces +Z
+  wallPlaque(g, "Tack & Wash Rack", -aisleHalf - 0.08, 2.55, -8, 0, 0.85);
+  wallPlaque(g, "Feed & Hay", aisleHalf + 0.08, 2.55, -8, Math.PI, 0.8);
   // side door from the house path straight into the wash room
   {
     for (const dz of [-sideDoorW / 2, sideDoorW / 2]) {
@@ -557,8 +688,19 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     track.position.set(-BW / 2 - 0.3, sideDoorH + 0.15, SIDE_DOOR_Z + sideDoorW * 0.55);
     g.add(track);
   }
-  // pasture turnout board just inside the front door
-  wb.signBoard("Pasture", L.barn.x - 4.6, L.barn.z + 13.9, Math.PI, "turnout");
+  // pasture turnout board just inside the front door — upright posts, square board
+  {
+    const sx = -4.6;
+    const sz = 13.9;
+    const posts = wb.mat(0x7a5536, 0.85);
+    for (const dx of [-0.7, 0.7]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.7, 0.1), posts);
+      p.position.set(sx + dx, 0.85, sz);
+      p.rotation.set(0, 0, 0);
+      g.add(p);
+    }
+    wallPlaque(g, "Pasture · turnout", sx, 1.45, sz + 0.06, -Math.PI / 2, 0.85);
+  }
   wb.interact({ id: "pasture_gate", kind: "pasture_gate", x: L.barn.x - 4.6, z: L.barn.z + 12.5, y: 1.2, r: 1.8, label: "Turn out / bring in from pasture" });
 
   // West back: hay stack + tack rack
@@ -738,7 +880,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const knob = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 6, 12), wb.mat(0xc83a3a, 0.5));
     knob.position.set(reelL.x - 0.75, 1.02, -BD / 2 + 0.38);
     g.add(knob);
-    wb.label("Hose", L.barn.x + reelL.x, 2.3, L.barn.z + reelL.z + 0.1, 0.4);
+    wallPlaque(g, "Hose", reelL.x, 2.15, reelL.z + 0.12, -Math.PI / 2, 0.55);
     col(reelL.x, 1.0, reelL.z, 0.45, 1.0, 0.3);
     wb.interact({ id: "hose", kind: "hose", x: L.barn.x + reelL.x, z: L.barn.z + reelL.z + 1.2, y: 1.3, r: 1.6, label: "Take the hose" });
   }
@@ -755,11 +897,19 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     trim.color.copy(fresh.trim).lerp(aged.trim, t);
     roofMat.color.copy(fresh.roof).lerp(aged.roof, t);
   };
-  return { stalls, aisleSpot: { x: aisleW.x, z: aisleW.z, yaw: -Math.PI / 2 }, hoseReel: { x: L.barn.x + reelL.x, y: 1.3, z: L.barn.z + reelL.z + 0.3 }, insideTest, setWeathered, setFarmName: (n) => drawSign(n) };
+  return {
+    stalls,
+    aisleSpot: { x: aisleW.x, z: aisleW.z, yaw: -Math.PI / 2 },
+    hoseReel: { x: L.barn.x + reelL.x, y: 1.3, z: L.barn.z + reelL.z + 0.3 },
+    yardTrough: { x: L.trough.x, z: L.trough.z, setWater: () => {}, getWater: () => 0 },
+    insideTest,
+    setWeathered,
+    setFarmName: (n) => drawSign(n),
+  };
 }
 
 /** Well, trough, wash rack, pasture gate, trailer spot — barn-yard interactables */
-export function buildYard(wb: WorldBuilder) {
+export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
   const stone = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.stone, 3, 1) });
   const wood = new THREE.MeshStandardMaterial({ color: 0x9a6e48, roughness: 0.8, map: cloneTex(Textures.wood, 1, 1) });
   const roofMat = new THREE.MeshStandardMaterial({ color: 0x8a6670, roughness: 0.8, map: cloneTex(Textures.shingles, 1, 1), side: THREE.DoubleSide });
@@ -823,22 +973,25 @@ export function buildYard(wb: WorldBuilder) {
       crank.rotation.x = Math.sin(spin) * 0.1;
     });
   }
-  // Water trough
+  // Water trough (open tub — fills from a bucket, empties as horses drink)
+  let yardTrough: WaterTrough = { x: L.trough.x, z: L.trough.z, setWater: () => {}, getWater: () => 0 };
   {
     const { x, z } = L.trough;
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
-    const tub = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.9), wb.mat(0xa8b2ba, 0.35, { metalness: 0.6 }));
-    tub.position.y = 0.4;
-    tub.castShadow = true;
-    g.add(tub);
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.8), new THREE.MeshStandardMaterial({ color: 0x4a9ac0, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.85 }));
-    water.rotation.x = -Math.PI / 2;
-    water.position.y = 0.66;
-    g.add(water);
-    wb.collider(x, 0.4, z, 1.2, 0.4, 0.45);
-    wb.interact({ id: "trough", kind: "trough", x, z: z + 1.2, y: 0.7, r: 2.0, label: "Let your horse drink" });
+    const tubMat = wb.mat(0xa8b2ba, 0.35, { metalness: 0.6 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x4a9ac0, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.85 });
+    const rig = openTrough(g, tubMat, waterMat, 0, 0.05, 0, 2.4, 0.9, 0.55);
+    rig.group.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+    });
+    wb.updaters.push(rig.tick);
+    // start partly full so the yard trough is usable right away
+    rig.setWater(0.7);
+    yardTrough = { x, z, setWater: rig.setWater, getWater: rig.getWater };
+    wb.collider(x, 0.35, z, 1.2, 0.35, 0.45);
+    wb.interact({ id: "trough", kind: "trough", x, z: z + 1.2, y: 0.7, r: 2.0, label: "Yard trough — fill or let horse drink" });
   }
   // Wash rack
   {
@@ -885,4 +1038,5 @@ export function buildYard(wb: WorldBuilder) {
     wb.groundRect(x, z, 4.5, 8.5, wb.mat(0xa8a49c, 0.9), 0.04);
   }
   void wood;
+  return { trough: yardTrough };
 }
