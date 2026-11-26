@@ -731,22 +731,25 @@ export class Game {
           else if (a.gait < 3) a.gait = Math.min(cap, 3);
           a.lead = lead;
         }
-        // Arrow/W/S/H (and lead) return to working gaits — clear ALL free-play dressage locks
-        // (passage/collected used to keep overriding speed so canter/gallop felt broken)
+        // Passage/piaffe lock absolute speed — drop them on gait keys so walk→gallop works.
+        // Collected rides with any gait (keep it). Pirouette is canter-only (drop if not canter).
         if (c === "up" || c === "down" || c === "halt" || c === "leadLeft" || c === "leadRight") {
-          if (a.move !== "none") a.move = "none";
+          if (a.move === "passage" || a.move === "piaffe") a.move = "none";
+          if (a.move === "pirouette" && a.gait !== 3) a.move = "none";
         }
       }
       if (a.gait > cap) a.gait = cap;
+      if (a.move === "pirouette" && a.gait !== 3) a.move = "none";
     }
     const depth = waterDepth(a.pos.x, a.pos.z);
     const swim = depth > 1.25;
     let target = GAIT_SPEED[a.gait]! * speedFactor(h);
     if (buffActive(this.p, "horse_speed")) target *= 1.15;
+    // Collected = shorten the current gait (any gait). Passage/piaffe keep their fixed tempi.
     if (a.move === "collected") target *= 0.7;
     if (a.move === "passage") target = 1.6;
     if (a.move === "piaffe") target = 0.15;
-    if (a.move === "pirouette") target = 0.5;
+    if (a.move === "pirouette") target = Math.min(target, GAIT_SPEED[3]! * 0.35);
     const sprinting = s.sprint && a.gait === 4 && this.sprint > 1 && (!this.show || this.show.allowSprint);
     if (sprinting) {
       target *= 1.22;
@@ -1171,10 +1174,21 @@ export class Game {
           const a = this.activeActor();
           if (this.mode !== "ride" || !a) break;
           const mv: DressageMove = (["collected", "passage", "piaffe", "pirouette"] as const)[Number(act.slice(-1)) - 1]!;
-          a.move = a.move === mv ? "none" : mv;
+          // Toggle off
+          if (a.move === mv) {
+            a.move = "none";
+            this.ui.toast("Working gaits");
+            break;
+          }
+          // Pirouette only at the canter
+          if (mv === "pirouette" && a.gait !== 3) {
+            this.ui.toast("Pirouette needs canter");
+            break;
+          }
+          a.move = mv;
+          // Collected stays on the current gait; passage/piaffe take a trot frame
           if (mv === "piaffe" || mv === "passage") a.gait = 2;
-          if (mv === "pirouette") a.gait = 3;
-          this.ui.toast(a.move === "none" ? "Working gaits" : a.move[0]!.toUpperCase() + a.move.slice(1));
+          this.ui.toast(mv[0]!.toUpperCase() + mv.slice(1));
           break;
         }
         case "map":
