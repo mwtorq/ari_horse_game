@@ -92,8 +92,9 @@ export function addBuff(p: PlayerState, id: string, minutes: number) {
   p.buffs[id] = Math.max(p.buffs[id] ?? 0, absMinutes(p)) + minutes;
 }
 
-/** XP needed to go from `level` to `level+1` — steep so XP is the scarce currency */
+/** XP needed to go from `level` to `level+1`. Levels 1–2 are gentle; later stays steep. */
 export function xpForLevel(level: number): number {
+  if (level <= 2) return 35 + level * 12; // 47 → 2, 59 → 3
   return Math.floor(60 + level * level * 24 + level * 40);
 }
 
@@ -131,8 +132,9 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     debrisCleared: [],
     playSeconds: 0,
     coins: 350,
-    xp: 30,
-    level: 1,
+    // Level 3 opens farm stand / early gates without forcing the full quest chain
+    xp: 0,
+    level: 3,
     inventory: [
       { id: "horse_treat", qty: 3 },
       { id: "seed_clover", qty: 2 },
@@ -594,6 +596,11 @@ export function hydrate(data: Record<string, unknown>): PlayerState {
   for (const h of p.horses) if (h.coat === "lychee") h.coat = "cream";
   if (!p.xpMarket) p.xpMarket = [];
   if (p.xpMarketDay === undefined) p.xpMarketDay = -1;
+  // Existing saves that were stuck grinding early quests for level 3
+  if (typeof p.level === "number" && p.level < 3) {
+    p.level = 3;
+    p.xp = 0;
+  }
   // Migrate older Rosa stock (daily 4-horse list / cheap XP mounts)
   if (!p.market?.length || p.market.length < 5 || !p.market.some((h) => h.listPrice != null)) p.marketDay = 0;
   if (!p.xpMarket.length || p.xpMarket.length !== 3 || p.xpMarket.some((h) => (h.xpCost ?? 0) < 55)) p.xpMarketDay = -1;

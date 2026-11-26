@@ -111,7 +111,7 @@ export const MAIN_QUESTS: Milestone[] = [
   { id: "m_ride", title: "First Ride", blurb: "Lead your horse out (stall menu), mount up (M), and ride 300 meters.", coins: 30, xp: 15, done: (p) => count(p, "ride_m") >= 300, progress: (p) => `${Math.min(300, Math.floor(count(p, "ride_m")))}/300 m` },
   { id: "m_town", title: "Into Town", blurb: "Follow the west road to Willow Creek Town.", coins: 25, xp: 15, done: (p) => p.explored.includes("town") },
   { id: "m_neighbors", title: "Meet the Shopkeepers", blurb: "Walk into the stores and talk to 3 shopkeepers.", coins: 30, xp: 20, done: (p) => talked(p) >= 3, progress: (p) => `${Math.min(3, talked(p))}/3` },
-  { id: "m_level3", title: "Finding Your Feet", blurb: "Reach level 3 by caring for your horse and finishing quests.", coins: 50, xp: 0, done: (p) => p.level >= 3, progress: (p) => `Level ${p.level}/3` },
+  { id: "m_level3", title: "Finding Your Feet", blurb: "You're level 3 — the farm stand and early gates are open. Quests still earn coins and XP.", coins: 50, xp: 0, done: (p) => p.level >= 3, progress: (p) => `Level ${p.level}/3` },
   { id: "m_show", title: "First Show", blurb: "Compete in any show at the show grounds.", coins: 60, xp: 30, done: (p) => count(p, "shows") >= 1 },
   { id: "m_paint", title: "Red Barn Again", blurb: "Buy Barn Paint & Repairs at Mark's Equipment to restore Great-Grandma Nina's barn.", coins: 40, xp: 30, done: (p) => p.upgrades.includes("upgrade_paint") },
   { id: "m_herd", title: "A Growing Herd", blurb: "Own a second horse — buy one at Rosa's or tame a wild one.", coins: 80, xp: 40, done: (p) => owned(p) >= 2, progress: (p) => `${owned(p)}/2 horses` },
