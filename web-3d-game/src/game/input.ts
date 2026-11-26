@@ -2,7 +2,8 @@
  * Keyboard / mouse / touch input.
  * Riding (user spec): ↑ walk → trot (→ canter → gallop), ↓ slows one gait,
  * ←/→ or A/D steer (the canter lead follows the turn), Z/C pick a canter lead.
- * X dismounts. Mouse only looks around. Space jumps, Shift sprints.
+ * D dismounts (when halted). Wild taming: E pet · F feed · M mount.
+ * Mouse only looks around. Space jumps, Shift sprints.
  * On foot: WASD / arrows move relative to the camera.
  */
 
@@ -109,7 +110,8 @@ export function createInput(canvas: HTMLCanvasElement) {
       if (e.code === "KeyZ") s.ride.push("leadLeft");
       if (e.code === "KeyC") s.ride.push("leadRight");
       if (e.code === "KeyH") s.ride.push("halt");
-      if (e.code === "KeyX") s.actions.push("dismount");
+      // D = dismount (also steers right while riding; Game ignores dismount unless halted)
+      if (e.code === "KeyD" || e.code === "KeyX") s.actions.push("dismount");
       if (e.code === "Space") s.jumpPressed = true;
       const a = MAP[e.code];
       if (a) s.actions.push(a);

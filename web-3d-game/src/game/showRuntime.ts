@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { DressageMove, HorseGait } from "./horseModel.ts";
 import type { HorseRecord, ShowKind } from "./systems/types.ts";
 import type { BarrelCourse, Course, DressageCourse, JumpCourse, RaceCourse } from "./world/courses.ts";
+import { knockRails, resetRails, tickFenceRails } from "./world/courses.ts";
 import { heightAt } from "./world/terrain.ts";
 
 export type ShowFrame = {
@@ -151,6 +152,7 @@ export class ShowRun {
   }
 
   private updJump(c: JumpCourse, f: ShowFrame, horse: HorseRecord) {
+    for (const fen of c.fences) tickFenceRails(fen, f.dt);
     const fence = c.fences[this.next];
     if (!fence) return this.finish(horse);
     const fx = Math.cos(fence.yaw);
@@ -158,18 +160,16 @@ export class ShowRun {
     const along = (f.x - fence.x) * fx + (f.z - fence.z) * fz;
     const across = Math.abs(-(f.x - fence.x) * fz + (f.z - fence.z) * fx);
     const side = Math.sign(along);
+    // Clearance uses belly height ≈ air + 0.55 (root lift plus body underside)
+    const clearance = f.air + 0.55;
     if (this.side < 0 && side > 0 && across < 2.2) {
-      if (f.air > fence.height * 0.82) {
+      if (clearance > fence.height * 0.92) {
         this.points += 14;
         this.message = `Fence ${this.next + 1} clear!`;
       } else {
         this.faults += 4;
         this.message = `Rail down at fence ${this.next + 1}`;
-        const rail = fence.rails[fence.rails.length - 1];
-        if (rail) {
-          rail.rotation.z = 0.5;
-          rail.position.y = 0.15;
-        }
+        knockRails(fence, side || 1);
       }
       fence.marker.visible = false;
       this.next++;
@@ -300,10 +300,7 @@ export class ShowRun {
     if (c.kind === "jumping")
       for (const f of c.fences) {
         f.marker.visible = false;
-        f.rails.forEach((r, i) => {
-          r.rotation.z = 0;
-          r.position.y = f.railBaseY[i]!;
-        });
+        resetRails(f);
       }
     if (c.kind === "barrel") for (const b of c.barrels) b.mesh.rotation.z = 0;
     void this.started;

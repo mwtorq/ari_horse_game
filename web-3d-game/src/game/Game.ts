@@ -42,6 +42,7 @@ import type { CounterKey, HorseRecord } from "./systems/types.ts";
 import { TrailFx } from "./particles.ts";
 import type { UI } from "./ui.ts";
 import { focus, type Interactable } from "./world/builders.ts";
+import { knockRails, tickFenceRails, type JumpCourse } from "./world/courses.ts";
 import { FAST_TRAVEL, L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
 import { heightAt, isWater, waterDepth } from "./world/terrain.ts";
 import { buildWorld, DEBRIS_SPOTS, type Courses, type World } from "./world/world.ts";
@@ -52,6 +53,8 @@ const GAIT_TURN = [1.9, 1.7, 1.45, 1.2, 0.85];
 const CAN_FULL = 4;
 /** trust % needed before a wild horse will let you mount */
 const WILD_MOUNT = 40;
+/** trust % needed before the barn Adopt sign will take them into a stall */
+const WILD_ADOPT = 70;
 /** real seconds between customers at your farm stand */
 const STAND_EVERY = 30;
 const G = 22;
@@ -742,21 +745,25 @@ export class Game {
     a.yaw -= steer * rate * dt;
     a.turn += (steer - a.turn) * Math.min(1, dt * 6);
     if (a.gait >= 3 && Math.abs(steer) > 0.5) a.lead = steer < 0 ? "left" : "right";
-    // jump: hold space to charge, release to jump
+    // jump: hold space to charge, release to jump (trot+ with enough pace)
     if (s.jumpHeld && !airborne && a.gait >= 2) {
       if (this.jumpCharge < 0) this.jumpCharge = 0;
-      this.jumpCharge = Math.min(1, this.jumpCharge + dt * 1.15);
+      this.jumpCharge = Math.min(1, this.jumpCharge + dt * 1.45);
     }
     if ((cmds.jumpReleased || (!s.jumpHeld && this.jumpCharge >= 0)) && this.jumpCharge >= 0 && !airborne) {
       const power = this.jumpCharge;
       this.jumpCharge = -1;
-      if (a.gait >= 2 && a.speed > 2.5) {
-        const stat = 0.8 + h.stats.jumping / 250;
-        const vy = 4.4 + power * 2.9 * stat + (buffActive(this.p, "horse_jump") ? 0.7 : 0);
+      if (a.gait >= 2 && a.speed > 2.0) {
+        const stat = 0.85 + h.stats.jumping / 220;
+        // Higher takeoff + floatier hang so rails clear more cleanly
+        const vy = 5.35 + power * 3.55 * stat + (buffActive(this.p, "horse_jump") ? 0.85 : 0);
         this.horseMover.vy = vy;
         this.horseMover.grounded = false;
         a.airT = 0.0001;
-        a.airDur = (2 * vy) / G;
+        // slightly longer air time than ballistic for a soft Barbie-arc feel
+        a.airDur = (2.15 * vy) / G;
+        // carry forward so the horse doesn't stall over the fence
+        a.speed = Math.max(a.speed, GAIT_SPEED[a.gait]! * 0.92 + power * 1.1);
         this.audio.jumpWhoosh();
         this.msgs(bump(this.p, "jumps", 1));
       }
@@ -764,9 +771,12 @@ export class Game {
     if (a.airT > 0) {
       a.airT += dt;
       a.jumpT = Math.min(1, a.airT / a.airDur);
-      if (a.airT > 0.15 && this.horseMover.grounded) {
+      // hold a bit of pace in the air so clearance feels committed
+      if (a.speed < GAIT_SPEED[Math.max(2, a.gait)]! * 0.75) a.speed += dt * 1.8;
+      if (a.airT > 0.12 && this.horseMover.grounded) {
         a.airT = 0;
         a.jumpT = -1;
+        a.speed *= 0.92;
         this.audio.hoof(this.world.surfaceAt(a.pos.x, a.pos.z), 4);
       }
     }
@@ -813,7 +823,31 @@ export class Game {
     this.avatar.handR.getWorldPosition(hr);
     a.model.handTarget = hl.add(hr).multiplyScalar(0.5);
     if (a.speed > 2 && !swim) this.fx.emit(a.pos, a.speed, f);
-    this.ui.setMeter(this.jumpCharge >= 0 ? this.jumpCharge : null, [0.68, 0.9]);
+    this.ui.setMeter(this.jumpCharge >= 0 ? this.jumpCharge : null, [0.62, 0.88]);
+    this.tickJumpFences(a, before, dt);
+  }
+
+  /** Knock rails when the horse clips a fence (shows + free schooling) */
+  private tickJumpFences(a: HorseActor, before: THREE.Vector3, dt: number) {
+    const courses: JumpCourse[] = [this.world.courses.jumping, this.world.courses.highland, this.world.courses.riverside];
+    const air = a.pos.y - heightAt(a.pos.x, a.pos.z);
+    const clearance = air + 0.55;
+    for (const c of courses) {
+      for (const fence of c.fences) {
+        tickFenceRails(fence, dt);
+        if (fence.knocked) continue;
+        const fx = Math.cos(fence.yaw);
+        const fz = -Math.sin(fence.yaw);
+        const along0 = (before.x - fence.x) * fx + (before.z - fence.z) * fz;
+        const along1 = (a.pos.x - fence.x) * fx + (a.pos.z - fence.z) * fz;
+        const across = Math.abs(-(a.pos.x - fence.x) * fz + (a.pos.z - fence.z) * fx);
+        // crossed the fence plane within the rail span
+        if (along0 * along1 > 0 || across > 2.05) continue;
+        if (clearance >= fence.height * 0.92) continue;
+        knockRails(fence, Math.sign(along1 - along0) || 1);
+        if (!this.show) this.ui.toast("Rail down!", "warn", 1800);
+      }
+    }
   }
 
   mount(target?: HorseActor) {
@@ -848,13 +882,18 @@ export class Game {
     this.avatar.setHelmet(true, 0xf4a8c0);
     this.audio.snort();
     this.camYaw = a.yaw;
-    if (a.rec.wild) this.ui.toast(`You're riding wild ${a.rec.name} — keep feeding and petting to make them yours.`, "good", 3500);
+    if (a.rec.wild) {
+      const tip = a.rec.bonded >= WILD_ADOPT
+        ? "Bring them to the barn Adopt sign for a stall."
+        : `Keep petting (E) and feeding (F) — adopt at the barn at ${WILD_ADOPT}% trust.`;
+      this.ui.toast(`You're riding wild ${a.rec.name} — ${tip}`, "good", 4000);
+    }
   }
 
   dismount(force = false) {
     const a = this.activeActor();
     if (this.mode !== "ride") return;
-    if (!force && a && (a.speed > 0.6 || a.airT > 0)) return this.ui.toast("Halt first (↓ until stopped), then X to dismount.");
+    if (!force && a && (a.speed > 0.6 || a.airT > 0)) return this.ui.toast("Halt first (↓ until stopped), then D to dismount.");
     this.mode = "foot";
     this.avatar.root.removeFromParent();
     this.scene.add(this.avatar.root);
@@ -1071,13 +1110,13 @@ export class Game {
           this.useE();
           break;
         case "mount":
-          if (this.mode === "ride") this.dismount();
-          else this.mount();
+          if (this.mode !== "ride") this.mount();
           break;
         case "dismount":
           if (this.mode === "ride") {
             const a = this.activeActor();
             if (a && a.speed < 0.6 && a.airT === 0) this.dismount();
+            else if (a) this.ui.toast("Halt first (↓ until stopped), then D to dismount.");
           }
           break;
         case "feed":
@@ -1229,7 +1268,10 @@ export class Game {
     this.audio.nicker();
     const trust = Math.round(a.rec.bonded);
     const temper = wildTemperLabel(a.rec);
-    if (trust >= WILD_MOUNT && trust - gain < WILD_MOUNT) this.ui.toast(`${a.rec.name} will let you mount now (${trust}% trust).`, "good", 4000);
+    if (trust >= WILD_ADOPT && trust - gain < WILD_ADOPT)
+      this.ui.toast(`${a.rec.name} is ready to adopt — use the Adopt sign in the barn.`, "good", 4500);
+    else if (trust >= WILD_MOUNT && trust - gain < WILD_MOUNT)
+      this.ui.toast(`${a.rec.name} will let you mount now (M) — ${trust}% trust.`, "good", 4000);
     else this.ui.toast(`You pet ${temper} ${a.rec.name} — trust ${trust}%.`, "good");
     this.msgs(bump(this.p, "brush"));
     this.requestSave();
@@ -1261,6 +1303,7 @@ export class Game {
     this.ui.toast(`Leading ${a.rec.name} — they'll follow you until you tap Stop leading.`);
   }
 
+  /** Feed a wild horse to build trust (F). Adoption happens at the barn Adopt sign. */
   tame(a: HorseActor) {
     if (a.pos.distanceTo(this.pos) > 3.5) return this.ui.toast(`Walk closer to feed ${a.rec.name}.`, "warn");
     const maxRun = a.rec.tier >= 3 ? 2.6 : a.rec.tier === 2 ? 3.2 : 4;
@@ -1271,26 +1314,45 @@ export class Game {
     takeItem(this.p, f);
     const raw = 12 + a.rec.stats.calmness * 0.15 + (f === "horse_treat" ? 10 : f === "apple" || f === "carrot" || f === "crop_carrot" ? 4 : 2);
     const gain = raw * wildTrustScale(a.rec);
+    const before = a.rec.bonded;
     a.rec.bonded = Math.min(100, a.rec.bonded + gain);
     a.rec.needs.hunger = Math.min(100, a.rec.needs.hunger + 10);
     a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 8);
     this.audio.nicker();
-    if (a.rec.bonded < 100) {
-      const trust = Math.round(a.rec.bonded);
-      const temper = wildTemperLabel(a.rec);
-      const tip = trust >= WILD_MOUNT ? " You can mount them now." : ` Pet and feed until ${WILD_MOUNT}% to ride.`;
-      const hard = a.rec.tier >= 2 ? ` This ${temper} horse learns slowly.` : "";
-      return this.ui.toast(`${a.rec.name} trusts you more (${trust}%).${tip}${hard}`, "good");
+    const trust = Math.round(a.rec.bonded);
+    const temper = wildTemperLabel(a.rec);
+    const hard = a.rec.tier >= 2 ? ` This ${temper} horse learns slowly.` : "";
+    if (before < WILD_ADOPT && a.rec.bonded >= WILD_ADOPT) {
+      this.ui.toast(`${a.rec.name} is ready to adopt — use the Adopt sign in the barn aisle for a stall.`, "good", 5000);
+    } else if (a.rec.bonded >= WILD_ADOPT) {
+      this.ui.toast(`${a.rec.name} trusts you (${trust}%). Head to the barn Adopt sign to give them a stall.${hard}`, "good");
+    } else if (trust >= WILD_MOUNT) {
+      this.ui.toast(`${a.rec.name} trusts you more (${trust}%). You can mount (M) — adopt at the barn at ${WILD_ADOPT}%.${hard}`, "good");
+    } else {
+      this.ui.toast(`${a.rec.name} trusts you more (${trust}%). Pet (E) and feed (F) until ${WILD_MOUNT}% to ride.${hard}`, "good");
     }
-    const stall = firstEmptyStall(this.p.horses);
-    if (stall === null) {
-      a.rec.bonded = 95;
-      return this.ui.toast("All 5 stalls are full. Sell or move a horse to adopt this one.", "warn");
+    this.requestSave();
+  }
+
+  /** Wild horses ready for the barn Adopt sign */
+  adoptableWild(): HorseActor[] {
+    return [...this.horses.values()].filter((a) => a.rec.wild && a.rec.bonded >= WILD_ADOPT);
+  }
+
+  /** Assign a tamed wild horse to an empty stall (from the barn Adopt sign) */
+  adoptWild(a: HorseActor, stallHint?: number) {
+    if (!a.rec.wild) return this.ui.toast(`${a.rec.name} is already yours.`);
+    if (a.rec.bonded < WILD_ADOPT) {
+      return this.ui.toast(`${a.rec.name} needs ${WILD_ADOPT}% trust first (now ${Math.round(a.rec.bonded)}%). Pet (E) and feed (F) more.`, "warn");
     }
+    const stall = stallHint ?? firstEmptyStall(this.p.horses);
+    if (stall === null) return this.ui.toast("All 5 stalls are full. Sell or move a horse first.", "warn");
+    if (this.mode === "ride" && this.activeActor() === a) this.dismount(true);
     a.rec.wild = false;
     a.rec.owned = true;
     a.rec.stallIndex = stall;
-    a.rec.bonded = 60;
+    a.rec.bonded = Math.max(60, a.rec.bonded);
+    a.rec.inPasture = false;
     a.state = "stall";
     this.audio.whinny();
     this.ui.toast(`${a.rec.name} is yours! Waiting in stall ${stall + 1}.`, "good", 4500);
@@ -1300,6 +1362,7 @@ export class Game {
     this.placeIdle(a);
     a.model.setTack(null);
     this.world.barn.stalls[stall]!.setPlate(a.rec.name);
+    this.focusHorse(a);
     this.requestSave();
   }
 
@@ -1375,15 +1438,15 @@ export class Game {
 
   private promptFor(it: Interactable): string {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate"];
     if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
     return `E — ${it.label}`;
   }
 
   interact(it: Interactable) {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate"];
-    if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then X).", "warn");
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate"];
+    if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then D).", "warn");
     const p = this.p;
     switch (it.kind) {
       case "well":
@@ -1746,7 +1809,7 @@ export class Game {
     if (this.show) return this.ui.setActions([]);
     if (this.mode === "ride") {
       this.ui.setTouchRiding(true);
-      return this.ui.setActions([{ id: "dismount", label: "Dismount" }]);
+      return this.ui.setActions([{ id: "dismount", label: "Dismount (D)" }]);
     }
     this.ui.setTouchRiding(false);
     list.push({ id: "run", label: this.runOn ? "Walk" : "Run", on: this.runOn }, { id: "jump", label: "Jump" }, { id: "interact", label: "E", on: !!this.eTarget() });
@@ -1755,14 +1818,14 @@ export class Game {
     else if (cur?.kind === "hay") list.push({ id: "grab", label: "Grab hay" });
     const h = this.nearestHorse(3.2);
     if (h?.rec.wild) {
-      list.push({ id: "feed", label: "Feed" }, { id: "brush", label: "Pet" });
-      if (h.rec.bonded >= WILD_MOUNT) list.push({ id: "mount", label: "Mount" });
+      list.push({ id: "pet", label: "Pet (E)" }, { id: "feed", label: "Feed (F)" });
+      if (h.rec.bonded >= WILD_MOUNT) list.push({ id: "mount", label: "Mount (M)" });
     } else if (h && h.rec.owned) {
-      if (h.state !== "stall" && h.state !== "pasture") list.push({ id: "mount", label: "Mount" });
-      list.push({ id: "brush", label: "Brush" });
-      list.push(h.state === "led" ? { id: "lead", label: "Stop leading", on: true } : { id: "lead", label: "Lead" });
+      if (h.state !== "stall" && h.state !== "pasture") list.push({ id: "mount", label: "Mount (M)" });
+      list.push({ id: "brush", label: "Brush (B)" });
+      list.push(h.state === "led" ? { id: "lead", label: "Stop leading", on: true } : { id: "lead", label: "Lead (L)" });
       const inStall = h.state === "stall" && h.rec.stallIndex !== null && this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z);
-      if (this.carryingFood() && (inStall || cur?.kind === "feeder" || h.state !== "stall")) list.push({ id: "feed", label: "Feed" });
+      if (this.carryingFood() && (inStall || cur?.kind === "feeder" || h.state !== "stall")) list.push({ id: "feed", label: "Feed (F)" });
     }
     this.ui.setActions(list);
   }
@@ -1815,28 +1878,23 @@ export class Game {
     this.syncActions();
   }
 
-  /** What E would do on foot: the nearby prompt first, otherwise feed or brush your own horse */
-  private eTarget(): "prompt" | "feed" | "brush" | "pet" | "mount" | null {
+  /** What E would do on foot: nearby world prompt, else pet a wild / brush owned */
+  private eTarget(): "prompt" | "brush" | "pet" | null {
     if (this.current) return "prompt";
     if (this.mode !== "foot") return null;
     const h = this.nearestHorse(3.2);
     if (!h) return null;
-    if (h.rec.wild) {
-      if (this.carryingFood() || ["horse_treat", "apple", "carrot", "crop_carrot", "sugar"].some((id) => invQty(this.p, id) > 0)) return "feed";
-      if (h.rec.bonded >= WILD_MOUNT) return "mount";
-      return "pet";
-    }
+    if (h.rec.wild) return "pet";
     if (!h.rec.owned) return null;
     if (h.state === "stall" && h.rec.stallIndex !== null && !this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z)) return null;
-    return this.carryingFood() ? "feed" : "brush";
+    return "brush";
   }
 
   private useE() {
     const t = this.eTarget();
     if (t === "prompt") this.interact(this.current!);
-    else if (t === "feed") this.doAction("feed");
-    else if (t === "brush" || t === "pet") this.doAction("brush");
-    else if (t === "mount") this.doAction("mount");
+    else if (t === "pet") this.doAction("pet");
+    else if (t === "brush") this.doAction("brush");
   }
 
   private showBrush() {
@@ -2415,10 +2473,10 @@ export class Game {
             { label: "Happy", value: n.happiness },
           ];
       const note = a.rec.wild
-        ? `Wild · ${wildTemperLabel(a.rec)} — F feed · B pet${a.rec.bonded >= WILD_MOUNT ? " · M mount" : ""} · walk calmly`
+        ? `Wild · ${wildTemperLabel(a.rec)} — E pet · F feed${a.rec.bonded >= WILD_MOUNT ? " · M mount" : ""}${a.rec.bonded >= WILD_ADOPT ? " · barn Adopt" : ""} · walk calmly`
         : this.mode === "ride"
-          ? ""
-          : "F feed · R water · B brush · L lead · M mount";
+          ? "D dismount (halt first)"
+          : "F feed · R water · B brush · L lead · M mount · D dismount";
       this.ui.setHorse(`${a.rec.name}${a.rec.wild ? " (wild)" : ""}`, bars, note);
     } else this.ui.setHorse(null);
     if (this.mode === "ride") {
@@ -2430,13 +2488,16 @@ export class Game {
     const act = this.activeActor();
     let prompt = this.current ? this.promptFor(this.current) : null;
     const near = this.nearestHorse(3.2);
-    if (!prompt && this.mode === "foot" && near?.rec.wild)
-      prompt = near.rec.bonded >= WILD_MOUNT
-        ? `E feed/pet · M mount ${near.rec.name} (${Math.round(near.rec.bonded)}% trust)`
-        : `E feed or pet ${near.rec.name} (${Math.round(near.rec.bonded)}% trust — mount at ${WILD_MOUNT}%)`;
-    else if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
-      prompt = `E ${this.carryingFood() ? "feed" : "brush"} · M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
-    if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "X — dismount";
+    if (!prompt && this.mode === "foot" && near?.rec.wild) {
+      const t = Math.round(near.rec.bonded);
+      if (near.rec.bonded >= WILD_ADOPT)
+        prompt = `E pet · F feed · M mount ${near.rec.name} (${t}%) — barn Adopt sign for a stall`;
+      else if (near.rec.bonded >= WILD_MOUNT)
+        prompt = `E pet · F feed · M mount ${near.rec.name} (${t}% — adopt at barn at ${WILD_ADOPT}%)`;
+      else prompt = `E pet · F feed ${near.rec.name} (${t}% trust — mount at ${WILD_MOUNT}%)`;
+    } else if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
+      prompt = `E brush · F feed · M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
+    if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "D — dismount";
     this.ui.prompt(prompt);
     this.drawMinimap();
   }

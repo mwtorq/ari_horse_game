@@ -47,7 +47,8 @@ export type Interactable = {
     | "feeder"
     | "stall_trough"
     | "hose"
-    | "ranch_gate";
+    | "ranch_gate"
+    | "adopt_board";
   x: number;
   z: number;
   /** World Y of the item (for prompts / particles) */

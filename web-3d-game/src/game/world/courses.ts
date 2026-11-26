@@ -12,7 +12,51 @@ export type JumpFence = {
   rails: THREE.Mesh[];
   railBaseY: number[];
   marker: THREE.Mesh;
+  /** rails have been knocked off the cups */
+  knocked: boolean;
+  /** 0..1 fall animation progress */
+  knockT: number;
+  /** which way the bars tip (+/− along approach) */
+  knockDir: number;
 };
+
+/** Drop the poles when a horse clips the fence */
+export function knockRails(fence: JumpFence, dir = 1) {
+  if (fence.knocked) return;
+  fence.knocked = true;
+  fence.knockT = 0;
+  fence.knockDir = dir >= 0 ? 1 : -1;
+}
+
+/** Animate falling rails (call every frame) */
+export function tickFenceRails(fence: JumpFence, dt: number) {
+  if (!fence.knocked || fence.knockT >= 1) return;
+  fence.knockT = Math.min(1, fence.knockT + dt * 3.2);
+  const t = fence.knockT;
+  // ease-in so bars leave the cups quickly, then settle
+  const e = t * t * (3 - 2 * t);
+  const dir = fence.knockDir;
+  fence.rails.forEach((r, i) => {
+    const base = fence.railBaseY[i]!;
+    const ground = 0.07 + i * 0.055;
+    r.position.y = base + (ground - base) * e;
+    r.position.z = dir * (0.25 + i * 0.22) * e;
+    r.position.x = (i - (fence.rails.length - 1) / 2) * 0.2 * e;
+    r.rotation.z = Math.PI / 2 + dir * (1.05 + i * 0.12) * e;
+    r.rotation.x = (i % 2 ? 1 : -1) * 0.45 * e;
+    r.rotation.y = (i - 1) * 0.35 * e;
+  });
+}
+
+export function resetRails(fence: JumpFence) {
+  fence.knocked = false;
+  fence.knockT = 0;
+  fence.knockDir = 1;
+  fence.rails.forEach((r, i) => {
+    r.position.set(0, fence.railBaseY[i]!, 0);
+    r.rotation.set(0, 0, Math.PI / 2);
+  });
+}
 
 export type JumpCourse = {
   kind: "jumping";
@@ -146,7 +190,7 @@ export function buildJumpFence(
   const nRails = height > 1.0 ? 3 : 2;
   for (let k = 0; k < nRails; k++) {
     const y = height * ((k + 1) / nRails);
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.7, 10), wb.mat(k % 2 ? colors[1] : colors[0], 0.45));
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 3.7, 12), wb.mat(k % 2 ? colors[1] : colors[0], 0.45));
     rail.rotation.z = Math.PI / 2;
     rail.position.set(0, y, 0);
     rail.castShadow = true;
@@ -209,7 +253,7 @@ export function buildJumpFence(
     const oz = -Math.sin(yaw - Math.PI / 2) * sx;
     wb.collider(x + ox, heightAt(x, z) + 0.85, z + oz, 0.2, 0.85, 0.2);
   }
-  return { x, z, yaw, height, rails, railBaseY, marker };
+  return { x, z, yaw, height, rails, railBaseY, marker, knocked: false, knockT: 0, knockDir: 1 };
 }
 
 export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz: number, scale = 1): JumpCourse {

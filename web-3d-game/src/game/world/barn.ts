@@ -766,6 +766,28 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   }
   wb.interact({ id: "pasture_gate", kind: "pasture_gate", x: L.barn.x - 4.6, z: L.barn.z + 12.5, y: 1.2, r: 1.8, label: "Turn out / bring in from pasture" });
 
+  // Adopt wild horses — opposite side of the aisle from the pasture board
+  {
+    const sx = 4.6;
+    const sz = 13.9;
+    const posts = wb.mat(0x7a5536, 0.85);
+    for (const dx of [-0.7, 0.7]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.7, 0.1), posts);
+      p.position.set(sx + dx, 0.85, sz);
+      g.add(p);
+    }
+    wallPlaque(g, "Adopt · wild horses", sx, 1.45, sz + 0.06, -Math.PI / 2, 0.85);
+  }
+  wb.interact({
+    id: "adopt_board",
+    kind: "adopt_board",
+    x: L.barn.x + 4.6,
+    z: L.barn.z + 12.5,
+    y: 1.2,
+    r: 1.8,
+    label: "Adopt a tamed wild horse",
+  });
+
   // West back: hay stack + tack rack
   {
     const hl = { x: L.hay.x - frame.x, z: L.hay.z - frame.z };

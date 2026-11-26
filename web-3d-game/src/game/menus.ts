@@ -65,6 +65,8 @@ export class Menus {
         return this.plot(Number(it.data?.index ?? 0));
       case "pasture_gate":
         return this.pasture();
+      case "adopt_board":
+        return this.adoptWild();
       case "notice_board":
         return this.notice();
       case "trailer":
@@ -444,6 +446,43 @@ export class Menus {
     });
   }
 
+  /** Barn aisle sign — assign a tamed wild horse to an empty stall */
+  private adoptWild() {
+    const p = this.p;
+    const g = this.g;
+    const ready = g.adoptableWild();
+    const free = firstEmptyStall(p.horses);
+    this.ui.modal("Adopt a wild horse", (body, close) => {
+      el(
+        "p",
+        "hint",
+        "Pet (E) and feed (F) wild horses in the countryside until they trust you. At 70% trust, assign them a stall here. Mount (M) from 40%.",
+        body,
+      );
+      el("div", "coins-line", `Stalls free: ${free === null ? 0 : 5 - ownedHorses(p).filter((h) => h.stallIndex !== null).length}/5`, body);
+      if (free === null) el("p", "warn", "All 5 stalls are full — sell or move a horse first.", body);
+      if (!ready.length) {
+        el("p", "", "No wild horses are ready yet. Build trust to 70%, then come back.", body);
+        return;
+      }
+      const list = el("div", "item-list", "", body);
+      for (const a of ready) {
+        const h = a.rec;
+        const row = el("div", "item", "", list);
+        const info = el("div", "item-info", "", row);
+        el("div", "item-name", `${h.name} — ${h.breed}`, info);
+        el("div", "item-desc", `${Math.round(h.bonded)}% trust · ${STAT_LABEL(h)}`, info);
+        const b = button(free === null ? "No stall" : `Adopt → stall ${free + 1}`, () => {
+          if (free === null) return this.ui.toast("All stalls are full.", "warn");
+          g.adoptWild(a, free);
+          close();
+        }, "btn primary");
+        b.disabled = free === null;
+        row.appendChild(b);
+      }
+    });
+  }
+
   private tack() {
     const p = this.p;
     const g = this.g;
@@ -780,7 +819,7 @@ export class Menus {
           "Tip: hold Space while cantering, then release at the takeoff ring to jump.",
           "Tip: ← / → (or A / D) steer — your canter lead follows the turn. Z / C pick a lead.",
           "Tip: Turned-out horses regain happiness. A pasture shelter helps more.",
-          "Tip: Wild herds roam the countryside — walk calmly, feed and pet them, then mount once they trust you.",
+          "Tip: Wild herds roam the countryside — E pet, F feed, M mount at 40% trust, then use the barn Adopt sign at 70%.",
           "Tip: Stablehands feed and train your horses every morning.",
           "Mom: Hi sweetie! Call me when you've settled in. Proud of you. ❤",
         ];
@@ -1080,8 +1119,9 @@ export class Menus {
       el(
         "pre",
         "controls",
-        `On foot: WASD / arrows move · Shift run · E interact · mouse drag look · wheel zoom
-Horse: M mount · X dismount (halted) · L lead · F feed · R water · B brush
+        `On foot: WASD / arrows move · Shift run · E interact / pet wild · mouse drag look · wheel zoom
+Wild: E pet · F feed · M mount (40% trust) · barn Adopt sign (70% trust → stall)
+Horse: M mount · D dismount (halted) · L lead · F feed · R water · B brush
 Riding: ↑ / ↓ (W / S) change gait · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
         Shift sprint (gallop) · T fast turn · 1–4 collected / passage / piaffe / pirouette
 Menus: J quests · I bag · N map · V camera · Esc pause`,
