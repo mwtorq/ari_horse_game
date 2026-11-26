@@ -193,10 +193,20 @@ function openTrough(
   rim.scale.set(1, d / Math.max(w, 0.01), 1);
   rim.position.y = h - 0.02;
   g.add(rim);
-  const water = new THREE.Mesh(new THREE.CapsuleGeometry(d / 2 - wallT * 1.1, Math.max(0.05, w - d - wallT * 2), 6, 12), waterMat);
+  // Water capsule sits inside the basin: footprint inset from walls; fill scales
+  // local X (world Y after Rz) so height grows without overflowing the rim.
+  const inset = wallT * 1.45;
+  const waterR = Math.max(0.06, d / 2 - inset);
+  const waterLen = Math.max(0.05, w - d - inset * 2);
+  const water = new THREE.Mesh(new THREE.CapsuleGeometry(waterR, waterLen, 6, 12), waterMat);
   water.rotation.z = Math.PI / 2;
-  water.scale.set(1, 0.08, 1);
-  water.position.y = 0.06;
+  // After Rz(π/2): local X → world −Y (height), local Y → world X (length), local Z → world Z (width).
+  const floorY = 0.04;
+  const rimClear = 0.1;
+  const maxFill = Math.max(0.06, h - floorY - rimClear);
+  const thin = 0.035;
+  water.scale.set(thin / (2 * waterR), 1, 1);
+  water.position.y = floorY + thin / 2;
   water.visible = false;
   g.add(water);
   parent.add(g);
@@ -215,9 +225,11 @@ function openTrough(
       if (waterLvl === waterWant) return;
       waterLvl += Math.sign(waterWant - waterLvl) * Math.min(Math.abs(waterWant - waterLvl), dt * 1.4);
       water.visible = waterLvl > 0.02;
-      const fill = Math.max(0.04, waterLvl * (h - 0.08));
-      water.scale.y = fill / 0.04;
-      water.position.y = 0.05 + fill / 2;
+      const fill = Math.max(thin, waterLvl * maxFill);
+      water.scale.x = fill / (2 * waterR);
+      water.scale.y = 1;
+      water.scale.z = 1;
+      water.position.y = floorY + fill / 2;
     },
   };
 }
