@@ -29,15 +29,16 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   const colliders: Collider[] = [];
   const groundSize = 200;
 
-  scene.fog = new THREE.FogExp2(0xa8d4e0, 0.0075);
+  // Bright cartoon ranch fog — soft lavender-blue haze
+  scene.fog = new THREE.FogExp2(0xd0eef8, 0.0058);
   scene.background = new THREE.Color(C.skyTop);
 
-  // Rich soft lighting
-  scene.add(new THREE.AmbientLight(0xfff6e8, 0.28));
-  const hemi = new THREE.HemisphereLight(0xb8e0f5, 0x6a9a55, 0.7);
+  // Ride & Rescue lighting: high fill, warm sun, pink rim
+  scene.add(new THREE.AmbientLight(0xfff0f8, 0.48));
+  const hemi = new THREE.HemisphereLight(0xd8f0ff, 0x7acc58, 0.95);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff4dc, 1.45);
-  sun.position.set(55, 70, 30);
+  const sun = new THREE.DirectionalLight(0xfff6d8, 1.55);
+  sun.position.set(48, 72, 28);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 10;
@@ -48,16 +49,17 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   sun.shadow.camera.bottom = -70;
   sun.shadow.bias = -0.00018;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xa8d0ff, 0.35);
-  fill.position.set(-40, 25, -20);
+  const fill = new THREE.DirectionalLight(0xffc0e0, 0.42);
+  fill.position.set(-40, 28, -20);
   scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffe0c0, 0.2);
-  rim.position.set(10, 15, -50);
+  const rim = new THREE.DirectionalLight(0xffe8a0, 0.35);
+  rim.position.set(10, 18, -50);
   scene.add(rim);
 
   addSky(group);
   addTerrain(group);
   addGrass(group);
+  addWildflowers(group);
   addTrees(group, colliders);
 
   // Core facilities
@@ -87,12 +89,12 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   };
 }
 
-function mat(color: number, roughness = 0.85) {
+function mat(color: number, roughness = 0.72) {
   return new THREE.MeshStandardMaterial({
     color,
     roughness,
-    metalness: 0.04,
-    envMapIntensity: 0.35,
+    metalness: 0.06,
+    envMapIntensity: 0.55,
   });
 }
 
@@ -102,31 +104,31 @@ function addSky(group: THREE.Group) {
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
-      top: { value: new THREE.Color(0x5eb4e0) },
-      mid: { value: new THREE.Color(0xa8daf0) },
-      bot: { value: new THREE.Color(0xd8f0f8) },
+      top: { value: new THREE.Color(0x4aa8f0) },
+      mid: { value: new THREE.Color(0xb8e0ff) },
+      bot: { value: new THREE.Color(0xffe8f4) },
     },
     vertexShader: `varying vec3 vPos; void main(){ vPos=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 top,mid,bot; varying vec3 vPos; void main(){ float h=clamp(vPos.y*0.5+0.5,0.0,1.0); vec3 col=mix(bot,mid,smoothstep(0.0,0.4,h)); col=mix(col,top,smoothstep(0.35,1.0,h)); gl_FragColor=vec4(col,1.0); }`,
+    fragmentShader: `uniform vec3 top,mid,bot; varying vec3 vPos; void main(){ float h=clamp(vPos.y*0.5+0.5,0.0,1.0); vec3 col=mix(bot,mid,smoothstep(0.0,0.42,h)); col=mix(col,top,smoothstep(0.32,1.0,h)); gl_FragColor=vec4(col,1.0); }`,
   });
   group.add(new THREE.Mesh(skyGeo, skyMat));
 
   const cloudMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fcff,
+    color: 0xffffff,
     transparent: true,
-    opacity: 0.78,
-    roughness: 1,
+    opacity: 0.88,
+    roughness: 0.95,
     flatShading: true,
   });
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 22; i++) {
     const cloud = new THREE.Group();
-    for (let j = 0; j < 5; j++) {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(2.5 + j * 0.45, 8, 6), cloudMat);
-      p.position.set(j * 2.1 - 3, (j % 2) * 0.5, (j % 3) - 1);
+    for (let j = 0; j < 6; j++) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(2.6 + j * 0.5, 8, 6), cloudMat);
+      p.position.set(j * 2.0 - 3.2, (j % 2) * 0.55, (j % 3) - 1);
       cloud.add(p);
     }
-    cloud.position.set((Math.random() - 0.5) * 180, 32 + Math.random() * 20, (Math.random() - 0.5) * 180);
-    cloud.scale.setScalar(1.4 + Math.random() * 1.2);
+    cloud.position.set((Math.random() - 0.5) * 180, 28 + Math.random() * 22, (Math.random() - 0.5) * 180);
+    cloud.scale.setScalar(1.5 + Math.random() * 1.4);
     group.add(cloud);
   }
 }
@@ -163,7 +165,7 @@ function addTerrain(group: THREE.Group) {
   const cA = new THREE.Color(C.grassA);
   const cB = new THREE.Color(C.grassB);
   const dirt = new THREE.Color(C.path);
-  const sand = new THREE.Color(0xc9b48a);
+  const sand = new THREE.Color(0xe8d4a0);
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -186,8 +188,8 @@ function addTerrain(group: THREE.Group) {
     geo,
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.92,
-      metalness: 0.02,
+      roughness: 0.82,
+      metalness: 0.04,
       map: Textures.grass,
     }),
   );
@@ -213,7 +215,7 @@ function addTerrain(group: THREE.Group) {
 function addGrass(group: THREE.Group) {
   const geo = new THREE.ConeGeometry(0.06, 0.34, 4);
   geo.translate(0, 0.17, 0);
-  const mesh = new THREE.InstancedMesh(geo, mat(C.grassB, 1), 1400);
+  const mesh = new THREE.InstancedMesh(geo, mat(C.grassB, 0.9), 1400);
   const dummy = new THREE.Object3D();
   let n = 0;
   for (let i = 0; i < 2200 && n < 1400; i++) {
@@ -231,6 +233,40 @@ function addGrass(group: THREE.Group) {
   }
   mesh.count = n;
   group.add(mesh);
+}
+
+/** Candy-colored wildflower clusters — Ride & Rescue meadow feel */
+function addWildflowers(group: THREE.Group) {
+  const petals = [
+    mat(C.flowerPink, 0.55),
+    mat(C.flowerLav, 0.55),
+    mat(C.flowerYel, 0.5),
+    mat(0xfff8ff, 0.55),
+  ];
+  const geo = new THREE.SphereGeometry(0.07, 6, 5);
+  const count = 900;
+  const meshes = petals.map((m) => new THREE.InstancedMesh(geo, m, count));
+  const dummy = new THREE.Object3D();
+  const counts = [0, 0, 0, 0];
+  for (let i = 0; i < 1600; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const d = 8 + Math.random() * 72;
+    const x = Math.cos(a) * d;
+    const z = Math.sin(a) * d;
+    if (Math.hypot(x, z - 24) < 16) continue;
+    if (Math.abs(x) < 12 && z > -22 && z < 6) continue;
+    const pi = i % petals.length;
+    if (counts[pi]! >= count) continue;
+    dummy.position.set(x, 0.12 + Math.random() * 0.08, z);
+    dummy.scale.setScalar(0.7 + Math.random() * 1.1);
+    dummy.updateMatrix();
+    meshes[pi]!.setMatrixAt(counts[pi]!, dummy.matrix);
+    counts[pi]!++;
+  }
+  meshes.forEach((m, i) => {
+    m.count = counts[i]!;
+    group.add(m);
+  });
 }
 
 function addTrees(group: THREE.Group, colliders: Collider[]) {
@@ -325,11 +361,12 @@ function wall(
 
 function buildBarn(colliders: Collider[]): THREE.Group {
   const barn = new THREE.Group();
-  const wood = stdMat(C.wood, { map: Textures.wood, roughness: 0.88 });
-  const woodDark = stdMat(C.woodDark, { map: Textures.wood, roughness: 0.9 });
-  const red = mat(C.barnRed, 0.78);
-  const roofMat = mat(C.barnRoof, 0.85);
-  const straw = mat(0xc8b070, 0.95);
+  const wood = stdMat(C.wood, { map: Textures.wood, roughness: 0.78 });
+  const woodDark = stdMat(C.woodDark, { map: Textures.wood, roughness: 0.82 });
+  const red = mat(C.barnRed, 0.62);
+  const trim = mat(C.barnTrim, 0.55);
+  const roofMat = mat(C.barnRoof, 0.58);
+  const straw = mat(0xe8d080, 0.88);
   const W = 24;
   const D = 30;
   const H = 7;
@@ -351,7 +388,7 @@ function buildBarn(colliders: Collider[]): THREE.Group {
   aisle.receiveShadow = true;
   barn.add(aisle);
 
-  // Walls with +Z door
+  // Walls with +Z door — Barbie red front, warm wood sides, white trim band
   wall(barn, colliders, wood, 0, H / 2, -D / 2, W / 2, H / 2, 0.2, off);
   wall(barn, colliders, wood, -W / 2, H / 2, 0, 0.2, H / 2, D / 2, off);
   wall(barn, colliders, wood, W / 2, H / 2, 0, 0.2, H / 2, D / 2, off);
@@ -360,13 +397,25 @@ function buildBarn(colliders: Collider[]): THREE.Group {
   wall(barn, colliders, red, -(doorHalf + side), H / 2, D / 2, side, H / 2, 0.2, off);
   wall(barn, colliders, red, doorHalf + side, H / 2, D / 2, side, H / 2, 0.2, off);
   wall(barn, colliders, red, 0, H - 0.9, D / 2, doorHalf + 0.5, 0.9, 0.2, off);
+  // White trim along eaves / doorway frame
+  const eave = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 0.22, 0.28), trim);
+  eave.position.set(0, H - 0.15, D / 2 + 0.15);
+  barn.add(eave);
+  for (const sx of [-doorHalf - 0.15, doorHalf + 0.15]) {
+    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.2, 0.22), trim);
+    jamb.position.set(sx, 2.1, D / 2 + 0.12);
+    barn.add(jamb);
+  }
 
   // Open door leaves parked aside
   for (const sx of [-3.4, 3.4]) {
-    const door = new THREE.Mesh(new THREE.BoxGeometry(2.1, 4.0, 0.14), woodDark);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.1, 4.0, 0.14), red);
     door.position.set(sx, 2.0, D / 2 + 0.25);
     door.castShadow = true;
     barn.add(door);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), mat(0xffd070, 0.35));
+    knob.position.set(sx + (sx < 0 ? 0.8 : -0.8), 2.0, D / 2 + 0.35);
+    barn.add(knob);
   }
 
   const roof = new THREE.Mesh(new THREE.ConeGeometry(17, 5, 4), roofMat);
@@ -383,9 +432,9 @@ function buildBarn(colliders: Collider[]): THREE.Group {
     barn.add(beam);
   }
 
-  // Warm interior lights
+  // Warm pink-gold interior lights
   for (const z of [-10, 0, 10]) {
-    const light = new THREE.PointLight(0xffd8a8, 1.6, 24, 2);
+    const light = new THREE.PointLight(0xffd0c0, 1.85, 26, 2);
     light.position.set(0, 5.2, z);
     barn.add(light);
   }
@@ -449,13 +498,20 @@ function buildBarn(colliders: Collider[]): THREE.Group {
     pushBox(colliders, bx, 0.4, bz - 8, 0.65, 0.4, 0.4);
   }
 
-  // Name plate
+  // Name plate — glossy pink board
   const sign = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.2, 0.75),
-    new THREE.MeshStandardMaterial({ color: 0xf2e8d4, roughness: 0.8 }),
+    new THREE.PlaneGeometry(4.4, 0.85),
+    new THREE.MeshStandardMaterial({ color: 0xff8ab8, roughness: 0.45, metalness: 0.12 }),
   );
   sign.position.set(0, 5.0, D / 2 + 0.25);
   barn.add(sign);
+  const signTrim = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.7, 1.05),
+    new THREE.MeshStandardMaterial({ color: 0xfff6fa, roughness: 0.5 }),
+  );
+  signTrim.position.set(0, 5.0, D / 2 + 0.22);
+  barn.add(signTrim);
+  sign.position.z = D / 2 + 0.28;
 
   return barn;
 }
@@ -538,10 +594,14 @@ function addArena(group: THREE.Group, colliders: Collider[], cx: number, cz: num
     post.castShadow = true;
     jump.add(post);
   }
-  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4, 10), mat(0xc45c48));
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4, 10), mat(C.flowerPink));
   rail.rotation.z = Math.PI / 2;
   rail.position.y = 0.65;
   jump.add(rail);
+  const rail2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 10), mat(0xfff6fa));
+  rail2.rotation.z = Math.PI / 2;
+  rail2.position.y = 0.9;
+  jump.add(rail2);
   jump.position.set(cx + 5, 0, cz + 4);
   group.add(jump);
   pushBox(colliders, cx + 5, 0.75, cz + 4, 2.1, 0.85, 0.25);
@@ -557,7 +617,8 @@ function addCircleFence(
   gateCenter: number,
   gateHalf: number,
 ) {
-  const wood = stdMat(C.wood, { map: Textures.wood, roughness: 0.9 });
+  // White painted arena rails — classic Ride & Rescue paddock look
+  const railMat = mat(C.fence, 0.55);
   for (let i = 0; i < posts; i++) {
     const a0 = (i / posts) * Math.PI * 2;
     const a1 = ((i + 1) / posts) * Math.PI * 2;
@@ -569,7 +630,7 @@ function addCircleFence(
 
     const x = cx + Math.cos(a0) * radius;
     const z = cz + Math.sin(a0) * radius;
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.35, 6), wood);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.35, 6), railMat);
     post.position.set(x, 0.67, z);
     post.castShadow = true;
     group.add(post);
@@ -579,7 +640,7 @@ function addCircleFence(
     const dz = z2 - z;
     const len = Math.hypot(dx, dz);
     for (const y of [0.42, 0.92]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.08), wood);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.08), railMat);
       rail.position.set((x + x2) / 2, y, (z + z2) / 2);
       rail.rotation.y = -Math.atan2(dz, dx);
       group.add(rail);
@@ -618,9 +679,9 @@ function addRoundPen(group: THREE.Group, colliders: Collider[], cx: number, cz: 
 }
 
 function addFarmhouse(group: THREE.Group, colliders: Collider[], cx: number, cz: number) {
-  const wood = stdMat(0xd8c8a8, { roughness: 0.88 });
-  const trim = mat(C.woodDark, 0.85);
-  const roof = mat(0x5a4a3a, 0.8);
+  const wood = stdMat(0xfff0f4, { roughness: 0.7 });
+  const trim = mat(C.flowerPink, 0.55);
+  const roof = mat(0xff7ab0, 0.58);
 
   // Main house
   const body = new THREE.Mesh(new THREE.BoxGeometry(12, 5.5, 9), wood);
@@ -696,7 +757,7 @@ function addFarmhouse(group: THREE.Group, colliders: Collider[], cx: number, cz:
   group.add(table);
 
   // Warm house light
-  const lamp = new THREE.PointLight(0xffcc88, 1.2, 16, 2);
+  const lamp = new THREE.PointLight(0xffd0e0, 1.4, 18, 2);
   lamp.position.set(cx, 3.5, cz);
   group.add(lamp);
 
@@ -872,7 +933,7 @@ function addXcField(group: THREE.Group, colliders: Collider[], cx: number, cz: n
     group.add(pole);
     const flag = new THREE.Mesh(
       new THREE.PlaneGeometry(0.5, 0.35),
-      mat(side < 0 ? 0xd04040 : 0xffffff),
+      mat(side < 0 ? C.flowerPink : 0xffffff),
     );
     flag.position.set(cx - 4 + side * 2.6 + side * 0.25, 1.9, cz);
     group.add(flag);
@@ -916,7 +977,7 @@ function addWaymarkers(group: THREE.Group, colliders: Collider[]) {
     group.add(post);
     const board = new THREE.Mesh(
       new THREE.BoxGeometry(1.4, 0.45, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0xf0e6d0 }),
+      new THREE.MeshStandardMaterial({ color: 0xffb0d0, roughness: 0.5, metalness: 0.08 }),
     );
     board.position.set(x, 1.5, z);
     group.add(board);
@@ -933,7 +994,7 @@ function addFenceSegment(
   x2: number,
   z2: number,
 ) {
-  const wood = stdMat(C.wood, { map: Textures.wood, roughness: 0.9 });
+  const railMat = mat(C.fence, 0.55);
   const dx = x2 - x1;
   const dz = z2 - z1;
   const len = Math.hypot(dx, dz);
@@ -942,7 +1003,7 @@ function addFenceSegment(
     const t = i / n;
     const x = x1 + dx * t;
     const z = z1 + dz * t;
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.25, 6), wood);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.25, 6), railMat);
     post.position.set(x, 0.62, z);
     post.castShadow = true;
     group.add(post);
@@ -952,7 +1013,7 @@ function addFenceSegment(
       for (const y of [0.4, 0.9]) {
         const rail = new THREE.Mesh(
           new THREE.BoxGeometry(Math.hypot(x2b - x, z2b - z), 0.07, 0.07),
-          wood,
+          railMat,
         );
         rail.position.set((x + x2b) / 2, y, (z + z2b) / 2);
         rail.rotation.y = -Math.atan2(z2b - z, x2b - x);

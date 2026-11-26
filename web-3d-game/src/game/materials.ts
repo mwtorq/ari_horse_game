@@ -19,39 +19,47 @@ function canvasTex(
 export const Textures = {
   grass: canvasTex((ctx, s) => {
     const g = ctx.createLinearGradient(0, 0, s, s);
-    g.addColorStop(0, "#3d9a48");
-    g.addColorStop(0.5, "#58b04f");
-    g.addColorStop(1, "#2f7a3a");
+    g.addColorStop(0, "#58d05a");
+    g.addColorStop(0.45, "#8aea5e");
+    g.addColorStop(1, "#3cb848");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 1200; i++) {
-      ctx.fillStyle = `rgba(${40 + Math.random() * 80},${120 + Math.random() * 80},${40 + Math.random() * 40},${0.15 + Math.random() * 0.25})`;
-      ctx.fillRect(Math.random() * s, Math.random() * s, 2, 4 + Math.random() * 6);
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = `rgba(${60 + Math.random() * 100},${180 + Math.random() * 60},${50 + Math.random() * 40},${0.12 + Math.random() * 0.22})`;
+      ctx.fillRect(Math.random() * s, Math.random() * s, 2, 3 + Math.random() * 5);
+    }
+    // Tiny wildflower flecks
+    for (let i = 0; i < 80; i++) {
+      const colors = ["#ff7ab8", "#ffe060", "#d0a0ff", "#fff8ff"];
+      ctx.fillStyle = colors[i % colors.length]!;
+      ctx.beginPath();
+      ctx.arc(Math.random() * s, Math.random() * s, 1.2 + Math.random(), 0, Math.PI * 2);
+      ctx.fill();
     }
   }),
   dirt: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#b0895b";
+    ctx.fillStyle = "#d4a86e";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 800; i++) {
-      ctx.fillStyle = `rgba(${90 + Math.random() * 70},${60 + Math.random() * 40},${30},${0.2})`;
+    for (let i = 0; i < 700; i++) {
+      ctx.fillStyle = `rgba(${160 + Math.random() * 60},${110 + Math.random() * 40},${50},${0.18})`;
       ctx.beginPath();
       ctx.arc(Math.random() * s, Math.random() * s, 1 + Math.random() * 3, 0, Math.PI * 2);
       ctx.fill();
     }
   }),
   sand: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#d2bc8e";
+    ctx.fillStyle = "#e8d4a0";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 600; i++) {
-      ctx.fillStyle = `rgba(180,150,100,${0.15 + Math.random() * 0.2})`;
+    for (let i = 0; i < 500; i++) {
+      ctx.fillStyle = `rgba(220,190,130,${0.15 + Math.random() * 0.2})`;
       ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
     }
   }),
   wood: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#8b6a45";
+    ctx.fillStyle = "#c49868";
     ctx.fillRect(0, 0, s, s);
     for (let x = 0; x < s; x += 18) {
-      ctx.strokeStyle = `rgba(60,40,20,${0.25 + Math.random() * 0.2})`;
+      ctx.strokeStyle = `rgba(100,60,30,${0.2 + Math.random() * 0.2})`;
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x + (Math.random() - 0.5) * 8, s);
@@ -59,15 +67,15 @@ export const Textures = {
     }
   }),
   coatDapple: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#d8d2c8";
+    ctx.fillStyle = "#f0e8e0";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 70; i++) {
       const x = Math.random() * s;
       const y = Math.random() * s;
       const r = 6 + Math.random() * 14;
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, "rgba(120,115,110,0.45)");
-      g.addColorStop(1, "rgba(120,115,110,0)");
+      g.addColorStop(0, "rgba(150,140,135,0.4)");
+      g.addColorStop(1, "rgba(150,140,135,0)");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -76,6 +84,7 @@ export const Textures = {
   }, 128),
 };
 
+/** Toy-bright standard material — slightly glossy like early-2000s adventure games */
 export function stdMat(
   color: number,
   opts: {
@@ -88,9 +97,9 @@ export function stdMat(
   const m = new THREE.MeshStandardMaterial({
     color,
     map: opts.map,
-    roughness: opts.roughness ?? 0.85,
-    metalness: opts.metalness ?? 0.04,
-    envMapIntensity: 0.4,
+    roughness: opts.roughness ?? 0.72,
+    metalness: opts.metalness ?? 0.06,
+    envMapIntensity: 0.55,
   });
   if (opts.map && opts.repeat) {
     opts.map.repeat.set(opts.repeat, opts.repeat);

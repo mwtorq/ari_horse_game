@@ -1,13 +1,13 @@
 :root {
-  --sky: #7ec8e8;
-  --grass: #4a9e52;
-  --cream: #fff8f0;
-  --ink: #2a3a2e;
-  --soft: rgba(255, 248, 240, 0.9);
-  --shadow: rgba(42, 58, 46, 0.28);
-  --rose: #e8a0b0;
-  --gold: #f0d080;
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  --sky: #5eb8f0;
+  --grass: #5ecf5a;
+  --cream: #fff6fa;
+  --ink: #5a2840;
+  --soft: rgba(255, 246, 250, 0.92);
+  --shadow: rgba(90, 40, 64, 0.3);
+  --rose: #ff6aa8;
+  --gold: #ffe070;
+  font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
   color: var(--ink);
 }
 
@@ -25,7 +25,7 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #8fd0ef 0%, #b8e0a8 100%);
+  background: linear-gradient(180deg, #6ec0f5 0%, #ffe0f0 55%, #a8e870 100%);
 }
 
 #game-canvas {

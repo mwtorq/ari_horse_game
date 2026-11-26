@@ -34,47 +34,54 @@ export type HorseRig = {
 };
 
 export const PALETTES: Record<string, HorsePalette> = {
+  /** Player star horse — bright Ride & Rescue chestnut */
+  barbieChestnut: {
+    coat: 0xe88848,
+    dark: 0xc06030,
+    mane: 0xfff0c8,
+    muzzle: 0xd4a078,
+  },
   dappleGrey: {
-    coat: 0xd8d2c8,
-    dark: 0xa8a098,
-    mane: 0x4a4038,
-    muzzle: 0x8a8078,
+    coat: 0xf0e8e0,
+    dark: 0xc0b8b0,
+    mane: 0x6a5850,
+    muzzle: 0xa89888,
   },
   bay: {
-    coat: 0x6b3a24,
-    dark: 0x3a2014,
+    coat: 0x8a4a28,
+    dark: 0x4a2818,
     mane: 0x1a100c,
-    muzzle: 0x4a3024,
+    muzzle: 0x6a4030,
   },
   chestnut: {
-    coat: 0xb05a32,
-    dark: 0x8a4020,
-    mane: 0x5a2818,
-    muzzle: 0x9a6a4a,
+    coat: 0xd06838,
+    dark: 0xa04820,
+    mane: 0x6a2818,
+    muzzle: 0xb07850,
   },
   black: {
-    coat: 0x1e1a18,
-    dark: 0x0e0c0a,
-    mane: 0x0a0806,
-    muzzle: 0x2a2420,
+    coat: 0x2a2428,
+    dark: 0x121014,
+    mane: 0x0a080a,
+    muzzle: 0x3a3438,
   },
   palomino: {
-    coat: 0xe0b86a,
-    dark: 0xc49848,
-    mane: 0xf5f0e0,
-    muzzle: 0xc8a878,
+    coat: 0xf0c878,
+    dark: 0xd4a850,
+    mane: 0xfff8e8,
+    muzzle: 0xe0b888,
   },
   paint: {
-    coat: 0xf0e8dc,
-    dark: 0x5a3020,
+    coat: 0xfff4e8,
+    dark: 0x6a3828,
     mane: 0x2a1810,
-    muzzle: 0xd0c0b0,
+    muzzle: 0xe0d0c0,
   },
   buckskin: {
-    coat: 0xc4a060,
-    dark: 0x2a2018,
+    coat: 0xd8b068,
+    dark: 0x3a2820,
     mane: 0x1a1410,
-    muzzle: 0xa88858,
+    muzzle: 0xb89060,
   },
 };
 
@@ -86,18 +93,18 @@ const BREED_SCALE: Record<BreedKind, { body: number; neck: number; legs: number 
   paint: { body: 1.02, neck: 1, legs: 1 },
 };
 
-function mat(color: number, roughness = 0.62, metalness = 0.08) {
+function mat(color: number, roughness = 0.48, metalness = 0.1) {
   return new THREE.MeshStandardMaterial({
     color,
     roughness,
     metalness,
     flatShading: false,
-    envMapIntensity: 0.35,
+    envMapIntensity: 0.55,
   });
 }
 
 function leather(color: number = C.saddle) {
-  return mat(color, 0.72, 0.12);
+  return mat(color, 0.58, 0.14);
 }
 
 function addSmooth(
@@ -131,20 +138,20 @@ export function createHorseMesh(opts: HorseOptions = {}): HorseRig {
   root.name = "horse";
   root.scale.setScalar(s);
 
-  const coat = mat(palette.coat, 0.58, 0.06);
-  // Dapple map on player greys — subtler coat breakup
+  const coat = mat(palette.coat, 0.42, 0.08);
+  // Dapple map on greys — subtler coat breakup
   if (palette === PALETTES.dappleGrey) {
     coat.map = Textures.coatDapple;
     coat.map.repeat.set(2.5, 2.5);
     coat.color = new THREE.Color(0xffffff);
-    coat.roughness = 0.52;
+    coat.roughness = 0.4;
   }
-  const dark = mat(palette.dark, 0.55, 0.06);
-  const maneMat = mat(palette.mane, 0.78, 0.04);
-  const muzzleMat = mat(palette.muzzle, 0.7, 0.05);
-  const leatherMat = leather(0x5c3a22);
-  const leatherDark = leather(0x3a2414);
-  const metalBit = mat(0xc0c4c8, 0.35, 0.75);
+  const dark = mat(palette.dark, 0.45, 0.08);
+  const maneMat = mat(palette.mane, 0.65, 0.05);
+  const muzzleMat = mat(palette.muzzle, 0.55, 0.06);
+  const leatherMat = leather(0x8a4a28);
+  const leatherDark = leather(0x5a3018);
+  const metalBit = mat(0xffe8a0, 0.28, 0.82);
 
   const body = new THREE.Group();
   root.add(body);
@@ -449,12 +456,19 @@ function addEnglishTack(
     iron.castShadow = true;
     saddle.add(iron);
   }
-  // Numnah / pad under saddle
+  // Pink Barbie saddle pad under English saddle
   addSmooth(
     saddle,
-    new THREE.BoxGeometry(0.5, 0.04, 0.55),
-    mat(0xe8e0d4, 0.9),
+    new THREE.BoxGeometry(0.52, 0.045, 0.58),
+    mat(C.saddlePad, 0.45, 0.12),
     [0, -0.02, 0],
+  );
+  // White piping edge
+  addSmooth(
+    saddle,
+    new THREE.BoxGeometry(0.56, 0.02, 0.62),
+    mat(0xfff6fa, 0.5),
+    [0, -0.04, 0],
   );
 
   // Bridle — crown, cheekpieces, noseband, reins
@@ -568,11 +582,11 @@ function addEnglishTack(
 
 function createRider(leatherMat: THREE.Material): THREE.Group {
   const rider = new THREE.Group();
-  const skin = mat(C.riderSkin, 0.55, 0.05);
-  const shirt = mat(0x6aa8c8, 0.65, 0.05);
-  const breeches = mat(0xe8e4d8, 0.7, 0.04);
-  const boots = mat(0x2a1c14, 0.75, 0.08);
-  const hairMat = mat(0x5a3020, 0.8, 0.04);
+  const skin = mat(C.riderSkin, 0.45, 0.06);
+  const shirt = mat(C.riderShirt, 0.48, 0.08);
+  const breeches = mat(C.riderPants, 0.55, 0.05);
+  const boots = mat(0xff6aa8, 0.42, 0.15);
+  const hairMat = mat(C.riderHair, 0.55, 0.06);
 
   // Pelvis / seat
   addSmooth(rider, new THREE.SphereGeometry(0.13, 12, 10), breeches, [0, 0.08, 0], undefined, [
@@ -580,12 +594,20 @@ function createRider(leatherMat: THREE.Material): THREE.Group {
     0.7,
     0.95,
   ]);
-  // Torso
+  // Pink riding jacket torso
   addSmooth(
     rider,
     new THREE.CapsuleGeometry(0.13, 0.32, 6, 12),
     shirt,
     [0, 0.38, 0],
+  );
+  // Collar sparkle trim
+  addSmooth(
+    rider,
+    new THREE.TorusGeometry(0.1, 0.012, 6, 14),
+    mat(0xffe8a0, 0.3, 0.6),
+    [0, 0.55, 0],
+    [Math.PI / 2, 0, 0],
   );
   // Arms
   for (const side of [1, -1]) {
@@ -605,31 +627,48 @@ function createRider(leatherMat: THREE.Material): THREE.Group {
   }
   // Head
   addSmooth(rider, new THREE.SphereGeometry(0.11, 12, 10), skin, [0, 0.62, 0]);
-  // Hair — shoulder length
-  addSmooth(
-    rider,
-    new THREE.SphereGeometry(0.115, 12, 10),
-    hairMat,
-    [0, 0.64, -0.02],
-    undefined,
-    [1.08, 1.05, 1.15],
-  );
-  addSmooth(
-    rider,
-    new THREE.SphereGeometry(0.08, 10, 8),
-    hairMat,
-    [0, 0.5, -0.08],
-    undefined,
-    [1.3, 1.4, 0.8],
-  );
-  // Helmet (English)
+  // Blonde Barbie hair — long waves from under helmet
   addSmooth(
     rider,
     new THREE.SphereGeometry(0.12, 12, 10),
-    mat(0x1a1a1a, 0.45, 0.2),
+    hairMat,
+    [0, 0.62, -0.04],
+    undefined,
+    [1.15, 1.1, 1.25],
+  );
+  addSmooth(
+    rider,
+    new THREE.SphereGeometry(0.1, 10, 8),
+    hairMat,
+    [0, 0.42, -0.12],
+    undefined,
+    [1.4, 1.6, 0.9],
+  );
+  for (const side of [1, -1]) {
+    addSmooth(
+      rider,
+      new THREE.SphereGeometry(0.07, 8, 6),
+      hairMat,
+      [0.02, 0.48, side * 0.12],
+      undefined,
+      [0.9, 1.5, 0.7],
+    );
+  }
+  // Pink English helmet with gold band
+  addSmooth(
+    rider,
+    new THREE.SphereGeometry(0.12, 12, 10),
+    mat(0xff6aa8, 0.35, 0.25),
     [0, 0.7, 0],
     undefined,
     [1.05, 0.75, 1.1],
+  );
+  addSmooth(
+    rider,
+    new THREE.TorusGeometry(0.11, 0.012, 6, 14),
+    mat(0xffe070, 0.3, 0.55),
+    [0, 0.66, 0],
+    [Math.PI / 2, 0, 0],
   );
   // Legs in stirrups
   for (const side of [1, -1]) {
@@ -648,7 +687,6 @@ function createRider(leatherMat: THREE.Material): THREE.Group {
       [side * 0.2, 0, 0],
     );
   }
-  // Hands on reins
   void leatherMat;
   return rider;
 }
