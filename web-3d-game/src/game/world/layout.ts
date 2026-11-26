@@ -231,3 +231,37 @@ export const WILD_SPOTS: { x: number; z: number; r: number }[] = [
   { x: -40, z: 260, r: 18 },
   { x: 200, z: 250, r: 22 },
 ];
+
+/** Places you can fast-travel to after discovering them (and unlocking gated regions) */
+export type FastTravelSpot = {
+  id: string;
+  name: string;
+  x: number;
+  z: number;
+  /** if set, the matching REGIONS gate must be open */
+  region?: RegionId;
+  /** always available from the start */
+  starter?: boolean;
+};
+
+export const FAST_TRAVEL: FastTravelSpot[] = [
+  { id: "house", name: "Farmhouse", x: L.house.x + 8, z: L.house.z + 6, starter: true },
+  { id: "barn", name: "Barn yard", x: 2, z: 12, starter: true },
+  { id: "town", name: "Willow Creek Town", x: L.town.x, z: L.town.z + 10 },
+  { id: "show_grounds", name: "Show Grounds", x: 8, z: 70, region: "show_grounds" },
+  { id: "beach", name: "Silver Beach", x: L.beach.x, z: L.beach.z - 6, region: "beach" },
+  { id: "racetrack", name: "Bob’s Racetrack", x: L.racetrack.x, z: L.racetrack.z - L.racetrack.rz - 4, region: "racetrack" },
+  { id: "north_farms", name: "North Farms", x: L.farms.heather.x, z: L.farms.heather.z + 4, region: "north_farms" },
+  { id: "forest", name: "Pine Forest", x: L.forest.x - 10, z: L.forest.z, region: "forest" },
+  { id: "caves", name: "Echo Caves", x: L.caves.x - 6, z: L.caves.z, region: "caves" },
+  { id: "mines", name: "Gem Mines", x: L.mines.x, z: L.mines.z + 6, region: "mines" },
+  { id: "wild_lake", name: "Mirror Pond", x: 250, z: -200 },
+  { id: "wild_meadows", name: "Sweetgrass Meadows", x: 220, z: 40 },
+  { id: "wild_prairie", name: "Wildflower Prairie", x: 240, z: 280 },
+  { id: "wild_woods", name: "Whispering Woods", x: -280, z: -80 },
+  { id: "wild_coast", name: "Sunset Coast", x: -200, z: 200 },
+  { id: "wild_valley", name: "Hidden Valley", x: 20, z: 260 },
+  { id: "wild_hills", name: "Lonesome Hills", x: -40, z: -200 },
+  { id: "wild_mountains", name: "Blue Ridge Mountains", x: 0, z: -320 },
+  { id: "wild_river", name: "Sunrise Ridge", x: 400, z: 80 },
+];

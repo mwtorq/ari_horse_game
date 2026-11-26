@@ -1011,3 +1011,44 @@ body,
   background: #ffd36e;
   color: #5a3a00;
 }
+
+.travel-panel {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: rgba(255, 240, 246, 0.9);
+  border-radius: 14px;
+  max-height: 180px;
+  overflow: auto;
+}
+.travel-panel h3 {
+  margin: 0 0 4px;
+  color: #b03a48;
+  font-size: 15px;
+}
+.travel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.travel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+  font-size: 13px;
+}
+.travel-row.locked {
+  opacity: 0.55;
+}
+.travel-name {
+  flex: 1;
+}
+.travel-need {
+  color: var(--muted);
+  font-size: 12px;
+}
+.travel-row .btn {
+  padding: 4px 12px;
+  font-size: 12px;
+}

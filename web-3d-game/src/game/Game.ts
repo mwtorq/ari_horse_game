@@ -42,7 +42,7 @@ import type { CounterKey, HorseRecord } from "./systems/types.ts";
 import { TrailFx } from "./particles.ts";
 import type { UI } from "./ui.ts";
 import { focus, type Interactable } from "./world/builders.ts";
-import { L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
+import { FAST_TRAVEL, L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
 import { heightAt, isWater, waterDepth } from "./world/terrain.ts";
 import { buildWorld, DEBRIS_SPOTS, type Courses, type World } from "./world/world.ts";
 
@@ -2076,6 +2076,7 @@ export class Game {
     } else if (this.world.barn.insideTest(x, z)) {
       name = `${this.p.farmName} Barn`;
       loc = "barn";
+      markExplored(this.p, "barn");
     } else if (this.world.places.shopAt(x, z)) {
       name = this.world.places.shopAt(x, z)!;
       loc = "house";
@@ -2251,6 +2252,40 @@ export class Game {
     this.pos.set(x, y, z);
     this.physics.teleport(this.playerMover, x, y + 0.1, z);
     this.avatar.root.position.copy(this.pos);
+  }
+
+  /** Travel to a discovered place. Returns an error message, or null on success. */
+  fastTravel(id: string): string | null {
+    const spot = FAST_TRAVEL.find((s) => s.id === id);
+    if (!spot) return "Unknown place.";
+    if (!spot.starter && !this.p.explored.includes(spot.id)) return "Explore there on foot first, then you can travel back.";
+    if (spot.region && !this.regionOpen(spot.region)) return "That area is still locked.";
+    if (this.show) return "Finish the show first.";
+    if (this.mode === "ride") {
+      const a = this.activeActor();
+      if (a && (a.speed > 0.6 || a.airT > 0)) return "Halt and dismount before fast traveling.";
+      this.dismount(true);
+    }
+    this.dropHose?.();
+    // led horses come along
+    const led = [...this.horses.values()].find((a) => a.state === "led");
+    this.teleportPlayer(spot.x, spot.z);
+    this.yaw = 0;
+    this.camYaw = 0;
+    if (led) {
+      const lx = spot.x - 1.5;
+      const lz = spot.z - 1.2;
+      led.pos.set(lx, heightAt(lx, lz), lz);
+      this.physics.setMoverEnabled(this.horseMover, true);
+      this.physics.teleport(this.horseMover, lx, led.pos.y, lz);
+    }
+    this.ui.toast(`Traveled to ${spot.name}.`, "good");
+    this.requestSave();
+    return null;
+  }
+
+  travelUnlocked() {
+    return FAST_TRAVEL.filter((s) => (s.starter || this.p.explored.includes(s.id)) && (!s.region || this.regionOpen(s.region)));
   }
 
   /** Expose for menus */

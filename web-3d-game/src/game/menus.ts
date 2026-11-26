@@ -27,7 +27,7 @@ import { BREED_TIERS, BUYERS, itemById, itemsForShop, SHOP_LABELS, standable, st
 import type { HorseRecord, ManeStyle, ShopId, TailStyle } from "./systems/types.ts";
 import { button, el } from "./ui.ts";
 import type { Interactable } from "./world/builders.ts";
-import { L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
+import { FAST_TRAVEL, L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
 import { heightAt } from "./world/terrain.ts";
 
 const STAT_LABEL = (h: HorseRecord) =>
@@ -809,8 +809,27 @@ export class Menus {
 
   private drawMap(body: HTMLElement) {
     const g = this.g;
+    const travel = el("div", "travel-panel", "", body);
+    el("h3", "", "Fast travel", travel);
+    el("p", "hint", "Discover a place by riding or walking there, then you can jump back anytime.", travel);
+    const list = el("div", "travel-list", "", travel);
+    const unlocked = new Set(g.travelUnlocked().map((s) => s.id));
+    for (const spot of FAST_TRAVEL) {
+      const open = unlocked.has(spot.id);
+      const row = el("div", `travel-row ${open ? "" : "locked"}`, "", list);
+      el("span", "travel-name", open ? spot.name : `🔒 ${spot.name}`, row);
+      if (open) {
+        row.appendChild(button("Go", () => {
+          const err = g.fastTravel(spot.id);
+          if (err) return this.ui.toast(err, "warn");
+          this.ui.closeModal();
+        }, "btn primary"));
+      } else {
+        el("span", "travel-need", spot.region && !g.regionOpen(spot.region) ? "Locked" : "Not found yet", row);
+      }
+    }
     const c = el("canvas", "big-map", "", body);
-    const hint = el("p", "map-hint", "Click the map to zoom in there · click again to zoom out", body);
+    const hint = el("p", "map-hint", "Click the map to zoom in there · click again to zoom out · use Fast travel above for places you’ve found", body);
     const N = 900;
     c.width = c.height = N;
     const ctx = c.getContext("2d")!;
@@ -849,7 +868,15 @@ export class Menus {
         label((w.rect.x0 + w.rect.x1) / 2, (w.rect.z0 + w.rect.z1) / 2, explored ? w.name : `${w.name}?`, fs + 1, explored ? "#fff4c8" : "rgba(255,255,255,0.7)");
       }
       label(0, -8, g.p.farmName);
-      label(L.town.x, L.town.z, "Willow Creek Town");
+      label(L.town.x, L.town.z, g.p.explored.includes("town") || unlocked.has("town") ? "Willow Creek Town ✦" : "Willow Creek Town");
+      for (const spot of FAST_TRAVEL) {
+        if (!unlocked.has(spot.id) || spot.starter) continue;
+        const [mx, mz] = m(spot.x, spot.z);
+        ctx.fillStyle = "#ffe08a";
+        ctx.beginPath();
+        ctx.arc(mx, mz, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
       label(L.meadow.x, L.meadow.z, "Wild meadow");
       label(L.orchard.x, L.orchard.z, "Orchard");
       for (const s of Object.values(L.farShows)) label(s.x, s.z - 34, `🏆 ${s.name}`);
