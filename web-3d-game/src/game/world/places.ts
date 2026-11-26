@@ -42,7 +42,7 @@ function inRoom(r: ShopRoom, px: number, pz: number) {
 }
 
 const SHOP_LAYOUT: { shop: ShopId; npc: string; name: string; angle: number; color: number; accent: number }[] = [
-  { shop: "treat", npc: "mary", name: "Mary’s Treats", angle: 40, color: 0xe0457a, accent: 0xe85a8a },
+  { shop: "treat", npc: "mary", name: "Mary’s Treats", angle: 40, color: 0xb87848, accent: 0x6a8a5a },
   { shop: "tack", npc: "gary", name: "Gary’s Tack", angle: 80, color: 0x8a4a22, accent: 0x8a5a32 },
   { shop: "clothes", npc: "ray", name: "Ray’s Boutique", angle: 120, color: 0x6a4ac0, accent: 0x7a6ac8 },
   { shop: "equipment", npc: "mark", name: "Mark’s Equipment", angle: 160, color: 0xd03a2a, accent: 0x4a5a6a },
@@ -1301,7 +1301,7 @@ function shopBuilding(
       case "treat":
         return new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 10), wb.mat([0xff9ac0, 0xffe066, 0x9ae0ff, 0xc0ff9a][k % 4]!, 0.25));
       case "tack":
-        return new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.04, 6, 14), wb.mat([0x6a3a24, 0x2a2a2a, 0xe85a8a][k % 3]!, 0.5));
+        return new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.04, 6, 14), wb.mat([0x6a3a24, 0x2a2a2a, 0x6a8a5a][k % 3]!, 0.5));
       case "clothes":
         return new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.08), wb.mat([0xff8ab0, 0x6ac8d8, 0xffffff, 0xc09aff][k % 4]!, 0.8));
       case "equipment":

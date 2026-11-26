@@ -1094,7 +1094,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
       post.castShadow = true;
       g.add(post);
       wb.collider(x, 1.1, z + sz, 0.1, 1.1, 0.1);
-      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 4), wb.mat(0xe85a8a, 0.6));
+      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 4), wb.mat(0x6a8a5a, 0.6));
       tie.rotation.x = Math.PI / 2;
       tie.position.set(0, 1.5, sz * 0.55);
       g.add(tie);

@@ -248,9 +248,9 @@ export function buildWorld(scene: THREE.Scene): World {
     wb.group.add(g);
     const before = wb.group.children.length;
     const cs = wb.colliders.length;
-    buildJumpFence(wb, L.arena.x - 7, L.arena.z, 0, 0.7, 1, [0xe85a8a, 0xffffff]);
-    buildJumpFence(wb, L.arena.x + 7, L.arena.z - 5, Math.PI, 0.85, 2, [0x5ab0d8, 0xffffff]);
-    buildJumpFence(wb, L.arena.x + 2, L.arena.z + 7, 0.4, 1.0, 3, [0xe8c040, 0xffffff]);
+    buildJumpFence(wb, L.arena.x - 7, L.arena.z, 0, 0.7, 1, [0x8a6a48, 0xf4efe4]);
+    buildJumpFence(wb, L.arena.x + 7, L.arena.z - 5, Math.PI, 0.85, 2, [0x5a8a6a, 0xf4efe4]);
+    buildJumpFence(wb, L.arena.x + 2, L.arena.z + 7, 0.4, 1.0, 3, [0xc4a060, 0xf4efe4]);
     for (const c of wb.group.children.slice(before)) g.add(c);
     for (const c of wb.colliders.slice(cs)) c.tag = "upgrade_jumps";
     upgrades.upgrade_jumps = g;

@@ -50,7 +50,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "outfit_overalls", name: "Denim Overalls", price: 48, shop: "clothes", kind: "outfit", desc: "Ranch-day overalls and sneakers.", color: 0x4a6a9a },
   { id: "outfit_western_day", name: "Everyday Western", price: 52, shop: "clothes", kind: "outfit", desc: "Plaid western shirt, jeans and boots — for town and trail.", color: 0xd8e8f0 },
   { id: "outfit_hunt", name: "Hunt Seat Show Coat", price: 130, shop: "clothes", kind: "outfit", desc: "Hunter-green show coat, tan breeches and field boots. +2 jumping.", color: 0x2a4a32, level: 3 },
-  { id: "outfit_western_show", name: "Western Show Outfit", price: 125, shop: "clothes", kind: "outfit", desc: "Sparkly western shirt, tan chaps and red boots. +2 barrel.", color: 0xe85a8a, level: 3 },
+  { id: "outfit_western_show", name: "Western Show Outfit", price: 125, shop: "clothes", kind: "outfit", desc: "Sparkly western shirt, tan chaps and red boots. +2 barrel.", color: 0x6a8a5a, level: 3 },
   { id: "outfit_barrel_show", name: "Barrel Show Shirt", price: 115, shop: "clothes", kind: "outfit", desc: "Bright barrel-racing shirt with black jeans. +2 barrel.", color: 0xe85a3a, level: 4 },
   { id: "outfit_show_white", name: "White Show Shirt Set", price: 100, shop: "clothes", kind: "outfit", desc: "Crisp white show shirt, white breeches and tall boots.", color: 0xffffff, level: 2 },
 

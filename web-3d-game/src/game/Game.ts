@@ -130,6 +130,7 @@ export class Game {
   private sprint = 100;
   private jumpCharge = -1;
   private fastTurnT = 0;
+  private lastCountBanner: string | null = null;
   private rideDist = 0;
   private gallopT = 0;
   private swimT = 0;
@@ -258,7 +259,7 @@ export class Game {
       this.avatar.root.rotation.copy(old.root.rotation);
       old.root.removeFromParent();
     } else this.scene.add(this.avatar.root);
-    this.avatar.setHelmet(this.mode === "ride", 0xf4a8c0);
+    this.avatar.setHelmet(this.mode === "ride", 0x1e2a48);
     this.carry = null;
     if (this.hose?.nozzle) this.avatar.handR.add(this.hose.nozzle);
   }
@@ -706,20 +707,29 @@ export class Game {
     if (!a) return this.dismount(true);
     const h = a.rec;
     const s = this.input.state;
+    const holding = !!this.show?.holdingStart;
     const cap = Math.min(careGaitCap(h), this.show && !this.show.allowGallop ? 3 : 4);
-    for (const c of cmds.ride) {
-      if (c === "up") a.gait = Math.min(cap, a.gait + 1);
-      else if (c === "down") a.gait = Math.max(0, a.gait - 1);
-      else if (c === "halt") a.gait = 0;
-      else if (c === "leadLeft" || c === "leadRight") {
-        const lead: Lead = c === "leadLeft" ? "left" : "right";
-        if (a.gait === 0) a.gait = 1;
-        else if (a.gait < 3) a.gait = Math.min(cap, 3);
-        a.lead = lead;
+    if (holding) {
+      // 3-2-1 start: stay still at the gate
+      a.gait = 0;
+      a.speed = 0;
+      a.move = "none";
+      this.jumpCharge = -1;
+    } else {
+      for (const c of cmds.ride) {
+        if (c === "up") a.gait = Math.min(cap, a.gait + 1);
+        else if (c === "down") a.gait = Math.max(0, a.gait - 1);
+        else if (c === "halt") a.gait = 0;
+        else if (c === "leadLeft" || c === "leadRight") {
+          const lead: Lead = c === "leadLeft" ? "left" : "right";
+          if (a.gait === 0) a.gait = 1;
+          else if (a.gait < 3) a.gait = Math.min(cap, 3);
+          a.lead = lead;
+        }
+        if (c === "up" || c === "down" || c === "halt") if (a.move === "piaffe" || a.move === "pirouette") a.move = "none";
       }
-      if (c === "up" || c === "down" || c === "halt") if (a.move === "piaffe" || a.move === "pirouette") a.move = "none";
+      if (a.gait > cap) a.gait = cap;
     }
-    if (a.gait > cap) a.gait = cap;
     const depth = waterDepth(a.pos.x, a.pos.z);
     const swim = depth > 1.25;
     let target = GAIT_SPEED[a.gait]! * speedFactor(h);
@@ -739,7 +749,10 @@ export class Game {
     if (!airborne) a.speed += (target - a.speed) * Math.min(1, dt * (target > a.speed ? 1.6 : 2.6));
     // steering
     this.fastTurnT = Math.max(0, this.fastTurnT - dt);
-    let rate = GAIT_TURN[a.gait]! * turnFactor(h) * (this.fastTurnT > 0 ? 1.9 : 1);
+    const raceTurn =
+      this.fastTurnT > 0 && this.show && (this.show.kind === "barrel" || this.show.kind === "racing");
+    const turnMul = raceTurn ? 2.55 : 1;
+    let rate = GAIT_TURN[a.gait]! * turnFactor(h) * turnMul;
     if (a.move === "pirouette") rate = 2.4;
     const steer = airborne ? s.steer * 0.25 : s.steer;
     a.yaw -= steer * rate * dt;
@@ -879,7 +892,7 @@ export class Game {
     a.model.seat.add(this.avatar.root);
     this.avatar.root.position.set(0, -this.avatar.hipY, 0);
     this.avatar.root.rotation.set(0, 0, 0);
-    this.avatar.setHelmet(true, 0xf4a8c0);
+    this.avatar.setHelmet(true, 0x1e2a48);
     this.audio.snort();
     this.camYaw = a.yaw;
     if (a.rec.wild) {
@@ -1132,7 +1145,15 @@ export class Game {
           this.toggleLead();
           break;
         case "fastTurn":
-          if (this.mode === "ride") this.fastTurnT = 0.7;
+          // T = snappy turn during barrel racing or flat races
+          if (
+            this.mode === "ride" &&
+            this.show &&
+            (this.show.kind === "barrel" || this.show.kind === "racing") &&
+            this.show.phase === "running"
+          ) {
+            this.fastTurnT = 0.9;
+          }
           break;
         case "dress1":
         case "dress2":
@@ -1902,7 +1923,7 @@ export class Game {
       const g = new THREE.Group();
       const back = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 0.17), new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.6 }));
       g.add(back);
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.06), new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.6 }));
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.06), new THREE.MeshStandardMaterial({ color: 0x6a8a5a, roughness: 0.6 }));
       strap.position.y = 0.024;
       g.add(strap);
       const bristles = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.03, 0.16), new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 1 }));
@@ -2258,8 +2279,13 @@ export class Game {
     }
     const done = s.update({ x: a.pos.x, z: a.pos.z, air: a.pos.y - heightAt(a.pos.x, a.pos.z), speed: a.speed, gait: GAITS[a.gait]!, move: a.move, dt }, a.rec);
     this.ui.setShowHud(s.hud());
+    if (s.phase === "countdown" && s.countLabel && s.countLabel !== this.lastCountBanner) {
+      this.lastCountBanner = s.countLabel;
+      this.ui.bannerText(s.countLabel, s.countLabel === "Go!" ? 900 : 1100);
+      this.audio.chime();
+    } else if (s.phase !== "countdown") this.lastCountBanner = null;
     const tgt = s.target();
-    this.guide.visible = !!tgt && s.phase !== "done";
+    this.guide.visible = !!tgt && s.phase !== "done" && s.phase !== "countdown";
     if (tgt) this.guide.position.set(tgt.x, heightAt(tgt.x, tgt.z) + 3.2 + Math.sin(this.t * 4) * 0.2, tgt.z);
     const tmp = new THREE.Vector3();
     s.rivals.forEach((r, i) => {

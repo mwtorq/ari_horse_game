@@ -48,7 +48,8 @@ export const L = {
     dressage: { x: -24, z: 172 },
     barrel: { x: 66, z: 170 },
   },
-  racetrack: { x: 40, z: 212, rx: 30, rz: 13 },
+  // Bigger oval — room to gallop a real lap (was rx:30 rz:13)
+  racetrack: { x: 48, z: 238, rx: 56, rz: 28 },
   beach: { x: -70, z: 118 },
   oceanZ: 128,
   forest: { x: 95, z: -20, r: 30 },
@@ -120,7 +121,7 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "segment", ax: 20, az: 185, bx: L.showGrounds.barrel.x, bz: L.showGrounds.barrel.z, w: 6, fall: 6 },
   { kind: "segment", ax: 20, az: 185, bx: 40, bz: L.racetrack.z - L.racetrack.rz - 6, w: 6, fall: 6 },
   { kind: "rect", x0: -54, x1: 90, z0: 150, z1: 195, fall: 8 }, // show grounds
-  { kind: "rect", x0: 4, x1: 76, z0: 194, z1: 235, fall: 6 }, // racetrack
+  { kind: "rect", x0: -20, x1: 116, z0: 200, z1: 278, fall: 8 }, // racetrack (enlarged oval)
   { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 14, fall: 6 },
@@ -178,8 +179,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
-    rect: { x0: 2, x1: 80, z0: 196, z1: 240 },
-    gate: { ax: 30, az: 195, bx: 50, bz: 195 },
+    rect: { x0: -16, x1: 112, z0: 202, z1: 274 },
+    gate: { ax: 34, az: 201, bx: 62, bz: 201 },
     requirement: "Reach level 5",
     level: 5,
   },

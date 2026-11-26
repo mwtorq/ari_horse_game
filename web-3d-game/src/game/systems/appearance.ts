@@ -114,7 +114,7 @@ export const SHIRTS: Record<ShirtId, ShirtDef> = {
   overalls_blue: { label: "Denim overalls top", base: 0x4a6a9a, pattern: "plain", accent: 0xd8b060, sleeves: "none", catalog: false },
   jacket_western: { label: "Western shirt", base: 0xd8e8f0, pattern: "plaid", accent: 0x2a4a8a, sleeves: "long", catalog: false },
   show_hunt: { label: "Hunt coat (hunter green)", base: 0x2a4a32, pattern: "plain", accent: 0xf4f0e8, sleeves: "long", catalog: false },
-  show_western: { label: "Western show shirt", base: 0xffffff, pattern: "plain", accent: 0xe85a8a, sleeves: "long", catalog: false },
+  show_western: { label: "Western show shirt", base: 0xffffff, pattern: "plain", accent: 0x6a8a5a, sleeves: "long", catalog: false },
   show_barrel: { label: "Barrel racing shirt", base: 0xe85a3a, pattern: "silks", accent: 0xf0c020, sleeves: "long", catalog: false },
   show_white: { label: "White show shirt", base: 0xffffff, pattern: "plain", accent: 0x1e2a4a, sleeves: "long", catalog: false },
 };

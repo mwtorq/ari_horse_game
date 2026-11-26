@@ -3,7 +3,7 @@
  * Riding (user spec): ↑ walk → trot (→ canter → gallop), ↓ slows one gait,
  * ←/→ or A/D steer (the canter lead follows the turn), Z/C pick a canter lead.
  * D dismounts (when halted). Wild taming: E pet · F feed · M mount.
- * Mouse only looks around. Space jumps, Shift sprints.
+ * T = fast turn during barrel racing / flat races. Mouse looks. Space jumps, Shift sprints.
  * On foot: WASD / arrows move relative to the camera.
  */
 
