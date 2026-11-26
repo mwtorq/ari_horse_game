@@ -122,6 +122,7 @@ export function runCreator(renderer: THREE.WebGLRenderer, ui: UI): Promise<{ opt
     let horseName = "";
     let coat: string = "morgan_bay";
     let tack: string = STARTER_TACK[0];
+    let horseSex: "mare" | "stallion" | "gelding" = "mare";
     let avatar: Avatar | null = null;
     let horse: HorseModel | null = null;
     let tab: "you" | "horse" = "you";
@@ -196,6 +197,17 @@ export function runCreator(renderer: THREE.WebGLRenderer, ui: UI): Promise<{ opt
         button("Next: your Morgan →", () => ((tab = "horse"), render()), "btn primary", panel);
       } else {
         field("Horse's name", horseName, "Clover", 16, (v) => (horseName = v));
+        chips(
+          "Sex",
+          [
+            ["mare", "Mare"],
+            ["stallion", "Stallion"],
+            ["gelding", "Gelding"],
+          ],
+          horseSex,
+          (v) => (horseSex = v as typeof horseSex),
+        );
+        el("p", "hint", "Mares and stallions can breed later. Geldings are calm companions.", panel);
         chips("Coat", MORGAN_COATS.map((c) => [c, COAT_LABEL[c] ?? c, hexCss(coatDef(c).body)]), coat, (v) => (coat = v));
         chips("Tack", STARTER_TACK.map((t) => [t, tackDef(t).style === "english" ? `English ${tackDef(t).leather === 0x1a1410 || t.endsWith("black") ? "black" : "brown"}` : `Western ${t.endsWith("black") ? "black" : "brown"}`, hexCss(tackDef(t).pad)]), tack, (v) => (tack = v));
         el("p", "hint", "English tack includes a martingale. You can buy more sets at Gary's Tack.", panel);
@@ -211,7 +223,18 @@ export function runCreator(renderer: THREE.WebGLRenderer, ui: UI): Promise<{ opt
     };
     const finish = (story: boolean) => {
       cleanup();
-      resolve({ opts: { name: name.trim().slice(0, 16) || "Ari", farmName: cleanFarmName(farmName), look, horseName: horseName.trim().slice(0, 16) || "Clover", coat, tack }, story });
+      resolve({
+        opts: {
+          name: name.trim().slice(0, 16) || "Ari",
+          farmName: cleanFarmName(farmName),
+          look,
+          horseName: horseName.trim().slice(0, 16) || "Clover",
+          coat,
+          tack,
+          horseSex,
+        },
+        story,
+      });
     };
     render();
 
@@ -251,7 +274,14 @@ function hexCss(c: number) {
 
 // ------------------------------------------------------------------ opening story
 
-type StoryOpts = { name: string; farmName: string; horseName: string; coat: string; look: PlayerLook };
+type StoryOpts = {
+  name: string;
+  farmName: string;
+  horseName: string;
+  coat: string;
+  look: PlayerLook;
+  horseSex?: "mare" | "stallion" | "gelding";
+};
 
 /** Little red barn + yard for the memory video and the then/now photos */
 function memoryFarm(weathered: boolean) {
@@ -598,7 +628,11 @@ export async function runOpening(renderer: THREE.WebGLRenderer, ui: UI, audio: G
   await say(o.name, "Oh, Mom…", 2400);
   await say("Mom", "She was ninety-eight, and she talked about you right up to the end. Her little cowgirl in the pink helmet.", 5000);
   await say("Mom", `Honey… she left you the farm. ${o.farmName}. All of it.`, 4200);
-  await say("Mom", `And ${o.horseName}, her ${horseColor} Morgan, is still in the barn. Waiting for you.`, 4400);
+  await say(
+    "Mom",
+    `And ${o.horseName}, her ${horseColor} Morgan ${o.horseSex ?? "mare"}, is still in the barn. Waiting for you.`,
+    4400,
+  );
   await say(o.name, "Me? The whole farm?", 2600);
   await say("Mom", "I'm sending you some pictures. It isn't quite how you remember it.", 3800);
   ui.subtitle(null);

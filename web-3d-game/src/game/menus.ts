@@ -23,7 +23,7 @@ import {
 } from "./systems/playerState.ts";
 import { formatPlayTime } from "./systems/profiles.ts";
 import { MAIN_QUESTS, SIDE_QUESTS, npcQuestFor, questProgressText } from "./systems/quests.ts";
-import { BREED_TIERS, BUYERS, itemById, itemsForShop, SHOP_LABELS, standable, standPrice } from "./systems/shops.ts";
+import { backpackCategory, BREED_TIERS, BUYER_BLURB, BUYERS, itemById, itemsForShop, SHOP_LABELS, standable, standPrice } from "./systems/shops.ts";
 import type { HorseRecord, ManeStyle, ShopId, TailStyle } from "./systems/types.ts";
 import { button, el } from "./ui.ts";
 import type { Interactable } from "./world/builders.ts";
@@ -86,6 +86,7 @@ export class Menus {
       const render = () => {
         body.innerHTML = "";
         el("div", "coins-line", `🪙 ${p.coins} coins · Level ${p.level}`, body);
+        el("h3", "", "Buy", body);
         const list = el("div", "item-list", "", body);
         for (const item of itemsForShop(id)) {
           const owned =
@@ -118,25 +119,58 @@ export class Menus {
           b.disabled = owned || locked;
           row.appendChild(b);
         }
-        const buys = BUYERS[id];
-        const sellable = buys.filter((s) => invQty(p, s) > 0);
-        if (sellable.length) {
-          el("h3", "", "Sell", body);
-          const sl = el("div", "item-list", "", body);
-          for (const s of sellable) {
-            const it = itemById(s)!;
-            const row = el("div", "item", "", sl);
-            const info = el("div", "item-info", "", row);
-            el("div", "item-name", `${it.name} ×${invQty(p, s)}`, info);
-            row.appendChild(
-              button(`Sell ${it.sell} 🪙`, () => {
-                takeItem(p, s);
-                addCoins(p, it.sell ?? 1);
+        const buys = BUYERS[id] ?? [];
+        if (buys.length) {
+          el("h3", "", id === "plant" ? "Sell your harvest" : "Sell resources", body);
+          el("p", "hint", BUYER_BLURB[id] ?? "They'll buy what they need from your bag.", body);
+          const sellable = buys.filter((s) => invQty(p, s) > 0);
+          if (!sellable.length) {
+            el("p", "item-desc", "Nothing they want in your bag right now.", body);
+          } else {
+            const sl = el("div", "item-list", "", body);
+            let total = 0;
+            for (const s of sellable) {
+              const it = itemById(s)!;
+              const qty = invQty(p, s);
+              const price = it.sell ?? 1;
+              total += price * qty;
+              const row = el("div", "item", "", sl);
+              const info = el("div", "item-info", "", row);
+              el("div", "item-name", `${it.name} ×${qty}`, info);
+              el("div", "item-desc", `${price} 🪙 each`, info);
+              row.appendChild(
+                button(`Sell 1 · ${price} 🪙`, () => {
+                  takeItem(p, s);
+                  addCoins(p, price);
+                  this.g.audio.coin();
+                  this.g.requestSave();
+                  render();
+                }),
+              );
+              if (qty > 1)
+                row.appendChild(
+                  button(`Sell all · ${price * qty} 🪙`, () => {
+                    takeItem(p, s, qty);
+                    addCoins(p, price * qty);
+                    this.g.audio.coin();
+                    this.g.requestSave();
+                    render();
+                  }, "btn primary"),
+                );
+            }
+            if (sellable.length > 1)
+              button(`Sell everything · ${total} 🪙`, () => {
+                for (const s of sellable) {
+                  const it = itemById(s)!;
+                  const qty = invQty(p, s);
+                  takeItem(p, s, qty);
+                  addCoins(p, (it.sell ?? 1) * qty);
+                }
                 this.g.audio.coin();
+                this.g.ui.toast(`Sold your goods for ${total} coins.`, "good");
                 this.g.requestSave();
                 render();
-              }),
-            );
+              }, "btn primary", body);
           }
         }
       };
@@ -552,7 +586,7 @@ export class Menus {
         el("p", "", `Sold so far: ${st.sold}. A customer comes by about every ${30} seconds while something is on the shelf.`, body);
         if (st.till > 0)
           button(`Collect ${st.till} coins from the till`, () => {
-            g.msgs(addCoins(p, st.till) ?? []);
+            addCoins(p, st.till);
             g.ui.toast(`+${st.till} coins from your stand.`, "good");
             st.till = 0;
             g.audio.pick();
@@ -758,15 +792,60 @@ export class Menus {
   }
 
   bag() {
+    this.map("backpack");
+  }
+
+  map(view: "map" | "horse" | "quests" | "backpack" = "map") {
+    const views = ["map", "horse", "quests", "backpack"] as const;
+    const titles = { map: "Map", horse: "Horse Stats", quests: "Quests", backpack: "Backpack" };
+    const tabLabel = { map: "Map", horse: "Horse", quests: "Quests", backpack: "Backpack" };
+    this.ui.modal(titles[view], (body) => {
+      const head = body.parentElement!.querySelector(".modal-head h2")!;
+      const tabs = el("div", "map-tabs", "", body);
+      const content = el("div", "", "", body);
+      const show = (v: (typeof views)[number]) => {
+        head.textContent = titles[v];
+        tabs.innerHTML = "";
+        content.innerHTML = "";
+        for (const id of views) {
+          button(tabLabel[id], () => show(id), `tab ${id === v ? "on" : ""}`, tabs);
+        }
+        if (v === "map") this.drawMap(content);
+        else if (v === "horse") this.horseStats(content);
+        else if (v === "quests") this.questList(content);
+        else this.drawBackpack(content);
+      };
+      show(view);
+    }, undefined, true);
+  }
+
+  private drawBackpack(body: HTMLElement) {
     const p = this.p;
     const g = this.g;
-    this.ui.modal("Bag", (body) => {
-      const render = () => {
-        body.innerHTML = "";
-        el("div", "coins-line", `🪙 ${p.coins} · Mood ${Math.round(p.person?.emotion ?? 80)}%`, body);
-        if (!p.inventory.length) el("p", "", "Empty.", body);
+    const render = () => {
+      body.innerHTML = "";
+      el("div", "coins-line", `🪙 ${p.coins} · Mood ${Math.round(p.person?.emotion ?? 80)}%`, body);
+      el("p", "hint", "Everything you’ve collected, sorted by type. Sell crops at Frank’s and resources at Mark’s, Mary’s, or Gary’s.", body);
+      if (!p.inventory.length) {
+        el("p", "", "Your backpack is empty.", body);
+        return;
+      }
+      const groups = new Map<string, { title: string; order: number; rows: typeof p.inventory }>();
+      for (const inv of p.inventory) {
+        const it = itemById(inv.id);
+        const cat = backpackCategory(it?.kind ?? "other");
+        let g0 = groups.get(cat.id);
+        if (!g0) {
+          g0 = { title: cat.title, order: cat.order, rows: [] };
+          groups.set(cat.id, g0);
+        }
+        g0.rows.push(inv);
+      }
+      const sorted = [...groups.values()].sort((a, b) => a.order - b.order);
+      for (const group of sorted) {
+        el("h3", "backpack-cat", group.title, body);
         const list = el("div", "item-list", "", body);
-        for (const inv of p.inventory) {
+        for (const inv of group.rows) {
           const it = itemById(inv.id);
           const row = el("div", "item", "", list);
           const info = el("div", "item-info", "", row);
@@ -794,36 +873,9 @@ export class Menus {
               }),
             );
         }
-        el("h3", "", "Your horses", body);
-        for (const h of ownedHorses(p)) {
-          const where = h.inPasture ? "pasture" : h.stallIndex !== null ? `stall ${h.stallIndex + 1}` : "with you";
-          el("div", "item-desc", `${h.id === p.activeHorseId ? "★ " : ""}${h.name} (${h.breed}, ${h.sex}) — ${where}. ${STAT_LABEL(h)}`, body);
-        }
-      };
-      render();
-    });
-  }
-
-  map(view: "map" | "horse" | "quests" = "map") {
-    const views = ["map", "horse", "quests"] as const;
-    const titles = { map: "Map", horse: "Horse Stats", quests: "Quests" };
-    const nextLabel = { map: "🗺 Map", horse: "🐴 Horse stats", quests: "📜 Quests" };
-    this.ui.modal(titles[view], (body) => {
-      const head = body.parentElement!.querySelector(".modal-head h2")!;
-      const tabs = el("div", "map-tabs", "", body);
-      const content = el("div", "", "", body);
-      const show = (v: (typeof views)[number]) => {
-        head.textContent = titles[v];
-        tabs.innerHTML = "";
-        content.innerHTML = "";
-        const next = views[(views.indexOf(v) + 1) % views.length]!;
-        button(`${nextLabel[next]} ▸`, () => show(next), "btn primary", tabs);
-        if (v === "map") this.drawMap(content);
-        else if (v === "horse") this.horseStats(content);
-        else this.questList(content);
-      };
-      show(view);
-    }, undefined, true);
+      }
+    };
+    render();
   }
 
   private drawMap(body: HTMLElement) {

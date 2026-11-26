@@ -888,11 +888,20 @@ body,
   }
 }
 
-/* ---------------- map / stats / quests views */
+/* ---------------- map / stats / quests / backpack views */
 .map-tabs {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 2px;
   margin: 0 0 10px;
+}
+.map-tabs .tab {
+  margin: 2px 4px;
+}
+.backpack-cat {
+  margin: 14px 0 6px;
+  font-size: 15px;
 }
 .horse-name {
   font-size: 22px;

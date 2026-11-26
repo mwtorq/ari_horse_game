@@ -105,7 +105,15 @@ export function emptyPlot(): CropPlot {
   return { seedId: null, grown: 0, need: 0, watered: false, nutrients: false, big: false, raked: false };
 }
 
-export type NewGameOpts = { name: string; farmName: string; look: PlayerLook; horseName: string; coat: string; tack: string };
+export type NewGameOpts = {
+  name: string;
+  farmName: string;
+  look: PlayerLook;
+  horseName: string;
+  coat: string;
+  tack: string;
+  horseSex: HorseRecord["sex"];
+};
 
 export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
   const clock = new DayClock();
@@ -129,7 +137,7 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
       { id: "apple_snack", qty: 1 },
     ],
     grants: [],
-    horses: [createStarterHorse(opts.horseName ?? "Clover", opts.coat ?? "morgan_bay")],
+    horses: [createStarterHorse(opts.horseName ?? "Clover", opts.coat ?? "morgan_bay", opts.horseSex ?? "mare")],
     activeHorseId: "starter",
     outfitId: "",
     ownedOutfits: ["outfit_hoodie"],

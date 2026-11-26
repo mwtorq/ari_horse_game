@@ -100,16 +100,50 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "crop_rose", name: "Rose Bouquet", price: 0, shop: null, kind: "crop", desc: "Sell to Frank.", sell: 80 },
 ];
 
-/** Which NPC buys which goods (their shop's "Sell" tab) */
+/** Which NPC buys which goods (their shop's "Sell" section) */
 export const BUYERS: Record<ShopId, string[]> = {
+  // Frank — plants you grew + wild herbs
   plant: ["crop_clover", "crop_carrot", "crop_wheat", "crop_strawberry", "crop_sunflower", "crop_rose", "herb"],
+  // Mark — lumber and mined gems
   equipment: ["wood", "crystal", "ruby", "sapphire", "emerald"],
-  treat: ["mushroom", "apple"],
+  // Mary — forage and orchard finds for her kitchen
+  treat: ["mushroom", "apple", "crop_carrot", "herb"],
+  // Gary — shells and sparkly stones for fancy tack
+  tack: ["shell", "crystal", "ruby"],
   clothes: ["shell"],
-  tack: [],
   horse_market: [],
   breeder: [],
 };
+
+export const BUYER_BLURB: Partial<Record<ShopId, string>> = {
+  plant: "Frank buys plants you've grown and wild herbs.",
+  equipment: "Mark buys firewood and gems from the mines.",
+  treat: "Mary buys mushrooms, apples, carrots, and herbs.",
+  tack: "Gary buys shells and gems to dress up his tack.",
+  clothes: "Ray buys seashells for jewelry.",
+};
+
+/** Friendly backpack category for an item kind */
+export function backpackCategory(kind: string): { id: string; title: string; order: number } {
+  switch (kind) {
+    case "seed":
+      return { id: "seed", title: "Seeds", order: 1 };
+    case "crop":
+      return { id: "crop", title: "Crops & plants", order: 2 };
+    case "resource":
+      return { id: "resource", title: "Resources", order: 3 };
+    case "horse_food":
+      return { id: "horse_food", title: "Horse feed", order: 4 };
+    case "tool":
+      return { id: "tool", title: "Tools", order: 5 };
+    case "boost":
+      return { id: "boost", title: "Boosts & elixirs", order: 6 };
+    case "consumable":
+      return { id: "consumable", title: "Snacks for you", order: 7 };
+    default:
+      return { id: "other", title: "Other", order: 8 };
+  }
+}
 
 export const SHOP_LABELS: Record<ShopId, string> = {
   treat: "Mary’s Treats",

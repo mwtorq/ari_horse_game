@@ -30,13 +30,17 @@ export function randomName(rng: () => number) {
   return NAMES[Math.floor(rng() * NAMES.length)]!;
 }
 
-export function createStarterHorse(name = "Clover", coat = "morgan_bay"): HorseRecord {
+export function createStarterHorse(
+  name = "Clover",
+  coat = "morgan_bay",
+  sex: HorseRecord["sex"] = "mare",
+): HorseRecord {
   return {
     id: "starter",
     name,
     coat,
     breed: "morgan",
-    sex: "mare",
+    sex,
     stats: {
       jumping: 52,
       speed: 55,
