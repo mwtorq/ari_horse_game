@@ -721,35 +721,46 @@ export class Game {
       a.move = "none";
       this.jumpCharge = -1;
     } else {
+      let gaitKey = false;
       for (const c of cmds.ride) {
-        if (c === "up") a.gait = Math.min(cap, a.gait + 1);
-        else if (c === "down") a.gait = Math.max(0, a.gait - 1);
-        else if (c === "halt") a.gait = 0;
-        else if (c === "leadLeft" || c === "leadRight") {
+        if (c === "up") {
+          a.gait = Math.min(cap, a.gait + 1);
+          gaitKey = true;
+        } else if (c === "down") {
+          a.gait = Math.max(0, a.gait - 1);
+          gaitKey = true;
+        } else if (c === "halt") {
+          a.gait = 0;
+          gaitKey = true;
+        } else if (c === "leadLeft" || c === "leadRight") {
           const lead: Lead = c === "leadLeft" ? "left" : "right";
           if (a.gait === 0) a.gait = 1;
           else if (a.gait < 3) a.gait = Math.min(cap, 3);
           a.lead = lead;
-        }
-        // Passage/piaffe lock absolute speed — drop them on gait keys so walk→gallop works.
-        // Collected rides with any gait (keep it). Pirouette is canter-only (drop if not canter).
-        if (c === "up" || c === "down" || c === "halt" || c === "leadLeft" || c === "leadRight") {
-          if (a.move === "passage" || a.move === "piaffe") a.move = "none";
-          if (a.move === "pirouette" && a.gait !== 3) a.move = "none";
+          gaitKey = true;
         }
       }
       if (a.gait > cap) a.gait = cap;
+      // Working gaits always win on ↑↓/W/S/H/lead:
+      // - collected stays (modifier on any gait)
+      // - passage/piaffe/pirouette drop so they never trap you off canter/gallop
+      if (gaitKey && (a.move === "passage" || a.move === "piaffe" || a.move === "pirouette")) {
+        a.move = "none";
+        // snap out of locked tempi so canter/gallop are felt immediately
+        a.speed = Math.max(a.speed, GAIT_SPEED[a.gait]! * speedFactor(h) * 0.7);
+      }
       if (a.move === "pirouette" && a.gait !== 3) a.move = "none";
+      if ((a.move === "passage" || a.move === "piaffe") && a.gait !== 2) a.move = "none";
     }
     const depth = waterDepth(a.pos.x, a.pos.z);
     const swim = depth > 1.25;
     let target = GAIT_SPEED[a.gait]! * speedFactor(h);
     if (buffActive(this.p, "horse_speed")) target *= 1.15;
-    // Collected = shorten the current gait (any gait). Passage/piaffe keep their fixed tempi.
+    // Collected shortens the *current* gait (any). Passage/piaffe are trot tempi; pirouette is canter.
     if (a.move === "collected") target *= 0.7;
-    if (a.move === "passage") target = 1.6;
-    if (a.move === "piaffe") target = 0.15;
-    if (a.move === "pirouette") target = Math.min(target, GAIT_SPEED[3]! * 0.35);
+    else if (a.move === "passage") target = Math.min(target, 1.6);
+    else if (a.move === "piaffe") target = Math.min(target, 0.15);
+    else if (a.move === "pirouette") target = Math.min(target, GAIT_SPEED[3]! * 0.35);
     const sprinting = s.sprint && a.gait === 4 && this.sprint > 1 && (!this.show || this.show.allowSprint);
     if (sprinting) {
       target *= 1.22;
@@ -1174,20 +1185,23 @@ export class Game {
           const a = this.activeActor();
           if (this.mode !== "ride" || !a) break;
           const mv: DressageMove = (["collected", "passage", "piaffe", "pirouette"] as const)[Number(act.slice(-1)) - 1]!;
-          // Toggle off
+          // Toggle off — restore working gait feel
           if (a.move === mv) {
             a.move = "none";
             this.ui.toast("Working gaits");
             break;
           }
-          // Pirouette only at the canter
+          // Never force gait down (that stole canter). Require the matching gait instead.
           if (mv === "pirouette" && a.gait !== 3) {
-            this.ui.toast("Pirouette needs canter");
+            this.ui.toast("Pirouette needs canter — ↑ to canter first");
             break;
           }
+          if ((mv === "passage" || mv === "piaffe") && a.gait !== 2) {
+            this.ui.toast(`${mv[0]!.toUpperCase()}${mv.slice(1)} needs trot — ↑/↓ to trot first`);
+            break;
+          }
+          // Collected: any gait (including canter/gallop). Others: gait already correct.
           a.move = mv;
-          // Collected stays on the current gait; passage/piaffe take a trot frame
-          if (mv === "piaffe" || mv === "passage") a.gait = 2;
           this.ui.toast(mv[0]!.toUpperCase() + mv.slice(1));
           break;
         }
