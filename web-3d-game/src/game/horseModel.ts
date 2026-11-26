@@ -404,15 +404,18 @@ export class HorseModel {
   private buildMaterials() {
     const c = this.coat;
     this.coatMat = coatMaterial(c.body);
+    // Integrator: hide plastic sheen — hide reads as toy Barbie plastic at ranch distance
+    this.coatMat.roughness = Math.max(this.coatMat.roughness, 0.62);
+    this.coatMat.metalness = 0;
     this.coatPlain = this.coatMat.clone();
     this.coatPlain.vertexColors = false;
     this.pointsMat = this.coatPlain.clone();
     this.pointsMat.color.set(c.points ?? c.body);
     this.sockMat = this.coatPlain.clone();
     this.sockMat.color.set(0xf6f2ea);
-    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.5, metalness: 0.04 });
-    this.hairMat = new THREE.MeshStandardMaterial({ color: c.mane, roughness: 0.55, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
-    this.decoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
+    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.58, metalness: 0.02 });
+    this.hairMat = new THREE.MeshStandardMaterial({ color: c.mane, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
+    this.decoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
   }
 
   private shadeFn(p: THREE.Vector3, a: number) {
@@ -575,8 +578,10 @@ export class HorseModel {
           upper,
         ).position.y = 0.1;
         mid = joint(upper, 0, -0.5, 0, "knee");
-        const knee = mesh(tint(new THREE.SphereGeometry(0.05, 36, 28), 0.96), blend, mid);
-        knee.scale.set(0.9, 1.08, 0.78);
+        // Integrator: bury joint — no doll ball-knees (was reading as articulated toy)
+        const knee = mesh(tint(new THREE.SphereGeometry(0.038, 28, 20), 0.94), blend, mid);
+        knee.scale.set(0.72, 0.85, 0.62);
+        knee.position.y = 0.02;
         mesh(
           tint(limb(0.35, smoothProfile([[0, 0.047], [0.15, 0.04], [0.45, 0.033], [0.75, 0.034], [1, 0.037]], 14), { radial: 42, flatten: 0.82 }), 0.94),
           skin,
@@ -614,11 +619,12 @@ export class HorseModel {
         ).position.y = 0.1;
         mid = joint(upper, 0, -0.517, 0, "hock");
         mid.rotation.z = midRest;
-        const hock = mesh(tint(new THREE.SphereGeometry(0.054, 36, 28), 0.96), blend, mid);
-        hock.scale.set(0.92, 1.04, 0.78);
-        const point = mesh(tint(new THREE.SphereGeometry(0.034, 28, 20), 0.96), blend, mid);
-        point.position.set(-0.04, 0.03, 0);
-        point.scale.set(0.72, 1.28, 0.62);
+        const hock = mesh(tint(new THREE.SphereGeometry(0.04, 28, 20), 0.94), blend, mid);
+        hock.scale.set(0.74, 0.88, 0.6);
+        hock.position.y = 0.015;
+        const point = mesh(tint(new THREE.SphereGeometry(0.028, 22, 16), 0.94), blend, mid);
+        point.position.set(-0.035, 0.025, 0);
+        point.scale.set(0.65, 1.15, 0.55);
         mesh(
           tint(limb(0.4, smoothProfile([[0, 0.048], [0.15, 0.04], [0.45, 0.034], [0.75, 0.035], [1, 0.038]], 14), { radial: 42, flatten: 0.84 }), 0.94),
           skin,
@@ -632,8 +638,8 @@ export class HorseModel {
         s.position.y = fetY + 0.16;
       }
       const fet = joint(mid, 0, fetY, 0, "fetlock");
-      const fb = mesh(new THREE.SphereGeometry(0.04, 24, 18), lowerMat, fet);
-      fb.scale.set(1.08, 0.92, 0.88);
+      const fb = mesh(new THREE.SphereGeometry(0.032, 20, 16), lowerMat, fet);
+      fb.scale.set(0.95, 0.82, 0.78);
       const pastern = mesh(limb(0.095, smoothProfile([[0, 0.036], [0.5, 0.032], [1, 0.039]], 8), { radial: 26, flatten: 0.9 }), lowerMat, fet);
       pastern.rotation.z = 0.32;
       const hoof = mesh(this.hoofGeo(), this.hoofMat, fet);
