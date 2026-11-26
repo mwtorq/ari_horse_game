@@ -514,7 +514,8 @@ function addArena(group: THREE.Group, colliders: Collider[], cx: number, cz: num
   path.receiveShadow = true;
   group.add(path);
 
-  addCircleFence(group, colliders, cx, cz, 16, 36, -Math.PI / 2, 0.32);
+  // Wide gate toward barn (−Z) so the doorway isn't blocked by arena rail AABBs
+  addCircleFence(group, colliders, cx, cz, 16, 40, -Math.PI / 2, 0.55);
 
   // Dressage letters
   ["A", "B", "C", "E", "H", "K"].forEach((ch, i) => {
@@ -532,19 +533,18 @@ function addArena(group: THREE.Group, colliders: Collider[], cx: number, cz: num
   // Schooling jump
   const jump = new THREE.Group();
   for (const sx of [-2, 2]) {
-    jump.add(
-      Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 0.12), mat(C.woodDark)), {
-        position: new THREE.Vector3(sx, 0.75, 0),
-      }),
-    );
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 0.12), mat(C.woodDark));
+    post.position.set(sx, 0.75, 0);
+    post.castShadow = true;
+    jump.add(post);
   }
   const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4, 10), mat(0xc45c48));
   rail.rotation.z = Math.PI / 2;
   rail.position.y = 0.65;
   jump.add(rail);
-  jump.position.set(cx + 5, 0, cz + 2);
+  jump.position.set(cx + 5, 0, cz + 4);
   group.add(jump);
-  pushBox(colliders, cx + 5, 0.75, cz + 2, 2.1, 0.85, 0.25);
+  pushBox(colliders, cx + 5, 0.75, cz + 4, 2.1, 0.85, 0.25);
 }
 
 function addCircleFence(
