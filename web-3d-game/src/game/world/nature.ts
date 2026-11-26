@@ -7,6 +7,8 @@ import { TERRAIN_SEGS, TERRAIN_SIZE, heightAt } from "./terrain.ts";
 
 /** Shared wind uniform for grass/foliage sway */
 export const windUniform = { value: 0 };
+/** 0.22 mowed short … 1.0 full meadow — driven by PlayerState.lawnHeight */
+export const grassHeightUniform = { value: 1 };
 
 export type SkyRig = {
   update: (hour: number, focus: THREE.Vector3, season?: "spring" | "summer" | "fall" | "winter") => void;
@@ -374,17 +376,20 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.wind = windUniform;
+    sh.uniforms.grassHeight = grassHeightUniform;
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform float wind;\nvarying float vBladeY;")
+      .replace("#include <common>", "#include <common>\nuniform float wind;\nuniform float grassHeight;\nvarying float vBladeY;")
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
-         vBladeY = position.y;
+         float gh = max(0.18, grassHeight);
+         transformed.y *= gh;
+         vBladeY = position.y * gh;
          #ifdef USE_INSTANCING
          vec4 ip = instanceMatrix * vec4(0.0,0.0,0.0,1.0);
          float sway = sin(wind*1.6 + ip.x*0.35 + ip.z*0.27) * 0.2 + sin(wind*3.1 + ip.x) * 0.055;
-         transformed.x += sway * position.y * position.y * 3.0;
-         transformed.z += sway * 0.5 * position.y * position.y * 3.0;
+         transformed.x += sway * transformed.y * transformed.y * 3.0;
+         transformed.z += sway * 0.5 * transformed.y * transformed.y * 3.0;
          #endif`,
       );
     sh.fragmentShader = sh.fragmentShader

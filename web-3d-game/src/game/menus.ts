@@ -1135,6 +1135,7 @@ export class Menus {
         "pre",
         "controls",
         `On foot: WASD / arrows move · Shift run · E interact / pet wild · mouse drag look · wheel zoom
+Mow: buy Push Mower at Mark's Equipment · E on ranch yard grass (on foot) · Cut Grass feeds as hay or sells to Mark · grows overnight
 Wild: E pet · F feed · M mount (40% trust) · barn Adopt sign (70% trust → stall)
 Horse: M mount · D dismount (halted) · L lead · F feed · R water · B brush
 Riding: ↑ / ↓ (W / S) change gait · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
