@@ -383,8 +383,9 @@ export function strand(
 }
 
 /** Soft capsule along −Y (rounded limb segment without hard cylinder ends) */
-export function softCapsule(len: number, rTop: number, rBot: number, radial = 22) {
-  return limb(len, [[0, rTop], [0.5, (rTop + rBot) * 0.5], [1, rBot]], { radial });
+export function softCapsule(len: number, rTop: number, rBot: number, radial = 32) {
+  // denser default radial + mid swell sample for doll-smooth limbs (API unchanged)
+  return limb(len, [[0, rTop], [0.35, (rTop * 0.65 + rBot * 0.35)], [0.55, (rTop + rBot) * 0.52], [1, rBot]], { radial });
 }
 
 /** Group pivot helper: joint at given local position */
@@ -408,17 +409,31 @@ export function v(x: number, y: number, z: number) {
   return new THREE.Vector3(x, y, z);
 }
 
-/** Soft doll vinyl — fashion-Barbie satin (clearcoat reads plastic-doll, not matte clay) */
+/** Satin-friendly roughness band — soft sheen, not mirror plastic / Minecraft flat */
+export const SATIN = {
+  vinylRough: 0.48,
+  vinylSheen: 0.16,
+  vinylClearRough: 0.52,
+  coatRough: 0.5,
+  coatClear: 0.14,
+  coatClearRough: 0.55,
+  hairRough: 0.52,
+  hairClear: 0.1,
+  hairClearRough: 0.62,
+} as const;
+
+/** Soft doll vinyl — fashion satin (ranch neutrals; clearcoat restrained so it is not plastic glare) */
 export function vinyl(
   color: number,
   opts: { rough?: number; sheen?: number; vertexColors?: boolean; map?: THREE.Texture } = {},
 ) {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: opts.rough ?? 0.38,
+    roughness: opts.rough ?? SATIN.vinylRough,
     metalness: 0,
-    clearcoat: opts.sheen ?? 0.28,
-    clearcoatRoughness: 0.38,
+    clearcoat: opts.sheen ?? SATIN.vinylSheen,
+    clearcoatRoughness: SATIN.vinylClearRough,
+    envMapIntensity: 0.35,
     vertexColors: opts.vertexColors ?? false,
     map: opts.map ?? null,
   });
@@ -427,13 +442,20 @@ export function vinyl(
 /** Fine grain roughness map so coats catch soft specular without plastic glare */
 function coatRoughnessMap() {
   return canvasTex(
-    128,
-    128,
+    256,
+    256,
     (g) => {
-      const img = g.createImageData(128, 128);
+      const img = g.createImageData(256, 256);
       for (let i = 0; i < img.data.length; i += 4) {
-        const n = 148 + ((Math.sin(i * 0.37) * 12 + Math.cos(i * 0.11) * 8) | 0);
-        const v = Math.max(110, Math.min(200, n));
+        const x = (i / 4) % 256;
+        const y = ((i / 4) / 256) | 0;
+        const n =
+          158 +
+          ((Math.sin(x * 0.21 + y * 0.07) * 14 +
+            Math.cos(x * 0.09 - y * 0.17) * 10 +
+            Math.sin((x + y) * 0.33) * 6) |
+            0);
+        const v = Math.max(120, Math.min(210, n));
         img.data[i] = v;
         img.data[i + 1] = v;
         img.data[i + 2] = v;
@@ -447,32 +469,34 @@ function coatRoughnessMap() {
 
 let _coatRough: THREE.Texture | null = null;
 
-/** Barbie toy-horse coat: glossy satin + soft grain (reads as polished doll vinyl) */
+/** Horse coat: soft satin + fine grain (reads as brushed coat, not glossy toy plastic) */
 export function coatMaterial(color: number, map?: THREE.Texture) {
   if (!_coatRough) {
     _coatRough = coatRoughnessMap();
-    _coatRough.repeat.set(6, 6);
+    _coatRough.repeat.set(5, 5);
   }
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.32,
-    metalness: 0.04,
-    clearcoat: 0.34,
-    clearcoatRoughness: 0.4,
+    roughness: SATIN.coatRough,
+    metalness: 0.02,
+    clearcoat: SATIN.coatClear,
+    clearcoatRoughness: SATIN.coatClearRough,
     roughnessMap: _coatRough,
+    envMapIntensity: 0.36,
     vertexColors: true,
     map: map ?? null,
   });
 }
 
-/** Soft hair volume material (mane / doll hair) — slight anisotropy via clearcoat */
+/** Soft hair volume material (mane / doll hair) — restrained clearcoat, soft satin falloff */
 export function hairMaterial(color: number) {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.4,
+    roughness: SATIN.hairRough,
     metalness: 0,
-    clearcoat: 0.2,
-    clearcoatRoughness: 0.48,
+    clearcoat: SATIN.hairClear,
+    clearcoatRoughness: SATIN.hairClearRough,
+    envMapIntensity: 0.28,
     side: THREE.DoubleSide,
   });
 }

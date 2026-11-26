@@ -194,13 +194,7 @@ export class Game {
 
   async init() {
     this.world = buildWorld(this.scene);
-    {
-      const pmrem = new THREE.PMREMGenerator(this.renderer);
-      // Slightly blurrier room probe → softer specular on horse/tack skin
-      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.08).texture;
-      this.scene.environmentIntensity = 0.62;
-      pmrem.dispose();
-    }
+    this.applyFoundationLighting();
     this.setupLightPool();
     this.physics = await Physics.create(this.world.colliders);
     this.menus = new Menus(this);
@@ -248,6 +242,37 @@ export class Game {
   }
 
   // ---------------------------------------------------------------- setup
+
+  /**
+   * Phase-1 foundation look — soft IBL, gentler exposure, softer shadows + fog.
+   * Lighting-only; does not touch gameplay / mesh construction.
+   */
+  private applyFoundationLighting() {
+    // Soft ACES exposure — less clipped plastic highlight on coats/tack
+    this.renderer.toneMappingExposure = 1.05;
+    {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      // Blurrier room probe → softer specular (ranch satin, not toy mirror)
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.16).texture;
+      this.scene.environmentIntensity = 0.48;
+      pmrem.dispose();
+    }
+    const sun = this.world.sky.sun;
+    sun.shadow.bias = -0.00048;
+    sun.shadow.normalBias = 0.048;
+    sun.shadow.radius = 7.5;
+    // Soften atmospheric fog after each sky/day tick (near/far are season-driven)
+    const prevSky = this.world.sky.update;
+    this.world.sky.update = (hour, focusPt, season) => {
+      prevSky(hour, focusPt, season);
+      this.scene.environmentIntensity *= 0.88;
+      const fog = this.scene.fog;
+      if (fog instanceof THREE.Fog) {
+        fog.near = Math.max(48, fog.near * 0.76);
+        fog.far = fog.far * 0.9;
+      }
+    };
+  }
 
   buildAvatar() {
     const old = this.avatar;
