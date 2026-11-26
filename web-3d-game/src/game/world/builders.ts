@@ -10,6 +10,8 @@ export type Collider = {
   hz: number;
   /** Rotation about Y (radians) */
   rotY?: number;
+  /** Pitch about the box's local Z, applied after rotY (ramps) */
+  tilt?: number;
   /** Colliders sharing a tag can be removed together (gates) */
   tag?: string;
 };

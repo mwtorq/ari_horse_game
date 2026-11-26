@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { GameAudio } from "./audio.ts";
 import { Avatar, dressFromLook } from "./avatar.ts";
+import { buildDrive } from "./driveScene.ts";
 import { HorseModel } from "./horseModel.ts";
 import {
   BOY_HAIR,
@@ -629,91 +630,20 @@ export async function runOpening(renderer: THREE.WebGLRenderer, ui: UI, audio: G
 
   // ---------------- the move upstate
   await ui.fade(1, 700);
-  const road = new THREE.Scene();
-  lightScene(road, 0xf4c8a8, 2.0);
-  road.fog = new THREE.Fog(0xf4c8a8, 30, 140);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x7ab85a }));
-  ground.rotation.x = -Math.PI / 2;
-  road.add(ground);
-  const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(400, 6), new THREE.MeshStandardMaterial({ color: 0x4a4a52, roughness: 0.9 }));
-  asphalt.rotation.x = -Math.PI / 2;
-  asphalt.position.y = 0.02;
-  road.add(asphalt);
-  const dashes: THREE.Mesh[] = [];
-  for (let i = 0; i < 40; i++) {
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.15), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
-    d.rotation.x = -Math.PI / 2;
-    d.position.set(-200 + i * 10, 0.03, 0);
-    road.add(d);
-    dashes.push(d);
-  }
-  const trees: THREE.Object3D[] = [];
-  for (let i = 0; i < 60; i++) {
-    const t = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2, 6), new THREE.MeshStandardMaterial({ color: 0x6a4a30 }));
-    trunk.position.y = 1;
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(1.6 + Math.random(), 10, 8), new THREE.MeshStandardMaterial({ color: 0x3a8a3a + Math.floor(Math.random() * 0x101010) }));
-    crown.position.y = 3;
-    crown.castShadow = true;
-    t.add(trunk, crown);
-    t.position.set(-200 + Math.random() * 400, 0, (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 30));
-    road.add(t);
-    trees.push(t);
-  }
-  const skyline = new THREE.Mesh(new THREE.PlaneGeometry(120, 30), new THREE.MeshBasicMaterial({ map: skylineTexture(), transparent: true, opacity: 0.8, fog: false }));
-  skyline.position.set(-90, 12, -60);
-  road.add(skyline);
-  const car = new THREE.Group();
-  const paint = new THREE.MeshPhysicalMaterial({ color: 0xf4a8c0, roughness: 0.3, clearcoat: 1 });
-  const cbody = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.8, 1.8), paint);
-  cbody.position.y = 0.7;
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 1.6), new THREE.MeshStandardMaterial({ color: 0x9ac0d8, roughness: 0.1, metalness: 0.3 }));
-  cab.position.set(-0.2, 1.4, 0);
-  car.add(cbody, cab);
-  for (const [x, z] of [[1.3, 0.9], [1.3, -0.9], [-1.3, 0.9], [-1.3, -0.9]] as [number, number][]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
-    w.rotation.x = Math.PI / 2;
-    w.position.set(x, 0.36, z);
-    car.add(w);
-  }
-  for (let i = 0; i < 3; i++) {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.6), new THREE.MeshStandardMaterial({ color: 0xc8a070 }));
-    box.position.set(-0.8 + i * 0.75, 2.0, (i % 2) * 0.2 - 0.1);
-    car.add(box);
-  }
-  car.traverse((m) => ((m as THREE.Mesh).castShadow = true));
-  car.position.z = 1.5;
-  road.add(car);
-  const rcam = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
-  let rt = 0;
+  const drive = buildDrive(renderer, o.farmName);
   frame = (dt) => {
-    rt += dt;
-    const sp = 18;
-    for (const d of dashes) {
-      d.position.x -= sp * dt;
-      if (d.position.x < -200) d.position.x += 400;
-    }
-    for (const t of trees) {
-      t.position.x -= sp * dt;
-      if (t.position.x < -200) t.position.x += 400;
-    }
-    skyline.position.x -= dt * 2.5;
-    (skyline.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.8 - rt * 0.07);
-    car.position.y = Math.sin(rt * 14) * 0.015;
-    rcam.position.set(6 - rt * 0.15, 2.6, 8);
-    rcam.lookAt(-1, 1, 0);
-    rcam.aspect = innerWidth / innerHeight;
-    rcam.updateProjectionMatrix();
-    audio.engineSpeed(0.6 + Math.sin(rt * 0.5) * 0.1);
-    renderer.render(road, rcam);
+    drive.update(dt, innerWidth / innerHeight);
+    audio.engineSpeed(drive.engine);
+    renderer.render(drive.scene, drive.camera);
   };
   if (!skipped) {
     audio.setLocale("car");
     audio.startEngine();
     await ui.fade(0, 800);
-    await say("", "Two weeks later. One car, three boxes, and a whole new life.", 4200);
+    await say("", "Two weeks later. One car, three boxes, and a whole new life.", 4400);
+    await say("", "The city shrinks in the mirror. The hills turn gold and red.", 4000);
     await say("", "Goodbye, city. Hello, upstate.", 3600);
-    await say("", `Next stop: ${o.farmName}.`, 3000);
+    await say("", `Next stop: ${o.farmName}.`, 3600);
     audio.stopEngine();
   }
   ui.subtitle(null);
@@ -725,4 +655,5 @@ export async function runOpening(renderer: THREE.WebGLRenderer, ui: UI, audio: G
   audio.stopEngine();
   lesson.dispose();
   memRT.dispose();
+  drive.dispose();
 }

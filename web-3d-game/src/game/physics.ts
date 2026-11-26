@@ -29,7 +29,7 @@ export class Physics {
     const fixed = p.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
     const q = new THREE.Quaternion();
     for (const c of colliders) {
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), c.rotY ?? 0);
+      q.setFromEuler(new THREE.Euler(0, c.rotY ?? 0, c.tilt ?? 0, "YXZ"));
       const desc = RAPIER.ColliderDesc.cuboid(c.hx, c.hy, c.hz).setTranslation(c.x, c.y, c.z).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w });
       const col = p.world.createCollider(desc, fixed);
       if (c.tag) {

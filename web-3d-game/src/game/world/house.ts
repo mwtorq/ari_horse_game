@@ -305,7 +305,16 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   deckBase.position.set(porchX0 + porchD / 2, (F - 0.12) / 2, 0);
   g.add(deckBase);
   pushLocal(wb, frame, porchX0 + porchD / 2, F / 2, 0, porchD / 2, F / 2, (D - 0.6) / 2);
-  // Steps (3 × 0.15) — each a collider so the character climbs naturally
+  // Steps are visual only; one invisible ramp underneath carries the character up at any frame rate
+  {
+    const x0 = porchX0 + porchD;
+    const x1 = x0 + 0.02 + 2 * 0.36;
+    const ang = Math.atan2(F, x1 - x0);
+    const len = Math.hypot(F, x1 - x0) + 0.16;
+    const th = 0.05;
+    const mid = localToWorld((x0 + x1) / 2 - Math.sin(ang) * th, 0, frame);
+    wb.colliders.push({ x: mid.x, y: F / 2 - Math.cos(ang) * th, z: mid.z, hx: len / 2, hy: th, hz: 1.0, rotY: frame.rotY, tilt: -ang });
+  }
   for (let i = 0; i < 2; i++) {
     const stepTop = F - 0.15 * (i + 1);
     const sx = porchX0 + porchD + 0.2 + i * 0.36;
@@ -313,10 +322,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     st.position.set(sx, stepTop / 2, 0);
     st.castShadow = true;
     st.receiveShadow = true;
-    if (stepTop > 0.02) {
-      g.add(st);
-      pushLocal(wb, frame, sx, stepTop / 2, 0, 0.18, stepTop / 2, 1.0);
-    }
+    if (stepTop > 0.02) g.add(st);
   }
   // Posts + railings with a gap at the steps
   const postX = porchX0 + porchD - 0.15;
