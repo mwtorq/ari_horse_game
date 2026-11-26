@@ -298,33 +298,32 @@ function nearFacility(x: number, z: number) {
 }
 
 function makeTree(pine: boolean) {
-  // Low-poly console trees — few fat primitives
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.24, 1.4, 5),
+    new THREE.CylinderGeometry(0.12, 0.2, 1.5, 7),
     stdMat(C.woodDark, { map: Textures.wood, roughness: 0.95 }),
   );
-  trunk.position.y = 0.7;
+  trunk.position.y = 0.75;
   trunk.castShadow = true;
   g.add(trunk);
   if (pine) {
     for (let i = 0; i < 3; i++) {
       const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(1.3 - i * 0.28, 1.6, 6),
+        new THREE.ConeGeometry(1.15 - i * 0.25, 1.55, 8),
         mat(C.pine, 0.9),
       );
-      cone.position.y = 1.5 + i * 0.9;
+      cone.position.y = 1.55 + i * 0.85;
       cone.castShadow = true;
       g.add(cone);
     }
   } else {
-    const c = new THREE.Mesh(new THREE.SphereGeometry(1.45, 8, 6), mat(C.leaf, 0.88));
-    c.position.y = 2.15;
-    c.scale.set(1.35, 1.0, 1.35);
+    const c = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 10), mat(C.leaf, 0.88));
+    c.position.y = 2.25;
+    c.scale.set(1.25, 0.95, 1.25);
     c.castShadow = true;
     g.add(c);
-    const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 7, 5), mat(C.leafDark, 0.9));
-    c2.position.set(0.6, 1.95, 0.3);
+    const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), mat(C.leafDark, 0.9));
+    c2.position.set(0.55, 2.05, 0.25);
     c2.castShadow = true;
     g.add(c2);
   }
