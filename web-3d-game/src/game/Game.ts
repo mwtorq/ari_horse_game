@@ -297,9 +297,15 @@ export class Game {
     return !r || this.p.level >= r.level || this.p.grants.includes(id);
   }
 
+  /** Tack set for a horse mesh — null = bareback */
+  horseTackId(rec: HorseRecord): string | null {
+    if (rec.wild && !rec.owned) return null;
+    if (rec.tackId === undefined) return rec.owned ? this.p.tackId : null;
+    return rec.tackId;
+  }
+
   private makeActor(rec: HorseRecord): HorseActor {
-    const tack = rec.id === this.p.activeHorseId ? this.p.tackId : null;
-    const model = new HorseModel(rec.coat, rec.breed, tack);
+    const model = new HorseModel(rec.coat, rec.breed, this.horseTackId(rec));
     model.setStyle(rec.mane, rec.tail);
     this.scene.add(model.root);
     const a: HorseActor = {
@@ -341,8 +347,7 @@ export class Game {
       if (!want.has(h.id) || this.horses.has(h.id)) continue;
       this.horses.set(h.id, this.makeActor(h));
     }
-    const act = this.activeActor();
-    for (const a of this.horses.values()) a.model.setTack(a === act ? this.p.tackId : null);
+    for (const a of this.horses.values()) a.model.setTack(this.horseTackId(a.rec));
   }
 
   activeActor(): HorseActor | null {
@@ -878,7 +883,7 @@ export class Game {
       a.model.setTack(null);
     } else {
       this.focusHorse(a);
-      a.model.setTack(this.p.tackId);
+      a.model.setTack(this.horseTackId(a.rec));
     }
     this.dropHose();
     this.mode = "ride";
@@ -1392,6 +1397,8 @@ export class Game {
     this.msgs(addXp(this.p, 30));
     if (this.p.person) this.p.person.emotion = Math.min(100, this.p.person.emotion + 15);
     this.placeIdle(a);
+    // Newly adopted horses start bareback — assign tack in the Tack Room
+    a.rec.tackId = null;
     a.model.setTack(null);
     this.world.barn.stalls[stall]!.setPlate(a.rec.name);
     this.focusHorse(a);
@@ -1470,14 +1477,24 @@ export class Game {
 
   private promptFor(it: Interactable): string {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate"];
     if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
+    if (it.kind === "ranch_gate") {
+      if (this.p.level < 2 && !this.p.grants.includes("town")) return `E — Town road (Lv 2)`;
+      return this.world.places.isTownGateOpen() ? `E — Travel to Willow Creek` : `E — Open the town gate`;
+    }
+    if (it.kind === "region_gate") {
+      const rid = String(it.data?.region ?? "");
+      const r = REGIONS.find((x) => x.id === rid);
+      if (r && !this.regionOpen(rid)) return `E — ${r.name} locked (${r.requirement})`;
+      return `E — Enter ${r?.name ?? "area"}`;
+    }
     return `E — ${it.label}`;
   }
 
   interact(it: Interactable) {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate"];
     if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then D).", "warn");
     const p = this.p;
     switch (it.kind) {
@@ -1547,11 +1564,43 @@ export class Game {
       case "stall_door":
         return this.toggleStallDoor(Number(it.data?.index ?? 0), it);
       case "ranch_gate": {
+        const TOWN_LVL = 2;
+        if (p.level < TOWN_LVL && !p.grants.includes("town")) {
+          return this.ui.toast(`Town road unlocks at level ${TOWN_LVL} (you’re Lv ${p.level}).`, "warn");
+        }
+        // Open → travel; closed → open the leaves (second press travels)
+        if (this.world.places.isTownGateOpen()) {
+          if (!p.explored.includes("town")) p.explored.push("town");
+          const err = this.fastTravel("town");
+          if (err) return this.ui.toast(err, "warn");
+          return;
+        }
         const open = this.world.places.toggleTownGate();
         this.physics.setTagEnabled("ranch_gate_town", !open);
-        it.label = open ? "Close the town gate" : "Open the town gate";
+        it.label = "Travel to Willow Creek (or close gate)";
         this.audio.door();
-        return this.ui.toast(open ? "Town gate open — ride west to town." : "Town gate closed.", "good");
+        return this.ui.toast("Town gate open — press E again to travel, or ride west.", "good");
+      }
+      case "region_gate": {
+        const rid = String(it.data?.region ?? "");
+        const spotId = String(it.data?.travel ?? rid);
+        if (!this.regionOpen(rid)) {
+          const r = REGIONS.find((x) => x.id === rid);
+          return this.ui.toast(r ? `${r.name} locked — ${r.requirement}.` : "This gate is locked.", "warn");
+        }
+        if (!p.explored.includes(spotId)) p.explored.push(spotId);
+        const err = this.fastTravel(spotId);
+        if (err) return this.ui.toast(err, "warn");
+        return;
+      }
+      case "arena_gate": {
+        if (!p.explored.includes("barn")) p.explored.push("barn");
+        this.teleportPlayer(L.arena.x, L.arena.z);
+        this.yaw = Math.PI;
+        this.camYaw = Math.PI;
+        this.ui.toast("Home arena — school jumps & barrels live here.", "good");
+        this.requestSave();
+        return;
       }
       case "feeder":
         return this.fillFeeder(Number(it.data?.index ?? 0));

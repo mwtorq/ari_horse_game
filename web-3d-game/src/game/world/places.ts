@@ -28,6 +28,8 @@ export type PlacesInfo = {
   setStandOpen: (open: boolean) => void;
   /** open/close the west ranch gate on the town road; returns true when open */
   toggleTownGate: () => boolean;
+  /** whether the west town-road gate is currently open */
+  isTownGateOpen: () => boolean;
   /** name of the store whose interior contains (x, z) */
   shopAt: (x: number, z: number) => string | null;
 };
@@ -57,6 +59,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   let setFarmName: (name: string) => void = () => {};
   let setStandOpen: (open: boolean) => void = () => {};
   let toggleTownGate: () => boolean = () => false;
+  let isTownGateOpen: () => boolean = () => false;
   const npcSpots: NpcSpot[] = [];
   const resources: ResourceNode[] = [];
   const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 2, 14) });
@@ -206,6 +209,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       open = !open;
       return open;
     };
+    isTownGateOpen = () => open;
   }
 
   // ---------- home arena (rail rectangle) & round pen ----------
@@ -924,6 +928,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     setFarmName: (n) => setFarmName(n),
     setStandOpen: (open) => setStandOpen(open),
     toggleTownGate: () => toggleTownGate(),
+    isTownGateOpen: () => isTownGateOpen(),
     shopAt: (x, z) => shopRooms.find((r) => inRoom(r, x, z))?.name ?? null,
   };
 }

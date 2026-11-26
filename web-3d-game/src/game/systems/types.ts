@@ -63,6 +63,8 @@ export type HorseRecord = {
   xpCost?: number;
   /** fixed coin price at Rosa's (overrides marketPrice formula) */
   listPrice?: number;
+  /** Equipped tack set id, or null for bareback. Migrated from global PlayerState.tackId on load. */
+  tackId?: string | null;
 };
 
 export type InventoryItem = { id: string; qty: number };

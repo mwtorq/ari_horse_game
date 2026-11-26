@@ -48,6 +48,8 @@ export type Interactable = {
     | "stall_trough"
     | "hose"
     | "ranch_gate"
+    | "region_gate"
+    | "arena_gate"
     | "adopt_board";
   x: number;
   z: number;

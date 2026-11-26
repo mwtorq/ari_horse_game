@@ -204,6 +204,7 @@ export class Menus {
               delete h.xpCost;
               h.owned = true;
               h.stallIndex = stall;
+              h.tackId = p.tackId || "english_brown";
               p.horses.push(h);
               this.g.syncHorses();
               this.g.world.barn.stalls[stall]!.setPlate(h.name);
@@ -235,6 +236,7 @@ export class Menus {
               delete h.listPrice;
               h.owned = true;
               h.stallIndex = stall;
+              h.tackId = p.tackId || "english_brown";
               p.horses.push(h);
               this.g.syncHorses();
               this.g.world.barn.stalls[stall]!.setPlate(h.name);
@@ -486,25 +488,38 @@ export class Menus {
   private tack() {
     const p = this.p;
     const g = this.g;
+    const owned = p.horses.filter((h) => h.owned && !h.wild);
     this.ui.modal("Tack Room", (body, close) => {
-      el("p", "", "Pick the saddle set for your active horse.", body);
+      el("p", "", "Assign a saddle set to each horse — or ride bareback.", body);
       const list = el("div", "item-list", "", body);
-      for (const id of p.ownedTack) {
-        const t = tackDef(id);
-        const row = el("div", `item ${p.tackId === id ? "selected" : ""}`, "", list);
-        el("span", "swatch", "", row).style.background = `#${t.pad.toString(16).padStart(6, "0")}`;
-        const info = el("div", "item-info", "", row);
-        el("div", "item-name", t.label, info);
-        el("div", "item-desc", `${t.style === "english" ? "English" : "Western"}${t.martingale ? " · martingale" : ""}`, info);
-        row.appendChild(
-          button(p.tackId === id ? "On" : "Use", () => {
-            p.tackId = id;
-            g.activeActor()?.model.setTack(id);
-            g.requestSave();
-            close();
-          }),
-        );
+      const setTack = (h: (typeof owned)[0], id: string | null) => {
+        h.tackId = id;
+        if (id) p.tackId = id;
+        g.horses.get(h.id)?.model.setTack(id);
+        g.requestSave();
+        this.ui.toast(id ? `${h.name}: ${tackDef(id).label}` : `${h.name}: bareback`, "good");
+        close();
+      };
+      for (const h of owned) {
+        const cur = h.tackId === undefined ? (h.id === p.activeHorseId ? p.tackId : null) : h.tackId;
+        el("h3", "", h.name + (h.id === p.activeHorseId ? " · active" : ""), list);
+        const bare = el("div", `item ${cur === null ? "selected" : ""}`, "", list);
+        el("span", "swatch", "", bare).style.background = "#c8b8a0";
+        const binfo = el("div", "item-info", "", bare);
+        el("div", "item-name", "Bareback", binfo);
+        el("div", "item-desc", "No saddle — just mane and courage.", binfo);
+        bare.appendChild(button(cur === null ? "On" : "Use", () => setTack(h, null)));
+        for (const id of p.ownedTack) {
+          const t = tackDef(id);
+          const row = el("div", `item ${cur === id ? "selected" : ""}`, "", list);
+          el("span", "swatch", "", row).style.background = `#${t.pad.toString(16).padStart(6, "0")}`;
+          const info = el("div", "item-info", "", row);
+          el("div", "item-name", t.label, info);
+          el("div", "item-desc", `${t.style === "english" ? "English" : "Western"}${t.martingale ? " · martingale" : ""}`, info);
+          row.appendChild(button(cur === id ? "On" : "Use", () => setTack(h, id)));
+        }
       }
+      if (!owned.length) el("p", "item-desc", "No owned horses yet.", list);
     });
   }
 
