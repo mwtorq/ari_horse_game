@@ -505,43 +505,113 @@ export class HorseModel {
       const upBack = v(-tan.y, tan.x, 0);
       crestPts.push(c.addScaledVector(upBack, ry - 0.012));
     }
-    if (style === "natural") {
+    const pink = new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.45 });
+    const blue = new THREE.MeshStandardMaterial({ color: 0x3a6ad8, roughness: 0.45 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xf0c040, roughness: 0.4, metalness: 0.35 });
+
+    // crest ridge — thicker for natural, neat for styled
+    {
       const root = new THREE.Group();
       root.name = "maneRoot";
       this.neck.add(root);
-      mesh(loft(crestPts.map((c) => ({ c: c.clone().setZ(0.012), rx: 0.03, ry: 0.022 })), { radial: 10, side: v(0, 0, 1), subdiv: 2 }), this.hairMat, root);
+      const thick = style === "natural" ? 0.032 : 0.02;
+      mesh(
+        loft(
+          crestPts.map((c) => ({ c: c.clone().setZ(0.012), rx: thick, ry: thick * 0.7 })),
+          { radial: 10, side: v(0, 0, 1), subdiv: 2 },
+        ),
+        this.hairMat,
+        root,
+      );
       this.mane.push(root);
     }
-    const ribbon = new THREE.MeshStandardMaterial({ color: 0xd04a6a, roughness: 0.5 });
+
     for (let k = 1; k < crestPts.length; k++) {
       const p = crestPts[k]!;
       const g = joint(this.neck, p.x, p.y, 0.012, "mane");
       if (style === "natural") {
-        const len = 0.22 + Math.sin(k * 2.3) * 0.04 + (k < 7 ? 0.06 : 0);
-        const lock = mesh(limb(len, [[0, 0.042], [0.4, 0.05], [0.8, 0.026], [1, 0.004]], { radial: 10, flatten: 0.36, forward: 0.03 }), this.hairMat, g);
-        lock.rotation.set(-0.22 - (k % 3) * 0.05, 0, 0.1 + Math.sin(k * 1.7) * 0.05);
-      } else {
-        const knot = mesh(new THREE.SphereGeometry(0.026, 10, 8), this.hairMat, g);
-        knot.position.set(0, -0.01, 0.01);
-        if (style === "ribbons" && k % 2 === 0) {
-          for (const s of [-1, 1]) {
-            const bow = mesh(new THREE.SphereGeometry(0.02, 8, 6), ribbon, g);
-            bow.scale.set(0.5, 0.6, 1.3);
-            bow.position.set(0, 0.005, 0.02 + s * 0.022);
-          }
+        // long flowing locks down the neck
+        const len = 0.26 + Math.sin(k * 2.3) * 0.05 + (k < 7 ? 0.08 : 0);
+        const lock = mesh(
+          limb(len, [[0, 0.045], [0.35, 0.055], [0.75, 0.03], [1, 0.004]], { radial: 10, flatten: 0.34, forward: 0.04 }),
+          this.hairMat,
+          g,
+        );
+        lock.rotation.set(-0.28 - (k % 3) * 0.05, 0, 0.12 + Math.sin(k * 1.7) * 0.06);
+      } else if (style === "braided") {
+        // tight button braids — stacked beads, no dangling locks
+        for (let b = 0; b < 3; b++) {
+          const bead = mesh(new THREE.SphereGeometry(0.022 - b * 0.003, 10, 8), this.hairMat, g);
+          bead.position.set(0.01, -0.02 - b * 0.038, 0.02);
         }
-        if (style === "rosettes" && k % 3 === 1) {
-          const r = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 14), new THREE.MeshStandardMaterial({ color: 0x3a6ad8, roughness: 0.5 }), g);
-          r.rotation.x = Math.PI / 2;
-          r.position.set(0, -0.01, 0.04);
+        const tip = mesh(limb(0.07, [[0, 0.014], [1, 0.004]], { radial: 8, flatten: 0.5 }), this.hairMat, g);
+        tip.position.set(0.01, -0.13, 0.02);
+        tip.rotation.x = -0.4;
+      } else if (style === "ribbons") {
+        // braids with big hanging pink ribbon bows
+        const knot = mesh(new THREE.SphereGeometry(0.024, 10, 8), this.hairMat, g);
+        knot.position.set(0, -0.015, 0.015);
+        if (k % 2 === 0) {
+          for (const s of [-1, 1] as const) {
+            const loop = mesh(new THREE.SphereGeometry(0.028, 10, 8), pink, g);
+            loop.scale.set(0.55, 0.75, 1.35);
+            loop.position.set(0.01, -0.01, 0.04 + s * 0.03);
+          }
+          const streamer = mesh(limb(0.16, [[0, 0.012], [1, 0.004]], { radial: 8, flatten: 0.35 }), pink, g);
+          streamer.position.set(0.02, -0.04, 0.05);
+          streamer.rotation.set(-0.6, 0, 0.25);
+        }
+      } else {
+        // rosettes — show-ring flower clusters along the crest
+        const knot = mesh(new THREE.SphereGeometry(0.02, 10, 8), this.hairMat, g);
+        knot.position.set(0, -0.01, 0.012);
+        if (k % 3 === 1) {
+          const flower = new THREE.Group();
+          g.add(flower);
+          flower.position.set(0.02, -0.02, 0.045);
+          for (let p = 0; p < 6; p++) {
+            const petal = mesh(new THREE.SphereGeometry(0.018, 8, 6), k % 6 === 1 ? blue : pink, flower);
+            petal.scale.set(0.55, 0.35, 1);
+            const ang = (p / 6) * Math.PI * 2;
+            petal.position.set(Math.cos(ang) * 0.022, Math.sin(ang) * 0.022, 0);
+          }
+          const center = mesh(new THREE.SphereGeometry(0.012, 8, 6), gold, flower);
+          center.position.z = 0.01;
         }
       }
       this.mane.push(g);
     }
-    // forelock
+
+    // forelock matches the style
     const fl = joint(this.head, -0.01, 0.1, 0, "forelock");
-    const lock = mesh(limb(style === "natural" ? 0.14 : 0.07, [[0, 0.03], [0.6, 0.024], [1, 0.004]], { radial: 10, flatten: 0.45 }), this.hairMat, fl);
-    lock.rotation.z = 2.05;
+    if (style === "natural") {
+      const lock = mesh(limb(0.16, [[0, 0.032], [0.6, 0.026], [1, 0.004]], { radial: 10, flatten: 0.45 }), this.hairMat, fl);
+      lock.rotation.z = 2.05;
+    } else if (style === "braided") {
+      for (let b = 0; b < 3; b++) {
+        const bead = mesh(new THREE.SphereGeometry(0.02 - b * 0.002, 10, 8), this.hairMat, fl);
+        bead.position.set(-0.02 - b * 0.03, 0.04 - b * 0.02, 0.04);
+      }
+    } else if (style === "ribbons") {
+      const knot = mesh(new THREE.SphereGeometry(0.022, 10, 8), this.hairMat, fl);
+      knot.position.set(-0.02, 0.05, 0.05);
+      for (const s of [-1, 1] as const) {
+        const loop = mesh(new THREE.SphereGeometry(0.025, 10, 8), pink, fl);
+        loop.scale.set(0.5, 0.7, 1.2);
+        loop.position.set(-0.02, 0.05 + s * 0.02, 0.07);
+      }
+    } else {
+      const flower = new THREE.Group();
+      fl.add(flower);
+      flower.position.set(-0.02, 0.06, 0.06);
+      for (let p = 0; p < 6; p++) {
+        const petal = mesh(new THREE.SphereGeometry(0.016, 8, 6), pink, flower);
+        petal.scale.set(0.55, 0.35, 1);
+        const ang = (p / 6) * Math.PI * 2;
+        petal.position.set(Math.cos(ang) * 0.02, Math.sin(ang) * 0.02, 0);
+      }
+      mesh(new THREE.SphereGeometry(0.01, 8, 6), gold, flower).position.z = 0.01;
+    }
     this.mane.push(fl);
   }
 
@@ -553,30 +623,60 @@ export class HorseModel {
     this.tail.push(parent as THREE.Group);
     const dock = mesh(limb(0.16, [[0, 0.05], [1, 0.035]], { radial: 12 }), this.coatPlain, parent);
     dock.rotation.z = -0.5;
-    const segs = 6;
+    const pink = new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.45 });
+    const braided = style === "braided";
+    const ribboned = style === "ribbon";
+    const segs = braided ? 7 : 6;
     for (let k = 0; k < segs; k++) {
       const g = joint(parent, k === 0 ? -0.075 : 0, k === 0 ? -0.13 : -0.15, 0, "tail");
-      const braided = style === "braided";
-      const r0 = braided ? 0.03 : 0.05 + Math.sin((k / segs) * Math.PI * 0.85) * 0.05;
-      const r1 = braided ? 0.026 : 0.05 + Math.sin(((k + 1) / segs) * Math.PI * 0.85) * 0.05;
-      for (const lat of braided ? [0] : [-1, 0, 1]) {
-        const k0 = lat === 0 ? 1 : 0.62;
-        const seg = mesh(limb(0.17 + (lat === 0 ? 0 : 0.01), [[0, r0 * 0.62 * k0], [1, (k === segs - 1 ? 0.01 : r1 * 0.62) * k0]], { radial: 12, flatten: 0.7 }), this.hairMat, g);
-        seg.position.z = lat * r0 * 0.45;
-        seg.rotation.x = lat * 0.06 * (k / segs);
-      }
       if (braided) {
-        const band = mesh(new THREE.TorusGeometry(r0, 0.006, 6, 12), this.hairMat, g);
+        // single neat plait with twist beads
+        const r = 0.028 - k * 0.0015;
+        for (const lat of [-1, 0, 1] as const) {
+          const bead = mesh(new THREE.SphereGeometry(r * 0.85, 10, 8), this.hairMat, g);
+          bead.position.set(0, -0.04 - (lat === 0 ? 0.02 : 0), lat * r * 0.7);
+          bead.scale.set(0.85, 1.15, 0.85);
+        }
+        const band = mesh(new THREE.TorusGeometry(r + 0.006, 0.007, 6, 14), this.hairMat, g);
         band.rotation.x = Math.PI / 2;
-        band.position.y = -0.08;
+        band.position.y = -0.1;
+      } else {
+        // full flowing skirt (natural + ribbon base)
+        const r0 = 0.055 + Math.sin((k / segs) * Math.PI * 0.85) * 0.055;
+        const r1 = 0.055 + Math.sin(((k + 1) / segs) * Math.PI * 0.85) * 0.055;
+        for (const lat of [-1, 0, 1] as const) {
+          const k0 = lat === 0 ? 1 : 0.62;
+          const seg = mesh(
+            limb(0.18 + (lat === 0 ? 0 : 0.015), [[0, r0 * 0.62 * k0], [1, (k === segs - 1 ? 0.012 : r1 * 0.62) * k0]], {
+              radial: 12,
+              flatten: 0.7,
+            }),
+            this.hairMat,
+            g,
+          );
+          seg.position.z = lat * r0 * 0.48;
+          seg.rotation.x = lat * 0.07 * (k / segs);
+        }
       }
-      g.rotation.z = k === 0 ? -0.35 : 0.06;
+      g.rotation.z = k === 0 ? -0.35 : braided ? 0.02 : 0.06;
       this.tail.push(g);
       parent = g;
     }
-    if (style === "ribbon") {
-      const bow = mesh(new THREE.TorusGeometry(0.035, 0.012, 8, 16), new THREE.MeshStandardMaterial({ color: 0xd04a6a, roughness: 0.5 }), this.tail[1]!);
-      bow.rotation.y = Math.PI / 2;
+    if (ribboned) {
+      // big pink bow at the dock — impossible to miss
+      const bowRoot = this.tail[1]!;
+      for (const s of [-1, 1] as const) {
+        const loop = mesh(new THREE.SphereGeometry(0.055, 12, 10), pink, bowRoot);
+        loop.scale.set(0.55, 0.85, 1.4);
+        loop.position.set(0.02, -0.02, s * 0.055);
+      }
+      const knot = mesh(new THREE.SphereGeometry(0.028, 10, 8), pink, bowRoot);
+      knot.position.set(0.03, -0.02, 0);
+      for (const s of [-1, 1] as const) {
+        const streamer = mesh(limb(0.28, [[0, 0.016], [1, 0.005]], { radial: 8, flatten: 0.3 }), pink, bowRoot);
+        streamer.position.set(0.02, -0.06, s * 0.03);
+        streamer.rotation.set(-0.85, s * 0.2, s * 0.15);
+      }
     }
   }
 

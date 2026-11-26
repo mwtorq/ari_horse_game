@@ -442,32 +442,48 @@ export class Menus {
         g.bathe(a);
       }, "btn primary", body);
       const ribbons = invQty(p, "ribbons") > 0;
+      el("p", "item-desc", "Pick a look — you'll see it change on the horse right away.", body);
       el("h3", "", "Mane", body);
-      const manes: ManeStyle[] = ["natural", "braided", "ribbons", "rosettes"];
+      const manes: { id: ManeStyle; label: string }[] = [
+        { id: "natural", label: "Natural (long & flowing)" },
+        { id: "braided", label: "Braided (button braids)" },
+        { id: "ribbons", label: "Ribbons (pink bows)" },
+        { id: "rosettes", label: "Rosettes (show flowers)" },
+      ];
       for (const m of manes) {
-        const b = button(m, () => {
-          a.rec.mane = m;
+        const b = button(m.label, () => {
+          a.rec.mane = m.id;
           a.rec.fancy = Math.min(100, a.rec.fancy + 15);
+          a.model.setStyle(a.rec.mane, a.rec.tail);
+          a.styleKey = `${a.rec.mane}/${a.rec.tail}`;
           g.msgs(bump(p, "style"));
           g.requestSave();
           close();
-        }, `btn ${a.rec.mane === m ? "primary" : ""}`, body);
-        if ((m === "ribbons" || m === "rosettes") && !ribbons) {
+          g.ui.toast(`${a.rec.name}'s mane is now ${m.id}.`, "good");
+        }, `btn ${a.rec.mane === m.id ? "primary" : ""}`, body);
+        if ((m.id === "ribbons" || m.id === "rosettes") && !ribbons) {
           b.disabled = true;
           b.title = "Buy Mane Ribbons at Gary's Tack";
         }
       }
       el("h3", "", "Tail", body);
-      const tails: TailStyle[] = ["natural", "braided", "ribbon"];
+      const tails: { id: TailStyle; label: string }[] = [
+        { id: "natural", label: "Natural (full & flowing)" },
+        { id: "braided", label: "Braided (neat plait)" },
+        { id: "ribbon", label: "Ribbon (big pink bow)" },
+      ];
       for (const t of tails) {
-        const b = button(t, () => {
-          a.rec.tail = t;
+        const b = button(t.label, () => {
+          a.rec.tail = t.id;
           a.rec.fancy = Math.min(100, a.rec.fancy + 10);
+          a.model.setStyle(a.rec.mane, a.rec.tail);
+          a.styleKey = `${a.rec.mane}/${a.rec.tail}`;
           g.msgs(bump(p, "style"));
           g.requestSave();
           close();
-        }, `btn ${a.rec.tail === t ? "primary" : ""}`, body);
-        if (t === "ribbon" && !ribbons) b.disabled = true;
+          g.ui.toast(`${a.rec.name}'s tail is now ${t.id}.`, "good");
+        }, `btn ${a.rec.tail === t.id ? "primary" : ""}`, body);
+        if (t.id === "ribbon" && !ribbons) b.disabled = true;
       }
     });
   }
