@@ -807,7 +807,7 @@ export class Avatar {
     }
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.136), screen);
     scr.position.x = 0.0085;
-    scr.rotation.y = Math.PI / 2;
+    scr.rotation.set(0, Math.PI / 2, Math.PI);
     g.add(scr);
     g.position.set(0.02, -0.08, 0.02);
     this.handR.add(g);
