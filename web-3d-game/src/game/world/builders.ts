@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { heightAt } from "./terrain.ts";
+import { softRailGeo, taperedPostGeo } from "./worldGeo.ts";
+
+export { addBoardRhythm, beveledBoxGeo, softRailGeo, taperedPostGeo } from "./worldGeo.ts";
 
 export type Collider = {
   x: number;
@@ -190,6 +193,7 @@ export class WorldBuilder {
   /**
    * Post-and-rail fence following the terrain. One oriented collider per span
    * so diagonal fences never block the space beside them.
+   * Rounded tapered posts + soft round rails (not box posts).
    */
   fence(
     ax: number,
@@ -199,23 +203,27 @@ export class WorldBuilder {
     opts: { color?: number; spacing?: number; tag?: string; height?: number; parent?: THREE.Object3D } = {},
   ) {
     const parent = opts.parent ?? this.group;
-    const railMat = this.mat(opts.color ?? 0xf4efe6, 0.55);
+    const railMat = this.mat(opts.color ?? 0xf0e6d4, 0.68);
     const len = Math.hypot(bx - ax, bz - az);
     if (len < 0.01) return;
     const spacing = opts.spacing ?? 2.6;
     const n = Math.max(1, Math.round(len / spacing));
     const height = opts.height ?? 1.25;
     const ang = Math.atan2(bz - az, bx - ax);
-    const postGeo = new THREE.BoxGeometry(0.14, height + 0.15, 0.14);
+    const postH = height + 0.18;
+    const postGeo = taperedPostGeo(postH, 0.048, 0.072, 10);
     for (let i = 0; i <= n; i++) {
       const t = i / n;
       const x = ax + (bx - ax) * t;
       const z = az + (bz - az) * t;
       const post = new THREE.Mesh(postGeo, railMat);
-      post.position.set(x, heightAt(x, z) + (height + 0.15) / 2 - 0.05, z);
-      post.rotation.y = -ang;
+      post.position.set(x, heightAt(x, z) + postH / 2 - 0.06, z);
       post.castShadow = true;
       parent.add(post);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), railMat);
+      cap.position.set(x, heightAt(x, z) + postH - 0.04, z);
+      cap.scale.set(1, 0.55, 1);
+      parent.add(cap);
       if (i === n) break;
       const x2 = ax + (bx - ax) * ((i + 1) / n);
       const z2 = az + (bz - az) * ((i + 1) / n);
@@ -223,8 +231,8 @@ export class WorldBuilder {
       const h1 = heightAt(x, z);
       const h2 = heightAt(x2, z2);
       const pitch = Math.atan2(h2 - h1, segLen);
-      for (const ry of [height * 0.38, height * 0.8]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.04, 0.1, 0.06), railMat);
+      for (const ry of [height * 0.36, height * 0.78]) {
+        const rail = new THREE.Mesh(softRailGeo(segLen + 0.08, 0.042, 8), railMat);
         rail.position.set((x + x2) / 2, (h1 + h2) / 2 + ry, (z + z2) / 2);
         rail.rotation.set(0, -ang, pitch, "YXZ");
         rail.castShadow = true;
@@ -249,7 +257,7 @@ export class WorldBuilder {
     const len = Math.hypot(bx - ax, bz - az);
     // Dense along-length segs so paths hug hills without gaps or cliffs
     const segs = Math.max(4, Math.ceil(len / 1.15));
-    const across = Math.max(2, Math.ceil(width / 1.2));
+    const across = Math.max(4, Math.ceil(width / 0.85));
     const geo = new THREE.PlaneGeometry(width, len, across, segs);
     geo.rotateX(-Math.PI / 2);
     const ang = Math.atan2(bx - ax, bz - az);
@@ -258,12 +266,16 @@ export class WorldBuilder {
     const sin = Math.sin(ang);
     const mx = (ax + bx) / 2;
     const mz = (az + bz) / 2;
+    // Soft edge feather: lower path lips so dirt blends into grass
+    const halfW = width / 2;
     for (let i = 0; i < pos.count; i++) {
       const lx = pos.getX(i);
       const lz = pos.getZ(i);
+      const edge = Math.min(1, Math.abs(lx) / halfW);
+      const feather = edge * edge * edge;
       const wx = mx + lx * cos + lz * sin;
       const wz = mz - lx * sin + lz * cos;
-      pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
+      pos.setXYZ(i, wx, heightAt(wx, wz) + lift * (1 - feather * 0.72), wz);
     }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, material);
@@ -277,15 +289,19 @@ export class WorldBuilder {
     return m;
   }
 
-  /** Disc decal draped over terrain */
+  /** Disc decal draped over terrain — radial feather at the lip */
   groundDisc(x: number, z: number, r: number, material: THREE.Material, lift = 0.05, segs = 48) {
     const geo = new THREE.CircleGeometry(r, segs, 0, Math.PI * 2);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position!;
     for (let i = 0; i < pos.count; i++) {
-      const wx = x + pos.getX(i);
-      const wz = z + pos.getZ(i);
-      pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
+      const lx = pos.getX(i);
+      const lz = pos.getZ(i);
+      const rad = Math.hypot(lx, lz) / Math.max(r, 1e-4);
+      const feather = rad * rad;
+      const wx = x + lx;
+      const wz = z + lz;
+      pos.setXYZ(i, wx, heightAt(wx, wz) + lift * (1 - feather * 0.75), wz);
     }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, material);
@@ -328,7 +344,7 @@ export class WorldBuilder {
       g.fillStyle = "rgba(255,250,240,0.92)";
       roundRect(g, 6, 14, 500, 100, 40);
       g.fill();
-      g.strokeStyle = "rgba(200,120,150,0.9)";
+      g.strokeStyle = "rgba(140,90,55,0.85)";
       g.lineWidth = 6;
       g.stroke();
       g.fillStyle = color;
@@ -354,7 +370,7 @@ export class WorldBuilder {
     const g = new THREE.Group();
     const wood = this.mat(0x7a5536, 0.85);
     for (const sx of [-0.7, 0.7]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.8, 0.1), wood);
+      const p = new THREE.Mesh(taperedPostGeo(1.8, 0.04, 0.055, 8), wood);
       p.position.set(sx, 0.9, 0);
       p.castShadow = true;
       g.add(p);

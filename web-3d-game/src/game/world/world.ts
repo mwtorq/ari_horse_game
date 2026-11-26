@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { buildBarn, buildYard, type BarnInfo } from "./barn.ts";
-import { WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
+import { beveledBoxGeo, taperedPostGeo, WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
 import {
   buildBarrelCourse,
   buildDressageCourse,
@@ -122,11 +122,13 @@ function buildDebris(wb: WorldBuilder) {
 function buildWeeds(wb: WorldBuilder) {
   const g = new THREE.Group();
   const mat = wb.mat(0x6a7a3a, 0.9);
-  const geo = new THREE.ConeGeometry(0.14, 0.9, 5);
-  geo.translate(0, 0.45, 0);
+  // Soft lumpy tufts instead of hard cones
+  const geo = new THREE.SphereGeometry(0.28, 10, 8);
+  geo.scale(1, 1.35, 1);
+  geo.translate(0, 0.32, 0);
   const rnd = mulberry(5);
   const spots: [number, number][] = [];
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 120; i++) {
     const side = Math.floor(rnd() * 4);
     const t = rnd() * 2 - 1;
     const bx = L.barn.x;
@@ -139,8 +141,8 @@ function buildWeeds(wb: WorldBuilder) {
   const inst = new THREE.InstancedMesh(geo, mat, spots.length);
   const m = new THREE.Matrix4();
   spots.forEach(([x, z], i) => {
-    const s = 0.6 + rnd() * 0.9;
-    m.compose(new THREE.Vector3(x, heightAt(x, z), z), new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.4, rnd() * 6, (rnd() - 0.5) * 0.4)), new THREE.Vector3(s, s, s));
+    const s = 0.45 + rnd() * 0.75;
+    m.compose(new THREE.Vector3(x, heightAt(x, z), z), new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.25, rnd() * 6, (rnd() - 0.5) * 0.25)), new THREE.Vector3(s * (0.9 + rnd() * 0.3), s * (0.7 + rnd() * 0.5), s * (0.9 + rnd() * 0.3)));
     inst.setMatrixAt(i, m);
   });
   inst.castShadow = true;
@@ -306,12 +308,12 @@ export function buildWorld(scene: THREE.Scene): World {
     const y = heightAt(x, z);
     const wood = wb.mat(0x8a6a48, 0.8);
     for (const [dx, dz] of [[-2, -1.5], [2, -1.5], [-2, 1.5], [2, 1.5]] as [number, number][]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.6, 0.2), wood);
+      const p = new THREE.Mesh(taperedPostGeo(2.6, 0.07, 0.1, 10), wood);
       p.position.set(x + dx, y + 1.3, z + dz);
       p.castShadow = true;
       g.add(p);
     }
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.15, 3.8), wb.mat(0x5a4a4a, 0.8));
+    const roof = new THREE.Mesh(beveledBoxGeo(4.8, 0.18, 3.8, 0.05), wb.mat(0x6a5a48, 0.8));
     roof.position.set(x, y + 2.7, z);
     roof.rotation.x = 0.12;
     roof.castShadow = true;

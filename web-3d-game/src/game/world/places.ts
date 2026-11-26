@@ -3,7 +3,7 @@ import { HorseModel } from "../horseModel.ts";
 import { Textures, cloneTex } from "../materials.ts";
 import { DEFAULT_FARM_NAME, MARKET_COATS } from "../systems/appearance.ts";
 import type { ShopId } from "../systems/types.ts";
-import { focus, localToWorld, mergeStatic, type WorldBuilder } from "./builders.ts";
+import { beveledBoxGeo, focus, localToWorld, mergeStatic, softRailGeo, taperedPostGeo, type WorldBuilder } from "./builders.ts";
 import { L, RANCH_GAPS, WATER_LEVEL } from "./layout.ts";
 import { heightAt } from "./terrain.ts";
 
@@ -91,9 +91,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     ],
     3.8,
   ); // house → barn front → arena
-  // Soft apron where dirt meets arena footing (avoids a hard trapezoid cut)
-  wb.groundDisc(0, L.arena.z - 1.2, 4.2, dirt, 0.05, 36);
-  wb.groundDisc(0, L.arena.z + 0.5, 3.2, dirt, 0.048, 32);
+  // Soft apron where dirt meets arena footing (feathered discs, no hard cut)
+  wb.groundDisc(0, L.arena.z - 1.2, 4.8, dirt, 0.05, 40);
+  wb.groundDisc(0, L.arena.z + 0.5, 3.6, dirt, 0.048, 36);
+  wb.groundDisc(0, L.arena.z - 0.3, 2.4, dirt, 0.046, 28);
+  // House / barn yard soft dirt aprons
+  wb.groundDisc(L.house.x + 6, L.house.z, 5.5, dirt, 0.045, 40);
+  wb.groundDisc(L.barn.x, L.barn.z + 12, 6.5, dirt, 0.048, 40);
+  wb.groundDisc(L.barn.x - 8, L.barn.z - 4, 4.2, dirt, 0.045, 32);
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   road([[-3, 10], [-16, 21], [-40, 22.5], [-56, 22], [-72, 24], [L.town.x + 30, L.town.z]], 5); // ranch → town
   // South gate → show grounds hub → courses + racetrack (starts at arena, no orphan gap)
@@ -135,16 +140,26 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const mid = (gz0 + gz1) / 2;
     const opening = gz1 - gz0;
     const y0 = heightAt(-F, mid);
-    // Tall gate posts flanking the path
+    // Tall rounded gate posts flanking the path
     for (const z of [gz0, gz1]) {
-      wb.box(wb.group, 0.45, 3.4, 0.45, wood, -F, y0 + 1.7, z, { collide: true });
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.55), wood);
+      const post = new THREE.Mesh(taperedPostGeo(3.4, 0.14, 0.2, 12), wood);
+      post.position.set(-F, y0 + 1.7, z);
+      post.castShadow = true;
+      wb.group.add(post);
+      wb.collider(-F, y0 + 1.7, z, 0.22, 1.7, 0.22);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), wood);
       cap.position.set(-F, y0 + 3.45, z);
+      cap.scale.set(1.15, 0.55, 1.15);
       cap.castShadow = true;
       wb.group.add(cap);
     }
-    // Crossbeam + farm name
-    wb.box(wb.group, 0.4, 0.35, opening + 0.6, wood, -F, y0 + 3.15, mid, { collide: false });
+    // Soft crossbeam + farm name
+    {
+      const beam = new THREE.Mesh(beveledBoxGeo(0.38, 0.32, opening + 0.6, 0.04), wood);
+      beam.position.set(-F, y0 + 3.15, mid);
+      beam.castShadow = true;
+      wb.group.add(beam);
+    }
     const sp = wb.label(DEFAULT_FARM_NAME, -F, y0 + 3.85, mid, 1.0, "#b03a48");
     setFarmName = (n) => (sp.userData.setText as (t: string) => void)(n);
 
@@ -153,20 +168,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const leafH = 1.7;
     const makeLeaf = (hingeZ: number, side: 1 | -1) => {
       const leaf = new THREE.Group();
-      // Vertical stiles
+      // Soft vertical stiles
       for (const lz of [0.06, leafW - 0.06]) {
-        const stile = new THREE.Mesh(new THREE.BoxGeometry(0.08, leafH, 0.1), wood);
+        const stile = new THREE.Mesh(taperedPostGeo(leafH, 0.032, 0.042, 8), wood);
         stile.position.set(0, leafH / 2, lz * side);
         leaf.add(stile);
       }
-      // Horizontal rails
+      // Soft round horizontal rails
       for (const yy of [0.18, leafH * 0.5, leafH - 0.18]) {
-        const railM = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, leafW - 0.08), rail);
+        const railM = new THREE.Mesh(softRailGeo(leafW - 0.08, 0.04, 8), rail);
+        railM.rotation.y = Math.PI / 2;
         railM.position.set(0, yy, (leafW / 2) * side);
         leaf.add(railM);
       }
       // Diagonal brace
-      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, Math.hypot(leafW - 0.2, leafH - 0.4)), wood);
+      const brace = new THREE.Mesh(softRailGeo(Math.hypot(leafW - 0.2, leafH - 0.4), 0.032, 6), wood);
       brace.position.set(0, leafH / 2, (leafW / 2) * side);
       brace.rotation.x = side * Math.atan2(leafW - 0.2, leafH - 0.4);
       leaf.add(brace);
@@ -337,11 +353,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const leaf = new THREE.Group();
     const white = wb.mat(0xf4efe6, 0.55);
     for (const yy of [0.35, 0.75, 1.15]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, gate1 - gate0 - 0.2), white);
+      const r = new THREE.Mesh(softRailGeo(gate1 - gate0 - 0.2, 0.04, 8), white);
+      r.rotation.y = Math.PI / 2;
       r.position.set(0, yy, (gate1 - gate0) / 2);
       leaf.add(r);
     }
-    const diag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, Math.hypot(gate1 - gate0, 0.8)), white);
+    const diag = new THREE.Mesh(softRailGeo(Math.hypot(gate1 - gate0, 0.8), 0.032, 6), white);
     diag.position.set(0, 0.75, (gate1 - gate0) / 2);
     diag.rotation.x = Math.atan2(0.8, gate1 - gate0);
     leaf.add(diag);
@@ -382,7 +399,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     c.height = 16;
     const ctx = c.getContext("2d")!;
     for (let k = 0; k < 8; k++) {
-      ctx.fillStyle = k % 2 ? "#ffffff" : "#e85a8a";
+      // Terracotta / cream stripes — ranch stand, not pink carnival
+      ctx.fillStyle = k % 2 ? "#f8f0e4" : "#b05a3a";
       ctx.fillRect(k * 32, 0, 32, 16);
     }
     const tex = new THREE.CanvasTexture(c);

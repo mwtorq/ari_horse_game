@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { DEFAULT_FARM_NAME } from "../systems/appearance.ts";
 import { Textures, cloneTex } from "../materials.ts";
-import { localToWorld, wallWithOpenings, type WorldBuilder } from "./builders.ts";
+import { addBoardRhythm, beveledBoxGeo, localToWorld, taperedPostGeo, wallWithOpenings, type WorldBuilder } from "./builders.ts";
 import { L } from "./layout.ts";
 
 export type StallSlot = {
@@ -158,7 +158,7 @@ function openFeeder(parent: THREE.Object3D, mat: THREE.Material, lx: number, ly:
   };
 }
 
-/** Open metal trough so the water surface is visible from above. */
+/** Open metal trough with rounded ends — water surface visible from above. */
 function openTrough(
   parent: THREE.Object3D,
   mat: THREE.Material,
@@ -172,21 +172,30 @@ function openTrough(
 ) {
   const g = new THREE.Group();
   g.position.set(lx, ly, lz);
-  const wallT = 0.05;
-  const bottom = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), mat);
-  bottom.position.y = 0.025;
-  g.add(bottom);
-  for (const [px, pz, sw, sd] of [
-    [0, d / 2 - wallT / 2, w, wallT],
-    [0, -d / 2 + wallT / 2, w, wallT],
-    [w / 2 - wallT / 2, 0, wallT, d],
-    [-w / 2 + wallT / 2, 0, wallT, d],
-  ] as [number, number, number, number][]) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(sw, h, sd), mat);
-    wall.position.set(px, h / 2, pz);
-    g.add(wall);
+  const wallT = 0.055;
+  const r = d / 2;
+  const bodyLen = Math.max(0.05, w - d);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, bodyLen, 18, 1, false, 0, Math.PI), mat);
+  body.rotation.z = Math.PI / 2;
+  body.rotation.x = Math.PI;
+  body.position.y = h * 0.42;
+  body.scale.set(1, h / Math.max(d, 0.01), 1);
+  g.add(body);
+  for (const sx of [-1, 1]) {
+    const end = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+    end.rotation.x = Math.PI;
+    end.position.set(sx * (bodyLen / 2), h * 0.42, 0);
+    end.scale.set(1, (h / Math.max(d, 0.01)) * 0.92, 1);
+    g.add(end);
   }
-  const water = new THREE.Mesh(new THREE.BoxGeometry(w - wallT * 2 - 0.04, 0.04, d - wallT * 2 - 0.04), waterMat);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry((w - wallT) / 2, wallT * 0.45, 6, 28), mat);
+  rim.rotation.x = Math.PI / 2;
+  rim.scale.set(1, d / Math.max(w, 0.01), 1);
+  rim.position.y = h - 0.02;
+  g.add(rim);
+  const water = new THREE.Mesh(new THREE.CapsuleGeometry(d / 2 - wallT * 1.1, Math.max(0.05, w - d - wallT * 2), 6, 12), waterMat);
+  water.rotation.z = Math.PI / 2;
+  water.scale.set(1, 0.08, 1);
   water.position.y = 0.06;
   water.visible = false;
   g.add(water);
@@ -273,6 +282,33 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       }
     }
   }
+  // Exterior board rhythm (battens) — breaks up flat slab walls
+  const batten = new THREE.MeshStandardMaterial({ color: 0xb84852, roughness: 0.78, map: cloneTex(Textures.wood, 1, 4) });
+  for (const s of [-1, 1]) {
+    addBoardRhythm(g, batten, {
+      cx: s * (doorW / 2 + (BW - doorW) / 4),
+      cz: BD / 2,
+      length: (BW - doorW) / 2 - 0.4,
+      height: BH - 0.3,
+      rot: 0,
+      out: 0.18,
+      y0: 0.1,
+      boardW: 0.5,
+    });
+  }
+  addBoardRhythm(g, batten, { cx: 0, cz: -BD / 2, length: BW - 0.8, height: BH - 0.3, rot: 0, out: -0.18, y0: 0.1, boardW: 0.55 });
+  for (const sx of [-1, 1]) {
+    addBoardRhythm(g, batten, {
+      cx: (sx * BW) / 2,
+      cz: 0,
+      length: BD - 1.2,
+      height: BH - 0.3,
+      rot: Math.PI / 2,
+      out: sx * 0.18,
+      y0: 0.1,
+      boardW: 0.55,
+    });
+  }
   // Inner wall lining (lighter wood so the inside reads warm and bright)
   for (const [x, z, w, d] of [[0, BD / 2 - 0.17, BW - 0.4, 0.02], [0, -BD / 2 + 0.17, BW - 0.4, 0.02]] as [number, number, number, number][]) {
     if (z > 0) {
@@ -287,12 +323,17 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       g.add(seg);
     }
   }
-  // White trim: corners, door frame, X-braced doors slid open
+  // Soft rounded corner posts (not sharp AABB trim boxes)
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
-      const cb = new THREE.Mesh(new THREE.BoxGeometry(0.34, BH, 0.34), trim);
+      const cb = new THREE.Mesh(taperedPostGeo(BH, 0.14, 0.17, 12), trim);
       cb.position.set((sx * BW) / 2, BH / 2, (sz * BD) / 2);
+      cb.castShadow = true;
       g.add(cb);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), trim);
+      cap.position.set((sx * BW) / 2, BH - 0.02, (sz * BD) / 2);
+      cap.scale.set(1, 0.45, 1);
+      g.add(cap);
     }
   for (const sx of [-1, 1]) {
     const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.22, doorH, 0.4), trim);
@@ -331,7 +372,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   header.position.set(0, doorH + 0.02, BD / 2);
   g.add(header);
 
-  // Gambrel roof (extruded profile along Z)
+  // Gambrel roof — soft thickness + beveled eaves (not a paper-thin slab)
   const half = BW / 2 + 0.6;
   const profile = new THREE.Shape();
   profile.moveTo(-half, 0);
@@ -339,19 +380,32 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   profile.lineTo(0, 4.3);
   profile.lineTo(half * 0.62, 2.6);
   profile.lineTo(half, 0);
-  profile.lineTo(half - 0.25, 0);
-  profile.lineTo(half * 0.62 - 0.2, 2.42);
-  profile.lineTo(0, 4.05);
-  profile.lineTo(-half * 0.62 + 0.2, 2.42);
-  profile.lineTo(-half + 0.25, 0);
+  profile.lineTo(half - 0.32, -0.08);
+  profile.lineTo(half * 0.62 - 0.18, 2.35);
+  profile.lineTo(0, 3.95);
+  profile.lineTo(-half * 0.62 + 0.18, 2.35);
+  profile.lineTo(-half + 0.32, -0.08);
   profile.closePath();
-  const roofGeo = new THREE.ExtrudeGeometry(profile, { depth: BD + 1.2, bevelEnabled: false });
-  roofGeo.translate(0, 0, -(BD + 1.2) / 2);
+  const roofGeo = new THREE.ExtrudeGeometry(profile, {
+    depth: BD + 1.4,
+    bevelEnabled: true,
+    bevelThickness: 0.06,
+    bevelSize: 0.05,
+    bevelSegments: 2,
+    curveSegments: 3,
+  });
+  roofGeo.translate(0, 0, -(BD + 1.4) / 2);
   const roof = new THREE.Mesh(roofGeo, roofMat);
   roof.position.y = BH - 0.05;
   roof.castShadow = true;
   roof.receiveShadow = true;
   g.add(roof);
+  for (const side of [-1, 1]) {
+    const fascia = new THREE.Mesh(beveledBoxGeo(0.14, 0.22, BD + 1.5, 0.03), trim);
+    fascia.position.set(side * (half - 0.05), BH - 0.12, 0);
+    fascia.castShadow = true;
+    g.add(fascia);
+  }
   // Gable fill (front & back)
   const gable = new THREE.Shape();
   gable.moveTo(-BW / 2, 0);
@@ -760,9 +814,8 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const sz = 13.9;
     const posts = wb.mat(0x7a5536, 0.85);
     for (const dx of [-0.7, 0.7]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.7, 0.1), posts);
+      const p = new THREE.Mesh(taperedPostGeo(1.7, 0.038, 0.052, 8), posts);
       p.position.set(sx + dx, 0.85, sz);
-      p.rotation.set(0, 0, 0);
       g.add(p);
     }
     wallPlaque(g, "Pasture · turnout", sx, 1.45, sz + 0.06, -Math.PI / 2, 0.85);
@@ -775,7 +828,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const sz = 13.9;
     const posts = wb.mat(0x7a5536, 0.85);
     for (const dx of [-0.7, 0.7]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.7, 0.1), posts);
+      const p = new THREE.Mesh(taperedPostGeo(1.7, 0.038, 0.052, 8), posts);
       p.position.set(sx + dx, 0.85, sz);
       g.add(p);
     }
@@ -844,7 +897,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     trunk.position.set(tl.x + 2.4, 0.35, -4.2 - 0.5);
     g.add(trunk);
     col(tl.x + 2.4, 0.35, -4.2 - 0.5, 0.6, 0.35, 0.3);
-    const brushBox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.3), wb.mat(0xf08cb0, 0.6));
+    const brushBox = new THREE.Mesh(beveledBoxGeo(0.5, 0.25, 0.3, 0.03), wb.mat(0xc47848, 0.6));
     brushBox.position.set(tl.x + 2.4, 0.78, -4.2 - 0.5);
     g.add(brushBox);
     wb.interact({ id: "tack_rack", kind: "tack_rack", x: L.tackRack.x, z: -4.2 + frame.z - 1.6, y: 1.3, r: 2.0, label: "Change tack / grab brushes" });
@@ -1023,7 +1076,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     water.position.y = 0.35;
     g.add(water);
     for (const sx of [-1, 1]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 0.14), wood);
+      const post = new THREE.Mesh(taperedPostGeo(2.2, 0.05, 0.07, 10), wood);
       post.position.set(sx * 0.9, 1.1, 0);
       post.castShadow = true;
       g.add(post);
@@ -1092,7 +1145,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     pad.receiveShadow = true;
     g.add(pad);
     for (const sz of [-1.7, 1.7]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 10), wb.mat(0xffffff, 0.4));
+      const post = new THREE.Mesh(taperedPostGeo(2.2, 0.055, 0.08, 12), wb.mat(0xf5f0e6, 0.55));
       post.position.set(0, 1.1, sz);
       post.castShadow = true;
       g.add(post);
@@ -1106,7 +1159,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     reel.position.set(2.2, 0.8, -1.4);
     reel.rotation.y = Math.PI / 2;
     g.add(reel);
-    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.3, 12), wb.mat(0xf08cb0, 0.5));
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.3, 12), wb.mat(0xc47848, 0.55));
     bucket.position.set(-1.8, 0.25, 1.2);
     g.add(bucket);
     const sponge = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.12), wb.mat(0xffe060, 0.9));

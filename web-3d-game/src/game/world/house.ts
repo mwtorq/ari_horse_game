@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Textures, cloneTex } from "../materials.ts";
-import { localToWorld, wallWithOpenings, type WorldBuilder } from "./builders.ts";
+import { addBoardRhythm, beveledBoxGeo, localToWorld, taperedPostGeo, wallWithOpenings, type WorldBuilder } from "./builders.ts";
 import { L } from "./layout.ts";
 
 export const HOUSE = {
@@ -181,13 +181,14 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       boxM.rotation.y = wd.rot;
       boxM.castShadow = true;
       wallGroup.add(boxM);
-      const flowerCols = [0xff7aa8, 0xffd36a, 0xffffff, 0xd88cff];
+      // Ranch meadow blooms — cream / gold / rust (no pink / purple)
+      const flowerCols = [0xffd84a, 0xffffff, 0xe8dcc4, 0xc45a34, 0xf2b030];
       for (let k = 0; k < 6; k++) {
-        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(flowerCols[k % 4]!, 0.6));
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), wb.mat(flowerCols[k % flowerCols.length]!, 0.6));
         fl.position.copy(boxM.position).addScaledVector(along, -o.width / 2 + 0.12 + k * (o.width / 5.5));
         fl.position.y += 0.17 + (k % 2) * 0.05;
         wallGroup.add(fl);
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), wb.mat(0x5aa84e, 0.8));
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat(0x6a9a4e, 0.8));
         leaf.position.copy(fl.position);
         leaf.position.y -= 0.07;
         leaf.scale.set(1.3, 0.6, 1.3);
@@ -195,14 +196,41 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       }
     }
   }
-  // Corner boards
+  // Soft tapered corner posts + board rhythm on cream siding
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
-      const cb = new THREE.Mesh(new THREE.BoxGeometry(0.18, H, 0.18), trim);
+      const cb = new THREE.Mesh(taperedPostGeo(H, 0.07, 0.09, 10), trim);
       cb.position.set((sx * W) / 2, F + H / 2, (sz * D) / 2);
       cb.castShadow = true;
       g.add(cb);
     }
+  const batten = wb.mat(0xe8dfd0, 0.7);
+  for (const wd of wallDefs) {
+    if (wd.openings.some((o) => o.bottom === 0 && o.width > 1)) continue;
+    const out = wd.cx !== 0 ? Math.sign(wd.cx) * (T / 2 + 0.04) : Math.sign(wd.cz) * (T / 2 + 0.04);
+    addBoardRhythm(wallGroup, batten, {
+      cx: wd.cx,
+      cz: wd.cz,
+      length: wd.length - 0.6,
+      height: H - 0.2,
+      rot: wd.rot,
+      out,
+      y0: 0.05,
+      boardW: 0.42,
+    });
+  }
+  for (const s of [-1, 1]) {
+    addBoardRhythm(wallGroup, batten, {
+      cx: W / 2,
+      cz: s * (doorW / 2 + (D - doorW) / 4),
+      length: (D - doorW) / 2 - 0.3,
+      height: H - 0.2,
+      rot: Math.PI / 2,
+      out: T / 2 + 0.04,
+      y0: 0.05,
+      boardW: 0.4,
+    });
+  }
   // Door frame + open door leaf (swung inward against the wall)
   {
     const fx = W / 2;
@@ -242,24 +270,28 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     g.add(beam);
   }
   const pitch = 0.62;
-  const over = 0.6;
+  const over = 0.72;
   const halfSpan = D / 2 + over;
   const rise = Math.tan(pitch) * (D / 2);
   const slopeLen = halfSpan / Math.cos(pitch);
   const roofTop = F + H + rise;
   for (const side of [-1, 1]) {
-    const plane = new THREE.Mesh(new THREE.BoxGeometry(W + over * 2, 0.14, slopeLen), roofMat);
-    plane.position.set(0, roofTop - Math.sin(pitch) * slopeLen * 0.5 + 0.08, (side * Math.cos(pitch) * slopeLen) / 2);
+    const plane = new THREE.Mesh(beveledBoxGeo(W + over * 2, 0.2, slopeLen, 0.045), roofMat);
+    plane.position.set(0, roofTop - Math.sin(pitch) * slopeLen * 0.5 + 0.1, (side * Math.cos(pitch) * slopeLen) / 2);
     plane.rotation.x = side * pitch;
     plane.castShadow = true;
     plane.receiveShadow = true;
     g.add(plane);
-    const fascia = new THREE.Mesh(new THREE.BoxGeometry(W + over * 2, 0.2, 0.06), trim);
+    const fascia = new THREE.Mesh(beveledBoxGeo(W + over * 2 + 0.08, 0.22, 0.08, 0.025), trim);
     fascia.position.set(0, roofTop - rise - Math.tan(pitch) * over + 0.02, side * halfSpan);
     g.add(fascia);
+    const soffit = new THREE.Mesh(new THREE.BoxGeometry(W + over * 1.6, 0.04, 0.35), trim);
+    soffit.position.set(0, roofTop - rise - Math.tan(pitch) * (over * 0.45) - 0.06, side * (D / 2 + over * 0.45));
+    soffit.rotation.x = side * pitch * 0.35;
+    g.add(soffit);
   }
-  const ridge = new THREE.Mesh(new THREE.BoxGeometry(W + over * 2 + 0.05, 0.16, 0.3), wb.mat(0x6e4e58, 0.8));
-  ridge.position.set(0, roofTop + 0.12, 0);
+  const ridge = new THREE.Mesh(beveledBoxGeo(W + over * 2 + 0.1, 0.14, 0.28, 0.04), wb.mat(0x8a5a42, 0.75));
+  ridge.position.set(0, roofTop + 0.14, 0);
   g.add(ridge);
   // Gable triangles
   const gableShape = new THREE.Shape();
@@ -330,13 +362,17 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     st.receiveShadow = true;
     if (stepTop > 0.02) g.add(st);
   }
-  // Posts + railings with a gap at the steps
+  // Soft tapered porch posts + round rails
   const postX = porchX0 + porchD - 0.15;
   for (const pz of [-(D / 2 - 0.45), -1.15, 1.15, D / 2 - 0.45]) {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, H, 0.16), trim);
+    const p = new THREE.Mesh(taperedPostGeo(H, 0.055, 0.075, 12), trim);
     p.position.set(postX, F + H / 2, pz);
     p.castShadow = true;
     g.add(p);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), trim);
+    cap.position.set(postX, F + H - 0.02, pz);
+    cap.scale.set(1, 0.5, 1);
+    g.add(cap);
     pushLocal(wb, frame, postX, F + H / 2, pz, 0.1, H / 2, 0.1);
   }
   const railRuns: [number, number, number, number][] = [
@@ -348,24 +384,27 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   for (const [x1, z1, x2, z2] of railRuns) {
     const len = Math.hypot(x2 - x1, z2 - z1);
     const along = Math.abs(x2 - x1) > Math.abs(z2 - z1);
+    const ang = Math.atan2(z2 - z1, x2 - x1);
     for (const ry of [0.92, 0.12]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(along ? len : 0.08, 0.07, along ? 0.08 : len), trim);
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, len, 8), trim);
+      r.rotation.z = Math.PI / 2;
+      r.rotation.y = -ang;
       r.position.set((x1 + x2) / 2, F + ry, (z1 + z2) / 2);
       g.add(r);
     }
     const nb = Math.floor(len / 0.18);
     for (let k = 1; k < nb; k++) {
-      const t = k / nb;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.8, 0.035), trim);
-      b.position.set(x1 + (x2 - x1) * t, F + 0.52, z1 + (z2 - z1) * t);
+      const tt = k / nb;
+      const b = new THREE.Mesh(taperedPostGeo(0.8, 0.014, 0.018, 6), trim);
+      b.position.set(x1 + (x2 - x1) * tt, F + 0.52, z1 + (z2 - z1) * tt);
       g.add(b);
     }
     pushLocal(wb, frame, (x1 + x2) / 2, F + 0.5, (z1 + z2) / 2, along ? len / 2 : 0.06, 0.5, along ? 0.06 : len / 2);
   }
-  // Porch roof (shed roof)
+  // Porch roof (shed) — soft beveled plate
   {
-    const pr = new THREE.Mesh(new THREE.BoxGeometry(porchD + 0.6, 0.1, D + 0.2), roofMat);
-    pr.position.set(porchX0 + (porchD + 0.6) / 2, F + H + 0.05 - 0.18, 0);
+    const pr = new THREE.Mesh(beveledBoxGeo(porchD + 0.7, 0.14, D + 0.3, 0.04), roofMat);
+    pr.position.set(porchX0 + (porchD + 0.7) / 2, F + H + 0.05 - 0.16, 0);
     pr.rotation.z = -0.13;
     pr.castShadow = true;
     g.add(pr);
@@ -405,7 +444,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       bush.position.set(postX - 0.35, F + 0.58, pz);
       g.add(bush);
       for (let k = 0; k < 5; k++) {
-        const f = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), wb.mat(0xff8ab8, 0.6));
+        const f = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat(k % 2 ? 0xffd84a : 0xc45a34, 0.6));
         const a = (k / 5) * Math.PI * 2;
         f.position.set(postX - 0.35 + Math.cos(a) * 0.26, F + 0.66 + (k % 2) * 0.08, pz + Math.sin(a) * 0.26);
         g.add(f);
@@ -470,7 +509,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const wx = -W / 2 + 0.45;
     const wz = 2.8;
     const wd = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.2, 1.6), wb.mat(0xf6e8ee, 0.6));
+    const body = new THREE.Mesh(beveledBoxGeo(0.65, 2.2, 1.6, 0.04), wb.mat(0xf2ebe0, 0.6));
     body.position.y = 1.1;
     wd.add(body);
     for (const dz of [-0.4, 0.4]) {
@@ -574,7 +613,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     vase.position.set(tx, F + 0.89, tz);
     g.add(vase);
     for (let k = 0; k < 3; k++) {
-      const f = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat(0xff7aa8, 0.5));
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat(k % 2 ? 0xffd84a : 0xc45a34, 0.5));
       f.position.set(tx + (k - 1) * 0.06, F + 1.05 + (k % 2) * 0.05, tz);
       g.add(f);
     }
@@ -625,15 +664,15 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   {
     const mx = W / 2 + porchD + 3.2;
     const mz = -3.2;
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), wood);
+    const post = new THREE.Mesh(taperedPostGeo(1.1, 0.04, 0.055, 8), wood);
     post.position.set(mx, 0.55, mz);
     g.add(post);
-    const box = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.5, 14, 1, false, 0, Math.PI), wb.mat(0xf08cb0, 0.5));
+    const box = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.5, 14, 1, false, 0, Math.PI), wb.mat(0xb05a3a, 0.55));
     box.rotation.z = Math.PI / 2;
     box.rotation.y = Math.PI / 2;
     box.position.set(mx, 1.15, mz);
     g.add(box);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.5), wb.mat(0xf08cb0, 0.5));
+    const base = new THREE.Mesh(beveledBoxGeo(0.36, 0.04, 0.5, 0.015), wb.mat(0xb05a3a, 0.55));
     base.position.set(mx, 1.13, mz);
     g.add(base);
     pushLocal(wb, frame, mx, 0.6, mz, 0.18, 0.6, 0.25);

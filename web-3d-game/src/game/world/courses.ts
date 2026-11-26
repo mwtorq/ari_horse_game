@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Textures, cloneTex } from "../materials.ts";
-import type { WorldBuilder } from "./builders.ts";
+import { beveledBoxGeo, softRailGeo, taperedPostGeo, type WorldBuilder } from "./builders.ts";
 import { heightAt } from "./terrain.ts";
 
 export type JumpFence = {
@@ -150,20 +150,25 @@ export function railArena(
 }
 
 function standard(wb: WorldBuilder, parent: THREE.Object3D, lx: number, color: number) {
-  const s = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.7, 0.3), wb.mat(color, 0.5));
+  // Soft rounded upright (not a flat box post)
+  const s = new THREE.Mesh(taperedPostGeo(1.7, 0.06, 0.09, 12), wb.mat(color, 0.58));
   s.position.set(lx, 0.85, 0);
   s.castShadow = true;
   parent.add(s);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), wb.mat(color, 0.4));
+  const depth = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.28, 10), wb.mat(color, 0.55));
+  depth.rotation.x = Math.PI / 2;
+  depth.position.set(lx, 0.85, 0);
+  parent.add(depth);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), wb.mat(color, 0.45));
   cap.position.set(lx, 1.75, 0);
   parent.add(cap);
-  // wing
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.08), wb.mat(0xffffff, 0.5));
+  // Soft wing panel
+  const wing = new THREE.Mesh(beveledBoxGeo(0.9, 1.2, 0.08, 0.03), wb.mat(0xf8f4ec, 0.55));
   wing.position.set(lx + Math.sign(lx) * 0.55, 0.65, 0);
   wing.castShadow = true;
   parent.add(wing);
   for (let k = 0; k < 4; k++) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.1, 0.1), wb.mat(color, 0.5));
+    const slat = new THREE.Mesh(softRailGeo(0.88, 0.038, 8), wb.mat(color, 0.55));
     slat.position.set(lx + Math.sign(lx) * 0.55, 0.25 + k * 0.28, 0.02);
     parent.add(slat);
   }
@@ -190,7 +195,8 @@ export function buildJumpFence(
   const nRails = height > 1.0 ? 3 : 2;
   for (let k = 0; k < nRails; k++) {
     const y = height * ((k + 1) / nRails);
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 3.7, 12), wb.mat(k % 2 ? colors[1] : colors[0], 0.45));
+    // Soft tapered rail poles
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 3.7, 14), wb.mat(k % 2 ? colors[1] : colors[0], 0.5));
     rail.rotation.z = Math.PI / 2;
     rail.position.set(0, y, 0);
     rail.castShadow = true;
@@ -199,16 +205,17 @@ export function buildJumpFence(
     railBaseY.push(y);
   }
   // ground line pole + flower boxes
-  const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.7, 8), wb.mat(colors[1], 0.5));
+  const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 3.7, 12), wb.mat(colors[1], 0.55));
   gl.rotation.z = Math.PI / 2;
   gl.position.set(0, 0.1, 0.45);
   g.add(gl);
   for (const sx of [-1, 1]) {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 0.35), wb.mat(0xffffff, 0.6));
+    const box = new THREE.Mesh(beveledBoxGeo(1.1, 0.3, 0.35, 0.04), wb.mat(0xf8f4ec, 0.6));
     box.position.set(sx * 0.9, 0.15, 0.8);
     g.add(box);
+    // Cream / gold / rust blooms — no pink
     for (let k = 0; k < 4; k++) {
-      const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat([0xff7aa8, 0xffe066, 0xff9a60, 0xffffff][k]!, 0.6));
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), wb.mat([0xffd84a, 0xffffff, 0xc45a34, 0xe8dcc4][k]!, 0.6));
       f.position.set(sx * 0.9 - 0.4 + k * 0.27, 0.36, 0.8);
       g.add(f);
     }
@@ -289,14 +296,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
   ];
   for (const [ax, az, bx, bz] of segs) {
     const len = Math.hypot(bx - ax, bz - az);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.35, 0.08), board);
-    m.position.set((ax + bx) / 2, heightAt((ax + bx) / 2, (az + bz) / 2) + 0.22, (az + bz) / 2);
+    const m = new THREE.Mesh(beveledBoxGeo(len, 0.32, 0.1, 0.03), board);
+    m.position.set((ax + bx) / 2, heightAt((ax + bx) / 2, (az + bz) / 2) + 0.2, (az + bz) / 2);
     m.rotation.y = -Math.atan2(bz - az, bx - ax);
     m.castShadow = true;
     wb.group.add(m);
   }
-  // spectator rail further out
-  railArena(wb, cx, cz, halfX * 2 + 10, halfZ * 2 + 10, "w", 0xf0d8e0);
+  // spectator rail further out — cream ranch rail (not blush pink)
+  railArena(wb, cx, cz, halfX * 2 + 10, halfZ * 2 + 10, "w", 0xf0e6d4);
   const letters: Record<string, { x: number; z: number }> = {
     A: { x: cx - halfX - 0.8, z: cz },
     C: { x: cx + halfX + 0.8, z: cz },
@@ -336,10 +343,16 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     sign.lookAt(cx, sign.position.y, cz);
     sign.castShadow = true;
     wb.group.add(sign);
-    const flowers = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), wb.mat(0xff9ac0, 0.7));
-    flowers.scale.y = 0.5;
+    const flowers = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 12), wb.mat(0x7aaa58, 0.75));
+    flowers.scale.y = 0.55;
     flowers.position.set(p.x, heightAt(p.x, p.z) + 0.15, p.z + (p.z > cz ? 0.6 : -0.6));
     wb.group.add(flowers);
+    for (let k = 0; k < 4; k++) {
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat([0xffd84a, 0xffffff, 0xc45a34, 0xe8dcc4][k]!, 0.55));
+      const a = (k / 4) * Math.PI * 2;
+      bloom.position.set(flowers.position.x + Math.cos(a) * 0.22, flowers.position.y + 0.12, flowers.position.z + Math.sin(a) * 0.22);
+      wb.group.add(bloom);
+    }
   }
   // judge's box at C
   {

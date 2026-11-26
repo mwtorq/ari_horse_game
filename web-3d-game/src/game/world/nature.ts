@@ -211,12 +211,14 @@ export function buildTerrain(wb: WorldBuilder) {
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position!;
   const colors = new Float32Array(pos.count * 3);
-  // Soft pastel-friendly ground tints — blended, not high-contrast pixel noise
-  const gA = new THREE.Color(0x78c868);
-  const gB = new THREE.Color(0x5ab058);
-  const gDry = new THREE.Color(0xb0c878);
+  // Golden-sage ranch ground — soft blends, not neon Minecraft green
+  const gA = new THREE.Color(0x8cbc68);
+  const gB = new THREE.Color(0x6aaa58);
+  const gDry = new THREE.Color(0xc4b878);
+  const gGold = new THREE.Color(0xc8b060);
   const forest = new THREE.Color(0x4a8a52);
   const dirt = new THREE.Color(0xc8a878);
+  const dirtSoft = new THREE.Color(0xb89868);
   const sand = new THREE.Color(0xf4e2b8);
   const wetSand = new THREE.Color(0xd0bc98);
   const rock = new THREE.Color(0x96928c);
@@ -233,7 +235,8 @@ export function buildTerrain(wb: WorldBuilder) {
     tmp.copy(gA).lerp(gB, nz);
     const fine = Math.sin(x * 0.61 + Math.cos(z * 0.47) * 1.7) * Math.cos(z * 0.53 - x * 0.19) * 0.5 + 0.5;
     const patch = Math.sin(x * 0.029 + 1.3) * Math.sin(z * 0.034 - 0.6);
-    tmp.lerp(gDry, Math.max(0, patch) * 0.22);
+    tmp.lerp(gDry, Math.max(0, patch) * 0.28);
+    tmp.lerp(gGold, Math.max(0, -patch) * 0.12 + fine * 0.06);
     tmp.multiplyScalar(0.93 + fine * 0.12);
     const core = Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20;
     if (core) {
@@ -254,8 +257,13 @@ export function buildTerrain(wb: WorldBuilder) {
       tmp.lerp(sand, k);
       if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.6);
     }
-    // barn yard dirt
-    if (Math.abs(x) < 16 && z > -24 && z < 16) tmp.lerp(dirt, 0.45);
+    // Barn / house dirt apron — soft radial falloff (no hard rectangle cut)
+    const yard = Math.max(Math.abs(x) / 18, Math.abs(z + 4) / 22);
+    if (yard < 1.15) {
+      const soft = 1 - THREE.MathUtils.smoothstep(yard, 0.55, 1.15);
+      tmp.lerp(dirt, soft * 0.55);
+      tmp.lerp(dirtSoft, soft * 0.18);
+    }
     colors[i * 3] = tmp.r;
     colors[i * 3 + 1] = tmp.g;
     colors[i * 3 + 2] = tmp.b;
@@ -501,6 +509,98 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   stems.count = f;
   wb.group.add(stems);
   wb.group.add(fl);
+
+  // Soft grass tufts — denser clumps near ranch fence / buildings
+  buildGrassTufts(wb, avoid);
+  buildBushes(wb, avoid);
+}
+
+/** Low soft shrub clumps + grass tufts for denser organic ranch edges */
+function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
+  const tuft = lumpyCrown(18, 12, 2.4);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
+  const count = 2200;
+  const mesh = new THREE.InstancedMesh(tuft, mat, count);
+  const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
+  let n = 0;
+  for (let tries = 0; tries < count * 5 && n < count; tries++) {
+    const near = Math.random() < 0.62;
+    const extent = near ? 58 : 160;
+    const x = (Math.random() - 0.5) * extent * 2;
+    const z = (Math.random() - 0.5) * extent * 2;
+    if (avoid(x, z)) continue;
+    const h = heightAt(x, z);
+    if (h < WATER_LEVEL + 0.2) continue;
+    dummy.position.set(x, h - 0.02, z);
+    dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+    const s = 0.14 + Math.random() * 0.22;
+    dummy.scale.set(s * (0.9 + Math.random() * 0.4), s * (0.55 + Math.random() * 0.45), s * (0.9 + Math.random() * 0.4));
+    dummy.updateMatrix();
+    mesh.setMatrixAt(n, dummy.matrix);
+    color.setHSL(0.15 + Math.random() * 0.07, 0.4 + Math.random() * 0.15, 0.38 + Math.random() * 0.16);
+    mesh.setColorAt(n, color);
+    n++;
+  }
+  mesh.count = n;
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  wb.group.add(mesh);
+}
+
+function buildBushes(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
+  const lump = lumpyCrown(28, 20, 5.1);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, map: Textures.leaf, envMapIntensity: 0.3 });
+  const count = 480;
+  const mesh = new THREE.InstancedMesh(lump, mat, count);
+  const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
+  let n = 0;
+  // Prefer fence-line / yard edges for a denser organic ranch silhouette
+  for (let tries = 0; tries < count * 6 && n < count; tries++) {
+    let x: number;
+    let z: number;
+    if (Math.random() < 0.55) {
+      const edge = Math.floor(Math.random() * 4);
+      const t = (Math.random() - 0.5) * 100;
+      const o = 48 + Math.random() * 6;
+      if (edge === 0) {
+        x = t;
+        z = -o + (Math.random() - 0.5) * 4;
+      } else if (edge === 1) {
+        x = t;
+        z = o + (Math.random() - 0.5) * 4;
+      } else if (edge === 2) {
+        x = -o + (Math.random() - 0.5) * 4;
+        z = t;
+      } else {
+        x = o + (Math.random() - 0.5) * 4;
+        z = t;
+      }
+    } else {
+      x = (Math.random() - 0.5) * 200;
+      z = (Math.random() - 0.5) * 200;
+    }
+    if (avoid(x, z)) continue;
+    if (Math.abs(x) < 14 && Math.abs(z) < 18) continue; // keep barn yard clear
+    const h = heightAt(x, z);
+    if (h < WATER_LEVEL + 0.25) continue;
+    dummy.position.set(x, h + 0.15 + Math.random() * 0.2, z);
+    dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+    const s = 0.35 + Math.random() * 0.55;
+    dummy.scale.set(s * 1.15, s * (0.7 + Math.random() * 0.35), s * 1.15);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(n, dummy.matrix);
+    // Dusty olive–sage bushes
+    color.setHSL(0.22 + Math.random() * 0.06, 0.35 + Math.random() * 0.15, 0.32 + Math.random() * 0.12);
+    mesh.setColorAt(n, color);
+    n++;
+    if (s > 0.65) wb.collider(x, h + 0.4, z, 0.35 * s, 0.4, 0.35 * s);
+  }
+  mesh.count = n;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  wb.group.add(mesh);
 }
 
 /** Tile size for instanced scatter — each tile is its own mesh so off-screen tiles are culled */
