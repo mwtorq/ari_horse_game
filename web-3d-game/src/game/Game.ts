@@ -564,8 +564,9 @@ export class Game {
     const paused = this.ui.modalOpen;
 
     // the clock runs on real time (24 real minutes = 24 game hours), even with a menu open
-        const { rolled } = tickWorld(this.p, realDt);
-    if (rolled) this.dayRolled(false);
+    const { rolled } = tickWorld(this.p, realDt);
+    // Midnight: automatically sleep through to morning (don't keep playing past 12:00)
+    if (rolled) this.autoSleepAtMidnight();
     this.tickStand(realDt);
     const indoors = this.world.barn.insideTest(this.pos.x, this.pos.z) || this.world.house.insideTest(this.pos.x, this.pos.z) || !!this.world.places.shopAt(this.pos.x, this.pos.z);
     tickPerson(this.p, paused ? realDt * 0.4 : realDt, {
@@ -2257,16 +2258,35 @@ export class Game {
     const p = this.p;
     const h = p.clock.hour;
     if (h > 6 && h < 19) return this.ui.toast("It's too early to sleep. Come back after 7 PM.", "warn");
+    this.doSleep(h, false);
+  }
+
+  /** Clock hit midnight while awake — fade out, rest until 7 AM, morning report */
+  private autoSleepAtMidnight() {
+    if (this.sleeping) return;
+    this.ui.closeModal();
+    this.ui.toast("It's midnight — you head to bed.", "good", 2800);
+    // Hour is ~0 just after the day rolled; grow crops for a full night's rest
+    this.doSleep(0, true);
+  }
+
+  private sleeping = false;
+  private doSleep(fromHour: number, forcedMidnight: boolean) {
+    if (this.sleeping) return;
+    this.sleeping = true;
+    if (this.mode === "ride") this.dismount(true);
     void this.ui.fade(1, 700).then(() => {
-      const mins = ((24 - h + 7) % 24) * 60;
+      const p = this.p;
+      const mins = forcedMidnight ? 8 * 60 : ((24 - fromHour + 7) % 24) * 60;
       for (const hr of ownedHorses(p)) hr.needs.energy = Math.min(100, hr.needs.energy + 40);
       const before = p.clock.dayIndex;
       p.clock.sleepUntil(7);
-      const growMinutes = mins;
-      for (const pl of p.plots) if (pl.seedId) pl.grown = Math.min(pl.need, pl.grown + growMinutes * (pl.watered ? 1.5 : 1) * (pl.nutrients ? 1.3 : 1));
+      for (const pl of p.plots) if (pl.seedId) pl.grown = Math.min(pl.need, pl.grown + mins * (pl.watered ? 1.5 : 1) * (pl.nutrients ? 1.3 : 1));
       restPerson(p, "sleep");
-      if (p.clock.dayIndex !== before) this.dayRolled(true);
+      // Midnight already advanced dayIndex via tick — still show morning report
+      if (forcedMidnight || p.clock.dayIndex !== before) this.dayRolled(true);
       this.save(true);
+      this.sleeping = false;
       void this.ui.fade(0, 900);
     });
   }
