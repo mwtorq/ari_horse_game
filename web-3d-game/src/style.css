@@ -477,6 +477,11 @@ body,
   height: 180px;
   border-radius: 50%;
   box-shadow: var(--shadow);
+  cursor: zoom-in;
+  transition: transform 0.15s;
+}
+.minimap:hover {
+  transform: scale(1.05);
 }
 .hud-horse {
   position: absolute;
@@ -811,8 +816,17 @@ body,
   margin: 10px 0;
 }
 .big-map {
-  width: 100%;
+  display: block;
+  width: min(100%, 78vh);
+  margin: 0 auto;
   border-radius: 12px;
+  cursor: zoom-in;
+}
+.map-hint {
+  text-align: center;
+  opacity: 0.75;
+  font-size: 13px;
+  margin: 6px 0 0;
 }
 .modal-body select {
   font: inherit;
@@ -853,4 +867,116 @@ body,
   .hud-top {
     min-width: 0;
   }
+}
+
+/* ---------------- map / stats / quests views */
+.map-tabs {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 10px;
+}
+.horse-name {
+  font-size: 22px;
+  font-weight: 800;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 6px 22px;
+  margin: 10px 0;
+}
+.stat-col h3 {
+  margin: 4px 0 6px;
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: 84px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  font-size: 14px;
+}
+.stat-bar {
+  height: 10px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.stat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+.stat-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.q-head {
+  margin: 14px 0 4px;
+}
+.q-done-list {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.chat-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.chat {
+  max-height: 160px;
+  overflow-y: auto;
+}
+.chat-line {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 6px 0;
+}
+
+/* ---------------- context action buttons */
+.action-bar {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 340px;
+}
+.act-btn {
+  min-width: 82px;
+  height: 58px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #4a2e3a;
+  font: 700 16px/1 inherit;
+  font-family: inherit;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.act-btn:active {
+  transform: scale(0.95);
+}
+.act-btn.on,
+.act-btn.act-mount,
+.act-btn.act-feed,
+.act-btn.act-grab {
+  background: #e85a8a;
+  color: #fff;
+}
+.act-btn.act-lead.on {
+  background: #4a9a6a;
+}
+.hud-prompt {
+  cursor: pointer;
+}
+.touch.off {
+  display: none;
 }

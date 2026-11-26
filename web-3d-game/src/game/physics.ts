@@ -74,6 +74,8 @@ export class Physics {
   move(m: Mover, dx: number, dz: number, dt: number, out: THREE.Vector3, ignore: Mover[] = []) {
     m.vy = m.grounded && m.vy <= 0 ? -1.5 : m.vy - 22 * dt;
     const skip = new Set(ignore.map((o) => o.collider.handle));
+    if (m.vy > 0) m.ctrl.disableSnapToGround();
+    else m.ctrl.enableSnapToGround(0.45);
     m.ctrl.computeColliderMovement(m.collider, { x: dx, y: m.vy * dt, z: dz }, undefined, undefined, (c) => !skip.has(c.handle));
     const mv = m.ctrl.computedMovement();
     const t = m.body.translation();

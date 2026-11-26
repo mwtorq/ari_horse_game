@@ -15,11 +15,22 @@ export type StallSlot = {
   frontX: number;
   frontZ: number;
   setPlate: (text: string) => void;
+  /** physics tag of the sliding door's collider */
+  doorTag: string;
+  setDoor: (open: boolean) => void;
+  setFeed: (on: boolean) => void;
+  /** trough water level 0–1 */
+  setWater: (level: number) => void;
+  inside: (x: number, z: number) => boolean;
+  feeder: { x: number; z: number };
+  trough: { x: number; z: number };
 };
 
 export type BarnInfo = {
   stalls: StallSlot[];
   aisleSpot: { x: number; z: number; yaw: number };
+  /** world position where the hose leaves the reel */
+  hoseReel: { x: number; y: number; z: number };
   insideTest: (x: number, z: number) => boolean;
   /** 0 = freshly painted, 1 = inherited run-down look */
   setWeathered: (t: number) => void;
@@ -316,29 +327,87 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       rail.position.set(cx, 2.27, pz);
       g.add(rail);
     }
-    // front (aisle side): lower panel + bars, closed sliding door
+    // front (aisle side): fixed panel on the -Z half, sliding door on the +Z half
     const fx = sp.side * aisleHalf;
-    const front = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, stallW), darkWood);
-    front.position.set(fx, 0.7, cz);
+    const fixedLen = stallW / 2 - 0.1;
+    const fixedZ = cz - stallW / 2 + fixedLen / 2;
+    const front = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, fixedLen), darkWood);
+    front.position.set(fx, 0.7, fixedZ);
     front.castShadow = true;
     g.add(front);
-    col(fx, 1.1, cz, 0.08, 1.1, stallW / 2);
-    for (let k = 0; k < 12; k++) {
+    col(fx, 1.1, fixedZ, 0.08, 1.1, fixedLen / 2);
+    for (let k = 0; k < 6; k++) {
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.85, 5), metal);
-      bar.position.set(fx, 1.78, cz - stallW / 2 + 0.2 + k * ((stallW - 0.4) / 11));
+      bar.position.set(fx, 1.78, fixedZ - fixedLen / 2 + 0.15 + k * ((fixedLen - 0.3) / 5));
       g.add(bar);
     }
     const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, stallW), metal);
     topRail.position.set(fx, 2.22, cz);
     g.add(topRail);
-    // feed bin + water bucket in the back corners
-    const bx = sp.side * (aisleHalf + stallD - 0.4);
-    const bin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.8), darkWood);
-    bin.position.set(bx, 1.0, cz - 1.2);
-    g.add(bin);
-    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.34, 12), wb.mat(0x5aa0c8, 0.5));
-    bucket.position.set(bx, 0.95, cz + 1.3);
-    g.add(bucket);
+    const track = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, stallW + 0.2), metal);
+    track.position.set(fx - sp.side * 0.14, 2.3, cz);
+    g.add(track);
+    const doorLen = stallW / 2 + 0.1;
+    const doorZ = cz + stallW / 2 - doorLen / 2;
+    const door = new THREE.Group();
+    const dPanel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.3, doorLen), darkWood);
+    dPanel.position.y = 0.7;
+    dPanel.castShadow = true;
+    door.add(dPanel);
+    for (let k = 0; k < 7; k++) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.85, 5), metal);
+      bar.position.set(0, 1.78, -doorLen / 2 + 0.12 + k * ((doorLen - 0.24) / 6));
+      door.add(bar);
+    }
+    const dRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, doorLen), metal);
+    dRail.position.y = 2.22;
+    door.add(dRail);
+    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.22), wb.mat(0xd8c070, 0.3, { metalness: 0.8 }));
+    latch.position.set(-sp.side * 0.08, 1.2, doorLen / 2 - 0.16);
+    door.add(latch);
+    door.position.set(fx - sp.side * 0.14, 0, doorZ);
+    g.add(door);
+    const doorTag = `stall_door_${idx}`;
+    const dw = localToWorld(fx, doorZ, frame);
+    wb.collider(dw.x, 1.1, dw.z, 0.08, 1.1, doorLen / 2, 0, doorTag);
+    let doorT = 0;
+    let doorWant = 0;
+    wb.updaters.push((_t, dt) => {
+      if (doorT === doorWant) return;
+      doorT += Math.sign(doorWant - doorT) * Math.min(Math.abs(doorWant - doorT), dt * 2.2);
+      door.position.z = doorZ - doorT * (doorLen - 0.15);
+    });
+    // corner feeder by the horse's head, small water trough on the floor across the stall
+    const backX = sp.side * (aisleHalf + stallD);
+    const feederPos = { x: backX - sp.side * 1.15, z: cz + stallW / 2 - 0.32 };
+    const feeder = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.36, 0.5), wb.mat(0x3a4a5a, 0.5));
+    feeder.position.set(feederPos.x, 0.95, feederPos.z);
+    feeder.castShadow = true;
+    g.add(feeder);
+    const feedFill = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.04, 0.38), wb.mat(0xd8b060, 0.95));
+    feedFill.position.set(feederPos.x, 0.98, feederPos.z);
+    feedFill.visible = false;
+    g.add(feedFill);
+    const troughPos = { x: sp.side * (aisleHalf + 1.7), z: cz - stallW / 2 + 0.38 };
+    const trough = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.34, 0.5), wb.mat(0x8a959e, 0.35, { metalness: 0.6 }));
+    trough.position.set(troughPos.x, 0.27, troughPos.z);
+    trough.castShadow = true;
+    g.add(trough);
+    const tw = localToWorld(troughPos.x, troughPos.z, frame);
+    wb.collider(tw.x, 0.27, tw.z, 0.55, 0.17, 0.25, 0);
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x4aa8d0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 });
+    const water = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.02, 0.4), waterMat);
+    water.position.set(troughPos.x, 0.12, troughPos.z);
+    water.visible = false;
+    g.add(water);
+    let waterLvl = 0;
+    let waterWant = 0;
+    wb.updaters.push((_t, dt) => {
+      if (waterLvl === waterWant) return;
+      waterLvl += Math.sign(waterWant - waterLvl) * Math.min(Math.abs(waterWant - waterLvl), dt * 0.5);
+      water.visible = waterLvl > 0.02;
+      water.position.y = 0.12 + waterLvl * 0.28;
+    });
     const bed = new THREE.Mesh(new THREE.BoxGeometry(stallD - 0.2, 0.08, stallW - 0.2), straw);
     bed.position.set(cx, 0.12, cz);
     bed.receiveShadow = true;
@@ -368,10 +437,38 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       tex.needsUpdate = true;
     };
     setPlate("");
-    const hw = localToWorld(cx - sp.side * 0.3, cz, frame);
+    // horse stands crosswise at the back, head by the feeder, leaving room to walk in
+    const hw = localToWorld(backX - sp.side * 1.15, cz - 0.2, frame);
     const fw = localToWorld(sp.side * (aisleHalf - 1.0), cz, frame);
-    stalls.push({ index: idx, x: hw.x, z: hw.z, yaw: sp.side > 0 ? Math.PI : 0, frontX: fw.x, frontZ: fw.z, setPlate });
-    wb.interact({ id: `stall_${idx}`, kind: "stall", x: fw.x, z: fw.z, y: 1.2, r: 1.6, label: `Stall ${idx + 1}`, data: { index: idx } });
+    const plateSpot = localToWorld(sp.side * (aisleHalf - 0.9), fixedZ, frame);
+    const doorSpot = localToWorld(sp.side * (aisleHalf - 0.9), doorZ, frame);
+    const fs = localToWorld(feederPos.x - sp.side * 0.9, feederPos.z - 0.6, frame);
+    const ts = localToWorld(troughPos.x, troughPos.z + 0.8, frame);
+    const fwd = localToWorld(feederPos.x, feederPos.z, frame);
+    stalls.push({
+      index: idx,
+      x: hw.x,
+      z: hw.z,
+      yaw: -Math.PI / 2,
+      frontX: fw.x,
+      frontZ: fw.z,
+      setPlate,
+      doorTag,
+      setDoor: (open) => (doorWant = open ? 1 : 0),
+      setFeed: (on) => (feedFill.visible = on),
+      setWater: (lvl) => (waterWant = Math.max(0, Math.min(1, lvl))),
+      inside: (x, z) => {
+        const lx = x - frame.x;
+        const lz = z - frame.z;
+        return Math.abs(lx) > aisleHalf && Math.abs(lx) < aisleHalf + stallD && Math.sign(lx) === sp.side && Math.abs(lz - cz) < stallW / 2;
+      },
+      feeder: { x: fwd.x, z: fwd.z },
+      trough: { x: tw.x, z: tw.z },
+    });
+    wb.interact({ id: `stall_${idx}`, kind: "stall", x: plateSpot.x, z: plateSpot.z, y: 1.2, r: 1.1, label: `Stall ${idx + 1}`, data: { index: idx } });
+    wb.interact({ id: `stall_door_${idx}`, kind: "stall_door", x: doorSpot.x, z: doorSpot.z, y: 1.2, r: 1.6, label: "Open stall door", data: { index: idx } });
+    wb.interact({ id: `feeder_${idx}`, kind: "feeder", x: fs.x, z: fs.z, y: 1.0, r: 1.1, label: "Put food in the feeder", data: { index: idx } });
+    wb.interact({ id: `stall_trough_${idx}`, kind: "stall_trough", x: ts.x, z: ts.z, y: 0.5, r: 1.1, label: "Fill the water trough", data: { index: idx } });
   });
   wb.surface("straw", 6, (x, z) => {
     const lx = x - frame.x;
@@ -519,6 +616,40 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     g.add(fork);
   }
 
+  // Hose reel + spigot on the back wall at the end of the aisle
+  const reelL = { x: 1.3, z: -BD / 2 + 0.45 };
+  {
+    const reel = new THREE.Group();
+    const green = wb.mat(0x2f8a4a, 0.55);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.34, 20), green);
+    drum.rotation.x = Math.PI / 2;
+    reel.add(drum);
+    for (const dz of [-0.2, 0.2]) {
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.04, 24), wb.mat(0xd8dce0, 0.4, { metalness: 0.5 }));
+      flange.rotation.x = Math.PI / 2;
+      flange.position.z = dz;
+      reel.add(flange);
+    }
+    const coils = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 24), green);
+    reel.add(coils);
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.3), metal);
+    bracket.position.set(0, -0.2, -0.22);
+    reel.add(bracket);
+    reel.position.set(reelL.x, 1.3, reelL.z);
+    reel.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    g.add(reel);
+    const spigot = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 8), wb.mat(0xb08a3a, 0.3, { metalness: 0.8 }));
+    spigot.rotation.x = Math.PI / 2;
+    spigot.position.set(reelL.x - 0.75, 0.9, -BD / 2 + 0.3);
+    g.add(spigot);
+    const knob = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 6, 12), wb.mat(0xc83a3a, 0.5));
+    knob.position.set(reelL.x - 0.75, 1.02, -BD / 2 + 0.38);
+    g.add(knob);
+    wb.label("Hose", L.barn.x + reelL.x, 2.3, L.barn.z + reelL.z + 0.1, 0.4);
+    col(reelL.x, 1.0, reelL.z, 0.45, 1.0, 0.3);
+    wb.interact({ id: "hose", kind: "hose", x: L.barn.x + reelL.x, z: L.barn.z + reelL.z + 1.2, y: 1.3, r: 1.6, label: "Take the hose" });
+  }
+
   const insideTest = (x: number, z: number) =>
     Math.abs(x - frame.x) < BW / 2 && Math.abs(z - frame.z) < BD / 2;
   wb.surface("dirt", 4, insideTest);
@@ -531,7 +662,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     trim.color.copy(fresh.trim).lerp(aged.trim, t);
     roofMat.color.copy(fresh.roof).lerp(aged.roof, t);
   };
-  return { stalls, aisleSpot: { x: aisleW.x, z: aisleW.z, yaw: -Math.PI / 2 }, insideTest, setWeathered, setFarmName: (n) => drawSign(n) };
+  return { stalls, aisleSpot: { x: aisleW.x, z: aisleW.z, yaw: -Math.PI / 2 }, hoseReel: { x: L.barn.x + reelL.x, y: 1.3, z: L.barn.z + reelL.z + 0.3 }, insideTest, setWeathered, setFarmName: (n) => drawSign(n) };
 }
 
 /** Well, trough, wash rack, pasture gate, trailer spot — barn-yard interactables */

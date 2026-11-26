@@ -2,7 +2,9 @@
  * Single source of truth for where everything sits on the map.
  * +X east, +Z south. Ranch core at origin.
  */
-export const WORLD_HALF = 150;
+export const WORLD_HALF = 480;
+/** Half-size of the original core map; the wilderness ring lies beyond it */
+export const CORE_HALF = 150;
 export const WATER_LEVEL = -0.35;
 
 export const L = {
@@ -25,7 +27,8 @@ export const L = {
   meadow: { x: 36, z: 8 },
   xc: { x: 34, z: 40 },
   ranchFence: 55,
-  town: { x: -92, z: 40, r: 24 },
+  town: { x: -160, z: 30, r: 46 },
+  townHomes: { x: -186, z: -48 },
   showGrounds: {
     jump: { x: 24, z: 82 },
     dressage: { x: -24, z: 82 },
@@ -38,15 +41,38 @@ export const L = {
   caves: { x: 128, z: 18 },
   mines: { x: 118, z: -70 },
   farms: {
-    heather: { x: -75, z: -62 },
-    arianna: { x: -112, z: -18 },
-    liz: { x: -42, z: -96 },
+    heather: { x: -80, z: -118 },
+    arianna: { x: -118, z: -84 },
+    liz: { x: -40, z: -142 },
   },
   farShows: {
-    highland: { x: -128, z: -128, name: "Highland Classic" },
-    riverside: { x: 128, z: 128, name: "Riverside Fairgrounds" },
+    highland: { x: -330, z: -300, name: "Highland Classic" },
+    riverside: { x: 290, z: 320, name: "Riverside Fairgrounds" },
   },
+  lake: { x: 250, z: -220, r: 70 },
+  /** river centerline x at a given z: x + sin(z*k1)*a1 + sin(z*k2+1)*a2 */
+  river: { x: 385, k1: 0.011, a1: 24, k2: 0.027, a2: 7 },
+  /** northern mountain range begins south of this z */
+  mountainsZ: -270,
 } as const;
+
+export function riverX(z: number) {
+  const r = L.river;
+  return r.x + Math.sin(z * r.k1) * r.a1 + Math.sin(z * r.k2 + 1) * r.a2;
+}
+
+/** Open wilderness areas (no gates) — named on the HUD and the map, discovery grants XP */
+export const WILDS: { id: string; name: string; rect: { x0: number; x1: number; z0: number; z1: number }; locale: "forest" | "beach" | "farm" }[] = [
+  { id: "wild_mountains", name: "Blue Ridge Mountains", rect: { x0: -480, x1: 480, z0: -480, z1: -285 }, locale: "forest" },
+  { id: "wild_lake", name: "Mirror Lake", rect: { x0: 165, x1: 335, z0: -285, z1: -140 }, locale: "forest" },
+  { id: "wild_river", name: "Rushing River Valley", rect: { x0: 340, x1: 480, z0: -285, z1: 480 }, locale: "forest" },
+  { id: "wild_woods", name: "Whispering Woods", rect: { x0: -480, x1: -228, z0: -285, z1: 20 }, locale: "forest" },
+  { id: "wild_prairie", name: "Wildflower Prairie", rect: { x0: 150, x1: 340, z0: 150, z1: 480 }, locale: "farm" },
+  { id: "wild_meadows", name: "Sweetgrass Meadows", rect: { x0: 150, x1: 340, z0: -140, z1: 150 }, locale: "farm" },
+  { id: "wild_coast", name: "Sunset Coast", rect: { x0: -480, x1: -130, z0: 90, z1: 480 }, locale: "beach" },
+  { id: "wild_valley", name: "Hidden Valley", rect: { x0: -200, x1: 150, z0: 150, z1: 480 }, locale: "farm" },
+  { id: "wild_hills", name: "Lonesome Hills", rect: { x0: -200, x1: 165, z0: -285, z1: -150 }, locale: "forest" },
+];
 
 /** Flat build pads (height forced to 0 inside, smooth falloff outside) */
 export type FlatZone =
@@ -68,8 +94,12 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "circle", x: L.meadow.x, z: L.meadow.z, r: 16, fall: 6 },
   { kind: "circle", x: L.orchard.x, z: L.orchard.z, r: 13, fall: 6 },
   { kind: "circle", x: L.xc.x, z: L.xc.z, r: 15, fall: 6 },
-  { kind: "circle", x: L.town.x, z: L.town.z, r: 30, fall: 10 },
+  { kind: "circle", x: L.town.x, z: L.town.z, r: 56, fall: 14 },
   { kind: "segment", ax: -50, az: 20, bx: -70, bz: 38, w: 6, fall: 6 }, // town road
+  { kind: "segment", ax: -70, az: 38, bx: -100, bz: 34, w: 6, fall: 6 },
+  { kind: "segment", ax: -100, az: 34, bx: -130, bz: 30, w: 6, fall: 6 },
+  { kind: "rect", x0: L.townHomes.x - 36, x1: L.townHomes.x + 36, z0: L.townHomes.z - 16, z1: L.townHomes.z + 17, fall: 10 },
+  { kind: "segment", ax: L.town.x - 9, az: L.town.z - 26, bx: L.townHomes.x + 8, bz: L.townHomes.z, w: 6, fall: 6 },
   { kind: "segment", ax: 2, az: 50, bx: 10, bz: 70, w: 6, fall: 6 }, // road south to show grounds
   { kind: "rect", x0: -54, x1: 90, z0: 62, z1: 102, fall: 8 }, // show grounds
   { kind: "rect", x0: 4, x1: 76, z0: 104, z1: 140, fall: 6 }, // racetrack
@@ -77,8 +107,8 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 14, fall: 6 },
   { kind: "circle", x: L.mines.x, z: L.mines.z, r: 12, fall: 6 },
-  { kind: "circle", x: L.farShows.highland.x, z: L.farShows.highland.z, r: 18, fall: 6 },
-  { kind: "circle", x: L.farShows.riverside.x, z: L.farShows.riverside.z, r: 18, fall: 6 },
+  { kind: "circle", x: L.farShows.highland.x, z: L.farShows.highland.z, r: 30, fall: 36 },
+  { kind: "circle", x: L.farShows.riverside.x, z: L.farShows.riverside.z, r: 30, fall: 30 },
 ];
 
 /** Locked regions — gate barriers sit on their entrance paths */
@@ -122,7 +152,7 @@ export const REGIONS: RegionDef[] = [
   {
     id: "north_farms",
     name: "North Farms",
-    rect: { x0: -130, x1: -30, z0: -120, z1: -44 },
+    rect: { x0: -142, x1: -18, z0: -165, z1: -44 },
     gate: { ax: -60, az: -44, bx: -40, bz: -44 },
     requirement: "Reach level 4",
     level: 4,

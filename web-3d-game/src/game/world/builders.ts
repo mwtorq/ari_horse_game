@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { heightAt } from "./terrain.ts";
 
 export type Collider = {
@@ -39,7 +40,11 @@ export type Interactable = {
     | "apple_tree"
     | "fireplace"
     | "mailbox"
-    | "debris";
+    | "debris"
+    | "stall_door"
+    | "feeder"
+    | "stall_trough"
+    | "hose";
   x: number;
   z: number;
   /** World Y of the item (for prompts / particles) */
@@ -48,6 +53,37 @@ export type Interactable = {
   label: string;
   data?: Record<string, string | number>;
 };
+
+/** Where the player is (updated by the game each frame) — drives proximity effects like automatic doors */
+export const focus = { x: 0, z: 0 };
+
+/** Bake a group's static child meshes into one mesh per material (cuts draw calls for prop-heavy buildings) */
+export function mergeStatic(g: THREE.Group, keep: Set<THREE.Object3D>) {
+  const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  for (const o of [...g.children]) {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || keep.has(m) || Array.isArray(m.material)) continue;
+    const mat = m.material as THREE.Material;
+    if (mat.transparent) continue;
+    m.updateMatrix();
+    let geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    geo.applyMatrix4(m.matrix);
+    for (const k of Object.keys(geo.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") geo.deleteAttribute(k);
+    if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position!.count * 2), 2));
+    const list = byMat.get(mat) ?? [];
+    list.push(geo);
+    byMat.set(mat, list);
+    g.remove(m);
+  }
+  for (const [mat, geos] of byMat) {
+    const merged = mergeGeometries(geos, false);
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+}
 
 export type Surface = "grass" | "dirt" | "wood" | "sand" | "stone" | "water" | "straw";
 

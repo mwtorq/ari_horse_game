@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Textures } from "../materials.ts";
 import type { WorldBuilder } from "./builders.ts";
-import { L, REGIONS, WATER_LEVEL, WORLD_HALF } from "./layout.ts";
+import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, riverX } from "./layout.ts";
 import { TERRAIN_SEGS, TERRAIN_SIZE, heightAt } from "./terrain.ts";
 
 /** Shared wind uniform for grass/foliage sway */
@@ -115,7 +115,7 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fog = new THREE.Fog(0xcfe6f4, 70, 300);
+  const fog = new THREE.Fog(0xcfe6f4, 90, 560);
   scene.fog = fog;
   scene.background = null;
 
@@ -167,6 +167,9 @@ export function buildTerrain(wb: WorldBuilder) {
   const sand = new THREE.Color(0xf0dcae);
   const wetSand = new THREE.Color(0xc8b088);
   const rock = new THREE.Color(0x8a8680);
+  const snow = new THREE.Color(0xf2f4f8);
+  const woods = new THREE.Color(0x2f6634);
+  const prairie = new THREE.Color(0xc8c070);
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -175,11 +178,21 @@ export function buildTerrain(wb: WorldBuilder) {
     pos.setY(i, h);
     const nz = (Math.sin(x * 0.17) + Math.cos(z * 0.13) + Math.sin((x + z) * 0.05)) / 3 * 0.5 + 0.5;
     tmp.copy(gA).lerp(gB, nz);
-    if (h > 1.6) tmp.lerp(gDry, Math.min(1, (h - 1.6) / 3));
-    if (Math.hypot(x - L.forest.x, z - L.forest.z) < L.forest.r + 8) tmp.lerp(forest, 0.7);
-    if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
+    const core = Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20;
+    if (core) {
+      if (h > 1.6) tmp.lerp(gDry, Math.min(1, (h - 1.6) / 3));
+      if (Math.hypot(x - L.forest.x, z - L.forest.z) < L.forest.r + 8) tmp.lerp(forest, 0.7);
+      if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
+    } else {
+      if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
+      if (x > 150 && x < 345 && z > 150) tmp.lerp(prairie, 0.45 + nz * 0.2);
+      if (h > 14) tmp.lerp(gDry, Math.min(1, (h - 14) / 10) * 0.6);
+      if (h > 24) tmp.lerp(rock, Math.min(1, (h - 24) / 10));
+      if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
+      if (h < WATER_LEVEL + 0.6 && (Math.abs(x - riverX(z)) < 26 || Math.hypot(x - L.lake.x, (z - L.lake.z) * 1.25) < L.lake.r * 1.25)) tmp.lerp(wetSand, 0.55);
+    }
     // beach
-    if (z > 98 && x < 0) {
+    if (z > 98 && x < 0 && h < 2) {
       const k = THREE.MathUtils.smoothstep(z, 100, 108);
       tmp.lerp(sand, k);
       if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.6);
@@ -194,7 +207,7 @@ export function buildTerrain(wb: WorldBuilder) {
   geo.computeVertexNormals();
   const map = Textures.grass.clone();
   map.needsUpdate = true;
-  map.repeat.set(90, 90);
+  map.repeat.set(TERRAIN_SIZE * 0.3, TERRAIN_SIZE * 0.3);
   const m = new THREE.Mesh(
     geo,
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, map, color: 0xffffff }),
@@ -202,8 +215,11 @@ export function buildTerrain(wb: WorldBuilder) {
   m.receiveShadow = true;
   wb.group.add(m);
 
-  wb.surface("sand", 2, (x, z) => z > 102 && x < 0);
-  wb.surface("stone", 2, (x, z) => heightAt(x, z) > 4.5 || (x > 110 && z > 5 && z < 35));
+  wb.surface("sand", 2, (x, z) => z > 102 && x < 0 && heightAt(x, z) < 2);
+  wb.surface("stone", 2, (x, z) => {
+    const h = heightAt(x, z);
+    return Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20 ? h > 4.5 || (x > 110 && x < 150 && z > 5 && z < 35) : h > 26;
+  });
   wb.surface("water", 9, (x, z) => heightAt(x, z) < WATER_LEVEL - 0.1);
 }
 
@@ -251,15 +267,11 @@ export function buildWater(wb: WorldBuilder) {
          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), foam*0.25);`,
       );
   };
-  const ocean = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF * 2 + 200, 120, 80, 40), mat);
-  ocean.rotation.x = -Math.PI / 2;
-  ocean.position.set(0, WATER_LEVEL, L.oceanZ + 50);
-  wb.group.add(ocean);
-  const creek = new THREE.Mesh(new THREE.CircleGeometry(16, 32), mat);
-  creek.rotation.x = -Math.PI / 2;
-  creek.scale.set(1, 0.48, 1);
-  creek.position.set(L.creek.x, WATER_LEVEL, L.creek.z);
-  wb.group.add(creek);
+  // One sheet at sea level: the ocean, creek, lake and river all show wherever the ground dips below it
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF * 2 + 400, WORLD_HALF * 2 + 400, 160, 160), mat);
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(0, WATER_LEVEL, 0);
+  wb.group.add(water);
   wb.updaters.push((t) => {
     uniforms.time.value = t;
   });

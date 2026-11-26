@@ -84,6 +84,7 @@ export type ShopItem = {
 };
 
 export type CounterKey =
+  | "talk"
   | "ride_m"
   | "jumps"
   | "brush"

@@ -9,6 +9,7 @@ import {
   addItem,
   bump,
   harvestPlot,
+  markExplored,
   invQty,
   ownedHorses,
   plantSeed,
@@ -18,12 +19,12 @@ import {
   type PlayerState,
 } from "./systems/playerState.ts";
 import { formatPlayTime } from "./systems/profiles.ts";
-import { npcQuestFor, questProgressText } from "./systems/quests.ts";
+import { MAIN_QUESTS, SIDE_QUESTS, npcQuestFor, questProgressText } from "./systems/quests.ts";
 import { BREED_TIERS, BUYERS, itemById, itemsForShop, SHOP_LABELS } from "./systems/shops.ts";
 import type { HorseRecord, ManeStyle, ShopId, TailStyle } from "./systems/types.ts";
 import { button, el } from "./ui.ts";
 import type { Interactable } from "./world/builders.ts";
-import { L, REGIONS, WORLD_HALF } from "./world/layout.ts";
+import { L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
 import { heightAt } from "./world/terrain.ts";
 
 const STAT_LABEL = (h: HorseRecord) =>
@@ -236,6 +237,22 @@ export class Menus {
     g.audio.chime();
     this.ui.modal(`${def.name} — ${def.role}`, (body, close) => {
       el("p", "greet", def.greeting, body);
+      markExplored(p, `talk_${id}`);
+      g.msgs(bump(p, "talk"));
+      if (def.pitch?.length || def.tips?.length) {
+        const row = el("div", "chat-btns", "", body);
+        const chat = el("div", "chat", "", body);
+        const say = (t: string) => {
+          el("p", "chat-line", `${def.name}: “${t}”`, chat);
+          chat.scrollTop = chat.scrollHeight;
+        };
+        let pi = 0;
+        let ti = 0;
+        const pitch = def.pitch ?? [];
+        const tips = def.tips ?? [];
+        if (pitch.length) button("What do you sell?", () => say(pitch[pi++ % pitch.length]!), "btn", row);
+        if (tips.length) button("Any tips for me?", () => say(tips[ti++ % tips.length]!), "btn", row);
+      }
       const delivered = tryDeliver(p, id);
       if (delivered) {
         el("p", "good", "Thanks so much! That's exactly what I needed.", body);
@@ -615,15 +632,7 @@ export class Menus {
   // ------------------------------------------------------------ global menus
 
   quests() {
-    const p = this.p;
-    this.ui.modal("Quests", (body) => {
-      for (const q of p.quests) {
-        const box = el("div", `quest-box ${q.done ? "done" : ""}`, "", body);
-        el("b", "", `${q.done ? "✓ " : ""}${q.title}`, box);
-        el("div", "", q.blurb, box);
-        el("div", "q-prog", `${questProgressText(q)} · ${q.rewardCoins} coins · ${q.rewardXp} XP`, box);
-      }
-    });
+    this.map("quests");
   }
 
   bag() {
@@ -673,18 +682,46 @@ export class Menus {
     });
   }
 
-  map() {
+  map(view: "map" | "horse" | "quests" = "map") {
+    const views = ["map", "horse", "quests"] as const;
+    const titles = { map: "Map", horse: "Horse Stats", quests: "Quests" };
+    const nextLabel = { map: "🗺 Map", horse: "🐴 Horse stats", quests: "📜 Quests" };
+    this.ui.modal(titles[view], (body) => {
+      const head = body.parentElement!.querySelector(".modal-head h2")!;
+      const tabs = el("div", "map-tabs", "", body);
+      const content = el("div", "", "", body);
+      const show = (v: (typeof views)[number]) => {
+        head.textContent = titles[v];
+        tabs.innerHTML = "";
+        content.innerHTML = "";
+        const next = views[(views.indexOf(v) + 1) % views.length]!;
+        button(`${nextLabel[next]} ▸`, () => show(next), "btn primary", tabs);
+        if (v === "map") this.drawMap(content);
+        else if (v === "horse") this.horseStats(content);
+        else this.questList(content);
+      };
+      show(view);
+    }, undefined, true);
+  }
+
+  private drawMap(body: HTMLElement) {
     const g = this.g;
-    this.ui.modal("Map", (body) => {
-      const c = el("canvas", "big-map", "", body);
-      const N = 520;
-      c.width = c.height = N;
-      const ctx = c.getContext("2d")!;
-      const base = g.miniBase!;
+    const c = el("canvas", "big-map", "", body);
+    const hint = el("p", "map-hint", "Click the map to zoom in there · click again to zoom out", body);
+    const N = 900;
+    c.width = c.height = N;
+    const ctx = c.getContext("2d")!;
+    const base = g.miniBase!;
+    let view = { x: 0, z: 0, half: WORLD_HALF };
+    const draw = () => {
+      const k = N / (view.half * 2);
+      const m = (x: number, z: number) => [(x - view.x + view.half) * k, (z - view.z + view.half) * k] as const;
+      const bk = base.width / (WORLD_HALF * 2);
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(base, 0, 0, N, N);
-      const k = N / (WORLD_HALF * 2);
-      const m = (x: number, z: number) => [(x + WORLD_HALF) * k, (z + WORLD_HALF) * k] as const;
+      ctx.fillStyle = "#3d6f86";
+      ctx.fillRect(0, 0, N, N);
+      ctx.drawImage(base, (view.x - view.half + WORLD_HALF) * bk, (view.z - view.half + WORLD_HALF) * bk, view.half * 2 * bk, view.half * 2 * bk, 0, 0, N, N);
+      const fs = view.half < WORLD_HALF ? 16 : 13;
       for (const r of REGIONS) {
         const [x0, z0] = m(r.rect.x0, r.rect.z0);
         const [x1, z1] = m(r.rect.x1, r.rect.z1);
@@ -692,28 +729,120 @@ export class Menus {
         ctx.fillStyle = open ? "rgba(255,255,255,0.08)" : "rgba(50,30,60,0.45)";
         ctx.fillRect(x0, z0, x1 - x0, z1 - z0);
         ctx.fillStyle = "#fff";
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillText(open ? r.name : `🔒 ${r.name} (${r.requirement})`, x0 + 4, z0 + 14);
+        ctx.font = `bold ${fs - 2}px sans-serif`;
+        ctx.fillText(open ? r.name : `🔒 ${r.name} (${r.requirement})`, x0 + 4, z0 + fs);
       }
-      const label = (x: number, z: number, t: string) => {
+      const label = (x: number, z: number, t: string, size = fs, color = "rgba(255,255,255,0.95)") => {
         const [mx, mz] = m(x, z);
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
-        ctx.font = "bold 12px sans-serif";
+        ctx.font = `bold ${size}px sans-serif`;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(0,0,0,0.45)";
+        ctx.strokeText(t, mx - ctx.measureText(t).width / 2, mz);
+        ctx.fillStyle = color;
         ctx.fillText(t, mx - ctx.measureText(t).width / 2, mz);
       };
+      for (const w of WILDS) {
+        const explored = g.p.explored.includes(w.id);
+        label((w.rect.x0 + w.rect.x1) / 2, (w.rect.z0 + w.rect.z1) / 2, explored ? w.name : `${w.name}?`, fs + 1, explored ? "#fff4c8" : "rgba(255,255,255,0.7)");
+      }
       label(0, -8, g.p.farmName);
-      label(L.town.x, L.town.z, "Town");
+      label(L.town.x, L.town.z, "Willow Creek Town");
       label(L.meadow.x, L.meadow.z, "Wild meadow");
       label(L.orchard.x, L.orchard.z, "Orchard");
+      for (const s of Object.values(L.farShows)) label(s.x, s.z - 34, `🏆 ${s.name}`);
       const [px, pz] = m(g.pos.x, g.pos.z);
       ctx.fillStyle = "#e04a6a";
       ctx.beginPath();
-      ctx.arc(px, pz, 6, 0, Math.PI * 2);
+      ctx.arc(px, pz, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#fff";
       ctx.lineWidth = 2;
       ctx.stroke();
-    }, undefined, true);
+    };
+    c.addEventListener("click", (e) => {
+      if (view.half < WORLD_HALF) view = { x: 0, z: 0, half: WORLD_HALF };
+      else {
+        const r = c.getBoundingClientRect();
+        const half = WORLD_HALF / 3;
+        const clamp = (v: number) => Math.max(-WORLD_HALF + half, Math.min(WORLD_HALF - half, v));
+        view = { x: clamp(((e.clientX - r.left) / r.width) * 2 * WORLD_HALF - WORLD_HALF), z: clamp(((e.clientY - r.top) / r.height) * 2 * WORLD_HALF - WORLD_HALF), half };
+      }
+      hint.textContent = view.half < WORLD_HALF ? "Zoomed in · click to zoom back out" : "Click the map to zoom in there · click again to zoom out";
+      draw();
+    });
+    draw();
+  }
+
+  private horseStats(body: HTMLElement) {
+    const g = this.g;
+    const a = g.activeActor();
+    if (!a) return void el("p", "", "You don't have a horse yet.", body);
+    const h = a.rec;
+    const where =
+      a.state === "ridden" ? "You're riding" : a.state === "led" ? "On the lead rope" : a.state === "tied" ? "Waiting for you" : h.inPasture ? "Grazing in the pasture" : h.stallIndex !== null ? `Resting in stall ${h.stallIndex + 1}` : "With you";
+    el("div", "horse-name", h.name, body);
+    el("div", "item-desc", `${h.breed} ${h.sex} · ${h.coat} coat · Tier ${h.tier} · ${where}`, body);
+    const grid = el("div", "stat-grid", "", body);
+    const col = (title: string) => {
+      const c = el("div", "stat-col", "", grid);
+      el("h3", "", title, c);
+      return c;
+    };
+    const bar = (parent: HTMLElement, label: string, v: number, color: string) => {
+      const row = el("div", "stat-row", "", parent);
+      el("span", "stat-label", label, row);
+      const b = el("div", "stat-bar", "", row);
+      const f = el("i", "", "", b);
+      f.style.width = `${Math.max(0, Math.min(100, v))}%`;
+      f.style.background = color;
+      el("span", "stat-val", String(Math.round(v)), row);
+    };
+    const abil = col("Abilities");
+    bar(abil, "Jumping", h.stats.jumping, "#6a8ad8");
+    bar(abil, "Speed", h.stats.speed, "#e0705a");
+    bar(abil, "Turning", h.stats.turn, "#e0a040");
+    bar(abil, "Obedience", h.stats.obedience, "#5aaa6a");
+    bar(abil, "Calmness", h.stats.calmness, "#8a7ad0");
+    const care = col("Care");
+    const n = h.needs;
+    bar(care, "Food", n.hunger, "#d8a040");
+    bar(care, "Water", n.thirst, "#4aa8d8");
+    bar(care, "Clean", n.cleanliness, "#6ac8b8");
+    bar(care, "Energy", n.energy, "#e8c040");
+    bar(care, "Happy", n.happiness, "#e88ab0");
+    bar(care, "Bond", h.bonded, "#c05a8a");
+    el("p", "item-desc", `Mane: ${h.mane} · Tail: ${h.tail} · Fancy ${Math.round(h.fancy)}% · ${h.hayToday ? "Had hay today (+speed)" : "No hay yet today"}`, body);
+  }
+
+  private questList(body: HTMLElement) {
+    const p = this.p;
+    const box = (parent: HTMLElement, title: string, blurb: string, prog: string, done: boolean) => {
+      const b = el("div", `quest-box ${done ? "done" : ""}`, "", parent);
+      el("b", "", `${done ? "✓ " : ""}${title}`, b);
+      el("div", "", blurb, b);
+      if (prog) el("div", "q-prog", prog, b);
+    };
+    el("h3", "q-head", "⭐ Main quests", body);
+    const cur = MAIN_QUESTS[p.mainStep];
+    if (cur) box(body, cur.title, cur.blurb, `${cur.progress ? `${cur.progress(p)} · ` : ""}Chapter ${p.mainStep + 1} of ${MAIN_QUESTS.length} · ${cur.coins} coins · ${cur.xp} XP`, false);
+    else box(body, "Story complete!", "You've finished every chapter so far. More adventures are coming.", "", true);
+    if (p.mainStep > 0) el("div", "q-done-list", `Done: ${MAIN_QUESTS.slice(0, p.mainStep).map((q) => q.title).join(" · ")}`, body);
+
+    el("h3", "q-head", "🧭 Side quests", body);
+    for (const q of SIDE_QUESTS) {
+      const done = p.sideDone.includes(q.id);
+      box(body, q.title, q.blurb, done ? "" : `${q.progress ? `${q.progress(p)} · ` : ""}${q.coins} coins · ${q.xp} XP`, done);
+    }
+
+    el("h3", "q-head", "📅 Daily quests", body);
+    const daily = p.quests.filter((q) => q.kind === "trail");
+    if (!daily.length) el("p", "item-desc", "New daily quests arrive each morning.", body);
+    for (const q of daily) box(body, q.title, q.blurb, `${questProgressText(q)} · ${q.rewardCoins} coins · ${q.rewardXp} XP`, q.done);
+
+    el("h3", "q-head", "🤝 Townsfolk quests", body);
+    const town = p.quests.filter((q) => q.kind !== "trail" && !q.id.startsWith("story_"));
+    if (!town.length) el("p", "item-desc", "Talk to people in town and on the farms — each has a request for you every day.", body);
+    for (const q of town) box(body, `${q.title}${q.giver ? ` — ${npcById(q.giver)?.name ?? ""}` : ""}`, q.blurb, `${questProgressText(q)} · ${q.rewardCoins} coins · ${q.rewardXp} XP`, q.done);
   }
 
   pause() {

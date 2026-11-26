@@ -53,6 +53,10 @@ export type PlayerState = {
   buffs: Record<string, number>;
   stamina: number;
   explored: string[];
+  /** index of the current main-story quest */
+  mainStep: number;
+  /** completed side quest ids */
+  sideDone: string[];
   market: HorseRecord[];
   marketDay: number;
   harvestedToday: string[];
@@ -105,8 +109,8 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     weathered: 1,
     debrisCleared: [],
     playSeconds: 0,
-    coins: 150,
-    xp: 0,
+    coins: 50,
+    xp: 5,
     level: 1,
     inventory: [
       { id: "horse_treat", qty: 3 },
@@ -129,6 +133,8 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     buffs: {},
     stamina: 100,
     explored: ["house"],
+    mainStep: 0,
+    sideDone: [],
     market: [],
     marketDay: 0,
     harvestedToday: [],

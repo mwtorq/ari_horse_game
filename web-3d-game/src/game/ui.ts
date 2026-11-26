@@ -44,6 +44,10 @@ export class UI {
   readonly minimap: HTMLCanvasElement;
   readonly touch: HTMLElement;
   private placeEl: HTMLElement;
+  private actionBar: HTMLElement;
+  private actionKey = "";
+  /** called when an action-bar button or the interact prompt is tapped */
+  onAction: ((id: string) => void) | null = null;
   onModalChange: ((open: boolean) => void) | null = null;
 
   constructor(parent: HTMLElement) {
@@ -59,6 +63,8 @@ export class UI {
     this.horse = el("div", "hud-horse hidden", "", this.hud);
     this.gait = el("div", "hud-gait hidden", "", this.hud);
     this.promptEl = el("div", "hud-prompt hidden", "", this.hud);
+    this.promptEl.addEventListener("click", () => this.onAction?.("interact"));
+    this.actionBar = el("div", "action-bar", "", this.hud);
     this.toasts = el("div", "toasts", "", this.root);
     this.banner = el("div", "banner hidden", "", this.root);
     this.showHud = el("div", "show-hud hidden", "", this.hud);
@@ -141,6 +147,23 @@ export class UI {
     f.style.width = `${stamina}%`;
     f.style.background = stamina < 25 ? "#e0605a" : "#6ac0e8";
     el("div", "gait-sub", staminaLabel, this.gait);
+  }
+
+  /** Context buttons (run, jump, mount, brush, lead, feed…) — rebuilt only when the set changes */
+  setActions(list: { id: string; label: string; on?: boolean }[]) {
+    const key = list.map((a) => `${a.id}:${a.label}:${a.on ? 1 : 0}`).join("|");
+    if (key === this.actionKey) return;
+    this.actionKey = key;
+    this.actionBar.innerHTML = "";
+    for (const a of list) {
+      const b = button(a.label, () => this.onAction?.(a.id), `act-btn act-${a.id} ${a.on ? "on" : ""}`, this.actionBar);
+      b.addEventListener("pointerdown", (e) => e.stopPropagation());
+    }
+  }
+
+  /** Riding pad only shows while mounted (touch devices) */
+  setTouchRiding(riding: boolean) {
+    this.touch.classList.toggle("off", !riding);
   }
 
   prompt(text: string | null) {
@@ -244,8 +267,6 @@ export class UI {
       ["L lead", "leadLeft"],
       ["R lead", "leadRight"],
       ["Jump", "jump"],
-      ["E", "interact"],
-      ["Mount", "mount"],
       ["Dismount", "dismount"],
       ["Menu", "pause"],
     ] as [string, string][])

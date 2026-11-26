@@ -14,7 +14,7 @@ import {
   type RaceCourse,
 } from "./courses.ts";
 import { buildHouse, type HouseInfo } from "./house.ts";
-import { BUILD_PADS, L, REGIONS, WORLD_HALF, type FlatZone } from "./layout.ts";
+import { BUILD_PADS, CORE_HALF, L, REGIONS, WORLD_HALF, riverX, type FlatZone } from "./layout.ts";
 import { buildGates, buildGrass, buildRocks, buildSky, buildTerrain, buildTrees, buildWater, windUniform, type SkyRig } from "./nature.ts";
 import { buildPlaces, mulberry, type PlacesInfo } from "./places.ts";
 import { heightAt, isWater } from "./terrain.ts";
@@ -328,8 +328,8 @@ export function buildWorld(scene: THREE.Scene): World {
       z = forest.z + Math.sin(a) * r;
       pine = rnd() < 0.8;
     } else {
-      x = (rnd() * 2 - 1) * (WORLD_HALF - 8);
-      z = (rnd() * 2 - 1) * (WORLD_HALF - 8);
+      x = (rnd() * 2 - 1) * (CORE_HALF - 8);
+      z = (rnd() * 2 - 1) * (CORE_HALF - 8);
       pine = rnd() < 0.35;
       if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
     }
@@ -337,13 +337,42 @@ export function buildWorld(scene: THREE.Scene): World {
     if (REGIONS.some((r) => r.id !== "forest" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
     treeSpots.push({ x, z, pine, s: 0.8 + rnd() * 0.7 });
   }
+  // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees
+  const outerDensity = (x: number, z: number) => {
+    const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
+    if (x < -228 && z > -285 && z < 20) return 0.85 * n;
+    if (z < L.mountainsZ) return heightAt(x, z) > 40 ? 0.02 : 0.5 * n;
+    if (Math.hypot(x - L.lake.x, (z - L.lake.z) * 1.25) < L.lake.r * 1.6) return 0.45 * n;
+    if (Math.abs(x - riverX(z)) < 40) return 0.4 * n;
+    if (x > 150 && z > 150) return 0.04;
+    return 0.16 * n;
+  };
+  for (let i = 0, added = 0; i < 26000 && added < 4200; i++) {
+    const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
+    const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
+    if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
+    if (rnd() > outerDensity(x, z)) continue;
+    if (blocked(x, z, 3)) continue;
+    const pine = z < L.mountainsZ + 40 ? rnd() < 0.9 : x < -200 ? rnd() < 0.55 : rnd() < 0.3;
+    treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8 });
+    added++;
+  }
   buildTrees(wb, treeSpots);
   const rocks: { x: number; z: number; s: number }[] = [];
   for (let i = 0; i < 200 && rocks.length < 90; i++) {
-    const x = (rnd() * 2 - 1) * (WORLD_HALF - 6);
-    const z = (rnd() * 2 - 1) * (WORLD_HALF - 6);
+    const x = (rnd() * 2 - 1) * (CORE_HALF - 6);
+    const z = (rnd() * 2 - 1) * (CORE_HALF - 6);
     if (blocked(x, z, 2)) continue;
     rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
+  }
+  for (let i = 0; i < 3000 && rocks.length < 700; i++) {
+    const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
+    const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
+    if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
+    const mountain = z < L.mountainsZ + 30;
+    if (!mountain && rnd() < 0.6) continue;
+    if (BUILD_PADS.some((p) => inPad(x, z, p, 2)) || isWater(x, z)) continue;
+    rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
   buildRocks(wb, rocks);
   buildGrass(wb, (x, z) => surfaceAt(x, z) !== "grass");

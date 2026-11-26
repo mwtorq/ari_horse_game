@@ -30,13 +30,13 @@ import {
   xpForLevel,
   type PlayerState,
 } from "./systems/playerState.ts";
-import { questProgressText } from "./systems/quests.ts";
+import { MAIN_QUESTS, SIDE_QUESTS, questProgressText } from "./systems/quests.ts";
 import { CROP_COLOR } from "./systems/shops.ts";
 import type { CounterKey, HorseRecord } from "./systems/types.ts";
 import { TrailFx } from "./particles.ts";
 import type { UI } from "./ui.ts";
-import type { Interactable } from "./world/builders.ts";
-import { L, REGIONS, WORLD_HALF } from "./world/layout.ts";
+import { focus, type Interactable } from "./world/builders.ts";
+import { L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
 import { heightAt, isWater, waterDepth } from "./world/terrain.ts";
 import { buildWorld, DEBRIS_SPOTS, type Courses, type World } from "./world/world.ts";
 
@@ -140,6 +140,18 @@ export class Game {
   private fx!: TrailFx;
   private crops: THREE.Group[] = [];
   private current: Interactable | null = null;
+  // barn chores
+  private stallDoorOpen: boolean[] = [];
+  private hose = { held: false, crumbs: [] as THREE.Vector3[], mesh: null as THREE.Mesh | null, nozzle: null as THREE.Object3D | null };
+  private hoseMat = new THREE.MeshStandardMaterial({ color: 0x2f8a4a, roughness: 0.45 });
+  private spray: THREE.Mesh | null = null;
+  private sprayT = 0;
+  private sprayTo = new THREE.Vector3();
+  private carry: { kind: string; obj: THREE.Object3D } | null = null;
+  private later: { t: number; fn: () => void }[] = [];
+  private runOn = false;
+  private brushProp: THREE.Object3D | null = null;
+  private brushT = 0;
   private t = 0;
   private saveT = 0;
   private saveSoon = -1;
@@ -198,8 +210,13 @@ export class Game {
     this.scene.add(this.guide);
 
     this.ui.onModalChange = (open) => (this.input.state.uiOpen = open);
+    this.ui.onAction = (id) => this.doAction(id);
     this.ui.buildTouch((cmd) => this.input.push(cmd as never));
     this.buildMinimapBase();
+    this.ui.minimap.title = "Click to open the big map";
+    this.ui.minimap.addEventListener("click", () => {
+      if (!this.ui.modalOpen) this.menus.map();
+    });
     addEventListener("resize", this.onResize);
     document.addEventListener("visibilitychange", this.onVis);
     addEventListener("pagehide", this.onHide);
@@ -220,6 +237,8 @@ export class Game {
       old.root.removeFromParent();
     } else this.scene.add(this.avatar.root);
     this.avatar.setHelmet(this.mode === "ride", 0xf4a8c0);
+    this.carry = null;
+    if (this.hose?.nozzle) this.avatar.handR.add(this.hose.nozzle);
   }
 
   currentLook(): PlayerLook {
@@ -421,7 +440,7 @@ export class Game {
   }
 
   private buildMinimapBase() {
-    const N = 180;
+    const N = 640;
     const c = document.createElement("canvas");
     c.width = c.height = N;
     const g = c.getContext("2d")!;
@@ -433,7 +452,7 @@ export class Game {
         const h = heightAt(x, z);
         const s = isWater(x, z) ? "water" : this.world.surfaceAt(x, z);
         const col =
-          s === "water" ? [90, 170, 210] : s === "sand" ? [228, 208, 150] : s === "dirt" ? [190, 160, 110] : s === "stone" ? [170, 170, 170] : s === "wood" || s === "straw" ? [200, 150, 110] : [110 + h * 3, 180 + h * 2, 100];
+          s === "water" ? [90, 170, 210] : s === "sand" ? [228, 208, 150] : s === "dirt" ? [190, 160, 110] : s === "stone" ? (h > 46 ? [236, 240, 246] : [170, 170, 170]) : s === "wood" || s === "straw" ? [200, 150, 110] : [Math.min(200, 110 + h * 3), Math.min(220, 180 + h * 2), 100];
         const k = (j * N + i) * 4;
         img.data[k] = col[0]!;
         img.data[k + 1] = col[1]!;
@@ -514,15 +533,19 @@ export class Game {
       const { rolled } = tickWorld(this.p, dt);
       if (rolled) this.dayRolled(false);
       this.handleActions(cmds.actions);
+      if (this.mode === "foot" && cmds.jumpPressed) this.footJump();
       if (this.mode === "ride") this.updateRide(dt, cmds);
       else this.updateFoot(dt);
       this.updateHorses(dt);
       this.updateShow(dt);
+      this.updateChores(dt);
     } else if (cmds.actions.includes("pause")) this.ui.closeModal();
 
     this.updateNpcs(dt);
     this.updateCamera(dt, cmds.look, cmds.zoom, paused);
     this.physics.step(dt);
+    focus.x = this.pos.x;
+    focus.z = this.pos.z;
     for (const u of this.world.updaters) u(this.t, dt);
     this.world.sky.update(this.p.clock.hour, this.pos);
     const night = 1 - this.world.sky.daylight();
@@ -537,6 +560,9 @@ export class Game {
       this.hudT = 0.25;
       this.updateHud();
       this.updatePlace();
+      this.syncCarry();
+      this.checkStory();
+      this.syncActions();
     }
     if (!paused) {
       this.saveT += dt;
@@ -556,10 +582,11 @@ export class Game {
     const mag = Math.min(1, dir.length());
     const depth = waterDepth(this.pos.x, this.pos.z);
     this.swimming = depth > 1.05;
-    let max = this.swimming ? 1.5 : s.sprint && this.p.stamina > 2 ? 5.2 : 2.1;
+    const sprint = s.sprint || this.runOn;
+    let max = this.swimming ? 1.9 : sprint && this.p.stamina > 2 ? 7.4 : 3.3;
     if (buffActive(this.p, "player_speed")) max *= 1.3;
-    if (buffActive(this.p, "player_sprint") && s.sprint) max *= 1.15;
-    if (s.sprint && mag > 0 && !this.swimming && !buffActive(this.p, "player_sprint")) this.p.stamina = Math.max(0, this.p.stamina - dt * 9);
+    if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
+    if (sprint && mag > 0 && !this.swimming && !buffActive(this.p, "player_sprint")) this.p.stamina = Math.max(0, this.p.stamina - dt * 7);
     else this.p.stamina = Math.min(100, this.p.stamina + dt * 6);
     const target = mag * max;
     this.moveSpeed += (target - this.moveSpeed) * Math.min(1, dt * 8);
@@ -576,7 +603,7 @@ export class Game {
     this.pos.copy(out);
     this.avatar.root.position.copy(this.pos);
     this.avatar.root.rotation.y = this.yaw;
-    const mode: AvatarMode = this.swimming ? "swim" : this.moveSpeed > 3.2 ? "run" : this.moveSpeed > 0.25 ? "walk" : "idle";
+    const mode: AvatarMode = this.swimming ? "swim" : this.moveSpeed > 4.4 ? "run" : this.moveSpeed > 0.25 ? "walk" : "idle";
     this.avatar.update(dt, { mode, speed: this.moveSpeed });
     if (this.swimming) {
       this.swimT += dt;
@@ -725,6 +752,7 @@ export class Game {
     if (a.pos.distanceTo(this.pos) > 3) return this.ui.toast(`Walk up to ${a.rec.name} to mount (M).`);
     if (a.state === "stall") return this.ui.toast(`Lead ${a.rec.name} out of the stall first.`);
     if (a.state === "pasture") return this.ui.toast(`Bring ${a.rec.name} in from the pasture first.`);
+    this.dropHose();
     this.mode = "ride";
     a.state = "ridden";
     a.gait = 0;
@@ -1044,15 +1072,19 @@ export class Game {
     if (this.mode === "ride") return this.ui.toast("Dismount to brush.", "warn");
     brushHorse(a.rec);
     if (invQty(this.p, "brush_kit") > 0) brushHorse(a.rec);
+    a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 8);
+    this.showBrush();
     this.audio.brush();
     a.model.setCondition(1 - a.rec.needs.cleanliness / 100, a.rec.fancy / 100);
-    this.ui.toast(`${a.rec.name} gleams (${Math.round(a.rec.needs.cleanliness)}% clean).`, "good");
+    this.ui.toast(`${a.rec.name} gleams (${Math.round(a.rec.needs.cleanliness)}% clean) and looks happier (${Math.round(a.rec.needs.happiness)}% happy).`, "good");
     this.msgs(bump(this.p, "brush"));
     this.requestSave();
   }
 
   toggleLead() {
     if (this.mode === "ride") return;
+    const near = this.nearestHorse(3.5);
+    if (near && !near.rec.wild && near.rec.owned) this.focusHorse(near);
     const a = this.activeActor();
     if (!a) return;
     if (a.state === "led") {
@@ -1064,10 +1096,15 @@ export class Game {
     if (a.state === "stall" || a.state === "pasture") {
       a.rec.inPasture = false;
     }
+    const si = a.rec.stallIndex;
+    if (a.state === "stall" && si !== null && !this.stallDoorOpen[si]) {
+      const door = this.world.interactables.find((i) => i.id === `stall_door_${si}`);
+      if (door) this.toggleStallDoor(si, door);
+    }
     a.state = "led";
     this.physics.setMoverEnabled(this.horseMover, true);
     this.physics.teleport(this.horseMover, a.pos.x, a.pos.y, a.pos.z);
-    this.ui.toast(`Leading ${a.rec.name}.`);
+    this.ui.toast(`Leading ${a.rec.name} — they'll follow you until you tap Stop leading.`);
   }
 
   tame(a: HorseActor) {
@@ -1171,14 +1208,14 @@ export class Game {
 
   private promptFor(it: Interactable): string {
     const riding = this.mode === "ride";
-    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall"];
+    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
     if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
     return `E — ${it.label}`;
   }
 
   interact(it: Interactable) {
     const riding = this.mode === "ride";
-    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall"];
+    const footOnly = ["bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
     if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then D).", "warn");
     const p = this.p;
     switch (it.kind) {
@@ -1207,6 +1244,14 @@ export class Game {
         }
         return this.ui.toast("Bring your horse to the trough to drink.");
       }
+      case "stall_door":
+        return this.toggleStallDoor(Number(it.data?.index ?? 0), it);
+      case "feeder":
+        return this.fillFeeder(Number(it.data?.index ?? 0));
+      case "stall_trough":
+        return this.fillTrough(Number(it.data?.index ?? 0));
+      case "hose":
+        return this.hose.held ? this.dropHose("You hang the hose back on its reel.") : this.takeHose();
       case "debris":
         return this.clearDebris(it.id);
       case "resource":
@@ -1219,6 +1264,336 @@ export class Game {
         return this.enterShow(String(it.data?.course) as keyof Courses);
       default:
         return this.menus.open(it);
+    }
+  }
+
+  // ---------------------------------------------------------------- context buttons
+
+  /** Make an owned horse the active one (the one you lead, brush, mount) */
+  private focusHorse(a: HorseActor) {
+    const cur = this.activeActor();
+    if (cur === a) return;
+    if (cur && cur.state === "led") {
+      cur.state = "tied";
+      this.physics.setMoverEnabled(this.horseMover, false);
+    }
+    this.p.activeHorseId = a.rec.id;
+  }
+
+  private footJump() {
+    if (this.swimming || !this.playerMover.grounded) return;
+    this.playerMover.vy = 6.6;
+    this.playerMover.grounded = false;
+  }
+
+  private carryingFood() {
+    return ["grain_scoop", "hay_flake", "crop_carrot", "carrot", "apple", "power_grain", "energy_mash", "horse_treat", "sugar"].some((id) => invQty(this.p, id) > 0);
+  }
+
+  private syncActions() {
+    const list: { id: string; label: string; on?: boolean }[] = [];
+    if (this.show) return this.ui.setActions([]);
+    if (this.mode === "ride") {
+      this.ui.setTouchRiding(true);
+      return this.ui.setActions([{ id: "dismount", label: "Dismount" }]);
+    }
+    this.ui.setTouchRiding(false);
+    list.push({ id: "run", label: this.runOn ? "Walk" : "Run", on: this.runOn }, { id: "jump", label: "Jump" });
+    const cur = this.current;
+    if (cur?.kind === "grain") list.push({ id: "grab", label: "Grab grain" });
+    else if (cur?.kind === "hay") list.push({ id: "grab", label: "Grab hay" });
+    const h = this.nearestHorse(3.2);
+    if (h && h.rec.owned && !h.rec.wild) {
+      if (h.state !== "stall" && h.state !== "pasture") list.push({ id: "mount", label: "Mount" });
+      list.push({ id: "brush", label: "Brush" });
+      list.push(h.state === "led" ? { id: "lead", label: "Stop leading", on: true } : { id: "lead", label: "Lead" });
+    }
+    const inStall = h?.state === "stall" && h.rec.stallIndex !== null && this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z);
+    if (this.carryingFood() && h && h.rec.owned && (inStall || cur?.kind === "feeder" || h.state !== "stall")) list.push({ id: "feed", label: "Feed" });
+    this.ui.setActions(list);
+  }
+
+  doAction(id: string) {
+    if (this.ui.modalOpen) return;
+    switch (id) {
+      case "interact":
+        if (this.current) this.interact(this.current);
+        break;
+      case "run":
+        this.runOn = !this.runOn;
+        break;
+      case "jump":
+        if (this.mode === "foot") this.footJump();
+        else this.input.push("jump");
+        break;
+      case "grab":
+        if (this.current && (this.current.kind === "grain" || this.current.kind === "hay")) this.interact(this.current);
+        break;
+      case "mount": {
+        const h = this.nearestHorse(3.2);
+        if (h && h.rec.owned && !h.rec.wild) this.focusHorse(h);
+        this.mount();
+        break;
+      }
+      case "dismount":
+        this.dismount();
+        break;
+      case "brush": {
+        const h = this.nearestHorse(3.2);
+        if (h && h.rec.owned && !h.rec.wild) this.focusHorse(h);
+        this.brushNearest();
+        break;
+      }
+      case "lead":
+        this.toggleLead();
+        break;
+      case "feed": {
+        const h = this.nearestHorse(3.2);
+        const idx = h?.state === "stall" ? h.rec.stallIndex : null;
+        if (idx !== null && idx !== undefined) this.fillFeeder(idx);
+        else this.feedNearest();
+        break;
+      }
+    }
+    this.syncActions();
+  }
+
+  private showBrush() {
+    if (!this.brushProp) {
+      const g = new THREE.Group();
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 0.17), new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.6 }));
+      g.add(back);
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.06), new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.6 }));
+      strap.position.y = 0.024;
+      g.add(strap);
+      const bristles = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.03, 0.16), new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 1 }));
+      bristles.position.y = -0.032;
+      g.add(bristles);
+      g.position.set(0, -0.09, 0.03);
+      this.brushProp = g;
+    }
+    this.avatar.handR.add(this.brushProp);
+    if (this.carry) this.carry.obj.visible = false;
+    this.brushT = 2.4;
+  }
+
+  private updateBrush(dt: number) {
+    if (this.brushT <= 0 || !this.brushProp) return;
+    this.brushT -= dt;
+    this.brushProp.position.z = 0.03 + Math.sin(this.t * 14) * 0.06;
+    if (this.brushT <= 0) {
+      this.brushProp.removeFromParent();
+      if (this.carry) this.carry.obj.visible = true;
+    }
+  }
+
+  // ---------------------------------------------------------------- barn chores
+
+  private stallHorse(idx: number): HorseActor | null {
+    for (const a of this.horses.values()) if (a.state === "stall" && a.rec.stallIndex === idx && !a.rec.inPasture) return a;
+    return null;
+  }
+
+  toggleStallDoor(idx: number, it: Interactable) {
+    const s = this.world.barn.stalls[idx]!;
+    const open = !this.stallDoorOpen[idx];
+    if (!open && Math.abs(Math.abs(this.pos.x - L.barn.x) - 2.5) < 0.55 && Math.abs(this.pos.z - it.z) < 1.3) return this.ui.toast("Step clear of the doorway first.");
+    this.stallDoorOpen[idx] = open;
+    s.setDoor(open);
+    this.physics.setTagEnabled(s.doorTag, !open);
+    it.label = open ? "Close stall door" : "Open stall door";
+    this.audio.door();
+  }
+
+  fillFeeder(idx: number) {
+    const a = this.stallHorse(idx);
+    if (!a) return this.ui.toast(`Stall ${idx + 1} is empty — nobody to feed here.`);
+    const order: [string, FoodKind][] = [
+      ["grain_scoop", "grain"],
+      ["hay_flake", "hay"],
+      ["crop_carrot", "carrot"],
+      ["carrot", "carrot"],
+      ["apple", "apple"],
+      ["power_grain", "power_grain"],
+      ["energy_mash", "energy_mash"],
+    ];
+    const pick = order.find(([id]) => invQty(this.p, id) > 0);
+    if (!pick) return this.ui.toast("Your hands are empty — scoop grain in the Feed Room or grab hay in the Tack & Hay room (E).", "warn");
+    takeItem(this.p, pick[0]);
+    const s = this.world.barn.stalls[idx]!;
+    s.setFeed(true);
+    this.later.push({ t: 30, fn: () => s.setFeed(false) });
+    const msg = feedHorse(a.rec, pick[1]);
+    this.audio.pick();
+    this.audio.nicker();
+    this.ui.toast(msg, "good");
+    this.msgs(bump(this.p, "feed"));
+    this.requestSave();
+  }
+
+  fillTrough(idx: number) {
+    if (!this.hose.held) return this.ui.toast("Grab the hose from the reel at the end of the aisle (E), then bring it here.", "warn");
+    const s = this.world.barn.stalls[idx]!;
+    s.setWater(1);
+    this.sprayT = 2.2;
+    this.sprayTo.set(s.trough.x, 0.35, s.trough.z);
+    this.audio.pour();
+    const a = this.stallHorse(idx);
+    if (!a) return this.ui.toast(`Stall ${idx + 1}'s trough is full and ready.`, "good");
+    waterHorse(a.rec, 60);
+    this.later.push({ t: 8, fn: () => s.setWater(0.55) });
+    this.ui.toast(`Trough filled. ${a.rec.name} takes a long drink.`, "good");
+    this.msgs(bump(this.p, "water"));
+    this.requestSave();
+  }
+
+  private setHoseLabel(label: string) {
+    const it = this.world.interactables.find((i) => i.id === "hose");
+    if (it) it.label = label;
+  }
+
+  private takeHose() {
+    const h = this.hose;
+    const r = this.world.barn.hoseReel;
+    h.held = true;
+    h.crumbs = [new THREE.Vector3(r.x, 0.13, r.z + 0.25)];
+    const nozzle = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.2, 10), new THREE.MeshStandardMaterial({ color: 0xf0c020, roughness: 0.4 }));
+    body.rotation.x = Math.PI / 2;
+    body.position.z = 0.08;
+    nozzle.add(body);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.03), new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.6 }));
+    grip.position.y = -0.04;
+    nozzle.add(grip);
+    nozzle.position.set(0, -0.08, 0.02);
+    this.avatar.handR.add(nozzle);
+    h.nozzle = nozzle;
+    this.setHoseLabel("Hang the hose back up");
+    this.ui.toast("Got the hose! Walk it into a stall and press E at the little trough.", "good");
+  }
+
+  private dropHose(msg?: string) {
+    const h = this.hose;
+    if (!h.held) return;
+    h.held = false;
+    h.nozzle?.removeFromParent();
+    h.nozzle = null;
+    if (h.mesh) {
+      h.mesh.removeFromParent();
+      h.mesh.geometry.dispose();
+      h.mesh = null;
+    }
+    h.crumbs = [];
+    this.setHoseLabel("Take the hose");
+    if (msg) this.ui.toast(msg);
+  }
+
+  private updateChores(dt: number) {
+    for (const l of this.later) l.t -= dt;
+    const due = this.later.filter((l) => l.t <= 0);
+    if (due.length) {
+      this.later = this.later.filter((l) => l.t > 0);
+      for (const l of due) l.fn();
+    }
+    this.updateHose();
+    this.updateBrush(dt);
+    if (this.sprayT > 0) {
+      this.sprayT -= dt;
+      if (!this.spray) {
+        this.spray = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.018, 0.05, 1, 8, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0x9ad8f0, transparent: true, opacity: 0.6, roughness: 0.05 }),
+        );
+        this.scene.add(this.spray);
+      }
+      const from = new THREE.Vector3();
+      (this.hose.nozzle ?? this.avatar.handR).getWorldPosition(from);
+      const d = this.sprayTo.clone().sub(from);
+      const len = d.length();
+      this.spray.visible = this.sprayT > 0 && len > 0.05;
+      this.spray.position.copy(from).addScaledVector(d, 0.5);
+      this.spray.scale.set(1, len, 1);
+      this.spray.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    } else if (this.spray) this.spray.visible = false;
+  }
+
+  private updateHose() {
+    const h = this.hose;
+    if (!h.held) return;
+    if (this.mode === "ride") return this.dropHose("The hose reeled itself back in.");
+    const here = new THREE.Vector3(this.pos.x, heightAt(this.pos.x, this.pos.z) + 0.13, this.pos.z);
+    const c = h.crumbs;
+    if (c.length > 1 && here.distanceTo(c[c.length - 2]!) < 0.7) c.pop();
+    else if (here.distanceTo(c[c.length - 1]!) > 0.9) c.push(here.clone());
+    let len = here.distanceTo(c[c.length - 1]!);
+    for (let i = 1; i < c.length; i++) len += c[i]!.distanceTo(c[i - 1]!);
+    if (len > 46) return this.dropHose("The hose won't stretch any farther — it reeled back in.");
+    const r = this.world.barn.hoseReel;
+    const hand = new THREE.Vector3();
+    this.avatar.handR.getWorldPosition(hand);
+    const raw = [new THREE.Vector3(r.x, r.y - 0.25, r.z), new THREE.Vector3(r.x, 0.5, r.z + 0.12), ...c, here, hand];
+    const pts: THREE.Vector3[] = [];
+    for (const v of raw) if (!pts.length || v.distanceTo(pts[pts.length - 1]!) > 0.12) pts.push(v);
+    if (pts.length < 2) return;
+    const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    const geo = new THREE.TubeGeometry(curve, Math.min(260, pts.length * 6), 0.026, 6, false);
+    if (h.mesh) {
+      h.mesh.geometry.dispose();
+      h.mesh.geometry = geo;
+    } else {
+      h.mesh = new THREE.Mesh(geo, this.hoseMat);
+      h.mesh.castShadow = true;
+      h.mesh.frustumCulled = false;
+      this.scene.add(h.mesh);
+    }
+  }
+
+  /** Show what the player is carrying in their right hand */
+  private syncCarry() {
+    const want = this.mode !== "foot" || this.hose.held ? null : invQty(this.p, "grain_scoop") > 0 ? "grain" : invQty(this.p, "hay_flake") > 0 ? "hay" : null;
+    if ((this.carry?.kind ?? null) === want) return;
+    this.carry?.obj.removeFromParent();
+    this.carry = null;
+    if (!want) return;
+    const obj = new THREE.Group();
+    if (want === "hay") {
+      const flake = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.24), new THREE.MeshStandardMaterial({ color: 0xe0c47a, roughness: 0.95 }));
+      flake.position.set(0, -0.08, 0.1);
+      obj.add(flake);
+    } else {
+      const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.14, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0xb8bec4, metalness: 0.7, roughness: 0.35, side: THREE.DoubleSide }));
+      scoop.rotation.x = Math.PI / 2;
+      scoop.position.set(0, -0.06, 0.12);
+      obj.add(scoop);
+      const grain = new THREE.Mesh(new THREE.CircleGeometry(0.07, 14), new THREE.MeshStandardMaterial({ color: 0xd8b060, roughness: 0.95 }));
+      grain.position.set(0, -0.02, 0.12);
+      grain.rotation.x = -Math.PI / 2;
+      obj.add(grain);
+    }
+    this.avatar.handR.add(obj);
+    this.carry = { kind: want, obj };
+  }
+
+  /** Advance the main story chain and award side quests as their conditions are met */
+  private checkStory() {
+    const p = this.p;
+    const step = MAIN_QUESTS[p.mainStep];
+    if (step && step.done(p)) {
+      p.mainStep++;
+      if (step.coins) addCoins(p, step.coins);
+      if (step.coins || step.xp) this.ui.toast(`Main quest complete: ${step.title}${step.coins ? `  +${step.coins} coins` : ""}${step.xp ? `  +${step.xp} XP` : ""}`, "good", 4500);
+      if (step.xp) this.msgs(addXp(p, step.xp));
+      const next = MAIN_QUESTS[p.mainStep];
+      if (next) this.ui.toast(`Next: ${next.title} — ${next.blurb}`, "info", 5000);
+      this.requestSave();
+    }
+    for (const q of SIDE_QUESTS) {
+      if (p.sideDone.includes(q.id) || !q.done(p)) continue;
+      p.sideDone.push(q.id);
+      addCoins(p, q.coins);
+      this.ui.toast(`Side quest complete: ${q.title}  +${q.coins} coins  +${q.xp} XP`, "good", 4500);
+      this.msgs(addXp(p, q.xp));
+      this.requestSave();
     }
   }
 
@@ -1445,9 +1820,13 @@ export class Game {
     } else if (this.world.barn.insideTest(x, z)) {
       name = `${this.p.farmName} Barn`;
       loc = "barn";
+    } else if (this.world.places.shopAt(x, z)) {
+      name = this.world.places.shopAt(x, z)!;
+      loc = "house";
     } else if (Math.hypot(x - L.town.x, z - L.town.z) < L.town.r + 8) {
       name = "Willow Creek Town";
       loc = "town";
+      markExplored(this.p, "town");
     } else if (Math.abs(x) < L.ranchFence && Math.abs(z) < L.ranchFence) name = this.p.farmName;
     else {
       const r = REGIONS.find((rg) => x > rg.rect.x0 && x < rg.rect.x1 && z > rg.rect.z0 && z < rg.rect.z1);
@@ -1457,6 +1836,16 @@ export class Game {
         if (markExplored(this.p, r.id)) {
           this.ui.toast(`Discovered ${r.name}! +20 XP`, "good");
           this.msgs(addXp(this.p, 20));
+        }
+      } else {
+        const w = WILDS.find((rg) => x > rg.rect.x0 && x < rg.rect.x1 && z > rg.rect.z0 && z < rg.rect.z1);
+        if (w) {
+          name = w.name;
+          loc = w.locale;
+          if (markExplored(this.p, w.id)) {
+            this.ui.toast(`Discovered ${w.name}! +20 XP`, "good");
+            this.msgs(addXp(this.p, 20));
+          }
         }
       }
     }
@@ -1514,7 +1903,7 @@ export class Game {
     g.beginPath();
     g.arc(N / 2, N / 2, N / 2 - 2, 0, Math.PI * 2);
     g.clip();
-    const span = 110;
+    const span = 150;
     const scale = N / span;
     const base = this.miniBase!;
     const k = base.width / (WORLD_HALF * 2);
