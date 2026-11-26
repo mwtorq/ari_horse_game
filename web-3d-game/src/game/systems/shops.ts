@@ -59,6 +59,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "practice_jumps", name: "Practice Jumps (×3)", price: 90, shop: "equipment", kind: "upgrade", desc: "Schooling jumps appear in your home arena.", effect: "upgrade_jumps" },
   { id: "barrel_set", name: "Barrel Set", price: 80, shop: "equipment", kind: "upgrade", desc: "Cloverleaf barrels in your home arena.", effect: "upgrade_barrels" },
   { id: "auto_waterer", name: "Automatic Waterers", price: 220, shop: "equipment", kind: "upgrade", desc: "Stall horses get thirsty 3× slower.", effect: "upgrade_waterer", level: 4 },
+  { id: "auto_care", name: "Barn Auto-Care System", price: 225, shop: "equipment", kind: "upgrade", desc: "One barn machine: auto grain, hay, and water for every horse in a stall. Unlocks at level 3.", effect: "upgrade_autocare", level: 3 },
   { id: "stall_comfort", name: "Comfort Stall Mats", price: 180, shop: "equipment", kind: "upgrade", desc: "Horses wake happier and rested.", effect: "upgrade_comfort", level: 3 },
   { id: "ranch_lights", name: "Ranch Lights", price: 120, shop: "equipment", kind: "upgrade", desc: "Lanterns light the barn yard at night.", effect: "upgrade_lights" },
   { id: "pasture_shelter", name: "Pasture Shelter", price: 200, shop: "equipment", kind: "upgrade", desc: "Turned-out horses gain extra happiness.", effect: "upgrade_shelter", level: 5 },

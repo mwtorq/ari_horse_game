@@ -9,6 +9,8 @@ import {
   createWildHorse,
   createXpHorse,
   firstEmptyStall,
+  autoCareStallHorse,
+  isStalled,
   rollXpHorseCosts,
   tickNeeds,
 } from "./horses.ts";
@@ -431,6 +433,14 @@ export function newDay(p: PlayerState): DayReport {
     report.push(`A foal was born! ${f.foal.name} is in stall ${stall + 1}.`);
   }
   p.pendingFoals = p.pendingFoals.filter((f) => !due.includes(f) || !p.horses.includes(f.foal));
+  // Barn Auto-Care System — one machine covers every stalled horse (grain + hay + water)
+  if (p.upgrades.includes("upgrade_autocare")) {
+    let cared = 0;
+    for (const h of ownedHorses(p)) {
+      if (autoCareStallHorse(h)) cared++;
+    }
+    if (cared) report.push(`Barn Auto-Care fed, hayed, and watered ${cared} stalled horse${cared === 1 ? "" : "s"}.`);
+  }
   // stablehands work the morning shift
   const hired = p.stablehands.filter((s) => s.hired);
   for (const s of hired) {
@@ -469,10 +479,13 @@ export function newDay(p: PlayerState): DayReport {
 export function tickWorld(p: PlayerState, realDt: number): { rolled: boolean } {
   const rolled = p.clock.tick(realDt);
   const gameHours = realDt / 60;
-  const autoWater = p.upgrades.includes("upgrade_waterer");
+  const autoCare = p.upgrades.includes("upgrade_autocare");
+  const autoWater = autoCare || p.upgrades.includes("upgrade_waterer");
   for (const h of p.horses) {
     if (!h.owned) continue;
-    tickNeeds(h, gameHours, autoWater && h.stallIndex !== null && !h.inPasture);
+    const stalled = isStalled(h);
+    tickNeeds(h, gameHours, autoWater && stalled);
+    if (autoCare && stalled) autoCareStallHorse(h);
     if (h.inPasture && p.upgrades.includes("upgrade_shelter")) h.needs.happiness = Math.min(100, h.needs.happiness + gameHours * 1.5);
   }
   growPlots(p, realDt);
