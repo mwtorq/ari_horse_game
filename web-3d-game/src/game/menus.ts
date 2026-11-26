@@ -720,7 +720,7 @@ export class Menus {
     this.ui.modal("Town Notice Board", (body) => {
       const wd = p.clock.weekday;
       el("p", "", wd === 5 ? "🎀 TODAY: Saturday Championship — all show prizes ×1.5!" : `Saturday Championship in ${(5 - wd + 7) % 7} day(s): show prizes ×1.5.`, body);
-      el("p", "", "Show Grounds (south of the ranch): Show Jumping, Dressage, Barrel Racing. Bob's Racetrack: Flat Race. One entry per class per day.", body);
+      el("p", "", "Show Grounds (a longer ride south of the ranch): Show Jumping, Dressage, Barrel Racing. Bob's Racetrack is past the shows. One entry per class per day.", body);
       el("p", "", "With a horse trailer you can haul to the Highland Classic and Riverside Fairgrounds for bigger prizes.", body);
       el("h3", "", "Town requests", body);
       el("p", "", "Talk to townsfolk (E) for daily jobs. Some unlock new areas.", body);

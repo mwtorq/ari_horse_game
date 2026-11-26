@@ -71,9 +71,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   road([[-19, -21.4], [-16, -2], [-15.5, 9], [-4, 10.5]], 3.2); // house path → barn front door
   road([[0, 8], [0, 15]], 5); // barn → arena
   road([[-3, 10], [-16, 21], [-40, 22.5], [-56, 22], [-72, 24], [L.town.x + 30, L.town.z]], 5); // ranch → town
-  road([[2, 46], [3, 58], [8, 66]], 5); // south gate → show grounds
-  road([[8, 66], [8, 98], [40, 104]], 4.5); // → racetrack
-  road([[-8, 92], [-40, 100], [-60, 106]], 4.5); // → beach
+  road([[2, 46], [3, 80], [8, 120], [8, 150]], 5); // south gate → show grounds (longer ride)
+  road([[8, 150], [20, 185], [40, L.racetrack.z - L.racetrack.rz - 6]], 4.5); // → racetrack
+  road([[-8, 100], [-40, 110], [-60, 116]], 4.5); // → beach
   road([[40, -18], [62, -19], [92, -14], [110, 12], [124, 18]], 4); // → forest/caves
   road([[92, -14], [110, -48], [118, -60]], 4); // → mines
   road([[-30, -30], [-48, -50], [-60, -58], [L.farms.heather.x, L.farms.heather.z]], 4); // → north farms
@@ -892,6 +892,174 @@ const SHOP_STYLE: Partial<Record<ShopId, ShopStyle>> = {
   breeder: { wall: 0xc8beac, wallTex: "stone", tower: 0x8a3a30, panel: 0xe6dcc8, canopy: 0x7a2a2a, parapet: 7.9, towerH: 1.0 },
 };
 
+/** Rosa's horse-selling shop — a real barn with stalls, not a retail store with boxes */
+function horseMarketBarn(
+  wb: WorldBuilder,
+  x: number,
+  z: number,
+  yaw: number,
+  name: string,
+  brand: number,
+) {
+  const frame = { x, z, rotY: yaw };
+  const g = new THREE.Group();
+  const y = heightAt(x, z);
+  g.position.set(x, y, z);
+  g.rotation.y = yaw;
+  wb.group.add(g);
+  const W = 18;
+  const D = 14;
+  const H = 5.2;
+  const F = D / 2;
+  const wood = new THREE.MeshStandardMaterial({ color: 0xb8563a, roughness: 0.88, map: cloneTex(Textures.wood, 3, 2) });
+  const trim = wb.mat(0xf4efe6, 0.7);
+  const timber = wb.mat(0x6b4a32, 0.85);
+  const straw = wb.mat(0xd8c070, 0.95);
+  const dirt = wb.mat(0xb8a078, 0.98);
+  const put = (w: number, h: number, d: number, m: THREE.Material, lx: number, ly: number, lz: number, shadow = true) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    mesh.position.set(lx, ly, lz);
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+    return mesh;
+  };
+  const collide = (w: number, h: number, d: number, lx: number, ly: number, lz: number) => {
+    const p = localToWorld(lx, lz, frame);
+    wb.collider(p.x, y + ly, p.z, w / 2, h / 2, d / 2, yaw);
+  };
+
+  // Barn shell — wood walls, open front aisle, gabled roof
+  put(W, H, 0.35, wood, 0, H / 2, -F + 0.18);
+  collide(W, H, 0.35, 0, H / 2, -F + 0.18);
+  for (const s of [-1, 1]) {
+    put(0.35, H, D, wood, s * (W / 2 - 0.18), H / 2, 0);
+    collide(0.35, H, D, s * (W / 2 - 0.18), H / 2, 0);
+  }
+  // Front wall with big centered barn doorway (no glass storefront)
+  const doorW = 4.2;
+  for (const s of [-1, 1]) {
+    const wing = (W - doorW) / 4;
+    put(wing * 2, H, 0.35, wood, s * (doorW / 2 + wing), H / 2, F - 0.18);
+    collide(wing * 2, H, 0.35, s * (doorW / 2 + wing), H / 2, F - 0.18);
+  }
+  put(doorW + 0.4, 0.9, 0.35, wood, 0, H - 0.45, F - 0.18);
+  collide(doorW + 0.4, 0.9, 0.35, 0, H - 0.45, F - 0.18);
+  // Sliding barn doors (visual)
+  for (const s of [-1, 1]) {
+    put(doorW / 2 - 0.1, 3.4, 0.12, timber, s * (doorW / 4 + 0.05), 1.7, F + 0.05);
+    for (let r = 0; r < 3; r++) put(doorW / 2 - 0.2, 0.08, 0.04, trim, s * (doorW / 4 + 0.05), 0.7 + r * 1.0, F + 0.12, false);
+  }
+  // Floor + loft beams
+  put(W - 0.5, 0.08, D - 0.5, dirt, 0, 0.04, 0, false);
+  for (let i = -2; i <= 2; i++) put(0.18, 0.18, D - 0.8, timber, i * 3.2, H - 0.35, 0, false);
+  // Gabled roof
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x5a5048, roughness: 0.85, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
+  for (const s of [-1, 1]) {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 0.14, D / 2 + 0.8), roofMat);
+    r.position.set(0, H + 1.1, s * (D / 4));
+    r.rotation.x = s * 0.55;
+    r.castShadow = true;
+    g.add(r);
+  }
+  // Cupola / peak trim
+  put(1.2, 1.4, 1.2, wood, 0, H + 2.4, 0);
+  put(1.5, 0.12, 1.5, trim, 0, H + 3.15, 0);
+
+  // Four show stalls along the back — rails, bedding, feed tubs (no merchandise boxes)
+  const stallW = 3.6;
+  const stallD = 3.8;
+  const stallZ = -F + stallD / 2 + 0.5;
+  for (let i = 0; i < 4; i++) {
+    const sx = -6.3 + i * stallW;
+    // partition posts + rails
+    for (const edge of [0, stallW]) {
+      put(0.14, 1.35, 0.14, timber, sx + edge - stallW / 2, 0.7, stallZ - stallD / 2 + 0.1);
+      put(0.14, 1.35, 0.14, timber, sx + edge - stallW / 2, 0.7, stallZ + stallD / 2 - 0.1);
+    }
+    put(stallW - 0.1, 0.1, stallD - 0.2, straw, sx, 0.08, stallZ, false);
+    for (const ry of [0.45, 0.95]) {
+      put(stallW - 0.2, 0.08, 0.08, trim, sx, ry, stallZ + stallD / 2 - 0.05, false);
+      put(0.08, 0.08, stallD - 0.3, trim, sx - stallW / 2 + 0.08, ry, stallZ, false);
+      put(0.08, 0.08, stallD - 0.3, trim, sx + stallW / 2 - 0.08, ry, stallZ, false);
+    }
+    // Half-door at stall front
+    put(stallW - 0.4, 0.85, 0.1, timber, sx, 0.45, stallZ + stallD / 2 - 0.02);
+    // Feed tub + hay flake
+    const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.35, 12), wb.mat(0x8a9098, 0.45, { metalness: 0.35 }));
+    tub.position.set(sx - 0.9, 0.28, stallZ - 0.9);
+    tub.castShadow = true;
+    g.add(tub);
+    put(0.55, 0.28, 0.4, straw, sx + 0.85, 0.22, stallZ - 1.0);
+  }
+  // Center aisle hay stack + tack trunk (not boxes for sale)
+  for (let k = 0; k < 3; k++) {
+    put(0.9, 0.55, 0.55, straw, -1.2 + (k % 2) * 0.95, 0.3 + Math.floor(k / 2) * 0.55, 1.2);
+  }
+  put(1.1, 0.7, 0.55, timber, 2.4, 0.38, 1.4);
+  put(1.05, 0.08, 0.5, wb.mat(0x3a2a1a, 0.6), 2.4, 0.76, 1.4, false);
+  // Water trough along one wall
+  put(2.8, 0.55, 0.7, wb.mat(0x6a7078, 0.4, { metalness: 0.4 }), -W / 2 + 1.4, 0.35, 2.2);
+  {
+    const water = new THREE.Mesh(
+      new THREE.BoxGeometry(2.5, 0.08, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x6ab0d8, roughness: 0.2, transparent: true, opacity: 0.55 }),
+    );
+    water.position.set(-W / 2 + 1.4, 0.58, 2.2);
+    g.add(water);
+  }
+  // Desk for Rosa near the door (browse / sell horses)
+  const CZ = F - 3.2;
+  put(2.4, 0.9, 0.7, timber, 0, 0.45, CZ);
+  put(2.5, 0.06, 0.8, trim, 0, 0.93, CZ, false);
+  collide(2.4, 0.9, 0.7, 0, 0.45, CZ);
+
+  // Exterior sign
+  {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 256;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = `#${brand.toString(16).padStart(6, "0")}`;
+    ctx.fillRect(0, 0, 1024, 256);
+    ctx.fillStyle = "#fff8f0";
+    ctx.font = '900 96px Georgia, "Palatino Linotype", serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, 512, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.9), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+    sign.position.set(0, H + 0.2, F + 0.22);
+    g.add(sign);
+    put(7.7, 2.1, 0.12, timber, 0, H + 0.2, F + 0.12, false);
+  }
+
+  // Front yard apron + side paddock for horses for sale
+  put(W + 2, 0.08, 5.5, dirt, 0, 0.03, F + 2.6, false);
+  {
+    const a = localToWorld(-W / 2 - 1, -F - 10, frame);
+    const b = localToWorld(W / 2 + 1, -F - 10, frame);
+    const c2 = localToWorld(W / 2 + 1, -F - 0.3, frame);
+    const d2 = localToWorld(-W / 2 - 1, -F - 0.3, frame);
+    wb.fence(a.x, a.z, b.x, b.z);
+    wb.fence(b.x, b.z, c2.x, c2.z);
+    wb.fence(d2.x, d2.z, a.x, a.z);
+  }
+  wb.surface("dirt", 7, (px, pz) => {
+    const dx = px - x;
+    const dz = pz - z;
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    return Math.abs(lx) < W / 2 && Math.abs(lz) < F;
+  });
+
+  mergeStatic(g, new Set());
+  const npc = localToWorld(0, CZ - 1.0, frame);
+  const browse = localToWorld(0, 1.0, frame);
+  return { npc, browse, inside: { x, z, yaw, hw: W / 2 - 0.4, hd: F - 0.2 } };
+}
+
 function shopBuilding(
   wb: WorldBuilder,
   x: number,
@@ -902,6 +1070,9 @@ function shopBuilding(
   accent: number,
   shop: ShopId,
 ) {
+  // Rosa sells horses from a barn — not a store lined with boxes
+  if (shop === "horse_market") return horseMarketBarn(wb, x, z, yaw, name, brand);
+
   const frame = { x, z, rotY: yaw };
   const g = new THREE.Group();
   const y = heightAt(x, z);
@@ -1246,8 +1417,8 @@ function shopBuilding(
     g.add(bush);
   }
 
-  // corral behind the building for the horse sellers
-  if (shop === "horse_market" || shop === "breeder") {
+  // corral behind Juan's breeding barn (Rosa's market barn builds its own paddock)
+  if (shop === "breeder") {
     const a = localToWorld(-W / 2 - 1, -F - 9, frame);
     const b = localToWorld(W / 2 + 1, -F - 9, frame);
     const c2 = localToWorld(W / 2 + 1, -F - 0.2, frame);

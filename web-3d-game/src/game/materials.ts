@@ -12,49 +12,132 @@ function canvasTex(
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
+  tex.anisotropy = 16;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
   return tex;
+}
+
+/** Soft elliptical wash — preferred over hard pixel speckles */
+function softBlob(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  color: string,
+) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+  g.addColorStop(0, color);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 export const Textures = {
   grass: canvasTex((ctx, s) => {
-    const g = ctx.createLinearGradient(0, 0, s, s);
-    g.addColorStop(0, "#3d9a48");
-    g.addColorStop(0.5, "#58b04f");
-    g.addColorStop(1, "#2f7a3a");
-    ctx.fillStyle = g;
+    // Broad painterly meadow wash — blended greens, no noisy pixel blades
+    const base = ctx.createLinearGradient(0, 0, s, s);
+    base.addColorStop(0, "#5cb86a");
+    base.addColorStop(0.35, "#6ec87a");
+    base.addColorStop(0.65, "#52a85c");
+    base.addColorStop(1, "#4a9852");
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 1000; i++) {
-      ctx.fillStyle = `rgba(${40 + Math.random() * 80},${120 + Math.random() * 80},${40 + Math.random() * 40},${0.15 + Math.random() * 0.25})`;
-      ctx.fillRect(Math.random() * s, Math.random() * s, 2, 4 + Math.random() * 6);
+    for (let i = 0; i < 48; i++) {
+      softBlob(
+        ctx,
+        Math.random() * s,
+        Math.random() * s,
+        18 + Math.random() * 36,
+        14 + Math.random() * 28,
+        `rgba(${70 + Math.random() * 50},${150 + Math.random() * 60},${70 + Math.random() * 40},${0.12 + Math.random() * 0.18})`,
+      );
+    }
+    for (let i = 0; i < 28; i++) {
+      softBlob(
+        ctx,
+        Math.random() * s,
+        Math.random() * s,
+        10 + Math.random() * 20,
+        8 + Math.random() * 16,
+        `rgba(${40 + Math.random() * 40},${110 + Math.random() * 50},${40 + Math.random() * 30},${0.1 + Math.random() * 0.12})`,
+      );
     }
   }),
   dirt: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#b0895b";
+    const base = ctx.createLinearGradient(0, 0, s, s * 0.7);
+    base.addColorStop(0, "#c4a070");
+    base.addColorStop(0.5, "#b89268");
+    base.addColorStop(1, "#a8805a");
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 700; i++) {
-      ctx.fillStyle = `rgba(${90 + Math.random() * 70},${60 + Math.random() * 40},${30},${0.2})`;
-      ctx.beginPath();
-      ctx.arc(Math.random() * s, Math.random() * s, 1 + Math.random() * 3, 0, Math.PI * 2);
-      ctx.fill();
+    for (let i = 0; i < 36; i++) {
+      softBlob(
+        ctx,
+        Math.random() * s,
+        Math.random() * s,
+        12 + Math.random() * 28,
+        10 + Math.random() * 22,
+        `rgba(${130 + Math.random() * 50},${90 + Math.random() * 40},${50 + Math.random() * 30},${0.12 + Math.random() * 0.16})`,
+      );
+    }
+    for (let i = 0; i < 18; i++) {
+      softBlob(
+        ctx,
+        Math.random() * s,
+        Math.random() * s,
+        8 + Math.random() * 14,
+        6 + Math.random() * 12,
+        `rgba(${90 + Math.random() * 40},${60 + Math.random() * 30},${35},${0.1})`,
+      );
     }
   }),
   sand: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#d2bc8e";
+    const base = ctx.createLinearGradient(0, 0, s * 0.8, s);
+    base.addColorStop(0, "#e8d8b0");
+    base.addColorStop(0.45, "#decc9e");
+    base.addColorStop(1, "#d2bc8a");
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 500; i++) {
-      ctx.fillStyle = `rgba(180,150,100,${0.15 + Math.random() * 0.2})`;
-      ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
+    for (let i = 0; i < 30; i++) {
+      softBlob(
+        ctx,
+        Math.random() * s,
+        Math.random() * s,
+        16 + Math.random() * 32,
+        12 + Math.random() * 24,
+        `rgba(${220 + Math.random() * 25},${200 + Math.random() * 30},${150 + Math.random() * 30},${0.1 + Math.random() * 0.14})`,
+      );
+    }
+    for (let i = 0; i < 16; i++) {
+      softBlob(
+        ctx,
+        Math.random() * s,
+        Math.random() * s,
+        8 + Math.random() * 16,
+        6 + Math.random() * 12,
+        `rgba(${180},${150},${100},${0.08 + Math.random() * 0.1})`,
+      );
     }
   }),
   wood: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#8b6a45";
+    const base = ctx.createLinearGradient(0, 0, s, 0);
+    base.addColorStop(0, "#8f6e48");
+    base.addColorStop(0.5, "#7a5a3a");
+    base.addColorStop(1, "#8a6842");
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, s, s);
-    for (let x = 0; x < s; x += 18) {
-      ctx.strokeStyle = `rgba(60,40,20,${0.25 + Math.random() * 0.2})`;
+    for (let x = 0; x < s; x += 22) {
+      softBlob(ctx, x + 8, s * 0.35, 10, s * 0.45, `rgba(60,40,20,${0.08 + Math.random() * 0.1})`);
+      ctx.strokeStyle = `rgba(60,40,20,${0.12 + Math.random() * 0.12})`;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(x, 0);
-      ctx.lineTo(x + (Math.random() - 0.5) * 8, s);
+      ctx.bezierCurveTo(x + 4, s * 0.33, x - 3, s * 0.66, x + (Math.random() - 0.5) * 6, s);
       ctx.stroke();
     }
   }),
@@ -128,19 +211,26 @@ export const Textures = {
     }
   }),
   stone: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#8f8a84";
+    ctx.fillStyle = "#94908a";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 36; i++) {
+      softBlob(
+        ctx,
+        Math.random() * s,
+        Math.random() * s,
+        16 + Math.random() * 28,
+        12 + Math.random() * 22,
+        `rgba(${110 + Math.random() * 50},${108 + Math.random() * 45},${100 + Math.random() * 40},${0.18 + Math.random() * 0.2})`,
+      );
+    }
+    for (let i = 0; i < 18; i++) {
       const x = Math.random() * s;
       const y = Math.random() * s;
-      const r = 14 + Math.random() * 22;
-      const v = 120 + Math.random() * 60;
-      ctx.fillStyle = `rgb(${v},${v - 4},${v - 10})`;
+      const r = 12 + Math.random() * 18;
+      ctx.strokeStyle = "rgba(50,45,40,0.22)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(x, y, r, r * 0.7, Math.random() * 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(50,45,40,0.55)";
-      ctx.lineWidth = 2;
       ctx.stroke();
     }
   }),

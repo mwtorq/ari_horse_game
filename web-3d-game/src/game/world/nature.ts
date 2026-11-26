@@ -26,11 +26,12 @@ function lerpColor(stops: [number, number][], h: number, out: THREE.Color) {
   return out.set(stops[stops.length - 1]![1]);
 }
 
+/** Natural Emerald Valley daylight: clear blue sky + warm cream horizons (no pink wash) */
 const TOP: [number, number][] = [
-  [0, 0x141a3e], [5, 0x2a2a5e], [6.5, 0x9a8ad0], [8, 0x7ab4ec], [16, 0x7ab4ec], [18.5, 0x9a7ac8], [20, 0x2e2258], [24, 0x141a3e],
+  [0, 0x12183a], [5, 0x24305a], [6.5, 0x8aa8d8], [8, 0x7ec0f0], [12, 0x6eb4ec], [16, 0x7ec0f0], [18.5, 0x8a90c0], [20, 0x242850], [24, 0x12183a],
 ];
 const HORIZON: [number, number][] = [
-  [0, 0x221e48], [5, 0x4a3a72], [6.3, 0xffb0b8], [7.5, 0xffdde8], [16.5, 0xffe2ec], [18.6, 0xffa0b0], [19.6, 0x7a4a86], [21, 0x262650], [24, 0x221e48],
+  [0, 0x1c2040], [5, 0x3a4068], [6.3, 0xffc8a0], [7.5, 0xffe8d0], [12, 0xf4f0e4], [16.5, 0xffe8d4], [18.6, 0xffb088], [19.6, 0x5a5878], [21, 0x222848], [24, 0x1c2040],
 ];
 
 export let currentSeason: "spring" | "summer" | "fall" | "winter" = "spring";
@@ -69,21 +70,21 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), skyMat);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 96, 48), skyMat);
   sky.frustumCulled = false;
   sky.renderOrder = -1;
   scene.add(sky);
 
   // Clouds: soft clustered puffs that drift
-  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92, depthWrite: false });
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.9, depthWrite: false });
   const clouds: THREE.Group[] = [];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 30; i++) {
     const c = new THREE.Group();
-    const n = 5 + Math.floor(Math.random() * 4);
+    const n = 5 + Math.floor(Math.random() * 5);
     for (let j = 0; j < n; j++) {
-      const p = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 + Math.random() * 2.2, 2), cloudMat);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(2.4 + Math.random() * 2.2, 24, 18), cloudMat);
       p.position.set(j * 2.6 - n * 1.3 + Math.random(), Math.random() * 1.4, (Math.random() - 0.5) * 3.5);
-      p.scale.y = 0.62;
+      p.scale.y = 0.58;
       c.add(p);
     }
     c.position.set((Math.random() - 0.5) * 360, 55 + Math.random() * 25, (Math.random() - 0.5) * 360);
@@ -98,31 +99,31 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     }
   });
 
-  const hemi = new THREE.HemisphereLight(0xffeaf6, 0x9ac888, 1.05);
+  // Soft cool sky + meadow ground — Horse Tales natural daylight, not pink closet wash
+  const hemi = new THREE.HemisphereLight(0xe8f2ff, 0x90c878, 1.1);
   scene.add(hemi);
-  const ambient = new THREE.AmbientLight(0xffe8f2, 0.42);
+  const ambient = new THREE.AmbientLight(0xfff6ea, 0.42);
   scene.add(ambient);
-  // soft fill from the opposite side — even Barbie-closet lighting
-  const fill = new THREE.DirectionalLight(0xffd6ea, 0.55);
+  const fill = new THREE.DirectionalLight(0xd8e8f8, 0.48);
   fill.position.set(-40, 30, 25);
   scene.add(fill);
-  const sun = new THREE.DirectionalLight(0xfff4e8, 1.95);
+  const sun = new THREE.DirectionalLight(0xfff4e4, 1.85);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = 3;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 5;
   const sc = sun.shadow.camera;
   sc.near = 1;
   sc.far = 160;
-  sc.left = -38;
-  sc.right = 38;
-  sc.top = 38;
-  sc.bottom = -38;
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.03;
+  sc.left = -40;
+  sc.right = 40;
+  sc.top = 40;
+  sc.bottom = -40;
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.035;
   scene.add(sun);
   scene.add(sun.target);
 
-  const fog = new THREE.Fog(0xffe8f0, 90, 450);
+  const fog = new THREE.Fog(0xe8eef4, 95, 480);
   scene.fog = fog;
   scene.background = null;
 
@@ -141,48 +142,47 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     sun.position.copy(focus).addScaledVector(lightDir, 80);
     sun.target.position.copy(focus);
     sun.target.updateMatrixWorld();
-    // snap shadow camera to texel grid to stop shimmering
-    sun.intensity = 0.16 + day * 1.55;
-    sun.color.set(day > 0.5 ? 0xfff2ea : 0xffc0b0).lerp(new THREE.Color(0xb8b0ff), 1 - day);
-    hemi.intensity = 0.38 + day * 0.85;
-    hemi.color.set(0xffeaf6).lerp(new THREE.Color(0x5a5a9a), 1 - day);
-    hemi.groundColor.set(0x9ac888).lerp(new THREE.Color(0x1e2034), 1 - day);
+    sun.intensity = 0.14 + day * 1.48;
+    sun.color.set(day > 0.5 ? 0xfff2e0 : 0xffb898).lerp(new THREE.Color(0x8890c0), 1 - day);
+    hemi.intensity = 0.4 + day * 0.86;
+    hemi.color.set(0xe8f2ff).lerp(new THREE.Color(0x4a5288), 1 - day);
+    hemi.groundColor.set(0x90c878).lerp(new THREE.Color(0x1a2030), 1 - day);
     ambient.intensity = 0.22 + day * 0.28;
-    fill.intensity = 0.2 + day * 0.4;
-    scene.environmentIntensity = 0.18 + day * 0.4;
+    fill.intensity = 0.18 + day * 0.36;
+    scene.environmentIntensity = 0.2 + day * 0.42;
     lerpColor(TOP, hour, skyUniforms.top.value);
     lerpColor(HORIZON, hour, skyUniforms.horizon.value);
     skyUniforms.sunDir.value.copy(dir);
     skyUniforms.night.value = 1 - day;
-    skyUniforms.sunColor.value.set(0xfff2d8).lerp(new THREE.Color(0xff9a60), 1 - THREE.MathUtils.smoothstep(elev, 0.0, 0.35));
+    skyUniforms.sunColor.value.set(0xfff4d8).lerp(new THREE.Color(0xff9860), 1 - THREE.MathUtils.smoothstep(elev, 0.0, 0.35));
     fog.color.copy(lerpColor(HORIZON, hour, tmp));
-    // seasonal wash over the sky and fog
+    // seasonal wash — greens / golds / cool blue, never pink
     const seasonTint =
       season === "summer" ? 0xfff6c8 :
       season === "fall" ? 0xffc090 :
-      season === "winter" ? 0xd8e8f8 :
-      0xffe0f0; // spring
-    const seasonMix = season === "winter" ? 0.22 : season === "fall" ? 0.18 : season === "summer" ? 0.12 : 0.1;
+      season === "winter" ? 0xd8e8f4 :
+      0xe8f4dc; // spring meadow
+    const seasonMix = season === "winter" ? 0.2 : season === "fall" ? 0.16 : season === "summer" ? 0.1 : 0.08;
     fog.color.lerp(new THREE.Color(seasonTint), seasonMix);
-    skyUniforms.horizon.value.lerp(new THREE.Color(seasonTint), seasonMix * 0.7);
+    skyUniforms.horizon.value.lerp(new THREE.Color(seasonTint), seasonMix * 0.65);
     if (season === "winter") {
       hemi.groundColor.lerp(new THREE.Color(0xc8d8e8), 0.35 * day);
-      fog.near = 70;
-      fog.far = 400;
-    } else if (season === "fall") {
-      hemi.groundColor.lerp(new THREE.Color(0xc49050), 0.25 * day);
       fog.near = 75;
       fog.far = 420;
+    } else if (season === "fall") {
+      hemi.groundColor.lerp(new THREE.Color(0xc49050), 0.22 * day);
+      fog.near = 80;
+      fog.far = 440;
     } else if (season === "summer") {
-      hemi.groundColor.lerp(new THREE.Color(0x7aba48), 0.15 * day);
-      fog.near = 90;
-      fog.far = 480;
+      hemi.groundColor.lerp(new THREE.Color(0x7aba48), 0.14 * day);
+      fog.near = 100;
+      fog.far = 500;
     } else {
-      hemi.groundColor.lerp(new THREE.Color(0x9aca70), 0.12 * day);
-      fog.near = 85;
-      fog.far = 450;
+      hemi.groundColor.lerp(new THREE.Color(0x98d070), 0.12 * day);
+      fog.near = 95;
+      fog.far = 480;
     }
-    cloudMat.color.set(0xffffff).lerp(new THREE.Color(0xffb8a0), (1 - THREE.MathUtils.smoothstep(elev, 0.05, 0.4)) * day).multiplyScalar(0.35 + day * 0.65);
+    cloudMat.color.set(0xffffff).lerp(new THREE.Color(0xffc8a0), (1 - THREE.MathUtils.smoothstep(elev, 0.05, 0.4)) * day).multiplyScalar(0.35 + day * 0.65);
     sky.position.copy(focus);
   };
   return { update, sun, hemi, daylight: () => day };
@@ -195,17 +195,18 @@ export function buildTerrain(wb: WorldBuilder) {
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position!;
   const colors = new Float32Array(pos.count * 3);
-  const gA = new THREE.Color(0x6cbf5a);
-  const gB = new THREE.Color(0x4fa04a);
-  const gDry = new THREE.Color(0xa8c06a);
-  const forest = new THREE.Color(0x3c7a3e);
-  const dirt = new THREE.Color(0xc09a6a);
-  const sand = new THREE.Color(0xf0dcae);
-  const wetSand = new THREE.Color(0xc8b088);
-  const rock = new THREE.Color(0x8a8680);
-  const snow = new THREE.Color(0xf2f4f8);
-  const woods = new THREE.Color(0x2f6634);
-  const prairie = new THREE.Color(0xc8c070);
+  // Soft pastel-friendly ground tints — blended, not high-contrast pixel noise
+  const gA = new THREE.Color(0x78c868);
+  const gB = new THREE.Color(0x5ab058);
+  const gDry = new THREE.Color(0xb0c878);
+  const forest = new THREE.Color(0x4a8a52);
+  const dirt = new THREE.Color(0xc8a878);
+  const sand = new THREE.Color(0xf4e2b8);
+  const wetSand = new THREE.Color(0xd0bc98);
+  const rock = new THREE.Color(0x96928c);
+  const snow = new THREE.Color(0xf4f6fa);
+  const woods = new THREE.Color(0x3a7642);
+  const prairie = new THREE.Color(0xd0cc80);
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -243,10 +244,19 @@ export function buildTerrain(wb: WorldBuilder) {
   geo.computeVertexNormals();
   const map = Textures.grass.clone();
   map.needsUpdate = true;
-  map.repeat.set(TERRAIN_SIZE * 0.3, TERRAIN_SIZE * 0.3);
+  map.anisotropy = 16;
+  // Slightly larger repeat so painterly blobs blend instead of tiling as noisy pixels
+  map.repeat.set(TERRAIN_SIZE * 0.18, TERRAIN_SIZE * 0.18);
   const m = new THREE.Mesh(
     geo,
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, map, color: 0xffffff }),
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.88,
+      metalness: 0,
+      map,
+      color: 0xffffff,
+      envMapIntensity: 0.35,
+    }),
   );
   m.receiveShadow = true;
   wb.group.add(m);
@@ -315,47 +325,65 @@ export function buildWater(wb: WorldBuilder) {
 
 /** Wind-swayed instanced grass blades around the play areas */
 export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
-  const blade = new THREE.PlaneGeometry(0.09, 0.5, 1, 3);
-  blade.translate(0, 0.25, 0);
+  // Soft painterly blades — denser height segs + wider tips so AA reads smooth
+  const blade = new THREE.PlaneGeometry(0.16, 0.58, 1, 7);
+  blade.translate(0, 0.29, 0);
   const posA = blade.attributes.position!;
   for (let i = 0; i < posA.count; i++) {
     const y = posA.getY(i);
-    posA.setX(i, posA.getX(i) * (1 - y * 1.6));
+    // Soft taper — keep a little width at the tip so silhouettes aren't razor-jagged
+    posA.setX(i, posA.getX(i) * (1 - y * 1.15));
   }
-  const mat = new THREE.MeshStandardMaterial({ color: 0x6ec85a, roughness: 0.85, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x6ec860,
+    roughness: 0.8,
+    side: THREE.DoubleSide,
+    transparent: true,
+    alphaTest: 0.08,
+    depthWrite: true,
+  });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.wind = windUniform;
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform float wind;")
+      .replace("#include <common>", "#include <common>\nuniform float wind;\nvarying float vBladeY;")
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
+         vBladeY = position.y;
          #ifdef USE_INSTANCING
          vec4 ip = instanceMatrix * vec4(0.0,0.0,0.0,1.0);
-         float sway = sin(wind*1.6 + ip.x*0.35 + ip.z*0.27) * 0.18 + sin(wind*3.1 + ip.x) * 0.05;
+         float sway = sin(wind*1.6 + ip.x*0.35 + ip.z*0.27) * 0.2 + sin(wind*3.1 + ip.x) * 0.055;
          transformed.x += sway * position.y * position.y * 3.0;
          transformed.z += sway * 0.5 * position.y * position.y * 3.0;
          #endif`,
       );
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vBladeY;")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+         // Soft tip fade — reduces harsh billboard edges
+         diffuseColor.a *= smoothstep(0.01, 0.16, vBladeY) * (1.0 - smoothstep(0.4, 0.58, vBladeY) * 0.62);`,
+      );
   };
-  const count = 12000;
+  const count = 28000;
   const mesh = new THREE.InstancedMesh(blade, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   let n = 0;
   for (let tries = 0; tries < count * 3 && n < count; tries++) {
-    const x = (Math.random() - 0.5) * 230;
-    const z = (Math.random() - 0.5) * 230;
+    const x = (Math.random() - 0.5) * 240;
+    const z = (Math.random() - 0.5) * 240;
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.15) continue;
     dummy.position.set(x, h - 0.02, z);
-    dummy.rotation.set(0, Math.random() * Math.PI, (Math.random() - 0.5) * 0.3);
-    const s = 0.6 + Math.random() * 0.9;
-    dummy.scale.set(s, s * (0.8 + Math.random() * 0.6), s);
+    dummy.rotation.set(0, Math.random() * Math.PI, (Math.random() - 0.5) * 0.2);
+    const s = 0.5 + Math.random() * 0.9;
+    dummy.scale.set(s, s * (0.85 + Math.random() * 0.55), s);
     dummy.updateMatrix();
     mesh.setMatrixAt(n, dummy.matrix);
-    color.setHSL(0.27 + Math.random() * 0.06, 0.55, 0.36 + Math.random() * 0.16);
+    color.setHSL(0.28 + Math.random() * 0.05, 0.5 + Math.random() * 0.12, 0.38 + Math.random() * 0.14);
     mesh.setColorAt(n, color);
     n++;
   }
@@ -363,20 +391,44 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   mesh.receiveShadow = true;
   wb.group.add(mesh);
 
-  // Wildflowers
-  const fGeo = new THREE.IcosahedronGeometry(0.07, 0);
-  const fMat = new THREE.MeshStandardMaterial({ roughness: 0.6 });
-  const fl = new THREE.InstancedMesh(fGeo, fMat, 900);
-  const fc = [0xffe066, 0xff8ab8, 0xffffff, 0xc09aff, 0xff7060];
+  // Crossed second layer for denser coverage without hard silhouettes
+  const cross = new THREE.InstancedMesh(blade, mat, Math.floor(count * 0.55));
+  let cn = 0;
+  const crossCap = cross.count;
+  for (let tries = 0; tries < crossCap * 3 && cn < crossCap; tries++) {
+    const x = (Math.random() - 0.5) * 220;
+    const z = (Math.random() - 0.5) * 220;
+    if (avoid(x, z)) continue;
+    const h = heightAt(x, z);
+    if (h < WATER_LEVEL + 0.15) continue;
+    dummy.position.set(x, h - 0.01, z);
+    dummy.rotation.set(0, Math.random() * Math.PI + Math.PI / 2, (Math.random() - 0.5) * 0.18);
+    const s = 0.48 + Math.random() * 0.72;
+    dummy.scale.set(s * 0.92, s * (0.78 + Math.random() * 0.48), s * 0.92);
+    dummy.updateMatrix();
+    cross.setMatrixAt(cn, dummy.matrix);
+    color.setHSL(0.29 + Math.random() * 0.04, 0.46, 0.36 + Math.random() * 0.13);
+    cross.setColorAt(cn, color);
+    cn++;
+  }
+  cross.count = cn;
+  cross.receiveShadow = true;
+  wb.group.add(cross);
+
+  // Wildflowers — smoother spheres, natural meadow accents (not pink-dominant)
+  const fGeo = new THREE.SphereGeometry(0.07, 14, 12);
+  const fMat = new THREE.MeshStandardMaterial({ roughness: 0.55 });
+  const fl = new THREE.InstancedMesh(fGeo, fMat, 1400);
+  const fc = [0xffe066, 0xffffff, 0xff9a70, 0xc8e878, 0xff8ab8, 0x9ad0ff];
   let f = 0;
-  for (let tries = 0; tries < 3000 && f < 900; tries++) {
-    const x = (Math.random() - 0.5) * 230;
-    const z = (Math.random() - 0.5) * 230;
+  for (let tries = 0; tries < 4500 && f < 1400; tries++) {
+    const x = (Math.random() - 0.5) * 240;
+    const z = (Math.random() - 0.5) * 240;
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.2) continue;
     dummy.position.set(x, h + 0.28 + Math.random() * 0.12, z);
-    dummy.scale.setScalar(0.8 + Math.random() * 0.8);
+    dummy.scale.setScalar(0.75 + Math.random() * 0.85);
     dummy.updateMatrix();
     fl.setMatrixAt(f, dummy.matrix);
     fl.setColorAt(f, color.set(fc[f % fc.length]!));
@@ -399,14 +451,16 @@ function byTile<T extends { x: number; z: number }>(spots: T[]): T[][] {
   return [...tiles.values()];
 }
 
-function lumpyCrown(detail: number) {
-  const g = new THREE.IcosahedronGeometry(1.5, detail);
+/** Soft rounded crown — high-segment sphere with gentle organic lumps (no blocky cubes) */
+function lumpyCrown(widthSegs: number, heightSegs: number) {
+  const g = new THREE.SphereGeometry(1.5, widthSegs, heightSegs);
   const p = g.attributes.position!;
   for (let i = 0; i < p.count; i++) {
     const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i));
-    const k = 1 + Math.sin(v.x * 3.1) * 0.08 + Math.cos(v.y * 2.7 + v.z) * 0.08;
+    const k = 1 + Math.sin(v.x * 2.8) * 0.07 + Math.cos(v.y * 2.4 + v.z) * 0.07 + Math.sin(v.z * 3.1) * 0.04;
     v.multiplyScalar(k);
-    p.setXYZ(i, v.x, v.y, v.z);
+    // Slight vertical squash for a soft canopy silhouette
+    p.setXYZ(i, v.x, v.y * 0.92, v.z);
   }
   g.computeVertexNormals();
   return g;
@@ -417,14 +471,14 @@ export function buildTrees(
   wb: WorldBuilder,
   spots: { x: number; z: number; pine: boolean; s: number }[],
 ) {
-  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.26, 2.2, 7);
+  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.26, 2.2, 16);
   trunkGeo.translate(0, 1.1, 0);
-  const crownNear = lumpyCrown(2);
-  const crownFar = lumpyCrown(1);
-  const pineNear = new THREE.ConeGeometry(1.4, 2.0, 9);
-  const pineFar = new THREE.ConeGeometry(1.4, 2.0, 6);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a32, roughness: 0.95, map: Textures.wood });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+  const crownNear = lumpyCrown(32, 20);
+  const crownFar = lumpyCrown(20, 14);
+  const pineNear = new THREE.ConeGeometry(1.4, 2.0, 24, 1);
+  const pineFar = new THREE.ConeGeometry(1.4, 2.0, 16, 1);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a32, roughness: 0.92, map: Textures.wood });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, envMapIntensity: 0.35 });
   leafMat.onBeforeCompile = (sh) => {
     sh.uniforms.wind = windUniform;
     sh.vertexShader = sh.vertexShader
@@ -496,14 +550,15 @@ export function buildTrees(
 
 /** Rocks scattered as accents */
 export function buildRocks(wb: WorldBuilder, spots: { x: number; z: number; s: number }[]) {
-  const geo = new THREE.DodecahedronGeometry(1, 1);
+  // Higher subdivision for smoother silhouettes under soft shadows / AA
+  const geo = new THREE.DodecahedronGeometry(1, 3);
   const p = geo.attributes.position!;
   for (let i = 0; i < p.count; i++) {
-    const k = 0.85 + Math.sin(p.getX(i) * 5 + p.getZ(i) * 3) * 0.12;
-    p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.7, p.getZ(i) * k);
+    const k = 0.88 + Math.sin(p.getX(i) * 4.2 + p.getZ(i) * 2.6) * 0.1;
+    p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.72, p.getZ(i) * k);
   }
   geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: 0.95, map: Textures.stone });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: 0.9, map: Textures.stone });
   const d = new THREE.Object3D();
   for (const tile of byTile(spots)) {
     const mesh = new THREE.InstancedMesh(geo, mat, tile.length);

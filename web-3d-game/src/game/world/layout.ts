@@ -43,11 +43,12 @@ export const L = {
   town: { x: -118, z: 24, r: 46 },
   townHomes: { x: -150, z: -44 },
   showGrounds: {
-    jump: { x: 24, z: 82 },
-    dressage: { x: -24, z: 82 },
-    barrel: { x: 66, z: 80 },
+    // Farther south of the ranch so the ride out feels like a trip
+    jump: { x: 24, z: 172 },
+    dressage: { x: -24, z: 172 },
+    barrel: { x: 66, z: 170 },
   },
-  racetrack: { x: 40, z: 122, rx: 30, rz: 13 },
+  racetrack: { x: 40, z: 212, rx: 30, rz: 13 },
   beach: { x: -70, z: 118 },
   oceanZ: 128,
   forest: { x: 95, z: -20, r: 30 },
@@ -106,9 +107,10 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "circle", x: L.farmStand.x, z: L.farmStand.z, r: 6, fall: 4 },
   { kind: "rect", x0: L.townHomes.x - 36, x1: L.townHomes.x + 36, z0: L.townHomes.z - 16, z1: L.townHomes.z + 17, fall: 10 },
   { kind: "segment", ax: L.town.x - 9, az: L.town.z - 26, bx: L.townHomes.x + 32, bz: L.townHomes.z, w: 6, fall: 6 },
-  { kind: "segment", ax: 2, az: 50, bx: 10, bz: 70, w: 6, fall: 6 }, // road south to show grounds
-  { kind: "rect", x0: -54, x1: 90, z0: 62, z1: 102, fall: 8 }, // show grounds
-  { kind: "rect", x0: 4, x1: 76, z0: 104, z1: 140, fall: 6 }, // racetrack
+  { kind: "segment", ax: 2, az: 50, bx: 8, bz: 100, w: 6, fall: 6 }, // road south toward shows
+  { kind: "segment", ax: 8, az: 100, bx: 8, bz: 155, w: 6, fall: 6 },
+  { kind: "rect", x0: -54, x1: 90, z0: 150, z1: 195, fall: 8 }, // show grounds
+  { kind: "rect", x0: 4, x1: 76, z0: 194, z1: 235, fall: 6 }, // racetrack
   { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 14, fall: 6 },
@@ -142,8 +144,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "show_grounds",
     name: "Show Grounds",
-    rect: { x0: -52, x1: 88, z0: 60, z1: 101 },
-    gate: { ax: -6, az: 56, bx: 12, bz: 56 },
+    rect: { x0: -52, x1: 88, z0: 148, z1: 196 },
+    gate: { ax: -6, az: 146, bx: 12, bz: 146 },
     requirement: "Reach level 2",
     level: 2,
   },
@@ -166,8 +168,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
-    rect: { x0: 2, x1: 80, z0: 102, z1: 145 },
-    gate: { ax: 30, az: 101, bx: 50, bz: 101 },
+    rect: { x0: 2, x1: 80, z0: 196, z1: 240 },
+    gate: { ax: 30, az: 195, bx: 50, bz: 195 },
     requirement: "Reach level 5",
     level: 5,
   },
@@ -249,7 +251,7 @@ export const FAST_TRAVEL: FastTravelSpot[] = [
   { id: "house", name: "Farmhouse", x: L.house.x + 8, z: L.house.z + 6, starter: true },
   { id: "barn", name: "Barn yard", x: 2, z: 12, starter: true },
   { id: "town", name: "Willow Creek Town", x: L.town.x, z: L.town.z + 10 },
-  { id: "show_grounds", name: "Show Grounds", x: 8, z: 70, region: "show_grounds" },
+  { id: "show_grounds", name: "Show Grounds", x: 8, z: L.showGrounds.jump.z - 18, region: "show_grounds" },
   { id: "beach", name: "Silver Beach", x: L.beach.x, z: L.beach.z - 6, region: "beach" },
   { id: "racetrack", name: "Bob’s Racetrack", x: L.racetrack.x, z: L.racetrack.z - L.racetrack.rz - 4, region: "racetrack" },
   { id: "north_farms", name: "North Farms", x: L.farms.heather.x, z: L.farms.heather.z + 4, region: "north_farms" },

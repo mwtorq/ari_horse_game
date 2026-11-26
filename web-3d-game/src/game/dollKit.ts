@@ -40,7 +40,11 @@ function lerpRing(a: Ring, b: Ring, t: number, c: THREE.Vector3): Ring {
 /** Smooth rings with a Catmull-Rom path through the ring centers */
 export function smoothRings(rings: Ring[], subdiv: number): Ring[] {
   if (subdiv <= 1 || rings.length < 3) return rings;
-  const curve = new THREE.CatmullRomCurve3(rings.map((r) => r.c), false, "centripetal");
+  const curve = new THREE.CatmullRomCurve3(
+    rings.map((r) => r.c),
+    false,
+    "centripetal",
+  );
   const out: Ring[] = [];
   const segs = rings.length - 1;
   for (let i = 0; i < segs; i++) {
@@ -60,8 +64,8 @@ export function smoothRings(rings: Ring[], subdiv: number): Ring[] {
  * no seam duplicates so normals stay perfectly smooth (doll-like).
  */
 export function loft(input: Ring[], opts: LoftOpts = {}): THREE.BufferGeometry {
-  const rings = smoothRings(input, opts.subdiv ?? 3);
-  const R = opts.radial ?? 18;
+  const rings = smoothRings(input, opts.subdiv ?? 5);
+  const R = opts.radial ?? 28;
   const sideRef = (opts.side ?? new THREE.Vector3(0, 0, 1)).clone().normalize();
   const pos: number[] = [];
   const col: number[] = [];
@@ -136,24 +140,27 @@ export function loft(input: Ring[], opts: LoftOpts = {}): THREE.BufferGeometry {
  * Tapered limb hanging down −Y from the origin (joint at top).
  * radii: [t 0..1 along length, radius]. Ends close smoothly.
  */
-export function limb(len: number, radii: [number, number][], opts: { radial?: number; flatten?: number; forward?: number } = {}) {
+export function limb(
+  len: number,
+  radii: [number, number][],
+  opts: { radial?: number; flatten?: number; forward?: number } = {},
+) {
   const pts: THREE.Vector2[] = [];
   const first = radii[0]!;
   const last = radii[radii.length - 1]!;
-  // rounded top cap
-  for (let k = 0; k <= 4; k++) {
-    const a = (k / 4) * (Math.PI / 2);
-    pts.push(new THREE.Vector2(first[1] * Math.sin(a), first[1] * Math.cos(a) * 0.9));
+  // rounded top cap — more segments for doll-smooth silhouettes
+  for (let k = 0; k <= 6; k++) {
+    const a = (k / 6) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(first[1] * Math.sin(a), first[1] * Math.cos(a) * 0.92));
   }
   for (const [t, r] of radii) pts.push(new THREE.Vector2(r, -t * len));
-  for (let k = 1; k <= 4; k++) {
-    const a = (k / 4) * (Math.PI / 2);
-    pts.push(new THREE.Vector2(last[1] * Math.cos(a), -len - last[1] * Math.sin(a) * 0.9));
+  for (let k = 1; k <= 6; k++) {
+    const a = (k / 6) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(last[1] * Math.cos(a), -len - last[1] * Math.sin(a) * 0.92));
   }
-  const g = new THREE.LatheGeometry(pts, opts.radial ?? 14);
+  const g = new THREE.LatheGeometry(pts, opts.radial ?? 22);
   if (opts.flatten) g.scale(1, 1, opts.flatten);
   if (opts.forward) {
-    // bow the limb forward (+X) along its length, e.g. calf/forearm curve
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
       const y = -p.getY(i) / len;
@@ -162,6 +169,43 @@ export function limb(len: number, radii: [number, number][], opts: { radial?: nu
     g.computeVertexNormals();
   }
   return g;
+}
+
+/**
+ * Soft flowing hair/mane lock: flattened tapered lathe tube (Barbie ribbon strand).
+ * Hangs along −Y; rotate after parenting.
+ */
+export function strand(
+  len: number,
+  thick: number,
+  opts: { radial?: number; flatten?: number; wave?: number; taper?: number } = {},
+) {
+  const taper = opts.taper ?? 0.1;
+  const wave = opts.wave ?? 0;
+  const pts: THREE.Vector2[] = [];
+  // denser profile for Barbie ribbon-lock silhouette
+  for (let k = 0; k <= 14; k++) {
+    const t = k / 14;
+    const r = thick * (1 - t * (1 - taper)) * (0.82 + 0.18 * Math.sin(t * Math.PI));
+    pts.push(new THREE.Vector2(Math.max(0.002, r), -t * len));
+  }
+  const g = new THREE.LatheGeometry(pts, opts.radial ?? 26);
+  if (opts.flatten ?? 0.36) g.scale(1, 1, opts.flatten ?? 0.36);
+  if (wave) {
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const y = -p.getY(i) / len;
+      p.setX(i, p.getX(i) + Math.sin(y * Math.PI * 2.4) * wave * y);
+      p.setZ(i, p.getZ(i) + Math.sin(y * Math.PI * 1.7 + 0.5) * wave * 0.6 * y);
+    }
+    g.computeVertexNormals();
+  }
+  return g;
+}
+
+/** Soft capsule along −Y (rounded limb segment without hard cylinder ends) */
+export function softCapsule(len: number, rTop: number, rBot: number, radial = 22) {
+  return limb(len, [[0, rTop], [0.5, (rTop + rBot) * 0.5], [1, rBot]], { radial });
 }
 
 /** Group pivot helper: joint at given local position */
@@ -185,35 +229,66 @@ export function v(x: number, y: number, z: number) {
   return new THREE.Vector3(x, y, z);
 }
 
-/** Soft "doll vinyl" material: smooth satin sheen, never chunky-plastic */
-export function vinyl(color: number, opts: { rough?: number; sheen?: number; vertexColors?: boolean; map?: THREE.Texture } = {}) {
-  return new THREE.MeshPhysicalMaterial({
+/** Soft satin skin/cloth — mild sheen, no plastic clearcoat glare */
+export function vinyl(
+  color: number,
+  opts: { rough?: number; sheen?: number; vertexColors?: boolean; map?: THREE.Texture } = {},
+) {
+  return new THREE.MeshStandardMaterial({
     color,
-    roughness: opts.rough ?? 0.42,
+    roughness: opts.rough ?? 0.52,
     metalness: 0,
-    sheen: opts.sheen ?? 0.45,
-    sheenRoughness: 0.5,
-    sheenColor: new THREE.Color(0xffffff),
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.45,
     vertexColors: opts.vertexColors ?? false,
     map: opts.map ?? null,
   });
 }
 
-/** Satin coat for horses: soft Barbie-toy gloss with muscle highlights */
+/** Fine grain roughness map so coats catch soft specular without plastic glare */
+function coatRoughnessMap() {
+  return canvasTex(
+    128,
+    128,
+    (g) => {
+      const img = g.createImageData(128, 128);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const n = 148 + ((Math.sin(i * 0.37) * 12 + Math.cos(i * 0.11) * 8) | 0);
+        const v = Math.max(110, Math.min(200, n));
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+    },
+    true,
+  );
+}
+
+let _coatRough: THREE.Texture | null = null;
+
+/** Satin horse coat: MeshStandardMaterial, soft specular, subtle roughness grain */
 export function coatMaterial(color: number, map?: THREE.Texture) {
-  return new THREE.MeshPhysicalMaterial({
+  if (!_coatRough) {
+    _coatRough = coatRoughnessMap();
+    _coatRough.repeat.set(4, 4);
+  }
+  return new THREE.MeshStandardMaterial({
     color,
-    roughness: 0.34,
+    roughness: 0.48,
     metalness: 0,
-    sheen: 0.75,
-    sheenRoughness: 0.38,
-    sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.55),
-    clearcoat: 0.38,
-    clearcoatRoughness: 0.28,
+    roughnessMap: _coatRough,
     vertexColors: true,
     map: map ?? null,
+  });
+}
+
+/** Soft hair volume material (mane / doll hair) */
+export function hairMaterial(color: number) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.58,
+    metalness: 0,
+    side: THREE.DoubleSide,
   });
 }
 
@@ -224,7 +299,7 @@ export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext
   draw(c.getContext("2d")!);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }

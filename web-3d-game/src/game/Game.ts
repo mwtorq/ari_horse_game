@@ -533,7 +533,9 @@ export class Game {
 
   private perfT = 0;
   private perfN = 0;
-  private pixelRatio = Math.min(devicePixelRatio, 1.25);
+  /** Prefer ≥1.75–2× on capable GPUs for smooth edges; adaptive path can still drop on weak devices */
+  private static readonly PIXEL_CAP = 2;
+  private pixelRatio = Math.min(devicePixelRatio, Game.PIXEL_CAP);
 
   /** Drop render resolution on slow GPUs (Chromebooks), raise it again when there's headroom */
   private adaptResolution(dt: number) {
@@ -543,9 +545,10 @@ export class Game {
     const avg = this.perfT / this.perfN;
     this.perfT = 0;
     this.perfN = 0;
+    const hi = Math.min(devicePixelRatio, Game.PIXEL_CAP);
     let next = this.pixelRatio;
     if (avg > 1 / 30) next = Math.max(0.6, this.pixelRatio - 0.2);
-    else if (avg < 1 / 55) next = Math.min(Math.min(devicePixelRatio, 1.25), this.pixelRatio + 0.1);
+    else if (avg < 1 / 55) next = Math.min(hi, this.pixelRatio + 0.15);
     if (Math.abs(next - this.pixelRatio) > 0.01) {
       this.pixelRatio = next;
       this.renderer.setPixelRatio(next);
@@ -624,9 +627,8 @@ export class Game {
     const dir = new THREE.Vector3().addScaledVector(look, s.moveY).addScaledVector(right, s.moveX);
     const mag = Math.min(1, dir.length());
     const depth = waterDepth(this.pos.x, this.pos.z);
-    this.swimming = depth > 1.05;
     if (!this.p.person) this.p.person = { stamina: 100, emotion: 80, temperature: 55, strength: 20 };
-    const wantSprint = (s.sprint || this.runOn) && !this.swimming;
+    const wantSprint = (s.sprint || this.runOn) && depth <= 0.9;
     // can only run while you have stamina; walk and jump still work when empty
     const canSprint = wantSprint && this.p.person.stamina > 3;
     if (wantSprint && mag > 0.05 && canSprint && !buffActive(this.p, "player_sprint")) {
@@ -640,13 +642,6 @@ export class Game {
     }
     this.p.stamina = this.p.person.stamina;
     const sprint = canSprint;
-    let max = this.swimming ? 1.9 : sprint ? 7.4 : 3.3;
-    if (buffActive(this.p, "player_speed")) max *= 1.3;
-    if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
-    if (this.p.person.temperature < 28 || this.p.person.temperature > 85) max *= 0.85;
-    max *= 0.92 + this.p.person.strength / 500;
-    const target = mag * max;
-    this.moveSpeed += (target - this.moveSpeed) * Math.min(1, dt * 8);
     if (mag > 0.05) {
       dir.normalize();
       const want = Math.atan2(-dir.z, dir.x);
@@ -654,9 +649,24 @@ export class Game {
     }
     const f = facing(this.yaw);
     const moveDir = mag > 0.05 ? dir : f;
+    // Sample ahead — surge and leave swim mode early when heading to shore
+    const ax = this.pos.x + moveDir.x * 1.6;
+    const az = this.pos.z + moveDir.z * 1.6;
+    const depthAhead = waterDepth(ax, az);
+    const towardShore = depthAhead < depth - 0.12 || depthAhead < 0.85;
+    this.swimming = depth > 1.05 && !(towardShore && depthAhead < 0.95);
+    let max = this.swimming ? 2.4 : sprint ? 7.4 : 3.3;
+    if (depth > 0.35 && towardShore) max = Math.max(max, 4.6);
+    if (buffActive(this.p, "player_speed")) max *= 1.3;
+    if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
+    if (this.p.person.temperature < 28 || this.p.person.temperature > 85) max *= 0.85;
+    max *= 0.92 + this.p.person.strength / 500;
+    const target = mag * max;
+    this.moveSpeed += (target - this.moveSpeed) * Math.min(1, dt * 8);
     const out = new THREE.Vector3();
     this.physics.move(this.playerMover, moveDir.x * this.moveSpeed * dt, moveDir.z * this.moveSpeed * dt, dt, out);
     if (this.swimming) out.y = Math.max(out.y, heightAt(out.x, out.z) + depth - 1.25);
+    else if (depth > 0.2 && towardShore) out.y = Math.max(out.y, heightAt(out.x, out.z));
     this.pos.copy(out);
     this.avatar.root.position.copy(this.pos);
     this.avatar.root.rotation.y = this.yaw;
@@ -1688,7 +1698,18 @@ export class Game {
   }
 
   private footJump() {
-    if (this.swimming || !this.playerMover.grounded) return;
+    if (this.swimming) {
+      // Leap toward shore — Space works in water so banks are easy to clear
+      const f = facing(this.yaw);
+      this.playerMover.vy = 7.2;
+      this.playerMover.grounded = false;
+      const out = new THREE.Vector3();
+      this.physics.move(this.playerMover, f.x * 1.1, f.z * 1.1, 1 / 60, out);
+      this.pos.copy(out);
+      this.avatar.root.position.copy(this.pos);
+      return;
+    }
+    if (!this.playerMover.grounded) return;
     const boost = this.p.person ? this.p.person.strength / 80 : 0;
     this.playerMover.vy = 6.6 + boost;
     this.playerMover.grounded = false;
