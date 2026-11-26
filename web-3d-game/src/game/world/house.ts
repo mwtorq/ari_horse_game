@@ -30,28 +30,34 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   const T = HOUSE.thick;
 
   const siding = new THREE.MeshStandardMaterial({
-    color: 0xf5e0dc,
-    roughness: 0.78,
+    // Warm ranch cream — not blush pink
+    color: 0xf2ebe0,
+    roughness: 0.72,
     map: cloneTex(Textures.siding, 3, 1.5),
+    envMapIntensity: 0.35,
   });
-  const sidingInside = new THREE.MeshStandardMaterial({ color: 0xfbf3e8, roughness: 0.9 });
-  const trim = wb.mat(0xffffff, 0.5);
-  const shutter = wb.mat(0x6aa9ad, 0.6);
+  const sidingInside = new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.88, envMapIntensity: 0.25 });
+  const trim = wb.mat(0xfffaf4, 0.48);
+  const shutter = wb.mat(0x5a8f94, 0.55);
   const stone = new THREE.MeshStandardMaterial({
-    color: 0xb8b0a6,
-    roughness: 0.95,
+    color: 0xb4aea4,
+    roughness: 0.92,
     map: cloneTex(Textures.stone, 4, 0.6),
+    envMapIntensity: 0.3,
   });
   const floorMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.65,
+    roughness: 0.6,
     map: cloneTex(Textures.planks, 3, 3),
+    envMapIntensity: 0.4,
   });
   const roofMat = new THREE.MeshStandardMaterial({
-    color: 0x8a6670,
-    roughness: 0.82,
+    // Soft slate sage roof (ranch, not mauve)
+    color: 0x6a7a72,
+    roughness: 0.8,
     map: cloneTex(Textures.shingles, 4, 3),
     side: THREE.DoubleSide,
+    envMapIntensity: 0.28,
   });
   const wood = wb.mat(0x9a6e48, 0.75);
   const darkWood = wb.mat(0x6a4a32, 0.75);

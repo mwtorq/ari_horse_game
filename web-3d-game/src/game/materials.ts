@@ -3,7 +3,7 @@ import * as THREE from "three";
 /** Soft painterly textures via canvas — no external assets */
 function canvasTex(
   draw: (ctx: CanvasRenderingContext2D, size: number) => void,
-  size = 256,
+  size = 512,
 ): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = c.height = size;
@@ -18,6 +18,8 @@ function canvasTex(
   tex.generateMipmaps = true;
   return tex;
 }
+
+const rr = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** Soft elliptical wash — preferred over hard pixel speckles */
 function softBlob(
@@ -37,108 +39,182 @@ function softBlob(
   ctx.fill();
 }
 
+/** softBlob that wraps across canvas edges so the texture tiles without visible seams */
+function tileBlob(
+  ctx: CanvasRenderingContext2D,
+  s: number,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  color: string,
+) {
+  const r = Math.max(rx, ry);
+  const xs = [0];
+  const ys = [0];
+  if (x < r) xs.push(s);
+  if (x > s - r) xs.push(-s);
+  if (y < r) ys.push(s);
+  if (y > s - r) ys.push(-s);
+  for (const ox of xs) for (const oy of ys) softBlob(ctx, x + ox, y + oy, rx, ry, color);
+}
+
+/** Thin curved stroke drawn with wraparound copies (grain, blades, veins) */
+function tileStroke(
+  ctx: CanvasRenderingContext2D,
+  s: number,
+  x0: number,
+  y0: number,
+  cx: number,
+  cy: number,
+  x1: number,
+  y1: number,
+  color: string,
+  width: number,
+) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  for (const ox of [-s, 0, s]) {
+    for (const oy of [-s, 0, s]) {
+      const minX = Math.min(x0, x1, cx) + ox;
+      const maxX = Math.max(x0, x1, cx) + ox;
+      const minY = Math.min(y0, y1, cy) + oy;
+      const maxY = Math.max(y0, y1, cy) + oy;
+      if (maxX < 0 || minX > s || maxY < 0 || minY > s) continue;
+      ctx.beginPath();
+      ctx.moveTo(x0 + ox, y0 + oy);
+      ctx.quadraticCurveTo(cx + ox, cy + oy, x1 + ox, y1 + oy);
+      ctx.stroke();
+    }
+  }
+}
+
+const rgba = (r: number, g: number, b: number, a: number) => `rgba(${r | 0},${g | 0},${b | 0},${a})`;
+
 export const Textures = {
   grass: canvasTex((ctx, s) => {
-    // Broad painterly meadow wash — blended greens, no noisy pixel blades
-    const base = ctx.createLinearGradient(0, 0, s, s);
-    base.addColorStop(0, "#5cb86a");
-    base.addColorStop(0.35, "#6ec87a");
-    base.addColorStop(0.65, "#52a85c");
-    base.addColorStop(1, "#4a9852");
-    ctx.fillStyle = base;
+    const k = s / 256;
+    ctx.fillStyle = "#5eb76a";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 48; i++) {
-      softBlob(
-        ctx,
-        Math.random() * s,
-        Math.random() * s,
-        18 + Math.random() * 36,
-        14 + Math.random() * 28,
-        `rgba(${70 + Math.random() * 50},${150 + Math.random() * 60},${70 + Math.random() * 40},${0.12 + Math.random() * 0.18})`,
-      );
-    }
-    for (let i = 0; i < 28; i++) {
-      softBlob(
-        ctx,
-        Math.random() * s,
-        Math.random() * s,
-        10 + Math.random() * 20,
-        8 + Math.random() * 16,
-        `rgba(${40 + Math.random() * 40},${110 + Math.random() * 50},${40 + Math.random() * 30},${0.1 + Math.random() * 0.12})`,
-      );
+    // broad value drifts, then mid washes, then fine soft variation
+    for (let i = 0; i < 26; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(40, 90) * k, rr(34, 76) * k, rgba(rr(52, 96), rr(150, 214), rr(66, 104), rr(0.12, 0.22)));
+    for (let i = 0; i < 22; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(34, 80) * k, rr(28, 64) * k, rgba(rr(30, 56), rr(98, 142), rr(40, 70), rr(0.1, 0.2)));
+    for (let i = 0; i < 90; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(10, 30) * k, rr(8, 24) * k, rgba(rr(110, 170), rr(190, 230), rr(80, 120), rr(0.07, 0.14)));
+    for (let i = 0; i < 60; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(12, 34) * k, rr(10, 26) * k, rgba(rr(188, 214), rr(196, 214), rr(96, 130), rr(0.05, 0.1)));
+    // faint blade strokes, low alpha so they read as meadow grain, not noise
+    for (let i = 0; i < 700; i++) {
+      const x = rr(0, s);
+      const y = rr(0, s);
+      const len = rr(7, 16) * k;
+      const lean = rr(-3, 3) * k;
+      const dark = Math.random() < 0.5;
+      tileStroke(ctx, s, x, y, x + lean * 0.5, y - len * 0.55, x + lean, y - len,
+        dark ? rgba(36, 104, 50, rr(0.06, 0.13)) : rgba(150, 214, 104, rr(0.06, 0.12)), rr(0.9, 1.6) * k);
     }
   }),
   dirt: canvasTex((ctx, s) => {
-    const base = ctx.createLinearGradient(0, 0, s, s * 0.7);
-    base.addColorStop(0, "#c4a070");
-    base.addColorStop(0.5, "#b89268");
-    base.addColorStop(1, "#a8805a");
-    ctx.fillStyle = base;
+    const k = s / 256;
+    ctx.fillStyle = "#b99569";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 36; i++) {
-      softBlob(
-        ctx,
-        Math.random() * s,
-        Math.random() * s,
-        12 + Math.random() * 28,
-        10 + Math.random() * 22,
-        `rgba(${130 + Math.random() * 50},${90 + Math.random() * 40},${50 + Math.random() * 30},${0.12 + Math.random() * 0.16})`,
-      );
-    }
-    for (let i = 0; i < 18; i++) {
-      softBlob(
-        ctx,
-        Math.random() * s,
-        Math.random() * s,
-        8 + Math.random() * 14,
-        6 + Math.random() * 12,
-        `rgba(${90 + Math.random() * 40},${60 + Math.random() * 30},${35},${0.1})`,
-      );
+    for (let i = 0; i < 40; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(26, 70) * k, rr(20, 54) * k, rgba(rr(150, 206), rr(112, 156), rr(66, 104), rr(0.12, 0.22)));
+    for (let i = 0; i < 40; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(20, 56) * k, rr(16, 44) * k, rgba(rr(88, 130), rr(60, 92), rr(34, 58), rr(0.1, 0.18)));
+    for (let i = 0; i < 70; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(5, 12) * k, rr(4, 10) * k, rgba(rr(210, 236), rr(186, 214), rr(150, 180), rr(0.1, 0.2)));
+    for (let i = 0; i < 40; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(4, 9) * k, rr(3, 7) * k, rgba(70, 50, 34, rr(0.12, 0.22)));
+    for (let i = 0; i < 90; i++) {
+      const x = rr(0, s);
+      const y = rr(0, s);
+      const a = rr(0, Math.PI * 2);
+      const l = rr(6, 18) * k;
+      tileStroke(ctx, s, x, y, x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l,
+        rgba(80, 56, 36, rr(0.06, 0.12)), rr(0.8, 1.4) * k);
     }
   }),
   sand: canvasTex((ctx, s) => {
-    const base = ctx.createLinearGradient(0, 0, s * 0.8, s);
-    base.addColorStop(0, "#e8d8b0");
-    base.addColorStop(0.45, "#decc9e");
-    base.addColorStop(1, "#d2bc8a");
-    ctx.fillStyle = base;
+    const k = s / 256;
+    ctx.fillStyle = "#e0cfa2";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 30; i++) {
-      softBlob(
-        ctx,
-        Math.random() * s,
-        Math.random() * s,
-        16 + Math.random() * 32,
-        12 + Math.random() * 24,
-        `rgba(${220 + Math.random() * 25},${200 + Math.random() * 30},${150 + Math.random() * 30},${0.1 + Math.random() * 0.14})`,
-      );
+    for (let i = 0; i < 34; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(30, 76) * k, rr(24, 58) * k, rgba(rr(232, 252), rr(214, 236), rr(160, 196), rr(0.12, 0.22)));
+    for (let i = 0; i < 28; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(24, 60) * k, rr(18, 46) * k, rgba(rr(176, 204), rr(148, 176), rr(100, 130), rr(0.08, 0.16)));
+    // soft wind ripples
+    for (let i = 0; i < 26; i++) {
+      const y = rr(0, s);
+      const x = rr(0, s);
+      const l = rr(50, 120) * k;
+      tileStroke(ctx, s, x, y, x + l * 0.5, y + rr(-6, 6) * k, x + l, y + rr(-3, 3) * k,
+        Math.random() < 0.5 ? rgba(255, 246, 214, rr(0.1, 0.18)) : rgba(160, 130, 86, rr(0.06, 0.11)), rr(1.4, 2.6) * k);
     }
-    for (let i = 0; i < 16; i++) {
-      softBlob(
-        ctx,
-        Math.random() * s,
-        Math.random() * s,
-        8 + Math.random() * 16,
-        6 + Math.random() * 12,
-        `rgba(${180},${150},${100},${0.08 + Math.random() * 0.1})`,
-      );
-    }
+    for (let i = 0; i < 80; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(2.5, 6) * k, rr(2, 5) * k, rgba(rr(150, 190), rr(120, 150), rr(86, 110), rr(0.1, 0.18)));
   }),
   wood: canvasTex((ctx, s) => {
-    const base = ctx.createLinearGradient(0, 0, s, 0);
-    base.addColorStop(0, "#8f6e48");
-    base.addColorStop(0.5, "#7a5a3a");
-    base.addColorStop(1, "#8a6842");
-    ctx.fillStyle = base;
+    const k = s / 256;
+    ctx.fillStyle = "#7f6040";
     ctx.fillRect(0, 0, s, s);
-    for (let x = 0; x < s; x += 22) {
-      softBlob(ctx, x + 8, s * 0.35, 10, s * 0.45, `rgba(60,40,20,${0.08 + Math.random() * 0.1})`);
-      ctx.strokeStyle = `rgba(60,40,20,${0.12 + Math.random() * 0.12})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.bezierCurveTo(x + 4, s * 0.33, x - 3, s * 0.66, x + (Math.random() - 0.5) * 6, s);
-      ctx.stroke();
+    for (let i = 0; i < 18; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(14, 30) * k, rr(60, 140) * k, rgba(rr(92, 150), rr(68, 108), rr(40, 70), rr(0.12, 0.22)));
+    for (let i = 0; i < 16; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(10, 24) * k, rr(60, 120) * k, rgba(rr(40, 64), rr(26, 42), rr(14, 26), rr(0.1, 0.18)));
+    // long vertical grain lines
+    for (let i = 0; i < 150; i++) {
+      const x = rr(0, s);
+      const w = rr(-4, 4) * k;
+      tileStroke(ctx, s, x, 0, x + w, s * 0.5, x, s,
+        Math.random() < 0.65 ? rgba(52, 34, 18, rr(0.08, 0.2)) : rgba(190, 150, 104, rr(0.06, 0.12)), rr(0.7, 1.7) * k);
+    }
+    // occasional knots with soft growth rings
+    for (let i = 0; i < 4; i++) {
+      const x = rr(0, s);
+      const y = rr(0, s);
+      tileBlob(ctx, s, x, y, 10 * k, 18 * k, "rgba(44,28,14,0.42)");
+      tileBlob(ctx, s, x, y, 18 * k, 34 * k, "rgba(60,40,20,0.2)");
+    }
+  }),
+  bark: canvasTex((ctx, s) => {
+    const k = s / 256;
+    ctx.fillStyle = "#6e5038";
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 26; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(12, 26) * k, rr(50, 120) * k, rgba(rr(110, 160), rr(86, 120), rr(60, 86), rr(0.14, 0.26)));
+    for (let i = 0; i < 24; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(10, 22) * k, rr(50, 110) * k, rgba(rr(34, 52), rr(24, 36), rr(16, 26), rr(0.14, 0.24)));
+    for (let i = 0; i < 120; i++) {
+      const x = rr(0, s);
+      const y = rr(0, s);
+      const l = rr(30, 90) * k;
+      tileStroke(ctx, s, x, y, x + rr(-5, 5) * k, y + l * 0.5, x + rr(-3, 3) * k, y + l, rgba(28, 18, 10, rr(0.16, 0.34)), rr(1.2, 2.6) * k);
+    }
+    for (let i = 0; i < 60; i++) {
+      const x = rr(0, s);
+      const y = rr(0, s);
+      const l = rr(20, 60) * k;
+      tileStroke(ctx, s, x + 2 * k, y, x + 2 * k, y + l * 0.5, x + 2 * k, y + l, rgba(176, 146, 108, rr(0.08, 0.16)), rr(0.8, 1.6) * k);
+    }
+  }),
+  leaf: canvasTex((ctx, s) => {
+    const k = s / 256;
+    // near-white so instance color drives hue; darker clumps give the crown inner depth
+    ctx.fillStyle = "#eef2e8";
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 34; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(18, 46) * k, rr(14, 36) * k, rgba(rr(120, 160), rr(150, 188), rr(110, 140), rr(0.14, 0.26)));
+    for (let i = 0; i < 26; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(14, 38) * k, rr(12, 30) * k, rgba(255, rr(250, 255), rr(224, 244), rr(0.18, 0.3)));
+    for (let i = 0; i < 160; i++) {
+      const x = rr(0, s);
+      const y = rr(0, s);
+      const dark = Math.random() < 0.55;
+      tileBlob(ctx, s, x, y, rr(4, 9) * k, rr(3, 7) * k, dark ? rgba(70, 104, 64, rr(0.14, 0.26)) : rgba(255, 255, 238, rr(0.14, 0.24)));
     }
   }),
   coatDapple: canvasTex((ctx, s) => {
@@ -182,9 +258,9 @@ export const Textures = {
         const x = c * (s / 6) + off;
         const v = 0.85 + Math.random() * 0.15;
         ctx.fillStyle = `rgba(${255 * v},${255 * v},${255 * v},1)`;
-        ctx.fillRect(x + 1, r * h + 1, s / 6 - 2, h - 2);
+        ctx.fillRect(x + 2, r * h + 2, s / 6 - 4, h - 4);
         ctx.fillStyle = "rgba(0,0,0,0.18)";
-        ctx.fillRect(x, r * h + h - 3, s / 6, 3);
+        ctx.fillRect(x, r * h + h - 6, s / 6, 6);
       }
     }
   }),
@@ -196,8 +272,9 @@ export const Textures = {
       const y = (r / rows) * s;
       const tone = 0.85 + Math.random() * 0.2;
       ctx.fillStyle = `rgba(${170 * tone},${120 * tone},${75 * tone},1)`;
-      ctx.fillRect(0, y + 1, s, s / rows - 2);
-      for (let k = 0; k < 14; k++) {
+      ctx.fillRect(0, y + 2, s, s / rows - 4);
+      for (let k = 0; k < 28; k++) {
+        ctx.lineWidth = 1.4;
         ctx.strokeStyle = `rgba(90,55,30,${0.08 + Math.random() * 0.1})`;
         ctx.beginPath();
         const yy = y + Math.random() * (s / rows);
@@ -207,31 +284,31 @@ export const Textures = {
       }
       const seam = Math.random() * s;
       ctx.fillStyle = "rgba(60,35,20,0.5)";
-      ctx.fillRect(seam, y, 2, s / rows);
+      ctx.fillRect(seam, y, 4, s / rows);
     }
   }),
   stone: canvasTex((ctx, s) => {
-    ctx.fillStyle = "#94908a";
+    const k = s / 256;
+    ctx.fillStyle = "#938f89";
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 36; i++) {
-      softBlob(
-        ctx,
-        Math.random() * s,
-        Math.random() * s,
-        16 + Math.random() * 28,
-        12 + Math.random() * 22,
-        `rgba(${110 + Math.random() * 50},${108 + Math.random() * 45},${100 + Math.random() * 40},${0.18 + Math.random() * 0.2})`,
-      );
-    }
-    for (let i = 0; i < 18; i++) {
-      const x = Math.random() * s;
-      const y = Math.random() * s;
-      const r = 12 + Math.random() * 18;
-      ctx.strokeStyle = "rgba(50,45,40,0.22)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(x, y, r, r * 0.7, Math.random() * 3, 0, Math.PI * 2);
-      ctx.stroke();
+    for (let i = 0; i < 40; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(30, 70) * k, rr(24, 56) * k, rgba(rr(118, 176), rr(114, 170), rr(104, 160), rr(0.16, 0.3)));
+    for (let i = 0; i < 30; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(22, 54) * k, rr(18, 44) * k, rgba(rr(66, 98), rr(62, 94), rr(58, 90), rr(0.12, 0.24)));
+    // warm iron stains and cool lichen
+    for (let i = 0; i < 12; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(14, 34) * k, rr(12, 28) * k, rgba(rr(150, 176), rr(120, 140), rr(86, 104), rr(0.1, 0.18)));
+    for (let i = 0; i < 10; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(8, 22) * k, rr(7, 18) * k, rgba(rr(110, 140), rr(150, 176), rr(90, 112), rr(0.1, 0.18)));
+    for (let i = 0; i < 90; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(3, 8) * k, rr(3, 7) * k, Math.random() < 0.5 ? rgba(60, 56, 52, rr(0.1, 0.2)) : rgba(210, 206, 196, rr(0.1, 0.18)));
+    for (let i = 0; i < 20; i++) {
+      const x = rr(0, s);
+      const y = rr(0, s);
+      const l = rr(30, 80) * k;
+      const a = rr(0, Math.PI);
+      tileStroke(ctx, s, x, y, x + Math.cos(a) * l * 0.5 + rr(-6, 6) * k, y + Math.sin(a) * l * 0.5 + rr(-6, 6) * k, x + Math.cos(a) * l, y + Math.sin(a) * l,
+        rgba(46, 42, 38, rr(0.1, 0.2)), rr(0.8, 1.5) * k);
     }
   }),
   brick: canvasTex((ctx, s) => {
@@ -244,7 +321,7 @@ export const Textures = {
       for (let c = -1; c < 5; c++) {
         const v = 0.85 + Math.random() * 0.18;
         ctx.fillStyle = `rgb(${180 * v},${90 * v},${70 * v})`;
-        ctx.fillRect(c * (s / 4) + off + 2, r * h + 2, s / 4 - 4, h - 4);
+        ctx.fillRect(c * (s / 4) + off + 4, r * h + 4, s / 4 - 8, h - 8);
       }
     }
   }),
@@ -256,16 +333,17 @@ export const Textures = {
         ctx.fillStyle = cols[(i + j * 2) % cols.length]!;
         ctx.fillRect((i * s) / n, (j * s) / n, s / n, s / n);
         ctx.strokeStyle = "rgba(255,255,255,0.8)";
-        ctx.setLineDash([4, 4]);
-        ctx.strokeRect((i * s) / n + 3, (j * s) / n + 3, s / n - 6, s / n - 6);
+        ctx.setLineDash([8, 8]);
+        ctx.strokeRect((i * s) / n + 6, (j * s) / n + 6, s / n - 12, s / n - 12);
       }
   }),
   rug: canvasTex((ctx, s) => {
+    const k = s / 256;
     ctx.fillStyle = "#c85a78";
     ctx.fillRect(0, 0, s, s);
-    for (let r = 10; r < s / 2; r += 18) {
-      ctx.strokeStyle = r % 36 === 10 ? "#f6d8a8" : "#8a3050";
-      ctx.lineWidth = 6;
+    for (let r = 10 * k; r < s / 2; r += 18 * k) {
+      ctx.strokeStyle = Math.round(r / k) % 36 === 10 ? "#f6d8a8" : "#8a3050";
+      ctx.lineWidth = 6 * k;
       ctx.strokeRect(r, r, s - r * 2, s - r * 2);
     }
   }),

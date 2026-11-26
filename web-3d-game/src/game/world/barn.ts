@@ -18,7 +18,8 @@ export type StallSlot = {
   /** physics tag of the sliding door's collider */
   doorTag: string;
   setDoor: (open: boolean) => void;
-  setFeed: (on: boolean) => void;
+  /** show/hide feed in the stall feeder; kind tints the pile */
+  setFeed: (on: boolean, kind?: "hay" | "grain" | "carrot" | "apple" | "mash") => void;
   /** trough water level 0–1 */
   setWater: (level: number) => void;
   getWater: () => number;
@@ -93,6 +94,68 @@ function wallPlaque(
   board.rotation.set(0, rotY, 0);
   parent.add(board);
   return board;
+}
+
+/** Open corner feeder — food pile sits in the bowl so you can see it from the aisle. */
+function openFeeder(parent: THREE.Object3D, mat: THREE.Material, lx: number, ly: number, lz: number) {
+  const g = new THREE.Group();
+  g.position.set(lx, ly, lz);
+  const w = 0.95;
+  const d = 0.55;
+  const h = 0.38;
+  const wallT = 0.045;
+  const bottom = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), mat);
+  bottom.position.y = 0.025;
+  g.add(bottom);
+  for (const [px, pz, sw, sd] of [
+    [0, d / 2 - wallT / 2, w, wallT],
+    [0, -d / 2 + wallT / 2, w, wallT],
+    [w / 2 - wallT / 2, 0, wallT, d],
+    [-w / 2 + wallT / 2, 0, wallT, d],
+  ] as [number, number, number, number][]) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(sw, h, sd), mat);
+    wall.position.set(px, h / 2, pz);
+    g.add(wall);
+  }
+  // Food pile: soft lumpy mound (visible above the rim when full)
+  const feedGroup = new THREE.Group();
+  feedGroup.visible = false;
+  const feedMat = new THREE.MeshStandardMaterial({ color: 0xd8b060, roughness: 0.92 });
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), feedMat);
+  mound.scale.set(1.35, 0.55, 0.95);
+  mound.position.set(0, 0.16, 0);
+  feedGroup.add(mound);
+  // Extra flakes / kernels for readable “food” detail
+  for (let i = 0; i < 7; i++) {
+    const flake = new THREE.Mesh(
+      i % 2 === 0 ? new THREE.BoxGeometry(0.14, 0.035, 0.08) : new THREE.SphereGeometry(0.045, 10, 8),
+      feedMat,
+    );
+    const a = (i / 7) * Math.PI * 2;
+    flake.position.set(Math.cos(a) * 0.18, 0.12 + (i % 3) * 0.03, Math.sin(a) * 0.12);
+    flake.rotation.set(Math.random() * 0.6, a, Math.random() * 0.4);
+    feedGroup.add(flake);
+  }
+  g.add(feedGroup);
+  parent.add(g);
+  const tint: Record<string, number> = {
+    hay: 0xc8b050,
+    grain: 0xe0b048,
+    carrot: 0xe87830,
+    apple: 0xc05040,
+    mash: 0xb89050,
+  };
+  return {
+    group: g,
+    setFeed: (on: boolean, kind: "hay" | "grain" | "carrot" | "apple" | "mash" = "hay") => {
+      feedGroup.visible = on;
+      feedMat.color.set(tint[kind] ?? 0xd8b060);
+      // Hay sits higher/fluffier; grain sits lower and denser
+      const loft = kind === "hay" ? 1 : kind === "mash" ? 0.85 : 0.7;
+      mound.scale.set(1.35, 0.45 * loft + 0.12, 0.95);
+      mound.position.y = 0.1 + 0.08 * loft;
+    },
+  };
 }
 
 /** Open metal trough so the water surface is visible from above. */
@@ -509,17 +572,17 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       doorT += Math.sign(doorWant - doorT) * Math.min(Math.abs(doorWant - doorT), dt * 2.2);
       door.position.z = doorZ - doorT * (doorLen - 0.15);
     });
-    // corner feeder by the horse's head, small water trough on the floor across the stall
+    // Open corner feeder by the horse's head — food pile is visible from above / the aisle
     const backX = sp.side * (aisleHalf + stallD);
     const feederPos = { x: backX - sp.side * 1.15, z: cz + stallW / 2 - 0.32 };
-    const feeder = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.36, 0.5), wb.mat(0x3a4a5a, 0.5));
-    feeder.position.set(feederPos.x, 0.95, feederPos.z);
-    feeder.castShadow = true;
-    g.add(feeder);
-    const feedFill = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.04, 0.38), wb.mat(0xd8b060, 0.95));
-    feedFill.position.set(feederPos.x, 0.98, feederPos.z);
-    feedFill.visible = false;
-    g.add(feedFill);
+    const feederMetal = wb.mat(0x4a5a68, 0.42, { metalness: 0.45 });
+    const feederRig = openFeeder(g, feederMetal, feederPos.x, 0.78, feederPos.z);
+    feederRig.group.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        (o as THREE.Mesh).castShadow = true;
+        (o as THREE.Mesh).receiveShadow = true;
+      }
+    });
     const troughPos = { x: sp.side * (aisleHalf + 1.7), z: cz - stallW / 2 + 0.38 };
     const troughMetal = wb.mat(0x8a959e, 0.35, { metalness: 0.6 });
     const waterMat = new THREE.MeshStandardMaterial({ color: 0x4aa8d0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 });
@@ -597,7 +660,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       setPlate,
       doorTag,
       setDoor: (open) => (doorWant = open ? 1 : 0),
-      setFeed: (on) => (feedFill.visible = on),
+      setFeed: (on, kind) => feederRig.setFeed(on, kind),
       setWater: troughRig.setWater,
       getWater: troughRig.getWater,
       inside: (x, z) => {

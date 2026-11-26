@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Textures } from "../materials.ts";
 import type { WorldBuilder } from "./builders.ts";
 import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, pondK } from "./layout.ts";
@@ -57,7 +58,9 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
         float h = clamp(vDir.y, -0.2, 1.0);
         vec3 col = mix(horizon, top, pow(smoothstep(-0.02, 0.6, h), 0.7));
         float sd = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
-        col += sunColor * (pow(sd, 900.0) * 6.0 + pow(sd, 18.0) * 0.35 + pow(sd, 3.0) * 0.12) * (1.0 - night);
+        col += sunColor * (pow(sd, 900.0) * 6.0 + pow(sd, 60.0) * 0.28 + pow(sd, 18.0) * 0.32 + pow(sd, 5.0) * 0.1 + pow(sd, 2.0) * 0.05) * (1.0 - night);
+        // gentle atmospheric haze hugging the horizon
+        col = mix(col, horizon, (1.0 - smoothstep(0.0, 0.28, h)) * 0.22 * (1.0 - night));
         // moon opposite the sun
         float md = max(dot(normalize(vDir), -normalize(sunDir)), 0.0);
         col += vec3(0.9,0.92,1.0) * pow(md, 1200.0) * 3.0 * night;
@@ -75,18 +78,27 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
   sky.renderOrder = -1;
   scene.add(sky);
 
-  // Clouds: soft clustered puffs that drift
+  // Clouds: soft clustered puffs merged per cloud (few draw calls, many puff segments)
   const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.9, depthWrite: false });
-  const clouds: THREE.Group[] = [];
-  for (let i = 0; i < 30; i++) {
-    const c = new THREE.Group();
-    const n = 5 + Math.floor(Math.random() * 5);
+  const puffGeos = [0, 1, 2].map((i) => new THREE.SphereGeometry(1, 28 + i * 2, 20 + i * 2));
+  const clouds: THREE.Mesh[] = [];
+  const pd = new THREE.Object3D();
+  for (let i = 0; i < 26; i++) {
+    const parts: THREE.BufferGeometry[] = [];
+    const n = 8 + Math.floor(Math.random() * 6);
     for (let j = 0; j < n; j++) {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(2.4 + Math.random() * 2.2, 24, 18), cloudMat);
-      p.position.set(j * 2.6 - n * 1.3 + Math.random(), Math.random() * 1.4, (Math.random() - 0.5) * 3.5);
-      p.scale.y = 0.58;
-      c.add(p);
+      const g = puffGeos[j % puffGeos.length]!.clone();
+      const along = j / (n - 1) - 0.5;
+      const r = (2.2 + Math.random() * 2.2) * (1 - Math.abs(along) * 0.7);
+      pd.position.set(along * n * 2.1 + (Math.random() - 0.5) * 1.2, Math.random() * 1.5 + (1 - Math.abs(along) * 2) * 0.8, (Math.random() - 0.5) * 3.6);
+      pd.scale.set(r * 1.1, r * 0.6, r);
+      pd.updateMatrix();
+      g.applyMatrix4(pd.matrix);
+      parts.push(g);
     }
+    const merged = mergeGeometries(parts)!;
+    for (const g of parts) g.dispose();
+    const c = new THREE.Mesh(merged, cloudMat);
     c.position.set((Math.random() - 0.5) * 360, 55 + Math.random() * 25, (Math.random() - 0.5) * 360);
     c.scale.setScalar(1.3 + Math.random() * 1.4);
     scene.add(c);
@@ -109,7 +121,10 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
   scene.add(fill);
   const sun = new THREE.DirectionalLight(0xfff4e4, 1.85);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : undefined;
+  const strongGpuHost = (nav?.deviceMemory ?? 4) >= 8 && (nav?.hardwareConcurrency ?? 4) >= 8;
+  const shadowRes = strongGpuHost ? 4096 : 2048;
+  sun.shadow.mapSize.set(shadowRes, shadowRes);
   sun.shadow.radius = 5;
   const sc = sun.shadow.camera;
   sc.near = 1;
@@ -215,6 +230,10 @@ export function buildTerrain(wb: WorldBuilder) {
     pos.setY(i, h);
     const nz = (Math.sin(x * 0.17) + Math.cos(z * 0.13) + Math.sin((x + z) * 0.05)) / 3 * 0.5 + 0.5;
     tmp.copy(gA).lerp(gB, nz);
+    const fine = Math.sin(x * 0.61 + Math.cos(z * 0.47) * 1.7) * Math.cos(z * 0.53 - x * 0.19) * 0.5 + 0.5;
+    const patch = Math.sin(x * 0.029 + 1.3) * Math.sin(z * 0.034 - 0.6);
+    tmp.lerp(gDry, Math.max(0, patch) * 0.22);
+    tmp.multiplyScalar(0.93 + fine * 0.12);
     const core = Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20;
     if (core) {
       if (h > 1.6) tmp.lerp(gDry, Math.min(1, (h - 1.6) / 3));

@@ -192,8 +192,9 @@ export class Game {
     this.world = buildWorld(this.scene);
     {
       const pmrem = new THREE.PMREMGenerator(this.renderer);
-      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      this.scene.environmentIntensity = 0.55;
+      // Slightly blurrier room probe → softer specular on horse/tack skin
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.08).texture;
+      this.scene.environmentIntensity = 0.62;
       pmrem.dispose();
     }
     this.setupLightPool();
@@ -1880,8 +1881,18 @@ export class Game {
     if (!pick) return this.ui.toast("Your hands are empty — scoop grain in the Feed Room or grab hay in the Tack & Hay room (E).", "warn");
     takeItem(this.p, pick[0]);
     const s = this.world.barn.stalls[idx]!;
-    s.setFeed(true);
-    this.later.push({ t: 30, fn: () => s.setFeed(false) });
+    const look =
+      pick[1] === "grain" || pick[1] === "power_grain"
+        ? "grain"
+        : pick[1] === "carrot"
+          ? "carrot"
+          : pick[1] === "apple"
+            ? "apple"
+            : pick[1] === "energy_mash"
+              ? "mash"
+              : "hay";
+    s.setFeed(true, look);
+    this.later.push({ t: 45, fn: () => s.setFeed(false) });
     const msg = feedHorse(a.rec, pick[1]);
     this.audio.pick();
     this.audio.nicker();
