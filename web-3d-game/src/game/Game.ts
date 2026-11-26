@@ -115,7 +115,7 @@ export class Game {
       palette: PALETTES.lychee,
       breed: "arabian",
       withRider: true,
-      withWesternTack: true,
+      withEnglishTack: true,
     });
     this.scene.add(this.rig.root);
 
