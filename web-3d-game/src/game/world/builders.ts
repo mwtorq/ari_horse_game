@@ -240,11 +240,13 @@ export class WorldBuilder {
     bz: number,
     width: number,
     material: THREE.Material,
-    lift = 0.05,
+    lift = 0.06,
   ) {
     const len = Math.hypot(bx - ax, bz - az);
-    const segs = Math.max(2, Math.ceil(len / 2));
-    const geo = new THREE.PlaneGeometry(width, len, 2, segs);
+    // Dense along-length segs so paths hug hills without gaps or cliffs
+    const segs = Math.max(4, Math.ceil(len / 1.15));
+    const across = Math.max(2, Math.ceil(width / 1.2));
+    const geo = new THREE.PlaneGeometry(width, len, across, segs);
     geo.rotateX(-Math.PI / 2);
     const ang = Math.atan2(bx - ax, bz - az);
     const pos = geo.attributes.position!;
@@ -262,6 +264,11 @@ export class WorldBuilder {
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, material);
     m.receiveShadow = true;
+    // Reduce z-fighting with terrain / overlapping path joins
+    const mat = m.material as THREE.Material;
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = -1;
+    mat.polygonOffsetUnits = -2;
     this.group.add(m);
     return m;
   }

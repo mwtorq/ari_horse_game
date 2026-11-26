@@ -102,13 +102,23 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "circle", x: L.orchard.x, z: L.orchard.z, r: 13, fall: 6 },
   { kind: "circle", x: L.xc.x, z: L.xc.z, r: 15, fall: 6 },
   { kind: "circle", x: L.town.x, z: L.town.z, r: 56, fall: 14 },
-  { kind: "segment", ax: -50, az: 22, bx: -72, bz: 24, w: 6, fall: 6 }, // town road
-  { kind: "segment", ax: -72, az: 24, bx: L.town.x + 30, bz: L.town.z, w: 6, fall: 6 },
+  { kind: "segment", ax: -50, az: 22, bx: -72, bz: 24, w: 7, fall: 7 }, // town road
+  { kind: "segment", ax: -72, az: 24, bx: L.town.x + 30, bz: L.town.z, w: 7, fall: 7 },
   { kind: "circle", x: L.farmStand.x, z: L.farmStand.z, r: 6, fall: 4 },
   { kind: "rect", x0: L.townHomes.x - 36, x1: L.townHomes.x + 36, z0: L.townHomes.z - 16, z1: L.townHomes.z + 17, fall: 10 },
   { kind: "segment", ax: L.town.x - 9, az: L.town.z - 26, bx: L.townHomes.x + 32, bz: L.townHomes.z, w: 6, fall: 6 },
-  { kind: "segment", ax: 2, az: 50, bx: 8, bz: 100, w: 6, fall: 6 }, // road south toward shows
-  { kind: "segment", ax: 8, az: 100, bx: 8, bz: 155, w: 6, fall: 6 },
+  // Ranch yard paths (house ↔ barn ↔ arena) stay flat under dirt ribbons
+  { kind: "segment", ax: L.house.x + 9, az: L.house.z, bx: -12.6, bz: -20.6, w: 5, fall: 5 },
+  { kind: "segment", ax: -19, az: -21.4, bx: -4, bz: 10.5, w: 5, fall: 5 },
+  { kind: "segment", ax: 0, az: 8, bx: 0, bz: L.arena.z, w: 7, fall: 6 },
+  // South road → show grounds (extended after shows moved farther south)
+  { kind: "segment", ax: 2, az: 46, bx: 8, bz: 100, w: 7, fall: 7 },
+  { kind: "segment", ax: 8, az: 100, bx: 8, bz: 160, w: 7, fall: 7 },
+  { kind: "segment", ax: 8, az: 160, bx: 20, bz: 185, w: 7, fall: 7 },
+  { kind: "segment", ax: 8, az: 160, bx: L.showGrounds.jump.x, bz: L.showGrounds.jump.z, w: 6, fall: 6 },
+  { kind: "segment", ax: 8, az: 160, bx: L.showGrounds.dressage.x, bz: L.showGrounds.dressage.z, w: 6, fall: 6 },
+  { kind: "segment", ax: 20, az: 185, bx: L.showGrounds.barrel.x, bz: L.showGrounds.barrel.z, w: 6, fall: 6 },
+  { kind: "segment", ax: 20, az: 185, bx: 40, bz: L.racetrack.z - L.racetrack.rz - 6, w: 6, fall: 6 },
   { kind: "rect", x0: -54, x1: 90, z0: 150, z1: 195, fall: 8 }, // show grounds
   { kind: "rect", x0: 4, x1: 76, z0: 194, z1: 235, fall: 6 }, // racetrack
   { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 14, fall: 6 },

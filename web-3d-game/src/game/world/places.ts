@@ -59,20 +59,39 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   const cobble = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: cloneTex(Textures.stone, 10, 10) });
 
   // ---------- roads ----------
+  /** Continuous dirt path: draped strips + junction discs so corners don't gap */
   const road = (pts: [number, number][], w = 4.5) => {
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i]!;
       const [bx, bz] = pts[i + 1]!;
-      wb.groundStrip(ax, az, bx, bz, w, dirt, 0.04 + i * 0.001);
-      wb.surface("dirt", 3, (x, z) => distToSeg(x, z, ax, az, bx, bz) < w / 2);
+      wb.groundStrip(ax, az, bx, bz, w, dirt, 0.055);
+      wb.surface("dirt", 3, (x, z) => distToSeg(x, z, ax, az, bx, bz) < w / 2 + 0.15);
+    }
+    for (const [x, z] of pts) {
+      wb.groundDisc(x, z, w * 0.55, dirt, 0.052, 28);
     }
   };
-  road([[L.house.x + 9, L.house.z], [-12.6, -20.6]], 3.6); // house → barn side door (wash room)
-  road([[-19, -21.4], [-16, -2], [-15.5, 9], [-4, 10.5]], 3.2); // house path → barn front door
-  road([[0, 8], [0, 15]], 5); // barn → arena
+  // Ranch core — continuous ribbons (no floating gaps between house / barn / arena)
+  road(
+    [
+      [L.house.x + 9, L.house.z],
+      [-12.6, -20.6],
+      [-14.5, -8],
+      [-15.5, 9],
+      [-4, 10.5],
+      [0, 10],
+      [0, L.arena.z],
+    ],
+    3.8,
+  ); // house → barn front → arena
+  road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   road([[-3, 10], [-16, 21], [-40, 22.5], [-56, 22], [-72, 24], [L.town.x + 30, L.town.z]], 5); // ranch → town
-  road([[2, 46], [3, 80], [8, 120], [8, 150]], 5); // south gate → show grounds (longer ride)
-  road([[8, 150], [20, 185], [40, L.racetrack.z - L.racetrack.rz - 6]], 4.5); // → racetrack
+  // South gate → show grounds hub → courses + racetrack
+  road([[0, L.arena.z + 8], [2, 46], [3, 80], [8, 120], [8, 160]], 5);
+  road([[8, 160], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.2);
+  road([[8, 160], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
+  road([[8, 160], [20, 185], [L.showGrounds.barrel.x, L.showGrounds.barrel.z]], 4.2);
+  road([[20, 185], [40, L.racetrack.z - L.racetrack.rz - 6]], 4.5);
   road([[-8, 100], [-40, 110], [-60, 116]], 4.5); // → beach
   road([[40, -18], [62, -19], [92, -14], [110, 12], [124, 18]], 4); // → forest/caves
   road([[92, -14], [110, -48], [118, -60]], 4); // → mines
