@@ -8,7 +8,15 @@ Native iOS game scaffold (SpriteKit + Swift).
 
 ## Intended pillars (not built yet)
 
-Ride, care, show, race, and quests. This repo currently ships only a minimal SpriteKit scene so the App Store IPA workflow is valid.
+Ride, care, show, race, and quests. This repo currently ships a minimal SpriteKit scene so the App Store IPA workflow is valid, plus a browser 3D ride slice.
+
+## Browser 3D ride (`web-3d-game/`)
+
+Playable Three.js + Rapier pasture ride (Emerald Valley–inspired). See `web-3d-game/README.md`.
+
+```bash
+cd web-3d-game && npm install && npm run dev
+```
 
 ## Branches
 

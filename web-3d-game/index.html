@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Emerald Pasture Ride</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="hud" class="hud">
+        <div class="brand">Emerald Pasture</div>
+        <div id="prompt" class="prompt">Click to look · WASD to ride · Space jump · Shift halt</div>
+        <div id="gait" class="gait">Halt</div>
+        <div id="speed" class="speed">0 mph</div>
+      </div>
+      <div id="touch" class="touch" aria-hidden="true">
+        <div class="stick-zone" id="move-stick">
+          <div class="stick-base"><div class="stick-knob" id="move-knob"></div></div>
+          <span class="touch-label">Move</span>
+        </div>
+        <div class="look-zone" id="look-pad">
+          <span class="touch-label">Look</span>
+        </div>
+        <div class="action-btns">
+          <button type="button" id="btn-jump" class="action-btn">Jump</button>
+          <button type="button" id="btn-halt" class="action-btn halt">Halt</button>
+        </div>
+      </div>
+      <div id="loader" class="loader">
+        <p>Saddling up…</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

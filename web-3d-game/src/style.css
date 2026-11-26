@@ -1,0 +1,233 @@
+:root {
+  --sky: #7ec8e8;
+  --grass: #4a9e52;
+  --cream: #f4efe4;
+  --ink: #2a3a2e;
+  --soft: rgba(244, 239, 228, 0.88);
+  --shadow: rgba(42, 58, 46, 0.28);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8fd0ef 0%, #b8e0a8 100%);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#game-canvas:active {
+  cursor: grabbing;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.brand {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.25rem;
+  font-size: clamp(1.35rem, 3.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--cream);
+  text-shadow: 0 2px 12px var(--shadow), 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+.prompt {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  max-width: min(22rem, 48vw);
+  text-align: right;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--soft);
+  text-shadow: 0 1px 8px var(--shadow);
+  opacity: 0.95;
+  transition: opacity 1.2s ease;
+}
+
+.prompt.fade {
+  opacity: 0.35;
+}
+
+.gait {
+  position: absolute;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: rgba(244, 239, 228, 0.22);
+  backdrop-filter: blur(8px);
+  color: var(--cream);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px var(--shadow);
+}
+
+.speed {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.4rem;
+  color: var(--cream);
+  font-size: 0.9rem;
+  text-shadow: 0 1px 6px var(--shadow);
+  opacity: 0.9;
+}
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #6bb8d8 0%, #7cbc6a 55%, #c9e08a 100%);
+  color: var(--cream);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px var(--shadow);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.touch {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.touch.visible {
+  display: block;
+}
+
+.stick-zone,
+.look-zone,
+.action-btns {
+  pointer-events: auto;
+}
+
+.stick-zone {
+  position: absolute;
+  left: 1rem;
+  bottom: 1.25rem;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.stick-base {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(244, 239, 228, 0.18);
+  border: 2px solid rgba(244, 239, 228, 0.35);
+  position: relative;
+}
+
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: -1.3rem 0 0 -1.3rem;
+  border-radius: 50%;
+  background: rgba(244, 239, 228, 0.55);
+  box-shadow: 0 2px 10px var(--shadow);
+  transition: transform 0.05s linear;
+}
+
+.look-zone {
+  position: absolute;
+  right: 0;
+  top: 18%;
+  width: 42%;
+  height: 55%;
+}
+
+.action-btns {
+  position: absolute;
+  right: 1rem;
+  bottom: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.action-btn {
+  min-width: 4.5rem;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-radius: 1rem;
+  background: rgba(244, 239, 228, 0.35);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px var(--shadow);
+}
+
+.action-btn.halt {
+  background: rgba(180, 90, 70, 0.45);
+  color: var(--cream);
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.touch-label {
+  display: block;
+  margin-top: 0.35rem;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--cream);
+  text-shadow: 0 1px 4px var(--shadow);
+  opacity: 0.75;
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+  .touch {
+    display: block;
+  }
+
+  .prompt {
+    max-width: 55vw;
+    font-size: 0.75rem;
+  }
+
+  .gait {
+    bottom: 9.5rem;
+  }
+}
