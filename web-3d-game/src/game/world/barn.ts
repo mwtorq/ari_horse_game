@@ -880,7 +880,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     loose.scale.set(1.3, 0.45, 1);
     loose.position.set(hl.x + 0.4, 0.2, hl.z + 1.2);
     g.add(loose);
-    wb.interact({ id: "hay", kind: "hay", x: L.hay.x + 0.4, z: L.hay.z + 1.6, y: 0.6, r: 1.8, label: "Grab a flake of hay (free)" });
+    wb.interact({ id: "hay", kind: "hay", x: L.hay.x + 0.4, z: L.hay.z + 1.6, y: 0.6, r: 1.8, label: "Grab hay (free, hold up to 5)" });
 
     const tl = { x: L.tackRack.x - frame.x, z: L.tackRack.z - frame.z };
     // wall-mounted saddle racks + bridle hooks on the partition (facing south)
@@ -944,7 +944,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       g.add(sack);
     }
     col(gl.x + 1.95, 0.6, gl.z + 0.2, 0.7, 0.6, 0.35);
-    wb.interact({ id: "grain", kind: "grain", x: L.grain.x, z: L.grain.z + 1.3, y: 0.9, r: 1.8, label: "Scoop grain (free)" });
+    wb.interact({ id: "grain", kind: "grain", x: L.grain.x, z: L.grain.z + 1.3, y: 0.9, r: 1.8, label: "Scoop grain (free, hold up to 5)" });
   }
 
   // Wheelbarrow + fork parked in the front corner, out of the aisle

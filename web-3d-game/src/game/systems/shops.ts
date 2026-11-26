@@ -80,8 +80,8 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "big_plant", name: "Bigger-Plant Elixir", price: 40, shop: "plant", kind: "boost", desc: "Giant plant: double harvest." },
 
   // ---------- resources & crops (not sold in shops; sold to NPCs) ----------
-  { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay. Optional — makes your horse a bit faster today.", effect: "hay" },
-  { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room.", effect: "grain" },
+  { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay from the barn loft (hold up to 5). Makes your horse a bit faster today.", effect: "hay" },
+  { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room (hold up to 5).", effect: "grain" },
   { id: "water_bucket", name: "Water Bucket", price: 0, shop: null, kind: "horse_food", desc: "Free well water.", effect: "water" },
   { id: "apple", name: "Orchard Apple", price: 0, shop: null, kind: "horse_food", desc: "Fresh apple — your horse loves it.", effect: "apple", sell: 4 },
   { id: "wood", name: "Firewood", price: 0, shop: null, kind: "resource", desc: "Mark buys firewood.", sell: 6 },

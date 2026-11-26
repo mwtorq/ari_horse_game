@@ -51,6 +51,9 @@ const GAITS: HorseGait[] = ["halt", "walk", "trot", "canter", "gallop"];
 const GAIT_SPEED = [0, 1.7, 3.7, 6.6, 10.8];
 const GAIT_TURN = [1.9, 1.7, 1.45, 1.2, 0.85];
 const CAN_FULL = 4;
+/** Max hay flakes / grain scoops you can carry from the barn */
+const HAY_CARRY_MAX = 5;
+const GRAIN_CARRY_MAX = 5;
 /** trust % needed before a wild horse will let you mount */
 const WILD_MOUNT = 40;
 /** trust % needed before the barn Adopt sign will take them into a stall */
@@ -1577,16 +1580,22 @@ export class Game {
         return this.ui.toast("Got the watering can! Fill it at the little well by the garden.", "good");
       case "farm_stand":
         return this.menus.farmStand();
-      case "hay":
-        if (invQty(p, "hay_flake") >= 6) return this.ui.toast("Your arms are full of hay.");
-        addItem(p, "hay_flake", 2);
+      case "hay": {
+        const have = invQty(p, "hay_flake");
+        if (have >= HAY_CARRY_MAX) return this.ui.toast(`Your arms are full of hay (${HAY_CARRY_MAX} max).`);
+        const take = Math.min(2, HAY_CARRY_MAX - have);
+        addItem(p, "hay_flake", take);
         this.audio.pick();
-        return this.ui.toast("Took 2 hay flakes. Press F next to your horse.", "good");
-      case "grain":
-        if (invQty(p, "grain_scoop") >= 6) return this.ui.toast("You have plenty of grain.");
-        addItem(p, "grain_scoop", 2);
+        return this.ui.toast(`Took ${take} hay flake${take === 1 ? "" : "s"} (${have + take}/${HAY_CARRY_MAX}). Press F next to your horse.`, "good");
+      }
+      case "grain": {
+        const have = invQty(p, "grain_scoop");
+        if (have >= GRAIN_CARRY_MAX) return this.ui.toast(`You have plenty of grain (${GRAIN_CARRY_MAX} max).`);
+        const take = Math.min(2, GRAIN_CARRY_MAX - have);
+        addItem(p, "grain_scoop", take);
         this.audio.pick();
-        return this.ui.toast("Scooped 2 grain. Press F next to your horse.", "good");
+        return this.ui.toast(`Scooped ${take} grain (${have + take}/${GRAIN_CARRY_MAX}). Press F next to your horse.`, "good");
+      }
       case "trough": {
         const yt = this.world.barn.yardTrough;
         if (this.hose.held) {
