@@ -256,7 +256,7 @@ export class UI {
   }
 
   /** Touch controls (shown on coarse pointers) */
-  buildTouch(push: (cmd: string) => void) {
+  buildTouch(push: (cmd: string) => void, steer?: (v: number) => void) {
     this.touch.innerHTML = "";
     const coarse = matchMedia("(pointer: coarse)").matches;
     this.touch.classList.toggle("hidden", !coarse);
@@ -264,12 +264,21 @@ export class UI {
     for (const [label, cmd] of [
       ["↑", "up"],
       ["↓", "down"],
-      ["L lead", "leadLeft"],
-      ["R lead", "leadRight"],
       ["Jump", "jump"],
       ["Dismount", "dismount"],
       ["Menu", "pause"],
     ] as [string, string][])
       button(label, () => push(cmd), "touch-btn", pad);
+    for (const [label, v] of [
+      ["◀ Turn", -1],
+      ["Turn ▶", 1],
+    ] as [string, number][]) {
+      const b = button(label, () => {}, "touch-btn turn-btn", pad);
+      b.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        steer?.(v);
+      });
+      for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => steer?.(0));
+    }
   }
 }

@@ -33,6 +33,17 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "outfit_swim", name: "Swim Set", price: 45, shop: "clothes", kind: "outfit", desc: "Swimwear for Silver Beach.", color: 0x2a8ab0, level: 3 },
   { id: "outfit_show", name: "Show Jacket", price: 120, shop: "clothes", kind: "outfit", desc: "Navy jacket, white breeches. +2 in dressage/jumping.", color: 0x1e2a4a, level: 4 },
   { id: "outfit_racing", name: "Jockey Silks", price: 110, shop: "clothes", kind: "outfit", desc: "Bright silks. +2 in racing.", color: 0xf0c020, level: 5 },
+  { id: "outfit_summer", name: "Summer Tank & Shorts", price: 30, shop: "clothes", kind: "outfit", desc: "Lavender tank, khaki shorts and sneakers for hot days.", color: 0xa88ad0 },
+  { id: "outfit_pony_tee", name: "Pink Pony Tee", price: 35, shop: "clothes", kind: "outfit", desc: "Pink horse-print tee, light jeans and paddock boots.", color: 0xf4b8cc },
+  { id: "outfit_flannel", name: "Green Flannel Set", price: 40, shop: "clothes", kind: "outfit", desc: "Green flannel, light-wash jeans and Western boots.", color: 0x2e6a3a },
+  { id: "outfit_pink", name: "Pink Hoodie & Tights", price: 50, shop: "clothes", kind: "outfit", desc: "Cozy pink hoodie, riding tights and pink sneakers.", color: 0xe88aac },
+  { id: "outfit_rain", name: "Rainy Day Slicker", price: 55, shop: "clothes", kind: "outfit", desc: "Yellow slicker, jeans and green rain boots.", color: 0xf0c832, level: 2 },
+  { id: "outfit_polo", name: "Schooling Polo Set", price: 65, shop: "clothes", kind: "outfit", desc: "White polo, navy breeches and paddock boots.", color: 0xf4f2ec, level: 2 },
+  { id: "outfit_cowgirl", name: "Cowgirl Suede Set", price: 75, shop: "clothes", kind: "outfit", desc: "Suede jacket, jeans and red cowgirl boots.", color: 0xb07a4a, level: 2 },
+  { id: "outfit_sweater", name: "Cream Sweater Set", price: 70, shop: "clothes", kind: "outfit", desc: "Cable-knit sweater, jodhpurs and tall black boots.", color: 0xece2cc, level: 3 },
+  { id: "outfit_denim", name: "Denim Jacket Set", price: 80, shop: "clothes", kind: "outfit", desc: "Denim jacket, black jeans and Western boots.", color: 0x4a6a9a, level: 3 },
+  { id: "outfit_vest", name: "Burgundy Vest Set", price: 85, shop: "clothes", kind: "outfit", desc: "Quilted vest, navy breeches and tall boots.", color: 0x6a1a2a, level: 3 },
+  { id: "outfit_dressage", name: "Black Dressage Coat", price: 150, shop: "clothes", kind: "outfit", desc: "Classic black coat, white breeches and tall boots.", color: 0x161616, level: 6 },
 
   // ---------- Mark — equipment & ranch upgrades ----------
   { id: "barn_paint", name: "Barn Paint & Repairs", price: 60, shop: "equipment", kind: "upgrade", desc: "Restore Great-Grandma Nina's barn to its old red.", effect: "upgrade_paint" },

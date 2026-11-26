@@ -618,7 +618,7 @@ export class Menus {
       } else {
         const tips = [
           "Tip: hold Space while cantering, then release at the takeoff ring to jump.",
-          "Tip: ← / → choose your canter lead; A / D steer.",
+          "Tip: ← / → (or A / D) steer — your canter lead follows the turn. Z / C pick a lead.",
           "Tip: Turned-out horses regain happiness. A pasture shelter helps more.",
           "Tip: Wild horses in the east meadow trust treats. Approach slowly!",
           "Tip: Stablehands feed and train your horses every morning.",
@@ -876,8 +876,8 @@ export class Menus {
         "pre",
         "controls",
         `On foot: WASD / arrows move · Shift run · E interact · mouse drag look · wheel zoom
-Horse: M mount · D dismount (halted) · L lead · F feed · R water · B brush
-Riding: ↑ / ↓ change gait · ← / → canter lead · A / D steer · Space hold+release jump
+Horse: M mount · X dismount (halted) · L lead · F feed · R water · B brush
+Riding: ↑ / ↓ (W / S) change gait · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
         Shift sprint (gallop) · T fast turn · 1–4 collected / passage / piaffe / pirouette
 Menus: J quests · I bag · N map · V camera · Esc pause`,
         body,

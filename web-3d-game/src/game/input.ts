@@ -1,8 +1,8 @@
 /**
  * Keyboard / mouse / touch input.
  * Riding (user spec): ↑ walk → trot (→ canter → gallop), ↓ slows one gait,
- * ← canter on the left lead, → canter on the right lead, start at halt.
- * Mouse only looks around. A/D steer, Space jumps, Shift sprints.
+ * ←/→ or A/D steer (the canter lead follows the turn), Z/C pick a canter lead.
+ * X dismounts. Mouse only looks around. Space jumps, Shift sprints.
  * On foot: WASD / arrows move relative to the camera.
  */
 
@@ -64,6 +64,7 @@ export function createInput(canvas: HTMLCanvasElement) {
   const keys = new Set<string>();
   let touchMove = { x: 0, y: 0 };
   let touchSteer = 0;
+  let btnSteer = 0;
 
   const sync = () => {
     const l = keys.has("KeyA") || keys.has("ArrowLeft");
@@ -72,7 +73,7 @@ export function createInput(canvas: HTMLCanvasElement) {
     const b = keys.has("KeyS") || keys.has("ArrowDown");
     s.moveX = (r ? 1 : 0) - (l ? 1 : 0) + touchMove.x;
     s.moveY = (f ? 1 : 0) - (b ? 1 : 0) + touchMove.y;
-    s.steer = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0) + touchSteer;
+    s.steer = Math.max(-1, Math.min(1, (r ? 1 : 0) - (l ? 1 : 0) + touchSteer + btnSteer));
     s.sprint = keys.has("ShiftLeft") || keys.has("ShiftRight");
     s.jumpHeld = keys.has("Space");
   };
@@ -103,12 +104,12 @@ export function createInput(canvas: HTMLCanvasElement) {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
     if (s.uiOpen && e.code !== "Escape") return;
     if (!e.repeat) {
-      if (e.code === "ArrowUp") s.ride.push("up");
-      if (e.code === "ArrowDown") s.ride.push("down");
-      if (e.code === "ArrowLeft") s.ride.push("leadLeft");
-      if (e.code === "ArrowRight") s.ride.push("leadRight");
+      if (e.code === "ArrowUp" || e.code === "KeyW") s.ride.push("up");
+      if (e.code === "ArrowDown" || e.code === "KeyS") s.ride.push("down");
+      if (e.code === "KeyZ") s.ride.push("leadLeft");
+      if (e.code === "KeyC") s.ride.push("leadRight");
       if (e.code === "KeyH") s.ride.push("halt");
-      if (e.code === "KeyD") s.actions.push("dismount");
+      if (e.code === "KeyX") s.actions.push("dismount");
       if (e.code === "Space") s.jumpPressed = true;
       const a = MAP[e.code];
       if (a) s.actions.push(a);
@@ -235,7 +236,13 @@ export function createInput(canvas: HTMLCanvasElement) {
     return out;
   };
 
-  return { state: s, consume, push, isDown: (code: string) => keys.has(code) };
+  /** Hold-to-turn buttons on the riding pad */
+  const setSteer = (v: number) => {
+    btnSteer = v;
+    sync();
+  };
+
+  return { state: s, consume, push, setSteer, isDown: (code: string) => keys.has(code) };
 }
 
 export type Input = ReturnType<typeof createInput>;

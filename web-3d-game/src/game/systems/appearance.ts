@@ -26,9 +26,20 @@ export type ShirtId =
   | "show_jacket"
   | "puffer_navy"
   | "silks"
-  | "swim_top";
-export type PantsId = "jeans" | "jods" | "shorts" | "breeches_white" | "swim_bottom";
-export type ShoesId = "paddock" | "western" | "sneakers" | "bare";
+  | "swim_top"
+  | "flannel_green"
+  | "suede_fringe"
+  | "hoodie_pink"
+  | "rain_yellow"
+  | "polo_white"
+  | "sweater_cream"
+  | "vest_burgundy"
+  | "denim_jacket"
+  | "tank_purple"
+  | "tee_pink_horse"
+  | "show_black";
+export type PantsId = "jeans" | "jods" | "shorts" | "breeches_white" | "swim_bottom" | "jeans_light" | "jeans_black" | "leggings_pink" | "breeches_navy" | "shorts_khaki";
+export type ShoesId = "paddock" | "western" | "sneakers" | "bare" | "cowboy_red" | "sneakers_pink" | "rain_boots" | "tall_black";
 
 export type PlayerLook = {
   sex: Sex;
@@ -77,6 +88,17 @@ export const SHIRTS: Record<ShirtId, ShirtDef> = {
   puffer_navy: { label: "Navy quilted jacket", base: 0x1e2a48, pattern: "quilt", accent: 0x2a3a60, sleeves: "long", catalog: false },
   silks: { label: "Racing silks", base: 0xf0c020, pattern: "silks", accent: 0x1e5aa8, sleeves: "long", catalog: false },
   swim_top: { label: "Swim top", base: 0x2a8ab0, pattern: "plain", accent: 0xffffff, sleeves: "none", catalog: false },
+  flannel_green: { label: "Green flannel", base: 0x2e6a3a, pattern: "plaid", accent: 0x1a1a1a, sleeves: "long", catalog: false },
+  suede_fringe: { label: "Suede cowgirl jacket", base: 0xb07a4a, pattern: "plain", accent: 0x8a5a32, sleeves: "long", catalog: false },
+  hoodie_pink: { label: "Pink hoodie", base: 0xe88aac, pattern: "plain", accent: 0xc8648a, sleeves: "long", catalog: false },
+  rain_yellow: { label: "Yellow rain slicker", base: 0xf0c832, pattern: "plain", accent: 0xc8a020, sleeves: "long", catalog: false },
+  polo_white: { label: "White riding polo", base: 0xf4f2ec, pattern: "plain", accent: 0x1e2a4a, sleeves: "short", catalog: false },
+  sweater_cream: { label: "Cream cable sweater", base: 0xece2cc, pattern: "knit", accent: 0xd8ccb0, sleeves: "long", catalog: false },
+  vest_burgundy: { label: "Burgundy quilted vest", base: 0x6a1a2a, pattern: "quilt", accent: 0x4a1220, sleeves: "long", catalog: false },
+  denim_jacket: { label: "Denim jacket", base: 0x4a6a9a, pattern: "plain", accent: 0x34507a, sleeves: "long", catalog: false },
+  tank_purple: { label: "Lavender tank top", base: 0xa88ad0, pattern: "plain", accent: 0xffffff, sleeves: "none", catalog: false },
+  tee_pink_horse: { label: "Pink horse tee", base: 0xf4b8cc, pattern: "print", accent: 0x8a2a4a, sleeves: "short", catalog: false },
+  show_black: { label: "Black dressage coat", base: 0x161616, pattern: "plain", accent: 0xf4f0e8, sleeves: "long", catalog: false },
 };
 
 export type PantsDef = { label: string; color: number; patch?: number; belt?: number; length: "long" | "short"; catalog: boolean };
@@ -86,6 +108,11 @@ export const PANTS: Record<PantsId, PantsDef> = {
   shorts: { label: "Jean shorts", color: 0x34558a, length: "short", catalog: true },
   breeches_white: { label: "White show breeches", color: 0xf2efe8, patch: 0xdedad2, length: "long", catalog: false },
   swim_bottom: { label: "Swim shorts", color: 0x2a8ab0, length: "short", catalog: false },
+  jeans_light: { label: "Light-wash jeans", color: 0x6a8ab8, belt: 0x5a3a22, length: "long", catalog: false },
+  jeans_black: { label: "Black jeans", color: 0x1e1e24, belt: 0x2a2a2a, length: "long", catalog: false },
+  leggings_pink: { label: "Pink riding tights", color: 0xd8789c, patch: 0xb85a80, length: "long", catalog: false },
+  breeches_navy: { label: "Navy breeches", color: 0x24305a, patch: 0x1a2240, length: "long", catalog: false },
+  shorts_khaki: { label: "Khaki shorts", color: 0xc8b48a, length: "short", catalog: false },
 };
 
 export type ShoesDef = { label: string; color: number; height: number; heel: boolean; laced: boolean; catalog: boolean };
@@ -94,6 +121,10 @@ export const SHOES: Record<ShoesId, ShoesDef> = {
   western: { label: "Tall Western boots", color: 0x7a4626, height: 0.36, heel: true, laced: false, catalog: true },
   sneakers: { label: "Sneakers", color: 0xf2f2f2, height: 0.08, heel: false, laced: true, catalog: false },
   bare: { label: "Bare feet", color: 0, height: 0, heel: false, laced: false, catalog: false },
+  cowboy_red: { label: "Red cowgirl boots", color: 0x9a2a2a, height: 0.34, heel: true, laced: false, catalog: false },
+  sneakers_pink: { label: "Pink sneakers", color: 0xf0a0bc, height: 0.08, heel: false, laced: true, catalog: false },
+  rain_boots: { label: "Green rain boots", color: 0x2e5a34, height: 0.3, heel: false, laced: false, catalog: false },
+  tall_black: { label: "Tall black riding boots", color: 0x141212, height: 0.4, heel: false, laced: false, catalog: false },
 };
 
 /** Shop extras unlock these slots (catalog items are always available) */
@@ -103,6 +134,17 @@ export const OUTFIT_SLOTS: Record<string, Partial<PlayerLook>> = {
   outfit_racing: { shirt: "silks", pants: "breeches_white", shoes: "paddock" },
   outfit_swim: { shirt: "swim_top", pants: "swim_bottom", shoes: "bare" },
   outfit_hoodie: { shirt: "hoodie", pants: "jeans", shoes: "sneakers" },
+  outfit_summer: { shirt: "tank_purple", pants: "shorts_khaki", shoes: "sneakers" },
+  outfit_flannel: { shirt: "flannel_green", pants: "jeans_light", shoes: "western" },
+  outfit_pink: { shirt: "hoodie_pink", pants: "leggings_pink", shoes: "sneakers_pink" },
+  outfit_pony_tee: { shirt: "tee_pink_horse", pants: "jeans_light", shoes: "paddock" },
+  outfit_rain: { shirt: "rain_yellow", pants: "jeans", shoes: "rain_boots" },
+  outfit_polo: { shirt: "polo_white", pants: "breeches_navy", shoes: "paddock" },
+  outfit_cowgirl: { shirt: "suede_fringe", pants: "jeans", shoes: "cowboy_red" },
+  outfit_sweater: { shirt: "sweater_cream", pants: "jods", shoes: "tall_black" },
+  outfit_denim: { shirt: "denim_jacket", pants: "jeans_black", shoes: "western" },
+  outfit_vest: { shirt: "vest_burgundy", pants: "breeches_navy", shoes: "tall_black" },
+  outfit_dressage: { shirt: "show_black", pants: "breeches_white", shoes: "tall_black" },
 };
 
 export const GAME_TITLE = "A Horse Chapter";

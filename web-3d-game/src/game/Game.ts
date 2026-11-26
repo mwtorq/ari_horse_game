@@ -211,7 +211,7 @@ export class Game {
 
     this.ui.onModalChange = (open) => (this.input.state.uiOpen = open);
     this.ui.onAction = (id) => this.doAction(id);
-    this.ui.buildTouch((cmd) => this.input.push(cmd as never));
+    this.ui.buildTouch((cmd) => this.input.push(cmd as never), (v) => this.input.setSteer(v));
     this.buildMinimapBase();
     this.ui.minimap.title = "Click to open the big map";
     this.ui.minimap.addEventListener("click", () => {
@@ -672,6 +672,7 @@ export class Game {
     const steer = airborne ? s.steer * 0.25 : s.steer;
     a.yaw -= steer * rate * dt;
     a.turn += (steer - a.turn) * Math.min(1, dt * 6);
+    if (a.gait >= 3 && Math.abs(steer) > 0.5) a.lead = steer < 0 ? "left" : "right";
     // jump: hold space to charge, release to jump
     if (s.jumpHeld && !airborne && a.gait >= 2) {
       if (this.jumpCharge < 0) this.jumpCharge = 0;
@@ -772,7 +773,7 @@ export class Game {
   dismount(force = false) {
     const a = this.activeActor();
     if (this.mode !== "ride") return;
-    if (!force && a && (a.speed > 0.6 || a.airT > 0)) return this.ui.toast("Halt first (↓ until stopped), then D to dismount.");
+    if (!force && a && (a.speed > 0.6 || a.airT > 0)) return this.ui.toast("Halt first (↓ until stopped), then X to dismount.");
     this.mode = "foot";
     this.avatar.root.removeFromParent();
     this.scene.add(this.avatar.root);
@@ -1906,7 +1907,7 @@ export class Game {
     let prompt = this.current ? this.promptFor(this.current) : null;
     if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
       prompt = `E ${this.carryingFood() ? "feed" : "brush"} · M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
-    if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "D — dismount";
+    if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "X — dismount";
     this.ui.prompt(prompt);
     this.drawMinimap();
   }
