@@ -118,41 +118,41 @@ const rgba = (r: number, g: number, b: number, a: number) => `rgba(${r | 0},${g 
 export const Textures = {
   grass: canvasTex((ctx, s) => {
     const k = s / 256;
-    // Warm golden-sage ranch meadow — cream highlights, ochre sun patches, soft sage hollows
-    ctx.fillStyle = "#8f9a5a";
+    // Painterly ranch meadow — ochre base, sage hollows, cream sun (never flat lime)
+    ctx.fillStyle = "#a89858";
     ctx.fillRect(0, 0, s, s);
-    // broad value drifts
-    for (let i = 0; i < 34; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(48, 110) * k, rr(40, 92) * k, rgba(rr(70, 110), rr(130, 180), rr(50, 90), rr(0.1, 0.2)));
-    for (let i = 0; i < 28; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(40, 96) * k, rr(34, 80) * k, rgba(rr(40, 70), rr(90, 130), rr(45, 75), rr(0.1, 0.18)));
-    // ochre / cream sun-warmed patches
-    for (let i = 0; i < 24; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(50, 120) * k, rr(42, 100) * k, rgba(rr(190, 230), rr(170, 210), rr(80, 120), rr(0.08, 0.16)));
-    for (let i = 0; i < 18; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(36, 88) * k, rr(30, 72) * k, rgba(rr(220, 245), rr(210, 235), rr(160, 200), rr(0.05, 0.1)));
-    // cool sage shaded hollows
-    for (let i = 0; i < 20; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(44, 100) * k, rr(36, 84) * k, rgba(rr(50, 80), rr(90, 130), rr(70, 100), rr(0.08, 0.15)));
-    // mid soft variation
-    for (let i = 0; i < 110; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(10, 32) * k, rr(8, 26) * k, rgba(rr(100, 160), rr(160, 210), rr(70, 110), rr(0.06, 0.12)));
-    for (let i = 0; i < 80; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(8, 22) * k, rr(6, 18) * k, rgba(rr(160, 200), rr(175, 210), rr(90, 130), rr(0.05, 0.1)));
-    // clover / buttercup flecks (cream + soft gold — no pink)
-    for (let i = 0; i < 90; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(2.5, 7) * k, rr(2.5, 6) * k, rgba(rr(70, 120), rr(150, 200), rr(60, 100), rr(0.12, 0.22)));
+    // broad ochre / gold value drifts
+    for (let i = 0; i < 40; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(52, 120) * k, rr(44, 100) * k, rgba(rr(170, 220), rr(140, 190), rr(55, 100), rr(0.12, 0.22)));
+    for (let i = 0; i < 32; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(44, 100) * k, rr(36, 86) * k, rgba(rr(90, 130), rr(110, 150), rr(50, 80), rr(0.1, 0.18)));
+    // cream sun-warmed patches — blatant painterly washes
+    for (let i = 0; i < 30; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(55, 130) * k, rr(46, 110) * k, rgba(rr(210, 245), rr(185, 220), rr(90, 140), rr(0.1, 0.2)));
     for (let i = 0; i < 22; i++)
-      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(1.5, 3.5) * k, rr(1.5, 3.5) * k, Math.random() < 0.55 ? rgba(255, 250, 220, rr(0.2, 0.38)) : rgba(230, 190, 90, rr(0.18, 0.32)));
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(40, 96) * k, rr(34, 80) * k, rgba(rr(230, 250), rr(220, 245), rr(170, 210), rr(0.07, 0.14)));
+    // cool sage shaded hollows
+    for (let i = 0; i < 26; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(48, 108) * k, rr(40, 90) * k, rgba(rr(55, 90), rr(95, 135), rr(70, 100), rr(0.1, 0.18)));
+    // mid soft variation
+    for (let i = 0; i < 120; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(12, 36) * k, rr(10, 28) * k, rgba(rr(120, 170), rr(140, 185), rr(60, 100), rr(0.07, 0.14)));
+    for (let i = 0; i < 90; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(8, 24) * k, rr(6, 20) * k, rgba(rr(180, 220), rr(160, 200), rr(80, 120), rr(0.06, 0.12)));
+    // clover / buttercup flecks (cream + soft gold — no pink)
+    for (let i = 0; i < 100; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(2.5, 7) * k, rr(2.5, 6) * k, rgba(rr(90, 140), rr(130, 175), rr(55, 90), rr(0.12, 0.22)));
+    for (let i = 0; i < 28; i++)
+      tileBlob(ctx, s, rr(0, s), rr(0, s), rr(1.5, 3.5) * k, rr(1.5, 3.5) * k, Math.random() < 0.55 ? rgba(255, 250, 220, rr(0.22, 0.4)) : rgba(230, 185, 80, rr(0.2, 0.35)));
     // denser faint blade strokes — meadow grain, not noise
-    for (let i = 0; i < 1400; i++) {
+    for (let i = 0; i < 1600; i++) {
       const x = rr(0, s);
       const y = rr(0, s);
       const len = rr(6, 18) * k;
       const lean = rr(-3.5, 3.5) * k;
       const dark = Math.random() < 0.5;
       tileStroke(ctx, s, x, y, x + lean * 0.5, y - len * 0.55, x + lean, y - len,
-        dark ? rgba(40, 90, 48, rr(0.05, 0.12)) : rgba(160, 200, 100, rr(0.05, 0.11)), rr(0.8, 1.5) * k);
+        dark ? rgba(55, 80, 40, rr(0.05, 0.12)) : rgba(190, 175, 80, rr(0.05, 0.12)), rr(0.8, 1.5) * k);
     }
   }),
   dirt: canvasTex((ctx, s) => {
