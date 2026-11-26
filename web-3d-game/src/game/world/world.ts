@@ -205,6 +205,16 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // home arena + round pen (barn-corner ring)
   railArena(wb, L.arena.x, L.arena.z, 34, 26, "n");
+  // North gate gap of home arena — E teleports into the school ring
+  wb.interact({
+    id: "arena_gate_home",
+    kind: "arena_gate",
+    x: L.arena.x,
+    z: L.arena.z - 13.5,
+    y: heightAt(L.arena.x, L.arena.z - 13.5) + 1.1,
+    r: 2.6,
+    label: "Enter home arena",
+  });
   {
     const { x, z, r } = L.roundPen;
     const n = 24;

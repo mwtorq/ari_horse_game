@@ -60,6 +60,7 @@ export function createStarterHorse(
     fancy: 10,
     hayToday: false,
     tier: 1,
+    tackId: "english_brown",
   };
 }
 
@@ -108,6 +109,7 @@ export function createWildHorse(
     tier,
     homeX: home?.x,
     homeZ: home?.z,
+    tackId: null,
   };
 }
 

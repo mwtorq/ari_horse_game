@@ -737,13 +737,13 @@ export function buildRocks(wb: WorldBuilder, spots: { x: number; z: number; s: n
   }
 }
 
-/** Locked region gates: barrier fence + sign. Returns removers keyed by region. */
+/** Locked region gates: barrier fence + sign + E-to-travel when unlocked. */
 export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
   const out = new Map<string, THREE.Group>();
   for (const r of REGIONS) {
     const grp = new THREE.Group();
     wb.group.add(grp);
-    wb.fence(r.gate.ax, r.gate.az, r.gate.bx, r.gate.bz, { color: 0xd86a7a, tag: `gate_${r.id}`, height: 1.5, parent: grp });
+    wb.fence(r.gate.ax, r.gate.az, r.gate.bx, r.gate.bz, { color: 0x8a6a48, tag: `gate_${r.id}`, height: 1.5, parent: grp });
     const mx = (r.gate.ax + r.gate.bx) / 2;
     const mz = (r.gate.az + r.gate.bz) / 2;
     const dx = r.gate.bx - r.gate.ax;
@@ -760,6 +760,17 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
     wb.group.remove(sign);
     grp.add(sign);
     wb.colliders[wb.colliders.length - 1]!.tag = `gate_${r.id}`;
+    // Ranch-side interact: locked toast, or teleport once the level/quest unlocks
+    wb.interact({
+      id: `region_gate_${r.id}`,
+      kind: "region_gate",
+      x: mx + nx * 2.2,
+      z: mz + nz * 2.2,
+      y: heightAt(mx, mz) + 1.1,
+      r: 2.8,
+      label: `Gate — ${r.name}`,
+      data: { region: r.id, travel: r.id },
+    });
     out.set(r.id, grp);
   }
   return out;

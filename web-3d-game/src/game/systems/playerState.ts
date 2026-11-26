@@ -143,6 +143,7 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     activeHorseId: "starter",
     outfitId: "",
     ownedOutfits: ["outfit_hoodie"],
+    /** Last-used tack for UI / new mounts; each horse also stores its own `tackId`. */
     tackId: tack,
     ownedTack: ["english_brown", "english_black", "western_brown", "western_black"],
     upgrades: [],
@@ -170,6 +171,8 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     xpMarketDay: -1,
     lastReport: [],
   };
+  const starter = p.horses[0];
+  if (starter) starter.tackId = tack;
   p.quests = [storyQuest(), ...issueTrailTasks(clock.dayIndex, p.counters)];
   refreshMarket(p);
   refreshWild(p);
@@ -592,6 +595,10 @@ export function hydrate(data: Record<string, unknown>): PlayerState {
   p.farmName = cleanFarmName(p.farmName);
   if (!p.horses.some((h) => h.owned)) p.horses.unshift(createStarterHorse());
   for (const h of p.horses) if (h.coat === "lychee") h.coat = "cream";
+  // Per-horse tack: migrate older saves that only had global tackId
+  for (const h of p.horses) {
+    if (h.tackId === undefined) h.tackId = h.owned && !h.wild ? (p.tackId || "english_brown") : null;
+  }
   if (!p.xpMarket) p.xpMarket = [];
   if (p.xpMarketDay === undefined) p.xpMarketDay = -1;
   // Migrate older Rosa stock (daily 4-horse list / cheap XP mounts)
