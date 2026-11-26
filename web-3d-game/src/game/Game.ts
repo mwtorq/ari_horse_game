@@ -625,14 +625,24 @@ export class Game {
     const mag = Math.min(1, dir.length());
     const depth = waterDepth(this.pos.x, this.pos.z);
     this.swimming = depth > 1.05;
-    const sprint = s.sprint || this.runOn;
+    if (!this.p.person) this.p.person = { stamina: 100, emotion: 80, temperature: 55, strength: 20 };
+    const wantSprint = (s.sprint || this.runOn) && !this.swimming;
+    // can only run while you have stamina; walk and jump still work when empty
+    const canSprint = wantSprint && this.p.person.stamina > 3;
+    if (wantSprint && mag > 0.05 && canSprint && !buffActive(this.p, "player_sprint")) {
+      this.p.person.stamina = Math.max(0, this.p.person.stamina - dt * 9);
+      if (this.p.person.stamina <= 3 && this.runOn) {
+        this.runOn = false;
+        this.ui.toast("Out of breath — walk a bit to catch your stamina.", "warn", 2500);
+      }
+    } else if (!wantSprint || mag < 0.05) {
+      this.p.person.stamina = Math.min(100, this.p.person.stamina + dt * 14);
+    }
+    this.p.stamina = this.p.person.stamina;
+    const sprint = canSprint;
     let max = this.swimming ? 1.9 : sprint ? 7.4 : 3.3;
     if (buffActive(this.p, "player_speed")) max *= 1.3;
     if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
-    if (!this.p.person) this.p.person = { stamina: 100, emotion: 80, temperature: 55, strength: 20 };
-    // stamina never runs out — always full so sprint and jump stay available
-    this.p.person.stamina = 100;
-    this.p.stamina = 100;
     if (this.p.person.temperature < 28 || this.p.person.temperature > 85) max *= 0.85;
     max *= 0.92 + this.p.person.strength / 500;
     const target = mag * max;
@@ -2314,7 +2324,7 @@ export class Game {
     const tempColor = g.temperature < 30 ? "#6aa0e8" : g.temperature > 78 ? "#e86040" : "#5ab86a";
     const nearHorse = !!(this.mode === "ride" ? this.activeActor() : this.nearestHorse(6));
     this.ui.setPerson(p.name.split(" ")[0] || "You", [
-      { label: "Stamina", value: g.stamina, color: "#6ac0e8" },
+      { label: "Stamina", value: g.stamina, color: g.stamina < 20 ? "#e0605a" : g.stamina < 45 ? "#e8b060" : "#6ac0e8" },
       { label: "Mood", value: g.emotion, color: g.emotion < 35 ? "#c070a0" : "#e88ab0" },
       { label: "Temp", value: g.temperature, color: tempColor },
       { label: "Strength", value: g.strength, color: "#c8a060" },

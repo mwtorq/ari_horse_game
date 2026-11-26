@@ -14,7 +14,7 @@ export type HorseStats = {
 };
 
 export type PersonStats = {
-  /** short sprint meter (kept full — never runs out) */
+  /** sprint meter — drains while running; walk and jump still work when empty */
   stamina: number;
   /** mood */
   emotion: number;

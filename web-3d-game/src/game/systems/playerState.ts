@@ -605,8 +605,7 @@ export function syncPersonStamina(p: PlayerState) {
   if (!p.person) p.person = defaultPerson();
   // drop legacy energy field from older saves
   delete (p.person as { energy?: number }).energy;
-  p.person.stamina = 100;
-  p.stamina = 100;
+  p.stamina = p.person.stamina;
 }
 
 export function bumpStrength(p: PlayerState, amount = 0.4) {
@@ -619,8 +618,8 @@ export function tickPerson(p: PlayerState, realDt: number, opts: { moving: boole
   if (!p.person) p.person = defaultPerson();
   delete (p.person as { energy?: number }).energy;
   const g = p.person;
-  g.stamina = 100;
-  p.stamina = 100;
+  // stamina is drained/recovered in foot movement; keep the flat field in sync
+  p.stamina = g.stamina;
   // emotion drifts toward a cozy baseline; extreme temps pull it down
   const moodTarget = 78;
   g.emotion += (moodTarget - g.emotion) * Math.min(1, realDt * 0.05);
@@ -645,16 +644,19 @@ export function tickPerson(p: PlayerState, realDt: number, opts: { moving: boole
 export function restPerson(p: PlayerState, kind: "sleep" | "snack" | "meal" | "drink" = "sleep") {
   if (!p.person) p.person = defaultPerson();
   const g = p.person;
-  g.stamina = 100;
   if (kind === "sleep") {
+    g.stamina = 100;
     g.emotion = Math.min(100, g.emotion + 25);
     g.temperature = 55;
   } else if (kind === "meal") {
+    g.stamina = Math.min(100, g.stamina + 40);
     g.emotion = Math.min(100, g.emotion + 10);
   } else if (kind === "snack") {
+    g.stamina = Math.min(100, g.stamina + 25);
     g.emotion = Math.min(100, g.emotion + 4);
   } else {
+    g.stamina = Math.min(100, g.stamina + 35);
     g.temperature = Math.min(70, Math.max(40, g.temperature));
   }
-  p.stamina = 100;
+  p.stamina = g.stamina;
 }
