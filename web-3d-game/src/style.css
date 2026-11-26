@@ -980,3 +980,15 @@ body,
 .touch.off {
   display: none;
 }
+
+.act-btn.act-interact {
+  min-width: 52px;
+  font-weight: 800;
+  font-size: 18px;
+  opacity: 0.55;
+}
+.act-btn.act-interact.on {
+  opacity: 1;
+  background: #ffd36e;
+  color: #5a3a00;
+}

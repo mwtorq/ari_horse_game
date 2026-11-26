@@ -948,7 +948,7 @@ export class Game {
     for (const act of actions) {
       switch (act) {
         case "interact":
-          if (this.current) this.interact(this.current);
+          this.useE();
           break;
         case "mount":
           if (this.mode === "ride") this.dismount();
@@ -1298,7 +1298,7 @@ export class Game {
       return this.ui.setActions([{ id: "dismount", label: "Dismount" }]);
     }
     this.ui.setTouchRiding(false);
-    list.push({ id: "run", label: this.runOn ? "Walk" : "Run", on: this.runOn }, { id: "jump", label: "Jump" });
+    list.push({ id: "run", label: this.runOn ? "Walk" : "Run", on: this.runOn }, { id: "jump", label: "Jump" }, { id: "interact", label: "E", on: !!this.eTarget() });
     const cur = this.current;
     if (cur?.kind === "grain") list.push({ id: "grab", label: "Grab grain" });
     else if (cur?.kind === "hay") list.push({ id: "grab", label: "Grab hay" });
@@ -1317,7 +1317,7 @@ export class Game {
     if (this.ui.modalOpen) return;
     switch (id) {
       case "interact":
-        if (this.current) this.interact(this.current);
+        this.useE();
         break;
       case "run":
         this.runOn = !this.runOn;
@@ -1356,6 +1356,23 @@ export class Game {
       }
     }
     this.syncActions();
+  }
+
+  /** What E would do on foot: the nearby prompt first, otherwise feed or brush your own horse */
+  private eTarget(): "prompt" | "feed" | "brush" | null {
+    if (this.current) return "prompt";
+    if (this.mode !== "foot") return null;
+    const h = this.nearestHorse(3.2);
+    if (!h || !h.rec.owned || h.rec.wild) return null;
+    if (h.state === "stall" && h.rec.stallIndex !== null && !this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z)) return null;
+    return this.carryingFood() ? "feed" : "brush";
+  }
+
+  private useE() {
+    const t = this.eTarget();
+    if (t === "prompt") this.interact(this.current!);
+    else if (t === "feed") this.doAction("feed");
+    else if (t === "brush") this.doAction("brush");
   }
 
   private showBrush() {
@@ -1888,7 +1905,7 @@ export class Game {
     const act = this.activeActor();
     let prompt = this.current ? this.promptFor(this.current) : null;
     if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
-      prompt = `M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
+      prompt = `E ${this.carryingFood() ? "feed" : "brush"} · M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
     if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "D — dismount";
     this.ui.prompt(prompt);
     this.drawMinimap();
