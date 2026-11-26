@@ -19,3 +19,7 @@ releases/*
 *.p12
 *.mobileprovision
 AuthKey_*.p8
+
+# Web 3D game
+web-3d-game/node_modules/
+web-3d-game/dist/
