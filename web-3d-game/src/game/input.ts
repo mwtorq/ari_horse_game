@@ -1,11 +1,20 @@
+import type { GaitId } from "./gaits.ts";
+
+export type GaitCommand =
+  | "up"
+  | "down"
+  | "canter_left"
+  | "canter_right"
+  | "halt";
+
 export type InputState = {
-  forward: number;
   turn: number;
   jump: boolean;
-  halt: boolean;
   lookDX: number;
   lookDY: number;
   pointerLocked: boolean;
+  /** Queued discrete gait commands (consumed each frame) */
+  gaitCmds: GaitCommand[];
 };
 
 export function createInput(canvas: HTMLCanvasElement): {
@@ -13,59 +22,72 @@ export function createInput(canvas: HTMLCanvasElement): {
   dispose: () => void;
 } {
   const state: InputState = {
-    forward: 0,
     turn: 0,
     jump: false,
-    halt: false,
     lookDX: 0,
     lookDY: 0,
     pointerLocked: false,
+    gaitCmds: [],
   };
 
   const keys = new Set<string>();
   let jumpQueued = false;
-
-  const syncKeys = () => {
-    const up = keys.has("KeyW") || keys.has("ArrowUp");
-    const down = keys.has("KeyS") || keys.has("ArrowDown");
-    const left = keys.has("KeyA") || keys.has("ArrowLeft");
-    const right = keys.has("KeyD") || keys.has("ArrowRight");
-    // keyboard overlays stick; stick applied separately each frame via setStick
-    keyForward = (up ? 1 : 0) + (down ? -1 : 0);
-    keyTurn = (left ? 1 : 0) + (right ? -1 : 0);
-    state.halt = keys.has("ShiftLeft") || keys.has("ShiftRight") || haltHeld;
-    if (jumpQueued || keys.has("Space")) {
-      state.jump = true;
-      jumpQueued = false;
-    }
-  };
-
-  let keyForward = 0;
   let keyTurn = 0;
-  let stickForward = 0;
   let stickTurn = 0;
-  let haltHeld = false;
   let lookTouchId: number | null = null;
   let lookLastX = 0;
   let lookLastY = 0;
+  const edge = new Set<string>(); // edge-trigger for gait keys
+
+  const queueGait = (cmd: GaitCommand) => {
+    state.gaitCmds.push(cmd);
+  };
+
+  const syncTurn = () => {
+    const left = keys.has("KeyA") || keys.has("KeyQ");
+    const right = keys.has("KeyD") || keys.has("KeyE");
+    keyTurn = (left ? 1 : 0) + (right ? -1 : 0);
+  };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    keys.add(e.code);
-    if (e.code === "Space") {
+    if (
+      e.code === "ArrowUp" ||
+      e.code === "ArrowDown" ||
+      e.code === "ArrowLeft" ||
+      e.code === "ArrowRight" ||
+      e.code === "Space"
+    ) {
       e.preventDefault();
-      jumpQueued = true;
     }
-    syncKeys();
-  };
-  const onKeyUp = (e: KeyboardEvent) => {
-    keys.delete(e.code);
-    syncKeys();
+
+    if (!keys.has(e.code)) {
+      if (e.code === "ArrowUp") queueGait("up");
+      if (e.code === "ArrowDown") queueGait("down");
+      if (e.code === "ArrowLeft") queueGait("canter_left");
+      if (e.code === "ArrowRight") queueGait("canter_right");
+      if (e.code === "KeyH" || e.code === "ShiftLeft" || e.code === "ShiftRight") {
+        queueGait("halt");
+      }
+      edge.add(e.code);
+    }
+
+    keys.add(e.code);
+    if (e.code === "Space") jumpQueued = true;
+    syncTurn();
   };
 
+  const onKeyUp = (e: KeyboardEvent) => {
+    keys.delete(e.code);
+    edge.delete(e.code);
+    syncTurn();
+  };
+
+  let dragLook = false;
+  let dragLastX = 0;
+  let dragLastY = 0;
+
   const onClick = () => {
-    if (!state.pointerLocked) {
-      canvas.requestPointerLock?.();
-    }
+    if (!state.pointerLocked) canvas.requestPointerLock?.();
   };
 
   const onPointerLock = () => {
@@ -73,26 +95,42 @@ export function createInput(canvas: HTMLCanvasElement): {
   };
 
   const onMouseMove = (e: MouseEvent) => {
-    if (!state.pointerLocked) return;
-    state.lookDX += e.movementX;
-    state.lookDY += e.movementY;
+    if (state.pointerLocked) {
+      state.lookDX += e.movementX;
+      state.lookDY += e.movementY;
+      return;
+    }
+    // Click-drag look when pointer lock unavailable (Chromebook / permission)
+    if (dragLook) {
+      state.lookDX += e.clientX - dragLastX;
+      state.lookDY += e.clientY - dragLastY;
+      dragLastX = e.clientX;
+      dragLastY = e.clientY;
+    }
   };
 
-  // Touch stick
-  const stickEl = document.getElementById("move-stick");
-  const knob = document.getElementById("move-knob");
-  const lookPad = document.getElementById("look-pad");
-  const btnJump = document.getElementById("btn-jump");
-  const btnHalt = document.getElementById("btn-halt");
-  const touchRoot = document.getElementById("touch");
+  const onMouseDown = (e: MouseEvent) => {
+    if (e.button !== 0) return;
+    if (state.pointerLocked) return;
+    dragLook = true;
+    dragLastX = e.clientX;
+    dragLastY = e.clientY;
+  };
+  const onMouseUp = () => {
+    dragLook = false;
+  };
 
+  const touchRoot = document.getElementById("touch");
+  const lookPad = document.getElementById("look-pad");
+  const stickEl = document.getElementById("turn-stick");
+  const knob = document.getElementById("turn-knob");
   const coarse =
     window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 900;
   if (coarse && touchRoot) touchRoot.classList.add("visible");
 
   let stickTouchId: number | null = null;
 
-  const setStickFromEvent = (clientX: number, clientY: number) => {
+  const setStick = (clientX: number, clientY: number) => {
     if (!stickEl || !knob) return;
     const rect = stickEl.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -107,11 +145,9 @@ export function createInput(canvas: HTMLCanvasElement): {
     }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
     stickTurn = -dx / max;
-    stickForward = -dy / max;
   };
 
   const resetStick = () => {
-    stickForward = 0;
     stickTurn = 0;
     if (knob) knob.style.transform = "translate(0, 0)";
   };
@@ -122,13 +158,13 @@ export function createInput(canvas: HTMLCanvasElement): {
       e.preventDefault();
       stickTouchId = e.pointerId;
       stickEl.setPointerCapture(e.pointerId);
-      setStickFromEvent(e.clientX, e.clientY);
+      setStick(e.clientX, e.clientY);
     },
     { passive: false },
   );
   stickEl?.addEventListener("pointermove", (e) => {
     if (e.pointerId !== stickTouchId) return;
-    setStickFromEvent(e.clientX, e.clientY);
+    setStick(e.clientX, e.clientY);
   });
   const endStick = (e: PointerEvent) => {
     if (e.pointerId !== stickTouchId) return;
@@ -163,48 +199,42 @@ export function createInput(canvas: HTMLCanvasElement): {
   lookPad?.addEventListener("pointerup", endLook);
   lookPad?.addEventListener("pointercancel", endLook);
 
-  btnJump?.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
+  const bindBtn = (id: string, fn: () => void) => {
+    const el = document.getElementById(id);
+    el?.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      fn();
+    });
+  };
+  bindBtn("btn-gait-up", () => queueGait("up"));
+  bindBtn("btn-gait-down", () => queueGait("down"));
+  bindBtn("btn-canter-l", () => queueGait("canter_left"));
+  bindBtn("btn-canter-r", () => queueGait("canter_right"));
+  bindBtn("btn-halt", () => queueGait("halt"));
+  bindBtn("btn-jump", () => {
     jumpQueued = true;
-  });
-  btnHalt?.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    haltHeld = true;
-    state.halt = true;
-  });
-  btnHalt?.addEventListener("pointerup", () => {
-    haltHeld = false;
-  });
-  btnHalt?.addEventListener("pointercancel", () => {
-    haltHeld = false;
   });
 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   canvas.addEventListener("click", onClick);
+  canvas.addEventListener("mousedown", onMouseDown);
+  window.addEventListener("mouseup", onMouseUp);
   document.addEventListener("pointerlockchange", onPointerLock);
   window.addEventListener("mousemove", onMouseMove);
 
   const sample = () => {
-    syncKeys();
-    const f = clamp(keyForward + stickForward, -1, 1);
-    const t = clamp(keyTurn + stickTurn, -1, 1);
-    state.forward = f;
-    state.turn = t;
+    syncTurn();
+    state.turn = clamp(keyTurn + stickTurn, -1, 1);
+    if (jumpQueued) {
+      state.jump = true;
+      jumpQueued = false;
+    }
   };
 
-  // expose sample via polling in game loop by wrapping getters — mutate before read
-  const orig = state;
-  const proxy = new Proxy(orig, {
+  const proxy = new Proxy(state, {
     get(target, prop, receiver) {
-      if (
-        prop === "forward" ||
-        prop === "turn" ||
-        prop === "halt" ||
-        prop === "jump"
-      ) {
-        sample();
-      }
+      if (prop === "turn" || prop === "jump" || prop === "gaitCmds") sample();
       return Reflect.get(target, prop, receiver);
     },
   }) as InputState;
@@ -215,6 +245,8 @@ export function createInput(canvas: HTMLCanvasElement): {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       canvas.removeEventListener("click", onClick);
+      canvas.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mouseup", onMouseUp);
       document.removeEventListener("pointerlockchange", onPointerLock);
       window.removeEventListener("mousemove", onMouseMove);
     },
@@ -225,7 +257,6 @@ function clamp(v: number, a: number, b: number) {
   return Math.max(a, Math.min(b, v));
 }
 
-/** Consume look deltas and jump flag for this frame */
 export function consumeLook(state: InputState): { dx: number; dy: number } {
   const dx = state.lookDX;
   const dy = state.lookDY;
@@ -238,4 +269,29 @@ export function consumeJump(state: InputState): boolean {
   const j = state.jump;
   state.jump = false;
   return j;
+}
+
+export function consumeGaitCmds(state: InputState): GaitCommand[] {
+  const cmds = state.gaitCmds.splice(0, state.gaitCmds.length);
+  return cmds;
+}
+
+export function applyGaitCommand(current: GaitId, cmd: GaitCommand): GaitId {
+  switch (cmd) {
+    case "up":
+      if (current === "halt") return "walk";
+      if (current === "walk") return "trot";
+      return current;
+    case "down":
+      if (current === "canter_left" || current === "canter_right") return "trot";
+      if (current === "trot") return "walk";
+      if (current === "walk") return "halt";
+      return "halt";
+    case "canter_left":
+      return "canter_left";
+    case "canter_right":
+      return "canter_right";
+    case "halt":
+      return "halt";
+  }
 }

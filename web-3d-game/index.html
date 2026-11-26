@@ -11,21 +11,31 @@
       <canvas id="game-canvas"></canvas>
       <div id="hud" class="hud">
         <div class="brand">Emerald Pasture</div>
-        <div id="prompt" class="prompt">Click to look · WASD to ride · Space jump · Shift halt</div>
+        <div id="prompt" class="prompt">
+          Mouse look & steer · ↑ Walk/Trot · ↓ ease · ←/→ canter leads · A/D fine turn
+        </div>
+        <div id="place" class="place">
+          <div id="place-name" class="place-name">Main Barn</div>
+          <div id="place-hint" class="place-hint">Stalls, tack, and the door to the arena</div>
+        </div>
         <div id="gait" class="gait">Halt</div>
         <div id="speed" class="speed">0 mph</div>
       </div>
       <div id="touch" class="touch" aria-hidden="true">
-        <div class="stick-zone" id="move-stick">
-          <div class="stick-base"><div class="stick-knob" id="move-knob"></div></div>
-          <span class="touch-label">Move</span>
+        <div class="gait-pad">
+          <button type="button" id="btn-gait-up" class="action-btn">↑ Gait</button>
+          <button type="button" id="btn-gait-down" class="action-btn">↓ Ease</button>
+          <button type="button" id="btn-canter-l" class="action-btn">← L Canter</button>
+          <button type="button" id="btn-canter-r" class="action-btn">R Canter →</button>
+          <button type="button" id="btn-halt" class="action-btn halt">Halt</button>
+          <button type="button" id="btn-jump" class="action-btn">Jump</button>
+        </div>
+        <div class="stick-zone" id="turn-stick">
+          <div class="stick-base"><div class="stick-knob" id="turn-knob"></div></div>
+          <span class="touch-label">Turn</span>
         </div>
         <div class="look-zone" id="look-pad">
           <span class="touch-label">Look</span>
-        </div>
-        <div class="action-btns">
-          <button type="button" id="btn-jump" class="action-btn">Jump</button>
-          <button type="button" id="btn-halt" class="action-btn halt">Halt</button>
         </div>
       </div>
       <div id="loader" class="loader">
