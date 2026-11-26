@@ -259,7 +259,7 @@ export class Game {
       this.avatar.root.rotation.copy(old.root.rotation);
       old.root.removeFromParent();
     } else this.scene.add(this.avatar.root);
-    this.avatar.setHelmet(this.mode === "ride", 0xf4a8c0);
+    this.avatar.setHelmet(this.mode === "ride", 0x1e2a48);
     this.carry = null;
     if (this.hose?.nozzle) this.avatar.handR.add(this.hose.nozzle);
   }
@@ -892,7 +892,7 @@ export class Game {
     a.model.seat.add(this.avatar.root);
     this.avatar.root.position.set(0, -this.avatar.hipY, 0);
     this.avatar.root.rotation.set(0, 0, 0);
-    this.avatar.setHelmet(true, 0xf4a8c0);
+    this.avatar.setHelmet(true, 0x1e2a48);
     this.audio.snort();
     this.camYaw = a.yaw;
     if (a.rec.wild) {
@@ -1923,7 +1923,7 @@ export class Game {
       const g = new THREE.Group();
       const back = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 0.17), new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.6 }));
       g.add(back);
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.06), new THREE.MeshStandardMaterial({ color: 0xe85a8a, roughness: 0.6 }));
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.06), new THREE.MeshStandardMaterial({ color: 0x6a8a5a, roughness: 0.6 }));
       strap.position.y = 0.024;
       g.add(strap);
       const bristles = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.03, 0.16), new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 1 }));

@@ -269,7 +269,7 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     [-4, -1, 0.6, 1.2],
   ];
   const fences = plan.map(([fx, fz, yaw, h], i) =>
-    buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5ab0d8, 0xffffff] : [0xe85a8a, 0xffffff]),
+    buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
   );
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
@@ -347,7 +347,7 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 2.4), wb.mat(0xffffff, 0.6));
     body.position.y = 1.1;
     jb.add(body);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), wb.mat(0xe85a8a, 0.6));
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), wb.mat(0x6a8a5a, 0.6));
     roof.rotation.y = Math.PI / 4;
     roof.position.y = 2.7;
     jb.add(roof);
@@ -474,7 +474,7 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     post.position.set(k * (width / 2 + 0.7), 1.9, 0);
     gate.add(post);
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(width + 1.8, 0.7, 0.28), wb.mat(0xe85a8a, 0.5));
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(width + 1.8, 0.7, 0.28), wb.mat(0x6a8a5a, 0.5));
   beam.position.y = 3.8;
   gate.add(beam);
   gate.position.set(sx, heightAt(sx, sz), sz);
@@ -483,7 +483,7 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   {
     const gs = new THREE.Group();
     for (let k = 0; k < 5; k++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 1.35), wb.mat(k % 2 ? 0xffffff : 0xf2c6d6, 0.6));
+      const step = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 1.35), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.6));
       step.position.set(0, 0.25 + k * 0.5, -k * 1.3);
       gs.add(step);
     }

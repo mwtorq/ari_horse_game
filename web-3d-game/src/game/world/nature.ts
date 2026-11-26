@@ -570,16 +570,18 @@ function pineTier(radial: number, heightSegs: number) {
 
 /** Deciduous canopy cluster offsets: [x, y, z, scale] in tree-local units */
 const CANOPY_NEAR: number[][] = [
-  [0, 3.1, 0, 1.0],
-  [0.9, 2.7, 0.4, 0.74],
-  [-0.8, 2.8, -0.4, 0.78],
-  [0.1, 2.6, 1.0, 0.68],
-  [-0.4, 2.9, -1.0, 0.66],
-  [0.5, 3.8, -0.2, 0.6],
-  [-1.1, 2.4, 0.7, 0.55],
+  [0, 3.1, 0, 1.05],
+  [0.95, 2.75, 0.45, 0.78],
+  [-0.9, 2.85, -0.45, 0.82],
+  [0.15, 2.65, 1.1, 0.72],
+  [-0.45, 2.95, -1.1, 0.7],
+  [0.55, 3.9, -0.25, 0.64],
+  [-1.15, 2.45, 0.75, 0.58],
+  [1.05, 3.35, -0.7, 0.55],
+  [-0.2, 3.55, 0.85, 0.52],
 ];
-const CANOPY_MID: number[][] = CANOPY_NEAR.slice(0, 5);
-const CANOPY_FAR: number[][] = CANOPY_NEAR.slice(0, 3);
+const CANOPY_MID: number[][] = CANOPY_NEAR.slice(0, 6);
+const CANOPY_FAR: number[][] = CANOPY_NEAR.slice(0, 4);
 
 /** Instanced trees: multi-lump deciduous canopies + layered pines, each with a trunk collider */
 export function buildTrees(
@@ -589,8 +591,8 @@ export function buildTrees(
   const trunkNear = bentTrunk(24, 6);
   const trunkFar = bentTrunk(14, 3);
   // LOD tiers by distance from the ranch core: near / mid / far
-  const crownLod = [lumpyCrown(36, 26, 0.4), lumpyCrown(28, 20, 1.9), lumpyCrown(24, 16, 3.1)];
-  const pineLod = [pineTier(36, 10), pineTier(28, 6), pineTier(20, 3)];
+  const crownLod = [lumpyCrown(48, 34, 0.4), lumpyCrown(36, 26, 1.9), lumpyCrown(28, 20, 3.1)];
+  const pineLod = [pineTier(44, 12), pineTier(32, 8), pineTier(24, 4)];
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a5a40, roughness: 0.92, map: Textures.bark });
   const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, envMapIntensity: 0.35, map: Textures.leaf });
   leafMat.onBeforeCompile = (sh) => {

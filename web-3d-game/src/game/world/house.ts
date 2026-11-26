@@ -474,7 +474,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     body.position.y = 1.1;
     wd.add(body);
     for (const dz of [-0.4, 0.4]) {
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.9, 0.76), wb.mat(0xf2c6d6, 0.5));
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.9, 0.76), wb.mat(0xc4a878, 0.5));
       door.position.set(0.34, 1.15, dz);
       wd.add(door);
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), wb.mat(0xd8b860, 0.3, { metalness: 0.8 }));

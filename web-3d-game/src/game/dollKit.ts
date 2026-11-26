@@ -66,8 +66,8 @@ export function smoothRings(rings: Ring[], subdiv: number): Ring[] {
  * no seam duplicates so normals stay perfectly smooth (doll-like).
  */
 export function loft(input: Ring[], opts: LoftOpts = {}): THREE.BufferGeometry {
-  const rings = smoothRings(input, opts.subdiv ?? 5);
-  const R = opts.radial ?? 28;
+  const rings = smoothRings(input, opts.subdiv ?? 7);
+  const R = opts.radial ?? 40;
   const sideRef = (opts.side ?? new THREE.Vector3(0, 0, 1)).clone().normalize();
   const pos: number[] = [];
   const col: number[] = [];
@@ -408,15 +408,17 @@ export function v(x: number, y: number, z: number) {
   return new THREE.Vector3(x, y, z);
 }
 
-/** Soft satin skin/cloth — mild sheen, no plastic clearcoat glare */
+/** Soft doll vinyl — satin sheen (fashion-doll, not plastic pink glare) */
 export function vinyl(
   color: number,
   opts: { rough?: number; sheen?: number; vertexColors?: boolean; map?: THREE.Texture } = {},
 ) {
-  return new THREE.MeshStandardMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: opts.rough ?? 0.52,
+    roughness: opts.rough ?? 0.48,
     metalness: 0,
+    clearcoat: opts.sheen ?? 0.14,
+    clearcoatRoughness: 0.55,
     vertexColors: opts.vertexColors ?? false,
     map: opts.map ?? null,
   });
@@ -445,28 +447,32 @@ function coatRoughnessMap() {
 
 let _coatRough: THREE.Texture | null = null;
 
-/** Satin horse coat: MeshStandardMaterial, soft specular, subtle roughness grain */
+/** Satin horse coat: soft doll sheen + roughness grain (reads as living coat, not plastic) */
 export function coatMaterial(color: number, map?: THREE.Texture) {
   if (!_coatRough) {
     _coatRough = coatRoughnessMap();
-    _coatRough.repeat.set(4, 4);
+    _coatRough.repeat.set(6, 6);
   }
-  return new THREE.MeshStandardMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.48,
-    metalness: 0,
+    roughness: 0.46,
+    metalness: 0.02,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.62,
     roughnessMap: _coatRough,
     vertexColors: true,
     map: map ?? null,
   });
 }
 
-/** Soft hair volume material (mane / doll hair) */
+/** Soft hair volume material (mane / doll hair) — slight anisotropy via clearcoat */
 export function hairMaterial(color: number) {
-  return new THREE.MeshStandardMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.58,
+    roughness: 0.48,
     metalness: 0,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.6,
     side: THREE.DoubleSide,
   });
 }

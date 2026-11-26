@@ -415,26 +415,27 @@ export class Avatar {
     this.scale = child ? 0.64 : male ? 1.06 : 1;
     this.root.add(this.body);
     this.body.scale.setScalar(this.scale);
-    const hipY = 0.9;
+    // Fashion-doll proportions: longer legs (~54% height), tinier waist, larger head
+    const hipY = male ? 0.94 : 0.96;
     this.hipY = hipY * this.scale;
     this.hips = joint(this.body, 0, hipY, 0, "hips");
-    this.spine = joint(this.hips, 0, 0.12, 0, "spine");
-    this.neck = joint(this.spine, 0, 0.385, 0, "neck");
-    this.head = joint(this.neck, 0.005, 0.135, 0, "head");
-    const sw = male ? 0.182 : 0.163;
-    this.shoulderL = joint(this.spine, 0, 0.345, -sw, "shL");
-    this.shoulderR = joint(this.spine, 0, 0.345, sw, "shR");
-    this.elbowL = joint(this.shoulderL, 0, -0.27, 0, "elL");
-    this.elbowR = joint(this.shoulderR, 0, -0.27, 0, "elR");
-    this.handL = joint(this.elbowL, 0, -0.235, 0, "haL");
-    this.handR = joint(this.elbowR, 0, -0.235, 0, "haR");
-    const hw = male ? 0.085 : 0.092;
+    this.spine = joint(this.hips, 0, 0.11, 0, "spine");
+    this.neck = joint(this.spine, 0, 0.36, 0, "neck");
+    this.head = joint(this.neck, 0.005, 0.128, 0, "head");
+    const sw = male ? 0.178 : 0.155;
+    this.shoulderL = joint(this.spine, 0, 0.325, -sw, "shL");
+    this.shoulderR = joint(this.spine, 0, 0.325, sw, "shR");
+    this.elbowL = joint(this.shoulderL, 0, -0.26, 0, "elL");
+    this.elbowR = joint(this.shoulderR, 0, -0.26, 0, "elR");
+    this.handL = joint(this.elbowL, 0, -0.23, 0, "haL");
+    this.handR = joint(this.elbowR, 0, -0.23, 0, "haR");
+    const hw = male ? 0.082 : 0.088;
     this.thighL = joint(this.hips, 0, -0.03, -hw, "thL");
     this.thighR = joint(this.hips, 0, -0.03, hw, "thR");
-    this.kneeL = joint(this.thighL, 0, -0.43, 0, "knL");
-    this.kneeR = joint(this.thighR, 0, -0.43, 0, "knR");
-    this.ankleL = joint(this.kneeL, 0, -0.4, 0, "anL");
-    this.ankleR = joint(this.kneeR, 0, -0.4, 0, "anR");
+    this.kneeL = joint(this.thighL, 0, -0.46, 0, "knL");
+    this.kneeR = joint(this.thighR, 0, -0.46, 0, "knR");
+    this.ankleL = joint(this.kneeL, 0, -0.42, 0, "anL");
+    this.ankleR = joint(this.kneeR, 0, -0.42, 0, "anR");
     this.build();
     this.root.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
@@ -477,7 +478,7 @@ export class Avatar {
       { c: v(0.005, 0.14, 0), rx: male ? 0.122 : 0.102, ry: 0.075 },
     ];
     const short = d.pants.length === "short";
-    const pelvisGeo = loft(pelvisRings, { radial: 36, side: v(0, 0, 1), subdiv: 6 });
+    const pelvisGeo = loft(pelvisRings, { radial: 44, side: v(0, 0, 1), subdiv: 7 });
     mesh(pelvisGeo, pants, this.hips);
     if (d.pants.belt) {
       const belt = mesh(new THREE.TorusGeometry(1, 0.11, 14, 48), vinyl(d.pants.belt, { rough: 0.5 }), this.hips);
@@ -492,27 +493,27 @@ export class Avatar {
       buckleRing.position.set(0.088, 0.125, 0);
     }
 
-    // ---- torso (spine local) — narrow Barbie waist → chest → soft shoulders
-    const bust = male ? 0 : child ? 0 : 0.016;
-    const chestW = male ? 0.165 : 0.138;
+    // ---- torso (spine local) — extreme Barbie waist → soft chest → rounded shoulders
+    const bust = male ? 0 : child ? 0 : 0.02;
+    const chestW = male ? 0.16 : 0.132;
     const torsoRings: Ring[] = [
-      { c: v(0.004, -0.02, 0), rx: male ? 0.122 : 0.1, ry: 0.075 },
-      { c: v(0.004, 0.02, 0), rx: male ? 0.121 : 0.095, ry: 0.072 },
-      { c: v(0.004, 0.05, 0), rx: male ? 0.12 : 0.092, ry: 0.07 },
-      { c: v(0.005, 0.1, 0), rx: male ? 0.122 : 0.09, ry: 0.072 },
-      { c: v(0.008 + bust * 0.5, 0.16, 0), rx: chestW - 0.012, ry: 0.086 + bust },
-      { c: v(0.007 + bust * 0.55, 0.2, 0), rx: chestW - 0.005, ry: 0.088 + bust * 0.9 },
-      { c: v(0.006 + bust * 0.6, 0.235, 0), rx: chestW, ry: 0.09 + bust * 0.8 },
-      { c: v(-0.002, 0.29, 0), rx: male ? 0.175 : 0.155, ry: 0.08 },
-      { c: v(-0.004, 0.325, 0), rx: male ? 0.19 : 0.168, ry: 0.076 },
-      { c: v(-0.006, 0.36, 0), rx: male ? 0.12 : 0.098, ry: 0.058 },
-      { c: v(-0.004, 0.39, 0), rx: 0.048, ry: 0.042 },
+      { c: v(0.004, -0.02, 0), rx: male ? 0.118 : 0.092, ry: 0.07 },
+      { c: v(0.004, 0.02, 0), rx: male ? 0.115 : 0.082, ry: 0.066 },
+      { c: v(0.004, 0.05, 0), rx: male ? 0.112 : 0.076, ry: 0.062 },
+      { c: v(0.005, 0.1, 0), rx: male ? 0.114 : 0.074, ry: 0.064 },
+      { c: v(0.008 + bust * 0.5, 0.15, 0), rx: chestW - 0.014, ry: 0.082 + bust },
+      { c: v(0.007 + bust * 0.55, 0.19, 0), rx: chestW - 0.006, ry: 0.086 + bust * 0.9 },
+      { c: v(0.006 + bust * 0.6, 0.225, 0), rx: chestW, ry: 0.088 + bust * 0.8 },
+      { c: v(-0.002, 0.275, 0), rx: male ? 0.168 : 0.148, ry: 0.076 },
+      { c: v(-0.004, 0.31, 0), rx: male ? 0.182 : 0.158, ry: 0.072 },
+      { c: v(-0.006, 0.34, 0), rx: male ? 0.112 : 0.09, ry: 0.054 },
+      { c: v(-0.004, 0.365, 0), rx: 0.044, ry: 0.04 },
     ];
-    const torsoGeo = loft(torsoRings, { radial: 36, side: v(0, 0, 1), subdiv: 6 });
+    const torsoGeo = loft(torsoRings, { radial: 44, side: v(0, 0, 1), subdiv: 7 });
     if (shirtTex) planarUV(torsoGeo, 3.2);
     mesh(torsoGeo, d.shirt.sleeves === "none" ? skin : shirt, this.spine);
     if (d.shirt.sleeves === "none") {
-      const top = mesh(loft(torsoRings.slice(3, 7), { radial: 36, side: v(0, 0, 1), subdiv: 5 }), shirt, this.spine);
+      const top = mesh(loft(torsoRings.slice(3, 7), { radial: 44, side: v(0, 0, 1), subdiv: 6 }), shirt, this.spine);
       top.scale.set(1.02, 1, 1.02);
     }
     if (d.shirt.pattern === "print" || d.shirt.pattern === "knit") {
@@ -607,7 +608,7 @@ export class Avatar {
     const headMesh = mesh(headGeo, headMat, this.head);
     const hs = child ? 1.22 : 1;
     headMesh.scale.setScalar(hs);
-    this.head.scale.setScalar(1.14);
+    this.head.scale.setScalar(1.22);
     this.buildFace(skin, hs);
     this.buildHair(hs);
     if (d.hat) {
@@ -720,7 +721,7 @@ export class Avatar {
       const hipBlend = ball(th, legMat, thighR0 + 0.001, 0.95, 0.8, 0.95, 32, 22);
       hipBlend.position.set(0, 0.012, -Math.sign(th.position.z) * 0.014);
       mesh(
-        limb(0.43, [[0, thighR0], [0.2, thighR0 - 0.004], [0.4, 0.062], [0.55, 0.056], [0.85, 0.048], [1, 0.044]], { radial: 32 }),
+        limb(0.46, [[0, thighR0], [0.2, thighR0 - 0.004], [0.4, 0.06], [0.55, 0.054], [0.85, 0.046], [1, 0.042]], { radial: 36 }),
         legMat,
         th,
       );
@@ -735,7 +736,7 @@ export class Avatar {
       const knee = ball(kn, legMat, 0.044, 1, 1.08, 0.95, 28, 20);
       void knee;
       mesh(
-        limb(0.4, [[0, 0.043], [0.12, 0.045], [0.25, 0.046], [0.4, 0.043], [0.55, 0.038], [0.75, 0.031], [0.9, 0.028], [1, 0.026]], {
+        limb(0.42, [[0, 0.041], [0.12, 0.043], [0.25, 0.044], [0.4, 0.041], [0.55, 0.036], [0.75, 0.03], [0.9, 0.026], [1, 0.024]], {
           radial: 30,
           forward: -0.012,
         }),
