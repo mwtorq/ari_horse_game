@@ -58,8 +58,15 @@ const flagRed = 0xe04a5a;
 const flagWhite = 0xffffff;
 
 function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: number) {
+  // Flat pad (not draped) so corners stay square — draped footing looked skewed on slopes
   const sand = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, map: cloneTex(Textures.sand, w / 6, d / 6) });
-  wb.groundRect(x, z, w, d, sand, 0.06);
+  const y = heightAt(x, z) + 0.06;
+  const geo = new THREE.PlaneGeometry(w, d);
+  geo.rotateX(-Math.PI / 2);
+  const mesh = new THREE.Mesh(geo, sand);
+  mesh.position.set(x, y, z);
+  mesh.receiveShadow = true;
+  wb.group.add(mesh);
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
 }
 

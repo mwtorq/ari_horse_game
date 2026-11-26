@@ -88,19 +88,57 @@ export function createWildHorse(i: number, rng: () => number, home?: { x: number
   };
 }
 
-/** Soft starter horses Rosa trades for experience */
-export function createXpHorse(slot: number, xpCost: number, rng: () => number): HorseRecord {
-  const h = createMarketHorse(Math.min(2, slot), rng);
-  h.id = `xp_${slot}_${Math.floor(rng() * 1e9)}`;
-  h.tier = 0;
-  h.bonded = 25;
-  h.xpCost = xpCost;
-  h.fancy = 15;
+/** Rosa's always-available beginner mount — fixed 275 coins, soft stats */
+export function createBeginnerMarketHorse(rng: () => number): HorseRecord {
+  const focus = (["jumping", "dressage", "barrel", "racing"] as ShowKind[])[Math.floor(rng() * 4)]!;
+  const h = createMarketHorse(0, rng, focus);
+  h.id = `mkt_beginner_${Math.floor(rng() * 1e9)}`;
+  h.bonded = 35;
+  h.fancy = 12;
+  h.listPrice = 275;
+  // keep stats gentle for a first buy
+  const soft = (v: number) => clamp(Math.round(v * 0.85), 28, 58);
+  h.stats = {
+    jumping: soft(h.stats.jumping),
+    speed: soft(h.stats.speed),
+    turn: soft(h.stats.turn),
+    obedience: soft(h.stats.obedience + 8),
+    calmness: soft(h.stats.calmness + 10),
+    specialty: {
+      jumping: soft(h.stats.specialty.jumping),
+      dressage: soft(h.stats.specialty.dressage),
+      barrel: soft(h.stats.specialty.barrel),
+      racing: soft(h.stats.specialty.racing),
+    },
+  };
   return h;
 }
 
-export function createMarketHorse(tier: number, rng: () => number): HorseRecord {
-  const focus = (["jumping", "dressage", "barrel", "racing"] as ShowKind[])[Math.floor(rng() * 4)]!;
+/**
+ * XP horses at Rosa's — stronger than coin stock.
+ * slot 0..2 maps to rising XP (55–300) and rising stats.
+ */
+export function createXpHorse(slot: number, xpCost: number, rng: () => number): HorseRecord {
+  const tier = clamp(2 + slot, 2, 5);
+  const h = createMarketHorse(tier, rng);
+  h.id = `xp_${slot}_${Math.floor(rng() * 1e9)}`;
+  h.bonded = 40;
+  h.xpCost = xpCost;
+  h.fancy = 28 + slot * 8;
+  // Extra polish on top of tier so XP buys feel clearly better
+  const bump = 6 + slot * 4 + Math.round((xpCost - 55) / 50);
+  for (const k of ["jumping", "speed", "turn", "obedience", "calmness"] as const) {
+    h.stats[k] = clamp(h.stats[k] + bump, 20, 99);
+  }
+  for (const k of ["jumping", "dressage", "barrel", "racing"] as const) {
+    h.stats.specialty[k] = clamp(h.stats.specialty[k] + bump, 20, 99);
+  }
+  return h;
+}
+
+export function createMarketHorse(tier: number, rng: () => number, focusForce?: ShowKind): HorseRecord {
+  const focus =
+    focusForce ?? (["jumping", "dressage", "barrel", "racing"] as ShowKind[])[Math.floor(rng() * 4)]!;
   return {
     id: `mkt_${tier}_${Math.floor(rng() * 1e9)}`,
     name: randomName(rng),
@@ -123,9 +161,18 @@ export function createMarketHorse(tier: number, rng: () => number): HorseRecord 
 }
 
 export function marketPrice(h: HorseRecord) {
+  if (h.listPrice != null) return h.listPrice;
   const s = h.stats;
   const avg = (s.jumping + s.speed + s.turn + s.obedience + s.calmness) / 5;
   return Math.round(80 + avg * avg * 0.09 + h.tier * 60);
+}
+
+/** Three XP prices spaced across 55–300 */
+export function rollXpHorseCosts(rng: () => number): [number, number, number] {
+  const lo = 55 + Math.floor(rng() * 40); // 55–94
+  const mid = 120 + Math.floor(rng() * 80); // 120–199
+  const hi = 220 + Math.floor(rng() * 81); // 220–300
+  return [lo, mid, hi];
 }
 
 /** Decay needs over game-hours. */

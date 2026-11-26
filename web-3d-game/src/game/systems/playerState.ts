@@ -3,11 +3,13 @@ import { DayClock } from "./dayClock.ts";
 import { newProfileId, readProfile, writeProfile } from "./profiles.ts";
 import {
   STALL_COUNT,
+  createBeginnerMarketHorse,
   createMarketHorse,
   createStarterHorse,
   createWildHorse,
   createXpHorse,
   firstEmptyStall,
+  rollXpHorseCosts,
   tickNeeds,
 } from "./horses.ts";
 import { STABLEHANDS } from "./npcs.ts";
@@ -193,10 +195,21 @@ export function storyQuest(): QuestState {
   };
 }
 
+const COIN_MARKET_DAYS = 3;
+const XP_MARKET_DAYS = 5;
+
 export function refreshMarket(p: PlayerState) {
-  if (p.marketDay === p.clock.dayIndex) return;
-  p.marketDay = p.clock.dayIndex;
-  p.market = [createMarketHorse(1, rng), createMarketHorse(2, rng), createMarketHorse(3, rng), createMarketHorse(4, rng)];
+  const day = p.clock.dayIndex;
+  if (p.marketDay !== 0 && day - p.marketDay < COIN_MARKET_DAYS && p.market.length >= 5) return;
+  p.marketDay = day;
+  // Always one beginner at 275 coins, plus enough extras for 5–10 total
+  const total = 5 + Math.floor(rng() * 6); // 5–10
+  const stock: HorseRecord[] = [createBeginnerMarketHorse(rng)];
+  while (stock.length < total) {
+    const tier = 1 + Math.floor(rng() * 4); // 1–4
+    stock.push(createMarketHorse(tier, rng));
+  }
+  p.market = stock;
 }
 
 /** A fresh wild herd appears every 3 days (tamed ones are kept) */
@@ -259,14 +272,12 @@ export function wildHorses(p: PlayerState): HorseRecord[] {
 }
 
 export function refreshXpMarket(p: PlayerState) {
-  if (p.xpMarketDay === p.clock.dayIndex && p.xpMarket.length) return;
-  p.xpMarketDay = p.clock.dayIndex;
-  // three gentle starter mounts priced in XP, refreshed daily
-  p.xpMarket = [
-    createXpHorse(1, 20, rng),
-    createXpHorse(2, 45, rng),
-    createXpHorse(3, 80, rng),
-  ];
+  const day = p.clock.dayIndex;
+  if (p.xpMarketDay !== 0 && p.xpMarketDay !== -1 && day - p.xpMarketDay < XP_MARKET_DAYS && p.xpMarket.length === 3) return;
+  p.xpMarketDay = day;
+  const [a, b, c] = rollXpHorseCosts(rng);
+  // Three stronger horses, 55–300 XP, rotate every 5 days
+  p.xpMarket = [createXpHorse(0, a, rng), createXpHorse(1, b, rng), createXpHorse(2, c, rng)];
 }
 
 export function spendXp(p: PlayerState, n: number): boolean {
@@ -566,6 +577,10 @@ export function hydrate(data: Record<string, unknown>): PlayerState {
   for (const h of p.horses) if (h.coat === "lychee") h.coat = "cream";
   if (!p.xpMarket) p.xpMarket = [];
   if (p.xpMarketDay === undefined) p.xpMarketDay = -1;
+  // Migrate older Rosa stock (daily 4-horse list / cheap XP mounts)
+  if (!p.market?.length || p.market.length < 5 || !p.market.some((h) => h.listPrice != null)) p.marketDay = 0;
+  if (!p.xpMarket.length || p.xpMarket.length !== 3 || p.xpMarket.some((h) => (h.xpCost ?? 0) < 55)) p.xpMarketDay = -1;
+  refreshMarket(p);
   refreshXpMarket(p);
   ensureWildHomes(p);
   return p;

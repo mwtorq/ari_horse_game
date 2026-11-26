@@ -205,20 +205,32 @@ export function buildWorld(scene: THREE.Scene): World {
   barn.yardTrough = yard.trough;
   const places = buildPlaces(wb);
 
-  // home arena + round pen
+  // home arena + round pen (barn-corner ring)
   railArena(wb, L.arena.x, L.arena.z, 34, 26, "n");
   {
     const { x, z, r } = L.roundPen;
-    const n = 18;
+    const n = 24;
+    // Gate opens toward the barn (−X): skip the segment nearest west
+    const barnAng = Math.atan2(L.barn.z - z, L.barn.x - x);
+    const gateI = Math.round((((barnAng + Math.PI * 3) % (Math.PI * 2)) / (Math.PI * 2)) * n) % n;
+    const y = heightAt(x, z) + 0.05;
     for (let i = 0; i < n; i++) {
-      if (i === 13) continue; // gate gap toward the barn
+      if (i === gateI) continue;
       const a0 = (i / n) * Math.PI * 2;
       const a1 = ((i + 1) / n) * Math.PI * 2;
-      wb.fence(x + Math.cos(a0) * r, z + Math.sin(a0) * r, x + Math.cos(a1) * r, z + Math.sin(a1) * r, { spacing: 3 });
+      wb.fence(x + Math.cos(a0) * r, z + Math.sin(a0) * r, x + Math.cos(a1) * r, z + Math.sin(a1) * r, {
+        spacing: 2.2,
+        color: 0xf4efe6,
+      });
     }
     wb.surface("sand", 6, (px, pz) => Math.hypot(px - x, pz - z) < r);
+    // Flat disc (not draped) so the barn-corner ring isn't skewed
     const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96 });
-    wb.groundDisc(x, z, r, sand, 0.05);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 48), sand);
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(x, y, z);
+    disc.receiveShadow = true;
+    wb.group.add(disc);
   }
 
   const sg = L.showGrounds;

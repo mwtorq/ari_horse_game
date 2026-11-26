@@ -61,6 +61,8 @@ export type HorseRecord = {
   tier: number;
   /** when set, Rosa sells this horse for experience instead of coins */
   xpCost?: number;
+  /** fixed coin price at Rosa's (overrides marketPrice formula) */
+  listPrice?: number;
 };
 
 export type InventoryItem = { id: string; qty: number };

@@ -183,16 +183,16 @@ export class Menus {
     this.ui.modal("Rosa’s Horses", (body) => {
       const render = () => {
         body.innerHTML = "";
-        el("div", "coins-line", `🪙 ${p.coins} · Stalls used ${ownedHorses(p).filter((h) => h.stallIndex !== null).length}/5`, body);
-        el("h3", "", "Adopt with experience", body);
-        el("p", "hint", `Spend XP instead of coins. You have ${p.xp} XP.`, body);
+        el("div", "coins-line", `🪙 ${p.coins} · ${p.xp} XP · Stalls used ${ownedHorses(p).filter((h) => h.stallIndex !== null).length}/5`, body);
+        el("h3", "", "Trained horses (experience)", body);
+        el("p", "hint", `Three stronger mounts — 55–300 XP. Stock changes every 5 days. You have ${p.xp} XP.`, body);
         const xpList = el("div", "item-list", "", body);
         for (const h of p.xpMarket) {
           const row = el("div", "item", "", xpList);
           const info = el("div", "item-info", "", row);
           el("div", "item-name", `${h.name} — ${h.breed} ${h.sex}`, info);
-          el("div", "item-desc", `${STAT_LABEL(h)} · gentle starter`, info);
-          const xp = h.xpCost ?? 40;
+          el("div", "item-desc", `${STAT_LABEL(h)} · trained · tier ${h.tier}`, info);
+          const xp = h.xpCost ?? 55;
           row.appendChild(
             button(`${xp} XP`, () => {
               const stall = firstEmptyStall(p.horses);
@@ -212,13 +212,16 @@ export class Menus {
             }),
           );
         }
-        el("h3", "", "For sale today", body);
+        el("h3", "", "For sale (coins)", body);
+        el("p", "hint", "5–10 horses at a time. Stock changes every 3 days. Rosa always keeps one beginner for 275 coins.", body);
         const list = el("div", "item-list", "", body);
-        for (const h of p.market) {
+        const coinStock = [...p.market].sort((a, b) => (a.listPrice != null ? 0 : 1) - (b.listPrice != null ? 0 : 1));
+        for (const h of coinStock) {
           const row = el("div", "item", "", list);
           const info = el("div", "item-info", "", row);
-          el("div", "item-name", `${h.name} — ${h.breed} ${h.sex}`, info);
-          el("div", "item-desc", STAT_LABEL(h), info);
+          const beginner = h.listPrice != null;
+          el("div", "item-name", `${beginner ? "★ " : ""}${h.name} — ${h.breed} ${h.sex}`, info);
+          el("div", "item-desc", beginner ? `${STAT_LABEL(h)} · beginner` : STAT_LABEL(h), info);
           const price = marketPrice(h);
           row.appendChild(
             button(`${price} 🪙`, () => {
@@ -227,6 +230,7 @@ export class Menus {
               if (p.coins < price) return this.ui.toast("Not enough coins.", "warn");
               addCoins(p, -price);
               p.market = p.market.filter((x) => x !== h);
+              delete h.listPrice;
               h.owned = true;
               h.stallIndex = stall;
               p.horses.push(h);

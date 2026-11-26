@@ -90,9 +90,10 @@ export const FLAT_ZONES: FlatZone[] = [
 ];
 
 export const BUILD_PADS: FlatZone[] = [
-  { kind: "rect", x0: -18, x1: 18, z0: -26, z1: 18, fall: 6 }, // barn yard
-  { kind: "circle", x: L.arena.x, z: L.arena.z, r: 18, fall: 6 },
-  { kind: "circle", x: L.roundPen.x, z: L.roundPen.z, r: 10, fall: 5 },
+  { kind: "rect", x0: -18, x1: 22, z0: -26, z1: 18, fall: 6 }, // barn yard + round-pen corner
+  // Rectangular home arena footing (34×26) — use a rect pad so corners stay flat (circle left corners skewed)
+  { kind: "rect", x0: L.arena.x - 20, x1: L.arena.x + 20, z0: L.arena.z - 16, z1: L.arena.z + 16, fall: 6 },
+  { kind: "circle", x: L.roundPen.x, z: L.roundPen.z, r: 12, fall: 5 },
   { kind: "circle", x: L.house.x, z: L.house.z, r: 13, fall: 6 },
   { kind: "circle", x: L.plots.x, z: L.plots.z, r: 8, fall: 5 },
   { kind: "rect", x0: -42, x1: -12, z0: 0, z1: 22, fall: 5 },
