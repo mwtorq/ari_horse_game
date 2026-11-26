@@ -193,8 +193,14 @@ export class ShowRun {
       }
       return;
     }
-    this.countLabel = "Go!";
-    this.message = "Go!";
+    // Hold "Go!" briefly so the banner can show, then release the field
+    if (this.countLabel !== "Go!") {
+      this.countLabel = "Go!";
+      this.message = "Go!";
+      this.lastCountN = 0;
+      return;
+    }
+    if (this.countT > -0.45) return;
     this.begin();
     if (this.kind === "barrel") this.message = "Clock's running — circle barrel 1!";
   }
