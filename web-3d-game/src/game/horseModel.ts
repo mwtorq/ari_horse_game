@@ -261,10 +261,13 @@ export class HorseModel {
     this.hoofMat = new THREE.MeshPhysicalMaterial({ color: c.hoof, roughness: 0.35, clearcoat: 0.4 });
     this.hairMat = new THREE.MeshPhysicalMaterial({
       color: c.mane,
-      roughness: 0.45,
-      sheen: 0.9,
-      sheenColor: new THREE.Color(c.mane).lerp(new THREE.Color(0xffffff), 0.45),
-      sheenRoughness: 0.3,
+      roughness: 0.3,
+      metalness: 0,
+      sheen: 1,
+      sheenColor: new THREE.Color(c.mane).lerp(new THREE.Color(0xffffff), 0.55),
+      sheenRoughness: 0.2,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.3,
       side: THREE.DoubleSide,
     });
   }
@@ -509,20 +512,35 @@ export class HorseModel {
     const blue = new THREE.MeshStandardMaterial({ color: 0x3a6ad8, roughness: 0.45 });
     const gold = new THREE.MeshStandardMaterial({ color: 0xf0c040, roughness: 0.4, metalness: 0.35 });
 
-    // crest ridge — thicker for natural, neat for styled
+    // crest ridge — fuller sculpted sheet like the Barbie horse mane
     {
       const root = new THREE.Group();
       root.name = "maneRoot";
       this.neck.add(root);
-      const thick = style === "natural" ? 0.032 : 0.02;
+      const thick = style === "natural" ? 0.04 : 0.022;
       mesh(
         loft(
-          crestPts.map((c) => ({ c: c.clone().setZ(0.012), rx: thick, ry: thick * 0.7 })),
-          { radial: 10, side: v(0, 0, 1), subdiv: 2 },
+          crestPts.map((c) => ({ c: c.clone().setZ(0.018), rx: thick, ry: thick * 0.75 })),
+          { radial: 12, side: v(0, 0, 1), subdiv: 3 },
         ),
         this.hairMat,
         root,
       );
+      // side-swept shelf so the mane reads as a solid sculpted fall
+      if (style === "natural") {
+        mesh(
+          loft(
+            crestPts.map((c, i) => ({
+              c: c.clone().add(v(0.02, -0.04 - i * 0.004, 0.05)),
+              rx: 0.05,
+              ry: 0.028,
+            })),
+            { radial: 10, side: v(0, 0, 1), subdiv: 2 },
+          ),
+          this.hairMat,
+          root,
+        );
+      }
       this.mane.push(root);
     }
 
@@ -530,14 +548,24 @@ export class HorseModel {
       const p = crestPts[k]!;
       const g = joint(this.neck, p.x, p.y, 0.012, "mane");
       if (style === "natural") {
-        // long flowing locks down the neck
-        const len = 0.26 + Math.sin(k * 2.3) * 0.05 + (k < 7 ? 0.08 : 0);
+        // longer locks, swept to one side toward the shoulder (Barbie closet look)
+        const len = 0.4 + Math.sin(k * 2.3) * 0.06 + (k < 9 ? 0.14 : 0.05);
         const lock = mesh(
-          limb(len, [[0, 0.045], [0.35, 0.055], [0.75, 0.03], [1, 0.004]], { radial: 10, flatten: 0.34, forward: 0.04 }),
+          limb(len, [[0, 0.05], [0.3, 0.06], [0.7, 0.034], [1, 0.005]], { radial: 12, flatten: 0.32, forward: 0.05 }),
           this.hairMat,
           g,
         );
-        lock.rotation.set(-0.28 - (k % 3) * 0.05, 0, 0.12 + Math.sin(k * 1.7) * 0.06);
+        lock.rotation.set(-0.12 - (k % 3) * 0.04, 0.42, 0.58 + Math.sin(k * 1.7) * 0.07);
+        // second layer for volume
+        if (k % 2 === 0) {
+          const under = mesh(
+            limb(len * 0.88, [[0, 0.04], [0.4, 0.048], [1, 0.004]], { radial: 10, flatten: 0.36, forward: 0.03 }),
+            this.hairMat,
+            g,
+          );
+          under.rotation.set(-0.2, 0.28, 0.72);
+          under.position.set(0.01, -0.01, 0.02);
+        }
       } else if (style === "braided") {
         // tight button braids — stacked beads, no dangling locks
         for (let b = 0; b < 3; b++) {
@@ -585,8 +613,11 @@ export class HorseModel {
     // forelock matches the style
     const fl = joint(this.head, -0.01, 0.1, 0, "forelock");
     if (style === "natural") {
-      const lock = mesh(limb(0.16, [[0, 0.032], [0.6, 0.026], [1, 0.004]], { radial: 10, flatten: 0.45 }), this.hairMat, fl);
+      const lock = mesh(limb(0.24, [[0, 0.038], [0.5, 0.032], [1, 0.005]], { radial: 12, flatten: 0.4 }), this.hairMat, fl);
       lock.rotation.z = 2.05;
+      const lock2 = mesh(limb(0.2, [[0, 0.03], [0.6, 0.024], [1, 0.004]], { radial: 10, flatten: 0.42 }), this.hairMat, fl);
+      lock2.rotation.set(0.15, 0.2, 1.85);
+      lock2.position.set(0.02, -0.01, 0.02);
     } else if (style === "braided") {
       for (let b = 0; b < 3; b++) {
         const bead = mesh(new THREE.SphereGeometry(0.02 - b * 0.002, 10, 8), this.hairMat, fl);
@@ -693,8 +724,10 @@ export class HorseModel {
     const c = new THREE.Color(this.coat.body).lerp(new THREE.Color(0x6a5a44), dirt * 0.35);
     for (const m of [this.coatMat, this.coatPlain]) {
       m.color.copy(c);
-      m.clearcoat = 0.12 + shine * 0.45;
-      m.roughness = 0.5 - shine * 0.2 + dirt * 0.2;
+      m.clearcoat = 0.28 + shine * 0.4;
+      m.clearcoatRoughness = 0.32 - shine * 0.1 + dirt * 0.15;
+      m.roughness = 0.38 - shine * 0.15 + dirt * 0.22;
+      m.sheen = 0.65 + shine * 0.25;
     }
   }
 

@@ -193,7 +193,7 @@ export class Game {
     {
       const pmrem = new THREE.PMREMGenerator(this.renderer);
       this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      this.scene.environmentIntensity = 0.4;
+      this.scene.environmentIntensity = 0.55;
       pmrem.dispose();
     }
     this.setupLightPool();

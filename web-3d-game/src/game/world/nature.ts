@@ -98,11 +98,15 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     }
   });
 
-  const hemi = new THREE.HemisphereLight(0xffe8f4, 0x8ab874, 0.95);
+  const hemi = new THREE.HemisphereLight(0xffeaf6, 0x9ac888, 1.05);
   scene.add(hemi);
-  const ambient = new THREE.AmbientLight(0xffe6f0, 0.3);
+  const ambient = new THREE.AmbientLight(0xffe8f2, 0.42);
   scene.add(ambient);
-  const sun = new THREE.DirectionalLight(0xfff2dc, 2.2);
+  // soft fill from the opposite side — even Barbie-closet lighting
+  const fill = new THREE.DirectionalLight(0xffd6ea, 0.55);
+  fill.position.set(-40, 30, 25);
+  scene.add(fill);
+  const sun = new THREE.DirectionalLight(0xfff4e8, 1.95);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.radius = 3;
@@ -138,13 +142,14 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     sun.target.position.copy(focus);
     sun.target.updateMatrixWorld();
     // snap shadow camera to texel grid to stop shimmering
-    sun.intensity = 0.18 + day * 1.85;
-    sun.color.set(day > 0.5 ? 0xfff0e8 : 0xffc0b0).lerp(new THREE.Color(0xb8b0ff), 1 - day);
-    hemi.intensity = 0.28 + day * 0.8;
-    hemi.color.set(0xffe8f4).lerp(new THREE.Color(0x5a5a9a), 1 - day);
-    hemi.groundColor.set(0x8ab874).lerp(new THREE.Color(0x1e2034), 1 - day);
-    ambient.intensity = 0.14 + day * 0.2;
-    scene.environmentIntensity = 0.1 + day * 0.32;
+    sun.intensity = 0.16 + day * 1.55;
+    sun.color.set(day > 0.5 ? 0xfff2ea : 0xffc0b0).lerp(new THREE.Color(0xb8b0ff), 1 - day);
+    hemi.intensity = 0.38 + day * 0.85;
+    hemi.color.set(0xffeaf6).lerp(new THREE.Color(0x5a5a9a), 1 - day);
+    hemi.groundColor.set(0x9ac888).lerp(new THREE.Color(0x1e2034), 1 - day);
+    ambient.intensity = 0.22 + day * 0.28;
+    fill.intensity = 0.2 + day * 0.4;
+    scene.environmentIntensity = 0.18 + day * 0.4;
     lerpColor(TOP, hour, skyUniforms.top.value);
     lerpColor(HORIZON, hour, skyUniforms.horizon.value);
     skyUniforms.sunDir.value.copy(dir);

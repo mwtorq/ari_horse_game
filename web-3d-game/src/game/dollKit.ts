@@ -189,29 +189,29 @@ export function v(x: number, y: number, z: number) {
 export function vinyl(color: number, opts: { rough?: number; sheen?: number; vertexColors?: boolean; map?: THREE.Texture } = {}) {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: opts.rough ?? 0.5,
+    roughness: opts.rough ?? 0.42,
     metalness: 0,
-    sheen: opts.sheen ?? 0.35,
-    sheenRoughness: 0.6,
+    sheen: opts.sheen ?? 0.45,
+    sheenRoughness: 0.5,
     sheenColor: new THREE.Color(0xffffff),
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.6,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.45,
     vertexColors: opts.vertexColors ?? false,
     map: opts.map ?? null,
   });
 }
 
-/** Satin coat for horses: glossy highlights on muscle, as in the reference */
+/** Satin coat for horses: soft Barbie-toy gloss with muscle highlights */
 export function coatMaterial(color: number, map?: THREE.Texture) {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.42,
+    roughness: 0.34,
     metalness: 0,
-    sheen: 0.6,
-    sheenRoughness: 0.45,
-    sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.5),
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.4,
+    sheen: 0.75,
+    sheenRoughness: 0.38,
+    sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.55),
+    clearcoat: 0.38,
+    clearcoatRoughness: 0.28,
     vertexColors: true,
     map: map ?? null,
   });
