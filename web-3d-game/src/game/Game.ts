@@ -2574,7 +2574,7 @@ export class Game {
     const h = activeHorse(this.p);
     this.ui.bannerText(`Welcome to ${this.p.farmName}`, 4200);
     setTimeout(() => this.ui.toast(`${h.name} is waiting in stall ${(h.stallIndex ?? 0) + 1}. Walk into the barn and press E at the stall.`, "info", 7000), 2500);
-    setTimeout(() => this.ui.toast("The yard is a mess. Clear the 6 junk piles (E) to start restoring the farm.", "info", 7000), 6000);
+    setTimeout(() => this.ui.toast("The yard is a mess. Clear the 4 junk piles (E) to start restoring the farm.", "info", 7000), 6000);
     setTimeout(() => this.ui.toast("There's a letter in the mailbox by the house.", "info", 6000), 10000);
   }
 

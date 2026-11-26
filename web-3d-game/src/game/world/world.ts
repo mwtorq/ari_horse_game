@@ -61,8 +61,6 @@ export const DEBRIS_SPOTS: { id: string; x: number; z: number; kind: "boards" | 
   { id: "debris_2", x: 6, z: 9, kind: "tire" },
   { id: "debris_3", x: -13, z: -3, kind: "barrel" },
   { id: "debris_4", x: 14, z: -16, kind: "scrap" },
-  { id: "debris_5", x: -24, z: -16, kind: "weeds" },
-  { id: "debris_6", x: 3, z: 22, kind: "bales" },
 ];
 
 function buildDebris(wb: WorldBuilder) {

@@ -105,7 +105,7 @@ const owned = (p: PlayerState) => p.horses.filter((h) => h.owned).length;
 
 /** The story, in order — one active at a time */
 export const MAIN_QUESTS: Milestone[] = [
-  { id: "m_cleanup", title: "Great-Grandma Nina's Farm", blurb: "Clear the 6 piles of junk around the yard (E).", coins: 0, xp: 0, done: (p) => count(p, "clear") >= 6, progress: (p) => `${Math.min(6, count(p, "clear"))}/6` },
+  { id: "m_cleanup", title: "Great-Grandma Nina's Farm", blurb: "Clear the 4 piles of junk around the yard (E).", coins: 0, xp: 0, done: (p) => count(p, "clear") >= 4, progress: (p) => `${Math.min(4, count(p, "clear"))}/4` },
   { id: "m_feed", title: "Breakfast Time", blurb: "Scoop grain in the Feed Room, open your horse's stall door, and fill the feeder.", coins: 20, xp: 10, done: (p) => count(p, "feed") >= 1 },
   { id: "m_water", title: "Fresh Water", blurb: "Take the hose from the end of the barn aisle and fill your horse's stall trough.", coins: 20, xp: 10, done: (p) => count(p, "water") >= 1 },
   { id: "m_ride", title: "First Ride", blurb: "Lead your horse out (stall menu), mount up (M), and ride 300 meters.", coins: 30, xp: 15, done: (p) => count(p, "ride_m") >= 300, progress: (p) => `${Math.min(300, Math.floor(count(p, "ride_m")))}/300 m` },

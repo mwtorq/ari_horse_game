@@ -182,7 +182,7 @@ export function storyQuest(): QuestState {
   return {
     id: "story_cleanup",
     title: "Great-Grandma Nina's Farm",
-    blurb: "The farm is run-down. Clear the 6 piles of junk around the yard (E).",
+    blurb: "The farm is run-down. Clear the 4 piles of junk around the yard (E).",
     kind: "npc",
     giver: "mom",
     objective: { type: "count", key: "clear", target: 6 },
