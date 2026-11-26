@@ -211,7 +211,7 @@ export const REGIONS: RegionDef[] = [
 
 /** Openings in the ranch perimeter fence (world coords along that side) */
 export const RANCH_GAPS = {
-  west: [10, 30] as [number, number], // z range → town road
+  west: [17, 27] as [number, number], // z range → town road (gate opening on the dirt path)
   south: [-6, 12] as [number, number], // x range → show grounds / beach / track
   east: [-30, -8] as [number, number], // z range → forest
   north: [-58, -38] as [number, number], // x range → north farms
@@ -231,18 +231,20 @@ export function pondK(x: number, z: number): number {
 
 /** Quiet rural meadows where wild herds graze — all well outside the ranch fence */
 export const WILD_SPOTS: { x: number; z: number; r: number }[] = [
-  { x: 95, z: 55, r: 18 },
-  { x: 160, z: -40, r: 22 },
-  { x: 210, z: 90, r: 20 },
-  { x: 280, z: -160, r: 24 },
-  { x: -220, z: -80, r: 22 },
-  { x: -280, z: 40, r: 20 },
-  { x: -90, z: 200, r: 22 },
-  { x: 40, z: 210, r: 20 },
-  { x: -160, z: -200, r: 24 },
-  { x: 120, z: -180, r: 20 },
-  { x: -40, z: 260, r: 18 },
-  { x: 200, z: 250, r: 22 },
+  { x: 95, z: 55, r: 26 },
+  { x: 160, z: -40, r: 28 },
+  { x: 210, z: 90, r: 26 },
+  { x: 280, z: -160, r: 30 },
+  { x: -220, z: -80, r: 28 },
+  { x: -280, z: 40, r: 26 },
+  { x: -90, z: 200, r: 28 },
+  { x: 40, z: 210, r: 26 },
+  { x: -160, z: -200, r: 30 },
+  { x: 120, z: -180, r: 26 },
+  { x: -40, z: 260, r: 24 },
+  { x: 200, z: 250, r: 28 },
+  { x: 320, z: 40, r: 24 },
+  { x: -320, z: -160, r: 26 },
 ];
 
 /** Places you can fast-travel to after discovering them (and unlocking gated regions) */

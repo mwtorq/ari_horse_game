@@ -25,6 +25,8 @@ export type PlacesInfo = {
   setFarmName: (name: string) => void;
   /** show OPEN vs CLOSED on your roadside farm stand */
   setStandOpen: (open: boolean) => void;
+  /** open/close the west ranch gate on the town road; returns true when open */
+  toggleTownGate: () => boolean;
   /** name of the store whose interior contains (x, z) */
   shopAt: (x: number, z: number) => string | null;
 };
@@ -53,6 +55,7 @@ const SHOP_RING = 38;
 export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   let setFarmName: (name: string) => void = () => {};
   let setStandOpen: (open: boolean) => void = () => {};
+  let toggleTownGate: () => boolean = () => false;
   const npcSpots: NpcSpot[] = [];
   const resources: ResourceNode[] = [];
   const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 2, 14) });
@@ -114,18 +117,90 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   fenceWithGap(-F, F, F, F, RANCH_GAPS.south, true);
   fenceWithGap(-F, -F, -F, F, RANCH_GAPS.west, false);
   fenceWithGap(F, -F, F, F, RANCH_GAPS.east, false);
-  // entrance arch on the west gap
+  // Town-road ranch gate: posts + crossbeam + double door on the dirt path
   {
     const gz0 = RANCH_GAPS.west[0];
     const gz1 = RANCH_GAPS.west[1];
     const wood = wb.mat(0x7a5536, 0.85);
+    const rail = wb.mat(0xf0ebe2, 0.55);
+    const iron = wb.mat(0x3a4048, 0.4, { metalness: 0.55 });
     const mid = (gz0 + gz1) / 2;
-    for (const z of [mid - 4, mid + 4]) {
-      wb.box(wb.group, 0.4, 5, 0.4, wood, -F, 2.5, z, { collide: true });
+    const opening = gz1 - gz0;
+    const y0 = heightAt(-F, mid);
+    // Tall gate posts flanking the path
+    for (const z of [gz0, gz1]) {
+      wb.box(wb.group, 0.45, 3.4, 0.45, wood, -F, y0 + 1.7, z, { collide: true });
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.55), wood);
+      cap.position.set(-F, y0 + 3.45, z);
+      cap.castShadow = true;
+      wb.group.add(cap);
     }
-    wb.box(wb.group, 0.5, 0.5, 9, wood, -F, 5, mid);
-    const sp = wb.label(DEFAULT_FARM_NAME, -F, 5.9, mid, 1.1, "#b03a48");
+    // Crossbeam + farm name
+    wb.box(wb.group, 0.4, 0.35, opening + 0.6, wood, -F, y0 + 3.15, mid, { collide: false });
+    const sp = wb.label(DEFAULT_FARM_NAME, -F, y0 + 3.85, mid, 1.0, "#b03a48");
     setFarmName = (n) => (sp.userData.setText as (t: string) => void)(n);
+
+    // Double swinging leaves (hinged at posts) — closed by default so the path has a real door
+    const leafW = opening / 2 - 0.12;
+    const leafH = 1.7;
+    const makeLeaf = (hingeZ: number, side: 1 | -1) => {
+      const leaf = new THREE.Group();
+      // Vertical stiles
+      for (const lz of [0.06, leafW - 0.06]) {
+        const stile = new THREE.Mesh(new THREE.BoxGeometry(0.08, leafH, 0.1), wood);
+        stile.position.set(0, leafH / 2, lz * side);
+        leaf.add(stile);
+      }
+      // Horizontal rails
+      for (const yy of [0.18, leafH * 0.5, leafH - 0.18]) {
+        const railM = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, leafW - 0.08), rail);
+        railM.position.set(0, yy, (leafW / 2) * side);
+        leaf.add(railM);
+      }
+      // Diagonal brace
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, Math.hypot(leafW - 0.2, leafH - 0.4)), wood);
+      brace.position.set(0, leafH / 2, (leafW / 2) * side);
+      brace.rotation.x = side * Math.atan2(leafW - 0.2, leafH - 0.4);
+      leaf.add(brace);
+      // Latch plate near meeting edge
+      const latch = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.14), iron);
+      latch.position.set(0.02, leafH * 0.55, (leafW - 0.08) * side);
+      leaf.add(latch);
+      leaf.position.set(-F, y0, hingeZ);
+      leaf.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+      });
+      wb.group.add(leaf);
+      return leaf;
+    };
+    const left = makeLeaf(gz0, 1);
+    const right = makeLeaf(gz1, -1);
+    let open = false;
+    let tOpen = 0;
+    const swing = 1.15; // radians ≈ open against the fence line
+    wb.updaters.push((_t, dt) => {
+      const want = open ? 1 : 0;
+      if (tOpen === want) return;
+      tOpen += Math.sign(want - tOpen) * Math.min(Math.abs(want - tOpen), dt * 1.8);
+      left.rotation.y = -tOpen * swing;
+      right.rotation.y = tOpen * swing;
+    });
+    // Collider blocks the path while closed
+    wb.collider(-F, y0 + leafH / 2, mid, 0.12, leafH / 2, opening / 2 - 0.05, 0, "ranch_gate_town");
+    wb.interact({
+      id: "ranch_gate_town",
+      kind: "ranch_gate",
+      x: -F + 1.2,
+      z: mid,
+      y: y0 + 1.2,
+      r: 2.4,
+      label: "Open the town gate",
+      data: { gate: "town" },
+    });
+    toggleTownGate = () => {
+      open = !open;
+      return open;
+    };
   }
 
   // ---------- home arena (rail rectangle) & round pen ----------
@@ -843,6 +918,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     cropRoot,
     setFarmName: (n) => setFarmName(n),
     setStandOpen: (open) => setStandOpen(open),
+    toggleTownGate: () => toggleTownGate(),
     shopAt: (x, z) => shopRooms.find((r) => inRoom(r, x, z))?.name ?? null,
   };
 }

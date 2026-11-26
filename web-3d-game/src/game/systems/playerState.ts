@@ -212,7 +212,11 @@ export function refreshMarket(p: PlayerState) {
   p.market = stock;
 }
 
-/** A fresh wild herd appears every 3 days (tamed ones are kept) */
+/** Target wild count — big herds across a few meadows */
+export const WILD_HERD_MIN = 28;
+export const WILD_HERD_MAX = 36;
+
+/** A fresh set of big wild herds appears every 3 days (tamed ones are kept) */
 export function refreshWild(p: PlayerState) {
   if (p.wildDay !== 0 && p.clock.dayIndex - p.wildDay < 3) return;
   p.wildDay = p.clock.dayIndex;
@@ -222,21 +226,37 @@ export function refreshWild(p: PlayerState) {
     const j = Math.floor(rng() * (i + 1));
     [spots[i], spots[j]] = [spots[j]!, spots[i]!];
   }
-  const n = Math.min(10, spots.length);
-  for (let i = 0; i < n; i++) {
-    const s = spots[i]!;
-    const ang = rng() * Math.PI * 2;
-    const r = rng() * s.r * 0.6;
-    p.horses.push(createWildHorse(i, rng, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }));
+  // 3–4 herd meadows, each packing many horses close together
+  const herdCount = 3 + Math.floor(rng() * 2);
+  const total = WILD_HERD_MIN + Math.floor(rng() * (WILD_HERD_MAX - WILD_HERD_MIN + 1));
+  let spawned = 0;
+  for (let h = 0; h < herdCount; h++) {
+    const s = spots[h % spots.length]!;
+    const remaining = total - spawned;
+    const herdsLeft = herdCount - h;
+    const size = h === herdCount - 1 ? remaining : Math.max(6, Math.floor(remaining / herdsLeft + (rng() - 0.5) * 3));
+    for (let k = 0; k < size && spawned < total; k++) {
+      // Tight cluster so you ride up on a real herd, not loners
+      const ang = rng() * Math.PI * 2;
+      const r = 2.5 + rng() * Math.min(14, s.r * 0.55);
+      p.horses.push(
+        createWildHorse(spawned, rng, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }),
+      );
+      spawned++;
+    }
   }
 }
 
 /** Give existing wild horses rural homes if they still huddle by the old ranch meadow */
 export function ensureWildHomes(p: PlayerState) {
   const wild = p.horses.filter((h) => h.wild);
-  if (!wild.length) return;
+  if (!wild.length) {
+    // First load / old saves with no wilds — seed a full herd set
+    p.wildDay = 0;
+    refreshWild(p);
+    return;
+  }
   const need = wild.filter((h) => h.homeX === undefined || h.homeZ === undefined || (Math.abs(h.homeX) < 60 && Math.abs(h.homeZ) < 60));
-  if (!need.length) return;
   const spots = [...WILD_SPOTS];
   for (let i = spots.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -245,17 +265,17 @@ export function ensureWildHomes(p: PlayerState) {
   need.forEach((h, i) => {
     const s = spots[i % spots.length]!;
     const ang = Math.random() * Math.PI * 2;
-    const r = Math.random() * s.r * 0.55;
+    const r = 2.5 + Math.random() * Math.min(14, s.r * 0.55);
     h.homeX = s.x + Math.cos(ang) * r;
     h.homeZ = s.z + Math.sin(ang) * r;
   });
-  // top up the herd so the countryside feels alive
-  while (p.horses.filter((h) => h.wild).length < 8) {
+  // Top up so the countryside still feels like big herds
+  while (p.horses.filter((h) => h.wild).length < WILD_HERD_MIN) {
     const i = p.horses.filter((h) => h.wild).length;
     const s = spots[i % spots.length]!;
     const ang = Math.random() * Math.PI * 2;
-    const r = Math.random() * s.r * 0.55;
-    p.horses.push(createWildHorse(i + 20, Math.random, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }));
+    const r = 2.5 + Math.random() * Math.min(14, s.r * 0.55);
+    p.horses.push(createWildHorse(i + 40, Math.random, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }));
   }
 }
 

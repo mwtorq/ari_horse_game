@@ -63,15 +63,38 @@ export function createStarterHorse(
   };
 }
 
-export function createWildHorse(i: number, rng: () => number, home?: { x: number; z: number }): HorseRecord {
+/**
+ * Wild horse. `tier` is tame difficulty: 1 easy · 2 wary · 3 hard (skittish / slow trust).
+ * Harder horses have lower calmness and better athletic stats as a reward.
+ */
+export function createWildHorse(
+  i: number,
+  rng: () => number,
+  home?: { x: number; z: number },
+  difficulty?: 1 | 2 | 3,
+): HorseRecord {
   const focus = (["jumping", "dressage", "barrel", "racing"] as ShowKind[])[i % 4]!;
+  // Herd mix when unspecified: mostly approachable, some wary, a few legends
+  const roll = rng();
+  const tier: 1 | 2 | 3 = difficulty ?? (roll < 0.42 ? 1 : roll < 0.78 ? 2 : 3);
+  const base = 38 + rng() * 12 + (tier - 1) * 10;
+  const stats = makeStats(base, focus, rng);
+  // Calmness drives trust gains — hard horses stay spooky
+  if (tier === 1) stats.calmness = clamp(Math.round(55 + rng() * 30), 40, 92);
+  else if (tier === 2) stats.calmness = clamp(Math.round(28 + rng() * 22), 18, 55);
+  else stats.calmness = clamp(Math.round(8 + rng() * 18), 5, 32);
+  // Harder wilds are athletically better once tamed
+  if (tier >= 2) {
+    const bump = tier === 3 ? 10 : 5;
+    for (const k of ["jumping", "speed", "turn"] as const) stats[k] = clamp(stats[k] + bump, 20, 99);
+  }
   return {
     id: `wild_${i}_${Math.floor(rng() * 1e6)}`,
     name: randomName(rng),
     coat: COATS[Math.floor(rng() * COATS.length)]!,
     breed: BREEDS[Math.floor(rng() * BREEDS.length)]!,
     sex: rng() < 0.5 ? "mare" : "stallion",
-    stats: makeStats(42 + rng() * 14, focus, rng),
+    stats,
     needs: { hunger: 60, thirst: 60, cleanliness: 45, energy: 90, happiness: 55 },
     stallIndex: null,
     owned: false,
@@ -82,10 +105,23 @@ export function createWildHorse(i: number, rng: () => number, home?: { x: number
     tail: "natural",
     fancy: 0,
     hayToday: false,
-    tier: 1,
+    tier,
     homeX: home?.x,
     homeZ: home?.z,
   };
+}
+
+/** Trust gain scale when feeding/petting wild horses (harder tiers learn slower) */
+export function wildTrustScale(h: HorseRecord): number {
+  if (h.tier >= 3) return 0.38;
+  if (h.tier === 2) return 0.62;
+  return 1;
+}
+
+export function wildTemperLabel(h: HorseRecord): string {
+  if (h.tier >= 3) return "skittish";
+  if (h.tier === 2) return "wary";
+  return "gentle";
 }
 
 /** Rosa's always-available beginner mount — fixed 275 coins, soft stats */

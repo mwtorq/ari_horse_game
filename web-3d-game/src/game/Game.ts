@@ -8,7 +8,7 @@ import { Menus } from "./menus.ts";
 import { Physics, type Mover } from "./physics.ts";
 import { ShowRun, showRewards } from "./showRuntime.ts";
 import { OUTFIT_SLOTS, type PlayerLook } from "./systems/appearance.ts";
-import { brushHorse, careGaitCap, feedHorse, firstEmptyStall, speedFactor, turnFactor, washHorse, waterHorse, type FoodKind } from "./systems/horses.ts";
+import { brushHorse, careGaitCap, feedHorse, firstEmptyStall, speedFactor, turnFactor, washHorse, waterHorse, wildTemperLabel, wildTrustScale, type FoodKind } from "./systems/horses.ts";
 import { HAND_LOOKS, npcById, npcDress } from "./systems/npcs.ts";
 import {
   absMinutes,
@@ -971,11 +971,17 @@ export class Game {
         let tx = w.x;
         let tz = w.z;
         let run = false;
-        // shy wild horses only bolt if you sprint right at them; calm walking lets you approach
-        if (a.state === "wild" && this.mode === "foot" && a.pos.distanceTo(this.pos) < 5.5 && this.moveSpeed > 4.2 && a.rec.bonded < 50) {
-          tx = a.pos.x + (a.pos.x - this.pos.x) * 4;
-          tz = a.pos.z + (a.pos.z - this.pos.z) * 4;
-          run = true;
+        // Harder wilds bolt sooner / farther; gentle ones only flee a hard sprint
+        if (a.state === "wild" && this.mode === "foot") {
+          const shy = a.rec.tier >= 3 ? 0.78 : a.rec.tier === 2 ? 0.62 : 0.5;
+          const fleeR = a.rec.tier >= 3 ? 8.5 : a.rec.tier === 2 ? 6.5 : 5.5;
+          const sprint = a.rec.tier >= 3 ? 2.8 : a.rec.tier === 2 ? 3.5 : 4.2;
+          if (a.pos.distanceTo(this.pos) < fleeR && this.moveSpeed > sprint && a.rec.bonded < shy * 100) {
+            const push = a.rec.tier >= 3 ? 6 : 4;
+            tx = a.pos.x + (a.pos.x - this.pos.x) * push;
+            tz = a.pos.z + (a.pos.z - this.pos.z) * push;
+            run = true;
+          }
         }
         const d = Math.hypot(tx - a.pos.x, tz - a.pos.z);
         if (d > 0.8 && (run || w.t < 3)) {
@@ -1212,15 +1218,18 @@ export class Game {
   /** Pet a wild horse — builds trust so you can mount and eventually adopt them */
   petWild(a: HorseActor) {
     if (a.pos.distanceTo(this.pos) > 3.2) return this.ui.toast(`Walk closer to pet ${a.rec.name}.`, "warn");
-    if (this.moveSpeed > 3.5) return this.ui.toast("Slow down — walk calmly to pet a wild horse.", "warn");
-    const gain = 8 + a.rec.stats.calmness * 0.1;
+    const maxWalk = a.rec.tier >= 3 ? 2.4 : a.rec.tier === 2 ? 3.0 : 3.5;
+    if (this.moveSpeed > maxWalk) return this.ui.toast("Slow down — walk calmly to pet a wild horse.", "warn");
+    const raw = 8 + a.rec.stats.calmness * 0.1;
+    const gain = raw * wildTrustScale(a.rec);
     a.rec.bonded = Math.min(100, a.rec.bonded + gain);
     a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 6);
     this.showBrush();
     this.audio.nicker();
     const trust = Math.round(a.rec.bonded);
+    const temper = wildTemperLabel(a.rec);
     if (trust >= WILD_MOUNT && trust - gain < WILD_MOUNT) this.ui.toast(`${a.rec.name} will let you mount now (${trust}% trust).`, "good", 4000);
-    else this.ui.toast(`You pet ${a.rec.name} — trust ${trust}%.`, "good");
+    else this.ui.toast(`You pet ${temper} ${a.rec.name} — trust ${trust}%.`, "good");
     this.msgs(bump(this.p, "brush"));
     this.requestSave();
   }
@@ -1253,20 +1262,24 @@ export class Game {
 
   tame(a: HorseActor) {
     if (a.pos.distanceTo(this.pos) > 3.5) return this.ui.toast(`Walk closer to feed ${a.rec.name}.`, "warn");
-    if (this.moveSpeed > 4) return this.ui.toast("Approach slowly — don't run at a wild horse.", "warn");
+    const maxRun = a.rec.tier >= 3 ? 2.6 : a.rec.tier === 2 ? 3.2 : 4;
+    if (this.moveSpeed > maxRun) return this.ui.toast("Approach slowly — don't run at a wild horse.", "warn");
     const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar", "hay_flake", "grain_scoop"];
     const f = foods.find((id) => invQty(this.p, id) > 0);
     if (!f) return this.ui.toast("Wild horses like treats, apples, carrots, hay, or grain.", "warn");
     takeItem(this.p, f);
-    const gain = 12 + a.rec.stats.calmness * 0.15 + (f === "horse_treat" ? 10 : f === "apple" || f === "carrot" || f === "crop_carrot" ? 4 : 2);
+    const raw = 12 + a.rec.stats.calmness * 0.15 + (f === "horse_treat" ? 10 : f === "apple" || f === "carrot" || f === "crop_carrot" ? 4 : 2);
+    const gain = raw * wildTrustScale(a.rec);
     a.rec.bonded = Math.min(100, a.rec.bonded + gain);
     a.rec.needs.hunger = Math.min(100, a.rec.needs.hunger + 10);
     a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 8);
     this.audio.nicker();
     if (a.rec.bonded < 100) {
       const trust = Math.round(a.rec.bonded);
+      const temper = wildTemperLabel(a.rec);
       const tip = trust >= WILD_MOUNT ? " You can mount them now." : ` Pet and feed until ${WILD_MOUNT}% to ride.`;
-      return this.ui.toast(`${a.rec.name} trusts you more (${trust}%).${tip}`, "good");
+      const hard = a.rec.tier >= 2 ? ` This ${temper} horse learns slowly.` : "";
+      return this.ui.toast(`${a.rec.name} trusts you more (${trust}%).${tip}${hard}`, "good");
     }
     const stall = firstEmptyStall(this.p.horses);
     if (stall === null) {
@@ -1361,14 +1374,14 @@ export class Game {
 
   private promptFor(it: Interactable): string {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate"];
     if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
     return `E — ${it.label}`;
   }
 
   interact(it: Interactable) {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate"];
     if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then X).", "warn");
     const p = this.p;
     switch (it.kind) {
@@ -1429,6 +1442,13 @@ export class Game {
       }
       case "stall_door":
         return this.toggleStallDoor(Number(it.data?.index ?? 0), it);
+      case "ranch_gate": {
+        const open = this.world.places.toggleTownGate();
+        this.physics.setTagEnabled("ranch_gate_town", !open);
+        it.label = open ? "Close the town gate" : "Open the town gate";
+        this.audio.door();
+        return this.ui.toast(open ? "Town gate open — ride west to town." : "Town gate closed.", "good");
+      }
       case "feeder":
         return this.fillFeeder(Number(it.data?.index ?? 0));
       case "stall_trough":
@@ -2375,7 +2395,7 @@ export class Game {
             { label: "Happy", value: n.happiness },
           ];
       const note = a.rec.wild
-        ? `Wild — F feed · B pet${a.rec.bonded >= WILD_MOUNT ? " · M mount" : ""} · walk calmly`
+        ? `Wild · ${wildTemperLabel(a.rec)} — F feed · B pet${a.rec.bonded >= WILD_MOUNT ? " · M mount" : ""} · walk calmly`
         : this.mode === "ride"
           ? ""
           : "F feed · R water · B brush · L lead · M mount";
