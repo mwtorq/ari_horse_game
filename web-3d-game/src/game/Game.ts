@@ -46,7 +46,6 @@ export class Game {
   private clock = new THREE.Clock();
   private running = false;
   private facing = new THREE.Vector3(0, 0, 1);
-  private camFwd = new THREE.Vector3();
   private tmp = new THREE.Vector3();
   private camTarget = new THREE.Vector3();
   private camDesired = new THREE.Vector3();
@@ -58,8 +57,6 @@ export class Game {
   private accum = 0;
   private readonly fixedDt = 1 / 60;
   private bodyBob = 0;
-  private frameLookDX = 0;
-  private frameLookDY = 0;
   private adventures: Adventure[] = createAdventures();
   private toastTimer = 0;
 
@@ -183,12 +180,10 @@ export class Game {
     if (!this.running) return;
     requestAnimationFrame(this.loop);
     const dt = Math.min(this.clock.getDelta(), 0.05);
+    // Mouse / look pad → camera only. Never steers or accelerates the horse.
     const look = consumeLook(this.input.state);
-    this.frameLookDX = look.dx;
-    this.frameLookDY = look.dy;
-    // Apply camera look once per frame (not per physics substep)
-    this.camYaw -= this.frameLookDX * 0.0038;
-    this.camPitch = clamp(this.camPitch - this.frameLookDY * 0.0026, 0.12, 0.72);
+    this.camYaw -= look.dx * 0.0038;
+    this.camPitch = clamp(this.camPitch - look.dy * 0.0026, 0.12, 0.72);
 
     this.accum += dt;
     let steps = 0;
@@ -202,24 +197,10 @@ export class Game {
     this.renderer.render(this.scene, this.camera);
   };
 
-  /** Camera forward on XZ — where the horse should go when moving */
-  private cameraSteerDir(): THREE.Vector3 {
-    // Camera world offset uses (cos camYaw, sin camYaw); into-shot is opposite.
-    this.camFwd.set(-Math.cos(this.camYaw), 0, -Math.sin(this.camYaw));
-    if (this.camFwd.lengthSq() < 1e-6) this.camFwd.set(0, 0, 1);
-    else this.camFwd.normalize();
-    return this.camFwd;
-  }
-
   /** Match mesh +X after Y rotation θ */
   private facingFromYaw(yaw: number, out: THREE.Vector3) {
     out.set(Math.cos(yaw), 0, -Math.sin(yaw));
     return out;
-  }
-
-  private yawFromDir(dir: THREE.Vector3) {
-    // Invert facingFromYaw: cos=x, −sin=z
-    return Math.atan2(-dir.z, dir.x);
   }
 
   private physicsStep(dt: number) {
@@ -229,26 +210,18 @@ export class Game {
       this.gait = applyGaitCommand(this.gait, cmd);
     }
 
-    const steer = this.cameraSteerDir();
-    const targetYaw = this.yawFromDir(steer);
-
-    // ←/→ (and A/D) steer; mouse look also aims the horse while moving.
+    // Keys (and touch steer UI) only — mouse never contributes to turn.
     const manual = st.turn;
-
-    if (this.gait !== "halt") {
-      let yawErr = wrapAngle(targetYaw - this.horseYaw);
-      // Arrow steer is primary; camera aim blends in
-      yawErr = yawErr * 0.45 + manual * 1.1;
-      const maxStep =
-        TURN_RATE *
-        (this.gait === "walk" ? 1.25 : this.gait === "trot" ? 1.05 : 0.9) *
-        dt;
-      this.horseYaw += clamp(yawErr, -maxStep, maxStep);
-    } else if (Math.abs(manual) > 0.05) {
-      this.horseYaw += manual * TURN_RATE * 1.1 * dt;
-    } else if (Math.abs(this.frameLookDX) > 0.5) {
-      const yawErr = wrapAngle(targetYaw - this.horseYaw);
-      this.horseYaw += clamp(yawErr, -TURN_RATE * 0.45 * dt, TURN_RATE * 0.45 * dt);
+    if (Math.abs(manual) > 0.04) {
+      const turnScale =
+        this.gait === "halt"
+          ? 1.15
+          : this.gait === "walk"
+            ? 1.25
+            : this.gait === "trot"
+              ? 1.05
+              : 0.9;
+      this.horseYaw += manual * TURN_RATE * turnScale * dt;
     }
 
     const q = new THREE.Quaternion().setFromAxisAngle(
@@ -276,26 +249,22 @@ export class Game {
     const accel = this.gait === "halt" ? 8 : 5.5;
     this.smoothSpeed += (target - this.smoothSpeed) * (1 - Math.exp(-accel * dt));
 
-    let vy = lv.y;
-    if (this.grounded) {
-      // Settle vertical bounce
-      vy *= Math.exp(-12 * dt);
-      if (Math.abs(vy) < 0.05) vy = 0;
-
-      if (consumeJump(st) && this.gait !== "halt") {
-        vy = JUMP_IMPULSE * 0.85;
-        this.grounded = false;
-      } else {
-        consumeJump(st);
-      }
-    } else {
-      consumeJump(st);
-    }
-
-    // Set horizontal velocity directly along facing (collisions still resolve in world.step)
+    const jump = consumeJump(st);
     const vx = this.facing.x * this.smoothSpeed;
     const vz = this.facing.z * this.smoothSpeed;
-    this.horseBody.setLinvel({ x: vx, y: vy, z: vz }, true);
+
+    if (this.grounded) {
+      let vy = lv.y * Math.exp(-12 * dt);
+      if (Math.abs(vy) < 0.05) vy = 0;
+      this.horseBody.setLinvel({ x: vx, y: vy, z: vz }, true);
+      if (jump) {
+        this.horseBody.applyImpulse({ x: 0, y: JUMP_IMPULSE, z: 0 }, true);
+        this.grounded = false;
+      }
+    } else {
+      // Preserve vertical velocity mid-air; only drive horizontal gait speed
+      this.horseBody.setLinvel({ x: vx, y: lv.y, z: vz }, true);
+    }
     this.horseBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
 
     this.world.step();
@@ -409,10 +378,4 @@ export class Game {
 
 function clamp(v: number, a: number, b: number) {
   return Math.max(a, Math.min(b, v));
-}
-
-function wrapAngle(a: number) {
-  while (a > Math.PI) a -= Math.PI * 2;
-  while (a < -Math.PI) a += Math.PI * 2;
-  return a;
 }

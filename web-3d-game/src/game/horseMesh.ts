@@ -661,52 +661,96 @@ export function animateHorse(
   dt: number,
   phase: { t: number },
 ): number {
+  // Legs: 0 FL, 1 FR, 2 HL, 3 HR
   const cadence =
-    gait === "halt" ? 0 : gait === "walk" ? 3.6 : gait === "trot" ? 6.4 : 5.2;
+    gait === "halt" ? 0 : gait === "walk" ? 3.6 : gait === "trot" ? 6.4 : 3.4;
   const speedFactor =
     gait === "halt" ? 0 : Math.min(1.1, 0.4 + speed / Math.max(0.8, GAIT_REF[gait]));
   phase.t += dt * cadence * speedFactor;
 
-  const amp =
-    gait === "halt" ? 0 : gait === "walk" ? 0.28 : gait === "trot" ? 0.38 : 0.46;
-
-  let offsets: number[];
-  if (isCanter(gait)) {
-    // Default left-lead footfall pattern for canter animation
-    offsets = [0.15, Math.PI * 0.85, 0, Math.PI * 0.45];
-  } else if (gait === "trot") {
-    offsets = [0, Math.PI, Math.PI, 0];
-  } else {
-    offsets = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
-  }
-
   const blend = 1 - Math.exp(-10 * dt);
   const baseY = 1.12;
-  rig.legs.forEach((leg, i) => {
-    const wave = Math.sin(phase.t + offsets[i]!);
-    const targetRot = wave * amp;
-    const lift = Math.max(0, wave) * amp * 0.08;
-    leg.rotation.z += (targetRot - leg.rotation.z) * blend;
-    leg.position.y += (baseY + lift - leg.position.y) * blend;
-  });
+  let bob = 0;
 
-  const bob =
-    Math.sin(phase.t * (gait === "trot" ? 2 : 1.15)) * amp * 0.028 * (gait === "halt" ? 0 : 1);
+  if (gait === "halt") {
+    rig.legs.forEach((leg) => {
+      leg.rotation.z += (0 - leg.rotation.z) * blend;
+      leg.position.y += (baseY - leg.position.y) * blend;
+    });
+  } else if (isCanter(gait)) {
+    // Left-lead canter: three beats + suspension (not a fast diagonal trot)
+    // Beat 1 HR → Beat 2 HL+FR → Beat 3 FL → hang
+    const cycle = ((phase.t % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const u = cycle / (Math.PI * 2); // 0..1
+    const swing = (start: number, end: number, t: number) => {
+      if (t < start || t > end) return 0;
+      const x = (t - start) / (end - start);
+      return Math.sin(x * Math.PI);
+    };
+    const hr = swing(0.0, 0.26, u);
+    const diag = swing(0.24, 0.52, u);
+    const fl = swing(0.48, 0.7, u);
+    const susp = swing(0.68, 0.98, u);
+
+    const amp = 0.62;
+    // Stance vs swing: planted legs stay near 0; swinging legs reach amp
+    const targets = [
+      fl * amp - susp * 0.08, // FL lead
+      diag * amp * 0.9 - hr * 0.05, // FR
+      diag * amp * 0.95, // HL
+      hr * amp - fl * 0.06, // HR first beat
+    ];
+    rig.legs.forEach((leg, i) => {
+      const lift = Math.max(0, targets[i]!) * 0.16 + susp * 0.05;
+      leg.rotation.z += (targets[i]! - leg.rotation.z) * blend;
+      leg.position.y += (baseY + lift - leg.position.y) * blend;
+    });
+    // Rolling 1-2-3 rock, then float — distinct from trot's even bounce
+    bob =
+      (hr * 0.028 + diag * 0.04 + fl * 0.055 + susp * 0.085) *
+      (speed > 0.5 ? 1 : 0.35);
+    const rock = Math.sin(u * Math.PI * 2 - 0.4) * 0.055;
+    const roll = (diag - hr) * 0.03;
+    rig.neck.rotation.z += (-0.14 + rock - roll - rig.neck.rotation.z) * blend;
+    rig.head.rotation.x += (rock * 0.7 - rig.head.rotation.x) * blend;
+    if (rig.rider) {
+      rig.rider.position.y += (1.58 + bob * 0.95 - rig.rider.position.y) * blend;
+      rig.rider.rotation.z += (-rock * 0.55 + roll - rig.rider.rotation.z) * blend;
+    }
+    const tailY = Math.sin(u * Math.PI * 2) * 0.22;
+    const tailZ = 0.2 + susp * 0.16;
+    rig.tail.rotation.y += (tailY - rig.tail.rotation.y) * blend;
+    rig.tail.rotation.z += (tailZ - rig.tail.rotation.z) * blend;
+    return bob;
+  } else {
+    const amp = gait === "walk" ? 0.28 : 0.38;
+    const offsets =
+      gait === "trot" ? [0, Math.PI, Math.PI, 0] : [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+    rig.legs.forEach((leg, i) => {
+      const wave = Math.sin(phase.t + offsets[i]!);
+      const targetRot = wave * amp;
+      const lift = Math.max(0, wave) * amp * 0.08;
+      leg.rotation.z += (targetRot - leg.rotation.z) * blend;
+      leg.position.y += (baseY + lift - leg.position.y) * blend;
+    });
+    bob =
+      Math.sin(phase.t * (gait === "trot" ? 2 : 1.15)) * amp * 0.028 * (speed > 0.3 ? 1 : 0);
+  }
 
   if (rig.rider) {
     rig.rider.position.y += (1.58 + bob * 0.6 - rig.rider.position.y) * blend;
-    const lean = -Math.sin(phase.t) * amp * 0.025;
+    const lean = -Math.sin(phase.t) * 0.02;
     rig.rider.rotation.z += (lean - rig.rider.rotation.z) * blend;
   }
 
-  const neckBase = gait === "halt" ? -0.04 : isCanter(gait) ? -0.1 : -0.07;
-  const neckT = neckBase + Math.sin(phase.t * 0.45) * amp * 0.05;
+  const neckBase = gait === "halt" ? -0.04 : -0.07;
+  const neckT = neckBase + Math.sin(phase.t * 0.45) * 0.04;
   rig.neck.rotation.z += (neckT - rig.neck.rotation.z) * blend;
-  const headT = Math.sin(phase.t * 0.55) * amp * 0.04;
+  const headT = Math.sin(phase.t * 0.55) * 0.03;
   rig.head.rotation.x += (headT - rig.head.rotation.x) * blend;
 
-  const tailY = Math.sin(phase.t * 0.8) * amp * 0.25;
-  const tailZ = 0.1 + Math.sin(phase.t) * amp * 0.08;
+  const tailY = Math.sin(phase.t * 0.8) * 0.18;
+  const tailZ = 0.1 + Math.sin(phase.t) * 0.06;
   rig.tail.rotation.y += (tailY - rig.tail.rotation.y) * blend;
   rig.tail.rotation.z += (tailZ - rig.tail.rotation.z) * blend;
 

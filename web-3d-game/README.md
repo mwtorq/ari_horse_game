@@ -22,9 +22,9 @@ npm run dev
 | ↑ | Step up gait: Halt → Walk → Trot → Canter |
 | ↓ | Step down: Canter → Trot → Walk → Halt |
 | ← / → | Steer left / right |
-| Mouse / look pad | Orbit camera (also helps aim while moving) |
+| Mouse / look pad | Orbit camera only — never steers, turns, or accelerates |
 | A / D (or Q / E) | Fine turn |
-| Space / Jump | Jump |
+| Space / Jump | Jump (physics impulse) |
 | Shift / H / Halt | Halt |
 
 Touch: ↑/↓ gait, ←/→ steer hold buttons, turn stick, look pad.
