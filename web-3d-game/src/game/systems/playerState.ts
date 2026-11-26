@@ -34,6 +34,8 @@ export type PlayerState = {
   /** 1 = inherited run-down, 0 = restored */
   weathered: number;
   debrisCleared: string[];
+  /** 0.22 freshly mowed … 1.0 tall meadow (visual grass blades) */
+  lawnHeight: number;
   playSeconds: number;
   coins: number;
   xp: number;
@@ -129,6 +131,7 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     introDone: false,
     weathered: 1,
     debrisCleared: [],
+    lawnHeight: 1,
     playSeconds: 0,
     coins: 350,
     xp: 30,
@@ -601,6 +604,8 @@ export function hydrate(data: Record<string, unknown>): PlayerState {
   }
   if (!p.xpMarket) p.xpMarket = [];
   if (p.xpMarketDay === undefined) p.xpMarketDay = -1;
+  if (typeof p.lawnHeight !== "number" || Number.isNaN(p.lawnHeight)) p.lawnHeight = 1;
+  p.lawnHeight = Math.min(1, Math.max(0.22, p.lawnHeight));
   // Migrate older Rosa stock (daily 4-horse list / cheap XP mounts)
   if (!p.market?.length || p.market.length < 5 || !p.market.some((h) => h.listPrice != null)) p.marketDay = 0;
   if (!p.xpMarket.length || p.xpMarket.length !== 3 || p.xpMarket.some((h) => (h.xpCost ?? 0) < 55)) p.xpMarketDay = -1;

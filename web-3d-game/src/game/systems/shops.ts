@@ -65,6 +65,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "horse_trailer", name: "Horse Trailer", price: 650, shop: "equipment", kind: "upgrade", desc: "Haul to the far show grounds (Highland & Riverside).", effect: "upgrade_trailer", level: 7 },
   { id: "pickaxe", name: "Pickaxe", price: 60, shop: "equipment", kind: "tool", desc: "Needed to mine gems and chip crystals." },
   { id: "axe", name: "Hatchet", price: 40, shop: "equipment", kind: "tool", desc: "Gather twice the firewood." },
+  { id: "lawn_mower", name: "Push Mower", price: 10, shop: "equipment", kind: "tool", desc: "Cut tall ranch grass (E while on foot). Yields Cut Grass for hay. Grass grows back overnight." },
 
   // ---------- Frank — plants ----------
   { id: "seed_clover", name: "Clover Seeds", price: 8, shop: "plant", kind: "seed", desc: "Fast crop (2 game hrs). Sells for 18.", sell: 18 },
@@ -80,6 +81,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "big_plant", name: "Bigger-Plant Elixir", price: 40, shop: "plant", kind: "boost", desc: "Giant plant: double harvest." },
 
   // ---------- resources & crops (not sold in shops; sold to NPCs) ----------
+  { id: "cut_grass", name: "Cut Grass", price: 0, shop: null, kind: "resource", desc: "Fresh clippings from the mower. Feed as hay substitute or sell to Mark.", sell: 4 },
   { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay from the barn loft (hold up to 5). Makes your horse a bit faster today.", effect: "hay" },
   { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room (hold up to 5).", effect: "grain" },
   { id: "water_bucket", name: "Water Bucket", price: 0, shop: null, kind: "horse_food", desc: "Free well water.", effect: "water" },
@@ -105,7 +107,7 @@ export const BUYERS: Record<ShopId, string[]> = {
   // Frank — plants you grew + wild herbs
   plant: ["crop_clover", "crop_carrot", "crop_wheat", "crop_strawberry", "crop_sunflower", "crop_rose", "herb"],
   // Mark — lumber and mined gems
-  equipment: ["wood", "crystal", "ruby", "sapphire", "emerald"],
+  equipment: ["wood", "cut_grass", "crystal", "ruby", "sapphire", "emerald"],
   // Mary — forage and orchard finds for her kitchen
   treat: ["mushroom", "apple", "crop_carrot", "herb"],
   // Gary — shells and sparkly stones for fancy tack
@@ -117,7 +119,7 @@ export const BUYERS: Record<ShopId, string[]> = {
 
 export const BUYER_BLURB: Partial<Record<ShopId, string>> = {
   plant: "Frank buys plants you've grown and wild herbs.",
-  equipment: "Mark buys firewood and gems from the mines.",
+  equipment: "Mark buys firewood, cut grass, and gems from the mines.",
   treat: "Mary buys mushrooms, apples, carrots, and herbs.",
   tack: "Gary buys shells and gems to dress up his tack.",
   clothes: "Ray buys seashells for jewelry.",

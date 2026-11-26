@@ -46,6 +46,7 @@ import { knockRails, tickFenceRails, type JumpCourse } from "./world/courses.ts"
 import { FAST_TRAVEL, L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
 import { heightAt, isWater, waterDepth } from "./world/terrain.ts";
 import { buildWorld, DEBRIS_SPOTS, type Courses, type World } from "./world/world.ts";
+import { grassHeightUniform } from "./world/nature.ts";
 
 const GAITS: HorseGait[] = ["halt", "walk", "trot", "canter", "gallop"];
 const GAIT_SPEED = [0, 1.7, 3.7, 6.6, 10.8];
@@ -318,6 +319,7 @@ export class Game {
       this.physics.setTagEnabled(`gate_${r.id}`, !open);
     }
     w.places.setStandOpen(!!p.stand?.open);
+    grassHeightUniform.value = p.lawnHeight ?? 1;
   }
 
   regionOpen(id: string) {
@@ -1274,6 +1276,7 @@ export class Game {
     if (a.rec.wild) return this.tame(a);
     const order: [string, FoodKind][] = [
       ["hay_flake", "hay"],
+      ["cut_grass", "hay"],
       ["grain_scoop", "grain"],
       ["crop_carrot", "carrot"],
       ["carrot", "carrot"],
@@ -1405,7 +1408,7 @@ export class Game {
     if (a.pos.distanceTo(this.pos) > 3.5) return this.ui.toast(`Walk closer to feed ${a.rec.name}.`, "warn");
     const maxRun = a.rec.tier >= 3 ? 2.6 : a.rec.tier === 2 ? 3.2 : 4;
     if (this.moveSpeed > maxRun) return this.ui.toast("Approach slowly — don't run at a wild horse.", "warn");
-    const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar", "hay_flake", "grain_scoop"];
+    const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar", "hay_flake", "cut_grass", "grain_scoop"];
     const f = foods.find((id) => invQty(this.p, id) > 0);
     if (!f) return this.ui.toast("Wild horses like treats, apples, carrots, hay, or grain.", "warn");
     takeItem(this.p, f);
@@ -1956,7 +1959,7 @@ export class Game {
   }
 
   private carryingFood() {
-    return ["grain_scoop", "hay_flake", "crop_carrot", "carrot", "apple", "power_grain", "energy_mash", "horse_treat", "sugar"].some((id) => invQty(this.p, id) > 0);
+    return ["grain_scoop", "hay_flake", "cut_grass", "crop_carrot", "carrot", "apple", "power_grain", "energy_mash", "horse_treat", "sugar"].some((id) => invQty(this.p, id) > 0);
   }
 
   private syncActions() {
@@ -2051,16 +2054,54 @@ export class Game {
     this.syncActions();
   }
 
+  /** Ranch yard mowing: Push Mower from Mark, on foot, grass tall enough */
+  private canMow(): boolean {
+    if (this.mode !== "foot") return false;
+    if (invQty(this.p, "lawn_mower") <= 0) return false;
+    if ((this.p.lawnHeight ?? 1) < 0.38) return false;
+    if (Math.abs(this.pos.x) > L.ranchFence - 2 || Math.abs(this.pos.z) > L.ranchFence - 2) return false;
+    if (this.world.barn.insideTest(this.pos.x, this.pos.z) || this.world.house.insideTest(this.pos.x, this.pos.z)) return false;
+    return true;
+  }
+
+  private doMow() {
+    if (!this.canMow()) {
+      if (invQty(this.p, "lawn_mower") <= 0) return this.ui.toast("Buy a Push Mower at Mark's Equipment in town.", "warn");
+      if ((this.p.lawnHeight ?? 1) < 0.38) return this.ui.toast("The grass is already short — it grows back overnight.", "warn");
+      return this.ui.toast("Mow the ranch yard grass while on foot.", "warn");
+    }
+    const before = this.p.lawnHeight ?? 1;
+    this.p.lawnHeight = Math.max(0.22, before - 0.32);
+    grassHeightUniform.value = this.p.lawnHeight;
+    const qty = before > 0.75 ? 3 : 2;
+    addItem(this.p, "cut_grass", qty);
+    bumpStrength(this.p, 0.6);
+    this.audio.pick();
+    this.requestSave();
+    const short = this.p.lawnHeight <= 0.25;
+    return this.ui.toast(
+      short
+        ? `Mowed the lawn short — got ${qty} Cut Grass. Feed horses or sell to Mark. Grows back overnight.`
+        : `Cut a swath — got ${qty} Cut Grass. Press E again to keep mowing.`,
+      "good",
+    );
+  }
+
   /** What E would do on foot: nearby world prompt, else pet a wild / brush owned */
-  private eTarget(): "prompt" | "brush" | "pet" | null {
+  private eTarget(): "prompt" | "brush" | "pet" | "mow" | null {
     if (this.current) return "prompt";
     if (this.mode !== "foot") return null;
     const h = this.nearestHorse(3.2);
-    if (!h) return null;
-    if (h.rec.wild) return "pet";
-    if (!h.rec.owned) return null;
-    if (h.state === "stall" && h.rec.stallIndex !== null && !this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z)) return null;
-    return "brush";
+    if (h) {
+      if (h.rec.wild) return "pet";
+      if (h.rec.owned) {
+        if (h.state === "stall" && h.rec.stallIndex !== null && !this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z)) {
+          /* outside closed stall — fall through */
+        } else return "brush";
+      }
+    }
+    if (this.canMow()) return "mow";
+    return null;
   }
 
   private useE() {
@@ -2068,6 +2109,7 @@ export class Game {
     if (t === "prompt") this.interact(this.current!);
     else if (t === "pet") this.doAction("pet");
     else if (t === "brush") this.doAction("brush");
+    else if (t === "mow") this.doMow();
   }
 
   private showBrush() {
@@ -2123,6 +2165,7 @@ export class Game {
     const order: [string, FoodKind][] = [
       ["grain_scoop", "grain"],
       ["hay_flake", "hay"],
+      ["cut_grass", "hay"],
       ["crop_carrot", "carrot"],
       ["carrot", "carrot"],
       ["apple", "apple"],
@@ -2531,6 +2574,8 @@ export class Game {
     const before = seasonOf(Math.max(1, this.p.clock.dayIndex - 1));
     const report = newDay(this.p);
     for (const pl of this.p.plots) pl.watered = false;
+    // Meadow grows overnight after a mow
+    this.p.lawnHeight = Math.min(1, (this.p.lawnHeight ?? 1) + 0.38);
     this.syncHorses();
     this.syncResources();
     this.syncCrops();
@@ -2676,6 +2721,9 @@ export class Game {
     } else if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
       prompt = `E brush · F feed · M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
     if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "D — dismount";
+    if (!prompt && this.canMow()) prompt = "E — Mow the grass (Push Mower)";
+    else if (!prompt && this.mode === "foot" && invQty(this.p, "lawn_mower") > 0 && (this.p.lawnHeight ?? 1) < 0.38 && Math.abs(this.pos.x) < L.ranchFence && Math.abs(this.pos.z) < L.ranchFence && !this.world.barn.insideTest(this.pos.x, this.pos.z) && !this.world.house.insideTest(this.pos.x, this.pos.z))
+      prompt = "Lawn is short — grass grows back overnight";
     this.ui.prompt(prompt);
     this.drawMinimap();
   }
