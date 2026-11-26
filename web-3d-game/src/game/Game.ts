@@ -73,7 +73,7 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.32;
+    this.renderer.toneMappingExposure = 1.2;
 
     this.camera = new THREE.PerspectiveCamera(
       50,
@@ -110,8 +110,8 @@ export class Game {
     }
 
     this.rig = createHorseMesh({
-      palette: PALETTES.barbieChestnut,
-      breed: "arabian",
+      palette: PALETTES.adventureChestnut,
+      breed: "morgan",
       withRider: true,
       withEnglishTack: true,
     });
