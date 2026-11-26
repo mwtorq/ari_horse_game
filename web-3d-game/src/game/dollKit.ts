@@ -408,17 +408,17 @@ export function v(x: number, y: number, z: number) {
   return new THREE.Vector3(x, y, z);
 }
 
-/** Soft doll vinyl — satin sheen (fashion-doll, not plastic pink glare) */
+/** Soft doll vinyl — fashion-Barbie satin (clearcoat reads plastic-doll, not matte clay) */
 export function vinyl(
   color: number,
   opts: { rough?: number; sheen?: number; vertexColors?: boolean; map?: THREE.Texture } = {},
 ) {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: opts.rough ?? 0.48,
+    roughness: opts.rough ?? 0.38,
     metalness: 0,
-    clearcoat: opts.sheen ?? 0.14,
-    clearcoatRoughness: 0.55,
+    clearcoat: opts.sheen ?? 0.28,
+    clearcoatRoughness: 0.38,
     vertexColors: opts.vertexColors ?? false,
     map: opts.map ?? null,
   });
@@ -447,7 +447,7 @@ function coatRoughnessMap() {
 
 let _coatRough: THREE.Texture | null = null;
 
-/** Satin horse coat: soft doll sheen + roughness grain (reads as living coat, not plastic) */
+/** Barbie toy-horse coat: glossy satin + soft grain (reads as polished doll vinyl) */
 export function coatMaterial(color: number, map?: THREE.Texture) {
   if (!_coatRough) {
     _coatRough = coatRoughnessMap();
@@ -455,10 +455,10 @@ export function coatMaterial(color: number, map?: THREE.Texture) {
   }
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.46,
-    metalness: 0.02,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.62,
+    roughness: 0.32,
+    metalness: 0.04,
+    clearcoat: 0.34,
+    clearcoatRoughness: 0.4,
     roughnessMap: _coatRough,
     vertexColors: true,
     map: map ?? null,
@@ -469,10 +469,10 @@ export function coatMaterial(color: number, map?: THREE.Texture) {
 export function hairMaterial(color: number) {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.48,
+    roughness: 0.4,
     metalness: 0,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.6,
+    clearcoat: 0.2,
+    clearcoatRoughness: 0.48,
     side: THREE.DoubleSide,
   });
 }

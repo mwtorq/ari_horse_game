@@ -997,7 +997,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
 export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
   const stone = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.stone, 3, 1) });
   const wood = new THREE.MeshStandardMaterial({ color: 0x9a6e48, roughness: 0.8, map: cloneTex(Textures.wood, 1, 1) });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x8a6670, roughness: 0.8, map: cloneTex(Textures.shingles, 1, 1), side: THREE.DoubleSide });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6a655c, roughness: 0.8, map: cloneTex(Textures.shingles, 1, 1), side: THREE.DoubleSide });
   const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
 
   // Stone well with crank and bucket

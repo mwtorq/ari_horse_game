@@ -38,7 +38,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   });
   const sidingInside = new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.88, envMapIntensity: 0.25 });
   const trim = wb.mat(0xfffaf4, 0.48);
-  const shutter = wb.mat(0x5a8f94, 0.55);
+  const shutter = wb.mat(0x5c7354, 0.55); // sage ranch shutters (not teal/pink)
   const stone = new THREE.MeshStandardMaterial({
     color: 0xb4aea4,
     roughness: 0.92,

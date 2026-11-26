@@ -747,42 +747,51 @@ export class HorseModel {
       this.coatMat,
       this.head,
     );
-    // eyes: larger doll eyes — dark ball, amber iris, horizontal pupil, glints, soft lids
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x22150d, roughness: 0.14, metalness: 0.12 });
-    const irisMat = new THREE.MeshStandardMaterial({ color: 0x6a3d18, roughness: 0.18, metalness: 0.06 });
-    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050303, roughness: 0.12 });
+    // Barbie toy-horse eyes: white sclera, oversized amber iris, long lashes — readable at a glance
+    const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf7f2ea, roughness: 0.22, metalness: 0.02 });
+    const irisMat = new THREE.MeshStandardMaterial({ color: 0x8a4a1c, roughness: 0.2, metalness: 0.08 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050303, roughness: 0.1 });
     const glint = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const lashMat = new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.55 });
+    const lashMat = new THREE.MeshStandardMaterial({ color: 0x120c0a, roughness: 0.45 });
     this.lids = [];
     for (const s of [-1, 1]) {
       const eye = new THREE.Group();
-      eye.position.copy(this.headDrape(0.16, s * 1.12, -0.011));
-      eye.scale.set(1.28, 1.08, 0.95);
+      eye.position.copy(this.headDrape(0.15, s * 1.05, -0.006));
+      eye.scale.set(1.72, 1.42, 1.05);
       this.head.add(eye);
-      const R = 0.038;
-      mesh(new THREE.SphereGeometry(R, 28, 20), eyeMat, eye);
-      const iris = mesh(new THREE.SphereGeometry(R * 1.004, 24, 12, 0, Math.PI * 2, 0, 0.78).rotateX(s * (Math.PI / 2)), irisMat, eye);
-      iris.scale.set(1, 1, 1);
-      const pupil = mesh(new THREE.SphereGeometry(R * 1.008, 20, 10, 0, Math.PI * 2, 0, 0.36).rotateX(s * (Math.PI / 2)), pupilMat, eye);
-      pupil.scale.set(1.35, 0.8, 1);
+      const R = 0.048;
+      mesh(new THREE.SphereGeometry(R, 32, 24), scleraMat, eye);
+      const iris = mesh(new THREE.SphereGeometry(R * 1.01, 28, 14, 0, Math.PI * 2, 0, 0.92).rotateX(s * (Math.PI / 2)), irisMat, eye);
+      iris.scale.set(0.92, 0.92, 1);
+      const pupil = mesh(new THREE.SphereGeometry(R * 1.015, 22, 12, 0, Math.PI * 2, 0, 0.42).rotateX(s * (Math.PI / 2)), pupilMat, eye);
+      pupil.scale.set(1.15, 0.75, 1);
       for (const [gx, gy, gr] of [
-        [0.009, 0.009, 0.0062],
-        [-0.007, -0.006, 0.0034],
+        [0.012, 0.012, 0.008],
+        [-0.008, -0.007, 0.004],
       ] as [number, number, number][]) {
         const gl = mesh(new THREE.SphereGeometry(gr, 10, 8), glint, eye);
-        gl.position.set(gx, gy, s * R * 0.97);
+        gl.position.set(gx, gy, s * R * 0.98);
       }
       const up = new THREE.Group();
       eye.add(up);
-      const lidUp = mesh(new THREE.SphereGeometry(R * 1.1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), this.coatPlain, up);
+      const lidUp = mesh(new THREE.SphereGeometry(R * 1.12, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), this.coatPlain, up);
       lidUp.castShadow = true;
-      const lash = mesh(new THREE.TorusGeometry(R * 1.1, 0.0017, 6, 22, Math.PI), lashMat, up);
-      lash.rotation.x = s * (Math.PI / 2);
+      // stacked lash fringe (toy-Barbie cue)
+      for (const [rr, thick, lift] of [
+        [1.14, 0.0024, 0],
+        [1.2, 0.0018, 0.004],
+      ] as [number, number, number][]) {
+        const lash = mesh(new THREE.TorusGeometry(R * rr, thick, 6, 26, Math.PI), lashMat, up);
+        lash.rotation.x = s * (Math.PI / 2);
+        lash.position.y = lift;
+      }
       const lo = new THREE.Group();
       eye.add(lo);
-      mesh(new THREE.SphereGeometry(R * 1.1, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), this.coatPlain, lo);
+      mesh(new THREE.SphereGeometry(R * 1.12, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), this.coatPlain, lo);
       this.lids.push({ up, lo, s });
     }
+    // Slightly larger doll head so features read from horseback distance
+    this.head.scale.setScalar(1.12);
     // ears: lofted leaf cups with inner lining, tips curl forward
     const earMat = new THREE.MeshStandardMaterial({ color: 0x2c201b, roughness: 0.85 });
     this.ears = [];
@@ -934,7 +943,7 @@ export class HorseModel {
       for (let k = 0; k <= 32; k++) {
         const fc = fA + ((fB - fA) * k) / 32;
         const p = this.neckSurf(fc, 0.0, -0.004);
-        rings.push({ c: p, rx: natural ? 0.038 : 0.026, ry: natural ? 0.026 : 0.018, n: 2.2 });
+        rings.push({ c: p, rx: natural ? 0.052 : 0.034, ry: natural ? 0.034 : 0.022, n: 2.2 });
       }
       const ridge = mesh(
         loft(rings, { radial: 20, side: v(0, 0, 1), subdiv: 3, shade: (i, a) => (0.72 + 0.1 * Math.sin(i * 0.5)) * (a < 0 ? 1 : 0.95 + 0.05 * Math.sin(a)) }),
@@ -945,7 +954,7 @@ export class HorseModel {
       this.maneStatic.push(ridge);
     }
 
-    const GROUPS = natural ? 8 : 6;
+    const GROUPS = natural ? 10 : 7;
     const hairParts: { g: THREE.BufferGeometry }[][] = Array.from({ length: GROUPS }, () => []);
     const decoParts: { g: THREE.BufferGeometry; m?: THREE.Matrix4 }[][] = Array.from({ length: GROUPS }, () => []);
     const origins: THREE.Vector3[] = [];

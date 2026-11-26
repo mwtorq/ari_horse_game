@@ -450,8 +450,9 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a8a3c, roughness: 0.8 });
   const fl = new THREE.InstancedMesh(fGeo, fMat, FLOWERS);
   const stems = new THREE.InstancedMesh(stemGeo, stemMat, FLOWERS);
-  const fc = [0xffd84a, 0xffffff, 0xb8a0ec, 0x9ad0ff, 0xf2b030, 0xfff0c0, 0xf09040, 0xd8c0ff, 0xe24c34];
-  const fw = [3, 3, 2.4, 1.6, 2, 1.4, 1, 1.2, 0.5];
+  // Ranch meadow blooms: cream, gold, rust, white — no lilac/pink
+  const fc = [0xffd84a, 0xffffff, 0xe8dcc4, 0xc4a574, 0xf2b030, 0xfff0c0, 0xd08040, 0x8a9a6a, 0xc45a34];
+  const fw = [3.2, 3.2, 2.2, 1.8, 2.2, 1.6, 1.2, 1.0, 0.6];
   const fwSum = fw.reduce((a, b) => a + b, 0);
   const pickColor = () => {
     let r = Math.random() * fwSum;
@@ -568,20 +569,23 @@ function pineTier(radial: number, heightSegs: number) {
   return g;
 }
 
-/** Deciduous canopy cluster offsets: [x, y, z, scale] in tree-local units */
+/** Cloud-cluster canopy lumps: denser rounded crowns (not sparse cone puffs) */
 const CANOPY_NEAR: number[][] = [
-  [0, 3.1, 0, 1.05],
-  [0.95, 2.75, 0.45, 0.78],
-  [-0.9, 2.85, -0.45, 0.82],
-  [0.15, 2.65, 1.1, 0.72],
-  [-0.45, 2.95, -1.1, 0.7],
-  [0.55, 3.9, -0.25, 0.64],
-  [-1.15, 2.45, 0.75, 0.58],
-  [1.05, 3.35, -0.7, 0.55],
-  [-0.2, 3.55, 0.85, 0.52],
+  [0, 3.05, 0, 1.22],
+  [1.15, 2.7, 0.55, 0.92],
+  [-1.1, 2.8, -0.5, 0.95],
+  [0.2, 2.55, 1.25, 0.88],
+  [-0.55, 2.9, -1.25, 0.86],
+  [0.65, 3.95, -0.3, 0.78],
+  [-1.35, 2.4, 0.9, 0.74],
+  [1.25, 3.4, -0.85, 0.72],
+  [-0.25, 3.65, 0.95, 0.7],
+  [0.9, 3.2, 0.9, 0.68],
+  [-0.95, 3.35, 0.35, 0.66],
+  [0.05, 4.25, 0.15, 0.58],
 ];
-const CANOPY_MID: number[][] = CANOPY_NEAR.slice(0, 6);
-const CANOPY_FAR: number[][] = CANOPY_NEAR.slice(0, 4);
+const CANOPY_MID: number[][] = CANOPY_NEAR.slice(0, 8);
+const CANOPY_FAR: number[][] = CANOPY_NEAR.slice(0, 5);
 
 /** Instanced trees: multi-lump deciduous canopies + layered pines, each with a trunk collider */
 export function buildTrees(
@@ -657,9 +661,10 @@ export function buildTrees(
           crowns.setMatrixAt(ci, d.matrix);
           // higher lumps catch more sun: lighter on top, deeper green low
           const lift = (oy! - 2.4) * 0.05;
-          const hue = (currentSeason === "fall" ? 0.06 + Math.random() * 0.09 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.27 + Math.random() * 0.04 : 0.29 + Math.random() * 0.06) + hueJit;
-          const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.7 : 0.58;
-          const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.45 : 0.34 + Math.random() * 0.1) + lift;
+          // Sage–olive ranch canopy (less neon toy green)
+          const hue = (currentSeason === "fall" ? 0.06 + Math.random() * 0.09 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.24 + Math.random() * 0.04 : 0.26 + Math.random() * 0.05) + hueJit;
+          const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.7 : 0.48;
+          const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.45 : 0.38 + Math.random() * 0.1) + lift;
           crowns.setColorAt(ci++, c.setHSL(hue, sat, lit));
         }
       }

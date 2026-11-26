@@ -231,12 +231,13 @@ function faceTexture(d: Dress) {
       g.fillStyle = grd;
       g.fillRect(cx + s * 78 - 40, 260, 80, 80);
     }
-    const ew = child ? 32 : 30;
-    const eh = child ? 20 : 17;
+    // Oversized Barbie eyes — big whites, round iris, long lashes
+    const ew = child ? 40 : 38;
+    const eh = child ? 28 : 26;
     for (const s of [-1, 1]) {
       const x = cx + s * ex;
       // eye white
-      g.fillStyle = "#fbf8f4";
+      g.fillStyle = "#fffef9";
       g.beginPath();
       g.ellipse(x, ey, ew, eh, 0, 0, Math.PI * 2);
       g.fill();
@@ -245,42 +246,41 @@ function faceTexture(d: Dress) {
       g.beginPath();
       g.ellipse(x, ey, ew, eh, 0, 0, Math.PI * 2);
       g.clip();
-      const ir = g.createRadialGradient(x, ey + 2, 2, x, ey, 16);
+      const ir = g.createRadialGradient(x, ey + 2, 2, x, ey, 22);
       ir.addColorStop(0, "#1a0e08");
       ir.addColorStop(0.35, d.eye ?? "#5a3a22");
       ir.addColorStop(1, "#2a1a10");
       g.fillStyle = ir;
       g.beginPath();
-      g.arc(x, ey + 1, 16, 0, Math.PI * 2);
+      g.arc(x, ey + 1, 20, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = "#0c0806";
       g.beginPath();
-      g.arc(x, ey + 1, 6.5, 0, Math.PI * 2);
+      g.arc(x, ey + 1, 8, 0, Math.PI * 2);
       g.fill();
       g.restore();
-      g.fillStyle = "rgba(255,255,255,0.95)";
+      g.fillStyle = "rgba(255,255,255,0.97)";
       g.beginPath();
-      g.arc(x + 4, ey - 4, 3.6, 0, Math.PI * 2);
+      g.arc(x + 5, ey - 5, 4.4, 0, Math.PI * 2);
       g.fill();
       g.beginPath();
-      g.arc(x - 4, ey + 5, 1.6, 0, Math.PI * 2);
+      g.arc(x - 5, ey + 6, 2, 0, Math.PI * 2);
       g.fill();
       // upper lid line + lashes
       g.strokeStyle = "#1a120e";
-      g.lineWidth = female ? 4.5 : 3;
+      g.lineWidth = female ? 5.5 : 3.2;
       g.lineCap = "round";
       g.beginPath();
       g.ellipse(x, ey + 1, ew + 1, eh + 1, 0, Math.PI * 1.05, Math.PI * 1.95);
       g.stroke();
       if (female) {
-        g.lineWidth = 2.4;
-        for (let k = 0; k < 3; k++) {
-          const a = Math.PI * (1.62 + k * 0.12) * (s > 0 ? 1 : 1);
-          const ax = x + s * Math.abs(Math.cos(a)) * (ew - 2) * (k === 2 ? 1 : 0.8);
-          const ay = ey - eh * 0.8 + k * 2;
+        g.lineWidth = 2.8;
+        for (let k = 0; k < 5; k++) {
+          const ax = x + s * (ew * 0.15 + k * (ew * 0.16));
+          const ay = ey - eh * 0.85 + k * 1.2;
           g.beginPath();
           g.moveTo(ax, ay);
-          g.lineTo(ax + s * 7, ay - 6);
+          g.lineTo(ax + s * 10, ay - 9 - k);
           g.stroke();
         }
       }
@@ -451,7 +451,7 @@ export class Avatar {
     const d = this.dress;
     const male = d.sex === "male";
     const child = d.age === "child";
-    const skin = vinyl(d.skin, { rough: 0.55 });
+    const skin = vinyl(d.skin, { rough: 0.4, sheen: 0.32 });
     const shirtTex = shirtTexture(d.shirt);
     const shirt = vinyl(d.shirt.base, { rough: 0.72, map: shirtTex });
     if (shirtTex) shirt.color.set(0xffffff);
@@ -493,20 +493,20 @@ export class Avatar {
       buckleRing.position.set(0.088, 0.125, 0);
     }
 
-    // ---- torso (spine local) — extreme Barbie waist → soft chest → rounded shoulders
-    const bust = male ? 0 : child ? 0 : 0.02;
-    const chestW = male ? 0.16 : 0.132;
+    // ---- torso (spine local) — extreme Barbie hourglass waist → soft chest → doll shoulders
+    const bust = male ? 0 : child ? 0 : 0.028;
+    const chestW = male ? 0.16 : 0.138;
     const torsoRings: Ring[] = [
-      { c: v(0.004, -0.02, 0), rx: male ? 0.118 : 0.092, ry: 0.07 },
-      { c: v(0.004, 0.02, 0), rx: male ? 0.115 : 0.082, ry: 0.066 },
-      { c: v(0.004, 0.05, 0), rx: male ? 0.112 : 0.076, ry: 0.062 },
-      { c: v(0.005, 0.1, 0), rx: male ? 0.114 : 0.074, ry: 0.064 },
-      { c: v(0.008 + bust * 0.5, 0.15, 0), rx: chestW - 0.014, ry: 0.082 + bust },
-      { c: v(0.007 + bust * 0.55, 0.19, 0), rx: chestW - 0.006, ry: 0.086 + bust * 0.9 },
-      { c: v(0.006 + bust * 0.6, 0.225, 0), rx: chestW, ry: 0.088 + bust * 0.8 },
-      { c: v(-0.002, 0.275, 0), rx: male ? 0.168 : 0.148, ry: 0.076 },
-      { c: v(-0.004, 0.31, 0), rx: male ? 0.182 : 0.158, ry: 0.072 },
-      { c: v(-0.006, 0.34, 0), rx: male ? 0.112 : 0.09, ry: 0.054 },
+      { c: v(0.004, -0.02, 0), rx: male ? 0.118 : 0.088, ry: 0.068 },
+      { c: v(0.004, 0.02, 0), rx: male ? 0.115 : 0.072, ry: 0.06 },
+      { c: v(0.004, 0.05, 0), rx: male ? 0.112 : 0.064, ry: 0.054 },
+      { c: v(0.005, 0.1, 0), rx: male ? 0.114 : 0.062, ry: 0.056 },
+      { c: v(0.008 + bust * 0.5, 0.15, 0), rx: chestW - 0.014, ry: 0.086 + bust },
+      { c: v(0.007 + bust * 0.55, 0.19, 0), rx: chestW - 0.004, ry: 0.092 + bust * 0.95 },
+      { c: v(0.006 + bust * 0.6, 0.225, 0), rx: chestW + 0.004, ry: 0.094 + bust * 0.85 },
+      { c: v(-0.002, 0.275, 0), rx: male ? 0.168 : 0.152, ry: 0.078 },
+      { c: v(-0.004, 0.31, 0), rx: male ? 0.182 : 0.162, ry: 0.074 },
+      { c: v(-0.006, 0.34, 0), rx: male ? 0.112 : 0.092, ry: 0.054 },
       { c: v(-0.004, 0.365, 0), rx: 0.044, ry: 0.04 },
     ];
     const torsoGeo = loft(torsoRings, { radial: 44, side: v(0, 0, 1), subdiv: 7 });
@@ -604,11 +604,12 @@ export class Avatar {
       }
       headGeo.computeVertexNormals();
     }
-    const headMat = vinyl(0xffffff, { rough: 0.55, map: faceTexture(d) });
+    const headMat = vinyl(0xffffff, { rough: 0.4, sheen: 0.35, map: faceTexture(d) });
     const headMesh = mesh(headGeo, headMat, this.head);
-    const hs = child ? 1.22 : 1;
+    const hs = child ? 1.28 : 1;
     headMesh.scale.setScalar(hs);
-    this.head.scale.setScalar(1.22);
+    // Fashion-Barbie head scale — obviously larger vs prior clay figure
+    this.head.scale.setScalar(1.38);
     this.buildFace(skin, hs);
     this.buildHair(hs);
     if (d.hat) {
@@ -849,15 +850,21 @@ export class Avatar {
       g.rotation.y = -s * 0.36;
       face.add(g);
       const dm = ball(g, dome, 1, 1, 1, 1, 22, 14);
-      dm.scale.set(0.0032, 0.0125, 0.0172);
+      dm.scale.set(0.004, 0.0165, 0.022);
       dm.castShadow = false;
       const lid = ball(g, lidMat, 1, 1, 1, 1, 22, 12);
-      lid.scale.set(0.0028, 0.0026, 0.0165);
-      lid.position.set(-0.0006, 0.0098, 0);
-      const lash = mesh(new THREE.TorusGeometry(0.0168, female ? 0.0013 : 0.001, 6, 24, Math.PI * 0.82), lashMat, g, false);
+      lid.scale.set(0.0032, 0.0032, 0.021);
+      lid.position.set(-0.0006, 0.012, 0);
+      const lash = mesh(new THREE.TorusGeometry(0.021, female ? 0.0018 : 0.0011, 6, 28, Math.PI * 0.88), lashMat, g, false);
       lash.rotation.set(0, Math.PI / 2, Math.PI * 0.09);
-      lash.position.set(0.0006, 0.0006, 0);
-      lash.scale.set(1, 0.72, 1);
+      lash.position.set(0.0008, 0.0008, 0);
+      lash.scale.set(1, 0.78, 1);
+      if (female) {
+        const lash2 = mesh(new THREE.TorusGeometry(0.023, 0.0012, 6, 24, Math.PI * 0.8), lashMat, g, false);
+        lash2.rotation.set(0, Math.PI / 2, Math.PI * 0.12);
+        lash2.position.set(0.0012, 0.0025, 0);
+        lash2.scale.set(1, 0.7, 1);
+      }
     }
     // ears
     for (const s of [-1, 1]) {

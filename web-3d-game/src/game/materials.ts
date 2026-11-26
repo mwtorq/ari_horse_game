@@ -95,7 +95,8 @@ const rgba = (r: number, g: number, b: number, a: number) => `rgba(${r | 0},${g 
 export const Textures = {
   grass: canvasTex((ctx, s) => {
     const k = s / 256;
-    ctx.fillStyle = "#5eb76a";
+    // Sage-olive meadow (ranch neutral) — not toy neon green
+    ctx.fillStyle = "#6a9458";
     ctx.fillRect(0, 0, s, s);
     // broad value drifts, then mid washes, then fine soft variation
     for (let i = 0; i < 26; i++)
@@ -349,26 +350,52 @@ export const Textures = {
     }
   }),
   quilt: canvasTex((ctx, s) => {
-    const cols = ["#f7b6c8", "#fbe3ea", "#b8e0e6", "#fff4d6"];
+    // Ranch quilt: cream, sage, ochre, slate — no pink
+    const cols = ["#efe6d4", "#7a9470", "#d2b48a", "#cfc6b4"];
     const n = 6;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < n; j++) {
         ctx.fillStyle = cols[(i + j * 2) % cols.length]!;
         ctx.fillRect((i * s) / n, (j * s) / n, s / n, s / n);
-        ctx.strokeStyle = "rgba(255,255,255,0.8)";
+        ctx.strokeStyle = "rgba(255,255,255,0.55)";
         ctx.setLineDash([8, 8]);
         ctx.strokeRect((i * s) / n + 6, (j * s) / n + 6, s / n - 12, s / n - 12);
       }
   }),
   rug: canvasTex((ctx, s) => {
+    // Southwestern kilim: cream field, rust + sage borders (obviously not pink)
     const k = s / 256;
-    ctx.fillStyle = "#c85a78";
+    ctx.fillStyle = "#e8dcc4";
     ctx.fillRect(0, 0, s, s);
-    for (let r = 10 * k; r < s / 2; r += 18 * k) {
-      ctx.strokeStyle = Math.round(r / k) % 36 === 10 ? "#f6d8a8" : "#8a3050";
-      ctx.lineWidth = 6 * k;
-      ctx.strokeRect(r, r, s - r * 2, s - r * 2);
+    const bands = [
+      [8 * k, "#8b4a2f", 14 * k],
+      [22 * k, "#5a6e52", 10 * k],
+      [36 * k, "#c4a574", 8 * k],
+      [48 * k, "#3d342c", 6 * k],
+      [58 * k, "#a05a38", 8 * k],
+    ] as [number, string, number][];
+    for (const [inset, col, w] of bands) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      ctx.strokeRect(inset, inset, s - inset * 2, s - inset * 2);
     }
+    // Center diamond medallion
+    ctx.fillStyle = "#6e4a32";
+    ctx.beginPath();
+    ctx.moveTo(s / 2, s * 0.28);
+    ctx.lineTo(s * 0.68, s / 2);
+    ctx.lineTo(s / 2, s * 0.72);
+    ctx.lineTo(s * 0.32, s / 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#d9c4a0";
+    ctx.beginPath();
+    ctx.moveTo(s / 2, s * 0.38);
+    ctx.lineTo(s * 0.58, s / 2);
+    ctx.lineTo(s / 2, s * 0.62);
+    ctx.lineTo(s * 0.42, s / 2);
+    ctx.closePath();
+    ctx.fill();
   }),
 };
 
