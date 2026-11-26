@@ -212,11 +212,11 @@ export function refreshMarket(p: PlayerState) {
   p.market = stock;
 }
 
-/** Target wild count — big herds across a few meadows */
-export const WILD_HERD_MIN = 28;
-export const WILD_HERD_MAX = 36;
+/** Each wild herd packs 5–10 horses; several herds across meadows */
+export const WILD_HERD_SIZE_MIN = 5;
+export const WILD_HERD_SIZE_MAX = 10;
 
-/** A fresh set of big wild herds appears every 3 days (tamed ones are kept) */
+/** A fresh set of wild herds appears every 3 days (tamed ones are kept) */
 export function refreshWild(p: PlayerState) {
   if (p.wildDay !== 0 && p.clock.dayIndex - p.wildDay < 3) return;
   p.wildDay = p.clock.dayIndex;
@@ -226,17 +226,13 @@ export function refreshWild(p: PlayerState) {
     const j = Math.floor(rng() * (i + 1));
     [spots[i], spots[j]] = [spots[j]!, spots[i]!];
   }
-  // 3–4 herd meadows, each packing many horses close together
+  // 3–4 herd meadows, each with 5–10 horses clustered together
   const herdCount = 3 + Math.floor(rng() * 2);
-  const total = WILD_HERD_MIN + Math.floor(rng() * (WILD_HERD_MAX - WILD_HERD_MIN + 1));
   let spawned = 0;
   for (let h = 0; h < herdCount; h++) {
     const s = spots[h % spots.length]!;
-    const remaining = total - spawned;
-    const herdsLeft = herdCount - h;
-    const size = h === herdCount - 1 ? remaining : Math.max(6, Math.floor(remaining / herdsLeft + (rng() - 0.5) * 3));
-    for (let k = 0; k < size && spawned < total; k++) {
-      // Tight cluster so you ride up on a real herd, not loners
+    const size = WILD_HERD_SIZE_MIN + Math.floor(rng() * (WILD_HERD_SIZE_MAX - WILD_HERD_SIZE_MIN + 1));
+    for (let k = 0; k < size; k++) {
       const ang = rng() * Math.PI * 2;
       const r = 2.5 + rng() * Math.min(14, s.r * 0.55);
       p.horses.push(
@@ -269,8 +265,9 @@ export function ensureWildHomes(p: PlayerState) {
     h.homeX = s.x + Math.cos(ang) * r;
     h.homeZ = s.z + Math.sin(ang) * r;
   });
-  // Top up so the countryside still feels like big herds
-  while (p.horses.filter((h) => h.wild).length < WILD_HERD_MIN) {
+  // Top up to at least one small herd if the countryside went empty
+  const minTotal = WILD_HERD_SIZE_MIN * 3;
+  while (p.horses.filter((h) => h.wild).length < minTotal) {
     const i = p.horses.filter((h) => h.wild).length;
     const s = spots[i % spots.length]!;
     const ang = Math.random() * Math.PI * 2;
