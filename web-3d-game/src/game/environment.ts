@@ -74,7 +74,7 @@ export function buildEnvironment(scene: THREE.Scene): EnvBuild {
   addXcField(group, colliders, 36, 40);
   addTrailNetwork(group);
   addPropertyFence(group, colliders);
-  addWaymarkers(group);
+  addWaymarkers(group, colliders);
 
   scene.add(group);
 
@@ -898,9 +898,10 @@ function addTrailNetwork(group: THREE.Group) {
   }
 }
 
-function addWaymarkers(group: THREE.Group) {
+function addWaymarkers(group: THREE.Group, colliders: Collider[]) {
   const spots: [number, number, string][] = [
-    [0, 10, "Arena →"],
+    // Keep clear of the barn→arena doorway centerline (x≈0, z≈7–12)
+    [4.5, 9, "Arena →"],
     [-20, -12, "← House"],
     [20, 0, "Round pen →"],
     [30, 20, "Meadow →"],
@@ -911,6 +912,7 @@ function addWaymarkers(group: THREE.Group) {
   for (const [x, z, label] of spots) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.6, 6), mat(C.woodDark));
     post.position.set(x, 0.8, z);
+    post.castShadow = true;
     group.add(post);
     const board = new THREE.Mesh(
       new THREE.BoxGeometry(1.4, 0.45, 0.08),
@@ -918,6 +920,7 @@ function addWaymarkers(group: THREE.Group) {
     );
     board.position.set(x, 1.5, z);
     group.add(board);
+    pushBox(colliders, x, 0.9, z, 0.35, 0.9, 0.25);
     void label;
   }
 }
