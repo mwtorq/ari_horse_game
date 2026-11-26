@@ -63,6 +63,24 @@ if (view === "people") {
   cam.fov = 22;
   cam.updateProjectionMatrix();
   cam.lookAt(0, 1.5, 0);
+} else if (view === "eye") {
+  // Tight equine-eye close-up for art QA
+  const h = new HorseModel(q.get("coat") ?? "morgan_bay", "morgan", null);
+  h.root.rotation.y = Number(q.get("ang") ?? 1.15);
+  scene.add(h.root);
+  horses.push(h);
+  h.update(0, { gait: "halt", lead: "left", speed: 0, turn: 0, jumpT: -1, swim: false, graze: false, move: "none" });
+  scene.background = new THREE.Color(0xb8c8d4);
+  cam.fov = 22;
+  cam.updateProjectionMatrix();
+  h.root.updateMatrixWorld(true);
+  const look = new THREE.Vector3();
+  // Prefer the outward (+Z local) eye group on the near side of the yawed horse
+  const eyeGroups = h.head.children.filter((c) => (c as THREE.Group).isGroup && c.children.length >= 3);
+  const eyeNode = eyeGroups[1] ?? eyeGroups[0] ?? h.head;
+  eyeNode.getWorldPosition(look);
+  cam.position.set(look.x + 0.28, look.y + 0.02, look.z + 0.22);
+  cam.lookAt(look);
 } else {
   const coats = view === "ride" ? ["morgan_bay"] : [...MORGAN_COATS];
   coats.forEach((c, i) => {

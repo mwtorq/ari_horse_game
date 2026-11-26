@@ -731,7 +731,11 @@ export class Game {
           else if (a.gait < 3) a.gait = Math.min(cap, 3);
           a.lead = lead;
         }
-        if (c === "up" || c === "down" || c === "halt") if (a.move === "piaffe" || a.move === "pirouette") a.move = "none";
+        // Arrow/W/S/H (and lead) return to working gaits — clear ALL free-play dressage locks
+        // (passage/collected used to keep overriding speed so canter/gallop felt broken)
+        if (c === "up" || c === "down" || c === "halt" || c === "leadLeft" || c === "leadRight") {
+          if (a.move !== "none") a.move = "none";
+        }
       }
       if (a.gait > cap) a.gait = cap;
     }

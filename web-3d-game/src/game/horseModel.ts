@@ -21,8 +21,8 @@ import { breedShape, coatDef, tackDef, type CoatDef, type TackDef } from "./syst
 import type { ManeStyle, TailStyle } from "./systems/types.ts";
 
 /**
- * Slender Barbie-sculpt Morgan: lofted body with blended muscle masses, ribbon-lock mane and tail,
- * soft satin coat. Faces +X, root at ground contact (hooves at y = 0 when standing square).
+ * Slender Morgan: lofted body with blended muscle masses, ribbon-lock mane and tail,
+ * soft satin coat, natural equine eyes. Faces +X, root at ground contact (hooves at y = 0 when standing square).
  */
 
 export type Lead = "left" | "right";
@@ -747,60 +747,50 @@ export class HorseModel {
       this.coatMat,
       this.head,
     );
-    // OBVIOUS Barbie cue: huge sky-blue doll eyes (not tiny brown dots)
-    const scleraMat = new THREE.MeshStandardMaterial({ color: 0xfffef8, roughness: 0.18, metalness: 0.02 });
-    const irisMat = new THREE.MeshStandardMaterial({ color: 0x3a8ad8, roughness: 0.16, metalness: 0.1 });
-    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050303, roughness: 0.08 });
+    // Natural equine eye: small, recessed, dark brown iris, horizontal pupil (no doll blue / no giant sclera)
+    const globeMat = new THREE.MeshStandardMaterial({ color: 0x2a1a12, roughness: 0.35, metalness: 0.02 });
+    const irisMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.32, metalness: 0.04 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050303, roughness: 0.15 });
     const glint = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const lashMat = new THREE.MeshStandardMaterial({ color: 0x120c0a, roughness: 0.4 });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x1a100c, roughness: 0.55 });
     this.lids = [];
     for (const s of [-1, 1]) {
       const eye = new THREE.Group();
-      eye.position.copy(this.headDrape(0.14, s * 1.0, -0.002));
-      eye.scale.set(2.15, 1.85, 1.15);
+      // Sit the globe slightly into the socket so it doesn't read as a marble stuck on the cheek
+      eye.position.copy(this.headDrape(0.135, s * 1.02, -0.01));
+      // Almond: wider front-back, shorter vertical — not a toy sphere
+      eye.scale.set(1.15, 0.78, 0.95);
+      // Face the eye outward (±Z in head space)
+      eye.rotation.y = s * 0.15;
       this.head.add(eye);
-      const R = 0.055;
-      mesh(new THREE.SphereGeometry(R, 32, 24), scleraMat, eye);
-      const iris = mesh(new THREE.SphereGeometry(R * 1.01, 28, 14, 0, Math.PI * 2, 0, 0.92).rotateX(s * (Math.PI / 2)), irisMat, eye);
-      iris.scale.set(0.92, 0.92, 1);
-      const pupil = mesh(new THREE.SphereGeometry(R * 1.015, 22, 12, 0, Math.PI * 2, 0, 0.42).rotateX(s * (Math.PI / 2)), pupilMat, eye);
-      pupil.scale.set(1.15, 0.75, 1);
-      for (const [gx, gy, gr] of [
-        [0.012, 0.012, 0.008],
-        [-0.008, -0.007, 0.004],
-      ] as [number, number, number][]) {
-        const gl = mesh(new THREE.SphereGeometry(gr, 10, 8), glint, eye);
-        gl.position.set(gx, gy, s * R * 0.98);
-      }
+      const R = 0.019;
+      mesh(new THREE.SphereGeometry(R, 24, 18), globeMat, eye);
+      // Disc iris on the outward face (local +Z for s>0, -Z for s<0) so the pupil reads in profile
+      const face = new THREE.Group();
+      face.rotation.y = s > 0 ? 0 : Math.PI;
+      eye.add(face);
+      const iris = mesh(new THREE.CircleGeometry(R * 0.92, 28), irisMat, face);
+      iris.position.z = R * 0.92;
+      // Horizontal oval pupil
+      const pupil = mesh(new THREE.CircleGeometry(R * 0.55, 20), pupilMat, face);
+      pupil.scale.set(1.65, 0.38, 1);
+      pupil.position.z = R * 0.94;
+      const gl = mesh(new THREE.CircleGeometry(R * 0.12, 10), glint, face);
+      gl.position.set(R * 0.22, R * 0.18, R * 0.96);
+      // Dark lid rim
+      const rim = mesh(new THREE.TorusGeometry(R * 0.98, R * 0.08, 6, 28), rimMat, face);
+      rim.position.z = R * 0.7;
       const up = new THREE.Group();
       eye.add(up);
-      const lidUp = mesh(new THREE.SphereGeometry(R * 1.12, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), this.coatPlain, up);
+      const lidUp = mesh(new THREE.SphereGeometry(R * 1.18, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), this.coatPlain, up);
       lidUp.castShadow = true;
-      // stacked lash fringe (toy-Barbie cue)
-      for (const [rr, thick, lift] of [
-        [1.14, 0.0024, 0],
-        [1.2, 0.0018, 0.004],
-      ] as [number, number, number][]) {
-        const lash = mesh(new THREE.TorusGeometry(R * rr, thick, 6, 26, Math.PI), lashMat, up);
-        lash.rotation.x = s * (Math.PI / 2);
-        lash.position.y = lift;
-      }
       const lo = new THREE.Group();
       eye.add(lo);
-      mesh(new THREE.SphereGeometry(R * 1.12, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), this.coatPlain, lo);
+      mesh(new THREE.SphereGeometry(R * 1.18, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), this.coatPlain, lo);
       this.lids.push({ up, lo, s });
     }
-    // Larger doll head + bold white star blaze (reads across the paddock)
-    this.head.scale.setScalar(1.22);
-    {
-      const blaze = new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.55 });
-      const star = mesh(new THREE.SphereGeometry(0.055, 18, 14), blaze, this.head);
-      star.scale.set(0.55, 1.35, 0.35);
-      star.position.copy(this.headDrape(0.22, 0, 0.012));
-      const strip = mesh(new THREE.SphereGeometry(0.04, 14, 12), blaze, this.head);
-      strip.scale.set(0.35, 0.55, 1.8);
-      strip.position.copy(this.headDrape(0.38, 0, 0.008));
-    }
+    // Natural head scale (no doll enlargement)
+    this.head.scale.setScalar(1.0);
     // ears: lofted leaf cups with inner lining, tips curl forward
     const earMat = new THREE.MeshStandardMaterial({ color: 0x2c201b, roughness: 0.85 });
     this.ears = [];
