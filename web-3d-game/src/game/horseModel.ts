@@ -757,13 +757,13 @@ export class HorseModel {
     for (const s of [-1, 1]) {
       const eye = new THREE.Group();
       // Sit the globe slightly into the socket so it doesn't read as a marble stuck on the cheek
-      eye.position.copy(this.headDrape(0.135, s * 1.02, -0.01));
-      // Almond: wider front-back, shorter vertical — not a toy sphere
-      eye.scale.set(1.15, 0.78, 0.95);
+      eye.position.copy(this.headDrape(0.135, s * 1.02, -0.009));
+      // Almond: wider front-back, shorter vertical — natural size (a touch larger than the first shrink, still not doll orbs)
+      eye.scale.set(1.22, 0.84, 1.0);
       // Face the eye outward (±Z in head space)
       eye.rotation.y = s * 0.15;
       this.head.add(eye);
-      const R = 0.019;
+      const R = 0.024;
       mesh(new THREE.SphereGeometry(R, 24, 18), globeMat, eye);
       // Disc iris on the outward face (local +Z for s>0, -Z for s<0) so the pupil reads in profile
       const face = new THREE.Group();
