@@ -740,14 +740,18 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, sideDoorW + 0.4), trim);
     head.position.set(-BW / 2, sideDoorH + 0.05, SIDE_DOOR_Z);
     g.add(head);
-    // sliding leaf parked open — plain solid panel (no frame bars / X-brace; house-path door)
+    // Closed solid leaf in the wash-room opening — obvious no bars / no X-brace
     const leaf = new THREE.Group();
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.12, sideDoorH - 0.1, sideDoorW), red);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.14, sideDoorH - 0.08, sideDoorW - 0.06), red);
     leaf.add(panel);
-    leaf.position.set(-BW / 2 - 0.3, (sideDoorH - 0.1) / 2 + 0.05, SIDE_DOOR_Z + sideDoorW + 0.1);
+    // Subtle solid edge (not rails): single perimeter bevel only via thicker panel
+    const knob = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), metal);
+    knob.position.set(-0.12, 0, sideDoorW * 0.28);
+    leaf.add(knob);
+    leaf.position.set(-BW / 2 - 0.22, (sideDoorH - 0.08) / 2 + 0.04, SIDE_DOOR_Z);
     g.add(leaf);
-    const track = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, sideDoorW * 2.3), metal);
-    track.position.set(-BW / 2 - 0.3, sideDoorH + 0.15, SIDE_DOOR_Z + sideDoorW * 0.55);
+    const track = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, sideDoorW * 1.15), metal);
+    track.position.set(-BW / 2 - 0.22, sideDoorH + 0.15, SIDE_DOOR_Z);
     g.add(track);
   }
   // pasture turnout board just inside the front door — upright posts, square board
