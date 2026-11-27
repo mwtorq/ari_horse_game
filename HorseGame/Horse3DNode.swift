@@ -163,31 +163,49 @@ final class Horse3DNode: SCNNode {
             neckNode.addChildNode(ear)
         }
 
-        // Mane as dense ribbon cards (not cylinder spikes)
-        for i in 0..<28 {
-            let t = Float(i) / 27
-            let card = GeometryKit3D.ribbonCard(width: CGFloat(0.04 + (1 - t) * 0.02), height: CGFloat(0.26 + t * 0.14), material: maneMat)
-            card.position = SCNVector3(0.08 + t * 0.30, 0.16 - t * 0.03, (t - 0.5) * 0.11)
-            card.eulerAngles.z = -0.5 - t * 0.45
-            card.eulerAngles.y = (t - 0.5) * 0.4
-            maneRoot.addChildNode(card)
+        // Mane as many thin ribbon strands with slight variation (not one blocky mass)
+        for layer in 0..<3 {
+            let layerOff = Float(layer) * 0.018
+            for i in 0..<36 {
+                let t = Float(i) / 35
+                let wiggle = sin(t * 9 + Float(layer) * 1.7) * 0.012
+                let card = GeometryKit3D.ribbonCard(
+                    width: CGFloat(0.018 + (1 - t) * 0.012 + Float(layer) * 0.004),
+                    height: CGFloat(0.22 + t * 0.18 + Float(layer) * 0.04),
+                    material: maneMat
+                )
+                card.position = SCNVector3(
+                    0.06 + t * 0.34 + layerOff * 0.3,
+                    0.18 - t * 0.04 - Float(layer) * 0.02,
+                    (t - 0.5) * 0.14 + wiggle + Float(layer - 1) * 0.02
+                )
+                card.eulerAngles.z = -0.45 - t * 0.55 - Float(layer) * 0.08
+                card.eulerAngles.y = (t - 0.5) * 0.55 + Float(layer - 1) * 0.12
+                card.eulerAngles.x = wiggle * 4
+                maneRoot.addChildNode(card)
+            }
         }
-        for i in 0..<7 {
-            let card = GeometryKit3D.ribbonCard(width: 0.03, height: 0.14, material: maneMat)
-            card.position = SCNVector3(0.42 + Float(i) * 0.015, 0.42, (Float(i) - 3) * 0.012)
-            card.eulerAngles.z = -1.1
+        for i in 0..<12 {
+            let card = GeometryKit3D.ribbonCard(width: 0.016, height: 0.16 + CGFloat(i % 4) * 0.02, material: maneMat)
+            card.position = SCNVector3(0.42 + Float(i) * 0.012, 0.42, (Float(i) - 5.5) * 0.01)
+            card.eulerAngles.z = -1.05 - Float(i % 3) * 0.05
             maneRoot.addChildNode(card)
         }
         neckNode.addChildNode(maneRoot)
         bodyRoot.addChildNode(neckNode)
 
-        // Tail ribbon locks
+        // Tail — many thin ribbon locks
         tailRoot.position = SCNVector3(-0.82, 1.16, 0)
-        for i in 0..<18 {
-            let card = GeometryKit3D.ribbonCard(width: 0.045, height: 0.55, material: maneMat)
-            card.position = SCNVector3(-0.04, -0.08, (Float(i) - 8.5) * 0.016)
-            card.eulerAngles.z = 0.9 + Float(i) * 0.012
-            card.eulerAngles.y = (Float(i) - 8.5) * 0.02
+        for i in 0..<32 {
+            let card = GeometryKit3D.ribbonCard(
+                width: CGFloat(0.02 + Float(i % 4) * 0.006),
+                height: CGFloat(0.48 + Float(i % 5) * 0.05),
+                material: maneMat
+            )
+            card.position = SCNVector3(-0.04 - Float(i % 3) * 0.012, -0.08, (Float(i) - 15.5) * 0.012)
+            card.eulerAngles.z = 0.85 + Float(i) * 0.008 + Float(i % 5) * 0.02
+            card.eulerAngles.y = (Float(i) - 15.5) * 0.018
+            card.eulerAngles.x = Float((i % 7) - 3) * 0.03
             tailRoot.addChildNode(card)
         }
         bodyRoot.addChildNode(tailRoot)
