@@ -3,4 +3,5 @@ dist/
 .next/
 out/
 .env
-*.logtsconfig.tsbuildinfo
+*.log
+tsconfig.tsbuildinfo
