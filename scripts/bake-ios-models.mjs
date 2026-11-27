@@ -1,7 +1,7 @@
 /**
- * Bake dense authored meshes for the iOS bundle + web proof.
- * Outputs GLB (web/three), USDZ (SceneKit/RealityKit), OBJ+MTL (Model I/O fallback),
- * and soft alpha grass / cloud atlases.
+ * FALLBACK loft/bake generator only — do NOT use as primary hero art.
+ * v7+ primary path: `scripts/import-cc0-models.mjs` (Quaternius / KayKit / Kenney CC0).
+ * Kept for regenerating atlases or emergency procedural stand-ins.
  *
  * Usage: cd web-3d-game && node ../scripts/bake-ios-models.mjs
  */

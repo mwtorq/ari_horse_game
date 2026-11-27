@@ -120,7 +120,13 @@ final class Horse3DNode: SCNNode {
             bundled.castsShadow = true
             bodyRoot.addChildNode(bundled)
             seatAnchor.name = "seatAnchor"
-            seatAnchor.position = SCNVector3(0.04, 1.42, 0)
+            if let baked = bundled.childNode(withName: "seatAnchor", recursively: true) {
+                seatAnchor.position = bundled.convertPosition(baked.position, to: bodyRoot)
+                baked.removeFromParentNode()
+            } else {
+                // Quaternius CC0 horse withers fallback
+                seatAnchor.position = SCNVector3(-0.04, 1.07, 0.02)
+            }
             bodyRoot.addChildNode(seatAnchor)
             addChildNode(bodyRoot)
             apply(coat: coat)

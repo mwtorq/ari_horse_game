@@ -1,6 +1,6 @@
 /**
- * Horse Tales v6 proof — loads the SAME authored GLBs as the iOS bundle
- * (`public/models/*.glb` ← `HorseGame/Models/` via bake-ios-models.mjs).
+ * Horse Tales v7 proof — loads the SAME CC0-imported GLBs as the iOS bundle
+ * (`public/models/*.glb` ← Quaternius / KayKit / Kenney via import-cc0-models.mjs).
  * Linux cannot capture SceneKit; this proxy must match device meshes.
  */
 import * as THREE from "three";
@@ -109,7 +109,7 @@ function makeSoftPathTex() {
   return tex;
 }
 
-// Ground + hills + soft path
+// Soft-tint ground + hills
 {
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(65, 96),
@@ -119,18 +119,19 @@ function makeSoftPathTex() {
   ground.receiveShadow = true;
   scene.add(ground);
   const rnd = seedRng(7);
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 90; i++) {
     const p = new THREE.Mesh(
       new THREE.CircleGeometry(1 + rnd() * 2.5, 20),
-      mat([0x7a9a48, 0x5a7a38, 0x8aaa52][i % 3]!, { rough: 0.95, opacity: 0.4 }),
+      mat([0x7a9a48, 0x5a7a38, 0x8aaa52, 0x9aaa58][i % 4]!, { rough: 0.95, opacity: 0.38 }),
     );
     p.rotation.x = -Math.PI / 2;
-    p.position.set((rnd() - 0.5) * 36, 0.01, (rnd() - 0.5) * 36);
+    p.position.set((rnd() - 0.5) * 40, 0.01, (rnd() - 0.5) * 40);
     scene.add(p);
   }
 }
 for (const [x, z, s, c] of [
-  [-45, 36, 20, 0x5a7a48], [50, 40, 22, 0x6a8a52], [-52, -28, 18, 0x4e6e40], [0, 48, 26, 0x557844],
+  [-45, 36, 20, 0x5a7a48], [50, 40, 22, 0x6a8a52], [-52, -28, 18, 0x4e6e40],
+  [0, 48, 26, 0x557844], [30, -36, 16, 0x6a8a40], [-20, -42, 19, 0x5e7a45],
 ] as [number, number, number, number][]) {
   const h = new THREE.Mesh(new THREE.SphereGeometry(s, 28, 18), mat(c, { rough: 0.97 }));
   h.scale.set(2.4, 0.22, 1.7);
@@ -147,65 +148,10 @@ for (const [x, z, s, c] of [
   scene.add(path);
 }
 
-function buildBarn() {
-  const barn = new THREE.Group();
-  const siding = mat(0xc87858, { map: cloneTex(Textures.wood, 6, 5), rough: 0.7 });
-  const wood = mat(0xb88860, { map: cloneTex(Textures.wood, 3, 3), rough: 0.72 });
-  const straw = mat(0xd4b060, { rough: 0.95 });
-  const floor = mat(0x9a7a55, { map: cloneTex(Textures.dirt, 4, 4), rough: 0.9 });
-  const floorM = new THREE.Mesh(new THREE.BoxGeometry(11, 0.12, 16), floor);
-  floorM.position.y = 0.06;
-  barn.add(floorM);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(11, 5.5, 0.35), siding);
-  back.position.set(0, 2.75, -8);
-  barn.add(back);
-  for (const x of [-5.5, 5.5]) {
-    const w = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 16), siding);
-    w.position.set(x, 2.75, 0);
-    barn.add(w);
-  }
-  const roofL = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.3, 17), mat(0x6e5038, { map: cloneTex(Textures.wood, 2, 1), rough: 0.78 }));
-  roofL.position.set(-2.7, 5.7, 0);
-  roofL.rotation.z = 0.36;
-  barn.add(roofL);
-  const roofR = roofL.clone();
-  roofR.position.x = 2.7;
-  roofR.rotation.z = -0.36;
-  barn.add(roofR);
-  for (let i = 0; i < 5; i++) {
-    const z = i * 2.6 - 5.2;
-    const part = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.55, 0.12), wood);
-    part.position.set(-3.2, 0.85, z);
-    barn.add(part);
-    for (let f = 0; f < 40; f++) {
-      const flake = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.4), straw);
-      flake.rotation.x = -Math.PI / 2 + (f % 5) * 0.1;
-      flake.position.set(-4.2 + (f % 6) * 0.3, 0.16 + (f % 5) * 0.04, z - 0.7 + Math.floor(f / 6) * 0.3);
-      barn.add(flake);
-    }
-    const hay = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), straw);
-    hay.scale.set(1.3, 0.7, 1.1);
-    hay.position.set(-4.15, 0.38, z - 0.35);
-    barn.add(hay);
-  }
-  const god = new THREE.SpotLight(0xffe0a8, 50, 18, 0.5, 0.55, 1.2);
-  god.position.set(0, 5.2, -6.5);
-  god.target.position.set(0, 0.4, 2);
-  barn.add(god);
-  barn.add(god.target);
-  for (const z of [-4.5, 0, 4.5]) {
-    const bulb = new THREE.PointLight(0xffd9a0, 16, 12, 2);
-    bulb.position.set(0, 4.0, z);
-    barn.add(bulb);
-  }
-  barn.position.set(-10, 0, -6);
-  scene.add(barn);
-}
-buildBarn();
-
 const loader = new GLTFLoader();
-async function loadModel(name: string): Promise<THREE.Group> {
-  const gltf = await loader.loadAsync(`/models/${name}.glb`);
+async function loadModel(name: string, folder = ""): Promise<THREE.Group> {
+  const path = folder ? `/models/${folder}/${name}.glb` : `/models/${name}.glb`;
+  const gltf = await loader.loadAsync(path);
   const root = gltf.scene;
   root.traverse((o) => {
     const m = o as THREE.Mesh;
@@ -218,9 +164,7 @@ async function loadModel(name: string): Promise<THREE.Group> {
       if (!sm.isMeshStandardMaterial) continue;
       sm.roughness = Math.max(sm.roughness ?? 0.7, 0.72);
       sm.metalness = 0;
-      if ("clearcoat" in sm) {
-        (sm as THREE.MeshPhysicalMaterial).clearcoat = 0;
-      }
+      if ("clearcoat" in sm) (sm as THREE.MeshPhysicalMaterial).clearcoat = 0;
       sm.needsUpdate = true;
     }
   });
@@ -247,10 +191,126 @@ function matteCoat(root: THREE.Object3D) {
   });
 }
 
+async function buildBarnFromKit() {
+  const barn = new THREE.Group();
+  const wood = mat(0xb88860, { map: cloneTex(Textures.wood, 3, 3), rough: 0.72 });
+  const straw = mat(0xd4b060, { rough: 0.95 });
+  const floor = mat(0x9a7a55, { map: cloneTex(Textures.dirt, 4, 4), rough: 0.9 });
+  const floorM = new THREE.Mesh(new THREE.BoxGeometry(11, 0.12, 16), floor);
+  floorM.position.y = 0.06;
+  barn.add(floorM);
+
+  const kitNames = [
+    "wall-wood", "wall-wood-block", "wall-wood-half", "wall-wood-doorway-square",
+    "wall-wood-corner", "planks", "planks-half", "stall", "stall-bench", "roof-gable", "roof",
+  ];
+  const kit: Record<string, THREE.Group> = {};
+  await Promise.all(
+    kitNames.map(async (n) => {
+      try {
+        kit[n] = await loadModel(n, "barn_kit");
+      } catch {
+        /* missing piece ok */
+      }
+    }),
+  );
+
+  const place = (
+    name: string,
+    x: number,
+    y: number,
+    z: number,
+    yaw = 0,
+    s = 1,
+    pitchZ = 0,
+  ) => {
+    const src = kit[name];
+    if (!src) return false;
+    const p = src.clone(true);
+    p.position.set(x, y, z);
+    p.rotation.y = yaw;
+    p.rotation.z = pitchZ;
+    p.scale.setScalar(s);
+    barn.add(p);
+    return true;
+  };
+
+  let used = false;
+  // Wood-plank shell — panel rows, not one flat wall
+  for (let i = -2; i <= 2; i++) {
+    used = place(i === 0 ? "wall-wood-block" : "wall-wood", i * 2.05, 0, -7.8, 0, 1.05) || used;
+  }
+  for (let i = -3; i <= 3; i++) {
+    used = place("wall-wood", 5.2, 0, i * 2.05, Math.PI / 2, 1.0) || used;
+    used = place("wall-wood", -5.2, 0, i * 2.05, -Math.PI / 2, 1.0) || used;
+  }
+  for (let i = -2; i <= 2; i++) place("planks", i * 1.7, 0.9, -7.55, 0, 1.15);
+  place("wall-wood-doorway-square", 0, 0, 7.2, Math.PI, 1.15);
+  // Pitched roof planes (textured wood boxes) — Kenney roof tiles are tiny wedges;
+  // use continuous plank sheets so they don't read as floating shards from pasture.
+  const shingle = mat(0x6e5038, { map: cloneTex(Textures.wood, 2, 1), rough: 0.78 });
+  const roofL = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.22, 16.5), shingle);
+  roofL.position.set(-2.6, 5.35, 0);
+  roofL.rotation.z = 0.34;
+  barn.add(roofL);
+  const roofR = roofL.clone();
+  roofR.position.x = 2.6;
+  roofR.rotation.z = -0.34;
+  barn.add(roofR);
+  // Decorative Kenney gable ends only (kept near wall tops)
+  place("roof-gable", 0, 4.85, -7.6, 0, 1.2);
+  place("roof-gable", 0, 4.85, 7.2, Math.PI, 1.2);
+  for (let i = -2; i <= 2; i++) {
+    place("planks", i * 1.6, 3.55, -7.5, 0, 1.1);
+  }
+
+  if (!used) {
+    const siding = mat(0xc87858, { map: cloneTex(Textures.wood, 6, 5), rough: 0.7 });
+    const back = new THREE.Mesh(new THREE.BoxGeometry(11, 5.5, 0.35), siding);
+    back.position.set(0, 2.75, -8);
+    barn.add(back);
+    for (const x of [-5.5, 5.5]) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 16), siding);
+      w.position.set(x, 2.75, 0);
+      barn.add(w);
+    }
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const z = i * 2.5 - 5.0;
+    place("stall", -3.0, 0, z, Math.PI / 2, 0.85);
+    place("stall-bench", -3.5, 0, z + 0.45, 0, 0.9);
+    for (let f = 0; f < 40; f++) {
+      const flake = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.4), straw);
+      flake.rotation.x = -Math.PI / 2 + (f % 5) * 0.1;
+      flake.position.set(-4.2 + (f % 6) * 0.3, 0.16 + (f % 5) * 0.04, z - 0.7 + Math.floor(f / 6) * 0.3);
+      barn.add(flake);
+    }
+    const hay = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), straw);
+    hay.scale.set(1.3, 0.7, 1.1);
+    hay.position.set(-4.15, 0.38, z - 0.35);
+    barn.add(hay);
+  }
+
+  const god = new THREE.SpotLight(0xffe0a8, 50, 18, 0.5, 0.55, 1.2);
+  god.position.set(0, 5.2, -6.5);
+  god.target.position.set(0, 0.4, 2);
+  barn.add(god);
+  barn.add(god.target);
+  for (const z of [-4.5, 0, 4.5]) {
+    const bulb = new THREE.PointLight(0xffd9a0, 16, 12, 2);
+    bulb.position.set(0, 4.0, z);
+    barn.add(bulb);
+  }
+  barn.position.set(-10, 0, -6);
+  scene.add(barn);
+}
+
 const horseRoot = new THREE.Group();
 scene.add(horseRoot);
 
 async function boot() {
+  await buildBarnFromKit();
   const [morgan, rider, clump, tree, cloud] = await Promise.all([
     loadModel("morgan"),
     loadModel("rider"),
@@ -261,14 +321,22 @@ async function boot() {
   matteCoat(morgan);
   horseRoot.add(morgan);
 
-  // Seat rider on saddle anchor (baked seated pose — thighs outside barrel)
   const seat = morgan.getObjectByName("seatAnchor") ?? morgan.getObjectByName("seat");
-  const seatY = seat ? seat.position.y : 1.42;
-  const seatX = seat ? seat.position.x : 0.04;
-  rider.position.set(seatX, seatY, 0);
+  // Parent to horse; KayKit origin = feet → place feet on seatAnchor
+  morgan.updateMatrixWorld(true);
+  // Hide adventurer weapons — ranch kid, not dungeon raid
+  rider.traverse((o) => {
+    const n = (o.name || "").toLowerCase();
+    if (/(weapon|bow|cross|sword|axe|shield|quiver|arrow)/.test(n)) o.visible = false;
+  });
   morgan.add(rider);
+  if (seat) {
+    rider.position.set(seat.position.x, seat.position.y, seat.position.z);
+  } else {
+    rider.position.set(-0.04, 1.07, 0.02);
+  }
 
-  // Dense meadow from authored clumps + grass atlas billboards
+  // ~6–8× denser meadow clumps + grass atlas carpet
   const atlas = await new THREE.TextureLoader().loadAsync("/models/grass_blade_atlas.png");
   atlas.colorSpace = THREE.SRGBColorSpace;
   const bladeMat = new THREE.MeshStandardMaterial({
@@ -280,60 +348,76 @@ async function boot() {
     depthWrite: false,
   });
   const rnd = seedRng(99);
-  for (let i = 0; i < 220; i++) {
+  const CLUMPS = 1400;
+  for (let i = 0; i < CLUMPS; i++) {
     const c = clump.clone(true);
-    const near = rnd() < 0.65;
-    const ext = near ? 10 : 28;
+    const near = rnd() < 0.7;
+    const ext = near ? 11 : 30;
     c.position.set((rnd() - 0.5) * ext * 2, 0, (rnd() - 0.5) * ext * 2 + 1);
-    const s = 0.7 + rnd() * 0.7;
+    const s = 0.55 + rnd() * 0.75;
     c.scale.setScalar(s);
     c.rotation.y = rnd() * Math.PI * 2;
     scene.add(c);
   }
-  // Soft alpha atlas instances for continuous carpet fill
-  const bladeGeo = new THREE.PlaneGeometry(0.35, 0.45);
-  bladeGeo.translate(0, 0.22, 0);
-  const blades = new THREE.InstancedMesh(bladeGeo, bladeMat, 8000);
+  const BLADE_N = 48000;
+  const bladeGeo = new THREE.PlaneGeometry(0.32, 0.42);
+  bladeGeo.translate(0, 0.2, 0);
+  const blades = new THREE.InstancedMesh(bladeGeo, bladeMat, BLADE_N);
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < 8000; i++) {
-    const ext = rnd() < 0.7 ? 12 : 30;
+  for (let i = 0; i < BLADE_N; i++) {
+    const ext = rnd() < 0.72 ? 12 : 32;
     dummy.position.set((rnd() - 0.5) * ext * 2, 0, (rnd() - 0.5) * ext * 2 + 1);
     dummy.rotation.set(0, rnd() * Math.PI, (rnd() - 0.5) * 0.2);
-    const s = 0.6 + rnd() * 0.8;
+    const s = 0.55 + rnd() * 0.85;
     dummy.scale.set(s, s * (0.7 + rnd() * 0.5), s);
     dummy.updateMatrix();
     blades.setMatrixAt(i, dummy.matrix);
   }
   scene.add(blades);
 
-  // Trees
+  tree.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.material = new THREE.MeshStandardMaterial({ color: 0x3f6a2e, roughness: 0.9, metalness: 0 });
+  });
   for (const [x, z, s] of [
-    [-14, 10, 1.3], [16, 8, 1.4], [-12, -11, 1.2], [18, -9, 1.45], [12, 14, 1.15],
+    [-14, 10, 1.3], [16, 8, 1.4], [-12, -11, 1.2], [18, -9, 1.45], [12, 14, 1.15], [-18, 2, 1.25],
   ] as [number, number, number][]) {
     const t = tree.clone(true);
     t.position.set(x, 0, z);
     t.scale.setScalar(s);
+    // Simple bark trunk under Quaternius canopy
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12 * s, 0.16 * s, 1.5 * s, 8),
+      mat(0x5a3a22, { rough: 0.92 }),
+    );
+    trunk.position.set(x, 0.75 * s, z);
+    scene.add(trunk);
     scene.add(t);
   }
 
-  // Cloud puffs — authored soft volumes (not one motion-blurred slab)
+  // Separated multi-lobe cloud volumes
   const cloudRig = new THREE.Group();
   scene.add(cloudRig);
   for (const [x, y, z, s] of [
-    [6, 7.5, 3, 1.8], [10, 8.2, 1, 2.2], [14, 7, 5, 1.6], [8, 9, 6, 2.0], [18, 8, 2, 1.7],
+    [6, 8.0, 3, 1.3], [11, 8.8, 0, 1.6], [16, 7.6, 5, 1.2], [8, 9.2, 7, 1.5],
+    [20, 8.2, 1, 1.25], [-4, 9.0, 6, 1.35], [14, 7.4, -4, 1.2], [24, 8.5, 4, 1.4],
   ] as [number, number, number, number][]) {
     const p = cloud.clone(true);
     p.position.set(x, y, z);
-    p.scale.set(s * 1.4, s * 0.75, s * 1.2);
+    p.scale.set(s * 1.3, s * 0.55, s * 1.1);
     p.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       const sm = m.material as THREE.MeshStandardMaterial;
       if (sm?.isMeshStandardMaterial) {
+        sm.transparent = true;
+        sm.opacity = 0.78;
+        sm.depthWrite = false;
         sm.toneMapped = false;
-        sm.emissive = new THREE.Color(0xffffff);
-        sm.emissiveIntensity = 0.4;
-        sm.color = new THREE.Color(0xffffff);
+        sm.emissive = new THREE.Color(0xeef2f6);
+        sm.emissiveIntensity = 0.18;
+        sm.color = new THREE.Color(0xf2f5f8);
       }
     });
     cloudRig.add(p);
@@ -341,25 +425,25 @@ async function boot() {
 
   function placeCam() {
     if (view === "barn") {
-      horseRoot.position.set(-10.5, 0, 0.2);
-      horseRoot.rotation.y = Math.PI * 0.95;
-      cam.position.set(-9.2, 2.15, 6.8);
-      cam.lookAt(-11.2, 1.45, -2.2);
-      cam.fov = 46;
+      horseRoot.position.set(-11.2, 0, 2.0);
+      horseRoot.rotation.y = Math.PI * 0.15;
+      cam.position.set(-8.0, 2.4, 7.5);
+      cam.lookAt(-11.0, 1.35, 1.2);
+      cam.fov = 44;
       scene.fog = new THREE.Fog(0x6a5440, 7, 22);
       cloudRig.visible = false;
     } else if (view === "ride") {
-      horseRoot.position.set(0.6, 0, 2.4);
-      horseRoot.rotation.y = 0.35;
-      cam.position.set(3.6, 1.55, 4.8);
-      cam.lookAt(0.2, 1.25, 2.0);
-      cam.fov = 38;
+      horseRoot.position.set(0.4, 0, 2.2);
+      horseRoot.rotation.y = 0.55;
+      cam.position.set(2.8, 1.7, 4.2);
+      cam.lookAt(0.3, 1.35, 2.0);
+      cam.fov = 36;
       cloudRig.visible = true;
     } else {
       horseRoot.position.set(0.4, 0, 1.5);
-      horseRoot.rotation.y = 0.35;
-      cam.position.set(3.6, 1.4, 4.4);
-      cam.lookAt(0.2, 1.15, 1.3);
+      horseRoot.rotation.y = 0.45;
+      cam.position.set(3.2, 1.55, 4.0);
+      cam.lookAt(0.2, 1.25, 1.3);
       cam.fov = 40;
       cloudRig.visible = true;
     }

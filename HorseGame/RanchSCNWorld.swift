@@ -113,20 +113,27 @@ enum RanchSCNWorld {
 
     private static func addTerrain(to root: SCNNode, weathered: Double, lawnHeight: Double) {
         let ground = SCNNode(geometry: SCNFloor())
-        ground.geometry?.firstMaterial = Materials3D.grass()
+        // Soft terrain tint — meadow green with warm ochre bleed, not flat billboard green
+        let groundMat = Materials3D.grass()
+        groundMat.diffuse.contents = RanchPalette.meadow
+        groundMat.multiply.contents = UIColor(red: 0.92, green: 0.95, blue: 0.82, alpha: 1)
+        ground.geometry?.firstMaterial = groundMat
         if let floor = ground.geometry as? SCNFloor {
-            floor.reflectivity = 0.02
+            floor.reflectivity = 0.015
         }
         root.addChildNode(ground)
 
-        // Soft rolling mounds
-        let hills: [(Float, Float, Float)] = [
-            (-22, 14, 7.5), (26, -10, 6.2), (38, 20, 8.0), (-34, -18, 6.8),
-            (12, 28, 5.5), (-40, 8, 7.0), (48, -22, 6.0)
+        // Soft rolling mounds — multi-tint hills
+        let hills: [(Float, Float, Float, UIColor)] = [
+            (-22, 14, 7.5, RanchPalette.sage), (26, -10, 6.2, RanchPalette.meadow),
+            (38, 20, 8.0, RanchPalette.sageDeep), (-34, -18, 6.8, RanchPalette.sage),
+            (12, 28, 5.5, RanchPalette.ochre), (-40, 8, 7.0, RanchPalette.sageDeep),
+            (48, -22, 6.0, RanchPalette.meadow), (-8, 32, 9.0, RanchPalette.sage),
+            (18, -28, 7.2, RanchPalette.sageDeep)
         ]
-        for (x, z, s) in hills {
+        for (x, z, s, tint) in hills {
             let hill = SCNNode(geometry: SCNSphere(radius: CGFloat(s)))
-            hill.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            hill.geometry?.firstMaterial = Materials3D.foliage(tint)
             hill.scale = SCNVector3(1.8, 0.26, 1.5)
             hill.position = SCNVector3(x, -s * 0.18, z)
             root.addChildNode(hill)
@@ -172,30 +179,31 @@ enum RanchSCNWorld {
         debris.isHidden = weathered < 0.2
         root.addChildNode(debris)
 
-        // Dense meadow carpet — overlapping blade tufts covering pasture / lawn
+        // Dense meadow carpet — ~6–8× v6 clump count + grass atlas fill
         let pasture = WorldCoords3D.place(.pasture)
-        for i in 0..<420 {
-            let ang = Float(i) * 0.37
-            let rad = 0.4 + Float(i % 28) * 0.38
+        for i in 0..<2800 {
+            let ang = Float(i) * 0.271
+            let rad = 0.25 + Float(i % 64) * 0.22
             addGrassTuft(
                 to: root,
                 at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
-                scale: 0.55 + Float(i % 7) * 0.08
+                scale: 0.45 + Float(i % 9) * 0.07
             )
         }
-        for i in 0..<220 {
+        for i in 0..<1400 {
             let p = WorldCoords3D.place(.lawn)
-            let ox = Float((i * 7) % 23) * 0.42 - 4.8
-            let oz = Float((i * 5) % 19) * 0.42 - 3.6
-            addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.5 + Float(i % 5) * 0.07)
+            let ox = Float((i * 7) % 41) * 0.28 - 5.6
+            let oz = Float((i * 5) % 37) * 0.28 - 4.8
+            addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.42 + Float(i % 6) * 0.06)
         }
         // Extra carpet along dirt path edges (soft blend into path)
-        for i in 0..<96 {
-            let t = Float(i) / 95
+        for i in 0..<520 {
+            let t = Float(i) / 519
             let px = house.x + (barn.x - house.x) * t
             let pz = house.z + (barn.z - house.z) * t
             let side: Float = i % 2 == 0 ? 1.05 : -1.05
-            addGrassTuft(to: root, at: SCNVector3(px + side, 0, pz), scale: 0.65 + Float(i % 4) * 0.07)
+            let jitter = Float((i * 13) % 7) * 0.08 - 0.24
+            addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.55 + Float(i % 5) * 0.06)
         }
 
         addCloudCards(to: root)
@@ -240,15 +248,23 @@ enum RanchSCNWorld {
 
     /// Soft volumetric cloud puffs (authored mesh) — not a single white slab.
     private static func addCloudCards(to root: SCNNode) {
+        // Multi-cloud volumes — separated lobes, not one white smear
         let specs: [(Float, Float, Float, Float)] = [
-            (8, 14, 6, 2.2), (16, 16, -2, 2.6), (22, 13, 10, 2.0),
-            (-6, 15, 12, 2.1), (4, 17, -8, 2.4), (28, 14, 4, 1.9),
-            (12, 12, 8, 1.8), (20, 15, 4, 2.3)
+            (8, 14, 6, 1.6), (14, 15.5, -1, 1.9), (22, 13, 10, 1.5),
+            (-6, 15, 12, 1.7), (4, 17, -8, 1.8), (28, 14, 4, 1.4),
+            (12, 12.5, 8, 1.3), (20, 15, 4, 1.7), (-12, 16, 2, 1.5),
+            (32, 13.5, -6, 1.6), (0, 14.5, 14, 1.4), (18, 16.5, 12, 1.5)
         ]
         for (x, y, z, s) in specs {
             if let puff = BundledModel3D.node(named: "cloud_puff") {
                 puff.position = SCNVector3(x, y, z)
-                puff.scale = SCNVector3(s, s * 0.7, s)
+                puff.scale = SCNVector3(s * 1.2, s * 0.55, s)
+                puff.enumerateChildNodes { n, _ in
+                    guard let mat = n.geometry?.firstMaterial else { return }
+                    mat.transparency = 0.28
+                    mat.writesToDepthBuffer = false
+                    mat.diffuse.contents = UIColor(white: 0.97, alpha: 0.85)
+                }
                 root.addChildNode(puff)
             } else {
                 let cloudMat = SCNMaterial()
@@ -318,19 +334,55 @@ enum RanchSCNWorld {
         let siding = Materials3D.barnSiding()
         let trim = Materials3D.wood(RanchPalette.cream)
         let floorMat = Materials3D.dirt()
+        let woodTint = Materials3D.wood(RanchPalette.woodLight)
 
-        // Exterior shell — open south aisle face
-        let wallN = SCNNode(geometry: SCNBox(width: 10, height: 5.2, length: 0.35, chamferRadius: 0.04))
-        wallN.geometry?.firstMaterial = siding
-        wallN.position = SCNVector3(0, 2.6, -7)
-        barn.addChildNode(wallN)
-        let wallE = SCNNode(geometry: SCNBox(width: 0.35, height: 5.2, length: 14, chamferRadius: 0.04))
-        wallE.geometry?.firstMaterial = siding
-        wallE.position = SCNVector3(5, 2.6, 0)
-        barn.addChildNode(wallE)
-        let wallW = wallE.clone()
-        wallW.position.x = -5
-        barn.addChildNode(wallW)
+        // Prefer Kenney Fantasy Town modular wood walls / planks (CC0) over flat boxes
+        func kitWall(named name: String, at pos: SCNVector3, yaw: Float, scale: Float = 1) -> Bool {
+            guard let piece = BundledModel3D.barnKit(named: name) else { return false }
+            piece.position = pos
+            piece.eulerAngles.y = yaw
+            piece.scale = SCNVector3(scale, scale, scale)
+            piece.enumerateChildNodes { n, _ in
+                n.geometry?.firstMaterial = woodTint
+            }
+            barn.addChildNode(piece)
+            return true
+        }
+        var usedKit = false
+        // North wall row of wood panels
+        for i in -2...2 {
+            usedKit = kitWall(
+                named: i == 0 ? "wall-wood-block" : "wall-wood",
+                at: SCNVector3(Float(i) * 2.0, 0, -7),
+                yaw: 0,
+                scale: 1.15
+            ) || usedKit
+        }
+        // East / west runs
+        for i in -3...3 {
+            usedKit = kitWall(named: "wall-wood", at: SCNVector3(5, 0, Float(i) * 2.0), yaw: .pi / 2, scale: 1.1) || usedKit
+            usedKit = kitWall(named: "wall-wood", at: SCNVector3(-5, 0, Float(i) * 2.0), yaw: -.pi / 2, scale: 1.1) || usedKit
+        }
+        // Plank detail band + doorway
+        for i in -2...2 {
+            _ = kitWall(named: "planks", at: SCNVector3(Float(i) * 1.8, 0.02, -6.7), yaw: 0, scale: 1.0)
+        }
+        _ = kitWall(named: "wall-wood-doorway-square", at: SCNVector3(0, 0, 6.8), yaw: .pi, scale: 1.3)
+
+        if !usedKit {
+            // Exterior shell fallback — open south aisle face
+            let wallN = SCNNode(geometry: SCNBox(width: 10, height: 5.2, length: 0.35, chamferRadius: 0.04))
+            wallN.geometry?.firstMaterial = siding
+            wallN.position = SCNVector3(0, 2.6, -7)
+            barn.addChildNode(wallN)
+            let wallE = SCNNode(geometry: SCNBox(width: 0.35, height: 5.2, length: 14, chamferRadius: 0.04))
+            wallE.geometry?.firstMaterial = siding
+            wallE.position = SCNVector3(5, 2.6, 0)
+            barn.addChildNode(wallE)
+            let wallW = wallE.clone()
+            wallW.position.x = -5
+            barn.addChildNode(wallW)
+        }
 
         // Floor
         let floor = SCNNode(geometry: SCNBox(width: 9.6, height: 0.12, length: 13.6, chamferRadius: 0.02))
@@ -363,13 +415,26 @@ enum RanchSCNWorld {
         cupRoof.position = SCNVector3(0, 7.85, 0)
         barn.addChildNode(cupRoof)
 
-        // Interior: 5 stalls — straw bedding, rails, troughs, hay
+        // Interior: 5 stalls — prefer Kenney stall kit + straw bedding
         for i in 0..<5 {
             let stallZ = Float(i) * 2.4 - 4.8
-            let part = SCNNode(geometry: SCNBox(width: 3.4, height: 1.55, length: 0.12, chamferRadius: 0.02))
-            part.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-            part.position = SCNVector3(-2.9, 0.85, stallZ)
-            barn.addChildNode(part)
+            if let stall = BundledModel3D.barnKit(named: "stall") {
+                stall.position = SCNVector3(-3.0, 0, stallZ)
+                stall.eulerAngles.y = .pi / 2
+                stall.scale = SCNVector3(0.85, 0.85, 0.85)
+                stall.enumerateChildNodes { n, _ in n.geometry?.firstMaterial = woodTint }
+                barn.addChildNode(stall)
+            } else {
+                let part = SCNNode(geometry: SCNBox(width: 3.4, height: 1.55, length: 0.12, chamferRadius: 0.02))
+                part.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+                part.position = SCNVector3(-2.9, 0.85, stallZ)
+                barn.addChildNode(part)
+            }
+            if let bench = BundledModel3D.barnKit(named: "stall-bench") {
+                bench.position = SCNVector3(-3.6, 0, stallZ + 0.6)
+                bench.scale = SCNVector3(1.1, 1.1, 1.1)
+                barn.addChildNode(bench)
+            }
             // Stall bars
             for b in 0..<5 {
                 let bar = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.9))
