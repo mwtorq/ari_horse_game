@@ -48,9 +48,7 @@ final class GameScene: SKScene {
         cameraNode.addChild(hud)
         hud.refresh(profile: profile, gait: horse.gait)
 
-        if let view {
-            applyPerformanceSettings(to: view)
-        }
+        applyPerformanceSettings(to: view)
         layoutOverlays()
     }
 
