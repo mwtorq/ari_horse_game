@@ -181,6 +181,12 @@ struct ShopSheet: View {
                 s.weathered = max(0, s.weathered - 0.4)
                 s.bump("barn_paint")
             }
+            if item.effect == "upgrade_trailer" || item.id == "horse_trailer" {
+                if !s.upgrades.contains("horse_trailer") { s.upgrades.append("horse_trailer") }
+            }
+            if item.effect == "upgrade_jumps" || item.id == "practice_jumps" {
+                if !s.upgrades.contains("practice_jumps") { s.upgrades.append("practice_jumps") }
+            }
             s.bump("buy_any")
             s.addXP(3)
             s.syncQuests()
@@ -196,14 +202,20 @@ struct TravelSheet: View {
         NavigationStack {
             List(WorldPlace.allCases, id: \.rawValue) { place in
                 let known = session.save.canFastTravel(to: place)
+                let viaTrailer = known && !session.save.explored.contains(place.rawValue) && session.save.hasTrailer
                 Button {
-                    if known { onTravel(place) }
-                    else { session.flash("Not discovered yet") }
+                    if known {
+                        if viaTrailer { session.mutate { $0.discover(place) } }
+                        onTravel(place)
+                    } else {
+                        session.flash(session.save.hasTrailer ? "Not on trailer routes" : "Not discovered yet")
+                    }
                 } label: {
                     HStack {
                         Text(place.label)
                         Spacer()
-                        Text(known ? "Go" : "Locked").foregroundStyle(known ? .green : .secondary)
+                        Text(known ? (viaTrailer ? "Trailer" : "Go") : "Locked")
+                            .foregroundStyle(known ? .green : .secondary)
                     }
                 }
             }

@@ -128,7 +128,7 @@ final class GameScene: SKScene {
             profile: s.lookProfile,
             gait: gait,
             clock: s.clock.label,
-            needs: s.activeHorse.map { "H\(Int($0.needs.hunger)) W\(Int($0.needs.thirst)) C\(Int($0.needs.cleanliness))" } ?? ""
+            needs: s.activeHorse.map { "H\(Int($0.needs.hunger)) W\(Int($0.needs.thirst)) C\(Int($0.needs.cleanliness)) E\(Int($0.needs.energy))" } ?? ""
         )
     }
 
@@ -178,6 +178,15 @@ final class GameScene: SKScene {
             horse.position.y = groundY + airY
             horse.update(deltaTime: dt)
             rider.isHidden = false
+
+            // Riding drains energy slowly (P06)
+            if horse.gait.speed > 0, Int(currentTime * 4) % 4 == 0 {
+                session.mutate { s in
+                    if let i = s.horses.firstIndex(where: { $0.id == s.activeHorseId }) {
+                        s.horses[i].needs.energy = max(0, s.horses[i].needs.energy - Double(dt) * 2.5)
+                    }
+                }
+            }
 
             let dx = Double(horse.position.x - lastPos.x)
             let dy = Double(horse.position.y - lastPos.y)

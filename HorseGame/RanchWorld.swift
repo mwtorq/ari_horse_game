@@ -84,9 +84,10 @@ enum RanchWorld {
             }
         }
 
-        // Practice jumps in jump arena when upgraded
+        // Practice jumps in jump arena (extra rails if upgrade owned — always show base 3)
         let jumpArena = WorldPlace.jumpArena.point
-        for i in 0..<3 {
+        let jumpCount = 3
+        for i in 0..<jumpCount {
             let rail = SKShapeNode(rectOf: CGSize(width: 48, height: 6), cornerRadius: 2)
             rail.fillColor = Theme.fence
             rail.strokeColor = .clear
@@ -103,6 +104,31 @@ enum RanchWorld {
             postR.position = CGPoint(x: rail.position.x + 22, y: rail.position.y - 8)
             root.addChild(postR)
         }
+        // Home practice set near pasture
+        let homeJump = CGPoint(x: WorldPlace.pasture.point.x - 80, y: WorldPlace.pasture.point.y - 40)
+        for i in 0..<2 {
+            let rail = SKShapeNode(rectOf: CGSize(width: 40, height: 5), cornerRadius: 2)
+            rail.fillColor = Theme.fence.withAlphaComponent(0.85)
+            rail.strokeColor = .clear
+            rail.position = CGPoint(x: homeJump.x + CGFloat(i) * 36, y: homeJump.y)
+            rail.zPosition = 2
+            rail.name = "homeJump"
+            root.addChild(rail)
+        }
+
+        // Beach sand strip
+        let beach = SKShapeNode(rectOf: CGSize(width: 280, height: 90), cornerRadius: 20)
+        beach.fillColor = SKColor(red: 0.90, green: 0.82, blue: 0.62, alpha: 0.9)
+        beach.strokeColor = .clear
+        beach.position = WorldPlace.beach.point
+        beach.zPosition = -3
+        root.addChild(beach)
+        let surf = SKShapeNode(rectOf: CGSize(width: 280, height: 36), cornerRadius: 12)
+        surf.fillColor = Theme.water
+        surf.strokeColor = .clear
+        surf.position = CGPoint(x: WorldPlace.beach.point.x, y: WorldPlace.beach.point.y - 40)
+        surf.zPosition = -2
+        root.addChild(surf)
 
         // Barrel markers
         for i in 0..<3 {

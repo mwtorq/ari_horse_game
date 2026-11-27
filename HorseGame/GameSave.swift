@@ -210,6 +210,8 @@ struct GameSave: Codable, Equatable {
 
     var autoCare: Bool { upgrades.contains("auto_care") }
     var hasMower: Bool { inventory.contains { $0.id == "lawn_mower" && $0.qty > 0 } || upgrades.contains("lawn_mower") }
+    var hasTrailer: Bool { upgrades.contains("horse_trailer") || inventory.contains { $0.id == "horse_trailer" && $0.qty > 0 } }
+    var hasPracticeJumps: Bool { upgrades.contains("practice_jumps") || inventory.contains { $0.id == "practice_jumps" && $0.qty > 0 } }
 
     static func newGame(
         playerName: String,
@@ -348,7 +350,16 @@ struct GameSave: Codable, Equatable {
     }
 
     func canFastTravel(to place: WorldPlace) -> Bool {
-        explored.contains(place.rawValue)
+        if explored.contains(place.rawValue) { return true }
+        // Trailer unlocks far show grounds + beach without prior walk-discovery
+        if hasTrailer {
+            switch place {
+            case .raceTrack, .barrelArena, .beach, .jumpArena, .dressageArena:
+                return true
+            default: break
+            }
+        }
+        return false
     }
 
     mutating func careFeed() -> String {
