@@ -133,8 +133,10 @@ final class Horse3DNode: SCNNode {
             if let baked = bundled.childNode(withName: "seatAnchor", recursively: true) {
                 seatAnchor.position = bundled.convertPosition(baked.position, to: bodyRoot)
                 baked.removeFromParentNode()
+            } else if let seat = Self.loadSeatAnchor() {
+                // v11 web HorseModel.seat (from seat_anchor.json)
+                seatAnchor.position = SCNVector3(seat.x, seat.y, seat.z)
             } else {
-                // Barrel back ≈ bbox center Y + small lift (68% of height overshoots into air)
                 let minY = bundled.boundingBox.min.y * bundled.scale.y
                 let maxY = bundled.boundingBox.max.y * bundled.scale.y
                 let h = maxY - minY
@@ -143,7 +145,7 @@ final class Horse3DNode: SCNNode {
                 seatAnchor.position = SCNVector3(cx - h * 0.02, cy - h * 0.02, 0)
             }
             bodyRoot.addChildNode(seatAnchor)
-            attachSaddle()
+            // Web HorseModel already includes western tack — skip procedural saddle pad
             addChildNode(bodyRoot)
             apply(coat: coat)
             castsShadow = true
@@ -228,16 +230,21 @@ final class Horse3DNode: SCNNode {
     }
 
     private func attachSaddle() {
-        // Thin leather pad under the rider (v10) — narrower than hips
+        // Fallback only — web HorseModel bake already includes western tack
         let leather = Materials3D.satin(UIColor(red: 0.29, green: 0.19, blue: 0.09, alpha: 1), roughness: 0.78)
         let pad = SCNNode(geometry: SCNBox(width: 0.36, height: 0.04, length: 0.22, chamferRadius: 0.015))
         pad.name = "saddlePad"
         pad.geometry?.firstMaterial = leather
         pad.position = SCNVector3(0, -0.08, 0)
         seatAnchor.addChildNode(pad)
-        let pommel = SCNNode(geometry: SCNBox(width: 0.06, height: 0.05, length: 0.1, chamferRadius: 0.012))
-        pommel.geometry?.firstMaterial = leather
-        pommel.position = SCNVector3(0.14, -0.04, 0)
-        seatAnchor.addChildNode(pommel)
+    }
+
+    private static func loadSeatAnchor() -> (x: Float, y: Float, z: Float)? {
+        guard let url = Bundle.main.url(forResource: "seat_anchor", withExtension: "json", subdirectory: "Models")
+            ?? Bundle.main.url(forResource: "seat_anchor", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let seat = json["seat"] as? [Double], seat.count >= 3 else { return nil }
+        return (Float(seat[0]), Float(seat[1]), Float(seat[2]))
     }
 }

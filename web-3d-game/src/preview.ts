@@ -166,19 +166,32 @@ if (view === "people") {
 let last = performance.now();
 let ang = Number(q.get("ang") ?? 0);
 const spin = q.get("spin") === "1";
+const rideViews = new Set(["ride", "ridefield", "ranch", "barncam", "barninterior"]);
+// Settle a few frames so ride pose / world lighting are stable for proof capture
+for (let i = 0; i < 20; i++) {
+  for (const h of horses) {
+    h.update(0.05, { gait: "halt", lead: "left", speed: 0, turn: 0, jumpT: -1, swim: false, graze: false, move: "none" });
+  }
+  for (const a of avatars) {
+    if (rideViews.has(view)) a.update(0.05, { mode: "ride", gait: "halt", gaitPhase: 0, twoPoint: 0.1, lean: 0 });
+  }
+}
+(window as unknown as { __ready: boolean }).__ready = true;
+(window as unknown as { __previewView: string }).__previewView = view;
+
 renderer.setAnimationLoop(() => {
   const now = performance.now();
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   for (const h of horses) {
-    h.update(dt, { gait, lead: "left", speed: 3, turn: 0, jumpT: -1, swim: false, graze: false, move: "none" });
+    h.update(dt, { gait, lead: "left", speed: gait === "halt" ? 0 : 3, turn: 0, jumpT: -1, swim: false, graze: false, move: "none" });
     if (spin) h.root.rotation.y += dt * 0.4;
-    else h.root.rotation.y = ang;
+    else if (!rideViews.has(view) || view === "ride") h.root.rotation.y = ang;
   }
   for (const a of avatars) {
-    if (view === "ride") {
+    if (rideViews.has(view)) {
       const h = horses[0]!;
-      a.update(dt, { mode: "ride", gait, gaitPhase: h.gaitPhase });
+      a.update(dt, { mode: "ride", gait, gaitPhase: h.gaitPhase, twoPoint: 0.1, lean: 0 });
       a.handL.getWorldPosition((h.handTarget ??= new THREE.Vector3()));
     } else a.update(dt, { mode: (q.get("mode") as never) ?? "idle", speed: 1.3 });
   }

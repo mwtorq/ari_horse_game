@@ -1,49 +1,29 @@
-# 3D Model Attribution (v10)
+# 3D Model Attribution (v11 — web parity)
 
-All hero and environment meshes below are **CC0 / public domain** (or equivalent) and clearly redistributable.
+Hero horse and rider are **the same procedural builders** as the playable `web-3d-game` (`HorseModel` + `Avatar` in `dollKit` loft style). Baked to GLB/OBJ for SceneKit via `scripts/bake-v11-web-parity.mjs`.
 
-## Horse — `morgan.glb` (v8+)
-
-| Field | Value |
-| --- | --- |
-| Asset | Horse from **Realtime Rancher's 3D Model Pack** |
-| Author | OpenGameArt contributor (LD pack) |
-| License | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Source URL | https://opengameart.org/content/realtime-ranchers-3d-model-pack |
-| Notes | Higher-detail textured horse. Retargeted to ~2.1m length, +X forward, matte coat. `seatAnchor` via withers fallback in `Horse3DNode`. |
-
-## Rider — `rider.glb` (v10)
+## Horse — `morgan.glb` / `morgan.obj` (v11)
 
 | Field | Value |
 | --- | --- |
-| Asset | **Rogue** from KayKit Character Pack — Adventurers |
-| Author | Kay Lousberg / KayKit |
-| License | CC0 1.0 |
-| Source URL | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventurers |
-| Notes | Weapons/cape stripped. **Sit_Chair_Pose** applied, legs widened for astride, skin baked to a static mesh. Albedo recolored toward ranch neutrals (warm plaid / jeans). Pelvis at origin for `seatAnchor`. Baked via `scripts/bake-v10-riding-rider.mjs`. OBJ+MTL for SceneKit ModelIO. |
+| Asset | In-repo `HorseModel` (lofted Morgan, western tack) |
+| Source | `web-3d-game/src/game/horseModel.ts` |
+| License | Project code (same as game) |
+| Notes | Coat `morgan_bay`, tack `western_brown`. Seat from `seat_anchor.json`. Replaces Realtime Rancher / KayKit as the iOS hero. |
 
-## Meadow / trees — `meadow_clump.glb`, `tree.glb`
-
-| Field | Value |
-| --- | --- |
-| Asset | Grass + Tree from **Nature pack vol.3** |
-| Author | Quaternius |
-| License | CC0 1.0 |
-| Source URL | https://opengameart.org/content/lowpoly-nature-pack |
-
-## Barn kit — `barn_kit/*.glb` (optional detail)
+## Rider — `rider.glb` / `rider.obj` (v11)
 
 | Field | Value |
 | --- | --- |
-| Asset | Fantasy Town Kit 2.0 wood pieces |
-| Author | Kenney |
-| License | CC0 1.0 |
-| Source URL | https://opengameart.org/content/fantasy-town-kit |
+| Asset | In-repo fashion `Avatar` (ride pose) |
+| Source | `web-3d-game/src/game/avatar.ts` |
+| License | Project code (same as game) |
+| Notes | Default ranch look: red plaid, jeans, western boots, ponytail. Mount: parent to seat at `(0, -hipY, 0)` per `Game.mount`. **Not** KayKit Adventurers. |
 
-## Clouds / grass atlas
+## Environment (optional kit meshes)
 
-Project-authored soft multi-lobe cloud volume + soft alpha grass atlas.
+Quaternius meadow/trees and Kenney barn kit remain CC0 for filler props where used. Web proofs use `buildWorld` from the playable game.
 
-## Fallback
+## Bake
 
-`scripts/bake-ios-models.mjs` remains **fallback only**. Primary rider bake: `scripts/bake-v10-riding-rider.mjs`.
+`scripts/bake-v11-web-parity.mjs` + `web-3d-game/bake-export.html` export the live builders. Do not reintroduce KayKit as the hero rider.

@@ -1,7 +1,7 @@
 import SceneKit
 import UIKit
 
-/// Fashion rider — authored `Models/rider` (KayKit Sit_Chair baked astride); procedural fallback only.
+/// Fashion rider — prefers authored web-parity `Models/rider` (Avatar ride pose); procedural fallback.
 final class Rider3DNode: SCNNode {
     private var look: PlayerLook
     private let hip = SCNNode()
@@ -23,50 +23,15 @@ final class Rider3DNode: SCNNode {
 
     func apply(look: PlayerLook) {
         self.look = look
+        // Web-parity bake already carries ranch plaid/jeans materials — keep as authored.
+        if usedBundled { return }
         let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
-        let hair = Materials3D.satin(RanchPalette.hair(look.hairColor), roughness: 0.62)
-        if usedBundled {
-            enumerateChildNodes { n, _ in
-                guard let geo = n.geometry else { return }
-                let nm = (n.name ?? "").lowercased()
-                if nm.contains("hair") {
-                    geo.firstMaterial = hair
-                } else if nm.contains("leg") || nm.contains("boot") {
-                    geo.firstMaterial = Materials3D.satin(pantsColor(), roughness: 0.58)
-                } else if nm.contains("body") || nm.contains("arm") || nm.contains("chest") || nm.contains("rogue") || nm.contains("torso") {
-                    geo.firstMaterial = Materials3D.satin(shirtColor(), roughness: 0.52)
-                } else if nm.contains("head") {
-                    geo.firstMaterial = skin
-                } else if let albedo = BundledModel3D.texture(named: "rider_albedo") {
-                    let m = SCNMaterial()
-                    m.lightingModel = .physicallyBased
-                    m.diffuse.contents = albedo
-                    m.roughness.contents = 0.7
-                    m.metalness.contents = 0.02
-                    m.multiply.contents = UIColor(red: 0.92, green: 0.78, blue: 0.68, alpha: 1)
-                    geo.firstMaterial = m
-                } else {
-                    geo.firstMaterial = Materials3D.satin(shirtColor(), roughness: 0.55)
-                }
-            }
-            return
-        }
         head.geometry?.firstMaterial = skin
-        enumerateSkin(hip, skin)
-        enumerateSkin(torso, skin)
-        hairRoot.enumerateChildNodes { n, _ in n.geometry?.firstMaterial = hair }
         if let shirt = torso.childNode(withName: "shirt", recursively: false) {
             shirt.geometry?.firstMaterial = Materials3D.satin(shirtColor(), roughness: 0.52)
         }
         if let pants = hip.childNode(withName: "pants", recursively: false) {
             pants.geometry?.firstMaterial = Materials3D.satin(pantsColor(), roughness: 0.58)
-        }
-        rebuildHair()
-    }
-
-    private func enumerateSkin(_ root: SCNNode, _ mat: SCNMaterial) {
-        root.enumerateChildNodes { n, _ in
-            if n.name == "skinPart" { n.geometry?.firstMaterial = mat }
         }
     }
 
@@ -88,119 +53,52 @@ final class Rider3DNode: SCNNode {
         }
     }
 
+    private static func loadHipY() -> Float {
+        guard let url = Bundle.main.url(forResource: "seat_anchor", withExtension: "json", subdirectory: "Models")
+            ?? Bundle.main.url(forResource: "seat_anchor", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let hipY = json["hipY"] as? Double else { return 1.06 }
+        return Float(hipY)
+    }
+
     private func build() {
-        // v10: prefer authored baked seated rider (connected mesh, face, hair, clothes)
+        // v11: web Avatar bake — same mount as Game.mount (seat.add + y = -hipY)
         if BundledModel3D.hasRider, let bundled = BundledModel3D.node(named: "rider") {
             usedBundled = true
             bundled.name = "authoredRider"
-            // Pelvis-at-origin bake — slight sink into saddle
-            bundled.position = SCNVector3(0, -0.02, 0)
-            bundled.eulerAngles.x = 0.05
-            // Fit width to typical Morgan flanks (~0.9–1.1×)
-            let (minV, maxV) = bundled.boundingBox
-            let width = maxV.z - minV.z
-            if width > 0.01 && width < 0.55 {
-                let zScale = min(1.35, 0.62 / width)
-                bundled.scale = SCNVector3(1, 1, zScale)
-            }
-            if let albedo = BundledModel3D.texture(named: "rider_albedo") {
-                bundled.enumerateChildNodes { n, _ in
-                    guard let geo = n.geometry else { return }
-                    let m = SCNMaterial()
-                    m.lightingModel = .physicallyBased
-                    m.diffuse.contents = albedo
-                    m.roughness.contents = 0.7
-                    m.metalness.contents = 0.02
-                    m.multiply.contents = UIColor(red: 0.92, green: 0.78, blue: 0.68, alpha: 1)
-                    geo.firstMaterial = m
-                }
-            }
+            let hipY = Self.loadHipY()
+            position = SCNVector3(0, -hipY, 0)
+            eulerAngles = SCNVector3(0, 0, 0)
             addChildNode(bundled)
-            position = SCNVector3(0, 0.02, 0)
             return
         }
 
-        // Fallback procedural astride (should not ship as primary)
+        // Fallback procedural astride
         let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
         let pantsMat = Materials3D.satin(pantsColor(), roughness: 0.58)
         let shirtMat = Materials3D.satin(shirtColor(), roughness: 0.52)
-        let bootMat = Materials3D.satin(UIColor(red: 0.22, green: 0.12, blue: 0.08, alpha: 1), roughness: 0.5)
-
         let pants = GeometryKit3D.softCapsule(radius: 0.1, height: 0.22, material: pantsMat)
         pants.name = "pants"
-        pants.position = SCNVector3(0, -0.02, 0)
         hip.addChildNode(pants)
-
         for zSign in [-1, 1] as [Float] {
             let thigh = GeometryKit3D.softCapsule(radius: 0.052, height: 0.36, material: pantsMat)
-            thigh.name = "thigh"
             thigh.position = SCNVector3(0.04, -0.16, zSign * 0.2)
             thigh.eulerAngles.x = zSign * 0.85
             thigh.eulerAngles.z = 0.55
             hip.addChildNode(thigh)
-
-            let shin = GeometryKit3D.softCapsule(radius: 0.042, height: 0.28, material: pantsMat)
-            shin.name = "shin"
-            shin.position = SCNVector3(0.04, -0.2, zSign * 0.05)
-            shin.eulerAngles.x = -zSign * 0.25
-            shin.eulerAngles.z = 0.35
-            thigh.addChildNode(shin)
-
-            let boot = GeometryKit3D.softCapsule(radius: 0.04, height: 0.16, material: bootMat)
-            boot.name = "boot"
-            boot.position = SCNVector3(0.05, -0.16, 0.02)
-            boot.eulerAngles.z = 0.2
-            shin.addChildNode(boot)
         }
-
         let shirt = GeometryKit3D.softCapsule(radius: 0.11, height: 0.34, material: shirtMat)
         shirt.name = "shirt"
         shirt.position = SCNVector3(0.03, 0.22, 0)
-        shirt.eulerAngles.z = -0.16
         torso.addChildNode(shirt)
-
-        for zSign in [-1, 1] as [Float] {
-            let arm = GeometryKit3D.softCapsule(radius: 0.032, height: 0.22, material: shirtMat)
-            arm.name = "skinPart"
-            arm.position = SCNVector3(0.1, 0.28, zSign * 0.12)
-            arm.eulerAngles.x = zSign * 0.15
-            arm.eulerAngles.z = 0.85
-            arm.eulerAngles.y = zSign * 0.2
-            torso.addChildNode(arm)
-            let forearm = GeometryKit3D.softCapsule(radius: 0.028, height: 0.2, material: skin)
-            forearm.name = "skinPart"
-            forearm.position = SCNVector3(0.02, -0.18, 0)
-            forearm.eulerAngles.z = 0.45
-            arm.addChildNode(forearm)
-        }
         torso.position = SCNVector3(0, 0.02, 0)
         hip.addChildNode(torso)
-
         head.geometry = SCNSphere(radius: 0.095)
         head.geometry?.firstMaterial = skin
-        head.scale = SCNVector3(0.92, 1.06, 0.88)
         head.position = SCNVector3(0.06, 0.44, 0)
         torso.addChildNode(head)
-
-        hairRoot = SCNNode()
-        head.addChildNode(hairRoot)
-        rebuildHair()
-
         position = SCNVector3(0, 0.02, 0)
-        eulerAngles.x = 0.02
         addChildNode(hip)
-    }
-
-    private func rebuildHair() {
-        hairRoot.childNodes.forEach { $0.removeFromParentNode() }
-        let hairMat = Materials3D.satin(RanchPalette.hair(look.hairColor), roughness: 0.62)
-        if look.gender == .female {
-            for i in 0..<10 {
-                let lock = GeometryKit3D.softCapsule(radius: 0.02, height: 0.28, material: hairMat)
-                lock.position = SCNVector3(-0.04 - Float(i) * 0.01, -0.08 - Float(i) * 0.02, -0.09)
-                lock.eulerAngles.z = 0.9
-                hairRoot.addChildNode(lock)
-            }
-        }
     }
 }

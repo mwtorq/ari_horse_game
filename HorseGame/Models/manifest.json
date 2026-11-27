@@ -1,7 +1,7 @@
 {
-  "version": 10,
-  "importedAt": "2026-11-27T19:45:00.000Z",
-  "primaryArt": "cc0-imported",
+  "version": 11,
+  "importedAt": "2026-11-27T20:20:00.000Z",
+  "primaryArt": "web-parity-bake",
   "models": [
     "morgan",
     "rider",
@@ -31,5 +31,5 @@
     "glb",
     "obj"
   ],
-  "note": "v10 CC0 \u2014 Realtime Rancher horse, KayKit Rogue seated astride bake, Kenney barn kit."
+  "note": "v11 web parity \u2014 HorseModel + Avatar bake from playable web-3d-game builders. No KayKit hero."
 }
