@@ -1,6 +1,6 @@
 import SpriteKit
 
-/// Static pasture: grass tiles, barn, fence, pond, trees. Built once; culled by SKView.
+/// Static pasture fallback — same painterly meadow planes as RanchWorld (no block tiles).
 enum PastureWorld {
     static let worldSize = CGSize(width: 3200, height: 2200)
 
@@ -10,46 +10,31 @@ enum PastureWorld {
         root.name = "world"
         parent.addChild(root)
 
-        // Sky gradient as two large soft rects behind grass.
-        let skyTop = SKSpriteNode(color: Theme.skyTop, size: CGSize(width: worldSize.width, height: worldSize.height * 0.55))
-        skyTop.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.72)
-        skyTop.zPosition = -20
-        root.addChild(skyTop)
+        let skyWash = SKSpriteNode(
+            texture: PainterlySprites.skyWash(),
+            size: CGSize(width: worldSize.width, height: worldSize.height * 0.55)
+        )
+        skyWash.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.72)
+        skyWash.zPosition = GraphicsEngine.Depth.sky.rawValue
+        skyWash.filteringMode = .linear
+        root.addChild(skyWash)
 
         let skyBot = SKSpriteNode(color: Theme.skyBottom, size: CGSize(width: worldSize.width, height: worldSize.height * 0.4))
         skyBot.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.42)
-        skyBot.zPosition = -19
+        skyBot.zPosition = GraphicsEngine.Depth.sky.rawValue + 1
         root.addChild(skyBot)
 
-        let tile = TextureFactory.grassTile(seed: 42)
-        let tileSize: CGFloat = 256
-        let cols = Int(ceil(worldSize.width / tileSize))
-        let rows = Int(ceil(worldSize.height * 0.65 / tileSize))
-        for r in 0..<rows {
-            for c in 0..<cols {
-                let node = SKSpriteNode(texture: tile, size: CGSize(width: tileSize, height: tileSize))
-                node.position = CGPoint(
-                    x: CGFloat(c) * tileSize + tileSize / 2,
-                    y: CGFloat(r) * tileSize + tileSize / 2
-                )
-                node.zPosition = -10
-                // Soft checker tint (linear grass — no nearest filtering).
-                if (r + c) % 2 == 0 {
-                    node.color = Theme.grassDark
-                    node.colorBlendFactor = 0.08
-                }
-                root.addChild(node)
-            }
-        }
+        root.addChild(GraphicsEngine.makeHillBand(worldSize: worldSize))
+        root.addChild(GraphicsEngine.makeMeadowPlane(worldSize: worldSize))
 
-        // Soft path to barn.
         let path = SKSpriteNode(
-            texture: TextureFactory.softPath(length: 128, width: 40),
+            texture: TextureFactory.softPath(length: 160, width: 40),
             size: CGSize(width: 140, height: 620)
         )
         path.position = CGPoint(x: worldSize.width * 0.42, y: 420)
-        path.zPosition = -5
-        path.alpha = 0.9
+        path.zPosition = GraphicsEngine.Depth.path.rawValue
+        path.alpha = 0.92
+        GraphicsEngine.applyMaterial(path)
         root.addChild(path)
 
         addBarn(to: root, farmName: farmName)
@@ -63,11 +48,12 @@ enum PastureWorld {
     private static func addBarn(to root: SKNode, farmName: String) {
         let barn = SKNode()
         barn.position = CGPoint(x: worldSize.width * 0.42, y: 860)
-        barn.zPosition = 2
+        barn.zPosition = GraphicsEngine.Depth.props.rawValue
         barn.name = "barn"
 
-        // Shared B9 painterly barn asset
-        let body = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 260, height: 190))
+        let body = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 270, height: 198))
+        GraphicsEngine.applyMaterial(body)
+        body.shadowCastBitMask = GraphicsEngine.lightCategory
         barn.addChild(body)
 
         let sign = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
@@ -75,7 +61,7 @@ enum PastureWorld {
         sign.fontSize = 16
         sign.fontColor = Theme.hudInk
         sign.verticalAlignmentMode = .center
-        sign.position = CGPoint(x: 0, y: 92)
+        sign.position = CGPoint(x: 0, y: 98)
         sign.zPosition = 5
         barn.addChild(sign)
 
@@ -94,22 +80,27 @@ enum PastureWorld {
             let dx = x2 - x1
             let dy = y2 - y1
             let len = hypot(dx, dy)
-            let rail = SKSpriteNode(color: Theme.fence, size: CGSize(width: len, height: 8))
+            let rail = SKSpriteNode(
+                texture: TextureFactory.softRect(color: Theme.fence, size: CGSize(width: 64, height: 12), corner: 4, key: "fence-rail-v5"),
+                size: CGSize(width: len, height: 10)
+            )
             rail.position = CGPoint(x: (x1 + x2) / 2, y: (y1 + y2) / 2)
             rail.zRotation = atan2(dy, dx)
-            rail.zPosition = 1
+            rail.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(rail)
             root.addChild(rail)
         }
     }
 
     private static func addPond(to root: SKNode) {
         let pond = SKSpriteNode(
-            texture: TextureFactory.circle(color: Theme.water, diameter: 220, key: "pond"),
+            texture: TextureFactory.circle(color: Theme.water, diameter: 240, key: "pond-v5"),
             size: CGSize(width: 220, height: 140)
         )
         pond.position = CGPoint(x: worldSize.width * 0.72, y: 380)
-        pond.zPosition = -4
+        pond.zPosition = GraphicsEngine.Depth.meadow.rawValue + 3
         pond.name = "pond"
+        GraphicsEngine.applyMaterial(pond)
         root.addChild(pond)
     }
 
@@ -120,9 +111,11 @@ enum PastureWorld {
             CGPoint(x: 900, y: 300), CGPoint(x: 2100, y: 280)
         ]
         for (i, p) in spots.enumerated() {
-            let tree = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 86, height: 106))
+            let tree = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 96, height: 118))
             tree.position = p
-            tree.zPosition = 3
+            tree.zPosition = GraphicsEngine.Depth.props.rawValue
+            GraphicsEngine.applyMaterial(tree)
+            tree.shadowCastBitMask = GraphicsEngine.lightCategory
             root.addChild(tree)
         }
     }

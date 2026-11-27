@@ -59,7 +59,7 @@ final class GameScene: SKScene {
         horse.position = WorldPlace.pasture.point
         groundY = horse.position.y
         lastPos = horse.position
-        horse.zPosition = 50
+        horse.zPosition = GraphicsEngine.Depth.actors.rawValue
         addChild(horse)
 
         rider = RiderNode(look: session.save.look)
@@ -94,6 +94,9 @@ final class GameScene: SKScene {
         addChild(cameraNode)
         cameraNode.position = horse.position
 
+        // Metal soft key + ambient fill (Horse Tales lighting)
+        _ = GraphicsEngine.installLighting(into: self, camera: cameraNode)
+
         controls = TouchControlsNode()
         cameraNode.addChild(controls)
         hud = HUDNode()
@@ -110,14 +113,7 @@ final class GameScene: SKScene {
     }
 
     func applyPerformanceSettings(to view: SKView) {
-        view.ignoresSiblingOrder = true
-        view.shouldCullNonVisibleNodes = true
-        view.preferredFramesPerSecond = 60
-        view.showsFPS = false
-        view.showsNodeCount = false
-        view.isAsynchronous = true
-        // Keep sprites crisp/anti-aliased under camera motion
-        view.allowsTransparency = true
+        GraphicsEngine.configureView(view)
     }
 
     override func didChangeSize(_ oldSize: CGSize) { layoutOverlays() }

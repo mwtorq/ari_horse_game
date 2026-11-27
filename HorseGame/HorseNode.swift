@@ -1,50 +1,44 @@
 import SpriteKit
 
-/// Ride and Rescue proportions: slender connected Morgan with soft shadow + fluid gait.
+/// Ride and Rescue slender Morgan — multi-layer lit sprite + soft contact shadow.
 final class HorseNode: SKNode {
     private let bodySprite: SKSpriteNode
     private let shadow: SKSpriteNode
-    private let legs: [SKSpriteNode]
+    private let highlight: SKSpriteNode
     private var phase: CGFloat = 0
     private(set) var gait: Gait = .halt
     var heading: CGFloat = 1
-    private let coat: MorganCoat
 
     init(coat: MorganCoat) {
-        self.coat = coat
         let tex = PainterlySprites.horse(coat: coat)
-        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 210, height: 158))
+        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 228, height: 172))
         bodySprite.zPosition = 2
+        GraphicsEngine.applyMaterial(bodySprite)
+        bodySprite.shadowCastBitMask = GraphicsEngine.lightCategory
 
-        shadow = SKSpriteNode(texture: TextureFactory.softShadow(size: CGSize(width: 180, height: 40)), size: CGSize(width: 150, height: 32))
-        shadow.zPosition = 0
-        shadow.position = CGPoint(x: 0, y: -52)
-        shadow.alpha = 0.9
+        // Soft rim overlay (additive depth)
+        highlight = SKSpriteNode(texture: tex, size: CGSize(width: 228, height: 172))
+        highlight.zPosition = 3
+        highlight.alpha = 0.12
+        highlight.blendMode = .add
+        highlight.color = SKColor(red: 1.0, green: 0.96, blue: 0.88, alpha: 1)
+        highlight.colorBlendFactor = 0.35
 
-        var built: [SKSpriteNode] = []
-        let colors = Theme.horseCoat(coat)
-        let legTex = TextureFactory.softRect(
-            color: colors.body.withAlphaComponent(0.55),
-            size: CGSize(width: 12, height: 40),
-            corner: 5,
-            key: "leg-slim-v4-\(coat.rawValue)"
+        shadow = SKSpriteNode(
+            texture: TextureFactory.softShadow(size: CGSize(width: 220, height: 48)),
+            size: CGSize(width: 168, height: 36)
         )
-        // Subtle animated legs under painterly body (soft AA; low contrast).
-        for x in [-40, -18, 20, 42] as [CGFloat] {
-            let leg = SKSpriteNode(texture: legTex, size: CGSize(width: 7, height: 34))
-            leg.anchorPoint = CGPoint(x: 0.5, y: 1)
-            leg.position = CGPoint(x: x, y: -30)
-            leg.zPosition = 1
-            leg.alpha = 0.4
-            built.append(leg)
-        }
-        legs = built
+        shadow.zPosition = 0
+        shadow.position = CGPoint(x: 0, y: -56)
+        shadow.alpha = 0.95
+        shadow.lightingBitMask = 0
 
         super.init()
         addChild(shadow)
         addChild(bodySprite)
-        legs.forEach { addChild($0) }
+        addChild(highlight)
         name = "horse"
+        zPosition = GraphicsEngine.Depth.actors.rawValue
     }
 
     @available(*, unavailable)
@@ -53,7 +47,9 @@ final class HorseNode: SKNode {
     func setGait(_ next: Gait) { gait = next }
 
     func apply(coat: MorganCoat) {
-        bodySprite.texture = PainterlySprites.horse(coat: coat)
+        let tex = PainterlySprites.horse(coat: coat)
+        bodySprite.texture = tex
+        highlight.texture = tex
     }
 
     func update(deltaTime: CGFloat) {
@@ -61,31 +57,21 @@ final class HorseNode: SKNode {
         let hz = gait.strideHz
         if hz > 0 {
             phase += deltaTime * hz * (.pi * 2)
-            let amp: CGFloat = gait == .gallop ? 0.42 : gait == .piaffe ? 0.34 : gait == .canter ? 0.32 : 0.24
-            for (i, leg) in legs.enumerated() {
-                let offset: CGFloat
-                switch gait {
-                case .halt: offset = 0
-                case .walk, .trot, .passage: offset = (i == 0 || i == 3) ? 0 : .pi
-                case .piaffe: offset = CGFloat(i) * (.pi / 2)
-                case .pirouette: offset = CGFloat(i) * 0.4
-                case .canter, .gallop: offset = CGFloat(i) * 0.55
-                }
-                // Smooth easing on leg swing
-                let swing = sin(phase + offset)
-                leg.zRotation = swing * amp
-            }
-            let bobAmp: CGFloat = gait == .gallop ? 3.4 : gait == .canter ? 2.4 : 1.8
-            bodySprite.position.y = sin(phase * 0.5) * bobAmp
-            // Shadow breathes with stride for depth
-            let squash = 1.0 - abs(sin(phase * 0.5)) * 0.08
-            shadow.xScale = squash * (0.95 + CGFloat(gait.speed) / 800)
-            shadow.alpha = 0.75 + abs(sin(phase * 0.5)) * 0.15
+            let bobAmp: CGFloat = gait == .gallop ? 3.8 : gait == .canter ? 2.6 : 2.0
+            let bob = sin(phase * 0.5) * bobAmp
+            bodySprite.position.y = bob
+            highlight.position.y = bob
+            // Shadow breathes / squashes with stride for grounded depth
+            let squash = 1.0 - abs(sin(phase * 0.5)) * 0.10
+            shadow.xScale = squash * (0.92 + CGFloat(gait.speed) / 900)
+            shadow.alpha = 0.72 + abs(sin(phase * 0.5)) * 0.18
+            highlight.alpha = 0.10 + abs(sin(phase * 0.35)) * 0.06
         } else {
-            for leg in legs { leg.zRotation = 0 }
             bodySprite.position.y = 0
+            highlight.position.y = 0
             shadow.xScale = 1
-            shadow.alpha = 0.9
+            shadow.alpha = 0.95
+            highlight.alpha = 0.12
         }
     }
 }

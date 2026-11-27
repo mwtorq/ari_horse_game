@@ -1,14 +1,16 @@
 import SpriteKit
 
-/// Mounted rider — Ride and Rescue proportions (long legs, narrow waist); ranch neutrals.
+/// Mounted rider — Ride and Rescue proportions; Metal soft-light material.
 final class RiderNode: SKNode {
     private let sprite: SKSpriteNode
 
     init(look: PlayerLook) {
         let tex = PainterlySprites.rider(look: look)
-        sprite = SKSpriteNode(texture: tex, size: CGSize(width: 62, height: 98))
-        sprite.position = CGPoint(x: 12, y: 40)
+        sprite = SKSpriteNode(texture: tex, size: CGSize(width: 70, height: 110))
+        sprite.position = CGPoint(x: 14, y: 44)
         sprite.zPosition = 12
+        GraphicsEngine.applyMaterial(sprite)
+        sprite.shadowCastBitMask = GraphicsEngine.lightCategory
         super.init()
         addChild(sprite)
         name = "rider"
@@ -19,12 +21,10 @@ final class RiderNode: SKNode {
         sprite.texture = PainterlySprites.rider(look: look)
     }
 
-    /// Soft secondary bob while mounted (called from horse gait phase indirectly via scene).
     func syncBob(amount: CGFloat) {
-        sprite.position.y = 40 + amount * 0.45
+        sprite.position.y = 44 + amount * 0.5
     }
 
-    /// Bridge older PlayerProfile call sites.
     convenience init(profile: PlayerProfile) {
         self.init(look: profile.look)
     }
