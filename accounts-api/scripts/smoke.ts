@@ -65,7 +65,7 @@ const email = `rider_${randomBytes(4).toString("hex")}@example.com`;
 const password = "correct-horse-battery";
 
 const stubMail = await sendVerifyEmail({ to: email, token: "smoke-token-not-sent" });
-assert(stubMail.mode === "dev" || stubMail.mode === "stub" || stubMail.mode === "resend", "mail mode");
+assert(stubMail.mode === "dev" || stubMail.mode === "stub" || stubMail.mode === "smtp", "mail mode");
 
 const reg = await read(await registerAccount({ email, password, display_name: "Smoke Rider" }));
 const ver = reg.verification as { mode?: string; delivered?: boolean; dev_verify_token?: string };

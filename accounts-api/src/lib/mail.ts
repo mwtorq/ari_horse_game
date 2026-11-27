@@ -1,20 +1,21 @@
 /**
  * Email delivery for verification messages.
  *
+ * Primary: **SMTP** (provider-agnostic — AWS SES SMTP, Postmark SMTP, SendGrid SMTP, etc.)
+ *
  * Modes (first match wins):
- * 1. **resend** — `RESEND_API_KEY` set: POST https://api.resend.com/emails
- * 2. **dev** — `ALLOW_DEV_AUTH=1`: no network send; caller may return `dev_verify_token`
- * 3. **stub** — documented no-op: `{ delivered: false, mode: "stub" }` so prod never
- *    silently pretends mail was queued without a provider
+ * 1. **smtp** — `SMTP_HOST` + `SMTP_USER` + `SMTP_PASS` (+ `EMAIL_FROM`) set
+ * 2. **dev** — `ALLOW_DEV_AUTH=1`: no network; caller may return `dev_verify_token`
+ * 3. **stub** — `{ delivered: false, mode: "stub" }` — never pretends success
  *
- * Env:
- * - `RESEND_API_KEY` (secret) — Resend API key
- * - `EMAIL_FROM` — verified sender, e.g. `Horse Game <noreply@example.com>`
- * - `EMAIL_VERIFY_BASE_URL` — optional link base (`…/verify?token=`); body still includes raw token for clients that paste codes
- * - `ALLOW_DEV_AUTH=1` — local/dev only
+ * Secrets (bound on accounts-api):
+ * - `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USER`, `SMTP_PASS`
+ * - `EMAIL_FROM`, `EMAIL_VERIFY_BASE_URL`
  *
- * Never log the raw token or API key.
+ * Never log tokens, passwords, or raw SMTP credentials.
  */
+
+import nodemailer from "nodemailer";
 
 export type VerifyEmailPayload = {
   to: string;
@@ -23,7 +24,7 @@ export type VerifyEmailPayload = {
 
 export type MailResult = {
   delivered: boolean;
-  mode: "resend" | "dev" | "stub";
+  mode: "smtp" | "dev" | "stub";
   error?: string;
 };
 
@@ -35,7 +36,7 @@ export function normalizeEmail(email: string): string | null {
 
 function buildBody(payload: VerifyEmailPayload): { subject: string; text: string; html: string } {
   const base = process.env.EMAIL_VERIFY_BASE_URL?.trim().replace(/\/$/, "");
-  const link = base ? `${base}?token=${encodeURIComponent(payload.token)}` : null;
+  const link = base ? `${base}/verify?token=${encodeURIComponent(payload.token)}` : null;
   const subject = "Verify your Horse Game account";
   const text = [
     "Welcome to Horse Game.",
@@ -64,39 +65,44 @@ function escapeAttr(s: string): string {
   return escapeHtml(s).replace(/"/g, "&quot;");
 }
 
-async function sendViaResend(payload: VerifyEmailPayload, apiKey: string): Promise<MailResult> {
-  const from = process.env.EMAIL_FROM?.trim();
-  if (!from) {
-    return { delivered: false, mode: "stub", error: "EMAIL_FROM_unset" };
-  }
+function smtpConfigured(): boolean {
+  return !!(
+    process.env.SMTP_HOST?.trim() &&
+    process.env.SMTP_USER?.trim() &&
+    process.env.SMTP_PASS?.trim() &&
+    process.env.EMAIL_FROM?.trim()
+  );
+}
+
+async function sendViaSmtp(payload: VerifyEmailPayload): Promise<MailResult> {
+  const host = process.env.SMTP_HOST!.trim();
+  const user = process.env.SMTP_USER!.trim();
+  const pass = process.env.SMTP_PASS!.trim();
+  const from = process.env.EMAIL_FROM!.trim();
+  const port = Number(process.env.SMTP_PORT?.trim() || "587");
+  const secure = port === 465;
   const { subject, text, html } = buildBody(payload);
+
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${apiKey}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({ from, to: [payload.to], subject, text, html }),
+    const transport = nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      auth: { user, pass },
     });
-    if (!res.ok) {
-      // Do not include response body (may echo addresses); status only.
-      return { delivered: false, mode: "resend", error: `resend_http_${res.status}` };
-    }
-    return { delivered: true, mode: "resend" };
+    await transport.sendMail({ from, to: payload.to, subject, text, html });
+    return { delivered: true, mode: "smtp" };
   } catch {
-    return { delivered: false, mode: "resend", error: "resend_network" };
+    return { delivered: false, mode: "smtp", error: "smtp_send_failed" };
   }
 }
 
 export async function sendVerifyEmail(payload: VerifyEmailPayload): Promise<MailResult> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (apiKey) {
-    return sendViaResend(payload, apiKey);
+  if (smtpConfigured()) {
+    return sendViaSmtp(payload);
   }
   if (process.env.ALLOW_DEV_AUTH?.trim() === "1") {
     return { delivered: true, mode: "dev" };
   }
-  // Documented stub: no provider configured. Callers must not claim success.
   return { delivered: false, mode: "stub", error: "email_provider_unset" };
 }

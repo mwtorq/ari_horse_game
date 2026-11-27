@@ -12,6 +12,7 @@
 		A10000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Assets.xcassets */; };
 		A10000000000000000000004 /* CloudAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* CloudAuthClient.swift */; };
 		A10000000000000000000005 /* KeychainSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* KeychainSessionStore.swift */; };
+		A10000000000000000000006 /* CloudSaveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* CloudSaveStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +22,7 @@
 		A20000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000005 /* CloudAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudAuthClient.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* KeychainSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStore.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* CloudSaveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSaveStore.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* HorseGame.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HorseGame.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -60,6 +62,7 @@
 			children = (
 				A20000000000000000000005 /* CloudAuthClient.swift */,
 				A20000000000000000000006 /* KeychainSessionStore.swift */,
+				A20000000000000000000007 /* CloudSaveStore.swift */,
 			);
 			path = Cloud;
 			sourceTree = "<group>";
@@ -145,6 +148,7 @@
 				A10000000000000000000002 /* GameScene.swift in Sources */,
 				A10000000000000000000004 /* CloudAuthClient.swift in Sources */,
 				A10000000000000000000005 /* KeychainSessionStore.swift in Sources */,
+				A10000000000000000000006 /* CloudSaveStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
