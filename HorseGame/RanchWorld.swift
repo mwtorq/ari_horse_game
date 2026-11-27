@@ -276,14 +276,28 @@ enum RanchWorld {
                 color: SKColor(red: 0.58, green: 0.42, blue: 0.26, alpha: 1),
                 size: CGSize(width: 64, height: 20),
                 corner: 6,
-                key: "care-bench-v3"
+                key: "care-bench-v4"
             ),
-            size: CGSize(width: 58, height: 17)
+            size: CGSize(width: 60, height: 18)
         )
         bench.position = CGPoint(x: WorldPlace.washRack.point.x - 10, y: WorldPlace.washRack.point.y - 42)
         bench.zPosition = GraphicsEngine.Depth.propsFar.rawValue
         GraphicsEngine.applyMaterial(bench)
         root.addChild(bench)
+        // Soft bench grain lip
+        let benchLip = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.72, green: 0.58, blue: 0.38, alpha: 0.55),
+                size: CGSize(width: 56, height: 5),
+                corner: 2,
+                key: "care-bench-lip-v1"
+            ),
+            size: CGSize(width: 50, height: 3)
+        )
+        benchLip.position = CGPoint(x: bench.position.x, y: bench.position.y + 6)
+        benchLip.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 0.5
+        GraphicsEngine.applyMaterial(benchLip)
+        root.addChild(benchLip)
         // Soft bench legs
         for side in [-1.0, 1.0] as [CGFloat] {
             let leg = SKSpriteNode(
@@ -291,11 +305,11 @@ enum RanchWorld {
                     color: SKColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1),
                     size: CGSize(width: 10, height: 18),
                     corner: 3,
-                    key: "care-bench-leg-v2"
+                    key: "care-bench-leg-v3"
                 ),
-                size: CGSize(width: 6, height: 11)
+                size: CGSize(width: 6.5, height: 12)
             )
-            leg.position = CGPoint(x: bench.position.x + side * 20, y: bench.position.y - 11)
+            leg.position = CGPoint(x: bench.position.x + side * 21, y: bench.position.y - 12)
             leg.zPosition = GraphicsEngine.Depth.propsFar.rawValue - 0.5
             GraphicsEngine.applyMaterial(leg)
             root.addChild(leg)
@@ -305,11 +319,11 @@ enum RanchWorld {
                 color: SKColor(red: 0.94, green: 0.90, blue: 0.80, alpha: 1),
                 size: CGSize(width: 28, height: 16),
                 corner: 4,
-                key: "care-towel-v3"
+                key: "care-towel-v4"
             ),
-            size: CGSize(width: 24, height: 13)
+            size: CGSize(width: 25, height: 14)
         )
-        towel.position = CGPoint(x: bench.position.x + 10, y: bench.position.y + 11)
+        towel.position = CGPoint(x: bench.position.x + 10, y: bench.position.y + 12)
         towel.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
         GraphicsEngine.applyMaterial(towel)
         root.addChild(towel)
@@ -319,9 +333,9 @@ enum RanchWorld {
                 color: SKColor(red: 0.82, green: 0.76, blue: 0.64, alpha: 1),
                 size: CGSize(width: 24, height: 6),
                 corner: 2,
-                key: "care-towel-fold-v1"
+                key: "care-towel-fold-v2"
             ),
-            size: CGSize(width: 20, height: 4)
+            size: CGSize(width: 21, height: 4.5)
         )
         towelFold.position = CGPoint(x: towel.position.x, y: towel.position.y - 4)
         towelFold.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1.5
@@ -333,24 +347,38 @@ enum RanchWorld {
                 color: SKColor(red: 0.72, green: 0.50, blue: 0.28, alpha: 1),
                 size: CGSize(width: 20, height: 8),
                 corner: 3,
-                key: "care-brush-v2"
+                key: "care-brush-v3"
             ),
-            size: CGSize(width: 17, height: 6)
+            size: CGSize(width: 18, height: 6.5)
         )
-        brush.position = CGPoint(x: bench.position.x - 14, y: bench.position.y + 9)
+        brush.position = CGPoint(x: bench.position.x - 14, y: bench.position.y + 10)
         brush.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
         GraphicsEngine.applyMaterial(brush)
         root.addChild(brush)
+        // Soft brush bristle tip
+        let bristle = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.85, green: 0.78, blue: 0.62, alpha: 1),
+                size: CGSize(width: 10, height: 6),
+                corner: 2,
+                key: "care-brush-tip-v1"
+            ),
+            size: CGSize(width: 7, height: 4)
+        )
+        bristle.position = CGPoint(x: brush.position.x + 8, y: brush.position.y)
+        bristle.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1.2
+        GraphicsEngine.applyMaterial(bristle)
+        root.addChild(bristle)
         // Soft curry comb disc
         let curry = SKSpriteNode(
             texture: TextureFactory.circle(
                 color: SKColor(red: 0.35, green: 0.55, blue: 0.48, alpha: 1),
                 diameter: 18,
-                key: "care-curry-v1"
+                key: "care-curry-v2"
             ),
-            size: CGSize(width: 10, height: 10)
+            size: CGSize(width: 11, height: 11)
         )
-        curry.position = CGPoint(x: bench.position.x - 2, y: bench.position.y + 10)
+        curry.position = CGPoint(x: bench.position.x - 2, y: bench.position.y + 11)
         curry.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
         GraphicsEngine.applyMaterial(curry)
         root.addChild(curry)
@@ -360,14 +388,28 @@ enum RanchWorld {
                 color: SKColor(red: 0.55, green: 0.72, blue: 0.86, alpha: 1),
                 size: CGSize(width: 12, height: 20),
                 corner: 4,
-                key: "care-soap-v1"
+                key: "care-soap-v2"
             ),
-            size: CGSize(width: 7, height: 12)
+            size: CGSize(width: 7.5, height: 13)
         )
-        soap.position = CGPoint(x: bench.position.x + 24, y: bench.position.y + 12)
+        soap.position = CGPoint(x: bench.position.x + 24, y: bench.position.y + 13)
         soap.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
         GraphicsEngine.applyMaterial(soap)
         root.addChild(soap)
+        // Soft soap cap
+        let soapCap = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.92, green: 0.94, blue: 0.96, alpha: 1),
+                size: CGSize(width: 10, height: 6),
+                corner: 2,
+                key: "care-soap-cap-v1"
+            ),
+            size: CGSize(width: 6, height: 3)
+        )
+        soapCap.position = CGPoint(x: soap.position.x, y: soap.position.y + 8)
+        soapCap.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1.2
+        GraphicsEngine.applyMaterial(soapCap)
+        root.addChild(soapCap)
 
         let well = SKSpriteNode(
             texture: PainterlySprites.well(),
