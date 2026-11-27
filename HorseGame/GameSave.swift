@@ -495,6 +495,35 @@ struct GameSave: Codable, Equatable {
         return "Mowed lawn (+cut grass)"
     }
 
+    /// Skip to next morning (house bed) — advances clock without real wait (P04).
+    mutating func sleepUntilMorning() -> String {
+        let beforeDay = clock.dayIndex
+        let hoursRest: Double
+        if clock.hour < 7 {
+            hoursRest = max(1, 7 - clock.hour)
+            clock.hour = 7
+            clock.realAccum = 0
+        } else {
+            hoursRest = max(1, 24 - clock.hour + 7)
+            clock.dayIndex += 1
+            clock.hour = 7
+            clock.realAccum = 0
+        }
+        for i in horses.indices where horses[i].owned {
+            horses[i].needs.tick(hours: hoursRest * 0.35, autoCare: autoCare)
+            horses[i].needs.energy = min(100, horses[i].needs.energy + 35)
+        }
+        lawnHeight = min(1.0, lawnHeight + 0.2)
+        if clock.dayIndex != beforeDay {
+            let trail = QuestSystem.issueTrailTasks(day: clock.dayIndex, counters: counters)
+            let keepNPC = activeQuests.filter { $0.kind == "npc" && !$0.done }
+            activeQuests = trail + keepNPC
+        }
+        syncQuests()
+        save()
+        return "Slept — Day \(clock.dayIndex) morning"
+    }
+
     mutating func tryTame(wildId: String) -> String {
         guard let idx = horses.firstIndex(where: { $0.id == wildId && $0.wild }) else { return "Gone" }
         var h = horses[idx]

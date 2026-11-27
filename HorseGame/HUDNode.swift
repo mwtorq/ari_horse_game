@@ -41,10 +41,12 @@ final class HUDNode: SKNode {
         clockLabel.position = CGPoint(x: 12, y: -30)
     }
 
-    func refresh(profile: PlayerProfile, gait: Gait, clock: String, needs: String) {
+    func refresh(profile: PlayerProfile, gait: Gait, clock: String, needs: String, level: Int = 1, xpToNext: Int = 100) {
         gaitLabel.text = gait.label
         namesLabel.text = "\(profile.playerName) · \(profile.horseName)"
-        statsLabel.text = "\(profile.farmName) · \(profile.coins)c · \(profile.xp)xp · \(needs)"
+        let xpNeed = max(1, xpToNext)
+        let pct = min(99, (profile.xp * 100) / xpNeed)
+        statsLabel.text = "\(profile.farmName) · Lv\(level) \(pct)% · \(profile.coins)c · \(needs)"
         clockLabel.text = clock
     }
 }

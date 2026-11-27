@@ -136,7 +136,9 @@ final class GameScene: SKScene {
             clock: s.clock.label,
             needs: s.activeHorse.map {
                 "H\(Int($0.needs.hunger)) W\(Int($0.needs.thirst)) C\(Int($0.needs.cleanliness)) E\(Int($0.needs.energy)) ♡\(Int($0.needs.happiness))"
-            } ?? ""
+            } ?? "",
+            level: s.level,
+            xpToNext: GameSave.xpForLevel(s.level)
         )
     }
 
@@ -337,7 +339,10 @@ final class GameScene: SKScene {
         case .well: promptLabel.text = "Well: Water horse"
         case .washRack: promptLabel.text = "Wash rack: Wash horse"
         case .lawn: promptLabel.text = "Lawn: Mow (need mower)"
-        case .house: promptLabel.text = "Home · Quests · day \(session.save.clock.dayIndex)"
+        case .house:
+            promptLabel.text = (session.save.clock.isNight || session.save.clock.hour >= 18)
+                ? "Home: sleep until morning"
+                : "Home · Quests · day \(session.save.clock.dayIndex)"
         case .pasture:
             if session.mounted { promptLabel.text = "Pasture: dismount · Interact = turnout" }
             else if session.leading { promptLabel.text = "Leading — Interact to mount" }
@@ -417,7 +422,14 @@ final class GameScene: SKScene {
                 }
             }
         case .house:
-            session.panel = .quests
+            // Interact at house: sleep if night-ish, else quests
+            if session.save.clock.isNight || session.save.clock.hour >= 18 {
+                var msg = ""
+                session.mutate { msg = $0.sleepUntilMorning() }
+                session.flash(msg)
+            } else {
+                session.panel = .quests
+            }
         case .lawn:
             var msg = ""
             session.mutate { msg = $0.mowLawn() }
