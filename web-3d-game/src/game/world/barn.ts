@@ -740,22 +740,10 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, sideDoorW + 0.4), trim);
     head.position.set(-BW / 2, sideDoorH + 0.05, SIDE_DOOR_Z);
     g.add(head);
-    // sliding leaf parked open along the outside wall
+    // sliding leaf parked open — plain solid panel (no frame bars / X-brace; house-path door)
     const leaf = new THREE.Group();
     const panel = new THREE.Mesh(new THREE.BoxGeometry(0.12, sideDoorH - 0.1, sideDoorW), red);
     leaf.add(panel);
-    for (const [h, d, ly, lz, rx] of [
-      [0.16, sideDoorW, (sideDoorH - 0.1) / 2 - 0.08, 0, 0],
-      [0.16, sideDoorW, -(sideDoorH - 0.1) / 2 + 0.08, 0, 0],
-      [sideDoorH - 0.1, 0.16, 0, -sideDoorW / 2 + 0.08, 0],
-      [sideDoorH - 0.1, 0.16, 0, sideDoorW / 2 - 0.08, 0],
-      [Math.hypot(sideDoorW - 0.3, sideDoorH - 0.4), 0.14, 0, 0, Math.atan2(sideDoorW - 0.3, sideDoorH - 0.4)],
-    ] as [number, number, number, number, number][]) {
-      const t = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, d), trim);
-      t.position.set(-0.08, ly, lz);
-      t.rotation.x = rx;
-      leaf.add(t);
-    }
     leaf.position.set(-BW / 2 - 0.3, (sideDoorH - 0.1) / 2 + 0.05, SIDE_DOOR_Z + sideDoorW + 0.1);
     g.add(leaf);
     const track = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, sideDoorW * 2.3), metal);

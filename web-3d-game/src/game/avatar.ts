@@ -1029,7 +1029,7 @@ export class Avatar {
     this.head.add(hg);
     const style = d.hair;
     const longCut = !(style === "short" || style === "short_pony" || style === "cap" || style === "elder_curls");
-    // Barbie Closet–sensible crown: one skullcap + one back volume (no stacked z-fight shells)
+    // Ride and Rescue–sensible crown: one skullcap + one back volume (no stacked z-fight shells)
     const crown = mesh(new THREE.SphereGeometry(0.118, 48, 32, 0, Math.PI * 2, 0, 1.15), mat, hg);
     crown.scale.set(1.08, 1.12, 1.02);
     crown.position.set(-0.004, 0.012, 0);
