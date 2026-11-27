@@ -45,6 +45,10 @@ final class HorseNode: SKNode {
 
     func setGait(_ next: Gait) { gait = next }
 
+    func apply(coat: MorganCoat) {
+        bodySprite.texture = PainterlySprites.horse(coat: coat)
+    }
+
     func update(deltaTime: CGFloat) {
         xScale = heading >= 0 ? 1 : -1
         let hz = gait.strideHz

@@ -5,7 +5,7 @@ enum RanchWorld {
     static let worldSize = CGSize(width: 3800, height: 2200)
 
     @discardableResult
-    static func build(into parent: SKNode, farmName: String, weathered: Double) -> SKNode {
+    static func build(into parent: SKNode, farmName: String, weathered: Double, lawnHeight: Double = 0.85) -> SKNode {
         let root = SKNode()
         root.name = "ranch"
         parent.addChild(root)
@@ -31,6 +31,12 @@ enum RanchWorld {
                 if (r + c) % 2 == 0 {
                     node.color = Theme.grassDark
                     node.colorBlendFactor = 0.1 + 0.08 * weathered
+                }
+                // Taller lawn = greener / darker near house lawn hub
+                let nearLawn = hypot(node.position.x - WorldPlace.lawn.point.x, node.position.y - WorldPlace.lawn.point.y) < 220
+                if nearLawn {
+                    node.color = lawnHeight > 0.6 ? Theme.grassDark : Theme.grassLight
+                    node.colorBlendFactor = 0.15 + 0.25 * lawnHeight
                 }
                 root.addChild(node)
             }

@@ -81,7 +81,9 @@ struct GameRootView: View {
             get: { if case .stalls = session.panel { return true }; return false },
             set: { if !$0 { session.panel = .none } }
         )) {
-            StallSheet(session: session)
+            StallSheet(session: session) {
+                holder.gameScene?.refreshActiveHorse()
+            }
         }
         .sheet(isPresented: Binding(
             get: { if case .wardrobe = session.panel { return true }; return false },
@@ -418,6 +420,7 @@ struct JuanSheet: View {
 
 struct StallSheet: View {
     @ObservedObject var session: GameSession
+    var onHorseChanged: () -> Void = {}
     @State private var renameText = ""
     var body: some View {
         NavigationStack {
@@ -428,6 +431,7 @@ struct StallSheet: View {
                         session.mutate { msg = $0.selectHorse(h.id) }
                         session.leading = true
                         session.mounted = false
+                        onHorseChanged()
                         session.flash(msg + " — leading")
                         session.panel = .none
                     } label: {

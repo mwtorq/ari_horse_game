@@ -36,7 +36,12 @@ final class GameScene: SKScene {
         guard cameraNode == nil else { return }
         applyPerformanceSettings(to: view)
 
-        RanchWorld.build(into: self, farmName: session.save.farmName, weathered: session.save.weathered)
+        RanchWorld.build(
+            into: self,
+            farmName: session.save.farmName,
+            weathered: session.save.weathered,
+            lawnHeight: session.save.lawnHeight
+        )
         // Night tint overlay
         let night = SKSpriteNode(color: SKColor(red: 0.05, green: 0.08, blue: 0.18, alpha: 1), size: RanchWorld.worldSize)
         night.name = "nightTint"
@@ -272,7 +277,19 @@ final class GameScene: SKScene {
         nearestWildId = nil
         for (id, node) in wildNodes {
             let d = hypot(horse.position.x - node.position.x, horse.position.y - node.position.y)
-            if d < 90 { nearestWildId = id; break }
+            if d < 90 { nearestWildId = id }
+            // Skittish wilds drift away when approached closely (P12)
+            if d < 70, let rec = session.save.horses.first(where: { $0.id == id }), rec.wild, rec.bonded < 40 {
+                let awayX = node.position.x - horse.position.x
+                let awayY = node.position.y - horse.position.y
+                let len = max(1, hypot(awayX, awayY))
+                node.position.x += (awayX / len) * 40 * dt
+                node.position.y += (awayY / len) * 30 * dt
+                node.setGait(.trot)
+                node.update(deltaTime: dt)
+            } else if d > 120 {
+                node.setGait(.halt)
+            }
         }
 
         updatePrompt()
@@ -465,6 +482,14 @@ final class GameScene: SKScene {
 
     func refreshRiderLook() {
         rider.apply(look: session.save.look)
+    }
+
+    func refreshActiveHorse() {
+        if let coat = session.save.activeHorse?.coat {
+            horse.apply(coat: coat)
+        }
+        refreshRiderLook()
+        refreshHUD()
     }
 
     func careBrush() {
