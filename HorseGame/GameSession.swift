@@ -14,6 +14,10 @@ final class GameSession: ObservableObject {
         case travel
         case shop(String)
         case show(ShowKind)
+        case quests
+        case farm
+        case rosa
+        case juan
     }
 
     init(save: GameSave) {

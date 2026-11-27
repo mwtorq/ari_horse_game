@@ -123,12 +123,71 @@ struct GameSave: Codable, Equatable {
     var plots: [CropPlot]
     var counters: [String: Int]
     var questsDone: [String]
+    var activeQuests: [QuestState]
     var hayHeld: Int
     var grainHeld: Int
 
     static let stallCount = 5
     static let feedCap = 5
     private static let key = "horse_game.save.v2"
+    private static let indexKey = "horse_game.save.index.v1"
+
+    enum CodingKeys: String, CodingKey {
+        case profileId, playerName, farmName, look, introDone, weathered, lawnHeight
+        case coins, xp, level, inventory, horses, activeHorseId, ownedOutfits, ownedTack
+        case outfitId, upgrades, explored, clock, plots, counters, questsDone, activeQuests
+        case hayHeld, grainHeld
+    }
+
+    init(
+        profileId: String, playerName: String, farmName: String, look: PlayerLook, introDone: Bool,
+        weathered: Double, lawnHeight: Double, coins: Int, xp: Int, level: Int,
+        inventory: [InventoryItem], horses: [HorseRecord], activeHorseId: String,
+        ownedOutfits: [String], ownedTack: [String], outfitId: String, upgrades: [String],
+        explored: [String], clock: DayClock, plots: [CropPlot], counters: [String: Int],
+        questsDone: [String], activeQuests: [QuestState], hayHeld: Int, grainHeld: Int
+    ) {
+        self.profileId = profileId; self.playerName = playerName; self.farmName = farmName
+        self.look = look; self.introDone = introDone; self.weathered = weathered
+        self.lawnHeight = lawnHeight; self.coins = coins; self.xp = xp; self.level = level
+        self.inventory = inventory; self.horses = horses; self.activeHorseId = activeHorseId
+        self.ownedOutfits = ownedOutfits; self.ownedTack = ownedTack; self.outfitId = outfitId
+        self.upgrades = upgrades; self.explored = explored; self.clock = clock; self.plots = plots
+        self.counters = counters; self.questsDone = questsDone; self.activeQuests = activeQuests
+        self.hayHeld = hayHeld; self.grainHeld = grainHeld
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        profileId = try c.decodeIfPresent(String.self, forKey: .profileId) ?? UUID().uuidString
+        playerName = try c.decode(String.self, forKey: .playerName)
+        farmName = try c.decode(String.self, forKey: .farmName)
+        look = try c.decode(PlayerLook.self, forKey: .look)
+        introDone = try c.decodeIfPresent(Bool.self, forKey: .introDone) ?? true
+        weathered = try c.decodeIfPresent(Double.self, forKey: .weathered) ?? 1
+        lawnHeight = try c.decodeIfPresent(Double.self, forKey: .lawnHeight) ?? 0.85
+        coins = try c.decodeIfPresent(Int.self, forKey: .coins) ?? 0
+        xp = try c.decodeIfPresent(Int.self, forKey: .xp) ?? 0
+        level = try c.decodeIfPresent(Int.self, forKey: .level) ?? 1
+        inventory = try c.decodeIfPresent([InventoryItem].self, forKey: .inventory) ?? []
+        horses = try c.decode([HorseRecord].self, forKey: .horses)
+        activeHorseId = try c.decode(String.self, forKey: .activeHorseId)
+        ownedOutfits = try c.decodeIfPresent([String].self, forKey: .ownedOutfits) ?? []
+        ownedTack = try c.decodeIfPresent([String].self, forKey: .ownedTack) ?? []
+        outfitId = try c.decodeIfPresent(String.self, forKey: .outfitId) ?? "outfit_starter"
+        upgrades = try c.decodeIfPresent([String].self, forKey: .upgrades) ?? []
+        explored = try c.decodeIfPresent([String].self, forKey: .explored) ?? []
+        clock = try c.decodeIfPresent(DayClock.self, forKey: .clock) ?? .fresh(startHour: 7)
+        plots = try c.decodeIfPresent([CropPlot].self, forKey: .plots)
+            ?? (0..<8).map { _ in CropPlot(seedId: nil, grown: 0, watered: false) }
+        counters = try c.decodeIfPresent([String: Int].self, forKey: .counters) ?? [:]
+        questsDone = try c.decodeIfPresent([String].self, forKey: .questsDone) ?? []
+        hayHeld = try c.decodeIfPresent(Int.self, forKey: .hayHeld) ?? 2
+        grainHeld = try c.decodeIfPresent(Int.self, forKey: .grainHeld) ?? 2
+        let day = clock.dayIndex
+        activeQuests = try c.decodeIfPresent([QuestState].self, forKey: .activeQuests)
+            ?? QuestSystem.issueTrailTasks(day: day, counters: counters)
+    }
 
     var lookProfile: PlayerProfile {
         PlayerProfile(
@@ -201,6 +260,7 @@ struct GameSave: Codable, Equatable {
             plots: (0..<8).map { _ in CropPlot(seedId: nil, grown: 0, watered: false) },
             counters: [:],
             questsDone: [],
+            activeQuests: QuestSystem.issueTrailTasks(day: 1, counters: [:]),
             hayHeld: 2,
             grainHeld: 2
         )
@@ -211,9 +271,26 @@ struct GameSave: Codable, Equatable {
         return try? JSONDecoder().decode(GameSave.self, from: data)
     }
 
+    static func load(id: String) -> GameSave? {
+        guard let data = UserDefaults.standard.data(forKey: "\(key).\(id)") else { return nil }
+        return try? JSONDecoder().decode(GameSave.self, from: data)
+    }
+
+    static func listProfiles() -> [(id: String, name: String, farm: String, level: Int)] {
+        let ids = UserDefaults.standard.stringArray(forKey: indexKey) ?? []
+        return ids.compactMap { id in
+            guard let s = load(id: id) else { return nil }
+            return (id, s.playerName, s.farmName, s.level)
+        }
+    }
+
     func save() {
         if let data = try? JSONEncoder().encode(self) {
             UserDefaults.standard.set(data, forKey: Self.key)
+            UserDefaults.standard.set(data, forKey: "\(Self.key).\(profileId)")
+            var ids = UserDefaults.standard.stringArray(forKey: Self.indexKey) ?? []
+            if !ids.contains(profileId) { ids.append(profileId) }
+            UserDefaults.standard.set(ids, forKey: Self.indexKey)
         }
     }
 
@@ -260,6 +337,7 @@ struct GameSave: Codable, Equatable {
         replaceHorse(h)
         bump("feed")
         addXP(2)
+        syncQuests()
         save()
         return "Fed \(h.name)"
     }
@@ -270,6 +348,7 @@ struct GameSave: Codable, Equatable {
         replaceHorse(h)
         bump("water")
         addXP(1)
+        syncQuests()
         save()
         return "Watered \(h.name)"
     }
@@ -282,6 +361,7 @@ struct GameSave: Codable, Equatable {
         replaceHorse(h)
         bump("brush")
         addXP(2)
+        syncQuests()
         save()
         return "Brushed \(h.name)"
     }
@@ -292,8 +372,14 @@ struct GameSave: Codable, Equatable {
         replaceHorse(h)
         bump("wash")
         addXP(3)
+        syncQuests()
         save()
         return "Washed \(h.name)"
+    }
+
+    mutating func syncQuests() {
+        QuestSystem.refreshProgress(&activeQuests, counters: counters)
+        claimFinishedQuests()
     }
 
     mutating func refillBarnFeed() {
@@ -368,6 +454,7 @@ struct GameSave: Codable, Equatable {
     }
 
     mutating func advance(realDelta: TimeInterval) {
+        let beforeDay = clock.dayIndex
         let before = clock.hour
         clock.advance(realDelta: realDelta)
         var hours = clock.hour - before
@@ -376,9 +463,186 @@ struct GameSave: Codable, Equatable {
             for i in horses.indices where horses[i].owned {
                 horses[i].needs.tick(hours: hours, autoCare: autoCare)
             }
-            // Grass grows overnight-ish
             if clock.hour < before { lawnHeight = min(1.0, lawnHeight + 0.25) }
+            // Crop growth (game hours)
+            for i in plots.indices where plots[i].seedId != nil {
+                let rate = plots[i].watered ? 1.5 : 1.0
+                plots[i].grown = min(1, plots[i].grown + hours * 0.08 * rate)
+            }
         }
+        if clock.dayIndex != beforeDay {
+            activeQuests = QuestSystem.issueTrailTasks(day: clock.dayIndex, counters: counters)
+        }
+        QuestSystem.refreshProgress(&activeQuests, counters: counters)
+        claimFinishedQuests()
+    }
+
+    mutating func claimFinishedQuests() {
+        for i in activeQuests.indices where activeQuests[i].done && !questsDone.contains(activeQuests[i].id) {
+            let q = activeQuests[i]
+            coins += q.rewardCoins
+            addXP(q.rewardXp)
+            questsDone.append(q.id)
+        }
+    }
+
+    mutating func trackRide(meters: Double, gallopSeconds: Double, jumped: Bool) {
+        if meters > 0 { bump("ride_m", by: Int(meters.rounded())) }
+        if gallopSeconds > 0 { bump("gallop_s", by: max(1, Int(gallopSeconds.rounded()))) }
+        if jumped { bump("jumps") }
+        if meters > 0 || gallopSeconds > 0 || jumped { syncQuests() }
+    }
+
+    mutating func gatherResource(_ id: String) -> String {
+        if let i = inventory.firstIndex(where: { $0.id == id }) {
+            inventory[i].qty += 1
+        } else {
+            inventory.append(InventoryItem(id: id, qty: 1))
+        }
+        bump("gather")
+        if id == "apple" { bump("apples") }
+        if id == "wood" { bump("gather_wood") }
+        if ["ruby", "sapphire", "emerald", "crystal"].contains(id) { bump("gather_gem") }
+        addXP(2)
+        coins += 1
+        syncQuests()
+        return "Gathered \(id.replacingOccurrences(of: "_", with: " "))"
+    }
+
+    /// Chance gem after wood gather in forest (P21).
+    mutating func gatherAtPlace(_ place: WorldPlace) -> String {
+        guard let base = place.gatherResourceId else { return "Nothing to gather" }
+        var parts: [String] = []
+        // Inline gather without double sync
+        if let i = inventory.firstIndex(where: { $0.id == base }) {
+            inventory[i].qty += 1
+        } else {
+            inventory.append(InventoryItem(id: base, qty: 1))
+        }
+        bump("gather")
+        if base == "apple" { bump("apples") }
+        if base == "wood" { bump("gather_wood") }
+        parts.append(base)
+        if place == .forest, Int.random(in: 0..<5) == 0 {
+            let gem = ["ruby", "sapphire", "emerald", "crystal"].randomElement()!
+            if let i = inventory.firstIndex(where: { $0.id == gem }) {
+                inventory[i].qty += 1
+            } else {
+                inventory.append(InventoryItem(id: gem, qty: 1))
+            }
+            bump("gather")
+            bump("gather_gem")
+            parts.append(gem)
+        }
+        addXP(2 * parts.count)
+        coins += parts.count
+        syncQuests()
+        return "Gathered " + parts.joined(separator: " · ")
+    }
+
+    mutating func plantSeed(plotIndex: Int, seedId: String) -> String {
+        guard plots.indices.contains(plotIndex) else { return "Bad plot" }
+        guard plots[plotIndex].seedId == nil else { return "Plot occupied" }
+        guard let inv = inventory.firstIndex(where: { $0.id == seedId && $0.qty > 0 }) else {
+            return "Buy seeds at Frank’s"
+        }
+        inventory[inv].qty -= 1
+        if inventory[inv].qty <= 0 { inventory.remove(at: inv) }
+        plots[plotIndex] = CropPlot(seedId: seedId, grown: 0, watered: false)
+        bump("plant")
+        syncQuests()
+        return "Planted \(seedId)"
+    }
+
+    mutating func waterPlot(_ plotIndex: Int) -> String {
+        guard plots.indices.contains(plotIndex), plots[plotIndex].seedId != nil else { return "Nothing to water" }
+        plots[plotIndex].watered = true
+        bump("plot_water")
+        return "Watered plot \(plotIndex + 1)"
+    }
+
+    mutating func harvestPlot(_ plotIndex: Int) -> String {
+        guard plots.indices.contains(plotIndex), let seed = plots[plotIndex].seedId, plots[plotIndex].grown >= 1 else {
+            return "Not ready"
+        }
+        let crop = seed.replacingOccurrences(of: "seed_", with: "crop_")
+        if let i = inventory.firstIndex(where: { $0.id == crop }) {
+            inventory[i].qty += 1
+        } else {
+            inventory.append(InventoryItem(id: crop, qty: 1))
+        }
+        plots[plotIndex] = CropPlot(seedId: nil, grown: 0, watered: false)
+        bump("harvest")
+        addXP(6)
+        coins += 8
+        syncQuests()
+        return "Harvested \(crop)"
+    }
+
+    mutating func turnoutActive() -> String {
+        guard var h = horses.first(where: { $0.id == activeHorseId && $0.owned }) else { return "No horse" }
+        h.stallIndex = nil
+        h.needs.happiness = min(100, h.needs.happiness + 15)
+        if let i = horses.firstIndex(where: { $0.id == h.id }) { horses[i] = h }
+        bump("pasture")
+        addXP(3)
+        syncQuests()
+        return "\(h.name) turned out to pasture"
+    }
+
+    mutating func sellToNPC(itemId: String, shop: String) -> String {
+        let sellable = ShopCatalog.buyers[shop] ?? []
+        guard sellable.contains(itemId) else { return "They won’t buy that" }
+        guard let idx = inventory.firstIndex(where: { $0.id == itemId && $0.qty > 0 }) else { return "None in pack" }
+        let price = ShopCatalog.sellPrice(for: itemId)
+        inventory[idx].qty -= 1
+        if inventory[idx].qty <= 0 { inventory.remove(at: idx) }
+        coins += price
+        bump("buy_any")
+        return "Sold \(itemId) for \(price)c"
+    }
+
+    mutating func stallActiveFromPasture() -> String {
+        guard var h = horses.first(where: { $0.id == activeHorseId && $0.owned }) else { return "No horse" }
+        if h.stallIndex != nil { return "\(h.name) already stalled" }
+        guard let stall = (0..<Self.stallCount).first(where: { s in !horses.contains { $0.stallIndex == s && $0.owned } }) else {
+            return "No free stall"
+        }
+        h.stallIndex = stall
+        if let i = horses.firstIndex(where: { $0.id == h.id }) { horses[i] = h }
+        return "\(h.name) back in stall \(stall + 1)"
+    }
+
+    mutating func buyRosaHorse() -> String {
+        if coins < 275 { return "Need 275 coins" }
+        guard let stall = (0..<Self.stallCount).first(where: { s in !horses.contains { $0.stallIndex == s && $0.owned } }) else {
+            return "No free stall"
+        }
+        coins -= 275
+        var h = HorseRecord.starter(name: "Market\(stall + 1)", coat: MorganCoat.allCases.randomElement() ?? .bay)
+        h.id = "mkt_\(UUID().uuidString.prefix(6))"
+        h.stallIndex = stall
+        horses.append(h)
+        bump("buy_any")
+        addXP(20)
+        return "Bought \(h.name) for stall \(stall + 1)"
+    }
+
+    mutating func breedBasic() -> String {
+        let owned = horses.filter { $0.owned }
+        guard owned.count >= 2 else { return "Need 2 owned horses" }
+        if level < 3 { return "Need level 3" }
+        if coins < 120 { return "Need 120 coins" }
+        guard let stall = (0..<Self.stallCount).first(where: { s in !horses.contains { $0.stallIndex == s && $0.owned } }) else {
+            return "No free stall"
+        }
+        coins -= 120
+        var foal = HorseRecord.starter(name: "Foal", coat: owned[0].coat)
+        foal.id = "foal_\(UUID().uuidString.prefix(6))"
+        foal.stallIndex = stall
+        horses.append(foal)
+        addXP(30)
+        return "Foal born → stall \(stall + 1)"
     }
 
     private func activeOwnedHorse() -> HorseRecord? {
@@ -394,6 +658,16 @@ struct GameSave: Codable, Equatable {
 
 // Shop catalog (ported essentials from web shops.ts)
 enum ShopCatalog {
+    static let buyers: [String: [String]] = [
+        "plant": ["crop_clover", "crop_carrot", "crop_wheat", "crop_strawberry", "crop_sunflower", "crop_rose", "herb"],
+        "equipment": ["wood", "cut_grass", "crystal", "ruby", "sapphire", "emerald"],
+        "treat": ["mushroom", "apple", "crop_carrot", "herb"],
+        "tack": ["shell", "crystal", "ruby"],
+        "clothes": ["shell"],
+        "horse_market": [],
+        "breeder": []
+    ]
+
     static let items: [ShopItemDef] = [
         ShopItemDef(id: "horse_treat", name: "Horse Treat", price: 6, shop: "treat", kind: "horse_food", desc: "Happiness + trust", level: 1, effect: "treat", sell: nil),
         ShopItemDef(id: "carrot", name: "Carrots", price: 4, shop: "treat", kind: "horse_food", desc: "Hunger +", level: 1, effect: "carrot", sell: nil),
@@ -411,11 +685,38 @@ enum ShopCatalog {
         ShopItemDef(id: "horse_trailer", name: "Horse Trailer", price: 650, shop: "equipment", kind: "upgrade", desc: "Far show grounds", level: 7, effect: "upgrade_trailer", sell: nil),
         ShopItemDef(id: "seed_clover", name: "Clover Seeds", price: 8, shop: "plant", kind: "seed", desc: "Fast crop", level: 1, effect: nil, sell: 18),
         ShopItemDef(id: "seed_carrot", name: "Carrot Seeds", price: 10, shop: "plant", kind: "seed", desc: "Feed or sell", level: 1, effect: nil, sell: 22),
+        ShopItemDef(id: "seed_wheat", name: "Wheat Seeds", price: 12, shop: "plant", kind: "seed", desc: "Staple crop", level: 1, effect: nil, sell: 20),
+        ShopItemDef(id: "seed_strawberry", name: "Strawberry Seeds", price: 16, shop: "plant", kind: "seed", desc: "Sweet sell", level: 2, effect: nil, sell: 28),
+        ShopItemDef(id: "seed_sunflower", name: "Sunflower Seeds", price: 14, shop: "plant", kind: "seed", desc: "Tall crop", level: 2, effect: nil, sell: 24),
+        ShopItemDef(id: "seed_rose", name: "Rose Seeds", price: 18, shop: "plant", kind: "seed", desc: "Showy flowers", level: 3, effect: nil, sell: 30),
         ShopItemDef(id: "rake", name: "Rake", price: 22, shop: "plant", kind: "tool", desc: "+1 harvest", level: 1, effect: nil, sell: nil),
         ShopItemDef(id: "nutrients", name: "Nutrients", price: 12, shop: "plant", kind: "boost", desc: "Faster growth", level: 1, effect: nil, sell: nil),
     ]
 
     static func forShop(_ shop: String) -> [ShopItemDef] {
         items.filter { $0.shop == shop }
+    }
+
+    static func sellPrice(for itemId: String) -> Int {
+        if let p = items.first(where: { $0.id == itemId })?.sell { return p }
+        if let p = items.first(where: { $0.id == itemId.replacingOccurrences(of: "crop_", with: "seed_") })?.sell {
+            return p
+        }
+        switch itemId {
+        case "wood": return 4
+        case "herb", "mushroom": return 6
+        case "shell": return 8
+        case "apple": return 3
+        case "cut_grass": return 2
+        case "ruby", "sapphire", "emerald": return 40
+        case "crystal": return 25
+        case "crop_clover": return 18
+        case "crop_carrot": return 22
+        case "crop_wheat": return 20
+        case "crop_strawberry": return 28
+        case "crop_sunflower": return 24
+        case "crop_rose": return 30
+        default: return 5
+        }
     }
 }

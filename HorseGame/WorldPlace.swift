@@ -23,6 +23,8 @@ enum WorldPlace: String, CaseIterable, Codable, Hashable {
     case wildMeadow
     case beach
     case forest
+    case orchard
+    case gardenPlots
 
     var label: String {
         switch self {
@@ -46,6 +48,8 @@ enum WorldPlace: String, CaseIterable, Codable, Hashable {
         case .wildMeadow: return "Wild meadow"
         case .beach: return "Beach"
         case .forest: return "Forest"
+        case .orchard: return "Orchard"
+        case .gardenPlots: return "Garden plots"
         }
     }
 
@@ -72,14 +76,28 @@ enum WorldPlace: String, CaseIterable, Codable, Hashable {
         case .wildMeadow: return CGPoint(x: 1900, y: 1500)
         case .beach: return CGPoint(x: 3200, y: 400)
         case .forest: return CGPoint(x: 3400, y: 1400)
+        case .orchard: return CGPoint(x: 1100, y: 780)
+        case .gardenPlots: return CGPoint(x: 720, y: 720)
         }
     }
 
     var radius: CGFloat {
         switch self {
-        case .townPlaza, .pasture, .wildMeadow, .beach, .forest: return 140
-        case .barn, .house: return 100
+        case .townPlaza, .pasture, .wildMeadow, .beach, .forest, .orchard: return 140
+        case .barn, .house, .gardenPlots: return 100
         default: return 70
+        }
+    }
+
+    /// Resource gatherable at this hub (P21).
+    var gatherResourceId: String? {
+        switch self {
+        case .forest: return "wood"
+        case .beach: return "shell"
+        case .orchard: return "apple"
+        case .wildMeadow: return "herb"
+        case .gardenPlots: return "mushroom"
+        default: return nil
         }
     }
 

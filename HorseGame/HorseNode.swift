@@ -50,12 +50,14 @@ final class HorseNode: SKNode {
         let hz = gait.strideHz
         if hz > 0 {
             phase += deltaTime * hz * (.pi * 2)
-            let amp: CGFloat = gait == .gallop ? 0.38 : gait == .canter ? 0.3 : 0.22
+            let amp: CGFloat = gait == .gallop ? 0.38 : gait == .piaffe ? 0.32 : gait == .canter ? 0.3 : 0.22
             for (i, leg) in legs.enumerated() {
                 let offset: CGFloat
                 switch gait {
                 case .halt: offset = 0
-                case .walk, .trot: offset = (i == 0 || i == 3) ? 0 : .pi
+                case .walk, .trot, .passage: offset = (i == 0 || i == 3) ? 0 : .pi
+                case .piaffe: offset = CGFloat(i) * (.pi / 2)
+                case .pirouette: offset = CGFloat(i) * 0.4
                 case .canter, .gallop: offset = CGFloat(i) * 0.55
                 }
                 leg.zRotation = sin(phase + offset) * amp

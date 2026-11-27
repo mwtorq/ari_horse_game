@@ -16,6 +16,10 @@ final class GameScene: SKScene {
     private var hubMarkers: [WorldPlace: SKNode] = [:]
     private var nearestPlace: WorldPlace?
     private var nearestWildId: String?
+    private var lastPos: CGPoint = .zero
+    private var rideMeterAccum: Double = 0
+    private var gallopAccum: Double = 0
+    private var rideFlush: TimeInterval = 0
 
     init(size: CGSize, session: GameSession) {
         self.session = session
@@ -37,6 +41,7 @@ final class GameScene: SKScene {
         horse = HorseNode(coat: coat)
         horse.position = WorldPlace.pasture.point
         groundY = horse.position.y
+        lastPos = horse.position
         horse.zPosition = 50
         addChild(horse)
 
@@ -138,6 +143,7 @@ final class GameScene: SKScene {
         let depth = controls.depth
         if abs(steer) > 0.12 { horse.heading = steer >= 0 ? 1 : -1 }
 
+        var jumped = false
         if session.mounted {
             let speed = horse.gait.speed
             if speed > 0 {
@@ -146,7 +152,16 @@ final class GameScene: SKScene {
                 horse.position.x += steer * speed * dt * 0.85
                 groundY += depth * speed * dt * 0.55
             }
-            if controls.consumeJump(), abs(jumpVelocity) < 1 { jumpVelocity = 280 }
+            if controls.consumeJump(), abs(jumpVelocity) < 1 {
+                jumpVelocity = 280
+                jumped = true
+            }
+            // Dressage: pirouette rotates in place
+            if horse.gait == .pirouette {
+                horse.zRotation += steer * 1.8 * dt
+            } else if abs(horse.zRotation) > 0.01 {
+                horse.zRotation *= 0.92
+            }
             var airY = horse.position.y - groundY
             if jumpVelocity != 0 || airY > 0 {
                 jumpVelocity -= 650 * dt
@@ -156,8 +171,14 @@ final class GameScene: SKScene {
             horse.position.y = groundY + airY
             horse.update(deltaTime: dt)
             rider.isHidden = false
+
+            let dx = Double(horse.position.x - lastPos.x)
+            let dy = Double(horse.position.y - lastPos.y)
+            let dist = (dx * dx + dy * dy).squareRoot()
+            rideMeterAccum += dist * 0.12 // world units → approx meters
+            if horse.gait == .gallop { gallopAccum += Double(dt) }
+            if jumped { session.mutate { $0.trackRide(meters: 0, gallopSeconds: 0, jumped: true) } }
         } else {
-            // On foot: stick moves player (horse node as avatar pivot)
             let walk: CGFloat = 140
             horse.position.x += steer * walk * dt
             groundY += depth * walk * dt
@@ -166,13 +187,24 @@ final class GameScene: SKScene {
             rider.isHidden = true
             _ = controls.consumeJump()
         }
+        lastPos = horse.position
+
+        if currentTime - rideFlush > 1.0 {
+            rideFlush = currentTime
+            if rideMeterAccum > 0 || gallopAccum > 0 {
+                let m = rideMeterAccum
+                let g = gallopAccum
+                rideMeterAccum = 0
+                gallopAccum = 0
+                session.mutate { $0.trackRide(meters: m, gallopSeconds: g, jumped: false) }
+            }
+        }
 
         let margin: CGFloat = 80
         let world = RanchWorld.worldSize
         horse.position.x = max(margin, min(world.width - margin, horse.position.x))
         groundY = max(140, min(world.height * 0.62, groundY))
 
-        // Discovery + nearest hub
         nearestPlace = nil
         var best = CGFloat.greatestFiniteMagnitude
         for place in WorldPlace.allCases {
@@ -190,6 +222,7 @@ final class GameScene: SKScene {
         }
 
         updatePrompt()
+        LocaleAudio.setBed(for: nearestPlace)
 
         let target = horse.position
         let cam = cameraNode.position
@@ -212,12 +245,19 @@ final class GameScene: SKScene {
         case .barn: promptLabel.text = "Barn: Feed / Water / Brush · refill loft"
         case .washRack: promptLabel.text = "Wash rack: Wash horse"
         case .lawn: promptLabel.text = "Lawn: Mow (need mower)"
-        case .house: promptLabel.text = "Home · day \(session.save.clock.dayIndex)"
+        case .house: promptLabel.text = "Home · Quests · day \(session.save.clock.dayIndex)"
+        case .pasture: promptLabel.text = session.mounted ? "Pasture: dismount / turnout" : "Pasture: mount / turnout"
+        case .gardenPlots: promptLabel.text = "Garden: plant · water · harvest"
+        case .orchard, .forest, .beach, .wildMeadow:
+            if let r = place.gatherResourceId {
+                promptLabel.text = "\(place.label): gather \(r)"
+            } else {
+                promptLabel.text = place.label
+            }
         case let p where p.isShop:
             promptLabel.text = "\(p.label): open shop"
         case let p where p.isShow:
             promptLabel.text = "\(p.label): enter show"
-        case .wildMeadow: promptLabel.text = "Wild meadow — approach horses to tame"
         case .townPlaza: promptLabel.text = "Town plaza"
         default: promptLabel.text = place.label
         }
@@ -250,28 +290,52 @@ final class GameScene: SKScene {
             var msg = ""
             session.mutate { msg = $0.careWash() }
             session.flash(msg)
-        case .pasture, .house:
+        case .pasture:
+            // Long-press style: if mounted, offer turnout; else mount
             if session.mounted {
+                var msg = ""
+                session.mutate { msg = $0.turnoutActive() }
                 session.mounted = false
                 horse.setGait(.halt)
-                session.flash("Dismounted")
+                session.flash(msg)
             } else {
+                // Bring horse back to stall if turned out, then mount
+                session.mutate { _ = $0.stallActiveFromPasture() }
                 session.mounted = true
                 session.flash("Mounted")
             }
+        case .house:
+            session.panel = .quests
         case .lawn:
             var msg = ""
             session.mutate { msg = $0.mowLawn() }
             session.flash(msg)
+        case .gardenPlots:
+            session.panel = .farm
+        case .orchard, .forest, .beach:
+            var msg = ""
+            session.mutate { msg = $0.gatherAtPlace(place) }
+            session.flash(msg)
+        case .wildMeadow:
+            if nearestWildId == nil {
+                var msg = ""
+                session.mutate { msg = $0.gatherAtPlace(.wildMeadow) }
+                session.flash(msg)
+            }
         case .maryTreats: session.panel = .shop("treat")
         case .garyTack: session.panel = .shop("tack")
         case .rayBoutique: session.panel = .shop("clothes")
         case .markEquipment: session.panel = .shop("equipment")
         case .frankGarden: session.panel = .shop("plant")
-        case .rosaHorses: session.flash("Rosa’s market — buy/tame horses (use meadow + coins)")
-        case .juanBreeding: session.flash("Juan’s breeding — bring two owned horses (parity next)")
+        case .rosaHorses: session.panel = .rosa
+        case .juanBreeding: session.panel = .juan
         case .jumpArena: session.panel = .show(.jumping)
-        case .dressageArena: session.panel = .show(.dressage)
+        case .dressageArena:
+            if session.mounted, !horse.gait.isDressage {
+                horse.setGait(.passage)
+                session.flash("Dressage: Passage — step gait for piaffe / pirouette")
+            }
+            session.panel = .show(.dressage)
         case .barrelArena: session.panel = .show(.barrel)
         case .raceTrack: session.panel = .show(.racing)
         default:
@@ -302,6 +366,7 @@ final class GameScene: SKScene {
         }
         horse.position = place.point
         groundY = place.point.y
+        lastPos = horse.position
         session.flash("Traveled to \(place.label)")
         session.persist()
     }
@@ -309,7 +374,6 @@ final class GameScene: SKScene {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for t in touches {
             let loc = t.location(in: self)
-            // Top-center interact zone via prompt area in camera space roughly
             let camLoc = t.location(in: cameraNode)
             if abs(camLoc.x) < 120 && camLoc.y < -size.height / 2 + 160 && camLoc.y > -size.height / 2 + 100 {
                 interact()

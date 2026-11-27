@@ -10,6 +10,9 @@ enum AppPhase: Equatable {
 struct TitleView: View {
     var onContinue: (GameSave) -> Void
     var onNew: () -> Void
+    private var profiles: [(id: String, name: String, farm: String, level: Int)] {
+        GameSave.listProfiles()
+    }
 
     var body: some View {
         ZStack {
@@ -17,20 +20,32 @@ struct TitleView: View {
                 colors: [Color(red: 0.45, green: 0.72, blue: 0.95), Color(red: 0.35, green: 0.58, blue: 0.32)],
                 startPoint: .top, endPoint: .bottom
             ).ignoresSafeArea()
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
                 Text("A Horse Chapter")
                     .font(.custom("AvenirNext-Bold", size: 34))
                 Text("Horse Game")
                     .font(.custom("AvenirNext-Medium", size: 16))
                     .opacity(0.8)
-                if let save = GameSave.load() {
+                if profiles.isEmpty, let save = GameSave.load() {
                     Button("Continue — \(save.playerName)") { onContinue(save) }
                         .buttonStyle(RanchButtonStyle(primary: true))
                     Text("\(save.farmName) · Lv \(save.level) · Day \(save.clock.dayIndex)")
                         .font(.custom("AvenirNext-Medium", size: 13))
+                } else if !profiles.isEmpty {
+                    ScrollView {
+                        VStack(spacing: 10) {
+                            ForEach(profiles, id: \.id) { p in
+                                Button("\(p.name) — \(p.farm) · Lv \(p.level)") {
+                                    if let s = GameSave.load(id: p.id) { onContinue(s) }
+                                }
+                                .buttonStyle(RanchButtonStyle(primary: p.id == GameSave.load()?.profileId))
+                            }
+                        }
+                    }
+                    .frame(maxHeight: 220)
                 }
                 Button("New profile") { onNew() }
-                    .buttonStyle(RanchButtonStyle(primary: GameSave.load() == nil))
+                    .buttonStyle(RanchButtonStyle(primary: profiles.isEmpty && GameSave.load() == nil))
             }
             .padding(28)
         }
