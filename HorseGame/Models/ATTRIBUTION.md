@@ -27,3 +27,11 @@ Quaternius meadow/trees and Kenney barn kit remain CC0 for filler props where us
 ## Bake
 
 `scripts/bake-v11-web-parity.mjs` + `web-3d-game/bake-export.html` export the live builders. Do not reintroduce KayKit as the hero rider.
+
+
+## v11b — SceneKit textured load
+
+- `morgan.usdz` / `rider.usdz` generated from the same GLB bake via `scripts/glb-to-usdz.mjs` (Three.js `USDZExporter`).
+- SceneKit loads USDZ first so vertex colors and baseColor maps survive (OBJ dropped both).
+- Lush environment pass: richer meadow carpet, softer sky (not blown white), warmer barn interior.
+- Do not reintroduce KayKit as the hero rider.

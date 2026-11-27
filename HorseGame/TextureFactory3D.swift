@@ -29,34 +29,39 @@ enum TextureFactory3D {
     }
 
     static let grass: UIImage = image(size: 768) { c, s in
-        c.setFillColor(UIColor(red: 0.42, green: 0.62, blue: 0.28, alpha: 1).cgColor)
+        c.setFillColor(UIColor(red: 0.36, green: 0.58, blue: 0.24, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        // Soft meadow washes
-        for _ in 0..<90 {
+        // Richer meadow washes — emerald + warm ochre bleed
+        for _ in 0..<140 {
             let x = CGFloat.random(in: 0...s)
             let y = CGFloat.random(in: 0...s)
             let col = UIColor(
-                red: CGFloat.random(in: 0.35...0.55),
-                green: CGFloat.random(in: 0.55...0.75),
-                blue: CGFloat.random(in: 0.20...0.38),
-                alpha: CGFloat.random(in: 0.18...0.45)
+                red: CGFloat.random(in: 0.30...0.58),
+                green: CGFloat.random(in: 0.50...0.78),
+                blue: CGFloat.random(in: 0.16...0.36),
+                alpha: CGFloat.random(in: 0.22...0.50)
             )
-            softBlob(c, x: x, y: y, rx: CGFloat.random(in: 18...55), ry: CGFloat.random(in: 12...40), color: col)
+            softBlob(c, x: x, y: y, rx: CGFloat.random(in: 14...48), ry: CGFloat.random(in: 10...36), color: col)
         }
-        // Blade strokes
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 20...50), ry: CGFloat.random(in: 12...30),
+                     color: UIColor(red: 0.62, green: 0.55, blue: 0.28, alpha: 0.18))
+        }
+        // Dense blade strokes
         c.setLineCap(.round)
-        for _ in 0..<400 {
+        for _ in 0..<720 {
             let x = CGFloat.random(in: 0...s)
             let y = CGFloat.random(in: 0...s)
             c.setStrokeColor(UIColor(
-                red: CGFloat.random(in: 0.28...0.50),
-                green: CGFloat.random(in: 0.48...0.72),
-                blue: CGFloat.random(in: 0.16...0.32),
-                alpha: 0.55
+                red: CGFloat.random(in: 0.22...0.48),
+                green: CGFloat.random(in: 0.45...0.74),
+                blue: CGFloat.random(in: 0.12...0.30),
+                alpha: 0.62
             ).cgColor)
-            c.setLineWidth(CGFloat.random(in: 0.8...2.2))
+            c.setLineWidth(CGFloat.random(in: 0.7...2.4))
             c.move(to: CGPoint(x: x, y: y))
-            c.addQuadCurve(to: CGPoint(x: x + CGFloat.random(in: -4...4), y: y - CGFloat.random(in: 8...22)),
+            c.addQuadCurve(to: CGPoint(x: x + CGFloat.random(in: -4...4), y: y - CGFloat.random(in: 8...24)),
                            control: CGPoint(x: x + CGFloat.random(in: -6...6), y: y - 6))
             c.strokePath()
         }
@@ -159,17 +164,17 @@ enum TextureFactory3D {
 
     static let sky: UIImage = image(size: 512) { c, s in
         let space = CGColorSpaceCreateDeviceRGB()
-        let top = UIColor(red: 0.42, green: 0.70, blue: 0.95, alpha: 1).cgColor
-        let mid = UIColor(red: 0.62, green: 0.84, blue: 0.98, alpha: 1).cgColor
-        let bot = UIColor(red: 0.88, green: 0.93, blue: 0.98, alpha: 1).cgColor
-        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.45, 1]) {
+        // Softer Horse Tales sky — deeper blue aloft, warm haze at horizon (not blown white)
+        let top = UIColor(red: 0.28, green: 0.52, blue: 0.82, alpha: 1).cgColor
+        let mid = UIColor(red: 0.48, green: 0.70, blue: 0.90, alpha: 1).cgColor
+        let bot = UIColor(red: 0.86, green: 0.82, blue: 0.72, alpha: 1).cgColor
+        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.42, 1]) {
             c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
         }
-        // Soft near-white cloud masses (Horse Tales sky cards)
-        for _ in 0..<18 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.05...s * 0.48),
-                     rx: CGFloat.random(in: 50...120), ry: CGFloat.random(in: 22...48),
-                     color: UIColor(white: 1, alpha: 0.85))
+        for _ in 0..<12 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.08...s * 0.42),
+                     rx: CGFloat.random(in: 40...95), ry: CGFloat.random(in: 16...36),
+                     color: UIColor(red: 0.92, green: 0.94, blue: 0.96, alpha: 0.38))
         }
     }
 

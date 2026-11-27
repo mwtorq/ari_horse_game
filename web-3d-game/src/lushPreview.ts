@@ -18,7 +18,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.98;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -28,25 +28,25 @@ const scene = new THREE.Scene();
     depthWrite: false,
     fog: false,
     uniforms: {
-      top: { value: new THREE.Color(0x6bb0d0) },
-      horizon: { value: new THREE.Color(0xf5ecdc) },
+      top: { value: new THREE.Color(0x4878c8) },
+      horizon: { value: new THREE.Color(0xdbd1b8) },
       sunDir: { value: new THREE.Vector3(0.55, 0.68, 0.35).normalize() },
-      sunColor: { value: new THREE.Color(0xfff2d8) },
+      sunColor: { value: new THREE.Color(0xffe8c0) },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `
       uniform vec3 top, horizon, sunDir, sunColor; varying vec3 vDir;
       void main(){
         float h = clamp(vDir.y, -0.1, 1.0);
-        vec3 col = mix(horizon, top, pow(smoothstep(-0.02, 0.55, h), 0.72));
+        vec3 col = mix(horizon, top, pow(smoothstep(-0.02, 0.55, h), 0.78));
         float sd = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
-        col += sunColor * (pow(sd, 90.0)*0.45 + pow(sd, 14.0)*0.22 + pow(sd, 3.0)*0.12);
+        col += sunColor * (pow(sd, 110.0)*0.32 + pow(sd, 18.0)*0.14 + pow(sd, 3.0)*0.08);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(220, 64, 32), skyMat));
 }
-scene.fog = new THREE.Fog(0xe8efe4, 40, 95);
+scene.fog = new THREE.Fog(0xc8d2bc, 48, 105);
 
 const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 250);
 
@@ -81,11 +81,11 @@ function seedRng(seed: number) {
   };
 }
 
-// Ground plane (ochre meadow)
+// Ground plane — richer emerald carpet with warm ochre undertone
 {
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(48, 64),
-    new THREE.MeshStandardMaterial({ color: 0xb8a868, roughness: 0.92, metalness: 0 }),
+    new THREE.MeshStandardMaterial({ color: 0x6e8a42, roughness: 0.94, metalness: 0 }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -125,7 +125,8 @@ function buildCoherentBarn() {
   const ceiling = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.12, D - 0.2), mat(0x8a6a48, { rough: 0.88 }));
   ceiling.position.set(0, H - 0.05, 0);
   barn.add(ceiling);
-  barn.add(new THREE.PointLight(0xffe2b0, 28, 14, 2).translateY(H - 0.5));
+  barn.add(new THREE.PointLight(0xffc878, 42, 16, 2).translateY(H - 0.5));
+  barn.add(new THREE.PointLight(0xffb060, 28, 11, 1.8).translateY(2.4).translateX(-2.5));
   const roofL = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.28, D + 0.8), shingle);
   roofL.position.set(-2.55, H + 0.6, 0);
   roofL.rotation.z = 0.34;
@@ -159,13 +160,13 @@ function buildCoherentBarn() {
       barn.add(flake);
     }
   }
-  const god = new THREE.SpotLight(0xffe4b8, 75, 22, 0.55, 0.5, 1.1);
+  const god = new THREE.SpotLight(0xffd090, 95, 24, 0.55, 0.5, 1.1);
   god.position.set(0, H - 0.3, -D / 2 + 1.5);
   god.target.position.set(0, 0.5, 2);
   barn.add(god);
   barn.add(god.target);
   for (const z of [-5, -1.5, 2.5, 5]) {
-    barn.add(new THREE.PointLight(0xffe0a8, 32, 14, 1.8).translateY(H - 0.7).translateZ(z));
+    barn.add(new THREE.PointLight(0xffc070, 40, 14, 1.8).translateY(H - 0.7).translateZ(z));
   }
   barn.position.set(-10, 0, -6);
   scene.add(barn);
@@ -181,34 +182,33 @@ function denserMeadow() {
   outdoor.name = "outdoorFoliage";
   scene.add(outdoor);
   // Dense golden/sage blades (web nature language)
-  const BLADE_N = 28000;
-  const bladeGeo = new THREE.PlaneGeometry(0.17, 0.55, 1, 4);
-  bladeGeo.translate(0, 0.27, 0);
+  const BLADE_N = 36000;
+  const bladeGeo = new THREE.PlaneGeometry(0.15, 0.62, 1, 4);
+  bladeGeo.translate(0, 0.30, 0);
   const bladeMat = new THREE.MeshStandardMaterial({
-    color: 0x9aab5a,
+    color: 0x6e8a38,
     side: THREE.DoubleSide,
-    roughness: 0.92,
+    roughness: 0.94,
     metalness: 0,
   });
   const blades = new THREE.InstancedMesh(bladeGeo, bladeMat, BLADE_N);
   const dummy = new THREE.Object3D();
   let placed = 0;
   for (let i = 0; i < BLADE_N * 2 && placed < BLADE_N; i++) {
-    const ext = rnd() < 0.7 ? 14 : 32;
+    const ext = rnd() < 0.75 ? 13 : 30;
     const x = (rnd() - 0.5) * ext * 2;
     const z = (rnd() - 0.5) * ext * 2 + 1;
     if (Math.hypot(x - 2.0, z - 5.0) < 1.8) continue;
     dummy.position.set(x, 0, z);
     dummy.rotation.set(0, rnd() * Math.PI, (rnd() - 0.5) * 0.12);
-    const s = 0.55 + rnd() * 0.65;
+    const s = 0.58 + rnd() * 0.72;
     const tint = rnd();
-    dummy.scale.set(s, s * (0.7 + rnd() * 0.5), s);
+    dummy.scale.set(s, s * (0.75 + rnd() * 0.55), s);
     dummy.updateMatrix();
     blades.setMatrixAt(placed, dummy.matrix);
-    // ochre / sage variation
     blades.setColorAt(
       placed,
-      new THREE.Color(tint < 0.35 ? 0xc4b06a : tint < 0.7 ? 0x8a9a48 : 0xb8a868),
+      new THREE.Color(tint < 0.4 ? 0x5f8234 : tint < 0.75 ? 0x8a9a40 : 0xa89850),
     );
     placed++;
   }
@@ -236,13 +236,13 @@ function denserMeadow() {
       const p = new THREE.Mesh(
         new THREE.SphereGeometry(0.9 * os, 14, 10),
         new THREE.MeshStandardMaterial({
-          color: 0xf2f5f8,
+          color: 0xd8e0ea,
           transparent: true,
-          opacity: 0.78,
+          opacity: 0.52,
           depthWrite: false,
           roughness: 1,
-          emissive: 0xeef2f6,
-          emissiveIntensity: 0.15,
+          emissive: 0xc8d2dc,
+          emissiveIntensity: 0.08,
         }),
       );
       p.position.set(ox, oy, oz);
@@ -324,8 +324,8 @@ async function boot() {
       cam.position.set(-5.2, 1.55, -1.0);
       cam.lookAt(-10.0, 1.25, -5.0);
       cam.fov = 42;
-      scene.fog = new THREE.Fog(0x7a6048, 12, 28);
-      scene.background = new THREE.Color(0x5a4432);
+      scene.fog = new THREE.Fog(0x8a6038, 10, 26);
+      scene.background = new THREE.Color(0x4a3218);
       cloudRig.visible = false;
       blades.visible = false;
       outdoor.visible = false;
