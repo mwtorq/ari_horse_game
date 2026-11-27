@@ -409,33 +409,36 @@ enum PainterlySprites {
     }
 
     static func skyWash(size: CGSize = CGSize(width: 720, height: 400)) -> SKTexture {
-        texture(key: "painterly-sky-v7", size: size) { cg, sz in
+        texture(key: "painterly-sky-v8", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             // Cerulean → cream-ochre horizon (Horse Tales)
             let colors = [
-                UIColor(red: 0.38, green: 0.64, blue: 0.92, alpha: 1).cgColor,
-                UIColor(red: 0.58, green: 0.80, blue: 0.96, alpha: 1).cgColor,
-                UIColor(red: 0.78, green: 0.88, blue: 0.86, alpha: 1).cgColor,
-                UIColor(red: 0.90, green: 0.86, blue: 0.68, alpha: 1).cgColor
+                UIColor(red: 0.36, green: 0.62, blue: 0.92, alpha: 1).cgColor,
+                UIColor(red: 0.56, green: 0.80, blue: 0.96, alpha: 1).cgColor,
+                UIColor(red: 0.76, green: 0.88, blue: 0.88, alpha: 1).cgColor,
+                UIColor(red: 0.92, green: 0.86, blue: 0.66, alpha: 1).cgColor
             ] as CFArray
-            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.32, 0.68, 1]) {
+            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.30, 0.66, 1]) {
                 cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: h), options: [])
             }
             // Soft sun disk + glow
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.16, y: h * 0.10), rx: w * 0.32, ry: h * 0.24, color: UIColor(red: 1.0, green: 0.96, blue: 0.80, alpha: 0.38))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.16, y: h * 0.10), rx: w * 0.06, ry: h * 0.055, color: UIColor(red: 1.0, green: 0.98, blue: 0.90, alpha: 0.55))
-            // Layered cloud banks (more volume)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.16, y: h * 0.10), rx: w * 0.34, ry: h * 0.26, color: UIColor(red: 1.0, green: 0.96, blue: 0.80, alpha: 0.40))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.16, y: h * 0.10), rx: w * 0.07, ry: h * 0.06, color: UIColor(red: 1.0, green: 0.98, blue: 0.90, alpha: 0.58))
+            // Soft god-ray wash
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.28, y: h * 0.28), rx: w * 0.22, ry: h * 0.18, color: UIColor(red: 1.0, green: 0.95, blue: 0.82, alpha: 0.10))
+            // Layered cloud banks (more volume + under-shadow)
             let clouds: [(CGFloat, CGFloat, CGFloat)] = [
                 (0.14, 0.18, 0.20), (0.32, 0.12, 0.22), (0.52, 0.20, 0.18),
                 (0.70, 0.14, 0.24), (0.88, 0.22, 0.16), (0.42, 0.28, 0.14),
-                (0.62, 0.30, 0.12), (0.22, 0.26, 0.10)
+                (0.62, 0.30, 0.12), (0.22, 0.26, 0.10), (0.78, 0.26, 0.11)
             ]
             for (cx, cy, s) in clouds {
                 let c = CGPoint(x: w * cx, y: h * cy)
-                PainterlyBrush.softBlob(cg, center: c, rx: w * s, ry: h * s * 0.42, color: UIColor.white.withAlphaComponent(0.44))
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x + w * 0.055, y: c.y - h * 0.03), rx: w * s * 0.7, ry: h * s * 0.30, color: UIColor.white.withAlphaComponent(0.30))
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x - w * 0.045, y: c.y + h * 0.02), rx: w * s * 0.55, ry: h * s * 0.26, color: UIColor.white.withAlphaComponent(0.18))
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x + w * 0.02, y: c.y + h * 0.04), rx: w * s * 0.4, ry: h * s * 0.2, color: UIColor(red: 0.85, green: 0.88, blue: 0.92, alpha: 0.12))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x, y: c.y + h * 0.04), rx: w * s * 0.9, ry: h * s * 0.22, color: UIColor(red: 0.70, green: 0.76, blue: 0.84, alpha: 0.12))
+                PainterlyBrush.softBlob(cg, center: c, rx: w * s, ry: h * s * 0.42, color: UIColor.white.withAlphaComponent(0.46))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x + w * 0.055, y: c.y - h * 0.03), rx: w * s * 0.7, ry: h * s * 0.30, color: UIColor.white.withAlphaComponent(0.32))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x - w * 0.045, y: c.y + h * 0.02), rx: w * s * 0.55, ry: h * s * 0.26, color: UIColor.white.withAlphaComponent(0.20))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x + w * 0.02, y: c.y + h * 0.04), rx: w * s * 0.4, ry: h * s * 0.2, color: UIColor(red: 0.85, green: 0.88, blue: 0.92, alpha: 0.14))
             }
         }
     }

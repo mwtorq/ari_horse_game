@@ -169,16 +169,32 @@ enum GraphicsEngine {
                 color: SKColor(red: 0.88, green: 0.86, blue: 0.74, alpha: 1),
                 size: CGSize(width: 128, height: 48),
                 corner: 20,
-                key: "atm-fog-v7"
+                key: "atm-fog-v8"
             ),
-            size: CGSize(width: worldSize.width * 1.05, height: worldSize.height * 0.11)
+            size: CGSize(width: worldSize.width * 1.05, height: worldSize.height * 0.13)
         )
         fog.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.46)
         fog.zPosition = 1
-        fog.alpha = 0.32
+        fog.alpha = 0.36
         fog.blendMode = .alpha
         fog.texture?.filteringMode = .linear
         root.addChild(fog)
+        // Soft secondary mist band (Horse Tales layered atmosphere)
+        let mist = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.82, green: 0.88, blue: 0.92, alpha: 1),
+                size: CGSize(width: 128, height: 40),
+                corner: 18,
+                key: "atm-mist-v1"
+            ),
+            size: CGSize(width: worldSize.width * 1.08, height: worldSize.height * 0.07)
+        )
+        mist.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.52)
+        mist.zPosition = 2
+        mist.alpha = 0.18
+        mist.blendMode = .alpha
+        mist.texture?.filteringMode = .linear
+        root.addChild(mist)
 
         return root
     }
