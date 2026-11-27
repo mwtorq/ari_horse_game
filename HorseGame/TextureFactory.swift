@@ -6,7 +6,8 @@ enum TextureFactory {
     private static var cache: [String: SKTexture] = [:]
 
     static func softRect(color: SKColor, size: CGSize, corner: CGFloat = 8, key: String) -> SKTexture {
-        if let hit = cache[key] { return hit }
+        let cacheKey = "\(key)-wash6"
+        if let hit = cache[cacheKey] { return hit }
         let tex = PainterlyBrush.bake(size: size) { cg, sz in
             let rect = CGRect(origin: .zero, size: sz).insetBy(dx: 1.5, dy: 1.5)
             let path = UIBezierPath(roundedRect: rect, cornerRadius: corner)
@@ -15,20 +16,28 @@ enum TextureFactory {
             cg.fillPath()
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: sz.width * 0.35, y: sz.height * 0.28),
-                rx: sz.width * 0.35,
-                ry: sz.height * 0.22,
-                color: UIColor.white.withAlphaComponent(0.22)
+                center: CGPoint(x: sz.width * 0.32, y: sz.height * 0.28),
+                rx: sz.width * 0.38,
+                ry: sz.height * 0.24,
+                color: UIColor.white.withAlphaComponent(0.24)
             )
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: sz.width * 0.55, y: sz.height * 0.72),
-                rx: sz.width * 0.4,
-                ry: sz.height * 0.25,
-                color: UIColor(red: 0.12, green: 0.18, blue: 0.16, alpha: 0.16)
+                center: CGPoint(x: sz.width * 0.58, y: sz.height * 0.70),
+                rx: sz.width * 0.42,
+                ry: sz.height * 0.26,
+                color: UIColor(red: 0.12, green: 0.18, blue: 0.16, alpha: 0.18)
+            )
+            // Soft edge vignette so rects never read as hard cards
+            PainterlyBrush.softBlob(
+                cg,
+                center: CGPoint(x: sz.width * 0.5, y: sz.height * 0.5),
+                rx: sz.width * 0.55,
+                ry: sz.height * 0.55,
+                color: UIColor(red: 0.10, green: 0.16, blue: 0.14, alpha: 0.06)
             )
         }
-        cache[key] = tex
+        cache[cacheKey] = tex
         return tex
     }
 

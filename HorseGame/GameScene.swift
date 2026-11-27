@@ -218,6 +218,10 @@ final class GameScene: SKScene {
             rider.syncBob(amount: horse.gait == .halt ? 0 : sin(CGFloat(currentTime) * horse.gait.strideHz * .pi) * 2.2)
             rider.isHidden = false
             childNode(withName: "leadRope")?.removeFromParent()
+            // Soft hoof dust at canter/gallop (browser motion cue)
+            if horse.gait.speed >= Gait.canter.speed, airY < 2, Int(currentTime * horse.gait.strideHz * 2) != Int((currentTime - Double(dt)) * horse.gait.strideHz * 2) {
+                spawnHoofDust(at: CGPoint(x: horse.position.x - horse.heading * 28, y: groundY - 8))
+            }
 
             // Riding drains energy; halt restores a little (P06)
             if Int(currentTime * 4) % 4 == 0 {
@@ -364,6 +368,28 @@ final class GameScene: SKScene {
         cameraNode.position.y += camVelY * dt
 
         if Int(currentTime * 2) % 2 == 0 { refreshHUD() }
+    }
+
+    private func spawnHoofDust(at point: CGPoint) {
+        let puff = SKSpriteNode(
+            texture: TextureFactory.softShadow(size: CGSize(width: 64, height: 32)),
+            size: CGSize(width: 36 + CGFloat.random(in: 0...16), height: 14 + CGFloat.random(in: 0...8))
+        )
+        puff.position = point
+        puff.zPosition = GraphicsEngine.Depth.fx.rawValue
+        puff.alpha = 0.42
+        puff.color = SKColor(red: 0.72, green: 0.66, blue: 0.48, alpha: 1)
+        puff.colorBlendFactor = 0.55
+        puff.blendMode = .alpha
+        addChild(puff)
+        puff.run(.sequence([
+            .group([
+                .moveBy(x: CGFloat.random(in: -18...18), y: CGFloat.random(in: 6...18), duration: 0.45),
+                .fadeOut(withDuration: 0.45),
+                .scale(to: 1.55, duration: 0.45)
+            ]),
+            .removeFromParent()
+        ]))
     }
 
     private func updatePrompt() {
