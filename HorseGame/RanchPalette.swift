@@ -87,10 +87,11 @@ enum Materials3D {
     }
 
     static func grass() -> SCNMaterial {
-        let m = matte(RanchPalette.meadow, roughness: 0.92, map: TextureFactory3D.grass)
+        let m = matte(RanchPalette.meadow, roughness: 0.96, map: TextureFactory3D.grass)
         m.diffuse.wrapS = .repeat
         m.diffuse.wrapT = .repeat
-        m.diffuse.contentsTransform = SCNMatrix4MakeScale(18, 18, 1)
+        // Tighter tiling so high-res meadow detail reads at ranch distance
+        m.diffuse.contentsTransform = SCNMatrix4MakeScale(32, 32, 1)
         return m
     }
 

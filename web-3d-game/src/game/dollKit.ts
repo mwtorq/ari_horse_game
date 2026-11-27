@@ -414,13 +414,13 @@ export const SATIN = {
   vinylRough: 0.52,
   vinylSheen: 0.1,
   vinylClearRough: 0.62,
-  // Horse Tales soft satin — no plastic clearcoat glare on coat
-  coatRough: 0.84,
+  // Horse Tales matte-satin — kill plastic specular on coat/mane
+  coatRough: 0.92,
   coatClear: 0,
   coatClearRough: 1,
-  hairRough: 0.68,
-  hairClear: 0.04,
-  hairClearRough: 0.78,
+  hairRough: 0.88,
+  hairClear: 0,
+  hairClearRough: 1,
 } as const;
 
 /** Soft doll vinyl — fashion satin (ranch neutrals; clearcoat restrained so it is not plastic glare) */
