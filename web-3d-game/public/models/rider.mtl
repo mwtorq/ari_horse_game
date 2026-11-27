@@ -1,0 +1,5 @@
+# v8 rider
+newmtl mat_0
+Kd 1 1 1
+map_Kd rider_albedo.png
+illum 1

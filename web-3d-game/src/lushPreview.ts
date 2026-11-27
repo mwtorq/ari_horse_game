@@ -1,7 +1,6 @@
 /**
- * Horse Tales v7 proof — loads the SAME CC0-imported GLBs as the iOS bundle
- * (`public/models/*.glb` ← Quaternius / KayKit / Kenney via import-cc0-models.mjs).
- * Linux cannot capture SceneKit; this proxy must match device meshes.
+ * Horse Tales v8 proof — same CC0 GLBs as the iOS bundle.
+ * Mounted rider (no weapons), coherent grounded barn, dense meadow.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -48,8 +47,8 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xe8efe4, 34, 90);
 
 const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 250);
-scene.add(new THREE.HemisphereLight(0xfff2e4, 0x6a7a40, 0.7));
-scene.add(new THREE.AmbientLight(0xfff6ea, 0.36));
+scene.add(new THREE.HemisphereLight(0xfff2e4, 0x6a7a40, 0.72));
+scene.add(new THREE.AmbientLight(0xfff6ea, 0.38));
 const key = new THREE.DirectionalLight(0xffe4b8, 1.35);
 key.position.set(12, 18, 9);
 key.castShadow = true;
@@ -57,12 +56,10 @@ key.shadow.mapSize.set(2048, 2048);
 key.shadow.bias = -0.00025;
 key.shadow.normalBias = 0.04;
 key.shadow.radius = 8;
-key.shadow.camera.left = key.shadow.camera.bottom = -20;
-key.shadow.camera.right = key.shadow.camera.top = 20;
+key.shadow.camera.left = key.shadow.camera.bottom = -22;
+key.shadow.camera.right = key.shadow.camera.top = 22;
 scene.add(key);
-const fill = new THREE.DirectionalLight(0xa8c0e0, 0.6);
-fill.position.set(-14, 9, -5);
-scene.add(fill);
+scene.add(new THREE.DirectionalLight(0xa8c0e0, 0.55).translateX(-14).translateY(9).translateZ(-5));
 
 function mat(color: number, opts: { map?: THREE.Texture; rough?: number; opacity?: number } = {}) {
   const m = stdMat(color, { map: opts.map, roughness: opts.rough ?? ROUGH.wood, metalness: 0 });
@@ -95,12 +92,11 @@ function makeSoftPathTex() {
     for (let x = 0; x < 256; x++) {
       const nx = Math.abs(x - 128) / 128;
       const edge = Math.pow(Math.max(0, 1 - nx), 2.4);
-      const a = Math.min(255, Math.floor(edge * 255));
       const i = (y * 256 + x) * 4;
       img.data[i] = 185;
       img.data[i + 1] = 149;
       img.data[i + 2] = 105;
-      img.data[i + 3] = a;
+      img.data[i + 3] = Math.min(255, Math.floor(edge * 255));
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -139,10 +135,10 @@ for (const [x, z, s, c] of [
   scene.add(h);
 }
 {
-  const pathMat = new THREE.MeshStandardMaterial({
-    map: makeSoftPathTex(), transparent: true, roughness: 0.92, depthWrite: false,
-  });
-  const path = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 30), pathMat);
+  const path = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.4, 30),
+    new THREE.MeshStandardMaterial({ map: makeSoftPathTex(), transparent: true, roughness: 0.92, depthWrite: false }),
+  );
   path.rotation.x = -Math.PI / 2;
   path.position.set(2.2, 0.03, -2);
   scene.add(path);
@@ -191,126 +187,137 @@ function matteCoat(root: THREE.Object3D) {
   });
 }
 
-async function buildBarnFromKit() {
+/** Coherent grounded barn — walls meet pitched roof; stall aisle; no floaters. */
+function buildCoherentBarn() {
   const barn = new THREE.Group();
-  const wood = mat(0xb88860, { map: cloneTex(Textures.wood, 3, 3), rough: 0.72 });
-  const straw = mat(0xd4b060, { rough: 0.95 });
+  barn.name = "barn";
+  const siding = mat(0xb06a48, { map: cloneTex(Textures.wood, 5, 4), rough: 0.72 });
+  const wood = mat(0x8a6238, { map: cloneTex(Textures.wood, 3, 3), rough: 0.75 });
+  const shingle = mat(0x5a4030, { map: cloneTex(Textures.wood, 2, 1), rough: 0.8 });
   const floor = mat(0x9a7a55, { map: cloneTex(Textures.dirt, 4, 4), rough: 0.9 });
-  const floorM = new THREE.Mesh(new THREE.BoxGeometry(11, 0.12, 16), floor);
-  floorM.position.y = 0.06;
+  const straw = mat(0xd4b060, { rough: 0.95 });
+
+  const W = 11, D = 16, H = 4.6;
+  const floorM = new THREE.Mesh(new THREE.BoxGeometry(W, 0.14, D), floor);
+  floorM.position.y = 0.07;
+  floorM.receiveShadow = true;
   barn.add(floorM);
 
-  const kitNames = [
-    "wall-wood", "wall-wood-block", "wall-wood-half", "wall-wood-doorway-square",
-    "wall-wood-corner", "planks", "planks-half", "stall", "stall-bench", "roof-gable", "roof",
-  ];
-  const kit: Record<string, THREE.Group> = {};
-  await Promise.all(
-    kitNames.map(async (n) => {
-      try {
-        kit[n] = await loadModel(n, "barn_kit");
-      } catch {
-        /* missing piece ok */
-      }
-    }),
-  );
-
-  const place = (
-    name: string,
-    x: number,
-    y: number,
-    z: number,
-    yaw = 0,
-    s = 1,
-    pitchZ = 0,
-  ) => {
-    const src = kit[name];
-    if (!src) return false;
-    const p = src.clone(true);
-    p.position.set(x, y, z);
-    p.rotation.y = yaw;
-    p.rotation.z = pitchZ;
-    p.scale.setScalar(s);
-    barn.add(p);
-    return true;
-  };
-
-  let used = false;
-  // Wood-plank shell — panel rows, not one flat wall
-  for (let i = -2; i <= 2; i++) {
-    used = place(i === 0 ? "wall-wood-block" : "wall-wood", i * 2.05, 0, -7.8, 0, 1.05) || used;
+  // Three walls + open south aisle
+  const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.32), siding);
+  back.position.set(0, H / 2, -D / 2);
+  back.castShadow = true;
+  barn.add(back);
+  for (const x of [-W / 2, W / 2]) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.32, H, D), siding);
+    wall.position.set(x, H / 2, 0);
+    wall.castShadow = true;
+    barn.add(wall);
   }
-  for (let i = -3; i <= 3; i++) {
-    used = place("wall-wood", 5.2, 0, i * 2.05, Math.PI / 2, 1.0) || used;
-    used = place("wall-wood", -5.2, 0, i * 2.05, -Math.PI / 2, 1.0) || used;
+
+  // Horizontal plank bands (authored look, grounded on walls — not floating mid-air)
+  for (let row = 0; row < 5; row++) {
+    const y = 0.55 + row * 0.85;
+    for (const z of [-D / 2 + 0.2]) {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(W - 0.4, 0.18, 0.12), wood);
+      band.position.set(0, y, z);
+      barn.add(band);
+    }
+    for (const x of [-W / 2 + 0.2, W / 2 - 0.2]) {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, D - 0.4), wood);
+      band.position.set(x, y, 0);
+      barn.add(band);
+    }
   }
-  for (let i = -2; i <= 2; i++) place("planks", i * 1.7, 0.9, -7.55, 0, 1.15);
-  place("wall-wood-doorway-square", 0, 0, 7.2, Math.PI, 1.15);
-  // Pitched roof planes (textured wood boxes) — Kenney roof tiles are tiny wedges;
-  // use continuous plank sheets so they don't read as floating shards from pasture.
-  const shingle = mat(0x6e5038, { map: cloneTex(Textures.wood, 2, 1), rough: 0.78 });
-  const roofL = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.22, 16.5), shingle);
-  roofL.position.set(-2.6, 5.35, 0);
+
+  // Pitched roof resting ON wall tops + underside ceiling (no black void)
+  const roofY = H + 0.05;
+  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.12, D - 0.2), mat(0x8a6a48, { rough: 0.88 }));
+  ceiling.position.set(0, H - 0.05, 0);
+  barn.add(ceiling);
+  // Soft fill so roof reads (no black void)
+  const roofFill = new THREE.PointLight(0xffe2b0, 28, 14, 2);
+  roofFill.position.set(0, H - 0.5, 0);
+  barn.add(roofFill);
+  const roofL = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.28, D + 0.8), shingle);
+  roofL.position.set(-2.55, roofY + 0.55, 0);
   roofL.rotation.z = 0.34;
+  roofL.castShadow = true;
   barn.add(roofL);
   const roofR = roofL.clone();
-  roofR.position.x = 2.6;
+  roofR.position.x = 2.55;
   roofR.rotation.z = -0.34;
   barn.add(roofR);
-  // Decorative Kenney gable ends only (kept near wall tops)
-  place("roof-gable", 0, 4.85, -7.6, 0, 1.2);
-  place("roof-gable", 0, 4.85, 7.2, Math.PI, 1.2);
-  for (let i = -2; i <= 2; i++) {
-    place("planks", i * 1.6, 3.55, -7.5, 0, 1.1);
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.25, D + 0.9), wood);
+  ridge.position.set(0, roofY + 1.15, 0);
+  barn.add(ridge);
+
+  // Gable fills (close the peak ends — grounded to walls)
+  for (const z of [-D / 2, D / 2]) {
+    const gable = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 1.6, 0.28), siding);
+    gable.position.set(0, H + 0.7, z);
+    barn.add(gable);
   }
 
-  if (!used) {
-    const siding = mat(0xc87858, { map: cloneTex(Textures.wood, 6, 5), rough: 0.7 });
-    const back = new THREE.Mesh(new THREE.BoxGeometry(11, 5.5, 0.35), siding);
-    back.position.set(0, 2.75, -8);
-    barn.add(back);
-    for (const x of [-5.5, 5.5]) {
-      const w = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 16), siding);
-      w.position.set(x, 2.75, 0);
-      barn.add(w);
+  // South posts + lintel (open aisle face)
+  for (const x of [-W / 2 + 0.25, W / 2 - 0.25]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.35, H, 0.35), wood);
+    post.position.set(x, H / 2, D / 2);
+    barn.add(post);
+  }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(W, 0.35, 0.4), wood);
+  lintel.position.set(0, H - 0.1, D / 2);
+  barn.add(lintel);
+
+  // Stall aisle — 4 partitions with rails, bedding, troughs
+  for (let i = 0; i < 4; i++) {
+    const z = -5.5 + i * 3.2;
+    const part = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.4, 0.14), wood);
+    part.position.set(-2.8, 0.75, z);
+    barn.add(part);
+    for (let b = 0; b < 4; b++) {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.0, 8), wood);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.set(-0.9, 0.45 + b * 0.22, z);
+      barn.add(rail);
     }
-  }
-
-  for (let i = 0; i < 5; i++) {
-    const z = i * 2.5 - 5.0;
-    place("stall", -3.0, 0, z, Math.PI / 2, 0.85);
-    place("stall-bench", -3.5, 0, z + 0.45, 0, 0.9);
-    for (let f = 0; f < 40; f++) {
-      const flake = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.4), straw);
-      flake.rotation.x = -Math.PI / 2 + (f % 5) * 0.1;
-      flake.position.set(-4.2 + (f % 6) * 0.3, 0.16 + (f % 5) * 0.04, z - 0.7 + Math.floor(f / 6) * 0.3);
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 2.4), mat(0xc4a060, { rough: 0.95 }));
+    bed.position.set(-3.0, 0.16, z + 1.1);
+    barn.add(bed);
+    for (let f = 0; f < 28; f++) {
+      const flake = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.35), straw);
+      flake.rotation.x = -Math.PI / 2 + (f % 5) * 0.08;
+      flake.position.set(-4.2 + (f % 6) * 0.28, 0.2 + (f % 4) * 0.03, z + 0.5 + Math.floor(f / 6) * 0.28);
       barn.add(flake);
     }
-    const hay = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), straw);
-    hay.scale.set(1.3, 0.7, 1.1);
-    hay.position.set(-4.15, 0.38, z - 0.35);
-    barn.add(hay);
+    const trough = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.35, 0.5), wood);
+    trough.position.set(-3.8, 0.3, z + 1.8);
+    barn.add(trough);
   }
 
-  const god = new THREE.SpotLight(0xffe0a8, 50, 18, 0.5, 0.55, 1.2);
-  god.position.set(0, 5.2, -6.5);
+  // Warm lights
+  const god = new THREE.SpotLight(0xffe0a8, 55, 20, 0.5, 0.55, 1.2);
+  god.position.set(0, H - 0.4, -D / 2 + 1.5);
   god.target.position.set(0, 0.4, 2);
   barn.add(god);
   barn.add(god.target);
-  for (const z of [-4.5, 0, 4.5]) {
-    const bulb = new THREE.PointLight(0xffd9a0, 16, 12, 2);
-    bulb.position.set(0, 4.0, z);
+  for (const z of [-4, 0, 4]) {
+    const bulb = new THREE.PointLight(0xffd9a0, 18, 12, 2);
+    bulb.position.set(0, H - 0.8, z);
     barn.add(bulb);
   }
+
   barn.position.set(-10, 0, -6);
   scene.add(barn);
+  return barn;
 }
 
 const horseRoot = new THREE.Group();
 scene.add(horseRoot);
 
 async function boot() {
-  await buildBarnFromKit();
+  buildCoherentBarn();
+
   const [morgan, rider, clump, tree, cloud] = await Promise.all([
     loadModel("morgan"),
     loadModel("rider"),
@@ -319,45 +326,114 @@ async function boot() {
     loadModel("cloud_puff"),
   ]);
   matteCoat(morgan);
+
+  // Ground horse feet
+  {
+    const b = new THREE.Box3().setFromObject(morgan);
+    morgan.position.y -= b.min.y;
+  }
   horseRoot.add(morgan);
 
-  const seat = morgan.getObjectByName("seatAnchor") ?? morgan.getObjectByName("seat");
-  // Parent to horse; KayKit origin = feet → place feet on seatAnchor
-  morgan.updateMatrixWorld(true);
-  // Hide adventurer weapons — ranch kid, not dungeon raid
-  rider.traverse((o) => {
-    const n = (o.name || "").toLowerCase();
-    if (/(weapon|bow|cross|sword|axe|shield|quiver|arrow)/.test(n)) o.visible = false;
-  });
-  morgan.add(rider);
-  if (seat) {
-    rider.position.set(seat.position.x, seat.position.y, seat.position.z);
-  } else {
-    rider.position.set(-0.04, 1.07, 0.02);
+  // Procedural seated ranch rider — origin at pelvis, legs astride (boxes; no CapsuleGeometry)
+  function buildSeatedRanchRider(): THREE.Group {
+    const g = new THREE.Group();
+    g.name = "seatedRider";
+    const skin = mat(0xd4a574, { rough: 0.65 });
+    const shirt = mat(0x3d5c4a, { rough: 0.7 });
+    const pants = mat(0x4a3424, { rough: 0.75 });
+    const boot = mat(0x2a1a12, { rough: 0.8 });
+    const hair = mat(0x3a2418, { rough: 0.85 });
+    const hips = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.2), pants);
+    g.add(hips);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.32, 0.14), shirt);
+    torso.position.set(0, 0.2, 0);
+    g.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), skin);
+    head.position.set(0, 0.42, 0.02);
+    g.add(head);
+    const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), hair);
+    hairM.scale.set(1.05, 0.65, 1.1);
+    hairM.position.set(0, 0.48, -0.01);
+    g.add(hairM);
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.28), shirt);
+      arm.position.set(side * 0.14, 0.22, 0.12);
+      arm.rotation.x = -0.9;
+      g.add(arm);
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), skin);
+      hand.position.set(side * 0.14, 0.1, 0.24);
+      g.add(hand);
+    }
+    // Thighs astride horse barrel (±Z), then shins down
+    for (const side of [-1, 1]) {
+      const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.28), pants);
+      thigh.position.set(0.02, -0.04, side * 0.2);
+      thigh.rotation.x = side * 0.15;
+      g.add(thigh);
+      const shin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.08), pants);
+      shin.position.set(0.04, -0.22, side * 0.3);
+      g.add(shin);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.08), boot);
+      foot.position.set(0.08, -0.36, side * 0.3);
+      g.add(foot);
+    }
+    return g;
   }
+  // Prefer procedural seated figure for coherent mount proofs (hide KayKit float risk)
+  rider.visible = false;
+  const seated = buildSeatedRanchRider();
 
-  // ~6–8× denser meadow clumps + grass atlas carpet
+  // Seat from horse mesh bounds (Realtime mesh origin ≠ visual withers)
+  const hbAlone = new THREE.Box3().setFromObject(morgan);
+  const horseSize = new THREE.Vector3();
+  hbAlone.getSize(horseSize);
+  const horseCenter = new THREE.Vector3();
+  hbAlone.getCenter(horseCenter);
+  // Back ≈ geometric center Y + small lift (bbox center already mid-barrel; 68% overshoots into air)
+  const backY = horseCenter.y + horseSize.y * 0.08;
+  const seatLocal = new THREE.Vector3(horseCenter.x - horseSize.x * 0.03, backY, horseCenter.z);
+
+  // Visible saddle pad so contact reads clearly
+  const saddle = new THREE.Mesh(
+    new THREE.BoxGeometry(0.5, 0.08, 0.4),
+    mat(0x5a3820, { rough: 0.8 }),
+  );
+  saddle.position.copy(seatLocal);
+  morgan.add(saddle);
+
+  morgan.add(seated);
+  seated.position.copy(seatLocal);
+  seated.position.y += 0.05;
+  seated.rotation.set(0.05, 0, 0);
+  seated.scale.setScalar(1.25);
+  console.log(
+    "[mount] " +
+      JSON.stringify({
+        seat: seatLocal.toArray().map((n) => +n.toFixed(3)),
+        backY: +backY.toFixed(3),
+        horseCenter: horseCenter.toArray().map((n) => +n.toFixed(3)),
+        horseSize: horseSize.toArray().map((n) => +n.toFixed(3)),
+        seated: true,
+      }),
+  );
+
+  // Dense meadow
   const atlas = await new THREE.TextureLoader().loadAsync("/models/grass_blade_atlas.png");
   atlas.colorSpace = THREE.SRGBColorSpace;
   const bladeMat = new THREE.MeshStandardMaterial({
-    map: atlas,
-    transparent: true,
-    alphaTest: 0.2,
-    side: THREE.DoubleSide,
-    roughness: 0.9,
-    depthWrite: false,
+    map: atlas, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, roughness: 0.9, depthWrite: false,
   });
   const rnd = seedRng(99);
-  const CLUMPS = 1400;
-  for (let i = 0; i < CLUMPS; i++) {
+  const outdoor = new THREE.Group();
+  outdoor.name = "outdoorFoliage";
+  scene.add(outdoor);
+  for (let i = 0; i < 1400; i++) {
     const c = clump.clone(true);
-    const near = rnd() < 0.7;
-    const ext = near ? 11 : 30;
+    const ext = rnd() < 0.7 ? 11 : 30;
     c.position.set((rnd() - 0.5) * ext * 2, 0, (rnd() - 0.5) * ext * 2 + 1);
-    const s = 0.55 + rnd() * 0.75;
-    c.scale.setScalar(s);
+    c.scale.setScalar(0.55 + rnd() * 0.75);
     c.rotation.y = rnd() * Math.PI * 2;
-    scene.add(c);
+    outdoor.add(c);
   }
   const BLADE_N = 48000;
   const bladeGeo = new THREE.PlaneGeometry(0.32, 0.42);
@@ -384,19 +460,18 @@ async function boot() {
     [-14, 10, 1.3], [16, 8, 1.4], [-12, -11, 1.2], [18, -9, 1.45], [12, 14, 1.15], [-18, 2, 1.25],
   ] as [number, number, number][]) {
     const t = tree.clone(true);
-    t.position.set(x, 0, z);
+    t.position.set(x, 1.2 * s, z);
     t.scale.setScalar(s);
-    // Simple bark trunk under Quaternius canopy
     const trunk = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12 * s, 0.16 * s, 1.5 * s, 8),
       mat(0x5a3a22, { rough: 0.92 }),
     );
     trunk.position.set(x, 0.75 * s, z);
-    scene.add(trunk);
-    scene.add(t);
+    outdoor.add(trunk);
+    outdoor.add(t);
   }
 
-  // Separated multi-lobe cloud volumes
+  // Soft multi-lobe clouds (no debug bars / floating text)
   const cloudRig = new THREE.Group();
   scene.add(cloudRig);
   for (const [x, y, z, s] of [
@@ -414,10 +489,9 @@ async function boot() {
         sm.transparent = true;
         sm.opacity = 0.78;
         sm.depthWrite = false;
-        sm.toneMapped = false;
+        sm.color = new THREE.Color(0xf2f5f8);
         sm.emissive = new THREE.Color(0xeef2f6);
         sm.emissiveIntensity = 0.18;
-        sm.color = new THREE.Color(0xf2f5f8);
       }
     });
     cloudRig.add(p);
@@ -425,25 +499,30 @@ async function boot() {
 
   function placeCam() {
     if (view === "barn") {
-      horseRoot.position.set(-11.2, 0, 2.0);
-      horseRoot.rotation.y = Math.PI * 0.15;
-      cam.position.set(-8.0, 2.4, 7.5);
-      cam.lookAt(-11.0, 1.35, 1.2);
-      cam.fov = 44;
-      scene.fog = new THREE.Fog(0x6a5440, 7, 22);
+      // Horse + rider centered in stall aisle — coherent barn interior
+      horseRoot.position.set(-10.0, 0, -5.5);
+      horseRoot.rotation.y = Math.PI * 0.5;
+      cam.position.set(-6.2, 1.55, -5.0);
+      cam.lookAt(-10.5, 1.15, -5.5);
+      cam.fov = 46;
+      scene.fog = new THREE.Fog(0x6a5440, 10, 24);
+      scene.background = new THREE.Color(0x4a3828);
       cloudRig.visible = false;
+      blades.visible = false;
+      outdoor.visible = false;
     } else if (view === "ride") {
-      horseRoot.position.set(0.4, 0, 2.2);
-      horseRoot.rotation.y = 0.55;
-      cam.position.set(2.8, 1.7, 4.2);
-      cam.lookAt(0.3, 1.35, 2.0);
+      horseRoot.position.set(1.0, 0, 3.5);
+      horseRoot.rotation.y = 0.35;
+      cam.position.set(3.8, 1.4, 5.8);
+      cam.lookAt(0.8, 1.05, 3.3);
       cam.fov = 36;
       cloudRig.visible = true;
     } else {
-      horseRoot.position.set(0.4, 0, 1.5);
-      horseRoot.rotation.y = 0.45;
-      cam.position.set(3.2, 1.55, 4.0);
-      cam.lookAt(0.2, 1.25, 1.3);
+      // Pasture: mounted ride hero shot (clear of barn wall)
+      horseRoot.position.set(3.0, 0, 5.0);
+      horseRoot.rotation.y = 0.6;
+      cam.position.set(5.8, 1.35, 7.2);
+      cam.lookAt(2.8, 1.05, 4.8);
       cam.fov = 40;
       cloudRig.visible = true;
     }

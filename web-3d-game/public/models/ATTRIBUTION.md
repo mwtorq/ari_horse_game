@@ -1,58 +1,50 @@
-# 3D Model Attribution (v7)
+# 3D Model Attribution (v8)
 
-All hero and environment meshes below are **CC0 / public domain** (or equivalent dedication) and clearly redistributable for a commercial kids horse game. Sources were downloaded for this bundle; credit is optional under CC0 but recorded here for provenance.
+All hero and environment meshes below are **CC0 / public domain** (or equivalent) and clearly redistributable.
 
-## Horse — `morgan.glb`
+## Horse — `morgan.glb` (v8)
 
 | Field | Value |
 | --- | --- |
-| Asset | Horse from **Farm Animals Pack** |
-| Author | **Quaternius** |
-| License | [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Source URL | https://opengameart.org/content/lowpoly-animated-farm-animal-pack |
-| Pack download | https://opengameart.org/sites/default/files/Farm%20Animals%20by%20%40Quaternius.zip |
-| Author site | https://quaternius.com / https://www.patreon.com/quaternius |
-| Notes | Retargeted (scale/orientation), ranch-neutral bay tint, `seatAnchor` added for rider parenting. |
+| Asset | Horse from **Realtime Rancher's 3D Model Pack** |
+| Author | OpenGameArt contributor (LD pack) |
+| License | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Source URL | https://opengameart.org/content/realtime-ranchers-3d-model-pack |
+| Notes | Higher-detail textured horse vs Quaternius low-poly interim. Retargeted to ~2.1m length, +X forward, matte coat. `seatAnchor` via withers fallback in `Horse3DNode`. |
 
-## Rider — `rider.glb`
+## Rider — `rider.glb` (v8)
 
 | Field | Value |
 | --- | --- |
 | Asset | **Rogue** from KayKit Character Pack — Adventurers |
-| Author | **Kay Lousberg / KayKit** |
-| License | CC0 1.0 (KayKit Game Assets) |
+| Author | Kay Lousberg / KayKit |
+| License | CC0 1.0 |
 | Source URL | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventurers |
-| Notes | Single connected / skinned character mesh (not detached limb capsules). Materials re-tinted to ranch neutrals (no pink/Barbie). Scaled to seat on `seatAnchor`. |
+| Notes | Weapons/cape removed; seated bone pose stored in GLB. **Runtime proofs / iOS currently prefer a procedural seated ranch figure** (pelvis-at-origin, legs astride) because KayKit skinning often reads as bind-pose/unmounted in WebGL/SceneKit. GLB retained for a future baked-seat import. |
 
 ## Meadow / trees — `meadow_clump.glb`, `tree.glb`
 
 | Field | Value |
 | --- | --- |
 | Asset | Grass + Tree from **Nature pack vol.3** |
-| Author | **Quaternius** |
-| License | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Author | Quaternius |
+| License | CC0 1.0 |
 | Source URL | https://opengameart.org/content/lowpoly-nature-pack |
-| Pack download | https://opengameart.org/sites/default/files/Nature%20pack%20vol.3.zip |
 
-## Barn kit — `barn_kit/*.glb`
+## Barn kit — `barn_kit/*.glb` (optional detail)
 
 | Field | Value |
 | --- | --- |
-| Asset | Wood walls, planks, stall, roof, fence from **Fantasy Town Kit 2.0** |
-| Author | **Kenney** (www.kenney.nl) |
-| License | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Asset | Fantasy Town Kit 2.0 wood pieces |
+| Author | Kenney |
+| License | CC0 1.0 |
 | Source URL | https://opengameart.org/content/fantasy-town-kit |
-| Pack download | https://opengameart.org/sites/default/files/kenney_fantasy-town-kit_2.0.zip |
-| Notes | Authored wood-plank / stall modular pieces — not a single flat wall. |
+| Notes | v8 barn shell is coherently assembled (walls meet pitched roof). Kit pieces used for grounded stall props when available — not as floating wedges. |
 
-## Clouds — `cloud_puff.glb`
+## Clouds / grass atlas
 
-Soft multi-lobe volume authored for this project (procedural, no third-party mesh). Matte translucent lobes; not a single white smear slab.
+Project-authored soft multi-lobe cloud volume + soft alpha grass atlas.
 
-## Grass atlas — `grass_blade_atlas.png`
+## Fallback
 
-Project-authored soft alpha blade atlas used with dense instancing on top of Quaternius clumps.
-
-## Fallback generator
-
-`scripts/bake-ios-models.mjs` remains available as a **fallback** loft/bake generator only. **v7 primary art is this CC0 import path** (`scripts/import-cc0-models.mjs`). Do not ship capsule/loft prototypes as the hero horse or rider.
+`scripts/bake-ios-models.mjs` remains **fallback only**. Primary art: CC0 import (`scripts/import-cc0-models.mjs` / `prepare-v8-models.mjs`).
