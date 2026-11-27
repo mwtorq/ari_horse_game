@@ -2,11 +2,12 @@
  * Sign in with Apple identity-token verification.
  *
  * When `APPLE_CLIENT_ID` is set: verify JWT against Apple JWKS (iss, aud, exp, sub).
- * When unset + `ALLOW_DEV_AUTH=1`: accept opaque stub tokens (local only).
+ * When unset + local `ALLOW_DEV_AUTH=1` (never in NODE_ENV=production): accept opaque stub tokens.
  * Otherwise: reject.
  */
 
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { isDevAuthEnabled } from "./devAuth.ts";
 
 const APPLE_ISSUER = "https://appleid.apple.com";
 const APPLE_JWKS = createRemoteJWKSet(new URL("https://appleid.apple.com/auth/keys"));
@@ -52,11 +53,19 @@ export async function verifyAppleIdentityToken(
     }
   }
 
-  if (process.env.ALLOW_DEV_AUTH?.trim() === "1") {
+  if (isDevAuthEnabled()) {
     // Deterministic stub sub for local tests — not cryptographically verified.
+    // Optional: `dev-apple-email:user@example.com` to exercise email-link paths.
     const { createHash } = await import("node:crypto");
     const sub = `apple_stub:${createHash("sha256").update(token).digest("hex").slice(0, 32)}`;
-    return { ok: true, identity: { sub, mode: "dev_stub" } };
+    let email: string | undefined;
+    let emailVerified: boolean | undefined;
+    const prefix = "dev-apple-email:";
+    if (token.startsWith(prefix)) {
+      email = token.slice(prefix.length).trim().toLowerCase() || undefined;
+      emailVerified = true;
+    }
+    return { ok: true, identity: { sub, email, emailVerified, mode: "dev_stub" } };
   }
 
   return { ok: false, error: "apple_not_configured" };

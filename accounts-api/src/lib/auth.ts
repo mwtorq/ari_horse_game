@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypt
 import { sql } from "./db.ts";
 import { seal, open } from "./cryptoBox.ts";
 import { verifyAppleIdentityToken } from "./apple.ts";
+import { isDevAuthEnabled } from "./devAuth.ts";
 import { normalizeEmail, sendPasswordResetEmail, sendVerifyEmail } from "./mail.ts";
 import { hashPassword, validatePasswordPolicy, verifyPassword } from "./password.ts";
 import { isRateLimited, recordAttempt } from "./rateLimit.ts";
@@ -12,6 +13,7 @@ const VERIFY_HOURS = 24;
 const MFA_PENDING_MINUTES = 10;
 const MFA_ENROLL_MINUTES = 10;
 const RECOVERY_COUNT = 8;
+const RECOVERY_BYTES = 16;
 const LOGIN_WINDOW_SEC = 15 * 60;
 const LOGIN_MAX = 10;
 const MFA_WINDOW_SEC = 15 * 60;
@@ -135,14 +137,12 @@ async function issueEmailVerification(
   return { token, mail };
 }
 
-function verificationPayload(mail: Awaited<ReturnType<typeof sendVerifyEmail>>, token: string) {
-  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
-  return {
-    mode: mail.mode,
-    delivered: mail.delivered,
-    ...(mail.error ? { error: mail.error } : {}),
-    ...(allowDev && mail.mode === "dev" ? { dev_verify_token: token } : {}),
-  };
+/** Public-safe verification ack — same shape whether mail was sent or not. */
+function verificationAck(mail: Awaited<ReturnType<typeof sendVerifyEmail>>, token: string) {
+  if (isDevAuthEnabled() && mail.mode === "dev") {
+    return { delivered: true, dev_verify_token: token };
+  }
+  return { delivered: true };
 }
 
 export async function registerAccount(body: {
@@ -155,8 +155,30 @@ export async function registerAccount(body: {
   const policy = validatePasswordPolicy(body.password ?? "");
   if (policy) return json({ error: policy }, 400);
 
-  const existing = await sql<{ id: string }>(`select id from accounts where email = $1`, [email]);
-  if (existing[0]) return json({ error: "email_taken" }, 409);
+  const existing = await sql<{ id: string; email_verified_at: string | null }>(
+    `select id, email_verified_at from accounts where email = $1`,
+    [email],
+  );
+
+  // Anti-enumeration: never return email_taken; same 201 shape for new and existing.
+  if (existing[0]) {
+    if (!existing[0].email_verified_at) {
+      const { token, mail } = await issueEmailVerification(existing[0].id, email);
+      if (isDevAuthEnabled()) {
+        return json(
+          {
+            ok: true,
+            account_id: existing[0].id,
+            email,
+            email_verified: false,
+            verification: verificationAck(mail, token),
+          },
+          201,
+        );
+      }
+    }
+    return json({ ok: true, email, email_verified: !!existing[0].email_verified_at, verification: { delivered: true } }, 201);
+  }
 
   const id = randomUUID();
   const password_hash = await hashPassword(body.password!);
@@ -167,15 +189,19 @@ export async function registerAccount(body: {
     [id, email, password_hash, display],
   );
   const { token, mail } = await issueEmailVerification(id, email);
-  return json(
-    {
-      account_id: id,
-      email,
-      email_verified: false,
-      verification: verificationPayload(mail, token),
-    },
-    201,
-  );
+  if (isDevAuthEnabled()) {
+    return json(
+      {
+        ok: true,
+        account_id: id,
+        email,
+        email_verified: false,
+        verification: verificationAck(mail, token),
+      },
+      201,
+    );
+  }
+  return json({ ok: true, email, email_verified: false, verification: { delivered: true } }, 201);
 }
 
 export async function verifyEmail(tokenRaw: string): Promise<Response> {
@@ -205,12 +231,12 @@ export async function resendVerification(emailRaw: string): Promise<Response> {
 
   const rows = await sql<Account>(`select ${ACCOUNT_COLS} from accounts where email = $1`, [email]);
   const account = rows[0];
-  // Avoid account enumeration: always 200-shaped when not rate-limited.
+  // Anti-enumeration: identical ack whether account exists / needs mail or not.
   if (!account || account.email_verified_at) {
-    return json({ ok: true, verification: { mode: "noop", delivered: false } });
+    return json({ ok: true, verification: { delivered: true } });
   }
   const { token, mail } = await issueEmailVerification(account.id, email);
-  return json({ ok: true, verification: verificationPayload(mail, token) });
+  return json({ ok: true, verification: verificationAck(mail, token) });
 }
 
 async function createMfaPending(accountId: string): Promise<string> {
@@ -261,9 +287,17 @@ async function acceptRecoveryCode(accountId: string, code: string): Promise<bool
     `select id, code_hash from mfa_recovery_codes where account_id = $1 and used_at is null`,
     [accountId],
   );
-  const candidate = hashToken(code.toUpperCase());
+  const normalized = code.trim();
   for (const row of codes) {
-    if (hashesEqual(candidate, row.code_hash)) {
+    // scrypt-hashed codes (current); legacy sha256 hex hashes still accepted once.
+    let ok = false;
+    if (row.code_hash.startsWith("scrypt$")) {
+      ok = await verifyPassword(normalized, row.code_hash);
+    } else {
+      const candidate = hashToken(normalized.toUpperCase());
+      ok = hashesEqual(candidate, row.code_hash);
+    }
+    if (ok) {
       await sql(`update mfa_recovery_codes set used_at = now() where id = $1`, [row.id]);
       return true;
     }
@@ -344,12 +378,24 @@ export async function setupMfa(account: Account, body: { password?: string } = {
   });
 }
 
+/** ~128-bit codes; store with scrypt (same as passwords). */
 function generateRecoveryCodes(): string[] {
   const codes: string[] = [];
   for (let i = 0; i < RECOVERY_COUNT; i++) {
-    codes.push(randomBytes(5).toString("hex").toUpperCase());
+    codes.push(randomBytes(RECOVERY_BYTES).toString("base64url"));
   }
   return codes;
+}
+
+async function storeRecoveryCodes(accountId: string, codes: string[]): Promise<void> {
+  await sql(`delete from mfa_recovery_codes where account_id = $1`, [accountId]);
+  for (const c of codes) {
+    await sql(`insert into mfa_recovery_codes (id, account_id, code_hash) values ($1, $2, $3)`, [
+      randomUUID(),
+      accountId,
+      await hashPassword(c),
+    ]);
+  }
 }
 
 export async function enableMfa(
@@ -384,14 +430,7 @@ export async function enableMfa(
   }
 
   const recovery = generateRecoveryCodes();
-  await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
-  for (const c of recovery) {
-    await sql(`insert into mfa_recovery_codes (id, account_id, code_hash) values ($1, $2, $3)`, [
-      randomUUID(),
-      fresh.id,
-      hashToken(c),
-    ]);
-  }
+  await storeRecoveryCodes(fresh.id, recovery);
   await sql(
     `update accounts set mfa_enabled = true, mfa_secret_enc = $1,
        mfa_pending_secret_enc = null, mfa_pending_expires_at = null where id = $2`,
@@ -455,14 +494,7 @@ export async function regenerateRecoveryCodes(
     return json({ error: "invalid_mfa_code" }, 401);
   }
   const recovery = generateRecoveryCodes();
-  await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
-  for (const c of recovery) {
-    await sql(`insert into mfa_recovery_codes (id, account_id, code_hash) values ($1, $2, $3)`, [
-      randomUUID(),
-      fresh.id,
-      hashToken(c),
-    ]);
-  }
+  await storeRecoveryCodes(fresh.id, recovery);
   return json({
     recovery_codes: recovery,
     note: "Previous recovery codes are invalid. Store these offline; shown once.",
@@ -534,7 +566,7 @@ export async function revokeOtherSessions(account: Account, currentBearer: strin
   return json({ ok: true, revoked: rows.length });
 }
 
-/** Request password reset — always 200-shaped to avoid email enumeration. */
+/** Request password reset — identical 200 shape to avoid email enumeration. */
 export async function requestPasswordReset(emailRaw: string): Promise<Response> {
   const email = normalizeEmail(emailRaw);
   if (!email) return json({ error: "invalid_email" }, 400);
@@ -545,27 +577,20 @@ export async function requestPasswordReset(emailRaw: string): Promise<Response> 
 
   const rows = await sql<Account>(`select ${ACCOUNT_COLS} from accounts where email = $1`, [email]);
   const account = rows[0];
-  if (!account?.password_hash || !account.email_verified_at) {
-    return json({ ok: true, reset: { mode: "noop", delivered: false } });
+  let reset: { delivered: true; dev_reset_token?: string } = { delivered: true };
+  if (account?.password_hash && account.email_verified_at) {
+    const token = newToken();
+    const expires = new Date(Date.now() + RESET_HOURS * 3600_000);
+    await sql(
+      `insert into password_resets (id, account_id, token_hash, expires_at) values ($1, $2, $3, $4)`,
+      [randomUUID(), account.id, hashToken(token), expires.toISOString()],
+    );
+    const mail = await sendPasswordResetEmail({ to: email, token });
+    if (isDevAuthEnabled() && mail.mode === "dev") {
+      reset = { delivered: true, dev_reset_token: token };
+    }
   }
-
-  const token = newToken();
-  const expires = new Date(Date.now() + RESET_HOURS * 3600_000);
-  await sql(
-    `insert into password_resets (id, account_id, token_hash, expires_at) values ($1, $2, $3, $4)`,
-    [randomUUID(), account.id, hashToken(token), expires.toISOString()],
-  );
-  const mail = await sendPasswordResetEmail({ to: email, token });
-  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
-  return json({
-    ok: true,
-    reset: {
-      mode: mail.mode,
-      delivered: mail.delivered,
-      ...(mail.error ? { error: mail.error } : {}),
-      ...(allowDev && mail.mode === "dev" ? { dev_reset_token: token } : {}),
-    },
-  });
+  return json({ ok: true, reset });
 }
 
 export async function confirmPasswordReset(body: {
@@ -595,9 +620,9 @@ export async function confirmPasswordReset(body: {
   return json({ ok: true });
 }
 
-/** Dev/scaffold: create or reuse an account by stable device label. */
+/** Local-only: create or reuse an account by stable device label. Disabled in production. */
 export async function issueDevSession(deviceLabel: string, displayName = ""): Promise<Response> {
-  if (process.env.ALLOW_DEV_AUTH?.trim() !== "1") return json({ error: "dev_auth_disabled" }, 403);
+  if (!isDevAuthEnabled()) return json({ error: "dev_auth_disabled" }, 403);
   const label = deviceLabel.trim().slice(0, 128) || "anonymous";
   const cursorSub = `dev:${label}`;
   let rows = await sql<{ id: string }>(`select id from accounts where cursor_sub = $1`, [cursorSub]);
@@ -614,7 +639,10 @@ export async function issueDevSession(deviceLabel: string, displayName = ""): Pr
   return json({ account_id: id, ...session });
 }
 
-/** Sign in with Apple — JWKS verify when APPLE_CLIENT_ID set; else ALLOW_DEV_AUTH stub. */
+/**
+ * Sign in with Apple — JWKS when APPLE_CLIENT_ID set; local stub only via isDevAuthEnabled().
+ * Never links Apple onto an unverified password account (blocks pre-registration takeover).
+ */
 export async function issueAppleSession(identityToken: string, displayName = ""): Promise<Response> {
   const verified = await verifyAppleIdentityToken(identityToken);
   if (!verified.ok) return json({ error: verified.error }, verified.error === "apple_not_configured" ? 503 : 401);
@@ -622,36 +650,38 @@ export async function issueAppleSession(identityToken: string, displayName = "")
   const appleSub = verified.identity.sub;
   let rows = await sql<{ id: string }>(`select id from accounts where apple_sub = $1`, [appleSub]);
   let id = rows[0]?.id;
+  let claimEmail: string | null =
+    verified.identity.email && verified.identity.emailVerified !== false
+      ? normalizeEmail(verified.identity.email)
+      : null;
 
-  // Link by verified email if this Apple identity is new but email already registered.
-  if (!id && verified.identity.email && verified.identity.emailVerified !== false) {
-    const email = normalizeEmail(verified.identity.email);
-    if (email) {
-      const byEmail = await sql<{ id: string; apple_sub: string | null }>(
-        `select id, apple_sub from accounts where email = $1`,
-        [email],
-      );
-      if (byEmail[0] && !byEmail[0].apple_sub) {
-        await sql(`update accounts set apple_sub = $1, email_verified_at = coalesce(email_verified_at, now()) where id = $2`, [
-          appleSub,
-          byEmail[0].id,
-        ]);
-        id = byEmail[0].id;
-      } else if (byEmail[0]?.apple_sub && byEmail[0].apple_sub !== appleSub) {
-        return json({ error: "email_linked_other_apple" }, 409);
-      } else if (byEmail[0]) {
-        id = byEmail[0].id;
-      }
+  // Link only when the existing email account already proved ownership (verified).
+  if (!id && claimEmail) {
+    const byEmail = await sql<{
+      id: string;
+      apple_sub: string | null;
+      email_verified_at: string | null;
+    }>(`select id, apple_sub, email_verified_at from accounts where email = $1`, [claimEmail]);
+    if (byEmail[0]?.apple_sub && byEmail[0].apple_sub !== appleSub) {
+      return json({ error: "email_linked_other_apple" }, 409);
+    }
+    if (byEmail[0] && !byEmail[0].apple_sub && byEmail[0].email_verified_at) {
+      await sql(`update accounts set apple_sub = $1 where id = $2`, [appleSub, byEmail[0].id]);
+      id = byEmail[0].id;
+    } else if (byEmail[0] && byEmail[0].apple_sub === appleSub) {
+      id = byEmail[0].id;
+    } else if (byEmail[0] && !byEmail[0].email_verified_at) {
+      // Unverified pre-registration must not receive Apple — create Apple account without that email.
+      claimEmail = null;
     }
   }
 
   if (!id) {
     id = randomUUID();
-    const email = verified.identity.email ? normalizeEmail(verified.identity.email) : null;
     await sql(
       `insert into accounts (id, apple_sub, email, display_name, email_verified_at)
        values ($1, $2, $3, $4, now())`,
-      [id, appleSub, email, displayName.slice(0, 80)],
+      [id, appleSub, claimEmail, displayName.slice(0, 80)],
     );
   }
 

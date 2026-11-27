@@ -1,5 +1,10 @@
 import { sql } from "./db.ts";
 import type { Account } from "./auth.ts";
+import { isRateLimited, recordAttempt } from "./rateLimit.ts";
+
+export const MAX_PROFILES_PER_ACCOUNT = 8;
+const CREATE_WINDOW_SEC = 15 * 60;
+const CREATE_MAX = 10;
 
 export type ProfileMetaRow = {
   id: string;
@@ -30,10 +35,29 @@ export async function listProfiles(accountId: string): Promise<ProfileMetaRow[]>
   );
 }
 
+export type CreateProfileResult =
+  | { ok: true; bundle: ProfileBundle }
+  | { ok: false; error: "profile_limit" | "rate_limited" | "profile_create_failed"; status: number };
+
 export async function createProfile(
   account: Account,
   meta: Partial<Pick<ProfileMetaRow, "name" | "horse_name" | "farm_name">>,
-): Promise<ProfileBundle> {
+): Promise<CreateProfileResult> {
+  if (await isRateLimited("profile_create", account.id, CREATE_WINDOW_SEC, CREATE_MAX)) {
+    return { ok: false, error: "rate_limited", status: 429 };
+  }
+
+  const countRows = await sql<{ n: string }>(
+    `select count(*)::text as n from profiles where account_id = $1`,
+    [account.id],
+  );
+  const count = Number(countRows[0]?.n ?? 0);
+  if (count >= MAX_PROFILES_PER_ACCOUNT) {
+    return { ok: false, error: "profile_limit", status: 403 };
+  }
+
+  await recordAttempt("profile_create", account.id, true);
+
   const id = newProfileId();
   const name = (meta.name ?? "").slice(0, 64);
   const horse = (meta.horse_name ?? "").slice(0, 64);
@@ -48,8 +72,8 @@ export async function createProfile(
     JSON.stringify({ v: 4, profileId: id }),
   ]);
   const bundle = await getProfile(account.id, id);
-  if (!bundle) throw new Error("profile_create_failed");
-  return bundle;
+  if (!bundle) return { ok: false, error: "profile_create_failed", status: 500 };
+  return { ok: true, bundle };
 }
 
 export async function getProfile(accountId: string, profileId: string): Promise<ProfileBundle | null> {

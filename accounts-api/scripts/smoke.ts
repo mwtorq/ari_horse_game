@@ -72,10 +72,15 @@ const stubMail = await sendVerifyEmail({ to: email, token: "smoke-token-not-sent
 assert(stubMail.mode === "dev" || stubMail.mode === "stub" || stubMail.mode === "smtp", "mail mode");
 
 const reg = await read(await registerAccount({ email, password, display_name: "Smoke Rider" }));
-const ver = reg.verification as { mode?: string; delivered?: boolean; dev_verify_token?: string };
-assert(ver?.mode === "dev", "dev mail mode");
-assert(ver.dev_verify_token, "dev_verify_token required (ALLOW_DEV_AUTH=1)");
+const ver = reg.verification as { delivered?: boolean; dev_verify_token?: string };
+assert(ver?.delivered === true, "verification ack");
+assert(ver.dev_verify_token, "dev_verify_token required (ALLOW_DEV_AUTH=1, non-production)");
 await read(await verifyEmail(ver.dev_verify_token));
+
+// Re-register same email must not leak email_taken
+const reReg = await read(await registerAccount({ email, password, display_name: "Dup" }));
+assert(reReg.ok === true, "re-register anti-enum");
+assert(reReg.email_verified === true || reReg.email_verified === false, "re-register shape");
 
 const login1 = await read(await loginWithPassword({ email, password }));
 assert(typeof login1.token === "string", "session token");
@@ -154,7 +159,9 @@ assert(!recovery2.includes(recovery[0]!), "old recovery code replaced");
 // Disable requires password + code
 await expectStatus(await disableMfa(authed, { password: "nope-nope-no", code: totpNow(secret) }), 401, "disable bad pw");
 
-const created = await createProfile(authed, { name: "Ari", horse_name: "Storm", farm_name: "Emerald Pasture" });
+const createdRes = await createProfile(authed, { name: "Ari", horse_name: "Storm", farm_name: "Emerald Pasture" });
+assert(createdRes.ok, "profile create");
+const created = createdRes.bundle;
 assert(Number(created.revision) === 1, "revision 1");
 assert((await listProfiles(authed.id)).length === 1, "one profile");
 const put = await upsertProfile(authed.id, created.id, {
@@ -179,8 +186,8 @@ const fakeReq = new Request("http://local/v1/profiles", {
 assert(!((await requireAccount(fakeReq)) instanceof Response), "requireAccount ok");
 
 const forgot = await read(await requestPasswordReset(email));
-const resetInfo = forgot.reset as { mode?: string; dev_reset_token?: string };
-assert(resetInfo?.mode === "dev", "reset mail mode");
+const resetInfo = forgot.reset as { delivered?: boolean; dev_reset_token?: string };
+assert(resetInfo?.delivered === true, "reset ack");
 assert(resetInfo.dev_reset_token, "dev_reset_token");
 const newPassword = "new-correct-battery";
 await read(await confirmPasswordReset({ token: resetInfo.dev_reset_token, password: newPassword }));
@@ -191,6 +198,26 @@ assert(loginNew.mfa_required === true, "mfa still required after reset");
 const apple = await read(await issueAppleSession(`dev-apple-token-${randomBytes(8).toString("hex")}`, "Apple Rider"));
 assert(typeof apple.token === "string", "apple session");
 assert(apple.apple_mode === "dev_stub", "apple stub mode without APPLE_CLIENT_ID");
+
+// Pre-register takeover must not link Apple onto an unverified password account.
+const victimEmail = `victim_${randomBytes(3).toString("hex")}@example.com`;
+const attacker = await read(await registerAccount({ email: victimEmail, password: "attacker-password-xx" }));
+assert(attacker.email_verified === false, "attacker unverified");
+const attackerId = String(attacker.account_id);
+const appleTakeover = await read(
+  await issueAppleSession(`dev-apple-email:${victimEmail}`, "Victim Via Apple"),
+);
+assert(typeof appleTakeover.token === "string", "apple session despite pre-reg");
+assert(String(appleTakeover.account_id) !== attackerId, "apple must not attach to unverified attacker");
+const preRows = await sql<{ id: string; apple_sub: string | null }>(
+  `select id, apple_sub from accounts where email = $1`,
+  [victimEmail],
+);
+assert(preRows[0]?.id === attackerId && !preRows[0].apple_sub, "unverified email row unchanged");
+const appleAcct = await sql<{ email: string | null }>(`select email from accounts where id = $1`, [
+  String(appleTakeover.account_id),
+]);
+assert(appleAcct[0]?.email == null, "apple account omits contested unverified email");
 
 // HTTP router path (same handlers Next/Node serve)
 const { handleRequest } = await import("../src/router.ts");

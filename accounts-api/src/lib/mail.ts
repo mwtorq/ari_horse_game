@@ -123,6 +123,8 @@ async function sendViaSmtp(
       host,
       port,
       secure,
+      // Port 587: require STARTTLS so credentials are never sent in cleartext.
+      requireTLS: !secure,
       auth: { user, pass },
     });
     await transport.sendMail({ from, to, subject: body.subject, text: body.text, html: body.html });
@@ -139,7 +141,8 @@ async function deliver(
   if (smtpConfigured()) {
     return sendViaSmtp(to, body);
   }
-  if (process.env.ALLOW_DEV_AUTH?.trim() === "1") {
+  const { isDevAuthEnabled } = await import("./devAuth.ts");
+  if (isDevAuthEnabled()) {
     return { delivered: true, mode: "dev" };
   }
   return { delivered: false, mode: "stub", error: "email_provider_unset" };

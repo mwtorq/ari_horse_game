@@ -21,6 +21,7 @@ import {
   verifyEmail,
   verifyMfaLogin,
 } from "./lib/auth.ts";
+import { isDevAuthEnabled } from "./lib/devAuth.ts";
 import { smtpConfiguredHint } from "./lib/mail.ts";
 import { createProfile, deleteProfile, getProfile, listProfiles, upsertProfile } from "./lib/profiles.ts";
 
@@ -34,13 +35,13 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 function corsHeaders(req: Request): Record<string, string> {
+  // Explicit origins only — never reflect with credentials when allowlist contains "*".
   const allowed = (process.env.ACCOUNTS_CORS_ORIGINS ?? "")
     .split(",")
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter((s) => s && s !== "*");
   const origin = req.headers.get("origin") ?? "";
-  if (!origin || allowed.length === 0) return {};
-  if (!allowed.includes(origin) && !allowed.includes("*")) return {};
+  if (!origin || allowed.length === 0 || !allowed.includes(origin)) return {};
   return {
     "access-control-allow-origin": origin,
     "access-control-allow-credentials": "true",
@@ -108,7 +109,7 @@ async function route(req: Request): Promise<Response> {
       version: 1,
       smtp_configured: smtpConfiguredHint(),
       apple_configured: !!process.env.APPLE_CLIENT_ID?.trim(),
-      dev_auth: process.env.ALLOW_DEV_AUTH?.trim() === "1",
+      dev_auth: isDevAuthEnabled(),
     });
   }
   if (method === "GET" && (pathname === "/" || pathname === "/index.html")) {
@@ -247,12 +248,13 @@ async function route(req: Request): Promise<Response> {
     const account = await requireAccount(req);
     if (account instanceof Response) return account;
     const body = await readJson(req);
-    const bundle = await createProfile(account, {
+    const created = await createProfile(account, {
       name: String(body.name ?? ""),
       horse_name: String(body.horse_name ?? ""),
       farm_name: String(body.farm_name ?? "Emerald Pasture"),
     });
-    return noStore(bundle, 201);
+    if (!created.ok) return noStore({ error: created.error }, created.status);
+    return noStore(created.bundle, 201);
   }
 
   const profileMatch = pathname.match(/^\/v1\/profiles\/([^/]+)$/);

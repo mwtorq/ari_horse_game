@@ -3,14 +3,14 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 /**
  * Derives AES-256 key material as SHA-256(utf8(MFA_ENCRYPTION_KEY)).
  * Env value is opaque UTF-8 (recommend `openssl rand -base64 32`) — not hex-decoded, not used as raw key bytes.
+ * No hardcoded fallback: MFA sealing refuses to run without a configured key.
  */
 function keyMaterial(): Buffer {
   const raw = process.env.MFA_ENCRYPTION_KEY?.trim();
-  if (raw && raw.length >= 16) {
-    return createHash("sha256").update(raw).digest();
+  if (!raw || raw.length < 16) {
+    throw new Error("MFA_ENCRYPTION_KEY_required");
   }
-  // Local/PGlite only — production must set MFA_ENCRYPTION_KEY.
-  return createHash("sha256").update("accounts-api-local-dev-mfa-key").digest();
+  return createHash("sha256").update(raw).digest();
 }
 
 /** Encrypt UTF-8 plaintext → base64url(iv || tag || ciphertext) */

@@ -4,11 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 tsx src/server.ts",
-    "dev:next": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 next dev -H 127.0.0.1 -p 8787",
+    "dev": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 MFA_ENCRYPTION_KEY=smoke-local-mfa-key-32b tsx src/server.ts",
+    "dev:next": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 MFA_ENCRYPTION_KEY=smoke-local-mfa-key-32b next dev -H 127.0.0.1 -p 8787",
     "start": "tsx src/server.ts",
     "build": "next build && node scripts/migrate.mjs",
-    "smoke": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 tsx scripts/smoke.ts",
+    "smoke": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 MFA_ENCRYPTION_KEY=smoke-local-mfa-key-32b tsx scripts/smoke.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
