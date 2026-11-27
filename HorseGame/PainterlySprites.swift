@@ -165,12 +165,20 @@ enum PainterlySprites {
     }
 
     static func barn(size: CGSize = CGSize(width: 280, height: 200)) -> SKTexture {
-        texture(key: "painterly-barn", size: size) { cg, sz in
+        texture(key: "painterly-barn-v2", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            cg.setFillColor(UIColor(red: 0.68, green: 0.28, blue: 0.24, alpha: 1).cgColor)
+            // Soft ground shadow
+            cg.setFillColor(UIColor(red: 0.2, green: 0.28, blue: 0.18, alpha: 0.2).cgColor)
+            cg.fillEllipse(in: CGRect(x: w * 0.1, y: h * 0.82, width: w * 0.8, height: h * 0.12))
+            cg.setFillColor(UIColor(red: 0.62, green: 0.26, blue: 0.22, alpha: 1).cgColor)
             cg.fill(CGRect(x: w * 0.08, y: h * 0.28, width: w * 0.84, height: h * 0.58))
-            // Soft roof
-            cg.setFillColor(UIColor(red: 0.42, green: 0.22, blue: 0.18, alpha: 1).cgColor)
+            // Board suggestion (soft vertical washes)
+            cg.setFillColor(UIColor.black.withAlphaComponent(0.06).cgColor)
+            for i in 0..<6 {
+                let x = w * (0.12 + CGFloat(i) * 0.13)
+                cg.fill(CGRect(x: x, y: h * 0.32, width: w * 0.02, height: h * 0.48))
+            }
+            cg.setFillColor(UIColor(red: 0.38, green: 0.20, blue: 0.16, alpha: 1).cgColor)
             let roof = CGMutablePath()
             roof.move(to: CGPoint(x: w * 0.02, y: h * 0.34))
             roof.addLine(to: CGPoint(x: w * 0.5, y: h * 0.06))
@@ -178,12 +186,98 @@ enum PainterlySprites {
             roof.closeSubpath()
             cg.addPath(roof)
             cg.fillPath()
-            // Door (solid, no bars)
+            // Solid door (no bars)
             cg.setFillColor(Theme.barnTrim.cgColor)
             cg.fill(CGRect(x: w * 0.38, y: h * 0.48, width: w * 0.24, height: h * 0.36))
-            // Soft highlight
-            cg.setFillColor(UIColor.white.withAlphaComponent(0.12).cgColor)
+            cg.setFillColor(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1).cgColor)
+            cg.fillEllipse(in: CGRect(x: w * 0.55, y: h * 0.62, width: w * 0.04, height: h * 0.05))
+            // Loft window
+            cg.setFillColor(UIColor(red: 0.55, green: 0.72, blue: 0.85, alpha: 0.7).cgColor)
+            cg.fillEllipse(in: CGRect(x: w * 0.44, y: h * 0.22, width: w * 0.12, height: h * 0.10))
+            cg.setFillColor(UIColor.white.withAlphaComponent(0.14).cgColor)
             cg.fill(CGRect(x: w * 0.12, y: h * 0.32, width: w * 0.3, height: h * 0.1))
+        }
+    }
+
+    static func house(size: CGSize = CGSize(width: 200, height: 150)) -> SKTexture {
+        texture(key: "painterly-house-v1", size: size) { cg, sz in
+            let w = sz.width, h = sz.height
+            cg.setFillColor(UIColor(red: 0.2, green: 0.28, blue: 0.18, alpha: 0.18).cgColor)
+            cg.fillEllipse(in: CGRect(x: w * 0.12, y: h * 0.84, width: w * 0.76, height: h * 0.12))
+            // Body — ranch cream (not pink)
+            cg.setFillColor(UIColor(red: 0.86, green: 0.80, blue: 0.68, alpha: 1).cgColor)
+            cg.fill(CGRect(x: w * 0.12, y: h * 0.32, width: w * 0.76, height: h * 0.48))
+            // Porch
+            cg.setFillColor(UIColor(red: 0.72, green: 0.62, blue: 0.48, alpha: 1).cgColor)
+            cg.fill(CGRect(x: w * 0.08, y: h * 0.70, width: w * 0.84, height: h * 0.08))
+            // Roof
+            cg.setFillColor(UIColor(red: 0.32, green: 0.38, blue: 0.42, alpha: 1).cgColor)
+            let roof = CGMutablePath()
+            roof.move(to: CGPoint(x: w * 0.04, y: h * 0.36))
+            roof.addLine(to: CGPoint(x: w * 0.5, y: h * 0.08))
+            roof.addLine(to: CGPoint(x: w * 0.96, y: h * 0.36))
+            roof.closeSubpath()
+            cg.addPath(roof)
+            cg.fillPath()
+            // Door + windows
+            cg.setFillColor(UIColor(red: 0.42, green: 0.28, blue: 0.18, alpha: 1).cgColor)
+            cg.fill(CGRect(x: w * 0.42, y: h * 0.48, width: w * 0.16, height: h * 0.28))
+            cg.setFillColor(UIColor(red: 0.55, green: 0.72, blue: 0.88, alpha: 0.85).cgColor)
+            cg.fill(CGRect(x: w * 0.18, y: h * 0.48, width: w * 0.14, height: h * 0.14))
+            cg.fill(CGRect(x: w * 0.68, y: h * 0.48, width: w * 0.14, height: h * 0.14))
+            cg.setFillColor(UIColor.white.withAlphaComponent(0.12).cgColor)
+            cg.fill(CGRect(x: w * 0.16, y: h * 0.36, width: w * 0.28, height: h * 0.08))
+        }
+    }
+
+    static func shopFront(seed: String, size: CGSize = CGSize(width: 120, height: 90)) -> SKTexture {
+        texture(key: "painterly-shop-\(seed)", size: size) { cg, sz in
+            let w = sz.width, h = sz.height
+            let hash = seed.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xffff }
+            let hue = CGFloat(hash % 100) / 100
+            let wall = UIColor(hue: 0.08 + hue * 0.06, saturation: 0.35, brightness: 0.72, alpha: 1)
+            cg.setFillColor(wall.cgColor)
+            cg.fill(CGRect(x: w * 0.08, y: h * 0.28, width: w * 0.84, height: h * 0.55))
+            cg.setFillColor(UIColor(red: 0.35, green: 0.28, blue: 0.22, alpha: 1).cgColor)
+            let roof = CGMutablePath()
+            roof.move(to: CGPoint(x: w * 0.02, y: h * 0.34))
+            roof.addLine(to: CGPoint(x: w * 0.5, y: h * 0.10))
+            roof.addLine(to: CGPoint(x: w * 0.98, y: h * 0.34))
+            roof.closeSubpath()
+            cg.addPath(roof)
+            cg.fillPath()
+            cg.setFillColor(UIColor(red: 0.45, green: 0.32, blue: 0.22, alpha: 1).cgColor)
+            cg.fill(CGRect(x: w * 0.38, y: h * 0.48, width: w * 0.24, height: h * 0.32))
+            cg.setFillColor(UIColor(red: 0.55, green: 0.72, blue: 0.88, alpha: 0.8).cgColor)
+            cg.fill(CGRect(x: w * 0.14, y: h * 0.50, width: w * 0.18, height: h * 0.16))
+            cg.fill(CGRect(x: w * 0.68, y: h * 0.50, width: w * 0.18, height: h * 0.16))
+            cg.setFillColor(UIColor.white.withAlphaComponent(0.1).cgColor)
+            cg.fill(CGRect(x: w * 0.12, y: h * 0.32, width: w * 0.3, height: h * 0.08))
+        }
+    }
+
+    static func tree(seed: Int, size: CGSize = CGSize(width: 90, height: 110)) -> SKTexture {
+        texture(key: "painterly-tree-\(seed)", size: size) { cg, sz in
+            let w = sz.width, h = sz.height
+            cg.setFillColor(UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1).cgColor)
+            cg.fill(CGRect(x: w * 0.42, y: h * 0.45, width: w * 0.16, height: h * 0.42))
+            let greens: [UIColor] = [
+                UIColor(red: 0.28, green: 0.55, blue: 0.30, alpha: 1),
+                UIColor(red: 0.34, green: 0.62, blue: 0.36, alpha: 1),
+                UIColor(red: 0.22, green: 0.48, blue: 0.28, alpha: 1)
+            ]
+            for i in 0..<4 {
+                cg.setFillColor(greens[(i + seed) % greens.count].cgColor)
+                let ox = CGFloat((i * 17 + seed * 3) % 20) / 100 - 0.08
+                cg.fillEllipse(in: CGRect(
+                    x: w * (0.18 + ox),
+                    y: h * (0.08 + CGFloat(i) * 0.08),
+                    width: w * 0.64,
+                    height: h * 0.42
+                ))
+            }
+            cg.setFillColor(UIColor.white.withAlphaComponent(0.1).cgColor)
+            cg.fillEllipse(in: CGRect(x: w * 0.28, y: h * 0.16, width: w * 0.28, height: h * 0.14))
         }
     }
 }

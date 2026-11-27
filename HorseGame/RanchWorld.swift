@@ -60,11 +60,8 @@ enum RanchWorld {
         sign.zPosition = 6
         root.addChild(sign)
 
-        // House block
-        let house = SKSpriteNode(
-            texture: TextureFactory.softRect(color: SKColor(red: 0.82, green: 0.72, blue: 0.55, alpha: 1), size: CGSize(width: 140, height: 100), corner: 8, key: "house"),
-            size: CGSize(width: 130, height: 90)
-        )
+        // House block (painterly)
+        let house = SKSpriteNode(texture: PainterlySprites.house(), size: CGSize(width: 150, height: 112))
         house.position = WorldPlace.house.point
         house.zPosition = 4
         root.addChild(house)
@@ -135,16 +132,11 @@ enum RanchWorld {
         wellRing.zPosition = 1
         root.addChild(wellRing)
 
-        // Town ring shops as soft buildings
+        // Town ring shops (painterly fronts)
         for place in WorldPlace.allCases where place.isShop || place == .townPlaza {
             let b = SKSpriteNode(
-                texture: TextureFactory.softRect(
-                    color: SKColor(red: 0.72, green: 0.58, blue: 0.42, alpha: 1),
-                    size: CGSize(width: 90, height: 70),
-                    corner: 6,
-                    key: "shop-\(place.rawValue)"
-                ),
-                size: CGSize(width: 80, height: 60)
+                texture: PainterlySprites.shopFront(seed: place.rawValue),
+                size: CGSize(width: 88, height: 66)
             )
             b.position = place.point
             b.zPosition = 3
@@ -162,16 +154,19 @@ enum RanchWorld {
             root.addChild(ring)
         }
 
-        // Trees + orchard
-        let canopy = TextureFactory.circle(color: SKColor(red: 0.28, green: 0.55, blue: 0.30, alpha: 1), diameter: 90, key: "canopy2")
-        for p in [CGPoint(x: 300, y: 700), CGPoint(x: 1700, y: 1300), CGPoint(x: 3100, y: 900), CGPoint(x: 3500, y: 1500), CGPoint(x: 900, y: 400)] {
-            let c = SKSpriteNode(texture: canopy, size: CGSize(width: 70, height: 70))
+        // Trees + orchard (painterly)
+        let treeSpots = [
+            CGPoint(x: 300, y: 700), CGPoint(x: 1700, y: 1300), CGPoint(x: 3100, y: 900),
+            CGPoint(x: 3500, y: 1500), CGPoint(x: 900, y: 400), WorldPlace.forest.point
+        ]
+        for (i, p) in treeSpots.enumerated() {
+            let c = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 78, height: 96))
             c.position = p
             c.zPosition = 2
             root.addChild(c)
         }
         for i in 0..<4 {
-            let apple = SKSpriteNode(texture: canopy, size: CGSize(width: 55, height: 55))
+            let apple = SKSpriteNode(texture: PainterlySprites.tree(seed: 10 + i), size: CGSize(width: 60, height: 74))
             apple.position = CGPoint(
                 x: WorldPlace.orchard.point.x + CGFloat(i % 2) * 50 - 25,
                 y: WorldPlace.orchard.point.y + CGFloat(i / 2) * 40 - 20
