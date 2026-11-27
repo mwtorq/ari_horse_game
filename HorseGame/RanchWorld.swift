@@ -150,14 +150,30 @@ enum RanchWorld {
 
         for i in 0..<3 {
             let ang = CGFloat(i) * (.pi * 2 / 3)
-            let barrel = SKSpriteNode(texture: PainterlySprites.barrel(), size: CGSize(width: 30, height: 34))
+            let barrel = SKSpriteNode(texture: PainterlySprites.barrel(), size: CGSize(width: 34, height: 38))
             barrel.position = CGPoint(
-                x: WorldPlace.barrelArena.point.x + cos(ang) * 45,
-                y: WorldPlace.barrelArena.point.y + sin(ang) * 30
+                x: WorldPlace.barrelArena.point.x + cos(ang) * 48,
+                y: WorldPlace.barrelArena.point.y + sin(ang) * 32
             )
             barrel.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             GraphicsEngine.applyMaterial(barrel)
             root.addChild(barrel)
+            // Soft entry cone marker (cream/terracotta — ranch, not neon)
+            let cone = SKSpriteNode(
+                texture: TextureFactory.softRect(
+                    color: i == 0
+                        ? SKColor(red: 0.88, green: 0.72, blue: 0.42, alpha: 1)
+                        : SKColor(red: 0.78, green: 0.42, blue: 0.28, alpha: 1),
+                    size: CGSize(width: 16, height: 22),
+                    corner: 6,
+                    key: "barrel-cone-v1-\(i)"
+                ),
+                size: CGSize(width: 10, height: 14)
+            )
+            cone.position = CGPoint(x: barrel.position.x, y: barrel.position.y + 28)
+            cone.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+            GraphicsEngine.applyMaterial(cone)
+            root.addChild(cone)
         }
 
         let pond = SKSpriteNode(
@@ -192,7 +208,7 @@ enum RanchWorld {
         for place in WorldPlace.allCases where place.isShop || place == .townPlaza {
             let b = SKSpriteNode(
                 texture: PainterlySprites.shopFront(seed: place.rawValue),
-                size: CGSize(width: 112, height: 84)
+                size: CGSize(width: 124, height: 96)
             )
             b.position = place.point
             b.zPosition = GraphicsEngine.Depth.props.rawValue
