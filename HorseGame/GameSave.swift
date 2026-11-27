@@ -305,6 +305,14 @@ struct GameSave: Codable, Equatable {
     mutating func equipOutfit(_ id: String) -> String {
         guard ownedOutfits.contains(id) else { return "Not owned" }
         outfitId = id
+        switch id {
+        case "outfit_puffer": look.shirt = .navyQuilt
+        case "outfit_show": look.shirt = .showJacket
+        case "outfit_meadow": look.shirt = .meadowTee
+        case "outfit_rearing": look.shirt = .rearingTee
+        case "outfit_starter": look.shirt = .redPlaid
+        default: break
+        }
         return "Wearing \(id)"
     }
 

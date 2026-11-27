@@ -2,15 +2,21 @@ import SpriteKit
 
 /// Mounted rider — Ride and Rescue proportions (long legs, narrow waist); ranch neutrals.
 final class RiderNode: SKNode {
+    private let sprite: SKSpriteNode
+
     init(look: PlayerLook) {
-        super.init()
         let tex = PainterlySprites.rider(look: look)
-        let sprite = SKSpriteNode(texture: tex, size: CGSize(width: 56, height: 88))
+        sprite = SKSpriteNode(texture: tex, size: CGSize(width: 56, height: 88))
         sprite.position = CGPoint(x: 10, y: 36)
         sprite.zPosition = 12
+        super.init()
         addChild(sprite)
         name = "rider"
         zPosition = 12
+    }
+
+    func apply(look: PlayerLook) {
+        sprite.texture = PainterlySprites.rider(look: look)
     }
 
     /// Bridge older PlayerProfile call sites.

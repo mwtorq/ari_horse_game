@@ -476,6 +476,7 @@ struct WardrobeSheet: View {
                         Button {
                             var msg = ""
                             session.mutate { msg = $0.equipOutfit(id) }
+                            holder.gameScene?.refreshRiderLook()
                             session.flash(msg)
                         } label: {
                             HStack {

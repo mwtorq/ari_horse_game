@@ -129,7 +129,9 @@ final class GameScene: SKScene {
             profile: s.lookProfile,
             gait: gait,
             clock: s.clock.label,
-            needs: s.activeHorse.map { "H\(Int($0.needs.hunger)) W\(Int($0.needs.thirst)) C\(Int($0.needs.cleanliness)) E\(Int($0.needs.energy))" } ?? ""
+            needs: s.activeHorse.map {
+                "H\(Int($0.needs.hunger)) W\(Int($0.needs.thirst)) C\(Int($0.needs.cleanliness)) E\(Int($0.needs.energy)) ♡\(Int($0.needs.happiness))"
+            } ?? ""
         )
     }
 
@@ -153,7 +155,13 @@ final class GameScene: SKScene {
 
         var jumped = false
         if session.mounted {
-            let speed = horse.gait.speed
+            let energy = session.save.activeHorse?.needs.energy ?? 100
+            // Low energy caps gait effectiveness (P06)
+            if energy < 15, horse.gait.rawValue > Gait.walk.rawValue {
+                horse.setGait(.walk)
+            }
+            let speedMul: CGFloat = energy < 25 ? 0.55 : energy < 50 ? 0.8 : 1
+            let speed = horse.gait.speed * speedMul
             if speed > 0 {
                 let forward: CGFloat = abs(steer) < 0.12 ? 1 : 0.45
                 horse.position.x += horse.heading * speed * dt * forward
@@ -453,6 +461,10 @@ final class GameScene: SKScene {
             return
         }
         if let shop { session.panel = .shop(shop) }
+    }
+
+    func refreshRiderLook() {
+        rider.apply(look: session.save.look)
     }
 
     func careBrush() {
