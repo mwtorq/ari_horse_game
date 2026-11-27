@@ -796,12 +796,19 @@ struct GameSave: Codable, Equatable {
             return "No free stall"
         }
         coins -= 120
-        var foal = HorseRecord.starter(name: "Foal", coat: owned[0].coat)
+        let coatA = owned[0].coat
+        let coatB = owned[1].coat
+        let foalCoat = Bool.random() ? coatA : coatB
+        var foal = HorseRecord.starter(name: "Foal", coat: foalCoat)
         foal.id = "foal_\(UUID().uuidString.prefix(6))"
         foal.stallIndex = stall
+        foal.tier = 1
+        foal.bonded = 20
+        foal.needs = HorseNeeds(hunger: 80, thirst: 80, cleanliness: 80, energy: 70, happiness: 85)
         horses.append(foal)
+        bump("breed")
         addXP(30)
-        return "Foal born → stall \(stall + 1)"
+        return "Foal (\(foalCoat.rawValue)) → stall \(stall + 1)"
     }
 
     private func activeOwnedHorse() -> HorseRecord? {

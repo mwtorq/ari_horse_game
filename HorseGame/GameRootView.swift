@@ -187,6 +187,7 @@ struct ShopSheet: View {
             }
             if item.effect == "upgrade_trailer" || item.id == "horse_trailer" {
                 if !s.upgrades.contains("horse_trailer") { s.upgrades.append("horse_trailer") }
+                s.bump("upgrade_trailer")
             }
             if item.effect == "upgrade_jumps" || item.id == "practice_jumps" {
                 if !s.upgrades.contains("practice_jumps") { s.upgrades.append("practice_jumps") }

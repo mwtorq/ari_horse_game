@@ -209,6 +209,7 @@ final class GameScene: SKScene {
             horse.position.y = groundY + airY
             horse.update(deltaTime: dt)
             rider.isHidden = false
+            childNode(withName: "leadRope")?.removeFromParent()
 
             // Riding drains energy; halt restores a little (P06)
             if Int(currentTime * 4) % 4 == 0 {
@@ -230,7 +231,7 @@ final class GameScene: SKScene {
             if horse.gait == .gallop { gallopAccum += Double(dt) }
             if jumped { session.mutate { $0.trackRide(meters: 0, gallopSeconds: 0, jumped: true) } }
         } else if session.leading {
-            // Lead: player walks; horse follows at walk
+            // Lead: player walks; horse follows at walk + lead rope line (P07)
             let walk: CGFloat = 130
             horse.position.x += steer * walk * dt
             groundY += depth * walk * dt
@@ -243,7 +244,24 @@ final class GameScene: SKScene {
             horse.update(deltaTime: dt)
             rider.isHidden = true
             _ = controls.consumeJump()
+            if childNode(withName: "leadRope") == nil {
+                let rope = SKShapeNode()
+                rope.name = "leadRope"
+                rope.strokeColor = Theme.fence
+                rope.lineWidth = 2
+                rope.zPosition = 45
+                addChild(rope)
+            }
+            if let rope = childNode(withName: "leadRope") as? SKShapeNode {
+                let path = CGMutablePath()
+                let hand = CGPoint(x: horse.position.x - horse.heading * 28, y: horse.position.y + 18)
+                let poll = CGPoint(x: horse.position.x + horse.heading * 40, y: horse.position.y + 36)
+                path.move(to: hand)
+                path.addLine(to: poll)
+                rope.path = path
+            }
         } else {
+            childNode(withName: "leadRope")?.removeFromParent()
             let walk: CGFloat = 140
             horse.position.x += steer * walk * dt
             groundY += depth * walk * dt

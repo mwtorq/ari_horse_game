@@ -125,6 +125,10 @@ enum QuestSystem {
         }
         if level >= 5 {
             add(id: "npc_juan_breed", title: "Juan’s Foal", blurb: "Talk to Juan about breeding.", key: "talk_juan", target: 1, coins: 40, xp: 16)
+            add(id: "npc_gather_gem", title: "Sparkle Hunt", blurb: "Gather a gem or crystal.", key: "gather_gem", target: 1, coins: 55, xp: 20)
+        }
+        if level >= 6 {
+            add(id: "npc_trailer", title: "Hit the Road", blurb: "Buy the horse trailer at Mark’s.", key: "upgrade_trailer", target: 1, coins: 70, xp: 28)
         }
         return out
     }

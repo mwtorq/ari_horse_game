@@ -122,5 +122,8 @@ struct ShowRuntime: Equatable {
     }
 
     var finished: Bool { !active }
-    var progressText: String { "\(cleared)/\(targetClears) · \(score)pts · \(faults)f" }
+    var progressText: String {
+        let left = max(0, Int(90 - elapsed))
+        return "\(cleared)/\(targetClears) · \(score)pts · \(faults)f · \(left)s"
+    }
 }
