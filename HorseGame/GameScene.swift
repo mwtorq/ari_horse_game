@@ -61,12 +61,16 @@ final class GameScene: SKScene {
         stars.zPosition = 199
         stars.alpha = 0
         for i in 0..<28 {
-            let s = SKShapeNode(circleOfRadius: CGFloat(0.6 + (i % 3) * 0.35))
-            s.fillColor = SKColor(white: 1.0, alpha: 0.55 + CGFloat(i % 4) * 0.1)
-            s.strokeColor = .clear
+            let radius: CGFloat = (i % 3 == 0) ? 0.6 : ((i % 3 == 1) ? 0.95 : 1.3)
+            let s = SKShapeNode(circleOfRadius: radius)
+            let alpha: CGFloat = 0.55 + CGFloat(i % 4) * 0.1
+            s.fillColor = SKColor(white: 1.0, alpha: alpha)
+            s.strokeColor = SKColor.clear
+            let px = 0.05 + CGFloat((i * 37) % 90) / 100.0
+            let py = 0.58 + CGFloat((i * 19) % 38) / 100.0
             s.position = CGPoint(
-                x: RanchWorld.worldSize.width * (0.05 + CGFloat((i * 37) % 90) / 100),
-                y: RanchWorld.worldSize.height * (0.58 + CGFloat((i * 19) % 38) / 100)
+                x: RanchWorld.worldSize.width * px,
+                y: RanchWorld.worldSize.height * py
             )
             stars.addChild(s)
         }

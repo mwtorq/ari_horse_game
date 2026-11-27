@@ -69,8 +69,8 @@ enum PastureWorld {
         root.addChild(barn)
 
         // Soft stall-row hay + rail cue under barn (match RanchWorld)
-        for i in 0..<4 {
-            let ox = CGFloat(i) * 48 - 72
+        for i in 0..<5 {
+            let ox = CGFloat(i) * 44 - 88
             let rail = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 40, height: 10))
             rail.position = CGPoint(x: barn.position.x + ox, y: barn.position.y - 90)
             rail.zPosition = GraphicsEngine.Depth.propsFar.rawValue
@@ -81,6 +81,19 @@ enum PastureWorld {
             hay.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
             GraphicsEngine.applyMaterial(hay)
             root.addChild(hay)
+            let post = SKSpriteNode(
+                texture: TextureFactory.softRect(
+                    color: SKColor(red: 0.48, green: 0.36, blue: 0.22, alpha: 1),
+                    size: CGSize(width: 10, height: 28),
+                    corner: 3,
+                    key: "stall-post-v1"
+                ),
+                size: CGSize(width: 6, height: 18)
+            )
+            post.position = CGPoint(x: barn.position.x + ox - 14, y: barn.position.y - 84)
+            post.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(post)
+            root.addChild(post)
         }
     }
 
@@ -88,7 +101,8 @@ enum PastureWorld {
         let spots: [CGPoint] = [
             CGPoint(x: 360, y: 420), CGPoint(x: 720, y: 360), CGPoint(x: 1400, y: 480),
             CGPoint(x: 1900, y: 340), CGPoint(x: 2400, y: 520), CGPoint(x: 2700, y: 400),
-            CGPoint(x: 1000, y: 560), CGPoint(x: 2100, y: 700)
+            CGPoint(x: 1000, y: 560), CGPoint(x: 2100, y: 700),
+            CGPoint(x: 500, y: 640), CGPoint(x: 1600, y: 300), CGPoint(x: 2550, y: 580)
         ]
         for (i, p) in spots.enumerated() {
             let b = SKSpriteNode(texture: PainterlySprites.bush(seed: i + 3), size: CGSize(width: 44 + CGFloat(i % 3) * 10, height: 30 + CGFloat(i % 2) * 8))
