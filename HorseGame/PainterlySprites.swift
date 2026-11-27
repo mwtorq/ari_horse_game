@@ -16,7 +16,7 @@ enum PainterlySprites {
 
     static func horse(coat: MorganCoat, size: CGSize = CGSize(width: 540, height: 380)) -> SKTexture {
         let colors = Theme.horseCoat(coat)
-        return texture(key: "painterly-horse-v12-\(coat.rawValue)", size: size) { cg, sz in
+        return texture(key: "painterly-horse-v13-\(coat.rawValue)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             let body = UIColor(cgColor: colors.body.cgColor)
             let mane = UIColor(cgColor: colors.mane.cgColor)
@@ -28,9 +28,9 @@ enum PainterlySprites {
             PainterlyBrush.softBlob(
                 cg,
                 center: CGPoint(x: w * 0.40, y: h * 0.95),
-                rx: w * 0.48,
-                ry: h * 0.048,
-                color: UIColor(red: 0.08, green: 0.16, blue: 0.14, alpha: 0.46)
+                rx: w * 0.50,
+                ry: h * 0.050,
+                color: UIColor(red: 0.08, green: 0.16, blue: 0.14, alpha: 0.48)
             )
 
             // Ride and Rescue: longer legs (~55% of height), arched crest, deep chest
@@ -48,27 +48,32 @@ enum PainterlySprites {
             silhouette.addQuadCurve(to: CGPoint(x: w * 0.18, y: h * 0.50), control: CGPoint(x: w * 0.30, y: h * 0.54)) // belly
             silhouette.addQuadCurve(to: CGPoint(x: w * 0.06, y: h * 0.44), control: CGPoint(x: w * 0.08, y: h * 0.54)) // dock
             silhouette.closeSubpath()
-            PainterlyBrush.filledSoftPath(cg, path: silhouette, color: body, feather: 8)
+            PainterlyBrush.filledSoftPath(cg, path: silhouette, color: body, feather: 9)
 
-            // Horse Tales muscle / value map (more planes)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.15, y: h * 0.34), rx: w * 0.12, ry: h * 0.12, color: light.withAlphaComponent(0.38)) // hip highlight
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.13, y: h * 0.42), rx: w * 0.07, ry: h * 0.07, color: shade.withAlphaComponent(0.28)) // hip pocket
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.32, y: h * 0.30), rx: w * 0.16, ry: h * 0.05, color: light.withAlphaComponent(0.42)) // loin
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.34, y: h * 0.46), rx: w * 0.20, ry: h * 0.07, color: shade.withAlphaComponent(0.36)) // barrel shade
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.32), rx: w * 0.10, ry: h * 0.10, color: mid.withAlphaComponent(0.30))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.52, y: h * 0.28), rx: w * 0.07, ry: h * 0.08, color: light.withAlphaComponent(0.34)) // shoulder
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.58, y: h * 0.40), rx: w * 0.08, ry: h * 0.08, color: shade.withAlphaComponent(0.26)) // elbow pocket
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.34), rx: w * 0.07, ry: h * 0.06, color: light.withAlphaComponent(0.28)) // pectoral catch
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.68, y: h * 0.20), rx: w * 0.07, ry: h * 0.10, color: light.withAlphaComponent(0.34)) // neck crest light
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.28), rx: w * 0.05, ry: h * 0.08, color: shade.withAlphaComponent(0.22)) // neck underside
+            // Horse Tales muscle / value map (Ride and Rescue planes)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.15, y: h * 0.34), rx: w * 0.12, ry: h * 0.12, color: light.withAlphaComponent(0.40)) // hip highlight
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.13, y: h * 0.42), rx: w * 0.07, ry: h * 0.07, color: shade.withAlphaComponent(0.30)) // hip pocket
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.18, y: h * 0.38), rx: w * 0.05, ry: h * 0.08, color: mid.withAlphaComponent(0.28)) // gaskin plane
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.32, y: h * 0.30), rx: w * 0.16, ry: h * 0.05, color: light.withAlphaComponent(0.44)) // loin
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.34, y: h * 0.46), rx: w * 0.20, ry: h * 0.07, color: shade.withAlphaComponent(0.38)) // barrel shade
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.36, y: h * 0.40), rx: w * 0.10, ry: h * 0.04, color: light.withAlphaComponent(0.16)) // belly catch
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.32), rx: w * 0.10, ry: h * 0.10, color: mid.withAlphaComponent(0.32))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.52, y: h * 0.28), rx: w * 0.07, ry: h * 0.08, color: light.withAlphaComponent(0.36)) // shoulder
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.50, y: h * 0.24), rx: w * 0.05, ry: h * 0.06, color: light.withAlphaComponent(0.22)) // scapula ridge
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.58, y: h * 0.40), rx: w * 0.08, ry: h * 0.08, color: shade.withAlphaComponent(0.28)) // elbow pocket
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.34), rx: w * 0.07, ry: h * 0.06, color: light.withAlphaComponent(0.30)) // pectoral catch
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.68, y: h * 0.20), rx: w * 0.07, ry: h * 0.10, color: light.withAlphaComponent(0.36)) // neck crest light
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.28), rx: w * 0.05, ry: h * 0.08, color: shade.withAlphaComponent(0.24)) // neck underside
             // Soft girth shadow under saddle area
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.40), rx: w * 0.08, ry: h * 0.04, color: shade.withAlphaComponent(0.20))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.40), rx: w * 0.08, ry: h * 0.04, color: shade.withAlphaComponent(0.22))
+            // Soft cool fill on far flank
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.28, y: h * 0.40), rx: w * 0.10, ry: h * 0.08, color: UIColor(red: 0.55, green: 0.62, blue: 0.70, alpha: 0.08))
             // Face planes
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.88, y: h * 0.12), rx: w * 0.05, ry: h * 0.05, color: light.withAlphaComponent(0.32))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.91, y: h * 0.16), rx: w * 0.04, ry: h * 0.035, color: shade.withAlphaComponent(0.26))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.94, y: h * 0.13), rx: w * 0.03, ry: h * 0.025, color: mid.withAlphaComponent(0.30))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.88, y: h * 0.12), rx: w * 0.05, ry: h * 0.05, color: light.withAlphaComponent(0.34))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.91, y: h * 0.16), rx: w * 0.04, ry: h * 0.035, color: shade.withAlphaComponent(0.28))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.94, y: h * 0.13), rx: w * 0.03, ry: h * 0.025, color: mid.withAlphaComponent(0.32))
             // Soft blaze suggestion (subtle mid-face lift)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.93, y: h * 0.11), rx: w * 0.012, ry: h * 0.04, color: light.withAlphaComponent(0.22))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.93, y: h * 0.11), rx: w * 0.014, ry: h * 0.045, color: light.withAlphaComponent(0.26))
 
             for earX in [0.74, 0.80] as [CGFloat] {
                 let ear = CGMutablePath()
@@ -81,8 +86,8 @@ enum PainterlySprites {
             }
 
             // Cascading mane — mass then highlight ribbons
-            for i in 0..<30 {
-                let t = CGFloat(i) / 30
+            for i in 0..<34 {
+                let t = CGFloat(i) / 34
                 PainterlyBrush.softBlob(
                     cg,
                     center: CGPoint(x: w * (0.42 + t * 0.36), y: h * (0.24 - t * 0.16)),
@@ -91,18 +96,21 @@ enum PainterlySprites {
                     color: mane.withAlphaComponent(0.96 - t * 0.28)
                 )
             }
-            for i in 0..<14 {
+            for i in 0..<16 {
                 PainterlyBrush.softStroke(
                     cg,
                     from: CGPoint(x: w * (0.76 + CGFloat(i) * 0.008), y: h * 0.035),
                     to: CGPoint(x: w * (0.78 + CGFloat(i) * 0.013), y: h * 0.16),
                     width: 3.2,
-                    color: mane.lightened(by: 0.16).withAlphaComponent(0.52)
+                    color: mane.lightened(by: 0.16).withAlphaComponent(0.54)
                 )
             }
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.85, y: h * 0.06), rx: w * 0.045, ry: h * 0.05, color: mane.withAlphaComponent(0.88))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.85, y: h * 0.06), rx: w * 0.045, ry: h * 0.05, color: mane.withAlphaComponent(0.90))
+            // Soft forelock over poll
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.82, y: h * 0.04), rx: w * 0.05, ry: h * 0.04, color: mane.withAlphaComponent(0.82))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.80, y: h * 0.02), to: CGPoint(x: w * 0.86, y: h * 0.10), width: 2.8, color: mane.lightened(by: 0.12).withAlphaComponent(0.45))
             // Mane under-shadow for volume
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.22), rx: w * 0.12, ry: h * 0.04, color: mane.darkened(by: 0.20).withAlphaComponent(0.28))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.22), rx: w * 0.12, ry: h * 0.04, color: mane.darkened(by: 0.20).withAlphaComponent(0.30))
 
             // Full flowing tail
             let tail = CGMutablePath()
@@ -157,15 +165,20 @@ enum PainterlySprites {
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.82, y: h * 0.08), to: CGPoint(x: w * 0.93, y: h * 0.11), width: 1.8, color: leather)
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.92, y: h * 0.14), to: CGPoint(x: w * 0.97, y: h * 0.15), width: 1.6, color: leather)
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.945, y: h * 0.155), rx: w * 0.012, ry: h * 0.012, color: UIColor(red: 0.72, green: 0.68, blue: 0.52, alpha: 0.55))
+            // Soft rein line
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.94, y: h * 0.15), to: CGPoint(x: w * 0.55, y: h * 0.30), width: 1.5, color: leather.withAlphaComponent(0.40))
             // English saddle + pad + stirrup
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.28), rx: w * 0.15, ry: h * 0.055, color: UIColor(red: 0.20, green: 0.14, blue: 0.10, alpha: 0.58))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.26), rx: w * 0.10, ry: h * 0.04, color: UIColor(red: 0.40, green: 0.28, blue: 0.18, alpha: 0.55))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.38, y: h * 0.24), rx: w * 0.04, ry: h * 0.03, color: UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 0.35)) // cantle light
+            // Soft pad stitch hint
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.34, y: h * 0.27), to: CGPoint(x: w * 0.48, y: h * 0.27), width: 1.2, color: UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 0.30))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.40, y: h * 0.30), to: CGPoint(x: w * 0.40, y: h * 0.50), width: 2.2, color: leather)
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.52), rx: w * 0.016, ry: h * 0.018, color: UIColor(red: 0.32, green: 0.22, blue: 0.14, alpha: 0.60))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.50, y: h * 0.32), to: CGPoint(x: w * 0.62, y: h * 0.40), width: 1.8, color: leather.withAlphaComponent(0.35))
             // Soft breastplate hint
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.52, y: h * 0.34), to: CGPoint(x: w * 0.58, y: h * 0.42), width: 1.6, color: leather.withAlphaComponent(0.28))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.52, y: h * 0.34), to: CGPoint(x: w * 0.58, y: h * 0.42), width: 1.6, color: leather.withAlphaComponent(0.30))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.58, y: h * 0.42), to: CGPoint(x: w * 0.48, y: h * 0.46), width: 1.4, color: leather.withAlphaComponent(0.22))
         }
     }
 

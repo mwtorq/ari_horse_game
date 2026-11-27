@@ -11,23 +11,23 @@ enum MetalShaderLibrary {
 
             // Soft diagonal key (sun from upper-left) + cool fill from lower-right
             float keyAmt = smoothstep(0.0, 1.0, v_tex_coord.y * 0.52 + (1.0 - v_tex_coord.x) * 0.48);
-            float key = mix(0.84, 1.16, keyAmt);
-            float fill = mix(1.05, 0.90, keyAmt);
-            float rim = smoothstep(0.38, 1.0, v_tex_coord.x) * (0.11 + 0.08 * (1.0 - v_tex_coord.y));
-            vec3 warm = vec3(1.09, 1.035, 0.91);  // cream-ochre sun
-            vec3 cool = vec3(0.85, 0.93, 1.07);  // sky fill
+            float key = mix(0.83, 1.18, keyAmt);
+            float fill = mix(1.06, 0.89, keyAmt);
+            float rim = smoothstep(0.36, 1.0, v_tex_coord.x) * (0.12 + 0.09 * (1.0 - v_tex_coord.y));
+            vec3 warm = vec3(1.10, 1.04, 0.90);  // cream-ochre sun
+            vec3 cool = vec3(0.84, 0.93, 1.08);  // sky fill
             float shade = 1.0 - smoothstep(0.08, 0.82, 1.0 - v_tex_coord.y);
             vec3 lit = mix(tex.rgb * cool * fill, tex.rgb * warm * key, shade);
-            lit += vec3(rim * 1.02, rim * 0.92, rim * 0.66);
+            lit += vec3(rim * 1.05, rim * 0.94, rim * 0.64);
             // Soft contact shade under silhouette
             float under = smoothstep(0.48, 0.96, v_tex_coord.y);
-            lit *= mix(1.0, 0.87, under);
+            lit *= mix(1.0, 0.86, under);
             // Soft top-left specular kiss (Horse Tales sun catch)
-            float kiss = smoothstep(0.55, 1.0, (1.0 - v_tex_coord.x) * 0.55 + (1.0 - v_tex_coord.y) * 0.45);
-            lit += vec3(0.04, 0.035, 0.02) * kiss;
+            float kiss = smoothstep(0.52, 1.0, (1.0 - v_tex_coord.x) * 0.55 + (1.0 - v_tex_coord.y) * 0.45);
+            lit += vec3(0.045, 0.038, 0.022) * kiss;
             // Gentle ranch saturation (never neon)
             float luma = dot(lit, vec3(0.299, 0.587, 0.114));
-            lit = mix(vec3(luma), lit, 1.15);
+            lit = mix(vec3(luma), lit, 1.16);
             gl_FragColor = vec4(clamp(lit, 0.0, 1.0), tex.a);
         }
         """)
