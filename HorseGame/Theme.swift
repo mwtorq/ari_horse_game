@@ -17,10 +17,13 @@ enum Theme {
     static let accent = SKColor(red: 0.18, green: 0.48, blue: 0.38, alpha: 1)
 
     static let skinLight = SKColor(red: 0.95, green: 0.82, blue: 0.72, alpha: 1)
+    static let skinMedium = SKColor(red: 0.72, green: 0.52, blue: 0.38, alpha: 1)
     static let skinDark = SKColor(red: 0.35, green: 0.22, blue: 0.16, alpha: 1)
     static let hairBrown = SKColor(red: 0.35, green: 0.23, blue: 0.14, alpha: 1)
     static let hairBlack = SKColor(red: 0.10, green: 0.08, blue: 0.06, alpha: 1)
     static let hairBlonde = SKColor(red: 0.85, green: 0.72, blue: 0.47, alpha: 1)
+    static let hairAuburn = SKColor(red: 0.58, green: 0.28, blue: 0.16, alpha: 1)
+    static let hairGray = SKColor(red: 0.62, green: 0.62, blue: 0.64, alpha: 1)
     static let shirtRedPlaid = SKColor(red: 0.72, green: 0.22, blue: 0.22, alpha: 1)
     static let pantsJods = SKColor(red: 0.78, green: 0.68, blue: 0.48, alpha: 1)
     static let boots = SKColor(red: 0.42, green: 0.26, blue: 0.16, alpha: 1)
@@ -43,6 +46,12 @@ enum Theme {
         case .bay:
             return (SKColor(red: 0.55, green: 0.28, blue: 0.16, alpha: 1),
                     SKColor(red: 0.08, green: 0.07, blue: 0.07, alpha: 1), true)
+        case .chestnut:
+            return (SKColor(red: 0.72, green: 0.38, blue: 0.22, alpha: 1),
+                    SKColor(red: 0.55, green: 0.28, blue: 0.14, alpha: 1), false)
+        case .palomino:
+            return (SKColor(red: 0.88, green: 0.72, blue: 0.42, alpha: 1),
+                    SKColor(red: 0.95, green: 0.90, blue: 0.78, alpha: 1), true)
         }
     }
 }

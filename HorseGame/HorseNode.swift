@@ -1,78 +1,41 @@
 import SpriteKit
 
-/// Side-view Morgan assembled from soft rounded sprites (Barbie proportions: slender, arched neck).
+/// Ride and Rescue proportions: slender connected Morgan (B6 painterly rewrite).
 final class HorseNode: SKNode {
-    private let body: SKSpriteNode
-    private let neck: SKSpriteNode
-    private let head: SKSpriteNode
-    private let mane: SKSpriteNode
-    private let tail: SKSpriteNode
+    private let bodySprite: SKSpriteNode
     private let legs: [SKSpriteNode]
     private var phase: CGFloat = 0
     private(set) var gait: Gait = .halt
-    var heading: CGFloat = 1 // +1 right, -1 left
+    var heading: CGFloat = 1
     private let coat: MorganCoat
 
     init(coat: MorganCoat) {
         self.coat = coat
+        let tex = PainterlySprites.horse(coat: coat)
+        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 188, height: 142))
+        bodySprite.zPosition = 2
+
+        var built: [SKSpriteNode] = []
         let colors = Theme.horseCoat(coat)
-        let bodyTex = TextureFactory.softRect(color: colors.body, size: CGSize(width: 96, height: 44), corner: 18, key: "horse-body-\(coat.rawValue)")
-        body = SKSpriteNode(texture: bodyTex, size: CGSize(width: 96, height: 44))
-        body.zPosition = 2
-
-        let neckTex = TextureFactory.softRect(color: colors.body, size: CGSize(width: 28, height: 46), corner: 12, key: "horse-neck-\(coat.rawValue)")
-        neck = SKSpriteNode(texture: neckTex, size: CGSize(width: 26, height: 42))
-        neck.position = CGPoint(x: 38, y: 28)
-        neck.zRotation = -0.35
-        neck.zPosition = 3
-
-        let headTex = TextureFactory.softRect(color: colors.body, size: CGSize(width: 36, height: 22), corner: 10, key: "horse-head-\(coat.rawValue)")
-        head = SKSpriteNode(texture: headTex, size: CGSize(width: 34, height: 20))
-        head.position = CGPoint(x: 58, y: 46)
-        head.zPosition = 4
-
-        let eye = SKSpriteNode(texture: TextureFactory.circle(color: .black, diameter: 8, key: "horse-eye"), size: CGSize(width: 5, height: 5))
-        eye.position = CGPoint(x: 8, y: 2)
-        head.addChild(eye)
-
-        let maneTex = TextureFactory.softRect(color: colors.mane, size: CGSize(width: 18, height: 50), corner: 8, key: "horse-mane-\(coat.rawValue)")
-        mane = SKSpriteNode(texture: maneTex, size: CGSize(width: 14, height: 44))
-        mane.position = CGPoint(x: 30, y: 34)
-        mane.zPosition = 1
-
-        let tailTex = TextureFactory.softRect(color: colors.mane, size: CGSize(width: 16, height: 56), corner: 8, key: "horse-tail-\(coat.rawValue)")
-        tail = SKSpriteNode(texture: tailTex, size: CGSize(width: 14, height: 50))
-        tail.position = CGPoint(x: -48, y: 8)
-        tail.zRotation = 0.25
-        tail.zPosition = 1
-
-        var builtLegs: [SKSpriteNode] = []
-        let legTex = TextureFactory.softRect(color: colors.body, size: CGSize(width: 12, height: 40), corner: 5, key: "horse-leg-\(coat.rawValue)")
-        let hoofTex = TextureFactory.softRect(
-            color: colors.socks ? SKColor(white: 0.92, alpha: 1) : SKColor(white: 0.12, alpha: 1),
-            size: CGSize(width: 14, height: 10),
-            corner: 3,
-            key: "horse-hoof-\(coat.rawValue)"
+        let legTex = TextureFactory.softRect(
+            color: colors.body,
+            size: CGSize(width: 10, height: 36),
+            corner: 4,
+            key: "leg-slim-\(coat.rawValue)"
         )
-        let xs: [CGFloat] = [-28, -10, 14, 32]
-        for x in xs {
-            let leg = SKSpriteNode(texture: legTex, size: CGSize(width: 10, height: 36))
+        // Subtle animated legs under painterly body (connected look; low contrast).
+        for x in [-36, -16, 18, 38] as [CGFloat] {
+            let leg = SKSpriteNode(texture: legTex, size: CGSize(width: 8, height: 32))
             leg.anchorPoint = CGPoint(x: 0.5, y: 1)
-            leg.position = CGPoint(x: x, y: -8)
-            leg.zPosition = 0
-            let hoof = SKSpriteNode(texture: hoofTex, size: CGSize(width: 12, height: 8))
-            hoof.position = CGPoint(x: 0, y: -34)
-            leg.addChild(hoof)
-            builtLegs.append(leg)
+            leg.position = CGPoint(x: x, y: -28)
+            leg.zPosition = 1
+            leg.alpha = 0.55
+            built.append(leg)
         }
-        legs = builtLegs
+        legs = built
 
         super.init()
-        addChild(body)
-        addChild(neck)
-        addChild(head)
-        addChild(mane)
-        addChild(tail)
+        addChild(bodySprite)
         legs.forEach { addChild($0) }
         name = "horse"
     }
@@ -80,8 +43,10 @@ final class HorseNode: SKNode {
     @available(*, unavailable)
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func setGait(_ next: Gait) {
-        gait = next
+    func setGait(_ next: Gait) { gait = next }
+
+    func apply(coat: MorganCoat) {
+        bodySprite.texture = PainterlySprites.horse(coat: coat)
     }
 
     func update(deltaTime: CGFloat) {
@@ -89,27 +54,22 @@ final class HorseNode: SKNode {
         let hz = gait.strideHz
         if hz > 0 {
             phase += deltaTime * hz * (.pi * 2)
-            let amp: CGFloat = gait == .gallop ? 0.45 : gait == .canter ? 0.35 : 0.28
-            // Diagonal pairs for walk/trot; clustered for canter/gallop feel.
+            let amp: CGFloat = gait == .gallop ? 0.38 : gait == .piaffe ? 0.32 : gait == .canter ? 0.3 : 0.22
             for (i, leg) in legs.enumerated() {
                 let offset: CGFloat
                 switch gait {
-                case .halt:
-                    offset = 0
-                case .walk, .trot:
-                    offset = (i == 0 || i == 3) ? 0 : .pi
-                case .canter, .gallop:
-                    offset = CGFloat(i) * 0.55
+                case .halt: offset = 0
+                case .walk, .trot, .passage: offset = (i == 0 || i == 3) ? 0 : .pi
+                case .piaffe: offset = CGFloat(i) * (.pi / 2)
+                case .pirouette: offset = CGFloat(i) * 0.4
+                case .canter, .gallop: offset = CGFloat(i) * 0.55
                 }
                 leg.zRotation = sin(phase + offset) * amp
             }
-            let bob = sin(phase * 0.5) * (gait == .gallop ? 3.5 : 2.0)
-            body.position.y = bob
-            mane.zRotation = sin(phase * 0.7) * 0.12
-            tail.zRotation = 0.25 + sin(phase * 0.9) * 0.18
+            bodySprite.position.y = sin(phase * 0.5) * (gait == .gallop ? 2.8 : 1.6)
         } else {
             for leg in legs { leg.zRotation = 0 }
-            body.position.y = 0
+            bodySprite.position.y = 0
         }
     }
 }

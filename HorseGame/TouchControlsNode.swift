@@ -6,6 +6,7 @@ final class TouchControlsNode: SKNode {
     private let stickKnob: SKShapeNode
     private let gaitUp: SKLabelNode
     private let gaitDown: SKLabelNode
+    private let dressageButton: SKLabelNode
     private let jumpButton: SKLabelNode
 
     private var stickTouch: UITouch?
@@ -14,6 +15,7 @@ final class TouchControlsNode: SKNode {
     private(set) var depth: CGFloat = 0
     private(set) var gaitDeltaQueued: Int = 0
     private(set) var jumpQueued: Bool = false
+    private(set) var dressageQueued: Bool = false
 
     override init() {
         stickBase = SKShapeNode(circleOfRadius: 48)
@@ -28,6 +30,7 @@ final class TouchControlsNode: SKNode {
 
         gaitUp = Self.makeButton(title: "▲ Gait")
         gaitDown = Self.makeButton(title: "▼ Gait")
+        dressageButton = Self.makeButton(title: "Dress.")
         jumpButton = Self.makeButton(title: "Jump")
 
         super.init()
@@ -39,6 +42,7 @@ final class TouchControlsNode: SKNode {
         stickKnob.position = .zero
         addChild(gaitUp)
         addChild(gaitDown)
+        addChild(dressageButton)
         addChild(jumpButton)
     }
 
@@ -65,8 +69,9 @@ final class TouchControlsNode: SKNode {
         let margin: CGFloat = 28
         stickBase.position = CGPoint(x: 72 + margin, y: 72 + margin)
         jumpButton.position = CGPoint(x: size.width - 72 - margin, y: 72 + margin)
-        gaitUp.position = CGPoint(x: size.width - 72 - margin, y: 140 + margin)
-        gaitDown.position = CGPoint(x: size.width - 72 - margin, y: 200 + margin)
+        dressageButton.position = CGPoint(x: size.width - 72 - margin, y: 140 + margin)
+        gaitUp.position = CGPoint(x: size.width - 72 - margin, y: 200 + margin)
+        gaitDown.position = CGPoint(x: size.width - 72 - margin, y: 260 + margin)
     }
 
     func consumeGaitDelta() -> Int {
@@ -78,6 +83,12 @@ final class TouchControlsNode: SKNode {
     func consumeJump() -> Bool {
         let v = jumpQueued
         jumpQueued = false
+        return v
+    }
+
+    func consumeDressage() -> Bool {
+        let v = dressageQueued
+        dressageQueued = false
         return v
     }
 
@@ -95,6 +106,10 @@ final class TouchControlsNode: SKNode {
         }
         if hypot(local.x - gaitDown.position.x, local.y - gaitDown.position.y) <= 40 {
             gaitDeltaQueued -= 1
+            return
+        }
+        if hypot(local.x - dressageButton.position.x, local.y - dressageButton.position.y) <= 40 {
+            dressageQueued = true
             return
         }
         if hypot(local.x - jumpButton.position.x, local.y - jumpButton.position.y) <= 40 {
