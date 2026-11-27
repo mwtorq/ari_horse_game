@@ -1,14 +1,22 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { sql } from "./db.ts";
 import { seal, open } from "./cryptoBox.ts";
 import { normalizeEmail, sendVerifyEmail } from "./mail.ts";
 import { hashPassword, validatePasswordPolicy, verifyPassword } from "./password.ts";
+import { isRateLimited, recordAttempt } from "./rateLimit.ts";
 import { generateTotpSecret, otpauthUri, verifyTotp } from "./totp.ts";
 
 const SESSION_DAYS = 90;
 const VERIFY_HOURS = 24;
 const MFA_PENDING_MINUTES = 10;
+const MFA_ENROLL_MINUTES = 10;
 const RECOVERY_COUNT = 8;
+const LOGIN_WINDOW_SEC = 15 * 60;
+const LOGIN_MAX = 10;
+const MFA_WINDOW_SEC = 15 * 60;
+const MFA_MAX = 8;
+const RESEND_WINDOW_SEC = 15 * 60;
+const RESEND_MAX = 5;
 
 export type Account = {
   id: string;
@@ -21,7 +29,11 @@ export type Account = {
   password_hash: string | null;
   mfa_secret_enc: string | null;
   mfa_pending_secret_enc: string | null;
+  mfa_pending_expires_at: string | null;
 };
+
+const ACCOUNT_COLS = `id, email, apple_sub, cursor_sub, display_name, email_verified_at, mfa_enabled,
+            password_hash, mfa_secret_enc, mfa_pending_secret_enc, mfa_pending_expires_at`;
 
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -33,6 +45,13 @@ export function newToken(): string {
 
 function json(data: unknown, status = 200): Response {
   return Response.json(data, { status, headers: { "cache-control": "private, no-store" } });
+}
+
+function hashesEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ba.length !== bb.length) return false;
+  return timingSafeEqual(ba, bb);
 }
 
 export async function createSession(accountId: string): Promise<{ token: string; expiresAt: string }> {
@@ -48,12 +67,7 @@ export async function createSession(accountId: string): Promise<{ token: string;
 }
 
 async function loadAccount(id: string): Promise<Account | null> {
-  const rows = await sql<Account>(
-    `select id, email, apple_sub, cursor_sub, display_name, email_verified_at, mfa_enabled,
-            password_hash, mfa_secret_enc, mfa_pending_secret_enc
-     from accounts where id = $1`,
-    [id],
-  );
+  const rows = await sql<Account>(`select ${ACCOUNT_COLS} from accounts where id = $1`, [id]);
   return rows[0] ?? null;
 }
 
@@ -77,7 +91,10 @@ export async function requireAccount(req: Request): Promise<Account | Response> 
   return account;
 }
 
-async function issueEmailVerification(accountId: string, email: string): Promise<{ token: string; mail: Awaited<ReturnType<typeof sendVerifyEmail>> }> {
+async function issueEmailVerification(
+  accountId: string,
+  email: string,
+): Promise<{ token: string; mail: Awaited<ReturnType<typeof sendVerifyEmail>> }> {
   const token = newToken();
   const expires = new Date(Date.now() + VERIFY_HOURS * 3600_000);
   await sql(
@@ -87,6 +104,16 @@ async function issueEmailVerification(accountId: string, email: string): Promise
   );
   const mail = await sendVerifyEmail({ to: email, token });
   return { token, mail };
+}
+
+function verificationPayload(mail: Awaited<ReturnType<typeof sendVerifyEmail>>, token: string) {
+  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
+  return {
+    mode: mail.mode,
+    delivered: mail.delivered,
+    ...(mail.error ? { error: mail.error } : {}),
+    ...(allowDev && mail.mode === "dev" ? { dev_verify_token: token } : {}),
+  };
 }
 
 export async function registerAccount(body: {
@@ -111,16 +138,15 @@ export async function registerAccount(body: {
     [id, email, password_hash, display],
   );
   const { token, mail } = await issueEmailVerification(id, email);
-  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
-  return json({
-    account_id: id,
-    email,
-    email_verified: false,
-    verification: {
-      mode: mail.mode,
-      ...(allowDev ? { dev_verify_token: token } : {}),
+  return json(
+    {
+      account_id: id,
+      email,
+      email_verified: false,
+      verification: verificationPayload(mail, token),
     },
-  }, 201);
+    201,
+  );
 }
 
 export async function verifyEmail(tokenRaw: string): Promise<Response> {
@@ -143,23 +169,19 @@ export async function verifyEmail(tokenRaw: string): Promise<Response> {
 export async function resendVerification(emailRaw: string): Promise<Response> {
   const email = normalizeEmail(emailRaw);
   if (!email) return json({ error: "invalid_email" }, 400);
-  const rows = await sql<Account>(
-    `select id, email, apple_sub, cursor_sub, display_name, email_verified_at, mfa_enabled,
-            password_hash, mfa_secret_enc, mfa_pending_secret_enc
-     from accounts where email = $1`,
-    [email],
-  );
+  if (await isRateLimited("resend", email, RESEND_WINDOW_SEC, RESEND_MAX)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+  await recordAttempt("resend", email, true);
+
+  const rows = await sql<Account>(`select ${ACCOUNT_COLS} from accounts where email = $1`, [email]);
   const account = rows[0];
-  // Avoid account enumeration: always 200-shaped response.
+  // Avoid account enumeration: always 200-shaped when not rate-limited.
   if (!account || account.email_verified_at) {
-    return json({ ok: true, verification: { mode: "noop" } });
+    return json({ ok: true, verification: { mode: "noop", delivered: false } });
   }
   const { token, mail } = await issueEmailVerification(account.id, email);
-  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
-  return json({
-    ok: true,
-    verification: { mode: mail.mode, ...(allowDev ? { dev_verify_token: token } : {}) },
-  });
+  return json({ ok: true, verification: verificationPayload(mail, token) });
 }
 
 async function createMfaPending(accountId: string): Promise<string> {
@@ -176,18 +198,27 @@ async function createMfaPending(accountId: string): Promise<string> {
 export async function loginWithPassword(body: { email?: string; password?: string }): Promise<Response> {
   const email = normalizeEmail(body.email ?? "");
   if (!email) return json({ error: "invalid_email" }, 400);
-  const rows = await sql<Account>(
-    `select id, email, apple_sub, cursor_sub, display_name, email_verified_at, mfa_enabled,
-            password_hash, mfa_secret_enc, mfa_pending_secret_enc
-     from accounts where email = $1`,
-    [email],
-  );
-  const account = rows[0];
-  if (!account?.password_hash) return json({ error: "invalid_credentials" }, 401);
-  const ok = await verifyPassword(body.password ?? "", account.password_hash);
-  if (!ok) return json({ error: "invalid_credentials" }, 401);
-  if (!account.email_verified_at) return json({ error: "email_unverified" }, 403);
+  if (await isRateLimited("login", email, LOGIN_WINDOW_SEC, LOGIN_MAX)) {
+    return json({ error: "rate_limited" }, 429);
+  }
 
+  const rows = await sql<Account>(`select ${ACCOUNT_COLS} from accounts where email = $1`, [email]);
+  const account = rows[0];
+  if (!account?.password_hash) {
+    await recordAttempt("login", email, false);
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  const ok = await verifyPassword(body.password ?? "", account.password_hash);
+  if (!ok) {
+    await recordAttempt("login", email, false);
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  if (!account.email_verified_at) {
+    await recordAttempt("login", email, false);
+    return json({ error: "email_unverified" }, 403);
+  }
+
+  await recordAttempt("login", email, true);
   if (account.mfa_enabled) {
     const mfa_token = await createMfaPending(account.id);
     return json({ mfa_required: true, mfa_token });
@@ -196,54 +227,91 @@ export async function loginWithPassword(body: { email?: string; password?: strin
   return json({ account_id: account.id, ...session, mfa_required: false });
 }
 
+async function acceptRecoveryCode(accountId: string, code: string): Promise<boolean> {
+  const codes = await sql<{ id: string; code_hash: string }>(
+    `select id, code_hash from mfa_recovery_codes where account_id = $1 and used_at is null`,
+    [accountId],
+  );
+  const candidate = hashToken(code.toUpperCase());
+  for (const row of codes) {
+    if (hashesEqual(candidate, row.code_hash)) {
+      await sql(`update mfa_recovery_codes set used_at = now() where id = $1`, [row.id]);
+      return true;
+    }
+  }
+  return false;
+}
+
 export async function verifyMfaLogin(body: { mfa_token?: string; code?: string }): Promise<Response> {
   const mfaToken = (body.mfa_token ?? "").trim();
   const code = (body.code ?? "").trim();
   if (!mfaToken || !code) return json({ error: "invalid_request" }, 400);
+  const subject = hashToken(mfaToken).slice(0, 32);
+  if (await isRateLimited("mfa_login", subject, MFA_WINDOW_SEC, MFA_MAX)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+
   const rows = await sql<{ id: string; account_id: string; expires_at: string; consumed_at: string | null }>(
     `select id, account_id, expires_at, consumed_at from mfa_pending_logins where token_hash = $1`,
     [hashToken(mfaToken)],
   );
   const pending = rows[0];
-  if (!pending || pending.consumed_at) return json({ error: "invalid_mfa_token" }, 401);
-  if (new Date(pending.expires_at).getTime() < Date.now()) return json({ error: "mfa_token_expired" }, 401);
+  if (!pending || pending.consumed_at) {
+    await recordAttempt("mfa_login", subject, false);
+    return json({ error: "invalid_mfa_token" }, 401);
+  }
+  if (new Date(pending.expires_at).getTime() < Date.now()) {
+    await recordAttempt("mfa_login", subject, false);
+    return json({ error: "mfa_token_expired" }, 401);
+  }
 
   const account = await loadAccount(pending.account_id);
-  if (!account?.mfa_enabled || !account.mfa_secret_enc) return json({ error: "mfa_not_configured" }, 400);
+  if (!account?.mfa_enabled || !account.mfa_secret_enc) {
+    return json({ error: "mfa_not_configured" }, 400);
+  }
 
   let accepted = false;
   const secret = open(account.mfa_secret_enc);
   if (secret && verifyTotp(secret, code)) accepted = true;
+  if (!accepted) accepted = await acceptRecoveryCode(account.id, code);
 
   if (!accepted) {
-    const codes = await sql<{ id: string; code_hash: string }>(
-      `select id, code_hash from mfa_recovery_codes where account_id = $1 and used_at is null`,
-      [account.id],
-    );
-    for (const row of codes) {
-      if (hashToken(code.toUpperCase()) === row.code_hash) {
-        await sql(`update mfa_recovery_codes set used_at = now() where id = $1`, [row.id]);
-        accepted = true;
-        break;
-      }
-    }
+    await recordAttempt("mfa_login", subject, false);
+    return json({ error: "invalid_mfa_code" }, 401);
   }
-  if (!accepted) return json({ error: "invalid_mfa_code" }, 401);
 
+  await recordAttempt("mfa_login", subject, true);
   await sql(`update mfa_pending_logins set consumed_at = now() where id = $1`, [pending.id]);
   const session = await createSession(account.id);
   return json({ account_id: account.id, ...session });
 }
 
-export async function setupMfa(account: Account): Promise<Response> {
+export async function setupMfa(account: Account, body: { password?: string } = {}): Promise<Response> {
   const fresh = await loadAccount(account.id);
   if (!fresh?.email) return json({ error: "email_required" }, 400);
   if (!fresh.email_verified_at) return json({ error: "email_unverified" }, 403);
+  if (!fresh.password_hash) return json({ error: "password_required" }, 400);
+  if (!(await verifyPassword(body.password ?? "", fresh.password_hash))) {
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  if (fresh.mfa_enabled) return json({ error: "mfa_already_enabled" }, 409);
+
+  if (await isRateLimited("mfa_setup", fresh.id, MFA_WINDOW_SEC, MFA_MAX)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+  await recordAttempt("mfa_setup", fresh.id, true);
+
   const secret = generateTotpSecret();
-  await sql(`update accounts set mfa_pending_secret_enc = $1 where id = $2`, [seal(secret), fresh.id]);
+  const expires = new Date(Date.now() + MFA_ENROLL_MINUTES * 60_000);
+  await sql(
+    `update accounts set mfa_pending_secret_enc = $1, mfa_pending_expires_at = $2 where id = $3`,
+    [seal(secret), expires.toISOString(), fresh.id],
+  );
   return json({
     secret,
     otpauth_url: otpauthUri(secret, fresh.email),
+    expires_at: expires.toISOString(),
+    enroll_window_seconds: MFA_ENROLL_MINUTES * 60,
   });
 }
 
@@ -255,11 +323,36 @@ function generateRecoveryCodes(): string[] {
   return codes;
 }
 
-export async function enableMfa(account: Account, code: string): Promise<Response> {
+export async function enableMfa(
+  account: Account,
+  body: { code?: string; password?: string },
+): Promise<Response> {
   const fresh = await loadAccount(account.id);
-  if (!fresh?.mfa_pending_secret_enc) return json({ error: "mfa_setup_required" }, 400);
+  if (!fresh?.password_hash) return json({ error: "password_required" }, 400);
+  if (!(await verifyPassword(body.password ?? "", fresh.password_hash))) {
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  if (fresh.mfa_enabled) return json({ error: "mfa_already_enabled" }, 409);
+  if (!fresh.mfa_pending_secret_enc) return json({ error: "mfa_setup_required" }, 400);
+  if (!fresh.mfa_pending_expires_at || new Date(fresh.mfa_pending_expires_at).getTime() < Date.now()) {
+    await sql(
+      `update accounts set mfa_pending_secret_enc = null, mfa_pending_expires_at = null where id = $1`,
+      [fresh.id],
+    );
+    return json({ error: "mfa_setup_expired" }, 400);
+  }
+
+  const subject = `enroll:${fresh.id}`;
+  if (await isRateLimited("mfa_enable", subject, MFA_WINDOW_SEC, MFA_MAX)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+
   const secret = open(fresh.mfa_pending_secret_enc);
-  if (!secret || !verifyTotp(secret, code)) return json({ error: "invalid_mfa_code" }, 401);
+  const code = (body.code ?? "").trim();
+  if (!secret || !verifyTotp(secret, code)) {
+    await recordAttempt("mfa_enable", subject, false);
+    return json({ error: "invalid_mfa_code" }, 401);
+  }
 
   const recovery = generateRecoveryCodes();
   await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
@@ -271,46 +364,43 @@ export async function enableMfa(account: Account, code: string): Promise<Respons
     ]);
   }
   await sql(
-    `update accounts set mfa_enabled = true, mfa_secret_enc = $1, mfa_pending_secret_enc = null where id = $2`,
+    `update accounts set mfa_enabled = true, mfa_secret_enc = $1,
+       mfa_pending_secret_enc = null, mfa_pending_expires_at = null where id = $2`,
     [seal(secret), fresh.id],
   );
-  return json({ mfa_enabled: true, recovery_codes: recovery });
+  await recordAttempt("mfa_enable", subject, true);
+  return json({
+    mfa_enabled: true,
+    recovery_codes: recovery,
+    note: "Store recovery codes offline; they are shown once.",
+  });
 }
 
 export async function disableMfa(account: Account, body: { password?: string; code?: string }): Promise<Response> {
-  if (!account.password_hash) return json({ error: "password_required" }, 400);
-  if (!(await verifyPassword(body.password ?? "", account.password_hash))) {
+  const fresh = await loadAccount(account.id);
+  if (!fresh?.password_hash) return json({ error: "password_required" }, 400);
+  if (!(await verifyPassword(body.password ?? "", fresh.password_hash))) {
     return json({ error: "invalid_credentials" }, 401);
   }
-  if (!account.mfa_enabled || !account.mfa_secret_enc) {
+  if (!fresh.mfa_enabled || !fresh.mfa_secret_enc) {
     await sql(
-      `update accounts set mfa_enabled = false, mfa_secret_enc = null, mfa_pending_secret_enc = null where id = $1`,
-      [account.id],
+      `update accounts set mfa_enabled = false, mfa_secret_enc = null,
+         mfa_pending_secret_enc = null, mfa_pending_expires_at = null where id = $1`,
+      [fresh.id],
     );
     return json({ mfa_enabled: false });
   }
-  const secret = open(account.mfa_secret_enc);
+  const secret = open(fresh.mfa_secret_enc);
   const code = (body.code ?? "").trim();
   let ok = !!(secret && verifyTotp(secret, code));
-  if (!ok) {
-    const codes = await sql<{ id: string; code_hash: string }>(
-      `select id, code_hash from mfa_recovery_codes where account_id = $1 and used_at is null`,
-      [account.id],
-    );
-    for (const row of codes) {
-      if (hashToken(code.toUpperCase()) === row.code_hash) {
-        await sql(`update mfa_recovery_codes set used_at = now() where id = $1`, [row.id]);
-        ok = true;
-        break;
-      }
-    }
-  }
+  if (!ok) ok = await acceptRecoveryCode(fresh.id, code);
   if (!ok) return json({ error: "invalid_mfa_code" }, 401);
   await sql(
-    `update accounts set mfa_enabled = false, mfa_secret_enc = null, mfa_pending_secret_enc = null where id = $1`,
-    [account.id],
+    `update accounts set mfa_enabled = false, mfa_secret_enc = null,
+       mfa_pending_secret_enc = null, mfa_pending_expires_at = null where id = $1`,
+    [fresh.id],
   );
-  await sql(`delete from mfa_recovery_codes where account_id = $1`, [account.id]);
+  await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
   return json({ mfa_enabled: false });
 }
 

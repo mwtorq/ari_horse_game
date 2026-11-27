@@ -80,13 +80,17 @@ async function handle(req: Request): Promise<Response> {
   if (method === "POST" && pathname === "/v1/auth/mfa/setup") {
     const account = await requireAccount(req);
     if (account instanceof Response) return account;
-    return setupMfa(account);
+    const body = await readJson(req);
+    return setupMfa(account, { password: String(body.password ?? "") });
   }
   if (method === "POST" && pathname === "/v1/auth/mfa/enable") {
     const account = await requireAccount(req);
     if (account instanceof Response) return account;
     const body = await readJson(req);
-    return enableMfa(account, String(body.code ?? ""));
+    return enableMfa(account, {
+      code: String(body.code ?? ""),
+      password: String(body.password ?? ""),
+    });
   }
   if (method === "POST" && pathname === "/v1/auth/mfa/disable") {
     const account = await requireAccount(req);
