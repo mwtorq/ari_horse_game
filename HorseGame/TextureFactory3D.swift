@@ -30,7 +30,7 @@ enum TextureFactory3D {
 
     /// High-res meadow — greens/yellows/browns, blade noise, clover + flower mottling (never flat void).
     static let grass: UIImage = image(size: 1536) { c, s in
-        c.setFillColor(UIColor(red: 0.36, green: 0.52, blue: 0.24, alpha: 1).cgColor)
+        c.setFillColor(UIColor(red: 0.30, green: 0.40, blue: 0.22, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
         for _ in 0..<420 {
             let x = CGFloat.random(in: 0...s)
@@ -172,7 +172,7 @@ enum TextureFactory3D {
         }
     }()
 
-    /// Horse-shaped contact AO (body ellipse + hoof pads).
+    /// Horse-shaped contact AO from above (torso + neck + legs + hoof pads — not a blob).
     static let horseContactAO: UIImage = {
         let size = 256
         let format = UIGraphicsImageRendererFormat()
@@ -185,11 +185,23 @@ enum TextureFactory3D {
             let s = CGFloat(size)
             let cx = s * 0.5
             let cy = s * 0.52
-            softBlob(c, x: cx, y: cy, rx: s * 0.22, ry: s * 0.38,
-                     color: UIColor(red: 0.11, green: 0.09, blue: 0.05, alpha: 0.5))
-            for (fx, fz) in [(-0.28, -0.32), (0.28, -0.32), (-0.26, 0.34), (0.26, 0.34)] as [(CGFloat, CGFloat)] {
-                softBlob(c, x: cx + fx * s, y: cy + fz * s, rx: s * 0.09, ry: s * 0.07,
-                         color: UIColor(red: 0.08, green: 0.06, blue: 0.04, alpha: 0.45))
+            softBlob(c, x: cx, y: cy, rx: s * 0.16, ry: s * 0.28,
+                     color: UIColor(red: 0.05, green: 0.04, blue: 0.03, alpha: 0.65))
+            softBlob(c, x: cx, y: cy - s * 0.28, rx: s * 0.1, ry: s * 0.14,
+                     color: UIColor(red: 0.05, green: 0.04, blue: 0.03, alpha: 0.45))
+            softBlob(c, x: cx, y: cy + s * 0.22, rx: s * 0.14, ry: s * 0.12,
+                     color: UIColor(red: 0.05, green: 0.04, blue: 0.03, alpha: 0.4))
+            for (fx, fz0, fz1) in [(-0.2, -0.12, -0.34), (0.2, -0.12, -0.34), (-0.18, 0.14, 0.36), (0.18, 0.14, 0.36)] as [(CGFloat, CGFloat, CGFloat)] {
+                for k in 0..<6 {
+                    let t = CGFloat(k) / 5
+                    softBlob(c, x: cx + fx * s, y: cy + (fz0 + (fz1 - fz0) * t) * s,
+                             rx: s * 0.045, ry: s * 0.05,
+                             color: UIColor(red: 0.04, green: 0.03, blue: 0.02, alpha: 0.4))
+                }
+            }
+            for (fx, fz) in [(-0.34, -0.4), (0.34, -0.4), (-0.32, 0.42), (0.32, 0.42)] as [(CGFloat, CGFloat)] {
+                softBlob(c, x: cx + fx * s, y: cy + fz * s, rx: s * 0.1, ry: s * 0.075,
+                         color: UIColor(red: 0.04, green: 0.03, blue: 0.02, alpha: 0.75))
             }
         }
     }()

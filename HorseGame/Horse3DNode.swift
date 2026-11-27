@@ -132,7 +132,7 @@ final class Horse3DNode: SCNNode {
             bodyRoot.addChildNode(seatAnchor)
             // Horse-shaped contact AO (body + hoof pads — not a hard circle / green blob)
             let aoImg = TextureFactory3D.horseContactAO
-            let ao = SCNNode(geometry: SCNPlane(width: 1.35, height: 2.15))
+            let ao = SCNNode(geometry: SCNPlane(width: 1.85, height: 2.9))
             let aoMat = SCNMaterial()
             aoMat.lightingModel = .constant
             aoMat.diffuse.contents = aoImg

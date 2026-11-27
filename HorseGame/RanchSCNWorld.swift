@@ -20,7 +20,7 @@ enum RanchSCNWorld {
         scene.background.contents = TextureFactory3D.sky
         scene.lightingEnvironment.contents = TextureFactory3D.sky
         // Low env intensity — kills plastic specular on USDZ coats
-        scene.lightingEnvironment.intensity = 0.28
+        scene.lightingEnvironment.intensity = 0.12
 
         addLighting(to: scene)
         addSkyDome(to: root)
