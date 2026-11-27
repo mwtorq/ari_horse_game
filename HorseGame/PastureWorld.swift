@@ -41,6 +41,7 @@ enum PastureWorld {
         addFence(to: root)
         addPond(to: root)
         addTrees(to: root)
+        addMeadowLife(to: root)
 
         return root
     }
@@ -66,6 +67,42 @@ enum PastureWorld {
         barn.addChild(sign)
 
         root.addChild(barn)
+
+        // Soft stall-row hay + rail cue under barn (match RanchWorld)
+        for i in 0..<4 {
+            let ox = CGFloat(i) * 48 - 72
+            let rail = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 40, height: 10))
+            rail.position = CGPoint(x: barn.position.x + ox, y: barn.position.y - 90)
+            rail.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(rail)
+            root.addChild(rail)
+            let hay = SKSpriteNode(texture: PainterlySprites.debris(seed: 40 + i), size: CGSize(width: 22, height: 14))
+            hay.position = CGPoint(x: barn.position.x + ox + 6, y: barn.position.y - 78)
+            hay.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+            GraphicsEngine.applyMaterial(hay)
+            root.addChild(hay)
+        }
+    }
+
+    private static func addMeadowLife(to root: SKNode) {
+        let spots: [CGPoint] = [
+            CGPoint(x: 360, y: 420), CGPoint(x: 720, y: 360), CGPoint(x: 1400, y: 480),
+            CGPoint(x: 1900, y: 340), CGPoint(x: 2400, y: 520), CGPoint(x: 2700, y: 400),
+            CGPoint(x: 1000, y: 560), CGPoint(x: 2100, y: 700)
+        ]
+        for (i, p) in spots.enumerated() {
+            let b = SKSpriteNode(texture: PainterlySprites.bush(seed: i + 3), size: CGSize(width: 44 + CGFloat(i % 3) * 10, height: 30 + CGFloat(i % 2) * 8))
+            b.position = p
+            b.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            b.alpha = 0.88
+            GraphicsEngine.applyMaterial(b)
+            root.addChild(b)
+        }
+        let barrel = SKSpriteNode(texture: PainterlySprites.barrel(), size: CGSize(width: 30, height: 34))
+        barrel.position = CGPoint(x: worldSize.width * 0.42 + 160, y: 780)
+        barrel.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+        GraphicsEngine.applyMaterial(barrel)
+        root.addChild(barrel)
     }
 
     private static func addFence(to root: SKNode) {

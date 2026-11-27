@@ -381,13 +381,13 @@ final class GameScene: SKScene {
         updatePrompt()
         LocaleAudio.setBed(for: nearestPlace)
         if let night = childNode(withName: "nightTint") as? SKSpriteNode {
-            // Ease into dusk: soft at twilight, deeper at midnight
+            // Ease into dusk: warm amber twilight → cool indigo midnight (Horse Tales)
             let blend = CGFloat(session.save.clock.skyBlend)
-            night.alpha = blend * (0.38 + blend * 0.12)
+            night.alpha = blend * (0.36 + blend * 0.14)
             night.color = SKColor(
-                red: 0.08 + blend * 0.02,
-                green: 0.10,
-                blue: 0.26 + blend * 0.06,
+                red: 0.18 - blend * 0.08,
+                green: 0.12 - blend * 0.02,
+                blue: 0.22 + blend * 0.10,
                 alpha: 1
             )
         }
