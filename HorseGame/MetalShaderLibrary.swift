@@ -54,16 +54,18 @@ enum MetalShaderLibrary {
         """)
     }
 
-    /// Distant haze: desaturate + lift toward sky blue for atmospheric depth.
+    /// Distant haze: desaturate + lift toward cream-sky (Horse Tales atmosphere).
     static func atmosphericHaze() -> SKShader {
         SKShader(source: """
         void main() {
             vec4 tex = texture2D(u_texture, v_tex_coord);
             float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-            vec3 haze = vec3(0.72, 0.82, 0.92);
-            float amount = 0.35 + 0.25 * v_tex_coord.y;
-            vec3 c = mix(tex.rgb, mix(vec3(luma), haze, 0.55), amount);
-            gl_FragColor = vec4(c, tex.a * 0.92);
+            vec3 hazeCool = vec3(0.70, 0.82, 0.92);
+            vec3 hazeWarm = vec3(0.90, 0.86, 0.72);
+            vec3 haze = mix(hazeWarm, hazeCool, v_tex_coord.y);
+            float amount = 0.32 + 0.28 * v_tex_coord.y;
+            vec3 c = mix(tex.rgb, mix(vec3(luma), haze, 0.58), amount);
+            gl_FragColor = vec4(c, tex.a * 0.90);
         }
         """)
     }
