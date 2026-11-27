@@ -45,23 +45,26 @@ enum MetalShaderLibrary {
             float n1 = fract(sin(dot(uv * 180.0, vec2(12.9898, 78.233))) * 43758.5453);
             float n2 = fract(sin(dot(uv * 64.0, vec2(39.346, 11.135))) * 24634.6345);
             float n3 = fract(sin(dot(uv * 12.0, vec2(7.913, 53.271))) * 15271.3912);
-            float grain = (n1 - 0.5) * 0.030 + (n2 - 0.5) * 0.038 + (n3 - 0.5) * 0.024;
+            float grain = (n1 - 0.5) * 0.032 + (n2 - 0.5) * 0.040 + (n3 - 0.5) * 0.026;
             // Soft sun-direction grade (upper-left warmer)
             float sun = smoothstep(0.0, 1.0, uv.x * 0.32 + (1.0 - uv.y) * 0.68);
-            vec3 warm = vec3(1.08, 1.03, 0.90);
-            vec3 cool = vec3(0.86, 0.94, 0.89);
+            vec3 warm = vec3(1.09, 1.04, 0.89);
+            vec3 cool = vec3(0.85, 0.94, 0.90);
             vec3 c = tex.rgb * mix(cool, warm, sun);
             c += vec3(grain * 0.54, grain, grain * 0.42);
             // Soft ochre lift in mid tones (Horse Tales ranch floor)
             float midLuma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
             float mid = smoothstep(0.22, 0.78, midLuma);
-            c = mix(c, c * vec3(1.07, 1.01, 0.88), mid * 0.16);
+            c = mix(c, c * vec3(1.08, 1.02, 0.87), mid * 0.18);
             // Soft clover fleck lift (bright micros)
-            float fleck = smoothstep(0.82, 1.0, n1) * 0.04;
+            float fleck = smoothstep(0.80, 1.0, n1) * 0.045;
             c += vec3(fleck * 0.9, fleck * 0.85, fleck * 0.45);
+            // Soft blade streak hint along vertical grain
+            float blade = smoothstep(0.88, 1.0, n2) * 0.025;
+            c += vec3(blade * 0.55, blade * 0.70, blade * 0.30);
             // Soft vignette toward cool shadow at lower edge
             float v = smoothstep(0.0, 0.42, uv.y);
-            c = mix(c * vec3(0.81, 0.86, 0.84), c, v);
+            c = mix(c * vec3(0.80, 0.85, 0.84), c, v);
             gl_FragColor = vec4(clamp(c, 0.0, 1.0), tex.a);
         }
         """)
