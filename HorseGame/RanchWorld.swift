@@ -45,14 +45,15 @@ enum RanchWorld {
         lawn.colorBlendFactor = 0.18
         GraphicsEngine.applyMaterial(lawn, lit: true, softEdge: false, meadow: true)
         root.addChild(lawn)
-        // Soft lawn edge flower fringe
-        for i in 0..<5 {
-            let fringe = SKSpriteNode(texture: PainterlySprites.bush(seed: 70 + i), size: CGSize(width: 34, height: 22))
+        // Soft lawn edge flower fringe (Horse Tales garden rim)
+        for i in 0..<8 {
+            let fringe = SKSpriteNode(texture: PainterlySprites.bush(seed: 70 + i), size: CGSize(width: 34 + CGFloat(i % 3) * 6, height: 22 + CGFloat(i % 2) * 4))
             fringe.position = CGPoint(
-                x: WorldPlace.lawn.point.x - 160 + CGFloat(i) * 70,
-                y: WorldPlace.lawn.point.y - 120
+                x: WorldPlace.lawn.point.x - 180 + CGFloat(i) * 52,
+                y: WorldPlace.lawn.point.y - 120 + CGFloat(i % 2) * 8
             )
             fringe.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            fringe.alpha = 0.90
             GraphicsEngine.applyMaterial(fringe)
             root.addChild(fringe)
         }

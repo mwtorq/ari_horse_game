@@ -76,30 +76,38 @@ enum TextureFactory {
     }
 
     static func softShadow(size: CGSize = CGSize(width: 200, height: 48)) -> SKTexture {
-        let key = "soft-shadow-v7-\(Int(size.width))x\(Int(size.height))"
+        let key = "soft-shadow-v8-\(Int(size.width))x\(Int(size.height))"
         if let hit = cache[key] { return hit }
         let tex = PainterlyBrush.bake(size: size) { cg, sz in
-            // Triple-lobe cool contact shadow (elongated hoof oval, never stamp)
+            // Soft elongated contact shadow (never stamp) — cool sage + faint cool rim
             PainterlyBrush.softBlob(
                 cg,
                 center: CGPoint(x: sz.width * 0.48, y: sz.height * 0.52),
-                rx: sz.width * 0.48,
-                ry: sz.height * 0.38,
-                color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.36)
+                rx: sz.width * 0.50,
+                ry: sz.height * 0.40,
+                color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.34)
             )
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: sz.width * 0.60, y: sz.height * 0.48),
-                rx: sz.width * 0.30,
-                ry: sz.height * 0.26,
-                color: UIColor(red: 0.08, green: 0.14, blue: 0.18, alpha: 0.20)
+                center: CGPoint(x: sz.width * 0.62, y: sz.height * 0.48),
+                rx: sz.width * 0.32,
+                ry: sz.height * 0.28,
+                color: UIColor(red: 0.08, green: 0.14, blue: 0.18, alpha: 0.22)
             )
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: sz.width * 0.36, y: sz.height * 0.50),
-                rx: sz.width * 0.22,
+                center: CGPoint(x: sz.width * 0.34, y: sz.height * 0.50),
+                rx: sz.width * 0.24,
+                ry: sz.height * 0.24,
+                color: UIColor(red: 0.12, green: 0.16, blue: 0.14, alpha: 0.16)
+            )
+            // Soft outer feather wash
+            PainterlyBrush.softBlob(
+                cg,
+                center: CGPoint(x: sz.width * 0.50, y: sz.height * 0.55),
+                rx: sz.width * 0.42,
                 ry: sz.height * 0.22,
-                color: UIColor(red: 0.12, green: 0.16, blue: 0.14, alpha: 0.14)
+                color: UIColor(red: 0.10, green: 0.16, blue: 0.18, alpha: 0.10)
             )
         }
         cache[key] = tex
