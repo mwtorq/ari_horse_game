@@ -108,7 +108,7 @@ enum TextureFactory {
 
     /// Large seamless meadow atlas — match web `materials.ts` grass (ochre/sage/cream, never flat lime).
     static func meadowAtlas(seed: UInt64 = 42) -> SKTexture {
-        let key = "meadow-atlas-v8-\(seed)"
+        let key = "meadow-atlas-v9-\(seed)"
         if let hit = cache[key] { return hit }
         let size = CGSize(width: 768, height: 768)
         var rng = SeededRNG(seed: seed)
@@ -193,17 +193,33 @@ enum TextureFactory {
                 )
             }
             // Clover / buttercup flecks (cream + soft gold — no pink)
-            for _ in 0..<52 {
+            for _ in 0..<72 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
-                let cream = rng.nextUnit() < 0.55
+                let roll = rng.nextUnit()
+                let color: UIColor
+                if roll < 0.45 {
+                    color = UIColor(red: 1.0, green: 0.98, blue: 0.86, alpha: 0.30 + rng.nextUnit() * 0.14)
+                } else if roll < 0.80 {
+                    color = UIColor(red: 0.90, green: 0.72, blue: 0.32, alpha: 0.24 + rng.nextUnit() * 0.12)
+                } else {
+                    color = UIColor(red: 0.78, green: 0.55, blue: 0.28, alpha: 0.20 + rng.nextUnit() * 0.10) // soft ochre bloom
+                }
                 wrapBlob(
                     x: x, y: y,
-                    rx: 1.8 + CGFloat(rng.nextUnit()) * 2.4,
-                    ry: 1.6 + CGFloat(rng.nextUnit()) * 2.2,
-                    color: cream
-                        ? UIColor(red: 1.0, green: 0.98, blue: 0.86, alpha: 0.30 + rng.nextUnit() * 0.14)
-                        : UIColor(red: 0.90, green: 0.72, blue: 0.32, alpha: 0.24 + rng.nextUnit() * 0.12)
+                    rx: 1.8 + CGFloat(rng.nextUnit()) * 2.6,
+                    ry: 1.6 + CGFloat(rng.nextUnit()) * 2.4,
+                    color: color
+                )
+            }
+            // Soft worn dirt patches (path-adjacent ranch feel)
+            for _ in 0..<10 {
+                wrapBlob(
+                    x: CGFloat(rng.nextUnit()) * sz.width,
+                    y: CGFloat(rng.nextUnit()) * sz.height,
+                    rx: 28 + CGFloat(rng.nextUnit()) * 40,
+                    ry: 14 + CGFloat(rng.nextUnit()) * 22,
+                    color: UIColor(red: 0.58, green: 0.48, blue: 0.32, alpha: 0.07 + rng.nextUnit() * 0.05)
                 )
             }
         }
