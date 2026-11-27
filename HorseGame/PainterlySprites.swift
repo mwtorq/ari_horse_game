@@ -606,54 +606,56 @@ enum PainterlySprites {
     }
 
     static func jumpFence(size: CGSize = CGSize(width: 200, height: 120)) -> SKTexture {
-        texture(key: "painterly-jump-fence-v10", size: size) { cg, sz in
+        texture(key: "painterly-jump-fence-v11", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.93), rx: w * 0.52, ry: h * 0.078, color: UIColor(red: 0.12, green: 0.20, blue: 0.16, alpha: 0.40))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.93), rx: w * 0.54, ry: h * 0.082, color: UIColor(red: 0.12, green: 0.20, blue: 0.16, alpha: 0.42))
             let post = UIColor(red: 0.82, green: 0.78, blue: 0.62, alpha: 1)
             let postShade = UIColor(red: 0.50, green: 0.46, blue: 0.34, alpha: 1)
             // Wing standards
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.10, y: h * 0.12), to: CGPoint(x: w * 0.10, y: h * 0.90), width: w * 0.09, color: post)
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.90, y: h * 0.12), to: CGPoint(x: w * 0.90, y: h * 0.90), width: w * 0.09, color: post)
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.08, y: h * 0.28), to: CGPoint(x: w * 0.08, y: h * 0.82), width: w * 0.025, color: postShade.withAlphaComponent(0.50))
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.92, y: h * 0.28), to: CGPoint(x: w * 0.92, y: h * 0.82), width: w * 0.025, color: postShade.withAlphaComponent(0.50))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.08, y: h * 0.28), to: CGPoint(x: w * 0.08, y: h * 0.82), width: w * 0.025, color: postShade.withAlphaComponent(0.52))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.92, y: h * 0.28), to: CGPoint(x: w * 0.92, y: h * 0.82), width: w * 0.025, color: postShade.withAlphaComponent(0.52))
             // Soft cup holders + pin dots
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.34), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.55))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.34), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.55))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.54), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.55))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.54), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.55))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.34), rx: w * 0.012, ry: h * 0.012, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.55))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.54), rx: w * 0.012, ry: h * 0.012, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.55))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.54), rx: w * 0.01, ry: h * 0.01, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.45))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.34), rx: w * 0.01, ry: h * 0.01, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.45))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.34), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.58))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.34), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.58))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.54), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.58))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.54), rx: w * 0.04, ry: h * 0.03, color: postShade.withAlphaComponent(0.58))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.34), rx: w * 0.012, ry: h * 0.012, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.58))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.54), rx: w * 0.012, ry: h * 0.012, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.58))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.54), rx: w * 0.01, ry: h * 0.01, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.48))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.34), rx: w * 0.01, ry: h * 0.01, color: UIColor(red: 0.35, green: 0.30, blue: 0.22, alpha: 0.48))
             let rail = UIColor(red: 0.58, green: 0.40, blue: 0.26, alpha: 1)
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.14, y: h * 0.54), to: CGPoint(x: w * 0.86, y: h * 0.54), width: h * 0.10, color: rail)
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.14, y: h * 0.34), to: CGPoint(x: w * 0.86, y: h * 0.34), width: h * 0.085, color: rail)
             // Soft rail stripe
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.18, y: h * 0.54), to: CGPoint(x: w * 0.82, y: h * 0.54), width: h * 0.035, color: UIColor(red: 0.90, green: 0.86, blue: 0.72, alpha: 0.38))
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.18, y: h * 0.34), to: CGPoint(x: w * 0.82, y: h * 0.34), width: h * 0.028, color: UIColor(red: 0.90, green: 0.86, blue: 0.72, alpha: 0.28))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.50), rx: w * 0.18, ry: h * 0.025, color: UIColor.white.withAlphaComponent(0.16))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.60, y: h * 0.32), rx: w * 0.14, ry: h * 0.02, color: UIColor.white.withAlphaComponent(0.12))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.18, y: h * 0.54), to: CGPoint(x: w * 0.82, y: h * 0.54), width: h * 0.035, color: UIColor(red: 0.90, green: 0.86, blue: 0.72, alpha: 0.40))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.18, y: h * 0.34), to: CGPoint(x: w * 0.82, y: h * 0.34), width: h * 0.028, color: UIColor(red: 0.90, green: 0.86, blue: 0.72, alpha: 0.30))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.50), rx: w * 0.18, ry: h * 0.025, color: UIColor.white.withAlphaComponent(0.18))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.60, y: h * 0.32), rx: w * 0.14, ry: h * 0.02, color: UIColor.white.withAlphaComponent(0.14))
             // Flower box filler (Horse Tales jump)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.70), rx: w * 0.34, ry: h * 0.11, color: UIColor(red: 0.30, green: 0.52, blue: 0.28, alpha: 0.64))
-            for fx in [0.26, 0.32, 0.38, 0.44, 0.50, 0.56, 0.62, 0.68, 0.74] as [CGFloat] {
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.70), rx: w * 0.34, ry: h * 0.11, color: UIColor(red: 0.30, green: 0.52, blue: 0.28, alpha: 0.66))
+            for fx in [0.24, 0.30, 0.36, 0.42, 0.48, 0.54, 0.60, 0.66, 0.72, 0.78] as [CGFloat] {
                 let warm = Int(fx * 100) % 2 == 0
                 PainterlyBrush.softBlob(
                     cg,
                     center: CGPoint(x: w * fx, y: h * 0.66),
-                    rx: w * 0.032,
-                    ry: h * 0.028,
+                    rx: w * 0.030,
+                    ry: h * 0.026,
                     color: warm
-                        ? UIColor(red: 0.90, green: 0.68, blue: 0.48, alpha: 0.55)
-                        : UIColor(red: 0.82, green: 0.48, blue: 0.42, alpha: 0.48)
+                        ? UIColor(red: 0.90, green: 0.68, blue: 0.48, alpha: 0.56)
+                        : UIColor(red: 0.82, green: 0.48, blue: 0.42, alpha: 0.50)
                 )
             }
             // Soft ground flowers beside standards
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.18, y: h * 0.82), rx: w * 0.07, ry: h * 0.045, color: UIColor(red: 0.88, green: 0.60, blue: 0.50, alpha: 0.40))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.82, y: h * 0.82), rx: w * 0.07, ry: h * 0.045, color: UIColor(red: 0.92, green: 0.78, blue: 0.48, alpha: 0.40))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.12, y: h * 0.18), rx: w * 0.04, ry: h * 0.03, color: UIColor.white.withAlphaComponent(0.16))
-            // Soft top flag tip on left standard
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.10, y: h * 0.10), rx: w * 0.035, ry: h * 0.02, color: UIColor(red: 0.75, green: 0.28, blue: 0.24, alpha: 0.58))
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.10, y: h * 0.12), to: CGPoint(x: w * 0.16, y: h * 0.08), width: 1.8, color: UIColor(red: 0.75, green: 0.28, blue: 0.24, alpha: 0.45))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.18, y: h * 0.82), rx: w * 0.07, ry: h * 0.045, color: UIColor(red: 0.88, green: 0.60, blue: 0.50, alpha: 0.42))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.82, y: h * 0.82), rx: w * 0.07, ry: h * 0.045, color: UIColor(red: 0.92, green: 0.78, blue: 0.48, alpha: 0.42))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.28, y: h * 0.84), rx: w * 0.04, ry: h * 0.025, color: UIColor(red: 0.90, green: 0.72, blue: 0.40, alpha: 0.28))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.12, y: h * 0.18), rx: w * 0.04, ry: h * 0.03, color: UIColor.white.withAlphaComponent(0.18))
+            // Soft top flag tip on left standard + right tip
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.10, y: h * 0.10), rx: w * 0.035, ry: h * 0.02, color: UIColor(red: 0.75, green: 0.28, blue: 0.24, alpha: 0.60))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.10, y: h * 0.12), to: CGPoint(x: w * 0.16, y: h * 0.08), width: 1.8, color: UIColor(red: 0.75, green: 0.28, blue: 0.24, alpha: 0.48))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.90, y: h * 0.10), rx: w * 0.028, ry: h * 0.016, color: UIColor(red: 0.30, green: 0.48, blue: 0.70, alpha: 0.45))
         }
     }
 

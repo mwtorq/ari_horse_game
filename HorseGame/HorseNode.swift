@@ -19,10 +19,10 @@ final class HorseNode: SKNode {
         // Soft rim overlay (additive depth — Horse Tales sun catch)
         highlight = SKSpriteNode(texture: tex, size: CGSize(width: 306, height: 220))
         highlight.zPosition = 3
-        highlight.alpha = 0.24
+        highlight.alpha = 0.26
         highlight.blendMode = .add
-        highlight.color = SKColor(red: 1.0, green: 0.975, blue: 0.86, alpha: 1)
-        highlight.colorBlendFactor = 0.55
+        highlight.color = SKColor(red: 1.0, green: 0.978, blue: 0.87, alpha: 1)
+        highlight.colorBlendFactor = 0.58
 
         shadow = SKSpriteNode(
             texture: TextureFactory.softShadow(size: CGSize(width: 220, height: 48)),
@@ -70,7 +70,7 @@ final class HorseNode: SKNode {
             shadow.yScale = 0.90 + abs(sin(phase * 0.5)) * 0.12
             shadow.alpha = 0.64 + abs(sin(phase * 0.5)) * 0.28
             shadow.position.x = sin(phase * 0.5) * (gait == .gallop ? 4.5 : 1.8)
-            highlight.alpha = 0.15 + abs(sin(phase * 0.35)) * 0.12
+            highlight.alpha = 0.16 + abs(sin(phase * 0.35)) * 0.13
         } else {
             bodySprite.position.y = 0
             highlight.position.y = 0
