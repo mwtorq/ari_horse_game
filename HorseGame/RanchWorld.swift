@@ -251,6 +251,14 @@ enum RanchWorld {
         GraphicsEngine.applyMaterial(mower)
         root.addChild(mower)
 
+        // Horse trailer near Mark’s / barn road (travel landmark)
+        let trailer = SKSpriteNode(texture: PainterlySprites.trailer(), size: CGSize(width: 118, height: 64))
+        trailer.position = CGPoint(x: WorldPlace.markEquipment.point.x - 70, y: WorldPlace.markEquipment.point.y - 55)
+        trailer.zPosition = GraphicsEngine.Depth.props.rawValue
+        GraphicsEngine.applyMaterial(trailer)
+        trailer.shadowCastBitMask = GraphicsEngine.lightCategory
+        root.addChild(trailer)
+
         for place in WorldPlace.allCases where place.isShop || place == .townPlaza {
             let b = SKSpriteNode(
                 texture: PainterlySprites.shopFront(seed: place.rawValue),
