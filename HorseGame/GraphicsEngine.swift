@@ -91,13 +91,36 @@ enum GraphicsEngine {
         return root
     }
 
-    static func makeHillBand(worldSize: CGSize) -> SKSpriteNode {
+    static func makeHillBand(worldSize: CGSize) -> SKNode {
+        let root = SKNode()
+        root.name = "hillBand"
+        root.zPosition = Depth.hills.rawValue
+
         let tex = PainterlySprites.distantHills()
         let hills = SKSpriteNode(texture: tex, size: CGSize(width: worldSize.width * 1.02, height: worldSize.height * 0.32))
         hills.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.56)
-        hills.zPosition = Depth.hills.rawValue
+        hills.zPosition = 0
         applyHaze(hills)
-        return hills
+        root.addChild(hills)
+
+        // Soft atmospheric fog strip between hills and meadow (browser depth cue)
+        let fog = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.78, green: 0.86, blue: 0.90, alpha: 1),
+                size: CGSize(width: 128, height: 48),
+                corner: 20,
+                key: "atm-fog-v6"
+            ),
+            size: CGSize(width: worldSize.width * 1.05, height: worldSize.height * 0.10)
+        )
+        fog.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.46)
+        fog.zPosition = 1
+        fog.alpha = 0.28
+        fog.blendMode = .alpha
+        fog.texture?.filteringMode = .linear
+        root.addChild(fog)
+
+        return root
     }
 
     static func configureView(_ view: SKView) {

@@ -14,165 +14,142 @@ enum PainterlySprites {
 
     // MARK: - Horse (Ride and Rescue proportions + Horse Tales muscle/mane)
 
-    static func horse(coat: MorganCoat, size: CGSize = CGSize(width: 420, height: 300)) -> SKTexture {
+    static func horse(coat: MorganCoat, size: CGSize = CGSize(width: 480, height: 340)) -> SKTexture {
         let colors = Theme.horseCoat(coat)
-        return texture(key: "painterly-horse-v6-\(coat.rawValue)", size: size) { cg, sz in
+        return texture(key: "painterly-horse-v7-\(coat.rawValue)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             let body = UIColor(cgColor: colors.body.cgColor)
             let mane = UIColor(cgColor: colors.mane.cgColor)
-            let shade = body.darkened(by: 0.22)
-            let light = body.lightened(by: 0.26)
+            let shade = body.darkened(by: 0.24)
+            let light = body.lightened(by: 0.28)
 
             // Soft cool contact shadow
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: w * 0.44, y: h * 0.93),
-                rx: w * 0.40,
-                ry: h * 0.055,
-                color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.38)
+                center: CGPoint(x: w * 0.42, y: h * 0.94),
+                rx: w * 0.42,
+                ry: h * 0.05,
+                color: UIColor(red: 0.08, green: 0.16, blue: 0.14, alpha: 0.40)
             )
 
-            // Powerful hindquarter (Horse Tales) — raised, connected into barrel
-            PainterlyBrush.layeredWash(
-                cg,
-                rect: CGRect(x: w * 0.06, y: h * 0.28, width: w * 0.28, height: h * 0.34),
-                base: body, highlight: light, shade: shade
-            )
-            // Slender barrel midsection (higher off ground → longer legs)
-            PainterlyBrush.layeredWash(
-                cg,
-                rect: CGRect(x: w * 0.22, y: h * 0.30, width: w * 0.40, height: h * 0.30),
-                base: body, highlight: light, shade: shade
-            )
-            // Chest / shoulder mass blending into neck
-            PainterlyBrush.layeredWash(
-                cg,
-                rect: CGRect(x: w * 0.48, y: h * 0.26, width: w * 0.26, height: h * 0.32),
-                base: body, highlight: light, shade: shade
-            )
-            // Soft belly shade for depth
-            PainterlyBrush.softBlob(
-                cg,
-                center: CGPoint(x: w * 0.36, y: h * 0.52),
-                rx: w * 0.22,
-                ry: h * 0.08,
-                color: shade.withAlphaComponent(0.32)
-            )
-            // Back rim light
-            PainterlyBrush.softBlob(
-                cg,
-                center: CGPoint(x: w * 0.34, y: h * 0.32),
-                rx: w * 0.22,
-                ry: h * 0.06,
-                color: light.withAlphaComponent(0.40)
-            )
+            // Unified silhouette path (no stacked Minecraft ellipses)
+            let silhouette = CGMutablePath()
+            silhouette.move(to: CGPoint(x: w * 0.10, y: h * 0.42)) // croup top
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.34, y: h * 0.26), control: CGPoint(x: w * 0.18, y: h * 0.24)) // back / withers
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.58, y: h * 0.28), control: CGPoint(x: w * 0.48, y: h * 0.22)) // shoulder
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.78, y: h * 0.10), control: CGPoint(x: w * 0.70, y: h * 0.30)) // neck crest
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.92, y: h * 0.08), control: CGPoint(x: w * 0.86, y: h * 0.02)) // poll → forehead
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.98, y: h * 0.16), control: CGPoint(x: w * 0.99, y: h * 0.10)) // muzzle tip
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.86, y: h * 0.22), control: CGPoint(x: w * 0.94, y: h * 0.22)) // jaw
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.62, y: h * 0.42), control: CGPoint(x: w * 0.74, y: h * 0.36)) // throat → chest
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.48, y: h * 0.54), control: CGPoint(x: w * 0.58, y: h * 0.56)) // chest bottom
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.22, y: h * 0.56), control: CGPoint(x: w * 0.34, y: h * 0.60)) // belly
+            silhouette.addQuadCurve(to: CGPoint(x: w * 0.08, y: h * 0.50), control: CGPoint(x: w * 0.12, y: h * 0.58)) // stifle
+            silhouette.closeSubpath()
+            PainterlyBrush.filledSoftPath(cg, path: silhouette, color: body, feather: 6)
 
-            // Long arched connected neck (no seam)
-            let neck = CGMutablePath()
-            neck.move(to: CGPoint(x: w * 0.58, y: h * 0.42))
-            neck.addQuadCurve(to: CGPoint(x: w * 0.84, y: h * 0.12), control: CGPoint(x: w * 0.78, y: h * 0.40))
-            neck.addQuadCurve(to: CGPoint(x: w * 0.72, y: h * 0.08), control: CGPoint(x: w * 0.82, y: h * 0.06))
-            neck.addQuadCurve(to: CGPoint(x: w * 0.52, y: h * 0.34), control: CGPoint(x: w * 0.56, y: h * 0.16))
-            neck.closeSubpath()
-            PainterlyBrush.filledSoftPath(cg, path: neck, color: body, feather: 5)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.70, y: h * 0.20), rx: w * 0.07, ry: h * 0.11, color: light.withAlphaComponent(0.28))
+            // Muscle / depth washes over unified body
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.18, y: h * 0.38), rx: w * 0.12, ry: h * 0.12, color: light.withAlphaComponent(0.34)) // croup highlight
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.36, y: h * 0.34), rx: w * 0.16, ry: h * 0.06, color: light.withAlphaComponent(0.38)) // back rim
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.34, y: h * 0.52), rx: w * 0.20, ry: h * 0.08, color: shade.withAlphaComponent(0.36)) // belly shade
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.52, y: h * 0.36), rx: w * 0.10, ry: h * 0.12, color: shade.withAlphaComponent(0.22)) // shoulder pocket
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.70, y: h * 0.22), rx: w * 0.07, ry: h * 0.10, color: light.withAlphaComponent(0.30)) // neck light
 
-            // Refined smaller head + tapered muzzle
-            PainterlyBrush.layeredWash(
-                cg,
-                rect: CGRect(x: w * 0.72, y: h * 0.03, width: w * 0.20, height: h * 0.15),
-                base: body, highlight: light, shade: shade
-            )
-            PainterlyBrush.layeredWash(
-                cg,
-                rect: CGRect(x: w * 0.88, y: h * 0.07, width: w * 0.10, height: h * 0.09),
-                base: body, highlight: light, shade: shade
-            )
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.95, y: h * 0.12), rx: w * 0.018, ry: h * 0.014, color: shade.withAlphaComponent(0.55))
-
-            // Soft ears (two)
-            for earX in [0.74, 0.79] as [CGFloat] {
+            // Soft ears
+            for earX in [0.78, 0.84] as [CGFloat] {
                 let ear = CGMutablePath()
-                ear.move(to: CGPoint(x: w * earX, y: h * 0.09))
-                ear.addQuadCurve(to: CGPoint(x: w * (earX + 0.025), y: h * 0.005), control: CGPoint(x: w * earX, y: h * 0.02))
-                ear.addQuadCurve(to: CGPoint(x: w * (earX + 0.05), y: h * 0.09), control: CGPoint(x: w * (earX + 0.05), y: h * 0.02))
+                ear.move(to: CGPoint(x: w * earX, y: h * 0.10))
+                ear.addQuadCurve(to: CGPoint(x: w * (earX + 0.02), y: h * 0.01), control: CGPoint(x: w * earX, y: h * 0.02))
+                ear.addQuadCurve(to: CGPoint(x: w * (earX + 0.045), y: h * 0.10), control: CGPoint(x: w * (earX + 0.045), y: h * 0.02))
                 ear.closeSubpath()
                 PainterlyBrush.filledSoftPath(cg, path: ear, color: body, feather: 2)
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * (earX + 0.02), y: h * 0.06), rx: w * 0.008, ry: h * 0.012, color: shade.withAlphaComponent(0.35))
             }
 
             // Dense flowing mane (Horse Tales ribbon locks)
-            for i in 0..<18 {
-                let t = CGFloat(i) / 18
+            for i in 0..<22 {
+                let t = CGFloat(i) / 22
                 PainterlyBrush.softBlob(
                     cg,
-                    center: CGPoint(x: w * (0.48 + t * 0.30), y: h * (0.28 - t * 0.20)),
-                    rx: w * (0.06 - t * 0.02),
-                    ry: h * (0.11 - t * 0.02),
-                    color: mane.withAlphaComponent(0.92 - t * 0.25)
+                    center: CGPoint(x: w * (0.46 + t * 0.32), y: h * (0.28 - t * 0.18)),
+                    rx: w * (0.055 - t * 0.018),
+                    ry: h * (0.10 - t * 0.02),
+                    color: mane.withAlphaComponent(0.94 - t * 0.28)
                 )
             }
-            for i in 0..<6 {
+            for i in 0..<8 {
                 PainterlyBrush.softStroke(
                     cg,
-                    from: CGPoint(x: w * (0.76 + CGFloat(i) * 0.012), y: h * 0.06),
-                    to: CGPoint(x: w * (0.78 + CGFloat(i) * 0.018), y: h * 0.20),
-                    width: 4.2,
-                    color: mane.withAlphaComponent(0.8)
+                    from: CGPoint(x: w * (0.80 + CGFloat(i) * 0.01), y: h * 0.05),
+                    to: CGPoint(x: w * (0.82 + CGFloat(i) * 0.014), y: h * 0.18),
+                    width: 3.8,
+                    color: mane.withAlphaComponent(0.75)
                 )
             }
 
             // Flowing feathered tail
             let tail = CGMutablePath()
-            tail.move(to: CGPoint(x: w * 0.14, y: h * 0.36))
-            tail.addQuadCurve(to: CGPoint(x: w * -0.01, y: h * 0.74), control: CGPoint(x: w * -0.04, y: h * 0.48))
-            tail.addQuadCurve(to: CGPoint(x: w * 0.14, y: h * 0.76), control: CGPoint(x: w * 0.04, y: h * 0.84))
-            tail.addQuadCurve(to: CGPoint(x: w * 0.17, y: h * 0.40), control: CGPoint(x: w * 0.06, y: h * 0.55))
+            tail.move(to: CGPoint(x: w * 0.12, y: h * 0.38))
+            tail.addQuadCurve(to: CGPoint(x: w * -0.02, y: h * 0.72), control: CGPoint(x: w * -0.05, y: h * 0.46))
+            tail.addQuadCurve(to: CGPoint(x: w * 0.12, y: h * 0.78), control: CGPoint(x: w * 0.04, y: h * 0.86))
+            tail.addQuadCurve(to: CGPoint(x: w * 0.15, y: h * 0.42), control: CGPoint(x: w * 0.05, y: h * 0.56))
             tail.closeSubpath()
-            PainterlyBrush.filledSoftPath(cg, path: tail, color: mane, feather: 6)
-            for i in 0..<5 {
+            PainterlyBrush.filledSoftPath(cg, path: tail, color: mane, feather: 7)
+            for i in 0..<6 {
                 PainterlyBrush.softStroke(
                     cg,
                     from: CGPoint(x: w * 0.10, y: h * 0.42),
-                    to: CGPoint(x: w * (0.02 + CGFloat(i) * 0.02), y: h * 0.72),
-                    width: 5,
-                    color: mane.withAlphaComponent(0.45)
+                    to: CGPoint(x: w * (0.00 + CGFloat(i) * 0.02), y: h * 0.74),
+                    width: 4.5,
+                    color: mane.withAlphaComponent(0.42)
                 )
             }
 
-            // Long slender legs (~55% of height) with joint soft blobs
-            let legs: [(CGFloat, Bool)] = [(0.20, false), (0.31, false), (0.52, true), (0.64, true)]
-            for (x, whiteSock) in legs {
+            // Long slender legs with cannon/pastern taper (Ride and Rescue)
+            let legs: [(CGFloat, Bool, CGFloat)] = [
+                (0.18, false, 0.004), (0.28, false, -0.002), (0.50, true, 0.006), (0.60, true, -0.004)
+            ]
+            for (x, whiteSock, lean) in legs {
+                // Upper (gaskin / forearm)
                 PainterlyBrush.softStroke(
                     cg,
-                    from: CGPoint(x: w * x, y: h * 0.50),
-                    to: CGPoint(x: w * (x + 0.008), y: h * 0.91),
-                    width: w * 0.026,
+                    from: CGPoint(x: w * x, y: h * 0.52),
+                    to: CGPoint(x: w * (x + lean), y: h * 0.70),
+                    width: w * 0.032,
                     color: body
                 )
-                // Knee / hock soft mass
+                // Lower cannon (thinner)
+                PainterlyBrush.softStroke(
+                    cg,
+                    from: CGPoint(x: w * (x + lean), y: h * 0.68),
+                    to: CGPoint(x: w * (x + lean * 1.5), y: h * 0.90),
+                    width: w * 0.020,
+                    color: body
+                )
                 PainterlyBrush.softBlob(
                     cg,
-                    center: CGPoint(x: w * (x + 0.006), y: h * 0.68),
-                    rx: w * 0.018,
-                    ry: h * 0.03,
-                    color: shade.withAlphaComponent(0.28)
+                    center: CGPoint(x: w * (x + lean * 0.5), y: h * 0.66),
+                    rx: w * 0.016,
+                    ry: h * 0.028,
+                    color: shade.withAlphaComponent(0.30)
                 )
                 PainterlyBrush.softStroke(
                     cg,
                     from: CGPoint(x: w * (x + 0.01), y: h * 0.54),
-                    to: CGPoint(x: w * (x + 0.014), y: h * 0.84),
-                    width: w * 0.01,
-                    color: shade.withAlphaComponent(0.32)
+                    to: CGPoint(x: w * (x + lean + 0.01), y: h * 0.82),
+                    width: w * 0.008,
+                    color: shade.withAlphaComponent(0.28)
                 )
                 let sock = whiteSock && colors.socks
                     ? UIColor(white: 0.94, alpha: 1)
-                    : UIColor(white: 0.10, alpha: 1)
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * (x + 0.008), y: h * 0.91), rx: w * 0.03, ry: h * 0.028, color: sock)
+                    : UIColor(white: 0.09, alpha: 1)
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * (x + lean * 1.5), y: h * 0.91), rx: w * 0.028, ry: h * 0.024, color: sock)
             }
 
-            // Soft natural eye + catchlight
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.82, y: h * 0.11), rx: w * 0.016, ry: h * 0.018, color: UIColor(white: 0.07, alpha: 1))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.825, y: h * 0.105), rx: w * 0.005, ry: h * 0.006, color: UIColor.white.withAlphaComponent(0.92))
+            // Soft natural eye + catchlight + nostril
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.12), rx: w * 0.014, ry: h * 0.016, color: UIColor(white: 0.07, alpha: 1))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.865, y: h * 0.115), rx: w * 0.0045, ry: h * 0.0055, color: UIColor.white.withAlphaComponent(0.92))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.96, y: h * 0.15), rx: w * 0.014, ry: h * 0.010, color: shade.withAlphaComponent(0.55))
         }
     }
 
@@ -607,41 +584,57 @@ enum PainterlySprites {
         }
     }
 
-    static func barrel(size: CGSize = CGSize(width: 44, height: 50)) -> SKTexture {
-        texture(key: "painterly-barrel-v5", size: size) { cg, sz in
+    static func barrel(size: CGSize = CGSize(width: 52, height: 58)) -> SKTexture {
+        texture(key: "painterly-barrel-v6", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.88), rx: w * 0.4, ry: h * 0.1, color: UIColor(red: 0.12, green: 0.18, blue: 0.16, alpha: 0.28))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.90), rx: w * 0.42, ry: h * 0.1, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.32))
             PainterlyBrush.layeredWash(
                 cg,
                 rect: CGRect(x: w * 0.12, y: h * 0.12, width: w * 0.76, height: h * 0.72),
-                base: UIColor(red: 0.68, green: 0.32, blue: 0.22, alpha: 1),
+                base: UIColor(red: 0.70, green: 0.34, blue: 0.24, alpha: 1),
                 highlight: UIColor.white,
                 shade: UIColor(red: 0.35, green: 0.16, blue: 0.10, alpha: 1)
             )
-            cg.setStrokeColor(UIColor(red: 0.42, green: 0.28, blue: 0.18, alpha: 0.65).cgColor)
-            cg.setLineWidth(2.5)
-            cg.strokeEllipse(in: CGRect(x: w * 0.14, y: h * 0.30, width: w * 0.72, height: h * 0.12))
-            cg.strokeEllipse(in: CGRect(x: w * 0.14, y: h * 0.52, width: w * 0.72, height: h * 0.12))
+            // Soft hoop washes (never hard 1px rings)
+            for y in [0.28, 0.48, 0.68] as [CGFloat] {
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: w * 0.5, y: h * y),
+                    rx: w * 0.36,
+                    ry: h * 0.045,
+                    color: UIColor(red: 0.38, green: 0.24, blue: 0.14, alpha: 0.55)
+                )
+            }
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.36, y: h * 0.32), rx: w * 0.12, ry: h * 0.18, color: UIColor.white.withAlphaComponent(0.16))
         }
     }
 
-    static func arenaRing(size: CGSize = CGSize(width: 220, height: 140)) -> SKTexture {
-        texture(key: "painterly-arena-v5", size: size) { cg, sz in
+    static func arenaRing(size: CGSize = CGSize(width: 240, height: 150)) -> SKTexture {
+        texture(key: "painterly-arena-v6", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             PainterlyBrush.softBlob(
                 cg,
                 center: CGPoint(x: w * 0.5, y: h * 0.5),
                 rx: w * 0.46,
                 ry: h * 0.42,
-                color: UIColor(cgColor: Theme.path.cgColor).withAlphaComponent(0.42)
+                color: UIColor(cgColor: Theme.path.cgColor).withAlphaComponent(0.48)
             )
-            cg.setStrokeColor(UIColor(cgColor: Theme.fence.cgColor).withAlphaComponent(0.85).cgColor)
-            cg.setLineWidth(5)
-            cg.setAllowsAntialiasing(true)
-            cg.strokeEllipse(in: CGRect(x: 10, y: 10, width: w - 20, height: h - 20))
-            cg.setStrokeColor(UIColor.white.withAlphaComponent(0.14).cgColor)
-            cg.setLineWidth(2)
-            cg.strokeEllipse(in: CGRect(x: 16, y: 16, width: w - 32, height: h - 32))
+            // Soft packed footing variation
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.4, y: h * 0.45), rx: w * 0.22, ry: h * 0.16, color: UIColor.white.withAlphaComponent(0.10))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.58), rx: w * 0.18, ry: h * 0.12, color: UIColor(cgColor: Theme.pathShade.cgColor).withAlphaComponent(0.22))
+            // Soft rail ring (feathered blobs along ellipse — not hard stroke)
+            for i in 0..<24 {
+                let t = CGFloat(i) / 24 * (.pi * 2)
+                let px = w * 0.5 + cos(t) * (w * 0.42)
+                let py = h * 0.5 + sin(t) * (h * 0.38)
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: px, y: py), rx: 7, ry: 5, color: UIColor(cgColor: Theme.fence.cgColor).withAlphaComponent(0.78))
+            }
+            for i in 0..<18 {
+                let t = CGFloat(i) / 18 * (.pi * 2)
+                let px = w * 0.5 + cos(t) * (w * 0.36)
+                let py = h * 0.5 + sin(t) * (h * 0.32)
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: px, y: py), rx: 3.5, ry: 2.5, color: UIColor.white.withAlphaComponent(0.12))
+            }
         }
     }
 }

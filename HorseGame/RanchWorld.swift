@@ -116,11 +116,11 @@ enum RanchWorld {
         let beach = SKSpriteNode(
             texture: TextureFactory.softRect(
                 color: SKColor(red: 0.90, green: 0.82, blue: 0.62, alpha: 1),
-                size: CGSize(width: 280, height: 90),
-                corner: 32,
-                key: "beach-v5"
+                size: CGSize(width: 300, height: 100),
+                corner: 36,
+                key: "beach-v6"
             ),
-            size: CGSize(width: 280, height: 90)
+            size: CGSize(width: 300, height: 100)
         )
         beach.position = WorldPlace.beach.point
         beach.zPosition = GraphicsEngine.Depth.meadow.rawValue + 3
@@ -128,8 +128,8 @@ enum RanchWorld {
         root.addChild(beach)
 
         let surf = SKSpriteNode(
-            texture: TextureFactory.softRect(color: Theme.water, size: CGSize(width: 280, height: 40), corner: 18, key: "surf-v5"),
-            size: CGSize(width: 280, height: 36)
+            texture: TextureFactory.softRect(color: Theme.water, size: CGSize(width: 300, height: 44), corner: 20, key: "surf-v6"),
+            size: CGSize(width: 300, height: 40)
         )
         surf.position = CGPoint(x: WorldPlace.beach.point.x, y: WorldPlace.beach.point.y - 40)
         surf.zPosition = GraphicsEngine.Depth.meadow.rawValue + 4
@@ -138,7 +138,7 @@ enum RanchWorld {
 
         for i in 0..<3 {
             let ang = CGFloat(i) * (.pi * 2 / 3)
-            let barrel = SKSpriteNode(texture: PainterlySprites.barrel(), size: CGSize(width: 26, height: 30))
+            let barrel = SKSpriteNode(texture: PainterlySprites.barrel(), size: CGSize(width: 30, height: 34))
             barrel.position = CGPoint(
                 x: WorldPlace.barrelArena.point.x + cos(ang) * 45,
                 y: WorldPlace.barrelArena.point.y + sin(ang) * 30
@@ -179,7 +179,7 @@ enum RanchWorld {
         }
 
         for place in [WorldPlace.jumpArena, .dressageArena, .barrelArena, .raceTrack] {
-            let ring = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 178, height: 112))
+            let ring = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 192, height: 122))
             ring.position = place.point
             ring.zPosition = GraphicsEngine.Depth.path.rawValue
             GraphicsEngine.applyMaterial(ring, lit: true, softEdge: true)

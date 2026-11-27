@@ -11,25 +11,25 @@ final class HorseNode: SKNode {
 
     init(coat: MorganCoat) {
         let tex = PainterlySprites.horse(coat: coat)
-        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 248, height: 186))
+        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 268, height: 196))
         bodySprite.zPosition = 2
         GraphicsEngine.applyMaterial(bodySprite)
         bodySprite.shadowCastBitMask = GraphicsEngine.lightCategory
 
         // Soft rim overlay (additive depth)
-        highlight = SKSpriteNode(texture: tex, size: CGSize(width: 248, height: 186))
+        highlight = SKSpriteNode(texture: tex, size: CGSize(width: 268, height: 196))
         highlight.zPosition = 3
-        highlight.alpha = 0.12
+        highlight.alpha = 0.14
         highlight.blendMode = .add
         highlight.color = SKColor(red: 1.0, green: 0.96, blue: 0.88, alpha: 1)
-        highlight.colorBlendFactor = 0.35
+        highlight.colorBlendFactor = 0.38
 
         shadow = SKSpriteNode(
             texture: TextureFactory.softShadow(size: CGSize(width: 220, height: 48)),
-            size: CGSize(width: 168, height: 36)
+            size: CGSize(width: 178, height: 38)
         )
         shadow.zPosition = 0
-        shadow.position = CGPoint(x: 0, y: -56)
+        shadow.position = CGPoint(x: 0, y: -60)
         shadow.alpha = 0.95
         shadow.lightingBitMask = 0
 
@@ -57,15 +57,18 @@ final class HorseNode: SKNode {
         let hz = gait.strideHz
         if hz > 0 {
             phase += deltaTime * hz * (.pi * 2)
-            let bobAmp: CGFloat = gait == .gallop ? 3.8 : gait == .canter ? 2.6 : 2.0
+            let bobAmp: CGFloat = gait == .gallop ? 4.4 : gait == .canter ? 3.0 : gait == .trot ? 2.4 : 1.8
             let bob = sin(phase * 0.5) * bobAmp
+            let pitch = sin(phase * 0.5) * (gait == .gallop ? 0.035 : 0.018)
             bodySprite.position.y = bob
+            bodySprite.zRotation = pitch
             highlight.position.y = bob
+            highlight.zRotation = pitch
             // Shadow breathes / squashes with stride for grounded depth
-            let squash = 1.0 - abs(sin(phase * 0.5)) * 0.10
-            shadow.xScale = squash * (0.92 + CGFloat(gait.speed) / 900)
-            shadow.alpha = 0.72 + abs(sin(phase * 0.5)) * 0.18
-            highlight.alpha = 0.10 + abs(sin(phase * 0.35)) * 0.06
+            let squash = 1.0 - abs(sin(phase * 0.5)) * 0.12
+            shadow.xScale = squash * (0.90 + CGFloat(gait.speed) / 850)
+            shadow.alpha = 0.70 + abs(sin(phase * 0.5)) * 0.20
+            highlight.alpha = 0.11 + abs(sin(phase * 0.35)) * 0.07
         } else {
             bodySprite.position.y = 0
             highlight.position.y = 0
