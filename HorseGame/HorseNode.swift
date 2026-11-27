@@ -11,13 +11,13 @@ final class HorseNode: SKNode {
 
     init(coat: MorganCoat) {
         let tex = PainterlySprites.horse(coat: coat)
-        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 228, height: 172))
+        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 248, height: 186))
         bodySprite.zPosition = 2
         GraphicsEngine.applyMaterial(bodySprite)
         bodySprite.shadowCastBitMask = GraphicsEngine.lightCategory
 
         // Soft rim overlay (additive depth)
-        highlight = SKSpriteNode(texture: tex, size: CGSize(width: 228, height: 172))
+        highlight = SKSpriteNode(texture: tex, size: CGSize(width: 248, height: 186))
         highlight.zPosition = 3
         highlight.alpha = 0.12
         highlight.blendMode = .add
