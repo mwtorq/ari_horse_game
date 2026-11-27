@@ -34,6 +34,7 @@ struct PlayerProfile: Codable, Equatable {
     var coat: MorganCoat
     var coins: Int
     var xp: Int
+    var look: PlayerLook
 
     static let defaults = PlayerProfile(
         playerName: "Rider",
@@ -44,7 +45,8 @@ struct PlayerProfile: Codable, Equatable {
         hair: .brown,
         coat: .bay,
         coins: 0,
-        xp: 0
+        xp: 0,
+        look: .default
     )
 
     private static let storageKey = "horse_game.profile.v1"
@@ -59,6 +61,9 @@ struct PlayerProfile: Codable, Equatable {
         copy.playerName = Self.clampName(playerName, fallback: "Rider")
         copy.horseName = Self.clampName(horseName, fallback: "Morgan")
         copy.farmName = Self.clampName(farmName, fallback: "Emerald Pasture", max: 24)
+        copy.look.gender = copy.gender
+        copy.look.skin = copy.skin
+        copy.look.hairColor = copy.hair
         if let data = try? JSONEncoder().encode(copy) {
             UserDefaults.standard.set(data, forKey: Self.storageKey)
         }

@@ -1,19 +1,24 @@
 import SpriteKit
 
-/// Native SpriteKit pasture ride — camera follow, gaits, touch controls, Metal-backed rendering.
+/// Full ranch free-roam (B5) with B6 painterly horse/rider + hubs for care/shops/shows/wild/mower/travel.
 final class GameScene: SKScene {
-    private let profile: PlayerProfile
-    private var horse: HorseNode!
+    let session: GameSession
+    private(set) var horse: HorseNode!
     private var rider: RiderNode!
     private var cameraNode: SKCameraNode!
     private var controls: TouchControlsNode!
     private var hud: HUDNode!
+    private var promptLabel: SKLabelNode!
     private var lastUpdate: TimeInterval = 0
     private var jumpVelocity: CGFloat = 0
     private var groundY: CGFloat = 360
+    private var wildNodes: [String: HorseNode] = [:]
+    private var hubMarkers: [WorldPlace: SKNode] = [:]
+    private var nearestPlace: WorldPlace?
+    private var nearestWildId: String?
 
-    init(size: CGSize, profile: PlayerProfile) {
-        self.profile = profile
+    init(size: CGSize, session: GameSession) {
+        self.session = session
         super.init(size: size)
         scaleMode = .resizeFill
         backgroundColor = Theme.skyBottom
@@ -24,17 +29,43 @@ final class GameScene: SKScene {
 
     override func didMove(to view: SKView) {
         guard cameraNode == nil else { return }
+        applyPerformanceSettings(to: view)
 
-        PastureWorld.build(into: self, farmName: profile.farmName)
+        RanchWorld.build(into: self, farmName: session.save.farmName, weathered: session.save.weathered)
 
-        horse = HorseNode(coat: profile.coat)
-        horse.position = CGPoint(x: PastureWorld.worldSize.width * 0.42, y: groundY)
+        let coat = session.save.activeHorse?.coat ?? .bay
+        horse = HorseNode(coat: coat)
+        horse.position = WorldPlace.pasture.point
+        groundY = horse.position.y
         horse.zPosition = 50
         addChild(horse)
 
-        rider = RiderNode(profile: profile)
-        rider.position = CGPoint(x: 8, y: 18)
+        rider = RiderNode(look: session.save.look)
+        rider.position = CGPoint(x: 8, y: 22)
         horse.addChild(rider)
+
+        for h in session.save.horses where h.wild {
+            let node = HorseNode(coat: h.coat)
+            node.setScale(0.85)
+            node.position = CGPoint(x: h.homeX ?? WorldPlace.wildMeadow.point.x, y: h.homeY ?? WorldPlace.wildMeadow.point.y)
+            node.zPosition = 40
+            node.name = h.id
+            addChild(node)
+            wildNodes[h.id] = node
+        }
+
+        for place in WorldPlace.allCases {
+            let mark = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
+            mark.text = place.label
+            mark.fontSize = 11
+            mark.fontColor = Theme.hudInk
+            mark.position = place.point
+            mark.position.y += 56
+            mark.zPosition = 8
+            mark.alpha = 0.75
+            addChild(mark)
+            hubMarkers[place] = mark
+        }
 
         cameraNode = SKCameraNode()
         camera = cameraNode
@@ -43,16 +74,16 @@ final class GameScene: SKScene {
 
         controls = TouchControlsNode()
         cameraNode.addChild(controls)
-
         hud = HUDNode()
         cameraNode.addChild(hud)
-        hud.refresh(profile: profile, gait: horse.gait)
 
-        applyPerformanceSettings(to: view)
-        layoutOverlays()
-    }
+        promptLabel = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
+        promptLabel.fontSize = 14
+        promptLabel.fontColor = Theme.hudInk
+        promptLabel.verticalAlignmentMode = .center
+        cameraNode.addChild(promptLabel)
 
-    override func didChangeSize(_ oldSize: CGSize) {
+        refreshHUD()
         layoutOverlays()
     }
 
@@ -65,76 +96,228 @@ final class GameScene: SKScene {
         view.isAsynchronous = true
     }
 
+    override func didChangeSize(_ oldSize: CGSize) { layoutOverlays() }
+
     private func layoutOverlays() {
         guard controls != nil, hud != nil else { return }
         let halfW = size.width / 2
         let halfH = size.height / 2
         controls.position = CGPoint(x: -halfW, y: -halfH)
         controls.layout(in: size)
-        hud.layout(in: CGSize(width: 280, height: 80))
-        hud.position = CGPoint(x: -halfW + 24, y: halfH - 56)
+        hud.layout(in: CGSize(width: 300, height: 90))
+        hud.position = CGPoint(x: -halfW + 24, y: halfH - 60)
+        promptLabel.position = CGPoint(x: 0, y: -halfH + 130)
+    }
+
+    private func refreshHUD() {
+        let s = session.save
+        let gait = horse?.gait ?? .halt
+        hud.refresh(
+            profile: s.lookProfile,
+            gait: gait,
+            clock: s.clock.label,
+            needs: s.activeHorse.map { "H\(Int($0.needs.hunger)) W\(Int($0.needs.thirst)) C\(Int($0.needs.cleanliness))" } ?? ""
+        )
     }
 
     override func update(_ currentTime: TimeInterval) {
         let dt: CGFloat
-        if lastUpdate == 0 {
-            dt = 1.0 / 60.0
-        } else {
-            dt = CGFloat(min(1.0 / 20.0, currentTime - lastUpdate))
-        }
+        if lastUpdate == 0 { dt = 1.0 / 60.0 }
+        else { dt = CGFloat(min(1.0 / 20.0, currentTime - lastUpdate)) }
         lastUpdate = currentTime
+
+        session.mutate { $0.advance(realDelta: TimeInterval(dt)) }
 
         let gaitStep = controls.consumeGaitDelta()
         if gaitStep != 0 {
             horse.setGait(horse.gait.stepped(by: gaitStep))
-            hud.refresh(profile: profile, gait: horse.gait)
+            refreshHUD()
         }
 
         let steer = controls.steer
         let depth = controls.depth
-        if abs(steer) > 0.12 {
-            horse.heading = steer >= 0 ? 1 : -1
+        if abs(steer) > 0.12 { horse.heading = steer >= 0 ? 1 : -1 }
+
+        if session.mounted {
+            let speed = horse.gait.speed
+            if speed > 0 {
+                let forward: CGFloat = abs(steer) < 0.12 ? 1 : 0.45
+                horse.position.x += horse.heading * speed * dt * forward
+                horse.position.x += steer * speed * dt * 0.85
+                groundY += depth * speed * dt * 0.55
+            }
+            if controls.consumeJump(), abs(jumpVelocity) < 1 { jumpVelocity = 280 }
+            var airY = horse.position.y - groundY
+            if jumpVelocity != 0 || airY > 0 {
+                jumpVelocity -= 650 * dt
+                airY += jumpVelocity * dt
+                if airY <= 0 { airY = 0; jumpVelocity = 0 }
+            }
+            horse.position.y = groundY + airY
+            horse.update(deltaTime: dt)
+            rider.isHidden = false
+        } else {
+            // On foot: stick moves player (horse node as avatar pivot)
+            let walk: CGFloat = 140
+            horse.position.x += steer * walk * dt
+            groundY += depth * walk * dt
+            horse.position.y = groundY
+            horse.setGait(.halt)
+            rider.isHidden = true
+            _ = controls.consumeJump()
         }
 
-        let speed = horse.gait.speed
-        if speed > 0 {
-            let forward: CGFloat = abs(steer) < 0.12 ? 1 : 0.45
-            horse.position.x += horse.heading * speed * dt * forward
-            horse.position.x += steer * speed * dt * 0.85
-            groundY += depth * speed * dt * 0.55
-        }
+        let margin: CGFloat = 80
+        let world = RanchWorld.worldSize
+        horse.position.x = max(margin, min(world.width - margin, horse.position.x))
+        groundY = max(140, min(world.height * 0.62, groundY))
 
-        if controls.consumeJump(), abs(jumpVelocity) < 1 {
-            jumpVelocity = 280
-        }
-        var airY = horse.position.y - groundY
-        if jumpVelocity != 0 || airY > 0 {
-            jumpVelocity -= 650 * dt
-            airY += jumpVelocity * dt
-            if airY <= 0 {
-                airY = 0
-                jumpVelocity = 0
+        // Discovery + nearest hub
+        nearestPlace = nil
+        var best = CGFloat.greatestFiniteMagnitude
+        for place in WorldPlace.allCases {
+            let d = hypot(horse.position.x - place.point.x, horse.position.y - place.point.y)
+            if d < place.radius {
+                session.mutate { $0.discover(place) }
+                if d < best { best = d; nearestPlace = place }
             }
         }
 
-        let margin: CGFloat = 110
-        horse.position.x = max(margin, min(PastureWorld.worldSize.width - margin, horse.position.x))
-        groundY = max(160, min(PastureWorld.worldSize.height * 0.55, groundY))
-        horse.position.y = groundY + airY
+        nearestWildId = nil
+        for (id, node) in wildNodes {
+            let d = hypot(horse.position.x - node.position.x, horse.position.y - node.position.y)
+            if d < 90 { nearestWildId = id; break }
+        }
 
-        horse.update(deltaTime: dt)
+        updatePrompt()
 
         let target = horse.position
         let cam = cameraNode.position
         let lerp = min(1, 7 * dt)
-        cameraNode.position = CGPoint(
-            x: cam.x + (target.x - cam.x) * lerp,
-            y: cam.y + (target.y - cam.y) * lerp
-        )
+        cameraNode.position = CGPoint(x: cam.x + (target.x - cam.x) * lerp, y: cam.y + (target.y - cam.y) * lerp)
+
+        if Int(currentTime * 2) % 2 == 0 { refreshHUD() }
+    }
+
+    private func updatePrompt() {
+        if let wid = nearestWildId {
+            promptLabel.text = "Tap Interact: tame wild horse"
+            return
+        }
+        guard let place = nearestPlace else {
+            promptLabel.text = session.toast.isEmpty ? "Stick · Gait · Jump · Interact near hubs" : session.toast
+            return
+        }
+        switch place {
+        case .barn: promptLabel.text = "Barn: Feed / Water / Brush · refill loft"
+        case .washRack: promptLabel.text = "Wash rack: Wash horse"
+        case .lawn: promptLabel.text = "Lawn: Mow (need mower)"
+        case .house: promptLabel.text = "Home · day \(session.save.clock.dayIndex)"
+        case let p where p.isShop:
+            promptLabel.text = "\(p.label): open shop"
+        case let p where p.isShow:
+            promptLabel.text = "\(p.label): enter show"
+        case .wildMeadow: promptLabel.text = "Wild meadow — approach horses to tame"
+        case .townPlaza: promptLabel.text = "Town plaza"
+        default: promptLabel.text = place.label
+        }
+        if !session.toast.isEmpty { promptLabel.text = session.toast }
+    }
+
+    /// Called from SwiftUI interact button / double-tap.
+    func interact() {
+        if let wid = nearestWildId {
+            var msg = ""
+            session.mutate { msg = $0.tryTame(wildId: wid) }
+            session.flash(msg)
+            if let h = session.save.horses.first(where: { $0.id == wid }), !h.wild {
+                wildNodes[wid]?.removeFromParent()
+                wildNodes[wid] = nil
+            }
+            return
+        }
+        guard let place = nearestPlace else {
+            session.panel = .travel
+            return
+        }
+        switch place {
+        case .barn:
+            session.mutate { $0.refillBarnFeed() }
+            var msg = ""
+            session.mutate { msg = $0.careFeed() }
+            session.flash(msg)
+        case .washRack:
+            var msg = ""
+            session.mutate { msg = $0.careWash() }
+            session.flash(msg)
+        case .pasture, .house:
+            if session.mounted {
+                session.mounted = false
+                horse.setGait(.halt)
+                session.flash("Dismounted")
+            } else {
+                session.mounted = true
+                session.flash("Mounted")
+            }
+        case .lawn:
+            var msg = ""
+            session.mutate { msg = $0.mowLawn() }
+            session.flash(msg)
+        case .maryTreats: session.panel = .shop("treat")
+        case .garyTack: session.panel = .shop("tack")
+        case .rayBoutique: session.panel = .shop("clothes")
+        case .markEquipment: session.panel = .shop("equipment")
+        case .frankGarden: session.panel = .shop("plant")
+        case .rosaHorses: session.flash("Rosa’s market — buy/tame horses (use meadow + coins)")
+        case .juanBreeding: session.flash("Juan’s breeding — bring two owned horses (parity next)")
+        case .jumpArena: session.panel = .show(.jumping)
+        case .dressageArena: session.panel = .show(.dressage)
+        case .barrelArena: session.panel = .show(.barrel)
+        case .raceTrack: session.panel = .show(.racing)
+        default:
+            session.flash(place.label)
+        }
+        session.persist()
+        refreshHUD()
+    }
+
+    func careBrush() {
+        var msg = ""
+        session.mutate { msg = $0.careBrush() }
+        session.flash(msg)
+        refreshHUD()
+    }
+
+    func careWater() {
+        var msg = ""
+        session.mutate { msg = $0.careWater() }
+        session.flash(msg)
+        refreshHUD()
+    }
+
+    func teleport(to place: WorldPlace) {
+        guard session.save.canFastTravel(to: place) else {
+            session.flash("Discover \(place.label) first")
+            return
+        }
+        horse.position = place.point
+        groundY = place.point.y
+        session.flash("Traveled to \(place.label)")
+        session.persist()
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for t in touches { controls.begin(t, in: self) }
+        for t in touches {
+            let loc = t.location(in: self)
+            // Top-center interact zone via prompt area in camera space roughly
+            let camLoc = t.location(in: cameraNode)
+            if abs(camLoc.x) < 120 && camLoc.y < -size.height / 2 + 160 && camLoc.y > -size.height / 2 + 100 {
+                interact()
+                continue
+            }
+            controls.begin(t, in: self)
+            _ = loc
+        }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {

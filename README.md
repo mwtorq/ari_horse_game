@@ -5,16 +5,16 @@ Native iOS game (SpriteKit + Swift) for **iPhone and iPad**. Browser 3D remains 
 - **Display name:** Horse Game (temporary)
 - **Bundle ID:** `com.timberwilde.horse_game`
 - **Deployment target:** iOS 17.0
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 
-## Native play (v0.2)
+## Native play (v0.3 — B5/B6 in progress)
 
-- First-launch onboarding: rider + Morgan coat + farm name (saved on device)
-- Emerald Pasture free-ride with Halt → Walk → Trot → Canter → Gallop
-- On-screen stick (steer / depth), gait buttons, jump
-- Metal SpriteKit path: 60 fps preference, sibling-order ignore, non-visible cull, cached procedural textures
+- Title → full creator → NYC opening → Emerald Pasture free-roam
+- Painterly Ride and Rescue–proportion horse/rider (ranch neutrals, Horse Tales lighting)
+- Care, shops, shows, wild tame, mower, auto-care, discovery fast travel, day clock
+- Track remaining gaps: `docs` parity tracker in Project store (ios-parity-gaps)
 
-Pillars still ahead: care, show, race, quests, NYC opening.
+Still expanding to 100% web feature parity; no web publishes.
 
 ## Browser 3D ride (`web-3d-game/`)
 
