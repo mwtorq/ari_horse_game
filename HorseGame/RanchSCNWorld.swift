@@ -176,15 +176,53 @@ enum RanchSCNWorld {
     private static func addGrassTuft(to root: SCNNode, at p: SCNVector3, scale: Float) {
         let tuft = SCNNode()
         tuft.position = p
-        for k in 0..<5 {
-            let blade = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.04, height: CGFloat(0.45 + Float(k) * 0.05)))
-            blade.geometry?.firstMaterial = Materials3D.foliage(k % 2 == 0 ? RanchPalette.meadow : RanchPalette.sage)
-            blade.position = SCNVector3(Float(k - 2) * 0.06, 0.22 * scale, Float((k % 3) - 1) * 0.05)
-            blade.eulerAngles.z = Float(k - 2) * 0.12
-            blade.scale = SCNVector3(scale, scale, scale)
+        let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep]
+        for k in 0..<16 {
+            let h = CGFloat((0.28 + Float(k % 6) * 0.07) * scale)
+            let w = CGFloat((0.07 + Float(k % 4) * 0.025) * scale)
+            let blade = SCNNode(geometry: SCNPlane(width: w, height: h))
+            blade.geometry?.firstMaterial = Materials3D.foliage(tints[k % 3])
+            blade.geometry?.firstMaterial?.isDoubleSided = true
+            blade.position = SCNVector3(Float(k % 4 - 1) * 0.08 * scale, Float(h) * 0.5, Float(k / 4 - 1) * 0.08 * scale)
+            blade.eulerAngles.y = Float(k) * 0.7
+            blade.eulerAngles.z = Float((k % 3) - 1) * 0.18
+            blade.castsShadow = true
             tuft.addChildNode(blade)
+            let cross = blade.clone()
+            cross.eulerAngles.y += .pi / 2
+            tuft.addChildNode(cross)
         }
         root.addChildNode(tuft)
+    }
+
+    /// Leaf-card shrub — never a sphere bush.
+    private static func addShrub(to root: SCNNode, at p: SCNVector3, scale: Float) {
+        let shrub = SCNNode()
+        shrub.position = p
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for s in 0..<6 {
+            let stem = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.02 * scale), height: CGFloat(0.42 * scale)))
+            stem.geometry?.firstMaterial = wood
+            stem.position = SCNVector3(Float(s % 3 - 1) * 0.09 * scale, 0.2 * scale, Float(s / 3 - 1) * 0.08 * scale)
+            stem.eulerAngles.z = Float(s - 2) * 0.15
+            shrub.addChildNode(stem)
+        }
+        let tints = [RanchPalette.sage, RanchPalette.meadow, RanchPalette.sageDeep]
+        for i in 0..<36 {
+            let leaf = SCNNode(geometry: SCNPlane(
+                width: CGFloat((0.16 + Float(i % 4) * 0.03) * scale),
+                height: CGFloat((0.12 + Float(i % 3) * 0.03) * scale)
+            ))
+            leaf.geometry?.firstMaterial = Materials3D.foliage(tints[i % 3])
+            leaf.geometry?.firstMaterial?.isDoubleSided = true
+            let a = Float(i) / 36 * (.pi * 2)
+            let r = (0.12 + Float(i % 5) * 0.07) * scale
+            leaf.position = SCNVector3(cos(a) * r, (0.25 + Float(i % 6) * 0.07) * scale, sin(a) * r)
+            leaf.eulerAngles = SCNVector3(0.35, a, 0.3)
+            leaf.castsShadow = true
+            shrub.addChildNode(leaf)
+        }
+        root.addChildNode(shrub)
     }
 
     private static func addDistantHills(to root: SCNNode) {
@@ -255,39 +293,55 @@ enum RanchSCNWorld {
         cupRoof.position = SCNVector3(0, 7.85, 0)
         barn.addChildNode(cupRoof)
 
-        // Interior: 5 stalls along west wall + aisle
+        // Interior: 5 stalls — straw bedding, rails, troughs, hay
         for i in 0..<5 {
             let stallZ = Float(i) * 2.4 - 4.8
-            // Partition
-            let part = SCNNode(geometry: SCNBox(width: 3.2, height: 1.5, length: 0.12, chamferRadius: 0.02))
+            let part = SCNNode(geometry: SCNBox(width: 3.4, height: 1.55, length: 0.12, chamferRadius: 0.02))
             part.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-            part.position = SCNVector3(-2.8, 0.85, stallZ)
+            part.position = SCNVector3(-2.9, 0.85, stallZ)
             barn.addChildNode(part)
-            // Front rail / half-door (no bars — open feel)
-            let door = SCNNode(geometry: SCNBox(width: 0.12, height: 1.15, length: 2.0, chamferRadius: 0.02))
+            // Stall bars
+            for b in 0..<5 {
+                let bar = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.9))
+                bar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.45, metalness: 0.12)
+                bar.eulerAngles.z = .pi / 2
+                bar.position = SCNVector3(-1.15, 0.5 + Float(b) * 0.18, stallZ)
+                barn.addChildNode(bar)
+            }
+            let door = SCNNode(geometry: SCNBox(width: 0.12, height: 1.2, length: 2.1, chamferRadius: 0.02))
             door.geometry?.firstMaterial = Materials3D.wood()
-            door.position = SCNVector3(-1.1, 0.7, stallZ)
+            door.position = SCNVector3(-1.15, 0.7, stallZ)
             barn.addChildNode(door)
-            // Hay pile
-            let hay = SCNNode(geometry: SCNSphere(radius: 0.35))
+            // Straw bedding
+            let bed = SCNNode(geometry: SCNBox(width: 3.1, height: 0.1, length: 2.1, chamferRadius: 0.02))
+            bed.geometry?.firstMaterial = Materials3D.hay()
+            bed.position = SCNVector3(-3.0, 0.14, stallZ)
+            barn.addChildNode(bed)
+            let hay = SCNNode(geometry: SCNSphere(radius: 0.38))
             hay.geometry?.firstMaterial = Materials3D.hay()
-            hay.scale = SCNVector3(1.2, 0.7, 1.0)
-            hay.position = SCNVector3(-3.6, 0.35, stallZ)
+            hay.scale = SCNVector3(1.25, 0.65, 1.05)
+            hay.position = SCNVector3(-3.8, 0.32, stallZ - 0.35)
             barn.addChildNode(hay)
-            // Trough
             let trough = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.5, chamferRadius: 0.04))
             trough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
-            trough.position = SCNVector3(-3.5, 0.25, stallZ + 0.7)
+            trough.position = SCNVector3(-3.7, 0.25, stallZ + 0.7)
             barn.addChildNode(trough)
             let water = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.35, chamferRadius: 0.02))
             water.geometry?.firstMaterial = Materials3D.water()
-            water.position = SCNVector3(-3.5, 0.42, stallZ + 0.7)
+            water.position = SCNVector3(-3.7, 0.42, stallZ + 0.7)
             barn.addChildNode(water)
-            // Name plate
             let plate = SCNNode(geometry: SCNBox(width: 0.5, height: 0.18, length: 0.04, chamferRadius: 0.02))
             plate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
-            plate.position = SCNVector3(-1.05, 1.45, stallZ)
+            plate.position = SCNVector3(-1.08, 1.45, stallZ)
             barn.addChildNode(plate)
+        }
+        // Tack hints on east wall
+        for i in 0..<4 {
+            let saddle = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.05))
+            saddle.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.38, green: 0.22, blue: 0.14, alpha: 1), roughness: 0.5)
+            saddle.eulerAngles.y = .pi / 2
+            saddle.position = SCNVector3(4.55, 1.5 + Float(i % 2) * 0.85, Float(i) * 1.6 - 3)
+            barn.addChildNode(saddle)
         }
 
         // East tack wall shelves
@@ -481,14 +535,11 @@ enum RanchSCNWorld {
         for (p, scale, pine) in spots {
             addTree(to: root, at: p, scale: scale, pine: pine)
         }
-        // Soft bushes
-        for i in 0..<20 {
-            let bush = SCNNode(geometry: SCNSphere(radius: CGFloat.random(in: 0.55...0.95)))
-            bush.geometry?.firstMaterial = Materials3D.foliage(i % 2 == 0 ? RanchPalette.sage : RanchPalette.meadow)
-            bush.scale = SCNVector3(1.3, 0.85, 1.2)
+        // Leaf-card shrubs — ban sphere bushes
+        for i in 0..<16 {
             let base = WorldCoords3D.place(i % 2 == 0 ? .pasture : .lawn)
-            bush.position = base + SCNVector3(Float.random(in: -10...10), 0.4, Float.random(in: -8...8))
-            root.addChildNode(bush)
+            let pos = base + SCNVector3(Float((i * 37) % 20) - 10, 0, Float((i * 19) % 16) - 8)
+            addShrub(to: root, at: pos, scale: 0.75 + Float(i % 4) * 0.12)
         }
         // Beach
         let sand = SCNNode(geometry: SCNBox(width: 16, height: 0.1, length: 7, chamferRadius: 0.03))
@@ -501,28 +552,61 @@ enum RanchSCNWorld {
         root.addChildNode(surf)
     }
 
+    /// Trunk + branch armature + leaf-card canopy. Never sphere bushes.
     private static func addTree(to root: SCNNode, at p: SCNVector3, scale: Float, pine: Bool) {
-        let trunk = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.16 * scale), height: CGFloat(2.6 * scale)))
+        let trunk = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.14 * scale), height: CGFloat(2.6 * scale)))
         trunk.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
         trunk.position = p + SCNVector3(0, 1.3 * scale, 0)
         trunk.castsShadow = true
         root.addChildNode(trunk)
         if pine {
-            for (i, h) in [2.4, 3.2, 4.0].enumerated() {
-                let cone = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: CGFloat(1.4 - Float(i) * 0.25) * CGFloat(scale), height: CGFloat(1.5 * scale)))
-                cone.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sageDeep)
-                cone.position = p + SCNVector3(0, Float(h) * scale, 0)
-                cone.castsShadow = true
-                root.addChildNode(cone)
+            let needle = Materials3D.foliage(RanchPalette.sageDeep)
+            for tier in 0..<5 {
+                let y = (1.7 + Float(tier) * 0.7) * scale
+                let rad = (1.35 - Float(tier) * 0.22) * scale
+                for i in 0..<24 {
+                    let a = Float(i) / 24 * (.pi * 2) + Float(tier) * 0.2
+                    let card = SCNNode(geometry: SCNPlane(width: CGFloat(0.32 * scale), height: CGFloat(0.5 * scale)))
+                    card.geometry?.firstMaterial = needle
+                    card.geometry?.firstMaterial?.isDoubleSided = true
+                    card.position = p + SCNVector3(cos(a) * rad * 0.55, y, sin(a) * rad * 0.55)
+                    card.eulerAngles.y = a
+                    card.eulerAngles.x = 0.35
+                    card.castsShadow = true
+                    root.addChildNode(card)
+                }
             }
         } else {
-            for (ox, oy, oz, r) in [(0.0, 2.9, 0.0, 1.5), (0.5, 2.6, 0.4, 1.1), (-0.4, 2.7, -0.3, 1.2)] as [(Float, Float, Float, Float)] {
-                let canopy = SCNNode(geometry: SCNSphere(radius: CGFloat(r * scale)))
-                canopy.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.meadow)
-                canopy.position = p + SCNVector3(ox * scale, oy * scale, oz * scale)
-                canopy.scale = SCNVector3(1.15, 0.9, 1.1)
-                canopy.castsShadow = true
-                root.addChildNode(canopy)
+            // Branch stubs
+            for b in 0..<8 {
+                let a = Float(b) / 8 * (.pi * 2)
+                let branch = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.04 * scale), height: CGFloat(1.0 * scale)))
+                branch.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+                branch.position = p + SCNVector3(cos(a) * 0.35 * scale, (2.15 + Float(b % 3) * 0.2) * scale, sin(a) * 0.35 * scale)
+                branch.eulerAngles.z = .pi / 2 - 0.4
+                branch.eulerAngles.y = a
+                root.addChildNode(branch)
+            }
+            // Dense leaf cards (ban sphere canopy)
+            let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep]
+            for i in 0..<72 {
+                let a = Float(i) / 72 * (.pi * 2) + Float(i % 5) * 0.15
+                let elev = 0.35 + Float(i % 7) * 0.08
+                let r = (0.4 + Float(i % 9) * 0.12) * scale
+                let card = SCNNode(geometry: SCNPlane(
+                    width: CGFloat((0.26 + Float(i % 4) * 0.05) * scale),
+                    height: CGFloat((0.18 + Float(i % 3) * 0.04) * scale)
+                ))
+                card.geometry?.firstMaterial = Materials3D.foliage(tints[i % 3])
+                card.geometry?.firstMaterial?.isDoubleSided = true
+                card.position = p + SCNVector3(
+                    cos(a) * sin(elev) * r,
+                    (2.35 + cos(elev) * r * 0.8) * scale,
+                    sin(a) * sin(elev) * r
+                )
+                card.eulerAngles = SCNVector3(0.4, a, 0.3)
+                card.castsShadow = true
+                root.addChildNode(card)
             }
         }
     }
