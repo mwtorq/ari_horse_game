@@ -215,10 +215,20 @@ enum RanchWorld {
 
         let treeSpots = [
             CGPoint(x: 300, y: 700), CGPoint(x: 1700, y: 1300), CGPoint(x: 3100, y: 900),
-            CGPoint(x: 3500, y: 1500), CGPoint(x: 900, y: 400), WorldPlace.forest.point
+            CGPoint(x: 3500, y: 1500), CGPoint(x: 900, y: 400), WorldPlace.forest.point,
+            // Dense forest pocket (Horse Tales woods mass)
+            CGPoint(x: WorldPlace.forest.point.x - 80, y: WorldPlace.forest.point.y + 60),
+            CGPoint(x: WorldPlace.forest.point.x + 70, y: WorldPlace.forest.point.y - 40),
+            CGPoint(x: WorldPlace.forest.point.x + 40, y: WorldPlace.forest.point.y + 90),
+            CGPoint(x: WorldPlace.forest.point.x - 50, y: WorldPlace.forest.point.y - 70),
+            CGPoint(x: WorldPlace.forest.point.x + 120, y: WorldPlace.forest.point.y + 20),
+            // Wild meadow fringe trees
+            CGPoint(x: WorldPlace.wildMeadow.point.x - 100, y: WorldPlace.wildMeadow.point.y + 40),
+            CGPoint(x: WorldPlace.wildMeadow.point.x + 90, y: WorldPlace.wildMeadow.point.y - 50)
         ]
         for (i, p) in treeSpots.enumerated() {
-            let c = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 116, height: 142))
+            let scale: CGFloat = i >= 6 ? 0.92 + CGFloat(i % 3) * 0.08 : 1.0
+            let c = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 116 * scale, height: 142 * scale))
             c.position = p
             c.zPosition = GraphicsEngine.Depth.props.rawValue
             GraphicsEngine.applyMaterial(c)
@@ -234,6 +244,17 @@ enum RanchWorld {
             apple.zPosition = GraphicsEngine.Depth.props.rawValue
             GraphicsEngine.applyMaterial(apple)
             root.addChild(apple)
+        }
+        // Wild meadow flower dens (herb gather cue)
+        for i in 0..<8 {
+            let b = SKSpriteNode(texture: PainterlySprites.bush(seed: 40 + i), size: CGSize(width: 40 + CGFloat(i % 3) * 8, height: 28 + CGFloat(i % 2) * 6))
+            b.position = CGPoint(
+                x: WorldPlace.wildMeadow.point.x + CGFloat((i % 4) * 36) - 54,
+                y: WorldPlace.wildMeadow.point.y + CGFloat(i / 4) * 32 - 20
+            )
+            b.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(b)
+            root.addChild(b)
         }
 
         let gp = WorldPlace.gardenPlots.point
