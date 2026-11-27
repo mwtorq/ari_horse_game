@@ -35,7 +35,7 @@ enum RanchWorld {
         // Soft lawn tint overlay near house (not a tile grid)
         let lawn = SKSpriteNode(
             texture: TextureFactory.meadowAtlas(seed: 7),
-            size: CGSize(width: 440, height: 320)
+            size: CGSize(width: 460, height: 340)
         )
         lawn.name = "lawnTile"
         lawn.position = WorldPlace.lawn.point
@@ -45,6 +45,17 @@ enum RanchWorld {
         lawn.colorBlendFactor = 0.18
         GraphicsEngine.applyMaterial(lawn, lit: true, softEdge: false, meadow: true)
         root.addChild(lawn)
+        // Soft lawn edge flower fringe
+        for i in 0..<5 {
+            let fringe = SKSpriteNode(texture: PainterlySprites.bush(seed: 70 + i), size: CGSize(width: 34, height: 22))
+            fringe.position = CGPoint(
+                x: WorldPlace.lawn.point.x - 160 + CGFloat(i) * 70,
+                y: WorldPlace.lawn.point.y - 120
+            )
+            fringe.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(fringe)
+            root.addChild(fringe)
+        }
 
         // Soft roads
         addRoad(root, from: WorldPlace.house.point, to: WorldPlace.barn.point)
@@ -195,6 +206,33 @@ enum RanchWorld {
         brushBlock.zPosition = GraphicsEngine.Depth.propsFar.rawValue
         GraphicsEngine.applyMaterial(brushBlock)
         root.addChild(brushBlock)
+        // Soft care bench (brush / clothes hub read)
+        let bench = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.55, green: 0.40, blue: 0.26, alpha: 1),
+                size: CGSize(width: 64, height: 20),
+                corner: 6,
+                key: "care-bench-v1"
+            ),
+            size: CGSize(width: 52, height: 16)
+        )
+        bench.position = CGPoint(x: WorldPlace.washRack.point.x - 10, y: WorldPlace.washRack.point.y - 42)
+        bench.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+        GraphicsEngine.applyMaterial(bench)
+        root.addChild(bench)
+        let towel = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.92, green: 0.88, blue: 0.78, alpha: 1),
+                size: CGSize(width: 28, height: 16),
+                corner: 4,
+                key: "care-towel-v1"
+            ),
+            size: CGSize(width: 22, height: 12)
+        )
+        towel.position = CGPoint(x: bench.position.x + 8, y: bench.position.y + 10)
+        towel.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+        GraphicsEngine.applyMaterial(towel)
+        root.addChild(towel)
 
         let well = SKSpriteNode(
             texture: PainterlySprites.well(),

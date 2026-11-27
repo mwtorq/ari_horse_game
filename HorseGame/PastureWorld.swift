@@ -90,6 +90,22 @@ enum PastureWorld {
             GraphicsEngine.applyMaterial(rail)
             root.addChild(rail)
         }
+        // Soft upright posts at corners
+        let corners: [CGPoint] = [
+            CGPoint(x: margin, y: margin),
+            CGPoint(x: worldSize.width - margin, y: margin),
+            CGPoint(x: margin, y: worldSize.height * 0.62),
+            CGPoint(x: worldSize.width - margin, y: worldSize.height * 0.62)
+        ]
+        for (i, p) in corners.enumerated() {
+            let post = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 14, height: 28))
+            post.zRotation = .pi / 2
+            post.position = p
+            post.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+            GraphicsEngine.applyMaterial(post)
+            root.addChild(post)
+            _ = i
+        }
     }
 
     private static func addPond(to root: SKNode) {

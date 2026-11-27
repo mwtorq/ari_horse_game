@@ -165,7 +165,7 @@ enum PainterlySprites {
         let shirtUI = UIColor(cgColor: look.shirt.color.cgColor)
         let pantsUI = UIColor(cgColor: look.pants.color.cgColor)
         let hairStyle = look.gender == .female ? look.girlHair.rawValue : look.boyHair.rawValue
-        let key = "painterly-rider-v9-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(hairStyle)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
+        let key = "painterly-rider-v10-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(hairStyle)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
         return texture(key: key, size: size) { cg, sz in
             let w = sz.width, h = sz.height
             PainterlyBrush.softBlob(
@@ -217,6 +217,9 @@ enum PainterlySprites {
             PainterlyBrush.filledSoftPath(cg, path: torso, color: shirtUI, feather: 3.5)
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.26), rx: w * 0.10, ry: h * 0.05, color: shirtUI.lightened(by: 0.25).withAlphaComponent(0.45))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.22), rx: w * 0.08, ry: h * 0.015, color: shirtUI.darkened(by: 0.12).withAlphaComponent(0.35))
+            // Soft shirt fold / seam lines
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.50, y: h * 0.22), to: CGPoint(x: w * 0.50, y: h * 0.40), width: 1.6, color: shirtUI.darkened(by: 0.14).withAlphaComponent(0.35))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.42, y: h * 0.28), to: CGPoint(x: w * 0.46, y: h * 0.40), width: 1.4, color: shirtUI.darkened(by: 0.10).withAlphaComponent(0.28))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.45), rx: w * 0.09, ry: h * 0.014, color: pantsUI.darkened(by: 0.1).withAlphaComponent(0.4))
 
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.34, y: h * 0.24), to: CGPoint(x: w * 0.16, y: h * 0.40), width: w * 0.07, color: shirtUI)
