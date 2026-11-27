@@ -645,19 +645,29 @@ struct GameSave: Codable, Equatable {
         return "\(h.name) back in stall \(stall + 1)"
     }
 
-    mutating func buyRosaHorse() -> String {
-        if coins < 275 { return "Need 275 coins" }
+    mutating func buyRosaHorse(tier: Int = 1) -> String {
+        let price = tier >= 3 ? 520 : tier == 2 ? 380 : 275
+        if coins < price { return "Need \(price) coins" }
         guard let stall = (0..<Self.stallCount).first(where: { s in !horses.contains { $0.stallIndex == s && $0.owned } }) else {
             return "No free stall"
         }
-        coins -= 275
+        coins -= price
         var h = HorseRecord.starter(name: "Market\(stall + 1)", coat: MorganCoat.allCases.randomElement() ?? .bay)
         h.id = "mkt_\(UUID().uuidString.prefix(6))"
         h.stallIndex = stall
+        h.tier = max(1, min(3, tier))
+        h.bonded = tier >= 2 ? 55 : 45
         horses.append(h)
         bump("buy_any")
-        addXP(20)
-        return "Bought \(h.name) for stall \(stall + 1)"
+        addXP(15 + tier * 8)
+        return "Bought tier-\(h.tier) \(h.name) for \(price)c → stall \(stall + 1)"
+    }
+
+    mutating func renameActiveHorse(_ name: String) -> String {
+        let n = PlayerProfile.clampName(name, fallback: "Morgan")
+        guard let i = horses.firstIndex(where: { $0.id == activeHorseId && $0.owned }) else { return "No horse" }
+        horses[i].name = n
+        return "Renamed to \(n)"
     }
 
     mutating func breedBasic() -> String {

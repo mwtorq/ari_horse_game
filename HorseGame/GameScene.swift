@@ -214,6 +214,16 @@ final class GameScene: SKScene {
             }
         }
 
+        // Live show course (P13)
+        if var run = session.showRun, run.active {
+            let air = abs(horse.position.y - groundY) > 8
+            run.tick(dt: TimeInterval(dt), position: horse.position, gait: horse.gait, airborne: air)
+            session.showRun = run
+            if run.finished {
+                finishShow(run)
+            }
+        }
+
         let margin: CGFloat = 80
         let world = RanchWorld.worldSize
         horse.position.x = max(margin, min(world.width - margin, horse.position.x))
@@ -249,6 +259,10 @@ final class GameScene: SKScene {
     private func updatePrompt() {
         if let wid = nearestWildId {
             promptLabel.text = "Tap Interact: tame wild horse"
+            return
+        }
+        if let run = session.showRun, run.active {
+            promptLabel.text = "\(run.kind.label): \(run.progressText)"
             return
         }
         guard let place = nearestPlace else {
@@ -414,6 +428,30 @@ final class GameScene: SKScene {
         lastPos = horse.position
         session.flash("Traveled to \(place.label)")
         session.persist()
+    }
+
+    func beginShow(_ kind: ShowKind) {
+        session.mounted = true
+        session.leading = false
+        teleport(to: kind.place)
+        session.showRun = .start(kind)
+        session.panel = .none
+        session.flash("\(kind.label) — ride the markers (\(session.showRun?.targetClears ?? 0))")
+        if kind == .dressage { horse.setGait(.passage) }
+        if kind == .racing { horse.setGait(.canter) }
+    }
+
+    private func finishShow(_ run: ShowRuntime) {
+        let final = max(5, min(100, run.score))
+        session.mutate { s in
+            s.coins += max(5, final / 2)
+            s.addXP(max(8, final / 3))
+            s.bump("shows")
+            s.syncQuests()
+        }
+        session.flash("\(run.kind.label) finished — \(final) pts (\(run.faults) faults)")
+        session.showRun = nil
+        refreshHUD()
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {

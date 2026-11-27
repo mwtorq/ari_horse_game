@@ -47,7 +47,9 @@ struct GameRootView: View {
             set: { if !$0 { session.panel = .none } }
         )) {
             if case .show(let kind) = session.panel {
-                ShowSheet(session: session, kind: kind)
+                ShowSheet(session: session, kind: kind) { k in
+                    holder.gameScene?.beginShow(k)
+                }
             }
         }
         .sheet(isPresented: Binding(
@@ -207,63 +209,37 @@ struct TravelSheet: View {
 struct ShowSheet: View {
     @ObservedObject var session: GameSession
     let kind: ShowKind
-    @State private var score = 0
-    @State private var faults = 0
-    @State private var running = false
-    @State private var ticks = 0
+    var onBegin: (ShowKind) -> Void
     var body: some View {
         VStack(spacing: 16) {
             Text(kind.label).font(.custom("AvenirNext-Bold", size: 24))
             Text(blurb).font(.custom("AvenirNext-Medium", size: 14))
-            Text("Score: \(score) · Faults: \(faults)")
-            if running {
-                Button("Clear obstacle / mark") {
-                    ticks += 1
-                    switch kind {
-                    case .jumping:
-                        if Int.random(in: 0..<5) == 0 { faults += 4 } else { score += 12 }
-                    case .barrel:
-                        score += Int.random(in: 8...14)
-                        if Int.random(in: 0..<6) == 0 { faults += 5 }
-                    case .racing:
-                        score += Int.random(in: 10...18)
-                    case .dressage:
-                        score += Int.random(in: 6...12)
+            if let run = session.showRun, run.kind == kind {
+                Text(run.progressText).font(.headline)
+                Text(run.active ? "Ride markers in the arena…" : "Course complete")
+                if !run.active {
+                    Button("Collect ribbon") {
+                        session.panel = .none
                     }
-                    score = max(0, score - faults / 2)
+                    .buttonStyle(RanchButtonStyle(primary: true))
+                }
+            } else {
+                Button("Enter arena (live course)") {
+                    onBegin(kind)
                 }
                 .buttonStyle(RanchButtonStyle(primary: true))
             }
-            Button(running ? "Finish course" : "Enter arena") {
-                if running {
-                    let final = max(5, min(100, score - faults))
-                    session.mutate { s in
-                        s.coins += max(5, final / 2)
-                        s.addXP(max(8, final / 3))
-                        s.bump("shows")
-                        s.syncQuests()
-                    }
-                    session.flash("\(kind.label) score \(final)")
-                    session.panel = .none
-                } else {
-                    running = true
-                    score = kind == .dressage ? 40 : 20
-                    faults = 0
-                    ticks = 0
-                }
-            }
-            .buttonStyle(RanchButtonStyle(primary: !running))
-            Button("Cancel") { session.panel = .none }
+            Button("Cancel") { session.panel = .none; session.showRun = nil }
         }
         .padding(24)
     }
 
     private var blurb: String {
         switch kind {
-        case .jumping: return running ? "Tap clear for each fence" : "Timed jumping — poles cost faults"
-        case .dressage: return running ? "Mark each movement" : "Passage · piaffe · pirouette test"
-        case .barrel: return running ? "Hit each barrel turn" : "Cloverleaf pattern — knockovers fault"
-        case .racing: return running ? "Keep the gallop" : "Flat race — hold speed to the wire"
+        case .jumping: return "Jump the three rails — canter/air clears; walking into rails faults"
+        case .dressage: return "Ride letters in passage / piaffe / pirouette"
+        case .barrel: return "Weave the three barrels — keep moving"
+        case .racing: return "Hit four checkpoints at canter or gallop"
         }
     }
 }
@@ -375,12 +351,18 @@ struct RosaSheet: View {
                     .font(.custom("AvenirNext-Medium", size: 15))
                 Text("Coins: \(session.save.coins) · Owned: \(session.save.horses.filter(\.owned).count)/\(GameSave.stallCount)")
                     .font(.caption)
-                Button("Buy horse (275c)") {
-                    var msg = ""
-                    session.mutate { msg = $0.buyRosaHorse() }
-                    session.flash(msg)
+                Button("Tier 1 — 275c") {
+                    var msg = ""; session.mutate { msg = $0.buyRosaHorse(tier: 1) }; session.flash(msg)
                 }
                 .buttonStyle(RanchButtonStyle(primary: true))
+                Button("Tier 2 — 380c") {
+                    var msg = ""; session.mutate { msg = $0.buyRosaHorse(tier: 2) }; session.flash(msg)
+                }
+                .buttonStyle(RanchButtonStyle(primary: false))
+                Button("Tier 3 — 520c") {
+                    var msg = ""; session.mutate { msg = $0.buyRosaHorse(tier: 3) }; session.flash(msg)
+                }
+                .buttonStyle(RanchButtonStyle(primary: false))
                 Button("Close") { session.panel = .none }
                 Spacer()
             }
@@ -415,6 +397,7 @@ struct JuanSheet: View {
 
 struct StallSheet: View {
     @ObservedObject var session: GameSession
+    @State private var renameText = ""
     var body: some View {
         NavigationStack {
             List {
@@ -430,7 +413,7 @@ struct StallSheet: View {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(h.name).font(.headline)
-                                Text("\(h.coat.rawValue) · stall \(h.stallIndex.map { String($0 + 1) } ?? "pasture")")
+                                Text("\(h.coat.rawValue) · T\(h.tier) · stall \(h.stallIndex.map { String($0 + 1) } ?? "pasture")")
                                     .font(.caption)
                             }
                             Spacer()
@@ -438,6 +421,14 @@ struct StallSheet: View {
                                 Text("Active").foregroundStyle(.green)
                             }
                         }
+                    }
+                }
+                Section("Rename active") {
+                    TextField("Horse name", text: $renameText)
+                    Button("Save name") {
+                        var msg = ""
+                        session.mutate { msg = $0.renameActiveHorse(renameText) }
+                        session.flash(msg)
                     }
                 }
             }
@@ -451,6 +442,7 @@ struct StallSheet: View {
                 }
                 Button("Close") { session.panel = .none }
             }
+            .onAppear { renameText = session.save.activeHorse?.name ?? "" }
         }
     }
 }

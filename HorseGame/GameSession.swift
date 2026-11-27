@@ -9,6 +9,7 @@ final class GameSession: ObservableObject {
     @Published var mounted: Bool = true
     @Published var leading: Bool = false
     @Published var panel: Panel = .none
+    @Published var showRun: ShowRuntime?
 
     enum Panel: Equatable {
         case none
