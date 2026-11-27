@@ -62,13 +62,13 @@ enum RanchSCNWorld {
         sun.light?.type = .directional
         // Horse Tales cinematic golden key — warm contrast, soft shadows
         sun.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.68, alpha: 1)
-        sun.light?.intensity = 980
+        sun.light?.intensity = 860
         sun.light?.castsShadow = true
         sun.light?.shadowMode = .deferred
         sun.light?.shadowSampleCount = 16
         sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
         sun.light?.shadowColor = UIColor(red: 0.16, green: 0.22, blue: 0.36, alpha: 0.36)
-        sun.light?.shadowRadius = 6
+        sun.light?.shadowRadius = 10
         sun.light?.orthographicScale = 55
         sun.eulerAngles = SCNVector3(-0.82, 0.62, 0.08)
         scene.rootNode.addChildNode(sun)
@@ -77,7 +77,7 @@ enum RanchSCNWorld {
         fill.light = SCNLight()
         fill.light?.type = .ambient
         fill.light?.color = UIColor(red: 0.78, green: 0.84, blue: 0.92, alpha: 1)
-        fill.light?.intensity = 280
+        fill.light?.intensity = 340
         scene.rootNode.addChildNode(fill)
 
         let bounce = SCNNode()
