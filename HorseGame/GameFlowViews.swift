@@ -141,33 +141,56 @@ struct OpeningNYCView: View {
     var onFinished: (GameSave) -> Void
     @State private var step = 0
 
-    private var lines: [String] {
+    private var beats: [(title: String, body: String, colors: [Color])] {
         [
-            "New York City. You’re on the couch, pink phone in hand, watching yourself at five — riding a shaggy lesson horse at Great-Grandma Nina’s farm.",
-            "Mom calls: Nina has passed. She left you the farm — \(save.farmName).",
-            "Photos arrive: the barn fifteen years ago, bright and tended… then weathered and quiet now.",
-            "You’re moving upstate. Emerald Pasture is yours to restore — ride, care, show, and make it home."
+            (
+                "New York City",
+                "You’re on the couch with your phone, rewatching yourself at five — riding a shaggy lesson horse at Great-Grandma Nina’s farm.",
+                [Color(red: 0.12, green: 0.14, blue: 0.26), Color(red: 0.28, green: 0.32, blue: 0.48)]
+            ),
+            (
+                "Mom calling",
+                "Mom’s voice cracks: Nina has passed. She left you the farm — \(save.farmName). Pack tonight.",
+                [Color(red: 0.18, green: 0.16, blue: 0.28), Color(red: 0.42, green: 0.28, blue: 0.38)]
+            ),
+            (
+                "Then",
+                "Photos of the barn fifteen years ago — bright paint, tidy stalls, clover high as your knees.",
+                [Color(red: 0.35, green: 0.55, blue: 0.72), Color(red: 0.42, green: 0.62, blue: 0.38)]
+            ),
+            (
+                "Now",
+                "The same barn weathered and quiet. Grass overgrown. Your Morgan waits. Emerald Pasture is yours to restore.",
+                [Color(red: 0.32, green: 0.38, blue: 0.28), Color(red: 0.45, green: 0.42, blue: 0.30)]
+            ),
+            (
+                "Upstate",
+                "Ride, care, show, plant, and make \(save.farmName) home again.",
+                [Color(red: 0.40, green: 0.62, blue: 0.88), Color(red: 0.35, green: 0.58, blue: 0.32)]
+            )
         ]
     }
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(red: 0.15, green: 0.18, blue: 0.28), Color(red: 0.35, green: 0.45, blue: 0.55)],
-                startPoint: .top, endPoint: .bottom
-            ).ignoresSafeArea()
-            VStack(spacing: 24) {
-                Text("New York → \(save.farmName)")
-                    .font(.custom("AvenirNext-Bold", size: 22))
+        let beat = beats[min(step, beats.count - 1)]
+        return ZStack {
+            LinearGradient(colors: beat.colors, startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 0.45), value: step)
+            VStack(spacing: 20) {
+                Text(beat.title)
+                    .font(.custom("AvenirNext-Bold", size: 26))
                     .foregroundStyle(.white)
-                Text(lines[min(step, lines.count - 1)])
+                Text(beat.body)
                     .font(.custom("AvenirNext-Medium", size: 17))
                     .foregroundStyle(.white.opacity(0.92))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 28)
-                Button(step < lines.count - 1 ? "Next" : "Arrive at the farm") {
-                    if step < lines.count - 1 {
-                        step += 1
+                    .id(step)
+                    .transition(.opacity)
+                Button(step < beats.count - 1 ? "Next" : "Arrive at the farm") {
+                    if step < beats.count - 1 {
+                        withAnimation { step += 1 }
                     } else {
                         var s = save
                         s.introDone = true

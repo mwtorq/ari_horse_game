@@ -242,7 +242,8 @@ final class GameScene: SKScene {
             return
         }
         switch place {
-        case .barn: promptLabel.text = "Barn: Feed / Water / Brush · refill loft"
+        case .barn: promptLabel.text = "Barn: Feed · refill loft"
+        case .well: promptLabel.text = "Well: Water horse"
         case .washRack: promptLabel.text = "Wash rack: Wash horse"
         case .lawn: promptLabel.text = "Lawn: Mow (need mower)"
         case .house: promptLabel.text = "Home · Quests · day \(session.save.clock.dayIndex)"
@@ -285,6 +286,10 @@ final class GameScene: SKScene {
             session.mutate { $0.refillBarnFeed() }
             var msg = ""
             session.mutate { msg = $0.careFeed() }
+            session.flash(msg)
+        case .well:
+            var msg = ""
+            session.mutate { msg = $0.careWater() }
             session.flash(msg)
         case .washRack:
             var msg = ""

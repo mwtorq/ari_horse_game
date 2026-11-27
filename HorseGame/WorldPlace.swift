@@ -25,6 +25,7 @@ enum WorldPlace: String, CaseIterable, Codable, Hashable {
     case forest
     case orchard
     case gardenPlots
+    case well
 
     var label: String {
         switch self {
@@ -50,6 +51,7 @@ enum WorldPlace: String, CaseIterable, Codable, Hashable {
         case .forest: return "Forest"
         case .orchard: return "Orchard"
         case .gardenPlots: return "Garden plots"
+        case .well: return "Well"
         }
     }
 
@@ -78,6 +80,7 @@ enum WorldPlace: String, CaseIterable, Codable, Hashable {
         case .forest: return CGPoint(x: 3400, y: 1400)
         case .orchard: return CGPoint(x: 1100, y: 780)
         case .gardenPlots: return CGPoint(x: 720, y: 720)
+        case .well: return CGPoint(x: 880, y: 900)
         }
     }
 
