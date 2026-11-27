@@ -28,23 +28,23 @@ enum GraphicsEngine {
         key.name = "keyLight"
         key.categoryBitMask = lightCategory
         // Horse Tales warm sun (ranch neutrals, not pink)
-        key.lightColor = SKColor(red: 1.0, green: 0.97, blue: 0.88, alpha: 1)
-        key.ambientColor = SKColor(red: 0.50, green: 0.58, blue: 0.55, alpha: 1)
-        key.shadowColor = SKColor(red: 0.08, green: 0.14, blue: 0.20, alpha: 0.46)
-        key.falloff = 0.0004
+        key.lightColor = SKColor(red: 1.0, green: 0.975, blue: 0.88, alpha: 1)
+        key.ambientColor = SKColor(red: 0.52, green: 0.59, blue: 0.55, alpha: 1)
+        key.shadowColor = SKColor(red: 0.07, green: 0.13, blue: 0.20, alpha: 0.48)
+        key.falloff = 0.00035
         camera.addChild(key)
-        key.position = CGPoint(x: -180, y: 240)
+        key.position = CGPoint(x: -190, y: 250)
 
         // Soft cool fill from opposite side (Ride and Rescue depth)
         let fill = SKLightNode()
         fill.name = "fillLight"
         fill.categoryBitMask = lightCategory
-        fill.lightColor = SKColor(red: 0.70, green: 0.84, blue: 0.94, alpha: 0.58)
+        fill.lightColor = SKColor(red: 0.68, green: 0.84, blue: 0.96, alpha: 0.62)
         fill.ambientColor = .clear
         fill.shadowColor = .clear
-        fill.falloff = 0.0010
+        fill.falloff = 0.0009
         camera.addChild(fill)
-        fill.position = CGPoint(x: 200, y: 50)
+        fill.position = CGPoint(x: 210, y: 55)
 
         return key
     }
