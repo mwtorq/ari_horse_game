@@ -764,8 +764,8 @@ enum ShopCatalog {
         "plant": ["crop_clover", "crop_carrot", "crop_wheat", "crop_strawberry", "crop_sunflower", "crop_rose", "herb"],
         "equipment": ["wood", "cut_grass", "crystal", "ruby", "sapphire", "emerald"],
         "treat": ["mushroom", "apple", "crop_carrot", "herb"],
-        "tack": ["shell", "crystal", "ruby"],
-        "clothes": ["shell"],
+        "tack": ["shell", "crystal", "ruby", "ribbon"],
+        "clothes": ["shell", "ribbon"],
         "horse_market": [],
         "breeder": []
     ]
@@ -816,6 +816,7 @@ enum ShopCatalog {
         case "cut_grass": return 2
         case "ruby", "sapphire", "emerald": return 40
         case "crystal": return 25
+        case "ribbon": return 15
         case "crop_clover": return 18
         case "crop_carrot": return 22
         case "crop_wheat": return 20

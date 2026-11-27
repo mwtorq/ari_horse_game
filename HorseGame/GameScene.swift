@@ -20,6 +20,7 @@ final class GameScene: SKScene {
     private var rideMeterAccum: Double = 0
     private var gallopAccum: Double = 0
     private var rideFlush: TimeInterval = 0
+    private var showMarkerNodes: [SKNode] = []
 
     init(size: CGSize, session: GameSession) {
         self.session = session
@@ -239,6 +240,7 @@ final class GameScene: SKScene {
             let air = abs(horse.position.y - groundY) > 8
             run.tick(dt: TimeInterval(dt), position: horse.position, gait: horse.gait, airborne: air)
             session.showRun = run
+            refreshShowMarkerHits()
             if run.finished {
                 finishShow(run)
             }
@@ -454,14 +456,57 @@ final class GameScene: SKScene {
     }
 
     func beginShow(_ kind: ShowKind) {
+        clearShowMarkers()
         session.mounted = true
         session.leading = false
         teleport(to: kind.place)
-        session.showRun = .start(kind)
+        let run = ShowRuntime.start(kind)
+        session.showRun = run
+        placeShowMarkers(run)
         session.panel = .none
-        session.flash("\(kind.label) — ride the markers (\(session.showRun?.targetClears ?? 0))")
+        session.flash("\(kind.label) — ride the markers (\(run.targetClears))")
         if kind == .dressage { horse.setGait(.passage) }
         if kind == .racing { horse.setGait(.canter) }
+    }
+
+    private func placeShowMarkers(_ run: ShowRuntime) {
+        let letters = ["A", "B", "C", "D", "E", "F"]
+        for (i, p) in run.markers.enumerated() {
+            let ring = SKShapeNode(circleOfRadius: run.kind == .jumping ? 16 : 14)
+            ring.strokeColor = Theme.accent
+            ring.lineWidth = 2
+            ring.fillColor = Theme.accent.withAlphaComponent(0.15)
+            ring.position = p
+            ring.zPosition = 25
+            ring.name = "showMark"
+            addChild(ring)
+            let lab = SKLabelNode(fontNamed: "AvenirNext-Bold")
+            lab.text = letters[i % letters.count]
+            lab.fontSize = 12
+            lab.fontColor = Theme.hudInk
+            lab.verticalAlignmentMode = .center
+            lab.position = CGPoint(x: p.x, y: p.y + 22)
+            lab.zPosition = 26
+            lab.name = "showMark"
+            addChild(lab)
+            showMarkerNodes.append(ring)
+            showMarkerNodes.append(lab)
+        }
+    }
+
+    private func clearShowMarkers() {
+        showMarkerNodes.forEach { $0.removeFromParent() }
+        showMarkerNodes.removeAll()
+        enumerateChildNodes(withName: "showMark") { n, _ in n.removeFromParent() }
+    }
+
+    private func refreshShowMarkerHits() {
+        guard let run = session.showRun else { return }
+        for (i, hit) in run.hit.enumerated() where hit {
+            if i * 2 < showMarkerNodes.count {
+                showMarkerNodes[i * 2].alpha = 0.25
+            }
+        }
     }
 
     private func finishShow(_ run: ShowRuntime) {
@@ -470,10 +515,19 @@ final class GameScene: SKScene {
             s.coins += max(5, final / 2)
             s.addXP(max(8, final / 3))
             s.bump("shows")
+            if final >= 70 {
+                if let i = s.inventory.firstIndex(where: { $0.id == "ribbon" }) {
+                    s.inventory[i].qty += 1
+                } else {
+                    s.inventory.append(InventoryItem(id: "ribbon", qty: 1))
+                }
+            }
             s.syncQuests()
         }
-        session.flash("\(run.kind.label) finished — \(final) pts (\(run.faults) faults)")
+        let ribbon = final >= 70 ? " · ribbon!" : ""
+        session.flash("\(run.kind.label) finished — \(final) pts (\(run.faults) faults)\(ribbon)")
         session.showRun = nil
+        clearShowMarkers()
         refreshHUD()
     }
 
