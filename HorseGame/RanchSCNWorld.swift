@@ -13,13 +13,13 @@ enum RanchSCNWorld {
         root.name = "ranch3d"
         scene.rootNode.addChildNode(root)
 
-        // Soft atmospheric fog (cool shadows, depth)
-        scene.fogStartDistance = 48
-        scene.fogEndDistance = 135
-        scene.fogColor = RanchPalette.skyHorizon
+        // Soft atmospheric fog — warm haze, not blown white
+        scene.fogStartDistance = 52
+        scene.fogEndDistance = 140
+        scene.fogColor = UIColor(red: 0.78, green: 0.82, blue: 0.74, alpha: 1)
         scene.background.contents = TextureFactory3D.sky
         scene.lightingEnvironment.contents = TextureFactory3D.sky
-        scene.lightingEnvironment.intensity = 0.65
+        scene.lightingEnvironment.intensity = 0.55
 
         addLighting(to: scene)
         addSkyDome(to: root)
@@ -113,13 +113,13 @@ enum RanchSCNWorld {
 
     private static func addTerrain(to root: SCNNode, weathered: Double, lawnHeight: Double) {
         let ground = SCNNode(geometry: SCNFloor())
-        // Soft terrain tint — meadow green with warm ochre bleed, not flat billboard green
+        // Keep grass albedo map (do not replace diffuse with flat color) + soft ochre multiply
         let groundMat = Materials3D.grass()
-        groundMat.diffuse.contents = RanchPalette.meadow
-        groundMat.multiply.contents = UIColor(red: 0.92, green: 0.95, blue: 0.82, alpha: 1)
+        groundMat.diffuse.contentsTransform = SCNMatrix4MakeScale(28, 28, 1)
+        groundMat.multiply.contents = UIColor(red: 0.88, green: 0.94, blue: 0.72, alpha: 1)
         ground.geometry?.firstMaterial = groundMat
         if let floor = ground.geometry as? SCNFloor {
-            floor.reflectivity = 0.015
+            floor.reflectivity = 0.01
         }
         root.addChildNode(ground)
 
@@ -179,31 +179,41 @@ enum RanchSCNWorld {
         debris.isHidden = weathered < 0.2
         root.addChildNode(debris)
 
-        // Dense meadow carpet — ~6–8× v6 clump count + grass atlas fill
+        // Dense meadow carpet — tighter ring + wild meadow fill (atlas blades, not grey floor)
         let pasture = WorldCoords3D.place(.pasture)
-        for i in 0..<2800 {
-            let ang = Float(i) * 0.271
-            let rad = 0.25 + Float(i % 64) * 0.22
+        for i in 0..<3400 {
+            let ang = Float(i) * 0.239
+            let rad = 0.18 + Float(i % 72) * 0.20
             addGrassTuft(
                 to: root,
                 at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
-                scale: 0.45 + Float(i % 9) * 0.07
+                scale: 0.50 + Float(i % 9) * 0.08
             )
         }
-        for i in 0..<1400 {
+        for i in 0..<1600 {
             let p = WorldCoords3D.place(.lawn)
             let ox = Float((i * 7) % 41) * 0.28 - 5.6
             let oz = Float((i * 5) % 37) * 0.28 - 4.8
-            addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.42 + Float(i % 6) * 0.06)
+            addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.48 + Float(i % 6) * 0.07)
+        }
+        let wild = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<900 {
+            let ang = Float(i) * 0.41
+            let rad = 0.3 + Float(i % 40) * 0.28
+            addGrassTuft(
+                to: root,
+                at: SCNVector3(wild.x + cos(ang) * rad, 0, wild.z + sin(ang) * rad),
+                scale: 0.55 + Float(i % 7) * 0.09
+            )
         }
         // Extra carpet along dirt path edges (soft blend into path)
-        for i in 0..<520 {
-            let t = Float(i) / 519
+        for i in 0..<640 {
+            let t = Float(i) / 639
             let px = house.x + (barn.x - house.x) * t
             let pz = house.z + (barn.z - house.z) * t
             let side: Float = i % 2 == 0 ? 1.05 : -1.05
             let jitter = Float((i * 13) % 7) * 0.08 - 0.24
-            addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.55 + Float(i % 5) * 0.06)
+            addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.58 + Float(i % 5) * 0.06)
         }
 
         addCloudCards(to: root)
@@ -495,24 +505,33 @@ enum RanchSCNWorld {
             barn.addChildNode(bale)
         }
 
-        // Warm interior lamps + loft god-ray
+        // Warm amber interior — Horse Tales stall glow (not cool white)
         let lamp = SCNNode()
         lamp.light = SCNLight()
         lamp.light?.type = .omni
-        lamp.light?.color = UIColor(red: 1.0, green: 0.92, blue: 0.75, alpha: 1)
-        lamp.light?.intensity = 480
-        lamp.light?.attenuationStartDistance = 1
-        lamp.light?.attenuationEndDistance = 14
-        lamp.position = SCNVector3(0, 4.2, 1)
+        lamp.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.48, alpha: 1)
+        lamp.light?.intensity = 720
+        lamp.light?.attenuationStartDistance = 0.8
+        lamp.light?.attenuationEndDistance = 16
+        lamp.position = SCNVector3(0, 4.0, 1.2)
         barn.addChildNode(lamp)
+        let lamp2 = SCNNode()
+        lamp2.light = SCNLight()
+        lamp2.light?.type = .omni
+        lamp2.light?.color = UIColor(red: 1.0, green: 0.72, blue: 0.40, alpha: 1)
+        lamp2.light?.intensity = 420
+        lamp2.light?.attenuationStartDistance = 0.5
+        lamp2.light?.attenuationEndDistance = 10
+        lamp2.position = SCNVector3(-2.8, 2.6, -1.5)
+        barn.addChildNode(lamp2)
         let god = SCNNode()
         god.light = SCNLight()
         god.light?.type = .spot
-        god.light?.color = UIColor(red: 1.0, green: 0.9, blue: 0.7, alpha: 1)
-        god.light?.intensity = 900
-        god.light?.spotInnerAngle = 18
-        god.light?.spotOuterAngle = 42
-        god.light?.attenuationEndDistance = 16
+        god.light?.color = UIColor(red: 1.0, green: 0.86, blue: 0.58, alpha: 1)
+        god.light?.intensity = 1100
+        god.light?.spotInnerAngle = 16
+        god.light?.spotOuterAngle = 46
+        god.light?.attenuationEndDistance = 18
         god.position = SCNVector3(0, 5.4, -6.2)
         god.look(at: SCNVector3(0, 0.4, 2))
         barn.addChildNode(god)

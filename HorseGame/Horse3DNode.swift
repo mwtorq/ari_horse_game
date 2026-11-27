@@ -51,6 +51,9 @@ final class Horse3DNode: SCNNode {
 
     func apply(coat: MorganCoat) {
         self.coat = coat
+        // Web-parity bake already carries HorseModel materials (vertex colors + maps).
+        // Do not overwrite — that flattened the mesh to grey satin on device.
+        if usedBundled { return }
         let colors = RanchPalette.coat(coat)
         bodyMat = Materials3D.coatSatin(colors.body)
         maneMat = Materials3D.matte(colors.mane, roughness: 0.72)
@@ -62,24 +65,6 @@ final class Horse3DNode: SCNNode {
         }
         maneRoot.enumerateChildNodes { n, _ in n.geometry?.firstMaterial = maneMat }
         tailRoot.enumerateChildNodes { n, _ in n.geometry?.firstMaterial = maneMat }
-        // Bundled mesh: tint all non-mane parts
-        if usedBundled {
-            enumerateChildNodes { n, _ in
-                guard let geo = n.geometry else { return }
-                let nm = (n.name ?? "").lowercased()
-                if nm.contains("mane") || nm.contains("tail") || nm.contains("strand") {
-                    geo.firstMaterial = maneMat
-                } else if nm.contains("sock") {
-                    geo.firstMaterial = Materials3D.matte(UIColor(white: 0.94, alpha: 1))
-                } else if nm.contains("hoof") {
-                    geo.firstMaterial = Materials3D.matte(UIColor(white: 0.12, alpha: 1), roughness: 0.92)
-                } else if nm.contains("seat") || nm.contains("pad") {
-                    // keep tack materials
-                } else {
-                    geo.firstMaterial = bodyMat
-                }
-            }
-        }
     }
 
     func update(deltaTime: Float) {

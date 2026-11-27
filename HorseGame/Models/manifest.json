@@ -1,6 +1,6 @@
 {
-  "version": 11,
-  "importedAt": "2026-11-27T20:20:00.000Z",
+  "version": "11b",
+  "importedAt": "2026-11-27T20:45:00.000Z",
   "primaryArt": "web-parity-bake",
   "models": [
     "morgan",
@@ -28,8 +28,9 @@
     "grass_blade_atlas.png"
   ],
   "formats": [
+    "usdz",
     "glb",
     "obj"
   ],
-  "note": "v11 web parity \u2014 HorseModel + Avatar bake from playable web-3d-game builders. No KayKit hero."
+  "note": "v11b — USDZ for SceneKit textured materials (vertex colors + maps). Lush meadow/sky/barn pass. No KayKit hero."
 }

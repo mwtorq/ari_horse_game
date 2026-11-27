@@ -2,6 +2,7 @@ import Foundation
 import ModelIO
 import SceneKit
 import SceneKit.ModelIO
+import UIKit
 
 /// Loads authored meshes from the app bundle (`Models/`).
 /// Prefers USDZ, then OBJ via Model I/O (`SCNNode(mdlObject:)` from SceneKit.ModelIO).
@@ -60,7 +61,7 @@ enum BundledModel3D {
     }
 
     private static func loadModelIO(url: URL) -> SCNNode? {
-        // USDZ can often be loaded directly by SceneKit
+        // USDZ preferred — preserves vertex colors + embedded textures from the web bake.
         if url.pathExtension.lowercased() == "usdz" || url.pathExtension.lowercased() == "scn" {
             if let scene = try? SCNScene(url: url, options: nil) {
                 let root = SCNNode()
@@ -68,7 +69,9 @@ enum BundledModel3D {
                 for child in scene.rootNode.childNodes {
                     root.addChildNode(child.clone())
                 }
-                return root.childNodes.isEmpty ? nil : root
+                guard !root.childNodes.isEmpty else { return nil }
+                ensureLitMaterials(on: root)
+                return root
             }
         }
 
@@ -83,9 +86,43 @@ enum BundledModel3D {
             let node = SCNNode(mdlObject: obj)
             root.addChildNode(node)
         }
+        let result: SCNNode?
         if root.childNodes.count == 1, let only = root.childNodes.first, only.geometry == nil {
-            return only
+            result = only
+        } else {
+            result = root.childNodes.isEmpty ? nil : root
         }
-        return root.childNodes.isEmpty ? nil : root
+        if let result {
+            ensureLitMaterials(on: result)
+        }
+        return result
+    }
+
+    /// Keep authored maps/vertex colors; force PBR lighting so meshes are not unlit grey.
+    private static func ensureLitMaterials(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                if mat.lightingModel == .constant {
+                    mat.lightingModel = .physicallyBased
+                }
+                if mat.roughness.contents == nil {
+                    mat.roughness.contents = NSNumber(value: 0.72)
+                }
+                if mat.metalness.contents == nil {
+                    mat.metalness.contents = NSNumber(value: 0.02)
+                }
+                mat.locksAmbientWithDiffuse = true
+            }
+            node.castsShadow = true
+        }
+        // Root itself may carry geometry
+        if let geo = root.geometry {
+            for mat in geo.materials {
+                if mat.lightingModel == .constant {
+                    mat.lightingModel = .physicallyBased
+                }
+            }
+        }
     }
 }

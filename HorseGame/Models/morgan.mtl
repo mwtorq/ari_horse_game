@@ -1,4 +1,6 @@
-# v11
+# v11b web HorseModel — prefer morgan.usdz; OBJ fallback flat coat
 newmtl mat
-Kd 0.8 0.7 0.6
-illum 1
+Kd 0.45 0.28 0.14
+Ks 0.08 0.08 0.08
+Ns 18
+illum 2
