@@ -179,4 +179,39 @@ const apple = await read(await issueAppleSession(`dev-apple-token-${randomBytes(
 assert(typeof apple.token === "string", "apple session");
 assert(apple.apple_mode === "dev_stub", "apple stub mode without APPLE_CLIENT_ID");
 
+// HTTP router path (same handlers Next/Node serve)
+const { handleRequest } = await import("../src/router.ts");
+const { changePassword, listSessions, revokeOtherSessions } = await import("../src/lib/auth.ts");
+const health = await handleRequest(new Request("http://local/health"));
+assert(health.status === 200, "health status");
+assert(health.headers.get("x-content-type-options") === "nosniff", "security header");
+const healthBody = (await health.json()) as { smtp_configured?: boolean };
+assert(healthBody.smtp_configured === false, "smtp not configured in smoke");
+
+// Finish MFA login after reset so we have a usable bearer for change-password
+const mfaLogin = await read(
+  await verifyMfaLogin({ mfa_token: String(loginNew.mfa_token), code: totpNow(secret) }),
+);
+const bearer = `Bearer ${mfaLogin.token}`;
+const acc2 = await accountFromBearer(bearer);
+assert(acc2, "post-reset mfa session");
+await read(
+  await changePassword(acc2, { current_password: newPassword, new_password: "third-horse-pass" }, bearer),
+);
+const sessions = await read(await listSessions(acc2, bearer));
+assert(Array.isArray(sessions.sessions), "sessions list");
+await read(await revokeOtherSessions(acc2, bearer));
+
+const httpReg = await handleRequest(
+  new Request("http://local/v1/auth/register", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      email: `http_${randomBytes(3).toString("hex")}@example.com`,
+      password: "http-smoke-password",
+    }),
+  }),
+);
+assert(httpReg.status === 201, "http register");
+
 console.log("smoke ok", { email, profileId: created.id, mailMode: stubMail.mode });

@@ -436,6 +436,71 @@ export async function disableMfa(account: Account, body: { password?: string; co
   return json({ mfa_enabled: false, sessions_revoked: true });
 }
 
+/** Authenticated password change — revokes other sessions, keeps current. */
+export async function changePassword(
+  account: Account,
+  body: { current_password?: string; new_password?: string },
+  currentBearer: string | null,
+): Promise<Response> {
+  const fresh = await loadAccount(account.id);
+  if (!fresh?.password_hash) return json({ error: "password_required" }, 400);
+  if (!(await verifyPassword(body.current_password ?? "", fresh.password_hash))) {
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  const policy = validatePasswordPolicy(body.new_password ?? "");
+  if (policy) return json({ error: policy }, 400);
+  const password_hash = await hashPassword(body.new_password!);
+  await sql(`update accounts set password_hash = $1 where id = $2`, [password_hash, fresh.id]);
+
+  const currentHash = currentBearer?.startsWith("Bearer ")
+    ? hashToken(currentBearer.slice("Bearer ".length).trim())
+    : "";
+  if (currentHash) {
+    await sql(
+      `update account_sessions set revoked_at = now()
+       where account_id = $1 and revoked_at is null and token_hash <> $2`,
+      [fresh.id, currentHash],
+    );
+  } else {
+    await sql(`update account_sessions set revoked_at = now() where account_id = $1 and revoked_at is null`, [
+      fresh.id,
+    ]);
+  }
+  return json({ ok: true, other_sessions_revoked: true });
+}
+
+export async function listSessions(account: Account, currentBearer: string | null): Promise<Response> {
+  const currentHash = currentBearer?.startsWith("Bearer ")
+    ? hashToken(currentBearer.slice("Bearer ".length).trim())
+    : "";
+  const rows = await sql<{ id: string; created_at: string; expires_at: string; token_hash: string }>(
+    `select id, created_at, expires_at, token_hash from account_sessions
+     where account_id = $1 and revoked_at is null and expires_at > now()
+     order by created_at desc`,
+    [account.id],
+  );
+  return json({
+    sessions: rows.map((r) => ({
+      id: r.id,
+      created_at: r.created_at,
+      expires_at: r.expires_at,
+      current: currentHash !== "" && r.token_hash === currentHash,
+    })),
+  });
+}
+
+export async function revokeOtherSessions(account: Account, currentBearer: string | null): Promise<Response> {
+  if (!currentBearer?.startsWith("Bearer ")) return json({ error: "unauthorized" }, 401);
+  const currentHash = hashToken(currentBearer.slice("Bearer ".length).trim());
+  const rows = await sql<{ id: string }>(
+    `update account_sessions set revoked_at = now()
+     where account_id = $1 and revoked_at is null and token_hash <> $2
+     returning id`,
+    [account.id, currentHash],
+  );
+  return json({ ok: true, revoked: rows.length });
+}
+
 /** Request password reset — always 200-shaped to avoid email enumeration. */
 export async function requestPasswordReset(emailRaw: string): Promise<Response> {
   const email = normalizeEmail(emailRaw);

@@ -67,9 +67,10 @@ Paste into the secure form. Changing it after enrolls exist breaks sealed TOTP s
 3. `POST /v1/auth/login` → session **or** `{ mfa_required, mfa_token }`
 4. `POST /v1/auth/mfa/verify` `{ mfa_token, code }`
 5. MFA setup: `POST /v1/auth/mfa/setup` `{ password }` → `enable` `{ password, code }`
-6. Password reset: `POST /v1/auth/password/forgot` → `POST /v1/auth/password/reset` `{ token, password }` (revokes sessions)
-7. Apple: `POST /v1/auth/apple` `{ identity_token }` — JWKS verify when `APPLE_CLIENT_ID` set
-8. `GET /v1/auth/me`, `POST /v1/auth/logout`
-9. Bearer session for `/v1/profiles…`
+6. Password: `forgot` / `reset` / authenticated `change` (revokes other sessions)
+7. Sessions: `GET /v1/auth/sessions`, `POST /v1/auth/sessions/revoke-others`
+8. Apple: `POST /v1/auth/apple` `{ identity_token }` — JWKS when `APPLE_CLIENT_ID` set
+9. `GET /v1/auth/me`, `POST /v1/auth/logout`; `/health` reports smtp/apple readiness flags
+10. Bearer session for `/v1/profiles…`
 
 Plans: Project store `docs/central-accounts-plan.md`, `docs/ios-auth-hooks-plan.md`.

@@ -142,8 +142,43 @@ final class CloudAuthClient: @unchecked Sendable {
         ], bearer: bearer)
     }
 
-    func logout() {
+    func logout(bearer: String? = nil) async {
+        if let bearer {
+            _ = try? await post("/v1/auth/logout", body: [:], bearer: bearer) as OkResponse
+        }
         KeychainSessionStore.clear()
+    }
+
+    func signInWithApple(identityToken: String, displayName: String = "") async throws -> KeychainSessionStore.Session {
+        let raw: SessionResponse = try await post("/v1/auth/apple", body: [
+            "identity_token": identityToken,
+            "display_name": displayName,
+        ])
+        let session = KeychainSessionStore.Session(
+            accountId: raw.account_id,
+            token: raw.token,
+            expiresAt: raw.expiresAt
+        )
+        try KeychainSessionStore.save(session)
+        return session
+    }
+
+    func forgotPassword(email: String) async throws {
+        let _: OkResponse = try await post("/v1/auth/password/forgot", body: ["email": email])
+    }
+
+    func resetPassword(token: String, password: String) async throws {
+        let _: OkResponse = try await post("/v1/auth/password/reset", body: [
+            "token": token,
+            "password": password,
+        ])
+    }
+
+    func changePassword(current: String, newPassword: String, bearer: String) async throws {
+        let _: OkResponse = try await post("/v1/auth/password/change", body: [
+            "current_password": current,
+            "new_password": newPassword,
+        ], bearer: bearer)
     }
 
     private func post<T: Decodable>(

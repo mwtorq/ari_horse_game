@@ -102,6 +102,11 @@ function smtpConfigured(): boolean {
   );
 }
 
+/** Public readiness hint — never includes secret values. */
+export function smtpConfiguredHint(): boolean {
+  return smtpConfigured();
+}
+
 async function sendViaSmtp(
   to: string,
   body: { subject: string; text: string; html: string },

@@ -1,22 +1,26 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  changePassword,
   confirmPasswordReset,
   disableMfa,
   enableMfa,
   issueAppleSession,
   issueDevSession,
+  listSessions,
   loginWithPassword,
   logoutBearer,
   registerAccount,
   requestPasswordReset,
   requireAccount,
   resendVerification,
+  revokeOtherSessions,
   sessionInfo,
   setupMfa,
   verifyEmail,
   verifyMfaLogin,
 } from "./lib/auth.ts";
+import { smtpConfiguredHint } from "./lib/mail.ts";
 import { createProfile, deleteProfile, getProfile, listProfiles, upsertProfile } from "./lib/profiles.ts";
 
 const ROOT = process.cwd();
@@ -58,9 +62,15 @@ function noStore(data: unknown, status = 200): Response {
   return Response.json(data, { status, headers: { ...SECURITY_HEADERS } });
 }
 
+const MAX_BODY_BYTES = 256 * 1024;
+
 async function readJson(req: Request): Promise<Record<string, unknown>> {
   try {
-    const body = await req.json();
+    const len = Number(req.headers.get("content-length") ?? 0);
+    if (len > MAX_BODY_BYTES) return {};
+    const raw = await req.arrayBuffer();
+    if (raw.byteLength > MAX_BODY_BYTES) return {};
+    const body = JSON.parse(new TextDecoder().decode(raw)) as unknown;
     return body && typeof body === "object" ? (body as Record<string, unknown>) : {};
   } catch {
     return {};
@@ -91,7 +101,14 @@ async function route(req: Request): Promise<Response> {
   }
 
   if (method === "GET" && pathname === "/health") {
-    return noStore({ ok: true, service: "accounts-api", version: 1 });
+    return noStore({
+      ok: true,
+      service: "accounts-api",
+      version: 1,
+      smtp_configured: smtpConfiguredHint(),
+      apple_configured: !!process.env.APPLE_CLIENT_ID?.trim(),
+      dev_auth: process.env.ALLOW_DEV_AUTH?.trim() === "1",
+    });
   }
   if (method === "GET" && (pathname === "/" || pathname === "/index.html")) {
     try {
@@ -161,6 +178,29 @@ async function route(req: Request): Promise<Response> {
       token: String(body.token ?? ""),
       password: String(body.password ?? ""),
     });
+  }
+  if (method === "POST" && pathname === "/v1/auth/password/change") {
+    const account = await requireAccount(req);
+    if (account instanceof Response) return account;
+    const body = await readJson(req);
+    return changePassword(
+      account,
+      {
+        current_password: String(body.current_password ?? ""),
+        new_password: String(body.new_password ?? ""),
+      },
+      req.headers.get("authorization"),
+    );
+  }
+  if (method === "GET" && pathname === "/v1/auth/sessions") {
+    const account = await requireAccount(req);
+    if (account instanceof Response) return account;
+    return listSessions(account, req.headers.get("authorization"));
+  }
+  if (method === "POST" && pathname === "/v1/auth/sessions/revoke-others") {
+    const account = await requireAccount(req);
+    if (account instanceof Response) return account;
+    return revokeOtherSessions(account, req.headers.get("authorization"));
   }
 
   if (method === "POST" && pathname === "/v1/auth/mfa/setup") {
