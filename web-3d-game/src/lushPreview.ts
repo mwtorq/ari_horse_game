@@ -30,25 +30,27 @@ const scene = new THREE.Scene();
     depthWrite: false,
     fog: false,
     uniforms: {
-      top: { value: new THREE.Color(0x4a7ab8) },
-      horizon: { value: new THREE.Color(0xe0d4bc) },
-      sunDir: { value: new THREE.Vector3(0.55, 0.68, 0.35).normalize() },
-      sunColor: { value: new THREE.Color(0xffe8c0) },
+      // Soft painterly HT sky — muted blue aloft, warm haze horizon (no hard sun punch)
+      top: { value: new THREE.Color(0x6a92c0) },
+      horizon: { value: new THREE.Color(0xe8dfcc) },
+      sunDir: { value: new THREE.Vector3(0.5, 0.72, 0.4).normalize() },
+      sunColor: { value: new THREE.Color(0xffecd4) },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `
       uniform vec3 top, horizon, sunDir, sunColor; varying vec3 vDir;
       void main(){
         float h = clamp(vDir.y, -0.1, 1.0);
-        vec3 col = mix(horizon, top, pow(smoothstep(-0.02, 0.55, h), 0.78));
+        vec3 col = mix(horizon, top, pow(smoothstep(-0.05, 0.62, h), 0.92));
         float sd = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
-        col += sunColor * (pow(sd, 110.0)*0.28 + pow(sd, 18.0)*0.12 + pow(sd, 3.0)*0.07);
+        // Soft glow only — no hard sun disc
+        col += sunColor * (pow(sd, 48.0)*0.12 + pow(sd, 8.0)*0.08 + pow(sd, 2.0)*0.05);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(220, 64, 32), skyMat));
 }
-scene.fog = new THREE.Fog(0xc8d2bc, 52, 110);
+scene.fog = new THREE.Fog(0xd4d8c8, 58, 118);
 
 const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 250);
 
@@ -617,17 +619,27 @@ function buildCoherentBarn() {
     win.position.set(x, 3.15, -D / 2 + 0.16);
     barn.add(win);
   }
-  // Soft amber HT interior (lower intensity — avoid blown orange)
-  barn.add(new THREE.PointLight(0xffd090, 42, 18, 1.7).translateY(H - 0.6).translateZ(1));
-  barn.add(new THREE.PointLight(0xffc878, 28, 11, 1.6).translateY(2.5).translateX(-2.6).translateZ(-1));
-  barn.add(new THREE.PointLight(0xffd8a0, 24, 10, 1.6).translateY(2.3).translateX(2.4).translateZ(2));
-  const god = new THREE.SpotLight(0xffe8c0, 55, 26, 0.5, 0.65, 1.0);
-  god.position.set(0, H - 0.2, -D / 2 + 1.2);
-  god.target.position.set(0, 0.6, 2.5);
+  // Richer soft HT amber interior — layered aisle + stall glow (warm, not blown orange)
+  barn.add(new THREE.PointLight(0xffd8a8, 48, 20, 1.55).translateY(H - 0.55).translateZ(1.2));
+  barn.add(new THREE.PointLight(0xffc878, 34, 12, 1.5).translateY(2.6).translateX(-2.8).translateZ(-1.2));
+  barn.add(new THREE.PointLight(0xffd8a0, 30, 11, 1.5).translateY(2.4).translateX(2.6).translateZ(2.2));
+  barn.add(new THREE.PointLight(0xffe0b8, 26, 10, 1.55).translateY(2.2).translateX(-1.5).translateZ(4));
+  barn.add(new THREE.PointLight(0xffd4a0, 22, 9, 1.55).translateY(2.0).translateX(1.8).translateZ(-3.5));
+  // Soft doorway fill from open south
+  barn.add(new THREE.PointLight(0xffecd0, 38, 14, 1.4).translateY(2.8).translateZ(D / 2 - 1.5));
+  const god = new THREE.SpotLight(0xffe8c8, 70, 28, 0.55, 0.7, 1.0);
+  god.position.set(0, H - 0.15, -D / 2 + 1.0);
+  god.target.position.set(0, 0.55, 2.8);
   barn.add(god);
   barn.add(god.target);
-  for (const z of [-5, -1.5, 2.5, 5.5]) {
-    barn.add(new THREE.PointLight(0xffd090, 20, 13, 1.6).translateY(H - 0.8).translateZ(z));
+  // Second softer shaft down the aisle
+  const god2 = new THREE.SpotLight(0xfff0d8, 40, 22, 0.65, 0.75, 1.1);
+  god2.position.set(1.5, H - 0.4, D / 2 - 0.5);
+  god2.target.position.set(-1, 0.4, -2);
+  barn.add(god2);
+  barn.add(god2.target);
+  for (const z of [-5.5, -2.5, 0.5, 3.5, 6]) {
+    barn.add(new THREE.PointLight(0xffd090, 24, 12, 1.55).translateY(H - 0.75).translateZ(z));
   }
   barn.position.set(-10, 0, -6);
   scene.add(barn);
@@ -693,50 +705,73 @@ function denserMeadow() {
   blades.name = "softGrassClumps";
   blades.visible = true;
   outdoor.add(blades);
-  // Dense soft meadow fluff on photo turf — organic curved tufts + carpet masses (HARD BAN: Minecraft rect cards)
+  // Dense soft meadow — carpet-first (HARD BAN: sparse vertical billboards / Minecraft cards)
   {
-    const tuftGeo = new THREE.PlaneGeometry(0.48, 0.38);
-    for (let i = 0; i < 96; i++) {
-      const tex = paintOrganicGrassTuft(192, 17 + i * 5);
+    // Packed ground carpet under/around horse — primary meadow read
+    const carpetGeo = new THREE.PlaneGeometry(0.95, 0.78);
+    for (let i = 0; i < 140; i++) {
+      const tex = paintMeadowCarpetFluff(192, 33 + i * 7);
       const m = new THREE.MeshLambertMaterial({
         map: tex,
         transparent: true,
-        alphaTest: 0.3,
+        alphaTest: 0.18,
         depthWrite: false,
         side: THREE.DoubleSide,
-        color: 0xb8c898,
+        color: 0x9aab70,
       });
-      const card = new THREE.Mesh(tuftGeo, m);
-      const ang = rnd() * Math.PI * 2;
-      const rad = 0.45 + rnd() * 5.4;
-      card.position.set(2.0 + Math.cos(ang) * rad, 0.16 + rnd() * 0.06, 5.0 + Math.sin(ang) * rad * 0.9);
-      card.rotation.y = rnd() * Math.PI;
-      card.scale.setScalar(0.7 + rnd() * 0.5);
-      blades.add(card);
-      const card2 = card.clone();
-      card2.rotation.y += Math.PI * (0.4 + rnd() * 0.3);
-      blades.add(card2);
+      const fluff = new THREE.Mesh(carpetGeo, m);
+      fluff.rotation.x = -Math.PI / 2;
+      // Grid-ish jitter pack so density reads continuous, not sparse dots
+      const gx = (i % 12) - 5.5;
+      const gz = Math.floor(i / 12) - 5.5;
+      fluff.position.set(
+        2.0 + gx * 0.55 + (rnd() - 0.5) * 0.35,
+        0.01 + rnd() * 0.01,
+        5.0 + gz * 0.5 + (rnd() - 0.5) * 0.3,
+      );
+      fluff.rotation.z = rnd() * Math.PI;
+      fluff.scale.set(0.85 + rnd() * 0.55, 0.85 + rnd() * 0.55, 1);
+      blades.add(fluff);
     }
-    // Soft carpet fluff masses under/around horse (flat ovals — not vertical sticker cards)
-    const carpetGeo = new THREE.PlaneGeometry(0.85, 0.7);
-    for (let i = 0; i < 64; i++) {
-      const tex = paintMeadowCarpetFluff(192, 40 + i * 9);
+    // Outer ring carpet for depth
+    for (let i = 0; i < 60; i++) {
+      const tex = paintMeadowCarpetFluff(160, 200 + i * 11);
       const m = new THREE.MeshLambertMaterial({
         map: tex,
         transparent: true,
-        alphaTest: 0.22,
+        alphaTest: 0.2,
         depthWrite: false,
         side: THREE.DoubleSide,
-        color: 0xa8b878,
+        color: 0x8a9a62,
       });
       const fluff = new THREE.Mesh(carpetGeo, m);
       fluff.rotation.x = -Math.PI / 2;
       const ang = rnd() * Math.PI * 2;
-      const rad = 0.4 + rnd() * 4.5;
-      fluff.position.set(2.0 + Math.cos(ang) * rad, 0.012 + rnd() * 0.008, 5.0 + Math.sin(ang) * rad * 0.88);
+      const rad = 4.2 + rnd() * 3.8;
+      fluff.position.set(2.0 + Math.cos(ang) * rad, 0.011, 5.0 + Math.sin(ang) * rad * 0.9);
       fluff.rotation.z = rnd() * Math.PI;
-      fluff.scale.set(0.7 + rnd() * 0.7, 0.7 + rnd() * 0.7, 1);
+      fluff.scale.setScalar(1.0 + rnd() * 0.6);
       blades.add(fluff);
+    }
+    // Few short soft tufts only (not sparse tall billboards)
+    const tuftGeo = new THREE.PlaneGeometry(0.32, 0.22);
+    for (let i = 0; i < 36; i++) {
+      const tex = paintOrganicGrassTuft(160, 19 + i * 6);
+      const m = new THREE.MeshLambertMaterial({
+        map: tex,
+        transparent: true,
+        alphaTest: 0.32,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        color: 0xa0b078,
+      });
+      const card = new THREE.Mesh(tuftGeo, m);
+      const ang = rnd() * Math.PI * 2;
+      const rad = 0.7 + rnd() * 3.2;
+      card.position.set(2.0 + Math.cos(ang) * rad, 0.1 + rnd() * 0.04, 5.0 + Math.sin(ang) * rad * 0.9);
+      card.rotation.y = rnd() * Math.PI;
+      card.scale.setScalar(0.55 + rnd() * 0.35);
+      blades.add(card);
     }
   }
 
@@ -874,8 +909,9 @@ async function boot() {
     avatar.update(0.05, { mode: "ride", gaitPhase: 0, gait: "halt", twoPoint: 0.15, lean: 0 });
   }
 
-  // Matte organic coat + soft mane locks (kill jagged plane glare / plastic)
+  // Matte organic coat verify — roughness 1, zero clearcoat/env/specular (HARD BAN: plastic sheen)
   const dapple = cloneTex(Textures.coatDapple, 3.8, 3.2);
+  let coatMats = 0;
   horse.root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -885,24 +921,29 @@ async function boot() {
       const m = raw as THREE.MeshPhysicalMaterial;
       const name = (mesh.name || o.name || "").toLowerCase();
       const isHair = name.includes("mane") || name.includes("tail") || name.includes("forelock") || name.includes("hair");
-      m.roughness = isHair ? 0.96 : 0.97;
+      const isEye = name.includes("eye") || name.includes("iris") || name.includes("pupil");
+      if (isEye) continue;
+      m.roughness = 1;
       m.metalness = 0;
       m.clearcoat = 0;
       m.clearcoatRoughness = 1;
       if ("sheen" in m) m.sheen = 0;
-      if ("specularIntensity" in m) m.specularIntensity = 0.02;
+      if ("specularIntensity" in m) m.specularIntensity = 0;
       m.envMapIntensity = 0;
       if (isHair) {
         m.side = THREE.DoubleSide;
         m.polygonOffset = true;
         m.polygonOffsetFactor = 1;
         m.polygonOffsetUnits = 1;
-      } else if (!m.map) {
-        m.map = dapple;
+      } else {
+        // Coat body — always carry soft dapple grain under bay color
+        if (!m.map) m.map = dapple;
+        coatMats++;
       }
       m.needsUpdate = true;
     }
   });
+  console.log("[coat] matteVerified roughness=1 clearcoat=0 coatParts=" + coatMats);
   // Fashion cloth — keep plaid readable; soft vinyl skin under helmet
   avatar.root.traverse((o) => {
     const mesh = o as THREE.Mesh;
