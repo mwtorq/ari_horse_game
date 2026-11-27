@@ -350,7 +350,9 @@ struct GameSave: Codable, Equatable {
     mutating func discover(_ place: WorldPlace) {
         if !explored.contains(place.rawValue) {
             explored.append(place.rawValue)
+            bump("visit_\(place.rawValue)")
             addXP(5)
+            syncQuests()
         }
     }
 
@@ -424,8 +426,16 @@ struct GameSave: Codable, Equatable {
     }
 
     mutating func syncQuests() {
-        QuestSystem.mergeNPC(into: &activeQuests, level: level, counters: counters, done: questsDone)
+        QuestSystem.mergeNPC(into: &activeQuests, level: level, counters: counters, done: questsDone, explored: explored)
         claimFinishedQuests()
+    }
+
+    mutating func talkToNPC(at place: WorldPlace) -> String? {
+        guard let d = QuestSystem.dialogue(for: place) else { return nil }
+        bump("talk_npc")
+        bump(d.talkKey)
+        syncQuests()
+        return "\(d.name): \(d.line)"
     }
 
     mutating func refillBarnFeed() {
@@ -530,7 +540,7 @@ struct GameSave: Codable, Equatable {
             let keepNPC = activeQuests.filter { $0.kind == "npc" && !$0.done }
             activeQuests = trail + keepNPC
         }
-        QuestSystem.mergeNPC(into: &activeQuests, level: level, counters: counters, done: questsDone)
+        QuestSystem.mergeNPC(into: &activeQuests, level: level, counters: counters, done: questsDone, explored: explored)
         claimFinishedQuests()
     }
 

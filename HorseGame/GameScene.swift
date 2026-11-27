@@ -396,23 +396,20 @@ final class GameScene: SKScene {
                 session.mutate { msg = $0.gatherAtPlace(.wildMeadow) }
                 session.flash(msg)
             }
-        case .maryTreats: session.panel = .shop("treat")
+        case .maryTreats:
+            openNPC(place, shop: "treat")
         case .rayBoutique:
-            if session.save.ownedOutfits.count > 1 {
-                session.panel = .wardrobe
-            } else {
-                session.panel = .shop("clothes")
-            }
+            openNPC(place, shop: nil, wardrobeIfOwned: true, clothes: true)
         case .garyTack:
-            if session.save.ownedTack.count > 1 {
-                session.panel = .wardrobe
-            } else {
-                session.panel = .shop("tack")
-            }
-        case .markEquipment: session.panel = .shop("equipment")
-        case .frankGarden: session.panel = .shop("plant")
-        case .rosaHorses: session.panel = .rosa
-        case .juanBreeding: session.panel = .juan
+            openNPC(place, shop: nil, wardrobeIfOwned: true, clothes: false)
+        case .markEquipment:
+            openNPC(place, shop: "equipment")
+        case .frankGarden:
+            openNPC(place, shop: "plant")
+        case .rosaHorses:
+            openNPC(place, shop: nil, rosa: true)
+        case .juanBreeding:
+            openNPC(place, shop: nil, juan: true)
         case .jumpArena: session.panel = .show(.jumping)
         case .dressageArena:
             if session.mounted, !horse.gait.isDressage {
@@ -427,6 +424,35 @@ final class GameScene: SKScene {
         }
         session.persist()
         refreshHUD()
+    }
+
+    private func openNPC(
+        _ place: WorldPlace,
+        shop: String?,
+        wardrobeIfOwned: Bool = false,
+        clothes: Bool = true,
+        rosa: Bool = false,
+        juan: Bool = false
+    ) {
+        var line = ""
+        session.mutate { line = $0.talkToNPC(at: place) ?? "" }
+        if !line.isEmpty {
+            // Brief talk toast then open commerce
+            session.flash(line)
+        }
+        if rosa { session.panel = .rosa; return }
+        if juan { session.panel = .juan; return }
+        if wardrobeIfOwned {
+            if clothes, session.save.ownedOutfits.count > 1 {
+                session.panel = .wardrobe; return
+            }
+            if !clothes, session.save.ownedTack.count > 1 {
+                session.panel = .wardrobe; return
+            }
+            session.panel = .shop(clothes ? "clothes" : "tack")
+            return
+        }
+        if let shop { session.panel = .shop(shop) }
     }
 
     func careBrush() {
