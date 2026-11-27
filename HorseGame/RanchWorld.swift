@@ -213,20 +213,36 @@ enum RanchWorld {
                 color: SKColor(red: 0.55, green: 0.40, blue: 0.26, alpha: 1),
                 size: CGSize(width: 64, height: 20),
                 corner: 6,
-                key: "care-bench-v1"
+                key: "care-bench-v2"
             ),
-            size: CGSize(width: 52, height: 16)
+            size: CGSize(width: 54, height: 16)
         )
         bench.position = CGPoint(x: WorldPlace.washRack.point.x - 10, y: WorldPlace.washRack.point.y - 42)
         bench.zPosition = GraphicsEngine.Depth.propsFar.rawValue
         GraphicsEngine.applyMaterial(bench)
         root.addChild(bench)
+        // Soft bench legs
+        for side in [-1.0, 1.0] as [CGFloat] {
+            let leg = SKSpriteNode(
+                texture: TextureFactory.softRect(
+                    color: SKColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1),
+                    size: CGSize(width: 10, height: 18),
+                    corner: 3,
+                    key: "care-bench-leg-v1"
+                ),
+                size: CGSize(width: 6, height: 10)
+            )
+            leg.position = CGPoint(x: bench.position.x + side * 18, y: bench.position.y - 10)
+            leg.zPosition = GraphicsEngine.Depth.propsFar.rawValue - 0.5
+            GraphicsEngine.applyMaterial(leg)
+            root.addChild(leg)
+        }
         let towel = SKSpriteNode(
             texture: TextureFactory.softRect(
                 color: SKColor(red: 0.92, green: 0.88, blue: 0.78, alpha: 1),
                 size: CGSize(width: 28, height: 16),
                 corner: 4,
-                key: "care-towel-v1"
+                key: "care-towel-v2"
             ),
             size: CGSize(width: 22, height: 12)
         )
@@ -234,6 +250,20 @@ enum RanchWorld {
         towel.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
         GraphicsEngine.applyMaterial(towel)
         root.addChild(towel)
+        // Soft brush handle on bench
+        let brush = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.70, green: 0.48, blue: 0.28, alpha: 1),
+                size: CGSize(width: 20, height: 8),
+                corner: 3,
+                key: "care-brush-v1"
+            ),
+            size: CGSize(width: 16, height: 5)
+        )
+        brush.position = CGPoint(x: bench.position.x - 12, y: bench.position.y + 8)
+        brush.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+        GraphicsEngine.applyMaterial(brush)
+        root.addChild(brush)
 
         let well = SKSpriteNode(
             texture: PainterlySprites.well(),
@@ -280,20 +310,35 @@ enum RanchWorld {
             root.addChild(ring)
         }
         // Race track: elongated oval footing (Horse Tales gallop oval)
-        let race = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 280, height: 128))
+        let race = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 292, height: 134))
         race.position = WorldPlace.raceTrack.point
         race.zPosition = GraphicsEngine.Depth.path.rawValue
         GraphicsEngine.applyMaterial(race, lit: true, softEdge: true)
         root.addChild(race)
-        // Soft start-gate posts
+        // Soft inner dirt ribbon
+        let raceInner = SKSpriteNode(
+            texture: TextureFactory.softPath(length: 160, width: 40),
+            size: CGSize(width: 200, height: 70)
+        )
+        raceInner.position = WorldPlace.raceTrack.point
+        raceInner.zPosition = GraphicsEngine.Depth.path.rawValue + 0.5
+        raceInner.alpha = 0.55
+        GraphicsEngine.applyMaterial(raceInner)
+        root.addChild(raceInner)
+        // Soft start-gate posts + rail
         for side in [-1.0, 1.0] as [CGFloat] {
             let post = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 18, height: 36))
             post.zRotation = .pi / 2
-            post.position = CGPoint(x: WorldPlace.raceTrack.point.x + side * 110, y: WorldPlace.raceTrack.point.y - 40)
+            post.position = CGPoint(x: WorldPlace.raceTrack.point.x + side * 118, y: WorldPlace.raceTrack.point.y - 42)
             post.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             GraphicsEngine.applyMaterial(post)
             root.addChild(post)
         }
+        let gateRail = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 220, height: 10))
+        gateRail.position = CGPoint(x: WorldPlace.raceTrack.point.x, y: WorldPlace.raceTrack.point.y - 42)
+        gateRail.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+        GraphicsEngine.applyMaterial(gateRail)
+        root.addChild(gateRail)
         // Dressage letters (A · C · E · B — Horse Tales arena read)
         let dressage = WorldPlace.dressageArena.point
         let letters: [(String, CGFloat, CGFloat)] = [
@@ -343,7 +388,9 @@ enum RanchWorld {
             CGPoint(x: WorldPlace.forest.point.x + 120, y: WorldPlace.forest.point.y + 20),
             // Wild meadow fringe trees
             CGPoint(x: WorldPlace.wildMeadow.point.x - 100, y: WorldPlace.wildMeadow.point.y + 40),
-            CGPoint(x: WorldPlace.wildMeadow.point.x + 90, y: WorldPlace.wildMeadow.point.y - 50)
+            CGPoint(x: WorldPlace.wildMeadow.point.x + 90, y: WorldPlace.wildMeadow.point.y - 50),
+            CGPoint(x: WorldPlace.wildMeadow.point.x - 40, y: WorldPlace.wildMeadow.point.y + 80),
+            CGPoint(x: WorldPlace.wildMeadow.point.x + 130, y: WorldPlace.wildMeadow.point.y + 20)
         ]
         for (i, p) in treeSpots.enumerated() {
             let scale: CGFloat = i >= 6 ? 0.92 + CGFloat(i % 3) * 0.08 : 1.0
@@ -365,13 +412,14 @@ enum RanchWorld {
             root.addChild(apple)
         }
         // Wild meadow flower dens (herb gather cue)
-        for i in 0..<8 {
+        for i in 0..<12 {
             let b = SKSpriteNode(texture: PainterlySprites.bush(seed: 40 + i), size: CGSize(width: 40 + CGFloat(i % 3) * 8, height: 28 + CGFloat(i % 2) * 6))
             b.position = CGPoint(
                 x: WorldPlace.wildMeadow.point.x + CGFloat((i % 4) * 36) - 54,
-                y: WorldPlace.wildMeadow.point.y + CGFloat(i / 4) * 32 - 20
+                y: WorldPlace.wildMeadow.point.y + CGFloat(i / 4) * 28 - 28
             )
             b.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            b.alpha = 0.90
             GraphicsEngine.applyMaterial(b)
             root.addChild(b)
         }
