@@ -31,20 +31,20 @@ final class TouchControlsNode: SKNode {
 
     override init() {
         stickBase = SKShapeNode(circleOfRadius: 58)
-        stickBase.fillColor = Theme.hudPanel.withAlphaComponent(0.95)
-        stickBase.strokeColor = Theme.barnTrim.withAlphaComponent(0.60)
-        stickBase.lineWidth = 2.5
-        stickBase.alpha = 0.97
+        stickBase.fillColor = Theme.hudPanel.withAlphaComponent(0.96)
+        stickBase.strokeColor = Theme.barnTrim.withAlphaComponent(0.68)
+        stickBase.lineWidth = 2.7
+        stickBase.alpha = 0.98
 
         stickGlow = SKShapeNode(circleOfRadius: 56)
-        stickGlow.fillColor = Theme.accent.withAlphaComponent(0.16)
+        stickGlow.fillColor = Theme.accent.withAlphaComponent(0.20)
         stickGlow.strokeColor = .clear
         stickGlow.alpha = 0
 
         stickKnob = SKShapeNode(circleOfRadius: 27)
-        stickKnob.fillColor = Theme.accent.withAlphaComponent(0.95)
-        stickKnob.strokeColor = Theme.barnTrim.withAlphaComponent(0.70)
-        stickKnob.lineWidth = 1.9
+        stickKnob.fillColor = Theme.accent.withAlphaComponent(0.97)
+        stickKnob.strokeColor = Theme.barnTrim.withAlphaComponent(0.78)
+        stickKnob.lineWidth = 2.0
 
         gaitUp = Self.makeButton(title: "▲ Gait")
         gaitDown = Self.makeButton(title: "▼ Gait")
@@ -56,22 +56,40 @@ final class TouchControlsNode: SKNode {
         name = "controls"
 
         addChild(stickBase)
+        // Soft outer shade under stick
+        let stickShade = SKShapeNode(circleOfRadius: 60)
+        stickShade.fillColor = SKColor(red: 0.08, green: 0.12, blue: 0.10, alpha: 0.20)
+        stickShade.strokeColor = .clear
+        stickShade.zPosition = -1.5
+        stickShade.position = CGPoint(x: 2, y: -3)
+        stickBase.addChild(stickShade)
         // Soft inner deadzone ring
         let ring = SKShapeNode(circleOfRadius: 18)
-        ring.strokeColor = Theme.barnTrim.withAlphaComponent(0.28)
+        ring.strokeColor = Theme.barnTrim.withAlphaComponent(0.34)
         ring.fillColor = .clear
-        ring.lineWidth = 1.2
+        ring.lineWidth = 1.35
         ring.zPosition = -0.5
         stickBase.addChild(ring)
+        let ringInner = SKShapeNode(circleOfRadius: 10)
+        ringInner.strokeColor = Theme.accent.withAlphaComponent(0.18)
+        ringInner.fillColor = .clear
+        ringInner.lineWidth = 1.0
+        ringInner.zPosition = -0.4
+        stickBase.addChild(ringInner)
         stickBase.addChild(stickGlow)
         stickBase.addChild(stickKnob)
         stickKnob.position = .zero
-        // Soft knob specular pip
-        let knobLip = SKShapeNode(circleOfRadius: 7)
-        knobLip.fillColor = SKColor.white.withAlphaComponent(0.22)
+        // Soft knob specular pip + warm lip
+        let knobLip = SKShapeNode(circleOfRadius: 7.5)
+        knobLip.fillColor = SKColor.white.withAlphaComponent(0.28)
         knobLip.strokeColor = .clear
         knobLip.position = CGPoint(x: -6, y: 8)
         stickKnob.addChild(knobLip)
+        let knobWarm = SKShapeNode(circleOfRadius: 4)
+        knobWarm.fillColor = SKColor(red: 1.0, green: 0.92, blue: 0.70, alpha: 0.18)
+        knobWarm.strokeColor = .clear
+        knobWarm.position = CGPoint(x: 4, y: -6)
+        stickKnob.addChild(knobWarm)
         addChild(gaitUp)
         addChild(gaitDown)
         addChild(dressageButton)
@@ -88,30 +106,36 @@ final class TouchControlsNode: SKNode {
         label.fontColor = Theme.hudInk
         label.verticalAlignmentMode = .center
         label.horizontalAlignmentMode = .center
-        let shadow = SKShapeNode(rectOf: CGSize(width: 114, height: 52), cornerRadius: 13)
-        shadow.fillColor = SKColor(red: 0.08, green: 0.12, blue: 0.10, alpha: 0.18)
+        let shadow = SKShapeNode(rectOf: CGSize(width: 116, height: 54), cornerRadius: 14)
+        shadow.fillColor = SKColor(red: 0.08, green: 0.12, blue: 0.10, alpha: 0.22)
         shadow.strokeColor = .clear
         shadow.zPosition = -2
-        shadow.position = CGPoint(x: 1, y: -2)
+        shadow.position = CGPoint(x: 1.5, y: -2.5)
         label.addChild(shadow)
         let bg = SKShapeNode(rectOf: CGSize(width: 110, height: 48), cornerRadius: 12)
-        bg.fillColor = Theme.hudPanel.withAlphaComponent(0.96)
-        bg.strokeColor = Theme.barnTrim.withAlphaComponent(0.52)
-        bg.lineWidth = 1.6
+        bg.fillColor = Theme.hudPanel.withAlphaComponent(0.97)
+        bg.strokeColor = Theme.barnTrim.withAlphaComponent(0.60)
+        bg.lineWidth = 1.75
         bg.zPosition = -1
         bg.name = "bg"
         label.addChild(bg)
-        let lip = SKShapeNode(rectOf: CGSize(width: 92, height: 1.8), cornerRadius: 1)
-        lip.fillColor = Theme.barnTrim.withAlphaComponent(0.34)
+        let lip = SKShapeNode(rectOf: CGSize(width: 94, height: 2.0), cornerRadius: 1)
+        lip.fillColor = Theme.barnTrim.withAlphaComponent(0.40)
         lip.strokeColor = .clear
         lip.zPosition = -0.5
         lip.position = CGPoint(x: 0, y: 18)
         label.addChild(lip)
         let wash = SKShapeNode(rectOf: CGSize(width: 98, height: 36), cornerRadius: 9)
-        wash.fillColor = SKColor(red: 1.0, green: 0.98, blue: 0.92, alpha: 0.08)
+        wash.fillColor = SKColor(red: 1.0, green: 0.98, blue: 0.92, alpha: 0.11)
         wash.strokeColor = .clear
         wash.zPosition = -0.7
         label.addChild(wash)
+        let accentDot = SKShapeNode(circleOfRadius: 2.2)
+        accentDot.fillColor = Theme.accent.withAlphaComponent(0.55)
+        accentDot.strokeColor = .clear
+        accentDot.zPosition = 0
+        accentDot.position = CGPoint(x: -42, y: 14)
+        label.addChild(accentDot)
         return label
     }
 
