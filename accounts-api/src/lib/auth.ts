@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { sql } from "./db.ts";
 import { seal, open } from "./cryptoBox.ts";
-import { normalizeEmail, sendVerifyEmail } from "./mail.ts";
+import { normalizeEmail, sendPasswordResetEmail, sendVerifyEmail } from "./mail.ts";
 import { hashPassword, validatePasswordPolicy, verifyPassword } from "./password.ts";
 import { isRateLimited, recordAttempt } from "./rateLimit.ts";
 import { generateTotpSecret, otpauthUri, verifyTotp } from "./totp.ts";
@@ -17,6 +17,9 @@ const MFA_WINDOW_SEC = 15 * 60;
 const MFA_MAX = 8;
 const RESEND_WINDOW_SEC = 15 * 60;
 const RESEND_MAX = 5;
+const RESET_HOURS = 1;
+const RESET_WINDOW_SEC = 15 * 60;
+const RESET_MAX = 5;
 
 export type Account = {
   id: string;
@@ -427,6 +430,67 @@ export async function disableMfa(account: Account, body: { password?: string; co
   );
   await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
   return json({ mfa_enabled: false });
+}
+
+/** Request password reset — always 200-shaped to avoid email enumeration. */
+export async function requestPasswordReset(emailRaw: string): Promise<Response> {
+  const email = normalizeEmail(emailRaw);
+  if (!email) return json({ error: "invalid_email" }, 400);
+  if (await isRateLimited("pw_reset", email, RESET_WINDOW_SEC, RESET_MAX)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+  await recordAttempt("pw_reset", email, true);
+
+  const rows = await sql<Account>(`select ${ACCOUNT_COLS} from accounts where email = $1`, [email]);
+  const account = rows[0];
+  if (!account?.password_hash || !account.email_verified_at) {
+    return json({ ok: true, reset: { mode: "noop", delivered: false } });
+  }
+
+  const token = newToken();
+  const expires = new Date(Date.now() + RESET_HOURS * 3600_000);
+  await sql(
+    `insert into password_resets (id, account_id, token_hash, expires_at) values ($1, $2, $3, $4)`,
+    [randomUUID(), account.id, hashToken(token), expires.toISOString()],
+  );
+  const mail = await sendPasswordResetEmail({ to: email, token });
+  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
+  return json({
+    ok: true,
+    reset: {
+      mode: mail.mode,
+      delivered: mail.delivered,
+      ...(mail.error ? { error: mail.error } : {}),
+      ...(allowDev && mail.mode === "dev" ? { dev_reset_token: token } : {}),
+    },
+  });
+}
+
+export async function confirmPasswordReset(body: {
+  token?: string;
+  password?: string;
+}): Promise<Response> {
+  const token = (body.token ?? "").trim();
+  if (!token) return json({ error: "invalid_token" }, 400);
+  const policy = validatePasswordPolicy(body.password ?? "");
+  if (policy) return json({ error: policy }, 400);
+
+  const rows = await sql<{ id: string; account_id: string; expires_at: string; consumed_at: string | null }>(
+    `select id, account_id, expires_at, consumed_at from password_resets where token_hash = $1`,
+    [hashToken(token)],
+  );
+  const row = rows[0];
+  if (!row || row.consumed_at) return json({ error: "invalid_token" }, 400);
+  if (new Date(row.expires_at).getTime() < Date.now()) return json({ error: "token_expired" }, 400);
+
+  const password_hash = await hashPassword(body.password!);
+  await sql(`update accounts set password_hash = $1 where id = $2`, [password_hash, row.account_id]);
+  await sql(`update password_resets set consumed_at = now() where id = $1`, [row.id]);
+  // Revoke all sessions after password change
+  await sql(`update account_sessions set revoked_at = now() where account_id = $1 and revoked_at is null`, [
+    row.account_id,
+  ]);
+  return json({ ok: true });
 }
 
 /** Dev/scaffold: create or reuse an account by stable device label. */

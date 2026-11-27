@@ -22,6 +22,11 @@ export type VerifyEmailPayload = {
   token: string;
 };
 
+export type ResetEmailPayload = {
+  to: string;
+  token: string;
+};
+
 export type MailResult = {
   delivered: boolean;
   mode: "smtp" | "dev" | "stub";
@@ -34,7 +39,7 @@ export function normalizeEmail(email: string): string | null {
   return e;
 }
 
-function buildBody(payload: VerifyEmailPayload): { subject: string; text: string; html: string } {
+function buildVerifyBody(payload: VerifyEmailPayload): { subject: string; text: string; html: string } {
   const base = process.env.EMAIL_VERIFY_BASE_URL?.trim().replace(/\/$/, "");
   const link = base ? `${base}/verify?token=${encodeURIComponent(payload.token)}` : null;
   const subject = "Verify your Horse Game account";
@@ -57,6 +62,29 @@ ${link ? `<p><a href="${escapeAttr(link)}">Verify email</a></p>` : ""}
   return { subject, text, html };
 }
 
+function buildResetBody(payload: ResetEmailPayload): { subject: string; text: string; html: string } {
+  const base = process.env.EMAIL_VERIFY_BASE_URL?.trim().replace(/\/$/, "");
+  const link = base ? `${base}/reset?token=${encodeURIComponent(payload.token)}` : null;
+  const subject = "Reset your Horse Game password";
+  const text = [
+    "Password reset requested for your Horse Game account.",
+    "",
+    "Use this one-time code within 1 hour:",
+    payload.token,
+    link ? `\nOr open: ${link}` : "",
+    "",
+    "If you did not request this, ignore this message.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const html = `<p>Password reset requested for your Horse Game account.</p>
+<p>Use this one-time code within 1 hour:</p>
+<p><code>${escapeHtml(payload.token)}</code></p>
+${link ? `<p><a href="${escapeAttr(link)}">Reset password</a></p>` : ""}
+<p>If you did not request this, ignore this message.</p>`;
+  return { subject, text, html };
+}
+
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -74,14 +102,16 @@ function smtpConfigured(): boolean {
   );
 }
 
-async function sendViaSmtp(payload: VerifyEmailPayload): Promise<MailResult> {
+async function sendViaSmtp(
+  to: string,
+  body: { subject: string; text: string; html: string },
+): Promise<MailResult> {
   const host = process.env.SMTP_HOST!.trim();
   const user = process.env.SMTP_USER!.trim();
   const pass = process.env.SMTP_PASS!.trim();
   const from = process.env.EMAIL_FROM!.trim();
   const port = Number(process.env.SMTP_PORT?.trim() || "587");
   const secure = port === 465;
-  const { subject, text, html } = buildBody(payload);
 
   try {
     const transport = nodemailer.createTransport({
@@ -90,19 +120,30 @@ async function sendViaSmtp(payload: VerifyEmailPayload): Promise<MailResult> {
       secure,
       auth: { user, pass },
     });
-    await transport.sendMail({ from, to: payload.to, subject, text, html });
+    await transport.sendMail({ from, to, subject: body.subject, text: body.text, html: body.html });
     return { delivered: true, mode: "smtp" };
   } catch {
     return { delivered: false, mode: "smtp", error: "smtp_send_failed" };
   }
 }
 
-export async function sendVerifyEmail(payload: VerifyEmailPayload): Promise<MailResult> {
+async function deliver(
+  to: string,
+  body: { subject: string; text: string; html: string },
+): Promise<MailResult> {
   if (smtpConfigured()) {
-    return sendViaSmtp(payload);
+    return sendViaSmtp(to, body);
   }
   if (process.env.ALLOW_DEV_AUTH?.trim() === "1") {
     return { delivered: true, mode: "dev" };
   }
   return { delivered: false, mode: "stub", error: "email_provider_unset" };
+}
+
+export async function sendVerifyEmail(payload: VerifyEmailPayload): Promise<MailResult> {
+  return deliver(payload.to, buildVerifyBody(payload));
+}
+
+export async function sendPasswordResetEmail(payload: ResetEmailPayload): Promise<MailResult> {
+  return deliver(payload.to, buildResetBody(payload));
 }

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  confirmPasswordReset,
   disableMfa,
   enableMfa,
   issueAppleSessionStub,
@@ -8,6 +9,7 @@ import {
   loginWithPassword,
   logoutBearer,
   registerAccount,
+  requestPasswordReset,
   requireAccount,
   resendVerification,
   sessionInfo,
@@ -19,8 +21,23 @@ import { createProfile, deleteProfile, getProfile, listProfiles, upsertProfile }
 
 const ROOT = process.cwd();
 
+const SECURITY_HEADERS: Record<string, string> = {
+  "cache-control": "private, no-store",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "x-frame-options": "DENY",
+};
+
+function withSecurity(res: Response): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(k)) headers.set(k, v);
+  }
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 function noStore(data: unknown, status = 200): Response {
-  return Response.json(data, { status, headers: { "cache-control": "private, no-store" } });
+  return Response.json(data, { status, headers: { ...SECURITY_HEADERS } });
 }
 
 async function readJson(req: Request): Promise<Record<string, unknown>> {
@@ -34,9 +51,17 @@ async function readJson(req: Request): Promise<Record<string, unknown>> {
 
 /** Shared HTTP router for local Node server and Next.js route handlers. */
 export async function handleRequest(req: Request): Promise<Response> {
+  return withSecurity(await route(req));
+}
+
+async function route(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const { pathname } = url;
   const method = req.method.toUpperCase();
+
+  if (method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: { ...SECURITY_HEADERS, "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS", "access-control-allow-headers": "authorization,content-type" } });
+  }
 
   if (method === "GET" && pathname === "/health") {
     return noStore({ ok: true, service: "accounts-api", version: 1 });
@@ -98,6 +123,17 @@ export async function handleRequest(req: Request): Promise<Response> {
   }
   if (method === "POST" && pathname === "/v1/auth/logout") {
     return logoutBearer(req.headers.get("authorization"));
+  }
+  if (method === "POST" && pathname === "/v1/auth/password/forgot") {
+    const body = await readJson(req);
+    return requestPasswordReset(String(body.email ?? ""));
+  }
+  if (method === "POST" && pathname === "/v1/auth/password/reset") {
+    const body = await readJson(req);
+    return confirmPasswordReset({
+      token: String(body.token ?? ""),
+      password: String(body.password ?? ""),
+    });
   }
 
   if (method === "POST" && pathname === "/v1/auth/mfa/setup") {

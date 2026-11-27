@@ -5,10 +5,12 @@
 import { createHmac, randomBytes } from "node:crypto";
 import {
   accountFromBearer,
+  confirmPasswordReset,
   disableMfa,
   enableMfa,
   loginWithPassword,
   registerAccount,
+  requestPasswordReset,
   requireAccount,
   setupMfa,
   verifyEmail,
@@ -161,5 +163,15 @@ const fakeReq = new Request("http://local/v1/profiles", {
   headers: { authorization: `Bearer ${session.token}` },
 });
 assert(!((await requireAccount(fakeReq)) instanceof Response), "requireAccount ok");
+
+const forgot = await read(await requestPasswordReset(email));
+const resetInfo = forgot.reset as { mode?: string; dev_reset_token?: string };
+assert(resetInfo?.mode === "dev", "reset mail mode");
+assert(resetInfo.dev_reset_token, "dev_reset_token");
+const newPassword = "new-correct-battery";
+await read(await confirmPasswordReset({ token: resetInfo.dev_reset_token, password: newPassword }));
+await expectStatus(await loginWithPassword({ email, password }), 401, "old password rejected");
+const loginNew = await read(await loginWithPassword({ email, password: newPassword }));
+assert(loginNew.mfa_required === true, "mfa still required after reset");
 
 console.log("smoke ok", { email, profileId: created.id, mailMode: stubMail.mode });

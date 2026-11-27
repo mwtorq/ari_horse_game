@@ -65,7 +65,8 @@ Paste into the secure form. Changing it after enrolls exist breaks sealed TOTP s
 3. `POST /v1/auth/login` → session **or** `{ mfa_required, mfa_token }`
 4. `POST /v1/auth/mfa/verify` `{ mfa_token, code }`
 5. MFA setup: `POST /v1/auth/mfa/setup` `{ password }` → `enable` `{ password, code }`
-6. `GET /v1/auth/me`, `POST /v1/auth/logout`
-7. Bearer session for `/v1/profiles…`
+6. Password reset: `POST /v1/auth/password/forgot` → `POST /v1/auth/password/reset` `{ token, password }` (revokes sessions)
+7. `GET /v1/auth/me`, `POST /v1/auth/logout`
+8. Bearer session for `/v1/profiles…`
 
 Plans: Project store `docs/central-accounts-plan.md`, `docs/ios-auth-hooks-plan.md`.
