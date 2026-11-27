@@ -1562,9 +1562,10 @@ export class Avatar {
       }
     }
     if (drive.mode !== "swim") this.head.rotation.z *= 1;
+    // Soft follow — avoid snappy hair when gait/body swing jumps
     for (const h of this.hairSwing) {
-      h.rotation.z += (swing * 0.6 - h.rotation.z) * Math.min(1, dt * 8);
-      h.rotation.x += (swing * 0.3 - h.rotation.x) * Math.min(1, dt * 8);
+      h.rotation.z += (swing * 0.55 - h.rotation.z) * Math.min(1, dt * 5.5);
+      h.rotation.x += (swing * 0.25 - h.rotation.x) * Math.min(1, dt * 5.5);
     }
   }
 }

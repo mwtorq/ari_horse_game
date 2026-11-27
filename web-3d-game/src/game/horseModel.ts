@@ -449,7 +449,17 @@ export class HorseModel {
     this.sockMat = this.coatPlain.clone();
     this.sockMat.color.set(0xf6f2ea);
     this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.58, metalness: 0.02 });
-    this.hairMat = new THREE.MeshStandardMaterial({ color: c.mane, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
+    this.hairMat = new THREE.MeshStandardMaterial({
+      color: c.mane,
+      roughness: 0.62,
+      metalness: 0,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+      // Dense overlapping mane locks — offset to kill z-fight flicker
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
     this.decoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
   }
 
@@ -1743,25 +1753,27 @@ export class HorseModel {
       l.lo.rotation.x = l.s * (1.15 - this.blinkK * 0.3);
     }
     if (this.blinkT < 0) this.blinkT = 2.5 + Math.random() * 4;
-    // tail
+    // tail — ease only (no hard high-freq flicks that read as jitter)
     const gallop = d.gait === "gallop" || d.gait === "canter";
     this.tail.forEach((g, i) => {
       if (i === 0) {
         ease(g, "z", d.gait === "gallop" ? -0.75 : d.gait === "canter" ? -0.45 : moving ? -0.18 : 0.0, 5);
         return;
       }
-      const swish = Math.sin(t * (moving ? 3 : 1.4) - i * 0.6) * (moving ? 0.07 : 0.12) + (Math.sin(t * 0.23) > 0.85 ? Math.sin(t * 9 - i) * 0.35 : 0);
-      ease(g, "x", swish, 10);
+      const swish =
+        Math.sin(t * (moving ? 2.2 : 1.2) - i * 0.6) * (moving ? 0.06 : 0.09) +
+        Math.sin(t * 0.55 - i * 0.4) * (moving ? 0.025 : 0.04);
+      ease(g, "x", swish, 7);
       ease(g, "z", (gallop ? -0.05 : -0.03) - (i === 1 ? 0.1 : 0), 6);
     });
-    // mane sway
-    const sway = moving ? Math.sin(this.phase * Math.PI * 4) * (gallop ? 0.2 : 0.08) : Math.sin(t * 1.3) * 0.03;
+    // mane sway — ease into targets (was hard-assigning rotation.x → pop on gait phase jumps)
+    const sway = moving ? Math.sin(this.phase * Math.PI * 2) * (gallop ? 0.14 : 0.06) : Math.sin(t * 1.1) * 0.025;
     const stream = d.gait === "gallop" ? -0.14 : d.gait === "canter" ? -0.08 : 0;
     this.mane.forEach((m, i) => {
-      m.rotation.x = sway * (0.35 + (i % 3) * 0.15);
+      ease(m, "x", sway * (0.35 + (i % 3) * 0.15), 8);
       ease(m, "z", stream, 5);
     });
-    if (this.forelock) this.forelock.rotation.x = sway * 0.35;
+    if (this.forelock) ease(this.forelock, "x", sway * 0.3, 8);
     this.updateReins();
   }
 

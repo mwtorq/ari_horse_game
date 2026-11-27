@@ -498,6 +498,11 @@ export function hairMaterial(color: number) {
     clearcoatRoughness: SATIN.hairClearRough,
     envMapIntensity: 0.28,
     side: THREE.DoubleSide,
+    // Overlapping crown shells / ribbon locks otherwise z-fight (flicker)
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+    depthWrite: true,
   });
 }
 
