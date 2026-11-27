@@ -278,17 +278,25 @@ final class GameScene: SKScene {
             if childNode(withName: "leadRope") == nil {
                 let rope = SKShapeNode()
                 rope.name = "leadRope"
-                rope.strokeColor = Theme.fence
-                rope.lineWidth = 2
-                rope.zPosition = 45
+                // Soft leather lead (ranch brown, not harsh fence gray)
+                rope.strokeColor = SKColor(red: 0.42, green: 0.28, blue: 0.16, alpha: 0.85)
+                rope.lineWidth = 2.6
+                rope.lineCap = .round
+                rope.glowWidth = 0.8
+                rope.zPosition = GraphicsEngine.Depth.actors.rawValue - 1
                 addChild(rope)
             }
             if let rope = childNode(withName: "leadRope") as? SKShapeNode {
                 let path = CGMutablePath()
                 let hand = CGPoint(x: horse.position.x - horse.heading * 28, y: horse.position.y + 18)
-                let poll = CGPoint(x: horse.position.x + horse.heading * 40, y: horse.position.y + 36)
+                let poll = CGPoint(x: horse.position.x + horse.heading * 42, y: horse.position.y + 38)
+                // Soft sagging curve (never a stiff straight ruler)
+                let mid = CGPoint(
+                    x: (hand.x + poll.x) * 0.5,
+                    y: min(hand.y, poll.y) - 10
+                )
                 path.move(to: hand)
-                path.addLine(to: poll)
+                path.addQuadCurve(to: poll, control: mid)
                 rope.path = path
             }
         } else {

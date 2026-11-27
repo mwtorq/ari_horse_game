@@ -190,12 +190,27 @@ enum RanchWorld {
             root.addChild(b)
         }
 
-        for place in [WorldPlace.jumpArena, .dressageArena, .barrelArena, .raceTrack] {
-            let ring = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 192, height: 122))
+        for place in [WorldPlace.jumpArena, .dressageArena, .barrelArena] {
+            let ring = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 208, height: 132))
             ring.position = place.point
             ring.zPosition = GraphicsEngine.Depth.path.rawValue
             GraphicsEngine.applyMaterial(ring, lit: true, softEdge: true)
             root.addChild(ring)
+        }
+        // Race track: elongated oval footing (Horse Tales gallop oval)
+        let race = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 280, height: 128))
+        race.position = WorldPlace.raceTrack.point
+        race.zPosition = GraphicsEngine.Depth.path.rawValue
+        GraphicsEngine.applyMaterial(race, lit: true, softEdge: true)
+        root.addChild(race)
+        // Soft start-gate posts
+        for side in [-1.0, 1.0] as [CGFloat] {
+            let post = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 18, height: 36))
+            post.zRotation = .pi / 2
+            post.position = CGPoint(x: WorldPlace.raceTrack.point.x + side * 110, y: WorldPlace.raceTrack.point.y - 40)
+            post.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(post)
+            root.addChild(post)
         }
 
         let treeSpots = [
@@ -265,11 +280,11 @@ enum RanchWorld {
         let dx = to.x - from.x
         let dy = to.y - from.y
         let len = hypot(dx, dy)
-        let road = SKSpriteNode(texture: TextureFactory.softPath(length: 160, width: 40), size: CGSize(width: len, height: 32))
+        let road = SKSpriteNode(texture: TextureFactory.softPath(length: 160, width: 40), size: CGSize(width: len, height: 36))
         road.position = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
         road.zRotation = atan2(dy, dx)
         road.zPosition = GraphicsEngine.Depth.path.rawValue
-        road.alpha = 0.92
+        road.alpha = 0.94
         GraphicsEngine.applyMaterial(road, lit: true, softEdge: true)
         root.addChild(road)
     }
