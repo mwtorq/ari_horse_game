@@ -4,10 +4,10 @@ import UIKit
 /// Horse Tales Emerald Valley–inspired ranch neutrals (sage, cream, warm wood).
 /// Soft lighting, saturated greens / sky blues — never pink theme.
 enum Theme {
-    static let skyTop = SKColor(red: 0.46, green: 0.72, blue: 0.94, alpha: 1)
-    static let skyMid = SKColor(red: 0.66, green: 0.84, blue: 0.96, alpha: 1)
+    static let skyTop = SKColor(red: 0.38, green: 0.64, blue: 0.94, alpha: 1)
+    static let skyMid = SKColor(red: 0.62, green: 0.82, blue: 0.96, alpha: 1)
     // Cream-ochre horizon haze (web ranch neutrals)
-    static let skyBottom = SKColor(red: 0.90, green: 0.85, blue: 0.68, alpha: 1)
+    static let skyBottom = SKColor(red: 0.94, green: 0.86, blue: 0.64, alpha: 1)
     // Match web RANCH palette (ochre meadow / sage — never flat lime)
     static let grassLight = SKColor(red: 0.66, green: 0.68, blue: 0.38, alpha: 1)
     static let grassMid = SKColor(red: 0.55, green: 0.58, blue: 0.32, alpha: 1)

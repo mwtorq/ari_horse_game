@@ -28,23 +28,23 @@ enum GraphicsEngine {
         key.name = "keyLight"
         key.categoryBitMask = lightCategory
         // Horse Tales warm sun (ranch neutrals, not pink)
-        key.lightColor = SKColor(red: 1.0, green: 0.975, blue: 0.88, alpha: 1)
-        key.ambientColor = SKColor(red: 0.52, green: 0.59, blue: 0.55, alpha: 1)
-        key.shadowColor = SKColor(red: 0.07, green: 0.13, blue: 0.20, alpha: 0.48)
-        key.falloff = 0.00035
+        key.lightColor = SKColor(red: 1.0, green: 0.978, blue: 0.86, alpha: 1)
+        key.ambientColor = SKColor(red: 0.50, green: 0.58, blue: 0.54, alpha: 1)
+        key.shadowColor = SKColor(red: 0.06, green: 0.12, blue: 0.20, alpha: 0.50)
+        key.falloff = 0.00032
         camera.addChild(key)
-        key.position = CGPoint(x: -190, y: 250)
+        key.position = CGPoint(x: -200, y: 260)
 
         // Soft cool fill from opposite side (Ride and Rescue depth)
         let fill = SKLightNode()
         fill.name = "fillLight"
         fill.categoryBitMask = lightCategory
-        fill.lightColor = SKColor(red: 0.68, green: 0.84, blue: 0.96, alpha: 0.62)
+        fill.lightColor = SKColor(red: 0.66, green: 0.84, blue: 0.98, alpha: 0.66)
         fill.ambientColor = .clear
         fill.shadowColor = .clear
-        fill.falloff = 0.0009
+        fill.falloff = 0.00085
         camera.addChild(fill)
-        fill.position = CGPoint(x: 210, y: 55)
+        fill.position = CGPoint(x: 220, y: 50)
 
         return key
     }
@@ -110,7 +110,7 @@ enum GraphicsEngine {
         let mid = SKSpriteNode(texture: TextureFactory.meadowAtlas(seed: 99), size: CGSize(width: worldSize.width * 0.95, height: worldSize.height * 0.55))
         mid.position = CGPoint(x: worldSize.width / 2 + 40, y: worldSize.height * 0.28)
         mid.zPosition = 1
-        mid.alpha = 0.60
+            mid.alpha = 0.62
         mid.blendMode = .alpha
         applyMaterial(mid, lit: true, softEdge: false, meadow: true)
         root.addChild(mid)
@@ -119,7 +119,7 @@ enum GraphicsEngine {
         let near = SKSpriteNode(texture: TextureFactory.meadowAtlas(seed: 21), size: CGSize(width: worldSize.width * 1.1, height: worldSize.height * 0.30))
         near.position = CGPoint(x: worldSize.width / 2 - 30, y: worldSize.height * 0.12)
         near.zPosition = 2
-        near.alpha = 0.36
+        near.alpha = 0.40
         near.blendMode = .alpha
         applyMaterial(near, lit: true, softEdge: false, meadow: true)
         root.addChild(near)
@@ -175,29 +175,29 @@ enum GraphicsEngine {
                 color: SKColor(red: 0.88, green: 0.86, blue: 0.74, alpha: 1),
                 size: CGSize(width: 128, height: 48),
                 corner: 20,
-                key: "atm-fog-v9"
+                key: "atm-fog-v10"
             ),
-            size: CGSize(width: worldSize.width * 1.05, height: worldSize.height * 0.14)
+            size: CGSize(width: worldSize.width * 1.05, height: worldSize.height * 0.15)
         )
         fog.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.46)
         fog.zPosition = 1
-        fog.alpha = 0.38
+        fog.alpha = 0.40
         fog.blendMode = .alpha
         fog.texture?.filteringMode = .linear
         root.addChild(fog)
         // Soft secondary mist band (Horse Tales layered atmosphere)
         let mist = SKSpriteNode(
             texture: TextureFactory.softRect(
-                color: SKColor(red: 0.82, green: 0.88, blue: 0.92, alpha: 1),
+                color: SKColor(red: 0.80, green: 0.88, blue: 0.94, alpha: 1),
                 size: CGSize(width: 128, height: 40),
                 corner: 18,
-                key: "atm-mist-v2"
+                key: "atm-mist-v3"
             ),
-            size: CGSize(width: worldSize.width * 1.08, height: worldSize.height * 0.08)
+            size: CGSize(width: worldSize.width * 1.08, height: worldSize.height * 0.09)
         )
         mist.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.52)
         mist.zPosition = 2
-        mist.alpha = 0.20
+        mist.alpha = 0.22
         mist.blendMode = .alpha
         mist.texture?.filteringMode = .linear
         root.addChild(mist)
@@ -207,13 +207,13 @@ enum GraphicsEngine {
                 color: SKColor(red: 0.94, green: 0.90, blue: 0.78, alpha: 1),
                 size: CGSize(width: 128, height: 36),
                 corner: 16,
-                key: "atm-lift-v1"
+                key: "atm-lift-v2"
             ),
-            size: CGSize(width: worldSize.width * 1.1, height: worldSize.height * 0.05)
+            size: CGSize(width: worldSize.width * 1.1, height: worldSize.height * 0.055)
         )
         lift.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.49)
         lift.zPosition = 3
-        lift.alpha = 0.12
+        lift.alpha = 0.14
         lift.blendMode = .alpha
         lift.texture?.filteringMode = .linear
         root.addChild(lift)
