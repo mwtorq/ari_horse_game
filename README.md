@@ -5,7 +5,7 @@ Native iOS game (**SceneKit + Swift**, Metal-backed) for **iPhone and iPad**. Im
 - **Display name:** Horse Game (temporary)
 - **Bundle ID:** `com.timberwilde.horse_game`
 - **Deployment target:** iOS 17.0
-- **Version:** 1.2.0 (build 121 — Horse Tales v5 deep meadow/barn pass)
+- **Version:** 1.2.0 (build 130 — Horse Tales v6 authored GLB/OBJ meshes)
 
 ## Native play (v1.2 — Horse Tales realism)
 

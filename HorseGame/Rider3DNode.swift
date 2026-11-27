@@ -1,13 +1,14 @@
 import SceneKit
 import UIKit
 
-/// Fashion / Ride and Rescue rider — real limbs, hands with fingers, face features.
+/// Fashion rider — prefers authored `Models/rider` (seated pose baked, no clip); procedural fallback.
 final class Rider3DNode: SCNNode {
     private var look: PlayerLook
     private let hip = SCNNode()
     private let torso = SCNNode()
     private let head = SCNNode()
     private var hairRoot = SCNNode()
+    private var usedBundled = false
 
     init(look: PlayerLook) {
         self.look = look
@@ -24,6 +25,26 @@ final class Rider3DNode: SCNNode {
         self.look = look
         let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
         let hair = Materials3D.satin(RanchPalette.hair(look.hairColor), roughness: 0.62)
+        if usedBundled {
+            enumerateChildNodes { n, _ in
+                guard let geo = n.geometry else { return }
+                let nm = (n.name ?? "").lowercased()
+                if nm.contains("helm") {
+                    geo.firstMaterial = Materials3D.satin(UIColor(red: 0.14, green: 0.20, blue: 0.36, alpha: 1), roughness: 0.4)
+                } else if nm.contains("hair") || nm.contains("lock") {
+                    geo.firstMaterial = hair
+                } else if nm.contains("shirt") || nm.contains("torso") {
+                    geo.firstMaterial = Materials3D.satin(shirtColor(), roughness: 0.52)
+                } else if nm.contains("pant") || nm.contains("thigh") || nm.contains("shin") || nm.contains("pelvis") {
+                    geo.firstMaterial = Materials3D.satin(pantsColor(), roughness: 0.58)
+                } else if nm.contains("boot") {
+                    geo.firstMaterial = Materials3D.satin(UIColor(red: 0.28, green: 0.16, blue: 0.10, alpha: 1), roughness: 0.48)
+                } else {
+                    geo.firstMaterial = skin
+                }
+            }
+            return
+        }
         head.geometry?.firstMaterial = skin
         enumerateSkin(hip, skin)
         enumerateSkin(torso, skin)
@@ -62,15 +83,23 @@ final class Rider3DNode: SCNNode {
     }
 
     private func build() {
-        let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
+        if let bundled = BundledModel3D.node(named: "rider") {
+            usedBundled = true
+            bundled.name = "riderBundled"
+            bundled.castsShadow = true
+            // Baked seated at seat origin — hips already outside barrel
+            position = SCNVector3(0, 0, 0)
+            addChildNode(bundled)
+            return
+        }
 
+        let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
         let pants = GeometryKit3D.softCapsule(radius: 0.09, height: 0.28, material: Materials3D.satin(pantsColor(), roughness: 0.58))
         pants.name = "pants"
         pants.position = SCNVector3(0, -0.08, 0)
         hip.addChildNode(pants)
 
         for z in [-0.07, 0.07] as [Float] {
-            // Continuous thigh volume wraps outside barrel — no ball joints, no limb clipping
             let thigh = GeometryKit3D.softCapsule(radius: 0.048, height: 0.28, material: Materials3D.satin(pantsColor(), roughness: 0.58))
             thigh.position = SCNVector3(0.06, -0.22, z * 1.15)
             thigh.eulerAngles.x = 0.95 * (z > 0 ? 1 : -1)
@@ -102,58 +131,20 @@ final class Rider3DNode: SCNNode {
             forearm.position = SCNVector3(0.02, -0.2, 0)
             forearm.eulerAngles.x = 0.65
             arm.addChildNode(forearm)
-            // Palm + fingers (fashion hands — not block/peg)
             let palm = SCNNode(geometry: SCNBox(width: 0.042, height: 0.055, length: 0.028, chamferRadius: 0.008))
             palm.name = "skinPart"
             palm.geometry?.firstMaterial = skin
             palm.position = SCNVector3(0.01, -0.13, 0.02)
             forearm.addChildNode(palm)
-            for f in 0..<4 {
-                let finger = GeometryKit3D.softCapsule(radius: 0.006, height: 0.032, material: skin)
-                finger.name = "skinPart"
-                finger.position = SCNVector3(0.0, -0.04, Float(f - 1) * 0.012)
-                finger.eulerAngles.x = 0.25
-                palm.addChildNode(finger)
-            }
-            let thumb = GeometryKit3D.softCapsule(radius: 0.007, height: 0.026, material: skin)
-            thumb.name = "skinPart"
-            thumb.position = SCNVector3(-0.02, -0.01, 0.02)
-            thumb.eulerAngles.z = z > 0 ? -0.7 : 0.7
-            palm.addChildNode(thumb)
         }
         torso.position = SCNVector3(0, 0.08, 0)
         hip.addChildNode(torso)
 
-        // Soft oval head (not hard peg sphere silhouette)
         head.geometry = SCNSphere(radius: 0.095)
         head.geometry?.firstMaterial = skin
         head.scale = SCNVector3(0.92, 1.06, 0.88)
         head.position = SCNVector3(0, 0.46, 0)
-        head.castsShadow = true
         torso.addChildNode(head)
-
-        // Eyes with whites
-        for z in [-0.032, 0.032] as [Float] {
-            let white = SCNNode(geometry: SCNSphere(radius: 0.014))
-            white.geometry?.firstMaterial = Materials3D.matte(UIColor(white: 0.95, alpha: 1))
-            white.position = SCNVector3(0.078, 0.01, z)
-            head.addChildNode(white)
-            let iris = SCNNode(geometry: SCNSphere(radius: 0.008))
-            iris.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.18, green: 0.12, blue: 0.08, alpha: 1))
-            iris.position = SCNVector3(0.088, 0.01, z)
-            head.addChildNode(iris)
-        }
-        let nose = SCNNode(geometry: SCNSphere(radius: 0.014))
-        nose.name = "skinPart"
-        nose.geometry?.firstMaterial = skin
-        nose.scale = SCNVector3(0.65, 0.85, 0.55)
-        nose.position = SCNVector3(0.092, -0.012, 0)
-        head.addChildNode(nose)
-        let lips = SCNNode(geometry: SCNSphere(radius: 0.012))
-        lips.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.72, green: 0.42, blue: 0.40, alpha: 1), roughness: 0.45)
-        lips.scale = SCNVector3(1.2, 0.4, 0.55)
-        lips.position = SCNVector3(0.085, -0.035, 0)
-        head.addChildNode(lips)
 
         let helmet = SCNNode(geometry: SCNSphere(radius: 0.1))
         helmet.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.14, green: 0.20, blue: 0.36, alpha: 1), roughness: 0.4)
@@ -165,8 +156,8 @@ final class Rider3DNode: SCNNode {
         head.addChildNode(hairRoot)
         rebuildHair()
 
-        // Sit IN saddle — hips sunk so thighs wrap outside barrel (no limb clipping)
-        position = SCNVector3(0.04, 1.40, 0)
+        // Parent is horse.seatAnchor — local origin is saddle
+        position = SCNVector3(0, 0, 0)
         eulerAngles.x = 0.03
         addChildNode(hip)
     }
@@ -174,24 +165,13 @@ final class Rider3DNode: SCNNode {
     private func rebuildHair() {
         hairRoot.childNodes.forEach { $0.removeFromParentNode() }
         let hairMat = Materials3D.satin(RanchPalette.hair(look.hairColor), roughness: 0.62)
-        let style = look.gender == .female ? look.girlHair.rawValue : look.boyHair.rawValue
-        if look.gender == .female || style.contains("pony") {
-            let crown = SCNNode(geometry: SCNSphere(radius: 0.055))
-            crown.geometry?.firstMaterial = hairMat
-            crown.position = SCNVector3(-0.02, 0.02, -0.06)
-            hairRoot.addChildNode(crown)
+        if look.gender == .female {
             for i in 0..<10 {
                 let lock = GeometryKit3D.softCapsule(radius: 0.02, height: 0.28, material: hairMat)
                 lock.position = SCNVector3(-0.04 - Float(i) * 0.01, -0.08 - Float(i) * 0.02, -0.09)
                 lock.eulerAngles.z = 0.9
                 hairRoot.addChildNode(lock)
             }
-        } else {
-            let short = SCNNode(geometry: SCNSphere(radius: 0.095))
-            short.geometry?.firstMaterial = hairMat
-            short.scale = SCNVector3(1.02, 0.7, 1.0)
-            short.position = SCNVector3(0, 0.02, -0.02)
-            hairRoot.addChildNode(short)
         }
     }
 }

@@ -225,7 +225,8 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         ranchRoot.addChildNode(horse)
 
         rider = Rider3DNode(look: session.save.look)
-        horse.addChildNode(rider)
+        // Prefer seat anchor so authored rider sits in saddle without clip
+        horse.seatAnchor.addChildNode(rider)
         rider.isHidden = true
 
         for h in session.save.horses where h.wild {
