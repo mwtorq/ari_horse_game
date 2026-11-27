@@ -6,8 +6,8 @@ final class RiderNode: SKNode {
 
     init(look: PlayerLook) {
         let tex = PainterlySprites.rider(look: look)
-        sprite = SKSpriteNode(texture: tex, size: CGSize(width: 88, height: 134))
-        sprite.position = CGPoint(x: 18, y: 54)
+        sprite = SKSpriteNode(texture: tex, size: CGSize(width: 94, height: 142))
+        sprite.position = CGPoint(x: 20, y: 58)
         sprite.zPosition = 12
         GraphicsEngine.applyMaterial(sprite)
         sprite.shadowCastBitMask = GraphicsEngine.lightCategory
@@ -23,7 +23,7 @@ final class RiderNode: SKNode {
 
     func syncBob(amount: CGFloat) {
         // Follow horse stride with soft lag so rider never looks glued/stiff
-        sprite.position.y = 54 + amount * 0.62
+        sprite.position.y = 58 + amount * 0.62
         sprite.zRotation = amount * 0.012
     }
 

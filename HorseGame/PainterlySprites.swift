@@ -859,7 +859,7 @@ enum PainterlySprites {
     }
 
     static func tree(seed: Int, size: CGSize = CGSize(width: 170, height: 210)) -> SKTexture {
-        texture(key: "painterly-tree-v7-\(seed)", size: size) { cg, sz in
+        texture(key: "painterly-tree-v8-\(seed)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.94), rx: w * 0.32, ry: h * 0.05, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.34))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.5, y: h * 0.90), to: CGPoint(x: w * 0.5, y: h * 0.40), width: w * 0.12, color: UIColor(red: 0.40, green: 0.28, blue: 0.16, alpha: 1))
@@ -888,6 +888,16 @@ enum PainterlySprites {
             }
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.36, y: h * 0.14), rx: w * 0.16, ry: h * 0.09, color: UIColor(red: 0.88, green: 0.90, blue: 0.50, alpha: 0.18))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.16), rx: w * 0.13, ry: h * 0.07, color: UIColor.white.withAlphaComponent(0.12))
+            // Orchard apple dots when seed ≥ 10 (RanchWorld orchard uses 10+)
+            if seed >= 10 {
+                let apple = UIColor(red: 0.78, green: 0.28, blue: 0.24, alpha: 0.85)
+                for i in 0..<7 {
+                    let ax = 0.32 + CGFloat((i * 13 + seed) % 36) / 100
+                    let ay = 0.22 + CGFloat((i * 17 + seed * 3) % 28) / 100
+                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * ax, y: h * ay), rx: w * 0.028, ry: h * 0.022, color: apple)
+                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * (ax - 0.008), y: h * (ay - 0.006)), rx: w * 0.01, ry: h * 0.008, color: UIColor.white.withAlphaComponent(0.35))
+                }
+            }
         }
     }
 

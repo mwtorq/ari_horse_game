@@ -30,21 +30,21 @@ final class TouchControlsNode: SKNode {
     private enum HoldMode { case none, gaitUp, gaitDown }
 
     override init() {
-        stickBase = SKShapeNode(circleOfRadius: 56)
-        stickBase.fillColor = Theme.hudPanel
-        stickBase.strokeColor = Theme.accent.withAlphaComponent(0.42)
-        stickBase.lineWidth = 2.5
-        stickBase.alpha = 0.94
+        stickBase = SKShapeNode(circleOfRadius: 58)
+        stickBase.fillColor = Theme.hudPanel.withAlphaComponent(0.92)
+        stickBase.strokeColor = Theme.barnTrim.withAlphaComponent(0.50)
+        stickBase.lineWidth = 2.2
+        stickBase.alpha = 0.95
 
-        stickGlow = SKShapeNode(circleOfRadius: 54)
-        stickGlow.fillColor = Theme.accent.withAlphaComponent(0.10)
+        stickGlow = SKShapeNode(circleOfRadius: 56)
+        stickGlow.fillColor = Theme.accent.withAlphaComponent(0.12)
         stickGlow.strokeColor = .clear
         stickGlow.alpha = 0
 
-        stickKnob = SKShapeNode(circleOfRadius: 26)
-        stickKnob.fillColor = Theme.accent.withAlphaComponent(0.90)
-        stickKnob.strokeColor = Theme.barnTrim.withAlphaComponent(0.55)
-        stickKnob.lineWidth = 1.5
+        stickKnob = SKShapeNode(circleOfRadius: 27)
+        stickKnob.fillColor = Theme.accent.withAlphaComponent(0.92)
+        stickKnob.strokeColor = Theme.barnTrim.withAlphaComponent(0.60)
+        stickKnob.lineWidth = 1.6
 
         gaitUp = Self.makeButton(title: "▲ Gait")
         gaitDown = Self.makeButton(title: "▼ Gait")
@@ -75,10 +75,10 @@ final class TouchControlsNode: SKNode {
         label.fontColor = Theme.hudInk
         label.verticalAlignmentMode = .center
         label.horizontalAlignmentMode = .center
-        let bg = SKShapeNode(rectOf: CGSize(width: 108, height: 48), cornerRadius: 14)
-        bg.fillColor = Theme.hudPanel
-        bg.strokeColor = Theme.accent.withAlphaComponent(0.35)
-        bg.lineWidth = 1.5
+        let bg = SKShapeNode(rectOf: CGSize(width: 110, height: 48), cornerRadius: 12)
+        bg.fillColor = Theme.hudPanel.withAlphaComponent(0.94)
+        bg.strokeColor = Theme.barnTrim.withAlphaComponent(0.42)
+        bg.lineWidth = 1.4
         bg.zPosition = -1
         bg.name = "bg"
         label.addChild(bg)
