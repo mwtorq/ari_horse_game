@@ -28,86 +28,30 @@ enum TextureFactory3D {
         c.restoreGState()
     }
 
-    /// High-res meadow — greens/yellows/browns, blade noise, clover + flower mottling (never flat void).
-    static let grass: UIImage = image(size: 1536) { c, s in
-        c.setFillColor(UIColor(red: 0.30, green: 0.40, blue: 0.22, alpha: 1).cgColor)
-        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        for _ in 0..<420 {
-            let x = CGFloat.random(in: 0...s)
-            let y = CGFloat.random(in: 0...s)
-            let pick = CGFloat.random(in: 0...1)
-            let col: UIColor
-            if pick < 0.3 {
-                col = UIColor(red: CGFloat.random(in: 0.22...0.40), green: CGFloat.random(in: 0.42...0.62),
-                              blue: CGFloat.random(in: 0.12...0.28), alpha: CGFloat.random(in: 0.28...0.52))
-            } else if pick < 0.65 {
-                col = UIColor(red: CGFloat.random(in: 0.38...0.58), green: CGFloat.random(in: 0.55...0.78),
-                              blue: CGFloat.random(in: 0.18...0.36), alpha: CGFloat.random(in: 0.22...0.42))
-            } else {
-                col = UIColor(red: CGFloat.random(in: 0.48...0.68), green: CGFloat.random(in: 0.42...0.58),
-                              blue: CGFloat.random(in: 0.22...0.38), alpha: CGFloat.random(in: 0.16...0.32))
-            }
-            softBlob(c, x: x, y: y, rx: CGFloat.random(in: 22...90), ry: CGFloat.random(in: 14...58), color: col)
+    /// CC0 photoreal dry lawn (ambientCG Grass001 + soil mottling) — v12e hard ban on streaky paint.
+    static let grass: UIImage = {
+        if let url = Bundle.main.url(forResource: "grass_dry_color", withExtension: "jpg", subdirectory: "Models/turf"),
+           let img = UIImage(contentsOfFile: url.path) {
+            return img
         }
-        // Painted blade strokes
-        c.setLineCap(.round)
-        for _ in 0..<9000 {
-            let x = CGFloat.random(in: 0...s)
-            let y = CGFloat.random(in: 0...s)
-            let h = CGFloat.random(in: 4...16)
-            c.setStrokeColor(UIColor(
-                red: CGFloat.random(in: 0.22...0.50),
-                green: CGFloat.random(in: 0.40...0.70),
-                blue: CGFloat.random(in: 0.12...0.30),
-                alpha: CGFloat.random(in: 0.12...0.28)
-            ).cgColor)
-            c.setLineWidth(CGFloat.random(in: 0.6...2.0))
-            c.move(to: CGPoint(x: x, y: y))
-            c.addQuadCurve(to: CGPoint(x: x + CGFloat.random(in: -5...5), y: y - h),
-                           control: CGPoint(x: x + CGFloat.random(in: -4...4), y: y - h * 0.5))
-            c.strokePath()
+        if let url = Bundle.main.url(forResource: "grass_color", withExtension: "jpg", subdirectory: "Models/turf"),
+           let img = UIImage(contentsOfFile: url.path) {
+            return img
         }
-        // Clover mottling
-        for _ in 0..<700 {
-            let x = CGFloat.random(in: 0...s)
-            let y = CGFloat.random(in: 0...s)
-            for _ in 0..<Int.random(in: 2...5) {
-                softBlob(c,
-                         x: x + CGFloat.random(in: -6...6),
-                         y: y + CGFloat.random(in: -6...6),
-                         rx: CGFloat.random(in: 2...5),
-                         ry: CGFloat.random(in: 1.5...4),
-                         color: UIColor(red: 0.40, green: 0.62, blue: 0.30, alpha: 0.28))
+        // Fallback muted olive fill only (never streaky procedural blades)
+        return image(size: 512) { c, s in
+            c.setFillColor(UIColor(red: 0.30, green: 0.40, blue: 0.22, alpha: 1).cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+            for _ in 0..<80 {
+                softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                         rx: CGFloat.random(in: 12...40), ry: CGFloat.random(in: 12...40),
+                         color: UIColor(red: CGFloat.random(in: 0.28...0.42), green: CGFloat.random(in: 0.36...0.50),
+                                        blue: CGFloat.random(in: 0.16...0.28), alpha: 0.35))
             }
         }
-        // Soft flower dots
-        for _ in 0..<320 {
-            let pick = CGFloat.random(in: 0...1)
-            let col: UIColor
-            if pick < 0.4 {
-                col = UIColor(red: 1.0, green: 0.97, blue: 0.82, alpha: 0.55)
-            } else if pick < 0.75 {
-                col = UIColor(red: 1.0, green: 0.88, blue: 0.55, alpha: 0.45)
-            } else {
-                col = UIColor(red: 1.0, green: 0.82, blue: 0.86, alpha: 0.4)
-            }
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: CGFloat.random(in: 1.2...3.0), ry: CGFloat.random(in: 1.0...2.5), color: col)
-        }
-        // Fine grain
-        for _ in 0..<8000 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: CGFloat.random(in: 0.8...2.5), ry: CGFloat.random(in: 0.6...2.0),
-                     color: UIColor(
-                        red: CGFloat.random(in: 0.25...0.55),
-                        green: CGFloat.random(in: 0.40...0.72),
-                        blue: CGFloat.random(in: 0.14...0.32),
-                        alpha: 0.12
-                     ))
-        }
-    }
+    }()
 
-    /// Organic curved blade fan — irregular silhouette (HARD BAN: rectangular Minecraft cards).
+    /// Organic Organic curved blade fan — irregular silhouette (HARD BAN: rectangular Minecraft cards).
     static let grassClump: UIImage = {
         let size = 256
         let format = UIGraphicsImageRendererFormat()
@@ -206,22 +150,16 @@ enum TextureFactory3D {
         }
     }()
 
-    static let dirt: UIImage = image(size: 768) { c, s in
-        c.setFillColor(UIColor(red: 0.66, green: 0.53, blue: 0.35, alpha: 1).cgColor)
-        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        for _ in 0..<220 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: CGFloat.random(in: 12...55), ry: CGFloat.random(in: 8...36),
-                     color: UIColor(red: CGFloat.random(in: 0.50...0.75), green: CGFloat.random(in: 0.38...0.58),
-                                    blue: CGFloat.random(in: 0.24...0.42), alpha: 0.38))
+    static let dirt: UIImage = {
+        if let url = Bundle.main.url(forResource: "dirt_color", withExtension: "jpg", subdirectory: "Models/turf"),
+           let img = UIImage(contentsOfFile: url.path) {
+            return img
         }
-        for _ in 0..<4000 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: 1.2, ry: 1.0,
-                     color: UIColor(red: CGFloat.random(in: 0.4...0.7), green: CGFloat.random(in: 0.3...0.5),
-                                    blue: CGFloat.random(in: 0.18...0.35), alpha: 0.1))
+        return image(size: 512) { c, s in
+            c.setFillColor(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1).cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: s, height: s))
         }
-    }
+    }()
 
     static let wood: UIImage = image(size: 512) { c, s in
         c.setFillColor(UIColor(red: 0.62, green: 0.44, blue: 0.28, alpha: 1).cgColor)

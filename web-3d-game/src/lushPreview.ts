@@ -53,7 +53,7 @@ const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 250)
 // Painterly Horse Tales daylight — warm key soft, cool fill, rim; no specular punch
 scene.add(new THREE.HemisphereLight(0xfff0e0, 0x9aab70, 1.35));
 scene.add(new THREE.AmbientLight(0xfff8ef, 0.62));
-const key = new THREE.DirectionalLight(0xffe2bc, 0.28);
+const key = new THREE.DirectionalLight(0xffe2bc, 0.22);
 key.position.set(10, 16, 8);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -381,7 +381,7 @@ function paintDirtAlbedo(size = 768): THREE.CanvasTexture {
   g.fillStyle = "#a88858";
   g.fillRect(0, 0, size, size);
   const rnd = seedRng(44);
-  for (let i = 0; i < 280; i++) {
+  for (let i = 0; i < 80; i++) {
     const x = rnd() * size;
     const y = rnd() * size;
     const r = 18 + rnd() * 90;
@@ -403,54 +403,63 @@ function paintDirtAlbedo(size = 768): THREE.CanvasTexture {
   return tex;
 }
 
-const meadowTex = paintMeadowAlbedo(2048);
-// World tiling: high texel density so meadow doesn't crush to blur at ranch distance
-meadowTex.repeat.set(11, 11);
-meadowTex.needsUpdate = true;
-const meadowHeroTex = paintMeadowAlbedo(2048);
-// Hero patch under horse: ~2048 texels across ~16m → detail reads in pasture/ride stills
-meadowHeroTex.repeat.set(4.2, 4.2);
-meadowHeroTex.offset.set(0.2, 0.15);
-meadowHeroTex.needsUpdate = true;
-const dirtTex = paintDirtAlbedo();
-dirtTex.repeat.set(4.5, 4.5);
-dirtTex.needsUpdate = true;
 const horseContactAOTex = paintHorseContactAO();
+const texLoader = new THREE.TextureLoader();
 
-{
-  // Dry matte turf — roughness 1, no env (HARD BAN: glossy pond / green water)
-  const dryTurf = (map: THREE.Texture) =>
-    new THREE.MeshStandardMaterial({
+/** Load CC0 photoreal dry lawn — NOT procedural streaky paint (v12e hard ban). */
+async function buildPhotoTurf() {
+  const load = (url: string) =>
+    new Promise<THREE.Texture>((resolve, reject) => {
+      texLoader.load(url, resolve, undefined, reject);
+    });
+  const [grassMap, roughMap, dirtMap] = await Promise.all([
+    load("/textures/turf/grass_dry_color.jpg"),
+    load("/textures/turf/grass_roughness.jpg"),
+    load("/textures/turf/dirt_color.jpg"),
+  ]);
+  for (const m of [grassMap, roughMap, dirtMap]) {
+    m.colorSpace = m === roughMap ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+    m.wrapS = m.wrapT = THREE.RepeatWrapping;
+    m.anisotropy = 16;
+    m.needsUpdate = true;
+  }
+  // World UV: ~2K texels across ~12–14m → turf under horse, not a scrolling river
+  grassMap.repeat.set(9, 9);
+  roughMap.repeat.copy(grassMap.repeat);
+  dirtMap.repeat.set(6, 6);
+
+  // Fully opaque dry matte — Lambert = no specular (HARD BAN: wet/pond sheen)
+  const dryTurf = (map: THREE.Texture, _rough?: THREE.Texture | number) =>
+    new THREE.MeshLambertMaterial({
       map,
       color: 0xffffff,
-      roughness: 1,
-      metalness: 0,
-      envMapIntensity: 0,
-      flatShading: false,
+      transparent: false,
+      opacity: 1,
+      depthWrite: true,
     });
-  // Large plane — NOT CircleGeometry (radial facets look Minecraft at grazing angles)
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 1, 1), dryTurf(meadowTex));
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 1, 1), dryTurf(grassMap, roughMap));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   ground.name = "meadowGround";
   scene.add(ground);
-  // Near-camera hero meadow — opaque dry turf
-  const hero = new THREE.Mesh(new THREE.PlaneGeometry(14, 14, 1, 1), dryTurf(meadowHeroTex));
+
+  // Hero patch — higher texel density, same photo turf (opaque)
+  const heroMap = grassMap.clone();
+  heroMap.repeat.set(3.2, 3.2);
+  heroMap.needsUpdate = true;
+  const heroRough = roughMap.clone();
+  heroRough.repeat.copy(heroMap.repeat);
+  heroRough.needsUpdate = true;
+  const hero = new THREE.Mesh(new THREE.PlaneGeometry(16, 16, 1, 1), dryTurf(heroMap, heroRough));
   hero.rotation.x = -Math.PI / 2;
-  hero.position.set(2.2, 0.006, 5.0);
+  hero.position.set(2.2, 0.005, 5.0);
   hero.receiveShadow = true;
   hero.name = "meadowHeroPatch";
   scene.add(hero);
-  // Ultra-near foreground strip
-  const foreTex = meadowHeroTex.clone();
-  foreTex.repeat.set(5.5, 5.5);
-  foreTex.needsUpdate = true;
-  const fore = new THREE.Mesh(new THREE.PlaneGeometry(8, 6, 1, 1), dryTurf(foreTex));
-  fore.rotation.x = -Math.PI / 2;
-  fore.position.set(3.2, 0.009, 6.6);
-  fore.receiveShadow = true;
-  fore.name = "meadowForePatch";
-  scene.add(fore);
+
+  (window as unknown as { __turfDirt: THREE.Texture }).__turfDirt = dirtMap;
+  (window as unknown as { __turfReady: boolean }).__turfReady = true;
 }
 
 /** Coherent grounded barn — walls meet pitched roof */
@@ -557,61 +566,49 @@ function denserMeadow() {
   outdoor.name = "outdoorFoliage";
   scene.add(outdoor);
 
-  // Soft-edge dirt path — packed brown grit ribbon (HARD BAN: beige smear / hard circle)
+  // Photo dirt path — opaque dry dirt (no beige smear / no alpha water blend on turf)
   const pathGroup = new THREE.Group();
   pathGroup.name = "dirtPath";
   scene.add(pathGroup);
   {
-    const pathCanvas = document.createElement("canvas");
-    pathCanvas.width = 1024;
-    pathCanvas.height = 256;
-    const pg = pathCanvas.getContext("2d")!;
-    pg.clearRect(0, 0, 1024, 256);
-    const pr = seedRng(88);
-    // Packed darker core (ochre-brown, not washed beige)
-    for (let i = 0; i < 220; i++) {
-      const x = 36 + (i / 159) * 952;
-      const y = 128 + Math.sin(i * 0.4) * 10 + (pr() - 0.5) * 12;
-      const rx = 14 + pr() * 10;
-      const ry = 36 + pr() * 22;
-      const grd = pg.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
-      grd.addColorStop(0, `rgba(${78 + pr() * 18 | 0},${55 + pr() * 14 | 0},${32 + pr() * 10 | 0},0.99)`);
-      grd.addColorStop(0.35, `rgba(${92 + pr() * 18 | 0},${65 + pr() * 14 | 0},${36 + pr() * 10 | 0},0.9)`);
-      grd.addColorStop(0.65, `rgba(${125 + pr() * 20 | 0},${90 + pr() * 16 | 0},${48 + pr() * 12 | 0},0.4)`);
-      grd.addColorStop(1, "rgba(100,72,40,0)");
-      pg.fillStyle = grd;
-      pg.beginPath();
-      pg.ellipse(x, y, rx, ry, (pr() - 0.5) * 0.4, 0, Math.PI * 2);
-      pg.fill();
+    const dirtMap = (window as unknown as { __turfDirt?: THREE.Texture }).__turfDirt;
+    if (dirtMap) {
+      const dm = dirtMap.clone();
+      dm.repeat.set(4, 1.2);
+      dm.needsUpdate = true;
+      const pathMat = new THREE.MeshStandardMaterial({
+        map: dm,
+        color: 0xffffff,
+        roughness: 0.98,
+        metalness: 0,
+        envMapIntensity: 0,
+        transparent: false,
+        opacity: 1,
+      });
+      const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.4, 1, 1), pathMat);
+      ribbon.rotation.x = -Math.PI / 2;
+      ribbon.position.set(3.6, 0.012, 2.2);
+      ribbon.rotation.z = -0.55;
+      ribbon.receiveShadow = true;
+      pathGroup.add(ribbon);
+      // Soft shoulder blend: slightly wider darker dirt at lower Y — still opaque, just darker color
+      const shoulder = new THREE.Mesh(
+        new THREE.PlaneGeometry(11.6, 2.0, 1, 1),
+        new THREE.MeshStandardMaterial({
+          map: dm,
+          color: 0xb8a070,
+          roughness: 1,
+          metalness: 0,
+          envMapIntensity: 0,
+          transparent: false,
+        }),
+      );
+      shoulder.rotation.x = -Math.PI / 2;
+      shoulder.position.set(3.6, 0.008, 2.2);
+      shoulder.rotation.z = -0.55;
+      shoulder.receiveShadow = true;
+      pathGroup.add(shoulder);
     }
-    // Dense grit / pebbles / dry grass flecks
-    for (let i = 0; i < 14000; i++) {
-      const x = 40 + pr() * 940;
-      const y = 50 + pr() * 160;
-      const dark = pr() > 0.55;
-      pg.fillStyle = dark
-        ? `rgba(${55 + pr() * 40 | 0},${40 + pr() * 30 | 0},${25 + pr() * 20 | 0},${0.35 + pr() * 0.4})`
-        : `rgba(${130 + pr() * 40 | 0},${100 + pr() * 30 | 0},${55 + pr() * 25 | 0},${0.25 + pr() * 0.3})`;
-      pg.beginPath();
-      pg.ellipse(x, y, 0.6 + pr() * 2.0, 0.4 + pr() * 1.2, pr(), 0, Math.PI * 2);
-      pg.fill();
-    }
-    const pathTex = new THREE.CanvasTexture(pathCanvas);
-    pathTex.colorSpace = THREE.SRGBColorSpace;
-    const pathMat = new THREE.MeshStandardMaterial({
-      map: pathTex,
-      transparent: true,
-      depthWrite: false,
-      roughness: 1,
-      metalness: 0,
-      envMapIntensity: 0,
-    });
-    // Narrower ribbon — path, not a wide smear under the horse
-    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.55, 1, 1), pathMat);
-    ribbon.rotation.x = -Math.PI / 2;
-    ribbon.position.set(3.6, 0.014, 2.2);
-    ribbon.rotation.z = -0.55;
-    pathGroup.add(ribbon);
   }
 
   // Meadow detail: soft curved ribbon tufts + flowers (HARD BAN: rectangular cards / green sticker circles)
@@ -619,51 +616,9 @@ function denserMeadow() {
   blades.name = "softGrassClumps";
   blades.visible = true;
   outdoor.add(blades);
-  // Dense soft organic carpet fluff — overlapping flat irregular patches (HARD BAN: upright Minecraft cards)
-  const carpetMats = [33, 51, 77, 99, 121].map(
-    (seed) =>
-      new THREE.MeshBasicMaterial({
-        map: paintMeadowCarpetFluff(256, seed),
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        opacity: 0.95,
-      }),
-  );
-  const placeFluff = (x: number, z: number, s: number) => {
-    const mat = carpetMats[(Math.abs((x * 13 + z * 29) | 0) % carpetMats.length)!]!;
-    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * s, 0.78 * s), mat);
-    card.rotation.x = -Math.PI / 2;
-    card.rotation.z = rnd() * Math.PI * 2;
-    card.position.set(x, 0.04 + rnd() * 0.015, z);
-    blades.add(card);
-  };
-  // Overlapping carpet around horse / camera / path — continuous meadow fluff
-  for (let i = 0; i < 1600; i++) {
-    const ang = i * 0.23;
-    const rad = 0.15 + (i % 130) * 0.055;
-    placeFluff(2.1 + Math.cos(ang) * rad + (rnd() - 0.5) * 0.15, 4.8 + Math.sin(ang) * rad * 0.88, 0.7 + rnd() * 0.7);
-  }
-  for (let i = 0; i < 1000; i++) {
-    placeFluff(-3 + rnd() * 12, -4 + rnd() * 14, 0.65 + rnd() * 0.75);
-  }
-  for (let i = 0; i < 220; i++) {
-    const tt = i / 159;
-    placeFluff(3.6 + tt * 4 + (i % 2 === 0 ? 0.85 : -0.85), 2.2 + tt * 5, 0.7 + rnd() * 0.5);
-  }
+  // v12e: no grass cards — dry photo albedo carries turf (HARD BAN: streaky/wet procedural + Minecraft cards)
 
-  // Soft flower / clover dots
-  for (let i = 0; i < 280; i++) {
-    const kind = rnd();
-    const col = kind < 0.4 ? 0xfff3c0 : kind < 0.7 ? 0xffe08a : kind < 0.88 ? 0xb8e090 : 0xffc8d0;
-    const dot = new THREE.Mesh(
-      new THREE.CircleGeometry(0.02 + rnd() * 0.035, 10),
-      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false }),
-    );
-    dot.rotation.x = -Math.PI / 2;
-    dot.position.set(-2 + rnd() * 10, 0.03, -3 + rnd() * 12);
-    outdoor.add(dot);
-  }
+  // v12e: no flower decals on photo turf
 
   // Soft cloud lobes (painterly, not blown white)
   const cloudRig = new THREE.Group();
@@ -705,6 +660,7 @@ function denserMeadow() {
 }
 
 async function boot() {
+  await buildPhotoTurf();
   buildCoherentBarn();
   const { outdoor, blades, cloudRig, pathGroup } = denserMeadow();
 
