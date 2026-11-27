@@ -126,6 +126,7 @@ struct GameSave: Codable, Equatable {
     var activeQuests: [QuestState]
     var hayHeld: Int
     var grainHeld: Int
+    var lastPlayedAt: TimeInterval
 
     static let stallCount = 5
     static let feedCap = 5
@@ -136,7 +137,7 @@ struct GameSave: Codable, Equatable {
         case profileId, playerName, farmName, look, introDone, weathered, lawnHeight
         case coins, xp, level, inventory, horses, activeHorseId, ownedOutfits, ownedTack
         case outfitId, upgrades, explored, clock, plots, counters, questsDone, activeQuests
-        case hayHeld, grainHeld
+        case hayHeld, grainHeld, lastPlayedAt
     }
 
     init(
@@ -145,7 +146,8 @@ struct GameSave: Codable, Equatable {
         inventory: [InventoryItem], horses: [HorseRecord], activeHorseId: String,
         ownedOutfits: [String], ownedTack: [String], outfitId: String, upgrades: [String],
         explored: [String], clock: DayClock, plots: [CropPlot], counters: [String: Int],
-        questsDone: [String], activeQuests: [QuestState], hayHeld: Int, grainHeld: Int
+        questsDone: [String], activeQuests: [QuestState], hayHeld: Int, grainHeld: Int,
+        lastPlayedAt: TimeInterval = Date().timeIntervalSince1970
     ) {
         self.profileId = profileId; self.playerName = playerName; self.farmName = farmName
         self.look = look; self.introDone = introDone; self.weathered = weathered
@@ -154,7 +156,7 @@ struct GameSave: Codable, Equatable {
         self.ownedOutfits = ownedOutfits; self.ownedTack = ownedTack; self.outfitId = outfitId
         self.upgrades = upgrades; self.explored = explored; self.clock = clock; self.plots = plots
         self.counters = counters; self.questsDone = questsDone; self.activeQuests = activeQuests
-        self.hayHeld = hayHeld; self.grainHeld = grainHeld
+        self.hayHeld = hayHeld; self.grainHeld = grainHeld; self.lastPlayedAt = lastPlayedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -184,6 +186,7 @@ struct GameSave: Codable, Equatable {
         questsDone = try c.decodeIfPresent([String].self, forKey: .questsDone) ?? []
         hayHeld = try c.decodeIfPresent(Int.self, forKey: .hayHeld) ?? 2
         grainHeld = try c.decodeIfPresent(Int.self, forKey: .grainHeld) ?? 2
+        lastPlayedAt = try c.decodeIfPresent(TimeInterval.self, forKey: .lastPlayedAt) ?? Date().timeIntervalSince1970
         let day = clock.dayIndex
         activeQuests = try c.decodeIfPresent([QuestState].self, forKey: .activeQuests)
             ?? QuestSystem.issueTrailTasks(day: day, counters: counters)
@@ -264,7 +267,8 @@ struct GameSave: Codable, Equatable {
             questsDone: [],
             activeQuests: QuestSystem.issueTrailTasks(day: 1, counters: [:]),
             hayHeld: 2,
-            grainHeld: 2
+            grainHeld: 2,
+            lastPlayedAt: Date().timeIntervalSince1970
         )
     }
 
@@ -278,12 +282,13 @@ struct GameSave: Codable, Equatable {
         return try? JSONDecoder().decode(GameSave.self, from: data)
     }
 
-    static func listProfiles() -> [(id: String, name: String, farm: String, level: Int)] {
+    static func listProfiles() -> [(id: String, name: String, farm: String, level: Int, lastPlayed: TimeInterval)] {
         let ids = UserDefaults.standard.stringArray(forKey: indexKey) ?? []
-        return ids.compactMap { id in
+        return ids.compactMap { id -> (id: String, name: String, farm: String, level: Int, lastPlayed: TimeInterval)? in
             guard let s = load(id: id) else { return nil }
-            return (id, s.playerName, s.farmName, s.level)
+            return (id, s.playerName, s.farmName, s.level, s.lastPlayedAt)
         }
+        .sorted { $0.lastPlayed > $1.lastPlayed }
     }
 
     static func deleteProfile(id: String) {
@@ -324,8 +329,14 @@ struct GameSave: Codable, Equatable {
         return "Tacked \(id)"
     }
 
+    mutating func touchPlayed() {
+        lastPlayedAt = Date().timeIntervalSince1970
+    }
+
     func save() {
-        if let data = try? JSONEncoder().encode(self) {
+        var copy = self
+        copy.lastPlayedAt = Date().timeIntervalSince1970
+        if let data = try? JSONEncoder().encode(copy) {
             UserDefaults.standard.set(data, forKey: Self.key)
             UserDefaults.standard.set(data, forKey: "\(Self.key).\(profileId)")
             var ids = UserDefaults.standard.stringArray(forKey: Self.indexKey) ?? []

@@ -289,6 +289,11 @@ final class GameScene: SKScene {
             run.tick(dt: TimeInterval(dt), position: horse.position, gait: horse.gait, airborne: air)
             session.showRun = run
             refreshShowMarkerHits()
+            if run.justCleared != nil || run.justFaulted != nil {
+                run.justCleared = nil
+                run.justFaulted = nil
+                session.showRun = run
+            }
             if run.finished {
                 finishShow(run)
             }
@@ -390,6 +395,7 @@ final class GameScene: SKScene {
 
     /// Called from SwiftUI interact button / double-tap.
     func interact() {
+        LocaleAudio.playInteract(.tap)
         if let wid = nearestWildId {
             var msg = ""
             session.mutate { msg = $0.tryTame(wildId: wid) }
@@ -585,24 +591,38 @@ final class GameScene: SKScene {
     private func placeShowMarkers(_ run: ShowRuntime) {
         let letters = ["A", "B", "C", "D", "E", "F"]
         for (i, p) in run.markers.enumerated() {
-            let ring = SKShapeNode(circleOfRadius: run.kind == .jumping ? 16 : 14)
-            ring.strokeColor = Theme.accent
-            ring.lineWidth = 2
-            ring.fillColor = Theme.accent.withAlphaComponent(0.15)
-            ring.position = p
-            ring.zPosition = 25
-            ring.name = "showMark"
-            addChild(ring)
+            if run.kind == .jumping {
+                let fence = SKSpriteNode(
+                    texture: PainterlySprites.jumpFence(),
+                    size: CGSize(width: 56, height: 36)
+                )
+                fence.position = p
+                fence.zPosition = 24
+                fence.name = "showMark"
+                fence.userData = NSMutableDictionary()
+                fence.userData?["idx"] = i
+                addChild(fence)
+                showMarkerNodes.append(fence)
+            } else {
+                let ring = SKShapeNode(circleOfRadius: run.kind == .barrel ? 14 : 16)
+                ring.strokeColor = Theme.accent
+                ring.lineWidth = 2
+                ring.fillColor = Theme.accent.withAlphaComponent(0.15)
+                ring.position = p
+                ring.zPosition = 25
+                ring.name = "showMark"
+                addChild(ring)
+                showMarkerNodes.append(ring)
+            }
             let lab = SKLabelNode(fontNamed: "AvenirNext-Bold")
             lab.text = letters[i % letters.count]
             lab.fontSize = 12
             lab.fontColor = Theme.hudInk
             lab.verticalAlignmentMode = .center
-            lab.position = CGPoint(x: p.x, y: p.y + 22)
+            lab.position = CGPoint(x: p.x, y: p.y + 26)
             lab.zPosition = 26
             lab.name = "showMark"
             addChild(lab)
-            showMarkerNodes.append(ring)
             showMarkerNodes.append(lab)
         }
     }
@@ -615,10 +635,42 @@ final class GameScene: SKScene {
 
     private func refreshShowMarkerHits() {
         guard let run = session.showRun else { return }
+        if let cleared = run.justCleared {
+            LocaleAudio.playInteract(.clear)
+            animateMarker(index: cleared, railDown: false)
+        }
+        if let faulted = run.justFaulted {
+            LocaleAudio.playInteract(.fault)
+            animateMarker(index: faulted, railDown: true)
+        }
         for (i, hit) in run.hit.enumerated() where hit {
-            if i * 2 < showMarkerNodes.count {
-                showMarkerNodes[i * 2].alpha = 0.25
+            let nodeIdx = i * 2
+            if nodeIdx < showMarkerNodes.count {
+                showMarkerNodes[nodeIdx].alpha = run.railDown[i] ? 0.55 : 0.3
             }
+        }
+    }
+
+    private func animateMarker(index: Int, railDown: Bool) {
+        let nodeIdx = index * 2
+        guard nodeIdx < showMarkerNodes.count else { return }
+        let node = showMarkerNodes[nodeIdx]
+        if railDown {
+            node.run(.sequence([
+                .group([
+                    .rotate(toAngle: .pi / 2.4, duration: 0.28),
+                    .moveBy(x: 8, y: -10, duration: 0.28),
+                    .fadeAlpha(to: 0.45, duration: 0.28)
+                ])
+            ]))
+        } else {
+            node.run(.sequence([
+                .group([
+                    .scale(to: 1.12, duration: 0.12),
+                    .fadeAlpha(to: 0.35, duration: 0.2)
+                ]),
+                .scale(to: 1.0, duration: 0.1)
+            ]))
         }
     }
 

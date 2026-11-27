@@ -10,12 +10,15 @@ enum RanchWorld {
         root.name = "ranch"
         parent.addChild(root)
 
-        let skyTop = SKSpriteNode(color: Theme.skyTop, size: CGSize(width: worldSize.width, height: worldSize.height * 0.5))
-        skyTop.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.75)
-        skyTop.zPosition = -20
-        root.addChild(skyTop)
-        let skyBot = SKSpriteNode(color: Theme.skyBottom, size: CGSize(width: worldSize.width, height: worldSize.height * 0.45))
-        skyBot.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.4)
+        let skyWash = SKSpriteNode(
+            texture: PainterlySprites.skyWash(),
+            size: CGSize(width: worldSize.width, height: worldSize.height * 0.55)
+        )
+        skyWash.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.72)
+        skyWash.zPosition = -20
+        root.addChild(skyWash)
+        let skyBot = SKSpriteNode(color: Theme.skyBottom, size: CGSize(width: worldSize.width, height: worldSize.height * 0.42))
+        skyBot.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.38)
         skyBot.zPosition = -19
         root.addChild(skyBot)
 

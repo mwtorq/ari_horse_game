@@ -12,7 +12,7 @@ final class HorseNode: SKNode {
     init(coat: MorganCoat) {
         self.coat = coat
         let tex = PainterlySprites.horse(coat: coat)
-        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 176, height: 128))
+        bodySprite = SKSpriteNode(texture: tex, size: CGSize(width: 188, height: 142))
         bodySprite.zPosition = 2
 
         var built: [SKSpriteNode] = []

@@ -14,7 +14,7 @@ struct TitleView: View {
     @State private var renameId: String?
     @State private var renamePlayer = ""
     @State private var renameFarm = ""
-    private var profiles: [(id: String, name: String, farm: String, level: Int)] {
+    private var profiles: [(id: String, name: String, farm: String, level: Int, lastPlayed: TimeInterval)] {
         _ = profileTick
         return GameSave.listProfiles()
     }
@@ -43,7 +43,11 @@ struct TitleView: View {
                                 VStack(spacing: 6) {
                                     HStack(spacing: 8) {
                                         Button("\(p.name) — \(p.farm) · Lv \(p.level)") {
-                                            if let s = GameSave.load(id: p.id) { onContinue(s) }
+                                            if var s = GameSave.load(id: p.id) {
+                                                s.touchPlayed()
+                                                s.save()
+                                                onContinue(s)
+                                            }
                                         }
                                         .buttonStyle(RanchButtonStyle(primary: p.id == GameSave.load()?.profileId))
                                         Button("Edit") {
@@ -59,6 +63,10 @@ struct TitleView: View {
                                         .font(.caption)
                                         .foregroundStyle(.red)
                                     }
+                                    Text(Self.relativePlay(p.lastPlayed))
+                                        .font(.custom("AvenirNext-Medium", size: 11))
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                     if renameId == p.id {
                                         TextField("Rider", text: $renamePlayer)
                                             .textFieldStyle(.roundedBorder)
@@ -84,6 +92,14 @@ struct TitleView: View {
             }
             .padding(28)
         }
+    }
+
+    private static func relativePlay(_ t: TimeInterval) -> String {
+        let ago = Date().timeIntervalSince1970 - t
+        if ago < 60 { return "Played just now" }
+        if ago < 3600 { return "Played \(Int(ago / 60))m ago" }
+        if ago < 86_400 { return "Played \(Int(ago / 3600))h ago" }
+        return "Played \(Int(ago / 86_400))d ago"
     }
 }
 
@@ -212,10 +228,28 @@ struct OpeningNYCView: View {
             LinearGradient(colors: beat.colors, startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 0.45), value: step)
+            if step == 0 {
+                nycSkyline
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .ignoresSafeArea(edges: .bottom)
+                    .opacity(0.88)
+                    .allowsHitTesting(false)
+            }
             VStack(spacing: 18) {
                 Text(beat.title)
                     .font(.custom("AvenirNext-Bold", size: 26))
                     .foregroundStyle(.white)
+                if step == 0 {
+                    phoneCouch
+                        .frame(height: 120)
+                        .padding(.horizontal, 48)
+                        .transition(.opacity.combined(with: .scale))
+                }
+                if step == 1 {
+                    phoneCallBanner
+                        .padding(.horizontal, 36)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
                 if step == 2 || step == 3 {
                     photoFrame(then: step == 2)
                         .frame(height: 140)
@@ -236,6 +270,7 @@ struct OpeningNYCView: View {
                         var s = save
                         s.introDone = true
                         s.discover(.house)
+                        s.touchPlayed()
                         s.save()
                         onFinished(s)
                     }
@@ -243,6 +278,82 @@ struct OpeningNYCView: View {
                 .buttonStyle(RanchButtonStyle(primary: true))
             }
         }
+    }
+
+    /// NYC window silhouette (P03).
+    private var nycSkyline: some View {
+        GeometryReader { geo in
+            Canvas { ctx, size in
+                let base = size.height * 0.55
+                var path = Path()
+                path.move(to: CGPoint(x: 0, y: size.height))
+                path.addLine(to: CGPoint(x: 0, y: base))
+                let peaks: [(CGFloat, CGFloat)] = [
+                    (0.05, 0.42), (0.12, 0.28), (0.18, 0.36), (0.26, 0.18),
+                    (0.34, 0.30), (0.42, 0.22), (0.50, 0.12), (0.58, 0.26),
+                    (0.66, 0.20), (0.74, 0.32), (0.82, 0.24), (0.90, 0.34), (1.0, 0.40)
+                ]
+                for p in peaks {
+                    path.addLine(to: CGPoint(x: size.width * p.0, y: size.height * p.1))
+                }
+                path.addLine(to: CGPoint(x: size.width, y: size.height))
+                path.closeSubpath()
+                ctx.fill(path, with: .color(Color.black.opacity(0.45)))
+                for i in 0..<18 {
+                    let x = size.width * (0.08 + CGFloat(i) * 0.05)
+                    let y = size.height * (0.22 + CGFloat((i * 7) % 5) * 0.04)
+                    let r = CGRect(x: x, y: y, width: 3, height: 4)
+                    ctx.fill(Path(r), with: .color(Color.yellow.opacity(0.35 + Double(i % 3) * 0.1)))
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height * 0.55)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+    }
+
+    private var phoneCouch: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color(red: 0.28, green: 0.30, blue: 0.38).opacity(0.9))
+            HStack(spacing: 14) {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color(red: 0.12, green: 0.14, blue: 0.18))
+                    .frame(width: 54, height: 88)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color(red: 0.35, green: 0.55, blue: 0.42))
+                            .padding(6)
+                    )
+                VStack(alignment: .leading, spacing: 6) {
+                    Capsule().fill(Color.white.opacity(0.25)).frame(width: 90, height: 8)
+                    Capsule().fill(Color.white.opacity(0.18)).frame(width: 70, height: 6)
+                    Text("Old lesson video")
+                        .font(.custom("AvenirNext-Medium", size: 11))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+        }
+    }
+
+    private var phoneCallBanner: some View {
+        HStack(spacing: 12) {
+            Circle()
+                .fill(Color(red: 0.72, green: 0.55, blue: 0.48))
+                .frame(width: 44, height: 44)
+                .overlay(Text("M").font(.custom("AvenirNext-Bold", size: 18)).foregroundStyle(.white))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Mom").font(.custom("AvenirNext-DemiBold", size: 16)).foregroundStyle(.white)
+                Text("Incoming call…").font(.custom("AvenirNext-Medium", size: 12)).foregroundStyle(.white.opacity(0.75))
+            }
+            Spacer()
+            Circle().fill(Color(red: 0.22, green: 0.72, blue: 0.42)).frame(width: 36, height: 36)
+            Circle().fill(Color(red: 0.82, green: 0.28, blue: 0.28)).frame(width: 36, height: 36)
+        }
+        .padding(14)
+        .background(Color.black.opacity(0.45))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     /// Soft then/now barn “photos” (P03) — ranch neutrals, not pink.

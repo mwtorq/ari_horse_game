@@ -7,6 +7,7 @@ enum PlayerGender: String, Codable, CaseIterable {
 
 enum SkinTone: String, Codable, CaseIterable {
     case light
+    case medium
     case dark
 }
 
@@ -14,6 +15,8 @@ enum HairColor: String, Codable, CaseIterable {
     case brown
     case black
     case blonde
+    case auburn
+    case gray
 }
 
 enum MorganCoat: String, Codable, CaseIterable {
@@ -22,6 +25,8 @@ enum MorganCoat: String, Codable, CaseIterable {
     case brown
     case white
     case bay
+    case chestnut
+    case palomino
 }
 
 struct PlayerProfile: Codable, Equatable {

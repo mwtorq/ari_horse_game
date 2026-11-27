@@ -97,7 +97,7 @@ enum QuestSystem {
         }
     }
 
-    /// Story / NPC beats unlocked by level + counters (P19).
+    /// Story / NPC beats unlocked by level + counters + story chain (P19).
     static func issueNPCQuests(level: Int, counters: [String: Int], done: [String]) -> [QuestState] {
         var out: [QuestState] = []
         func add(id: String, title: String, blurb: String, key: String, target: Int, coins: Int, xp: Int, kind: QuestObjective.Kind = .count) {
@@ -111,6 +111,20 @@ enum QuestSystem {
         }
         add(id: "npc_nina_barn", title: "Nina’s Barn", blurb: "Buy barn paint at Mark’s.", key: "barn_paint", target: 1, coins: 40, xp: 15)
         add(id: "npc_meet_mary", title: "Meet Mary", blurb: "Talk to Mary at Treats.", key: "talk_mary", target: 1, coins: 20, xp: 8)
+        // Story chain: Nina’s barn → clear debris → meet town → restore pasture
+        if done.contains("npc_nina_barn") {
+            add(id: "story_clear_debris", title: "Clear the Yard", blurb: "Mow or clear ranch debris.", key: "clear", target: 1, coins: 35, xp: 14)
+            add(id: "story_visit_town", title: "Town Square", blurb: "Discover the town plaza.", key: "visit_townPlaza", target: 1, coins: 30, xp: 12, kind: .visit)
+        }
+        if done.contains("story_clear_debris") {
+            add(id: "story_feed_morgan", title: "First Bond", blurb: "Feed and water your Morgan.", key: "feed", target: 2, coins: 28, xp: 12)
+        }
+        if done.contains("story_visit_town") {
+            add(id: "story_gary_tack", title: "Proper Tack", blurb: "Talk to Gary at the tack shop.", key: "talk_gary", target: 1, coins: 25, xp: 10)
+        }
+        if done.contains("story_feed_morgan") && done.contains("story_gary_tack") {
+            add(id: "story_first_show", title: "Show Yourself", blurb: "Enter any arena show.", key: "shows", target: 1, coins: 55, xp: 22)
+        }
         if level >= 2 {
             add(id: "npc_mary_treats", title: "Mary’s Favor", blurb: "Feed your horse 3 times.", key: "feed", target: 3, coins: 35, xp: 12)
             add(id: "npc_frank_seeds", title: "Frank’s Plot", blurb: "Plant any seed.", key: "plant", target: 1, coins: 30, xp: 12)
@@ -129,6 +143,9 @@ enum QuestSystem {
         }
         if level >= 6 {
             add(id: "npc_trailer", title: "Hit the Road", blurb: "Buy the horse trailer at Mark’s.", key: "upgrade_trailer", target: 1, coins: 70, xp: 28)
+        }
+        if level >= 7 && done.contains("story_first_show") {
+            add(id: "story_restore_fame", title: "Emerald Again", blurb: "Reach level 8 or earn another ribbon.", key: "shows", target: 2, coins: 90, xp: 36)
         }
         return out
     }
