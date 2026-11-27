@@ -19,7 +19,8 @@ enum RanchSCNWorld {
         scene.fogColor = UIColor(red: 0.78, green: 0.82, blue: 0.74, alpha: 1)
         scene.background.contents = TextureFactory3D.sky
         scene.lightingEnvironment.contents = TextureFactory3D.sky
-        scene.lightingEnvironment.intensity = 0.55
+        // Low env intensity — kills plastic specular on USDZ coats
+        scene.lightingEnvironment.intensity = 0.28
 
         addLighting(to: scene)
         addSkyDome(to: root)
@@ -59,15 +60,15 @@ enum RanchSCNWorld {
         sun.name = "sunKey"
         sun.light = SCNLight()
         sun.light?.type = .directional
-        // Painterly Horse Tales key — soft warm sun, cool fill, no harsh specular punch
-        sun.light?.color = UIColor(red: 1.0, green: 0.94, blue: 0.82, alpha: 1)
-        sun.light?.intensity = 980
+        // Painterly Horse Tales key — soft warm sun, cool fill; matte coats need low key
+        sun.light?.color = UIColor(red: 1.0, green: 0.93, blue: 0.8, alpha: 1)
+        sun.light?.intensity = 720
         sun.light?.castsShadow = true
         sun.light?.shadowMode = .deferred
         sun.light?.shadowSampleCount = 16
         sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
-        sun.light?.shadowColor = UIColor(red: 0.18, green: 0.26, blue: 0.38, alpha: 0.32)
-        sun.light?.shadowRadius = 6.5
+        sun.light?.shadowColor = UIColor(red: 0.18, green: 0.26, blue: 0.38, alpha: 0.28)
+        sun.light?.shadowRadius = 8
         sun.light?.orthographicScale = 55
         sun.eulerAngles = SCNVector3(-0.88, 0.58, 0.06)
         scene.rootNode.addChildNode(sun)
@@ -75,15 +76,15 @@ enum RanchSCNWorld {
         let fill = SCNNode()
         fill.light = SCNLight()
         fill.light?.type = .ambient
-        fill.light?.color = UIColor(red: 0.78, green: 0.86, blue: 0.92, alpha: 1)
-        fill.light?.intensity = 340
+        fill.light?.color = UIColor(red: 0.82, green: 0.88, blue: 0.94, alpha: 1)
+        fill.light?.intensity = 420
         scene.rootNode.addChildNode(fill)
 
         let bounce = SCNNode()
         bounce.light = SCNLight()
         bounce.light?.type = .omni
         bounce.light?.color = UIColor(red: 0.98, green: 0.92, blue: 0.78, alpha: 1)
-        bounce.light?.intensity = 320
+        bounce.light?.intensity = 280
         bounce.light?.attenuationStartDistance = 8
         bounce.light?.attenuationEndDistance = 70
         bounce.position = SCNVector3(0, 18, 8)
@@ -93,9 +94,17 @@ enum RanchSCNWorld {
         hemi.light = SCNLight()
         hemi.light?.type = .directional
         hemi.light?.color = UIColor(red: 0.58, green: 0.72, blue: 0.48, alpha: 1)
-        hemi.light?.intensity = 260
+        hemi.light?.intensity = 300
         hemi.eulerAngles = SCNVector3(0.4, -0.3, 0)
         scene.rootNode.addChildNode(hemi)
+
+        let rim = SCNNode()
+        rim.light = SCNLight()
+        rim.light?.type = .directional
+        rim.light?.color = UIColor(red: 0.75, green: 0.85, blue: 1.0, alpha: 1)
+        rim.light?.intensity = 180
+        rim.eulerAngles = SCNVector3(0.35, -2.4, 0)
+        scene.rootNode.addChildNode(rim)
     }
 
     private static func addSkyDome(to root: SCNNode) {
@@ -116,7 +125,7 @@ enum RanchSCNWorld {
         let ground = SCNNode(geometry: SCNFloor())
         // Keep grass albedo map (do not replace diffuse with flat color) + soft ochre multiply
         let groundMat = Materials3D.grass()
-        groundMat.diffuse.contentsTransform = SCNMatrix4MakeScale(28, 28, 1)
+        groundMat.diffuse.contentsTransform = SCNMatrix4MakeScale(36, 36, 1)
         groundMat.multiply.contents = UIColor(red: 0.88, green: 0.94, blue: 0.72, alpha: 1)
         ground.geometry?.firstMaterial = groundMat
         if let floor = ground.geometry as? SCNFloor {
@@ -147,27 +156,47 @@ enum RanchSCNWorld {
         lawn.position = WorldCoords3D.place(.lawn) + SCNVector3(0, 0.03, 0)
         root.addChildNode(lawn)
 
-        // Soft-edge dirt path — overlapping discs only (HARD BAN: cuboid strip)
+        // Soft-edge dirt path — irregular feathered stamps (HARD BAN: cuboid strip / hard circles)
         let house = WorldCoords3D.place(.house)
         let barn = WorldCoords3D.place(.barn)
-        for i in 0..<40 {
-            let t = Float(i) / 39
+        let stampImg = TextureFactory3D.dirtStamp
+        for i in 0..<48 {
+            let t = Float(i) / 47
             let px = house.x + (barn.x - house.x) * t
             let pz = house.z + (barn.z - house.z) * t
-            let core = SCNNode(geometry: SCNPlane(width: CGFloat(1.5 + Float(i % 3) * 0.2), height: CGFloat(1.5 + Float(i % 3) * 0.2)))
-            let coreMat = Materials3D.dirt()
-            coreMat.transparency = 0.15
-            core.geometry?.firstMaterial = coreMat
-            core.eulerAngles.x = -.pi / 2
-            core.position = SCNVector3(px, 0.02, pz)
-            root.addChildNode(core)
-            let soft = SCNNode(geometry: SCNPlane(width: CGFloat(2.4 + Float(i % 4) * 0.25), height: CGFloat(2.4 + Float(i % 4) * 0.25)))
-            let softMat = Materials3D.dirt()
-            softMat.transparency = 0.55
-            soft.geometry?.firstMaterial = softMat
-            soft.eulerAngles.x = -.pi / 2
-            soft.position = SCNVector3(px + (i % 2 == 0 ? 0.35 : -0.35), 0.015, pz)
-            root.addChildNode(soft)
+            let yaw = atan2(barn.x - house.x, barn.z - house.z)
+            let stampMat = SCNMaterial()
+            stampMat.lightingModel = .constant
+            stampMat.diffuse.contents = stampImg
+            stampMat.transparent.contents = stampImg
+            stampMat.transparencyMode = .aOne
+            stampMat.writesToDepthBuffer = false
+            stampMat.transparency = CGFloat(0.15 + Double(i % 4) * 0.05)
+            let stamp = SCNNode(geometry: SCNPlane(
+                width: CGFloat(1.5 + Float(i % 4) * 0.22),
+                height: CGFloat(2.2 + Float(i % 3) * 0.3)
+            ))
+            stamp.geometry?.firstMaterial = stampMat
+            stamp.eulerAngles.x = -.pi / 2
+            stamp.eulerAngles.y = yaw + Float.random(in: -0.3...0.3)
+            stamp.position = SCNVector3(px + Float.random(in: -0.35...0.35), 0.014, pz + Float.random(in: -0.3...0.3))
+            root.addChildNode(stamp)
+            // Soft shoulder blend into grass
+            if i % 2 == 0 {
+                let side: Float = i % 4 == 0 ? 1.1 : -1.1
+                let softMat = SCNMaterial()
+                softMat.lightingModel = .constant
+                softMat.diffuse.contents = stampImg
+                softMat.transparent.contents = stampImg
+                softMat.transparencyMode = .aOne
+                softMat.writesToDepthBuffer = false
+                softMat.transparency = 0.55
+                let soft = SCNNode(geometry: SCNPlane(width: 1.2, height: 1.5))
+                soft.geometry?.firstMaterial = softMat
+                soft.eulerAngles.x = -.pi / 2
+                soft.position = SCNVector3(px + side, 0.012, pz)
+                root.addChildNode(soft)
+            }
         }
 
         let debris = SCNNode()
@@ -219,32 +248,68 @@ enum RanchSCNWorld {
             addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.6 + Float(i % 5) * 0.06)
         }
 
+        // Soft flower / clover dots — meadow mottling, not empty green void
+        for i in 0..<180 {
+            let p = WorldCoords3D.place(.pasture)
+            let ang = Float(i) * 0.51
+            let rad = 0.5 + Float(i % 40) * 0.22
+            let pick = i % 3
+            let col: UIColor =
+                pick == 0 ? UIColor(red: 1, green: 0.96, blue: 0.8, alpha: 0.75) :
+                pick == 1 ? UIColor(red: 1, green: 0.88, blue: 0.55, alpha: 0.7) :
+                UIColor(red: 1, green: 0.82, blue: 0.86, alpha: 0.65)
+            let mat = SCNMaterial()
+            mat.lightingModel = .constant
+            mat.diffuse.contents = col
+            mat.writesToDepthBuffer = false
+            let dot = SCNNode(geometry: SCNPlane(width: CGFloat.random(in: 0.04...0.09), height: CGFloat.random(in: 0.04...0.09)))
+            dot.geometry?.firstMaterial = mat
+            dot.eulerAngles.x = -.pi / 2
+            dot.position = SCNVector3(p.x + cos(ang) * rad, 0.025, p.z + sin(ang) * rad)
+            root.addChildNode(dot)
+        }
+
         addCloudCards(to: root)
     }
 
-    /// Soft ground-cover patch (flat alpha) — HARD BAN: tall Minecraft grass cards.
+    /// Organic grass tuft — curved alpha silhouettes (HARD BAN: rectangular Minecraft cards).
     private static func addGrassTuft(to root: SCNNode, at p: SCNVector3, scale: Float) {
         let tuft = SCNNode()
         tuft.position = p
         let clumpImg = TextureFactory3D.grassClump
         let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep, RanchPalette.ochre]
-        let mat = SCNMaterial()
-        mat.lightingModel = .constant
-        mat.diffuse.contents = clumpImg
-        mat.transparent.contents = clumpImg
-        mat.transparencyMode = .aOne
-        mat.isDoubleSided = true
-        mat.writesToDepthBuffer = false
-        mat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
-        let w = CGFloat((0.9 + Float.random(in: 0...0.4)) * scale)
-        let h = CGFloat((0.55 + Float.random(in: 0...0.25)) * scale)
-        let card = SCNNode(geometry: SCNPlane(width: w, height: h))
-        card.geometry?.firstMaterial = mat
-        // Flat on meadow — soft carpet fluff, not standing cards
-        card.eulerAngles.x = -.pi / 2 + Float.random(in: -0.12...0.12)
-        card.eulerAngles.y = Float.random(in: 0...(2 * .pi))
-        card.position = SCNVector3(0, 0.02, 0)
-        tuft.addChildNode(card)
+        let makeMat: () -> SCNMaterial = {
+            let mat = SCNMaterial()
+            mat.lightingModel = .constant
+            mat.diffuse.contents = clumpImg
+            mat.transparent.contents = clumpImg
+            mat.transparencyMode = .aOne
+            mat.isDoubleSided = true
+            mat.writesToDepthBuffer = false
+            mat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
+            return mat
+        }
+        let w = CGFloat((0.7 + Float.random(in: 0...0.45)) * scale)
+        let h = CGFloat((0.55 + Float.random(in: 0...0.35)) * scale)
+        // Flat organic carpet only — HARD BAN: upright rectangular Minecraft cards
+        let carpet = SCNNode(geometry: SCNPlane(width: w, height: h))
+        carpet.geometry?.firstMaterial = makeMat()
+        carpet.eulerAngles.x = -.pi / 2
+        carpet.eulerAngles.y = Float.random(in: 0...(2 * .pi))
+        carpet.position = SCNVector3(0, 0.02, 0)
+        tuft.addChildNode(carpet)
+        // Soft rounded mound for volume (squashed sphere — not a cuboid blade)
+        if Int.random(in: 0...1) == 0 {
+            let mound = SCNNode(geometry: SCNSphere(radius: CGFloat(0.12 * scale)))
+            let mm = SCNMaterial()
+            mm.lightingModel = .lambert
+            mm.diffuse.contents = tints[Int.random(in: 0..<tints.count)]
+            mm.roughness.contents = NSNumber(value: 1.0)
+            mound.geometry?.firstMaterial = mm
+            mound.scale = SCNVector3(1.5, 0.28, 1.3)
+            mound.position = SCNVector3(Float.random(in: -0.08...0.08), 0.035 * scale, Float.random(in: -0.08...0.08))
+            tuft.addChildNode(mound)
+        }
         root.addChildNode(tuft)
     }
 

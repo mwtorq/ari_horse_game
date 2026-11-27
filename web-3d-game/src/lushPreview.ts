@@ -46,25 +46,28 @@ const scene = new THREE.Scene();
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(220, 64, 32), skyMat));
 }
-scene.fog = new THREE.Fog(0xc8d2bc, 48, 105);
+scene.fog = new THREE.Fog(0xc8d2bc, 62, 120);
 
 const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 250);
 
-// Painterly Horse Tales daylight — soft key, cool fill (keep specular punch low)
-scene.add(new THREE.HemisphereLight(0xfff2e4, 0xa8b878, 1.25));
-scene.add(new THREE.AmbientLight(0xfff6ea, 0.55));
-const key = new THREE.DirectionalLight(0xffe4c0, 0.55);
+// Painterly Horse Tales daylight — warm key soft, cool fill, rim; no specular punch
+scene.add(new THREE.HemisphereLight(0xfff0e0, 0x9aab70, 1.35));
+scene.add(new THREE.AmbientLight(0xfff8ef, 0.62));
+const key = new THREE.DirectionalLight(0xffe2bc, 0.38);
 key.position.set(10, 16, 8);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.bias = -0.00025;
 key.shadow.normalBias = 0.04;
-key.shadow.radius = 14;
+key.shadow.radius = 18;
 key.shadow.camera.left = key.shadow.camera.bottom = -22;
 key.shadow.camera.right = key.shadow.camera.top = 22;
 scene.add(key);
-scene.add(new THREE.DirectionalLight(0xc8d8f0, 0.42).translateX(-12).translateY(10).translateZ(-6));
-scene.add(new THREE.DirectionalLight(0xffd9a8, 0.28).translateX(4).translateY(6).translateZ(10));
+scene.add(new THREE.DirectionalLight(0xc4d4ec, 0.48).translateX(-12).translateY(10).translateZ(-6)); // cool fill
+scene.add(new THREE.DirectionalLight(0xffd9a8, 0.22).translateX(4).translateY(6).translateZ(10)); // warm bounce
+const rim = new THREE.DirectionalLight(0xd8e8ff, 0.2);
+rim.position.set(-6, 8, -10);
+scene.add(rim);
 
 function mat(color: number, opts: { rough?: number } = {}) {
   return stdMat(color, { roughness: opts.rough ?? ROUGH.wood, metalness: 0 });
@@ -81,57 +84,101 @@ function seedRng(seed: number) {
   };
 }
 
-/** Soft painted meadow albedo — continuous wash, no tiles/blocks. */
-function paintMeadowAlbedo(size = 1024): THREE.CanvasTexture {
+/** High-res meadow albedo — greens/yellows/browns + noise + clover/flower mottling (never flat fill). */
+function paintMeadowAlbedo(size = 2048): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const g = c.getContext("2d")!;
-  // Base gradient wash
+  const rnd = seedRng(91);
+  // Multi-stop base — avoid single flat green
   const base = g.createLinearGradient(0, 0, size, size);
-  base.addColorStop(0, "#5f8240");
-  base.addColorStop(0.4, "#6e8e48");
-  base.addColorStop(0.7, "#7a944c");
-  base.addColorStop(1, "#6a8644");
+  base.addColorStop(0, "#5a8038");
+  base.addColorStop(0.18, "#6e9448");
+  base.addColorStop(0.38, "#9aba5a");
+  base.addColorStop(0.55, "#78a048");
+  base.addColorStop(0.72, "#a8c868");
+  base.addColorStop(0.88, "#84a850");
+  base.addColorStop(1, "#628840");
   g.fillStyle = base;
   g.fillRect(0, 0, size, size);
-  const rnd = seedRng(91);
-  for (let i = 0; i < 480; i++) {
+  // Large soft color patches (yellow-green / deep sage / warm brown)
+  for (let i = 0; i < 900; i++) {
     const x = rnd() * size;
     const y = rnd() * size;
-    const r = 30 + rnd() * 140;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    const r = 35 + rnd() * 200;
     const hue = rnd();
     const col =
-      hue < 0.35
-        ? `rgba(${55 + rnd() * 30 | 0},${95 + rnd() * 40 | 0},${30 + rnd() * 22 | 0},0.42)`
-        : hue < 0.65
-          ? `rgba(${80 + rnd() * 35 | 0},${120 + rnd() * 40 | 0},${45 + rnd() * 22 | 0},0.34)`
-          : `rgba(${110 + rnd() * 35 | 0},${100 + rnd() * 28 | 0},${48 + rnd() * 18 | 0},0.26)`;
+      hue < 0.25
+        ? `rgba(${38 + rnd() * 28 | 0},${78 + rnd() * 35 | 0},${22 + rnd() * 18 | 0},0.62)`
+        : hue < 0.5
+          ? `rgba(${100 + rnd() * 45 | 0},${140 + rnd() * 50 | 0},${42 + rnd() * 25 | 0},0.5)`
+          : hue < 0.75
+            ? `rgba(${65 + rnd() * 30 | 0},${105 + rnd() * 40 | 0},${32 + rnd() * 20 | 0},0.48)`
+            : `rgba(${130 + rnd() * 45 | 0},${110 + rnd() * 35 | 0},${48 + rnd() * 22 | 0},0.4)`;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
     grd.addColorStop(0, col);
     grd.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = grd;
     g.beginPath();
-    g.ellipse(x, y, r, r * (0.5 + rnd() * 0.6), rnd() * Math.PI, 0, Math.PI * 2);
+    g.ellipse(x, y, r, r * (0.45 + rnd() * 0.7), rnd() * Math.PI, 0, Math.PI * 2);
     g.fill();
   }
-  // Soft tuft suggestions painted into albedo (not 3D cards)
+  // Painted blade suggestions in albedo (high frequency detail)
+  g.lineCap = "round";
+  for (let i = 0; i < 22000; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    const h = 6 + rnd() * 22;
+    g.strokeStyle = `rgba(${45 + rnd() * 80 | 0},${85 + rnd() * 80 | 0},${30 + rnd() * 40 | 0},${0.18 + rnd() * 0.32})`;
+    g.lineWidth = 1.0 + rnd() * 2.8;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + (rnd() - 0.5) * 6, y - h * 0.55, x + (rnd() - 0.5) * 5, y - h);
+    g.stroke();
+  }
+  // Clover mottling — soft light-green clusters
   for (let i = 0; i < 900; i++) {
     const x = rnd() * size;
     const y = rnd() * size;
-    const r = 8 + rnd() * 22;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
-    grd.addColorStop(0, `rgba(${60 + rnd() * 50 | 0},${110 + rnd() * 40 | 0},${40 + rnd() * 25 | 0},0.28)`);
-    grd.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = grd;
+    for (let k = 0; k < 3 + (rnd() * 3) | 0; k++) {
+      const ox = x + (rnd() - 0.5) * 10;
+      const oy = y + (rnd() - 0.5) * 10;
+      g.fillStyle = `rgba(${90 + rnd() * 40 | 0},${150 + rnd() * 40 | 0},${70 + rnd() * 30 | 0},${0.18 + rnd() * 0.22})`;
+      g.beginPath();
+      g.ellipse(ox, oy, 2 + rnd() * 3.5, 1.5 + rnd() * 2.5, rnd(), 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  // Soft flower dots
+  for (let i = 0; i < 380; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    const kind = rnd();
+    g.fillStyle =
+      kind < 0.4
+        ? `rgba(255,248,210,${0.35 + rnd() * 0.4})`
+        : kind < 0.7
+          ? `rgba(255,230,160,${0.3 + rnd() * 0.35})`
+          : `rgba(255,210,220,${0.25 + rnd() * 0.3})`;
     g.beginPath();
-    g.ellipse(x, y, r, r * 0.55, rnd() * 1.2, 0, Math.PI * 2);
+    g.arc(x, y, 1.2 + rnd() * 2.2, 0, Math.PI * 2);
     g.fill();
   }
-  for (let i = 0; i < 14000; i++) {
-    g.fillStyle = `rgba(${55 + rnd() * 90 | 0},${85 + rnd() * 80 | 0},${35 + rnd() * 45 | 0},${0.03 + rnd() * 0.06})`;
-    g.beginPath();
-    g.arc(rnd() * size, rnd() * size, 0.6 + rnd() * 1.4, 0, Math.PI * 2);
-    g.fill();
+  // Fine grain noise
+  for (let i = 0; i < 48000; i++) {
+    g.fillStyle = `rgba(${50 + rnd() * 100 | 0},${80 + rnd() * 90 | 0},${30 + rnd() * 50 | 0},${0.025 + rnd() * 0.05})`;
+    g.fillRect(rnd() * size, rnd() * size, 1 + rnd(), 1 + rnd());
+  }
+  // Lift midtones so meadow reads in ranch stills (not a dark green void)
+  {
+    const img = g.getImageData(0, 0, size, size);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = Math.min(255, d[i] * 1.28 + 18);
+      d[i + 1] = Math.min(255, d[i + 1] * 1.22 + 14);
+      d[i + 2] = Math.min(255, d[i + 2] * 1.1 + 8);
+    }
+    g.putImageData(img, 0, 0);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -141,93 +188,164 @@ function paintMeadowAlbedo(size = 1024): THREE.CanvasTexture {
 }
 
 /**
- * Soft ground-cover tuft — low rounded mound + tiny feathered strokes.
- * MUST read as painted meadow fluff, never a vertical Minecraft card.
+ * Organic grass tuft alpha — curved irregular blade fan.
+ * HARD BAN: rectangular Minecraft cards / solid cuboid blades.
  */
-function paintGrassClumpAlpha(size = 256): THREE.CanvasTexture {
+function paintOrganicGrassTuft(size = 256, seed = 17): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const g = c.getContext("2d")!;
   g.clearRect(0, 0, size, size);
-  const rnd = seedRng(17);
+  const rnd = seedRng(seed);
   const cx = size * 0.5;
-  const cy = size * 0.62;
-  // Soft elliptical mound (main mass)
-  for (let i = 0; i < 5; i++) {
-    const ox = (rnd() - 0.5) * size * 0.25;
-    const oy = (rnd() - 0.5) * size * 0.12;
-    const rx = size * (0.28 + rnd() * 0.18);
-    const ry = size * (0.12 + rnd() * 0.1);
-    const grd = g.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, rx);
-    const shade = rnd();
-    const r = shade < 0.4 ? 75 : shade < 0.7 ? 95 : 115;
-    const gg = shade < 0.4 ? 125 : shade < 0.7 ? 140 : 118;
-    const bb = shade < 0.4 ? 48 : 55;
-    grd.addColorStop(0, `rgba(${r},${gg},${bb},0.55)`);
-    grd.addColorStop(0.55, `rgba(${r},${gg},${bb},0.22)`);
-    grd.addColorStop(1, `rgba(${r},${gg},${bb},0)`);
-    g.fillStyle = grd;
-    g.beginPath();
-    g.ellipse(cx + ox, cy + oy, rx, ry, rnd() * 0.4, 0, Math.PI * 2);
-    g.fill();
-  }
-  // Short soft strokes only (no tall rectangle blades)
-  g.lineCap = "round";
-  for (let b = 0; b < 18; b++) {
-    const x0 = cx + (rnd() - 0.5) * size * 0.45;
-    const y0 = cy + size * 0.08;
-    const h = size * (0.08 + rnd() * 0.14);
-    g.strokeStyle = `rgba(${70 + rnd() * 50 | 0},${110 + rnd() * 40 | 0},${40 + rnd() * 25 | 0},${0.35 + rnd() * 0.35})`;
-    g.lineWidth = 1.5 + rnd() * 2.5;
-    g.beginPath();
-    g.moveTo(x0, y0);
-    g.quadraticCurveTo(x0 + (rnd() - 0.5) * 10, y0 - h * 0.5, x0 + (rnd() - 0.5) * 8, y0 - h);
-    g.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/** Soft circular dirt stamp with feathered alpha edge. */
-function paintSoftDirtStamp(size = 256): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d")!;
-  g.clearRect(0, 0, size, size);
-  const cx = size / 2;
-  const grd = g.createRadialGradient(cx, cx, size * 0.12, cx, cx, size * 0.48);
-  grd.addColorStop(0, "rgba(170,130,80,0.85)");
-  grd.addColorStop(0.45, "rgba(150,115,70,0.45)");
-  grd.addColorStop(0.75, "rgba(140,105,65,0.15)");
-  grd.addColorStop(1, "rgba(140,105,65,0)");
-  g.fillStyle = grd;
-  g.beginPath();
-  g.arc(cx, cx, size * 0.48, 0, Math.PI * 2);
-  g.fill();
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function paintDirtAlbedo(size = 512): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#b89568";
-  g.fillRect(0, 0, size, size);
-  const rnd = seedRng(44);
-  for (let i = 0; i < 160; i++) {
-    const x = rnd() * size;
-    const y = rnd() * size;
-    const r = 20 + rnd() * 70;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
-    grd.addColorStop(0, `rgba(${140 + rnd() * 50 | 0},${100 + rnd() * 40 | 0},${55 + rnd() * 30 | 0},0.4)`);
+  const baseY = size * 0.92;
+  // Soft root mound
+  for (let i = 0; i < 4; i++) {
+    const ox = (rnd() - 0.5) * size * 0.2;
+    const rx = size * (0.22 + rnd() * 0.14);
+    const ry = size * (0.08 + rnd() * 0.06);
+    const grd = g.createRadialGradient(cx + ox, baseY, 0, cx + ox, baseY, rx);
+    grd.addColorStop(0, `rgba(${70 + rnd() * 40 | 0},${115 + rnd() * 35 | 0},${40 + rnd() * 20 | 0},0.5)`);
     grd.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = grd;
     g.beginPath();
-    g.ellipse(x, y, r, r * 0.7, rnd() * Math.PI, 0, Math.PI * 2);
+    g.ellipse(cx + ox, baseY - ry * 0.3, rx, ry, 0, 0, Math.PI * 2);
     g.fill();
+  }
+  // Curved organic blades (tapered stroke silhouettes)
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  for (let b = 0; b < 34; b++) {
+    const lean = (rnd() - 0.5) * 1.15;
+    const h = size * (0.28 + rnd() * 0.58);
+    const x0 = cx + (rnd() - 0.5) * size * 0.42;
+    const shade = rnd();
+    const r = shade < 0.35 ? 60 : shade < 0.7 ? 85 : 110;
+    const gg = shade < 0.35 ? 110 : shade < 0.7 ? 135 : 120;
+    const bb = shade < 0.35 ? 40 : 52;
+    g.strokeStyle = `rgba(${r},${gg},${bb},${0.4 + rnd() * 0.45})`;
+    g.lineWidth = 1.2 + rnd() * 3.4;
+    g.beginPath();
+    g.moveTo(x0, baseY);
+    const midX = x0 + lean * size * 0.12;
+    const tipX = x0 + lean * size * 0.22 + (rnd() - 0.5) * 8;
+    g.quadraticCurveTo(midX, baseY - h * 0.55, tipX, baseY - h);
+    g.stroke();
+    // Soft tip fade overlay
+    if (rnd() > 0.45) {
+      g.strokeStyle = `rgba(${r + 20},${gg + 15},${bb},${0.2 + rnd() * 0.25})`;
+      g.lineWidth = 0.8 + rnd() * 1.5;
+      g.beginPath();
+      g.moveTo(midX, baseY - h * 0.4);
+      g.quadraticCurveTo(tipX, baseY - h * 0.75, tipX + (rnd() - 0.5) * 4, baseY - h * 1.02);
+      g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Irregular elongated dirt stamp — soft feathered edge into grass (NOT a hard circle). */
+function paintFeatheredDirtStamp(size = 320): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  g.clearRect(0, 0, size, size);
+  const rnd = seedRng(63);
+  const cx = size / 2;
+  const cy = size / 2;
+  // Irregular organic blob via many overlapping ellipses
+  for (let i = 0; i < 28; i++) {
+    const ang = (i / 28) * Math.PI * 2 + rnd() * 0.4;
+    const dist = size * (0.04 + rnd() * 0.18);
+    const x = cx + Math.cos(ang) * dist * (0.6 + rnd() * 0.8);
+    const y = cy + Math.sin(ang) * dist * (0.45 + rnd() * 0.7);
+    const rx = size * (0.22 + rnd() * 0.2);
+    const ry = size * (0.14 + rnd() * 0.16);
+    const grd = g.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+    grd.addColorStop(0, `rgba(${155 + rnd() * 30 | 0},${115 + rnd() * 25 | 0},${65 + rnd() * 20 | 0},${0.55 + rnd() * 0.3})`);
+    grd.addColorStop(0.55, `rgba(${145 + rnd() * 25 | 0},${108 + rnd() * 20 | 0},${60 + rnd() * 15 | 0},0.28)`);
+    grd.addColorStop(1, "rgba(140,105,65,0)");
+    g.fillStyle = grd;
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, ang * 0.3, 0, Math.PI * 2);
+    g.fill();
+  }
+  // Grain
+  for (let i = 0; i < 400; i++) {
+    g.fillStyle = `rgba(${120 + rnd() * 60 | 0},${90 + rnd() * 40 | 0},${50 + rnd() * 30 | 0},${0.08 + rnd() * 0.12})`;
+    g.fillRect(cx + (rnd() - 0.5) * size * 0.7, cy + (rnd() - 0.5) * size * 0.55, 1 + rnd() * 2, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Horse-shaped contact AO — elongated body + hoof pads (not a green blob / hard circle). */
+function paintHorseContactAO(size = 256): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  g.clearRect(0, 0, size, size);
+  const cx = size * 0.5;
+  const cy = size * 0.52;
+  // Body mass — soft elongated oval
+  {
+    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, size * 0.42);
+    grd.addColorStop(0, "rgba(18,14,8,0.88)");
+    grd.addColorStop(0.45, "rgba(18,14,8,0.55)");
+    grd.addColorStop(1, "rgba(28,22,14,0)");
+    g.fillStyle = grd;
+    g.beginPath();
+    g.ellipse(cx, cy, size * 0.22, size * 0.38, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  // Four hoof pads — distinct so stills read horse-shaped, not one green blob
+  for (const [fx, fz] of [
+    [-0.32, -0.36],
+    [0.32, -0.36],
+    [-0.3, 0.38],
+    [0.3, 0.38],
+  ] as [number, number][]) {
+    const x = cx + fx * size;
+    const y = cy + fz * size;
+    const grd = g.createRadialGradient(x, y, 0, x, y, size * 0.14);
+    grd.addColorStop(0, "rgba(12,10,6,0.85)");
+    grd.addColorStop(0.45, "rgba(12,10,6,0.35)");
+    grd.addColorStop(1, "rgba(12,10,6,0)");
+    g.fillStyle = grd;
+    g.beginPath();
+    g.ellipse(x, y, size * 0.11, size * 0.08, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function paintDirtAlbedo(size = 768): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#a88858";
+  g.fillRect(0, 0, size, size);
+  const rnd = seedRng(44);
+  for (let i = 0; i < 280; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    const r = 18 + rnd() * 90;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, `rgba(${130 + rnd() * 55 | 0},${95 + rnd() * 45 | 0},${50 + rnd() * 30 | 0},0.42)`);
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grd;
+    g.beginPath();
+    g.ellipse(x, y, r, r * (0.55 + rnd() * 0.5), rnd() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+  }
+  for (let i = 0; i < 8000; i++) {
+    g.fillStyle = `rgba(${100 + rnd() * 80 | 0},${75 + rnd() * 55 | 0},${40 + rnd() * 35 | 0},${0.04 + rnd() * 0.08})`;
+    g.fillRect(rnd() * size, rnd() * size, 1, 1);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -235,26 +353,41 @@ function paintDirtAlbedo(size = 512): THREE.CanvasTexture {
   return tex;
 }
 
-const meadowTex = paintMeadowAlbedo(1536);
-meadowTex.repeat.set(1.6, 1.6);
+const meadowTex = paintMeadowAlbedo(2048);
+meadowTex.repeat.set(1.35, 1.35);
+meadowTex.needsUpdate = true;
 const dirtTex = paintDirtAlbedo();
-dirtTex.repeat.set(2, 2);
-const softDirtStamp = paintSoftDirtStamp();
+dirtTex.repeat.set(3.2, 3.2);
+dirtTex.needsUpdate = true;
+const horseContactAOTex = paintHorseContactAO();
 
 {
   // Large plane — NOT CircleGeometry (radial facets look Minecraft at grazing angles)
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(120, 120, 1, 1),
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshBasicMaterial({
       map: meadowTex,
-      roughness: 1,
-      metalness: 0,
+      color: 0xffffff,
     }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   ground.name = "meadowGround";
   scene.add(ground);
+  // Near-field detail overlay — higher contrast mottling so stills aren't a green void
+  const detail = new THREE.Mesh(
+    new THREE.PlaneGeometry(28, 28, 1, 1),
+    new THREE.MeshBasicMaterial({
+      map: meadowTex,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    }),
+  );
+  detail.rotation.x = -Math.PI / 2;
+  detail.position.set(2, 0.008, 4);
+  detail.name = "meadowDetailOverlay";
+  scene.add(detail);
 }
 
 /** Coherent grounded barn — walls meet pitched roof */
@@ -360,32 +493,95 @@ function denserMeadow() {
   outdoor.name = "outdoorFoliage";
   scene.add(outdoor);
 
-  // Soft-edge dirt path — feathered alpha stamps only (never hard circles or cuboids)
+  // Soft-edge dirt path — single feathered ribbon into grass (never hard circle / beige smear stamps)
   const pathGroup = new THREE.Group();
   pathGroup.name = "dirtPath";
   scene.add(pathGroup);
-  const stampMat = new THREE.MeshBasicMaterial({
-    map: softDirtStamp,
-    transparent: true,
-    depthWrite: false,
-    opacity: 1,
-  });
-  for (let i = 0; i < 36; i++) {
-    const t = i / 35;
-    const x = -2 + t * 8;
-    const z = -4 + t * 10;
-    const stamp = new THREE.Mesh(new THREE.PlaneGeometry(2.2 + (i % 3) * 0.35, 2.0 + (i % 3) * 0.3), stampMat);
-    stamp.rotation.x = -Math.PI / 2;
-    stamp.position.set(x + (rnd() - 0.5) * 0.25, 0.014, z + (rnd() - 0.5) * 0.25);
-    pathGroup.add(stamp);
+  {
+    const pathCanvas = document.createElement("canvas");
+    pathCanvas.width = 1024;
+    pathCanvas.height = 256;
+    const pg = pathCanvas.getContext("2d")!;
+    pg.clearRect(0, 0, 1024, 256);
+    const pr = seedRng(88);
+    // Dirt body — darker packed core + soft irregular feather into grass
+    for (let i = 0; i < 140; i++) {
+      const x = 40 + (i / 139) * 944;
+      const y = 128 + Math.sin(i * 0.35) * 14 + (pr() - 0.5) * 16;
+      const rx = 18 + pr() * 14;
+      const ry = 42 + pr() * 28;
+      const grd = pg.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+      grd.addColorStop(0, `rgba(${120 + pr() * 25 | 0},${88 + pr() * 20 | 0},${48 + pr() * 15 | 0},0.98)`);
+      grd.addColorStop(0.4, `rgba(${145 + pr() * 30 | 0},${108 + pr() * 22 | 0},${58 + pr() * 18 | 0},0.75)`);
+      grd.addColorStop(0.72, `rgba(${160 + pr() * 25 | 0},${125 + pr() * 20 | 0},${70 + pr() * 15 | 0},0.28)`);
+      grd.addColorStop(1, "rgba(150,115,70,0)");
+      pg.fillStyle = grd;
+      pg.beginPath();
+      pg.ellipse(x, y, rx, ry, (pr() - 0.5) * 0.5, 0, Math.PI * 2);
+      pg.fill();
+    }
+    // Visible grit / pebbles (must read as dirt, not a beige wash)
+    for (let i = 0; i < 9000; i++) {
+      const x = 50 + pr() * 920;
+      const y = 55 + pr() * 150;
+      pg.fillStyle = `rgba(${90 + pr() * 90 | 0},${70 + pr() * 55 | 0},${40 + pr() * 40 | 0},${0.2 + pr() * 0.35})`;
+      pg.beginPath();
+      pg.ellipse(x, y, 0.8 + pr() * 2.2, 0.5 + pr() * 1.4, pr(), 0, Math.PI * 2);
+      pg.fill();
+    }
+    const pathTex = new THREE.CanvasTexture(pathCanvas);
+    pathTex.colorSpace = THREE.SRGBColorSpace;
+    const pathMat = new THREE.MeshBasicMaterial({
+      map: pathTex,
+      transparent: true,
+      depthWrite: false,
+    });
+    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.1, 1, 1), pathMat);
+    ribbon.rotation.x = -Math.PI / 2;
+    ribbon.position.set(3.2, 0.013, 2.8);
+    ribbon.rotation.z = -0.55;
+    pathGroup.add(ribbon);
   }
 
-  // HARD BAN: no grass InstancedMesh / billboards / prism cards.
-  // Meadow read comes only from painted albedo + soft dirt stamps.
+  // Meadow detail: soft curved ribbon tufts + flowers (HARD BAN: rectangular cards / green sticker circles)
   const blades = new THREE.Group();
   blades.name = "softGrassClumps";
   blades.visible = true;
   outdoor.add(blades);
+  // No vertical blade cards — meadow albedo + flowers only (self-reject ban on rectangular strips)
+  // Sparse short organic alpha tufts — curved silhouettes, lean nearly flat (NOT upright Minecraft cards)
+  const tuftTex = paintOrganicGrassTuft(256, 19);
+  const tuftMat = new THREE.MeshBasicMaterial({
+    map: tuftTex,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    opacity: 0.9,
+  });
+  for (let i = 0; i < 180; i++) {
+    const x = -2 + rnd() * 10;
+    const z = -3 + rnd() * 12;
+    const s = 0.45 + rnd() * 0.55;
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.55 * s, 0.35 * s), tuftMat);
+    // Nearly flat on meadow — slight lift so silhouette reads as soft fluff
+    card.rotation.x = -Math.PI / 2 + 0.35 + rnd() * 0.25;
+    card.rotation.z = rnd() * Math.PI * 2;
+    card.position.set(x, 0.06 + rnd() * 0.05, z);
+    blades.add(card);
+  }
+
+  // Soft flower / clover dots
+  for (let i = 0; i < 200; i++) {
+    const kind = rnd();
+    const col = kind < 0.4 ? 0xfff3c0 : kind < 0.7 ? 0xffe08a : kind < 0.88 ? 0xb8e090 : 0xffc8d0;
+    const dot = new THREE.Mesh(
+      new THREE.CircleGeometry(0.02 + rnd() * 0.035, 10),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false }),
+    );
+    dot.rotation.x = -Math.PI / 2;
+    dot.position.set(-2 + rnd() * 10, 0.03, -3 + rnd() * 12);
+    outdoor.add(dot);
+  }
 
   // Soft cloud lobes (painterly, not blown white)
   const cloudRig = new THREE.Group();
@@ -460,7 +656,7 @@ async function boot() {
     avatar.update(0.05, { mode: "ride", gaitPhase: 0, gait: "halt", twoPoint: 0.15, lean: 0 });
   }
 
-  // Matte-satin coat — kill plastic specular (keep Standard for vertex colors)
+  // Matte-satin coat/mane — force roughness high so stills aren't plastic toys
   horse.root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -468,11 +664,12 @@ async function boot() {
     for (const mat of mats) {
       if (!mat) continue;
       const m = mat as THREE.MeshStandardMaterial;
-      m.roughness = 0.95;
+      m.roughness = 1;
       m.metalness = 0;
       if ("clearcoat" in m) (m as THREE.MeshPhysicalMaterial).clearcoat = 0;
       if ("sheen" in m) (m as THREE.MeshPhysicalMaterial).sheen = 0;
-      m.envMapIntensity = 0.05;
+      if ("specularIntensity" in m) (m as THREE.MeshPhysicalMaterial).specularIntensity = 0;
+      m.envMapIntensity = 0;
       m.needsUpdate = true;
     }
   });
@@ -481,8 +678,9 @@ async function boot() {
     if (!(o as THREE.Mesh).isMesh || !m) return;
     for (const mat of Array.isArray(m) ? m : [m]) {
       if (!mat) continue;
-      mat.roughness = Math.max(mat.roughness ?? 0.55, 0.58);
-      if ("clearcoat" in mat) (mat as THREE.MeshPhysicalMaterial).clearcoat = Math.min((mat as THREE.MeshPhysicalMaterial).clearcoat ?? 0, 0.04);
+      mat.roughness = Math.max(mat.roughness ?? 0.55, 0.72);
+      if ("clearcoat" in mat) (mat as THREE.MeshPhysicalMaterial).clearcoat = 0;
+      mat.envMapIntensity = 0.05;
       mat.needsUpdate = true;
     }
   });
@@ -515,20 +713,29 @@ async function boot() {
   (window as unknown as { __horse: HorseModel; __avatar: Avatar }).__horse = horse;
   (window as unknown as { __avatar: Avatar }).__avatar = avatar;
 
-  // Contact darkening under hooves (soft AO disc — not a shadow cube)
+  // Horse-shaped contact AO (elongated body + hoof pads — not a hard circle / green blob)
   const contactAO = new THREE.Mesh(
-    new THREE.CircleGeometry(0.95, 48),
+    new THREE.PlaneGeometry(1.7, 2.6),
     new THREE.MeshBasicMaterial({
-      color: 0x2a2418,
+      map: horseContactAOTex,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.85,
       depthWrite: false,
     }),
   );
   contactAO.rotation.x = -Math.PI / 2;
-  contactAO.position.y = 0.018;
+  contactAO.position.set(0, 0.016, 0.05);
   contactAO.name = "hoofContactAO";
+  (contactAO.material as THREE.MeshBasicMaterial).opacity = 1;
   horseRoot.add(contactAO);
+  // Soft cast shadow helper under horse (key light may under-punch in stills)
+  horse.root.castShadow = true;
+  horse.root.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+  });
+  avatar.root.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+  });
 
   function placeCam() {
     if (view === "barn") {
@@ -547,17 +754,18 @@ async function boot() {
     } else if (view === "ride") {
       horseRoot.position.set(2.0, 0, 4.5);
       horseRoot.rotation.y = 0.25;
-      cam.position.set(4.6, 1.35, 7.4);
-      cam.lookAt(1.9, 1.15, 4.4);
-      cam.fov = 34;
+      cam.position.set(4.6, 2.1, 7.6);
+      cam.lookAt(1.9, 0.7, 4.3);
+      cam.fov = 36;
       cloudRig.visible = true;
       pathGroup.visible = true;
     } else {
       horseRoot.position.set(2.0, 0, 5.0);
       horseRoot.rotation.y = 0.25;
-      cam.position.set(4.6, 1.35, 7.8);
-      cam.lookAt(1.9, 1.15, 4.9);
-      cam.fov = 36;
+      // Higher cam / lower look — meadow albedo + contact AO must read in stills
+      cam.position.set(4.8, 2.35, 8.2);
+      cam.lookAt(1.9, 0.55, 4.8);
+      cam.fov = 38;
       cloudRig.visible = true;
       pathGroup.visible = true;
     }
@@ -568,7 +776,8 @@ async function boot() {
   renderer.setAnimationLoop(() => {
     renderer.render(scene, cam);
   });
-  (window as unknown as { __ready: boolean }).__ready = true;
+  (window as unknown as { __ready: boolean; __scene: THREE.Scene }).__ready = true;
+  (window as unknown as { __scene: THREE.Scene }).__scene = scene;
 }
 
 boot().catch((e) => {

@@ -28,40 +28,86 @@ enum TextureFactory3D {
         c.restoreGState()
     }
 
-    static let grass: UIImage = image(size: 768) { c, s in
-        c.setFillColor(UIColor(red: 0.40, green: 0.56, blue: 0.28, alpha: 1).cgColor)
+    /// High-res meadow — greens/yellows/browns, blade noise, clover + flower mottling (never flat void).
+    static let grass: UIImage = image(size: 1536) { c, s in
+        c.setFillColor(UIColor(red: 0.36, green: 0.52, blue: 0.24, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        // Soft painted meadow washes — greens + brown noise (never voxel tiles)
-        for _ in 0..<180 {
+        for _ in 0..<420 {
             let x = CGFloat.random(in: 0...s)
             let y = CGFloat.random(in: 0...s)
-            let col = UIColor(
-                red: CGFloat.random(in: 0.28...0.58),
-                green: CGFloat.random(in: 0.48...0.76),
-                blue: CGFloat.random(in: 0.16...0.36),
-                alpha: CGFloat.random(in: 0.20...0.48)
-            )
-            softBlob(c, x: x, y: y, rx: CGFloat.random(in: 18...60), ry: CGFloat.random(in: 12...42), color: col)
+            let pick = CGFloat.random(in: 0...1)
+            let col: UIColor
+            if pick < 0.3 {
+                col = UIColor(red: CGFloat.random(in: 0.22...0.40), green: CGFloat.random(in: 0.42...0.62),
+                              blue: CGFloat.random(in: 0.12...0.28), alpha: CGFloat.random(in: 0.28...0.52))
+            } else if pick < 0.65 {
+                col = UIColor(red: CGFloat.random(in: 0.38...0.58), green: CGFloat.random(in: 0.55...0.78),
+                              blue: CGFloat.random(in: 0.18...0.36), alpha: CGFloat.random(in: 0.22...0.42))
+            } else {
+                col = UIColor(red: CGFloat.random(in: 0.48...0.68), green: CGFloat.random(in: 0.42...0.58),
+                              blue: CGFloat.random(in: 0.22...0.38), alpha: CGFloat.random(in: 0.16...0.32))
+            }
+            softBlob(c, x: x, y: y, rx: CGFloat.random(in: 22...90), ry: CGFloat.random(in: 14...58), color: col)
         }
-        for _ in 0..<55 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: CGFloat.random(in: 22...55), ry: CGFloat.random(in: 14...34),
-                     color: UIColor(red: 0.58, green: 0.50, blue: 0.28, alpha: 0.16))
+        // Painted blade strokes
+        c.setLineCap(.round)
+        for _ in 0..<9000 {
+            let x = CGFloat.random(in: 0...s)
+            let y = CGFloat.random(in: 0...s)
+            let h = CGFloat.random(in: 4...16)
+            c.setStrokeColor(UIColor(
+                red: CGFloat.random(in: 0.22...0.50),
+                green: CGFloat.random(in: 0.40...0.70),
+                blue: CGFloat.random(in: 0.12...0.30),
+                alpha: CGFloat.random(in: 0.12...0.28)
+            ).cgColor)
+            c.setLineWidth(CGFloat.random(in: 0.6...2.0))
+            c.move(to: CGPoint(x: x, y: y))
+            c.addQuadCurve(to: CGPoint(x: x + CGFloat.random(in: -5...5), y: y - h),
+                           control: CGPoint(x: x + CGFloat.random(in: -4...4), y: y - h * 0.5))
+            c.strokePath()
         }
-        // Soft fine grain — not hard blade rectangles
-        for _ in 0..<500 {
+        // Clover mottling
+        for _ in 0..<700 {
+            let x = CGFloat.random(in: 0...s)
+            let y = CGFloat.random(in: 0...s)
+            for _ in 0..<Int.random(in: 2...5) {
+                softBlob(c,
+                         x: x + CGFloat.random(in: -6...6),
+                         y: y + CGFloat.random(in: -6...6),
+                         rx: CGFloat.random(in: 2...5),
+                         ry: CGFloat.random(in: 1.5...4),
+                         color: UIColor(red: 0.40, green: 0.62, blue: 0.30, alpha: 0.28))
+            }
+        }
+        // Soft flower dots
+        for _ in 0..<320 {
+            let pick = CGFloat.random(in: 0...1)
+            let col: UIColor
+            if pick < 0.4 {
+                col = UIColor(red: 1.0, green: 0.97, blue: 0.82, alpha: 0.55)
+            } else if pick < 0.75 {
+                col = UIColor(red: 1.0, green: 0.88, blue: 0.55, alpha: 0.45)
+            } else {
+                col = UIColor(red: 1.0, green: 0.82, blue: 0.86, alpha: 0.4)
+            }
             softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: CGFloat.random(in: 2...6), ry: CGFloat.random(in: 1...4),
+                     rx: CGFloat.random(in: 1.2...3.0), ry: CGFloat.random(in: 1.0...2.5), color: col)
+        }
+        // Fine grain
+        for _ in 0..<8000 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 0.8...2.5), ry: CGFloat.random(in: 0.6...2.0),
                      color: UIColor(
-                        red: CGFloat.random(in: 0.25...0.50),
-                        green: CGFloat.random(in: 0.45...0.70),
-                        blue: CGFloat.random(in: 0.14...0.30),
-                        alpha: 0.22
+                        red: CGFloat.random(in: 0.25...0.55),
+                        green: CGFloat.random(in: 0.40...0.72),
+                        blue: CGFloat.random(in: 0.14...0.32),
+                        alpha: 0.12
                      ))
         }
     }
 
-    /// Soft alpha grass clump billboard — organic silhouette (HARD BAN: solid prism blades).
+    /// Organic curved blade fan — irregular silhouette (HARD BAN: rectangular Minecraft cards).
     static let grassClump: UIImage = {
         let size = 256
         let format = UIGraphicsImageRendererFormat()
@@ -74,43 +120,94 @@ enum TextureFactory3D {
             let s = CGFloat(size)
             let cx = s * 0.5
             let baseY = s * 0.92
-            for _ in 0..<26 {
-                let lean = CGFloat.random(in: -0.5...0.5)
-                let h = s * CGFloat.random(in: 0.35...0.9)
-                let w = CGFloat.random(in: 3...8)
-                let x0 = cx + CGFloat.random(in: -s * 0.28...s * 0.28)
-                c.saveGState()
-                c.translateBy(x: x0, y: baseY)
-                c.rotate(by: lean)
-                let r = CGFloat.random(in: 0.28...0.50)
-                let g = CGFloat.random(in: 0.45...0.70)
-                let b = CGFloat.random(in: 0.14...0.28)
-                let colors = [
-                    UIColor(red: r, green: g, blue: b, alpha: 0).cgColor,
-                    UIColor(red: r, green: g, blue: b, alpha: 0.7).cgColor,
-                    UIColor(red: r, green: g, blue: b, alpha: 0).cgColor,
-                ] as CFArray
-                let space = CGColorSpaceCreateDeviceRGB()
-                if let grad = CGGradient(colorsSpace: space, colors: colors, locations: [0, 0.45, 1]) {
-                    c.addEllipse(in: CGRect(x: -w * 0.5, y: -h, width: w, height: h))
-                    c.clip()
-                    c.drawLinearGradient(grad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: -h), options: [])
-                }
-                c.restoreGState()
+            softBlob(c, x: cx, y: baseY - 6, rx: s * 0.28, ry: s * 0.1,
+                     color: UIColor(red: 0.32, green: 0.48, blue: 0.20, alpha: 0.4))
+            c.setLineCap(.round)
+            for _ in 0..<36 {
+                let lean = CGFloat.random(in: -0.7...0.7)
+                let h = s * CGFloat.random(in: 0.28...0.85)
+                let x0 = cx + CGFloat.random(in: -s * 0.38...s * 0.38)
+                let r = CGFloat.random(in: 0.26...0.48)
+                let g = CGFloat.random(in: 0.42...0.68)
+                let b = CGFloat.random(in: 0.12...0.28)
+                c.setStrokeColor(UIColor(red: r, green: g, blue: b, alpha: CGFloat.random(in: 0.45...0.85)).cgColor)
+                c.setLineWidth(CGFloat.random(in: 1.4...4.0))
+                c.move(to: CGPoint(x: x0, y: baseY))
+                let mid = CGPoint(x: x0 + lean * s * 0.12, y: baseY - h * 0.55)
+                let tip = CGPoint(x: x0 + lean * s * 0.22 + CGFloat.random(in: -6...6), y: baseY - h)
+                c.addQuadCurve(to: tip, control: mid)
+                c.strokePath()
             }
-            softBlob(c, x: cx, y: baseY - 8, rx: s * 0.32, ry: s * 0.12,
-                     color: UIColor(red: 0.35, green: 0.50, blue: 0.22, alpha: 0.35))
         }
     }()
 
-    static let dirt: UIImage = image(size: 512) { c, s in
-        c.setFillColor(UIColor(red: 0.72, green: 0.58, blue: 0.40, alpha: 1).cgColor)
+    /// Irregular feathered dirt stamp for path blend (not a hard circle).
+    static let dirtStamp: UIImage = {
+        let size = 320
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            let cx = s * 0.5
+            let cy = s * 0.5
+            for i in 0..<28 {
+                let ang = CGFloat(i) / 28 * .pi * 2 + CGFloat.random(in: 0...0.4)
+                let dist = s * CGFloat.random(in: 0.04...0.2)
+                softBlob(c,
+                         x: cx + cos(ang) * dist,
+                         y: cy + sin(ang) * dist * 0.7,
+                         rx: s * CGFloat.random(in: 0.18...0.36),
+                         ry: s * CGFloat.random(in: 0.12...0.26),
+                         color: UIColor(
+                            red: CGFloat.random(in: 0.55...0.72),
+                            green: CGFloat.random(in: 0.40...0.55),
+                            blue: CGFloat.random(in: 0.24...0.38),
+                            alpha: CGFloat.random(in: 0.35...0.7)
+                         ))
+            }
+        }
+    }()
+
+    /// Horse-shaped contact AO (body ellipse + hoof pads).
+    static let horseContactAO: UIImage = {
+        let size = 256
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            let cx = s * 0.5
+            let cy = s * 0.52
+            softBlob(c, x: cx, y: cy, rx: s * 0.22, ry: s * 0.38,
+                     color: UIColor(red: 0.11, green: 0.09, blue: 0.05, alpha: 0.5))
+            for (fx, fz) in [(-0.28, -0.32), (0.28, -0.32), (-0.26, 0.34), (0.26, 0.34)] as [(CGFloat, CGFloat)] {
+                softBlob(c, x: cx + fx * s, y: cy + fz * s, rx: s * 0.09, ry: s * 0.07,
+                         color: UIColor(red: 0.08, green: 0.06, blue: 0.04, alpha: 0.45))
+            }
+        }
+    }()
+
+    static let dirt: UIImage = image(size: 768) { c, s in
+        c.setFillColor(UIColor(red: 0.66, green: 0.53, blue: 0.35, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        for _ in 0..<120 {
+        for _ in 0..<220 {
             softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: CGFloat.random(in: 10...40), ry: CGFloat.random(in: 8...28),
-                     color: UIColor(red: CGFloat.random(in: 0.55...0.78), green: CGFloat.random(in: 0.42...0.62),
-                                    blue: CGFloat.random(in: 0.28...0.45), alpha: 0.35))
+                     rx: CGFloat.random(in: 12...55), ry: CGFloat.random(in: 8...36),
+                     color: UIColor(red: CGFloat.random(in: 0.50...0.75), green: CGFloat.random(in: 0.38...0.58),
+                                    blue: CGFloat.random(in: 0.24...0.42), alpha: 0.38))
+        }
+        for _ in 0..<4000 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: 1.2, ry: 1.0,
+                     color: UIColor(red: CGFloat.random(in: 0.4...0.7), green: CGFloat.random(in: 0.3...0.5),
+                                    blue: CGFloat.random(in: 0.18...0.35), alpha: 0.1))
         }
     }
 
