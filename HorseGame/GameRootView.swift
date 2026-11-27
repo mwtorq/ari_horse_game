@@ -87,7 +87,9 @@ struct GameRootView: View {
             get: { if case .wardrobe = session.panel { return true }; return false },
             set: { if !$0 { session.panel = .none } }
         )) {
-            WardrobeSheet(session: session)
+            WardrobeSheet(session: session) {
+                holder.gameScene?.refreshRiderLook()
+            }
         }
         .sheet(isPresented: Binding(
             get: { if case .pack = session.panel { return true }; return false },
@@ -468,6 +470,7 @@ struct StallSheet: View {
 
 struct WardrobeSheet: View {
     @ObservedObject var session: GameSession
+    var onLookChanged: () -> Void = {}
     var body: some View {
         NavigationStack {
             List {
@@ -476,7 +479,7 @@ struct WardrobeSheet: View {
                         Button {
                             var msg = ""
                             session.mutate { msg = $0.equipOutfit(id) }
-                            holder.gameScene?.refreshRiderLook()
+                            onLookChanged()
                             session.flash(msg)
                         } label: {
                             HStack {
