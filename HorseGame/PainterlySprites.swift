@@ -808,6 +808,68 @@ enum PainterlySprites {
         }
     }
 
+    /// Stone ranch well with soft water glint.
+    static func well(size: CGSize = CGSize(width: 96, height: 110)) -> SKTexture {
+        texture(key: "painterly-well-v1", size: size) { cg, sz in
+            let w = sz.width, h = sz.height
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.90), rx: w * 0.40, ry: h * 0.08, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.32))
+            // Stone cylinder
+            PainterlyBrush.layeredWash(
+                cg,
+                rect: CGRect(x: w * 0.18, y: h * 0.38, width: w * 0.64, height: h * 0.48),
+                base: UIColor(red: 0.62, green: 0.58, blue: 0.52, alpha: 1),
+                highlight: UIColor.white,
+                shade: UIColor(red: 0.40, green: 0.36, blue: 0.32, alpha: 1)
+            )
+            for i in 0..<5 {
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: w * (0.28 + CGFloat(i) * 0.12), y: h * (0.50 + CGFloat(i % 2) * 0.12)),
+                    rx: w * 0.07,
+                    ry: h * 0.05,
+                    color: UIColor(red: 0.48, green: 0.44, blue: 0.40, alpha: 0.45)
+                )
+            }
+            // Dark water disk
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.48), rx: w * 0.22, ry: h * 0.10, color: UIColor(red: 0.22, green: 0.42, blue: 0.52, alpha: 0.85))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.46), rx: w * 0.10, ry: h * 0.04, color: UIColor.white.withAlphaComponent(0.28))
+            // Soft roof posts + beam
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.28, y: h * 0.40), to: CGPoint(x: w * 0.28, y: h * 0.16), width: w * 0.05, color: UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.72, y: h * 0.40), to: CGPoint(x: w * 0.72, y: h * 0.16), width: w * 0.05, color: UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.22, y: h * 0.16), to: CGPoint(x: w * 0.78, y: h * 0.16), width: h * 0.06, color: UIColor(red: 0.50, green: 0.36, blue: 0.22, alpha: 1))
+            // Soft peaked roof
+            let roof = CGMutablePath()
+            roof.move(to: CGPoint(x: w * 0.16, y: h * 0.18))
+            roof.addLine(to: CGPoint(x: w * 0.5, y: h * 0.04))
+            roof.addLine(to: CGPoint(x: w * 0.84, y: h * 0.18))
+            roof.closeSubpath()
+            PainterlyBrush.filledSoftPath(cg, path: roof, color: UIColor(red: 0.34, green: 0.24, blue: 0.16, alpha: 1), feather: 3)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.12), rx: w * 0.10, ry: h * 0.03, color: UIColor.white.withAlphaComponent(0.14))
+            // Soft hanging bucket
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.5, y: h * 0.18), to: CGPoint(x: w * 0.5, y: h * 0.32), width: 1.6, color: UIColor(red: 0.35, green: 0.28, blue: 0.18, alpha: 0.7))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.34), rx: w * 0.07, ry: h * 0.05, color: UIColor(red: 0.55, green: 0.36, blue: 0.24, alpha: 0.85))
+        }
+    }
+
+    /// Soft push-mower silhouette for lawn hub.
+    static func mower(size: CGSize = CGSize(width: 80, height: 48)) -> SKTexture {
+        texture(key: "painterly-mower-v1", size: size) { cg, sz in
+            let w = sz.width, h = sz.height
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.88), rx: w * 0.40, ry: h * 0.10, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.28))
+            // Deck
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.62), rx: w * 0.36, ry: h * 0.22, color: UIColor(red: 0.28, green: 0.48, blue: 0.36, alpha: 1))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.55), rx: w * 0.16, ry: h * 0.10, color: UIColor.white.withAlphaComponent(0.14))
+            // Wheels
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.22, y: h * 0.72), rx: w * 0.10, ry: h * 0.14, color: UIColor(red: 0.18, green: 0.18, blue: 0.18, alpha: 1))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.72), rx: w * 0.10, ry: h * 0.14, color: UIColor(red: 0.18, green: 0.18, blue: 0.18, alpha: 1))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.22, y: h * 0.70), rx: w * 0.035, ry: h * 0.05, color: UIColor(red: 0.70, green: 0.70, blue: 0.72, alpha: 0.7))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.70), rx: w * 0.035, ry: h * 0.05, color: UIColor(red: 0.70, green: 0.70, blue: 0.72, alpha: 0.7))
+            // Handle
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.55, y: h * 0.55), to: CGPoint(x: w * 0.78, y: h * 0.18), width: 3.2, color: UIColor(red: 0.35, green: 0.35, blue: 0.36, alpha: 1))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.70, y: h * 0.16), to: CGPoint(x: w * 0.88, y: h * 0.22), width: 3.0, color: UIColor(red: 0.35, green: 0.35, blue: 0.36, alpha: 1))
+        }
+    }
+
     /// Soft pasture fence rail (replaces flat Theme.fence softRect).
     static func fenceRail(size: CGSize = CGSize(width: 96, height: 20)) -> SKTexture {
         texture(key: "painterly-fence-rail-v1", size: size) { cg, sz in

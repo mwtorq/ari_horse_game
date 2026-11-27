@@ -197,13 +197,21 @@ enum RanchWorld {
         root.addChild(brushBlock)
 
         let well = SKSpriteNode(
-            texture: PainterlySprites.pond(size: CGSize(width: 96, height: 96)),
-            size: CGSize(width: 48, height: 48)
+            texture: PainterlySprites.well(),
+            size: CGSize(width: 58, height: 68)
         )
         well.position = WorldPlace.well.point
-        well.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+        well.zPosition = GraphicsEngine.Depth.props.rawValue
         GraphicsEngine.applyMaterial(well)
+        well.shadowCastBitMask = GraphicsEngine.lightCategory
         root.addChild(well)
+
+        // Push mower parked at lawn (Mark’s tool — visual hub cue)
+        let mower = SKSpriteNode(texture: PainterlySprites.mower(), size: CGSize(width: 48, height: 30))
+        mower.position = CGPoint(x: WorldPlace.lawn.point.x + 40, y: WorldPlace.lawn.point.y - 20)
+        mower.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+        GraphicsEngine.applyMaterial(mower)
+        root.addChild(mower)
 
         for place in WorldPlace.allCases where place.isShop || place == .townPlaza {
             let b = SKSpriteNode(
