@@ -8,6 +8,7 @@ import {
   confirmPasswordReset,
   disableMfa,
   enableMfa,
+  regenerateRecoveryCodes,
   issueAppleSession,
   loginWithPassword,
   registerAccount,
@@ -138,6 +139,18 @@ assert(typeof viaRecovery.token === "string", "recovery session");
 const authed = await accountFromBearer(`Bearer ${session.token}`);
 assert(authed, "authed after mfa");
 
+await expectStatus(
+  await regenerateRecoveryCodes(authed, { password: "nope-nope-no", code: totpNow(secret) }),
+  401,
+  "regen bad pw",
+);
+const regen = await read(
+  await regenerateRecoveryCodes(authed, { password, code: totpNow(secret) }),
+);
+const recovery2 = regen.recovery_codes as string[];
+assert(Array.isArray(recovery2) && recovery2.length >= 4, "regen recovery codes");
+assert(!recovery2.includes(recovery[0]!), "old recovery code replaced");
+
 // Disable requires password + code
 await expectStatus(await disableMfa(authed, { password: "nope-nope-no", code: totpNow(secret) }), 401, "disable bad pw");
 
@@ -201,6 +214,15 @@ await read(
 const sessions = await read(await listSessions(acc2, bearer));
 assert(Array.isArray(sessions.sessions), "sessions list");
 await read(await revokeOtherSessions(acc2, bearer));
+
+const httpRegen = await handleRequest(
+  new Request("http://local/v1/auth/mfa/recovery/regenerate", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: bearer },
+    body: JSON.stringify({ password: "third-horse-pass", code: totpNow(secret) }),
+  }),
+);
+assert(httpRegen.status === 200, "http regen recovery");
 
 const httpReg = await handleRequest(
   new Request("http://local/v1/auth/register", {

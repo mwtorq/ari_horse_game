@@ -5,6 +5,7 @@ import {
   confirmPasswordReset,
   disableMfa,
   enableMfa,
+  regenerateRecoveryCodes,
   issueAppleSession,
   issueDevSession,
   listSessions,
@@ -223,6 +224,15 @@ async function route(req: Request): Promise<Response> {
     if (account instanceof Response) return account;
     const body = await readJson(req);
     return disableMfa(account, {
+      password: String(body.password ?? ""),
+      code: String(body.code ?? ""),
+    });
+  }
+  if (method === "POST" && pathname === "/v1/auth/mfa/recovery/regenerate") {
+    const account = await requireAccount(req);
+    if (account instanceof Response) return account;
+    const body = await readJson(req);
+    return regenerateRecoveryCodes(account, {
       password: String(body.password ?? ""),
       code: String(body.code ?? ""),
     });

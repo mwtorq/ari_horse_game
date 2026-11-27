@@ -181,6 +181,18 @@ final class CloudAuthClient: @unchecked Sendable {
         ], bearer: bearer)
     }
 
+    struct RecoveryCodesResponse: Decodable {
+        let recovery_codes: [String]
+        let note: String?
+    }
+
+    func regenerateRecoveryCodes(password: String, code: String, bearer: String) async throws -> RecoveryCodesResponse {
+        try await post("/v1/auth/mfa/recovery/regenerate", body: [
+            "password": password,
+            "code": code,
+        ], bearer: bearer)
+    }
+
     private func post<T: Decodable>(
         _ path: String,
         body: [String: String],

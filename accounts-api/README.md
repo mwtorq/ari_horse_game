@@ -38,10 +38,10 @@ Bound via Cursor app secrets for `accounts-api` (never paste values into chat). 
 | Variable | Purpose | How to set |
 |----------|---------|------------|
 | `DATABASE_URL` | Postgres (publish) | Platform — do not bind |
-| `SMTP_HOST` | SMTP server hostname | e.g. `email-smtp.us-east-1.amazonaws.com`, `smtp.postmarkapp.com`, `smtp.sendgrid.net` |
-| `SMTP_PORT` | SMTP port | Usually `587` (STARTTLS) or `465` (TLS) |
-| `SMTP_USER` | SMTP username | Provider SMTP user / API key id |
-| `SMTP_PASS` | SMTP password | Provider SMTP password / secret |
+| `SMTP_HOST` | SMTP server hostname | **Gmail (chosen):** `smtp.gmail.com` |
+| `SMTP_PORT` | SMTP port | **Gmail:** `587` (STARTTLS) |
+| `SMTP_USER` | SMTP username | **Gmail:** full address (`you@gmail.com`) |
+| `SMTP_PASS` | SMTP password | **Gmail App Password** (Google Account → 2-Step Verification → App passwords) — **not** the login password; agents cannot invent it |
 | `EMAIL_FROM` | From header | Verified sender, e.g. `Horse Game <noreply@yourdomain>` |
 | `EMAIL_VERIFY_BASE_URL` | Link prefix | **Published accounts-api origin** (no trailing slash) |
 | `MFA_ENCRYPTION_KEY` | Seals TOTP secrets | See format below |
@@ -66,7 +66,7 @@ Paste into the secure form. Changing it after enrolls exist breaks sealed TOTP s
 2. `POST /v1/auth/verify-email` `{ token }`
 3. `POST /v1/auth/login` → session **or** `{ mfa_required, mfa_token }`
 4. `POST /v1/auth/mfa/verify` `{ mfa_token, code }`
-5. MFA setup: `POST /v1/auth/mfa/setup` `{ password }` → `enable` `{ password, code }`
+5. MFA setup: `POST /v1/auth/mfa/setup` `{ password }` → `enable` `{ password, code }` → `recovery/regenerate` `{ password, code }`
 6. Password: `forgot` / `reset` / authenticated `change` (revokes other sessions)
 7. Sessions: `GET /v1/auth/sessions`, `POST /v1/auth/sessions/revoke-others`
 8. Apple: `POST /v1/auth/apple` `{ identity_token }` — JWKS when `APPLE_CLIENT_ID` set

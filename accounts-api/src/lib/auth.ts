@@ -436,6 +436,39 @@ export async function disableMfa(account: Account, body: { password?: string; co
   return json({ mfa_enabled: false, sessions_revoked: true });
 }
 
+/** Replace all recovery codes (password + current TOTP). Shown once. */
+export async function regenerateRecoveryCodes(
+  account: Account,
+  body: { password?: string; code?: string },
+): Promise<Response> {
+  const fresh = await loadAccount(account.id);
+  if (!fresh?.password_hash) return json({ error: "password_required" }, 400);
+  if (!(await verifyPassword(body.password ?? "", fresh.password_hash))) {
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  if (!fresh.mfa_enabled || !fresh.mfa_secret_enc) {
+    return json({ error: "mfa_not_enabled" }, 400);
+  }
+  const secret = open(fresh.mfa_secret_enc);
+  const code = (body.code ?? "").trim();
+  if (!secret || !verifyTotp(secret, code)) {
+    return json({ error: "invalid_mfa_code" }, 401);
+  }
+  const recovery = generateRecoveryCodes();
+  await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
+  for (const c of recovery) {
+    await sql(`insert into mfa_recovery_codes (id, account_id, code_hash) values ($1, $2, $3)`, [
+      randomUUID(),
+      fresh.id,
+      hashToken(c),
+    ]);
+  }
+  return json({
+    recovery_codes: recovery,
+    note: "Previous recovery codes are invalid. Store these offline; shown once.",
+  });
+}
+
 /** Authenticated password change — revokes other sessions, keeps current. */
 export async function changePassword(
   account: Account,
