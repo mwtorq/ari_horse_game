@@ -354,28 +354,10 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.22, doorH, 0.4), trim);
     jamb.position.set((sx * doorW) / 2, doorH / 2, BD / 2);
     g.add(jamb);
-    // sliding door leaf parked beside the opening
+    // sliding door leaf parked beside the opening (plain panel — no crossbars / X-braces)
     const leaf = new THREE.Group();
     const panel = new THREE.Mesh(new THREE.BoxGeometry(doorW / 2, doorH - 0.1, 0.12), red);
     leaf.add(panel);
-    const frameParts: [number, number, number, number, number][] = [
-      [0, (doorH - 0.1) / 2 - 0.08, doorW / 2, 0.16, 0],
-      [0, -(doorH - 0.1) / 2 + 0.08, doorW / 2, 0.16, 0],
-      [-doorW / 4 + 0.08, 0, 0.16, doorH - 0.1, 0],
-      [doorW / 4 - 0.08, 0, 0.16, doorH - 0.1, 0],
-    ];
-    for (const [x, y, w, h] of frameParts) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), trim);
-      p.position.set(x, y, 0.02);
-      leaf.add(p);
-    }
-    const diag = Math.hypot(doorW / 2 - 0.3, doorH - 0.4);
-    for (const s of [-1, 1]) {
-      const d = new THREE.Mesh(new THREE.BoxGeometry(diag, 0.14, 0.16), trim);
-      d.rotation.z = s * Math.atan2(doorH - 0.4, doorW / 2 - 0.3);
-      d.position.z = 0.02;
-      leaf.add(d);
-    }
     leaf.position.set(sx * (doorW / 2 + doorW / 4 + 0.1), (doorH - 0.1) / 2 + 0.05, BD / 2 + 0.25);
     leaf.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     g.add(leaf);
@@ -603,11 +585,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     front.castShadow = true;
     g.add(front);
     col(fx, 1.1, fixedZ, 0.08, 1.1, fixedLen / 2);
-    for (let k = 0; k < 6; k++) {
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.85, 5), metal);
-      bar.position.set(fx, 1.78, fixedZ - fixedLen / 2 + 0.15 + k * ((fixedLen - 0.3) / 5));
-      g.add(bar);
-    }
+    // Solid front panel + sliding leaf — no metal bars above the door
     const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, stallW), metal);
     topRail.position.set(fx, 2.22, cz);
     g.add(topRail);
@@ -621,14 +599,6 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     dPanel.position.y = 0.7;
     dPanel.castShadow = true;
     door.add(dPanel);
-    for (let k = 0; k < 7; k++) {
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.85, 5), metal);
-      bar.position.set(0, 1.78, -doorLen / 2 + 0.12 + k * ((doorLen - 0.24) / 6));
-      door.add(bar);
-    }
-    const dRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, doorLen), metal);
-    dRail.position.y = 2.22;
-    door.add(dRail);
     const latch = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.22), wb.mat(0xd8c070, 0.3, { metalness: 0.8 }));
     latch.position.set(-sp.side * 0.08, 1.2, doorLen / 2 - 0.16);
     door.add(latch);
