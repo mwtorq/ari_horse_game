@@ -101,7 +101,7 @@ enum TextureFactory {
 
     /// Large seamless meadow atlas — match web `materials.ts` grass (ochre/sage/cream, never flat lime).
     static func meadowAtlas(seed: UInt64 = 42) -> SKTexture {
-        let key = "meadow-atlas-v7-\(seed)"
+        let key = "meadow-atlas-v8-\(seed)"
         if let hit = cache[key] { return hit }
         let size = CGSize(width: 768, height: 768)
         var rng = SeededRNG(seed: seed)
@@ -159,34 +159,44 @@ enum TextureFactory {
                 )
             }
             // Dense faint blade strokes — meadow grain, not noise
-            for _ in 0..<280 {
+            for _ in 0..<360 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
-                let len = 6 + CGFloat(rng.nextUnit()) * 14
-                let lean = CGFloat(rng.nextUnit()) * 7 - 3.5
+                let len = 6 + CGFloat(rng.nextUnit()) * 16
+                let lean = CGFloat(rng.nextUnit()) * 8 - 4.0
                 let dark = rng.nextUnit() < 0.5
                 PainterlyBrush.softStroke(
                     cg,
                     from: CGPoint(x: x, y: y),
                     to: CGPoint(x: x + lean, y: y - len),
-                    width: 0.9 + CGFloat(rng.nextUnit()) * 1.4,
+                    width: 0.9 + CGFloat(rng.nextUnit()) * 1.5,
                     color: dark
-                        ? UIColor(red: 0.22, green: 0.32, blue: 0.16, alpha: 0.08 + rng.nextUnit() * 0.08)
-                        : UIColor(red: 0.74, green: 0.68, blue: 0.32, alpha: 0.07 + rng.nextUnit() * 0.07)
+                        ? UIColor(red: 0.22, green: 0.32, blue: 0.16, alpha: 0.09 + rng.nextUnit() * 0.08)
+                        : UIColor(red: 0.74, green: 0.68, blue: 0.32, alpha: 0.08 + rng.nextUnit() * 0.07)
+                )
+            }
+            // Soft shadow swales (Horse Tales ground depth)
+            for _ in 0..<18 {
+                wrapBlob(
+                    x: CGFloat(rng.nextUnit()) * sz.width,
+                    y: CGFloat(rng.nextUnit()) * sz.height,
+                    rx: 70 + CGFloat(rng.nextUnit()) * 90,
+                    ry: 28 + CGFloat(rng.nextUnit()) * 36,
+                    color: UIColor(red: 0.28, green: 0.32, blue: 0.20, alpha: 0.06 + rng.nextUnit() * 0.05)
                 )
             }
             // Clover / buttercup flecks (cream + soft gold — no pink)
-            for _ in 0..<36 {
+            for _ in 0..<52 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
                 let cream = rng.nextUnit() < 0.55
                 wrapBlob(
                     x: x, y: y,
-                    rx: 1.8 + CGFloat(rng.nextUnit()) * 2.2,
-                    ry: 1.6 + CGFloat(rng.nextUnit()) * 2.0,
+                    rx: 1.8 + CGFloat(rng.nextUnit()) * 2.4,
+                    ry: 1.6 + CGFloat(rng.nextUnit()) * 2.2,
                     color: cream
-                        ? UIColor(red: 1.0, green: 0.98, blue: 0.86, alpha: 0.28 + rng.nextUnit() * 0.14)
-                        : UIColor(red: 0.90, green: 0.72, blue: 0.32, alpha: 0.22 + rng.nextUnit() * 0.12)
+                        ? UIColor(red: 1.0, green: 0.98, blue: 0.86, alpha: 0.30 + rng.nextUnit() * 0.14)
+                        : UIColor(red: 0.90, green: 0.72, blue: 0.32, alpha: 0.24 + rng.nextUnit() * 0.12)
                 )
             }
         }

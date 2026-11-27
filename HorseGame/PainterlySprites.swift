@@ -630,11 +630,11 @@ enum PainterlySprites {
         }
     }
 
-    static func house(size: CGSize = CGSize(width: 300, height: 230)) -> SKTexture {
-        texture(key: "painterly-house-v7", size: size) { cg, sz in
+    static func house(size: CGSize = CGSize(width: 310, height: 240)) -> SKTexture {
+        texture(key: "painterly-house-v8", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.93), rx: w * 0.44, ry: h * 0.055, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.32))
-            let cream = UIColor(red: 0.92, green: 0.86, blue: 0.74, alpha: 1)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.93), rx: w * 0.44, ry: h * 0.055, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.34))
+            let cream = UIColor(red: 0.93, green: 0.87, blue: 0.75, alpha: 1)
             let creamShade = UIColor(red: 0.72, green: 0.64, blue: 0.52, alpha: 1)
             PainterlyBrush.layeredWash(
                 cg,
@@ -680,6 +680,12 @@ enum PainterlySprites {
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.24, y: h * 0.58), rx: w * 0.025, ry: h * 0.02, color: UIColor(red: 0.85, green: 0.55, blue: 0.40, alpha: 0.55))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.76, y: h * 0.58), rx: w * 0.025, ry: h * 0.02, color: UIColor(red: 0.55, green: 0.72, blue: 0.40, alpha: 0.55))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.30, y: h * 0.36), rx: w * 0.14, ry: h * 0.04, color: UIColor.white.withAlphaComponent(0.14))
+            // Soft side garden hedge
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.08, y: h * 0.78), rx: w * 0.08, ry: h * 0.05, color: UIColor(red: 0.34, green: 0.52, blue: 0.30, alpha: 0.55))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.92, y: h * 0.78), rx: w * 0.08, ry: h * 0.05, color: UIColor(red: 0.38, green: 0.54, blue: 0.32, alpha: 0.50))
+            // Soft door knob + sidelight
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.56, y: h * 0.62), rx: w * 0.012, ry: h * 0.012, color: UIColor(red: 0.72, green: 0.58, blue: 0.28, alpha: 0.7))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.50, y: h * 0.55), rx: w * 0.035, ry: h * 0.04, color: UIColor(red: 0.55, green: 0.70, blue: 0.82, alpha: 0.35))
         }
     }
 

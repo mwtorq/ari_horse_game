@@ -62,6 +62,23 @@ enum RanchWorld {
         barn.shadowCastBitMask = GraphicsEngine.lightCategory
         root.addChild(barn)
 
+        // Soft stall-row props along barn front (Horse Tales aisle cue)
+        for i in 0..<4 {
+            let rail = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 42, height: 10))
+            rail.position = CGPoint(
+                x: WorldPlace.barn.point.x - 90 + CGFloat(i) * 48,
+                y: WorldPlace.barn.point.y - 78
+            )
+            rail.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(rail)
+            root.addChild(rail)
+            let hay = SKSpriteNode(texture: PainterlySprites.debris(seed: 30 + i), size: CGSize(width: 22, height: 14))
+            hay.position = CGPoint(x: rail.position.x, y: rail.position.y - 10)
+            hay.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+            GraphicsEngine.applyMaterial(hay)
+            root.addChild(hay)
+        }
+
         let sign = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
         sign.text = farmName
         sign.fontSize = 15

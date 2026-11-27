@@ -70,9 +70,10 @@ final class GameScene: SKScene {
 
         for h in session.save.horses where h.wild {
             let node = HorseNode(coat: h.coat)
-            node.setScale(0.85)
+            node.setScale(0.82)
+            node.alpha = 0.96
             node.position = CGPoint(x: h.homeX ?? WorldPlace.wildMeadow.point.x, y: h.homeY ?? WorldPlace.wildMeadow.point.y)
-            node.zPosition = 40
+            node.zPosition = GraphicsEngine.Depth.actors.rawValue - 2
             node.name = h.id
             addChild(node)
             wildNodes[h.id] = node
@@ -85,8 +86,14 @@ final class GameScene: SKScene {
             mark.fontColor = Theme.hudInk
             mark.position = place.point
             mark.position.y += 56
-            mark.zPosition = 8
-            mark.alpha = 0.75
+            mark.zPosition = GraphicsEngine.Depth.props.rawValue + 2
+            mark.alpha = 0.82
+            let plate = SKShapeNode(rectOf: CGSize(width: max(54, CGFloat(place.label.count) * 7.2), height: 18), cornerRadius: 7)
+            plate.fillColor = Theme.hudPanel.withAlphaComponent(0.72)
+            plate.strokeColor = Theme.barnTrim.withAlphaComponent(0.40)
+            plate.lineWidth = 1.0
+            plate.zPosition = -1
+            mark.addChild(plate)
             addChild(mark)
             hubMarkers[place] = mark
         }
