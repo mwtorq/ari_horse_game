@@ -179,11 +179,15 @@ final class GameScene: SKScene {
             horse.update(deltaTime: dt)
             rider.isHidden = false
 
-            // Riding drains energy slowly (P06)
-            if horse.gait.speed > 0, Int(currentTime * 4) % 4 == 0 {
+            // Riding drains energy; halt restores a little (P06)
+            if Int(currentTime * 4) % 4 == 0 {
                 session.mutate { s in
                     if let i = s.horses.firstIndex(where: { $0.id == s.activeHorseId }) {
-                        s.horses[i].needs.energy = max(0, s.horses[i].needs.energy - Double(dt) * 2.5)
+                        if horse.gait.speed > 0 {
+                            s.horses[i].needs.energy = max(0, s.horses[i].needs.energy - Double(dt) * 2.5)
+                        } else {
+                            s.horses[i].needs.energy = min(100, s.horses[i].needs.energy + Double(dt) * 1.2)
+                        }
                     }
                 }
             }

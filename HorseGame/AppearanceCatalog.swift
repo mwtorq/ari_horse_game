@@ -4,13 +4,16 @@ import SwiftUI
 /// Full unlocked catalog from project prefs (creator + outfit/tack options).
 enum AppearanceCatalog {
     enum Shirt: String, CaseIterable, Codable, Hashable {
-        case redPlaid, bluePlaid, rearingTee, horseSweater
+        case redPlaid, bluePlaid, rearingTee, horseSweater, navyQuilt, showJacket, meadowTee
         var label: String {
             switch self {
             case .redPlaid: return "Red plaid"
             case .bluePlaid: return "Blue plaid"
             case .rearingTee: return "Rearing tee"
             case .horseSweater: return "Horse sweater"
+            case .navyQuilt: return "Navy quilted"
+            case .showJacket: return "Show jacket"
+            case .meadowTee: return "Meadow tee"
             }
         }
         var color: SKColor {
@@ -19,6 +22,9 @@ enum AppearanceCatalog {
             case .bluePlaid: return SKColor(red: 0.22, green: 0.38, blue: 0.72, alpha: 1)
             case .rearingTee: return SKColor(red: 0.92, green: 0.88, blue: 0.78, alpha: 1)
             case .horseSweater: return SKColor(red: 0.72, green: 0.58, blue: 0.42, alpha: 1)
+            case .navyQuilt: return SKColor(red: 0.16, green: 0.24, blue: 0.42, alpha: 1)
+            case .showJacket: return SKColor(red: 0.12, green: 0.18, blue: 0.28, alpha: 1)
+            case .meadowTee: return SKColor(red: 0.32, green: 0.58, blue: 0.42, alpha: 1)
             }
         }
     }

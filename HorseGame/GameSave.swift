@@ -330,12 +330,17 @@ struct GameSave: Codable, Equatable {
         counters[key, default: 0] += by
     }
 
-    mutating func addXP(_ amount: Int) {
+    @discardableResult
+    mutating func addXP(_ amount: Int) -> Bool {
+        var leveled = false
         xp += amount
         while xp >= Self.xpForLevel(level) && level < 50 {
             xp -= Self.xpForLevel(level)
             level += 1
+            leveled = true
+            coins += 10 + level * 2
         }
+        return leveled
     }
 
     static func xpForLevel(_ level: Int) -> Int {
@@ -503,12 +508,21 @@ struct GameSave: Codable, Equatable {
         if hours > 0 {
             for i in horses.indices where horses[i].owned {
                 horses[i].needs.tick(hours: hours, autoCare: autoCare)
+                // Turned out horses regain happiness / energy
+                if horses[i].stallIndex == nil {
+                    horses[i].needs.happiness = min(100, horses[i].needs.happiness + 2 * hours)
+                    horses[i].needs.energy = min(100, horses[i].needs.energy + 3 * hours)
+                }
             }
             if clock.hour < before { lawnHeight = min(1.0, lawnHeight + 0.25) }
             // Crop growth (game hours)
             for i in plots.indices where plots[i].seedId != nil {
                 let rate = plots[i].watered ? 1.5 : 1.0
                 plots[i].grown = min(1, plots[i].grown + hours * 0.08 * rate)
+            }
+            if autoCare {
+                hayHeld = min(Self.feedCap, hayHeld + (hours > 2 ? 1 : 0))
+                grainHeld = min(Self.feedCap, grainHeld + (hours > 2 ? 1 : 0))
             }
         }
         if clock.dayIndex != beforeDay {
@@ -566,8 +580,9 @@ struct GameSave: Codable, Equatable {
         if base == "apple" { bump("apples") }
         if base == "wood" { bump("gather_wood") }
         parts.append(base)
-        if place == .forest, Int.random(in: 0..<5) == 0 {
-            let gem = ["ruby", "sapphire", "emerald", "crystal"].randomElement()!
+        let gemChance = place == .forest ? 5 : place == .beach ? 8 : 0
+        if gemChance > 0, Int.random(in: 0..<gemChance) == 0 {
+            let gem = place == .beach ? "crystal" : ["ruby", "sapphire", "emerald", "crystal"].randomElement()!
             if let i = inventory.firstIndex(where: { $0.id == gem }) {
                 inventory[i].qty += 1
             } else {
@@ -765,6 +780,10 @@ enum ShopCatalog {
         ShopItemDef(id: "brush_kit", name: "Deluxe Brush Kit", price: 35, shop: "tack", kind: "tool", desc: "Better brushing", level: 1, effect: nil, sell: nil),
         ShopItemDef(id: "outfit_puffer", name: "Navy Quilted Jacket", price: 60, shop: "clothes", kind: "outfit", desc: "Warm ranch wear", level: 1, effect: nil, sell: nil),
         ShopItemDef(id: "outfit_show", name: "Show Jacket", price: 120, shop: "clothes", kind: "outfit", desc: "+2 jump/dressage", level: 4, effect: nil, sell: nil),
+        ShopItemDef(id: "outfit_meadow", name: "Meadow Tee", price: 35, shop: "clothes", kind: "outfit", desc: "Everyday ranch tee", level: 1, effect: nil, sell: nil),
+        ShopItemDef(id: "outfit_rearing", name: "Rearing Tee", price: 40, shop: "clothes", kind: "outfit", desc: "Soft cream tee", level: 1, effect: nil, sell: nil),
+        ShopItemDef(id: "western_brown", name: "Western Brown", price: 90, shop: "tack", kind: "tack", desc: "Ranch western set", level: 1, effect: nil, sell: nil),
+        ShopItemDef(id: "english_brown", name: "English Brown", price: 90, shop: "tack", kind: "tack", desc: "Classic English", level: 1, effect: nil, sell: nil),
         ShopItemDef(id: "lawn_mower", name: "Push Mower", price: 10, shop: "equipment", kind: "tool", desc: "Cut ranch grass", level: 1, effect: nil, sell: nil),
         ShopItemDef(id: "auto_care", name: "Barn Auto-Care", price: 225, shop: "equipment", kind: "upgrade", desc: "Auto feed/water stalls", level: 3, effect: "upgrade_autocare", sell: nil),
         ShopItemDef(id: "barn_paint", name: "Barn Paint", price: 60, shop: "equipment", kind: "upgrade", desc: "Restore Nina’s barn", level: 1, effect: "upgrade_paint", sell: nil),
