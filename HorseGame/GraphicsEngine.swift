@@ -126,18 +126,24 @@ enum GraphicsEngine {
 
         // Sparse flower/bush accents (Horse Tales meadow life — not a tile grid)
         let bushSpots: [CGPoint] = [
+            CGPoint(x: worldSize.width * 0.10, y: worldSize.height * 0.18),
             CGPoint(x: worldSize.width * 0.12, y: worldSize.height * 0.20),
             CGPoint(x: worldSize.width * 0.18, y: worldSize.height * 0.22),
+            CGPoint(x: worldSize.width * 0.22, y: worldSize.height * 0.14),
             CGPoint(x: worldSize.width * 0.26, y: worldSize.height * 0.30),
             CGPoint(x: worldSize.width * 0.32, y: worldSize.height * 0.16),
+            CGPoint(x: worldSize.width * 0.36, y: worldSize.height * 0.32),
             CGPoint(x: worldSize.width * 0.40, y: worldSize.height * 0.26),
             CGPoint(x: worldSize.width * 0.48, y: worldSize.height * 0.24),
+            CGPoint(x: worldSize.width * 0.52, y: worldSize.height * 0.16),
             CGPoint(x: worldSize.width * 0.56, y: worldSize.height * 0.28),
             CGPoint(x: worldSize.width * 0.62, y: worldSize.height * 0.14),
+            CGPoint(x: worldSize.width * 0.66, y: worldSize.height * 0.30),
             CGPoint(x: worldSize.width * 0.70, y: worldSize.height * 0.22),
             CGPoint(x: worldSize.width * 0.74, y: worldSize.height * 0.20),
             CGPoint(x: worldSize.width * 0.82, y: worldSize.height * 0.26),
-            CGPoint(x: worldSize.width * 0.88, y: worldSize.height * 0.18)
+            CGPoint(x: worldSize.width * 0.88, y: worldSize.height * 0.18),
+            CGPoint(x: worldSize.width * 0.92, y: worldSize.height * 0.24)
         ]
         for (i, p) in bushSpots.enumerated() {
             let b = SKSpriteNode(texture: PainterlySprites.bush(seed: i), size: CGSize(width: 48 + CGFloat(i % 3) * 12, height: 32 + CGFloat(i % 2) * 10))
@@ -169,13 +175,13 @@ enum GraphicsEngine {
                 color: SKColor(red: 0.88, green: 0.86, blue: 0.74, alpha: 1),
                 size: CGSize(width: 128, height: 48),
                 corner: 20,
-                key: "atm-fog-v8"
+                key: "atm-fog-v9"
             ),
-            size: CGSize(width: worldSize.width * 1.05, height: worldSize.height * 0.13)
+            size: CGSize(width: worldSize.width * 1.05, height: worldSize.height * 0.14)
         )
         fog.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.46)
         fog.zPosition = 1
-        fog.alpha = 0.36
+        fog.alpha = 0.38
         fog.blendMode = .alpha
         fog.texture?.filteringMode = .linear
         root.addChild(fog)
@@ -185,16 +191,32 @@ enum GraphicsEngine {
                 color: SKColor(red: 0.82, green: 0.88, blue: 0.92, alpha: 1),
                 size: CGSize(width: 128, height: 40),
                 corner: 18,
-                key: "atm-mist-v1"
+                key: "atm-mist-v2"
             ),
-            size: CGSize(width: worldSize.width * 1.08, height: worldSize.height * 0.07)
+            size: CGSize(width: worldSize.width * 1.08, height: worldSize.height * 0.08)
         )
         mist.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.52)
         mist.zPosition = 2
-        mist.alpha = 0.18
+        mist.alpha = 0.20
         mist.blendMode = .alpha
         mist.texture?.filteringMode = .linear
         root.addChild(mist)
+        // Soft near-horizon cream lift
+        let lift = SKSpriteNode(
+            texture: TextureFactory.softRect(
+                color: SKColor(red: 0.94, green: 0.90, blue: 0.78, alpha: 1),
+                size: CGSize(width: 128, height: 36),
+                corner: 16,
+                key: "atm-lift-v1"
+            ),
+            size: CGSize(width: worldSize.width * 1.1, height: worldSize.height * 0.05)
+        )
+        lift.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.49)
+        lift.zPosition = 3
+        lift.alpha = 0.12
+        lift.blendMode = .alpha
+        lift.texture?.filteringMode = .linear
+        root.addChild(lift)
 
         return root
     }

@@ -415,49 +415,56 @@ final class GameScene: SKScene {
     }
 
     private func spawnHoofDust(at point: CGPoint) {
-        let puff = SKSpriteNode(
-            texture: TextureFactory.softShadow(size: CGSize(width: 64, height: 32)),
-            size: CGSize(width: 36 + CGFloat.random(in: 0...16), height: 14 + CGFloat.random(in: 0...8))
-        )
-        puff.position = point
-        puff.zPosition = GraphicsEngine.Depth.fx.rawValue
-        puff.alpha = 0.48
-        puff.color = SKColor(red: 0.80, green: 0.72, blue: 0.57, alpha: 1) // web dust 0xcbb892
-        puff.colorBlendFactor = 0.62
-        puff.blendMode = .alpha
-        addChild(puff)
-        puff.run(.sequence([
-            .group([
-                .moveBy(x: CGFloat.random(in: -22...22), y: CGFloat.random(in: 8...22), duration: 0.52),
-                .fadeOut(withDuration: 0.52),
-                .scale(to: 1.70, duration: 0.52)
-            ]),
-            .removeFromParent()
-        ]))
+        // Layered soft puffs — Horse Tales trail dust (web TrailFx feel)
+        for i in 0..<2 {
+            let puff = SKSpriteNode(
+                texture: TextureFactory.softShadow(size: CGSize(width: 64, height: 32)),
+                size: CGSize(width: 32 + CGFloat(i) * 10 + CGFloat.random(in: 0...14), height: 12 + CGFloat(i) * 4 + CGFloat.random(in: 0...8))
+            )
+            puff.position = CGPoint(x: point.x + CGFloat.random(in: -6...6), y: point.y + CGFloat(i) * 2)
+            puff.zPosition = GraphicsEngine.Depth.fx.rawValue
+            puff.alpha = 0.42 - CGFloat(i) * 0.08
+            puff.color = SKColor(red: 0.80, green: 0.72, blue: 0.57, alpha: 1) // web dust 0xcbb892
+            puff.colorBlendFactor = 0.62
+            puff.blendMode = .alpha
+            addChild(puff)
+            let dur = 0.48 + Double(i) * 0.10
+            puff.run(.sequence([
+                .group([
+                    .moveBy(x: CGFloat.random(in: -24...24), y: CGFloat.random(in: 8...24), duration: dur),
+                    .fadeOut(withDuration: dur),
+                    .scale(to: 1.65 + CGFloat(i) * 0.15, duration: dur)
+                ]),
+                .removeFromParent()
+            ]))
+        }
     }
 
     private func spawnGrassKick(at point: CGPoint) {
-        for _ in 0..<3 {
+        for _ in 0..<4 {
             // Ochre-sage blades (match meadow, not neon lime)
+            let warm = Bool.random()
             let blade = SKSpriteNode(
                 texture: TextureFactory.softRect(
-                    color: SKColor(red: 0.42, green: 0.58, blue: 0.32, alpha: 1),
+                    color: warm
+                        ? SKColor(red: 0.58, green: 0.62, blue: 0.34, alpha: 1)
+                        : SKColor(red: 0.42, green: 0.58, blue: 0.32, alpha: 1),
                     size: CGSize(width: 12, height: 20),
                     corner: 4,
-                    key: "grass-kick-v2"
+                    key: warm ? "grass-kick-v3-warm" : "grass-kick-v3"
                 ),
                 size: CGSize(width: 5 + CGFloat.random(in: 0...5), height: 11 + CGFloat.random(in: 0...7))
             )
             blade.position = point
             blade.zPosition = GraphicsEngine.Depth.fx.rawValue + 1
-            blade.alpha = 0.75
+            blade.alpha = 0.78
             blade.zRotation = CGFloat.random(in: -0.7...0.7)
             addChild(blade)
             blade.run(.sequence([
                 .group([
-                    .moveBy(x: CGFloat.random(in: -26...26), y: CGFloat.random(in: 12...32), duration: 0.42),
-                    .fadeOut(withDuration: 0.42),
-                    .rotate(byAngle: CGFloat.random(in: -1.4...1.4), duration: 0.42)
+                    .moveBy(x: CGFloat.random(in: -28...28), y: CGFloat.random(in: 12...34), duration: 0.44),
+                    .fadeOut(withDuration: 0.44),
+                    .rotate(byAngle: CGFloat.random(in: -1.5...1.5), duration: 0.44)
                 ]),
                 .removeFromParent()
             ]))

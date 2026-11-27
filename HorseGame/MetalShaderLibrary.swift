@@ -70,11 +70,13 @@ enum MetalShaderLibrary {
             vec3 hazeCool = vec3(0.70, 0.82, 0.92);
             vec3 hazeWarm = vec3(0.90, 0.86, 0.72);
             vec3 haze = mix(hazeWarm, hazeCool, v_tex_coord.y);
-            float amount = 0.34 + 0.30 * v_tex_coord.y;
-            vec3 c = mix(tex.rgb, mix(vec3(luma), haze, 0.62), amount);
+            float amount = 0.36 + 0.32 * v_tex_coord.y;
+            vec3 c = mix(tex.rgb, mix(vec3(luma), haze, 0.64), amount);
             // Soft lift toward cream horizon
-            c = mix(c, hazeWarm, 0.08 * (1.0 - v_tex_coord.y));
-            gl_FragColor = vec4(c, tex.a * 0.88);
+            c = mix(c, hazeWarm, 0.10 * (1.0 - v_tex_coord.y));
+            // Soft cool sky wash at top of haze band
+            c = mix(c, hazeCool, 0.06 * v_tex_coord.y);
+            gl_FragColor = vec4(c, tex.a * 0.86);
         }
         """)
     }
