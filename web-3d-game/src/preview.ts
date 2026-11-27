@@ -3,6 +3,8 @@ import { Avatar, makeAvatar } from "./game/avatar.ts";
 import { HorseModel, type HorseGait } from "./game/horseModel.ts";
 import { ROUGH, Textures, cloneTex, stdMat } from "./game/materials.ts";
 import { GIRL_HAIR, MORGAN_COATS, defaultLook, type PlayerLook } from "./game/systems/appearance.ts";
+import { L } from "./game/world/layout.ts";
+import { buildWorld } from "./game/world/world.ts";
 
 /** Dev-only turntable: /model-preview.html?view=people|horses|ride&gait=walk */
 const q = new URLSearchParams(location.search);
@@ -97,6 +99,33 @@ if (view === "people") {
   eyeNode.getWorldPosition(look);
   cam.position.set(look.x + 0.28, look.y + 0.02, look.z + 0.22);
   cam.lookAt(look);
+} else if (view === "ranch" || view === "barncam") {
+  // Immersive ranch / barn proof frames (SceneKit port visual bar)
+  buildWorld(scene);
+  const h = new HorseModel("morgan_bay", "morgan", "english_brown");
+  const pastureX = (L.pasture.x0 + L.pasture.x1) / 2;
+  const pastureZ = (L.pasture.z0 + L.pasture.z1) / 2;
+  const hx = view === "barncam" ? L.barn.x + 6 : pastureX;
+  const hz = view === "barncam" ? L.barn.z + 4 : pastureZ;
+  h.root.position.set(hx, 0, hz);
+  h.root.rotation.y = view === "barncam" ? -0.8 : 0.4;
+  scene.add(h.root);
+  horses.push(h);
+  const a = makeAvatar(defaultLook("female"));
+  a.setHelmet(true);
+  a.root.position.y = -a.hipY;
+  h.seat.add(a.root);
+  avatars.push(a);
+  if (view === "barncam") {
+    cam.position.set(L.barn.x + 22, 9.5, L.barn.z + 28);
+    cam.lookAt(L.barn.x + 2, 2.0, L.barn.z);
+    cam.fov = 42;
+    cam.updateProjectionMatrix();
+  } else {
+    cam.position.set(pastureX + 12, 7.5, pastureZ + 18);
+    cam.lookAt(pastureX, 1.4, pastureZ);
+  }
+  scene.fog = new THREE.Fog(0xc4d6e4, 40, 120);
 } else {
   const coats = view === "ride" ? ["morgan_bay"] : [...MORGAN_COATS];
   coats.forEach((c, i) => {

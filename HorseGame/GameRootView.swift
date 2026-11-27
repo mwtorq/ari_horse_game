@@ -1,117 +1,11 @@
 import SwiftUI
-import SpriteKit
 
+/// Play root — immersive SceneKit 3D ranch (full systems; not a demo shell).
 struct GameRootView: View {
     @ObservedObject var session: GameSession
-    @State private var holder = SceneHolder()
 
     var body: some View {
-        ZStack {
-            GeometryReader { geo in
-                SpriteView(scene: holder.scene(size: geo.size, session: session))
-                    .ignoresSafeArea()
-            }
-            VStack {
-                Spacer()
-                HStack(spacing: 8) {
-                    Button("Interact") { holder.gameScene?.interact() }
-                    Button("Brush") { holder.gameScene?.careBrush() }
-                    Button("Water") { holder.gameScene?.careWater() }
-                    Button("Pack") { session.panel = .pack }
-                    Button("Quests") { session.panel = .quests }
-                    Button("Travel") { session.panel = .travel }
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.18, green: 0.48, blue: 0.38))
-                .padding(.bottom, 12)
-            }
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .travel = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            TravelSheet(session: session, onTravel: { place in
-                holder.gameScene?.teleport(to: place)
-                session.panel = .none
-            })
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .shop = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            if case .shop(let shop) = session.panel {
-                ShopSheet(session: session, shop: shop)
-            }
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .show = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            if case .show(let kind) = session.panel {
-                ShowSheet(session: session, kind: kind) { k in
-                    holder.gameScene?.beginShow(k)
-                }
-            }
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .quests = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            QuestSheet(session: session)
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .farm = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            FarmSheet(session: session)
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .rosa = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            RosaSheet(session: session)
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .juan = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            JuanSheet(session: session)
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .stalls = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            StallSheet(session: session) {
-                holder.gameScene?.refreshActiveHorse()
-            }
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .wardrobe = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            WardrobeSheet(session: session) {
-                holder.gameScene?.refreshRiderLook()
-            }
-        }
-        .sheet(isPresented: Binding(
-            get: { if case .pack = session.panel { return true }; return false },
-            set: { if !$0 { session.panel = .none } }
-        )) {
-            PackSheet(session: session)
-        }
-    }
-}
-
-final class SceneHolder {
-    private(set) var gameScene: GameScene?
-    func scene(size: CGSize, session: GameSession) -> GameScene {
-        if let gameScene {
-            if gameScene.size != size { gameScene.size = size }
-            return gameScene
-        }
-        let created = GameScene(size: size, session: session)
-        gameScene = created
-        return created
+        ImmersiveGameView(session: session)
     }
 }
 

@@ -1,20 +1,20 @@
 # Horse Game (`ari_horse_game`)
 
-Native iOS game (SpriteKit + Swift) for **iPhone and iPad**. Browser 3D remains a separate prototype under `web-3d-game/`; playable performance target is this native IPA.
+Native iOS game (**SceneKit + Swift**, Metal-backed) for **iPhone and iPad**. Immersive 3D ranch free-roam is the play path — not SpriteKit 2D atlases. Browser Three.js under `web-3d-game/` remains a separate prototype / parity reference; **do not publish** unless asked.
 
 - **Display name:** Horse Game (temporary)
 - **Bundle ID:** `com.timberwilde.horse_game`
 - **Deployment target:** iOS 17.0
-- **Version:** 0.3.0
+- **Version:** 1.0.0 (immersive 3D pivot)
 
-## Native play (v0.3 — B5/B6 in progress)
+## Native play (v1.0 — immersive SceneKit)
 
-- Title → full creator → NYC opening → Emerald Pasture free-roam
-- Painterly Ride and Rescue–proportion horse/rider (ranch neutrals, Horse Tales lighting)
-- Care, shops, shows, wild tame, mower, auto-care, discovery fast travel, day clock
-- Track remaining gaps: `docs` parity tracker in Project store (ios-parity-gaps)
+- Title → full creator → NYC opening → Emerald Pasture **3D** free-roam
+- Procedural SceneKit horse/rider (Ride and Rescue proportions, ranch neutrals, Horse Tales soft lighting)
+- Full systems: care, shops, shows, wild tame, mower, auto-care, discovery fast travel, day clock, quests
+- Track remaining gaps: Project store `docs/ios-parity-gaps.md`
 
-Still expanding to 100% web feature parity; no web publishes.
+No web publishes from this track.
 
 ## Browser 3D ride (`web-3d-game/`)
 
