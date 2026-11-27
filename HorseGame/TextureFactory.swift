@@ -123,7 +123,7 @@ enum TextureFactory {
 
     /// Large seamless meadow atlas — match web `materials.ts` grass (ochre/sage/cream, never flat lime).
     static func meadowAtlas(seed: UInt64 = 42) -> SKTexture {
-        let key = "meadow-atlas-v11-\(seed)"
+        let key = "meadow-atlas-v12-\(seed)"
         if let hit = cache[key] { return hit }
         let size = CGSize(width: 768, height: 768)
         var rng = SeededRNG(seed: seed)
@@ -141,7 +141,7 @@ enum TextureFactory {
             }
 
             // Gold / ochre value drifts
-            for _ in 0..<56 {
+            for _ in 0..<62 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
@@ -151,7 +151,7 @@ enum TextureFactory {
                 )
             }
             // Cool sage hollows
-            for _ in 0..<44 {
+            for _ in 0..<50 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
@@ -161,7 +161,7 @@ enum TextureFactory {
                 )
             }
             // Cream sun-warmed patches (blatant painterly)
-            for _ in 0..<42 {
+            for _ in 0..<48 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
@@ -171,7 +171,7 @@ enum TextureFactory {
                 )
             }
             // Mid soft variation
-            for _ in 0..<130 {
+            for _ in 0..<145 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
@@ -181,7 +181,7 @@ enum TextureFactory {
                 )
             }
             // Dense faint blade strokes — meadow grain, not noise
-            for _ in 0..<520 {
+            for _ in 0..<580 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
                 let len = 6 + CGFloat(rng.nextUnit()) * 16
@@ -198,7 +198,7 @@ enum TextureFactory {
                 )
             }
             // Soft taller seed-head blades (Horse Tales meadow silhouette)
-            for _ in 0..<48 {
+            for _ in 0..<58 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
                 let len = 14 + CGFloat(rng.nextUnit()) * 18
@@ -219,7 +219,7 @@ enum TextureFactory {
                 )
             }
             // Soft shadow swales (Horse Tales ground depth)
-            for _ in 0..<22 {
+            for _ in 0..<26 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
@@ -229,7 +229,7 @@ enum TextureFactory {
                 )
             }
             // Clover / buttercup flecks (cream + soft gold — no pink)
-            for _ in 0..<120 {
+            for _ in 0..<140 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
                 let roll = rng.nextUnit()
@@ -249,7 +249,7 @@ enum TextureFactory {
                 )
             }
             // Soft worn dirt patches (path-adjacent ranch feel)
-            for _ in 0..<18 {
+            for _ in 0..<22 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
@@ -259,7 +259,7 @@ enum TextureFactory {
                 )
             }
             // Soft moss freckles near cool hollows
-            for _ in 0..<28 {
+            for _ in 0..<34 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
@@ -269,7 +269,7 @@ enum TextureFactory {
                 )
             }
             // Soft pebble scatter for ranch grit
-            for _ in 0..<24 {
+            for _ in 0..<30 {
                 wrapBlob(
                     x: CGFloat(rng.nextUnit()) * sz.width,
                     y: CGFloat(rng.nextUnit()) * sz.height,
