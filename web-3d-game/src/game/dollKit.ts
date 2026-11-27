@@ -483,7 +483,8 @@ export function coatMaterial(color: number, map?: THREE.Texture) {
     clearcoat: SATIN.coatClear,
     clearcoatRoughness: SATIN.coatClearRough,
     roughnessMap: _coatRough,
-    envMapIntensity: 0.18,
+    // Near-zero env — matte ranch satin, not plastic toy glare
+    envMapIntensity: 0.06,
     vertexColors: true,
     map: map ?? null,
   });
@@ -497,7 +498,7 @@ export function hairMaterial(color: number) {
     metalness: 0,
     clearcoat: SATIN.hairClear,
     clearcoatRoughness: SATIN.hairClearRough,
-    envMapIntensity: 0.22,
+    envMapIntensity: 0.08,
     side: THREE.FrontSide,
     polygonOffset: true,
     polygonOffsetFactor: 2,
