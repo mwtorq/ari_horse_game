@@ -94,8 +94,8 @@ enum PastureWorld {
 
     private static func addPond(to root: SKNode) {
         let pond = SKSpriteNode(
-            texture: TextureFactory.circle(color: Theme.water, diameter: 240, key: "pond-v5"),
-            size: CGSize(width: 220, height: 140)
+            texture: PainterlySprites.pond(),
+            size: CGSize(width: 230, height: 148)
         )
         pond.position = CGPoint(x: worldSize.width * 0.72, y: 380)
         pond.zPosition = GraphicsEngine.Depth.meadow.rawValue + 3

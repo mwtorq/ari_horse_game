@@ -97,7 +97,7 @@ enum RanchWorld {
 
         let jumpArena = WorldPlace.jumpArena.point
         for i in 0..<3 {
-            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 60, height: 40))
+            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 68, height: 44))
             fence.position = CGPoint(x: jumpArena.x - 40 + CGFloat(i) * 40, y: jumpArena.y - 10 + CGFloat(i) * 8)
             fence.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             GraphicsEngine.applyMaterial(fence)
@@ -105,7 +105,7 @@ enum RanchWorld {
         }
         let homeJump = CGPoint(x: WorldPlace.pasture.point.x - 80, y: WorldPlace.pasture.point.y - 40)
         for i in 0..<2 {
-            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 52, height: 34))
+            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 58, height: 38))
             fence.position = CGPoint(x: homeJump.x + CGFloat(i) * 36, y: homeJump.y)
             fence.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             fence.name = "homeJump"
@@ -149,8 +149,8 @@ enum RanchWorld {
         }
 
         let pond = SKSpriteNode(
-            texture: TextureFactory.circle(color: Theme.water, diameter: 180, key: "wash-pond-v5"),
-            size: CGSize(width: 128, height: 76)
+            texture: PainterlySprites.pond(),
+            size: CGSize(width: 138, height: 88)
         )
         pond.position = WorldPlace.washRack.point
         pond.zPosition = GraphicsEngine.Depth.meadow.rawValue + 3
@@ -158,8 +158,8 @@ enum RanchWorld {
         root.addChild(pond)
 
         let well = SKSpriteNode(
-            texture: TextureFactory.circle(color: Theme.water.withAlphaComponent(0.55), diameter: 60, key: "well-v5"),
-            size: CGSize(width: 46, height: 46)
+            texture: PainterlySprites.pond(size: CGSize(width: 96, height: 96)),
+            size: CGSize(width: 48, height: 48)
         )
         well.position = WorldPlace.well.point
         well.zPosition = GraphicsEngine.Depth.propsFar.rawValue
