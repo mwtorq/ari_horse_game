@@ -198,8 +198,15 @@ final class GameScene: SKScene {
                 groundY += depth * speed * dt * 0.62
             }
             if controls.consumeJump(), abs(jumpVelocity) < 1 {
-                jumpVelocity = 320
+                jumpVelocity = 340
                 jumped = true
+                // Soft landing anticipation squash on takeoff
+                horse.run(.sequence([
+                    .scaleY(to: 0.92, duration: 0.05),
+                    .scaleY(to: 1.06, duration: 0.08),
+                    .scaleY(to: 1.0, duration: 0.10)
+                ]))
+                camVelY += 40
             }
             // Dressage: pirouette rotates in place
             if horse.gait == .pirouette {

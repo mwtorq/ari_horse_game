@@ -175,98 +175,111 @@ enum PainterlySprites {
         let shirtUI = UIColor(cgColor: look.shirt.color.cgColor)
         let pantsUI = UIColor(cgColor: look.pants.color.cgColor)
         let hairStyle = look.gender == .female ? look.girlHair.rawValue : look.boyHair.rawValue
-        let key = "painterly-rider-v6-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(hairStyle)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
+        let key = "painterly-rider-v7-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(hairStyle)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
         return texture(key: key, size: size) { cg, sz in
             let w = sz.width, h = sz.height
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: w * 0.5, y: h * 0.94),
-                rx: w * 0.30,
-                ry: h * 0.032,
-                color: UIColor(red: 0.12, green: 0.20, blue: 0.16, alpha: 0.28)
+                center: CGPoint(x: w * 0.5, y: h * 0.95),
+                rx: w * 0.28,
+                ry: h * 0.028,
+                color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.30)
             )
 
-            // Ride and Rescue: long tapered legs (~58% height), connected hips
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.50, y: h * 0.48), rx: w * 0.14, ry: h * 0.06, color: pantsUI)
-            for x in [0.36, 0.60] as [CGFloat] {
+            // Ride and Rescue: long tapered legs (~60% height), connected hips
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.50, y: h * 0.46), rx: w * 0.13, ry: h * 0.055, color: pantsUI)
+            for x in [0.35, 0.61] as [CGFloat] {
                 PainterlyBrush.softStroke(
                     cg,
-                    from: CGPoint(x: w * x, y: h * 0.44),
-                    to: CGPoint(x: w * x, y: h * 0.90),
-                    width: w * 0.11,
+                    from: CGPoint(x: w * x, y: h * 0.42),
+                    to: CGPoint(x: w * x, y: h * 0.72),
+                    width: w * 0.105,
                     color: pantsUI
                 )
                 PainterlyBrush.softStroke(
                     cg,
-                    from: CGPoint(x: w * (x + 0.02), y: h * 0.50),
-                    to: CGPoint(x: w * (x + 0.02), y: h * 0.84),
-                    width: w * 0.035,
-                    color: pantsUI.darkened(by: 0.15).withAlphaComponent(0.4)
+                    from: CGPoint(x: w * x, y: h * 0.70),
+                    to: CGPoint(x: w * x, y: h * 0.91),
+                    width: w * 0.08,
+                    color: pantsUI
+                )
+                PainterlyBrush.softStroke(
+                    cg,
+                    from: CGPoint(x: w * (x + 0.018), y: h * 0.48),
+                    to: CGPoint(x: w * (x + 0.018), y: h * 0.86),
+                    width: w * 0.03,
+                    color: pantsUI.darkened(by: 0.16).withAlphaComponent(0.42)
                 )
             }
-            // Boots with soft heel
+            // Boots with soft heel + cuff
             let boot = UIColor(cgColor: Theme.boots.cgColor)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.34, y: h * 0.91), rx: w * 0.13, ry: h * 0.048, color: boot)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.91), rx: w * 0.13, ry: h * 0.048, color: boot)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.33, y: h * 0.92), rx: w * 0.125, ry: h * 0.045, color: boot)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.63, y: h * 0.92), rx: w * 0.125, ry: h * 0.045, color: boot)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.33, y: h * 0.86), rx: w * 0.08, ry: h * 0.02, color: boot.lightened(by: 0.12).withAlphaComponent(0.5))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.63, y: h * 0.86), rx: w * 0.08, ry: h * 0.02, color: boot.lightened(by: 0.12).withAlphaComponent(0.5))
 
-            // Narrow waist torso (not chunky)
+            // Narrow waist torso silhouette
             let torso = CGMutablePath()
-            torso.move(to: CGPoint(x: w * 0.36, y: h * 0.22))
-            torso.addQuadCurve(to: CGPoint(x: w * 0.64, y: h * 0.22), control: CGPoint(x: w * 0.5, y: h * 0.19))
-            torso.addQuadCurve(to: CGPoint(x: w * 0.56, y: h * 0.48), control: CGPoint(x: w * 0.68, y: h * 0.36))
-            torso.addQuadCurve(to: CGPoint(x: w * 0.44, y: h * 0.48), control: CGPoint(x: w * 0.5, y: h * 0.50))
-            torso.addQuadCurve(to: CGPoint(x: w * 0.36, y: h * 0.22), control: CGPoint(x: w * 0.32, y: h * 0.36))
+            torso.move(to: CGPoint(x: w * 0.37, y: h * 0.20))
+            torso.addQuadCurve(to: CGPoint(x: w * 0.63, y: h * 0.20), control: CGPoint(x: w * 0.5, y: h * 0.17))
+            torso.addQuadCurve(to: CGPoint(x: w * 0.55, y: h * 0.46), control: CGPoint(x: w * 0.67, y: h * 0.34))
+            torso.addQuadCurve(to: CGPoint(x: w * 0.45, y: h * 0.46), control: CGPoint(x: w * 0.5, y: h * 0.48))
+            torso.addQuadCurve(to: CGPoint(x: w * 0.37, y: h * 0.20), control: CGPoint(x: w * 0.33, y: h * 0.34))
             torso.closeSubpath()
             PainterlyBrush.filledSoftPath(cg, path: torso, color: shirtUI, feather: 3.5)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.28), rx: w * 0.11, ry: h * 0.055, color: shirtUI.lightened(by: 0.25).withAlphaComponent(0.42))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.26), rx: w * 0.10, ry: h * 0.05, color: shirtUI.lightened(by: 0.25).withAlphaComponent(0.45))
+            // Soft collar / belt cue
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.22), rx: w * 0.08, ry: h * 0.015, color: shirtUI.darkened(by: 0.12).withAlphaComponent(0.35))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.45), rx: w * 0.09, ry: h * 0.014, color: pantsUI.darkened(by: 0.1).withAlphaComponent(0.4))
 
-            // Arms + hands
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.32, y: h * 0.26), to: CGPoint(x: w * 0.14, y: h * 0.38), width: w * 0.075, color: shirtUI)
-            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.68, y: h * 0.26), to: CGPoint(x: w * 0.86, y: h * 0.38), width: w * 0.075, color: shirtUI)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.12, y: h * 0.40), rx: w * 0.048, ry: h * 0.032, color: skinUI)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.88, y: h * 0.40), rx: w * 0.048, ry: h * 0.032, color: skinUI)
+            // Arms + hands (reins pose)
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.34, y: h * 0.24), to: CGPoint(x: w * 0.16, y: h * 0.40), width: w * 0.07, color: shirtUI)
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.66, y: h * 0.24), to: CGPoint(x: w * 0.84, y: h * 0.40), width: w * 0.07, color: shirtUI)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.42), rx: w * 0.045, ry: h * 0.030, color: skinUI)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.42), rx: w * 0.045, ry: h * 0.030, color: skinUI)
 
             // Smaller refined head
             PainterlyBrush.layeredWash(
                 cg,
-                rect: CGRect(x: w * 0.36, y: h * 0.07, width: w * 0.28, height: h * 0.19),
+                rect: CGRect(x: w * 0.36, y: h * 0.06, width: w * 0.28, height: h * 0.18),
                 base: skinUI,
-                highlight: skinUI.lightened(by: 0.12),
-                shade: skinUI.darkened(by: 0.1)
+                highlight: skinUI.lightened(by: 0.14),
+                shade: skinUI.darkened(by: 0.12)
             )
 
             // Hair mass + styles
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.10), rx: w * 0.20, ry: h * 0.09, color: hairUI)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.09), rx: w * 0.19, ry: h * 0.085, color: hairUI)
             if look.gender == .female {
                 switch look.girlHair {
                 case .bob, .wavyBob:
-                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.34, y: h * 0.16), rx: w * 0.1, ry: h * 0.08, color: hairUI)
-                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.66, y: h * 0.16), rx: w * 0.1, ry: h * 0.08, color: hairUI)
+                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.34, y: h * 0.15), rx: w * 0.1, ry: h * 0.08, color: hairUI)
+                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.66, y: h * 0.15), rx: w * 0.1, ry: h * 0.08, color: hairUI)
                 case .braid, .ponytail:
-                    PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.64, y: h * 0.14), to: CGPoint(x: w * 0.70, y: h * 0.40), width: w * 0.08, color: hairUI)
+                    PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.64, y: h * 0.13), to: CGPoint(x: w * 0.70, y: h * 0.38), width: w * 0.08, color: hairUI)
                 case .pigtails:
-                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.28, y: h * 0.18), rx: w * 0.09, ry: h * 0.09, color: hairUI)
-                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.18), rx: w * 0.09, ry: h * 0.09, color: hairUI)
+                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.28, y: h * 0.17), rx: w * 0.09, ry: h * 0.09, color: hairUI)
+                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.17), rx: w * 0.09, ry: h * 0.09, color: hairUI)
                 case .bun:
-                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.04), rx: w * 0.1, ry: h * 0.05, color: hairUI)
+                    PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.035), rx: w * 0.1, ry: h * 0.05, color: hairUI)
                 case .long, .wavyLong:
-                    PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.34, y: h * 0.14), to: CGPoint(x: w * 0.30, y: h * 0.38), width: w * 0.1, color: hairUI)
-                    PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.66, y: h * 0.14), to: CGPoint(x: w * 0.70, y: h * 0.38), width: w * 0.1, color: hairUI)
+                    PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.34, y: h * 0.13), to: CGPoint(x: w * 0.30, y: h * 0.36), width: w * 0.1, color: hairUI)
+                    PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.66, y: h * 0.13), to: CGPoint(x: w * 0.70, y: h * 0.36), width: w * 0.1, color: hairUI)
                 }
             } else if look.boyHair == .shortPonytail {
-                PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.62, y: h * 0.10), to: CGPoint(x: w * 0.70, y: h * 0.24), width: w * 0.07, color: hairUI)
+                PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.62, y: h * 0.09), to: CGPoint(x: w * 0.70, y: h * 0.22), width: w * 0.07, color: hairUI)
             }
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.07), rx: w * 0.08, ry: h * 0.03, color: hairUI.lightened(by: 0.28).withAlphaComponent(0.4))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.06), rx: w * 0.08, ry: h * 0.03, color: hairUI.lightened(by: 0.28).withAlphaComponent(0.4))
 
-            // Helmet
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.06), rx: w * 0.17, ry: h * 0.055, color: UIColor(cgColor: Theme.helmet.cgColor))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.04), rx: w * 0.08, ry: h * 0.02, color: UIColor.white.withAlphaComponent(0.18))
+            // Helmet with soft rim
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.055), rx: w * 0.165, ry: h * 0.052, color: UIColor(cgColor: Theme.helmet.cgColor))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.035), rx: w * 0.075, ry: h * 0.018, color: UIColor.white.withAlphaComponent(0.20))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.36, y: h * 0.09), to: CGPoint(x: w * 0.64, y: h * 0.09), width: 2.2, color: UIColor(cgColor: Theme.helmet.cgColor).withAlphaComponent(0.7))
 
-            // Soft eyes
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.44, y: h * 0.16), rx: w * 0.035, ry: h * 0.02, color: UIColor(white: 0.08, alpha: 1))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.56, y: h * 0.16), rx: w * 0.035, ry: h * 0.02, color: UIColor(white: 0.08, alpha: 1))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.45, y: h * 0.155), rx: w * 0.012, ry: h * 0.008, color: UIColor.white.withAlphaComponent(0.9))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.57, y: h * 0.155), rx: w * 0.012, ry: h * 0.008, color: UIColor.white.withAlphaComponent(0.9))
+            // Soft eyes + brow
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.44, y: h * 0.145), rx: w * 0.032, ry: h * 0.018, color: UIColor(white: 0.08, alpha: 1))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.56, y: h * 0.145), rx: w * 0.032, ry: h * 0.018, color: UIColor(white: 0.08, alpha: 1))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.45, y: h * 0.140), rx: w * 0.011, ry: h * 0.007, color: UIColor.white.withAlphaComponent(0.9))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.57, y: h * 0.140), rx: w * 0.011, ry: h * 0.007, color: UIColor.white.withAlphaComponent(0.9))
         }
     }
 
