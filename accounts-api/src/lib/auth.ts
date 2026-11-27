@@ -1,0 +1,352 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { sql } from "./db.ts";
+import { seal, open } from "./cryptoBox.ts";
+import { normalizeEmail, sendVerifyEmail } from "./mail.ts";
+import { hashPassword, validatePasswordPolicy, verifyPassword } from "./password.ts";
+import { generateTotpSecret, otpauthUri, verifyTotp } from "./totp.ts";
+
+const SESSION_DAYS = 90;
+const VERIFY_HOURS = 24;
+const MFA_PENDING_MINUTES = 10;
+const RECOVERY_COUNT = 8;
+
+export type Account = {
+  id: string;
+  email: string | null;
+  apple_sub: string | null;
+  cursor_sub: string | null;
+  display_name: string;
+  email_verified_at: string | null;
+  mfa_enabled: boolean;
+  password_hash: string | null;
+  mfa_secret_enc: string | null;
+  mfa_pending_secret_enc: string | null;
+};
+
+export function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export function newToken(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+function json(data: unknown, status = 200): Response {
+  return Response.json(data, { status, headers: { "cache-control": "private, no-store" } });
+}
+
+export async function createSession(accountId: string): Promise<{ token: string; expiresAt: string }> {
+  const token = newToken();
+  const id = randomUUID();
+  const expires = new Date(Date.now() + SESSION_DAYS * 86400_000);
+  await sql(
+    `insert into account_sessions (id, account_id, token_hash, expires_at)
+     values ($1, $2, $3, $4)`,
+    [id, accountId, hashToken(token), expires.toISOString()],
+  );
+  return { token, expiresAt: expires.toISOString() };
+}
+
+async function loadAccount(id: string): Promise<Account | null> {
+  const rows = await sql<Account>(
+    `select id, email, apple_sub, cursor_sub, display_name, email_verified_at, mfa_enabled,
+            password_hash, mfa_secret_enc, mfa_pending_secret_enc
+     from accounts where id = $1`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+export async function accountFromBearer(header: string | null): Promise<Account | null> {
+  if (!header?.startsWith("Bearer ")) return null;
+  const token = header.slice("Bearer ".length).trim();
+  if (!token) return null;
+  const rows = await sql<{ account_id: string; expires_at: string; revoked_at: string | null }>(
+    `select account_id, expires_at, revoked_at from account_sessions where token_hash = $1 limit 1`,
+    [hashToken(token)],
+  );
+  const row = rows[0];
+  if (!row || row.revoked_at) return null;
+  if (new Date(row.expires_at).getTime() < Date.now()) return null;
+  return loadAccount(row.account_id);
+}
+
+export async function requireAccount(req: Request): Promise<Account | Response> {
+  const account = await accountFromBearer(req.headers.get("authorization"));
+  if (!account) return json({ error: "unauthorized" }, 401);
+  return account;
+}
+
+async function issueEmailVerification(accountId: string, email: string): Promise<{ token: string; mail: Awaited<ReturnType<typeof sendVerifyEmail>> }> {
+  const token = newToken();
+  const expires = new Date(Date.now() + VERIFY_HOURS * 3600_000);
+  await sql(
+    `insert into email_verifications (id, account_id, token_hash, expires_at)
+     values ($1, $2, $3, $4)`,
+    [randomUUID(), accountId, hashToken(token), expires.toISOString()],
+  );
+  const mail = await sendVerifyEmail({ to: email, token });
+  return { token, mail };
+}
+
+export async function registerAccount(body: {
+  email?: string;
+  password?: string;
+  display_name?: string;
+}): Promise<Response> {
+  const email = normalizeEmail(body.email ?? "");
+  if (!email) return json({ error: "invalid_email" }, 400);
+  const policy = validatePasswordPolicy(body.password ?? "");
+  if (policy) return json({ error: policy }, 400);
+
+  const existing = await sql<{ id: string }>(`select id from accounts where email = $1`, [email]);
+  if (existing[0]) return json({ error: "email_taken" }, 409);
+
+  const id = randomUUID();
+  const password_hash = await hashPassword(body.password!);
+  const display = (body.display_name ?? "").trim().slice(0, 80);
+  await sql(
+    `insert into accounts (id, email, password_hash, display_name)
+     values ($1, $2, $3, $4)`,
+    [id, email, password_hash, display],
+  );
+  const { token, mail } = await issueEmailVerification(id, email);
+  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
+  return json({
+    account_id: id,
+    email,
+    email_verified: false,
+    verification: {
+      mode: mail.mode,
+      ...(allowDev ? { dev_verify_token: token } : {}),
+    },
+  }, 201);
+}
+
+export async function verifyEmail(tokenRaw: string): Promise<Response> {
+  const token = tokenRaw.trim();
+  if (!token) return json({ error: "invalid_token" }, 400);
+  const rows = await sql<{ id: string; account_id: string; expires_at: string; consumed_at: string | null }>(
+    `select id, account_id, expires_at, consumed_at from email_verifications where token_hash = $1`,
+    [hashToken(token)],
+  );
+  const row = rows[0];
+  if (!row || row.consumed_at) return json({ error: "invalid_token" }, 400);
+  if (new Date(row.expires_at).getTime() < Date.now()) return json({ error: "token_expired" }, 400);
+  await sql(`update email_verifications set consumed_at = now() where id = $1`, [row.id]);
+  await sql(`update accounts set email_verified_at = coalesce(email_verified_at, now()) where id = $1`, [
+    row.account_id,
+  ]);
+  return json({ ok: true, account_id: row.account_id });
+}
+
+export async function resendVerification(emailRaw: string): Promise<Response> {
+  const email = normalizeEmail(emailRaw);
+  if (!email) return json({ error: "invalid_email" }, 400);
+  const rows = await sql<Account>(
+    `select id, email, apple_sub, cursor_sub, display_name, email_verified_at, mfa_enabled,
+            password_hash, mfa_secret_enc, mfa_pending_secret_enc
+     from accounts where email = $1`,
+    [email],
+  );
+  const account = rows[0];
+  // Avoid account enumeration: always 200-shaped response.
+  if (!account || account.email_verified_at) {
+    return json({ ok: true, verification: { mode: "noop" } });
+  }
+  const { token, mail } = await issueEmailVerification(account.id, email);
+  const allowDev = process.env.ALLOW_DEV_AUTH?.trim() === "1";
+  return json({
+    ok: true,
+    verification: { mode: mail.mode, ...(allowDev ? { dev_verify_token: token } : {}) },
+  });
+}
+
+async function createMfaPending(accountId: string): Promise<string> {
+  const token = newToken();
+  const expires = new Date(Date.now() + MFA_PENDING_MINUTES * 60_000);
+  await sql(
+    `insert into mfa_pending_logins (id, account_id, token_hash, expires_at)
+     values ($1, $2, $3, $4)`,
+    [randomUUID(), accountId, hashToken(token), expires.toISOString()],
+  );
+  return token;
+}
+
+export async function loginWithPassword(body: { email?: string; password?: string }): Promise<Response> {
+  const email = normalizeEmail(body.email ?? "");
+  if (!email) return json({ error: "invalid_email" }, 400);
+  const rows = await sql<Account>(
+    `select id, email, apple_sub, cursor_sub, display_name, email_verified_at, mfa_enabled,
+            password_hash, mfa_secret_enc, mfa_pending_secret_enc
+     from accounts where email = $1`,
+    [email],
+  );
+  const account = rows[0];
+  if (!account?.password_hash) return json({ error: "invalid_credentials" }, 401);
+  const ok = await verifyPassword(body.password ?? "", account.password_hash);
+  if (!ok) return json({ error: "invalid_credentials" }, 401);
+  if (!account.email_verified_at) return json({ error: "email_unverified" }, 403);
+
+  if (account.mfa_enabled) {
+    const mfa_token = await createMfaPending(account.id);
+    return json({ mfa_required: true, mfa_token });
+  }
+  const session = await createSession(account.id);
+  return json({ account_id: account.id, ...session, mfa_required: false });
+}
+
+export async function verifyMfaLogin(body: { mfa_token?: string; code?: string }): Promise<Response> {
+  const mfaToken = (body.mfa_token ?? "").trim();
+  const code = (body.code ?? "").trim();
+  if (!mfaToken || !code) return json({ error: "invalid_request" }, 400);
+  const rows = await sql<{ id: string; account_id: string; expires_at: string; consumed_at: string | null }>(
+    `select id, account_id, expires_at, consumed_at from mfa_pending_logins where token_hash = $1`,
+    [hashToken(mfaToken)],
+  );
+  const pending = rows[0];
+  if (!pending || pending.consumed_at) return json({ error: "invalid_mfa_token" }, 401);
+  if (new Date(pending.expires_at).getTime() < Date.now()) return json({ error: "mfa_token_expired" }, 401);
+
+  const account = await loadAccount(pending.account_id);
+  if (!account?.mfa_enabled || !account.mfa_secret_enc) return json({ error: "mfa_not_configured" }, 400);
+
+  let accepted = false;
+  const secret = open(account.mfa_secret_enc);
+  if (secret && verifyTotp(secret, code)) accepted = true;
+
+  if (!accepted) {
+    const codes = await sql<{ id: string; code_hash: string }>(
+      `select id, code_hash from mfa_recovery_codes where account_id = $1 and used_at is null`,
+      [account.id],
+    );
+    for (const row of codes) {
+      if (hashToken(code.toUpperCase()) === row.code_hash) {
+        await sql(`update mfa_recovery_codes set used_at = now() where id = $1`, [row.id]);
+        accepted = true;
+        break;
+      }
+    }
+  }
+  if (!accepted) return json({ error: "invalid_mfa_code" }, 401);
+
+  await sql(`update mfa_pending_logins set consumed_at = now() where id = $1`, [pending.id]);
+  const session = await createSession(account.id);
+  return json({ account_id: account.id, ...session });
+}
+
+export async function setupMfa(account: Account): Promise<Response> {
+  const fresh = await loadAccount(account.id);
+  if (!fresh?.email) return json({ error: "email_required" }, 400);
+  if (!fresh.email_verified_at) return json({ error: "email_unverified" }, 403);
+  const secret = generateTotpSecret();
+  await sql(`update accounts set mfa_pending_secret_enc = $1 where id = $2`, [seal(secret), fresh.id]);
+  return json({
+    secret,
+    otpauth_url: otpauthUri(secret, fresh.email),
+  });
+}
+
+function generateRecoveryCodes(): string[] {
+  const codes: string[] = [];
+  for (let i = 0; i < RECOVERY_COUNT; i++) {
+    codes.push(randomBytes(5).toString("hex").toUpperCase());
+  }
+  return codes;
+}
+
+export async function enableMfa(account: Account, code: string): Promise<Response> {
+  const fresh = await loadAccount(account.id);
+  if (!fresh?.mfa_pending_secret_enc) return json({ error: "mfa_setup_required" }, 400);
+  const secret = open(fresh.mfa_pending_secret_enc);
+  if (!secret || !verifyTotp(secret, code)) return json({ error: "invalid_mfa_code" }, 401);
+
+  const recovery = generateRecoveryCodes();
+  await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
+  for (const c of recovery) {
+    await sql(`insert into mfa_recovery_codes (id, account_id, code_hash) values ($1, $2, $3)`, [
+      randomUUID(),
+      fresh.id,
+      hashToken(c),
+    ]);
+  }
+  await sql(
+    `update accounts set mfa_enabled = true, mfa_secret_enc = $1, mfa_pending_secret_enc = null where id = $2`,
+    [seal(secret), fresh.id],
+  );
+  return json({ mfa_enabled: true, recovery_codes: recovery });
+}
+
+export async function disableMfa(account: Account, body: { password?: string; code?: string }): Promise<Response> {
+  if (!account.password_hash) return json({ error: "password_required" }, 400);
+  if (!(await verifyPassword(body.password ?? "", account.password_hash))) {
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  if (!account.mfa_enabled || !account.mfa_secret_enc) {
+    await sql(
+      `update accounts set mfa_enabled = false, mfa_secret_enc = null, mfa_pending_secret_enc = null where id = $1`,
+      [account.id],
+    );
+    return json({ mfa_enabled: false });
+  }
+  const secret = open(account.mfa_secret_enc);
+  const code = (body.code ?? "").trim();
+  let ok = !!(secret && verifyTotp(secret, code));
+  if (!ok) {
+    const codes = await sql<{ id: string; code_hash: string }>(
+      `select id, code_hash from mfa_recovery_codes where account_id = $1 and used_at is null`,
+      [account.id],
+    );
+    for (const row of codes) {
+      if (hashToken(code.toUpperCase()) === row.code_hash) {
+        await sql(`update mfa_recovery_codes set used_at = now() where id = $1`, [row.id]);
+        ok = true;
+        break;
+      }
+    }
+  }
+  if (!ok) return json({ error: "invalid_mfa_code" }, 401);
+  await sql(
+    `update accounts set mfa_enabled = false, mfa_secret_enc = null, mfa_pending_secret_enc = null where id = $1`,
+    [account.id],
+  );
+  await sql(`delete from mfa_recovery_codes where account_id = $1`, [account.id]);
+  return json({ mfa_enabled: false });
+}
+
+/** Dev/scaffold: create or reuse an account by stable device label. */
+export async function issueDevSession(deviceLabel: string, displayName = ""): Promise<Response> {
+  if (process.env.ALLOW_DEV_AUTH?.trim() !== "1") return json({ error: "dev_auth_disabled" }, 403);
+  const label = deviceLabel.trim().slice(0, 128) || "anonymous";
+  const cursorSub = `dev:${label}`;
+  let rows = await sql<{ id: string }>(`select id from accounts where cursor_sub = $1`, [cursorSub]);
+  let id = rows[0]?.id;
+  if (!id) {
+    id = randomUUID();
+    await sql(`insert into accounts (id, cursor_sub, display_name, email_verified_at) values ($1, $2, $3, now())`, [
+      id,
+      cursorSub,
+      displayName.slice(0, 80),
+    ]);
+  }
+  const session = await createSession(id);
+  return json({ account_id: id, ...session });
+}
+
+/** Apple Sign In stub until JWT verify (P2). */
+export async function issueAppleSessionStub(identityToken: string, displayName = ""): Promise<Response> {
+  const token = identityToken.trim();
+  if (token.length < 16) return json({ error: "invalid_apple_token" }, 400);
+  const appleSub = `apple_stub:${hashToken(token).slice(0, 32)}`;
+  let rows = await sql<{ id: string }>(`select id from accounts where apple_sub = $1`, [appleSub]);
+  let id = rows[0]?.id;
+  if (!id) {
+    id = randomUUID();
+    await sql(
+      `insert into accounts (id, apple_sub, display_name, email_verified_at) values ($1, $2, $3, now())`,
+      [id, appleSub, displayName.slice(0, 80)],
+    );
+  }
+  const session = await createSession(id);
+  return json({ account_id: id, ...session });
+}

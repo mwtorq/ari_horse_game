@@ -1,0 +1,23 @@
+{
+  "name": "horse-game-accounts-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 tsx src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc --noEmit && node scripts/migrate.mjs",
+    "smoke": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 tsx scripts/smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.15.6",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3"
+  }
+}

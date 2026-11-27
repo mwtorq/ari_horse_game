@@ -18,6 +18,14 @@ Playable Three.js + Rapier pasture ride (Emerald Valley–inspired). See `web-3d
 cd web-3d-game && npm install && npm run dev
 ```
 
+## Central accounts API (`accounts-api/`) — B7 scaffold
+
+Cross-device profiles / GameSave sync API (email+password, email verify, TOTP MFA, Postgres/PGlite). See `accounts-api/README.md`. Not a horse-3d-play publish.
+
+```bash
+cd accounts-api && npm install && ALLOW_DEV_AUTH=1 npm run smoke
+```
+
 ## Branches
 
 - `main` — default / release
