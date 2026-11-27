@@ -160,37 +160,38 @@ enum RanchSCNWorld {
         debris.isHidden = weathered < 0.2
         root.addChildNode(debris)
 
-        // Dense grass tufts near pasture
+        // Dense meadow grass cards near pasture / lawn (blade ribbons only)
         let pasture = WorldCoords3D.place(.pasture)
-        for i in 0..<48 {
-            let ang = Float(i) / 48 * (.pi * 2)
-            let rad = 3.5 + Float(i % 5) * 1.1
-            addGrassTuft(to: root, at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad), scale: 0.7 + Float(i % 4) * 0.15)
+        for i in 0..<72 {
+            let ang = Float(i) / 72 * (.pi * 2)
+            let rad = 2.8 + Float(i % 7) * 0.95
+            addGrassTuft(to: root, at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad), scale: 0.75 + Float(i % 5) * 0.12)
         }
-        for i in 0..<24 {
+        for i in 0..<36 {
             let p = WorldCoords3D.place(.lawn)
-            addGrassTuft(to: root, at: SCNVector3(p.x + Float(i % 6) * 1.2 - 3, 0, p.z + Float(i / 6) * 1.3 - 2), scale: 0.55 + Float(i % 3) * 0.1)
+            addGrassTuft(to: root, at: SCNVector3(p.x + Float(i % 6) * 1.15 - 3, 0, p.z + Float(i / 6) * 1.2 - 2), scale: 0.6 + Float(i % 4) * 0.1)
         }
     }
 
+    /// Soft curved blade cards only — never rectangular cuboid grass.
     private static func addGrassTuft(to root: SCNNode, at p: SCNVector3, scale: Float) {
         let tuft = SCNNode()
         tuft.position = p
         let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep]
-        for k in 0..<16 {
-            let h = CGFloat((0.28 + Float(k % 6) * 0.07) * scale)
-            let w = CGFloat((0.07 + Float(k % 4) * 0.025) * scale)
-            let blade = SCNNode(geometry: SCNPlane(width: w, height: h))
-            blade.geometry?.firstMaterial = Materials3D.foliage(tints[k % 3])
-            blade.geometry?.firstMaterial?.isDoubleSided = true
-            blade.position = SCNVector3(Float(k % 4 - 1) * 0.08 * scale, Float(h) * 0.5, Float(k / 4 - 1) * 0.08 * scale)
-            blade.eulerAngles.y = Float(k) * 0.7
-            blade.eulerAngles.z = Float((k % 3) - 1) * 0.18
-            blade.castsShadow = true
+        for k in 0..<20 {
+            let h = CGFloat((0.22 + Float(k % 7) * 0.055) * scale)
+            let w = CGFloat((0.09 + Float(k % 5) * 0.03) * scale)
+            let mat = Materials3D.foliage(tints[k % 3])
+            let blade = GeometryKit3D.ribbonCard(width: w, height: h, material: mat)
+            blade.position = SCNVector3(
+                Float((k % 5) - 2) * 0.07 * scale,
+                Float(h) * 0.5,
+                Float((k / 5) - 1) * 0.07 * scale
+            )
+            blade.eulerAngles.y = Float(k) * 0.85
+            blade.eulerAngles.z = Float((k % 5) - 2) * 0.12
+            blade.eulerAngles.x = Float((k % 3) - 1) * 0.08
             tuft.addChildNode(blade)
-            let cross = blade.clone()
-            cross.eulerAngles.y += .pi / 2
-            tuft.addChildNode(cross)
         }
         root.addChildNode(tuft)
     }
@@ -312,16 +313,27 @@ enum RanchSCNWorld {
             door.geometry?.firstMaterial = Materials3D.wood()
             door.position = SCNVector3(-1.15, 0.7, stallZ)
             barn.addChildNode(door)
-            // Straw bedding
-            let bed = SCNNode(geometry: SCNBox(width: 3.1, height: 0.1, length: 2.1, chamferRadius: 0.02))
+            // Straw bedding — textured mat + ribbon flakes (not cuboid grass)
+            let bed = SCNNode(geometry: SCNBox(width: 3.1, height: 0.08, length: 2.1, chamferRadius: 0.02))
             bed.geometry?.firstMaterial = Materials3D.hay()
-            bed.position = SCNVector3(-3.0, 0.14, stallZ)
+            bed.position = SCNVector3(-3.0, 0.12, stallZ)
             barn.addChildNode(bed)
-            let hay = SCNNode(geometry: SCNSphere(radius: 0.38))
-            hay.geometry?.firstMaterial = Materials3D.hay()
-            hay.scale = SCNVector3(1.25, 0.65, 1.05)
-            hay.position = SCNVector3(-3.8, 0.32, stallZ - 0.35)
-            barn.addChildNode(hay)
+            let hayMat = Materials3D.hay()
+            for f in 0..<14 {
+                let flake = GeometryKit3D.ribbonCard(
+                    width: CGFloat(0.18 + Float(f % 4) * 0.04),
+                    height: CGFloat(0.35 + Float(f % 3) * 0.08),
+                    material: hayMat
+                )
+                flake.eulerAngles.x = -.pi / 2 + Float(f % 5) * 0.08
+                flake.eulerAngles.y = Float(f) * 0.45
+                flake.position = SCNVector3(
+                    -3.6 + Float(f % 4) * 0.35,
+                    0.18 + Float(f % 3) * 0.04,
+                    stallZ - 0.6 + Float(f / 4) * 0.4
+                )
+                barn.addChildNode(flake)
+            }
             let trough = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.5, chamferRadius: 0.04))
             trough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
             trough.position = SCNVector3(-3.7, 0.25, stallZ + 0.7)

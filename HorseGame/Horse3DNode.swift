@@ -1,7 +1,7 @@
 import SceneKit
 import UIKit
 
-/// Lush SceneKit Morgan — dense loft skin, Ride and Rescue grace (not chunky).
+/// Dense lofted Morgan — muscle volumes baked into subdivided skin (not capsules / glossy spheres).
 final class Horse3DNode: SCNNode {
     private(set) var gait: Gait = .halt
     var headingYaw: Float = 0
@@ -15,25 +15,25 @@ final class Horse3DNode: SCNNode {
     private var bodyMat: SCNMaterial!
     private var maneMat: SCNMaterial!
 
-    /// Organic control stations (x, cy, rx, ry) — continuous curves, chest flare, haunch mass.
+    /// Organic control stations (x, cy, rx, ry, sag) — chest flare, barrel, loin tuck, haunch mass.
     private static let bodyCtrl: [GeometryKit3D.Station] = [
         .init(x: 0.96, cy: 1.10, rx: 0.02, ry: 0.04),
-        .init(x: 0.90, cy: 1.12, rx: 0.05, ry: 0.09),
-        .init(x: 0.82, cy: 1.14, rx: 0.10, ry: 0.18),
-        .init(x: 0.72, cy: 1.16, rx: 0.15, ry: 0.26),
-        .init(x: 0.58, cy: 1.18, rx: 0.19, ry: 0.32),
-        .init(x: 0.42, cy: 1.19, rx: 0.21, ry: 0.34, sag: 0.04),
-        .init(x: 0.26, cy: 1.19, rx: 0.21, ry: 0.33, sag: 0.055),
-        .init(x: 0.10, cy: 1.185, rx: 0.21, ry: 0.32, sag: 0.05),
-        .init(x: -0.06, cy: 1.18, rx: 0.205, ry: 0.30, sag: 0.035),
-        .init(x: -0.22, cy: 1.185, rx: 0.20, ry: 0.29, sag: 0.02),
-        .init(x: -0.38, cy: 1.195, rx: 0.198, ry: 0.295),
-        .init(x: -0.52, cy: 1.205, rx: 0.20, ry: 0.305),
-        .init(x: -0.64, cy: 1.195, rx: 0.185, ry: 0.28),
-        .init(x: -0.74, cy: 1.165, rx: 0.145, ry: 0.22),
-        .init(x: -0.82, cy: 1.135, rx: 0.09, ry: 0.14),
-        .init(x: -0.88, cy: 1.115, rx: 0.04, ry: 0.07),
-        .init(x: -0.92, cy: 1.105, rx: 0.015, ry: 0.03),
+        .init(x: 0.90, cy: 1.12, rx: 0.055, ry: 0.10),
+        .init(x: 0.82, cy: 1.145, rx: 0.11, ry: 0.20),
+        .init(x: 0.72, cy: 1.165, rx: 0.155, ry: 0.275),
+        .init(x: 0.58, cy: 1.185, rx: 0.195, ry: 0.33),
+        .init(x: 0.42, cy: 1.195, rx: 0.215, ry: 0.35, sag: 0.045),
+        .init(x: 0.26, cy: 1.195, rx: 0.218, ry: 0.345, sag: 0.06),
+        .init(x: 0.10, cy: 1.188, rx: 0.212, ry: 0.325, sag: 0.052),
+        .init(x: -0.06, cy: 1.182, rx: 0.205, ry: 0.305, sag: 0.035),
+        .init(x: -0.22, cy: 1.190, rx: 0.200, ry: 0.295, sag: 0.02),
+        .init(x: -0.38, cy: 1.205, rx: 0.205, ry: 0.310),
+        .init(x: -0.52, cy: 1.215, rx: 0.215, ry: 0.330),
+        .init(x: -0.64, cy: 1.200, rx: 0.190, ry: 0.290),
+        .init(x: -0.74, cy: 1.165, rx: 0.145, ry: 0.220),
+        .init(x: -0.82, cy: 1.135, rx: 0.090, ry: 0.140),
+        .init(x: -0.88, cy: 1.115, rx: 0.040, ry: 0.070),
+        .init(x: -0.92, cy: 1.105, rx: 0.015, ry: 0.030),
     ]
 
     init(coat: MorganCoat) {
@@ -53,13 +53,12 @@ final class Horse3DNode: SCNNode {
         self.coat = coat
         let colors = RanchPalette.coat(coat)
         bodyMat = Materials3D.coatSatin(colors.body)
-        maneMat = Materials3D.satin(colors.mane, roughness: 0.58)
+        maneMat = Materials3D.matte(colors.mane, roughness: 0.72)
         bodyRoot.enumerateChildNodes { n, _ in
             if n.name == "coatPart" { n.geometry?.firstMaterial = bodyMat }
         }
         maneRoot.enumerateChildNodes { n, _ in n.geometry?.firstMaterial = maneMat }
         tailRoot.enumerateChildNodes { n, _ in n.geometry?.firstMaterial = maneMat }
-        // Rebuild socks visibility
         bodyRoot.enumerateChildNodes { n, _ in
             if n.name == "sock" { n.isHidden = !colors.socks }
         }
@@ -97,72 +96,65 @@ final class Horse3DNode: SCNNode {
     private func build() {
         let colors = RanchPalette.coat(coat)
         bodyMat = Materials3D.coatSatin(colors.body)
-        maneMat = Materials3D.satin(colors.mane, roughness: 0.58)
+        maneMat = Materials3D.matte(colors.mane, roughness: 0.72)
         let hoofMat = Materials3D.matte(UIColor(white: 0.12, alpha: 1), roughness: 0.92)
 
-        // Dense lofted barrel
-        let dense = GeometryKit3D.densify(Self.bodyCtrl, count: 72)
-        let loftGeo = GeometryKit3D.loft(dense, radial: 44, material: bodyMat)
+        // Dense lofted barrel — primary organic volume
+        let dense = GeometryKit3D.densify(Self.bodyCtrl, count: 80)
+        let loftGeo = GeometryKit3D.loft(dense, radial: 48, material: bodyMat, capEnds: true)
         let loftNode = SCNNode(geometry: loftGeo)
         loftNode.name = "coatPart"
         loftNode.castsShadow = true
         bodyRoot.addChildNode(loftNode)
 
-        // Muscle read baked into denser loft stations (no bolted-on sphere masses)
-        // Neck — arched graceful
+        // Neck loft (arched)
         neckNode.position = SCNVector3(0.52, 1.26, 0)
         let neckStations: [GeometryKit3D.Station] = [
-            .init(x: 0, cy: 0, rx: 0.11, ry: 0.125),
-            .init(x: 0.16, cy: 0.12, rx: 0.10, ry: 0.115),
-            .init(x: 0.30, cy: 0.26, rx: 0.092, ry: 0.105),
-            .init(x: 0.42, cy: 0.38, rx: 0.088, ry: 0.10),
-            .init(x: 0.52, cy: 0.46, rx: 0.085, ry: 0.098),
+            .init(x: 0, cy: 0, rx: 0.12, ry: 0.13),
+            .init(x: 0.14, cy: 0.10, rx: 0.11, ry: 0.12),
+            .init(x: 0.28, cy: 0.22, rx: 0.10, ry: 0.11),
+            .init(x: 0.40, cy: 0.34, rx: 0.095, ry: 0.105),
+            .init(x: 0.50, cy: 0.44, rx: 0.090, ry: 0.100),
+            .init(x: 0.58, cy: 0.50, rx: 0.085, ry: 0.095),
         ]
-        // Orient neck loft along local +X then tilt
-        let neckLoft = GeometryKit3D.loft(neckStations, radial: 28, material: bodyMat)
-        let neckMesh = SCNNode(geometry: neckLoft)
+        let neckMesh = SCNNode(geometry: GeometryKit3D.loft(GeometryKit3D.densify(neckStations, count: 32), radial: 36, material: bodyMat))
         neckMesh.name = "coatPart"
-        neckMesh.eulerAngles.z = -0.95
+        neckMesh.eulerAngles.z = -0.98
         neckMesh.castsShadow = true
         neckNode.addChildNode(neckMesh)
 
-        // Head — lofted organic volumes (no sphere skull)
+        // Head loft
         let headStations: [GeometryKit3D.Station] = [
-            .init(x: 0, cy: 0.02, rx: 0.07, ry: 0.09, sag: 0.02),
-            .init(x: 0.08, cy: 0.01, rx: 0.085, ry: 0.105, sag: 0.04),
-            .init(x: 0.18, cy: 0.0, rx: 0.09, ry: 0.11, sag: 0.05),
-            .init(x: 0.30, cy: -0.02, rx: 0.078, ry: 0.095, sag: 0.03),
-            .init(x: 0.42, cy: -0.04, rx: 0.065, ry: 0.078, sag: 0.015),
-            .init(x: 0.52, cy: -0.05, rx: 0.055, ry: 0.065, sag: 0.008),
-            .init(x: 0.60, cy: -0.04, rx: 0.04, ry: 0.048),
+            .init(x: 0, cy: 0.02, rx: 0.072, ry: 0.095, sag: 0.02),
+            .init(x: 0.08, cy: 0.01, rx: 0.088, ry: 0.110, sag: 0.042),
+            .init(x: 0.18, cy: 0.0, rx: 0.092, ry: 0.115, sag: 0.05),
+            .init(x: 0.30, cy: -0.02, rx: 0.080, ry: 0.098, sag: 0.03),
+            .init(x: 0.42, cy: -0.04, rx: 0.068, ry: 0.080, sag: 0.015),
+            .init(x: 0.52, cy: -0.05, rx: 0.056, ry: 0.066, sag: 0.008),
+            .init(x: 0.60, cy: -0.04, rx: 0.042, ry: 0.050),
             .init(x: 0.66, cy: -0.02, rx: 0.022, ry: 0.028),
         ]
-        let headLoft = GeometryKit3D.loft(GeometryKit3D.densify(headStations, count: 28), radial: 28, material: bodyMat)
-        let head = SCNNode(geometry: headLoft)
+        let head = SCNNode(geometry: GeometryKit3D.loft(GeometryKit3D.densify(headStations, count: 36), radial: 36, material: bodyMat))
         head.name = "coatPart"
-        head.position = SCNVector3(0.38, 0.32, 0)
-        head.eulerAngles.z = -0.22
+        head.position = SCNVector3(0.40, 0.34, 0)
+        head.eulerAngles.z = -0.28
         head.castsShadow = true
         neckNode.addChildNode(head)
 
-        let blaze = SCNNode(geometry: SCNBox(width: 0.035, height: 0.16, length: 0.02, chamferRadius: 0.008))
+        let blaze = SCNNode(geometry: SCNBox(width: 0.035, height: 0.16, length: 0.018, chamferRadius: 0.006))
         blaze.geometry?.firstMaterial = Materials3D.matte(UIColor(white: 0.94, alpha: 1))
-        blaze.position = SCNVector3(0.72, 0.30, 0.0)
+        blaze.position = SCNVector3(0.72, 0.30, 0)
         neckNode.addChildNode(blaze)
 
         for z in [-0.07, 0.07] as [Float] {
             let eye = SCNNode(geometry: SCNSphere(radius: 0.018))
-            eye.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.12, green: 0.08, blue: 0.05, alpha: 1))
+            eye.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.12, green: 0.08, blue: 0.05, alpha: 1), roughness: 0.4)
             eye.position = SCNVector3(0.58, 0.40, z)
             neckNode.addChildNode(eye)
             let highlight = SCNNode(geometry: SCNSphere(radius: 0.005))
-            highlight.geometry?.firstMaterial = Materials3D.satin(UIColor.white, roughness: 0.2)
+            highlight.geometry?.firstMaterial = Materials3D.matte(UIColor.white, roughness: 0.35)
             highlight.position = SCNVector3(0.595, 0.405, z * 0.85)
             neckNode.addChildNode(highlight)
-        }
-
-        // Ears
-        for z in [-0.05, 0.05] as [Float] {
             let ear = GeometryKit3D.softCapsule(radius: 0.022, height: 0.10, material: bodyMat)
             ear.name = "coatPart"
             ear.position = SCNVector3(0.48, 0.52, z)
@@ -171,36 +163,36 @@ final class Horse3DNode: SCNNode {
             neckNode.addChildNode(ear)
         }
 
-        // Dense mane locks (volume, soft fall)
-        for i in 0..<18 {
-            let t = Float(i) / 17
-            let lock = GeometryKit3D.softCapsule(radius: CGFloat(0.022 + (1 - t) * 0.012), height: CGFloat(0.28 + t * 0.12), material: maneMat)
-            lock.position = SCNVector3(0.06 + t * 0.28, 0.18 - t * 0.04, (t - 0.5) * 0.1)
-            lock.eulerAngles.z = -0.45 - t * 0.5
-            lock.eulerAngles.y = (t - 0.5) * 0.35
-            maneRoot.addChildNode(lock)
+        // Mane as dense ribbon cards (not cylinder spikes)
+        for i in 0..<28 {
+            let t = Float(i) / 27
+            let card = GeometryKit3D.ribbonCard(width: CGFloat(0.04 + (1 - t) * 0.02), height: CGFloat(0.26 + t * 0.14), material: maneMat)
+            card.position = SCNVector3(0.08 + t * 0.30, 0.16 - t * 0.03, (t - 0.5) * 0.11)
+            card.eulerAngles.z = -0.5 - t * 0.45
+            card.eulerAngles.y = (t - 0.5) * 0.4
+            maneRoot.addChildNode(card)
         }
-        // Forelock
-        for i in 0..<5 {
-            let lock = GeometryKit3D.softCapsule(radius: 0.018, height: 0.16, material: maneMat)
-            lock.position = SCNVector3(0.40 + Float(i) * 0.02, 0.42, (Float(i) - 2) * 0.015)
-            lock.eulerAngles.z = -1.1
-            maneRoot.addChildNode(lock)
+        for i in 0..<7 {
+            let card = GeometryKit3D.ribbonCard(width: 0.03, height: 0.14, material: maneMat)
+            card.position = SCNVector3(0.42 + Float(i) * 0.015, 0.42, (Float(i) - 3) * 0.012)
+            card.eulerAngles.z = -1.1
+            maneRoot.addChildNode(card)
         }
         neckNode.addChildNode(maneRoot)
         bodyRoot.addChildNode(neckNode)
 
-        // Tail locks
+        // Tail ribbon locks
         tailRoot.position = SCNVector3(-0.82, 1.16, 0)
-        for i in 0..<14 {
-            let lock = GeometryKit3D.softCapsule(radius: 0.025, height: 0.55, material: maneMat)
-            lock.position = SCNVector3(-0.04, -0.08, (Float(i) - 6.5) * 0.018)
-            lock.eulerAngles.z = 0.85 + Float(i) * 0.015
-            tailRoot.addChildNode(lock)
+        for i in 0..<18 {
+            let card = GeometryKit3D.ribbonCard(width: 0.045, height: 0.55, material: maneMat)
+            card.position = SCNVector3(-0.04, -0.08, (Float(i) - 8.5) * 0.016)
+            card.eulerAngles.z = 0.9 + Float(i) * 0.012
+            card.eulerAngles.y = (Float(i) - 8.5) * 0.02
+            tailRoot.addChildNode(card)
         }
         bodyRoot.addChildNode(tailRoot)
 
-        // Slender legs
+        // Slender articulated legs (secondary capsules OK at cannon scale)
         let legOffsets: [(Float, Float, Bool)] = [
             (0.34, 0.105, true), (0.34, -0.105, true),
             (-0.38, 0.11, false), (-0.38, -0.11, false)
@@ -209,7 +201,7 @@ final class Horse3DNode: SCNNode {
             let root = SCNNode()
             root.position = SCNVector3(x, 0.98, z)
             let upperH: CGFloat = front ? 0.38 : 0.40
-            let upper = GeometryKit3D.softCapsule(radius: 0.040, height: upperH, material: bodyMat)
+            let upper = GeometryKit3D.softCapsule(radius: 0.042, height: upperH, material: bodyMat)
             upper.name = "coatPart"
             upper.position = SCNVector3(0, -0.20, 0)
             root.addChildNode(upper)
@@ -231,23 +223,21 @@ final class Horse3DNode: SCNNode {
             legNodes.append(root)
         }
 
-        // English saddle + quilted pad (ranch neutrals)
         let pad = SCNNode(geometry: SCNBox(width: 0.34, height: 0.04, length: 0.38, chamferRadius: 0.02))
-        pad.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.35, green: 0.42, blue: 0.48, alpha: 1), roughness: 0.55)
+        pad.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.42, blue: 0.48, alpha: 1), roughness: 0.7)
         pad.position = SCNVector3(0.04, 1.36, 0)
         bodyRoot.addChildNode(pad)
         let seat = SCNNode(geometry: SCNBox(width: 0.28, height: 0.08, length: 0.32, chamferRadius: 0.03))
-        seat.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.38, green: 0.22, blue: 0.14, alpha: 1), roughness: 0.48)
+        seat.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.38, green: 0.22, blue: 0.14, alpha: 1), roughness: 0.55)
         seat.position = SCNVector3(0.04, 1.42, 0)
         bodyRoot.addChildNode(seat)
-        // Bridle straps
-        let cheek = SCNNode(geometry: SCNBox(width: 0.02, height: 0.18, length: 0.01, chamferRadius: 0.005))
-        cheek.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.32, green: 0.18, blue: 0.10, alpha: 1), roughness: 0.5)
-        cheek.position = SCNVector3(0.50, 0.34, 0.08)
-        neckNode.addChildNode(cheek)
-        let cheek2 = cheek.clone()
-        cheek2.position.z = -0.08
-        neckNode.addChildNode(cheek2)
+
+        for z in [-0.08, 0.08] as [Float] {
+            let cheek = SCNNode(geometry: SCNBox(width: 0.02, height: 0.18, length: 0.01, chamferRadius: 0.004))
+            cheek.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.32, green: 0.18, blue: 0.10, alpha: 1), roughness: 0.55)
+            cheek.position = SCNVector3(0.55, 0.34, z)
+            neckNode.addChildNode(cheek)
+        }
 
         addChildNode(bodyRoot)
         castsShadow = true
