@@ -153,6 +153,19 @@ final class GameScene: SKScene {
             horse.setGait(horse.gait.stepped(by: gaitStep))
             refreshHUD()
         }
+        if controls.consumeDressage() {
+            // Cycle dressage moves: passage → piaffe → pirouette → passage
+            let next: Gait
+            switch horse.gait {
+            case .passage: next = .piaffe
+            case .piaffe: next = .pirouette
+            case .pirouette: next = .passage
+            default: next = .passage
+            }
+            horse.setGait(next)
+            session.flash(next.label)
+            refreshHUD()
+        }
 
         let steer = controls.steer
         let depth = controls.depth

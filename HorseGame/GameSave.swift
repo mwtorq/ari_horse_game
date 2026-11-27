@@ -400,13 +400,19 @@ struct GameSave: Codable, Equatable {
 
     mutating func careWater() -> String {
         guard var h = activeOwnedHorse() else { return "No horse" }
-        h.needs.thirst = min(100, h.needs.thirst + 45)
+        var boost = 45.0
+        if let idx = inventory.firstIndex(where: { $0.id == "water_bucket" && $0.qty > 0 }) {
+            inventory[idx].qty -= 1
+            if inventory[idx].qty <= 0 { inventory.remove(at: idx) }
+            boost = 60
+        }
+        h.needs.thirst = min(100, h.needs.thirst + boost)
         replaceHorse(h)
         bump("water")
         addXP(1)
         syncQuests()
         save()
-        return "Watered \(h.name)"
+        return boost > 45 ? "Watered \(h.name) (bucket)" : "Watered \(h.name)"
     }
 
     mutating func careBrush() -> String {
@@ -642,17 +648,19 @@ struct GameSave: Codable, Equatable {
             return "Not ready"
         }
         let crop = seed.replacingOccurrences(of: "seed_", with: "crop_")
+        let bonus = inventory.contains { $0.id == "rake" && $0.qty > 0 } ? 1 : 0
+        let qty = 1 + bonus
         if let i = inventory.firstIndex(where: { $0.id == crop }) {
-            inventory[i].qty += 1
+            inventory[i].qty += qty
         } else {
-            inventory.append(InventoryItem(id: crop, qty: 1))
+            inventory.append(InventoryItem(id: crop, qty: qty))
         }
         plots[plotIndex] = CropPlot(seedId: nil, grown: 0, watered: false)
         bump("harvest")
-        addXP(6)
-        coins += 8
+        addXP(6 + bonus * 2)
+        coins += 8 + bonus * 4
         syncQuests()
-        return "Harvested \(crop)"
+        return bonus > 0 ? "Harvested \(crop) ×\(qty) (rake)" : "Harvested \(crop)"
     }
 
     mutating func turnoutActive() -> String {
@@ -691,6 +699,8 @@ struct GameSave: Codable, Equatable {
 
     mutating func buyRosaHorse(tier: Int = 1) -> String {
         let price = tier >= 3 ? 520 : tier == 2 ? 380 : 275
+        let needLevel = tier >= 3 ? 5 : tier == 2 ? 3 : 1
+        if level < needLevel { return "Need level \(needLevel) for tier \(tier)" }
         if coins < price { return "Need \(price) coins" }
         guard let stall = (0..<Self.stallCount).first(where: { s in !horses.contains { $0.stallIndex == s && $0.owned } }) else {
             return "No free stall"

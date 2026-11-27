@@ -212,10 +212,16 @@ struct OpeningNYCView: View {
             LinearGradient(colors: beat.colors, startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 0.45), value: step)
-            VStack(spacing: 20) {
+            VStack(spacing: 18) {
                 Text(beat.title)
                     .font(.custom("AvenirNext-Bold", size: 26))
                     .foregroundStyle(.white)
+                if step == 2 || step == 3 {
+                    photoFrame(then: step == 2)
+                        .frame(height: 140)
+                        .padding(.horizontal, 36)
+                        .transition(.opacity.combined(with: .scale))
+                }
                 Text(beat.body)
                     .font(.custom("AvenirNext-Medium", size: 17))
                     .foregroundStyle(.white.opacity(0.92))
@@ -235,6 +241,39 @@ struct OpeningNYCView: View {
                     }
                 }
                 .buttonStyle(RanchButtonStyle(primary: true))
+            }
+        }
+    }
+
+    /// Soft then/now barn “photos” (P03) — ranch neutrals, not pink.
+    private func photoFrame(then: Bool) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white.opacity(0.92))
+                .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            VStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: then
+                                ? [Color(red: 0.55, green: 0.72, blue: 0.88), Color(red: 0.42, green: 0.68, blue: 0.40)]
+                                : [Color(red: 0.45, green: 0.42, blue: 0.32), Color(red: 0.38, green: 0.34, blue: 0.26)],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                    )
+                    .overlay(alignment: .bottom) {
+                        HStack(spacing: 6) {
+                            Capsule().fill(Color(red: 0.62, green: 0.28, blue: 0.24).opacity(then ? 1 : 0.55))
+                                .frame(width: 52, height: 28)
+                            Capsule().fill(Color(red: 0.35, green: 0.55, blue: 0.32).opacity(then ? 0.9 : 0.35))
+                                .frame(width: 36, height: 18)
+                        }
+                        .padding(10)
+                    }
+                    .padding(10)
+                Text(then ? "Nina’s barn — then" : "Nina’s barn — now")
+                    .font(.custom("AvenirNext-DemiBold", size: 12))
+                    .foregroundStyle(Color(red: 0.25, green: 0.22, blue: 0.18))
             }
         }
     }

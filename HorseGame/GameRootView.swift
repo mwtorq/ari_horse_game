@@ -374,15 +374,18 @@ struct RosaSheet: View {
                     .font(.custom("AvenirNext-Medium", size: 15))
                 Text("Coins: \(session.save.coins) · Owned: \(session.save.horses.filter(\.owned).count)/\(GameSave.stallCount)")
                     .font(.caption)
-                Button("Tier 1 — 275c") {
+                Text("Lv \(session.save.level) · higher tiers need XP levels")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Tier 1 — 275c · Lv1") {
                     var msg = ""; session.mutate { msg = $0.buyRosaHorse(tier: 1) }; session.flash(msg)
                 }
                 .buttonStyle(RanchButtonStyle(primary: true))
-                Button("Tier 2 — 380c") {
+                Button("Tier 2 — 380c · Lv3") {
                     var msg = ""; session.mutate { msg = $0.buyRosaHorse(tier: 2) }; session.flash(msg)
                 }
                 .buttonStyle(RanchButtonStyle(primary: false))
-                Button("Tier 3 — 520c") {
+                Button("Tier 3 — 520c · Lv5") {
                     var msg = ""; session.mutate { msg = $0.buyRosaHorse(tier: 3) }; session.flash(msg)
                 }
                 .buttonStyle(RanchButtonStyle(primary: false))
