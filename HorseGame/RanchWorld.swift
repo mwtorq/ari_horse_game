@@ -114,13 +114,8 @@ enum RanchWorld {
         }
 
         let beach = SKSpriteNode(
-            texture: TextureFactory.softRect(
-                color: SKColor(red: 0.90, green: 0.82, blue: 0.62, alpha: 1),
-                size: CGSize(width: 300, height: 100),
-                corner: 36,
-                key: "beach-v6"
-            ),
-            size: CGSize(width: 300, height: 100)
+            texture: PainterlySprites.beachShore(),
+            size: CGSize(width: 320, height: 110)
         )
         beach.position = WorldPlace.beach.point
         beach.zPosition = GraphicsEngine.Depth.meadow.rawValue + 3
@@ -128,10 +123,10 @@ enum RanchWorld {
         root.addChild(beach)
 
         let surf = SKSpriteNode(
-            texture: TextureFactory.softRect(color: Theme.water, size: CGSize(width: 300, height: 44), corner: 20, key: "surf-v6"),
-            size: CGSize(width: 300, height: 40)
+            texture: PainterlySprites.surfStrip(),
+            size: CGSize(width: 320, height: 48)
         )
-        surf.position = CGPoint(x: WorldPlace.beach.point.x, y: WorldPlace.beach.point.y - 40)
+        surf.position = CGPoint(x: WorldPlace.beach.point.x, y: WorldPlace.beach.point.y - 44)
         surf.zPosition = GraphicsEngine.Depth.meadow.rawValue + 4
         GraphicsEngine.applyMaterial(surf)
         root.addChild(surf)
@@ -214,7 +209,7 @@ enum RanchWorld {
             color: SKColor(red: 0.44, green: 0.34, blue: 0.24, alpha: 1),
             size: CGSize(width: 36, height: 24),
             corner: 6,
-            key: "garden-bed-v5"
+            key: "garden-bed-v6"
         )
         for i in 0..<8 {
             let bed = SKSpriteNode(texture: bedTex, size: CGSize(width: 30, height: 20))
@@ -222,6 +217,11 @@ enum RanchWorld {
             bed.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             GraphicsEngine.applyMaterial(bed)
             root.addChild(bed)
+            let bloom = SKSpriteNode(texture: PainterlySprites.bush(seed: 20 + i), size: CGSize(width: 26, height: 18))
+            bloom.position = CGPoint(x: bed.position.x, y: bed.position.y + 6)
+            bloom.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+            GraphicsEngine.applyMaterial(bloom)
+            root.addChild(bloom)
         }
 
         return root
