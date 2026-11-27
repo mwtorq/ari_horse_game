@@ -510,10 +510,10 @@ enum PainterlySprites {
     }
 
     static func barn(size: CGSize = CGSize(width: 480, height: 350)) -> SKTexture {
-        texture(key: "painterly-barn-v8", size: size) { cg, sz in
+        texture(key: "painterly-barn-v9", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             // Cool contact shadow
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.94), rx: w * 0.48, ry: h * 0.055, color: UIColor(red: 0.08, green: 0.16, blue: 0.14, alpha: 0.40))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.94), rx: w * 0.48, ry: h * 0.055, color: UIColor(red: 0.08, green: 0.16, blue: 0.14, alpha: 0.42))
             // Horse Tales terracotta (warmer, less cartoon-red)
             let wall = UIColor(red: 0.66, green: 0.34, blue: 0.26, alpha: 1)
             let wallShade = UIColor(red: 0.46, green: 0.22, blue: 0.18, alpha: 1)
@@ -602,6 +602,31 @@ enum PainterlySprites {
             // Side window on shed
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.82, y: h * 0.62), rx: w * 0.04, ry: h * 0.035, color: UIColor(red: 0.50, green: 0.68, blue: 0.82, alpha: 0.78))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.805, y: h * 0.605), rx: w * 0.012, ry: h * 0.01, color: UIColor.white.withAlphaComponent(0.40))
+            // Soft stall door hints along lower wall (Horse Tales aisle read)
+            for i in 0..<3 {
+                let sx = 0.12 + CGFloat(i) * 0.14
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: w * sx, y: h * 0.72),
+                    rx: w * 0.045,
+                    ry: h * 0.06,
+                    color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.35)
+                )
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: w * sx, y: h * 0.68),
+                    rx: w * 0.03,
+                    ry: h * 0.025,
+                    color: UIColor(red: 0.55, green: 0.72, blue: 0.82, alpha: 0.25)
+                )
+            }
+            // Hay bale stack by lean-to
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.88, y: h * 0.80), rx: w * 0.06, ry: h * 0.035, color: UIColor(red: 0.78, green: 0.64, blue: 0.34, alpha: 0.85))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.76), rx: w * 0.055, ry: h * 0.03, color: UIColor(red: 0.72, green: 0.58, blue: 0.30, alpha: 0.80))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.90, y: h * 0.78), rx: w * 0.02, ry: h * 0.015, color: UIColor.white.withAlphaComponent(0.18))
+            // Soft ivy / moss near foundation
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.82), rx: w * 0.08, ry: h * 0.03, color: UIColor(red: 0.32, green: 0.48, blue: 0.28, alpha: 0.40))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.64, y: h * 0.82), rx: w * 0.06, ry: h * 0.025, color: UIColor(red: 0.36, green: 0.52, blue: 0.30, alpha: 0.35))
         }
     }
 

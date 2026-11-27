@@ -126,20 +126,24 @@ enum GraphicsEngine {
 
         // Sparse flower/bush accents (Horse Tales meadow life — not a tile grid)
         let bushSpots: [CGPoint] = [
+            CGPoint(x: worldSize.width * 0.12, y: worldSize.height * 0.20),
             CGPoint(x: worldSize.width * 0.18, y: worldSize.height * 0.22),
-            CGPoint(x: worldSize.width * 0.32, y: worldSize.height * 0.16),
-            CGPoint(x: worldSize.width * 0.48, y: worldSize.height * 0.24),
-            CGPoint(x: worldSize.width * 0.62, y: worldSize.height * 0.14),
-            CGPoint(x: worldSize.width * 0.74, y: worldSize.height * 0.20),
-            CGPoint(x: worldSize.width * 0.88, y: worldSize.height * 0.18),
             CGPoint(x: worldSize.width * 0.26, y: worldSize.height * 0.30),
-            CGPoint(x: worldSize.width * 0.56, y: worldSize.height * 0.28)
+            CGPoint(x: worldSize.width * 0.32, y: worldSize.height * 0.16),
+            CGPoint(x: worldSize.width * 0.40, y: worldSize.height * 0.26),
+            CGPoint(x: worldSize.width * 0.48, y: worldSize.height * 0.24),
+            CGPoint(x: worldSize.width * 0.56, y: worldSize.height * 0.28),
+            CGPoint(x: worldSize.width * 0.62, y: worldSize.height * 0.14),
+            CGPoint(x: worldSize.width * 0.70, y: worldSize.height * 0.22),
+            CGPoint(x: worldSize.width * 0.74, y: worldSize.height * 0.20),
+            CGPoint(x: worldSize.width * 0.82, y: worldSize.height * 0.26),
+            CGPoint(x: worldSize.width * 0.88, y: worldSize.height * 0.18)
         ]
         for (i, p) in bushSpots.enumerated() {
-            let b = SKSpriteNode(texture: PainterlySprites.bush(seed: i), size: CGSize(width: 52 + CGFloat(i % 3) * 10, height: 34 + CGFloat(i % 2) * 8))
+            let b = SKSpriteNode(texture: PainterlySprites.bush(seed: i), size: CGSize(width: 48 + CGFloat(i % 3) * 12, height: 32 + CGFloat(i % 2) * 10))
             b.position = p
             b.zPosition = 3
-            b.alpha = 0.88
+            b.alpha = 0.86
             applyMaterial(b, lit: true, softEdge: true)
             root.addChild(b)
         }
