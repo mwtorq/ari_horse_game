@@ -98,7 +98,7 @@ enum RanchWorld {
         sign.zPosition = GraphicsEngine.Depth.props.rawValue + 1
         root.addChild(sign)
 
-        let house = SKSpriteNode(texture: PainterlySprites.house(), size: CGSize(width: 198, height: 152))
+        let house = SKSpriteNode(texture: PainterlySprites.house(), size: CGSize(width: 206, height: 158))
         house.position = WorldPlace.house.point
         house.zPosition = GraphicsEngine.Depth.props.rawValue
         GraphicsEngine.applyMaterial(house)
