@@ -16,21 +16,21 @@ final class HorseNode: SKNode {
         GraphicsEngine.applyMaterial(bodySprite)
         bodySprite.shadowCastBitMask = GraphicsEngine.lightCategory
 
-        // Soft rim overlay (additive depth)
+        // Soft rim overlay (additive depth — Horse Tales sun catch)
         highlight = SKSpriteNode(texture: tex, size: CGSize(width: 298, height: 214))
         highlight.zPosition = 3
-        highlight.alpha = 0.16
+        highlight.alpha = 0.18
         highlight.blendMode = .add
-        highlight.color = SKColor(red: 1.0, green: 0.96, blue: 0.86, alpha: 1)
-        highlight.colorBlendFactor = 0.42
+        highlight.color = SKColor(red: 1.0, green: 0.97, blue: 0.88, alpha: 1)
+        highlight.colorBlendFactor = 0.46
 
         shadow = SKSpriteNode(
             texture: TextureFactory.softShadow(size: CGSize(width: 220, height: 48)),
-            size: CGSize(width: 196, height: 42)
+            size: CGSize(width: 204, height: 44)
         )
         shadow.zPosition = 0
-        shadow.position = CGPoint(x: 0, y: -68)
-        shadow.alpha = 0.95
+        shadow.position = CGPoint(x: 0, y: -70)
+        shadow.alpha = 0.96
         shadow.lightingBitMask = 0
 
         super.init()
@@ -57,24 +57,26 @@ final class HorseNode: SKNode {
         let hz = gait.strideHz
         if hz > 0 {
             phase += deltaTime * hz * (.pi * 2)
-            let bobAmp: CGFloat = gait == .gallop ? 4.4 : gait == .canter ? 3.0 : gait == .trot ? 2.4 : 1.8
+            let bobAmp: CGFloat = gait == .gallop ? 4.6 : gait == .canter ? 3.2 : gait == .trot ? 2.5 : 1.9
             let bob = sin(phase * 0.5) * bobAmp
-            let pitch = sin(phase * 0.5) * (gait == .gallop ? 0.035 : 0.018)
+            let pitch = sin(phase * 0.5) * (gait == .gallop ? 0.038 : 0.020)
             bodySprite.position.y = bob
             bodySprite.zRotation = pitch
             highlight.position.y = bob
             highlight.zRotation = pitch
             // Shadow breathes / squashes with stride for grounded depth
-            let squash = 1.0 - abs(sin(phase * 0.5)) * 0.12
-            shadow.xScale = squash * (0.90 + CGFloat(gait.speed) / 850)
-            shadow.alpha = 0.70 + abs(sin(phase * 0.5)) * 0.20
-            highlight.alpha = 0.11 + abs(sin(phase * 0.35)) * 0.07
+            let squash = 1.0 - abs(sin(phase * 0.5)) * 0.14
+            shadow.xScale = squash * (0.88 + CGFloat(gait.speed) / 820)
+            shadow.yScale = 0.92 + abs(sin(phase * 0.5)) * 0.08
+            shadow.alpha = 0.68 + abs(sin(phase * 0.5)) * 0.22
+            highlight.alpha = 0.12 + abs(sin(phase * 0.35)) * 0.08
         } else {
             bodySprite.position.y = 0
             highlight.position.y = 0
             shadow.xScale = 1
-            shadow.alpha = 0.95
-            highlight.alpha = 0.12
+            shadow.yScale = 1
+            shadow.alpha = 0.96
+            highlight.alpha = 0.14
         }
     }
 }

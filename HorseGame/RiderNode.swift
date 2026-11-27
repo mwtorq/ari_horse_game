@@ -3,6 +3,7 @@ import SpriteKit
 /// Mounted rider — Ride and Rescue proportions; Metal soft-light material.
 final class RiderNode: SKNode {
     private let sprite: SKSpriteNode
+    private let rim: SKSpriteNode
 
     init(look: PlayerLook) {
         let tex = PainterlySprites.rider(look: look)
@@ -11,20 +12,35 @@ final class RiderNode: SKNode {
         sprite.zPosition = 12
         GraphicsEngine.applyMaterial(sprite)
         sprite.shadowCastBitMask = GraphicsEngine.lightCategory
+        rim = SKSpriteNode(texture: tex, size: CGSize(width: 98, height: 148))
+        rim.position = sprite.position
+        rim.zPosition = 13
+        rim.alpha = 0.12
+        rim.blendMode = .add
+        rim.color = SKColor(red: 1.0, green: 0.97, blue: 0.90, alpha: 1)
+        rim.colorBlendFactor = 0.40
         super.init()
         addChild(sprite)
+        addChild(rim)
         name = "rider"
         zPosition = 12
     }
 
     func apply(look: PlayerLook) {
-        sprite.texture = PainterlySprites.rider(look: look)
+        let tex = PainterlySprites.rider(look: look)
+        sprite.texture = tex
+        rim.texture = tex
     }
 
     func syncBob(amount: CGFloat) {
         // Follow horse stride with soft lag so rider never looks glued/stiff
-        sprite.position.y = 62 + amount * 0.62
-        sprite.zRotation = amount * 0.012
+        let y = 62 + amount * 0.62
+        let rot = amount * 0.012
+        sprite.position.y = y
+        sprite.zRotation = rot
+        rim.position.y = y
+        rim.zRotation = rot
+        rim.alpha = 0.10 + min(0.06, abs(amount) * 0.02)
     }
 
     convenience init(profile: PlayerProfile) {
