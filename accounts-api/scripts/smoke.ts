@@ -1,10 +1,11 @@
 /**
- * Local smoke: register → verify email → login → MFA setup/enable → MFA login → profile CRUD.
+ * Local smoke: register → verify → login → MFA harden cases → MFA login → profiles.
  * Run: ALLOW_DEV_AUTH=1 npm run smoke  (DATABASE_URL unset → PGlite)
  */
 import { createHmac, randomBytes } from "node:crypto";
 import {
   accountFromBearer,
+  disableMfa,
   enableMfa,
   loginWithPassword,
   registerAccount,
@@ -13,9 +14,10 @@ import {
   verifyEmail,
   verifyMfaLogin,
 } from "../src/lib/auth.ts";
+import { sql } from "../src/lib/db.ts";
+import { sendVerifyEmail } from "../src/lib/mail.ts";
 import { createProfile, getProfile, listProfiles, upsertProfile } from "../src/lib/profiles.ts";
 import { generateTotpSecret, otpauthUri, verifyTotp } from "../src/lib/totp.ts";
-import { sendVerifyEmail } from "../src/lib/mail.ts";
 
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg);
@@ -25,6 +27,13 @@ async function read(res: Response): Promise<Record<string, unknown>> {
   const data = (await res.json()) as Record<string, unknown>;
   if (!res.ok) throw new Error(`${res.status} ${JSON.stringify(data)}`);
   return data;
+}
+
+async function expectStatus(res: Response, status: number, msg: string) {
+  if (res.status !== status) {
+    const body = await res.text();
+    throw new Error(`${msg}: expected ${status} got ${res.status} ${body}`);
+  }
 }
 
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -69,6 +78,23 @@ assert(typeof login1.token === "string", "session token");
 const account = await accountFromBearer(`Bearer ${login1.token}`);
 assert(account, "bearer account");
 
+// MFA setup rejects bad password
+await expectStatus(await setupMfa(account, { password: "wrong-password-xx" }), 401, "setup bad password");
+
+// Expired enroll window
+const setupExpired = await read(await setupMfa(account, { password }));
+assert(typeof setupExpired.secret === "string", "pending secret");
+await sql(`update accounts set mfa_pending_expires_at = $1::timestamptz where id = $2`, [
+  new Date(Date.now() - 60_000).toISOString(),
+  account.id,
+]);
+await expectStatus(
+  await enableMfa(account, { code: totpNow(String(setupExpired.secret)), password }),
+  400,
+  "enable expired",
+);
+
+// Fresh enroll + enable
 const setup = await read(await setupMfa(account, { password }));
 const secret = String(setup.secret);
 assert(secret.length >= 16, "totp secret");
@@ -76,19 +102,42 @@ assert(typeof setup.expires_at === "string", "enroll expiry");
 void otpauthUri(secret, email);
 assert(verifyTotp(secret, totpNow(secret)), "local totp verify");
 
+await expectStatus(await enableMfa(account, { code: "000000", password }), 401, "enable bad code");
+
 const enabled = await read(await enableMfa(account, { code: totpNow(secret), password }));
 assert(enabled.mfa_enabled === true, "mfa enabled");
-assert(Array.isArray(enabled.recovery_codes), "recovery codes");
+const recovery = enabled.recovery_codes as string[];
+assert(Array.isArray(recovery) && recovery.length >= 4, "recovery codes");
+
+// Already-enabled setup rejected
+await expectStatus(await setupMfa(account, { password }), 409, "setup while enabled");
 
 const login2 = await read(await loginWithPassword({ email, password }));
 assert(login2.mfa_required === true, "mfa required");
+await expectStatus(
+  await verifyMfaLogin({ mfa_token: String(login2.mfa_token), code: "111111" }),
+  401,
+  "bad mfa code",
+);
+
 const session = await read(
   await verifyMfaLogin({ mfa_token: String(login2.mfa_token), code: totpNow(secret) }),
 );
 assert(typeof session.token === "string", "mfa session");
 
+// Recovery-code login path
+const login3 = await read(await loginWithPassword({ email, password }));
+const viaRecovery = await read(
+  await verifyMfaLogin({ mfa_token: String(login3.mfa_token), code: recovery[0]! }),
+);
+assert(typeof viaRecovery.token === "string", "recovery session");
+
 const authed = await accountFromBearer(`Bearer ${session.token}`);
 assert(authed, "authed after mfa");
+
+// Disable requires password + code
+await expectStatus(await disableMfa(authed, { password: "nope-nope-no", code: totpNow(secret) }), 401, "disable bad pw");
+
 const created = await createProfile(authed, { name: "Ari", horse_name: "Storm", farm_name: "Emerald Pasture" });
 assert(Number(created.revision) === 1, "revision 1");
 assert((await listProfiles(authed.id)).length === 1, "one profile");
@@ -99,6 +148,11 @@ const put = await upsertProfile(authed.id, created.id, {
   payload: { v: 4, profileId: created.id, name: "Ari", coins: 10 },
 });
 assert(put.ok, "upsert ok");
+const conflict = await upsertProfile(authed.id, created.id, {
+  base_revision: Number(created.revision),
+  payload: { v: 4, stale: true },
+});
+assert(!conflict.ok && conflict.status === 409, "revision conflict");
 const got = await getProfile(authed.id, created.id);
 assert(got && Number(got.revision) === 2, "revision 2");
 assert(generateTotpSecret().length >= 16, "generate secret");
@@ -106,6 +160,6 @@ assert(generateTotpSecret().length >= 16, "generate secret");
 const fakeReq = new Request("http://local/v1/profiles", {
   headers: { authorization: `Bearer ${session.token}` },
 });
-assert(!( (await requireAccount(fakeReq)) instanceof Response), "requireAccount ok");
+assert(!((await requireAccount(fakeReq)) instanceof Response), "requireAccount ok");
 
 console.log("smoke ok", { email, profileId: created.id, mailMode: stubMail.mode });

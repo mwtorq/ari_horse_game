@@ -91,6 +91,31 @@ export async function requireAccount(req: Request): Promise<Account | Response> 
   return account;
 }
 
+/** Revoke the bearer session used on this request. */
+export async function logoutBearer(header: string | null): Promise<Response> {
+  if (!header?.startsWith("Bearer ")) return json({ error: "unauthorized" }, 401);
+  const token = header.slice("Bearer ".length).trim();
+  if (!token) return json({ error: "unauthorized" }, 401);
+  const rows = await sql<{ id: string }>(
+    `update account_sessions set revoked_at = now()
+     where token_hash = $1 and revoked_at is null
+     returning id`,
+    [hashToken(token)],
+  );
+  if (!rows[0]) return json({ error: "unauthorized" }, 401);
+  return json({ ok: true });
+}
+
+export async function sessionInfo(account: Account): Promise<Response> {
+  return json({
+    account_id: account.id,
+    email: account.email,
+    email_verified: !!account.email_verified_at,
+    mfa_enabled: account.mfa_enabled,
+    display_name: account.display_name,
+  });
+}
+
 async function issueEmailVerification(
   accountId: string,
   email: string,

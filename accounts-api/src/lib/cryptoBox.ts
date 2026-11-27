@@ -1,5 +1,9 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
+/**
+ * Derives AES-256 key material as SHA-256(utf8(MFA_ENCRYPTION_KEY)).
+ * Env value is opaque UTF-8 (recommend `openssl rand -base64 32`) — not hex-decoded, not used as raw key bytes.
+ */
 function keyMaterial(): Buffer {
   const raw = process.env.MFA_ENCRYPTION_KEY?.trim();
   if (raw && raw.length >= 16) {
