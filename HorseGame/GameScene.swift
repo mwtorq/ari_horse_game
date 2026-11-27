@@ -416,24 +416,27 @@ final class GameScene: SKScene {
 
     private func spawnHoofDust(at point: CGPoint) {
         // Layered soft puffs — Horse Tales trail dust (web TrailFx feel)
-        for i in 0..<2 {
+        for i in 0..<3 {
+            let cool = i == 2
             let puff = SKSpriteNode(
                 texture: TextureFactory.softShadow(size: CGSize(width: 64, height: 32)),
-                size: CGSize(width: 32 + CGFloat(i) * 10 + CGFloat.random(in: 0...14), height: 12 + CGFloat(i) * 4 + CGFloat.random(in: 0...8))
+                size: CGSize(width: 30 + CGFloat(i) * 10 + CGFloat.random(in: 0...14), height: 11 + CGFloat(i) * 4 + CGFloat.random(in: 0...8))
             )
-            puff.position = CGPoint(x: point.x + CGFloat.random(in: -6...6), y: point.y + CGFloat(i) * 2)
+            puff.position = CGPoint(x: point.x + CGFloat.random(in: -8...8), y: point.y + CGFloat(i) * 2)
             puff.zPosition = GraphicsEngine.Depth.fx.rawValue
-            puff.alpha = 0.42 - CGFloat(i) * 0.08
-            puff.color = SKColor(red: 0.80, green: 0.72, blue: 0.57, alpha: 1) // web dust 0xcbb892
-            puff.colorBlendFactor = 0.62
+            puff.alpha = 0.44 - CGFloat(i) * 0.08
+            puff.color = cool
+                ? SKColor(red: 0.72, green: 0.70, blue: 0.62, alpha: 1)
+                : SKColor(red: 0.82, green: 0.73, blue: 0.56, alpha: 1) // web dust 0xcbb892
+            puff.colorBlendFactor = 0.64
             puff.blendMode = .alpha
             addChild(puff)
-            let dur = 0.48 + Double(i) * 0.10
+            let dur = 0.46 + Double(i) * 0.12
             puff.run(.sequence([
                 .group([
-                    .moveBy(x: CGFloat.random(in: -24...24), y: CGFloat.random(in: 8...24), duration: dur),
+                    .moveBy(x: CGFloat.random(in: -28...28), y: CGFloat.random(in: 6...26), duration: dur),
                     .fadeOut(withDuration: dur),
-                    .scale(to: 1.65 + CGFloat(i) * 0.15, duration: dur)
+                    .scale(to: 1.70 + CGFloat(i) * 0.18, duration: dur)
                 ]),
                 .removeFromParent()
             ]))
@@ -441,30 +444,33 @@ final class GameScene: SKScene {
     }
 
     private func spawnGrassKick(at point: CGPoint) {
-        for _ in 0..<4 {
+        for i in 0..<6 {
             // Ochre-sage blades (match meadow, not neon lime)
-            let warm = Bool.random()
+            let warm = i % 3 != 0
+            let cream = i % 5 == 0
             let blade = SKSpriteNode(
                 texture: TextureFactory.softRect(
-                    color: warm
-                        ? SKColor(red: 0.58, green: 0.62, blue: 0.34, alpha: 1)
-                        : SKColor(red: 0.42, green: 0.58, blue: 0.32, alpha: 1),
+                    color: cream
+                        ? SKColor(red: 0.86, green: 0.82, blue: 0.52, alpha: 1)
+                        : (warm
+                            ? SKColor(red: 0.58, green: 0.62, blue: 0.34, alpha: 1)
+                            : SKColor(red: 0.42, green: 0.58, blue: 0.32, alpha: 1)),
                     size: CGSize(width: 12, height: 20),
                     corner: 4,
-                    key: warm ? "grass-kick-v3-warm" : "grass-kick-v3"
+                    key: cream ? "grass-kick-v4-cream" : (warm ? "grass-kick-v4-warm" : "grass-kick-v4")
                 ),
-                size: CGSize(width: 5 + CGFloat.random(in: 0...5), height: 11 + CGFloat.random(in: 0...7))
+                size: CGSize(width: 4 + CGFloat.random(in: 0...5), height: 10 + CGFloat.random(in: 0...8))
             )
             blade.position = point
             blade.zPosition = GraphicsEngine.Depth.fx.rawValue + 1
-            blade.alpha = 0.78
-            blade.zRotation = CGFloat.random(in: -0.7...0.7)
+            blade.alpha = 0.80
+            blade.zRotation = CGFloat.random(in: -0.8...0.8)
             addChild(blade)
             blade.run(.sequence([
                 .group([
-                    .moveBy(x: CGFloat.random(in: -28...28), y: CGFloat.random(in: 12...34), duration: 0.44),
-                    .fadeOut(withDuration: 0.44),
-                    .rotate(byAngle: CGFloat.random(in: -1.5...1.5), duration: 0.44)
+                    .moveBy(x: CGFloat.random(in: -32...32), y: CGFloat.random(in: 10...36), duration: 0.46),
+                    .fadeOut(withDuration: 0.46),
+                    .rotate(byAngle: CGFloat.random(in: -1.7...1.7), duration: 0.46)
                 ]),
                 .removeFromParent()
             ]))

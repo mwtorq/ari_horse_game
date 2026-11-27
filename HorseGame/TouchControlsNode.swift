@@ -31,20 +31,20 @@ final class TouchControlsNode: SKNode {
 
     override init() {
         stickBase = SKShapeNode(circleOfRadius: 58)
-        stickBase.fillColor = Theme.hudPanel.withAlphaComponent(0.94)
-        stickBase.strokeColor = Theme.barnTrim.withAlphaComponent(0.55)
-        stickBase.lineWidth = 2.4
-        stickBase.alpha = 0.96
+        stickBase.fillColor = Theme.hudPanel.withAlphaComponent(0.95)
+        stickBase.strokeColor = Theme.barnTrim.withAlphaComponent(0.60)
+        stickBase.lineWidth = 2.5
+        stickBase.alpha = 0.97
 
         stickGlow = SKShapeNode(circleOfRadius: 56)
-        stickGlow.fillColor = Theme.accent.withAlphaComponent(0.14)
+        stickGlow.fillColor = Theme.accent.withAlphaComponent(0.16)
         stickGlow.strokeColor = .clear
         stickGlow.alpha = 0
 
         stickKnob = SKShapeNode(circleOfRadius: 27)
-        stickKnob.fillColor = Theme.accent.withAlphaComponent(0.94)
-        stickKnob.strokeColor = Theme.barnTrim.withAlphaComponent(0.65)
-        stickKnob.lineWidth = 1.8
+        stickKnob.fillColor = Theme.accent.withAlphaComponent(0.95)
+        stickKnob.strokeColor = Theme.barnTrim.withAlphaComponent(0.70)
+        stickKnob.lineWidth = 1.9
 
         gaitUp = Self.makeButton(title: "▲ Gait")
         gaitDown = Self.makeButton(title: "▼ Gait")
@@ -56,9 +56,22 @@ final class TouchControlsNode: SKNode {
         name = "controls"
 
         addChild(stickBase)
+        // Soft inner deadzone ring
+        let ring = SKShapeNode(circleOfRadius: 18)
+        ring.strokeColor = Theme.barnTrim.withAlphaComponent(0.28)
+        ring.fillColor = .clear
+        ring.lineWidth = 1.2
+        ring.zPosition = -0.5
+        stickBase.addChild(ring)
         stickBase.addChild(stickGlow)
         stickBase.addChild(stickKnob)
         stickKnob.position = .zero
+        // Soft knob specular pip
+        let knobLip = SKShapeNode(circleOfRadius: 7)
+        knobLip.fillColor = SKColor.white.withAlphaComponent(0.22)
+        knobLip.strokeColor = .clear
+        knobLip.position = CGPoint(x: -6, y: 8)
+        stickKnob.addChild(knobLip)
         addChild(gaitUp)
         addChild(gaitDown)
         addChild(dressageButton)
@@ -82,18 +95,23 @@ final class TouchControlsNode: SKNode {
         shadow.position = CGPoint(x: 1, y: -2)
         label.addChild(shadow)
         let bg = SKShapeNode(rectOf: CGSize(width: 110, height: 48), cornerRadius: 12)
-        bg.fillColor = Theme.hudPanel.withAlphaComponent(0.95)
-        bg.strokeColor = Theme.barnTrim.withAlphaComponent(0.48)
-        bg.lineWidth = 1.5
+        bg.fillColor = Theme.hudPanel.withAlphaComponent(0.96)
+        bg.strokeColor = Theme.barnTrim.withAlphaComponent(0.52)
+        bg.lineWidth = 1.6
         bg.zPosition = -1
         bg.name = "bg"
         label.addChild(bg)
-        let lip = SKShapeNode(rectOf: CGSize(width: 90, height: 1.5), cornerRadius: 1)
-        lip.fillColor = Theme.barnTrim.withAlphaComponent(0.28)
+        let lip = SKShapeNode(rectOf: CGSize(width: 92, height: 1.8), cornerRadius: 1)
+        lip.fillColor = Theme.barnTrim.withAlphaComponent(0.34)
         lip.strokeColor = .clear
         lip.zPosition = -0.5
         lip.position = CGPoint(x: 0, y: 18)
         label.addChild(lip)
+        let wash = SKShapeNode(rectOf: CGSize(width: 98, height: 36), cornerRadius: 9)
+        wash.fillColor = SKColor(red: 1.0, green: 0.98, blue: 0.92, alpha: 0.08)
+        wash.strokeColor = .clear
+        wash.zPosition = -0.7
+        label.addChild(wash)
         return label
     }
 

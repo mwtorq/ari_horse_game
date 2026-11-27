@@ -15,10 +15,10 @@ final class RiderNode: SKNode {
         rim = SKSpriteNode(texture: tex, size: CGSize(width: 98, height: 148))
         rim.position = sprite.position
         rim.zPosition = 13
-        rim.alpha = 0.12
+        rim.alpha = 0.14
         rim.blendMode = .add
-        rim.color = SKColor(red: 1.0, green: 0.97, blue: 0.90, alpha: 1)
-        rim.colorBlendFactor = 0.40
+        rim.color = SKColor(red: 1.0, green: 0.975, blue: 0.88, alpha: 1)
+        rim.colorBlendFactor = 0.46
         super.init()
         addChild(sprite)
         addChild(rim)
@@ -40,7 +40,7 @@ final class RiderNode: SKNode {
         sprite.zRotation = rot
         rim.position.y = y
         rim.zRotation = rot
-        rim.alpha = 0.10 + min(0.06, abs(amount) * 0.02)
+        rim.alpha = 0.12 + min(0.08, abs(amount) * 0.025)
     }
 
     convenience init(profile: PlayerProfile) {
