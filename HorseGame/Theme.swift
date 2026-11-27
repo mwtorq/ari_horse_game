@@ -6,7 +6,8 @@ import UIKit
 enum Theme {
     static let skyTop = SKColor(red: 0.48, green: 0.74, blue: 0.94, alpha: 1)
     static let skyMid = SKColor(red: 0.68, green: 0.84, blue: 0.96, alpha: 1)
-    static let skyBottom = SKColor(red: 0.82, green: 0.88, blue: 0.78, alpha: 1)
+    // Cream-ochre horizon haze (web ranch neutrals)
+    static let skyBottom = SKColor(red: 0.88, green: 0.84, blue: 0.68, alpha: 1)
     // Match web RANCH palette (ochre meadow / sage — never flat lime)
     static let grassLight = SKColor(red: 0.66, green: 0.68, blue: 0.38, alpha: 1)
     static let grassMid = SKColor(red: 0.55, green: 0.58, blue: 0.32, alpha: 1)

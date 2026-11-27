@@ -200,37 +200,51 @@ enum TextureFactory {
     }
 
     static func softPath(length: CGFloat = 160, width: CGFloat = 40) -> SKTexture {
-        let key = "path-v6-\(Int(length))x\(Int(width))"
+        let key = "path-v7-\(Int(length))x\(Int(width))"
         if let hit = cache[key] { return hit }
         let size = CGSize(width: length, height: width)
+        var rng = SeededRNG(seed: 77)
         let tex = PainterlyBrush.bake(size: size) { cg, sz in
             let rect = CGRect(origin: .zero, size: sz).insetBy(dx: 1, dy: 1)
             let path = UIBezierPath(roundedRect: rect, cornerRadius: width * 0.42)
-            cg.setFillColor(UIColor(cgColor: Theme.path.cgColor).cgColor)
+            // Web dirt base #b48a5c
+            cg.setFillColor(UIColor(red: 0.71, green: 0.54, blue: 0.36, alpha: 1).cgColor)
             cg.addPath(path.cgPath)
             cg.fillPath()
-            // Soft packed-dirt variation (never hard edge stripes)
+            // Ochre / cream dust blooms (materials.ts dirt)
+            for _ in 0..<6 {
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: CGFloat(rng.nextUnit()) * sz.width, y: CGFloat(rng.nextUnit()) * sz.height),
+                    rx: sz.width * (0.18 + rng.nextUnit() * 0.2),
+                    ry: sz.height * (0.22 + rng.nextUnit() * 0.2),
+                    color: UIColor(red: 0.82 + rng.nextUnit() * 0.1, green: 0.65 + rng.nextUnit() * 0.1, blue: 0.40 + rng.nextUnit() * 0.08, alpha: 0.14 + rng.nextUnit() * 0.08)
+                )
+            }
             PainterlyBrush.softBlob(
                 cg,
                 center: CGPoint(x: sz.width * 0.30, y: sz.height * 0.32),
                 rx: sz.width * 0.38,
                 ry: sz.height * 0.30,
-                color: UIColor.white.withAlphaComponent(0.16)
+                color: UIColor(red: 0.90, green: 0.80, blue: 0.62, alpha: 0.16)
             )
             PainterlyBrush.softBlob(
                 cg,
                 center: CGPoint(x: sz.width * 0.62, y: sz.height * 0.68),
                 rx: sz.width * 0.42,
                 ry: sz.height * 0.24,
-                color: UIColor(cgColor: Theme.pathShade.cgColor).withAlphaComponent(0.38)
+                color: UIColor(red: 0.45, green: 0.32, blue: 0.20, alpha: 0.28)
             )
-            PainterlyBrush.softBlob(
-                cg,
-                center: CGPoint(x: sz.width * 0.48, y: sz.height * 0.50),
-                rx: sz.width * 0.22,
-                ry: sz.height * 0.18,
-                color: UIColor(red: 0.82, green: 0.72, blue: 0.52, alpha: 0.18)
-            )
+            // Soft grit flecks
+            for _ in 0..<14 {
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: CGFloat(rng.nextUnit()) * sz.width, y: CGFloat(rng.nextUnit()) * sz.height),
+                    rx: 2.2 + CGFloat(rng.nextUnit()) * 2.5,
+                    ry: 1.8 + CGFloat(rng.nextUnit()) * 2.0,
+                    color: UIColor(red: 0.65, green: 0.55, blue: 0.42, alpha: 0.35)
+                )
+            }
         }
         cache[key] = tex
         return tex
