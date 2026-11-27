@@ -1,7 +1,7 @@
 import SceneKit
 import UIKit
 
-/// Fashion rider — prefers authored `Models/rider` (seated pose baked, no clip); procedural fallback.
+/// Fashion rider — authored `Models/rider` (KayKit Sit_Chair baked astride); procedural fallback only.
 final class Rider3DNode: SCNNode {
     private var look: PlayerLook
     private let hip = SCNNode()
@@ -29,18 +29,24 @@ final class Rider3DNode: SCNNode {
             enumerateChildNodes { n, _ in
                 guard let geo = n.geometry else { return }
                 let nm = (n.name ?? "").lowercased()
-                if nm.contains("helm") {
-                    geo.firstMaterial = Materials3D.satin(UIColor(red: 0.14, green: 0.20, blue: 0.36, alpha: 1), roughness: 0.4)
-                } else if nm.contains("hair") || nm.contains("lock") {
+                if nm.contains("hair") {
                     geo.firstMaterial = hair
-                } else if nm.contains("shirt") || nm.contains("torso") {
-                    geo.firstMaterial = Materials3D.satin(shirtColor(), roughness: 0.52)
-                } else if nm.contains("pant") || nm.contains("thigh") || nm.contains("shin") || nm.contains("pelvis") {
+                } else if nm.contains("leg") || nm.contains("boot") {
                     geo.firstMaterial = Materials3D.satin(pantsColor(), roughness: 0.58)
-                } else if nm.contains("boot") {
-                    geo.firstMaterial = Materials3D.satin(UIColor(red: 0.28, green: 0.16, blue: 0.10, alpha: 1), roughness: 0.48)
-                } else {
+                } else if nm.contains("body") || nm.contains("arm") || nm.contains("chest") || nm.contains("rogue") || nm.contains("torso") {
+                    geo.firstMaterial = Materials3D.satin(shirtColor(), roughness: 0.52)
+                } else if nm.contains("head") {
                     geo.firstMaterial = skin
+                } else if let albedo = BundledModel3D.texture(named: "rider_albedo") {
+                    let m = SCNMaterial()
+                    m.lightingModel = .physicallyBased
+                    m.diffuse.contents = albedo
+                    m.roughness.contents = 0.7
+                    m.metalness.contents = 0.02
+                    m.multiply.contents = UIColor(red: 0.92, green: 0.78, blue: 0.68, alpha: 1)
+                    geo.firstMaterial = m
+                } else {
+                    geo.firstMaterial = Materials3D.satin(shirtColor(), roughness: 0.55)
                 }
             }
             return
@@ -83,10 +89,38 @@ final class Rider3DNode: SCNNode {
     }
 
     private func build() {
-        // v9: seated astride — hips in saddle, thighs wrap flanks (±Z), feet in stirrups,
-        // torso lean-forward, hands toward reins. Never upright standing on spine.
-        let _ = BundledModel3D.hasRider
+        // v10: prefer authored baked seated rider (connected mesh, face, hair, clothes)
+        if BundledModel3D.hasRider, let bundled = BundledModel3D.node(named: "rider") {
+            usedBundled = true
+            bundled.name = "authoredRider"
+            // Pelvis-at-origin bake — slight sink into saddle
+            bundled.position = SCNVector3(0, -0.02, 0)
+            bundled.eulerAngles.x = 0.05
+            // Fit width to typical Morgan flanks (~0.9–1.1×)
+            let (minV, maxV) = bundled.boundingBox
+            let width = maxV.z - minV.z
+            if width > 0.01 && width < 0.55 {
+                let zScale = min(1.35, 0.62 / width)
+                bundled.scale = SCNVector3(1, 1, zScale)
+            }
+            if let albedo = BundledModel3D.texture(named: "rider_albedo") {
+                bundled.enumerateChildNodes { n, _ in
+                    guard let geo = n.geometry else { return }
+                    let m = SCNMaterial()
+                    m.lightingModel = .physicallyBased
+                    m.diffuse.contents = albedo
+                    m.roughness.contents = 0.7
+                    m.metalness.contents = 0.02
+                    m.multiply.contents = UIColor(red: 0.92, green: 0.78, blue: 0.68, alpha: 1)
+                    geo.firstMaterial = m
+                }
+            }
+            addChildNode(bundled)
+            position = SCNVector3(0, 0.02, 0)
+            return
+        }
 
+        // Fallback procedural astride (should not ship as primary)
         let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
         let pantsMat = Materials3D.satin(pantsColor(), roughness: 0.58)
         let shirtMat = Materials3D.satin(shirtColor(), roughness: 0.52)
@@ -97,11 +131,9 @@ final class Rider3DNode: SCNNode {
         pants.position = SCNVector3(0, -0.02, 0)
         hip.addChildNode(pants)
 
-        // Astride: thigh hip→knee (down + out ±Z), shin knee→stirrup
         for zSign in [-1, 1] as [Float] {
             let thigh = GeometryKit3D.softCapsule(radius: 0.052, height: 0.36, material: pantsMat)
             thigh.name = "thigh"
-            // Midpoint of hip(0,-0.04,±0.06) → knee(0.06,-0.28,±0.34)
             thigh.position = SCNVector3(0.04, -0.16, zSign * 0.2)
             thigh.eulerAngles.x = zSign * 0.85
             thigh.eulerAngles.z = 0.55
@@ -124,10 +156,9 @@ final class Rider3DNode: SCNNode {
         let shirt = GeometryKit3D.softCapsule(radius: 0.11, height: 0.34, material: shirtMat)
         shirt.name = "shirt"
         shirt.position = SCNVector3(0.03, 0.22, 0)
-        shirt.eulerAngles.z = -0.16 // lean toward horse ears
+        shirt.eulerAngles.z = -0.16
         torso.addChildNode(shirt)
 
-        // Arms forward to reins
         for zSign in [-1, 1] as [Float] {
             let arm = GeometryKit3D.softCapsule(radius: 0.032, height: 0.22, material: shirtMat)
             arm.name = "skinPart"
@@ -141,11 +172,6 @@ final class Rider3DNode: SCNNode {
             forearm.position = SCNVector3(0.02, -0.18, 0)
             forearm.eulerAngles.z = 0.45
             arm.addChildNode(forearm)
-            let palm = SCNNode(geometry: SCNBox(width: 0.042, height: 0.05, length: 0.03, chamferRadius: 0.008))
-            palm.name = "skinPart"
-            palm.geometry?.firstMaterial = skin
-            palm.position = SCNVector3(0.01, -0.12, 0.02)
-            forearm.addChildNode(palm)
         }
         torso.position = SCNVector3(0, 0.02, 0)
         hip.addChildNode(torso)
@@ -160,7 +186,6 @@ final class Rider3DNode: SCNNode {
         head.addChildNode(hairRoot)
         rebuildHair()
 
-        // Parent is horse.seatAnchor — local origin is saddle pelvis
         position = SCNVector3(0, 0.02, 0)
         eulerAngles.x = 0.02
         addChildNode(hip)

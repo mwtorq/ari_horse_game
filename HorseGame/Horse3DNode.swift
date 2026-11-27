@@ -140,9 +140,10 @@ final class Horse3DNode: SCNNode {
                 let h = maxY - minY
                 let cx = (bundled.boundingBox.min.x + bundled.boundingBox.max.x) * 0.5 * bundled.scale.x
                 let cy = (minY + maxY) * 0.5
-                seatAnchor.position = SCNVector3(cx - h * 0.04, cy + h * 0.08, 0)
+                seatAnchor.position = SCNVector3(cx - h * 0.02, cy - h * 0.02, 0)
             }
             bodyRoot.addChildNode(seatAnchor)
+            attachSaddle()
             addChildNode(bodyRoot)
             apply(coat: coat)
             castsShadow = true
@@ -224,5 +225,19 @@ final class Horse3DNode: SCNNode {
         bodyRoot.addChildNode(seatAnchor)
         addChildNode(bodyRoot)
         castsShadow = true
+    }
+
+    private func attachSaddle() {
+        // Thin leather pad under the rider (v10) — narrower than hips
+        let leather = Materials3D.satin(UIColor(red: 0.29, green: 0.19, blue: 0.09, alpha: 1), roughness: 0.78)
+        let pad = SCNNode(geometry: SCNBox(width: 0.36, height: 0.04, length: 0.22, chamferRadius: 0.015))
+        pad.name = "saddlePad"
+        pad.geometry?.firstMaterial = leather
+        pad.position = SCNVector3(0, -0.08, 0)
+        seatAnchor.addChildNode(pad)
+        let pommel = SCNNode(geometry: SCNBox(width: 0.06, height: 0.05, length: 0.1, chamferRadius: 0.012))
+        pommel.geometry?.firstMaterial = leather
+        pommel.position = SCNVector3(0.14, -0.04, 0)
+        seatAnchor.addChildNode(pommel)
     }
 }
