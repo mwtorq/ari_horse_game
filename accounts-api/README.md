@@ -45,6 +45,8 @@ Bound via Cursor app secrets for `accounts-api` (never paste values into chat). 
 | `EMAIL_FROM` | From header | Verified sender, e.g. `Horse Game <noreply@yourdomain>` |
 | `EMAIL_VERIFY_BASE_URL` | Link prefix | **Published accounts-api origin** (no trailing slash) |
 | `MFA_ENCRYPTION_KEY` | Seals TOTP secrets | See format below |
+| `APPLE_CLIENT_ID` | Sign in with Apple audience | Bundle / Services ID (e.g. `com.timberwilde.horse_game`) |
+| `ACCOUNTS_CORS_ORIGINS` | Browser CORS allowlist | Comma-separated origins (optional for native iOS) |
 | `ALLOW_DEV_AUTH` | Dev-only | Local `1` only — never in prod |
 | `PORT` | Local Node server | Default `8787` |
 
@@ -66,7 +68,8 @@ Paste into the secure form. Changing it after enrolls exist breaks sealed TOTP s
 4. `POST /v1/auth/mfa/verify` `{ mfa_token, code }`
 5. MFA setup: `POST /v1/auth/mfa/setup` `{ password }` → `enable` `{ password, code }`
 6. Password reset: `POST /v1/auth/password/forgot` → `POST /v1/auth/password/reset` `{ token, password }` (revokes sessions)
-7. `GET /v1/auth/me`, `POST /v1/auth/logout`
-8. Bearer session for `/v1/profiles…`
+7. Apple: `POST /v1/auth/apple` `{ identity_token }` — JWKS verify when `APPLE_CLIENT_ID` set
+8. `GET /v1/auth/me`, `POST /v1/auth/logout`
+9. Bearer session for `/v1/profiles…`
 
 Plans: Project store `docs/central-accounts-plan.md`, `docs/ios-auth-hooks-plan.md`.

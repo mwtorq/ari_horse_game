@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { sql } from "./db.ts";
 import { seal, open } from "./cryptoBox.ts";
+import { verifyAppleIdentityToken } from "./apple.ts";
 import { normalizeEmail, sendPasswordResetEmail, sendVerifyEmail } from "./mail.ts";
 import { hashPassword, validatePasswordPolicy, verifyPassword } from "./password.ts";
 import { isRateLimited, recordAttempt } from "./rateLimit.ts";
@@ -429,7 +430,10 @@ export async function disableMfa(account: Account, body: { password?: string; co
     [fresh.id],
   );
   await sql(`delete from mfa_recovery_codes where account_id = $1`, [fresh.id]);
-  return json({ mfa_enabled: false });
+  await sql(`update account_sessions set revoked_at = now() where account_id = $1 and revoked_at is null`, [
+    fresh.id,
+  ]);
+  return json({ mfa_enabled: false, sessions_revoked: true });
 }
 
 /** Request password reset — always 200-shaped to avoid email enumeration. */
@@ -512,20 +516,56 @@ export async function issueDevSession(deviceLabel: string, displayName = ""): Pr
   return json({ account_id: id, ...session });
 }
 
-/** Apple Sign In stub until JWT verify (P2). */
-export async function issueAppleSessionStub(identityToken: string, displayName = ""): Promise<Response> {
-  const token = identityToken.trim();
-  if (token.length < 16) return json({ error: "invalid_apple_token" }, 400);
-  const appleSub = `apple_stub:${hashToken(token).slice(0, 32)}`;
+/** Sign in with Apple — JWKS verify when APPLE_CLIENT_ID set; else ALLOW_DEV_AUTH stub. */
+export async function issueAppleSession(identityToken: string, displayName = ""): Promise<Response> {
+  const verified = await verifyAppleIdentityToken(identityToken);
+  if (!verified.ok) return json({ error: verified.error }, verified.error === "apple_not_configured" ? 503 : 401);
+
+  const appleSub = verified.identity.sub;
   let rows = await sql<{ id: string }>(`select id from accounts where apple_sub = $1`, [appleSub]);
   let id = rows[0]?.id;
+
+  // Link by verified email if this Apple identity is new but email already registered.
+  if (!id && verified.identity.email && verified.identity.emailVerified !== false) {
+    const email = normalizeEmail(verified.identity.email);
+    if (email) {
+      const byEmail = await sql<{ id: string; apple_sub: string | null }>(
+        `select id, apple_sub from accounts where email = $1`,
+        [email],
+      );
+      if (byEmail[0] && !byEmail[0].apple_sub) {
+        await sql(`update accounts set apple_sub = $1, email_verified_at = coalesce(email_verified_at, now()) where id = $2`, [
+          appleSub,
+          byEmail[0].id,
+        ]);
+        id = byEmail[0].id;
+      } else if (byEmail[0]?.apple_sub && byEmail[0].apple_sub !== appleSub) {
+        return json({ error: "email_linked_other_apple" }, 409);
+      } else if (byEmail[0]) {
+        id = byEmail[0].id;
+      }
+    }
+  }
+
   if (!id) {
     id = randomUUID();
+    const email = verified.identity.email ? normalizeEmail(verified.identity.email) : null;
     await sql(
-      `insert into accounts (id, apple_sub, display_name, email_verified_at) values ($1, $2, $3, now())`,
-      [id, appleSub, displayName.slice(0, 80)],
+      `insert into accounts (id, apple_sub, email, display_name, email_verified_at)
+       values ($1, $2, $3, $4, now())`,
+      [id, appleSub, email, displayName.slice(0, 80)],
     );
   }
+
   const session = await createSession(id);
-  return json({ account_id: id, ...session });
+  return json({
+    account_id: id,
+    ...session,
+    apple_mode: verified.identity.mode,
+  });
+}
+
+/** @deprecated use issueAppleSession */
+export async function issueAppleSessionStub(identityToken: string, displayName = ""): Promise<Response> {
+  return issueAppleSession(identityToken, displayName);
 }

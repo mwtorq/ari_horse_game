@@ -8,6 +8,7 @@ import {
   confirmPasswordReset,
   disableMfa,
   enableMfa,
+  issueAppleSession,
   loginWithPassword,
   registerAccount,
   requestPasswordReset,
@@ -173,5 +174,9 @@ await read(await confirmPasswordReset({ token: resetInfo.dev_reset_token, passwo
 await expectStatus(await loginWithPassword({ email, password }), 401, "old password rejected");
 const loginNew = await read(await loginWithPassword({ email, password: newPassword }));
 assert(loginNew.mfa_required === true, "mfa still required after reset");
+
+const apple = await read(await issueAppleSession(`dev-apple-token-${randomBytes(8).toString("hex")}`, "Apple Rider"));
+assert(typeof apple.token === "string", "apple session");
+assert(apple.apple_mode === "dev_stub", "apple stub mode without APPLE_CLIENT_ID");
 
 console.log("smoke ok", { email, profileId: created.id, mailMode: stubMail.mode });

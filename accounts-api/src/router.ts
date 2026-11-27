@@ -4,7 +4,7 @@ import {
   confirmPasswordReset,
   disableMfa,
   enableMfa,
-  issueAppleSessionStub,
+  issueAppleSession,
   issueDevSession,
   loginWithPassword,
   logoutBearer,
@@ -28,10 +28,28 @@ const SECURITY_HEADERS: Record<string, string> = {
   "x-frame-options": "DENY",
 };
 
-function withSecurity(res: Response): Response {
+function corsHeaders(req: Request): Record<string, string> {
+  const allowed = (process.env.ACCOUNTS_CORS_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const origin = req.headers.get("origin") ?? "";
+  if (!origin || allowed.length === 0) return {};
+  if (!allowed.includes(origin) && !allowed.includes("*")) return {};
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-credentials": "true",
+    "vary": "Origin",
+  };
+}
+
+function withSecurity(req: Request, res: Response): Response {
   const headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
     if (!headers.has(k)) headers.set(k, v);
+  }
+  for (const [k, v] of Object.entries(corsHeaders(req))) {
+    headers.set(k, v);
   }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
@@ -51,7 +69,7 @@ async function readJson(req: Request): Promise<Record<string, unknown>> {
 
 /** Shared HTTP router for local Node server and Next.js route handlers. */
 export async function handleRequest(req: Request): Promise<Response> {
-  return withSecurity(await route(req));
+  return withSecurity(req, await route(req));
 }
 
 async function route(req: Request): Promise<Response> {
@@ -60,7 +78,16 @@ async function route(req: Request): Promise<Response> {
   const method = req.method.toUpperCase();
 
   if (method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: { ...SECURITY_HEADERS, "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS", "access-control-allow-headers": "authorization,content-type" } });
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...SECURITY_HEADERS,
+        ...corsHeaders(req),
+        "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
+        "access-control-allow-headers": "authorization,content-type",
+        "access-control-max-age": "86400",
+      },
+    });
   }
 
   if (method === "GET" && pathname === "/health") {
@@ -114,7 +141,7 @@ async function route(req: Request): Promise<Response> {
   }
   if (method === "POST" && pathname === "/v1/auth/apple") {
     const body = await readJson(req);
-    return issueAppleSessionStub(String(body.identity_token ?? ""), String(body.display_name ?? ""));
+    return issueAppleSession(String(body.identity_token ?? ""), String(body.display_name ?? ""));
   }
   if (method === "GET" && pathname === "/v1/auth/me") {
     const account = await requireAccount(req);
