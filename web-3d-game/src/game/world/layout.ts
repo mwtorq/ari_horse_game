@@ -130,7 +130,7 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "circle", x: L.farShows.riverside.x, z: L.farShows.riverside.z, r: 30, fall: 30 },
 ];
 
-/** Locked regions — gate barriers sit on their entrance paths */
+/** Named regions — free to ride/walk into from level 1; fast travel still needs discovery */
 export type RegionId =
   | "show_grounds"
   | "beach"
@@ -143,11 +143,12 @@ export type RegionId =
 export type RegionDef = {
   id: RegionId;
   name: string;
-  /** Rectangle the player cannot enter while locked */
+  /** Area bounds used for discovery / map labels */
   rect: { x0: number; x1: number; z0: number; z1: number };
-  /** Gate barrier segment (physical) */
+  /** Former gate segment (kept for map landmarks; barriers stay open) */
   gate: { ax: number; az: number; bx: number; bz: number };
   requirement: string;
+  /** Minimum level to visit on foot/horse — all open at 1 */
   level: number;
 };
 
@@ -157,56 +158,56 @@ export const REGIONS: RegionDef[] = [
     name: "Show Grounds",
     rect: { x0: -52, x1: 88, z0: 148, z1: 196 },
     gate: { ax: -6, az: 146, bx: 12, bz: 146 },
-    requirement: "Reach level 2",
-    level: 2,
+    requirement: "Open — ride or walk in",
+    level: 1,
   },
   {
     id: "beach",
     name: "Silver Beach",
     rect: { x0: -120, x1: -25, z0: 100, z1: 150 },
     gate: { ax: -50, az: 98, bx: -30, bz: 98 },
-    requirement: "Reach level 3",
-    level: 3,
+    requirement: "Open — ride or walk in",
+    level: 1,
   },
   {
     id: "north_farms",
     name: "North Farms",
     rect: { x0: -142, x1: -18, z0: -165, z1: -62 },
     gate: { ax: -82, az: -62, bx: -38, bz: -62 },
-    requirement: "Reach level 4",
-    level: 4,
+    requirement: "Open — ride or walk in",
+    level: 1,
   },
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
     rect: { x0: -16, x1: 112, z0: 202, z1: 274 },
     gate: { ax: 34, az: 201, bx: 62, bz: 201 },
-    requirement: "Reach level 5",
-    level: 5,
+    requirement: "Open — ride or walk in",
+    level: 1,
   },
   {
     id: "forest",
     name: "Pine Forest",
     rect: { x0: 62, x1: 135, z0: -50, z1: 5 },
     gate: { ax: 60, az: -30, bx: 60, bz: -8 },
-    requirement: "Reach level 6",
-    level: 6,
+    requirement: "Open — ride or walk in",
+    level: 1,
   },
   {
     id: "caves",
     name: "Echo Caves",
     rect: { x0: 110, x1: 145, z0: 5, z1: 35 },
     gate: { ax: 108, az: 8, bx: 108, bz: 30 },
-    requirement: "Reach level 9",
-    level: 9,
+    requirement: "Open — ride or walk in",
+    level: 1,
   },
   {
     id: "mines",
     name: "Gem Mines",
     rect: { x0: 100, x1: 140, z0: -95, z1: -52 },
     gate: { ax: 100, az: -52, bx: 135, bz: -52 },
-    requirement: "Reach level 12",
-    level: 12,
+    requirement: "Open — ride or walk in",
+    level: 1,
   },
 ];
 
@@ -248,15 +249,15 @@ export const WILD_SPOTS: { x: number; z: number; r: number }[] = [
   { x: -320, z: -160, r: 26 },
 ];
 
-/** Places you can fast-travel to after discovering them (and unlocking gated regions) */
+/** Places you can fast-travel to after discovering them by riding/walking there */
 export type FastTravelSpot = {
   id: string;
   name: string;
   x: number;
   z: number;
-  /** if set, the matching REGIONS gate must be open */
+  /** optional region tag (for map grouping; visit is always open at level 1) */
   region?: RegionId;
-  /** always available from the start */
+  /** always available from the start (no discovery needed) */
   starter?: boolean;
 };
 

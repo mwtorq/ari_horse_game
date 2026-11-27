@@ -884,7 +884,7 @@ export function buildRocks(wb: WorldBuilder, spots: { x: number; z: number; s: n
   }
 }
 
-/** Locked region gates: barrier fence + sign + E-to-travel when unlocked. */
+/** Region landmarks: barriers start open (level 1). E tips discovery / fast travel after find. */
 export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
   const out = new Map<string, THREE.Group>();
   for (const r of REGIONS) {
@@ -903,11 +903,10 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
       nz = -nz;
     }
     // face the sign toward the approaching player (ranch side)
-    const sign = wb.signBoard(`${r.name} — closed`, mx + nx * 1.4, mz + nz * 1.4, Math.atan2(nx, nz), r.requirement);
+    const sign = wb.signBoard(`${r.name} — open`, mx + nx * 1.4, mz + nz * 1.4, Math.atan2(nx, nz), "Ride or walk in to discover");
     wb.group.remove(sign);
     grp.add(sign);
     wb.colliders[wb.colliders.length - 1]!.tag = `gate_${r.id}`;
-    // Ranch-side interact: locked toast, or teleport once the level/quest unlocks
     wb.interact({
       id: `region_gate_${r.id}`,
       kind: "region_gate",
@@ -915,7 +914,7 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
       z: mz + nz * 2.2,
       y: heightAt(mx, mz) + 1.1,
       r: 2.8,
-      label: `Gate — ${r.name}`,
+      label: `${r.name} — open`,
       data: { region: r.id, travel: r.id },
     });
     out.set(r.id, grp);

@@ -324,9 +324,11 @@ export class Game {
     grassHeightUniform.value = p.lawnHeight ?? 1;
   }
 
+  /** Physical visit is free from level 1 — barriers stay open. Fast travel still needs discovery. */
   regionOpen(id: string) {
     const r = REGIONS.find((x) => x.id === id);
-    return !r || this.p.level >= r.level || this.p.grants.includes(id);
+    if (!r) return true;
+    return this.p.level >= r.level || this.p.grants.includes(id);
   }
 
   /** Tack set for a horse mesh — null = bareback */
@@ -1549,14 +1551,18 @@ export class Game {
     const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate"];
     if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
     if (it.kind === "ranch_gate") {
-      if (this.p.level < 2 && !this.p.grants.includes("town")) return `E — Town road (Lv 2)`;
-      return this.world.places.isTownGateOpen() ? `E — Travel to Willow Creek` : `E — Open the town gate`;
+      const TOWN_LVL = 1;
+      if (this.p.level < TOWN_LVL && !this.p.grants.includes("town")) return `E — Town road (Lv ${TOWN_LVL})`;
+      if (!this.world.places.isTownGateOpen()) return `E — Open the town gate`;
+      return this.p.explored.includes("town") ? `E — Fast travel to Willow Creek` : `E — Close the town gate`;
     }
     if (it.kind === "region_gate") {
       const rid = String(it.data?.region ?? "");
+      const spotId = String(it.data?.travel ?? rid);
       const r = REGIONS.find((x) => x.id === rid);
       if (r && !this.regionOpen(rid)) return `E — ${r.name} locked (${r.requirement})`;
-      return `E — Enter ${r?.name ?? "area"}`;
+      if (this.p.explored.includes(spotId)) return `E — Fast travel to ${r?.name ?? "area"}`;
+      return `E — ${r?.name ?? "Area"} is open — ride or walk in to discover`;
     }
     return `E — ${it.label}`;
   }
@@ -1639,31 +1645,43 @@ export class Game {
       case "stall_door":
         return this.toggleStallDoor(Number(it.data?.index ?? 0), it);
       case "ranch_gate": {
-        const TOWN_LVL = 2;
+        const TOWN_LVL = 1;
         if (p.level < TOWN_LVL && !p.grants.includes("town")) {
           return this.ui.toast(`Town road unlocks at level ${TOWN_LVL} (you’re Lv ${p.level}).`, "warn");
         }
-        // Open → travel; closed → open the leaves (second press travels)
+        // Closed → open leaves. Open + discovered → fast travel. Open + not found → tip / close.
         if (this.world.places.isTownGateOpen()) {
-          if (!p.explored.includes("town")) p.explored.push("town");
+          if (!p.explored.includes("town")) {
+            return this.ui.toast("Ride west into Willow Creek to discover it — then you can fast travel.", "info");
+          }
           const err = this.fastTravel("town");
           if (err) return this.ui.toast(err, "warn");
           return;
         }
         const open = this.world.places.toggleTownGate();
         this.physics.setTagEnabled("ranch_gate_town", !open);
-        it.label = "Travel to Willow Creek (or close gate)";
+        it.label = p.explored.includes("town") ? "Fast travel to Willow Creek (or close gate)" : "Town gate";
         this.audio.door();
-        return this.ui.toast("Town gate open — press E again to travel, or ride west.", "good");
+        return this.ui.toast(
+          p.explored.includes("town")
+            ? "Town gate open — press E to fast travel, or ride west."
+            : "Town gate open — ride west to Willow Creek to discover it.",
+          "good",
+        );
       }
       case "region_gate": {
         const rid = String(it.data?.region ?? "");
         const spotId = String(it.data?.travel ?? rid);
+        const r = REGIONS.find((x) => x.id === rid);
         if (!this.regionOpen(rid)) {
-          const r = REGIONS.find((x) => x.id === rid);
           return this.ui.toast(r ? `${r.name} locked — ${r.requirement}.` : "This gate is locked.", "warn");
         }
-        if (!p.explored.includes(spotId)) p.explored.push(spotId);
+        if (!p.explored.includes(spotId)) {
+          return this.ui.toast(
+            `${r?.name ?? "This place"} is open — ride or walk in to discover it. Fast travel unlocks after.`,
+            "info",
+          );
+        }
         const err = this.fastTravel(spotId);
         if (err) return this.ui.toast(err, "warn");
         return;
@@ -2837,8 +2855,9 @@ export class Game {
   fastTravel(id: string): string | null {
     const spot = FAST_TRAVEL.find((s) => s.id === id);
     if (!spot) return "Unknown place.";
-    if (!spot.starter && !this.p.explored.includes(spot.id)) return "Explore there on foot first, then you can travel back.";
-    if (spot.region && !this.regionOpen(spot.region)) return "That area is still locked.";
+    if (!spot.starter && !this.p.explored.includes(spot.id)) {
+      return "Discover that place by riding or walking there first, then you can fast travel back.";
+    }
     if (this.show) return "Finish the show first.";
     if (this.mode === "ride") {
       const a = this.activeActor();
@@ -2863,8 +2882,9 @@ export class Game {
     return null;
   }
 
+  /** Starter spots + places the player has physically discovered */
   travelUnlocked() {
-    return FAST_TRAVEL.filter((s) => (s.starter || this.p.explored.includes(s.id)) && (!s.region || this.regionOpen(s.region)));
+    return FAST_TRAVEL.filter((s) => s.starter || this.p.explored.includes(s.id));
   }
 
   /** Expose for menus */
