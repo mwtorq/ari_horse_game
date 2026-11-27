@@ -1,0 +1,20 @@
+{
+  "version": 6,
+  "bakedAt": "2026-11-27T17:45:35.177Z",
+  "models": [
+    "morgan",
+    "rider",
+    "meadow_clump",
+    "tree",
+    "cloud_puff"
+  ],
+  "atlases": [
+    "grass_blade_atlas.png"
+  ],
+  "formats": [
+    "glb",
+    "obj",
+    "usdz"
+  ],
+  "note": "Dense lofted BufferGeometry authored via scripts/bake-ios-models.mjs — not runtime SCNBox."
+}

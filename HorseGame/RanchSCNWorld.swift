@@ -201,18 +201,32 @@ enum RanchSCNWorld {
         addCloudCards(to: root)
     }
 
-    /// Soft curved blade cards only — never rectangular cuboid grass.
+    /// Soft curved blade cards — prefers authored meadow_clump + grass atlas; procedural fallback.
     private static func addGrassTuft(to root: SCNNode, at p: SCNVector3, scale: Float) {
+        if let clump = BundledModel3D.node(named: "meadow_clump") {
+            clump.position = p
+            clump.scale = SCNVector3(scale, scale, scale)
+            clump.eulerAngles.y = Float.random(in: 0...(2 * .pi))
+            root.addChildNode(clump)
+            return
+        }
         let tuft = SCNNode()
         tuft.position = p
+        let atlas = BundledModel3D.texture(named: "grass_blade_atlas")
         let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep, RanchPalette.ochre]
         for k in 0..<28 {
             let h = CGFloat((0.14 + Float(k % 6) * 0.035) * scale)
             let w = CGFloat((0.12 + Float(k % 5) * 0.035) * scale)
             let mat = Materials3D.foliage(tints[k % 4])
+            if let atlas {
+                mat.diffuse.contents = atlas
+                mat.transparent.contents = atlas
+                mat.transparencyMode = .aOne
+                mat.isDoubleSided = true
+            }
             let blade = GeometryKit3D.ribbonCard(width: w, height: h, material: mat)
             blade.position = SCNVector3(
-                Float((k % 6) - 2.5) * 0.055 * scale,
+                (Float(k % 6) - 2.5) * 0.055 * scale,
                 Float(h) * 0.5,
                 Float((k / 6) - 1) * 0.055 * scale
             )
@@ -224,24 +238,30 @@ enum RanchSCNWorld {
         root.addChildNode(tuft)
     }
 
-    /// Soft white cloud billboards in sky (Horse Tales haze cards).
+    /// Soft volumetric cloud puffs (authored mesh) — not a single white slab.
     private static func addCloudCards(to root: SCNNode) {
-        let cloudMat = SCNMaterial()
-        cloudMat.diffuse.contents = UIColor(white: 1.0, alpha: 0.92)
-        cloudMat.lightingModel = .constant
-        cloudMat.transparency = 0.15
-        cloudMat.writesToDepthBuffer = false
-        cloudMat.isDoubleSided = true
-        let specs: [(Float, Float, Float, CGFloat, CGFloat)] = [
-            (8, 14, 6, 12, 4.2), (16, 16, -2, 14, 4.8), (22, 13, 10, 10, 3.6),
-            (-6, 15, 12, 11, 3.8), (4, 17, -8, 13, 4.5), (28, 14, 4, 9, 3.2)
+        let specs: [(Float, Float, Float, Float)] = [
+            (8, 14, 6, 2.2), (16, 16, -2, 2.6), (22, 13, 10, 2.0),
+            (-6, 15, 12, 2.1), (4, 17, -8, 2.4), (28, 14, 4, 1.9),
+            (12, 12, 8, 1.8), (20, 15, 4, 2.3)
         ]
-        for (x, y, z, w, h) in specs {
-            let card = SCNNode(geometry: SCNPlane(width: w, height: h))
-            card.geometry?.firstMaterial = cloudMat
-            card.position = SCNVector3(x, y, z)
-            card.eulerAngles.x = -0.25
-            root.addChildNode(card)
+        for (x, y, z, s) in specs {
+            if let puff = BundledModel3D.node(named: "cloud_puff") {
+                puff.position = SCNVector3(x, y, z)
+                puff.scale = SCNVector3(s, s * 0.7, s)
+                root.addChildNode(puff)
+            } else {
+                let cloudMat = SCNMaterial()
+                cloudMat.diffuse.contents = UIColor(white: 1.0, alpha: 0.92)
+                cloudMat.lightingModel = .constant
+                cloudMat.transparency = 0.2
+                cloudMat.writesToDepthBuffer = false
+                cloudMat.isDoubleSided = true
+                let card = SCNNode(geometry: SCNPlane(width: CGFloat(s * 5), height: CGFloat(s * 2)))
+                card.geometry?.firstMaterial = cloudMat
+                card.position = SCNVector3(x, y, z)
+                root.addChildNode(card)
+            }
         }
     }
 
