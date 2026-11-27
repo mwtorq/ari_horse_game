@@ -16,7 +16,7 @@ enum PainterlySprites {
 
     static func horse(coat: MorganCoat, size: CGSize = CGSize(width: 520, height: 360)) -> SKTexture {
         let colors = Theme.horseCoat(coat)
-        return texture(key: "painterly-horse-v9-\(coat.rawValue)", size: size) { cg, sz in
+        return texture(key: "painterly-horse-v10-\(coat.rawValue)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             let body = UIColor(cgColor: colors.body.cgColor)
             let mane = UIColor(cgColor: colors.mane.cgColor)
@@ -131,10 +131,15 @@ enum PainterlySprites {
             // Soft bridle cheekpiece + browband hint (Ranch feel)
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.82, y: h * 0.12), to: CGPoint(x: w * 0.92, y: h * 0.18), width: 2.0, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.45))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.84, y: h * 0.09), to: CGPoint(x: w * 0.94, y: h * 0.12), width: 1.8, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.40))
-            // Soft saddle pad + seat silhouette
+            // Soft noseband
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.92, y: h * 0.15), to: CGPoint(x: w * 0.97, y: h * 0.16), width: 1.6, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.40))
+            // Soft saddle pad + seat silhouette + stirrup leather
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.30), rx: w * 0.14, ry: h * 0.06, color: UIColor(red: 0.22, green: 0.16, blue: 0.12, alpha: 0.55))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.44, y: h * 0.28), rx: w * 0.10, ry: h * 0.04, color: UIColor(red: 0.38, green: 0.26, blue: 0.16, alpha: 0.50))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.42, y: h * 0.32), to: CGPoint(x: w * 0.42, y: h * 0.48), width: 2.2, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.40))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.50), rx: w * 0.018, ry: h * 0.02, color: UIColor(red: 0.32, green: 0.22, blue: 0.14, alpha: 0.55))
+            // Soft breastplate hint
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.52, y: h * 0.34), to: CGPoint(x: w * 0.62, y: h * 0.42), width: 1.8, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.32))
         }
     }
 
