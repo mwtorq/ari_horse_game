@@ -779,7 +779,7 @@ export class Menus {
       el("p", "", "Show Grounds (a longer ride south of the ranch): Show Jumping, Dressage, Barrel Racing. Bob's Racetrack is past the shows. One entry per class per day.", body);
       el("p", "", "With a horse trailer you can haul to the Highland Classic and Riverside Fairgrounds for bigger prizes.", body);
       el("h3", "", "Town requests", body);
-      el("p", "", "Talk to townsfolk (E) for daily jobs. Some unlock new areas.", body);
+      el("p", "", "Talk to townsfolk (E) for daily jobs. Ride or walk to discover places — then fast travel unlocks.", body);
       el("h3", "", "Your ribbons", body);
       const rib = p.ribbons.slice(-8).reverse();
       if (!rib.length) el("p", "", "No ribbons yet.", body);
@@ -956,7 +956,7 @@ export class Menus {
           this.ui.closeModal();
         }, "btn primary"));
       } else {
-        el("span", "travel-need", spot.region && !g.regionOpen(spot.region) ? "Locked" : "Not found yet", row);
+        el("span", "travel-need", "Not found yet — ride or walk there first", row);
       }
     }
     const c = el("canvas", "big-map", "", body);
