@@ -115,6 +115,13 @@ final class GameScene: SKScene {
         promptLabel.fontSize = 14
         promptLabel.fontColor = Theme.hudInk
         promptLabel.verticalAlignmentMode = .center
+        let promptPlate = SKShapeNode(rectOf: CGSize(width: 360, height: 28), cornerRadius: 10)
+        promptPlate.name = "promptPlate"
+        promptPlate.fillColor = Theme.hudPanel.withAlphaComponent(0.82)
+        promptPlate.strokeColor = Theme.barnTrim.withAlphaComponent(0.45)
+        promptPlate.lineWidth = 1.1
+        promptPlate.zPosition = -1
+        promptLabel.addChild(promptPlate)
         cameraNode.addChild(promptLabel)
 
         refreshHUD()
@@ -394,8 +401,9 @@ final class GameScene: SKScene {
         let lookAheadX = horse.heading * (48 + horse.gait.speed * 0.14)
         let lookAheadY = (groundY - cameraNode.position.y) * 0.025
         let target = CGPoint(x: horse.position.x + lookAheadX, y: horse.position.y + lookAheadY + 18)
-        let stiffness: CGFloat = 22
-        let damping: CGFloat = 8.2
+        // Slightly softer spring — Horse Tales glide, less snap
+        let stiffness: CGFloat = 18
+        let damping: CGFloat = 7.6
         let ax = (target.x - cameraNode.position.x) * stiffness - camVelX * damping
         let ay = (target.y - cameraNode.position.y) * stiffness - camVelY * damping
         camVelX += ax * dt

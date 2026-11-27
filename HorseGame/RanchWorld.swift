@@ -168,6 +168,17 @@ enum RanchWorld {
         pond.zPosition = GraphicsEngine.Depth.meadow.rawValue + 3
         GraphicsEngine.applyMaterial(pond)
         root.addChild(pond)
+        // Wash-rack bucket + brush block props
+        let bucket = SKSpriteNode(texture: PainterlySprites.barrel(), size: CGSize(width: 22, height: 26))
+        bucket.position = CGPoint(x: WorldPlace.washRack.point.x + 55, y: WorldPlace.washRack.point.y - 10)
+        bucket.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+        GraphicsEngine.applyMaterial(bucket)
+        root.addChild(bucket)
+        let brushBlock = SKSpriteNode(texture: PainterlySprites.debris(seed: 50), size: CGSize(width: 28, height: 16))
+        brushBlock.position = CGPoint(x: WorldPlace.washRack.point.x - 50, y: WorldPlace.washRack.point.y - 18)
+        brushBlock.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+        GraphicsEngine.applyMaterial(brushBlock)
+        root.addChild(brushBlock)
 
         let well = SKSpriteNode(
             texture: PainterlySprites.pond(size: CGSize(width: 96, height: 96)),
