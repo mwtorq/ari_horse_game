@@ -169,7 +169,7 @@ enum RanchWorld {
         for place in WorldPlace.allCases where place.isShop || place == .townPlaza {
             let b = SKSpriteNode(
                 texture: PainterlySprites.shopFront(seed: place.rawValue),
-                size: CGSize(width: 102, height: 76)
+                size: CGSize(width: 112, height: 84)
             )
             b.position = place.point
             b.zPosition = GraphicsEngine.Depth.props.rawValue

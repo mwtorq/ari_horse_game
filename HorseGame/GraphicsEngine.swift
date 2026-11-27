@@ -27,12 +27,12 @@ enum GraphicsEngine {
         key.name = "keyLight"
         key.categoryBitMask = lightCategory
         // Warm sun + soft cool fill (ranch neutrals, not pink)
-        key.lightColor = SKColor(red: 1.0, green: 0.96, blue: 0.88, alpha: 1)
-        key.ambientColor = SKColor(red: 0.55, green: 0.62, blue: 0.58, alpha: 1)
-        key.shadowColor = SKColor(red: 0.12, green: 0.18, blue: 0.22, alpha: 0.35)
-        key.falloff = 0.0008
+        key.lightColor = SKColor(red: 1.0, green: 0.97, blue: 0.90, alpha: 1)
+        key.ambientColor = SKColor(red: 0.52, green: 0.60, blue: 0.56, alpha: 1)
+        key.shadowColor = SKColor(red: 0.10, green: 0.16, blue: 0.22, alpha: 0.38)
+        key.falloff = 0.0006
         camera.addChild(key)
-        key.position = CGPoint(x: -120, y: 180)
+        key.position = CGPoint(x: -140, y: 200)
         return key
     }
 
