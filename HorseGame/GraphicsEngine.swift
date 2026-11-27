@@ -84,8 +84,8 @@ enum GraphicsEngine {
 
     static func makeHillBand(worldSize: CGSize) -> SKSpriteNode {
         let tex = PainterlySprites.distantHills()
-        let hills = SKSpriteNode(texture: tex, size: CGSize(width: worldSize.width, height: worldSize.height * 0.28))
-        hills.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.58)
+        let hills = SKSpriteNode(texture: tex, size: CGSize(width: worldSize.width * 1.02, height: worldSize.height * 0.32))
+        hills.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.56)
         hills.zPosition = Depth.hills.rawValue
         applyHaze(hills)
         return hills

@@ -25,18 +25,26 @@ enum MetalShaderLibrary {
         """)
     }
 
-    /// Meadow / ground: soft micro-variation so large planes never read as flat pixels.
+    /// Meadow / ground: soft multi-octave micro-variation (never flat or pixel-speckle).
     static func meadowGrain() -> SKShader {
         SKShader(source: """
         void main() {
             vec4 tex = texture2D(u_texture, v_tex_coord);
-            float n = fract(sin(dot(v_tex_coord * 240.0, vec2(12.9898, 78.233))) * 43758.5453);
-            float grain = (n - 0.5) * 0.035;
-            vec3 c = tex.rgb + vec3(grain * 0.6, grain, grain * 0.4);
-            // Soft vignette toward cool shadow in lower edge
-            float v = smoothstep(0.0, 0.35, v_tex_coord.y);
-            c = mix(c * vec3(0.88, 0.92, 0.90), c, v);
-            gl_FragColor = vec4(c, tex.a);
+            vec2 uv = v_tex_coord;
+            float n1 = fract(sin(dot(uv * 180.0, vec2(12.9898, 78.233))) * 43758.5453);
+            float n2 = fract(sin(dot(uv * 64.0, vec2(39.346, 11.135))) * 24634.6345);
+            float n3 = fract(sin(dot(uv * 12.0, vec2(7.913, 53.271))) * 15271.3912);
+            float grain = (n1 - 0.5) * 0.022 + (n2 - 0.5) * 0.030 + (n3 - 0.5) * 0.018;
+            // Soft sun-direction grade (upper-left warmer)
+            float sun = smoothstep(0.0, 1.0, uv.x * 0.35 + (1.0 - uv.y) * 0.65);
+            vec3 warm = vec3(1.04, 1.02, 0.94);
+            vec3 cool = vec3(0.90, 0.95, 0.92);
+            vec3 c = tex.rgb * mix(cool, warm, sun);
+            c += vec3(grain * 0.55, grain, grain * 0.45);
+            // Soft vignette toward cool shadow at lower edge
+            float v = smoothstep(0.0, 0.40, uv.y);
+            c = mix(c * vec3(0.86, 0.90, 0.88), c, v);
+            gl_FragColor = vec4(clamp(c, 0.0, 1.0), tex.a);
         }
         """)
     }

@@ -51,7 +51,7 @@ enum PastureWorld {
         barn.zPosition = GraphicsEngine.Depth.props.rawValue
         barn.name = "barn"
 
-        let body = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 270, height: 198))
+        let body = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 294, height: 216))
         GraphicsEngine.applyMaterial(body)
         body.shadowCastBitMask = GraphicsEngine.lightCategory
         barn.addChild(body)
@@ -61,7 +61,7 @@ enum PastureWorld {
         sign.fontSize = 16
         sign.fontColor = Theme.hudInk
         sign.verticalAlignmentMode = .center
-        sign.position = CGPoint(x: 0, y: 98)
+        sign.position = CGPoint(x: 0, y: 112)
         sign.zPosition = 5
         barn.addChild(sign)
 

@@ -65,63 +65,76 @@ enum TextureFactory {
         return tex
     }
 
-    /// Large seamless meadow atlas (browser-grade soft materials). Seeded washes, no pixel grid.
+    /// Large seamless meadow atlas — Horse Tales sun-kissed sage/chartreuse clumps (browser+).
     static func meadowAtlas(seed: UInt64 = 42) -> SKTexture {
-        let key = "meadow-atlas-v5-\(seed)"
+        let key = "meadow-atlas-v6-\(seed)"
         if let hit = cache[key] { return hit }
-        let size = CGSize(width: 512, height: 512)
+        let size = CGSize(width: 768, height: 768)
         var rng = SeededRNG(seed: seed)
         let tex = PainterlyBrush.bake(size: size) { cg, sz in
-            // Base sage meadow wash
+            // Warm sun-kissed base (Horse Tales hilltop chartreuse → moss shadow)
             let baseColors = [
-                UIColor(red: 0.48, green: 0.68, blue: 0.40, alpha: 1).cgColor,
-                UIColor(red: 0.40, green: 0.62, blue: 0.36, alpha: 1).cgColor,
-                UIColor(red: 0.52, green: 0.72, blue: 0.42, alpha: 1).cgColor
+                UIColor(red: 0.52, green: 0.70, blue: 0.38, alpha: 1).cgColor,
+                UIColor(red: 0.42, green: 0.64, blue: 0.36, alpha: 1).cgColor,
+                UIColor(red: 0.32, green: 0.52, blue: 0.30, alpha: 1).cgColor
             ] as CFArray
-            let locs: [CGFloat] = [0, 0.55, 1]
-            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: baseColors, locations: locs) {
-                cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: sz.height), options: [])
+            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: baseColors, locations: [0, 0.45, 1]) {
+                cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: sz.width * 0.15, y: sz.height), options: [])
             }
-            // Soft overlapping meadow blobs (tiling-friendly centers)
-            for _ in 0..<55 {
+            // Large soft foliage clumps (matte painterly, never pixel speckles)
+            let greens: [UIColor] = [
+                UIColor(red: 0.36, green: 0.60, blue: 0.32, alpha: 0.38),
+                UIColor(red: 0.48, green: 0.72, blue: 0.36, alpha: 0.32),
+                UIColor(red: 0.28, green: 0.48, blue: 0.28, alpha: 0.34),
+                UIColor(red: 0.58, green: 0.74, blue: 0.40, alpha: 0.26),
+                UIColor(red: 0.40, green: 0.58, blue: 0.34, alpha: 0.30)
+            ]
+            for _ in 0..<85 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
-                let rx = 36 + CGFloat(rng.nextUnit()) * 70
-                let ry = 24 + CGFloat(rng.nextUnit()) * 50
-                let greens: [UIColor] = [
-                    UIColor(red: 0.34, green: 0.58, blue: 0.32, alpha: 0.35),
-                    UIColor(red: 0.44, green: 0.70, blue: 0.38, alpha: 0.30),
-                    UIColor(red: 0.28, green: 0.50, blue: 0.28, alpha: 0.28),
-                    UIColor(red: 0.55, green: 0.72, blue: 0.40, alpha: 0.22)
-                ]
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: x, y: y), rx: rx, ry: ry, color: greens[Int(rng.next() % 4)])
-                // wrap stubs for seam softness
-                if x < rx { PainterlyBrush.softBlob(cg, center: CGPoint(x: x + sz.width, y: y), rx: rx, ry: ry, color: greens[0]) }
-                if x > sz.width - rx { PainterlyBrush.softBlob(cg, center: CGPoint(x: x - sz.width, y: y), rx: rx, ry: ry, color: greens[1]) }
+                let rx = 42 + CGFloat(rng.nextUnit()) * 95
+                let ry = 28 + CGFloat(rng.nextUnit()) * 70
+                let col = greens[Int(rng.next() % UInt64(greens.count))]
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: x, y: y), rx: rx, ry: ry, color: col)
+                if x < rx { PainterlyBrush.softBlob(cg, center: CGPoint(x: x + sz.width, y: y), rx: rx, ry: ry, color: col) }
+                if x > sz.width - rx { PainterlyBrush.softBlob(cg, center: CGPoint(x: x - sz.width, y: y), rx: rx, ry: ry, color: col) }
+                if y < ry { PainterlyBrush.softBlob(cg, center: CGPoint(x: x, y: y + sz.height), rx: rx, ry: ry, color: col) }
+                if y > sz.height - ry { PainterlyBrush.softBlob(cg, center: CGPoint(x: x, y: y - sz.height), rx: rx, ry: ry, color: col) }
             }
-            // Soft blade strokes (painterly, not Minecraft sticks)
-            for _ in 0..<90 {
+            // Soft blade washes
+            for _ in 0..<140 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
-                let h = 10 + CGFloat(rng.nextUnit()) * 18
-                let lean = CGFloat(rng.nextUnit()) * 6 - 3
+                let h = 12 + CGFloat(rng.nextUnit()) * 22
+                let lean = CGFloat(rng.nextUnit()) * 8 - 4
                 PainterlyBrush.softStroke(
                     cg,
                     from: CGPoint(x: x, y: y),
                     to: CGPoint(x: x + lean, y: y - h),
-                    width: 1.8 + CGFloat(rng.nextUnit()) * 1.6,
-                    color: UIColor(red: 0.22, green: 0.42, blue: 0.24, alpha: 0.28 + rng.nextUnit() * 0.25)
+                    width: 2.0 + CGFloat(rng.nextUnit()) * 2.2,
+                    color: UIColor(red: 0.20, green: 0.40, blue: 0.22, alpha: 0.22 + rng.nextUnit() * 0.28)
                 )
             }
-            // Cream / soft-blue wildflowers (ranch neutrals — never pink)
-            for _ in 0..<14 {
+            // Sun flecks + cream/blue wildflowers (ranch neutrals)
+            for _ in 0..<22 {
                 let x = CGFloat(rng.nextUnit()) * sz.width
                 let y = CGFloat(rng.nextUnit()) * sz.height
-                let cream = rng.nextUnit() > 0.45
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: x, y: y),
+                    rx: 18 + CGFloat(rng.nextUnit()) * 28,
+                    ry: 10 + CGFloat(rng.nextUnit()) * 16,
+                    color: UIColor(red: 0.95, green: 0.92, blue: 0.70, alpha: 0.08 + rng.nextUnit() * 0.08)
+                )
+            }
+            for _ in 0..<22 {
+                let x = CGFloat(rng.nextUnit()) * sz.width
+                let y = CGFloat(rng.nextUnit()) * sz.height
+                let cream = rng.nextUnit() > 0.4
                 let col = cream
-                    ? UIColor(red: 0.92, green: 0.90, blue: 0.78, alpha: 0.55)
-                    : UIColor(red: 0.62, green: 0.74, blue: 0.86, alpha: 0.45)
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: x, y: y), rx: 2.8, ry: 2.4, color: col)
+                    ? UIColor(red: 0.93, green: 0.90, blue: 0.78, alpha: 0.58)
+                    : UIColor(red: 0.60, green: 0.74, blue: 0.86, alpha: 0.48)
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: x, y: y), rx: 3.2, ry: 2.6, color: col)
             }
         }
         cache[key] = tex
@@ -134,7 +147,7 @@ enum TextureFactory {
     }
 
     static func softPath(length: CGFloat = 160, width: CGFloat = 40) -> SKTexture {
-        let key = "path-v5-\(Int(length))x\(Int(width))"
+        let key = "path-v6-\(Int(length))x\(Int(width))"
         if let hit = cache[key] { return hit }
         let size = CGSize(width: length, height: width)
         let tex = PainterlyBrush.bake(size: size) { cg, sz in
@@ -143,19 +156,27 @@ enum TextureFactory {
             cg.setFillColor(UIColor(cgColor: Theme.path.cgColor).cgColor)
             cg.addPath(path.cgPath)
             cg.fillPath()
+            // Soft packed-dirt variation (never hard edge stripes)
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: sz.width * 0.35, y: sz.height * 0.35),
-                rx: sz.width * 0.35,
-                ry: sz.height * 0.28,
-                color: UIColor.white.withAlphaComponent(0.14)
+                center: CGPoint(x: sz.width * 0.30, y: sz.height * 0.32),
+                rx: sz.width * 0.38,
+                ry: sz.height * 0.30,
+                color: UIColor.white.withAlphaComponent(0.16)
             )
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: sz.width * 0.55, y: sz.height * 0.7),
-                rx: sz.width * 0.4,
-                ry: sz.height * 0.22,
-                color: UIColor(cgColor: Theme.pathShade.cgColor).withAlphaComponent(0.35)
+                center: CGPoint(x: sz.width * 0.62, y: sz.height * 0.68),
+                rx: sz.width * 0.42,
+                ry: sz.height * 0.24,
+                color: UIColor(cgColor: Theme.pathShade.cgColor).withAlphaComponent(0.38)
+            )
+            PainterlyBrush.softBlob(
+                cg,
+                center: CGPoint(x: sz.width * 0.48, y: sz.height * 0.50),
+                rx: sz.width * 0.22,
+                ry: sz.height * 0.18,
+                color: UIColor(red: 0.82, green: 0.72, blue: 0.52, alpha: 0.18)
             )
         }
         cache[key] = tex

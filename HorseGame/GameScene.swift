@@ -189,15 +189,16 @@ final class GameScene: SKScene {
             let speedMul: CGFloat = energy < 25 ? 0.55 : energy < 50 ? 0.8 : 1
             let speed = horse.gait.speed * speedMul
             if speed > 0 {
-                // Stick magnitude eases into forward drive (less digital on/off)
+                // Stick magnitude + ease into forward drive (browser-like analog feel)
                 let stickMag = min(1, hypot(steer, depth))
-                let forward: CGFloat = abs(steer) < 0.15 ? (0.55 + 0.45 * stickMag) : 0.42
+                let forwardEase = stickMag * stickMag * (3 - 2 * stickMag)
+                let forward: CGFloat = abs(steer) < 0.14 ? (0.50 + 0.50 * forwardEase) : (0.38 + 0.20 * forwardEase)
                 horse.position.x += horse.heading * speed * dt * forward
-                horse.position.x += steer * speed * dt * 0.9
-                groundY += depth * speed * dt * 0.58
+                horse.position.x += steer * speed * dt * 0.95
+                groundY += depth * speed * dt * 0.62
             }
             if controls.consumeJump(), abs(jumpVelocity) < 1 {
-                jumpVelocity = 300
+                jumpVelocity = 320
                 jumped = true
             }
             // Dressage: pirouette rotates in place
@@ -349,12 +350,12 @@ final class GameScene: SKScene {
             RanchWorld.refreshDebris(in: self, weathered: session.save.weathered)
         }
 
-        // Camera: velocity lookahead + critically-damped spring (fluid, not snappy)
-        let lookAheadX = horse.heading * (40 + horse.gait.speed * 0.12)
-        let lookAheadY = (groundY - cameraNode.position.y) * 0.02
-        let target = CGPoint(x: horse.position.x + lookAheadX, y: horse.position.y + lookAheadY)
-        let stiffness: CGFloat = 18
-        let damping: CGFloat = 9
+        // Camera: velocity lookahead + critically-damped spring (browser-smooth glide)
+        let lookAheadX = horse.heading * (48 + horse.gait.speed * 0.14)
+        let lookAheadY = (groundY - cameraNode.position.y) * 0.025
+        let target = CGPoint(x: horse.position.x + lookAheadX, y: horse.position.y + lookAheadY + 18)
+        let stiffness: CGFloat = 22
+        let damping: CGFloat = 8.2
         let ax = (target.x - cameraNode.position.x) * stiffness - camVelX * damping
         let ay = (target.y - cameraNode.position.y) * stiffness - camVelY * damping
         camVelX += ax * dt

@@ -295,59 +295,84 @@ enum PainterlySprites {
 
     // MARK: - Environment
 
-    static func distantHills(size: CGSize = CGSize(width: 640, height: 180)) -> SKTexture {
-        texture(key: "painterly-hills-v5", size: size) { cg, sz in
+    static func distantHills(size: CGSize = CGSize(width: 768, height: 220)) -> SKTexture {
+        texture(key: "painterly-hills-v6", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            // Soft sky blend behind hills
+            // Soft sky blend behind hills (misty sage → sky)
             let sky = [
-                UIColor(red: 0.55, green: 0.75, blue: 0.92, alpha: 0).cgColor,
-                UIColor(red: 0.45, green: 0.62, blue: 0.48, alpha: 0.55).cgColor
+                UIColor(red: 0.62, green: 0.80, blue: 0.94, alpha: 0).cgColor,
+                UIColor(red: 0.55, green: 0.72, blue: 0.58, alpha: 0.42).cgColor
             ] as CFArray
             if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: sky, locations: [0, 1]) {
                 cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: h), options: [])
             }
-            let bands: [(UIColor, CGFloat)] = [
-                (UIColor(red: 0.42, green: 0.58, blue: 0.40, alpha: 0.85), 0.55),
-                (UIColor(red: 0.36, green: 0.52, blue: 0.38, alpha: 0.9), 0.70),
-                (UIColor(red: 0.30, green: 0.46, blue: 0.34, alpha: 0.95), 0.85)
+            // Four depth bands — far cool → near warm sage (Horse Tales atmospheric hills)
+            let bands: [(UIColor, CGFloat, CGFloat, CGFloat)] = [
+                (UIColor(red: 0.48, green: 0.64, blue: 0.52, alpha: 0.55), 0.42, 0.10, 0.018),
+                (UIColor(red: 0.40, green: 0.58, blue: 0.42, alpha: 0.72), 0.55, 0.14, 0.014),
+                (UIColor(red: 0.34, green: 0.52, blue: 0.36, alpha: 0.85), 0.68, 0.16, 0.011),
+                (UIColor(red: 0.28, green: 0.46, blue: 0.32, alpha: 0.94), 0.82, 0.12, 0.009)
             ]
-            for (color, baseY) in bands {
+            for (color, baseY, amp, freq) in bands {
                 let path = CGMutablePath()
                 path.move(to: CGPoint(x: 0, y: h))
                 path.addLine(to: CGPoint(x: 0, y: h * baseY))
                 var x: CGFloat = 0
-                while x < w {
-                    let peak = h * (baseY - 0.12 - 0.08 * sin(x * 0.012))
-                    path.addQuadCurve(to: CGPoint(x: x + 60, y: h * baseY), control: CGPoint(x: x + 30, y: peak))
-                    x += 60
+                let step: CGFloat = 48
+                while x < w + step {
+                    let peak = h * (baseY - amp - amp * 0.55 * sin(x * freq) - amp * 0.25 * sin(x * freq * 2.3))
+                    path.addQuadCurve(
+                        to: CGPoint(x: min(w, x + step), y: h * baseY),
+                        control: CGPoint(x: x + step * 0.5, y: peak)
+                    )
+                    x += step
                 }
                 path.addLine(to: CGPoint(x: w, y: h))
                 path.closeSubpath()
-                PainterlyBrush.filledSoftPath(cg, path: path, color: color, feather: 6)
+                PainterlyBrush.filledSoftPath(cg, path: path, color: color, feather: 8)
+                // Soft sun-kissed ridge highlights
+                PainterlyBrush.softBlob(
+                    cg,
+                    center: CGPoint(x: w * 0.32, y: h * (baseY - amp * 0.55)),
+                    rx: w * 0.22,
+                    ry: h * 0.04,
+                    color: UIColor(red: 0.85, green: 0.90, blue: 0.55, alpha: 0.08)
+                )
             }
         }
     }
 
-    static func skyWash(size: CGSize = CGSize(width: 512, height: 280)) -> SKTexture {
-        texture(key: "painterly-sky-v5", size: size) { cg, sz in
+    static func skyWash(size: CGSize = CGSize(width: 640, height: 360)) -> SKTexture {
+        texture(key: "painterly-sky-v6", size: size) { cg, sz in
             let w = sz.width, h = sz.height
+            // Cerulean → misty horizon (Horse Tales atmospheric sky)
             let colors = [
-                UIColor(cgColor: Theme.skyTop.cgColor).cgColor,
-                UIColor(cgColor: Theme.skyMid.cgColor).cgColor,
-                UIColor(cgColor: Theme.skyBottom.cgColor).cgColor
+                UIColor(red: 0.42, green: 0.68, blue: 0.92, alpha: 1).cgColor,
+                UIColor(red: 0.62, green: 0.82, blue: 0.96, alpha: 1).cgColor,
+                UIColor(red: 0.82, green: 0.88, blue: 0.78, alpha: 1).cgColor,
+                UIColor(red: 0.88, green: 0.86, blue: 0.70, alpha: 1).cgColor
             ] as CFArray
-            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.5, 1]) {
+            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.35, 0.72, 1]) {
                 cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: h), options: [])
             }
-            // Soft layered clouds
-            for c in [
-                CGPoint(x: w * 0.18, y: h * 0.22),
-                CGPoint(x: w * 0.42, y: h * 0.16),
-                CGPoint(x: w * 0.70, y: h * 0.24),
-                CGPoint(x: w * 0.88, y: h * 0.18)
-            ] {
-                PainterlyBrush.softBlob(cg, center: c, rx: w * 0.16, ry: h * 0.08, color: UIColor.white.withAlphaComponent(0.40))
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x + w * 0.06, y: c.y - h * 0.03), rx: w * 0.10, ry: h * 0.06, color: UIColor.white.withAlphaComponent(0.28))
+            // Soft sun glow upper-left
+            PainterlyBrush.softBlob(
+                cg,
+                center: CGPoint(x: w * 0.18, y: h * 0.12),
+                rx: w * 0.28,
+                ry: h * 0.22,
+                color: UIColor(red: 1.0, green: 0.96, blue: 0.82, alpha: 0.35)
+            )
+            // Soft layered cloud masses
+            let clouds: [(CGFloat, CGFloat, CGFloat)] = [
+                (0.16, 0.20, 0.18), (0.38, 0.14, 0.20), (0.58, 0.22, 0.16),
+                (0.78, 0.16, 0.22), (0.92, 0.26, 0.14), (0.48, 0.30, 0.12)
+            ]
+            for (cx, cy, s) in clouds {
+                let c = CGPoint(x: w * cx, y: h * cy)
+                PainterlyBrush.softBlob(cg, center: c, rx: w * s, ry: h * s * 0.45, color: UIColor.white.withAlphaComponent(0.42))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x + w * 0.05, y: c.y - h * 0.03), rx: w * s * 0.65, ry: h * s * 0.32, color: UIColor.white.withAlphaComponent(0.28))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: c.x - w * 0.04, y: c.y + h * 0.02), rx: w * s * 0.5, ry: h * s * 0.28, color: UIColor.white.withAlphaComponent(0.18))
             }
         }
     }
@@ -366,40 +391,76 @@ enum PainterlySprites {
         }
     }
 
-    static func barn(size: CGSize = CGSize(width: 400, height: 290)) -> SKTexture {
-        texture(key: "painterly-barn-v6", size: size) { cg, sz in
+    static func barn(size: CGSize = CGSize(width: 440, height: 320)) -> SKTexture {
+        texture(key: "painterly-barn-v7", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.91), rx: w * 0.44, ry: h * 0.065, color: UIColor(red: 0.12, green: 0.20, blue: 0.16, alpha: 0.32))
-            let wall = UIColor(red: 0.62, green: 0.28, blue: 0.22, alpha: 1)
-            let body = UIBezierPath(roundedRect: CGRect(x: w * 0.07, y: h * 0.26, width: w * 0.86, height: h * 0.58), cornerRadius: 10)
-            PainterlyBrush.filledSoftPath(cg, path: body.cgPath, color: wall, feather: 5)
-            // Soft weathered board washes (not hard pixel stripes)
-            for i in 0..<8 {
+            // Cool contact shadow
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.93), rx: w * 0.46, ry: h * 0.06, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.36))
+            let wall = UIColor(red: 0.64, green: 0.30, blue: 0.24, alpha: 1)
+            let wallShade = UIColor(red: 0.48, green: 0.22, blue: 0.18, alpha: 1)
+            let wallLight = UIColor(red: 0.74, green: 0.40, blue: 0.32, alpha: 1)
+            // Lean-to shed (right) for Ranch silhouette
+            let shed = UIBezierPath(roundedRect: CGRect(x: w * 0.72, y: h * 0.48, width: w * 0.24, height: h * 0.36), cornerRadius: 6)
+            PainterlyBrush.filledSoftPath(cg, path: shed.cgPath, color: wallShade, feather: 4)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.84, y: h * 0.55), rx: w * 0.10, ry: h * 0.04, color: UIColor.white.withAlphaComponent(0.08))
+            // Main body with layered wash (not flat fill)
+            PainterlyBrush.layeredWash(
+                cg,
+                rect: CGRect(x: w * 0.06, y: h * 0.28, width: w * 0.72, height: h * 0.56),
+                base: wall, highlight: wallLight, shade: wallShade
+            )
+            // Soft weathered board washes (never hard pixel stripes)
+            for i in 0..<10 {
                 PainterlyBrush.softBlob(
                     cg,
-                    center: CGPoint(x: w * (0.14 + CGFloat(i) * 0.10), y: h * 0.54),
-                    rx: w * 0.018,
-                    ry: h * 0.24,
-                    color: UIColor.black.withAlphaComponent(0.05 + CGFloat(i % 3) * 0.015)
+                    center: CGPoint(x: w * (0.12 + CGFloat(i) * 0.065), y: h * 0.55),
+                    rx: w * 0.014,
+                    ry: h * 0.22,
+                    color: UIColor.black.withAlphaComponent(0.04 + CGFloat(i % 3) * 0.012)
                 )
             }
-            // Warm sun wash on left face
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.26, y: h * 0.40), rx: w * 0.20, ry: h * 0.14, color: UIColor.white.withAlphaComponent(0.18))
+            // Warm sun wash on left face + cool shade on right
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.22, y: h * 0.42), rx: w * 0.22, ry: h * 0.16, color: UIColor(red: 1.0, green: 0.95, blue: 0.85, alpha: 0.20))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.58), rx: w * 0.16, ry: h * 0.18, color: wallShade.withAlphaComponent(0.22))
             // Soft roof with overhang
             let roof = CGMutablePath()
-            roof.move(to: CGPoint(x: w * 0.01, y: h * 0.32))
-            roof.addQuadCurve(to: CGPoint(x: w * 0.5, y: h * 0.03), control: CGPoint(x: w * 0.24, y: h * 0.06))
-            roof.addQuadCurve(to: CGPoint(x: w * 0.99, y: h * 0.32), control: CGPoint(x: w * 0.76, y: h * 0.06))
+            roof.move(to: CGPoint(x: w * 0.00, y: h * 0.34))
+            roof.addQuadCurve(to: CGPoint(x: w * 0.42, y: h * 0.04), control: CGPoint(x: w * 0.18, y: h * 0.06))
+            roof.addQuadCurve(to: CGPoint(x: w * 0.82, y: h * 0.34), control: CGPoint(x: w * 0.66, y: h * 0.06))
             roof.closeSubpath()
-            PainterlyBrush.filledSoftPath(cg, path: roof, color: UIColor(red: 0.34, green: 0.20, blue: 0.16, alpha: 1), feather: 6)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.16), rx: w * 0.18, ry: h * 0.05, color: UIColor.white.withAlphaComponent(0.10))
-            // Cream door + soft knob
-            let door = UIBezierPath(roundedRect: CGRect(x: w * 0.38, y: h * 0.46, width: w * 0.24, height: h * 0.36), cornerRadius: 6)
+            PainterlyBrush.filledSoftPath(cg, path: roof, color: UIColor(red: 0.32, green: 0.20, blue: 0.16, alpha: 1), feather: 7)
+            // Roof ridge highlight + moss flecks
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.34, y: h * 0.14), rx: w * 0.18, ry: h * 0.045, color: UIColor.white.withAlphaComponent(0.12))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.55, y: h * 0.22), rx: w * 0.08, ry: h * 0.03, color: UIColor(red: 0.30, green: 0.48, blue: 0.28, alpha: 0.18))
+            // Shed roof
+            let shedRoof = CGMutablePath()
+            shedRoof.move(to: CGPoint(x: w * 0.70, y: h * 0.50))
+            shedRoof.addLine(to: CGPoint(x: w * 0.78, y: h * 0.40))
+            shedRoof.addLine(to: CGPoint(x: w * 0.98, y: h * 0.50))
+            shedRoof.closeSubpath()
+            PainterlyBrush.filledSoftPath(cg, path: shedRoof, color: UIColor(red: 0.28, green: 0.18, blue: 0.14, alpha: 1), feather: 4)
+            // Cupola
+            PainterlyBrush.layeredWash(
+                cg,
+                rect: CGRect(x: w * 0.36, y: h * 0.02, width: w * 0.12, height: h * 0.10),
+                base: wall, highlight: wallLight, shade: wallShade
+            )
+            let cupolaRoof = CGMutablePath()
+            cupolaRoof.move(to: CGPoint(x: w * 0.34, y: h * 0.04))
+            cupolaRoof.addLine(to: CGPoint(x: w * 0.42, y: h * -0.02))
+            cupolaRoof.addLine(to: CGPoint(x: w * 0.50, y: h * 0.04))
+            cupolaRoof.closeSubpath()
+            PainterlyBrush.filledSoftPath(cg, path: cupolaRoof, color: UIColor(red: 0.30, green: 0.18, blue: 0.14, alpha: 1), feather: 2)
+            // Cream double door + soft hardware
+            let door = UIBezierPath(roundedRect: CGRect(x: w * 0.28, y: h * 0.48, width: w * 0.28, height: h * 0.34), cornerRadius: 5)
             PainterlyBrush.filledSoftPath(cg, path: door.cgPath, color: UIColor(cgColor: Theme.barnTrim.cgColor), feather: 2.5)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.56, y: h * 0.64), rx: w * 0.02, ry: h * 0.025, color: UIColor(red: 0.50, green: 0.38, blue: 0.24, alpha: 1))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.42, y: h * 0.50), to: CGPoint(x: w * 0.42, y: h * 0.80), width: 2.2, color: UIColor(red: 0.55, green: 0.42, blue: 0.30, alpha: 0.55))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.64), rx: w * 0.015, ry: h * 0.02, color: UIColor(red: 0.50, green: 0.38, blue: 0.24, alpha: 1))
             // Loft window glow
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.50, y: h * 0.22), rx: w * 0.075, ry: h * 0.055, color: UIColor(red: 0.55, green: 0.74, blue: 0.88, alpha: 0.85))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.20), rx: w * 0.03, ry: h * 0.02, color: UIColor.white.withAlphaComponent(0.35))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.24), rx: w * 0.07, ry: h * 0.05, color: UIColor(red: 0.55, green: 0.74, blue: 0.88, alpha: 0.88))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.22), rx: w * 0.028, ry: h * 0.018, color: UIColor.white.withAlphaComponent(0.40))
+            // Side window on shed
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.84, y: h * 0.60), rx: w * 0.04, ry: h * 0.035, color: UIColor(red: 0.50, green: 0.68, blue: 0.82, alpha: 0.75))
         }
     }
 
