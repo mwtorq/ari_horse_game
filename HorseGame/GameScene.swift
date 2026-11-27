@@ -47,11 +47,13 @@ final class GameScene: SKScene {
             lawnHeight: session.save.lawnHeight
         )
         // Night tint overlay
-        let night = SKSpriteNode(color: SKColor(red: 0.05, green: 0.08, blue: 0.18, alpha: 1), size: RanchWorld.worldSize)
+        // Indigo dusk wash (Horse Tales night — not pure navy blackout)
+        let night = SKSpriteNode(color: SKColor(red: 0.08, green: 0.10, blue: 0.28, alpha: 1), size: RanchWorld.worldSize)
         night.name = "nightTint"
         night.position = CGPoint(x: RanchWorld.worldSize.width / 2, y: RanchWorld.worldSize.height / 2)
         night.zPosition = 200
         night.alpha = 0
+        night.blendMode = .alpha
         addChild(night)
 
         let coat = session.save.activeHorse?.coat ?? .bay
@@ -357,7 +359,15 @@ final class GameScene: SKScene {
         updatePrompt()
         LocaleAudio.setBed(for: nearestPlace)
         if let night = childNode(withName: "nightTint") as? SKSpriteNode {
-            night.alpha = CGFloat(session.save.clock.skyBlend) * 0.45
+            // Ease into dusk: soft at twilight, deeper at midnight
+            let blend = CGFloat(session.save.clock.skyBlend)
+            night.alpha = blend * (0.38 + blend * 0.12)
+            night.color = SKColor(
+                red: 0.08 + blend * 0.02,
+                green: 0.10,
+                blue: 0.26 + blend * 0.06,
+                alpha: 1
+            )
         }
         GraphicsEngine.syncDayLighting(camera: cameraNode, skyBlend: session.save.clock.skyBlend)
         if session.save.weathered < lastWeathered - 0.05 {
@@ -388,42 +398,43 @@ final class GameScene: SKScene {
         )
         puff.position = point
         puff.zPosition = GraphicsEngine.Depth.fx.rawValue
-        puff.alpha = 0.42
+        puff.alpha = 0.48
         puff.color = SKColor(red: 0.80, green: 0.72, blue: 0.57, alpha: 1) // web dust 0xcbb892
-        puff.colorBlendFactor = 0.55
+        puff.colorBlendFactor = 0.62
         puff.blendMode = .alpha
         addChild(puff)
         puff.run(.sequence([
             .group([
-                .moveBy(x: CGFloat.random(in: -18...18), y: CGFloat.random(in: 6...18), duration: 0.45),
-                .fadeOut(withDuration: 0.45),
-                .scale(to: 1.55, duration: 0.45)
+                .moveBy(x: CGFloat.random(in: -22...22), y: CGFloat.random(in: 8...22), duration: 0.52),
+                .fadeOut(withDuration: 0.52),
+                .scale(to: 1.70, duration: 0.52)
             ]),
             .removeFromParent()
         ]))
     }
 
     private func spawnGrassKick(at point: CGPoint) {
-        for _ in 0..<2 {
+        for _ in 0..<3 {
+            // Ochre-sage blades (match meadow, not neon lime)
             let blade = SKSpriteNode(
                 texture: TextureFactory.softRect(
-                    color: SKColor(red: 0.42, green: 0.73, blue: 0.33, alpha: 1),
+                    color: SKColor(red: 0.42, green: 0.58, blue: 0.32, alpha: 1),
                     size: CGSize(width: 12, height: 20),
                     corner: 4,
-                    key: "grass-kick-v1"
+                    key: "grass-kick-v2"
                 ),
-                size: CGSize(width: 6 + CGFloat.random(in: 0...4), height: 10 + CGFloat.random(in: 0...6))
+                size: CGSize(width: 5 + CGFloat.random(in: 0...5), height: 11 + CGFloat.random(in: 0...7))
             )
             blade.position = point
             blade.zPosition = GraphicsEngine.Depth.fx.rawValue + 1
-            blade.alpha = 0.7
-            blade.zRotation = CGFloat.random(in: -0.6...0.6)
+            blade.alpha = 0.75
+            blade.zRotation = CGFloat.random(in: -0.7...0.7)
             addChild(blade)
             blade.run(.sequence([
                 .group([
-                    .moveBy(x: CGFloat.random(in: -22...22), y: CGFloat.random(in: 10...28), duration: 0.38),
-                    .fadeOut(withDuration: 0.38),
-                    .rotate(byAngle: CGFloat.random(in: -1.2...1.2), duration: 0.38)
+                    .moveBy(x: CGFloat.random(in: -26...26), y: CGFloat.random(in: 12...32), duration: 0.42),
+                    .fadeOut(withDuration: 0.42),
+                    .rotate(byAngle: CGFloat.random(in: -1.4...1.4), duration: 0.42)
                 ]),
                 .removeFromParent()
             ]))

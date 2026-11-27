@@ -21,13 +21,20 @@ final class HUDNode: SKNode {
         statsLabel.fontSize = 12
         clockLabel.fontSize = 12
 
-        let panel = SKShapeNode(rectOf: CGSize(width: 300, height: 92), cornerRadius: 16)
+        let panel = SKShapeNode(rectOf: CGSize(width: 308, height: 96), cornerRadius: 14)
         panel.fillColor = Theme.hudPanel
-        panel.strokeColor = Theme.accent.withAlphaComponent(0.28)
-        panel.lineWidth = 1.25
+        panel.strokeColor = Theme.barnTrim.withAlphaComponent(0.55)
+        panel.lineWidth = 1.4
         panel.zPosition = -1
-        panel.position = CGPoint(x: 140, y: -4)
+        panel.position = CGPoint(x: 144, y: -4)
         addChild(panel)
+        // Soft cream highlight lip (Horse Tales HUD plate)
+        let lip = SKShapeNode(rectOf: CGSize(width: 280, height: 2), cornerRadius: 1)
+        lip.fillColor = Theme.barnTrim.withAlphaComponent(0.35)
+        lip.strokeColor = .clear
+        lip.zPosition = -0.5
+        lip.position = CGPoint(x: 144, y: 40)
+        addChild(lip)
     }
 
     @available(*, unavailable)
