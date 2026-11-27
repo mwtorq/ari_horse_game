@@ -104,12 +104,13 @@ enum BundledModel3D {
             if mat.lightingModel == .constant {
                 mat.lightingModel = .physicallyBased
             }
-            // Kill plastic specular — matte ranch satin
-            mat.roughness.contents = NSNumber(value: 0.97)
+            // Kill plastic specular — matte organic ranch coat
+            mat.lightingModel = .lambert
+            mat.roughness.contents = NSNumber(value: 0.98)
             mat.metalness.contents = NSNumber(value: 0.0)
-            mat.shininess = 0.01
+            mat.shininess = 0.005
             mat.locksAmbientWithDiffuse = true
-            mat.fresnelExponent = 0.35
+            mat.fresnelExponent = 0.28
         }
         root.enumerateChildNodes { node, _ in
             guard let geo = node.geometry else { return }

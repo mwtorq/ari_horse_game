@@ -60,31 +60,31 @@ enum RanchSCNWorld {
         sun.name = "sunKey"
         sun.light = SCNLight()
         sun.light?.type = .directional
-        // Painterly Horse Tales key — soft warm sun, cool fill; matte coats need low key
-        sun.light?.color = UIColor(red: 1.0, green: 0.93, blue: 0.8, alpha: 1)
-        sun.light?.intensity = 720
+        // Horse Tales cinematic golden key — warm contrast, soft shadows
+        sun.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.68, alpha: 1)
+        sun.light?.intensity = 980
         sun.light?.castsShadow = true
         sun.light?.shadowMode = .deferred
         sun.light?.shadowSampleCount = 16
         sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
-        sun.light?.shadowColor = UIColor(red: 0.18, green: 0.26, blue: 0.38, alpha: 0.28)
-        sun.light?.shadowRadius = 8
+        sun.light?.shadowColor = UIColor(red: 0.16, green: 0.22, blue: 0.36, alpha: 0.36)
+        sun.light?.shadowRadius = 6
         sun.light?.orthographicScale = 55
-        sun.eulerAngles = SCNVector3(-0.88, 0.58, 0.06)
+        sun.eulerAngles = SCNVector3(-0.82, 0.62, 0.08)
         scene.rootNode.addChildNode(sun)
 
         let fill = SCNNode()
         fill.light = SCNLight()
         fill.light?.type = .ambient
-        fill.light?.color = UIColor(red: 0.82, green: 0.88, blue: 0.94, alpha: 1)
-        fill.light?.intensity = 420
+        fill.light?.color = UIColor(red: 0.78, green: 0.84, blue: 0.92, alpha: 1)
+        fill.light?.intensity = 280
         scene.rootNode.addChildNode(fill)
 
         let bounce = SCNNode()
         bounce.light = SCNLight()
         bounce.light?.type = .omni
-        bounce.light?.color = UIColor(red: 0.98, green: 0.92, blue: 0.78, alpha: 1)
-        bounce.light?.intensity = 280
+        bounce.light?.color = UIColor(red: 1.0, green: 0.86, blue: 0.62, alpha: 1)
+        bounce.light?.intensity = 360
         bounce.light?.attenuationStartDistance = 8
         bounce.light?.attenuationEndDistance = 70
         bounce.position = SCNVector3(0, 18, 8)
@@ -93,16 +93,16 @@ enum RanchSCNWorld {
         let hemi = SCNNode()
         hemi.light = SCNLight()
         hemi.light?.type = .directional
-        hemi.light?.color = UIColor(red: 0.58, green: 0.72, blue: 0.48, alpha: 1)
-        hemi.light?.intensity = 300
+        hemi.light?.color = UIColor(red: 0.55, green: 0.70, blue: 0.45, alpha: 1)
+        hemi.light?.intensity = 260
         hemi.eulerAngles = SCNVector3(0.4, -0.3, 0)
         scene.rootNode.addChildNode(hemi)
 
         let rim = SCNNode()
         rim.light = SCNLight()
         rim.light?.type = .directional
-        rim.light?.color = UIColor(red: 0.75, green: 0.85, blue: 1.0, alpha: 1)
-        rim.light?.intensity = 180
+        rim.light?.color = UIColor(red: 0.82, green: 0.90, blue: 1.0, alpha: 1)
+        rim.light?.intensity = 320
         rim.eulerAngles = SCNVector3(0.35, -2.4, 0)
         scene.rootNode.addChildNode(rim)
     }
@@ -517,12 +517,21 @@ enum RanchSCNWorld {
                 )
                 barn.addChildNode(flake)
             }
-            // Lumpy hay pile volume
-            let hayPile = SCNNode(geometry: SCNSphere(radius: 0.48))
-            hayPile.geometry?.firstMaterial = hayMat
-            hayPile.scale = SCNVector3(1.45, 0.85, 1.25)
-            hayPile.position = SCNVector3(-4.15, 0.38, stallZ - 0.35)
-            barn.addChildNode(hayPile)
+            // Rectangular hay bales (HARD BAN: toy sphere piles)
+            for h in 0..<2 {
+                let bale = SCNNode(geometry: SCNBox(width: 0.85, height: 0.42, length: 0.52, chamferRadius: 0.03))
+                bale.geometry?.firstMaterial = hayMat
+                bale.position = SCNVector3(-4.15, 0.34 + Float(h) * 0.44, stallZ - 0.35 + Float(h) * 0.06)
+                bale.eulerAngles.y = Float(h) * 0.1
+                barn.addChildNode(bale)
+            }
+            // Vertical battens on stall partition — reads as planked wood
+            for b in 0..<6 {
+                let batten = SCNNode(geometry: SCNBox(width: 0.08, height: 1.45, length: 0.04, chamferRadius: 0.01))
+                batten.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+                batten.position = SCNVector3(-4.4 + Float(b) * 0.55, 0.8, stallZ + 0.08)
+                barn.addChildNode(batten)
+            }
             let trough = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.5, chamferRadius: 0.04))
             trough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
             trough.position = SCNVector3(-3.7, 0.25, stallZ + 0.7)
@@ -563,12 +572,12 @@ enum RanchSCNWorld {
             barn.addChildNode(bale)
         }
 
-        // Warm amber interior — Horse Tales stall glow (not cool white)
+        // Warm amber interior — Horse Tales stall glow (stronger HT shafts)
         let lamp = SCNNode()
         lamp.light = SCNLight()
         lamp.light?.type = .omni
         lamp.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.48, alpha: 1)
-        lamp.light?.intensity = 520
+        lamp.light?.intensity = 680
         lamp.light?.attenuationStartDistance = 0.8
         lamp.light?.attenuationEndDistance = 16
         lamp.position = SCNVector3(0, 4.0, 1.2)
@@ -577,7 +586,7 @@ enum RanchSCNWorld {
         lamp2.light = SCNLight()
         lamp2.light?.type = .omni
         lamp2.light?.color = UIColor(red: 1.0, green: 0.76, blue: 0.48, alpha: 1)
-        lamp2.light?.intensity = 340
+        lamp2.light?.intensity = 420
         lamp2.light?.attenuationStartDistance = 0.5
         lamp2.light?.attenuationEndDistance = 10
         lamp2.position = SCNVector3(-2.8, 2.6, -1.5)
@@ -586,10 +595,10 @@ enum RanchSCNWorld {
         god.light = SCNLight()
         god.light?.type = .spot
         god.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.62, alpha: 1)
-        god.light?.intensity = 720
-        god.light?.spotInnerAngle = 18
-        god.light?.spotOuterAngle = 48
-        god.light?.attenuationEndDistance = 18
+        god.light?.intensity = 920
+        god.light?.spotInnerAngle = 16
+        god.light?.spotOuterAngle = 46
+        god.light?.attenuationEndDistance = 20
         god.position = SCNVector3(0, 5.4, -6.2)
         god.look(at: SCNVector3(0, 0.4, 2))
         barn.addChildNode(god)

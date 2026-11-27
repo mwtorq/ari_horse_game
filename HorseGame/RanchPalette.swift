@@ -128,10 +128,11 @@ enum Materials3D {
         satin(color, roughness: 0.88, metalness: 0.0)
     }
 
-    /// Matte/satin horse coat — Horse Tales soft sheen, never plastic specular.
+    /// Matte organic horse coat — Horse Tales ranch fur, never plastic specular.
     static func coatSatin(_ color: UIColor) -> SCNMaterial {
-        let m = satin(color, roughness: 0.68, metalness: 0.02, map: TextureFactory3D.coatNoise(base: color))
-        m.fresnelExponent = 0.85
+        let m = satin(color, roughness: 0.96, metalness: 0.0, map: TextureFactory3D.coatNoise(base: color))
+        m.fresnelExponent = 0.45
+        m.lightingModel = .lambert
         return m
     }
 
