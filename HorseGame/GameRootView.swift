@@ -156,9 +156,13 @@ struct ShopSheet: View {
             } else if item.kind != "upgrade" && item.kind != "outfit" && item.kind != "tack" {
                 s.inventory.append(InventoryItem(id: item.id, qty: 1))
             }
-            if item.effect == "upgrade_paint" { s.weathered = max(0, s.weathered - 0.4) }
+            if item.effect == "upgrade_paint" {
+                s.weathered = max(0, s.weathered - 0.4)
+                s.bump("barn_paint")
+            }
             s.bump("buy_any")
             s.addXP(3)
+            s.syncQuests()
         }
         session.flash(flash)
     }
@@ -192,35 +196,63 @@ struct ShowSheet: View {
     @ObservedObject var session: GameSession
     let kind: ShowKind
     @State private var score = 0
+    @State private var faults = 0
     @State private var running = false
+    @State private var ticks = 0
     var body: some View {
         VStack(spacing: 16) {
             Text(kind.label).font(.custom("AvenirNext-Bold", size: 24))
-            Text(running ? "Run in progress…" : kind == .dressage
-                  ? "Passage · piaffe · pirouette score your test"
-                  : "Tap to ride a timed course")
-            Text("Score: \(score)")
-            Button(running ? "Finish" : "Start") {
-                if running {
-                    session.mutate { s in
-                        s.coins += max(5, score / 2)
-                        s.addXP(max(8, score / 3))
-                        s.bump("shows")
-                        QuestSystem.refreshProgress(&s.activeQuests, counters: s.counters)
-                        s.claimFinishedQuests()
+            Text(blurb).font(.custom("AvenirNext-Medium", size: 14))
+            Text("Score: \(score) · Faults: \(faults)")
+            if running {
+                Button("Clear obstacle / mark") {
+                    ticks += 1
+                    switch kind {
+                    case .jumping:
+                        if Int.random(in: 0..<5) == 0 { faults += 4 } else { score += 12 }
+                    case .barrel:
+                        score += Int.random(in: 8...14)
+                        if Int.random(in: 0..<6) == 0 { faults += 5 }
+                    case .racing:
+                        score += Int.random(in: 10...18)
+                    case .dressage:
+                        score += Int.random(in: 6...12)
                     }
-                    session.flash("\(kind.label) score \(score)")
+                    score = max(0, score - faults / 2)
+                }
+                .buttonStyle(RanchButtonStyle(primary: true))
+            }
+            Button(running ? "Finish course" : "Enter arena") {
+                if running {
+                    let final = max(5, min(100, score - faults))
+                    session.mutate { s in
+                        s.coins += max(5, final / 2)
+                        s.addXP(max(8, final / 3))
+                        s.bump("shows")
+                        s.syncQuests()
+                    }
+                    session.flash("\(kind.label) score \(final)")
                     session.panel = .none
                 } else {
                     running = true
-                    let base = Int.random(in: 40...95)
-                    score = kind == .dressage ? min(100, base + 8) : base
+                    score = kind == .dressage ? 40 : 20
+                    faults = 0
+                    ticks = 0
                 }
             }
-            .buttonStyle(RanchButtonStyle(primary: true))
+            .buttonStyle(RanchButtonStyle(primary: !running))
             Button("Cancel") { session.panel = .none }
         }
         .padding(24)
+    }
+
+    private var blurb: String {
+        switch kind {
+        case .jumping: return running ? "Tap clear for each fence" : "Timed jumping — poles cost faults"
+        case .dressage: return running ? "Mark each movement" : "Passage · piaffe · pirouette test"
+        case .barrel: return running ? "Hit each barrel turn" : "Cloverleaf pattern — knockovers fault"
+        case .racing: return running ? "Keep the gallop" : "Flat race — hold speed to the wire"
+        }
     }
 }
 
@@ -230,16 +262,16 @@ struct QuestSheet: View {
         NavigationStack {
             List {
                 Section("Today’s trail (day \(session.save.clock.dayIndex))") {
-                    ForEach(session.save.activeQuests) { q in
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(q.title).font(.headline)
-                                Spacer()
-                                Text(q.progressText).font(.caption).foregroundStyle(q.done ? .green : .secondary)
-                            }
-                            Text(q.blurb).font(.caption)
-                            Text("+\(q.rewardCoins)c · +\(q.rewardXp) XP").font(.caption2)
-                        }
+                    ForEach(session.save.activeQuests.filter { $0.kind == "trail" }) { q in
+                        questRow(q)
+                    }
+                }
+                Section("NPC / story") {
+                    let npc = session.save.activeQuests.filter { $0.kind == "npc" }
+                    if npc.isEmpty {
+                        Text("Play to unlock Nina, Mary, Rosa…").font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        ForEach(npc) { q in questRow(q) }
                     }
                 }
                 if !session.save.questsDone.isEmpty {
@@ -252,6 +284,18 @@ struct QuestSheet: View {
             }
             .navigationTitle("Quests")
             .toolbar { Button("Close") { session.panel = .none } }
+        }
+    }
+
+    private func questRow(_ q: QuestState) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(q.title).font(.headline)
+                Spacer()
+                Text(q.progressText).font(.caption).foregroundStyle(q.done ? .green : .secondary)
+            }
+            Text(q.blurb).font(.caption)
+            Text("+\(q.rewardCoins)c · +\(q.rewardXp) XP").font(.caption2)
         }
     }
 }

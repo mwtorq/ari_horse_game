@@ -76,7 +76,12 @@ struct CreatorFlowView: View {
                     field("Farm name", $farmName)
                     chip("Gender", PlayerGender.allCases, look.gender) { look.gender = $0 }
                     chip("Skin", SkinTone.allCases, look.skin) { look.skin = $0 }
-                    chip("Hair", HairColor.allCases, look.hairColor) { look.hairColor = $0 }
+                    chip("Hair color", HairColor.allCases, look.hairColor) { look.hairColor = $0 }
+                    if look.gender == .female {
+                        chip("Hair style", AppearanceCatalog.GirlHair.allCases, look.girlHair) { look.girlHair = $0 }
+                    } else {
+                        chip("Hair style", AppearanceCatalog.BoyHair.allCases, look.boyHair) { look.boyHair = $0 }
+                    }
                     chip("Shirt", AppearanceCatalog.Shirt.allCases, look.shirt) { look.shirt = $0 }
                     chip("Pants", AppearanceCatalog.Pants.allCases, look.pants) { look.pants = $0 }
                     chip("Shoes", AppearanceCatalog.Shoes.allCases, look.shoes) { look.shoes = $0 }

@@ -378,7 +378,7 @@ struct GameSave: Codable, Equatable {
     }
 
     mutating func syncQuests() {
-        QuestSystem.refreshProgress(&activeQuests, counters: counters)
+        QuestSystem.mergeNPC(into: &activeQuests, level: level, counters: counters, done: questsDone)
         claimFinishedQuests()
     }
 
@@ -471,9 +471,11 @@ struct GameSave: Codable, Equatable {
             }
         }
         if clock.dayIndex != beforeDay {
-            activeQuests = QuestSystem.issueTrailTasks(day: clock.dayIndex, counters: counters)
+            let trail = QuestSystem.issueTrailTasks(day: clock.dayIndex, counters: counters)
+            let keepNPC = activeQuests.filter { $0.kind == "npc" && !$0.done }
+            activeQuests = trail + keepNPC
         }
-        QuestSystem.refreshProgress(&activeQuests, counters: counters)
+        QuestSystem.mergeNPC(into: &activeQuests, level: level, counters: counters, done: questsDone)
         claimFinishedQuests()
     }
 

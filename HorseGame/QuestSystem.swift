@@ -85,4 +85,37 @@ enum QuestSystem {
             }
         }
     }
+
+    /// Story / NPC beats unlocked by level + counters (P19).
+    static func issueNPCQuests(level: Int, counters: [String: Int], done: [String]) -> [QuestState] {
+        var out: [QuestState] = []
+        func add(id: String, title: String, blurb: String, key: String, target: Int, coins: Int, xp: Int) {
+            guard !done.contains(id) else { return }
+            out.append(QuestState(
+                id: id, title: title, blurb: blurb, kind: "npc",
+                objective: QuestObjective(kind: .count, key: key, target: target),
+                base: counters[key] ?? 0, progress: 0, done: false,
+                rewardCoins: coins, rewardXp: xp, day: 0
+            ))
+        }
+        add(id: "npc_nina_barn", title: "Nina’s Barn", blurb: "Buy barn paint at Mark’s.", key: "barn_paint", target: 1, coins: 40, xp: 15)
+        if level >= 2 {
+            add(id: "npc_mary_treats", title: "Mary’s Favor", blurb: "Feed your horse 3 times.", key: "feed", target: 3, coins: 35, xp: 12)
+        }
+        if level >= 3 {
+            add(id: "npc_rosa_tame", title: "Rosa’s Challenge", blurb: "Tame a wild horse.", key: "tame", target: 1, coins: 80, xp: 30)
+        }
+        if level >= 4 {
+            add(id: "npc_show_first", title: "First Ribbon", blurb: "Compete in any show.", key: "shows", target: 1, coins: 60, xp: 25)
+        }
+        return out
+    }
+
+    static func mergeNPC(into quests: inout [QuestState], level: Int, counters: [String: Int], done: [String]) {
+        let npc = issueNPCQuests(level: level, counters: counters, done: done)
+        for q in npc where !quests.contains(where: { $0.id == q.id }) {
+            quests.append(q)
+        }
+        refreshProgress(&quests, counters: counters)
+    }
 }
