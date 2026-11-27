@@ -11,26 +11,26 @@ enum MetalShaderLibrary {
 
             // Soft diagonal key (sun from upper-left) + cool fill from lower-right
             float keyAmt = smoothstep(0.0, 1.0, v_tex_coord.y * 0.50 + (1.0 - v_tex_coord.x) * 0.50);
-            float key = mix(0.81, 1.22, keyAmt);
-            float fill = mix(1.08, 0.87, keyAmt);
-            float rim = smoothstep(0.32, 1.0, v_tex_coord.x) * (0.14 + 0.10 * (1.0 - v_tex_coord.y));
-            vec3 warm = vec3(1.12, 1.05, 0.88);  // cream-ochre sun
-            vec3 cool = vec3(0.82, 0.92, 1.10);  // sky fill
+            float key = mix(0.80, 1.24, keyAmt);
+            float fill = mix(1.09, 0.86, keyAmt);
+            float rim = smoothstep(0.30, 1.0, v_tex_coord.x) * (0.15 + 0.11 * (1.0 - v_tex_coord.y));
+            vec3 warm = vec3(1.13, 1.05, 0.87);  // cream-ochre sun
+            vec3 cool = vec3(0.81, 0.92, 1.11);  // sky fill
             float shade = 1.0 - smoothstep(0.06, 0.84, 1.0 - v_tex_coord.y);
             vec3 lit = mix(tex.rgb * cool * fill, tex.rgb * warm * key, shade);
-            lit += vec3(rim * 1.10, rim * 0.96, rim * 0.62);
+            lit += vec3(rim * 1.12, rim * 0.97, rim * 0.60);
             // Soft contact shade under silhouette
             float under = smoothstep(0.46, 0.97, v_tex_coord.y);
-            lit *= mix(1.0, 0.84, under);
+            lit *= mix(1.0, 0.83, under);
             // Soft top-left specular kiss (Horse Tales sun catch)
-            float kiss = smoothstep(0.48, 1.0, (1.0 - v_tex_coord.x) * 0.55 + (1.0 - v_tex_coord.y) * 0.45);
-            lit += vec3(0.055, 0.044, 0.024) * kiss;
+            float kiss = smoothstep(0.46, 1.0, (1.0 - v_tex_coord.x) * 0.55 + (1.0 - v_tex_coord.y) * 0.45);
+            lit += vec3(0.060, 0.046, 0.024) * kiss;
             // Soft secondary cheek/shoulder catch
-            float kiss2 = smoothstep(0.60, 1.0, (1.0 - v_tex_coord.x) * 0.40 + (1.0 - v_tex_coord.y) * 0.60);
-            lit += vec3(0.025, 0.020, 0.012) * kiss2;
+            float kiss2 = smoothstep(0.58, 1.0, (1.0 - v_tex_coord.x) * 0.40 + (1.0 - v_tex_coord.y) * 0.60);
+            lit += vec3(0.028, 0.022, 0.012) * kiss2;
             // Gentle ranch saturation (never neon)
             float luma = dot(lit, vec3(0.299, 0.587, 0.114));
-            lit = mix(vec3(luma), lit, 1.18);
+            lit = mix(vec3(luma), lit, 1.20);
             gl_FragColor = vec4(clamp(lit, 0.0, 1.0), tex.a);
         }
         """)
