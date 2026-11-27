@@ -471,29 +471,68 @@ enum RanchSCNWorld {
         cupRoof.position = SCNVector3(0, roofY + 2.55, 0)
         barn.addChildNode(cupRoof)
 
-        // Interior: 5 grounded stalls (box partitions — no floating kit meshes)
+        // Interior: hinged connected stall gates on posts (HARD BAN: floating rails)
+        let gateWood = Materials3D.wood(RanchPalette.woodLight)
+        let gateMetal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
         for i in 0..<5 {
             let stallZ = Float(i) * 2.4 - 4.8
             let part = SCNNode(geometry: SCNBox(width: 3.4, height: 1.55, length: 0.12, chamferRadius: 0.02))
-            part.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            part.geometry?.firstMaterial = gateWood
             part.position = SCNVector3(-2.9, 0.85, stallZ)
             barn.addChildNode(part)
             let back = SCNNode(geometry: SCNBox(width: 0.12, height: 1.55, length: 2.2, chamferRadius: 0.02))
             back.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
             back.position = SCNVector3(-4.55, 0.85, stallZ)
             barn.addChildNode(back)
-            // Stall bars
-            for b in 0..<5 {
-                let bar = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.9))
-                bar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.45, metalness: 0.12)
-                bar.eulerAngles.z = .pi / 2
-                bar.position = SCNVector3(-1.15, 0.5 + Float(b) * 0.18, stallZ)
-                barn.addChildNode(bar)
+            // Fixed aisle panel + hinge post + latch post
+            let fixed = SCNNode(geometry: SCNBox(width: 0.1, height: 1.5, length: 0.85, chamferRadius: 0.02))
+            fixed.geometry?.firstMaterial = gateWood
+            fixed.position = SCNVector3(-1.15, 0.78, stallZ - 0.55)
+            barn.addChildNode(fixed)
+            let hingePost = SCNNode(geometry: SCNBox(width: 0.14, height: 1.7, length: 0.14, chamferRadius: 0.02))
+            hingePost.geometry?.firstMaterial = gateWood
+            hingePost.position = SCNVector3(-1.15, 0.88, stallZ - 0.05)
+            barn.addChildNode(hingePost)
+            let latchPost = SCNNode(geometry: SCNBox(width: 0.12, height: 1.65, length: 0.12, chamferRadius: 0.02))
+            latchPost.geometry?.firstMaterial = gateWood
+            latchPost.position = SCNVector3(-1.15, 0.85, stallZ + 1.55)
+            barn.addChildNode(latchPost)
+            // Connected gate leaf (rails join stiles) — hinged at post
+            let leaf = SCNNode()
+            leaf.name = i % 2 == 0 ? "stallGateOpen" : "stallGateClosed"
+            let stileNear = SCNNode(geometry: SCNBox(width: 0.08, height: 1.55, length: 0.08, chamferRadius: 0.01))
+            stileNear.geometry?.firstMaterial = gateWood
+            stileNear.position = SCNVector3(0, 0.78, 0.04)
+            leaf.addChildNode(stileNear)
+            let stileFar = SCNNode(geometry: SCNBox(width: 0.08, height: 1.55, length: 0.08, chamferRadius: 0.01))
+            stileFar.geometry?.firstMaterial = gateWood
+            stileFar.position = SCNVector3(0, 0.78, 1.48)
+            leaf.addChildNode(stileFar)
+            for r in 0..<5 {
+                let rail = SCNNode(geometry: SCNBox(width: 0.06, height: 0.07, length: 1.4, chamferRadius: 0.01))
+                rail.geometry?.firstMaterial = gateWood
+                rail.position = SCNVector3(0, 0.2 + Float(r) * 0.3, 0.76)
+                leaf.addChildNode(rail)
             }
-            let door = SCNNode(geometry: SCNBox(width: 0.12, height: 1.2, length: 2.1, chamferRadius: 0.02))
-            door.geometry?.firstMaterial = Materials3D.wood()
-            door.position = SCNVector3(-1.15, 0.7, stallZ)
-            barn.addChildNode(door)
+            let kick = SCNNode(geometry: SCNBox(width: 0.07, height: 0.4, length: 1.42, chamferRadius: 0.02))
+            kick.geometry?.firstMaterial = gateWood
+            kick.position = SCNVector3(0, 0.22, 0.76)
+            leaf.addChildNode(kick)
+            for hy: Float in [0.28, 0.78, 1.28] {
+                let hinge = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.1))
+                hinge.geometry?.firstMaterial = gateMetal
+                hinge.eulerAngles.z = .pi / 2
+                hinge.position = SCNVector3(-0.08, hy, 0.04)
+                leaf.addChildNode(hinge)
+            }
+            let latch = SCNNode(geometry: SCNBox(width: 0.08, height: 0.06, length: 0.18, chamferRadius: 0.01))
+            latch.geometry?.firstMaterial = gateMetal
+            latch.position = SCNVector3(0.06, 0.85, 1.5)
+            leaf.addChildNode(latch)
+            leaf.position = SCNVector3(-1.15, 0, stallZ - 0.05)
+            // Alternate open into aisle / closed flush
+            leaf.eulerAngles.y = i % 2 == 0 ? -0.95 : 0
+            barn.addChildNode(leaf)
             // Straw bedding — wood underfloor + dense volumetric straw (Horse Tales stall)
             let bed = SCNNode(geometry: SCNBox(width: 3.1, height: 0.06, length: 2.1, chamferRadius: 0.02))
             bed.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)

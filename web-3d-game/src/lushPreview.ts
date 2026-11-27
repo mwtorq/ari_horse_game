@@ -1,7 +1,8 @@
 /**
- * v13 — web HorseModel + v11 fashion Avatar (plaid + helmet) hero.
- * Keep v12e dry photo turf. Soft HT light (form, not flat). Dense soft fluff.
- * Capture via scripts/capture-ios3d-v13.mjs — ship only if better than v11 + dry ground.
+ * v14 — vast ranch aligned to design-42 + request-backlog B9 (not vignette-only).
+ * Landmarks: 5 stalls (#7), house+stable (#9), pasture (#14), arenas (#10),
+ * town path/shops (#12), map expanse (#24). Hinged gates + plaid/helmet hero.
+ * Capture: scripts/capture-ios3d-v14.mjs.
  */
 import * as THREE from "three";
 import { Avatar, dressFromLook } from "./game/avatar.ts";
@@ -442,7 +443,8 @@ async function buildPhotoTurf() {
       depthWrite: true,
     });
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 1, 1), dryTurf(grassMap, roughMap));
+  // Vast map plane — design-42 #24 expanse (not a small vignette pad)
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220, 1, 1), dryTurf(grassMap, roughMap));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   ground.name = "meadowGround";
@@ -572,30 +574,106 @@ function buildCoherentBarn() {
     }
   };
 
-  for (let i = 0; i < 4; i++) {
-    const z = -5.2 + i * 3.15;
-    const part = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.5, 0.12), wood);
+  /**
+   * Hinged connected stall gate — rails join stiles on a hinge post.
+   * HARD BAN: floating disconnected rails.
+   */
+  const metal = mat(0x6a7078, { rough: 0.45 });
+  const addHingedStallGate = (aisleX: number, stallZ: number, open = false) => {
+    const gateH = 1.55;
+    const gateW = 1.55;
+    // Latch post (far side of opening)
+    const latchPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, gateH + 0.15, 0.12), wood);
+    latchPost.position.set(aisleX, gateH / 2 + 0.05, stallZ + gateW + 0.06);
+    latchPost.castShadow = true;
+    barn.add(latchPost);
+    // Hinge post
+    const hingePost = new THREE.Mesh(new THREE.BoxGeometry(0.14, gateH + 0.2, 0.14), wood);
+    hingePost.position.set(aisleX, gateH / 2 + 0.08, stallZ);
+    hingePost.castShadow = true;
+    barn.add(hingePost);
+    // Gate leaf pivoted at hinge post (local origin = hinge edge)
+    const leaf = new THREE.Group();
+    leaf.name = open ? "stallGateOpen" : "stallGateClosed";
+    // Near stile (hinge stile) + far stile — connected frame
+    const stileNear = new THREE.Mesh(new THREE.BoxGeometry(0.08, gateH, 0.08), wood);
+    stileNear.position.set(0, gateH / 2, 0.04);
+    leaf.add(stileNear);
+    const stileFar = new THREE.Mesh(new THREE.BoxGeometry(0.08, gateH, 0.08), wood);
+    stileFar.position.set(0, gateH / 2, gateW - 0.04);
+    leaf.add(stileFar);
+    // Horizontal rails mortised into both stiles (connected)
+    for (let r = 0; r < 5; r++) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, gateW - 0.1), wood);
+      rail.position.set(0, 0.18 + r * 0.32, gateW / 2);
+      rail.castShadow = true;
+      leaf.add(rail);
+    }
+    // Solid kickboard at bottom spanning both stiles
+    const kick = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, gateW - 0.06), wood);
+    kick.position.set(0, 0.22, gateW / 2);
+    leaf.add(kick);
+    // Hinge barrels connecting stile to post
+    for (const hy of [0.25, 0.75, 1.25]) {
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.1, 8), metal);
+      hinge.rotation.z = Math.PI / 2;
+      hinge.position.set(-0.08, hy, 0.04);
+      leaf.add(hinge);
+    }
+    // Latch bar to far post when closed
+    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.18), metal);
+    latch.position.set(0.06, 0.85, gateW - 0.02);
+    leaf.add(latch);
+    leaf.position.set(aisleX, 0, stallZ);
+    // Open = swing into aisle (~75°); closed = flush with aisle face
+    leaf.rotation.y = open ? -0.95 : 0;
+    barn.add(leaf);
+    return leaf;
+  };
+
+  // design-42 #7 — barn starts with 5 empty stalls (hinged connected gates)
+  for (let i = 0; i < 5; i++) {
+    const z = -6.2 + i * 2.55;
+    // Side partition + back wall
+    const part = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.55, 0.12), wood);
     part.position.set(-2.85, 0.8, z);
     barn.add(part);
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 2.3), wood);
-    backWall.position.set(-4.55, 0.8, z + 1.0);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.55, 2.2), wood);
+    backWall.position.set(-4.55, 0.8, z + 1.05);
     barn.add(backWall);
-    for (let b = 0; b < 5; b++) {
-      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.85, 8), trim);
-      rail.rotation.z = Math.PI / 2;
-      rail.position.set(-1.2, 0.45 + b * 0.2, z + 1.0);
-      barn.add(rail);
-    }
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 2.2), mat(0x5a3a22, { rough: 0.95, map: dirtMap }));
+    // Fixed half-panel on aisle (connected to hinge post) + hinged gate leaf
+    const fixed = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.5, 0.85), wood);
+    fixed.position.set(-1.2, 0.78, z + 0.35);
+    fixed.castShadow = true;
+    barn.add(fixed);
+    // Alternate open/closed so proof can show both states
+    addHingedStallGate(-1.2, z + 0.85, i % 2 === 0);
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 2.0), mat(0x5a3a22, { rough: 0.95, map: dirtMap }));
     bed.position.set(-3.05, 0.14, z + 1.0);
     barn.add(bed);
-    // Dense bedding carpet
     addStrawVolume(-3.2, 0.18, z + 1.0, 160, 1.4);
-    // Soft piled straw mound (dense flake volume, not orange crate)
     addStrawVolume(-4.1, 0.2, z + 0.55, 220, 0.85);
     const trough = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.32, 0.45), wood);
-    trough.position.set(-3.6, 0.28, z + 1.65);
+    trough.position.set(-3.6, 0.28, z + 1.55);
     barn.add(trough);
+  }
+  // Care/wash niche at barn rear (design-42 #5; backlog B2 wash-room adjacency)
+  {
+    const wash = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 2.4), mat(0x7a7874, { rough: 0.9 }));
+    wash.position.set(2.4, 0.14, -5.8);
+    barn.add(wash);
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 1.8), wood);
+    rack.position.set(3.6, 0.8, -5.8);
+    barn.add(rack);
+    const barsBack = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 0.1), wood);
+    barsBack.position.set(2.4, 0.7, -7.0);
+    barn.add(barsBack);
+    for (let b = 0; b < 5; b++) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), mat(0xc8bca8, { rough: 0.5 }));
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(2.4, 0.35 + b * 0.2, -6.95);
+      barn.add(bar);
+    }
   }
   const loft = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.14, 5.5), wood);
   loft.position.set(0, 3.55, -3.2);
@@ -800,17 +878,10 @@ function denserMeadow() {
     }
   }
 
-  // Soft distant tree masses (painterly canopy, not sticks)
+  // Soft distant tree masses (painterly canopy, not sticks) — scattered across vast ranch
   const canopy = mat(0x5a7840, { rough: 0.95 });
   const bark = mat(0x5a3a22, { rough: 0.9 });
-  for (const [tx, tz, s] of [
-    [14, -2, 1.4],
-    [18, 6, 1.7],
-    [-6, 14, 1.5],
-    [12, 16, 1.3],
-    [-14, 8, 1.6],
-    [22, 2, 1.2],
-  ] as [number, number, number][]) {
+  const plantTree = (tx: number, tz: number, s: number) => {
     const tree = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * s, 0.18 * s, 1.6 * s, 8), bark);
     trunk.position.y = 0.8 * s;
@@ -830,6 +901,169 @@ function denserMeadow() {
     }
     tree.position.set(tx, 0, tz);
     outdoor.add(tree);
+  };
+  for (const [tx, tz, s] of [
+    [14, -2, 1.4],
+    [18, 6, 1.7],
+    [-6, 14, 1.5],
+    [12, 16, 1.3],
+    [-14, 8, 1.6],
+    [22, 2, 1.2],
+    [-22, -8, 1.8],
+    [-28, 4, 1.5],
+    [8, 22, 1.6],
+    [-4, 26, 1.4],
+    [28, 12, 1.5],
+    [-32, -18, 2.0],
+    [16, -14, 1.3],
+    [32, -6, 1.7],
+  ] as [number, number, number][]) {
+    plantTree(tx, tz, s);
+  }
+
+  // Vast ranch yard — trails, farmhouse, arena, town-road hint (not vignette-only)
+  const trailSrc = (window as unknown as { __turfDirt?: THREE.Texture }).__turfDirt ?? Textures.dirt;
+  const trailMat = new THREE.MeshLambertMaterial({
+    map: cloneTex(trailSrc, 8, 1.4),
+    color: 0xffffff,
+  });
+  const addTrail = (x0: number, z0: number, x1: number, z1: number, w: number) => {
+    const dx = x1 - x0,
+      dz = z1 - z0;
+    const len = Math.hypot(dx, dz);
+    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(w, len), trailMat);
+    ribbon.rotation.x = -Math.PI / 2;
+    ribbon.position.set((x0 + x1) / 2, 0.011, (z0 + z1) / 2);
+    ribbon.rotation.z = -Math.atan2(dx, dz);
+    ribbon.receiveShadow = true;
+    pathGroup.add(ribbon);
+  };
+  // House ↔ barn trail
+  addTrail(-22, -12, -8, -4, 2.4);
+  addTrail(-8, -4, 2, 4, 2.2);
+  // Barn ↔ arena trail
+  addTrail(2, 6, 2, 18, 2.6);
+  // Town road hint (west)
+  addTrail(-18, 10, -36, 14, 3.2);
+  addTrail(-36, 14, -52, 16, 3.4);
+
+  // Farmhouse (distant, storyboard ranch)
+  {
+    const house = new THREE.Group();
+    house.name = "farmhouse";
+    const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.8, 8.5), mat(0xe8dcc8, { rough: 0.88, map: cloneTex(Textures.wood, 2, 2) }));
+    body.position.y = 1.9;
+    body.castShadow = true;
+    house.add(body);
+    const roofL = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.28, 9.2), mat(0x6a4a38, { rough: 0.9, map: cloneTex(Textures.shingles, 3, 3) }));
+    roofL.position.set(-1.7, 4.2, 0);
+    roofL.rotation.z = 0.36;
+    house.add(roofL);
+    const roofR = roofL.clone();
+    roofR.position.x = 1.7;
+    roofR.rotation.z = -0.36;
+    house.add(roofR);
+    const porch = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 7.5), mat(0xc8b898, { rough: 0.9 }));
+    porch.position.set(4.2, 0.2, 0);
+    house.add(porch);
+    house.position.set(-28, 0, -14);
+    outdoor.add(house);
+  }
+
+  // Home arenas — design-42 #10 (jumping / dressage / barrel / race hint)
+  const addArenaRing = (ax: number, az: number, radius: number, tint: number, name: string) => {
+    const arena = new THREE.Group();
+    arena.name = name;
+    const footing = new THREE.Mesh(
+      new THREE.CircleGeometry(radius, 48),
+      new THREE.MeshLambertMaterial({ map: cloneTex(Textures.dirt, 4, 4), color: tint }),
+    );
+    footing.rotation.x = -Math.PI / 2;
+    footing.position.y = 0.02;
+    footing.receiveShadow = true;
+    arena.add(footing);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.1, 6), fenceMat);
+      post.position.set(Math.cos(a) * (radius + 0.3), 0.55, Math.sin(a) * (radius + 0.3));
+      arena.add(post);
+    }
+    arena.position.set(ax, 0, az);
+    outdoor.add(arena);
+  };
+  addArenaRing(2, 22, 9.5, 0xc8a878, "homeArena");
+  addArenaRing(18, 28, 7.5, 0xd0b888, "dressageArena");
+  addArenaRing(-8, 30, 8.0, 0xb89868, "barrelArena");
+  // Race oval hint farther north
+  {
+    const race = new THREE.Mesh(
+      new THREE.RingGeometry(10, 13.5, 48),
+      new THREE.MeshLambertMaterial({ map: cloneTex(Textures.dirt, 6, 2), color: 0xb89060, side: THREE.DoubleSide }),
+    );
+    race.rotation.x = -Math.PI / 2;
+    race.position.set(4, 0.025, 48);
+    outdoor.add(race);
+  }
+
+  // Town shops along west road — design-42 #12 / townsfolk 30–36 silhouettes
+  {
+    const shops = new THREE.Group();
+    shops.name = "townShops";
+    const shopColors = [0xe8dcc8, 0xc8a878, 0xd0b070, 0x9a9088, 0xa8b888, 0xc08060, 0xc8a060];
+    for (let i = 0; i < shopColors.length; i++) {
+      const shop = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 3.6), mat(shopColors[i], { rough: 0.88 }));
+      body.position.y = 1.3;
+      body.castShadow = true;
+      shop.add(body);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.22, 4.0), mat(0x5a4030, { rough: 0.9, map: cloneTex(Textures.shingles, 2, 2) }));
+      roof.position.y = 2.75;
+      shop.add(roof);
+      shop.position.set(-42 - (i % 3) * 5.5, 0, 12 + Math.floor(i / 3) * 6.5);
+      shops.add(shop);
+    }
+    const plaza = new THREE.Mesh(
+      new THREE.CircleGeometry(7, 32),
+      new THREE.MeshLambertMaterial({ color: 0x9a948c }),
+    );
+    plaza.rotation.x = -Math.PI / 2;
+    plaza.position.set(-48, 0.03, 16);
+    shops.add(plaza);
+    outdoor.add(shops);
+  }
+
+  // Beach strip hint — design-42 #24 map places
+  {
+    const sand = new THREE.Mesh(
+      new THREE.BoxGeometry(22, 0.08, 8),
+      new THREE.MeshLambertMaterial({ color: 0xd8c498 }),
+    );
+    sand.position.set(55, 0.04, 8);
+    outdoor.add(sand);
+    const surf = new THREE.Mesh(
+      new THREE.BoxGeometry(22, 0.05, 4),
+      new THREE.MeshLambertMaterial({ color: 0x6a9ab0 }),
+    );
+    surf.position.set(55, 0.03, 14);
+    outdoor.add(surf);
+  }
+
+  // Distant rolling hills (vast world read)
+  for (const [hx, hz, hsx, hsz] of [
+    [-40, -30, 28, 14],
+    [35, -25, 22, 12],
+    [-50, 30, 30, 16],
+    [45, 35, 26, 14],
+    [-70, 10, 34, 18],
+    [60, -10, 30, 16],
+  ] as [number, number, number, number][]) {
+    const hill = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 20, 12),
+      new THREE.MeshLambertMaterial({ color: 0x6a8a50 }),
+    );
+    hill.scale.set(hsx, 4.5, hsz);
+    hill.position.set(hx, -1.2, hz);
+    outdoor.add(hill);
   }
 
   // Soft cloud lobes (painterly, not blown white)
@@ -909,7 +1143,7 @@ async function boot() {
     avatar.update(0.05, { mode: "ride", gaitPhase: 0, gait: "halt", twoPoint: 0.15, lean: 0 });
   }
 
-  // Matte organic coat verify — roughness 1, zero clearcoat/env/specular (HARD BAN: plastic sheen)
+  // Storyboard coat — soft matte-satin with muscle form (morgan comparison), not plastic / not dead flat
   const dapple = cloneTex(Textures.coatDapple, 3.8, 3.2);
   let coatMats = 0;
   horse.root.traverse((o) => {
@@ -922,28 +1156,34 @@ async function boot() {
       const name = (mesh.name || o.name || "").toLowerCase();
       const isHair = name.includes("mane") || name.includes("tail") || name.includes("forelock") || name.includes("hair");
       const isEye = name.includes("eye") || name.includes("iris") || name.includes("pupil");
+      const isLeather = name.includes("tack") || name.includes("saddle") || name.includes("bridle") || name.includes("rein");
       if (isEye) continue;
-      m.roughness = 1;
       m.metalness = 0;
       m.clearcoat = 0;
       m.clearcoatRoughness = 1;
       if ("sheen" in m) m.sheen = 0;
-      if ("specularIntensity" in m) m.specularIntensity = 0;
-      m.envMapIntensity = 0;
       if (isHair) {
+        m.roughness = 0.92;
+        m.envMapIntensity = 0.04;
         m.side = THREE.DoubleSide;
         m.polygonOffset = true;
         m.polygonOffsetFactor = 1;
         m.polygonOffsetUnits = 1;
+      } else if (isLeather) {
+        m.roughness = 0.72;
+        m.envMapIntensity = 0.12;
       } else {
-        // Coat body — always carry soft dapple grain under bay color
+        // Coat — soft storyboard satin
+        m.roughness = 0.9;
+        if ("specularIntensity" in m) m.specularIntensity = 0.08;
+        m.envMapIntensity = 0.06;
         if (!m.map) m.map = dapple;
         coatMats++;
       }
       m.needsUpdate = true;
     }
   });
-  console.log("[coat] matteVerified roughness=1 clearcoat=0 coatParts=" + coatMats);
+  console.log("[coat] storyboardSoftSatin coatParts=" + coatMats);
   // Fashion cloth — keep plaid readable; soft vinyl skin under helmet
   avatar.root.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -972,8 +1212,9 @@ async function boot() {
     "[mount] " +
       JSON.stringify({
         webParity: true,
-        v13: true,
+        v14: true,
         plaidHelmet: true,
+        vastRanch: true,
         seatWorldY: +seatWorld.y.toFixed(3),
         horseY: [+hb.min.y.toFixed(3), +hb.max.y.toFixed(3)],
         riderY: [+rb.min.y.toFixed(3), +rb.max.y.toFixed(3)],
@@ -1011,38 +1252,67 @@ async function boot() {
   });
 
   function placeCam() {
-    // Hero framing closer to v11 — horse readable, dry turf + fluff visible
+    // Vast ranch + required closeups (gates / characters)
     if (view === "barn") {
       horseRoot.position.set(-9.6, 0, -3.5);
       horseRoot.rotation.y = Math.PI * 0.45;
-      cam.position.set(-6.4, 1.75, 2.8);
-      cam.lookAt(-9.4, 1.3, -3.2);
-      cam.fov = 40;
-      scene.fog = new THREE.Fog(0xa88868, 12, 32);
+      cam.position.set(-5.8, 1.85, 3.2);
+      cam.lookAt(-9.4, 1.25, -3.0);
+      cam.fov = 42;
+      scene.fog = new THREE.Fog(0xa88868, 14, 36);
       scene.background = new THREE.Color(0x5a4028);
       cloudRig.visible = false;
       blades.visible = false;
       outdoor.visible = false;
       pathGroup.visible = false;
       contactAO.visible = true;
-    } else if (view === "ride") {
-      horseRoot.position.set(2.0, 0, 4.5);
-      horseRoot.rotation.y = 0.28;
-      cam.position.set(5.2, 2.15, 8.0);
-      cam.lookAt(1.8, 1.05, 4.2);
-      cam.fov = 36;
-      cloudRig.visible = true;
-      pathGroup.visible = true;
-      blades.visible = true;
-    } else {
+    } else if (view === "gate") {
+      // Aisle interior — hinged leaf + posts (barn world pos -10,0,-6)
+      // Stall i=2 open gate: local z≈-6.2+2*2.55+0.85 = -0.25 → world z≈-6.25
+      horseRoot.visible = false;
+      cam.position.set(-9.35, 1.45, -4.2);
+      cam.lookAt(-11.15, 0.9, -6.2);
+      cam.fov = 46;
+      scene.fog = new THREE.Fog(0xa88868, 10, 28);
+      scene.background = new THREE.Color(0x5a4028);
+      cloudRig.visible = false;
+      blades.visible = false;
+      outdoor.visible = false;
+      pathGroup.visible = false;
+      contactAO.visible = false;
+    } else if (view === "character") {
+      // Storyboard character — horse + plaid/helmet with ranch depth behind
       horseRoot.position.set(2.0, 0, 5.0);
-      horseRoot.rotation.y = 0.3;
-      cam.position.set(5.4, 2.25, 8.4);
-      cam.lookAt(1.8, 1.0, 4.6);
-      cam.fov = 38;
+      horseRoot.rotation.y = 0.55;
+      cam.position.set(5.2, 1.95, 7.4);
+      cam.lookAt(2.0, 1.4, 5.0);
+      cam.fov = 34;
       cloudRig.visible = true;
       pathGroup.visible = true;
       blades.visible = true;
+      scene.fog = new THREE.Fog(0xd0d4c4, 35, 120);
+    } else if (view === "ride") {
+      horseRoot.position.set(2.0, 0, 8.0);
+      horseRoot.rotation.y = 0.15;
+      // Wide ride — barn + arenas + town road in one frame
+      cam.position.set(14.0, 5.5, 24.0);
+      cam.lookAt(-6.0, 0.8, 4.0);
+      cam.fov = 48;
+      cloudRig.visible = true;
+      pathGroup.visible = true;
+      blades.visible = true;
+      scene.fog = new THREE.Fog(0xd0d4c4, 50, 160);
+    } else {
+      // Vast pasture — house (#9) + barn + trails + arenas (#10) + town road (#12)
+      horseRoot.position.set(2.0, 0, 5.0);
+      horseRoot.rotation.y = 0.35;
+      cam.position.set(16.0, 7.2, 28.0);
+      cam.lookAt(-12.0, 1.0, -2.0);
+      cam.fov = 52;
+      cloudRig.visible = true;
+      pathGroup.visible = true;
+      blades.visible = true;
+      scene.fog = new THREE.Fog(0xd0d4c4, 55, 170);
     }
     cam.updateProjectionMatrix();
   }
