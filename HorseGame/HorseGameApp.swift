@@ -1,20 +1,46 @@
 import SwiftUI
-import SpriteKit
 
 @main
 struct HorseGameApp: App {
+    @State private var phase: AppPhase = .title
+    @State private var session: GameSession?
+
     var body: some Scene {
         WindowGroup {
-            GeometryReader { geometry in
-                SpriteView(scene: makeScene(size: geometry.size))
-                    .ignoresSafeArea()
+            Group {
+                switch phase {
+                case .title:
+                    TitleView(
+                        onContinue: { save in
+                            if save.introDone {
+                                session = GameSession(save: save)
+                                phase = .playing
+                            } else {
+                                session = GameSession(save: save)
+                                phase = .opening
+                            }
+                        },
+                        onNew: { phase = .creator }
+                    )
+                case .creator:
+                    CreatorFlowView { save in
+                        session = GameSession(save: save)
+                        phase = .opening
+                    }
+                case .opening:
+                    if let session {
+                        OpeningNYCView(save: session.save) { updated in
+                            session.save = updated
+                            phase = .playing
+                        }
+                    }
+                case .playing:
+                    if let session {
+                        GameRootView(session: session)
+                            .statusBarHidden(true)
+                    }
+                }
             }
         }
-    }
-
-    private func makeScene(size: CGSize) -> GameScene {
-        let scene = GameScene(size: size)
-        scene.scaleMode = .resizeFill
-        return scene
     }
 }

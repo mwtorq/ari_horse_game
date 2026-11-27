@@ -1,18 +1,24 @@
 # Horse Game (`ari_horse_game`)
 
-Native iOS game scaffold (SpriteKit + Swift).
+Native iOS game (SpriteKit + Swift) for **iPhone and iPad**. Browser 3D remains a separate prototype under `web-3d-game/`; playable performance target is this native IPA.
 
 - **Display name:** Horse Game (temporary)
 - **Bundle ID:** `com.timberwilde.horse_game`
 - **Deployment target:** iOS 17.0
+- **Version:** 0.3.0
 
-## Intended pillars (not built yet)
+## Native play (v0.3 — B5/B6 in progress)
 
-Ride, care, show, race, and quests. This repo currently ships a minimal SpriteKit scene so the App Store IPA workflow is valid, plus a browser 3D ride slice.
+- Title → full creator → NYC opening → Emerald Pasture free-roam
+- Painterly Ride and Rescue–proportion horse/rider (ranch neutrals, Horse Tales lighting)
+- Care, shops, shows, wild tame, mower, auto-care, discovery fast travel, day clock
+- Track remaining gaps: `docs` parity tracker in Project store (ios-parity-gaps)
+
+Still expanding to 100% web feature parity; no web publishes.
 
 ## Browser 3D ride (`web-3d-game/`)
 
-Playable Three.js + Rapier pasture ride (Emerald Valley–inspired). See `web-3d-game/README.md`.
+Separate Three.js slice (not the iOS performance path):
 
 ```bash
 cd web-3d-game && npm install && npm run dev
@@ -29,15 +35,17 @@ cd accounts-api && npm install && ALLOW_DEV_AUTH=1 npm run smoke
 ## Branches
 
 - `main` — default / release
-- `ongoing` — day-to-day working branch (all work lands here)
-- All PRs are **`ongoing` → `main`**
+- `ongoing` — day-to-day working branch
+- Prefs: PRs ideally **`ongoing` → `main`**; agent feature branches may PR **`cursor/…` → `main`** for review
 
 ## CI: iOS IPAs
 
-Workflow: `.github/workflows/build-ios-ipa.yml` (mirror of the dog_show / jrtca-results iOS jobs; no Android).
+Workflow: [`.github/workflows/build-ios-ipa.yml`](.github/workflows/build-ios-ipa.yml) (mirror of dog_show / jrtca-results iOS jobs; **macos-15** GitHub-hosted runners; no self-hosted Mac).
 
-- **App Store IPA** (signed): push to `main` / `ongoing`, or `workflow_dispatch`
-- **SideStore IPA** (unsigned): same triggers (no signing secrets)
+| Job | Artifact | When |
+|---|---|---|
+| **iOS (SideStore IPA)** | `ios-sidestore` → `releases/horse-game-*-sidestore.ipa` + `ios-build-note.txt` | Every push to `main`/`ongoing`, PRs to `main`, `workflow_dispatch` |
+| **iOS (App Store IPA)** | `ios-appstore` → `releases/horse-game-*-appstore.ipa` + `ios-appstore-note.txt` | Same triggers **only if** signing secrets are present; otherwise skips cleanly |
 
 ### GitHub Actions secrets (App Store job only)
 
@@ -50,15 +58,13 @@ Same names/flow as dog_show_results_app:
 - `P12_PASSWORD`
 - `BUILD_PROVISION_PROFILE_BASE64`
 
-`BUILD_PROVISION_PROFILE_BASE64` must be an App Store distribution profile for **`com.timberwilde.horse_game`** (not the jrtca_results profile).
-
-Until those secrets exist on this repo, the App Store job **skips** (success) so SideStore remains the clean base CI build.
+`BUILD_PROVISION_PROFILE_BASE64` must be an App Store distribution profile for **`com.timberwilde.horse_game`**.
 
 ### Local packaging (on macOS)
 
 ```bash
-./scripts/package-ios-appstore.sh    # needs cert + profile imported
 ./scripts/package-ios-sidestore.sh  # unsigned SideStore IPA
+./scripts/package-ios-appstore.sh   # needs cert + profile imported
 ```
 
 Artifacts land in `releases/`.

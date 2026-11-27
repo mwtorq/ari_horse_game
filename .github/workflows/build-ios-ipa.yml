@@ -8,6 +8,8 @@ name: Build iOS (App Store IPA)
 on:
   push:
     branches: [main, ongoing]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -123,6 +125,17 @@ jobs:
           chmod +x scripts/package-ios-appstore.sh
           ./scripts/package-ios-appstore.sh
 
+      - name: Record App Store skip note
+        if: steps.signing.outputs.skip == 'true'
+        run: |
+          mkdir -p releases
+          {
+            echo "bundle_id=com.timberwilde.horse_game"
+            echo "signing=skipped-missing-secrets"
+            echo "required_secrets=APP_STORE_CONNECT_API_KEY,APP_STORE_CONNECT_API_KEY_ID,APP_STORE_CONNECT_ISSUER_ID,BUILD_CERTIFICATE_BASE64,P12_PASSWORD,BUILD_PROVISION_PROFILE_BASE64"
+            echo "profile_must_match=com.timberwilde.horse_game"
+          } > releases/ios-appstore-note.txt
+
       - name: Upload App Store IPA
         if: steps.signing.outputs.skip != 'true'
         uses: actions/upload-artifact@v6
@@ -131,4 +144,12 @@ jobs:
           path: |
             releases/horse-game-*-appstore.ipa
             releases/ios-appstore-note.txt
+          if-no-files-found: error
+
+      - name: Upload App Store skip note
+        if: steps.signing.outputs.skip == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-appstore-skipped
+          path: releases/ios-appstore-note.txt
           if-no-files-found: error
