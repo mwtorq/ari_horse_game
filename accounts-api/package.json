@@ -1,0 +1,32 @@
+{
+  "name": "horse-game-accounts-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 MFA_ENCRYPTION_KEY=smoke-local-mfa-key-32b tsx src/server.ts",
+    "dev:next": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 MFA_ENCRYPTION_KEY=smoke-local-mfa-key-32b next dev -H 127.0.0.1 -p 8787",
+    "start": "tsx src/server.ts",
+    "build": "next build && node scripts/migrate.mjs",
+    "smoke": "env -u DATABASE_URL ALLOW_DEV_AUTH=1 MFA_ENCRYPTION_KEY=smoke-local-mfa-key-32b tsx scripts/smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "jose": "^6.2.18",
+    "next": "^15.5.4",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.16.3",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3"
+  }
+}
