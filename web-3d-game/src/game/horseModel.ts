@@ -513,9 +513,10 @@ export class HorseModel {
   private buildMaterials() {
     const c = this.coat;
     this.coatMat = coatMaterial(c.body);
-    // Integrator: hide plastic sheen — hide reads as toy Barbie plastic at ranch distance
-    this.coatMat.roughness = Math.max(this.coatMat.roughness, 0.62);
+    // Horse Tales soft coat — no plastic specular at ranch distance
+    this.coatMat.roughness = Math.max(this.coatMat.roughness, 0.84);
     this.coatMat.metalness = 0;
+    if ("clearcoat" in this.coatMat) (this.coatMat as THREE.MeshPhysicalMaterial).clearcoat = 0;
     this.coatPlain = this.coatMat.clone();
     this.coatPlain.vertexColors = false;
     this.pointsMat = this.coatPlain.clone();
@@ -1438,7 +1439,7 @@ export class HorseModel {
     const c = new THREE.Color(this.coat.body).lerp(new THREE.Color(0x6a5a44), dirt * 0.35);
     for (const m of [this.coatMat, this.coatPlain]) {
       m.color.copy(c);
-      m.roughness = 0.52 - shine * 0.18 + dirt * 0.28;
+      m.roughness = Math.max(0.78, 0.72 - shine * 0.08 + dirt * 0.22);
       m.metalness = 0;
     }
   }

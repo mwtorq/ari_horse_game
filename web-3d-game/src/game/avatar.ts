@@ -581,10 +581,10 @@ export class Avatar {
       buckleRing.position.set(0.088, 0.125, 0);
     }
 
-    // ---- torso — extreme Barbie hourglass (tiny waist vs hip/shoulder) + soft cloth puff
-    const bust = male ? 0 : child ? 0 : 0.032;
-    const chestW = male ? 0.158 : 0.132;
-    const waist = male ? 0.108 : 0.048;
+    // ---- torso — Ride and Rescue connected fashion (softer hourglass, not tiny-waist doll)
+    const bust = male ? 0 : child ? 0 : 0.028;
+    const chestW = male ? 0.158 : 0.128;
+    const waist = male ? 0.112 : 0.078;
     const torsoRings: Ring[] = [
       { c: v(0.004, -0.02, 0), rx: male ? 0.116 : 0.078, ry: 0.062 },
       { c: v(0.004, 0.02, 0), rx: male ? 0.112 : 0.058, ry: 0.052 },
@@ -707,8 +707,8 @@ export class Avatar {
     const headMesh = mesh(headGeo, headMat, this.head);
     const hs = child ? 1.28 : 1;
     headMesh.scale.setScalar(hs);
-    // Fashion-Barbie head — slightly oversized vs body for doll silhouette
-    this.head.scale.setScalar(1.42);
+    // Ride and Rescue head scale — connected to body, not oversized fashion doll
+    this.head.scale.setScalar(1.22);
     this.buildFace(skin, hs);
     this.buildHair(hs);
     if (d.hat) {

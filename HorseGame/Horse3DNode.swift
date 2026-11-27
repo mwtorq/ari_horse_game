@@ -130,6 +130,18 @@ final class Horse3DNode: SCNNode {
                 seatAnchor.position = SCNVector3(cx - h * 0.02, cy - h * 0.02, 0)
             }
             bodyRoot.addChildNode(seatAnchor)
+            // Soft contact AO under hooves (darkening disc — not a shadow cube)
+            let ao = SCNNode(geometry: SCNPlane(width: 1.7, height: 1.1))
+            let aoMat = SCNMaterial()
+            aoMat.diffuse.contents = UIColor(red: 0.12, green: 0.10, blue: 0.06, alpha: 0.35)
+            aoMat.transparency = 0.45
+            aoMat.writesToDepthBuffer = false
+            aoMat.lightingModel = .constant
+            ao.geometry?.firstMaterial = aoMat
+            ao.eulerAngles.x = -.pi / 2
+            ao.position = SCNVector3(0, 0.012, 0)
+            ao.name = "hoofContactAO"
+            addChildNode(ao)
             // Web HorseModel already includes western tack — skip procedural saddle pad
             addChildNode(bodyRoot)
             apply(coat: coat)
