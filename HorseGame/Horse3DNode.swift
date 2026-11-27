@@ -120,12 +120,27 @@ final class Horse3DNode: SCNNode {
             bundled.castsShadow = true
             bodyRoot.addChildNode(bundled)
             seatAnchor.name = "seatAnchor"
+            // Normalize oversized imported meshes to ~2.1m length along X
+            let (minV, maxV) = bundled.boundingBox
+            let size = SCNVector3(maxV.x - minV.x, maxV.y - minV.y, maxV.z - minV.z)
+            let longest = max(size.x, max(size.y, size.z))
+            if longest > 3.5 {
+                let s = 2.1 / longest
+                bundled.scale = SCNVector3(s, s, s)
+            }
+            bundled.position.y -= bundled.boundingBox.min.y * bundled.scale.y
+
             if let baked = bundled.childNode(withName: "seatAnchor", recursively: true) {
                 seatAnchor.position = bundled.convertPosition(baked.position, to: bodyRoot)
                 baked.removeFromParentNode()
             } else {
-                // Quaternius CC0 horse withers fallback
-                seatAnchor.position = SCNVector3(-0.04, 1.07, 0.02)
+                // Barrel back ≈ bbox center Y + small lift (68% of height overshoots into air)
+                let minY = bundled.boundingBox.min.y * bundled.scale.y
+                let maxY = bundled.boundingBox.max.y * bundled.scale.y
+                let h = maxY - minY
+                let cx = (bundled.boundingBox.min.x + bundled.boundingBox.max.x) * 0.5 * bundled.scale.x
+                let cy = (minY + maxY) * 0.5
+                seatAnchor.position = SCNVector3(cx - h * 0.04, cy + h * 0.08, 0)
             }
             bodyRoot.addChildNode(seatAnchor)
             addChildNode(bodyRoot)

@@ -1,9 +1,10 @@
 import Foundation
 import ModelIO
 import SceneKit
+import SceneKit.ModelIO
 
 /// Loads authored meshes from the app bundle (`Models/`).
-/// Prefers USDZ, then OBJ via Model I/O (`SCNNode(mdlObject:)` — not SCNScene(mdlAsset:)).
+/// Prefers USDZ, then OBJ via Model I/O (`SCNNode(mdlObject:)` from SceneKit.ModelIO).
 enum BundledModel3D {
     /// Root node for a baked/imported model (`morgan`, `rider`, `meadow_clump`, `tree`, `cloud_puff`).
     static func node(named name: String, subdirectory: String? = nil) -> SCNNode? {

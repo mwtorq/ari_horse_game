@@ -335,106 +335,86 @@ enum RanchSCNWorld {
         let trim = Materials3D.wood(RanchPalette.cream)
         let floorMat = Materials3D.dirt()
         let woodTint = Materials3D.wood(RanchPalette.woodLight)
+        let W: Float = 11, D: Float = 16, H: Float = 4.6
 
-        // Prefer Kenney Fantasy Town modular wood walls / planks (CC0) over flat boxes
-        func kitWall(named name: String, at pos: SCNVector3, yaw: Float, scale: Float = 1) -> Bool {
-            guard let piece = BundledModel3D.barnKit(named: name) else { return false }
-            piece.position = pos
-            piece.eulerAngles.y = yaw
-            piece.scale = SCNVector3(scale, scale, scale)
-            piece.enumerateChildNodes { n, _ in
-                n.geometry?.firstMaterial = woodTint
+        // Coherent grounded shell — walls meet pitched roof (no floating Kenney wedges)
+        let wallN = SCNNode(geometry: SCNBox(width: CGFloat(W), height: CGFloat(H), length: 0.32, chamferRadius: 0.04))
+        wallN.geometry?.firstMaterial = siding
+        wallN.position = SCNVector3(0, H / 2, -D / 2)
+        barn.addChildNode(wallN)
+        let wallE = SCNNode(geometry: SCNBox(width: 0.32, height: CGFloat(H), length: CGFloat(D), chamferRadius: 0.04))
+        wallE.geometry?.firstMaterial = siding
+        wallE.position = SCNVector3(W / 2, H / 2, 0)
+        barn.addChildNode(wallE)
+        let wallW = wallE.clone()
+        wallW.position.x = -W / 2
+        barn.addChildNode(wallW)
+
+        // Plank bands ON the walls (grounded detail, not mid-air floaters)
+        for row in 0..<5 {
+            let y = 0.55 + Float(row) * 0.85
+            let bandN = SCNNode(geometry: SCNBox(width: CGFloat(W - 0.4), height: 0.18, length: 0.12, chamferRadius: 0.02))
+            bandN.geometry?.firstMaterial = woodTint
+            bandN.position = SCNVector3(0, y, -D / 2 + 0.2)
+            barn.addChildNode(bandN)
+            for x in [-W / 2 + 0.2, W / 2 - 0.2] as [Float] {
+                let band = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: CGFloat(D - 0.4), chamferRadius: 0.02))
+                band.geometry?.firstMaterial = woodTint
+                band.position = SCNVector3(x, y, 0)
+                barn.addChildNode(band)
             }
-            barn.addChildNode(piece)
-            return true
-        }
-        var usedKit = false
-        // North wall row of wood panels
-        for i in -2...2 {
-            usedKit = kitWall(
-                named: i == 0 ? "wall-wood-block" : "wall-wood",
-                at: SCNVector3(Float(i) * 2.0, 0, -7),
-                yaw: 0,
-                scale: 1.15
-            ) || usedKit
-        }
-        // East / west runs
-        for i in -3...3 {
-            usedKit = kitWall(named: "wall-wood", at: SCNVector3(5, 0, Float(i) * 2.0), yaw: .pi / 2, scale: 1.1) || usedKit
-            usedKit = kitWall(named: "wall-wood", at: SCNVector3(-5, 0, Float(i) * 2.0), yaw: -.pi / 2, scale: 1.1) || usedKit
-        }
-        // Plank detail band + doorway
-        for i in -2...2 {
-            _ = kitWall(named: "planks", at: SCNVector3(Float(i) * 1.8, 0.02, -6.7), yaw: 0, scale: 1.0)
-        }
-        _ = kitWall(named: "wall-wood-doorway-square", at: SCNVector3(0, 0, 6.8), yaw: .pi, scale: 1.3)
-
-        if !usedKit {
-            // Exterior shell fallback — open south aisle face
-            let wallN = SCNNode(geometry: SCNBox(width: 10, height: 5.2, length: 0.35, chamferRadius: 0.04))
-            wallN.geometry?.firstMaterial = siding
-            wallN.position = SCNVector3(0, 2.6, -7)
-            barn.addChildNode(wallN)
-            let wallE = SCNNode(geometry: SCNBox(width: 0.35, height: 5.2, length: 14, chamferRadius: 0.04))
-            wallE.geometry?.firstMaterial = siding
-            wallE.position = SCNVector3(5, 2.6, 0)
-            barn.addChildNode(wallE)
-            let wallW = wallE.clone()
-            wallW.position.x = -5
-            barn.addChildNode(wallW)
         }
 
         // Floor
-        let floor = SCNNode(geometry: SCNBox(width: 9.6, height: 0.12, length: 13.6, chamferRadius: 0.02))
+        let floor = SCNNode(geometry: SCNBox(width: CGFloat(W - 0.4), height: 0.14, length: CGFloat(D - 0.4), chamferRadius: 0.02))
         floor.geometry?.firstMaterial = floorMat
-        floor.position = SCNVector3(0, 0.06, 0)
+        floor.position = SCNVector3(0, 0.07, 0)
         barn.addChildNode(floor)
 
-        // Peaked roof
-        let roofL = SCNNode(geometry: SCNBox(width: 6.2, height: 0.32, length: 15, chamferRadius: 0.03))
+        // Pitched roof resting on wall tops
+        let roofY = H + 0.05
+        let roofL = SCNNode(geometry: SCNBox(width: 6.4, height: 0.28, length: CGFloat(D + 0.8), chamferRadius: 0.03))
         roofL.geometry?.firstMaterial = Materials3D.shingles()
-        roofL.position = SCNVector3(-2.6, 5.5, 0)
-        roofL.eulerAngles.z = 0.38
+        roofL.position = SCNVector3(-2.55, roofY + 0.55, 0)
+        roofL.eulerAngles.z = 0.34
         barn.addChildNode(roofL)
         let roofR = roofL.clone()
-        roofR.position.x = 2.6
-        roofR.eulerAngles.z = -0.38
+        roofR.position.x = 2.55
+        roofR.eulerAngles.z = -0.34
         barn.addChildNode(roofR)
-        let ridge = SCNNode(geometry: SCNBox(width: 0.4, height: 0.28, length: 15.2, chamferRadius: 0.04))
+        let ridge = SCNNode(geometry: SCNBox(width: 0.35, height: 0.25, length: CGFloat(D + 0.9), chamferRadius: 0.04))
         ridge.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
-        ridge.position = SCNVector3(0, 6.35, 0)
+        ridge.position = SCNVector3(0, roofY + 1.15, 0)
         barn.addChildNode(ridge)
+        // Gable fills
+        for z in [-D / 2, D / 2] as [Float] {
+            let gable = SCNNode(geometry: SCNBox(width: CGFloat(W - 0.2), height: 1.6, length: 0.28, chamferRadius: 0.03))
+            gable.geometry?.firstMaterial = siding
+            gable.position = SCNVector3(0, H + 0.7, z)
+            barn.addChildNode(gable)
+        }
 
-        // Cupola
+        // Cupola on ridge
         let cupola = SCNNode(geometry: SCNBox(width: 1.4, height: 1.1, length: 1.4, chamferRadius: 0.05))
         cupola.geometry?.firstMaterial = trim
-        cupola.position = SCNVector3(0, 7.0, 0)
+        cupola.position = SCNVector3(0, roofY + 1.75, 0)
         barn.addChildNode(cupola)
         let cupRoof = SCNNode(geometry: SCNPyramid(width: 1.8, height: 0.7, length: 1.8))
         cupRoof.geometry?.firstMaterial = Materials3D.shingles()
-        cupRoof.position = SCNVector3(0, 7.85, 0)
+        cupRoof.position = SCNVector3(0, roofY + 2.55, 0)
         barn.addChildNode(cupRoof)
 
-        // Interior: 5 stalls — prefer Kenney stall kit + straw bedding
+        // Interior: 5 grounded stalls (box partitions — no floating kit meshes)
         for i in 0..<5 {
             let stallZ = Float(i) * 2.4 - 4.8
-            if let stall = BundledModel3D.barnKit(named: "stall") {
-                stall.position = SCNVector3(-3.0, 0, stallZ)
-                stall.eulerAngles.y = .pi / 2
-                stall.scale = SCNVector3(0.85, 0.85, 0.85)
-                stall.enumerateChildNodes { n, _ in n.geometry?.firstMaterial = woodTint }
-                barn.addChildNode(stall)
-            } else {
-                let part = SCNNode(geometry: SCNBox(width: 3.4, height: 1.55, length: 0.12, chamferRadius: 0.02))
-                part.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-                part.position = SCNVector3(-2.9, 0.85, stallZ)
-                barn.addChildNode(part)
-            }
-            if let bench = BundledModel3D.barnKit(named: "stall-bench") {
-                bench.position = SCNVector3(-3.6, 0, stallZ + 0.6)
-                bench.scale = SCNVector3(1.1, 1.1, 1.1)
-                barn.addChildNode(bench)
-            }
+            let part = SCNNode(geometry: SCNBox(width: 3.4, height: 1.55, length: 0.12, chamferRadius: 0.02))
+            part.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            part.position = SCNVector3(-2.9, 0.85, stallZ)
+            barn.addChildNode(part)
+            let back = SCNNode(geometry: SCNBox(width: 0.12, height: 1.55, length: 2.2, chamferRadius: 0.02))
+            back.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            back.position = SCNVector3(-4.55, 0.85, stallZ)
+            barn.addChildNode(back)
             // Stall bars
             for b in 0..<5 {
                 let bar = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.9))

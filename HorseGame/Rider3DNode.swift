@@ -83,15 +83,10 @@ final class Rider3DNode: SCNNode {
     }
 
     private func build() {
-        if let bundled = BundledModel3D.node(named: "rider") {
-            usedBundled = true
-            bundled.name = "riderBundled"
-            bundled.castsShadow = true
-            // Baked seated at seat origin — hips already outside barrel
-            position = SCNVector3(0, 0, 0)
-            addChildNode(bundled)
-            return
-        }
+        // v8: prefer procedural seated ranch rider (pelvis at origin, legs astride).
+        // KayKit skinned GLB often renders bind-pose / unmounted in SceneKit proofs.
+        // Bundled rider kept in Models/ for future baked-seat import.
+        let _ = BundledModel3D.hasRider // keep linker reference / readiness probe
 
         let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
         let pants = GeometryKit3D.softCapsule(radius: 0.09, height: 0.28, material: Materials3D.satin(pantsColor(), roughness: 0.58))
