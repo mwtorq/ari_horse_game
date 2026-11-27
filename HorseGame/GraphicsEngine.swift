@@ -110,16 +110,16 @@ enum GraphicsEngine {
         let mid = SKSpriteNode(texture: TextureFactory.meadowAtlas(seed: 99), size: CGSize(width: worldSize.width * 0.95, height: worldSize.height * 0.55))
         mid.position = CGPoint(x: worldSize.width / 2 + 40, y: worldSize.height * 0.28)
         mid.zPosition = 1
-        mid.alpha = 0.55
+        mid.alpha = 0.60
         mid.blendMode = .alpha
         applyMaterial(mid, lit: true, softEdge: false, meadow: true)
         root.addChild(mid)
 
         // Soft near-camera grass haze (breaks remaining flatness)
-        let near = SKSpriteNode(texture: TextureFactory.meadowAtlas(seed: 21), size: CGSize(width: worldSize.width * 1.1, height: worldSize.height * 0.28))
+        let near = SKSpriteNode(texture: TextureFactory.meadowAtlas(seed: 21), size: CGSize(width: worldSize.width * 1.1, height: worldSize.height * 0.30))
         near.position = CGPoint(x: worldSize.width / 2 - 30, y: worldSize.height * 0.12)
         near.zPosition = 2
-        near.alpha = 0.32
+        near.alpha = 0.36
         near.blendMode = .alpha
         applyMaterial(near, lit: true, softEdge: false, meadow: true)
         root.addChild(near)

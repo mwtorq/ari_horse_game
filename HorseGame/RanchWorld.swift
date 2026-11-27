@@ -125,17 +125,17 @@ enum RanchWorld {
         }
 
         let jumpArena = WorldPlace.jumpArena.point
-        for i in 0..<3 {
-            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 68, height: 44))
-            fence.position = CGPoint(x: jumpArena.x - 40 + CGFloat(i) * 40, y: jumpArena.y - 10 + CGFloat(i) * 8)
+        for i in 0..<4 {
+            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 72, height: 46))
+            fence.position = CGPoint(x: jumpArena.x - 60 + CGFloat(i) * 40, y: jumpArena.y - 12 + CGFloat(i % 2) * 10)
             fence.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             GraphicsEngine.applyMaterial(fence)
             root.addChild(fence)
         }
         let homeJump = CGPoint(x: WorldPlace.pasture.point.x - 80, y: WorldPlace.pasture.point.y - 40)
-        for i in 0..<2 {
-            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 58, height: 38))
-            fence.position = CGPoint(x: homeJump.x + CGFloat(i) * 36, y: homeJump.y)
+        for i in 0..<3 {
+            let fence = SKSpriteNode(texture: PainterlySprites.jumpFence(), size: CGSize(width: 60, height: 40))
+            fence.position = CGPoint(x: homeJump.x + CGFloat(i) * 34, y: homeJump.y + CGFloat(i % 2) * 6)
             fence.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             fence.name = "homeJump"
             GraphicsEngine.applyMaterial(fence)
@@ -144,7 +144,7 @@ enum RanchWorld {
 
         let beach = SKSpriteNode(
             texture: PainterlySprites.beachShore(),
-            size: CGSize(width: 320, height: 110)
+            size: CGSize(width: 340, height: 118)
         )
         beach.position = WorldPlace.beach.point
         beach.zPosition = GraphicsEngine.Depth.meadow.rawValue + 3
@@ -153,12 +153,35 @@ enum RanchWorld {
 
         let surf = SKSpriteNode(
             texture: PainterlySprites.surfStrip(),
-            size: CGSize(width: 320, height: 48)
+            size: CGSize(width: 340, height: 52)
         )
-        surf.position = CGPoint(x: WorldPlace.beach.point.x, y: WorldPlace.beach.point.y - 44)
+        surf.position = CGPoint(x: WorldPlace.beach.point.x, y: WorldPlace.beach.point.y - 48)
         surf.zPosition = GraphicsEngine.Depth.meadow.rawValue + 4
         GraphicsEngine.applyMaterial(surf)
         root.addChild(surf)
+        // Soft beach debris / driftwood clusters
+        for i in 0..<4 {
+            let scrap = SKSpriteNode(texture: PainterlySprites.debris(seed: 80 + i), size: CGSize(width: 26 + CGFloat(i % 2) * 8, height: 14 + CGFloat(i % 2) * 4))
+            scrap.position = CGPoint(
+                x: WorldPlace.beach.point.x - 90 + CGFloat(i) * 55,
+                y: WorldPlace.beach.point.y + 18 + CGFloat(i % 2) * 10
+            )
+            scrap.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            scrap.alpha = 0.88
+            GraphicsEngine.applyMaterial(scrap)
+            root.addChild(scrap)
+        }
+        // Soft dune grass tufts
+        for i in 0..<3 {
+            let tuft = SKSpriteNode(texture: PainterlySprites.bush(seed: 90 + i), size: CGSize(width: 32, height: 22))
+            tuft.position = CGPoint(
+                x: WorldPlace.beach.point.x - 70 + CGFloat(i) * 70,
+                y: WorldPlace.beach.point.y + 40
+            )
+            tuft.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(tuft)
+            root.addChild(tuft)
+        }
 
         for i in 0..<3 {
             let ang = CGFloat(i) * (.pi * 2 / 3)
@@ -178,14 +201,27 @@ enum RanchWorld {
                         : SKColor(red: 0.78, green: 0.42, blue: 0.28, alpha: 1),
                     size: CGSize(width: 16, height: 22),
                     corner: 6,
-                    key: "barrel-cone-v1-\(i)"
+                    key: "barrel-cone-v2-\(i)"
                 ),
-                size: CGSize(width: 10, height: 14)
+                size: CGSize(width: 12, height: 16)
             )
-            cone.position = CGPoint(x: barrel.position.x, y: barrel.position.y + 28)
+            cone.position = CGPoint(x: barrel.position.x, y: barrel.position.y + 30)
             cone.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
             GraphicsEngine.applyMaterial(cone)
             root.addChild(cone)
+            let tip = SKSpriteNode(
+                texture: TextureFactory.softRect(
+                    color: SKColor(red: 0.95, green: 0.90, blue: 0.78, alpha: 1),
+                    size: CGSize(width: 10, height: 8),
+                    corner: 3,
+                    key: "barrel-cone-tip-v1"
+                ),
+                size: CGSize(width: 6, height: 4)
+            )
+            tip.position = CGPoint(x: cone.position.x, y: cone.position.y + 9)
+            tip.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 2
+            GraphicsEngine.applyMaterial(tip)
+            root.addChild(tip)
         }
 
         let pond = SKSpriteNode(
@@ -303,11 +339,21 @@ enum RanchWorld {
         }
 
         for place in [WorldPlace.jumpArena, .dressageArena, .barrelArena] {
-            let ring = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 208, height: 132))
+            let ring = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 220, height: 140))
             ring.position = place.point
             ring.zPosition = GraphicsEngine.Depth.path.rawValue
             GraphicsEngine.applyMaterial(ring, lit: true, softEdge: true)
             root.addChild(ring)
+            // Soft sand footing wash inside ring
+            let footing = SKSpriteNode(
+                texture: TextureFactory.softPath(length: 120, width: 40),
+                size: CGSize(width: 150, height: 90)
+            )
+            footing.position = place.point
+            footing.zPosition = GraphicsEngine.Depth.path.rawValue + 0.5
+            footing.alpha = 0.40
+            GraphicsEngine.applyMaterial(footing)
+            root.addChild(footing)
         }
         // Race track: elongated oval footing (Horse Tales gallop oval)
         let race = SKSpriteNode(texture: PainterlySprites.arenaRing(), size: CGSize(width: 292, height: 134))
@@ -345,20 +391,32 @@ enum RanchWorld {
             ("A", 0, -58), ("C", 0, 58), ("E", -78, 0), ("B", 78, 0)
         ]
         for (ch, ox, oy) in letters {
+            let post = SKSpriteNode(texture: PainterlySprites.fenceRail(), size: CGSize(width: 12, height: 28))
+            post.zRotation = .pi / 2
+            post.position = CGPoint(x: dressage.x + ox, y: dressage.y + oy - 6)
+            post.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
+            GraphicsEngine.applyMaterial(post)
+            root.addChild(post)
             let lab = SKLabelNode(fontNamed: "AvenirNext-Bold")
             lab.text = ch
-            lab.fontSize = 13
+            lab.fontSize = 14
             lab.fontColor = Theme.hudInk
             lab.verticalAlignmentMode = .center
             lab.horizontalAlignmentMode = .center
-            lab.position = CGPoint(x: dressage.x + ox, y: dressage.y + oy)
+            lab.position = CGPoint(x: dressage.x + ox, y: dressage.y + oy + 10)
             lab.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 2
-            let plate = SKShapeNode(circleOfRadius: 11)
-            plate.fillColor = Theme.barnTrim.withAlphaComponent(0.85)
-            plate.strokeColor = Theme.fence.withAlphaComponent(0.55)
-            plate.lineWidth = 1.2
+            let plate = SKShapeNode(circleOfRadius: 12)
+            plate.fillColor = Theme.barnTrim.withAlphaComponent(0.90)
+            plate.strokeColor = Theme.fence.withAlphaComponent(0.60)
+            plate.lineWidth = 1.4
             plate.zPosition = -1
             lab.addChild(plate)
+            // Soft plate lip
+            let lip = SKShapeNode(circleOfRadius: 9)
+            lip.fillColor = SKColor(red: 1.0, green: 0.98, blue: 0.92, alpha: 0.18)
+            lip.strokeColor = .clear
+            lip.zPosition = -0.5
+            lab.addChild(lip)
             root.addChild(lab)
         }
         // Town plaza fountain / planter cue
@@ -386,6 +444,9 @@ enum RanchWorld {
             CGPoint(x: WorldPlace.forest.point.x + 40, y: WorldPlace.forest.point.y + 90),
             CGPoint(x: WorldPlace.forest.point.x - 50, y: WorldPlace.forest.point.y - 70),
             CGPoint(x: WorldPlace.forest.point.x + 120, y: WorldPlace.forest.point.y + 20),
+            CGPoint(x: WorldPlace.forest.point.x - 120, y: WorldPlace.forest.point.y + 10),
+            CGPoint(x: WorldPlace.forest.point.x + 20, y: WorldPlace.forest.point.y - 100),
+            CGPoint(x: WorldPlace.forest.point.x + 90, y: WorldPlace.forest.point.y + 50),
             // Wild meadow fringe trees
             CGPoint(x: WorldPlace.wildMeadow.point.x - 100, y: WorldPlace.wildMeadow.point.y + 40),
             CGPoint(x: WorldPlace.wildMeadow.point.x + 90, y: WorldPlace.wildMeadow.point.y - 50),
@@ -426,23 +487,33 @@ enum RanchWorld {
 
         let gp = WorldPlace.gardenPlots.point
         let bedTex = TextureFactory.softRect(
-            color: SKColor(red: 0.44, green: 0.34, blue: 0.24, alpha: 1),
+            color: SKColor(red: 0.46, green: 0.34, blue: 0.22, alpha: 1),
             size: CGSize(width: 36, height: 24),
             corner: 6,
-            key: "garden-bed-v6"
+            key: "garden-bed-v7"
         )
-        for i in 0..<8 {
+        for i in 0..<10 {
             let bed = SKSpriteNode(texture: bedTex, size: CGSize(width: 30, height: 20))
-            bed.position = CGPoint(x: gp.x + CGFloat(i % 4) * 36 - 54, y: gp.y + CGFloat(i / 4) * 28 - 14)
+            bed.position = CGPoint(x: gp.x + CGFloat(i % 5) * 34 - 68, y: gp.y + CGFloat(i / 5) * 30 - 14)
             bed.zPosition = GraphicsEngine.Depth.propsFar.rawValue
             GraphicsEngine.applyMaterial(bed)
             root.addChild(bed)
-            let bloom = SKSpriteNode(texture: PainterlySprites.bush(seed: 20 + i), size: CGSize(width: 26, height: 18))
-            bloom.position = CGPoint(x: bed.position.x, y: bed.position.y + 6)
+            let bloom = SKSpriteNode(texture: PainterlySprites.bush(seed: 20 + i), size: CGSize(width: 28, height: 20))
+            bloom.position = CGPoint(x: bed.position.x, y: bed.position.y + 7)
             bloom.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 1
             GraphicsEngine.applyMaterial(bloom)
             root.addChild(bloom)
         }
+        // Soft garden path between beds
+        let gardenPath = SKSpriteNode(
+            texture: TextureFactory.softPath(length: 120, width: 28),
+            size: CGSize(width: 150, height: 18)
+        )
+        gardenPath.position = CGPoint(x: gp.x, y: gp.y - 2)
+        gardenPath.zPosition = GraphicsEngine.Depth.path.rawValue
+        gardenPath.alpha = 0.70
+        GraphicsEngine.applyMaterial(gardenPath)
+        root.addChild(gardenPath)
 
         return root
     }
@@ -468,11 +539,26 @@ enum RanchWorld {
         let dx = to.x - from.x
         let dy = to.y - from.y
         let len = hypot(dx, dy)
-        let road = SKSpriteNode(texture: TextureFactory.softPath(length: 160, width: 40), size: CGSize(width: len, height: 36))
-        road.position = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-        road.zRotation = atan2(dy, dx)
+        let mid = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
+        let rot = atan2(dy, dx)
+        // Soft grass shoulders (Horse Tales road verge)
+        let shoulder = SKSpriteNode(
+            texture: TextureFactory.meadowAtlas(seed: 33),
+            size: CGSize(width: len, height: 52)
+        )
+        shoulder.position = mid
+        shoulder.zRotation = rot
+        shoulder.zPosition = GraphicsEngine.Depth.path.rawValue - 0.5
+        shoulder.alpha = 0.42
+        shoulder.color = Theme.grassMid
+        shoulder.colorBlendFactor = 0.22
+        GraphicsEngine.applyMaterial(shoulder, lit: true, softEdge: false, meadow: true)
+        root.addChild(shoulder)
+        let road = SKSpriteNode(texture: TextureFactory.softPath(length: 160, width: 40), size: CGSize(width: len, height: 40))
+        road.position = mid
+        road.zRotation = rot
         road.zPosition = GraphicsEngine.Depth.path.rawValue
-        road.alpha = 0.94
+        road.alpha = 0.95
         GraphicsEngine.applyMaterial(road, lit: true, softEdge: true)
         root.addChild(road)
     }
