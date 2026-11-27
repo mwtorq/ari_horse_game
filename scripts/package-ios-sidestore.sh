@@ -63,6 +63,8 @@ cp "$BUILD_DIR/$IPA_NAME" "$RELEASES/$IPA_NAME"
   echo "build=$BUILD"
   echo "ipa=$IPA_NAME"
   echo "signing=unsigned-sidestore"
+  echo "xcode=$(xcodebuild -version 2>/dev/null | tr '\n' ' ')"
+  echo "sdk=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)"
 } > "$RELEASES/ios-build-note.txt"
 
 echo "SideStore IPA ready: $RELEASES/$IPA_NAME"
