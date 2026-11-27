@@ -488,7 +488,7 @@ export function coatMaterial(color: number, map?: THREE.Texture) {
   });
 }
 
-/** Soft hair volume material (mane / doll hair) — restrained clearcoat, soft satin falloff */
+/** Soft hair volume material — FrontSide + offset so shells don't z-fight */
 export function hairMaterial(color: number) {
   return new THREE.MeshPhysicalMaterial({
     color,
@@ -496,12 +496,11 @@ export function hairMaterial(color: number) {
     metalness: 0,
     clearcoat: SATIN.hairClear,
     clearcoatRoughness: SATIN.hairClearRough,
-    envMapIntensity: 0.28,
-    side: THREE.DoubleSide,
-    // Overlapping crown shells / ribbon locks otherwise z-fight (flicker)
+    envMapIntensity: 0.22,
+    side: THREE.FrontSide,
     polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 1,
+    polygonOffsetFactor: 2,
+    polygonOffsetUnits: 2,
     depthWrite: true,
   });
 }

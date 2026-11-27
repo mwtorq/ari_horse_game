@@ -1142,8 +1142,8 @@ Wild: E pet · F feed · M mount (40% trust) · barn Adopt sign (70% trust → s
 Horse: M mount · D dismount (halted) · L lead · F feed · R water · B brush
 Riding: ↑ / ↓ (W / S) walk → trot → canter → gallop · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
         Shift sprint (gallop) · T fast turn (barrel / flat race)
-        Free-play gaits: walk · trot · canter · gallop · passage · piaffe · pirouette
-        Dressage: 1 collected (any gait) · 2 passage (trot) · 3 piaffe (trot) · 4 pirouette (canter); ↑↓ clear locked tempi
+        Free-play gaits (keys): 1 walk · 2 trot · 3 canter · 4 gallop · 5 passage · 6 piaffe · 7 pirouette
+        0 / 8 collected (any gait); ↑↓ clear passage/piaffe/pirouette
 Menus: J quests · I bag · N map · V camera · Esc pause`,
         body,
       );
