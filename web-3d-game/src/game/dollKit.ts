@@ -490,7 +490,7 @@ export function coatMaterial(color: number, map?: THREE.Texture) {
   });
 }
 
-/** Soft hair volume material — FrontSide + offset so shells don't z-fight */
+/** Soft hair volume — DoubleSide so ribbon locks don't read as jagged one-sided planes */
 export function hairMaterial(color: number) {
   return new THREE.MeshPhysicalMaterial({
     color,
@@ -498,8 +498,8 @@ export function hairMaterial(color: number) {
     metalness: 0,
     clearcoat: SATIN.hairClear,
     clearcoatRoughness: SATIN.hairClearRough,
-    envMapIntensity: 0.08,
-    side: THREE.FrontSide,
+    envMapIntensity: 0.04,
+    side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: 2,
     polygonOffsetUnits: 2,

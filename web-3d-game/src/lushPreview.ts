@@ -1,6 +1,7 @@
 /**
- * v12f full-frame realism proof — HorseModel + fashion Avatar + HT light + textured barn.
- * Photo turf from v12e retained. Capture via scripts/capture-ios3d-v12f.mjs.
+ * v13 — web HorseModel + v11 fashion Avatar (plaid + helmet) hero.
+ * Keep v12e dry photo turf. Soft HT light (form, not flat). Dense soft fluff.
+ * Capture via scripts/capture-ios3d-v13.mjs — ship only if better than v11 + dry ground.
  */
 import * as THREE from "three";
 import { Avatar, dressFromLook } from "./game/avatar.ts";
@@ -18,8 +19,8 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-// Horse Tales filmic — warm, slightly lifted midtones (not flat grey ranch)
-renderer.toneMappingExposure = 1.05;
+// Soft Horse Tales — keep midtone form (not blown flat, not crushing key)
+renderer.toneMappingExposure = 0.96;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -29,10 +30,10 @@ const scene = new THREE.Scene();
     depthWrite: false,
     fog: false,
     uniforms: {
-      top: { value: new THREE.Color(0x3a6ab8) },
-      horizon: { value: new THREE.Color(0xe8dcc0) },
-      sunDir: { value: new THREE.Vector3(0.62, 0.58, 0.42).normalize() },
-      sunColor: { value: new THREE.Color(0xffd9a0) },
+      top: { value: new THREE.Color(0x4a7ab8) },
+      horizon: { value: new THREE.Color(0xe0d4bc) },
+      sunDir: { value: new THREE.Vector3(0.55, 0.68, 0.35).normalize() },
+      sunColor: { value: new THREE.Color(0xffe8c0) },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `
@@ -41,33 +42,33 @@ const scene = new THREE.Scene();
         float h = clamp(vDir.y, -0.1, 1.0);
         vec3 col = mix(horizon, top, pow(smoothstep(-0.02, 0.55, h), 0.78));
         float sd = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
-        col += sunColor * (pow(sd, 90.0)*0.42 + pow(sd, 14.0)*0.18 + pow(sd, 2.5)*0.1);
+        col += sunColor * (pow(sd, 110.0)*0.28 + pow(sd, 18.0)*0.12 + pow(sd, 3.0)*0.07);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(220, 64, 32), skyMat));
 }
-scene.fog = new THREE.Fog(0xd0c8b0, 48, 115);
+scene.fog = new THREE.Fog(0xc8d2bc, 52, 110);
 
 const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 250);
 
-// Horse Tales cinematic daylight — warm golden key, soft cool fill, hair rim
-scene.add(new THREE.HemisphereLight(0xffe8d0, 0x7a9060, 1.15));
-scene.add(new THREE.AmbientLight(0xfff4e8, 0.38));
-const key = new THREE.DirectionalLight(0xffd4a0, 1.15);
-key.position.set(14, 18, 10);
+// Soft HT ranch daylight — warm key + cool fill + light rim (form without flattening)
+scene.add(new THREE.HemisphereLight(0xfff0e0, 0x9aab70, 0.95));
+scene.add(new THREE.AmbientLight(0xfff8ef, 0.36));
+const key = new THREE.DirectionalLight(0xffe2bc, 0.88);
+key.position.set(10, 16, 8);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.bias = -0.00025;
-key.shadow.normalBias = 0.04;
-key.shadow.radius = 12;
-key.shadow.camera.left = key.shadow.camera.bottom = -24;
-key.shadow.camera.right = key.shadow.camera.top = 24;
+key.shadow.normalBias = 0.045;
+key.shadow.radius = 22;
+key.shadow.camera.left = key.shadow.camera.bottom = -22;
+key.shadow.camera.right = key.shadow.camera.top = 22;
 scene.add(key);
-scene.add(new THREE.DirectionalLight(0xa8c0e0, 0.42).translateX(-14).translateY(12).translateZ(-8)); // cool fill
-scene.add(new THREE.DirectionalLight(0xffc888, 0.35).translateX(2).translateY(4).translateZ(12)); // warm bounce
-const rim = new THREE.DirectionalLight(0xe8f0ff, 0.45);
-rim.position.set(-8, 10, -12);
+scene.add(new THREE.DirectionalLight(0xc4d4ec, 0.4).translateX(-12).translateY(10).translateZ(-6));
+scene.add(new THREE.DirectionalLight(0xffd9a8, 0.28).translateX(4).translateY(6).translateZ(10));
+const rim = new THREE.DirectionalLight(0xd8e8ff, 0.22);
+rim.position.set(-6, 8, -10);
 scene.add(rim);
 
 function mat(color: number, opts: { rough?: number; map?: THREE.Texture } = {}) {
@@ -463,22 +464,25 @@ async function buildPhotoTurf() {
   (window as unknown as { __turfReady: boolean }).__turfReady = true;
 }
 
-/** Horse Tales barn — plank-mapped siding, board rhythm, rectangular hay (no toy spheres). */
+/** HT barn — real wood-grain planks (not orange boxes); dense straw volume. */
 function buildCoherentBarn() {
   const barn = new THREE.Group();
   barn.name = "barn";
-  const woodMap = cloneTex(Textures.planks, 2.4, 1.2);
-  const woodMapTall = cloneTex(Textures.planks, 1.2, 3.2);
+  const woodMap = cloneTex(Textures.planks, 2.8, 1.4);
+  const woodMapTall = cloneTex(Textures.planks, 1.4, 3.6);
+  const woodGrain = cloneTex(Textures.wood, 4.5, 1.6);
   const shingleMap = cloneTex(Textures.shingles, 4, 3);
   const dirtMap = cloneTex(Textures.dirt, 5, 6);
-  const wood = mat(0xb08458, { rough: 0.88, map: woodMap });
-  const siding = mat(0xa84838, { rough: 0.82, map: cloneTex(Textures.wood, 5, 1.4) });
-  const sidingIn = mat(0xd8b48c, { rough: 0.9, map: woodMapTall });
-  const shingle = mat(0x6a5a4a, { rough: 0.9, map: shingleMap });
+  // Weathered barn brown — HARD BAN orange toy slabs / terracotta punch
+  const wood = mat(0x7a5a3e, { rough: 0.92, map: woodMap });
+  const siding = mat(0x4a3220, { rough: 0.9, map: woodGrain });
+  const sidingIn = mat(0x8a6e52, { rough: 0.94, map: woodMapTall });
+  const shingle = mat(0x4a3e32, { rough: 0.94, map: shingleMap });
   const floor = mat(0xffffff, { rough: 0.96, map: dirtMap });
-  const straw = mat(0xe0c47a, { rough: 0.98 });
-  const trim = mat(0xf0e8d8, { rough: 0.72 });
-  const batten = mat(0x8a3a2e, { rough: 0.85, map: cloneTex(Textures.wood, 1, 4) });
+  const straw = mat(0xb89850, { rough: 0.99 });
+  const strawLite = mat(0xc4a860, { rough: 0.99 });
+  const trim = mat(0xc8bca8, { rough: 0.82, map: cloneTex(Textures.wood, 1.2, 1.2) });
+  const batten = mat(0x3e2a18, { rough: 0.92, map: cloneTex(Textures.wood, 1, 4) });
   const W = 11,
     D = 16,
     H = 4.6;
@@ -486,12 +490,10 @@ function buildCoherentBarn() {
   floorM.position.y = 0.06;
   floorM.receiveShadow = true;
   barn.add(floorM);
-  // Rubber aisle strip
-  const aisle = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.04, D - 0.8), mat(0x5a5650, { rough: 0.94 }));
+  const aisle = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.04, D - 0.8), mat(0x6a6460, { rough: 0.95 }));
   aisle.position.set(0.4, 0.13, 0);
   aisle.receiveShadow = true;
   barn.add(aisle);
-  // Outer shell
   const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.28), siding);
   back.position.set(0, H / 2, -D / 2);
   back.castShadow = true;
@@ -501,27 +503,25 @@ function buildCoherentBarn() {
     wall.position.set(x, H / 2, 0);
     wall.castShadow = true;
     barn.add(wall);
-    // Inner warm lining
     const inner = new THREE.Mesh(new THREE.BoxGeometry(0.06, H - 0.2, D - 0.4), sidingIn);
     inner.position.set(x + (x < 0 ? 0.2 : -0.2), H / 2, 0);
     barn.add(inner);
   }
-  // Vertical board rhythm (reads as real barn siding, not flat slab)
-  for (let i = 0; i < 22; i++) {
-    const bx = -W / 2 + 0.45 + i * 0.48;
-    const board = new THREE.Mesh(new THREE.BoxGeometry(0.12, H - 0.35, 0.06), batten);
+  // Dense vertical board rhythm with wood grain
+  for (let i = 0; i < 24; i++) {
+    const bx = -W / 2 + 0.4 + i * 0.44;
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.11, H - 0.3, 0.05), batten);
     board.position.set(bx, H / 2 - 0.05, -D / 2 + 0.18);
     barn.add(board);
   }
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 28; i++) {
-      const bz = -D / 2 + 0.55 + i * 0.55;
-      const board = new THREE.Mesh(new THREE.BoxGeometry(0.06, H - 0.35, 0.12), batten);
+    for (let i = 0; i < 30; i++) {
+      const bz = -D / 2 + 0.5 + i * 0.52;
+      const board = new THREE.Mesh(new THREE.BoxGeometry(0.05, H - 0.3, 0.11), batten);
       board.position.set(side * (W / 2 - 0.18), H / 2 - 0.05, bz);
       barn.add(board);
     }
   }
-  // Beams / ceiling joists
   for (let i = 0; i < 8; i++) {
     const beam = new THREE.Mesh(new THREE.BoxGeometry(W - 0.6, 0.18, 0.22), wood);
     beam.position.set(0, H - 0.35, -D / 2 + 1.2 + i * 1.8);
@@ -544,7 +544,6 @@ function buildCoherentBarn() {
     gable.position.set(0, H + 0.65, z);
     barn.add(gable);
   }
-  // Open front posts + lintel
   for (const x of [-W / 2 + 0.3, W / 2 - 0.3]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.38, H, 0.38), trim);
     post.position.set(x, H / 2, D / 2);
@@ -554,79 +553,81 @@ function buildCoherentBarn() {
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(W - 0.4, 0.32, 0.38), trim);
   lintel.position.set(0, H - 0.1, D / 2);
   barn.add(lintel);
-  // Stalls — partitions, rails, rectangular bales (HARD BAN: sphere hay toys)
+
+  /** Soft straw volume — thin tapered planes packed dense (not orange crate boxes). */
+  const addStrawVolume = (cx: number, cy: number, cz: number, count: number, spread = 0.9) => {
+    for (let f = 0; f < count; f++) {
+      const len = 0.14 + (f % 6) * 0.03;
+      const flake = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.018 + (f % 3) * 0.008, len),
+        f % 3 === 0 ? strawLite : straw,
+      );
+      const ang = f * 0.53;
+      const rr = ((f % 13) / 13) * 0.55 * spread;
+      flake.rotation.set(-Math.PI / 2 + (f % 9) * 0.12 - 0.35, ang, (f % 7) * 0.25 - 0.4);
+      flake.position.set(cx + Math.cos(ang) * rr, cy + ((f % 12) / 12) * 0.28 * spread, cz + Math.sin(ang) * rr * 0.9);
+      barn.add(flake);
+    }
+  };
+
   for (let i = 0; i < 4; i++) {
     const z = -5.2 + i * 3.15;
     const part = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.5, 0.12), wood);
     part.position.set(-2.85, 0.8, z);
     barn.add(part);
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 2.3), mat(0x7a5636, { rough: 0.88, map: woodMap }));
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 2.3), wood);
     backWall.position.set(-4.55, 0.8, z + 1.0);
     barn.add(backWall);
     for (let b = 0; b < 5; b++) {
-      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.85, 8), trim);
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.85, 8), trim);
       rail.rotation.z = Math.PI / 2;
       rail.position.set(-1.2, 0.45 + b * 0.2, z + 1.0);
       barn.add(rail);
     }
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 2.2), mat(0x5a3a22, { rough: 0.94 }));
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 2.2), mat(0x5a3a22, { rough: 0.95, map: dirtMap }));
     bed.position.set(-3.05, 0.14, z + 1.0);
     barn.add(bed);
-    // Dense straw bedding flakes
-    for (let f = 0; f < 36; f++) {
-      const flake = new THREE.Mesh(new THREE.BoxGeometry(0.06 + (f % 3) * 0.02, 0.02, 0.28 + (f % 4) * 0.05), straw);
-      flake.rotation.set((f % 5) * 0.12, f * 0.37, (f % 3) * 0.15);
-      flake.position.set(-4.2 + (f % 7) * 0.32, 0.2 + (f % 4) * 0.02, z + 0.35 + Math.floor(f / 7) * 0.32);
-      barn.add(flake);
-    }
-    // Rectangular hay bales (stacked)
-    for (let h = 0; h < 2; h++) {
-      const bale = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.42, 0.5), straw);
-      bale.position.set(-4.15, 0.35 + h * 0.44, z + 0.55 + h * 0.08);
-      bale.rotation.y = (h % 2) * 0.12;
-      bale.castShadow = true;
-      barn.add(bale);
-    }
+    // Dense bedding carpet
+    addStrawVolume(-3.2, 0.18, z + 1.0, 160, 1.4);
+    // Soft piled straw mound (dense flake volume, not orange crate)
+    addStrawVolume(-4.1, 0.2, z + 0.55, 220, 0.85);
     const trough = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.32, 0.45), wood);
     trough.position.set(-3.6, 0.28, z + 1.65);
     barn.add(trough);
   }
-  // Loft floor + stacked bales
   const loft = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.14, 5.5), wood);
   loft.position.set(0, 3.55, -3.2);
   barn.add(loft);
-  for (let i = 0; i < 6; i++) {
-    const bale = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.48, 0.55), straw);
-    bale.position.set((i % 3) * 1.15 - 1.15, 3.95, -3.0 + Math.floor(i / 3) * 1.05);
-    barn.add(bale);
+  // Loft straw piles as flake volumes
+  for (let i = 0; i < 4; i++) {
+    addStrawVolume((i % 2) * 2.2 - 1.1, 3.7, -3.0 + Math.floor(i / 2) * 1.2, 180, 0.9);
   }
-  // Windows — soft warm glass
   for (const x of [-2.6, 2.6]) {
     const win = new THREE.Mesh(
       new THREE.PlaneGeometry(1.15, 0.95),
       new THREE.MeshStandardMaterial({
         color: 0xc8e0f0,
         transparent: true,
-        opacity: 0.35,
-        roughness: 0.2,
-        metalness: 0.15,
+        opacity: 0.32,
+        roughness: 0.25,
+        metalness: 0.1,
         side: THREE.DoubleSide,
       }),
     );
     win.position.set(x, 3.15, -D / 2 + 0.16);
     barn.add(win);
   }
-  // Warm HT amber interior glow
-  barn.add(new THREE.PointLight(0xffc878, 55, 20, 1.6).translateY(H - 0.6).translateZ(1));
-  barn.add(new THREE.PointLight(0xffb060, 38, 12, 1.5).translateY(2.5).translateX(-2.6).translateZ(-1));
-  barn.add(new THREE.PointLight(0xffd090, 32, 11, 1.5).translateY(2.3).translateX(2.4).translateZ(2));
-  const god = new THREE.SpotLight(0xffe2b0, 90, 28, 0.48, 0.55, 1.0);
+  // Soft amber HT interior (lower intensity — avoid blown orange)
+  barn.add(new THREE.PointLight(0xffd090, 42, 18, 1.7).translateY(H - 0.6).translateZ(1));
+  barn.add(new THREE.PointLight(0xffc878, 28, 11, 1.6).translateY(2.5).translateX(-2.6).translateZ(-1));
+  barn.add(new THREE.PointLight(0xffd8a0, 24, 10, 1.6).translateY(2.3).translateX(2.4).translateZ(2));
+  const god = new THREE.SpotLight(0xffe8c0, 55, 26, 0.5, 0.65, 1.0);
   god.position.set(0, H - 0.2, -D / 2 + 1.2);
   god.target.position.set(0, 0.6, 2.5);
   barn.add(god);
   barn.add(god.target);
   for (const z of [-5, -1.5, 2.5, 5.5]) {
-    barn.add(new THREE.PointLight(0xffd090, 28, 14, 1.55).translateY(H - 0.8).translateZ(z));
+    barn.add(new THREE.PointLight(0xffd090, 20, 13, 1.6).translateY(H - 0.8).translateZ(z));
   }
   barn.position.set(-10, 0, -6);
   scene.add(barn);
@@ -692,29 +693,50 @@ function denserMeadow() {
   blades.name = "softGrassClumps";
   blades.visible = true;
   outdoor.add(blades);
-  // v12e/v12f: no Minecraft grass cards — photo turf carries ground. Soft organic tufts only at contact.
-
-  // Soft organic meadow tufts near horse (curved alpha — NOT rectangular cards)
+  // Dense soft meadow fluff on photo turf — organic curved tufts + carpet masses (HARD BAN: Minecraft rect cards)
   {
-    const tuftGeo = new THREE.PlaneGeometry(0.55, 0.42);
-    for (let i = 0; i < 28; i++) {
-      const tex = paintOrganicGrassTuft(192, 20 + i * 7);
+    const tuftGeo = new THREE.PlaneGeometry(0.48, 0.38);
+    for (let i = 0; i < 96; i++) {
+      const tex = paintOrganicGrassTuft(192, 17 + i * 5);
       const m = new THREE.MeshLambertMaterial({
         map: tex,
         transparent: true,
-        alphaTest: 0.28,
+        alphaTest: 0.3,
         depthWrite: false,
         side: THREE.DoubleSide,
+        color: 0xb8c898,
       });
       const card = new THREE.Mesh(tuftGeo, m);
       const ang = rnd() * Math.PI * 2;
-      const rad = 1.1 + rnd() * 3.8;
-      card.position.set(2.0 + Math.cos(ang) * rad, 0.18, 5.0 + Math.sin(ang) * rad * 0.85);
+      const rad = 0.45 + rnd() * 5.4;
+      card.position.set(2.0 + Math.cos(ang) * rad, 0.16 + rnd() * 0.06, 5.0 + Math.sin(ang) * rad * 0.9);
       card.rotation.y = rnd() * Math.PI;
+      card.scale.setScalar(0.7 + rnd() * 0.5);
       blades.add(card);
       const card2 = card.clone();
-      card2.rotation.y += Math.PI * 0.5;
+      card2.rotation.y += Math.PI * (0.4 + rnd() * 0.3);
       blades.add(card2);
+    }
+    // Soft carpet fluff masses under/around horse (flat ovals — not vertical sticker cards)
+    const carpetGeo = new THREE.PlaneGeometry(0.85, 0.7);
+    for (let i = 0; i < 64; i++) {
+      const tex = paintMeadowCarpetFluff(192, 40 + i * 9);
+      const m = new THREE.MeshLambertMaterial({
+        map: tex,
+        transparent: true,
+        alphaTest: 0.22,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        color: 0xa8b878,
+      });
+      const fluff = new THREE.Mesh(carpetGeo, m);
+      fluff.rotation.x = -Math.PI / 2;
+      const ang = rnd() * Math.PI * 2;
+      const rad = 0.4 + rnd() * 4.5;
+      fluff.position.set(2.0 + Math.cos(ang) * rad, 0.012 + rnd() * 0.008, 5.0 + Math.sin(ang) * rad * 0.88);
+      fluff.rotation.z = rnd() * Math.PI;
+      fluff.scale.set(0.7 + rnd() * 0.7, 0.7 + rnd() * 0.7, 1);
+      blades.add(fluff);
     }
   }
 
@@ -832,25 +854,28 @@ async function boot() {
     move: "none",
   });
 
-  // Fashion cowgirl — denser hair, western day outfit (not cardboard flannel stick)
+  // v11 fashion hero — red plaid + jeans + western boots + ride helmet (Game.mount parity)
+  // HARD BAN: placeholder cowgirl / suede dolls
   const look = defaultLook("female");
-  look.shirt = "suede_fringe";
+  look.shirt = "plaid_red";
   look.pants = "jeans";
-  look.shoes = "cowboy_red";
+  look.shoes = "western";
   look.hair = "ponytail";
   look.hairColor = "brown";
   look.skin = "light";
   const avatar = new Avatar(dressFromLook(look));
+  // Same as Game.ts ride — navy helmet covers mannequin face read
+  avatar.setHelmet(true, 0x1e2a48);
   horse.seat.add(avatar.root);
   avatar.root.position.set(0, -avatar.hipY + 0.06, 0);
   avatar.root.rotation.set(0, 0, 0);
   avatar.update(0.05, { mode: "ride", gaitPhase: 0, gait: "halt", twoPoint: 0, lean: 0 });
   for (let i = 0; i < 30; i++) {
-    avatar.update(0.05, { mode: "ride", gaitPhase: 0, gait: "halt", twoPoint: 0.18, lean: 0.04 });
+    avatar.update(0.05, { mode: "ride", gaitPhase: 0, gait: "halt", twoPoint: 0.15, lean: 0 });
   }
 
-  // Organic matte coat — dapple grain + kill all plastic clearcoat/specular
-  const dapple = cloneTex(Textures.coatDapple, 4.2, 3.6);
+  // Matte organic coat + soft mane locks (kill jagged plane glare / plastic)
+  const dapple = cloneTex(Textures.coatDapple, 3.8, 3.2);
   horse.root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -858,52 +883,36 @@ async function boot() {
     for (const raw of mats) {
       if (!raw) continue;
       const m = raw as THREE.MeshPhysicalMaterial;
-      const name = (mesh.name || "").toLowerCase();
-      const isCoat = name.includes("coat") || name.includes("body") || !!m.vertexColors;
-      const isHair = name.includes("mane") || name.includes("tail") || name.includes("hair");
-      m.roughness = isHair ? 0.94 : 0.98;
+      const name = (mesh.name || o.name || "").toLowerCase();
+      const isHair = name.includes("mane") || name.includes("tail") || name.includes("forelock") || name.includes("hair");
+      m.roughness = isHair ? 0.96 : 0.97;
       m.metalness = 0;
       m.clearcoat = 0;
       m.clearcoatRoughness = 1;
       if ("sheen" in m) m.sheen = 0;
-      if ("specularIntensity" in m) m.specularIntensity = 0.05;
+      if ("specularIntensity" in m) m.specularIntensity = 0.02;
       m.envMapIntensity = 0;
-      if (isCoat && !m.map) {
+      if (isHair) {
+        m.side = THREE.DoubleSide;
+        m.polygonOffset = true;
+        m.polygonOffsetFactor = 1;
+        m.polygonOffsetUnits = 1;
+      } else if (!m.map) {
         m.map = dapple;
-        m.color.multiplyScalar(0.92); // keep bay warmth under dapple
       }
       m.needsUpdate = true;
     }
   });
-  // Fashion cloth — fabric roughness, soft sheen only on leather accents
+  // Fashion cloth — keep plaid readable; soft vinyl skin under helmet
   avatar.root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || !mesh.material) return;
     for (const raw of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       if (!raw) continue;
       const m = raw as THREE.MeshPhysicalMaterial;
-      const n = (mesh.name || "").toLowerCase();
-      const isSkin = n.includes("skin") || n.includes("face") || n.includes("hand");
-      const isHair = n.includes("hair");
-      const isLeather = n.includes("boot") || n.includes("belt") || n.includes("hat");
-      if (isSkin) {
-        m.roughness = Math.max(m.roughness ?? 0.55, 0.62);
-        m.clearcoat = 0.06;
-        m.envMapIntensity = 0.12;
-      } else if (isHair) {
-        m.roughness = 0.88;
-        m.clearcoat = 0;
-        m.envMapIntensity = 0.04;
-      } else if (isLeather) {
-        m.roughness = 0.7;
-        m.clearcoat = 0.08;
-        m.envMapIntensity = 0.1;
-      } else {
-        // cloth / shirt / jeans
-        m.roughness = Math.max(m.roughness ?? 0.7, 0.82);
-        m.clearcoat = 0;
-        m.envMapIntensity = 0.04;
-      }
+      m.roughness = Math.max(m.roughness ?? 0.55, 0.72);
+      if ("clearcoat" in m) m.clearcoat = Math.min(m.clearcoat ?? 0, 0.04);
+      m.envMapIntensity = 0.06;
       m.needsUpdate = true;
     }
   });
@@ -922,11 +931,11 @@ async function boot() {
     "[mount] " +
       JSON.stringify({
         webParity: true,
-        v12f: true,
+        v13: true,
+        plaidHelmet: true,
         seatWorldY: +seatWorld.y.toFixed(3),
         horseY: [+hb.min.y.toFixed(3), +hb.max.y.toFixed(3)],
         riderY: [+rb.min.y.toFixed(3), +rb.max.y.toFixed(3)],
-        riderZ: [+rb.min.z.toFixed(3), +rb.max.z.toFixed(3)],
         footDrop: +(seatWorld.y - rb.min.y).toFixed(3),
         hipY: +avatar.hipY.toFixed(3),
       }),
@@ -935,38 +944,41 @@ async function boot() {
   (window as unknown as { __horse: HorseModel; __avatar: Avatar }).__horse = horse;
   (window as unknown as { __avatar: Avatar }).__avatar = avatar;
 
+  // Soft horse-shaped contact AO — low opacity (HARD BAN: dark blob stamps)
   const contactAO = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.85, 2.9),
+    new THREE.PlaneGeometry(1.7, 2.6),
     new THREE.MeshBasicMaterial({
       map: horseContactAOTex,
       transparent: true,
-      opacity: 1,
+      opacity: 0.28,
       depthWrite: false,
     }),
   );
   contactAO.rotation.x = -Math.PI / 2;
-  contactAO.position.set(0, 0.016, 0.05);
+  contactAO.position.set(0, 0.014, 0.04);
   contactAO.name = "hoofContactAO";
   horseRoot.add(contactAO);
   horse.root.castShadow = true;
   horse.root.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+    if ((o as THREE.Mesh).isMesh) {
+      (o as THREE.Mesh).castShadow = true;
+      (o as THREE.Mesh).receiveShadow = true;
+    }
   });
   avatar.root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
   });
 
   function placeCam() {
-    // Full-frame compositions — horse + rider + ground + sky/barn (not cropped mid-barrel)
+    // Hero framing closer to v11 — horse readable, dry turf + fluff visible
     if (view === "barn") {
-      // Horse centered in aisle; camera in open front looking in (avoid wall clip)
       horseRoot.position.set(-9.6, 0, -3.5);
-      horseRoot.rotation.y = Math.PI * 0.55;
-      cam.position.set(-9.2, 1.85, 5.8);
-      cam.lookAt(-9.6, 1.35, -3.2);
-      cam.fov = 42;
-      scene.fog = new THREE.Fog(0xb88858, 14, 36);
-      scene.background = new THREE.Color(0x6a4428);
+      horseRoot.rotation.y = Math.PI * 0.45;
+      cam.position.set(-6.4, 1.75, 2.8);
+      cam.lookAt(-9.4, 1.3, -3.2);
+      cam.fov = 40;
+      scene.fog = new THREE.Fog(0xa88868, 12, 32);
+      scene.background = new THREE.Color(0x5a4028);
       cloudRig.visible = false;
       blades.visible = false;
       outdoor.visible = false;
@@ -974,18 +986,18 @@ async function boot() {
       contactAO.visible = true;
     } else if (view === "ride") {
       horseRoot.position.set(2.0, 0, 4.5);
-      horseRoot.rotation.y = 0.35;
-      cam.position.set(6.2, 2.35, 9.4);
-      cam.lookAt(1.6, 1.15, 4.0);
+      horseRoot.rotation.y = 0.28;
+      cam.position.set(5.2, 2.15, 8.0);
+      cam.lookAt(1.8, 1.05, 4.2);
       cam.fov = 36;
       cloudRig.visible = true;
       pathGroup.visible = true;
       blades.visible = true;
     } else {
       horseRoot.position.set(2.0, 0, 5.0);
-      horseRoot.rotation.y = 0.4;
-      cam.position.set(7.0, 2.55, 10.2);
-      cam.lookAt(1.4, 1.2, 4.2);
+      horseRoot.rotation.y = 0.3;
+      cam.position.set(5.4, 2.25, 8.4);
+      cam.lookAt(1.8, 1.0, 4.6);
       cam.fov = 38;
       cloudRig.visible = true;
       pathGroup.visible = true;
