@@ -125,7 +125,7 @@ enum RanchSCNWorld {
         let ground = SCNNode(geometry: SCNFloor())
         // Keep grass albedo map (do not replace diffuse with flat color) + soft ochre multiply
         let groundMat = Materials3D.grass()
-        groundMat.diffuse.contentsTransform = SCNMatrix4MakeScale(36, 36, 1)
+        groundMat.diffuse.contentsTransform = SCNMatrix4MakeScale(52, 52, 1)
         groundMat.multiply.contents = UIColor(red: 0.88, green: 0.94, blue: 0.72, alpha: 1)
         ground.geometry?.firstMaterial = groundMat
         if let floor = ground.geometry as? SCNFloor {
@@ -214,7 +214,7 @@ enum RanchSCNWorld {
 
         // Soft alpha grass clumps — never meadow_clump meshes / prism blades / voxel lawn
         let pasture = WorldCoords3D.place(.pasture)
-        for i in 0..<2200 {
+        for i in 0..<3200 {
             let ang = Float(i) * 0.239
             let rad = 0.18 + Float(i % 72) * 0.20
             addGrassTuft(
@@ -223,7 +223,7 @@ enum RanchSCNWorld {
                 scale: 0.55 + Float(i % 9) * 0.08
             )
         }
-        for i in 0..<900 {
+        for i in 0..<1400 {
             let p = WorldCoords3D.place(.lawn)
             let ox = Float((i * 7) % 41) * 0.28 - 5.6
             let oz = Float((i * 5) % 37) * 0.28 - 4.8
