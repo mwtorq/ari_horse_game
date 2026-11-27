@@ -21,10 +21,10 @@ final class HUDNode: SKNode {
         statsLabel.fontSize = 12
         clockLabel.fontSize = 12
 
-        let panel = SKShapeNode(rectOf: CGSize(width: 300, height: 92), cornerRadius: 14)
+        let panel = SKShapeNode(rectOf: CGSize(width: 300, height: 92), cornerRadius: 16)
         panel.fillColor = Theme.hudPanel
-        panel.strokeColor = Theme.accent.withAlphaComponent(0.25)
-        panel.lineWidth = 1
+        panel.strokeColor = Theme.accent.withAlphaComponent(0.28)
+        panel.lineWidth = 1.25
         panel.zPosition = -1
         panel.position = CGPoint(x: 140, y: -4)
         addChild(panel)

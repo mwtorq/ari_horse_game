@@ -6,8 +6,8 @@ final class RiderNode: SKNode {
 
     init(look: PlayerLook) {
         let tex = PainterlySprites.rider(look: look)
-        sprite = SKSpriteNode(texture: tex, size: CGSize(width: 56, height: 88))
-        sprite.position = CGPoint(x: 10, y: 36)
+        sprite = SKSpriteNode(texture: tex, size: CGSize(width: 62, height: 98))
+        sprite.position = CGPoint(x: 12, y: 40)
         sprite.zPosition = 12
         super.init()
         addChild(sprite)
@@ -17,6 +17,11 @@ final class RiderNode: SKNode {
 
     func apply(look: PlayerLook) {
         sprite.texture = PainterlySprites.rider(look: look)
+    }
+
+    /// Soft secondary bob while mounted (called from horse gait phase indirectly via scene).
+    func syncBob(amount: CGFloat) {
+        sprite.position.y = 40 + amount * 0.45
     }
 
     /// Bridge older PlayerProfile call sites.

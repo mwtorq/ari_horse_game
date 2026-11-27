@@ -22,6 +22,8 @@ final class GameScene: SKScene {
     private var rideFlush: TimeInterval = 0
     private var showMarkerNodes: [SKNode] = []
     private var lastWeathered: Double = 1
+    private var camVelX: CGFloat = 0
+    private var camVelY: CGFloat = 0
 
     init(size: CGSize, session: GameSession) {
         self.session = session
@@ -114,6 +116,8 @@ final class GameScene: SKScene {
         view.showsFPS = false
         view.showsNodeCount = false
         view.isAsynchronous = true
+        // Keep sprites crisp/anti-aliased under camera motion
+        view.allowsTransparency = true
     }
 
     override func didChangeSize(_ oldSize: CGSize) { layoutOverlays() }
@@ -152,6 +156,9 @@ final class GameScene: SKScene {
 
         session.mutate { $0.advance(realDelta: TimeInterval(dt)) }
 
+        // Fluid stick: spring return + response curve + low-pass (B9)
+        controls.update(deltaTime: dt)
+
         let gaitStep = controls.consumeGaitDelta()
         if gaitStep != 0 {
             horse.setGait(horse.gait.stepped(by: gaitStep))
@@ -173,7 +180,8 @@ final class GameScene: SKScene {
 
         let steer = controls.steer
         let depth = controls.depth
-        if abs(steer) > 0.12 { horse.heading = steer >= 0 ? 1 : -1 }
+        // Softer heading flip threshold for fluid feel
+        if abs(steer) > 0.18 { horse.heading = steer >= 0 ? 1 : -1 }
 
         var jumped = false
         if session.mounted {
@@ -185,13 +193,15 @@ final class GameScene: SKScene {
             let speedMul: CGFloat = energy < 25 ? 0.55 : energy < 50 ? 0.8 : 1
             let speed = horse.gait.speed * speedMul
             if speed > 0 {
-                let forward: CGFloat = abs(steer) < 0.12 ? 1 : 0.45
+                // Stick magnitude eases into forward drive (less digital on/off)
+                let stickMag = min(1, hypot(steer, depth))
+                let forward: CGFloat = abs(steer) < 0.15 ? (0.55 + 0.45 * stickMag) : 0.42
                 horse.position.x += horse.heading * speed * dt * forward
-                horse.position.x += steer * speed * dt * 0.85
-                groundY += depth * speed * dt * 0.55
+                horse.position.x += steer * speed * dt * 0.9
+                groundY += depth * speed * dt * 0.58
             }
             if controls.consumeJump(), abs(jumpVelocity) < 1 {
-                jumpVelocity = 280
+                jumpVelocity = 300
                 jumped = true
             }
             // Dressage: pirouette rotates in place
@@ -208,6 +218,7 @@ final class GameScene: SKScene {
             }
             horse.position.y = groundY + airY
             horse.update(deltaTime: dt)
+            rider.syncBob(amount: horse.gait == .halt ? 0 : sin(CGFloat(currentTime) * horse.gait.strideHz * .pi) * 2.2)
             rider.isHidden = false
             childNode(withName: "leadRope")?.removeFromParent()
 
@@ -342,10 +353,18 @@ final class GameScene: SKScene {
             RanchWorld.refreshDebris(in: self, weathered: session.save.weathered)
         }
 
-        let target = horse.position
-        let cam = cameraNode.position
-        let lerp = min(1, 7 * dt)
-        cameraNode.position = CGPoint(x: cam.x + (target.x - cam.x) * lerp, y: cam.y + (target.y - cam.y) * lerp)
+        // Camera: velocity lookahead + critically-damped spring (fluid, not snappy)
+        let lookAheadX = horse.heading * (40 + horse.gait.speed * 0.12)
+        let lookAheadY = (groundY - cameraNode.position.y) * 0.02
+        let target = CGPoint(x: horse.position.x + lookAheadX, y: horse.position.y + lookAheadY)
+        let stiffness: CGFloat = 18
+        let damping: CGFloat = 9
+        let ax = (target.x - cameraNode.position.x) * stiffness - camVelX * damping
+        let ay = (target.y - cameraNode.position.y) * stiffness - camVelY * damping
+        camVelX += ax * dt
+        camVelY += ay * dt
+        cameraNode.position.x += camVelX * dt
+        cameraNode.position.y += camVelY * dt
 
         if Int(currentTime * 2) % 2 == 0 { refreshHUD() }
     }

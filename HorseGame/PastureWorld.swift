@@ -33,20 +33,23 @@ enum PastureWorld {
                     y: CGFloat(r) * tileSize + tileSize / 2
                 )
                 node.zPosition = -10
-                // Checker tint without extra textures.
+                // Soft checker tint (linear grass — no nearest filtering).
                 if (r + c) % 2 == 0 {
                     node.color = Theme.grassDark
-                    node.colorBlendFactor = 0.12
+                    node.colorBlendFactor = 0.08
                 }
                 root.addChild(node)
             }
         }
 
-        // Path to barn.
-        let path = SKSpriteNode(color: Theme.path, size: CGSize(width: 140, height: 620))
+        // Soft path to barn.
+        let path = SKSpriteNode(
+            texture: TextureFactory.softPath(length: 128, width: 40),
+            size: CGSize(width: 140, height: 620)
+        )
         path.position = CGPoint(x: worldSize.width * 0.42, y: 420)
         path.zPosition = -5
-        path.alpha = 0.85
+        path.alpha = 0.9
         root.addChild(path)
 
         addBarn(to: root, farmName: farmName)
@@ -63,32 +66,16 @@ enum PastureWorld {
         barn.zPosition = 2
         barn.name = "barn"
 
-        let body = SKSpriteNode(
-            texture: TextureFactory.softRect(color: Theme.barnRed, size: CGSize(width: 280, height: 160), corner: 6, key: "barn-body"),
-            size: CGSize(width: 260, height: 140)
-        )
+        // Shared B9 painterly barn asset
+        let body = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 260, height: 190))
         barn.addChild(body)
-
-        let roof = SKSpriteNode(
-            texture: TextureFactory.softRect(color: SKColor(red: 0.45, green: 0.22, blue: 0.18, alpha: 1), size: CGSize(width: 300, height: 70), corner: 4, key: "barn-roof"),
-            size: CGSize(width: 290, height: 60)
-        )
-        roof.position = CGPoint(x: 0, y: 88)
-        barn.addChild(roof)
-
-        let door = SKSpriteNode(
-            texture: TextureFactory.softRect(color: Theme.barnTrim, size: CGSize(width: 70, height: 90), corner: 4, key: "barn-door"),
-            size: CGSize(width: 64, height: 82)
-        )
-        door.position = CGPoint(x: 0, y: -20)
-        barn.addChild(door)
 
         let sign = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
         sign.text = farmName
         sign.fontSize = 16
         sign.fontColor = Theme.hudInk
         sign.verticalAlignmentMode = .center
-        sign.position = CGPoint(x: 0, y: 48)
+        sign.position = CGPoint(x: 0, y: 92)
         sign.zPosition = 5
         barn.addChild(sign)
 
@@ -132,18 +119,10 @@ enum PastureWorld {
             CGPoint(x: 1600, y: 1100), CGPoint(x: 2500, y: 600), CGPoint(x: 2800, y: 1000),
             CGPoint(x: 900, y: 300), CGPoint(x: 2100, y: 280)
         ]
-        let canopy = TextureFactory.circle(color: SKColor(red: 0.28, green: 0.55, blue: 0.30, alpha: 1), diameter: 90, key: "canopy")
-        let trunk = TextureFactory.softRect(color: SKColor(red: 0.45, green: 0.30, blue: 0.18, alpha: 1), size: CGSize(width: 16, height: 40), corner: 4, key: "trunk")
-        for p in spots {
-            let tree = SKNode()
+        for (i, p) in spots.enumerated() {
+            let tree = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 86, height: 106))
             tree.position = p
             tree.zPosition = 3
-            let t = SKSpriteNode(texture: trunk, size: CGSize(width: 14, height: 36))
-            t.position = CGPoint(x: 0, y: 10)
-            let c = SKSpriteNode(texture: canopy, size: CGSize(width: 78, height: 78))
-            c.position = CGPoint(x: 0, y: 48)
-            tree.addChild(t)
-            tree.addChild(c)
             root.addChild(tree)
         }
     }
