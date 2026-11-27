@@ -81,8 +81,8 @@ enum PastureWorld {
             let dy = y2 - y1
             let len = hypot(dx, dy)
             let rail = SKSpriteNode(
-                texture: TextureFactory.softRect(color: Theme.fence, size: CGSize(width: 64, height: 12), corner: 4, key: "fence-rail-v6"),
-                size: CGSize(width: len, height: 11)
+                texture: PainterlySprites.fenceRail(),
+                size: CGSize(width: len, height: 12)
             )
             rail.position = CGPoint(x: (x1 + x2) / 2, y: (y1 + y2) / 2)
             rail.zRotation = atan2(dy, dx)

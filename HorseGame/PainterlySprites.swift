@@ -16,7 +16,7 @@ enum PainterlySprites {
 
     static func horse(coat: MorganCoat, size: CGSize = CGSize(width: 520, height: 360)) -> SKTexture {
         let colors = Theme.horseCoat(coat)
-        return texture(key: "painterly-horse-v8-\(coat.rawValue)", size: size) { cg, sz in
+        return texture(key: "painterly-horse-v9-\(coat.rawValue)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             let body = UIColor(cgColor: colors.body.cgColor)
             let mane = UIColor(cgColor: colors.mane.cgColor)
@@ -128,8 +128,13 @@ enum PainterlySprites {
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.86, y: h * 0.115), rx: w * 0.013, ry: h * 0.015, color: UIColor(white: 0.06, alpha: 1))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.865, y: h * 0.110), rx: w * 0.004, ry: h * 0.005, color: UIColor.white.withAlphaComponent(0.95))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.96, y: h * 0.145), rx: w * 0.013, ry: h * 0.01, color: shade.withAlphaComponent(0.58))
-            // Soft bridle cheekpiece hint (Ranch feel)
+            // Soft bridle cheekpiece + browband hint (Ranch feel)
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.82, y: h * 0.12), to: CGPoint(x: w * 0.92, y: h * 0.18), width: 2.0, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.45))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.84, y: h * 0.09), to: CGPoint(x: w * 0.94, y: h * 0.12), width: 1.8, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.40))
+            // Soft saddle pad + seat silhouette
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.30), rx: w * 0.14, ry: h * 0.06, color: UIColor(red: 0.22, green: 0.16, blue: 0.12, alpha: 0.55))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.44, y: h * 0.28), rx: w * 0.10, ry: h * 0.04, color: UIColor(red: 0.38, green: 0.26, blue: 0.16, alpha: 0.50))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.42, y: h * 0.32), to: CGPoint(x: w * 0.42, y: h * 0.48), width: 2.2, color: UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.40))
         }
     }
 
@@ -761,6 +766,32 @@ enum PainterlySprites {
                 )
             }
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.22), rx: w * 0.40, ry: h * 0.08, color: UIColor.white.withAlphaComponent(0.28))
+        }
+    }
+
+    /// Soft pasture fence rail (replaces flat Theme.fence softRect).
+    static func fenceRail(size: CGSize = CGSize(width: 96, height: 20)) -> SKTexture {
+        texture(key: "painterly-fence-rail-v1", size: size) { cg, sz in
+            let w = sz.width, h = sz.height
+            let wood = UIColor(red: 0.62, green: 0.50, blue: 0.34, alpha: 1)
+            let shade = UIColor(red: 0.42, green: 0.32, blue: 0.20, alpha: 1)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.55), rx: w * 0.48, ry: h * 0.38, color: wood)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.40), rx: w * 0.44, ry: h * 0.18, color: UIColor.white.withAlphaComponent(0.14))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.70), rx: w * 0.44, ry: h * 0.14, color: shade.withAlphaComponent(0.35))
+            // Soft grain streaks
+            for i in 0..<4 {
+                let y = 0.35 + CGFloat(i) * 0.12
+                PainterlyBrush.softStroke(
+                    cg,
+                    from: CGPoint(x: w * 0.08, y: h * y),
+                    to: CGPoint(x: w * 0.92, y: h * (y + 0.02)),
+                    width: 1.4,
+                    color: shade.withAlphaComponent(0.22)
+                )
+            }
+            // End post nubs
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.06, y: h * 0.5), rx: w * 0.05, ry: h * 0.35, color: shade.withAlphaComponent(0.55))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.94, y: h * 0.5), rx: w * 0.05, ry: h * 0.35, color: shade.withAlphaComponent(0.55))
         }
     }
 

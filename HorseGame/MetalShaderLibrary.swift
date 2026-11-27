@@ -10,21 +10,21 @@ enum MetalShaderLibrary {
             if (tex.a < 0.01) { gl_FragColor = vec4(0.0); return; }
 
             // Soft diagonal key (sun from upper-left) + cool fill from lower-right
-            float keyAmt = smoothstep(0.0, 1.0, v_tex_coord.y * 0.55 + (1.0 - v_tex_coord.x) * 0.45);
-            float key = mix(0.86, 1.14, keyAmt);
-            float fill = mix(1.04, 0.92, keyAmt) ;
-            float rim = smoothstep(0.45, 1.0, v_tex_coord.x) * (0.08 + 0.06 * (1.0 - v_tex_coord.y));
-            vec3 warm = vec3(1.06, 1.02, 0.94);  // cream sun
-            vec3 cool = vec3(0.88, 0.94, 1.04);  // sky fill
-            float shade = 1.0 - smoothstep(0.10, 0.80, 1.0 - v_tex_coord.y);
+            float keyAmt = smoothstep(0.0, 1.0, v_tex_coord.y * 0.52 + (1.0 - v_tex_coord.x) * 0.48);
+            float key = mix(0.84, 1.16, keyAmt);
+            float fill = mix(1.05, 0.90, keyAmt);
+            float rim = smoothstep(0.40, 1.0, v_tex_coord.x) * (0.10 + 0.07 * (1.0 - v_tex_coord.y));
+            vec3 warm = vec3(1.08, 1.03, 0.92);  // cream-ochre sun
+            vec3 cool = vec3(0.86, 0.93, 1.06);  // sky fill
+            float shade = 1.0 - smoothstep(0.08, 0.82, 1.0 - v_tex_coord.y);
             vec3 lit = mix(tex.rgb * cool * fill, tex.rgb * warm * key, shade);
-            lit += vec3(rim * 0.95, rim * 0.88, rim * 0.70);
+            lit += vec3(rim * 1.00, rim * 0.90, rim * 0.68);
             // Soft contact shade under silhouette
-            float under = smoothstep(0.50, 0.96, v_tex_coord.y);
-            lit *= mix(1.0, 0.90, under);
+            float under = smoothstep(0.48, 0.96, v_tex_coord.y);
+            lit *= mix(1.0, 0.88, under);
             // Gentle ranch saturation (never neon)
             float luma = dot(lit, vec3(0.299, 0.587, 0.114));
-            lit = mix(vec3(luma), lit, 1.12);
+            lit = mix(vec3(luma), lit, 1.14);
             gl_FragColor = vec4(clamp(lit, 0.0, 1.0), tex.a);
         }
         """)

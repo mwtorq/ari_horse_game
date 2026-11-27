@@ -200,7 +200,7 @@ enum TextureFactory {
     }
 
     static func softPath(length: CGFloat = 160, width: CGFloat = 40) -> SKTexture {
-        let key = "path-v7-\(Int(length))x\(Int(width))"
+        let key = "path-v8-\(Int(length))x\(Int(width))"
         if let hit = cache[key] { return hit }
         let size = CGSize(width: length, height: width)
         var rng = SeededRNG(seed: 77)
@@ -211,13 +211,28 @@ enum TextureFactory {
             cg.setFillColor(UIColor(red: 0.71, green: 0.54, blue: 0.36, alpha: 1).cgColor)
             cg.addPath(path.cgPath)
             cg.fillPath()
+            // Soft twin wheel / hoof ruts
+            PainterlyBrush.softStroke(
+                cg,
+                from: CGPoint(x: sz.width * 0.05, y: sz.height * 0.38),
+                to: CGPoint(x: sz.width * 0.95, y: sz.height * 0.36),
+                width: sz.height * 0.18,
+                color: UIColor(red: 0.48, green: 0.34, blue: 0.22, alpha: 0.28)
+            )
+            PainterlyBrush.softStroke(
+                cg,
+                from: CGPoint(x: sz.width * 0.05, y: sz.height * 0.64),
+                to: CGPoint(x: sz.width * 0.95, y: sz.height * 0.66),
+                width: sz.height * 0.16,
+                color: UIColor(red: 0.48, green: 0.34, blue: 0.22, alpha: 0.24)
+            )
             // Ochre / cream dust blooms (materials.ts dirt)
-            for _ in 0..<6 {
+            for _ in 0..<8 {
                 PainterlyBrush.softBlob(
                     cg,
                     center: CGPoint(x: CGFloat(rng.nextUnit()) * sz.width, y: CGFloat(rng.nextUnit()) * sz.height),
-                    rx: sz.width * (0.18 + rng.nextUnit() * 0.2),
-                    ry: sz.height * (0.22 + rng.nextUnit() * 0.2),
+                    rx: sz.width * (0.16 + rng.nextUnit() * 0.22),
+                    ry: sz.height * (0.20 + rng.nextUnit() * 0.22),
                     color: UIColor(red: 0.82 + rng.nextUnit() * 0.1, green: 0.65 + rng.nextUnit() * 0.1, blue: 0.40 + rng.nextUnit() * 0.08, alpha: 0.14 + rng.nextUnit() * 0.08)
                 )
             }
@@ -226,23 +241,23 @@ enum TextureFactory {
                 center: CGPoint(x: sz.width * 0.30, y: sz.height * 0.32),
                 rx: sz.width * 0.38,
                 ry: sz.height * 0.30,
-                color: UIColor(red: 0.90, green: 0.80, blue: 0.62, alpha: 0.16)
+                color: UIColor(red: 0.90, green: 0.80, blue: 0.62, alpha: 0.18)
             )
             PainterlyBrush.softBlob(
                 cg,
                 center: CGPoint(x: sz.width * 0.62, y: sz.height * 0.68),
                 rx: sz.width * 0.42,
                 ry: sz.height * 0.24,
-                color: UIColor(red: 0.45, green: 0.32, blue: 0.20, alpha: 0.28)
+                color: UIColor(red: 0.45, green: 0.32, blue: 0.20, alpha: 0.30)
             )
             // Soft grit flecks
-            for _ in 0..<14 {
+            for _ in 0..<18 {
                 PainterlyBrush.softBlob(
                     cg,
                     center: CGPoint(x: CGFloat(rng.nextUnit()) * sz.width, y: CGFloat(rng.nextUnit()) * sz.height),
-                    rx: 2.2 + CGFloat(rng.nextUnit()) * 2.5,
-                    ry: 1.8 + CGFloat(rng.nextUnit()) * 2.0,
-                    color: UIColor(red: 0.65, green: 0.55, blue: 0.42, alpha: 0.35)
+                    rx: 2.0 + CGFloat(rng.nextUnit()) * 2.8,
+                    ry: 1.6 + CGFloat(rng.nextUnit()) * 2.2,
+                    color: UIColor(red: 0.65, green: 0.55, blue: 0.42, alpha: 0.38)
                 )
             }
         }
