@@ -70,14 +70,19 @@ final class Rider3DNode: SCNNode {
         hip.addChildNode(pants)
 
         for z in [-0.07, 0.07] as [Float] {
-            let thigh = GeometryKit3D.softCapsule(radius: 0.045, height: 0.26, material: Materials3D.satin(pantsColor(), roughness: 0.58))
-            thigh.position = SCNVector3(0.04, -0.24, z)
-            thigh.eulerAngles.x = 0.7 * (z > 0 ? 1 : -1)
-            thigh.eulerAngles.z = 0.12
+            // Continuous thigh volume wraps outside barrel — no ball joints, no limb clipping
+            let thigh = GeometryKit3D.softCapsule(radius: 0.048, height: 0.28, material: Materials3D.satin(pantsColor(), roughness: 0.58))
+            thigh.position = SCNVector3(0.06, -0.22, z * 1.15)
+            thigh.eulerAngles.x = 0.95 * (z > 0 ? 1 : -1)
+            thigh.eulerAngles.z = 0.22
             hip.addChildNode(thigh)
-            let boot = GeometryKit3D.softCapsule(radius: 0.038, height: 0.22, material: Materials3D.satin(UIColor(red: 0.28, green: 0.16, blue: 0.10, alpha: 1), roughness: 0.48))
-            boot.position = SCNVector3(0.08, -0.22, 0)
-            thigh.addChildNode(boot)
+            let shin = GeometryKit3D.softCapsule(radius: 0.04, height: 0.2, material: Materials3D.satin(pantsColor(), roughness: 0.58))
+            shin.position = SCNVector3(0.04, -0.2, 0)
+            shin.eulerAngles.z = 0.35
+            thigh.addChildNode(shin)
+            let boot = GeometryKit3D.softCapsule(radius: 0.038, height: 0.2, material: Materials3D.satin(UIColor(red: 0.28, green: 0.16, blue: 0.10, alpha: 1), roughness: 0.48))
+            boot.position = SCNVector3(0.06, -0.18, 0.02)
+            shin.addChildNode(boot)
         }
 
         let shirt = GeometryKit3D.softCapsule(radius: 0.11, height: 0.32, material: Materials3D.satin(shirtColor(), roughness: 0.52))
@@ -160,7 +165,9 @@ final class Rider3DNode: SCNNode {
         head.addChildNode(hairRoot)
         rebuildHair()
 
-        position = SCNVector3(0.04, 1.30, 0)
+        // Sit IN saddle — hips sunk so thighs wrap outside barrel (no limb clipping)
+        position = SCNVector3(0.04, 1.40, 0)
+        eulerAngles.x = 0.03
         addChildNode(hip)
     }
 

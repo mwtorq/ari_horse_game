@@ -74,38 +74,58 @@ enum TextureFactory3D {
     }
 
     static let wood: UIImage = image(size: 512) { c, s in
-        c.setFillColor(UIColor(red: 0.55, green: 0.38, blue: 0.24, alpha: 1).cgColor)
+        c.setFillColor(UIColor(red: 0.62, green: 0.44, blue: 0.28, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        for i in 0..<28 {
-            let y = CGFloat(i) * (s / 28) + CGFloat.random(in: -2...2)
-            c.setStrokeColor(UIColor(red: 0.42, green: 0.28, blue: 0.16, alpha: 0.45).cgColor)
-            c.setLineWidth(CGFloat.random(in: 1.5...4))
+        for i in 0..<42 {
+            let y = CGFloat(i) * (s / 42) + CGFloat.random(in: -2...2)
+            c.setStrokeColor(UIColor(red: 0.38, green: 0.24, blue: 0.14, alpha: 0.55).cgColor)
+            c.setLineWidth(CGFloat.random(in: 1.2...3.5))
             c.move(to: CGPoint(x: 0, y: y))
             c.addCurve(to: CGPoint(x: s, y: y + CGFloat.random(in: -6...6)),
                        control1: CGPoint(x: s * 0.33, y: y + CGFloat.random(in: -8...8)),
                        control2: CGPoint(x: s * 0.66, y: y + CGFloat.random(in: -8...8)))
             c.strokePath()
         }
-        for _ in 0..<40 {
+        // Fine grain hatch for readable albedo at distance
+        for i in 0..<80 {
+            let y = CGFloat(i) * (s / 80)
+            c.setStrokeColor(UIColor(red: 0.48, green: 0.32, blue: 0.18, alpha: 0.22).cgColor)
+            c.setLineWidth(0.8)
+            c.move(to: CGPoint(x: 0, y: y))
+            c.addLine(to: CGPoint(x: s, y: y + CGFloat.random(in: -2...2)))
+            c.strokePath()
+        }
+        for _ in 0..<50 {
             softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
                      rx: CGFloat.random(in: 6...20), ry: CGFloat.random(in: 4...12),
-                     color: UIColor(white: CGFloat.random(in: 0.1...0.3), alpha: 0.12))
+                     color: UIColor(white: CGFloat.random(in: 0.1...0.3), alpha: 0.14))
         }
     }
 
     static let barnSiding: UIImage = image(size: 512) { c, s in
-        c.setFillColor(UIColor(red: 0.62, green: 0.28, blue: 0.22, alpha: 1).cgColor)
+        c.setFillColor(UIColor(red: 0.72, green: 0.38, blue: 0.28, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        let boardW = s / 10
-        for i in 0..<10 {
+        let boardW = s / 12
+        for i in 0..<12 {
             let x = CGFloat(i) * boardW
-            c.setFillColor(UIColor(red: 0.58 + CGFloat(i % 3) * 0.03, green: 0.24, blue: 0.18, alpha: 1).cgColor)
+            c.setFillColor(UIColor(red: 0.68 + CGFloat(i % 3) * 0.04, green: 0.32 + CGFloat(i % 2) * 0.03, blue: 0.22, alpha: 1).cgColor)
             c.fill(CGRect(x: x + 1, y: 0, width: boardW - 2, height: s))
-            c.setStrokeColor(UIColor(red: 0.40, green: 0.16, blue: 0.12, alpha: 0.55).cgColor)
-            c.setLineWidth(2)
+            c.setStrokeColor(UIColor(red: 0.42, green: 0.18, blue: 0.12, alpha: 0.7).cgColor)
+            c.setLineWidth(2.5)
             c.move(to: CGPoint(x: x, y: 0))
             c.addLine(to: CGPoint(x: x, y: s))
             c.strokePath()
+            // Horizontal wood grain on each board
+            for g in 0..<18 {
+                let y = CGFloat(g) * (s / 18) + CGFloat.random(in: -2...2)
+                c.setStrokeColor(UIColor(red: 0.5, green: 0.22, blue: 0.14, alpha: 0.35).cgColor)
+                c.setLineWidth(1.2)
+                c.move(to: CGPoint(x: x + 2, y: y))
+                c.addCurve(to: CGPoint(x: x + boardW - 2, y: y + CGFloat.random(in: -3...3)),
+                           control1: CGPoint(x: x + boardW * 0.35, y: y + CGFloat.random(in: -4...4)),
+                           control2: CGPoint(x: x + boardW * 0.7, y: y + CGFloat.random(in: -4...4)))
+                c.strokePath()
+            }
         }
         for _ in 0..<60 {
             softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
@@ -145,11 +165,11 @@ enum TextureFactory3D {
         if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.45, 1]) {
             c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
         }
-        // Soft clouds
-        for _ in 0..<12 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.05...s * 0.45),
-                     rx: CGFloat.random(in: 40...100), ry: CGFloat.random(in: 18...40),
-                     color: UIColor(white: 1, alpha: 0.55))
+        // Soft near-white cloud masses (Horse Tales sky cards)
+        for _ in 0..<18 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.05...s * 0.48),
+                     rx: CGFloat.random(in: 50...120), ry: CGFloat.random(in: 22...48),
+                     color: UIColor(white: 1, alpha: 0.85))
         }
     }
 
