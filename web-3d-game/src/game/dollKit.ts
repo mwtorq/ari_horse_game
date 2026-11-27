@@ -412,13 +412,13 @@ export function v(x: number, y: number, z: number) {
 /** Satin-friendly roughness band — soft sheen, not mirror plastic / Minecraft flat */
 export const SATIN = {
   vinylRough: 0.52,
-  vinylSheen: 0.1,
+  vinylSheen: 0.04,
   vinylClearRough: 0.62,
   // Horse Tales matte-satin — kill plastic specular on coat/mane
-  coatRough: 0.92,
+  coatRough: 0.95,
   coatClear: 0,
   coatClearRough: 1,
-  hairRough: 0.88,
+  hairRough: 0.92,
   hairClear: 0,
   hairClearRough: 1,
 } as const;

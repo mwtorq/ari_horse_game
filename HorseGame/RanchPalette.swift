@@ -91,7 +91,7 @@ enum Materials3D {
         m.diffuse.wrapS = .repeat
         m.diffuse.wrapT = .repeat
         // Tighter tiling so high-res meadow detail reads at ranch distance
-        m.diffuse.contentsTransform = SCNMatrix4MakeScale(32, 32, 1)
+        m.diffuse.contentsTransform = SCNMatrix4MakeScale(48, 48, 1)
         return m
     }
 

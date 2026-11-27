@@ -105,9 +105,9 @@ enum BundledModel3D {
                 mat.lightingModel = .physicallyBased
             }
             // Kill plastic specular — matte ranch satin
-            mat.roughness.contents = NSNumber(value: 0.94)
+            mat.roughness.contents = NSNumber(value: 0.97)
             mat.metalness.contents = NSNumber(value: 0.0)
-            mat.shininess = 0.02
+            mat.shininess = 0.01
             mat.locksAmbientWithDiffuse = true
             mat.fresnelExponent = 0.35
         }
