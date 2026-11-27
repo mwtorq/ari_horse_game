@@ -284,7 +284,32 @@ function paintGeo(g: THREE.BufferGeometry, color: number, k = 1) {
 
 type GaitSpec = { freq: number; duty: number; aF: number; aH: number; kF: number; kH: number; off: [number, number, number, number]; lift: number; pitch: number; nod: number };
 
-/** Leg order: LF, RF, LH, RH */
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+const HALT_SPEC: GaitSpec = { freq: 0, duty: 1, aF: 0, aH: 0, kF: 0, kH: 0, off: [0, 0, 0, 0], lift: 0, pitch: 0, nod: 0 };
+
+function copySpec(s: GaitSpec): GaitSpec {
+  return { ...s, off: [s.off[0], s.off[1], s.off[2], s.off[3]] };
+}
+
+function lerpSpec(a: GaitSpec, b: GaitSpec, t: number): GaitSpec {
+  const u = smooth(Math.min(1, Math.max(0, t)));
+  const L = (x: number, y: number) => x + (y - x) * u;
+  return {
+    freq: L(a.freq, b.freq),
+    duty: L(a.duty, b.duty),
+    aF: L(a.aF, b.aF),
+    aH: L(a.aH, b.aH),
+    kF: L(a.kF, b.kF),
+    kH: L(a.kH, b.kH),
+    off: [L(a.off[0], b.off[0]), L(a.off[1], b.off[1]), L(a.off[2], b.off[2]), L(a.off[3], b.off[3])],
+    lift: L(a.lift, b.lift),
+    pitch: L(a.pitch, b.pitch),
+    nod: L(a.nod, b.nod),
+  };
+}
+
+/** Leg order: LF, RF, LH, RH — free-play gaits: walk/trot/canter/gallop + passage/piaffe/pirouette */
 function gaitSpec(g: HorseGait, lead: Lead, move: DressageMove): GaitSpec {
   const L = lead === "left";
   let s: GaitSpec;
@@ -306,28 +331,31 @@ function gaitSpec(g: HorseGait, lead: Lead, move: DressageMove): GaitSpec {
         : { freq: 2.2, duty: 0.3, aF: 0.62, aH: 0.55, kF: 1.75, kH: 1.25, off: [0.38, 0.5, 0.0, 0.1], lift: 0.07, pitch: 0.06, nod: 0.07 };
       break;
     default:
-      s = { freq: 0, duty: 1, aF: 0, aH: 0, kF: 0, kH: 0, off: [0, 0, 0, 0], lift: 0, pitch: 0, nod: 0 };
+      s = copySpec(HALT_SPEC);
   }
   if (move === "collected" && g !== "halt") {
+    s = copySpec(s);
     s.aF *= 0.7;
     s.aH *= 0.7;
     s.kF *= 1.25;
     s.kH *= 1.2;
     s.freq *= 0.9;
   } else if (move === "passage") {
+    // Elevated trot tempi — keep diagonal offsets so blend from working trot is small
     s = { freq: 1.0, duty: 0.34, aF: 0.2, aH: 0.16, kF: 1.95, kH: 1.3, off: [0.0, 0.5, 0.5, 0.0], lift: 0.07, pitch: 0.01, nod: 0.02 };
   } else if (move === "piaffe") {
     s = { freq: 1.12, duty: 0.42, aF: 0.06, aH: 0.05, kF: 1.85, kH: 1.25, off: [0.0, 0.5, 0.5, 0.0], lift: 0.04, pitch: -0.03, nod: 0.015 };
   } else if (move === "pirouette") {
+    // Canter-family: shrink canter stride, keep lead offsets
+    s = copySpec(s);
     s.aF = 0.22;
     s.aH = 0.08;
     s.freq = 1.45;
     s.kF *= 1.2;
+    s.lift = Math.min(s.lift, 0.035);
   }
   return s;
 }
-
-const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export class HorseModel {
   readonly root = new THREE.Group();
@@ -373,6 +401,12 @@ export class HorseModel {
   /** world-space hand targets for the reins (set by the game when ridden) */
   handTarget: THREE.Vector3 | null = null;
   gaitPhase = 0;
+  /** Cross-fade gait footfall specs so ↑↓ / dressage don't snap legs */
+  private animKey = "halt|left|none";
+  private animFrom = copySpec(HALT_SPEC);
+  private animTo = copySpec(HALT_SPEC);
+  private animSpec = copySpec(HALT_SPEC);
+  private animBlend = 1;
 
   constructor(coatId: string, breed = "morgan", tack: string | null = null) {
     this.coat = coatDef(coatId);
@@ -1595,7 +1629,22 @@ export class HorseModel {
     const ease = (o: THREE.Object3D, key: "x" | "y" | "z", target: number, k = 14) => {
       o.rotation[key] += (target - o.rotation[key]) * Math.min(1, dt * k);
     };
-    const s = gaitSpec(d.gait, d.lead, d.move);
+    const key = `${d.gait}|${d.lead}|${d.move}`;
+    if (key !== this.animKey) {
+      const next = gaitSpec(d.gait, d.lead, d.move);
+      // Keep LF foot phase continuous when footfall offsets jump (canter↔trot etc.)
+      this.phase = (this.phase + this.animSpec.off[0]! - next.off[0]! + 1) % 1;
+      this.animFrom = copySpec(this.animSpec);
+      this.animTo = next;
+      this.animBlend = 0;
+      this.animKey = key;
+    }
+    // ~0.3s ease between gait / dressage specs — kills hitchy offset snaps
+    this.animBlend = Math.min(1, this.animBlend + dt / 0.3);
+    this.animSpec = this.animBlend >= 1 ? copySpec(this.animTo) : lerpSpec(this.animFrom, this.animTo, this.animBlend);
+    const s = this.animSpec;
+    const blending = this.animBlend < 0.999;
+    const legK = blending ? 11 : 15;
     const moving = d.gait !== "halt" || d.move === "piaffe" || d.move === "pirouette";
     let bodyY = 0;
     let pitch = 0;
@@ -1615,16 +1664,16 @@ export class HorseModel {
       });
       this.legs.forEach((l, i) => {
         const p = poses[i]!;
-        ease(l.upper, "z", l.rest + p.up, 16);
-        ease(l.mid, "z", l.midRest + p.mid, 16);
-        ease(l.fet, "z", p.fet, 16);
+        ease(l.upper, "z", l.rest + p.up, 14);
+        ease(l.mid, "z", l.midRest + p.mid, 14);
+        ease(l.fet, "z", p.fet, 14);
         l.inStance = false;
       });
       pitch = take ? 0.38 * (j / 0.3) : land ? -0.28 * Math.sin(((j - 0.68) / 0.32) * Math.PI) : 0.38 - ((j - 0.3) / 0.38) * 0.55;
       bodyY = take ? 0.05 : 0;
       ease(this.neck, "z", take ? -0.25 : land ? 0.15 : -0.35, 10);
     } else if (moving) {
-      const cad = s.freq * (d.gait === "halt" ? 1 : Math.min(1.25, Math.max(0.8, 0.85 + d.speed * 0.02)));
+      const cad = s.freq * (d.gait === "halt" ? 1 : Math.min(1.2, Math.max(0.82, 0.88 + d.speed * 0.018)));
       this.phase = (this.phase + cad * dt) % 1;
       this.gaitPhase = this.phase;
       let drop = 0;
@@ -1632,9 +1681,9 @@ export class HorseModel {
       this.legs.forEach((l, i) => {
         const u = (this.phase + s.off[i]! + 1) % 1;
         const p = this.legPose(l, u, s, i);
-        ease(l.upper, "z", l.rest + p.up, 26);
-        ease(l.mid, "z", l.midRest + p.mid, 26);
-        ease(l.fet, "z", p.fet, 26);
+        ease(l.upper, "z", l.rest + p.up, legK);
+        ease(l.mid, "z", l.midRest + p.mid, legK);
+        ease(l.fet, "z", p.fet, legK);
         if (p.stance) {
           drop += l.len * (1 - Math.cos(p.up));
           stanceN++;
@@ -1642,16 +1691,17 @@ export class HorseModel {
       });
       bodyY = -(stanceN ? drop / stanceN : 0);
       const ph = this.phase * Math.PI * 2;
-      if (d.gait === "trot" || d.move === "passage" || d.move === "piaffe") bodyY += s.lift * Math.max(0, Math.cos(ph * 2));
-      else if (d.gait === "canter" || d.gait === "gallop") {
+      const dressTrot = d.move === "passage" || d.move === "piaffe";
+      if (d.gait === "trot" || dressTrot) bodyY += s.lift * Math.max(0, Math.cos(ph * 2));
+      else if (d.gait === "canter" || d.gait === "gallop" || d.move === "pirouette") {
         bodyY += s.lift * Math.max(0, Math.sin(ph - 0.6));
         pitch = Math.sin(ph + 0.4) * s.pitch;
       } else bodyY += s.lift * Math.cos(ph * 2);
       // head nod (walk/canter) and steady frame (trot)
       const nod = Math.sin(ph * (d.gait === "walk" ? 2 : 1) + 0.6) * s.nod;
       const collect = d.move === "none" ? 0 : 0.18;
-      ease(this.neck, "z", (d.gait === "gallop" ? -0.28 : d.gait === "canter" ? -0.12 : -0.05) + nod + collect, 12);
-      ease(this.head, "z", -0.92 + (d.move === "none" ? 0 : -0.25) - nod * 0.4, 12);
+      ease(this.neck, "z", (d.gait === "gallop" ? -0.28 : d.gait === "canter" || d.move === "pirouette" ? -0.12 : -0.05) + nod + collect, blending ? 8 : 11);
+      ease(this.head, "z", -0.92 + (d.move === "none" ? 0 : -0.25) - nod * 0.4, blending ? 8 : 11);
     } else {
       // halt: settle square, idle life
       this.legs.forEach((l) => {
@@ -1674,8 +1724,8 @@ export class HorseModel {
       bodyY -= 0.0;
       pitch += 0.12;
     }
-    this.body.position.y += (bodyY - this.body.position.y) * Math.min(1, dt * 22);
-    ease(this.body, "z", pitch, 10);
+    this.body.position.y += (bodyY - this.body.position.y) * Math.min(1, dt * (blending ? 12 : 16));
+    ease(this.body, "z", pitch, blending ? 7 : 10);
     ease(this.body, "x", -d.turn * (d.gait === "halt" ? 0 : d.gait === "walk" ? 0.03 : 0.1), 6);
     ease(this.neck, "y", d.turn * 0.35, 6);
     // ears: forward when moving, flick at rest

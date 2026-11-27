@@ -1140,9 +1140,10 @@ export class Menus {
 Mow: buy Push Mower at Mark's Equipment · E on ranch yard grass (on foot) · Cut Grass feeds as hay or sells to Mark · grows overnight
 Wild: E pet · F feed · M mount (40% trust) · barn Adopt sign (70% trust → stall)
 Horse: M mount · D dismount (halted) · L lead · F feed · R water · B brush
-Riding: ↑ / ↓ (W / S) change gait · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
+Riding: ↑ / ↓ (W / S) walk → trot → canter → gallop · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
         Shift sprint (gallop) · T fast turn (barrel / flat race)
-        Free ride dressage: 1 collected (any gait) · 2 passage / 3 piaffe (trot) · 4 pirouette (canter); ↑↓ always restore working gaits
+        Free-play gaits: walk · trot · canter · gallop · passage · piaffe · pirouette
+        Dressage: 1 collected (any gait) · 2 passage (trot) · 3 piaffe (trot) · 4 pirouette (canter); ↑↓ clear locked tempi
 Menus: J quests · I bag · N map · V camera · Esc pause`,
         body,
       );

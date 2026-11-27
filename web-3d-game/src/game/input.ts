@@ -1,7 +1,9 @@
 /**
  * Keyboard / mouse / touch input.
- * Riding (user spec): ↑ walk → trot (→ canter → gallop), ↓ slows one gait,
- * ←/→ or A/D steer (the canter lead follows the turn), Z/C pick a canter lead.
+ * Riding: ↑ walk → trot → canter → gallop, ↓ slows one gait.
+ * Free-play gaits: walk, trot, canter, gallop, passage, piaffe, pirouette
+ * (dressage keys 1 collected / 2 passage / 3 piaffe / 4 pirouette).
+ * ←/→ or A/D steer (canter lead follows the turn), Z/C pick a canter lead.
  * D dismounts (when halted). Wild taming: E pet · F feed · M mount.
  * T = fast turn during barrel racing / flat races. Mouse looks. Space jumps, Shift sprints.
  * On foot: WASD / arrows move relative to the camera.

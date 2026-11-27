@@ -773,14 +773,13 @@ export class Game {
         }
       }
       if (a.gait > cap) a.gait = cap;
-      // Working gaits always win on ↑↓/W/S/H/lead:
+      // Working gaits win on ↑↓/W/S/H/lead:
       // - collected stays (modifier on any gait)
-      // - passage/piaffe/pirouette drop so they never trap you off canter/gallop
+      // - passage / piaffe / pirouette clear so they don't fight the new gait
       if (gaitKey && (a.move === "passage" || a.move === "piaffe" || a.move === "pirouette")) {
         a.move = "none";
-        // snap out of locked tempi so canter/gallop are felt immediately
-        a.speed = Math.max(a.speed, GAIT_SPEED[a.gait]! * speedFactor(h) * 0.7);
       }
+      // Pirouette is canter-family only; passage/piaffe need working trot
       if (a.move === "pirouette" && a.gait !== 3) a.move = "none";
       if ((a.move === "passage" || a.move === "piaffe") && a.gait !== 2) a.move = "none";
     }
@@ -788,7 +787,7 @@ export class Game {
     const swim = depth > 1.25;
     let target = GAIT_SPEED[a.gait]! * speedFactor(h);
     if (buffActive(this.p, "horse_speed")) target *= 1.15;
-    // Collected shortens the *current* gait (any). Passage/piaffe are trot tempi; pirouette is canter.
+    // Collected shortens the *current* gait (any). Passage/piaffe = trot tempi; pirouette = canter-family.
     if (a.move === "collected") target *= 0.7;
     else if (a.move === "passage") target = Math.min(target, 1.6);
     else if (a.move === "piaffe") target = Math.min(target, 0.15);
@@ -801,7 +800,12 @@ export class Game {
     } else this.sprint = Math.min(100, this.sprint + dt * 7);
     if (swim) target = Math.min(target, 2.6);
     const airborne = a.airT > 0;
-    if (!airborne) a.speed += (target - a.speed) * Math.min(1, dt * (target > a.speed ? 1.6 : 2.6));
+    // Gentler speed catch-up so gait / dressage changes don't hitch the horse forward
+    if (!airborne) {
+      const up = target > a.speed;
+      const rate = a.move === "piaffe" || a.move === "pirouette" ? (up ? 1.05 : 1.55) : up ? 1.35 : 2.05;
+      a.speed += (target - a.speed) * Math.min(1, dt * rate);
+    }
     // steering
     this.fastTurnT = Math.max(0, this.fastTurnT - dt);
     const raceTurn =
@@ -1217,24 +1221,24 @@ export class Game {
           const a = this.activeActor();
           if (this.mode !== "ride" || !a) break;
           const mv: DressageMove = (["collected", "passage", "piaffe", "pirouette"] as const)[Number(act.slice(-1)) - 1]!;
-          // Toggle off — restore working gait feel
+          // Toggle off — restore working gait (walk/trot/canter/gallop)
           if (a.move === mv) {
             a.move = "none";
             this.ui.toast("Working gaits");
             break;
           }
-          // Never force gait down (that stole canter). Require the matching gait instead.
+          // Never force gait down (that stole canter). Require the matching family instead.
           if (mv === "pirouette" && a.gait !== 3) {
             this.ui.toast("Pirouette needs canter — ↑ to canter first");
             break;
           }
           if ((mv === "passage" || mv === "piaffe") && a.gait !== 2) {
-            this.ui.toast(`${mv[0]!.toUpperCase()}${mv.slice(1)} needs trot — ↑/↓ to trot first`);
+            this.ui.toast(`${mv === "piaffe" ? "Piaffe" : "Passage"} needs trot — ↑/↓ to trot first`);
             break;
           }
-          // Collected: any gait (including canter/gallop). Others: gait already correct.
+          // Collected: any gait. Passage/piaffe on trot. Pirouette on canter.
           a.move = mv;
-          this.ui.toast(mv[0]!.toUpperCase() + mv.slice(1));
+          this.ui.toast(mv === "piaffe" ? "Piaffe" : mv[0]!.toUpperCase() + mv.slice(1));
           break;
         }
         case "map":
