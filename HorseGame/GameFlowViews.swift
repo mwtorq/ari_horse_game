@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum AppPhase: Equatable {
     case title
@@ -103,77 +104,221 @@ struct TitleView: View {
     }
 }
 
+enum HorseSexOption: String, CaseIterable, Hashable {
+    case mare, stallion, gelding
+    var label: String { rawValue.capitalized }
+}
+
 struct CreatorFlowView: View {
+    var onCancel: () -> Void = {}
     var onDone: (GameSave) -> Void
+    @State private var tab: CreatorTab = .you
     @State private var playerName = ""
     @State private var horseName = ""
     @State private var farmName = "Emerald Pasture"
     @State private var look = PlayerLook.default
     @State private var coat: MorganCoat = .bay
     @State private var tack: AppearanceCatalog.Tack = .english
+    @State private var horseSex: HorseSexOption = .mare
+    @State private var spin: Double = 0
+
+    private enum CreatorTab: String, CaseIterable {
+        case you = "You"
+        case horse = "Your Morgan"
+    }
 
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(red: 0.55, green: 0.75, blue: 0.92), Color(red: 0.42, green: 0.62, blue: 0.36)],
-                startPoint: .top, endPoint: .bottom
+                colors: [
+                    Color(red: 0.96, green: 0.91, blue: 0.93),
+                    Color(red: 0.78, green: 0.88, blue: 0.70)
+                ],
+                startPoint: .topLeading, endPoint: .bottomTrailing
             ).ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Create your rider & Morgan")
-                        .font(.custom("AvenirNext-Bold", size: 26))
-                    field("Your name", $playerName)
-                    field("Horse name", $horseName)
-                    field("Farm name", $farmName)
-                    chip("Gender", PlayerGender.allCases, look.gender) { look.gender = $0 }
-                    chip("Skin", SkinTone.allCases, look.skin) { look.skin = $0 }
-                    chip("Hair color", HairColor.allCases, look.hairColor) { look.hairColor = $0 }
-                    if look.gender == .female {
-                        chip("Hair style", AppearanceCatalog.GirlHair.allCases, look.girlHair) { look.girlHair = $0 }
-                    } else {
-                        chip("Hair style", AppearanceCatalog.BoyHair.allCases, look.boyHair) { look.boyHair = $0 }
-                    }
-                    chip("Shirt", AppearanceCatalog.Shirt.allCases, look.shirt) { look.shirt = $0 }
-                    chip("Pants", AppearanceCatalog.Pants.allCases, look.pants) { look.pants = $0 }
-                    chip("Shoes", AppearanceCatalog.Shoes.allCases, look.shoes) { look.shoes = $0 }
-                    chip("Morgan", MorganCoat.allCases, coat) { coat = $0 }
-                    chip("Tack", AppearanceCatalog.Tack.allCases, tack) { tack = $0 }
-                    Button("Begin story") {
-                        var save = GameSave.newGame(
-                            playerName: playerName,
-                            horseName: horseName,
-                            farmName: farmName,
-                            look: look,
-                            coat: coat,
-                            tack: tack
-                        )
-                        save.save()
-                        onDone(save)
-                    }
-                    .buttonStyle(RanchButtonStyle(primary: true))
+
+            VStack(spacing: 0) {
+                creatorPreview
+                    .frame(height: 210)
                     .padding(.top, 8)
+
+                HStack(spacing: 0) {
+                    ForEach(CreatorTab.allCases, id: \.self) { t in
+                        Button(t.rawValue) { withAnimation(.easeInOut(duration: 0.2)) { tab = t } }
+                            .font(.custom("AvenirNext-DemiBold", size: 15))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(tab == t ? Color.white.opacity(0.95) : Color.black.opacity(0.06))
+                            .foregroundStyle(tab == t ? Color(red: 0.18, green: 0.42, blue: 0.34) : .primary)
+                    }
                 }
-                .padding(22)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        if tab == .you {
+                            Text("Create your profile")
+                                .font(.custom("AvenirNext-Bold", size: 24))
+                            field("Your name", $playerName, "Ari")
+                            field("Farm name", $farmName, "Emerald Pasture")
+                            labeledChips("I am a", PlayerGender.allCases.map { ($0, $0 == .female ? "Girl" : "Boy") }, look.gender) { g in
+                                look.gender = g
+                            }
+                            labeledChips("Skin", SkinTone.allCases.map { ($0, $0.rawValue.capitalized) }, look.skin) { look.skin = $0 }
+                            if look.gender == .female {
+                                labeledChips("Hair", AppearanceCatalog.GirlHair.allCases.map { ($0, $0.label.capitalized) }, look.girlHair) { look.girlHair = $0 }
+                            } else {
+                                labeledChips("Hair", AppearanceCatalog.BoyHair.allCases.map { ($0, $0.label) }, look.boyHair) { look.boyHair = $0 }
+                            }
+                            labeledChips("Hair color", HairColor.allCases.map { ($0, $0.rawValue.capitalized) }, look.hairColor) { look.hairColor = $0 }
+                            labeledChips("Shirt", AppearanceCatalog.Shirt.allCases.map { ($0, $0.label) }, look.shirt) { look.shirt = $0 }
+                            labeledChips("Pants", AppearanceCatalog.Pants.allCases.map { ($0, $0.label) }, look.pants) { look.pants = $0 }
+                            labeledChips("Boots", AppearanceCatalog.Shoes.allCases.map { ($0, $0.label) }, look.shoes) { look.shoes = $0 }
+                            Button("Next: your Morgan →") { withAnimation { tab = .horse } }
+                                .buttonStyle(RanchButtonStyle(primary: true))
+                        } else {
+                            Text("Your Morgan")
+                                .font(.custom("AvenirNext-Bold", size: 24))
+                            field("Horse's name", $horseName, "Clover")
+                            labeledChips("Sex", HorseSexOption.allCases.map { ($0, $0.label) }, horseSex) { horseSex = $0 }
+                            Text("Mares and stallions can breed later. Geldings are calm companions.")
+                                .font(.custom("AvenirNext-Medium", size: 12))
+                                .foregroundStyle(.secondary)
+                            labeledChips("Coat", MorganCoat.allCases.map { ($0, $0.rawValue.capitalized) }, coat) { coat = $0 }
+                            labeledChips("Tack", AppearanceCatalog.Tack.allCases.map { ($0, $0.label) }, tack) { tack = $0 }
+                            Text("You can buy more tack sets at Gary's later.")
+                                .font(.custom("AvenirNext-Medium", size: 12))
+                                .foregroundStyle(.secondary)
+                            HStack(spacing: 10) {
+                                Button("← Back") { withAnimation { tab = .you } }
+                                    .buttonStyle(RanchButtonStyle(primary: false))
+                                Button("Begin the story") { finish(skipStory: false) }
+                                    .buttonStyle(RanchButtonStyle(primary: true))
+                            }
+                            Button("Skip story") { finish(skipStory: true) }
+                                .buttonStyle(RanchButtonStyle(primary: false))
+                        }
+                        Button("Cancel") { onCancel() }
+                            .font(.custom("AvenirNext-Medium", size: 14))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, 24)
+                    }
+                    .padding(18)
+                }
             }
+        }
+        .onAppear {
+            withAnimation(.linear(duration: 12).repeatForever(autoreverses: false)) { spin = .pi * 2 }
         }
     }
 
-    private func field(_ title: String, _ text: Binding<String>) -> some View {
+    private var creatorPreview: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            Canvas { ctx, size in
+                let floor = Path(ellipseIn: CGRect(x: size.width * 0.12, y: size.height * 0.72, width: size.width * 0.76, height: size.height * 0.22))
+                ctx.fill(floor, with: .color(Color(red: 0.78, green: 0.88, blue: 0.68)))
+                drawPreviewHorse(ctx: ctx, size: size, t: t)
+                drawPreviewRider(ctx: ctx, size: size, t: t)
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(0.55))
+                .padding(.horizontal, 14)
+        )
+    }
+
+    private func drawPreviewRider(ctx: GraphicsContext, size: CGSize, t: Double) {
+        let cx = size.width * 0.62 + sin(t * 0.4) * 6
+        let cy = size.height * 0.52
+        let skin = color(for: look.skin)
+        let hair = color(for: look.hairColor)
+        let shirt = Color(uiColor: look.shirt.color)
+        let pants = Color(uiColor: look.pants.color)
+        ctx.fill(Path(ellipseIn: CGRect(x: cx - 14, y: cy - 58, width: 28, height: 30)), with: .color(skin))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 16, y: cy - 30, width: 32, height: 36), cornerRadius: 8), with: .color(shirt))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 14, y: cy + 4, width: 28, height: 34), cornerRadius: 6), with: .color(pants))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 16, y: cy + 34, width: 14, height: 10), cornerRadius: 3), with: .color(Color(red: 0.35, green: 0.22, blue: 0.14)))
+        ctx.fill(Path(roundedRect: CGRect(x: cx + 2, y: cy + 34, width: 14, height: 10), cornerRadius: 3), with: .color(Color(red: 0.35, green: 0.22, blue: 0.14)))
+        if look.gender == .female {
+            ctx.fill(Path(ellipseIn: CGRect(x: cx - 22, y: cy - 62, width: 44, height: 28)), with: .color(hair.opacity(0.95)))
+        } else {
+            ctx.fill(Path(ellipseIn: CGRect(x: cx - 16, y: cy - 62, width: 32, height: 16)), with: .color(hair))
+        }
+    }
+
+    private func drawPreviewHorse(ctx: GraphicsContext, size: CGSize, t: Double) {
+        let cx = size.width * 0.34 + cos(t * 0.35) * 5
+        let cy = size.height * 0.58
+        let coatColors = Theme.horseCoat(coat)
+        let body = Color(uiColor: coatColors.body)
+        let mane = Color(uiColor: coatColors.mane)
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 46, y: cy - 18, width: 78, height: 34), cornerRadius: 16), with: .color(body))
+        ctx.fill(Path(ellipseIn: CGRect(x: cx + 28, y: cy - 36, width: 32, height: 28)), with: .color(body))
+        ctx.fill(Path(roundedRect: CGRect(x: cx + 48, y: cy - 28, width: 18, height: 10), cornerRadius: 4), with: .color(body))
+        for xOff in [-36.0, -18.0, 8.0, 26.0] as [CGFloat] {
+            ctx.fill(Path(roundedRect: CGRect(x: cx + xOff, y: cy + 12, width: 8, height: 28), cornerRadius: 3), with: .color(body.opacity(0.92)))
+        }
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 52, y: cy - 10, width: 10, height: 36), cornerRadius: 4), with: .color(mane))
+        let pad = Color(uiColor: tack == .western
+            ? UIColor(red: 0.55, green: 0.38, blue: 0.22, alpha: 1)
+            : UIColor(red: 0.22, green: 0.18, blue: 0.14, alpha: 1))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 18, y: cy - 22, width: 36, height: 14), cornerRadius: 4), with: .color(pad))
+    }
+
+    private func color(for skin: SkinTone) -> Color {
+        switch skin {
+        case .light: return Color(uiColor: Theme.skinLight)
+        case .medium: return Color(uiColor: Theme.skinMedium)
+        case .dark: return Color(uiColor: Theme.skinDark)
+        }
+    }
+
+    private func color(for hair: HairColor) -> Color {
+        switch hair {
+        case .brown: return Color(uiColor: Theme.hairBrown)
+        case .black: return Color(uiColor: Theme.hairBlack)
+        case .blonde: return Color(uiColor: Theme.hairBlonde)
+        case .auburn: return Color(uiColor: Theme.hairAuburn)
+        case .gray: return Color(uiColor: Theme.hairGray)
+        }
+    }
+
+    private func finish(skipStory: Bool) {
+        var save = GameSave.newGame(
+            playerName: playerName,
+            horseName: horseName,
+            farmName: farmName,
+            look: look,
+            coat: coat,
+            tack: tack,
+            horseSex: horseSex.rawValue,
+            skipStory: skipStory
+        )
+        save.save()
+        onDone(save)
+    }
+
+    private func field(_ title: String, _ text: Binding<String>, _ placeholder: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.custom("AvenirNext-Medium", size: 13)).foregroundStyle(.secondary)
-            TextField(title, text: text).textInputAutocapitalization(.words)
+            TextField(placeholder, text: text).textInputAutocapitalization(.words)
                 .padding(10).background(Color.white.opacity(0.88)).clipShape(RoundedRectangle(cornerRadius: 10))
         }
     }
 
-    private func chip<T: Hashable & RawRepresentable>(_ title: String, _ options: [T], _ selected: T, _ set: @escaping (T) -> Void) -> some View where T.RawValue == String {
+    private func labeledChips<T: Hashable>(_ title: String, _ options: [(T, String)], _ selected: T, _ set: @escaping (T) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.custom("AvenirNext-Medium", size: 13)).foregroundStyle(.secondary)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
-                    ForEach(options, id: \.self) { opt in
-                        let on = selected == opt
-                        Button(opt.rawValue.replacingOccurrences(of: "_", with: " ")) { set(opt) }
+                    ForEach(Array(options.enumerated()), id: \.offset) { _, pair in
+                        let on = selected == pair.0
+                        Button(pair.1) { set(pair.0) }
                             .font(.custom("AvenirNext-DemiBold", size: 13))
                             .padding(.horizontal, 10).padding(.vertical, 7)
                             .background(on ? Color(red: 0.18, green: 0.48, blue: 0.38) : Color.black.opacity(0.08))
@@ -187,206 +332,575 @@ struct CreatorFlowView: View {
     }
 }
 
+// MARK: - Interactive NYC opening (browser opening.ts parity)
+
+private enum OpeningBeat: Int, CaseIterable {
+    case nycIntro
+    case memoryVideo
+    case ninaLine
+    case missHay
+    case momRing
+    case callSit
+    case callPassed
+    case callOh
+    case callCowgirl
+    case callFarm
+    case callHorse
+    case callMe
+    case callPhotos
+    case photoShow
+    case photoMess
+    case photoBringBack
+    case photoComing
+    case driveCity
+    case driveHills
+    case driveHello
+    case driveArrive
+}
+
 struct OpeningNYCView: View {
     var save: GameSave
     var onFinished: (GameSave) -> Void
-    @State private var step = 0
 
-    private var beats: [(title: String, body: String, colors: [Color])] {
-        [
-            (
-                "New York City",
-                "You’re on the couch with your phone, rewatching yourself at five — riding a shaggy lesson horse at Great-Grandma Nina’s farm.",
-                [Color(red: 0.12, green: 0.14, blue: 0.26), Color(red: 0.28, green: 0.32, blue: 0.48)]
-            ),
-            (
-                "Mom calling",
-                "Mom’s voice cracks: Nina has passed. She left you the farm — \(save.farmName). Pack tonight.",
-                [Color(red: 0.18, green: 0.16, blue: 0.28), Color(red: 0.42, green: 0.28, blue: 0.38)]
-            ),
-            (
-                "Then",
-                "Photos of the barn fifteen years ago — bright paint, tidy stalls, clover high as your knees.",
-                [Color(red: 0.35, green: 0.55, blue: 0.72), Color(red: 0.42, green: 0.62, blue: 0.38)]
-            ),
-            (
-                "Now",
-                "The same barn weathered and quiet. Grass overgrown. Your Morgan waits. Emerald Pasture is yours to restore.",
-                [Color(red: 0.32, green: 0.38, blue: 0.28), Color(red: 0.45, green: 0.42, blue: 0.30)]
-            ),
-            (
-                "Upstate",
-                "Ride, care, show, plant, and make \(save.farmName) home again.",
-                [Color(red: 0.40, green: 0.62, blue: 0.88), Color(red: 0.35, green: 0.58, blue: 0.32)]
-            )
-        ]
-    }
+    @State private var beat: OpeningBeat = .nycIntro
+    @State private var callAnswered = false
+    @State private var ringPulse = false
+    @State private var fadeOut = false
+    @State private var autoTask: Task<Void, Never>?
+
+    private var horseName: String { save.activeHorse?.name ?? "Clover" }
+    private var horseColor: String { (save.activeHorse?.coat ?? .bay).rawValue }
+    private var horseSex: String { save.activeHorse?.sex ?? "mare" }
 
     var body: some View {
-        let beat = beats[min(step, beats.count - 1)]
-        return ZStack {
-            LinearGradient(colors: beat.colors, startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-                .animation(.easeInOut(duration: 0.45), value: step)
-            if step == 0 {
-                nycSkyline
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .ignoresSafeArea(edges: .bottom)
-                    .opacity(0.88)
-                    .allowsHitTesting(false)
-            }
-            VStack(spacing: 18) {
-                Text(beat.title)
-                    .font(.custom("AvenirNext-Bold", size: 26))
-                    .foregroundStyle(.white)
-                if step == 0 {
-                    phoneCouch
-                        .frame(height: 120)
-                        .padding(.horizontal, 48)
-                        .transition(.opacity.combined(with: .scale))
-                }
-                if step == 1 {
-                    phoneCallBanner
-                        .padding(.horizontal, 36)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
-                if step == 2 || step == 3 {
-                    photoFrame(then: step == 2)
-                        .frame(height: 140)
-                        .padding(.horizontal, 36)
-                        .transition(.opacity.combined(with: .scale))
-                }
-                Text(beat.body)
-                    .font(.custom("AvenirNext-Medium", size: 17))
-                    .foregroundStyle(.white.opacity(0.92))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 28)
-                    .id(step)
-                    .transition(.opacity)
-                Button(step < beats.count - 1 ? "Next" : "Arrive at the farm") {
-                    if step < beats.count - 1 {
-                        withAnimation { step += 1 }
-                    } else {
-                        var s = save
-                        s.introDone = true
-                        s.discover(.house)
-                        s.touchPlayed()
-                        s.save()
-                        onFinished(s)
-                    }
-                }
-                .buttonStyle(RanchButtonStyle(primary: true))
-            }
-        }
-    }
-
-    /// NYC window silhouette (P03).
-    private var nycSkyline: some View {
-        GeometryReader { geo in
-            Canvas { ctx, size in
-                let base = size.height * 0.55
-                var path = Path()
-                path.move(to: CGPoint(x: 0, y: size.height))
-                path.addLine(to: CGPoint(x: 0, y: base))
-                let peaks: [(CGFloat, CGFloat)] = [
-                    (0.05, 0.42), (0.12, 0.28), (0.18, 0.36), (0.26, 0.18),
-                    (0.34, 0.30), (0.42, 0.22), (0.50, 0.12), (0.58, 0.26),
-                    (0.66, 0.20), (0.74, 0.32), (0.82, 0.24), (0.90, 0.34), (1.0, 0.40)
-                ]
-                for p in peaks {
-                    path.addLine(to: CGPoint(x: size.width * p.0, y: size.height * p.1))
-                }
-                path.addLine(to: CGPoint(x: size.width, y: size.height))
-                path.closeSubpath()
-                ctx.fill(path, with: .color(Color.black.opacity(0.45)))
-                for i in 0..<18 {
-                    let x = size.width * (0.08 + CGFloat(i) * 0.05)
-                    let y = size.height * (0.22 + CGFloat((i * 7) % 5) * 0.04)
-                    let r = CGRect(x: x, y: y, width: 3, height: 4)
-                    ctx.fill(Path(r), with: .color(Color.yellow.opacity(0.35 + Double(i % 3) * 0.1)))
-                }
-            }
-            .frame(width: geo.size.width, height: geo.size.height * 0.55)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-        }
-    }
-
-    private var phoneCouch: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Color(red: 0.28, green: 0.30, blue: 0.38).opacity(0.9))
-            HStack(spacing: 14) {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color(red: 0.12, green: 0.14, blue: 0.18))
-                    .frame(width: 54, height: 88)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color(red: 0.35, green: 0.55, blue: 0.42))
-                            .padding(6)
-                    )
-                VStack(alignment: .leading, spacing: 6) {
-                    Capsule().fill(Color.white.opacity(0.25)).frame(width: 90, height: 8)
-                    Capsule().fill(Color.white.opacity(0.18)).frame(width: 70, height: 6)
-                    Text("Old lesson video")
-                        .font(.custom("AvenirNext-Medium", size: 11))
-                        .foregroundStyle(.white.opacity(0.7))
-                }
-                Spacer(minLength: 0)
+            sceneBackground.ignoresSafeArea()
+
+            switch beat {
+            case .nycIntro, .memoryVideo, .ninaLine, .missHay:
+                nycApartmentScene(showingPhone: true)
+            case .momRing:
+                nycApartmentScene(showingPhone: false)
+                callOverlay
+            case .callSit, .callPassed, .callOh, .callCowgirl, .callFarm, .callHorse, .callMe, .callPhotos:
+                nycApartmentScene(showingPhone: false)
+            case .photoShow, .photoMess, .photoBringBack, .photoComing:
+                photoScene
+            case .driveCity, .driveHills, .driveHello, .driveArrive:
+                driveScene
             }
-            .padding(16)
+
+            VStack {
+                HStack {
+                    Spacer()
+                    Button("Skip ▸▸") { finish() }
+                        .font(.custom("AvenirNext-DemiBold", size: 14))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(Color.black.opacity(0.35))
+                        .clipShape(Capsule())
+                }
+                .padding(.top, 12)
+                .padding(.trailing, 16)
+                Spacer()
+                if let line = currentLine {
+                    subtitleBar(speaker: line.0, text: line.1)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, beat == .momRing ? 120 : 28)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .onTapGesture { advance() }
+                }
+            }
+
+            if fadeOut {
+                Color.black.opacity(0.85).ignoresSafeArea().transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: beat)
+        .onAppear { scheduleAdvance() }
+        .onDisappear { autoTask?.cancel() }
+        .onChange(of: beat) { _, _ in scheduleAdvance() }
+    }
+
+    // MARK: Dialogue
+
+    private var currentLine: (String, String)? {
+        switch beat {
+        case .nycIntro: return ("", "New York City.")
+        case .memoryVideo: return ("", "An old video on my phone: me at five, on the brown lesson horse at Great-Grandma Nina's farm.")
+        case .ninaLine: return ("Great-Grandma Nina (video)", "Heels down, sweetheart! Look at you go!")
+        case .missHay: return ("", "I watch it whenever I miss the smell of hay.")
+        case .momRing: return nil
+        case .callSit: return ("Mom", "Hi sweetheart. Are you sitting down?")
+        case .callPassed: return (save.playerName, "I'm on the couch. Mom, what's wrong?")
+        case .callOh: return ("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.")
+        case .callCowgirl: return (save.playerName, "Oh, Mom…")
+        case .callFarm: return ("Mom", "She was ninety-eight, and she talked about you right up to the end. Her little cowgirl in the pink helmet.")
+        case .callHorse: return ("Mom", "Honey… she left you the farm. \(save.farmName). All of it.")
+        case .callMe: return ("Mom", "And \(horseName), her \(horseColor) Morgan \(horseSex), is still in the barn. Waiting for you.")
+        case .callPhotos: return (save.playerName, "Me? The whole farm?")
+        case .photoShow: return ("Mom", "I'm sending you some pictures. It isn't quite how you remember it.")
+        case .photoMess: return ("Mom", "The barn lost its red, and the yard's a mess since her knees gave out.")
+        case .photoBringBack: return ("Mom", "But Nina always said you'd be the one to bring it back.")
+        case .photoComing: return (save.playerName, "Then I'm coming home, Mom. I'm moving to the farm.")
+        case .driveCity: return ("", "Two weeks later. One car, three boxes, and a whole new life.")
+        case .driveHills: return ("", "The city shrinks in the mirror. The hills turn gold and red.")
+        case .driveHello: return ("", "Goodbye, city. Hello, upstate.")
+        case .driveArrive: return ("", "Next stop: \(save.farmName).")
         }
     }
 
-    private var phoneCallBanner: some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(Color(red: 0.72, green: 0.55, blue: 0.48))
-                .frame(width: 44, height: 44)
-                .overlay(Text("M").font(.custom("AvenirNext-Bold", size: 18)).foregroundStyle(.white))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Mom").font(.custom("AvenirNext-DemiBold", size: 16)).foregroundStyle(.white)
-                Text("Incoming call…").font(.custom("AvenirNext-Medium", size: 12)).foregroundStyle(.white.opacity(0.75))
-            }
-            Spacer()
-            Circle().fill(Color(red: 0.22, green: 0.72, blue: 0.42)).frame(width: 36, height: 36)
-            Circle().fill(Color(red: 0.82, green: 0.28, blue: 0.28)).frame(width: 36, height: 36)
+    private var dwellMs: UInt64 {
+        switch beat {
+        case .nycIntro: return 2_800
+        case .memoryVideo: return 4_600
+        case .ninaLine: return 3_400
+        case .missHay: return 3_400
+        case .momRing: return 7_000
+        case .callSit, .callPassed: return 3_000
+        case .callOh: return 4_400
+        case .callCowgirl: return 2_400
+        case .callFarm: return 5_000
+        case .callHorse: return 4_200
+        case .callMe: return 4_400
+        case .callPhotos: return 2_600
+        case .photoShow: return 3_800
+        case .photoMess: return 4_200
+        case .photoBringBack, .photoComing: return 3_800
+        case .driveCity: return 4_400
+        case .driveHills: return 4_000
+        case .driveHello, .driveArrive: return 3_600
         }
+    }
+
+    private func scheduleAdvance() {
+        autoTask?.cancel()
+        let wait = dwellMs
+        let current = beat
+        autoTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: wait * 1_000_000)
+            guard !Task.isCancelled, beat == current else { return }
+            if beat == .momRing, !callAnswered {
+                advance()
+            } else if beat != .momRing {
+                advance()
+            }
+        }
+        if beat == .momRing {
+            ringPulse = true
+        }
+    }
+
+    private func advance() {
+        guard let idx = OpeningBeat.allCases.firstIndex(of: beat) else { return }
+        if idx >= OpeningBeat.allCases.count - 1 {
+            finish()
+            return
+        }
+        if beat == .missHay {
+            withAnimation { beat = .momRing }
+            return
+        }
+        if beat == .callPhotos {
+            withAnimation { beat = .photoShow }
+            return
+        }
+        if beat == .photoComing {
+            withAnimation {
+                fadeOut = true
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                fadeOut = false
+                withAnimation { beat = .driveCity }
+            }
+            return
+        }
+        withAnimation { beat = OpeningBeat.allCases[idx + 1] }
+    }
+
+    private func finish() {
+        autoTask?.cancel()
+        var s = save
+        s.introDone = true
+        s.discover(.house)
+        s.touchPlayed()
+        s.save()
+        onFinished(s)
+    }
+
+    private func subtitleBar(speaker: String, text: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !speaker.isEmpty {
+                Text(speaker)
+                    .font(.custom("AvenirNext-DemiBold", size: 13))
+                    .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+            }
+            Text(text)
+                .font(.custom("AvenirNext-Medium", size: 16))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.black.opacity(0.45))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.black.opacity(0.55))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    /// Soft then/now barn “photos” (P03) — ranch neutrals, not pink.
-    private func photoFrame(then: Bool) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.white.opacity(0.92))
-                .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
-            VStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: then
-                                ? [Color(red: 0.55, green: 0.72, blue: 0.88), Color(red: 0.42, green: 0.68, blue: 0.40)]
-                                : [Color(red: 0.45, green: 0.42, blue: 0.32), Color(red: 0.38, green: 0.34, blue: 0.26)],
-                            startPoint: .top, endPoint: .bottom
-                        )
-                    )
-                    .overlay(alignment: .bottom) {
-                        HStack(spacing: 6) {
-                            Capsule().fill(Color(red: 0.62, green: 0.28, blue: 0.24).opacity(then ? 1 : 0.55))
-                                .frame(width: 52, height: 28)
-                            Capsule().fill(Color(red: 0.35, green: 0.55, blue: 0.32).opacity(then ? 0.9 : 0.35))
-                                .frame(width: 36, height: 18)
-                        }
-                        .padding(10)
-                    }
-                    .padding(10)
-                Text(then ? "Nina’s barn — then" : "Nina’s barn — now")
-                    .font(.custom("AvenirNext-DemiBold", size: 12))
-                    .foregroundStyle(Color(red: 0.25, green: 0.22, blue: 0.18))
+    // MARK: Scenes
+
+    private var sceneBackground: some View {
+        Group {
+            switch beat {
+            case .driveCity, .driveHills, .driveHello, .driveArrive:
+                LinearGradient(
+                    colors: [Color(red: 0.55, green: 0.72, blue: 0.92), Color(red: 0.85, green: 0.62, blue: 0.38)],
+                    startPoint: .top, endPoint: .bottom
+                )
+            case .photoShow, .photoMess, .photoBringBack, .photoComing:
+                LinearGradient(
+                    colors: [Color(red: 0.16, green: 0.18, blue: 0.28), Color(red: 0.28, green: 0.26, blue: 0.34)],
+                    startPoint: .top, endPoint: .bottom
+                )
+            default:
+                LinearGradient(
+                    colors: [Color(red: 0.10, green: 0.10, blue: 0.18), Color(red: 0.28, green: 0.18, blue: 0.28)],
+                    startPoint: .top, endPoint: .bottom
+                )
             }
         }
+    }
+
+    private func nycApartmentScene(showingPhone: Bool) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                // Room walls / floor
+                VStack(spacing: 0) {
+                    ZStack {
+                        Color(red: 0.95, green: 0.92, blue: 0.88)
+                        skylineWindow
+                            .frame(height: geo.size.height * 0.42)
+                            .padding(.top, geo.size.height * 0.08)
+                            .padding(.horizontal, 18)
+                    }
+                    .frame(height: geo.size.height * 0.55)
+                    Color(red: 0.68, green: 0.52, blue: 0.38)
+                        .frame(maxHeight: .infinity)
+                }
+
+                // Couch + rider
+                HStack(alignment: .bottom, spacing: 0) {
+                    couchBlock
+                        .frame(width: min(220, geo.size.width * 0.48), height: 110)
+                        .overlay(alignment: .topTrailing) {
+                            if showingPhone {
+                                phoneWithMemory
+                                    .offset(x: 8, y: -70)
+                            }
+                        }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 20)
+                .padding(.bottom, geo.size.height * 0.18)
+
+                Circle()
+                    .fill(Color(red: 1.0, green: 0.92, blue: 0.75).opacity(0.35))
+                    .frame(width: 120, height: 120)
+                    .blur(radius: 30)
+                    .position(x: geo.size.width * 0.22, y: geo.size.height * 0.38)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var skylineWindow: some View {
+        TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            Canvas { ctx, size in
+                let grad = Gradient(colors: [
+                    Color(red: 0.16, green: 0.16, blue: 0.35),
+                    Color(red: 0.85, green: 0.42, blue: 0.48),
+                    Color(red: 0.95, green: 0.72, blue: 0.47)
+                ])
+                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(grad, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                var x: CGFloat = 0
+                var i = 0
+                while x < size.width {
+                    let w = 18 + CGFloat((i * 17) % 40)
+                    let h = size.height * (0.35 + CGFloat((i * 13) % 50) / 100)
+                    let rect = CGRect(x: x, y: size.height - h, width: w, height: h)
+                    ctx.fill(Path(rect), with: .color(Color(red: 0.12, green: 0.12, blue: 0.2)))
+                    for wy in stride(from: size.height - h + 8, to: size.height - 8, by: 12) {
+                        for wx in stride(from: x + 4, to: x + w - 4, by: 9) {
+                            if (i + Int(wx) + Int(wy) + Int(t * 2)) % 5 == 0 {
+                                ctx.fill(Path(CGRect(x: wx, y: wy, width: 4, height: 5)), with: .color(Color(red: 1, green: 0.85, blue: 0.55).opacity(0.85)))
+                            }
+                        }
+                    }
+                    x += w + 2
+                    i += 1
+                }
+                // Mullions
+                for mx in [size.width * 0.33, size.width * 0.66] {
+                    ctx.fill(Path(CGRect(x: mx - 2, y: 0, width: 4, height: size.height)), with: .color(.white.opacity(0.85)))
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.white, lineWidth: 3))
+        }
+    }
+
+    private var couchBlock: some View {
+        ZStack(alignment: .bottomLeading) {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color(red: 0.48, green: 0.54, blue: 0.66))
+                .frame(height: 48)
+                .padding(.leading, 18)
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color(red: 0.42, green: 0.48, blue: 0.60))
+                .frame(width: 28, height: 90)
+            Capsule()
+                .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
+                .frame(width: 36, height: 28)
+                .offset(x: 40, y: -42)
+            // Rider silhouette on couch
+            VStack(spacing: 0) {
+                Circle().fill(Color(uiColor: Theme.skinLight)).frame(width: 28, height: 28)
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color(red: 0.35, green: 0.42, blue: 0.62))
+                    .frame(width: 36, height: 40)
+            }
+            .offset(x: 70, y: -55)
+        }
+    }
+
+    private var phoneWithMemory: some View {
+        TimelineView(.animation(minimumInterval: 1 / 24)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            ZStack {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color(red: 0.12, green: 0.12, blue: 0.14))
+                    .frame(width: 78, height: 148)
+                    .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color(red: 0.45, green: 0.72, blue: 0.92))
+                    .frame(width: 66, height: 128)
+                    .overlay {
+                        Canvas { ctx, size in
+                            // Mini memory farm video
+                            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.55, green: 0.78, blue: 0.95)))
+                            ctx.fill(Path(CGRect(x: 0, y: size.height * 0.55, width: size.width, height: size.height * 0.45)), with: .color(Color(red: 0.42, green: 0.72, blue: 0.38)))
+                            let barnX = size.width * 0.15
+                            ctx.fill(Path(CGRect(x: barnX, y: size.height * 0.38, width: size.width * 0.4, height: size.height * 0.28)), with: .color(Color(red: 0.72, green: 0.28, blue: 0.24)))
+                            let hx = size.width * (0.55 + 0.12 * sin(t * 0.9))
+                            let hy = size.height * 0.62
+                            ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 18, height: 12)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 4, y: hy - 10, width: 10, height: 10)), with: .color(Color(uiColor: Theme.skinLight)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 3, y: hy - 14, width: 12, height: 6)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .padding(4)
+                    }
+            }
+            .rotationEffect(.degrees(-8))
+        }
+    }
+
+    private var callOverlay: some View {
+        VStack {
+            Spacer()
+            VStack(spacing: 14) {
+                Text("Mom ❤")
+                    .font(.custom("AvenirNext-Bold", size: 28))
+                    .foregroundStyle(.white)
+                Text("incoming call…")
+                    .font(.custom("AvenirNext-Medium", size: 15))
+                    .foregroundStyle(.white.opacity(0.75))
+                HStack(spacing: 36) {
+                    Button {
+                        callAnswered = true
+                        advance()
+                    } label: {
+                        VStack(spacing: 6) {
+                            Circle()
+                                .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
+                                .frame(width: 64, height: 64)
+                                .scaleEffect(ringPulse ? 1.08 : 1.0)
+                                .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
+                                .overlay(
+                                    Image(systemName: "phone.fill")
+                                        .font(.title2)
+                                        .foregroundStyle(.white)
+                                )
+                            Text("Answer").font(.custom("AvenirNext-DemiBold", size: 13)).foregroundStyle(.white)
+                        }
+                    }
+                    Button {
+                        callAnswered = true
+                        advance()
+                    } label: {
+                        VStack(spacing: 6) {
+                            Circle()
+                                .fill(Color(red: 0.82, green: 0.28, blue: 0.28))
+                                .frame(width: 64, height: 64)
+                                .overlay(
+                                    Image(systemName: "phone.down.fill")
+                                        .font(.title2)
+                                        .foregroundStyle(.white)
+                                )
+                            Text("Decline").font(.custom("AvenirNext-DemiBold", size: 13)).foregroundStyle(.white.opacity(0.8))
+                        }
+                    }
+                }
+                .padding(.top, 8)
+            }
+            .padding(28)
+            .frame(maxWidth: 340)
+            .background(Color.black.opacity(0.55))
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.bottom, 48)
+        }
+    }
+
+    private var photoScene: some View {
+        VStack(spacing: 16) {
+            Text("Mom sent 2 photos")
+                .font(.custom("AvenirNext-Bold", size: 20))
+                .foregroundStyle(.white)
+                .padding(.top, 56)
+            HStack(spacing: 12) {
+                farmPhotoCard(weathered: false, caption: "Then — the summer you were five")
+                farmPhotoCard(weathered: true, caption: "Now — \(save.farmName) today")
+            }
+            .padding(.horizontal, 14)
+            Spacer()
+        }
+    }
+
+    private func farmPhotoCard(weathered: Bool, caption: String) -> some View {
+        VStack(spacing: 8) {
+            Canvas { ctx, size in
+                let sky = weathered
+                    ? Color(red: 0.72, green: 0.75, blue: 0.78)
+                    : Color(red: 0.60, green: 0.82, blue: 0.94)
+                let grass = weathered
+                    ? Color(red: 0.54, green: 0.60, blue: 0.35)
+                    : Color(red: 0.42, green: 0.75, blue: 0.35)
+                let barn = weathered
+                    ? Color(red: 0.54, green: 0.48, blue: 0.44)
+                    : Color(red: 0.72, green: 0.20, blue: 0.22)
+                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(sky))
+                ctx.fill(Path(CGRect(x: 0, y: size.height * 0.55, width: size.width, height: size.height * 0.45)), with: .color(grass))
+                let bx = size.width * 0.22
+                let by = size.height * 0.32
+                let bw = size.width * 0.48
+                let bh = size.height * 0.38
+                ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(barn))
+                var roof = Path()
+                roof.move(to: CGPoint(x: bx - 6, y: by))
+                roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - size.height * 0.14))
+                roof.addLine(to: CGPoint(x: bx + bw + 6, y: by))
+                roof.closeSubpath()
+                ctx.fill(roof, with: .color(weathered ? Color(red: 0.35, green: 0.34, blue: 0.32) : Color(red: 0.35, green: 0.38, blue: 0.42)))
+                // Fence
+                for i in 0..<6 {
+                    let fx = size.width * 0.08 + CGFloat(i) * size.width * 0.14
+                    ctx.fill(Path(CGRect(x: fx, y: size.height * 0.68, width: 4, height: size.height * 0.12)), with: .color(weathered ? Color(red: 0.55, green: 0.5, blue: 0.42) : .white))
+                }
+                if weathered {
+                    for i in 0..<8 {
+                        let wx = size.width * (0.1 + CGFloat(i) * 0.1)
+                        ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.72, width: 8, height: 14)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
+                    }
+                } else {
+                    for i in 0..<7 {
+                        let fx = size.width * (0.12 + CGFloat(i) * 0.1)
+                        ctx.fill(Path(ellipseIn: CGRect(x: fx, y: size.height * 0.78, width: 7, height: 7)), with: .color(Color(red: 1.0, green: 0.55, blue: 0.70)))
+                    }
+                }
+            }
+            .aspectRatio(4 / 3, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.9), lineWidth: 3))
+
+            Text(caption)
+                .font(.custom("AvenirNext-Medium", size: 11))
+                .foregroundStyle(.white.opacity(0.9))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .background(Color.white.opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var driveScene: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            GeometryReader { geo in
+                ZStack(alignment: .bottom) {
+                    // Hills
+                    Canvas { ctx, size in
+                        var far = Path()
+                        far.move(to: CGPoint(x: 0, y: size.height))
+                        for i in 0...20 {
+                            let x = size.width * CGFloat(i) / 20
+                            let y = size.height * (0.42 + 0.08 * sin(CGFloat(t * 0.3) + CGFloat(i) * 0.5))
+                            far.addLine(to: CGPoint(x: x, y: y))
+                        }
+                        far.addLine(to: CGPoint(x: size.width, y: size.height))
+                        far.closeSubpath()
+                        ctx.fill(far, with: .color(Color(red: 0.72, green: 0.48, blue: 0.28).opacity(0.7)))
+
+                        var near = Path()
+                        near.move(to: CGPoint(x: 0, y: size.height))
+                        for i in 0...20 {
+                            let x = size.width * CGFloat(i) / 20
+                            let y = size.height * (0.55 + 0.06 * sin(CGFloat(t * 0.55) + CGFloat(i) * 0.7))
+                            near.addLine(to: CGPoint(x: x, y: y))
+                        }
+                        near.addLine(to: CGPoint(x: size.width, y: size.height))
+                        near.closeSubpath()
+                        ctx.fill(near, with: .color(Color(red: 0.45, green: 0.62, blue: 0.32)))
+
+                        // Road
+                        var road = Path()
+                        road.move(to: CGPoint(x: size.width * 0.35, y: size.height * 0.58))
+                        road.addLine(to: CGPoint(x: size.width * 0.65, y: size.height * 0.58))
+                        road.addLine(to: CGPoint(x: size.width * 1.05, y: size.height))
+                        road.addLine(to: CGPoint(x: -size.width * 0.05, y: size.height))
+                        road.closeSubpath()
+                        ctx.fill(road, with: .color(Color(red: 0.35, green: 0.35, blue: 0.38)))
+                        for i in 0..<8 {
+                            let p = (CGFloat(i) + CGFloat(t.truncatingRemainder(dividingBy: 1))) / 8
+                            let y = size.height * (0.62 + p * 0.38)
+                            let w = 4 + p * 10
+                            ctx.fill(Path(CGRect(x: size.width * 0.5 - w / 2, y: y, width: w, height: 10 + p * 12)), with: .color(Color.yellow.opacity(0.85)))
+                        }
+                    }
+
+                    // Car
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color(red: 0.85, green: 0.45, blue: 0.55))
+                        .frame(width: 120, height: 42)
+                        .overlay(alignment: .top) {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(Color(red: 0.75, green: 0.88, blue: 0.95).opacity(0.85))
+                                .frame(width: 70, height: 28)
+                                .offset(y: -18)
+                        }
+                        .overlay(alignment: .bottomLeading) {
+                            Circle().fill(Color.black).frame(width: 22, height: 22).offset(x: 12, y: 10)
+                        }
+                        .overlay(alignment: .bottomTrailing) {
+                            Circle().fill(Color.black).frame(width: 22, height: 22).offset(x: -12, y: 10)
+                        }
+                        .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2)
+                        .shadow(color: .black.opacity(0.25), radius: 6, y: 4)
+                }
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 
