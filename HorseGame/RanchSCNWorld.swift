@@ -577,7 +577,7 @@ enum RanchSCNWorld {
         lamp.light = SCNLight()
         lamp.light?.type = .omni
         lamp.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.48, alpha: 1)
-        lamp.light?.intensity = 680
+        lamp.light?.intensity = 760
         lamp.light?.attenuationStartDistance = 0.8
         lamp.light?.attenuationEndDistance = 16
         lamp.position = SCNVector3(0, 4.0, 1.2)
@@ -586,7 +586,7 @@ enum RanchSCNWorld {
         lamp2.light = SCNLight()
         lamp2.light?.type = .omni
         lamp2.light?.color = UIColor(red: 1.0, green: 0.76, blue: 0.48, alpha: 1)
-        lamp2.light?.intensity = 420
+        lamp2.light?.intensity = 480
         lamp2.light?.attenuationStartDistance = 0.5
         lamp2.light?.attenuationEndDistance = 10
         lamp2.position = SCNVector3(-2.8, 2.6, -1.5)
@@ -595,7 +595,7 @@ enum RanchSCNWorld {
         god.light = SCNLight()
         god.light?.type = .spot
         god.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.62, alpha: 1)
-        god.light?.intensity = 920
+        god.light?.intensity = 980
         god.light?.spotInnerAngle = 16
         god.light?.spotOuterAngle = 46
         god.light?.attenuationEndDistance = 20

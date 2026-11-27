@@ -247,11 +247,11 @@ enum TextureFactory3D {
 
     static let sky: UIImage = image(size: 512) { c, s in
         let space = CGColorSpaceCreateDeviceRGB()
-        // Softer Horse Tales sky — deeper blue aloft, warm haze at horizon (not blown white)
-        let top = UIColor(red: 0.28, green: 0.52, blue: 0.82, alpha: 1).cgColor
-        let mid = UIColor(red: 0.48, green: 0.70, blue: 0.90, alpha: 1).cgColor
-        let bot = UIColor(red: 0.86, green: 0.82, blue: 0.72, alpha: 1).cgColor
-        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.42, 1]) {
+        // Soft painterly HT sky — muted blue aloft, warm haze (no hard punch)
+        let top = UIColor(red: 0.42, green: 0.58, blue: 0.76, alpha: 1).cgColor
+        let mid = UIColor(red: 0.62, green: 0.74, blue: 0.86, alpha: 1).cgColor
+        let bot = UIColor(red: 0.90, green: 0.87, blue: 0.78, alpha: 1).cgColor
+        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.48, 1]) {
             c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
         }
         for _ in 0..<12 {
