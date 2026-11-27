@@ -55,6 +55,22 @@ final class GameScene: SKScene {
         night.alpha = 0
         night.blendMode = .alpha
         addChild(night)
+        // Soft starfield (fades in with skyBlend via nightTint sibling)
+        let stars = SKNode()
+        stars.name = "nightStars"
+        stars.zPosition = 199
+        stars.alpha = 0
+        for i in 0..<28 {
+            let s = SKShapeNode(circleOfRadius: CGFloat(0.6 + (i % 3) * 0.35))
+            s.fillColor = SKColor(white: 1.0, alpha: 0.55 + CGFloat(i % 4) * 0.1)
+            s.strokeColor = .clear
+            s.position = CGPoint(
+                x: RanchWorld.worldSize.width * (0.05 + CGFloat((i * 37) % 90) / 100),
+                y: RanchWorld.worldSize.height * (0.58 + CGFloat((i * 19) % 38) / 100)
+            )
+            stars.addChild(s)
+        }
+        addChild(stars)
 
         let coat = session.save.activeHorse?.coat ?? .bay
         horse = HorseNode(coat: coat)
@@ -383,13 +399,16 @@ final class GameScene: SKScene {
         if let night = childNode(withName: "nightTint") as? SKSpriteNode {
             // Ease into dusk: warm amber twilight → cool indigo midnight (Horse Tales)
             let blend = CGFloat(session.save.clock.skyBlend)
-            night.alpha = blend * (0.36 + blend * 0.14)
+            night.alpha = blend * (0.38 + blend * 0.16)
             night.color = SKColor(
-                red: 0.18 - blend * 0.08,
-                green: 0.12 - blend * 0.02,
-                blue: 0.22 + blend * 0.10,
+                red: 0.22 - blend * 0.12,
+                green: 0.14 - blend * 0.04,
+                blue: 0.20 + blend * 0.14,
                 alpha: 1
             )
+            if let stars = childNode(withName: "nightStars") {
+                stars.alpha = max(0, (blend - 0.35) * 1.4)
+            }
         }
         GraphicsEngine.syncDayLighting(camera: cameraNode, skyBlend: session.save.clock.skyBlend)
         if session.save.weathered < lastWeathered - 0.05 {

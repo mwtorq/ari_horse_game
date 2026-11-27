@@ -55,20 +55,20 @@ enum GraphicsEngine {
         let night = CGFloat(max(0, min(1, skyBlend)))
         // Day: warm cream sun; night: cool indigo key + lifted ambient
         key.lightColor = SKColor(
-            red: 1.0 - night * 0.35,
-            green: 0.96 - night * 0.40,
-            blue: 0.86 - night * 0.15,
+            red: 1.0 - night * 0.38,
+            green: 0.96 - night * 0.42,
+            blue: 0.86 - night * 0.12,
             alpha: 1
         )
         key.ambientColor = SKColor(
-            red: 0.48 - night * 0.18,
-            green: 0.56 - night * 0.12,
-            blue: 0.54 + night * 0.12,
+            red: 0.48 - night * 0.20,
+            green: 0.56 - night * 0.14,
+            blue: 0.54 + night * 0.16,
             alpha: 1
         )
-        key.shadowColor = SKColor(red: 0.06, green: 0.10, blue: 0.22, alpha: 0.35 + night * 0.25)
+        key.shadowColor = SKColor(red: 0.05, green: 0.08, blue: 0.22, alpha: 0.36 + night * 0.28)
         if let fill = camera.childNode(withName: "fillLight") as? SKLightNode {
-            fill.lightColor = SKColor(red: 0.55 + night * 0.15, green: 0.65 + night * 0.05, blue: 0.90, alpha: 0.45 + night * 0.15)
+            fill.lightColor = SKColor(red: 0.52 + night * 0.18, green: 0.62 + night * 0.08, blue: 0.92, alpha: 0.42 + night * 0.20)
         }
     }
 

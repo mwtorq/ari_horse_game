@@ -1045,10 +1045,10 @@ enum PainterlySprites {
 
     /// Horse trailer landmark (Mark’s / travel unlock visual).
     static func trailer(size: CGSize = CGSize(width: 200, height: 110)) -> SKTexture {
-        texture(key: "painterly-trailer-v2", size: size) { cg, sz in
+        texture(key: "painterly-trailer-v3", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.92), rx: w * 0.48, ry: h * 0.09, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.36))
-            let shell = UIColor(red: 0.80, green: 0.76, blue: 0.68, alpha: 1)
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.92), rx: w * 0.50, ry: h * 0.10, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.38))
+            let shell = UIColor(red: 0.82, green: 0.78, blue: 0.68, alpha: 1)
             let shellShade = UIColor(red: 0.54, green: 0.49, blue: 0.41, alpha: 1)
             // Box body
             PainterlyBrush.layeredWash(
@@ -1056,25 +1056,34 @@ enum PainterlySprites {
                 rect: CGRect(x: w * 0.08, y: h * 0.28, width: w * 0.72, height: h * 0.52),
                 base: shell, highlight: UIColor.white, shade: shellShade
             )
-            // Soft panel seams
+            // Soft panel seams + rivet dots
             for x in [0.28, 0.48, 0.68] as [CGFloat] {
-                PainterlyBrush.softStroke(cg, from: CGPoint(x: w * x, y: h * 0.34), to: CGPoint(x: w * x, y: h * 0.74), width: 1.4, color: shellShade.withAlphaComponent(0.22))
+                PainterlyBrush.softStroke(cg, from: CGPoint(x: w * x, y: h * 0.34), to: CGPoint(x: w * x, y: h * 0.74), width: 1.4, color: shellShade.withAlphaComponent(0.24))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * x, y: h * 0.40), rx: w * 0.01, ry: h * 0.012, color: shellShade.withAlphaComponent(0.40))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * x, y: h * 0.68), rx: w * 0.01, ry: h * 0.012, color: shellShade.withAlphaComponent(0.40))
             }
             // Soft roof line + roof vents
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.06, y: h * 0.30), to: CGPoint(x: w * 0.82, y: h * 0.30), width: h * 0.08, color: shellShade.withAlphaComponent(0.58))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.36, y: h * 0.26), rx: w * 0.04, ry: h * 0.02, color: shellShade.withAlphaComponent(0.45))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.56, y: h * 0.26), rx: w * 0.04, ry: h * 0.02, color: shellShade.withAlphaComponent(0.45))
+            // Soft clearance lights on roof
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.22, y: h * 0.28), rx: w * 0.015, ry: h * 0.012, color: UIColor(red: 0.85, green: 0.55, blue: 0.20, alpha: 0.70))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.28), rx: w * 0.015, ry: h * 0.012, color: UIColor(red: 0.85, green: 0.30, blue: 0.22, alpha: 0.65))
             // Rear ramp / door
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.52), rx: w * 0.06, ry: h * 0.20, color: shellShade.withAlphaComponent(0.48))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.12, y: h * 0.36), to: CGPoint(x: w * 0.12, y: h * 0.72), width: 2.0, color: UIColor(red: 0.35, green: 0.28, blue: 0.18, alpha: 0.55))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.14, y: h * 0.58), rx: w * 0.015, ry: h * 0.02, color: UIColor(red: 0.70, green: 0.58, blue: 0.30, alpha: 0.55))
-            // Side window + frame
+            // Soft warm stall glow through ramp crack
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.16, y: h * 0.52), rx: w * 0.03, ry: h * 0.12, color: UIColor(red: 1.0, green: 0.88, blue: 0.55, alpha: 0.14))
+            // Side window + frame + muntin
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.46), rx: w * 0.14, ry: h * 0.10, color: UIColor(red: 0.45, green: 0.62, blue: 0.78, alpha: 0.78))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.44, y: h * 0.43), rx: w * 0.04, ry: h * 0.03, color: UIColor.white.withAlphaComponent(0.38))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.48, y: h * 0.38), to: CGPoint(x: w * 0.48, y: h * 0.54), width: 1.5, color: shellShade.withAlphaComponent(0.35))
-            // Hitch tongue + coupler
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.38, y: h * 0.46), to: CGPoint(x: w * 0.58, y: h * 0.46), width: 1.3, color: shellShade.withAlphaComponent(0.30))
+            // Hitch tongue + coupler + safety chain hint
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.78, y: h * 0.62), to: CGPoint(x: w * 0.96, y: h * 0.62), width: h * 0.07, color: UIColor(red: 0.40, green: 0.36, blue: 0.32, alpha: 1))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.96, y: h * 0.62), rx: w * 0.025, ry: h * 0.04, color: UIColor(red: 0.30, green: 0.28, blue: 0.26, alpha: 0.9))
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.86, y: h * 0.66), to: CGPoint(x: w * 0.94, y: h * 0.70), width: 1.4, color: UIColor(red: 0.35, green: 0.32, blue: 0.28, alpha: 0.55))
             // Wheels + fender arches
             for wx in [0.28, 0.58] as [CGFloat] {
                 PainterlyBrush.softBlob(cg, center: CGPoint(x: w * wx, y: h * 0.70), rx: w * 0.10, ry: h * 0.06, color: shellShade.withAlphaComponent(0.40))
@@ -1084,26 +1093,33 @@ enum PainterlySprites {
             // Soft stripe + badge
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.18, y: h * 0.58), to: CGPoint(x: w * 0.74, y: h * 0.58), width: h * 0.04, color: UIColor(red: 0.55, green: 0.32, blue: 0.24, alpha: 0.48))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.68, y: h * 0.42), rx: w * 0.04, ry: h * 0.035, color: UIColor(red: 0.55, green: 0.32, blue: 0.24, alpha: 0.50))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.67, y: h * 0.41), rx: w * 0.015, ry: h * 0.012, color: UIColor.white.withAlphaComponent(0.25))
         }
     }
 
     /// Soft push-mower silhouette for lawn hub.
     static func mower(size: CGSize = CGSize(width: 80, height: 48)) -> SKTexture {
-        texture(key: "painterly-mower-v2", size: size) { cg, sz in
+        texture(key: "painterly-mower-v3", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.88), rx: w * 0.42, ry: h * 0.11, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.30))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.88), rx: w * 0.44, ry: h * 0.12, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.32))
             // Deck
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.62), rx: w * 0.38, ry: h * 0.24, color: UIColor(red: 0.28, green: 0.50, blue: 0.36, alpha: 1))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.55), rx: w * 0.16, ry: h * 0.10, color: UIColor.white.withAlphaComponent(0.16))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.62), rx: w * 0.38, ry: h * 0.24, color: UIColor(red: 0.28, green: 0.52, blue: 0.36, alpha: 1))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.55), rx: w * 0.16, ry: h * 0.10, color: UIColor.white.withAlphaComponent(0.18))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.55, y: h * 0.68), rx: w * 0.18, ry: h * 0.08, color: UIColor(red: 0.18, green: 0.34, blue: 0.24, alpha: 0.35))
+            // Soft deck seam
+            PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.22, y: h * 0.62), to: CGPoint(x: w * 0.72, y: h * 0.62), width: 1.4, color: UIColor(red: 0.16, green: 0.30, blue: 0.22, alpha: 0.35))
             // Engine hump
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.48), rx: w * 0.12, ry: h * 0.10, color: UIColor(red: 0.22, green: 0.24, blue: 0.24, alpha: 0.85))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.45), rx: w * 0.04, ry: h * 0.03, color: UIColor.white.withAlphaComponent(0.20))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.46, y: h * 0.45), rx: w * 0.04, ry: h * 0.03, color: UIColor.white.withAlphaComponent(0.22))
+            // Soft pull cord knob
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.58, y: h * 0.42), rx: w * 0.025, ry: h * 0.03, color: UIColor(red: 0.75, green: 0.30, blue: 0.22, alpha: 0.70))
             // Wheels
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.22, y: h * 0.72), rx: w * 0.10, ry: h * 0.14, color: UIColor(red: 0.18, green: 0.18, blue: 0.18, alpha: 1))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.72), rx: w * 0.10, ry: h * 0.14, color: UIColor(red: 0.18, green: 0.18, blue: 0.18, alpha: 1))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.22, y: h * 0.70), rx: w * 0.035, ry: h * 0.05, color: UIColor(red: 0.70, green: 0.70, blue: 0.72, alpha: 0.72))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.70), rx: w * 0.035, ry: h * 0.05, color: UIColor(red: 0.70, green: 0.70, blue: 0.72, alpha: 0.72))
+            // Soft grass clippings under deck
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.78), rx: w * 0.16, ry: h * 0.05, color: UIColor(red: 0.42, green: 0.58, blue: 0.30, alpha: 0.28))
             // Handle
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.55, y: h * 0.55), to: CGPoint(x: w * 0.78, y: h * 0.18), width: 3.2, color: UIColor(red: 0.35, green: 0.35, blue: 0.36, alpha: 1))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.70, y: h * 0.16), to: CGPoint(x: w * 0.88, y: h * 0.22), width: 3.0, color: UIColor(red: 0.35, green: 0.35, blue: 0.36, alpha: 1))
@@ -1255,43 +1271,47 @@ enum PainterlySprites {
     }
 
     static func debris(seed: Int, size: CGSize = CGSize(width: 52, height: 30)) -> SKTexture {
-        texture(key: "painterly-debris-v7-\(seed)", size: size) { cg, sz in
+        texture(key: "painterly-debris-v8-\(seed)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             // Soft hay / stone / wood scrap cluster
             let base: UIColor = (seed % 3 == 0)
-                ? UIColor(red: 0.72, green: 0.62, blue: 0.38, alpha: 0.88) // hay
+                ? UIColor(red: 0.74, green: 0.64, blue: 0.38, alpha: 0.90) // hay
                 : (seed % 3 == 1)
-                    ? UIColor(red: 0.52, green: 0.48, blue: 0.42, alpha: 0.90) // stone
-                    : UIColor(red: 0.48, green: 0.36, blue: 0.22, alpha: 0.88) // wood
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.82), rx: w * 0.42, ry: h * 0.18, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.30))
+                    ? UIColor(red: 0.54, green: 0.50, blue: 0.44, alpha: 0.92) // stone
+                    : UIColor(red: 0.50, green: 0.36, blue: 0.22, alpha: 0.90) // wood
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.82), rx: w * 0.44, ry: h * 0.20, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.32))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.48, y: h * 0.55), rx: w * 0.42, ry: h * 0.32, color: base)
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.62, y: h * 0.48), rx: w * 0.24, ry: h * 0.22, color: base.darkened(by: 0.12).withAlphaComponent(0.72))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.36, y: h * 0.42), rx: w * 0.16, ry: h * 0.14, color: UIColor.white.withAlphaComponent(0.16))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.36, y: h * 0.42), rx: w * 0.16, ry: h * 0.14, color: UIColor.white.withAlphaComponent(0.18))
             if seed % 3 == 0 {
-                for i in 0..<5 {
+                for i in 0..<6 {
                     PainterlyBrush.softStroke(
                         cg,
-                        from: CGPoint(x: w * (0.22 + CGFloat(i) * 0.12), y: h * 0.72),
-                        to: CGPoint(x: w * (0.28 + CGFloat(i) * 0.12), y: h * 0.28),
+                        from: CGPoint(x: w * (0.20 + CGFloat(i) * 0.11), y: h * 0.72),
+                        to: CGPoint(x: w * (0.26 + CGFloat(i) * 0.11), y: h * 0.26),
                         width: 1.7,
                         color: UIColor(red: 0.60, green: 0.50, blue: 0.28, alpha: 0.55)
                     )
                 }
+                // Soft straw scatter
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.72, y: h * 0.70), rx: w * 0.08, ry: h * 0.06, color: UIColor(red: 0.80, green: 0.68, blue: 0.40, alpha: 0.40))
             } else if seed % 3 == 1 {
-                // Soft stone speckles
-                for i in 0..<4 {
+                // Soft stone speckles + moss lick
+                for i in 0..<5 {
                     PainterlyBrush.softBlob(
                         cg,
-                        center: CGPoint(x: w * (0.30 + CGFloat(i) * 0.14), y: h * (0.42 + CGFloat(i % 2) * 0.12)),
+                        center: CGPoint(x: w * (0.28 + CGFloat(i) * 0.13), y: h * (0.40 + CGFloat(i % 2) * 0.12)),
                         rx: w * 0.05,
                         ry: h * 0.06,
                         color: base.darkened(by: 0.08).withAlphaComponent(0.45)
                     )
                 }
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.55, y: h * 0.62), rx: w * 0.08, ry: h * 0.05, color: UIColor(red: 0.36, green: 0.50, blue: 0.30, alpha: 0.28))
             } else {
-                // Soft wood grain
+                // Soft wood grain + nail
                 PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.20, y: h * 0.45), to: CGPoint(x: w * 0.78, y: h * 0.50), width: 1.5, color: base.darkened(by: 0.15).withAlphaComponent(0.40))
                 PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.25, y: h * 0.58), to: CGPoint(x: w * 0.72, y: h * 0.62), width: 1.3, color: base.darkened(by: 0.10).withAlphaComponent(0.32))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.40, y: h * 0.48), rx: w * 0.02, ry: h * 0.025, color: UIColor(red: 0.25, green: 0.22, blue: 0.18, alpha: 0.55))
             }
         }
     }
