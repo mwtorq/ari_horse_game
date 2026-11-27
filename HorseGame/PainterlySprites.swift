@@ -1304,24 +1304,24 @@ enum PainterlySprites {
 
     /// Soft pasture fence rail (replaces flat Theme.fence softRect).
     static func fenceRail(size: CGSize = CGSize(width: 96, height: 20)) -> SKTexture {
-        texture(key: "painterly-fence-rail-v5", size: size) { cg, sz in
+        texture(key: "painterly-fence-rail-v6", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             let wood = UIColor(red: 0.66, green: 0.54, blue: 0.36, alpha: 1)
             let shade = UIColor(red: 0.40, green: 0.30, blue: 0.18, alpha: 1)
             // Soft ground contact shadow
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.92), rx: w * 0.50, ry: h * 0.15, color: UIColor(red: 0.10, green: 0.16, blue: 0.12, alpha: 0.32))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.92), rx: w * 0.50, ry: h * 0.15, color: UIColor(red: 0.10, green: 0.16, blue: 0.12, alpha: 0.34))
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.55), rx: w * 0.48, ry: h * 0.38, color: wood)
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.36), rx: w * 0.44, ry: h * 0.15, color: UIColor.white.withAlphaComponent(0.22))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.72), rx: w * 0.44, ry: h * 0.14, color: shade.withAlphaComponent(0.44))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.36), rx: w * 0.44, ry: h * 0.15, color: UIColor.white.withAlphaComponent(0.24))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.72), rx: w * 0.44, ry: h * 0.14, color: shade.withAlphaComponent(0.46))
             // Soft grain streaks + knot
-            for i in 0..<10 {
-                let y = 0.26 + CGFloat(i) * 0.07
+            for i in 0..<12 {
+                let y = 0.24 + CGFloat(i) * 0.065
                 PainterlyBrush.softStroke(
                     cg,
                     from: CGPoint(x: w * 0.08, y: h * y),
                     to: CGPoint(x: w * 0.92, y: h * (y + 0.018)),
                     width: 1.25,
-                    color: shade.withAlphaComponent(0.28)
+                    color: shade.withAlphaComponent(0.30)
                 )
             }
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.38, y: h * 0.52), rx: w * 0.045, ry: h * 0.20, color: shade.withAlphaComponent(0.34))
@@ -1347,9 +1347,9 @@ enum PainterlySprites {
 
     /// Soft meadow bush / flower clump prop.
     static func bush(seed: Int, size: CGSize = CGSize(width: 72, height: 48)) -> SKTexture {
-        texture(key: "painterly-bush-v4-\(seed)", size: size) { cg, sz in
+        texture(key: "painterly-bush-v5-\(seed)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.88), rx: w * 0.44, ry: h * 0.16, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.36))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.88), rx: w * 0.46, ry: h * 0.17, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.38))
             let greens: [UIColor] = [
                 UIColor(red: 0.34, green: 0.52, blue: 0.30, alpha: 0.9),
                 UIColor(red: 0.44, green: 0.58, blue: 0.32, alpha: 0.85),
@@ -1358,20 +1358,20 @@ enum PainterlySprites {
                 UIColor(red: 0.36, green: 0.50, blue: 0.28, alpha: 0.80),
                 UIColor(red: 0.48, green: 0.60, blue: 0.34, alpha: 0.78)
             ]
-            for i in 0..<12 {
-                let ox = CGFloat((i * 19 + seed * 7) % 44) / 100 - 0.18
+            for i in 0..<14 {
+                let ox = CGFloat((i * 19 + seed * 7) % 48) / 100 - 0.20
                 PainterlyBrush.softBlob(
                     cg,
-                    center: CGPoint(x: w * (0.5 + ox), y: h * (0.38 + CGFloat(i % 3) * 0.09)),
+                    center: CGPoint(x: w * (0.5 + ox), y: h * (0.36 + CGFloat(i % 3) * 0.09)),
                     rx: w * (0.30 - CGFloat(i % 3) * 0.032),
                     ry: h * (0.30 - CGFloat(i % 2) * 0.035),
                     color: greens[(i + seed) % greens.count]
                 )
             }
             // Soft underside shade + sun rim
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.50, y: h * 0.62), rx: w * 0.28, ry: h * 0.10, color: UIColor(red: 0.18, green: 0.30, blue: 0.18, alpha: 0.22))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.26), rx: w * 0.18, ry: h * 0.10, color: UIColor(red: 0.88, green: 0.90, blue: 0.50, alpha: 0.20))
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.55, y: h * 0.30), rx: w * 0.10, ry: h * 0.06, color: UIColor.white.withAlphaComponent(0.12))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.50, y: h * 0.62), rx: w * 0.28, ry: h * 0.10, color: UIColor(red: 0.18, green: 0.30, blue: 0.18, alpha: 0.24))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.42, y: h * 0.26), rx: w * 0.18, ry: h * 0.10, color: UIColor(red: 0.88, green: 0.90, blue: 0.50, alpha: 0.22))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.55, y: h * 0.30), rx: w * 0.10, ry: h * 0.06, color: UIColor.white.withAlphaComponent(0.14))
             // Tiny flower dots + centers
             let blooms: [UIColor] = [
                 UIColor(red: 0.90, green: 0.70, blue: 0.50, alpha: 0.74),
@@ -1379,11 +1379,11 @@ enum PainterlySprites {
                 UIColor(red: 0.95, green: 0.92, blue: 0.80, alpha: 0.70),
                 UIColor(red: 0.78, green: 0.55, blue: 0.78, alpha: 0.48)
             ]
-            for i in 0..<10 {
-                let cx = w * (0.24 + CGFloat((i * 17 + seed) % 50) / 100)
-                let cy = h * (0.28 + CGFloat(i % 3) * 0.1)
+            for i in 0..<12 {
+                let cx = w * (0.22 + CGFloat((i * 17 + seed) % 54) / 100)
+                let cy = h * (0.26 + CGFloat(i % 3) * 0.1)
                 PainterlyBrush.softBlob(cg, center: CGPoint(x: cx, y: cy), rx: w * 0.04, ry: h * 0.05, color: blooms[(i + seed) % blooms.count])
-                PainterlyBrush.softBlob(cg, center: CGPoint(x: cx, y: cy), rx: w * 0.012, ry: h * 0.015, color: UIColor(red: 0.92, green: 0.78, blue: 0.30, alpha: 0.55))
+                PainterlyBrush.softBlob(cg, center: CGPoint(x: cx, y: cy), rx: w * 0.012, ry: h * 0.015, color: UIColor(red: 0.92, green: 0.78, blue: 0.30, alpha: 0.58))
             }
         }
     }
