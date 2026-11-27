@@ -1,9 +1,4 @@
-# v8 morgan
-newmtl mat_0
-Kd 1 1 1
-map_Kd morgan_albedo.png
-illum 1
-newmtl mat_1
-Kd 1 1 1
-map_Kd morgan_hair.png
+# v11
+newmtl mat
+Kd 0.8 0.7 0.6
 illum 1
