@@ -168,4 +168,50 @@ enum GeometryKit3D {
         n.castsShadow = true
         return n
     }
+
+    /// Organic tapered grass blade (wide base → tip) — not a rectangular card.
+    static func taperedBlade(width: CGFloat, height: CGFloat, material: SCNMaterial, curve: Float = 0.12) -> SCNNode {
+        let hw = Float(width) * 0.5
+        let tip = Float(width) * 0.06
+        let h = Float(height)
+        let bend = curve * h
+        let verts: [SCNVector3] = [
+            SCNVector3(-hw, 0, 0),
+            SCNVector3(hw, 0, 0),
+            SCNVector3(tip + bend * 0.3, h, bend),
+            SCNVector3(-tip + bend * 0.3, h, bend),
+            SCNVector3(-hw * 0.55, h * 0.45, bend * 0.4),
+            SCNVector3(hw * 0.55, h * 0.45, bend * 0.4),
+        ]
+        let normals = [SCNVector3](repeating: SCNVector3(0, 0, 1), count: verts.count)
+        let uvs: [CGPoint] = [
+            CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0),
+            CGPoint(x: 0.85, y: 1), CGPoint(x: 0.15, y: 1),
+            CGPoint(x: 0.2, y: 0.45), CGPoint(x: 0.8, y: 0.45),
+        ]
+        let indices: [Int32] = [
+            0, 1, 5, 0, 5, 4,
+            4, 5, 2, 4, 2, 3,
+        ]
+        let src = SCNGeometrySource(vertices: verts)
+        let nrm = SCNGeometrySource(normals: normals)
+        let uvData = uvs.withUnsafeBufferPointer { Data(buffer: $0) }
+        let uvSrc = SCNGeometrySource(
+            data: uvData,
+            semantic: .texcoord,
+            vectorCount: uvs.count,
+            usesFloatComponents: true,
+            componentsPerVector: 2,
+            bytesPerComponent: MemoryLayout<CGFloat>.size,
+            dataOffset: 0,
+            dataStride: MemoryLayout<CGPoint>.stride
+        )
+        let elem = SCNGeometryElement(indices: indices, primitiveType: .triangles)
+        let geo = SCNGeometry(sources: [src, nrm, uvSrc], elements: [elem])
+        material.isDoubleSided = true
+        geo.firstMaterial = material
+        let n = SCNNode(geometry: geo)
+        n.castsShadow = true
+        return n
+    }
 }

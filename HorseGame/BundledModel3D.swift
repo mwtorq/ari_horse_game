@@ -98,31 +98,26 @@ enum BundledModel3D {
         return result
     }
 
-    /// Keep authored maps/vertex colors; force PBR lighting so meshes are not unlit grey.
+    /// Keep authored maps/vertex colors; force soft PBR (Horse Tales satin, not plastic).
     private static func ensureLitMaterials(on root: SCNNode) {
+        let softCoat: (SCNMaterial) -> Void = { mat in
+            if mat.lightingModel == .constant {
+                mat.lightingModel = .physicallyBased
+            }
+            // Kill plastic specular — soft ranch satin
+            mat.roughness.contents = NSNumber(value: 0.84)
+            mat.metalness.contents = NSNumber(value: 0.0)
+            mat.shininess = 0.08
+            mat.locksAmbientWithDiffuse = true
+            mat.fresnelExponent = 0.55
+        }
         root.enumerateChildNodes { node, _ in
             guard let geo = node.geometry else { return }
-            for mat in geo.materials {
-                if mat.lightingModel == .constant {
-                    mat.lightingModel = .physicallyBased
-                }
-                if mat.roughness.contents == nil {
-                    mat.roughness.contents = NSNumber(value: 0.72)
-                }
-                if mat.metalness.contents == nil {
-                    mat.metalness.contents = NSNumber(value: 0.02)
-                }
-                mat.locksAmbientWithDiffuse = true
-            }
+            for mat in geo.materials { softCoat(mat) }
             node.castsShadow = true
         }
-        // Root itself may carry geometry
         if let geo = root.geometry {
-            for mat in geo.materials {
-                if mat.lightingModel == .constant {
-                    mat.lightingModel = .physicallyBased
-                }
-            }
+            for mat in geo.materials { softCoat(mat) }
         }
     }
 }

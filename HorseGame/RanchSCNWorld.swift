@@ -59,30 +59,31 @@ enum RanchSCNWorld {
         sun.name = "sunKey"
         sun.light = SCNLight()
         sun.light?.type = .directional
-        sun.light?.color = UIColor(red: 1.0, green: 0.95, blue: 0.86, alpha: 1)
-        sun.light?.intensity = 1250
+        // Painterly Horse Tales key — soft warm sun, cool fill, no harsh specular punch
+        sun.light?.color = UIColor(red: 1.0, green: 0.94, blue: 0.82, alpha: 1)
+        sun.light?.intensity = 980
         sun.light?.castsShadow = true
         sun.light?.shadowMode = .deferred
         sun.light?.shadowSampleCount = 16
         sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
-        sun.light?.shadowColor = UIColor(red: 0.15, green: 0.22, blue: 0.35, alpha: 0.42) // soft cool
-        sun.light?.shadowRadius = 4.5
+        sun.light?.shadowColor = UIColor(red: 0.18, green: 0.26, blue: 0.38, alpha: 0.32)
+        sun.light?.shadowRadius = 6.5
         sun.light?.orthographicScale = 55
-        sun.eulerAngles = SCNVector3(-0.95, 0.62, 0.08)
+        sun.eulerAngles = SCNVector3(-0.88, 0.58, 0.06)
         scene.rootNode.addChildNode(sun)
 
         let fill = SCNNode()
         fill.light = SCNLight()
         fill.light?.type = .ambient
-        fill.light?.color = UIColor(red: 0.72, green: 0.84, blue: 0.95, alpha: 1)
-        fill.light?.intensity = 280
+        fill.light?.color = UIColor(red: 0.78, green: 0.86, blue: 0.92, alpha: 1)
+        fill.light?.intensity = 340
         scene.rootNode.addChildNode(fill)
 
         let bounce = SCNNode()
         bounce.light = SCNLight()
         bounce.light?.type = .omni
-        bounce.light?.color = UIColor(red: 0.95, green: 0.90, blue: 0.78, alpha: 1)
-        bounce.light?.intensity = 380
+        bounce.light?.color = UIColor(red: 0.98, green: 0.92, blue: 0.78, alpha: 1)
+        bounce.light?.intensity = 320
         bounce.light?.attenuationStartDistance = 8
         bounce.light?.attenuationEndDistance = 70
         bounce.position = SCNVector3(0, 18, 8)
@@ -91,8 +92,8 @@ enum RanchSCNWorld {
         let hemi = SCNNode()
         hemi.light = SCNLight()
         hemi.light?.type = .directional
-        hemi.light?.color = UIColor(red: 0.55, green: 0.68, blue: 0.45, alpha: 1)
-        hemi.light?.intensity = 220
+        hemi.light?.color = UIColor(red: 0.58, green: 0.72, blue: 0.48, alpha: 1)
+        hemi.light?.intensity = 260
         hemi.eulerAngles = SCNVector3(0.4, -0.3, 0)
         scene.rootNode.addChildNode(hemi)
     }
@@ -146,23 +147,26 @@ enum RanchSCNWorld {
         lawn.position = WorldCoords3D.place(.lawn) + SCNVector3(0, 0.03, 0)
         root.addChildNode(lawn)
 
-        // Soft-edge dirt path house→barn (narrow core + feathered grass encroachment)
+        // Soft-edge dirt path — overlapping discs only (HARD BAN: cuboid strip)
         let house = WorldCoords3D.place(.house)
         let barn = WorldCoords3D.place(.barn)
-        let path = SCNNode(geometry: SCNBox(width: 2.0, height: 0.04, length: 32, chamferRadius: 0.08))
-        path.geometry?.firstMaterial = Materials3D.dirt()
-        path.position = SCNVector3((house.x + barn.x) / 2, 0.02, (house.z + barn.z) / 2)
-        root.addChildNode(path)
-        // Soft edge discs — dirt fades into grass (no hard strip silhouette)
-        for i in 0..<36 {
-            let t = Float(i) / 35
+        for i in 0..<40 {
+            let t = Float(i) / 39
             let px = house.x + (barn.x - house.x) * t
             let pz = house.z + (barn.z - house.z) * t
-            let soft = SCNNode(geometry: SCNPlane(width: CGFloat(1.1 + Float(i % 3) * 0.25), height: CGFloat(1.1 + Float(i % 3) * 0.25)))
-            soft.geometry?.firstMaterial = Materials3D.dirt()
-            soft.geometry?.firstMaterial?.transparency = 0.45
+            let core = SCNNode(geometry: SCNPlane(width: CGFloat(1.5 + Float(i % 3) * 0.2), height: CGFloat(1.5 + Float(i % 3) * 0.2)))
+            let coreMat = Materials3D.dirt()
+            coreMat.transparency = 0.15
+            core.geometry?.firstMaterial = coreMat
+            core.eulerAngles.x = -.pi / 2
+            core.position = SCNVector3(px, 0.02, pz)
+            root.addChildNode(core)
+            let soft = SCNNode(geometry: SCNPlane(width: CGFloat(2.4 + Float(i % 4) * 0.25), height: CGFloat(2.4 + Float(i % 4) * 0.25)))
+            let softMat = Materials3D.dirt()
+            softMat.transparency = 0.55
+            soft.geometry?.firstMaterial = softMat
             soft.eulerAngles.x = -.pi / 2
-            soft.position = SCNVector3(px + (i % 2 == 0 ? 0.85 : -0.85), 0.028, pz)
+            soft.position = SCNVector3(px + (i % 2 == 0 ? 0.35 : -0.35), 0.015, pz)
             root.addChildNode(soft)
         }
 
@@ -179,80 +183,68 @@ enum RanchSCNWorld {
         debris.isHidden = weathered < 0.2
         root.addChildNode(debris)
 
-        // Dense meadow carpet — tighter ring + wild meadow fill (atlas blades, not grey floor)
+        // Soft alpha grass clumps — never meadow_clump meshes / prism blades / voxel lawn
         let pasture = WorldCoords3D.place(.pasture)
-        for i in 0..<3400 {
+        for i in 0..<2200 {
             let ang = Float(i) * 0.239
             let rad = 0.18 + Float(i % 72) * 0.20
             addGrassTuft(
                 to: root,
                 at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
-                scale: 0.50 + Float(i % 9) * 0.08
+                scale: 0.55 + Float(i % 9) * 0.08
             )
         }
-        for i in 0..<1600 {
+        for i in 0..<900 {
             let p = WorldCoords3D.place(.lawn)
             let ox = Float((i * 7) % 41) * 0.28 - 5.6
             let oz = Float((i * 5) % 37) * 0.28 - 4.8
-            addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.48 + Float(i % 6) * 0.07)
+            addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.5 + Float(i % 6) * 0.07)
         }
         let wild = WorldCoords3D.place(.wildMeadow)
-        for i in 0..<900 {
+        for i in 0..<600 {
             let ang = Float(i) * 0.41
             let rad = 0.3 + Float(i % 40) * 0.28
             addGrassTuft(
                 to: root,
                 at: SCNVector3(wild.x + cos(ang) * rad, 0, wild.z + sin(ang) * rad),
-                scale: 0.55 + Float(i % 7) * 0.09
+                scale: 0.6 + Float(i % 7) * 0.09
             )
         }
-        // Extra carpet along dirt path edges (soft blend into path)
-        for i in 0..<640 {
-            let t = Float(i) / 639
+        for i in 0..<420 {
+            let t = Float(i) / 419
             let px = house.x + (barn.x - house.x) * t
             let pz = house.z + (barn.z - house.z) * t
-            let side: Float = i % 2 == 0 ? 1.05 : -1.05
+            let side: Float = i % 2 == 0 ? 1.15 : -1.15
             let jitter = Float((i * 13) % 7) * 0.08 - 0.24
-            addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.58 + Float(i % 5) * 0.06)
+            addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.6 + Float(i % 5) * 0.06)
         }
 
         addCloudCards(to: root)
     }
 
-    /// Soft curved blade cards — prefers authored meadow_clump + grass atlas; procedural fallback.
+    /// Soft ground-cover patch (flat alpha) — HARD BAN: tall Minecraft grass cards.
     private static func addGrassTuft(to root: SCNNode, at p: SCNVector3, scale: Float) {
-        if let clump = BundledModel3D.node(named: "meadow_clump") {
-            clump.position = p
-            clump.scale = SCNVector3(scale, scale, scale)
-            clump.eulerAngles.y = Float.random(in: 0...(2 * .pi))
-            root.addChildNode(clump)
-            return
-        }
         let tuft = SCNNode()
         tuft.position = p
-        let atlas = BundledModel3D.texture(named: "grass_blade_atlas")
+        let clumpImg = TextureFactory3D.grassClump
         let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep, RanchPalette.ochre]
-        for k in 0..<28 {
-            let h = CGFloat((0.14 + Float(k % 6) * 0.035) * scale)
-            let w = CGFloat((0.12 + Float(k % 5) * 0.035) * scale)
-            let mat = Materials3D.foliage(tints[k % 4])
-            if let atlas {
-                mat.diffuse.contents = atlas
-                mat.transparent.contents = atlas
-                mat.transparencyMode = .aOne
-                mat.isDoubleSided = true
-            }
-            let blade = GeometryKit3D.ribbonCard(width: w, height: h, material: mat)
-            blade.position = SCNVector3(
-                (Float(k % 6) - 2.5) * 0.055 * scale,
-                Float(h) * 0.5,
-                Float((k / 6) - 1) * 0.055 * scale
-            )
-            blade.eulerAngles.y = Float(k) * 0.72
-            blade.eulerAngles.z = Float((k % 5) - 2) * 0.1
-            blade.eulerAngles.x = Float((k % 3) - 1) * 0.06
-            tuft.addChildNode(blade)
-        }
+        let mat = SCNMaterial()
+        mat.lightingModel = .constant
+        mat.diffuse.contents = clumpImg
+        mat.transparent.contents = clumpImg
+        mat.transparencyMode = .aOne
+        mat.isDoubleSided = true
+        mat.writesToDepthBuffer = false
+        mat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
+        let w = CGFloat((0.9 + Float.random(in: 0...0.4)) * scale)
+        let h = CGFloat((0.55 + Float.random(in: 0...0.25)) * scale)
+        let card = SCNNode(geometry: SCNPlane(width: w, height: h))
+        card.geometry?.firstMaterial = mat
+        // Flat on meadow — soft carpet fluff, not standing cards
+        card.eulerAngles.x = -.pi / 2 + Float.random(in: -0.12...0.12)
+        card.eulerAngles.y = Float.random(in: 0...(2 * .pi))
+        card.position = SCNVector3(0, 0.02, 0)
+        tuft.addChildNode(card)
         root.addChildNode(tuft)
     }
 
@@ -343,7 +335,7 @@ enum RanchSCNWorld {
 
         let siding = Materials3D.barnSiding()
         let trim = Materials3D.wood(RanchPalette.cream)
-        let floorMat = Materials3D.dirt()
+        let floorMat = Materials3D.wood(RanchPalette.wood)
         let woodTint = Materials3D.wood(RanchPalette.woodLight)
         let W: Float = 11, D: Float = 16, H: Float = 4.6
 
@@ -437,32 +429,33 @@ enum RanchSCNWorld {
             door.geometry?.firstMaterial = Materials3D.wood()
             door.position = SCNVector3(-1.15, 0.7, stallZ)
             barn.addChildNode(door)
-            // Straw bedding — thin under-mat + volumetric ribbon strands (not flat yellow pad)
-            let bed = SCNNode(geometry: SCNBox(width: 3.1, height: 0.05, length: 2.1, chamferRadius: 0.02))
-            bed.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+            // Straw bedding — wood underfloor + dense volumetric straw (Horse Tales stall)
+            let bed = SCNNode(geometry: SCNBox(width: 3.1, height: 0.06, length: 2.1, chamferRadius: 0.02))
+            bed.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
             bed.position = SCNVector3(-3.0, 0.1, stallZ)
             barn.addChildNode(bed)
             let hayMat = Materials3D.hay()
-            for f in 0..<42 {
-                let flake = GeometryKit3D.ribbonCard(
-                    width: CGFloat(0.12 + Float(f % 5) * 0.04),
-                    height: CGFloat(0.28 + Float(f % 4) * 0.1),
-                    material: hayMat
+            for f in 0..<72 {
+                let flake = GeometryKit3D.taperedBlade(
+                    width: CGFloat(0.06 + Float(f % 5) * 0.02),
+                    height: CGFloat(0.32 + Float(f % 4) * 0.12),
+                    material: hayMat,
+                    curve: 0.15 + Float(f % 4) * 0.04
                 )
-                flake.eulerAngles.x = -.pi / 2 + Float(f % 7) * 0.12 - 0.15
-                flake.eulerAngles.y = Float(f) * 0.37
-                flake.eulerAngles.z = Float(f % 5) * 0.15
+                flake.eulerAngles.x = -.pi / 2 + Float(f % 7) * 0.1 - 0.12
+                flake.eulerAngles.y = Float(f) * 0.41
+                flake.eulerAngles.z = Float(f % 5) * 0.18
                 flake.position = SCNVector3(
-                    -4.2 + Float(f % 7) * 0.3,
-                    0.14 + Float(f % 6) * 0.04,
-                    stallZ - 0.75 + Float(f / 7) * 0.28
+                    -4.25 + Float(f % 8) * 0.28,
+                    0.12 + Float(f % 8) * 0.035,
+                    stallZ - 0.8 + Float(f / 8) * 0.22
                 )
                 barn.addChildNode(flake)
             }
             // Lumpy hay pile volume
-            let hayPile = SCNNode(geometry: SCNSphere(radius: 0.42))
+            let hayPile = SCNNode(geometry: SCNSphere(radius: 0.48))
             hayPile.geometry?.firstMaterial = hayMat
-            hayPile.scale = SCNVector3(1.35, 0.7, 1.15)
+            hayPile.scale = SCNVector3(1.45, 0.85, 1.25)
             hayPile.position = SCNVector3(-4.15, 0.38, stallZ - 0.35)
             barn.addChildNode(hayPile)
             let trough = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.5, chamferRadius: 0.04))
@@ -510,7 +503,7 @@ enum RanchSCNWorld {
         lamp.light = SCNLight()
         lamp.light?.type = .omni
         lamp.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.48, alpha: 1)
-        lamp.light?.intensity = 720
+        lamp.light?.intensity = 520
         lamp.light?.attenuationStartDistance = 0.8
         lamp.light?.attenuationEndDistance = 16
         lamp.position = SCNVector3(0, 4.0, 1.2)
@@ -518,8 +511,8 @@ enum RanchSCNWorld {
         let lamp2 = SCNNode()
         lamp2.light = SCNLight()
         lamp2.light?.type = .omni
-        lamp2.light?.color = UIColor(red: 1.0, green: 0.72, blue: 0.40, alpha: 1)
-        lamp2.light?.intensity = 420
+        lamp2.light?.color = UIColor(red: 1.0, green: 0.76, blue: 0.48, alpha: 1)
+        lamp2.light?.intensity = 340
         lamp2.light?.attenuationStartDistance = 0.5
         lamp2.light?.attenuationEndDistance = 10
         lamp2.position = SCNVector3(-2.8, 2.6, -1.5)
@@ -527,10 +520,10 @@ enum RanchSCNWorld {
         let god = SCNNode()
         god.light = SCNLight()
         god.light?.type = .spot
-        god.light?.color = UIColor(red: 1.0, green: 0.86, blue: 0.58, alpha: 1)
-        god.light?.intensity = 1100
-        god.light?.spotInnerAngle = 16
-        god.light?.spotOuterAngle = 46
+        god.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.62, alpha: 1)
+        god.light?.intensity = 720
+        god.light?.spotInnerAngle = 18
+        god.light?.spotOuterAngle = 48
         god.light?.attenuationEndDistance = 18
         god.position = SCNVector3(0, 5.4, -6.2)
         god.look(at: SCNVector3(0, 0.4, 2))

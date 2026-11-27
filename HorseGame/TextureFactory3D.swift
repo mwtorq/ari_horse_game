@@ -29,43 +29,79 @@ enum TextureFactory3D {
     }
 
     static let grass: UIImage = image(size: 768) { c, s in
-        c.setFillColor(UIColor(red: 0.36, green: 0.58, blue: 0.24, alpha: 1).cgColor)
+        c.setFillColor(UIColor(red: 0.40, green: 0.56, blue: 0.28, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
-        // Richer meadow washes — emerald + warm ochre bleed
-        for _ in 0..<140 {
+        // Soft painted meadow washes — greens + brown noise (never voxel tiles)
+        for _ in 0..<180 {
             let x = CGFloat.random(in: 0...s)
             let y = CGFloat.random(in: 0...s)
             let col = UIColor(
-                red: CGFloat.random(in: 0.30...0.58),
-                green: CGFloat.random(in: 0.50...0.78),
+                red: CGFloat.random(in: 0.28...0.58),
+                green: CGFloat.random(in: 0.48...0.76),
                 blue: CGFloat.random(in: 0.16...0.36),
-                alpha: CGFloat.random(in: 0.22...0.50)
+                alpha: CGFloat.random(in: 0.20...0.48)
             )
-            softBlob(c, x: x, y: y, rx: CGFloat.random(in: 14...48), ry: CGFloat.random(in: 10...36), color: col)
+            softBlob(c, x: x, y: y, rx: CGFloat.random(in: 18...60), ry: CGFloat.random(in: 12...42), color: col)
         }
-        for _ in 0..<40 {
+        for _ in 0..<55 {
             softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                     rx: CGFloat.random(in: 20...50), ry: CGFloat.random(in: 12...30),
-                     color: UIColor(red: 0.62, green: 0.55, blue: 0.28, alpha: 0.18))
+                     rx: CGFloat.random(in: 22...55), ry: CGFloat.random(in: 14...34),
+                     color: UIColor(red: 0.58, green: 0.50, blue: 0.28, alpha: 0.16))
         }
-        // Dense blade strokes
-        c.setLineCap(.round)
-        for _ in 0..<720 {
-            let x = CGFloat.random(in: 0...s)
-            let y = CGFloat.random(in: 0...s)
-            c.setStrokeColor(UIColor(
-                red: CGFloat.random(in: 0.22...0.48),
-                green: CGFloat.random(in: 0.45...0.74),
-                blue: CGFloat.random(in: 0.12...0.30),
-                alpha: 0.62
-            ).cgColor)
-            c.setLineWidth(CGFloat.random(in: 0.7...2.4))
-            c.move(to: CGPoint(x: x, y: y))
-            c.addQuadCurve(to: CGPoint(x: x + CGFloat.random(in: -4...4), y: y - CGFloat.random(in: 8...24)),
-                           control: CGPoint(x: x + CGFloat.random(in: -6...6), y: y - 6))
-            c.strokePath()
+        // Soft fine grain — not hard blade rectangles
+        for _ in 0..<500 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 2...6), ry: CGFloat.random(in: 1...4),
+                     color: UIColor(
+                        red: CGFloat.random(in: 0.25...0.50),
+                        green: CGFloat.random(in: 0.45...0.70),
+                        blue: CGFloat.random(in: 0.14...0.30),
+                        alpha: 0.22
+                     ))
         }
     }
+
+    /// Soft alpha grass clump billboard — organic silhouette (HARD BAN: solid prism blades).
+    static let grassClump: UIImage = {
+        let size = 256
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            let cx = s * 0.5
+            let baseY = s * 0.92
+            for _ in 0..<26 {
+                let lean = CGFloat.random(in: -0.5...0.5)
+                let h = s * CGFloat.random(in: 0.35...0.9)
+                let w = CGFloat.random(in: 3...8)
+                let x0 = cx + CGFloat.random(in: -s * 0.28...s * 0.28)
+                c.saveGState()
+                c.translateBy(x: x0, y: baseY)
+                c.rotate(by: lean)
+                let r = CGFloat.random(in: 0.28...0.50)
+                let g = CGFloat.random(in: 0.45...0.70)
+                let b = CGFloat.random(in: 0.14...0.28)
+                let colors = [
+                    UIColor(red: r, green: g, blue: b, alpha: 0).cgColor,
+                    UIColor(red: r, green: g, blue: b, alpha: 0.7).cgColor,
+                    UIColor(red: r, green: g, blue: b, alpha: 0).cgColor,
+                ] as CFArray
+                let space = CGColorSpaceCreateDeviceRGB()
+                if let grad = CGGradient(colorsSpace: space, colors: colors, locations: [0, 0.45, 1]) {
+                    c.addEllipse(in: CGRect(x: -w * 0.5, y: -h, width: w, height: h))
+                    c.clip()
+                    c.drawLinearGradient(grad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: -h), options: [])
+                }
+                c.restoreGState()
+            }
+            softBlob(c, x: cx, y: baseY - 8, rx: s * 0.32, ry: s * 0.12,
+                     color: UIColor(red: 0.35, green: 0.50, blue: 0.22, alpha: 0.35))
+        }
+    }()
 
     static let dirt: UIImage = image(size: 512) { c, s in
         c.setFillColor(UIColor(red: 0.72, green: 0.58, blue: 0.40, alpha: 1).cgColor)

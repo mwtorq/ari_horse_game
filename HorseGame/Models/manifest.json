@@ -1,36 +1,8 @@
 {
-  "version": "11b",
-  "importedAt": "2026-11-27T20:45:00.000Z",
+  "version": "12",
+  "importedAt": "2026-11-27T21:00:00.000Z",
   "primaryArt": "web-parity-bake",
-  "models": [
-    "morgan",
-    "rider",
-    "meadow_clump",
-    "tree",
-    "cloud_puff"
-  ],
-  "barnKit": [
-    "wall-wood",
-    "wall-wood-block",
-    "wall-wood-half",
-    "wall-wood-doorway-square",
-    "wall-wood-corner",
-    "planks",
-    "planks-half",
-    "planks-opening",
-    "stall",
-    "stall-bench",
-    "roof-gable",
-    "roof",
-    "fence"
-  ],
-  "atlases": [
-    "grass_blade_atlas.png"
-  ],
-  "formats": [
-    "usdz",
-    "glb",
-    "obj"
-  ],
-  "note": "v11b — USDZ for SceneKit textured materials (vertex colors + maps). Lush meadow/sky/barn pass. No KayKit hero."
+  "models": ["morgan", "rider", "meadow_clump", "tree", "cloud_puff"],
+  "formats": ["usdz", "glb", "obj"],
+  "note": "v12 terrain-first: soft painted meadow + soft dirt blend; HARD BAN rectangular/prism grass. Matte coat WIP. No KayKit."
 }
