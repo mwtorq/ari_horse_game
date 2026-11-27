@@ -223,6 +223,43 @@ enum RanchWorld {
             GraphicsEngine.applyMaterial(post)
             root.addChild(post)
         }
+        // Dressage letters (A · C · E · B — Horse Tales arena read)
+        let dressage = WorldPlace.dressageArena.point
+        let letters: [(String, CGFloat, CGFloat)] = [
+            ("A", 0, -58), ("C", 0, 58), ("E", -78, 0), ("B", 78, 0)
+        ]
+        for (ch, ox, oy) in letters {
+            let lab = SKLabelNode(fontNamed: "AvenirNext-Bold")
+            lab.text = ch
+            lab.fontSize = 13
+            lab.fontColor = Theme.hudInk
+            lab.verticalAlignmentMode = .center
+            lab.horizontalAlignmentMode = .center
+            lab.position = CGPoint(x: dressage.x + ox, y: dressage.y + oy)
+            lab.zPosition = GraphicsEngine.Depth.propsFar.rawValue + 2
+            let plate = SKShapeNode(circleOfRadius: 11)
+            plate.fillColor = Theme.barnTrim.withAlphaComponent(0.85)
+            plate.strokeColor = Theme.fence.withAlphaComponent(0.55)
+            plate.lineWidth = 1.2
+            plate.zPosition = -1
+            lab.addChild(plate)
+            root.addChild(lab)
+        }
+        // Town plaza fountain / planter cue
+        let plaza = WorldPlace.townPlaza.point
+        let fountain = SKSpriteNode(texture: PainterlySprites.pond(size: CGSize(width: 120, height: 120)), size: CGSize(width: 56, height: 40))
+        fountain.position = plaza
+        fountain.zPosition = GraphicsEngine.Depth.meadow.rawValue + 4
+        GraphicsEngine.applyMaterial(fountain)
+        root.addChild(fountain)
+        for i in 0..<4 {
+            let planter = SKSpriteNode(texture: PainterlySprites.bush(seed: 60 + i), size: CGSize(width: 28, height: 20))
+            let ang = CGFloat(i) * (.pi / 2)
+            planter.position = CGPoint(x: plaza.x + cos(ang) * 48, y: plaza.y + sin(ang) * 32)
+            planter.zPosition = GraphicsEngine.Depth.propsFar.rawValue
+            GraphicsEngine.applyMaterial(planter)
+            root.addChild(planter)
+        }
 
         let treeSpots = [
             CGPoint(x: 300, y: 700), CGPoint(x: 1700, y: 1300), CGPoint(x: 3100, y: 900),
