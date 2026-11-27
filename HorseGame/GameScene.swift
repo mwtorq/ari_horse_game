@@ -225,9 +225,12 @@ final class GameScene: SKScene {
             rider.syncBob(amount: horse.gait == .halt ? 0 : sin(CGFloat(currentTime) * horse.gait.strideHz * .pi) * 2.2)
             rider.isHidden = false
             childNode(withName: "leadRope")?.removeFromParent()
-            // Soft hoof dust at canter/gallop (browser motion cue)
-            if horse.gait.speed >= Gait.canter.speed, airY < 2, Int(currentTime * horse.gait.strideHz * 2) != Int((currentTime - Double(dt)) * horse.gait.strideHz * 2) {
-                spawnHoofDust(at: CGPoint(x: horse.position.x - horse.heading * 28, y: groundY - 8))
+            // Soft hoof dust + grass kick (match web TrailFx)
+            if horse.gait.speed >= Gait.trot.speed, airY < 2,
+               Int(currentTime * horse.gait.strideHz * 2) != Int((currentTime - Double(dt)) * horse.gait.strideHz * 2) {
+                let kick = CGPoint(x: horse.position.x - horse.heading * 28, y: groundY - 8)
+                spawnHoofDust(at: kick)
+                if horse.gait.speed >= Gait.canter.speed { spawnGrassKick(at: kick) }
             }
 
             // Riding drains energy; halt restores a little (P06)
@@ -385,7 +388,7 @@ final class GameScene: SKScene {
         puff.position = point
         puff.zPosition = GraphicsEngine.Depth.fx.rawValue
         puff.alpha = 0.42
-        puff.color = SKColor(red: 0.72, green: 0.66, blue: 0.48, alpha: 1)
+        puff.color = SKColor(red: 0.80, green: 0.72, blue: 0.57, alpha: 1) // web dust 0xcbb892
         puff.colorBlendFactor = 0.55
         puff.blendMode = .alpha
         addChild(puff)
@@ -397,6 +400,33 @@ final class GameScene: SKScene {
             ]),
             .removeFromParent()
         ]))
+    }
+
+    private func spawnGrassKick(at point: CGPoint) {
+        for _ in 0..<2 {
+            let blade = SKSpriteNode(
+                texture: TextureFactory.softRect(
+                    color: SKColor(red: 0.42, green: 0.73, blue: 0.33, alpha: 1),
+                    size: CGSize(width: 12, height: 20),
+                    corner: 4,
+                    key: "grass-kick-v1"
+                ),
+                size: CGSize(width: 6 + CGFloat.random(in: 0...4), height: 10 + CGFloat.random(in: 0...6))
+            )
+            blade.position = point
+            blade.zPosition = GraphicsEngine.Depth.fx.rawValue + 1
+            blade.alpha = 0.7
+            blade.zRotation = CGFloat.random(in: -0.6...0.6)
+            addChild(blade)
+            blade.run(.sequence([
+                .group([
+                    .moveBy(x: CGFloat.random(in: -22...22), y: CGFloat.random(in: 10...28), duration: 0.38),
+                    .fadeOut(withDuration: 0.38),
+                    .rotate(byAngle: CGFloat.random(in: -1.2...1.2), duration: 0.38)
+                ]),
+                .removeFromParent()
+            ]))
+        }
     }
 
     private func updatePrompt() {
