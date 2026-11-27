@@ -10,6 +10,17 @@
 		A10000000000000000000001 /* HorseGameApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* HorseGameApp.swift */; };
 		A10000000000000000000002 /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* GameScene.swift */; };
 		A10000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Assets.xcassets */; };
+		A10000000000000000000004 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* Theme.swift */; };
+		A10000000000000000000005 /* Gait.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* Gait.swift */; };
+		A10000000000000000000006 /* PlayerProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* PlayerProfile.swift */; };
+		A10000000000000000000007 /* TextureFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TextureFactory.swift */; };
+		A10000000000000000000008 /* HorseNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* HorseNode.swift */; };
+		A10000000000000000000009 /* RiderNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* RiderNode.swift */; };
+		A1000000000000000000000A /* PastureWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* PastureWorld.swift */; };
+		A1000000000000000000000B /* TouchControlsNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* TouchControlsNode.swift */; };
+		A1000000000000000000000C /* HUDNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* HUDNode.swift */; };
+		A1000000000000000000000D /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* OnboardingView.swift */; };
+		A1000000000000000000000E /* GameRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* GameRootView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -17,6 +28,17 @@
 		A20000000000000000000002 /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000000000000000000005 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* Gait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gait.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* PlayerProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerProfile.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* TextureFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextureFactory.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* HorseNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseNode.swift; sourceTree = "<group>"; };
+		A2000000000000000000000A /* RiderNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RiderNode.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* PastureWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastureWorld.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* TouchControlsNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchControlsNode.swift; sourceTree = "<group>"; };
+		A2000000000000000000000D /* HUDNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDNode.swift; sourceTree = "<group>"; };
+		A2000000000000000000000E /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000F /* GameRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRootView.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* HorseGame.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HorseGame.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -43,7 +65,18 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000001 /* HorseGameApp.swift */,
+				A2000000000000000000000F /* GameRootView.swift */,
+				A2000000000000000000000E /* OnboardingView.swift */,
 				A20000000000000000000002 /* GameScene.swift */,
+				A20000000000000000000005 /* Theme.swift */,
+				A20000000000000000000006 /* Gait.swift */,
+				A20000000000000000000007 /* PlayerProfile.swift */,
+				A20000000000000000000008 /* TextureFactory.swift */,
+				A20000000000000000000009 /* HorseNode.swift */,
+				A2000000000000000000000A /* RiderNode.swift */,
+				A2000000000000000000000B /* PastureWorld.swift */,
+				A2000000000000000000000C /* TouchControlsNode.swift */,
+				A2000000000000000000000D /* HUDNode.swift */,
 				A20000000000000000000003 /* Assets.xcassets */,
 				A20000000000000000000004 /* Info.plist */,
 			);
@@ -128,7 +161,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000001 /* HorseGameApp.swift in Sources */,
+				A1000000000000000000000E /* GameRootView.swift in Sources */,
+				A1000000000000000000000D /* OnboardingView.swift in Sources */,
 				A10000000000000000000002 /* GameScene.swift in Sources */,
+				A10000000000000000000004 /* Theme.swift in Sources */,
+				A10000000000000000000005 /* Gait.swift in Sources */,
+				A10000000000000000000006 /* PlayerProfile.swift in Sources */,
+				A10000000000000000000007 /* TextureFactory.swift in Sources */,
+				A10000000000000000000008 /* HorseNode.swift in Sources */,
+				A10000000000000000000009 /* RiderNode.swift in Sources */,
+				A1000000000000000000000A /* PastureWorld.swift in Sources */,
+				A1000000000000000000000B /* TouchControlsNode.swift in Sources */,
+				A1000000000000000000000C /* HUDNode.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -165,6 +209,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -174,7 +219,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HorseGame/Info.plist;
@@ -184,7 +229,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.timberwilde.horse_game;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -201,7 +246,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HorseGame/Info.plist;
@@ -211,7 +256,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.timberwilde.horse_game;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

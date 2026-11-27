@@ -1,20 +1,21 @@
 import SwiftUI
-import SpriteKit
 
 @main
 struct HorseGameApp: App {
+    @State private var profile: PlayerProfile? = PlayerProfile.load()
+
     var body: some Scene {
         WindowGroup {
-            GeometryReader { geometry in
-                SpriteView(scene: makeScene(size: geometry.size))
-                    .ignoresSafeArea()
+            Group {
+                if let profile {
+                    GameRootView(profile: profile)
+                        .statusBarHidden(true)
+                } else {
+                    OnboardingView { created in
+                        profile = created
+                    }
+                }
             }
         }
-    }
-
-    private func makeScene(size: CGSize) -> GameScene {
-        let scene = GameScene(size: size)
-        scene.scaleMode = .resizeFill
-        return scene
     }
 }
