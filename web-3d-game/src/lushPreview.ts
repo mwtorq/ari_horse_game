@@ -47,19 +47,21 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xe8efe4, 34, 90);
 
 const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 250);
-scene.add(new THREE.HemisphereLight(0xfff2e4, 0x6a7a40, 0.72));
-scene.add(new THREE.AmbientLight(0xfff6ea, 0.38));
-const key = new THREE.DirectionalLight(0xffe4b8, 1.35);
-key.position.set(12, 18, 9);
+// Horse Tales soft key / warm fill
+scene.add(new THREE.HemisphereLight(0xfff4e8, 0x7a8a55, 0.85));
+scene.add(new THREE.AmbientLight(0xfff8ef, 0.48));
+const key = new THREE.DirectionalLight(0xffe8c8, 1.15);
+key.position.set(10, 16, 8);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.bias = -0.00025;
 key.shadow.normalBias = 0.04;
-key.shadow.radius = 8;
+key.shadow.radius = 10;
 key.shadow.camera.left = key.shadow.camera.bottom = -22;
 key.shadow.camera.right = key.shadow.camera.top = 22;
 scene.add(key);
-scene.add(new THREE.DirectionalLight(0xa8c0e0, 0.55).translateX(-14).translateY(9).translateZ(-5));
+scene.add(new THREE.DirectionalLight(0xc8d8f0, 0.42).translateX(-12).translateY(10).translateZ(-6));
+scene.add(new THREE.DirectionalLight(0xffd9a8, 0.35).translateX(4).translateY(6).translateZ(10)); // warm rim
 
 function mat(color: number, opts: { map?: THREE.Texture; rough?: number; opacity?: number } = {}) {
   const m = stdMat(color, { map: opts.map, roughness: opts.rough ?? ROUGH.wood, metalness: 0 });
@@ -295,17 +297,20 @@ function buildCoherentBarn() {
     barn.add(trough);
   }
 
-  // Warm lights
-  const god = new THREE.SpotLight(0xffe0a8, 55, 20, 0.5, 0.55, 1.2);
-  god.position.set(0, H - 0.4, -D / 2 + 1.5);
-  god.target.position.set(0, 0.4, 2);
+  // Brighter warm interior (v9)
+  const god = new THREE.SpotLight(0xffe4b8, 75, 22, 0.55, 0.5, 1.1);
+  god.position.set(0, H - 0.3, -D / 2 + 1.5);
+  god.target.position.set(0, 0.5, 2);
   barn.add(god);
   barn.add(god.target);
-  for (const z of [-4, 0, 4]) {
-    const bulb = new THREE.PointLight(0xffd9a0, 18, 12, 2);
-    bulb.position.set(0, H - 0.8, z);
+  for (const z of [-5, -1.5, 2.5, 5]) {
+    const bulb = new THREE.PointLight(0xffe0a8, 32, 14, 1.8);
+    bulb.position.set(0, H - 0.7, z);
     barn.add(bulb);
   }
+  const aisleFill = new THREE.PointLight(0xfff0d0, 24, 16, 2);
+  aisleFill.position.set(1.5, 2.2, 0);
+  barn.add(aisleFill);
 
   barn.position.set(-10, 0, -6);
   scene.add(barn);
@@ -334,88 +339,145 @@ async function boot() {
   }
   horseRoot.add(morgan);
 
-  // Procedural seated ranch rider — origin at pelvis, legs astride (boxes; no CapsuleGeometry)
-  function buildSeatedRanchRider(): THREE.Group {
+  /** Place a limb box from point A → B (length along local Y). */
+  function limbBetween(
+    a: THREE.Vector3,
+    b: THREE.Vector3,
+    radius: number,
+    material: THREE.Material,
+  ): THREE.Mesh {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = Math.max(0.04, dir.length());
+    const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(radius * 2, len, radius * 2), material);
+    mesh.position.copy(mid);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    return mesh;
+  }
+
+  /**
+   * Seated astride ranch rider — origin = pelvis in saddle.
+   * Horse +X forward: thighs wrap ±Z flanks, knees bent, feet in stirrups, hands on reins.
+   */
+  function buildSeatedAstrideRider(): THREE.Group {
     const g = new THREE.Group();
     g.name = "seatedRider";
-    const skin = mat(0xd4a574, { rough: 0.65 });
-    const shirt = mat(0x3d5c4a, { rough: 0.7 });
-    const pants = mat(0x4a3424, { rough: 0.75 });
-    const boot = mat(0x2a1a12, { rough: 0.8 });
-    const hair = mat(0x3a2418, { rough: 0.85 });
-    const hips = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.2), pants);
+    const skin = mat(0xd4a574, { rough: 0.62 });
+    const shirt = mat(0x3a5a48, { rough: 0.68 });
+    const pants = mat(0x3f2e1e, { rough: 0.74 });
+    const boot = mat(0x241510, { rough: 0.78 });
+    const hair = mat(0x2e1c12, { rough: 0.82 });
+    const leather = mat(0x5a3820, { rough: 0.7 });
+
+    // Pelvis sunk deep in saddle
+    const hips = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.24), pants);
+    hips.position.set(0, -0.06, 0);
     g.add(hips);
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.32, 0.14), shirt);
-    torso.position.set(0, 0.2, 0);
+
+    // Torso upright-forward (lean toward ears)
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 0.15), shirt);
+    torso.position.set(0.04, 0.16, 0);
+    torso.rotation.z = -0.22;
     g.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), skin);
-    head.position.set(0, 0.42, 0.02);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 14), skin);
+    head.position.set(0.1, 0.38, 0);
     g.add(head);
-    const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), hair);
-    hairM.scale.set(1.05, 0.65, 1.1);
-    hairM.position.set(0, 0.48, -0.01);
+    const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), hair);
+    hairM.scale.set(1.05, 0.7, 1.1);
+    hairM.position.set(0.08, 0.44, -0.02);
     g.add(hairM);
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.28), shirt);
-      arm.position.set(side * 0.14, 0.22, 0.12);
-      arm.rotation.x = -0.9;
-      g.add(arm);
-      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), skin);
-      hand.position.set(side * 0.14, 0.1, 0.24);
-      g.add(hand);
+
+    // Hands on reins (forward)
+    const shoulderL = new THREE.Vector3(0.04, 0.28, 0.11);
+    const shoulderR = new THREE.Vector3(0.04, 0.28, -0.11);
+    const elbowL = new THREE.Vector3(0.2, 0.14, 0.09);
+    const elbowR = new THREE.Vector3(0.2, 0.14, -0.09);
+    const handL = new THREE.Vector3(0.36, 0.06, 0.04);
+    const handR = new THREE.Vector3(0.36, 0.06, -0.04);
+    g.add(limbBetween(shoulderL, elbowL, 0.032, shirt));
+    g.add(limbBetween(shoulderR, elbowR, 0.032, shirt));
+    g.add(limbBetween(elbowL, handL, 0.028, skin));
+    g.add(limbBetween(elbowR, handR, 0.028, skin));
+    for (const h of [handL, handR]) {
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.04), skin);
+      palm.position.copy(h);
+      g.add(palm);
     }
-    // Thighs astride horse barrel (±Z), then shins down
-    for (const side of [-1, 1]) {
-      const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.28), pants);
-      thigh.position.set(0.02, -0.04, side * 0.2);
-      thigh.rotation.x = side * 0.15;
+    const bit = new THREE.Vector3(0.58, 0.0, 0);
+    for (const h of [handL, handR]) g.add(limbBetween(h, bit, 0.007, leather));
+
+    // Astride: wrap legs in the X–Y plane for a side-camera silhouette.
+    // Horse +X forward; camera on +Z → silhouette is X/Y. Knees go DOWN the belly
+    // (not ±Z into the camera), feet at stirrup height beside the girth.
+    // Left/right distinction: small ±Z offset so both legs read, near leg slightly forward in Z.
+    for (const side of [-1, 1] as const) {
+      // Thigh: from hip down-forward along barrel side (mostly −Y, slight +X)
+      const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.4, 0.13), pants);
+      thigh.position.set(0.05, -0.24, side * 0.24);
+      thigh.rotation.z = 1.05; // tip toward belly / ground
+      thigh.rotation.x = side * 0.28;
       g.add(thigh);
-      const shin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.08), pants);
-      shin.position.set(0.04, -0.22, side * 0.3);
+
+      // Shin: continue down to stirrup
+      const shin = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.34, 0.11), pants);
+      shin.position.set(0.16, -0.52, side * 0.28);
+      shin.rotation.z = 0.2;
+      shin.rotation.x = side * 0.12;
       g.add(shin);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.08), boot);
-      foot.position.set(0.08, -0.36, side * 0.3);
-      g.add(foot);
+
+      const bootM = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.1), boot);
+      bootM.position.set(0.26, -0.68, side * 0.28);
+      g.add(bootM);
+
+      const stir = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 14), leather);
+      stir.rotation.y = Math.PI / 2;
+      stir.position.set(0.24, -0.66, side * 0.28);
+      g.add(stir);
     }
     return g;
   }
-  // Prefer procedural seated figure for coherent mount proofs (hide KayKit float risk)
-  rider.visible = false;
-  const seated = buildSeatedRanchRider();
 
-  // Seat from horse mesh bounds (Realtime mesh origin ≠ visual withers)
+  rider.visible = false;
+  const seated = buildSeatedAstrideRider();
+
   const hbAlone = new THREE.Box3().setFromObject(morgan);
   const horseSize = new THREE.Vector3();
   hbAlone.getSize(horseSize);
   const horseCenter = new THREE.Vector3();
   hbAlone.getCenter(horseCenter);
-  // Back ≈ geometric center Y + small lift (bbox center already mid-barrel; 68% overshoots into air)
   const backY = horseCenter.y + horseSize.y * 0.08;
   const seatLocal = new THREE.Vector3(horseCenter.x - horseSize.x * 0.03, backY, horseCenter.z);
 
-  // Visible saddle pad so contact reads clearly
-  const saddle = new THREE.Mesh(
-    new THREE.BoxGeometry(0.5, 0.08, 0.4),
-    mat(0x5a3820, { rough: 0.8 }),
-  );
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.07, 0.38), mat(0x4a3018, { rough: 0.78 }));
   saddle.position.copy(seatLocal);
   morgan.add(saddle);
+  // Pommel / cantle read as tack
+  const pommel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.2), mat(0x3a2410, { rough: 0.75 }));
+  pommel.position.set(seatLocal.x + 0.16, seatLocal.y + 0.06, seatLocal.z);
+  morgan.add(pommel);
 
   morgan.add(seated);
   seated.position.copy(seatLocal);
-  seated.position.y += 0.05;
-  seated.rotation.set(0.05, 0, 0);
-  seated.scale.setScalar(1.25);
-  console.log(
-    "[mount] " +
-      JSON.stringify({
-        seat: seatLocal.toArray().map((n) => +n.toFixed(3)),
-        backY: +backY.toFixed(3),
-        horseCenter: horseCenter.toArray().map((n) => +n.toFixed(3)),
-        horseSize: horseSize.toArray().map((n) => +n.toFixed(3)),
-        seated: true,
-      }),
-  );
+  seated.position.y -= 0.08; // hips deep in saddle
+  seated.rotation.set(0.04, 0, 0);
+  // no group scale — limb Y must stay literal so feet hang below barrel
+  seated.updateMatrixWorld(true);
+  {
+    const rb = new THREE.Box3().setFromObject(seated);
+    const footDrop = seatLocal.y - rb.min.y;
+    console.log(
+      "[mount] " +
+        JSON.stringify({
+          seat: seatLocal.toArray().map((n) => +n.toFixed(3)),
+          riderWorldY: [+rb.min.y.toFixed(3), +rb.max.y.toFixed(3)],
+          riderWorldZ: [+rb.min.z.toFixed(3), +rb.max.z.toFixed(3)],
+          footDrop: +footDrop.toFixed(3),
+          horseHalfZ: +(horseSize.z * 0.5).toFixed(3),
+          astrideOK: footDrop > 0.35 && rb.max.z - rb.min.z > horseSize.z * 1.2,
+        }),
+    );
+  }
 
   // Dense meadow
   const atlas = await new THREE.TextureLoader().loadAsync("/models/grass_blade_atlas.png");
@@ -427,28 +489,37 @@ async function boot() {
   const outdoor = new THREE.Group();
   outdoor.name = "outdoorFoliage";
   scene.add(outdoor);
-  for (let i = 0; i < 1400; i++) {
+  // Thinner meadow so horse legs / stirrups read (v9)
+  for (let i = 0; i < 420; i++) {
     const c = clump.clone(true);
-    const ext = rnd() < 0.7 ? 11 : 30;
+    const ext = rnd() < 0.7 ? 12 : 28;
     c.position.set((rnd() - 0.5) * ext * 2, 0, (rnd() - 0.5) * ext * 2 + 1);
-    c.scale.setScalar(0.55 + rnd() * 0.75);
+    // Keep a clear ring around horse origin so legs aren't buried
+    if (Math.hypot(c.position.x, c.position.z - 3.5) < 2.4) continue;
+    c.scale.setScalar(0.45 + rnd() * 0.55);
     c.rotation.y = rnd() * Math.PI * 2;
     outdoor.add(c);
   }
-  const BLADE_N = 48000;
-  const bladeGeo = new THREE.PlaneGeometry(0.32, 0.42);
-  bladeGeo.translate(0, 0.2, 0);
+  const BLADE_N = 14000;
+  const bladeGeo = new THREE.PlaneGeometry(0.28, 0.32);
+  bladeGeo.translate(0, 0.14, 0);
   const blades = new THREE.InstancedMesh(bladeGeo, bladeMat, BLADE_N);
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < BLADE_N; i++) {
-    const ext = rnd() < 0.72 ? 12 : 32;
-    dummy.position.set((rnd() - 0.5) * ext * 2, 0, (rnd() - 0.5) * ext * 2 + 1);
-    dummy.rotation.set(0, rnd() * Math.PI, (rnd() - 0.5) * 0.2);
-    const s = 0.55 + rnd() * 0.85;
-    dummy.scale.set(s, s * (0.7 + rnd() * 0.5), s);
+  let placed = 0;
+  for (let i = 0; i < BLADE_N * 2 && placed < BLADE_N; i++) {
+    const ext = rnd() < 0.72 ? 12 : 28;
+    const x = (rnd() - 0.5) * ext * 2;
+    const z = (rnd() - 0.5) * ext * 2 + 1;
+    if (Math.hypot(x - 3.0, z - 5.0) < 2.2) continue; // clear around pasture horse
+    if (Math.hypot(x - 1.0, z - 3.5) < 2.0) continue;
+    dummy.position.set(x, 0, z);
+    dummy.rotation.set(0, rnd() * Math.PI, (rnd() - 0.5) * 0.15);
+    const s = 0.45 + rnd() * 0.55;
+    dummy.scale.set(s, s * (0.65 + rnd() * 0.4), s);
     dummy.updateMatrix();
-    blades.setMatrixAt(i, dummy.matrix);
+    blades.setMatrixAt(placed++, dummy.matrix);
   }
+  blades.count = placed;
   scene.add(blades);
 
   tree.traverse((o) => {
@@ -499,31 +570,31 @@ async function boot() {
 
   function placeCam() {
     if (view === "barn") {
-      // Horse + rider centered in stall aisle — coherent barn interior
-      horseRoot.position.set(-10.0, 0, -5.5);
-      horseRoot.rotation.y = Math.PI * 0.5;
-      cam.position.set(-6.2, 1.55, -5.0);
-      cam.lookAt(-10.5, 1.15, -5.5);
-      cam.fov = 46;
-      scene.fog = new THREE.Fog(0x6a5440, 10, 24);
-      scene.background = new THREE.Color(0x4a3828);
+      // Side angle to read astride silhouette in aisle
+      horseRoot.position.set(-10.0, 0, -5.0);
+      horseRoot.rotation.y = Math.PI * 0.15;
+      cam.position.set(-5.5, 1.45, -1.2);
+      cam.lookAt(-10.2, 1.05, -5.0);
+      cam.fov = 42;
+      scene.fog = new THREE.Fog(0x7a6048, 12, 28);
+      scene.background = new THREE.Color(0x5a4432);
       cloudRig.visible = false;
       blades.visible = false;
       outdoor.visible = false;
     } else if (view === "ride") {
-      horseRoot.position.set(1.0, 0, 3.5);
-      horseRoot.rotation.y = 0.35;
-      cam.position.set(3.8, 1.4, 5.8);
-      cam.lookAt(0.8, 1.05, 3.3);
-      cam.fov = 36;
+      // Same silhouette language as pasture (side-¾, legs wrap belly)
+      horseRoot.position.set(2.0, 0, 4.5);
+      horseRoot.rotation.y = 0.2;
+      cam.position.set(4.2, 1.2, 7.2);
+      cam.lookAt(1.8, 0.95, 4.3);
+      cam.fov = 34;
       cloudRig.visible = true;
     } else {
-      // Pasture: mounted ride hero shot (clear of barn wall)
-      horseRoot.position.set(3.0, 0, 5.0);
-      horseRoot.rotation.y = 0.6;
-      cam.position.set(5.8, 1.35, 7.2);
-      cam.lookAt(2.8, 1.05, 4.8);
-      cam.fov = 40;
+      horseRoot.position.set(2.0, 0, 5.0);
+      horseRoot.rotation.y = 0.2;
+      cam.position.set(4.2, 1.2, 7.6);
+      cam.lookAt(1.8, 0.95, 4.8);
+      cam.fov = 36;
       cloudRig.visible = true;
     }
     cam.updateProjectionMatrix();
@@ -535,7 +606,7 @@ async function boot() {
     const now = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (view === "ride") horseRoot.rotation.y += dt * 0.08;
+    // Keep ride cam stable for proof silhouette (no slow spin)
     renderer.render(scene, cam);
   });
   (window as unknown as { __ready: boolean }).__ready = true;

@@ -83,77 +83,86 @@ final class Rider3DNode: SCNNode {
     }
 
     private func build() {
-        // v8: prefer procedural seated ranch rider (pelvis at origin, legs astride).
-        // KayKit skinned GLB often renders bind-pose / unmounted in SceneKit proofs.
-        // Bundled rider kept in Models/ for future baked-seat import.
-        let _ = BundledModel3D.hasRider // keep linker reference / readiness probe
+        // v9: seated astride — hips in saddle, thighs wrap flanks (±Z), feet in stirrups,
+        // torso lean-forward, hands toward reins. Never upright standing on spine.
+        let _ = BundledModel3D.hasRider
 
         let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
-        let pants = GeometryKit3D.softCapsule(radius: 0.09, height: 0.28, material: Materials3D.satin(pantsColor(), roughness: 0.58))
+        let pantsMat = Materials3D.satin(pantsColor(), roughness: 0.58)
+        let shirtMat = Materials3D.satin(shirtColor(), roughness: 0.52)
+        let bootMat = Materials3D.satin(UIColor(red: 0.22, green: 0.12, blue: 0.08, alpha: 1), roughness: 0.5)
+
+        let pants = GeometryKit3D.softCapsule(radius: 0.1, height: 0.22, material: pantsMat)
         pants.name = "pants"
-        pants.position = SCNVector3(0, -0.08, 0)
+        pants.position = SCNVector3(0, -0.02, 0)
         hip.addChildNode(pants)
 
-        for z in [-0.07, 0.07] as [Float] {
-            let thigh = GeometryKit3D.softCapsule(radius: 0.048, height: 0.28, material: Materials3D.satin(pantsColor(), roughness: 0.58))
-            thigh.position = SCNVector3(0.06, -0.22, z * 1.15)
-            thigh.eulerAngles.x = 0.95 * (z > 0 ? 1 : -1)
-            thigh.eulerAngles.z = 0.22
+        // Astride: thigh hip→knee (down + out ±Z), shin knee→stirrup
+        for zSign in [-1, 1] as [Float] {
+            let thigh = GeometryKit3D.softCapsule(radius: 0.052, height: 0.36, material: pantsMat)
+            thigh.name = "thigh"
+            // Midpoint of hip(0,-0.04,±0.06) → knee(0.06,-0.28,±0.34)
+            thigh.position = SCNVector3(0.04, -0.16, zSign * 0.2)
+            thigh.eulerAngles.x = zSign * 0.85
+            thigh.eulerAngles.z = 0.55
             hip.addChildNode(thigh)
-            let shin = GeometryKit3D.softCapsule(radius: 0.04, height: 0.2, material: Materials3D.satin(pantsColor(), roughness: 0.58))
-            shin.position = SCNVector3(0.04, -0.2, 0)
+
+            let shin = GeometryKit3D.softCapsule(radius: 0.042, height: 0.28, material: pantsMat)
+            shin.name = "shin"
+            shin.position = SCNVector3(0.04, -0.2, zSign * 0.05)
+            shin.eulerAngles.x = -zSign * 0.25
             shin.eulerAngles.z = 0.35
             thigh.addChildNode(shin)
-            let boot = GeometryKit3D.softCapsule(radius: 0.038, height: 0.2, material: Materials3D.satin(UIColor(red: 0.28, green: 0.16, blue: 0.10, alpha: 1), roughness: 0.48))
-            boot.position = SCNVector3(0.06, -0.18, 0.02)
+
+            let boot = GeometryKit3D.softCapsule(radius: 0.04, height: 0.16, material: bootMat)
+            boot.name = "boot"
+            boot.position = SCNVector3(0.05, -0.16, 0.02)
+            boot.eulerAngles.z = 0.2
             shin.addChildNode(boot)
         }
 
-        let shirt = GeometryKit3D.softCapsule(radius: 0.11, height: 0.32, material: Materials3D.satin(shirtColor(), roughness: 0.52))
+        let shirt = GeometryKit3D.softCapsule(radius: 0.11, height: 0.34, material: shirtMat)
         shirt.name = "shirt"
-        shirt.position = SCNVector3(0, 0.24, 0)
+        shirt.position = SCNVector3(0.03, 0.22, 0)
+        shirt.eulerAngles.z = -0.16 // lean toward horse ears
         torso.addChildNode(shirt)
 
-        for z in [-0.14, 0.14] as [Float] {
-            let arm = GeometryKit3D.softCapsule(radius: 0.032, height: 0.24, material: skin)
+        // Arms forward to reins
+        for zSign in [-1, 1] as [Float] {
+            let arm = GeometryKit3D.softCapsule(radius: 0.032, height: 0.22, material: shirtMat)
             arm.name = "skinPart"
-            arm.position = SCNVector3(0.04, 0.2, z)
-            arm.eulerAngles.z = z > 0 ? 0.5 : -0.5
-            arm.eulerAngles.x = 0.4
+            arm.position = SCNVector3(0.1, 0.28, zSign * 0.12)
+            arm.eulerAngles.x = zSign * 0.15
+            arm.eulerAngles.z = 0.85
+            arm.eulerAngles.y = zSign * 0.2
             torso.addChildNode(arm)
             let forearm = GeometryKit3D.softCapsule(radius: 0.028, height: 0.2, material: skin)
             forearm.name = "skinPart"
-            forearm.position = SCNVector3(0.02, -0.2, 0)
-            forearm.eulerAngles.x = 0.65
+            forearm.position = SCNVector3(0.02, -0.18, 0)
+            forearm.eulerAngles.z = 0.45
             arm.addChildNode(forearm)
-            let palm = SCNNode(geometry: SCNBox(width: 0.042, height: 0.055, length: 0.028, chamferRadius: 0.008))
+            let palm = SCNNode(geometry: SCNBox(width: 0.042, height: 0.05, length: 0.03, chamferRadius: 0.008))
             palm.name = "skinPart"
             palm.geometry?.firstMaterial = skin
-            palm.position = SCNVector3(0.01, -0.13, 0.02)
+            palm.position = SCNVector3(0.01, -0.12, 0.02)
             forearm.addChildNode(palm)
         }
-        torso.position = SCNVector3(0, 0.08, 0)
+        torso.position = SCNVector3(0, 0.02, 0)
         hip.addChildNode(torso)
 
         head.geometry = SCNSphere(radius: 0.095)
         head.geometry?.firstMaterial = skin
         head.scale = SCNVector3(0.92, 1.06, 0.88)
-        head.position = SCNVector3(0, 0.46, 0)
+        head.position = SCNVector3(0.06, 0.44, 0)
         torso.addChildNode(head)
-
-        let helmet = SCNNode(geometry: SCNSphere(radius: 0.1))
-        helmet.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.14, green: 0.20, blue: 0.36, alpha: 1), roughness: 0.4)
-        helmet.scale = SCNVector3(1.05, 0.82, 1.05)
-        helmet.position = SCNVector3(0, 0.04, -0.01)
-        head.addChildNode(helmet)
 
         hairRoot = SCNNode()
         head.addChildNode(hairRoot)
         rebuildHair()
 
-        // Parent is horse.seatAnchor — local origin is saddle
-        position = SCNVector3(0, 0, 0)
-        eulerAngles.x = 0.03
+        // Parent is horse.seatAnchor — local origin is saddle pelvis
+        position = SCNVector3(0, 0.02, 0)
+        eulerAngles.x = 0.02
         addChildNode(hip)
     }
 
