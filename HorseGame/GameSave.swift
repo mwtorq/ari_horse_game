@@ -284,6 +284,36 @@ struct GameSave: Codable, Equatable {
         }
     }
 
+    static func deleteProfile(id: String) {
+        UserDefaults.standard.removeObject(forKey: "\(key).\(id)")
+        var ids = UserDefaults.standard.stringArray(forKey: indexKey) ?? []
+        ids.removeAll { $0 == id }
+        UserDefaults.standard.set(ids, forKey: indexKey)
+        if load()?.profileId == id {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
+    mutating func selectHorse(_ id: String) -> String {
+        guard let h = horses.first(where: { $0.id == id && $0.owned }) else { return "Not owned" }
+        activeHorseId = id
+        return "Selected \(h.name)"
+    }
+
+    mutating func equipOutfit(_ id: String) -> String {
+        guard ownedOutfits.contains(id) else { return "Not owned" }
+        outfitId = id
+        return "Wearing \(id)"
+    }
+
+    mutating func equipTack(_ id: String) -> String {
+        guard ownedTack.contains(id) else { return "Not owned" }
+        if let i = horses.firstIndex(where: { $0.id == activeHorseId }) {
+            horses[i].tackId = id
+        }
+        return "Tacked \(id)"
+    }
+
     func save() {
         if let data = try? JSONEncoder().encode(self) {
             UserDefaults.standard.set(data, forKey: Self.key)

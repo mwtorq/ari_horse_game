@@ -10,8 +10,10 @@ enum AppPhase: Equatable {
 struct TitleView: View {
     var onContinue: (GameSave) -> Void
     var onNew: () -> Void
+    @State private var profileTick = 0
     private var profiles: [(id: String, name: String, farm: String, level: Int)] {
-        GameSave.listProfiles()
+        _ = profileTick
+        return GameSave.listProfiles()
     }
 
     var body: some View {
@@ -35,10 +37,18 @@ struct TitleView: View {
                     ScrollView {
                         VStack(spacing: 10) {
                             ForEach(profiles, id: \.id) { p in
-                                Button("\(p.name) — \(p.farm) · Lv \(p.level)") {
-                                    if let s = GameSave.load(id: p.id) { onContinue(s) }
+                                HStack(spacing: 8) {
+                                    Button("\(p.name) — \(p.farm) · Lv \(p.level)") {
+                                        if let s = GameSave.load(id: p.id) { onContinue(s) }
+                                    }
+                                    .buttonStyle(RanchButtonStyle(primary: p.id == GameSave.load()?.profileId))
+                                    Button("Delete") {
+                                        GameSave.deleteProfile(id: p.id)
+                                        profileTick += 1
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(.red)
                                 }
-                                .buttonStyle(RanchButtonStyle(primary: p.id == GameSave.load()?.profileId))
                             }
                         }
                     }

@@ -69,11 +69,71 @@ enum RanchWorld {
         house.zPosition = 4
         root.addChild(house)
 
+        // Weathered debris / overgrowth near house & barn (P20)
+        if weathered > 0.15 {
+            let debrisCount = Int(4 + weathered * 8)
+            for i in 0..<debrisCount {
+                let d = SKShapeNode(rectOf: CGSize(width: 18 + CGFloat(i % 3) * 6, height: 10), cornerRadius: 3)
+                d.fillColor = SKColor(red: 0.45, green: 0.38, blue: 0.28, alpha: 0.55 + 0.2 * weathered)
+                d.strokeColor = .clear
+                let base = i % 2 == 0 ? WorldPlace.house.point : WorldPlace.barn.point
+                d.position = CGPoint(
+                    x: base.x + CGFloat((i * 37) % 160) - 70,
+                    y: base.y - 50 - CGFloat((i * 19) % 40)
+                )
+                d.zRotation = CGFloat(i) * 0.4
+                d.zPosition = 3
+                root.addChild(d)
+            }
+        }
+
+        // Practice jumps in jump arena when upgraded
+        let jumpArena = WorldPlace.jumpArena.point
+        for i in 0..<3 {
+            let rail = SKShapeNode(rectOf: CGSize(width: 48, height: 6), cornerRadius: 2)
+            rail.fillColor = Theme.fence
+            rail.strokeColor = .clear
+            rail.position = CGPoint(x: jumpArena.x - 40 + CGFloat(i) * 40, y: jumpArena.y - 10 + CGFloat(i) * 8)
+            rail.zPosition = 2
+            root.addChild(rail)
+            let postL = SKShapeNode(rectOf: CGSize(width: 5, height: 28), cornerRadius: 1)
+            postL.fillColor = Theme.barnTrim
+            postL.strokeColor = .clear
+            postL.position = CGPoint(x: rail.position.x - 22, y: rail.position.y - 8)
+            postL.zPosition = 2
+            root.addChild(postL)
+            let postR = postL.copy() as! SKShapeNode
+            postR.position = CGPoint(x: rail.position.x + 22, y: rail.position.y - 8)
+            root.addChild(postR)
+        }
+
+        // Barrel markers
+        for i in 0..<3 {
+            let ang = CGFloat(i) * (.pi * 2 / 3)
+            let barrel = SKShapeNode(circleOfRadius: 10)
+            barrel.fillColor = SKColor(red: 0.72, green: 0.28, blue: 0.18, alpha: 1)
+            barrel.strokeColor = .clear
+            barrel.position = CGPoint(
+                x: WorldPlace.barrelArena.point.x + cos(ang) * 45,
+                y: WorldPlace.barrelArena.point.y + sin(ang) * 30
+            )
+            barrel.zPosition = 2
+            root.addChild(barrel)
+        }
+
         // Pond / wash
         let pond = SKSpriteNode(texture: TextureFactory.circle(color: Theme.water, diameter: 160, key: "wash-pond"), size: CGSize(width: 120, height: 70))
         pond.position = WorldPlace.washRack.point
         pond.zPosition = -2
         root.addChild(pond)
+
+        let wellRing = SKShapeNode(circleOfRadius: 22)
+        wellRing.strokeColor = Theme.fence
+        wellRing.lineWidth = 3
+        wellRing.fillColor = Theme.water.withAlphaComponent(0.5)
+        wellRing.position = WorldPlace.well.point
+        wellRing.zPosition = 1
+        root.addChild(wellRing)
 
         // Town ring shops as soft buildings
         for place in WorldPlace.allCases where place.isShop || place == .townPlaza {
@@ -102,13 +162,22 @@ enum RanchWorld {
             root.addChild(ring)
         }
 
-        // Trees
+        // Trees + orchard
         let canopy = TextureFactory.circle(color: SKColor(red: 0.28, green: 0.55, blue: 0.30, alpha: 1), diameter: 90, key: "canopy2")
         for p in [CGPoint(x: 300, y: 700), CGPoint(x: 1700, y: 1300), CGPoint(x: 3100, y: 900), CGPoint(x: 3500, y: 1500), CGPoint(x: 900, y: 400)] {
             let c = SKSpriteNode(texture: canopy, size: CGSize(width: 70, height: 70))
             c.position = p
             c.zPosition = 2
             root.addChild(c)
+        }
+        for i in 0..<4 {
+            let apple = SKSpriteNode(texture: canopy, size: CGSize(width: 55, height: 55))
+            apple.position = CGPoint(
+                x: WorldPlace.orchard.point.x + CGFloat(i % 2) * 50 - 25,
+                y: WorldPlace.orchard.point.y + CGFloat(i / 2) * 40 - 20
+            )
+            apple.zPosition = 2
+            root.addChild(apple)
         }
 
         return root

@@ -74,6 +74,18 @@ struct GameRootView: View {
         )) {
             JuanSheet(session: session)
         }
+        .sheet(isPresented: Binding(
+            get: { if case .stalls = session.panel { return true }; return false },
+            set: { if !$0 { session.panel = .none } }
+        )) {
+            StallSheet(session: session)
+        }
+        .sheet(isPresented: Binding(
+            get: { if case .wardrobe = session.panel { return true }; return false },
+            set: { if !$0 { session.panel = .none } }
+        )) {
+            WardrobeSheet(session: session)
+        }
     }
 }
 
@@ -397,6 +409,92 @@ struct JuanSheet: View {
                 Spacer()
             }
             .padding(24)
+        }
+    }
+}
+
+struct StallSheet: View {
+    @ObservedObject var session: GameSession
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(session.save.horses.filter(\.owned)) { h in
+                    Button {
+                        var msg = ""
+                        session.mutate { msg = $0.selectHorse(h.id) }
+                        session.leading = true
+                        session.mounted = false
+                        session.flash(msg + " — leading")
+                        session.panel = .none
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(h.name).font(.headline)
+                                Text("\(h.coat.rawValue) · stall \(h.stallIndex.map { String($0 + 1) } ?? "pasture")")
+                                    .font(.caption)
+                            }
+                            Spacer()
+                            if h.id == session.save.activeHorseId {
+                                Text("Active").foregroundStyle(.green)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Stalls")
+            .toolbar {
+                Button("Lead active") {
+                    session.leading = true
+                    session.mounted = false
+                    session.flash("Leading")
+                    session.panel = .none
+                }
+                Button("Close") { session.panel = .none }
+            }
+        }
+    }
+}
+
+struct WardrobeSheet: View {
+    @ObservedObject var session: GameSession
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Outfits") {
+                    ForEach(session.save.ownedOutfits, id: \.self) { id in
+                        Button {
+                            var msg = ""
+                            session.mutate { msg = $0.equipOutfit(id) }
+                            session.flash(msg)
+                        } label: {
+                            HStack {
+                                Text(id)
+                                Spacer()
+                                if session.save.outfitId == id { Text("On").foregroundStyle(.green) }
+                            }
+                        }
+                    }
+                    Button("Buy more at Ray’s") { session.panel = .shop("clothes") }
+                }
+                Section("Tack") {
+                    ForEach(session.save.ownedTack, id: \.self) { id in
+                        Button {
+                            var msg = ""
+                            session.mutate { msg = $0.equipTack(id) }
+                            session.flash(msg)
+                        } label: {
+                            HStack {
+                                Text(id)
+                                Spacer()
+                                if session.save.activeHorse?.tackId == id { Text("On").foregroundStyle(.green) }
+                            }
+                        }
+                    }
+                    Button("Buy more at Gary’s") { session.panel = .shop("tack") }
+                }
+            }
+            .navigationTitle("Wardrobe")
+            .toolbar { Button("Close") { session.panel = .none } }
         }
     }
 }

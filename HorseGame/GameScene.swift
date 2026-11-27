@@ -178,6 +178,20 @@ final class GameScene: SKScene {
             rideMeterAccum += dist * 0.12 // world units → approx meters
             if horse.gait == .gallop { gallopAccum += Double(dt) }
             if jumped { session.mutate { $0.trackRide(meters: 0, gallopSeconds: 0, jumped: true) } }
+        } else if session.leading {
+            // Lead: player walks; horse follows at walk
+            let walk: CGFloat = 130
+            horse.position.x += steer * walk * dt
+            groundY += depth * walk * dt
+            horse.position.y = groundY
+            if abs(steer) > 0.1 || abs(depth) > 0.1 {
+                horse.setGait(.walk)
+            } else {
+                horse.setGait(.halt)
+            }
+            horse.update(deltaTime: dt)
+            rider.isHidden = true
+            _ = controls.consumeJump()
         } else {
             let walk: CGFloat = 140
             horse.position.x += steer * walk * dt
@@ -247,7 +261,10 @@ final class GameScene: SKScene {
         case .washRack: promptLabel.text = "Wash rack: Wash horse"
         case .lawn: promptLabel.text = "Lawn: Mow (need mower)"
         case .house: promptLabel.text = "Home · Quests · day \(session.save.clock.dayIndex)"
-        case .pasture: promptLabel.text = session.mounted ? "Pasture: dismount / turnout" : "Pasture: mount / turnout"
+        case .pasture:
+            if session.mounted { promptLabel.text = "Pasture: dismount · Interact = turnout" }
+            else if session.leading { promptLabel.text = "Leading — Interact to mount" }
+            else { promptLabel.text = "Pasture: mount · lead · stalls" }
         case .gardenPlots: promptLabel.text = "Garden: plant · water · harvest"
         case .orchard, .forest, .beach, .wildMeadow:
             if let r = place.gatherResourceId {
@@ -283,10 +300,14 @@ final class GameScene: SKScene {
         }
         switch place {
         case .barn:
+            // Feed + open stalls when multi-horse
             session.mutate { $0.refillBarnFeed() }
             var msg = ""
             session.mutate { msg = $0.careFeed() }
             session.flash(msg)
+            if session.save.horses.filter(\.owned).count > 1 {
+                session.panel = .stalls
+            }
         case .well:
             var msg = ""
             session.mutate { msg = $0.careWater() }
@@ -296,18 +317,27 @@ final class GameScene: SKScene {
             session.mutate { msg = $0.careWash() }
             session.flash(msg)
         case .pasture:
-            // Long-press style: if mounted, offer turnout; else mount
             if session.mounted {
                 var msg = ""
                 session.mutate { msg = $0.turnoutActive() }
                 session.mounted = false
+                session.leading = false
                 horse.setGait(.halt)
                 session.flash(msg)
-            } else {
-                // Bring horse back to stall if turned out, then mount
-                session.mutate { _ = $0.stallActiveFromPasture() }
+            } else if session.leading {
+                session.leading = false
                 session.mounted = true
                 session.flash("Mounted")
+            } else {
+                // Cycle: open stalls first if multiple; else start lead
+                let owned = session.save.horses.filter(\.owned)
+                if owned.count > 1 {
+                    session.panel = .stalls
+                } else {
+                    session.mutate { _ = $0.stallActiveFromPasture() }
+                    session.leading = true
+                    session.flash("Leading \(session.save.activeHorse?.name ?? "horse")")
+                }
             }
         case .house:
             session.panel = .quests
@@ -328,8 +358,18 @@ final class GameScene: SKScene {
                 session.flash(msg)
             }
         case .maryTreats: session.panel = .shop("treat")
-        case .garyTack: session.panel = .shop("tack")
-        case .rayBoutique: session.panel = .shop("clothes")
+        case .rayBoutique:
+            if session.save.ownedOutfits.count > 1 {
+                session.panel = .wardrobe
+            } else {
+                session.panel = .shop("clothes")
+            }
+        case .garyTack:
+            if session.save.ownedTack.count > 1 {
+                session.panel = .wardrobe
+            } else {
+                session.panel = .shop("tack")
+            }
         case .markEquipment: session.panel = .shop("equipment")
         case .frankGarden: session.panel = .shop("plant")
         case .rosaHorses: session.panel = .rosa

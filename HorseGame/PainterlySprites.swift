@@ -103,7 +103,8 @@ enum PainterlySprites {
         }()
         let shirt = look.shirt.color
         let pants = look.pants.color
-        let key = "painterly-rider-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
+        let hairStyle = look.gender == .female ? look.girlHair.rawValue : look.boyHair.rawValue
+        let key = "painterly-rider-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(hairStyle)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
         return texture(key: key, size: size) { cg, sz in
             let w = sz.width, h = sz.height
             // Long legs (~52% height)
@@ -128,12 +129,27 @@ enum PainterlySprites {
             // Head
             cg.setFillColor(skin.cgColor)
             cg.fillEllipse(in: CGRect(x: w * 0.34, y: h * 0.08, width: w * 0.32, height: h * 0.24))
-            // Soft hair mass
+            // Soft hair mass by style
             cg.setFillColor(hair.cgColor)
             cg.fillEllipse(in: CGRect(x: w * 0.30, y: h * 0.04, width: w * 0.40, height: h * 0.16))
             if look.gender == .female {
-                cg.fillEllipse(in: CGRect(x: w * 0.28, y: h * 0.14, width: w * 0.16, height: h * 0.22))
-                cg.fillEllipse(in: CGRect(x: w * 0.56, y: h * 0.14, width: w * 0.16, height: h * 0.22))
+                switch look.girlHair {
+                case .bob, .wavyBob:
+                    cg.fillEllipse(in: CGRect(x: w * 0.28, y: h * 0.12, width: w * 0.18, height: h * 0.14))
+                    cg.fillEllipse(in: CGRect(x: w * 0.54, y: h * 0.12, width: w * 0.18, height: h * 0.14))
+                case .braid, .ponytail:
+                    cg.fillEllipse(in: CGRect(x: w * 0.58, y: h * 0.18, width: w * 0.14, height: h * 0.28))
+                case .pigtails:
+                    cg.fillEllipse(in: CGRect(x: w * 0.22, y: h * 0.12, width: w * 0.16, height: h * 0.20))
+                    cg.fillEllipse(in: CGRect(x: w * 0.62, y: h * 0.12, width: w * 0.16, height: h * 0.20))
+                case .bun:
+                    cg.fillEllipse(in: CGRect(x: w * 0.40, y: h * 0.00, width: w * 0.20, height: h * 0.10))
+                case .long, .wavyLong:
+                    cg.fillEllipse(in: CGRect(x: w * 0.28, y: h * 0.14, width: w * 0.16, height: h * 0.26))
+                    cg.fillEllipse(in: CGRect(x: w * 0.56, y: h * 0.14, width: w * 0.16, height: h * 0.26))
+                }
+            } else if look.boyHair == .shortPonytail {
+                cg.fillEllipse(in: CGRect(x: w * 0.58, y: h * 0.10, width: w * 0.12, height: h * 0.18))
             }
             // Helmet when mounted look
             cg.setFillColor(Theme.helmet.cgColor)

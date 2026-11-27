@@ -7,6 +7,7 @@ final class GameSession: ObservableObject {
     }
     @Published var toast: String = ""
     @Published var mounted: Bool = true
+    @Published var leading: Bool = false
     @Published var panel: Panel = .none
 
     enum Panel: Equatable {
@@ -18,6 +19,8 @@ final class GameSession: ObservableObject {
         case farm
         case rosa
         case juan
+        case stalls
+        case wardrobe
     }
 
     init(save: GameSave) {
