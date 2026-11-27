@@ -884,9 +884,9 @@ enum PainterlySprites {
     }
 
     static func house(size: CGSize = CGSize(width: 320, height: 248)) -> SKTexture {
-        texture(key: "painterly-house-v11", size: size) { cg, sz in
+        texture(key: "painterly-house-v12", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.93), rx: w * 0.48, ry: h * 0.060, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.40))
+            PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.93), rx: w * 0.50, ry: h * 0.065, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.42))
             let cream = UIColor(red: 0.95, green: 0.89, blue: 0.77, alpha: 1)
             let creamShade = UIColor(red: 0.72, green: 0.64, blue: 0.52, alpha: 1)
             PainterlyBrush.layeredWash(
@@ -894,13 +894,13 @@ enum PainterlySprites {
                 rect: CGRect(x: w * 0.12, y: h * 0.32, width: w * 0.76, height: h * 0.48),
                 base: cream, highlight: UIColor.white, shade: creamShade
             )
-            for i in 0..<6 {
+            for i in 0..<8 {
                 PainterlyBrush.softBlob(
                     cg,
-                    center: CGPoint(x: w * 0.5, y: h * (0.40 + CGFloat(i) * 0.07)),
+                    center: CGPoint(x: w * 0.5, y: h * (0.38 + CGFloat(i) * 0.06)),
                     rx: w * 0.34,
                     ry: h * 0.01,
-                    color: creamShade.withAlphaComponent(0.14)
+                    color: creamShade.withAlphaComponent(0.15)
                 )
             }
             // Porch deck + posts
@@ -1387,7 +1387,7 @@ enum PainterlySprites {
     }
 
     static func tree(seed: Int, size: CGSize = CGSize(width: 170, height: 210)) -> SKTexture {
-        texture(key: "painterly-tree-v11-\(seed)", size: size) { cg, sz in
+        texture(key: "painterly-tree-v12-\(seed)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             PainterlyBrush.softBlob(cg, center: CGPoint(x: w * 0.5, y: h * 0.94), rx: w * 0.40, ry: h * 0.060, color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.40))
             // Trunk with bark shade + highlight + root flare
@@ -1397,9 +1397,9 @@ enum PainterlySprites {
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.48, y: h * 0.78), to: CGPoint(x: w * 0.45, y: h * 0.46), width: w * 0.045, color: UIColor(red: 0.28, green: 0.18, blue: 0.10, alpha: 0.52))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.52, y: h * 0.82), to: CGPoint(x: w * 0.54, y: h * 0.50), width: w * 0.025, color: UIColor(red: 0.58, green: 0.45, blue: 0.28, alpha: 0.35))
             // Soft bark hatch
-            for i in 0..<4 {
-                let y = 0.55 + CGFloat(i) * 0.08
-                PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.46, y: h * y), to: CGPoint(x: w * 0.54, y: h * (y + 0.02)), width: 1.2, color: UIColor(red: 0.28, green: 0.18, blue: 0.10, alpha: 0.28))
+            for i in 0..<5 {
+                let y = 0.52 + CGFloat(i) * 0.07
+                PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.46, y: h * y), to: CGPoint(x: w * 0.54, y: h * (y + 0.02)), width: 1.2, color: UIColor(red: 0.28, green: 0.18, blue: 0.10, alpha: 0.30))
             }
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.5, y: h * 0.50), to: CGPoint(x: w * 0.24, y: h * 0.30), width: w * 0.055, color: UIColor(red: 0.38, green: 0.26, blue: 0.15, alpha: 0.90))
             PainterlyBrush.softStroke(cg, from: CGPoint(x: w * 0.5, y: h * 0.48), to: CGPoint(x: w * 0.76, y: h * 0.28), width: w * 0.055, color: UIColor(red: 0.38, green: 0.26, blue: 0.15, alpha: 0.90))
@@ -1421,7 +1421,7 @@ enum PainterlySprites {
                 UIColor(red: 0.30, green: 0.48, blue: 0.28, alpha: 0.78),
                 UIColor(red: 0.46, green: 0.60, blue: 0.36, alpha: 0.76)
             ]
-            for i in 0..<26 {
+            for i in 0..<30 {
                 let ox = CGFloat((i * 17 + seed * 11) % 48) / 100 - 0.22
                 let oy = CGFloat((i * 13 + seed * 5) % 32) / 100
                 PainterlyBrush.softBlob(
