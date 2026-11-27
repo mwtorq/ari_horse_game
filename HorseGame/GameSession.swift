@@ -22,6 +22,7 @@ final class GameSession: ObservableObject {
         case juan
         case stalls
         case wardrobe
+        case pack
     }
 
     init(save: GameSave) {

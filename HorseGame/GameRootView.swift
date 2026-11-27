@@ -13,10 +13,11 @@ struct GameRootView: View {
             }
             VStack {
                 Spacer()
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Button("Interact") { holder.gameScene?.interact() }
                     Button("Brush") { holder.gameScene?.careBrush() }
                     Button("Water") { holder.gameScene?.careWater() }
+                    Button("Pack") { session.panel = .pack }
                     Button("Quests") { session.panel = .quests }
                     Button("Travel") { session.panel = .travel }
                 }
@@ -87,6 +88,12 @@ struct GameRootView: View {
             set: { if !$0 { session.panel = .none } }
         )) {
             WardrobeSheet(session: session)
+        }
+        .sheet(isPresented: Binding(
+            get: { if case .pack = session.panel { return true }; return false },
+            set: { if !$0 { session.panel = .none } }
+        )) {
+            PackSheet(session: session)
         }
     }
 }
@@ -486,6 +493,42 @@ struct WardrobeSheet: View {
                 }
             }
             .navigationTitle("Wardrobe")
+            .toolbar { Button("Close") { session.panel = .none } }
+        }
+    }
+}
+
+struct PackSheet: View {
+    @ObservedObject var session: GameSession
+    private let usable = Set(["horse_treat", "carrot", "power_grain", "apple_snack", "nutrients"])
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Inventory") {
+                    if session.save.inventory.isEmpty {
+                        Text("Empty pack").foregroundStyle(.secondary)
+                    } else {
+                        ForEach(session.save.inventory, id: \.id) { item in
+                            HStack {
+                                Text("\(item.id) ×\(item.qty)")
+                                Spacer()
+                                if usable.contains(item.id) {
+                                    Button("Use") {
+                                        var msg = ""
+                                        session.mutate { msg = $0.useInventoryItem(item.id) }
+                                        session.flash(msg)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Section("Held feed") {
+                    Text("Hay \(session.save.hayHeld)/\(GameSave.feedCap) · Grain \(session.save.grainHeld)/\(GameSave.feedCap)")
+                        .font(.caption)
+                }
+            }
+            .navigationTitle("Pack")
             .toolbar { Button("Close") { session.panel = .none } }
         }
     }

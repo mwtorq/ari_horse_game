@@ -11,6 +11,9 @@ struct TitleView: View {
     var onContinue: (GameSave) -> Void
     var onNew: () -> Void
     @State private var profileTick = 0
+    @State private var renameId: String?
+    @State private var renamePlayer = ""
+    @State private var renameFarm = ""
     private var profiles: [(id: String, name: String, farm: String, level: Int)] {
         _ = profileTick
         return GameSave.listProfiles()
@@ -37,17 +40,39 @@ struct TitleView: View {
                     ScrollView {
                         VStack(spacing: 10) {
                             ForEach(profiles, id: \.id) { p in
-                                HStack(spacing: 8) {
-                                    Button("\(p.name) — \(p.farm) · Lv \(p.level)") {
-                                        if let s = GameSave.load(id: p.id) { onContinue(s) }
+                                VStack(spacing: 6) {
+                                    HStack(spacing: 8) {
+                                        Button("\(p.name) — \(p.farm) · Lv \(p.level)") {
+                                            if let s = GameSave.load(id: p.id) { onContinue(s) }
+                                        }
+                                        .buttonStyle(RanchButtonStyle(primary: p.id == GameSave.load()?.profileId))
+                                        Button("Edit") {
+                                            renameId = p.id
+                                            renamePlayer = p.name
+                                            renameFarm = p.farm
+                                        }
+                                        .font(.caption)
+                                        Button("Delete") {
+                                            GameSave.deleteProfile(id: p.id)
+                                            profileTick += 1
+                                        }
+                                        .font(.caption)
+                                        .foregroundStyle(.red)
                                     }
-                                    .buttonStyle(RanchButtonStyle(primary: p.id == GameSave.load()?.profileId))
-                                    Button("Delete") {
-                                        GameSave.deleteProfile(id: p.id)
-                                        profileTick += 1
+                                    if renameId == p.id {
+                                        TextField("Rider", text: $renamePlayer)
+                                            .textFieldStyle(.roundedBorder)
+                                        TextField("Farm", text: $renameFarm)
+                                            .textFieldStyle(.roundedBorder)
+                                        Button("Save names") {
+                                            if var s = GameSave.load(id: p.id) {
+                                                _ = s.renameProfile(player: renamePlayer, farm: renameFarm)
+                                                renameId = nil
+                                                profileTick += 1
+                                            }
+                                        }
+                                        .font(.caption)
                                     }
-                                    .font(.caption)
-                                    .foregroundStyle(.red)
                                 }
                             }
                         }

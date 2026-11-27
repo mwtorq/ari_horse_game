@@ -27,11 +27,21 @@ struct DayClock: Codable, Equatable {
     }
 
     var label: String {
-        let h = Int(hour) % 24
-        let suffix = h >= 12 ? "PM" : "AM"
-        let twelve = h % 12 == 0 ? 12 : h % 12
-        return "Day \(dayIndex) · \(twelve):00 \(suffix)"
+        let totalMinutes = Int((hour * 60).rounded(.down))
+        let h24 = (totalMinutes / 60) % 24
+        let m = totalMinutes % 60
+        let suffix = h24 >= 12 ? "PM" : "AM"
+        let twelve = h24 % 12 == 0 ? 12 : h24 % 12
+        return String(format: "Day %d · %d:%02d %@", dayIndex, twelve, m, suffix)
     }
 
     var isNight: Bool { hour < 6 || hour >= 20 }
+    var skyBlend: Double {
+        // 0 day … 1 night for scene tinting
+        if hour >= 20 { return min(1, (hour - 20) / 2) }
+        if hour < 6 { return min(1, (6 - hour) / 2) }
+        if hour < 7 { return max(0, 1 - (hour - 6)) }
+        if hour >= 18 { return min(1, (hour - 18) / 2) * 0.55 }
+        return 0
+    }
 }

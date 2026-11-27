@@ -670,6 +670,40 @@ struct GameSave: Codable, Equatable {
         return "Renamed to \(n)"
     }
 
+    mutating func renameProfile(player: String?, farm: String?) -> String {
+        if let player { playerName = PlayerProfile.clampName(player, fallback: playerName) }
+        if let farm { farmName = PlayerProfile.clampName(farm, fallback: farmName, max: 24) }
+        save()
+        return "\(playerName) @ \(farmName)"
+    }
+
+    mutating func useInventoryItem(_ id: String) -> String {
+        guard let idx = inventory.firstIndex(where: { $0.id == id && $0.qty > 0 }) else { return "None left" }
+        inventory[idx].qty -= 1
+        if inventory[idx].qty <= 0 { inventory.remove(at: idx) }
+        switch id {
+        case "horse_treat", "carrot", "power_grain":
+            guard var h = activeOwnedHorse() else { return "No horse" }
+            h.needs.hunger = min(100, h.needs.hunger + (id == "power_grain" ? 45 : 20))
+            h.needs.happiness = min(100, h.needs.happiness + 12)
+            h.bonded = min(100, h.bonded + 3)
+            replaceHorse(h)
+            bump("feed")
+            syncQuests()
+            return "Gave \(id.replacingOccurrences(of: "_", with: " "))"
+        case "apple_snack":
+            addXP(2)
+            return "Snack — refreshed"
+        case "nutrients":
+            for i in plots.indices where plots[i].seedId != nil {
+                plots[i].grown = min(1, plots[i].grown + 0.25)
+            }
+            return "Plots boosted"
+        default:
+            return "Used \(id)"
+        }
+    }
+
     mutating func breedBasic() -> String {
         let owned = horses.filter { $0.owned }
         guard owned.count >= 2 else { return "Need 2 owned horses" }

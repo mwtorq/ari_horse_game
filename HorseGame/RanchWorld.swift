@@ -180,6 +180,18 @@ enum RanchWorld {
             root.addChild(apple)
         }
 
+        // Garden plot beds
+        let gp = WorldPlace.gardenPlots.point
+        for i in 0..<8 {
+            let bed = SKShapeNode(rectOf: CGSize(width: 28, height: 18), cornerRadius: 3)
+            bed.fillColor = SKColor(red: 0.42, green: 0.32, blue: 0.22, alpha: 0.85)
+            bed.strokeColor = Theme.fence.withAlphaComponent(0.4)
+            bed.lineWidth = 1
+            bed.position = CGPoint(x: gp.x + CGFloat(i % 4) * 36 - 54, y: gp.y + CGFloat(i / 4) * 28 - 14)
+            bed.zPosition = 1
+            root.addChild(bed)
+        }
+
         return root
     }
 

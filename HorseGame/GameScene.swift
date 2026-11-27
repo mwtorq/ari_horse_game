@@ -36,6 +36,13 @@ final class GameScene: SKScene {
         applyPerformanceSettings(to: view)
 
         RanchWorld.build(into: self, farmName: session.save.farmName, weathered: session.save.weathered)
+        // Night tint overlay
+        let night = SKSpriteNode(color: SKColor(red: 0.05, green: 0.08, blue: 0.18, alpha: 1), size: RanchWorld.worldSize)
+        night.name = "nightTint"
+        night.position = CGPoint(x: RanchWorld.worldSize.width / 2, y: RanchWorld.worldSize.height / 2)
+        night.zPosition = 200
+        night.alpha = 0
+        addChild(night)
 
         let coat = session.save.activeHorse?.coat ?? .bay
         horse = HorseNode(coat: coat)
@@ -247,6 +254,9 @@ final class GameScene: SKScene {
 
         updatePrompt()
         LocaleAudio.setBed(for: nearestPlace)
+        if let night = childNode(withName: "nightTint") as? SKSpriteNode {
+            night.alpha = CGFloat(session.save.clock.skyBlend) * 0.45
+        }
 
         let target = horse.position
         let cam = cameraNode.position
