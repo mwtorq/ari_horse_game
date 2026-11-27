@@ -321,6 +321,37 @@ export function buildWorld(scene: THREE.Scene): World {
     wb.group.add(g);
     upgrades.upgrade_shelter = g;
   }
+  // Barn Auto-Care System — one cabinet in the feed aisle (covers every stall)
+  {
+    const g = new THREE.Group();
+    const x = 4.2;
+    const z = -12.2;
+    const y = heightAt(x, z);
+    const steel = wb.mat(0x8a959e, 0.35, { metalness: 0.55 });
+    const accent = wb.mat(0x3a8a5a, 0.45, { metalness: 0.2 });
+    const cab = new THREE.Mesh(beveledBoxGeo(1.15, 1.55, 0.7, 0.04), steel);
+    cab.position.set(x, y + 0.85, z);
+    cab.castShadow = true;
+    g.add(cab);
+    const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.45, 12), accent);
+    hopper.position.set(x, y + 1.85, z);
+    hopper.castShadow = true;
+    g.add(hopper);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.04), new THREE.MeshStandardMaterial({ color: 0x1a2a22, emissive: 0x3a8a5a, emissiveIntensity: 0.35 }));
+    panel.position.set(x, y + 1.05, z + 0.36);
+    g.add(panel);
+    for (const dx of [-0.35, 0.35]) {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 8), steel);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(x + dx * 0.2, y + 0.35, z + 0.55);
+      g.add(pipe);
+    }
+    const tag = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.02), wb.mat(0xf4efe4, 0.7));
+    tag.position.set(x, y + 1.45, z + 0.37);
+    g.add(tag);
+    wb.group.add(g);
+    upgrades.upgrade_autocare = g;
+  }
 
   const trailer = buildTrailer(wb);
   const debris = buildDebris(wb);

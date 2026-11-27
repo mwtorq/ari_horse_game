@@ -168,6 +168,8 @@ export class Game {
   private sprayTo = new THREE.Vector3();
   private carry: { kind: string; obj: THREE.Object3D } | null = null;
   private later: { t: number; fn: () => void }[] = [];
+  /** countdown to refresh stall feeders/troughs when Barn Auto-Care is owned */
+  private autoCareVisT = 0;
   private runOn = false;
   private brushProp: THREE.Object3D | null = null;
   private brushT = 0;
@@ -2159,6 +2161,21 @@ export class Game {
     this.audio.door();
   }
 
+  /** Keep stall troughs full and feeders stocked when Barn Auto-Care is installed. */
+  private syncAutoCareVisuals(dt: number) {
+    if (!this.p.upgrades.includes("upgrade_autocare")) return;
+    this.autoCareVisT -= dt;
+    if (this.autoCareVisT > 0) return;
+    this.autoCareVisT = 2.2;
+    for (const a of this.horses.values()) {
+      if (!a.rec.owned || a.rec.stallIndex === null || a.rec.inPasture) continue;
+      const s = this.world.barn.stalls[a.rec.stallIndex];
+      if (!s) continue;
+      if (s.getWater() < 0.85) s.setWater(1);
+      s.setFeed(true, a.rec.hayToday ? "hay" : "grain");
+    }
+  }
+
   fillFeeder(idx: number) {
     const a = this.stallHorse(idx);
     if (!a) return this.ui.toast(`Stall ${idx + 1} is empty — nobody to feed here.`);
@@ -2268,6 +2285,7 @@ export class Game {
       this.later = this.later.filter((l) => l.t > 0);
       for (const l of due) l.fn();
     }
+    this.syncAutoCareVisuals(dt);
     this.updateHose();
     this.updateBrush(dt);
     this.updateBath(dt);

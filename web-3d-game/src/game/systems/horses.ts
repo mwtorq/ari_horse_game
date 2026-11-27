@@ -257,6 +257,33 @@ export function waterHorse(h: HorseRecord, amount = 40, special = false) {
   if (special) h.stats.calmness = Math.min(99, h.stats.calmness + 0.3);
 }
 
+/** True when a horse is parked in a barn stall (not turned out). */
+export function isStalled(h: HorseRecord): boolean {
+  return h.owned && h.stallIndex !== null && !h.inPasture;
+}
+
+/**
+ * Barn Auto-Care System: grain + hay + water for a stalled horse.
+ * Returns true if any care was applied (for morning reports).
+ */
+export function autoCareStallHorse(h: HorseRecord): boolean {
+  if (!isStalled(h)) return false;
+  let did = false;
+  if (h.needs.hunger < 88) {
+    feedHorse(h, "grain");
+    did = true;
+  }
+  if (!h.hayToday || h.needs.hunger < 92) {
+    feedHorse(h, "hay");
+    did = true;
+  }
+  if (h.needs.thirst < 88) {
+    waterHorse(h, 55);
+    did = true;
+  }
+  return did;
+}
+
 export function brushHorse(h: HorseRecord) {
   h.needs.cleanliness = clamp(h.needs.cleanliness + 20, 0, 100);
   h.needs.happiness = clamp(h.needs.happiness + 5, 0, 100);

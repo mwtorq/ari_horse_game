@@ -102,8 +102,9 @@ export class Menus {
           el("div", "item-name", item.name, info);
           el("div", "item-desc", item.desc, info);
           const locked = (item.level ?? 0) > p.level;
-          const label = owned ? "Owned" : locked ? `Lv ${item.level}` : `${item.price} 🪙`;
+          const label = owned ? "Owned" : locked ? `Need Lv ${item.level}` : `${item.price} 🪙`;
           const b = button(label, () => {
+            if (locked) return this.ui.toast(`Reach level ${item.level} to buy ${item.name}.`, "warn");
             if (p.coins < item.price) return this.ui.toast("Not enough coins.", "warn");
             addCoins(p, -item.price);
             if (item.kind === "tack") p.ownedTack.push(item.id);
@@ -112,6 +113,7 @@ export class Menus {
               p.upgrades.push(item.effect!);
               this.g.applyRanchState();
               if (item.effect === "upgrade_paint") this.ui.toast("Great-Grandma Nina's barn is red again!", "good", 5000);
+              if (item.effect === "upgrade_autocare") this.ui.toast("Barn Auto-Care is online — stalled horses get grain, hay, and water automatically.", "good", 5500);
             } else addItem(p, item.id);
             this.g.audio.coin();
             this.g.msgs(bump(p, "buy_any"));
