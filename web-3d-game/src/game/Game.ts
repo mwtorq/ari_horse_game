@@ -3,7 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { GameAudio, Locale } from "./audio.ts";
 import { Avatar, dressFromLook, type AvatarMode } from "./avatar.ts";
 import { HorseModel, type DressageMove, type HorseGait, type Lead } from "./horseModel.ts";
-import type { Input } from "./input.ts";
+import type { ActionCmd, Input } from "./input.ts";
 import { Menus } from "./menus.ts";
 import { Physics, type Mover } from "./physics.ts";
 import { ShowRun, showRewards } from "./showRuntime.ts";
@@ -754,24 +754,32 @@ export class Game {
       this.jumpCharge = -1;
     } else {
       let gaitKey = false;
+      let gaitToast: string | null = null;
       for (const c of cmds.ride) {
         if (c === "up") {
-          a.gait = Math.min(cap, a.gait + 1);
+          const next = Math.min(cap, a.gait + 1);
+          if (next === a.gait && a.gait < 4) gaitToast = "Horse needs care for a faster gait";
+          a.gait = next;
           gaitKey = true;
+          gaitToast = gaitToast ?? GAITS[a.gait]![0]!.toUpperCase() + GAITS[a.gait]!.slice(1);
         } else if (c === "down") {
           a.gait = Math.max(0, a.gait - 1);
           gaitKey = true;
+          gaitToast = GAITS[a.gait]![0]!.toUpperCase() + GAITS[a.gait]!.slice(1);
         } else if (c === "halt") {
           a.gait = 0;
           gaitKey = true;
+          gaitToast = "Halt";
         } else if (c === "leadLeft" || c === "leadRight") {
           const lead: Lead = c === "leadLeft" ? "left" : "right";
           if (a.gait === 0) a.gait = 1;
           else if (a.gait < 3) a.gait = Math.min(cap, 3);
           a.lead = lead;
           gaitKey = true;
+          gaitToast = `${lead[0]!.toUpperCase()}${lead.slice(1)} lead`;
         }
       }
+      if (gaitToast) this.ui.toast(gaitToast);
       if (a.gait > cap) a.gait = cap;
       // Working gaits win on ↑↓/W/S/H/lead:
       // - collected stays (modifier on any gait)
@@ -1214,31 +1222,58 @@ export class Game {
             this.fastTurnT = 0.9;
           }
           break;
-        case "dress1":
-        case "dress2":
-        case "dress3":
-        case "dress4": {
+        case "gait1":
+        case "gait2":
+        case "gait3":
+        case "gait4":
+        case "gait5":
+        case "gait6":
+        case "gait7": {
           const a = this.activeActor();
           if (this.mode !== "ride" || !a) break;
-          const mv: DressageMove = (["collected", "passage", "piaffe", "pirouette"] as const)[Number(act.slice(-1)) - 1]!;
-          // Toggle off — restore working gait (walk/trot/canter/gallop)
-          if (a.move === mv) {
-            a.move = "none";
-            this.ui.toast("Working gaits");
+          const n = Number(act.slice(-1));
+          const cap = Math.min(careGaitCap(a.rec), this.show && !this.show.allowGallop ? 3 : 4);
+          // 1–4 working · 5 passage · 6 piaffe · 7 pirouette
+          if (n >= 1 && n <= 4) {
+            const want = Math.min(n, cap);
+            if (want < n) {
+              this.ui.toast(n >= 4 ? "Too tired for gallop — feed / rest first" : "Horse needs care before that gait", "warn");
+            }
+            a.gait = want;
+            a.move = a.move === "collected" ? "collected" : "none";
+            a.speed = Math.max(a.speed, GAIT_SPEED[a.gait]! * speedFactor(a.rec) * 0.55);
+            this.ui.toast(GAITS[a.gait]![0]!.toUpperCase() + GAITS[a.gait]!.slice(1));
             break;
           }
-          // Never force gait down (that stole canter). Require the matching family instead.
-          if (mv === "pirouette" && a.gait !== 3) {
-            this.ui.toast("Pirouette needs canter — ↑ to canter first");
+          if (n === 5 || n === 6) {
+            // Passage / piaffe — auto-select trot (user asked these as numbered free-play gaits)
+            if (cap < 2) {
+              this.ui.toast("Horse needs care before dressage tempi", "warn");
+              break;
+            }
+            a.gait = 2;
+            const mv: DressageMove = n === 5 ? "passage" : "piaffe";
+            a.move = a.move === mv ? "none" : mv;
+            this.ui.toast(a.move === "none" ? "Trot" : n === 5 ? "Passage" : "Piaffe");
             break;
           }
-          if ((mv === "passage" || mv === "piaffe") && a.gait !== 2) {
-            this.ui.toast(`${mv === "piaffe" ? "Piaffe" : "Passage"} needs trot — ↑/↓ to trot first`);
+          if (n === 7) {
+            if (cap < 3) {
+              this.ui.toast("Horse needs care before canter / pirouette", "warn");
+              break;
+            }
+            a.gait = 3;
+            a.move = a.move === "pirouette" ? "none" : "pirouette";
+            this.ui.toast(a.move === "none" ? "Canter" : "Pirouette");
             break;
           }
-          // Collected: any gait. Passage/piaffe on trot. Pirouette on canter.
-          a.move = mv;
-          this.ui.toast(mv === "piaffe" ? "Piaffe" : mv[0]!.toUpperCase() + mv.slice(1));
+          break;
+        }
+        case "collected": {
+          const a = this.activeActor();
+          if (this.mode !== "ride" || !a || a.gait < 1) break;
+          a.move = a.move === "collected" ? "none" : "collected";
+          this.ui.toast(a.move === "collected" ? "Collected" : "Working");
           break;
         }
         case "map":
@@ -1973,14 +2008,18 @@ export class Game {
     if (this.show) return this.ui.setActions([]);
     if (this.mode === "ride") {
       this.ui.setTouchRiding(true);
-      // Free-play dressage: all four moves available outside the show
       const a = this.activeActor();
       const mv = a?.move ?? "none";
+      const g = a?.gait ?? 0;
       return this.ui.setActions([
-        { id: "dress1", label: "1 Collect", on: mv === "collected" },
-        { id: "dress2", label: "2 Passage", on: mv === "passage" },
-        { id: "dress3", label: "3 Piaffe", on: mv === "piaffe" },
-        { id: "dress4", label: "4 Pirouette", on: mv === "pirouette" },
+        { id: "gait1", label: "1 Walk", on: g === 1 && mv === "none" },
+        { id: "gait2", label: "2 Trot", on: g === 2 && mv === "none" },
+        { id: "gait3", label: "3 Canter", on: g === 3 && mv === "none" },
+        { id: "gait4", label: "4 Gallop", on: g === 4 && mv === "none" },
+        { id: "gait5", label: "5 Passage", on: mv === "passage" },
+        { id: "gait6", label: "6 Piaffe", on: mv === "piaffe" },
+        { id: "gait7", label: "7 Pirouette", on: mv === "pirouette" },
+        { id: "collected", label: "0 Collect", on: mv === "collected" },
         { id: "dismount", label: "Dismount (D)" },
       ]);
     }
@@ -2050,11 +2089,15 @@ export class Game {
       case "water":
         this.waterNearest();
         break;
-      case "dress1":
-      case "dress2":
-      case "dress3":
-      case "dress4":
-        this.handleActions([id]);
+      case "gait1":
+      case "gait2":
+      case "gait3":
+      case "gait4":
+      case "gait5":
+      case "gait6":
+      case "gait7":
+      case "collected":
+        this.handleActions([id as ActionCmd]);
         break;
     }
     this.syncActions();

@@ -1,8 +1,7 @@
 /**
  * Keyboard / mouse / touch input.
  * Riding: ↑ walk → trot → canter → gallop, ↓ slows one gait.
- * Free-play gaits: walk, trot, canter, gallop, passage, piaffe, pirouette
- * (dressage keys 1 collected / 2 passage / 3 piaffe / 4 pirouette).
+ * Free-play keys: 1 walk · 2 trot · 3 canter · 4 gallop · 5 passage · 6 piaffe · 7 pirouette · 0/8 collected.
  * ←/→ or A/D steer (canter lead follows the turn), Z/C pick a canter lead.
  * D dismounts (when halted). Wild taming: E pet · F feed · M mount.
  * T = fast turn during barrel racing / flat races. Mouse looks. Space jumps, Shift sprints.
@@ -23,10 +22,16 @@ export type ActionCmd =
   | "quests"
   | "bag"
   | "pause"
-  | "dress1"
-  | "dress2"
-  | "dress3"
-  | "dress4"
+  /** Free-play gaits: 1 walk … 4 gallop · 5 passage · 6 piaffe · 7 pirouette */
+  | "gait1"
+  | "gait2"
+  | "gait3"
+  | "gait4"
+  | "gait5"
+  | "gait6"
+  | "gait7"
+  /** Collected modifier (any gait) */
+  | "collected"
   | "camera";
 
 export type InputState = {
@@ -94,10 +99,15 @@ export function createInput(canvas: HTMLCanvasElement) {
     KeyJ: "quests",
     KeyI: "bag",
     Escape: "pause",
-    Digit1: "dress1",
-    Digit2: "dress2",
-    Digit3: "dress3",
-    Digit4: "dress4",
+    Digit1: "gait1",
+    Digit2: "gait2",
+    Digit3: "gait3",
+    Digit4: "gait4",
+    Digit5: "gait5",
+    Digit6: "gait6",
+    Digit7: "gait7",
+    Digit0: "collected",
+    Digit8: "collected",
     KeyV: "camera",
   };
 

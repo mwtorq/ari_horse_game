@@ -1074,15 +1074,11 @@ function horseMarketBarn(
   const leafW = doorW / 2 - 0.12;
   for (const s of [-1, 1] as const) {
     const leaf = new THREE.Group();
+    // Plain sliding leaf — no horizontal bars
     const panel = new THREE.Mesh(new THREE.BoxGeometry(leafW, 3.4, 0.12), timber);
     panel.position.y = 1.7;
     panel.castShadow = true;
     leaf.add(panel);
-    for (let r = 0; r < 3; r++) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.1, 0.08, 0.04), trim);
-      bar.position.set(0, 0.7 + r * 1.0, 0.08);
-      leaf.add(bar);
-    }
     const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.08), trim);
     handle.position.set(-s * (leafW * 0.35), 1.35, 0.1);
     leaf.add(handle);

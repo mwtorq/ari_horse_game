@@ -1029,102 +1029,74 @@ export class Avatar {
     this.head.add(hg);
     const style = d.hair;
     const longCut = !(style === "short" || style === "short_pony" || style === "cap" || style === "elder_curls");
-    // Massive soft hair volume — silhouette-obvious at distance (not a thin skullcap)
-    const crown = mesh(new THREE.SphereGeometry(0.138, 96, 56, 0, Math.PI * 2, 0, 0.95), mat, hg);
-    crown.scale.set(1.18, 1.38, 1.08);
-    crown.position.set(-0.006, 0.018, 0);
-    const crown2 = mesh(new THREE.SphereGeometry(0.12, 64, 40, 0, Math.PI * 2, 0, 0.85), mat, hg);
-    crown2.scale.set(1.22, 1.15, 1.12);
-    crown2.position.set(0.01, 0.04, 0);
-    const gap = longCut ? 0.88 : 1.0;
-    const back = mesh(
-      new THREE.SphereGeometry(0.14, 96, 56, Math.PI + gap, Math.PI * 2 - gap * 2, 0.7, longCut ? 1.4 : 1.05),
-      mat,
-      hg,
-    );
-    back.scale.set(1.14, 1.32, 1.05);
-    back.position.set(-0.008, 0.0, 0);
-    const under = mesh(new THREE.SphereGeometry(0.122, 56, 32, 0, Math.PI * 2, 0.5, 1.2), mat, hg);
-    under.scale.set(1.1, 1.12, 1.0);
-    under.position.set(-0.014, -0.015, 0);
-    const sideShell = mesh(new THREE.SphereGeometry(0.11, 48, 28, 0, Math.PI * 2, 0.4, 1.0), mat, hg);
-    sideShell.scale.set(0.85, 1.05, 1.35);
-    sideShell.position.set(-0.02, -0.02, 0);
+    // Ride and Rescue–sensible crown: one skullcap + one back volume (no stacked z-fight shells)
+    const crown = mesh(new THREE.SphereGeometry(0.118, 48, 32, 0, Math.PI * 2, 0, 1.15), mat, hg);
+    crown.scale.set(1.08, 1.12, 1.02);
+    crown.position.set(-0.004, 0.012, 0);
+    if (longCut) {
+      const back = mesh(new THREE.SphereGeometry(0.11, 40, 28, Math.PI * 0.55, Math.PI * 0.9, 0.55, 1.35), mat, hg);
+      back.scale.set(1.05, 1.2, 0.98);
+      back.position.set(-0.02, -0.02, 0);
+    }
     const wavy = style === "wavy_long" || style === "wavy_bob";
     const bangStyle = longCut || style === "short_pony";
-    if (bangStyle) this.hairBangs(hg, mat, style === "bun" ? 14 : 22, wavy);
+    if (bangStyle) this.hairBangs(hg, mat, style === "bun" ? 8 : 12, wavy);
     const sway = (o: THREE.Object3D) => this.hairSwing.push(o);
-    const bump = wavy ? (i: number, a: number) => 0.01 * Math.sin(i * 1.4 + a * 2) : undefined;
+    const bump = wavy ? (i: number, a: number) => 0.008 * Math.sin(i * 1.4 + a * 2) : undefined;
     if (style === "long" || style === "wavy_long") {
       const fall = new THREE.Group();
-      fall.position.set(-0.045, 0.01, 0);
+      fall.position.set(-0.04, 0.01, 0);
       hg.add(fall);
+      // Single soft cape + one ribbon layer (readable mass, not broken strand soup)
       mesh(
         loft(
           [
-            { c: v(-0.02, 0.08, 0), rx: 0.12, ry: 0.065 },
-            { c: v(-0.06, -0.04, 0), rx: 0.14, ry: 0.062 },
-            { c: v(-0.09, -0.18, 0), rx: 0.155, ry: 0.048 },
-            { c: v(-0.105, -0.34, 0), rx: 0.145, ry: 0.036 },
-            { c: v(-0.1, -0.48, 0), rx: 0.11, ry: 0.022 },
+            { c: v(-0.02, 0.06, 0), rx: 0.1, ry: 0.055 },
+            { c: v(-0.05, -0.05, 0), rx: 0.12, ry: 0.05 },
+            { c: v(-0.08, -0.2, 0), rx: 0.125, ry: 0.04 },
+            { c: v(-0.09, -0.36, 0), rx: 0.1, ry: 0.028 },
+            { c: v(-0.08, -0.48, 0), rx: 0.07, ry: 0.016 },
           ],
-          { radial: 56, side: v(0, 0, 1), bump, subdiv: 9 },
+          { radial: 36, side: v(0, 0, 1), bump, subdiv: 6 },
         ),
         mat,
         fall,
       );
-      // four dense ribbon layers — soft mass, not sparse strands
-      const N = 24;
-      for (let layer = 0; layer < 4; layer++) {
-        for (let k = 0; k < N; k++) {
-          const u = (k / (N - 1)) * 2 - 1;
-          const r = hash(k * 3 + layer * 17);
-          const len = 0.4 + (1 - Math.abs(u)) * 0.1 + r * 0.06 - layer * 0.022;
-          lock(fall, mat, len, 0.032 + r * 0.008 - layer * 0.002, {
-            x: 0.045 - 0.155 * Math.sqrt(1 - 0.65 * u * u) - layer * 0.006,
-            y: 0.045 - layer * 0.014,
-            z: u * (0.11 + layer * 0.008),
-            tz: -0.12 - r * 0.04,
-            tx: -u * (0.06 + r * 0.05),
-            flatten: 0.52,
-            wave: wavy ? 0.038 + r * 0.014 : 0.018 + r * 0.01,
-            taper: 0.1,
-            wide: true,
-            radial: 22,
-          });
-        }
+      const N = 12;
+      for (let k = 0; k < N; k++) {
+        const u = (k / (N - 1)) * 2 - 1;
+        const r = hash(k * 3 + 5);
+        lock(fall, mat, 0.42 + (1 - Math.abs(u)) * 0.08 + r * 0.04, 0.028 + r * 0.006, {
+          x: 0.03 - 0.13 * Math.sqrt(1 - 0.7 * u * u),
+          y: 0.03,
+          z: u * 0.1,
+          tz: -0.1 - r * 0.03,
+          tx: -u * 0.05,
+          flatten: 0.55,
+          wave: wavy ? 0.03 + r * 0.01 : 0.012,
+          taper: 0.12,
+          wide: true,
+          radial: 14,
+        });
       }
       sway(fall);
       for (const s of [-1, 1]) {
         const lk = new THREE.Group();
-        lk.position.set(0.0, -0.02, s * 0.105);
+        lk.position.set(0.0, -0.01, s * 0.095);
         hg.add(lk);
         mesh(
           loft(
             [
-              { c: v(0, 0.05, 0), rx: 0.028, ry: 0.042 },
-              { c: v(0.015, -0.09, s * 0.014), rx: 0.03, ry: 0.042 },
-              { c: v(0.038, -0.22, s * 0.038), rx: 0.022, ry: 0.034 },
-              { c: v(0.045, -0.36, s * 0.045), rx: 0.008, ry: 0.016 },
+              { c: v(0, 0.04, 0), rx: 0.024, ry: 0.036 },
+              { c: v(0.02, -0.1, s * 0.012), rx: 0.026, ry: 0.034 },
+              { c: v(0.035, -0.24, s * 0.03), rx: 0.018, ry: 0.026 },
+              { c: v(0.04, -0.38, s * 0.038), rx: 0.008, ry: 0.014 },
             ],
-            { radial: 32, side: v(1, 0, 0), bump, subdiv: 7 },
+            { radial: 20, side: v(1, 0, 0), bump, subdiv: 5 },
           ),
           mat,
           lk,
         );
-        for (let k = 0; k < 10; k++) {
-          lock(lk, mat, 0.26 + k * 0.02, 0.014, {
-            x: 0.01 + k * 0.006,
-            y: 0.035 - k * 0.0035,
-            z: s * (0.004 + k * 0.006),
-            tz: 0.08 + k * 0.018,
-            tx: -s * (0.09 + k * 0.045),
-            flatten: 0.48,
-            wave: wavy ? 0.028 : 0.014,
-            taper: 0.1,
-            radial: 16,
-          });
-        }
         sway(lk);
       }
     }
@@ -1562,10 +1534,11 @@ export class Avatar {
       }
     }
     if (drive.mode !== "swim") this.head.rotation.z *= 1;
-    // Soft follow — avoid snappy hair when gait/body swing jumps
+    // Gentle follow only — tiny motion so hair never jitters
+    const hairSwingAmt = swing * 0.28;
     for (const h of this.hairSwing) {
-      h.rotation.z += (swing * 0.55 - h.rotation.z) * Math.min(1, dt * 5.5);
-      h.rotation.x += (swing * 0.25 - h.rotation.x) * Math.min(1, dt * 5.5);
+      h.rotation.z += (hairSwingAmt - h.rotation.z) * Math.min(1, dt * 4);
+      h.rotation.x += (hairSwingAmt * 0.35 - h.rotation.x) * Math.min(1, dt * 4);
     }
   }
 }

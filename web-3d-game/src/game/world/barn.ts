@@ -418,23 +418,12 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     gm.castShadow = true;
     g.add(gm);
   }
-  // Hayloft door with trim on front gable
+  // Hayloft door — plain panel (no X-braces / frame bars)
   {
-    const hd = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 0.1), red);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 0.14), red);
     hd.position.set(0, BH + 1.4, BD / 2 + 0.2);
+    hd.castShadow = true;
     g.add(hd);
-    for (const [w, h, x, y] of [[2.6, 0.16, 0, 1.0], [2.6, 0.16, 0, -1.0], [0.16, 2.1, -1.22, 0], [0.16, 2.1, 1.22, 0]] as [number, number, number, number][]) {
-      const t = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.14), trim);
-      t.position.set(x, BH + 1.4 + y, BD / 2 + 0.26);
-      g.add(t);
-    }
-    const d1 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.12, 0.14), trim);
-    d1.rotation.z = Math.atan2(2, 2.4);
-    d1.position.set(0, BH + 1.4, BD / 2 + 0.27);
-    g.add(d1);
-    const d2 = d1.clone();
-    d2.rotation.z = -d1.rotation.z;
-    g.add(d2);
     // Name sign
     const c = document.createElement("canvas");
     c.width = 512;
@@ -540,63 +529,43 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   specs.forEach((sp, idx) => {
     const cx = sp.side * (aisleHalf + stallD / 2);
     const cz = sp.z;
-    // side partitions: solid lower wood, bars above
+    // side partitions: solid wood full height (no metal bars)
     for (const dz of [-stallW / 2, stallW / 2]) {
       const pz = cz + dz;
-      const p = new THREE.Mesh(new THREE.BoxGeometry(stallD, 1.4, 0.1), wood);
-      p.position.set(cx, 0.75, pz);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(stallD, 2.35, 0.1), wood);
+      p.position.set(cx, 1.2, pz);
       p.castShadow = true;
       p.receiveShadow = true;
       g.add(p);
       col(cx, 1.1, pz, stallD / 2, 1.1, 0.08);
-      for (let k = 0; k < 10; k++) {
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 5), metal);
-        bar.position.set(cx - stallD / 2 + 0.25 + k * ((stallD - 0.5) / 9), 1.85, pz);
-        g.add(bar);
-      }
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(stallD, 0.06, 0.08), metal);
-      rail.position.set(cx, 2.27, pz);
-      g.add(rail);
     }
-    // back wall: solid boards to the rail, bars above
+    // back wall: solid boards full height
     {
       const bx = sp.side * (aisleHalf + stallD);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, stallW + 0.1), wood);
-      back.position.set(bx, 0.75, cz);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.35, stallW + 0.1), wood);
+      back.position.set(bx, 1.2, cz);
       back.castShadow = true;
       back.receiveShadow = true;
       g.add(back);
-      for (let k = 0; k < 9; k++) {
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 5), metal);
-        bar.position.set(bx, 1.85, cz - stallW / 2 + 0.25 + k * ((stallW - 0.5) / 8));
-        g.add(bar);
-      }
-      const brail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, stallW), metal);
-      brail.position.set(bx, 2.27, cz);
-      g.add(brail);
       col(bx, 1.1, cz, 0.08, 1.1, stallW / 2);
     }
-    // front (aisle side): fixed panel on the -Z half, sliding door on the +Z half
+    // front (aisle side): solid fixed panel + solid sliding door (no bars)
     const fx = sp.side * aisleHalf;
     const fixedLen = stallW / 2 - 0.1;
     const fixedZ = cz - stallW / 2 + fixedLen / 2;
-    const front = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, fixedLen), darkWood);
-    front.position.set(fx, 0.7, fixedZ);
+    const front = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, fixedLen), darkWood);
+    front.position.set(fx, 1.15, fixedZ);
     front.castShadow = true;
     g.add(front);
     col(fx, 1.1, fixedZ, 0.08, 1.1, fixedLen / 2);
-    // Solid front panel + sliding leaf — no metal bars above the door
-    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, stallW), metal);
-    topRail.position.set(fx, 2.22, cz);
-    g.add(topRail);
     const track = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, stallW + 0.2), metal);
     track.position.set(fx - sp.side * 0.14, 2.3, cz);
     g.add(track);
     const doorLen = stallW / 2 + 0.1;
     const doorZ = cz + stallW / 2 - doorLen / 2;
     const door = new THREE.Group();
-    const dPanel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.3, doorLen), darkWood);
-    dPanel.position.y = 0.7;
+    const dPanel = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, doorLen), darkWood);
+    dPanel.position.y = 1.15;
     dPanel.castShadow = true;
     door.add(dPanel);
     const latch = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.22), wb.mat(0xd8c070, 0.3, { metalness: 0.8 }));
@@ -771,22 +740,10 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, sideDoorW + 0.4), trim);
     head.position.set(-BW / 2, sideDoorH + 0.05, SIDE_DOOR_Z);
     g.add(head);
-    // sliding leaf parked open along the outside wall
+    // sliding leaf parked open — plain solid panel (no frame bars / X-brace; house-path door)
     const leaf = new THREE.Group();
     const panel = new THREE.Mesh(new THREE.BoxGeometry(0.12, sideDoorH - 0.1, sideDoorW), red);
     leaf.add(panel);
-    for (const [h, d, ly, lz, rx] of [
-      [0.16, sideDoorW, (sideDoorH - 0.1) / 2 - 0.08, 0, 0],
-      [0.16, sideDoorW, -(sideDoorH - 0.1) / 2 + 0.08, 0, 0],
-      [sideDoorH - 0.1, 0.16, 0, -sideDoorW / 2 + 0.08, 0],
-      [sideDoorH - 0.1, 0.16, 0, sideDoorW / 2 - 0.08, 0],
-      [Math.hypot(sideDoorW - 0.3, sideDoorH - 0.4), 0.14, 0, 0, Math.atan2(sideDoorW - 0.3, sideDoorH - 0.4)],
-    ] as [number, number, number, number, number][]) {
-      const t = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, d), trim);
-      t.position.set(-0.08, ly, lz);
-      t.rotation.x = rx;
-      leaf.add(t);
-    }
     leaf.position.set(-BW / 2 - 0.3, (sideDoorH - 0.1) / 2 + 0.05, SIDE_DOOR_Z + sideDoorW + 0.1);
     g.add(leaf);
     const track = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, sideDoorW * 2.3), metal);
