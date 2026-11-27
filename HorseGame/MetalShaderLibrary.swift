@@ -2,26 +2,29 @@ import SpriteKit
 
 /// Metal-backed SpriteKit shaders (Horse Tales soft light + atmospheric grade).
 enum MetalShaderLibrary {
-    /// Soft key-light grade: lifts midtones, cools shadows, warm rim — no harsh contrast.
+    /// Soft key-light grade: Horse Tales warm sun, cool fill, soft rim — no harsh contrast.
     static func softPainterlyLight() -> SKShader {
         SKShader(source: """
         void main() {
             vec4 tex = texture2D(u_texture, v_tex_coord);
             if (tex.a < 0.01) { gl_FragColor = vec4(0.0); return; }
 
-            // Soft diagonal key (sun from upper-left)
-            float key = mix(0.84, 1.10, smoothstep(0.0, 1.0, v_tex_coord.y * 0.65 + (1.0 - v_tex_coord.x) * 0.35));
-            float rim = smoothstep(0.50, 1.0, v_tex_coord.x) * 0.10;
-            vec3 warm = vec3(1.05, 1.02, 0.95);
-            vec3 cool = vec3(0.90, 0.95, 1.03);
-            float shade = 1.0 - smoothstep(0.12, 0.78, 1.0 - v_tex_coord.y);
-            vec3 lit = mix(tex.rgb * cool, tex.rgb * warm, shade);
-            lit = lit * key + vec3(rim * 0.9, rim * 0.85, rim * 0.7);
+            // Soft diagonal key (sun from upper-left) + cool fill from lower-right
+            float keyAmt = smoothstep(0.0, 1.0, v_tex_coord.y * 0.55 + (1.0 - v_tex_coord.x) * 0.45);
+            float key = mix(0.86, 1.14, keyAmt);
+            float fill = mix(1.04, 0.92, keyAmt) ;
+            float rim = smoothstep(0.45, 1.0, v_tex_coord.x) * (0.08 + 0.06 * (1.0 - v_tex_coord.y));
+            vec3 warm = vec3(1.06, 1.02, 0.94);  // cream sun
+            vec3 cool = vec3(0.88, 0.94, 1.04);  // sky fill
+            float shade = 1.0 - smoothstep(0.10, 0.80, 1.0 - v_tex_coord.y);
+            vec3 lit = mix(tex.rgb * cool * fill, tex.rgb * warm * key, shade);
+            lit += vec3(rim * 0.95, rim * 0.88, rim * 0.70);
             // Soft contact shade under silhouette
-            float under = smoothstep(0.55, 0.95, v_tex_coord.y);
-            lit *= mix(1.0, 0.92, under);
+            float under = smoothstep(0.50, 0.96, v_tex_coord.y);
+            lit *= mix(1.0, 0.90, under);
+            // Gentle ranch saturation (never neon)
             float luma = dot(lit, vec3(0.299, 0.587, 0.114));
-            lit = mix(vec3(luma), lit, 1.10);
+            lit = mix(vec3(luma), lit, 1.12);
             gl_FragColor = vec4(clamp(lit, 0.0, 1.0), tex.a);
         }
         """)

@@ -359,6 +359,7 @@ final class GameScene: SKScene {
         if let night = childNode(withName: "nightTint") as? SKSpriteNode {
             night.alpha = CGFloat(session.save.clock.skyBlend) * 0.45
         }
+        GraphicsEngine.syncDayLighting(camera: cameraNode, skyBlend: session.save.clock.skyBlend)
         if session.save.weathered < lastWeathered - 0.05 {
             lastWeathered = session.save.weathered
             RanchWorld.refreshDebris(in: self, weathered: session.save.weathered)

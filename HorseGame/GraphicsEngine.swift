@@ -22,18 +22,54 @@ enum GraphicsEngine {
     @discardableResult
     static func installLighting(into scene: SKScene, camera: SKCameraNode) -> SKLightNode {
         scene.enumerateChildNodes(withName: "//keyLight") { node, _ in node.removeFromParent() }
+        scene.enumerateChildNodes(withName: "//fillLight") { node, _ in node.removeFromParent() }
 
         let key = SKLightNode()
         key.name = "keyLight"
         key.categoryBitMask = lightCategory
-        // Warm sun + soft cool fill (ranch neutrals, not pink)
-        key.lightColor = SKColor(red: 1.0, green: 0.97, blue: 0.90, alpha: 1)
-        key.ambientColor = SKColor(red: 0.52, green: 0.60, blue: 0.56, alpha: 1)
-        key.shadowColor = SKColor(red: 0.10, green: 0.16, blue: 0.22, alpha: 0.38)
-        key.falloff = 0.0006
+        // Horse Tales warm sun (ranch neutrals, not pink)
+        key.lightColor = SKColor(red: 1.0, green: 0.96, blue: 0.86, alpha: 1)
+        key.ambientColor = SKColor(red: 0.48, green: 0.56, blue: 0.54, alpha: 1)
+        key.shadowColor = SKColor(red: 0.08, green: 0.14, blue: 0.20, alpha: 0.42)
+        key.falloff = 0.0005
         camera.addChild(key)
-        key.position = CGPoint(x: -140, y: 200)
+        key.position = CGPoint(x: -160, y: 220)
+
+        // Soft cool fill from opposite side (Ride and Rescue depth)
+        let fill = SKLightNode()
+        fill.name = "fillLight"
+        fill.categoryBitMask = lightCategory
+        fill.lightColor = SKColor(red: 0.72, green: 0.82, blue: 0.92, alpha: 0.55)
+        fill.ambientColor = .clear
+        fill.shadowColor = .clear
+        fill.falloff = 0.0012
+        camera.addChild(fill)
+        fill.position = CGPoint(x: 180, y: 40)
+
         return key
+    }
+
+    /// Day-clock grade: warm noon → cool dusk (syncs SKLightNode with nightTint).
+    static func syncDayLighting(camera: SKCameraNode, skyBlend: Double) {
+        guard let key = camera.childNode(withName: "keyLight") as? SKLightNode else { return }
+        let night = CGFloat(max(0, min(1, skyBlend)))
+        // Day: warm cream sun; night: cool indigo key + lifted ambient
+        key.lightColor = SKColor(
+            red: 1.0 - night * 0.35,
+            green: 0.96 - night * 0.40,
+            blue: 0.86 - night * 0.15,
+            alpha: 1
+        )
+        key.ambientColor = SKColor(
+            red: 0.48 - night * 0.18,
+            green: 0.56 - night * 0.12,
+            blue: 0.54 + night * 0.12,
+            alpha: 1
+        )
+        key.shadowColor = SKColor(red: 0.06, green: 0.10, blue: 0.22, alpha: 0.35 + night * 0.25)
+        if let fill = camera.childNode(withName: "fillLight") as? SKLightNode {
+            fill.lightColor = SKColor(red: 0.55 + night * 0.15, green: 0.65 + night * 0.05, blue: 0.90, alpha: 0.45 + night * 0.15)
+        }
     }
 
     static func applyMaterial(_ sprite: SKSpriteNode, lit: Bool = true, softEdge: Bool = true, meadow: Bool = false) {

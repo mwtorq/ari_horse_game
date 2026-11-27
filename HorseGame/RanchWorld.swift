@@ -53,7 +53,7 @@ enum RanchWorld {
         addRoad(root, from: WorldPlace.pasture.point, to: WorldPlace.jumpArena.point)
         addRoad(root, from: WorldPlace.jumpArena.point, to: WorldPlace.raceTrack.point)
 
-        let barn = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 292, height: 214))
+        let barn = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 318, height: 232))
         barn.position = WorldPlace.barn.point
         barn.zPosition = GraphicsEngine.Depth.props.rawValue
         barn.color = SKColor(white: 0.55, alpha: 1)
@@ -66,7 +66,7 @@ enum RanchWorld {
         sign.text = farmName
         sign.fontSize = 15
         sign.fontColor = Theme.hudInk
-        sign.position = CGPoint(x: WorldPlace.barn.point.x, y: WorldPlace.barn.point.y + 108)
+        sign.position = CGPoint(x: WorldPlace.barn.point.x, y: WorldPlace.barn.point.y + 120)
         sign.zPosition = GraphicsEngine.Depth.props.rawValue + 1
         root.addChild(sign)
 
