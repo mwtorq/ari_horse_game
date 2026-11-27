@@ -33,32 +33,57 @@ enum TextureFactory {
     }
 
     static func circle(color: SKColor, diameter: CGFloat, key: String) -> SKTexture {
-        if let hit = cache[key] { return hit }
+        let cacheKey = "\(key)-v6"
+        if let hit = cache[cacheKey] { return hit }
         let size = CGSize(width: diameter, height: diameter)
         let tex = PainterlyBrush.bake(size: size) { cg, sz in
             let rect = CGRect(origin: .zero, size: sz).insetBy(dx: 1, dy: 1)
+            let base = UIColor(cgColor: color.cgColor)
             PainterlyBrush.layeredWash(
                 cg,
                 rect: rect,
-                base: UIColor(cgColor: color.cgColor),
+                base: base,
                 highlight: UIColor.white,
-                shade: UIColor(red: 0.1, green: 0.16, blue: 0.2, alpha: 1)
+                shade: UIColor(red: 0.08, green: 0.18, blue: 0.28, alpha: 1)
+            )
+            // Soft specular skim (pond / well water)
+            PainterlyBrush.softBlob(
+                cg,
+                center: CGPoint(x: sz.width * 0.38, y: sz.height * 0.32),
+                rx: sz.width * 0.28,
+                ry: sz.height * 0.14,
+                color: UIColor.white.withAlphaComponent(0.28)
+            )
+            PainterlyBrush.softBlob(
+                cg,
+                center: CGPoint(x: sz.width * 0.62, y: sz.height * 0.62),
+                rx: sz.width * 0.22,
+                ry: sz.height * 0.16,
+                color: UIColor(red: 0.12, green: 0.28, blue: 0.38, alpha: 0.22)
             )
         }
-        cache[key] = tex
+        cache[cacheKey] = tex
         return tex
     }
 
     static func softShadow(size: CGSize = CGSize(width: 200, height: 48)) -> SKTexture {
-        let key = "soft-shadow-v5-\(Int(size.width))x\(Int(size.height))"
+        let key = "soft-shadow-v6-\(Int(size.width))x\(Int(size.height))"
         if let hit = cache[key] { return hit }
         let tex = PainterlyBrush.bake(size: size) { cg, sz in
+            // Dual-lobe cool contact shadow (softer, less circular stamp)
             PainterlyBrush.softBlob(
                 cg,
-                center: CGPoint(x: sz.width / 2, y: sz.height / 2),
-                rx: sz.width * 0.48,
-                ry: sz.height * 0.42,
-                color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.42)
+                center: CGPoint(x: sz.width * 0.48, y: sz.height * 0.52),
+                rx: sz.width * 0.46,
+                ry: sz.height * 0.40,
+                color: UIColor(red: 0.10, green: 0.18, blue: 0.16, alpha: 0.38)
+            )
+            PainterlyBrush.softBlob(
+                cg,
+                center: CGPoint(x: sz.width * 0.58, y: sz.height * 0.48),
+                rx: sz.width * 0.28,
+                ry: sz.height * 0.28,
+                color: UIColor(red: 0.08, green: 0.14, blue: 0.18, alpha: 0.18)
             )
         }
         cache[key] = tex

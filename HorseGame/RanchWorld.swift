@@ -70,7 +70,7 @@ enum RanchWorld {
         sign.zPosition = GraphicsEngine.Depth.props.rawValue + 1
         root.addChild(sign)
 
-        let house = SKSpriteNode(texture: PainterlySprites.house(), size: CGSize(width: 172, height: 128))
+        let house = SKSpriteNode(texture: PainterlySprites.house(), size: CGSize(width: 186, height: 140))
         house.position = WorldPlace.house.point
         house.zPosition = GraphicsEngine.Depth.props.rawValue
         GraphicsEngine.applyMaterial(house)
@@ -191,7 +191,7 @@ enum RanchWorld {
             CGPoint(x: 3500, y: 1500), CGPoint(x: 900, y: 400), WorldPlace.forest.point
         ]
         for (i, p) in treeSpots.enumerated() {
-            let c = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 96, height: 118))
+            let c = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 108, height: 132))
             c.position = p
             c.zPosition = GraphicsEngine.Depth.props.rawValue
             GraphicsEngine.applyMaterial(c)
@@ -199,7 +199,7 @@ enum RanchWorld {
             root.addChild(c)
         }
         for i in 0..<4 {
-            let apple = SKSpriteNode(texture: PainterlySprites.tree(seed: 10 + i), size: CGSize(width: 72, height: 88))
+            let apple = SKSpriteNode(texture: PainterlySprites.tree(seed: 10 + i), size: CGSize(width: 80, height: 98))
             apple.position = CGPoint(
                 x: WorldPlace.orchard.point.x + CGFloat(i % 2) * 50 - 25,
                 y: WorldPlace.orchard.point.y + CGFloat(i / 2) * 40 - 20

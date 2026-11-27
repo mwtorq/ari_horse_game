@@ -22,7 +22,9 @@ final class RiderNode: SKNode {
     }
 
     func syncBob(amount: CGFloat) {
-        sprite.position.y = 48 + amount * 0.5
+        // Follow horse stride with soft lag so rider never looks glued/stiff
+        sprite.position.y = 48 + amount * 0.62
+        sprite.zRotation = amount * 0.012
     }
 
     convenience init(profile: PlayerProfile) {

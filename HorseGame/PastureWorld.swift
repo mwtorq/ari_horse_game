@@ -111,7 +111,7 @@ enum PastureWorld {
             CGPoint(x: 900, y: 300), CGPoint(x: 2100, y: 280)
         ]
         for (i, p) in spots.enumerated() {
-            let tree = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 96, height: 118))
+            let tree = SKSpriteNode(texture: PainterlySprites.tree(seed: i), size: CGSize(width: 108, height: 132))
             tree.position = p
             tree.zPosition = GraphicsEngine.Depth.props.rawValue
             GraphicsEngine.applyMaterial(tree)
