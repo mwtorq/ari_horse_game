@@ -35,6 +35,7 @@ enum RanchWorld {
                 // Taller lawn = greener / darker near house lawn hub
                 let nearLawn = hypot(node.position.x - WorldPlace.lawn.point.x, node.position.y - WorldPlace.lawn.point.y) < 220
                 if nearLawn {
+                    node.name = "lawnTile"
                     node.color = lawnHeight > 0.6 ? Theme.grassDark : Theme.grassLight
                     node.colorBlendFactor = 0.15 + 0.25 * lawnHeight
                 }
@@ -86,6 +87,7 @@ enum RanchWorld {
                 )
                 d.zRotation = CGFloat(i) * 0.4
                 d.zPosition = 3
+                d.name = "debris"
                 root.addChild(d)
             }
         }
@@ -220,6 +222,22 @@ enum RanchWorld {
         }
 
         return root
+    }
+
+    static func refreshLawnTint(in parent: SKNode, lawnHeight: Double) {
+        parent.enumerateChildNodes(withName: "//lawnTile") { node, _ in
+            guard let sprite = node as? SKSpriteNode else { return }
+            sprite.color = lawnHeight > 0.6 ? Theme.grassDark : Theme.grassLight
+            sprite.colorBlendFactor = 0.15 + 0.25 * lawnHeight
+        }
+    }
+
+    static func refreshDebris(in parent: SKNode, weathered: Double) {
+        if weathered < 0.2 {
+            parent.enumerateChildNodes(withName: "//debris") { node, _ in
+                node.run(.sequence([.fadeOut(withDuration: 0.35), .removeFromParent()]))
+            }
+        }
     }
 
     private static func addRoad(_ root: SKNode, from: CGPoint, to: CGPoint) {

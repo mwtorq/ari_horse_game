@@ -21,6 +21,7 @@ final class GameScene: SKScene {
     private var gallopAccum: Double = 0
     private var rideFlush: TimeInterval = 0
     private var showMarkerNodes: [SKNode] = []
+    private var lastWeathered: Double = 1
 
     init(size: CGSize, session: GameSession) {
         self.session = session
@@ -36,6 +37,7 @@ final class GameScene: SKScene {
         guard cameraNode == nil else { return }
         applyPerformanceSettings(to: view)
 
+        lastWeathered = session.save.weathered
         RanchWorld.build(
             into: self,
             farmName: session.save.farmName,
@@ -312,6 +314,10 @@ final class GameScene: SKScene {
         if let night = childNode(withName: "nightTint") as? SKSpriteNode {
             night.alpha = CGFloat(session.save.clock.skyBlend) * 0.45
         }
+        if session.save.weathered < lastWeathered - 0.05 {
+            lastWeathered = session.save.weathered
+            RanchWorld.refreshDebris(in: self, weathered: session.save.weathered)
+        }
 
         let target = horse.position
         let cam = cameraNode.position
@@ -433,6 +439,7 @@ final class GameScene: SKScene {
         case .lawn:
             var msg = ""
             session.mutate { msg = $0.mowLawn() }
+            RanchWorld.refreshLawnTint(in: self, lawnHeight: session.save.lawnHeight)
             session.flash(msg)
         case .gardenPlots:
             session.panel = .farm

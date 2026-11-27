@@ -30,12 +30,14 @@ enum AppearanceCatalog {
     }
 
     enum Pants: String, CaseIterable, Codable, Hashable {
-        case westernJeans, englishJods, jeanShorts
+        case westernJeans, englishJods, jeanShorts, showBreeches, workKhaki
         var label: String {
             switch self {
             case .westernJeans: return "Western jeans"
             case .englishJods: return "English jods"
             case .jeanShorts: return "Jean shorts"
+            case .showBreeches: return "Show breeches"
+            case .workKhaki: return "Work khaki"
             }
         }
         var color: SKColor {
@@ -43,16 +45,19 @@ enum AppearanceCatalog {
             case .westernJeans: return SKColor(red: 0.22, green: 0.32, blue: 0.52, alpha: 1)
             case .englishJods: return Theme.pantsJods
             case .jeanShorts: return SKColor(red: 0.35, green: 0.48, blue: 0.72, alpha: 1)
+            case .showBreeches: return SKColor(red: 0.88, green: 0.86, blue: 0.80, alpha: 1)
+            case .workKhaki: return SKColor(red: 0.55, green: 0.48, blue: 0.32, alpha: 1)
             }
         }
     }
 
     enum Shoes: String, CaseIterable, Codable, Hashable {
-        case englishBoots, westernBoots
+        case englishBoots, westernBoots, paddockBoots
         var label: String {
             switch self {
             case .englishBoots: return "English boots"
             case .westernBoots: return "Western boots"
+            case .paddockBoots: return "Paddock boots"
             }
         }
     }
