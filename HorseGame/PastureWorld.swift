@@ -16,7 +16,7 @@ enum PastureWorld {
         )
         skyWash.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.72)
         skyWash.zPosition = GraphicsEngine.Depth.sky.rawValue
-        skyWash.filteringMode = .linear
+        skyWash.texture?.filteringMode = .linear
         root.addChild(skyWash)
 
         let skyBot = SKSpriteNode(color: Theme.skyBottom, size: CGSize(width: worldSize.width, height: worldSize.height * 0.4))

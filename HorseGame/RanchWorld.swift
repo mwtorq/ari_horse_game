@@ -18,7 +18,7 @@ enum RanchWorld {
         )
         skyWash.position = CGPoint(x: worldSize.width / 2, y: worldSize.height * 0.72)
         skyWash.zPosition = GraphicsEngine.Depth.sky.rawValue
-        skyWash.filteringMode = .linear
+        skyWash.texture?.filteringMode = .linear
         root.addChild(skyWash)
 
         let skyBot = SKSpriteNode(color: Theme.skyBottom, size: CGSize(width: worldSize.width, height: worldSize.height * 0.38))
@@ -53,7 +53,7 @@ enum RanchWorld {
         addRoad(root, from: WorldPlace.pasture.point, to: WorldPlace.jumpArena.point)
         addRoad(root, from: WorldPlace.jumpArena.point, to: WorldPlace.raceTrack.point)
 
-        let barn = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 248, height: 182))
+        let barn = SKSpriteNode(texture: PainterlySprites.barn(), size: CGSize(width: 268, height: 196))
         barn.position = WorldPlace.barn.point
         barn.zPosition = GraphicsEngine.Depth.props.rawValue
         barn.color = SKColor(white: 0.55, alpha: 1)

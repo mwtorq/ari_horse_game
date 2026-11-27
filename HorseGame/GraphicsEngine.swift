@@ -37,7 +37,9 @@ enum GraphicsEngine {
     }
 
     static func applyMaterial(_ sprite: SKSpriteNode, lit: Bool = true, softEdge: Bool = true, meadow: Bool = false) {
-        sprite.filteringMode = .linear
+        // filteringMode lives on SKTexture (not SKSpriteNode)
+        sprite.texture?.filteringMode = .linear
+        sprite.texture?.usesMipmaps = true
         if lit {
             sprite.lightingBitMask = lightCategory
             sprite.shadowedBitMask = lightCategory
@@ -50,7 +52,7 @@ enum GraphicsEngine {
     }
 
     static func applyHaze(_ sprite: SKSpriteNode) {
-        sprite.filteringMode = .linear
+        sprite.texture?.filteringMode = .linear
         sprite.shader = MetalShaderLibrary.atmosphericHaze()
         sprite.alpha = 0.85
     }
