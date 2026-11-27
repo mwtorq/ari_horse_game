@@ -5,12 +5,13 @@ Native iOS game (**SceneKit + Swift**, Metal-backed) for **iPhone and iPad**. Im
 - **Display name:** Horse Game (temporary)
 - **Bundle ID:** `com.timberwilde.horse_game`
 - **Deployment target:** iOS 17.0
-- **Version:** 1.0.0 (immersive 3D pivot)
+- **Version:** 1.1.0 (lush SceneKit graphics overhaul)
 
-## Native play (v1.0 — immersive SceneKit)
+## Native play (v1.1 — lush immersive SceneKit)
 
 - Title → full creator → NYC opening → Emerald Pasture **3D** free-roam
-- Procedural SceneKit horse/rider (Ride and Rescue proportions, ranch neutrals, Horse Tales soft lighting)
+- Full graphics rewrite: dense lofted Morgan, fashion rider, textured meadow/barn interior, Horse Tales soft sun + cool shadows
+- Ride and Rescue proportions, ranch neutrals (not pink)
 - Full systems: care, shops, shows, wild tame, mower, auto-care, discovery fast travel, day clock, quests
 - Track remaining gaps: Project store `docs/ios-parity-gaps.md`
 

@@ -99,16 +99,16 @@ if (view === "people") {
   eyeNode.getWorldPosition(look);
   cam.position.set(look.x + 0.28, look.y + 0.02, look.z + 0.22);
   cam.lookAt(look);
-} else if (view === "ranch" || view === "barncam") {
+} else if (view === "ranch" || view === "barncam" || view === "barninterior" || view === "ridefield") {
   // Immersive ranch / barn proof frames (SceneKit port visual bar)
   buildWorld(scene);
   const h = new HorseModel("morgan_bay", "morgan", "english_brown");
   const pastureX = (L.pasture.x0 + L.pasture.x1) / 2;
   const pastureZ = (L.pasture.z0 + L.pasture.z1) / 2;
-  const hx = view === "barncam" ? L.barn.x + 6 : pastureX;
-  const hz = view === "barncam" ? L.barn.z + 4 : pastureZ;
+  const hx = view === "ranch" ? pastureX : L.barn.x + (view === "barninterior" ? 1.5 : 6);
+  const hz = view === "ranch" ? pastureZ : L.barn.z + (view === "barninterior" ? 2 : 4);
   h.root.position.set(hx, 0, hz);
-  h.root.rotation.y = view === "barncam" ? -0.8 : 0.4;
+  h.root.rotation.y = view === "ranch" ? 0.4 : view === "barninterior" ? 1.1 : -0.8;
   scene.add(h.root);
   horses.push(h);
   const a = makeAvatar(defaultLook("female"));
@@ -116,16 +116,34 @@ if (view === "people") {
   a.root.position.y = -a.hipY;
   h.seat.add(a.root);
   avatars.push(a);
-  if (view === "barncam") {
+  if (view === "barninterior") {
+    // Looking down the aisle into stalls — interior proof
+    cam.position.set(L.barn.x + 2.5, 2.4, L.barn.z + 12);
+    cam.lookAt(L.barn.x - 2, 1.4, L.barn.z - 2);
+    cam.fov = 58;
+    cam.updateProjectionMatrix();
+    scene.background = new THREE.Color(0x6a5848);
+    scene.fog = new THREE.Fog(0x6a5848, 8, 28);
+  } else if (view === "barncam") {
     cam.position.set(L.barn.x + 22, 9.5, L.barn.z + 28);
     cam.lookAt(L.barn.x + 2, 2.0, L.barn.z);
     cam.fov = 42;
     cam.updateProjectionMatrix();
+    scene.fog = new THREE.Fog(0xc4d6e4, 40, 120);
+  } else if (view === "ridefield") {
+    // Close ride proof in lush pasture (not empty turntable)
+    h.root.position.set(pastureX + 1.5, 0, pastureZ + 1);
+    h.root.rotation.y = 0.85;
+    cam.position.set(pastureX - 2.2, 2.1, pastureZ + 5.5);
+    cam.lookAt(pastureX + 1.5, 1.35, pastureZ + 1);
+    cam.fov = 40;
+    cam.updateProjectionMatrix();
+    scene.fog = new THREE.Fog(0xb8d4ea, 25, 90);
   } else {
-    cam.position.set(pastureX + 12, 7.5, pastureZ + 18);
-    cam.lookAt(pastureX, 1.4, pastureZ);
+    cam.position.set(pastureX + 11, 6.8, pastureZ + 16);
+    cam.lookAt(pastureX, 1.3, pastureZ);
+    scene.fog = new THREE.Fog(0xb8d4ea, 35, 110);
   }
-  scene.fog = new THREE.Fog(0xc4d6e4, 40, 120);
 } else {
   const coats = view === "ride" ? ["morgan_bay"] : [...MORGAN_COATS];
   coats.forEach((c, i) => {
