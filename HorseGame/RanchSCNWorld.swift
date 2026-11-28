@@ -217,6 +217,11 @@ enum RanchSCNWorld {
         addMeadowFenceGapStile(to: root, at: WorldCoords3D.place(.wildMeadow))
         addOrchardBeeHiveRow(to: root, at: WorldCoords3D.place(.orchard))
         addDressageCenterlineCones(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarnAisleMats(to: root, at: WorldCoords3D.place(.barn))
+        addPastureRoundBales(to: root, at: WorldCoords3D.place(.pasture))
+        addGaryBitDisplay(to: root, at: WorldCoords3D.place(.garyTack))
+        addMaryElixirJars(to: root, at: WorldCoords3D.place(.maryTreats))
+        addForestFallenLogBridge(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5185,6 +5190,91 @@ enum RanchSCNWorld {
             cone.geometry?.firstMaterial = cream
             cone.position = p + SCNVector3(0, 0.12, z)
             root.addChildNode(cone)
+        }
+    }
+
+    /// Soft barn aisle rubber mats — dry matte (B15 aisle densify)
+    private static func addBarnAisleMats(to root: SCNNode, at p: SCNVector3) {
+        let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for i in 0..<6 {
+            let pad = SCNNode(geometry: SCNBox(width: 1.4, height: 0.04, length: 1.8, chamferRadius: 0.02))
+            pad.geometry?.firstMaterial = mat
+            pad.position = p + SCNVector3(0.2, 0.03, Float(i) * 2.0 - 5.0)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft pasture round bales (turnout densify — rectangular/round hay, not spheres as hero)
+    private static func addPastureRoundBales(to root: SCNNode, at p: SCNVector3) {
+        let hay = Materials3D.hay()
+        for i in 0..<3 {
+            let bale = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.7))
+            bale.geometry?.firstMaterial = hay
+            bale.eulerAngles.z = .pi / 2
+            bale.position = p + SCNVector3(-5.5 + Float(i) * 1.4, 0.55, 5.5)
+            bale.castsShadow = true
+            root.addChildNode(bale)
+            let band = SCNNode(geometry: SCNTorus(ringRadius: 0.56, pipeRadius: 0.025))
+            band.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+            band.eulerAngles.y = .pi / 2
+            band.position = p + SCNVector3(-5.5 + Float(i) * 1.4, 0.55, 5.5)
+            root.addChildNode(band)
+        }
+    }
+
+    /// Soft Gary bit / metalware display (tack densify)
+    private static func addGaryBitDisplay(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 0.06, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(1.5, 1.3, 2.0)
+        board.castsShadow = true
+        root.addChildNode(board)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.6)
+        for i in 0..<4 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.07, pipeRadius: 0.012))
+            ring.geometry?.firstMaterial = metal
+            ring.position = p + SCNVector3(1.25 + Float(i % 2) * 0.45, 1.45 - Float(i / 2) * 0.3, 2.05)
+            root.addChildNode(ring)
+            let bar = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.2))
+            bar.geometry?.firstMaterial = metal
+            bar.eulerAngles.z = .pi / 2
+            bar.position = p + SCNVector3(1.25 + Float(i % 2) * 0.45, 1.35 - Float(i / 2) * 0.3, 2.05)
+            root.addChildNode(bar)
+        }
+    }
+
+    /// Soft Mary human elixir / snack jars (design-42 treat shop buffs)
+    private static func addMaryElixirJars(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<5 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.08 + Float(i % 2) * 0.02), height: 0.28))
+            jar.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.accent, RanchPalette.ochre, RanchPalette.terracotta, RanchPalette.cream, RanchPalette.meadow][i],
+                roughness: 0.4
+            )
+            jar.position = p + SCNVector3(1.2, 1.15, 2.0 + Float(i) * 0.15)
+            jar.castsShadow = true
+            root.addChildNode(jar)
+            let cork = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.05))
+            cork.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            cork.position = p + SCNVector3(1.2, 1.32, 2.0 + Float(i) * 0.15)
+            root.addChildNode(cork)
+        }
+    }
+
+    /// Soft forest fallen-log trail bridge (B13 trail densify)
+    private static func addForestFallenLogBridge(to root: SCNNode, at p: SCNVector3) {
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let log = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 4.2))
+        log.geometry?.firstMaterial = bark
+        log.eulerAngles.z = .pi / 2
+        log.position = p + SCNVector3(-5.0, 0.35, 0.5)
+        log.castsShadow = true
+        root.addChildNode(log)
+        for i in 0..<5 {
+            let plank = SCNNode(geometry: SCNBox(width: 0.7, height: 0.06, length: 0.35, chamferRadius: 0.015))
+            plank.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            plank.position = p + SCNVector3(-6.5 + Float(i) * 0.75, 0.58, 0.5)
+            root.addChildNode(plank)
         }
     }
 
