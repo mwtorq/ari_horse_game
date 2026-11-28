@@ -1098,6 +1098,10 @@ enum RanchSCNWorld {
         addMarkSnorkelTube(to: root, at: WorldCoords3D.place(.markEquipment))
         addBeachCoolerLid(to: root, at: WorldCoords3D.place(.beach))
         addWellWinchDrum(to: root, at: WorldCoords3D.place(.well))
+        addPlazaTrashBin(to: root, at: WorldCoords3D.place(.townPlaza))
+        addOrchardPropPad(to: root, at: WorldCoords3D.place(.orchard))
+        addAbbyLetterSpike(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelStartGate(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20193,6 +20197,65 @@ enum RanchSCNWorld {
         rope.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
         rope.position = drum.position
         root.addChildNode(rope)
+    }
+
+    /// Soft plaza trash bin
+    private static func addPlazaTrashBin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.5)
+        let bin = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.7))
+        bin.geometry?.firstMaterial = metal
+        bin.position = p + SCNVector3(3.0, 0.35, -2.0)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let lid = SCNNode(geometry: SCNSphere(radius: 0.24))
+        lid.geometry?.firstMaterial = metal
+        lid.position = bin.position + SCNVector3(0, 0.4, 0)
+        lid.scale = SCNVector3(1, 0.4, 1)
+        root.addChildNode(lid)
+    }
+
+    /// Soft orchard prop pads
+    private static func addOrchardPropPad(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
+        for i in 0..<3 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.04))
+            pad.geometry?.firstMaterial = rubber
+            pad.position = p + SCNVector3(-1.5 + Float(i) * 1.2, 0.03, 0.8)
+            pad.castsShadow = true
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Abby letter spikes
+    private static func addAbbyLetterSpike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let spike = SCNNode(geometry: SCNCone(topRadius: 0.005, bottomRadius: 0.02, height: 0.15))
+            spike.geometry?.firstMaterial = metal
+            spike.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.1, -9.0)
+            spike.castsShadow = true
+            root.addChildNode(spike)
+        }
+    }
+
+    /// Soft barrel start gate (B11 hinged feel)
+    private static func addBarrelStartGate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNBox(width: 2.5, height: 0.08, length: 0.08, chamferRadius: 0.02))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(0, 1.0, -6.5)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for x in [-1.2, 1.2] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.4))
+            post.geometry?.firstMaterial = wood
+            post.position = rail.position + SCNVector3(x, -0.5, 0)
+            root.addChildNode(post)
+            let hinge = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.08))
+            hinge.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+            hinge.position = post.position + SCNVector3(0, 0.5, 0.05)
+            root.addChildNode(hinge)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
