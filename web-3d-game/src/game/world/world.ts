@@ -340,14 +340,24 @@ export function buildWorld(scene: THREE.Scene): World {
   {
     const g = new THREE.Group();
     const cs = wb.colliders.length;
-    const mat = wb.mat(0x3a7ac8, 0.4, { metalness: 0.3 });
+    // Warm wood/steel race barrels — match show course (not toy blue)
     for (const [dx, dz] of [[-6, 4], [6, 4], [0, -7]] as [number, number][]) {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.95, 18), mat);
       const x = L.roundPen.x + dx * 0.9;
       const z = L.roundPen.z + dz * 0.9;
-      b.position.set(x, heightAt(x, z) + 0.48, z);
-      b.castShadow = true;
-      g.add(b);
+      const y = heightAt(x, z);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.98, 22), wb.mat(0xa85038, 0.72, { map: Textures.wood }));
+      body.position.set(x, y + 0.5, z);
+      body.castShadow = true;
+      g.add(body);
+      for (const by of [0.14, 0.5, 0.86]) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.028, 6, 22), wb.mat(0x8a9088, 0.35, { metalness: 0.55 }));
+        band.rotation.x = Math.PI / 2;
+        band.position.set(x, y + by, z);
+        g.add(band);
+      }
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 20), wb.mat(0x8a4030, 0.7));
+      lid.position.set(x, y + 1.0, z);
+      g.add(lid);
       wb.collider(x, 0.5, z, 0.42, 0.5, 0.42, 0, "upgrade_barrels");
     }
     void cs;
