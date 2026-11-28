@@ -882,6 +882,10 @@ enum RanchSCNWorld {
         addRosaStallBroom(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanBreedingGateHook(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkWrenchHook(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaHoseNozzle(to: root, at: WorldCoords3D.place(.washRack))
+        addTownClockNumeral(to: root, at: WorldCoords3D.place(.town))
+        addWellBucketBail(to: root, at: WorldCoords3D.place(.well))
+        addMaryTreatWeight(to: root, at: WorldCoords3D.place(.maryTreats))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16885,6 +16889,63 @@ enum RanchSCNWorld {
             wrench.position = hook.position + SCNVector3(0.1, 0, 0.04)
             root.addChildNode(wrench)
         }
+    }
+
+    /// Soft Olivia hose nozzle
+    private static func addOliviaHoseNozzle(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let nozzle = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.045, height: 0.12))
+        nozzle.geometry?.firstMaterial = metal
+        nozzle.eulerAngles.z = .pi / 2
+        nozzle.position = p + SCNVector3(1.6, 0.9, -0.4)
+        nozzle.castsShadow = true
+        root.addChildNode(nozzle)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.025))
+        hose.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        hose.position = nozzle.position + SCNVector3(-0.25, -0.1, 0)
+        root.addChildNode(hose)
+    }
+
+    /// Soft town clock numerals
+    private static func addTownClockNumeral(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.5)
+        for i in 0..<12 {
+            let ang = Float(i) * 0.524
+            let tick = SCNNode(geometry: SCNBox(width: 0.04, height: 0.1, length: 0.02, chamferRadius: 0.005))
+            tick.geometry?.firstMaterial = metal
+            tick.position = p + SCNVector3(cos(ang) * 0.35, 4.2 + sin(ang) * 0.35, 1.25)
+            tick.castsShadow = true
+            root.addChildNode(tick)
+        }
+    }
+
+    /// Soft well bucket bail
+    private static func addWellBucketBail(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.3))
+        bucket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        bucket.position = p + SCNVector3(0.6, 1.0, 0.1)
+        bucket.castsShadow = true
+        root.addChildNode(bucket)
+        let bail = SCNNode(geometry: SCNTorus(ringRadius: 0.16, pipeRadius: 0.015))
+        bail.geometry?.firstMaterial = metal
+        bail.eulerAngles.x = .pi / 2
+        bail.position = bucket.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(bail)
+    }
+
+    /// Soft Mary treat weight
+    private static func addMaryTreatWeight(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let weight = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.1))
+        weight.geometry?.firstMaterial = metal
+        weight.position = p + SCNVector3(0.4, 0.9, 0.55)
+        weight.castsShadow = true
+        root.addChildNode(weight)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.03))
+        knob.geometry?.firstMaterial = metal
+        knob.position = weight.position + SCNVector3(0, 0.08, 0)
+        root.addChildNode(knob)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
