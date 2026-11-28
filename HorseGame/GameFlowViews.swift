@@ -1189,9 +1189,9 @@ struct OpeningNYCView: View {
         case .ninaLine: return 4_200
         case .missHay: return 3_800
         case .momRing: return 8_000
-        case .callSit, .callPassed: return 3_000
-        case .callOh: return 4_400
-        case .callCowgirl: return 3_000
+        case .callSit, .callPassed: return 3_200
+        case .callOh: return 4_600
+        case .callCowgirl: return 3_200
         case .callFarm: return 5_000
         case .callHorse: return 4_200
         case .callMe: return 4_400
