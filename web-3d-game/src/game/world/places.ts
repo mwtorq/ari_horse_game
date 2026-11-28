@@ -7530,11 +7530,11 @@ function buildTundra(wb: WorldBuilder) {
     drift.receiveShadow = true;
     wb.group.add(drift);
   }
-  // Snow → meadow feather on the inner rim
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + 0.15;
-    const r = t.r * 0.7;
-    wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 15 + (k % 3) * 3, snow, 0.04, 36);
+  // Snow → meadow feather on the inner rim — denser toward world-map-render
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2 + 0.15;
+    const r = t.r * (0.62 + (k % 3) * 0.06);
+    wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 14 + (k % 4) * 3, snow, 0.04, 36);
   }
   // Jagged snow peaks near the outer rim — lumpy rock, not perfect cones
   for (let k = 0; k < 12; k++) {
@@ -7570,23 +7570,23 @@ function buildTundra(wb: WorldBuilder) {
     cap.position.set(x, y + 1.7, z);
     wb.group.add(cap);
   }
-  // Frozen pond
+  // Frozen pond — denser ice sheet toward world-map-render
   {
     const x = t.x + 18;
     const z = t.z - 12;
     const y = heightAt(x, z);
-    const sheet = new THREE.Mesh(new THREE.CircleGeometry(7.5, 32), ice);
+    const sheet = new THREE.Mesh(new THREE.CircleGeometry(9.5, 40), ice);
     sheet.rotation.x = -Math.PI / 2;
     sheet.position.set(x, y + 0.08, z);
     wb.group.add(sheet);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.22, 8, 36), snow);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.22, 8, 40), snow);
     rim.rotation.x = Math.PI / 2;
     rim.position.set(x, y + 0.1, z);
     wb.group.add(rim);
     // Ice crack lines + small fishing hut on the shore
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 9; k++) {
       const crack = new THREE.Mesh(softRailGeo(2.2 + (k % 2) * 0.8, 0.02, 6), wb.mat(0xa8c0d8, 0.35, { metalness: 0.2 }));
-      crack.position.set(x + (k - 2) * 1.1, y + 0.1, z + Math.sin(k * 1.4) * 2.2);
+      crack.position.set(x + (k - 4) * 0.95, y + 0.1, z + Math.sin(k * 1.4) * 2.8);
       crack.rotation.y = k * 0.55;
       wb.group.add(crack);
     }
