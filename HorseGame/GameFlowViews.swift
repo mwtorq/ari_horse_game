@@ -2370,7 +2370,7 @@ struct OpeningNYCView: View {
         let focusThen = (beat == .photoBringBack || beat == .photoShow)
         let focusBoth = (beat == .photoComing || beat == .photoShow)
         return VStack(spacing: 16) {
-            HStack(spacing: 8) {
+            HStack(spacing: 9) {
                 Image(systemName: "photo.on.rectangle.angled")
                     .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                     .symbolEffect(.bounce, value: beat == .photoShow)
