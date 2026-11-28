@@ -574,6 +574,10 @@ enum RanchSCNWorld {
         addBarrelHayBale(to: root, at: WorldCoords3D.place(.barrelArena))
         addStallWaterCup(to: root, at: WorldCoords3D.place(.barn))
         addWildMeadowFern(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addHouseWindowLatch(to: root, at: WorldCoords3D.place(.house))
+        addFrankCompostBin(to: root, at: WorldCoords3D.place(.frankGarden))
+        addCaveTorchArm(to: root, at: WorldCoords3D.place(.forest))
+        addLawnClocheFrame(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11738,6 +11742,74 @@ enum RanchSCNWorld {
             fern.scale = SCNVector3(1.1, 1.4, 0.7)
             fern.castsShadow = true
             root.addChildNode(fern)
+        }
+    }
+
+    /// Soft house window latch (B11 hardware)
+    private static func addHouseWindowLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-0.8, 0.8] as [Float] {
+            let latch = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.05, chamferRadius: 0.005))
+            latch.geometry?.firstMaterial = metal
+            latch.position = p + SCNVector3(x, 1.6, 1.55)
+            latch.castsShadow = true
+            root.addChildNode(latch)
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.025))
+            knob.geometry?.firstMaterial = metal
+            knob.position = latch.position + SCNVector3(0, 0, 0.04)
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft Frank compost bin
+    private static func addFrankCompostBin(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let bin = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 0.7, chamferRadius: 0.04))
+        bin.geometry?.firstMaterial = wood
+        bin.position = p + SCNVector3(2.0, 0.35, -1.8)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let fill = SCNNode(geometry: SCNBox(width: 0.75, height: 0.25, length: 0.55, chamferRadius: 0.03))
+        fill.geometry?.firstMaterial = Materials3D.dirt()
+        fill.geometry?.firstMaterial?.roughness.contents = 0.97
+        fill.position = bin.position + SCNVector3(0, 0.3, 0)
+        root.addChildNode(fill)
+    }
+
+    /// Soft cave torch arm (B111)
+    private static func addCaveTorchArm(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let arm = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.45))
+        arm.geometry?.firstMaterial = metal
+        arm.eulerAngles.z = .pi / 2
+        arm.position = p + SCNVector3(5.0, 1.4, -1.0)
+        arm.castsShadow = true
+        root.addChildNode(arm)
+        let torch = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.35))
+        torch.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        torch.position = arm.position + SCNVector3(0.2, 0.1, 0)
+        root.addChildNode(torch)
+        let flame = SCNNode(geometry: SCNSphere(radius: 0.08))
+        flame.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.5)
+        flame.position = torch.position + SCNVector3(0, 0.22, 0)
+        flame.scale = SCNVector3(0.7, 1.3, 0.7)
+        root.addChildNode(flame)
+    }
+
+    /// Soft lawn cloche frame
+    private static func addLawnClocheFrame(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        let arch = SCNNode(geometry: SCNTorus(ringRadius: 0.35, pipeRadius: 0.02))
+        arch.geometry?.firstMaterial = metal
+        arch.position = p + SCNVector3(-1.5, 0.35, 1.5)
+        arch.eulerAngles.x = .pi / 2
+        arch.castsShadow = true
+        root.addChildNode(arch)
+        for x in [-0.3, 0.3] as [Float] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.4))
+            leg.geometry?.firstMaterial = metal
+            leg.position = arch.position + SCNVector3(x, -0.15, 0)
+            root.addChildNode(leg)
         }
     }
 
