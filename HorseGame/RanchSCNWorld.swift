@@ -1514,6 +1514,10 @@ enum RanchSCNWorld {
         addJuanStallNameClip(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaHayNetEyelet(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryCounterEdgeBead(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankColdFrameLatch(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachPicnicCornerStake(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardCrateHandlePeg(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseDoormatEdgeBind(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25761,6 +25765,55 @@ enum RanchSCNWorld {
             bead.position = p + SCNVector3(-0.5 + Float(i) * 0.25, 0.95, -0.4)
             bead.castsShadow = true
             root.addChildNode(bead)
+        }
+    }
+
+    /// Soft Frank cold frame latches (B11)
+    private static func addFrankColdFrameLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.35, 0.35] as [Float] {
+            let latch = SCNNode(geometry: SCNBox(width: 0.05, height: 0.025, length: 0.02, chamferRadius: 0.004))
+            latch.geometry?.firstMaterial = metal
+            latch.position = p + SCNVector3(x, 0.5, 1.25)
+            latch.castsShadow = true
+            root.addChildNode(latch)
+        }
+    }
+
+    /// Soft beach picnic corner stakes
+    private static func addBeachPicnicCornerStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for (x, z) in [(-0.8, -0.6), (0.8, -0.6), (-0.8, 0.6), (0.8, 0.6)] as [(Float, Float)] {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.15))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(x, 0.1, 1.5 + z)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+        }
+    }
+
+    /// Soft orchard crate handle pegs
+    private static func addOrchardCrateHandlePeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.28, 0.28] as [Float] {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.z = .pi / 2
+            peg.position = p + SCNVector3(x, 0.4, -0.8)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft house doormat edge binds
+    private static func addHouseDoormatEdgeBind(to root: SCNNode, at p: SCNVector3) {
+        let bind = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for z in [-0.22, 0.22] as [Float] {
+            let edge = SCNNode(geometry: SCNBox(width: 0.7, height: 0.01, length: 0.02, chamferRadius: 0.002))
+            edge.geometry?.firstMaterial = bind
+            edge.position = p + SCNVector3(0, 0.025, 2.2 + z)
+            edge.castsShadow = false
+            root.addChildNode(edge)
         }
     }
 
