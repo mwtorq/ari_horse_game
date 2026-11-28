@@ -298,6 +298,20 @@ export function buildWorld(scene: THREE.Scene): World {
       tub.position.set(gx - 0.9, gy + 0.22, gz + 0.5);
       tub.castShadow = true;
       wb.group.add(tub);
+      // Gate latch posts + coiled lead rope
+      for (const s of [-1, 1] as const) {
+        const post = new THREE.Mesh(taperedPostGeo(1.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+        post.position.set(gx + s * 1.1, gy + 0.75, gz - 0.8);
+        post.castShadow = true;
+        wb.group.add(post);
+      }
+      const latch = new THREE.Mesh(softRailGeo(2.0, 0.035, 6), wb.mat(0xf0ebe2, 0.55));
+      latch.position.set(gx, gy + 1.2, gz - 0.8);
+      wb.group.add(latch);
+      const lead = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 8, 14), wb.mat(0xc8b070, 0.75));
+      lead.rotation.x = Math.PI / 2;
+      lead.position.set(gx + 1.35, gy + 0.08, gz + 0.15);
+      wb.group.add(lead);
     }
   }
 
