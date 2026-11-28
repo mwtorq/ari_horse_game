@@ -470,6 +470,10 @@ enum RanchSCNWorld {
         addJuanTeasingGate(to: root, at: WorldCoords3D.place(.juanBreeding))
         addLawnSteppingOval(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropLadder(to: root, at: WorldCoords3D.place(.orchard))
+        addGaryLeatherRoll(to: root, at: WorldCoords3D.place(.garyTack))
+        addMarkStandardUpright(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankHoseReelStake(to: root, at: WorldCoords3D.place(.frankGarden))
+        addCaveMouthDirtFan(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9984,6 +9988,62 @@ enum RanchSCNWorld {
             rung.position = p + SCNVector3(-2.25, 0.25 + Float(i) * 0.3, 0.5)
             rung.eulerAngles.z = -0.25
             root.addChildNode(rung)
+        }
+    }
+
+    /// Soft Gary leather roll stack
+    private static func addGaryLeatherRoll(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let roll = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.45))
+            roll.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.7)
+            roll.eulerAngles.z = .pi / 2
+            roll.position = p + SCNVector3(-0.8, 0.2 + Float(i) * 0.18, -1.2)
+            roll.castsShadow = true
+            root.addChildNode(roll)
+        }
+    }
+
+    /// Soft Mark spare standard uprights
+    private static func addMarkStandardUpright(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let upright = SCNNode(geometry: SCNBox(width: 0.1, height: 1.5, length: 0.1, chamferRadius: 0.015))
+            upright.geometry?.firstMaterial = wood
+            upright.position = p + SCNVector3(-2.5 + Float(i) * 0.35, 0.8, 0.5)
+            upright.castsShadow = true
+            root.addChildNode(upright)
+        }
+        let rack = SCNNode(geometry: SCNBox(width: 1.2, height: 0.1, length: 0.4, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        rack.position = p + SCNVector3(-2.15, 0.1, 0.5)
+        root.addChildNode(rack)
+    }
+
+    /// Soft Frank hose reel stake
+    private static func addFrankHoseReelStake(to root: SCNNode, at p: SCNVector3) {
+        let stake = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.8))
+        stake.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        stake.position = p + SCNVector3(-1.8, 0.4, 0.5)
+        stake.castsShadow = true
+        root.addChildNode(stake)
+        let reel = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.04))
+        reel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.7)
+        reel.eulerAngles.y = .pi / 2
+        reel.position = p + SCNVector3(-1.8, 0.55, 0.5)
+        root.addChildNode(reel)
+    }
+
+    /// Soft cave mouth dirt fan — dry (B15/B111)
+    private static func addCaveMouthDirtFan(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<7 {
+            let t = Float(i) / 6
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.7 - t * 0.25), height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(5.0 + t * 1.5, 0.015, -3.0 - t * 0.8)
+            pad.scale = SCNVector3(1.3, 1, 0.9)
+            root.addChildNode(pad)
         }
     }
 
