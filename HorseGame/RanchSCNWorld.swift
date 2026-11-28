@@ -235,6 +235,10 @@ enum RanchSCNWorld {
         addFrankToolLeanTo(to: root, at: WorldCoords3D.place(.frankGarden))
         addRayHatStand(to: root, at: WorldCoords3D.place(.rayBoutique))
         addMarkBarrelStack(to: root, at: WorldCoords3D.place(.markEquipment))
+        addDressageMirrorPanel(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJumpBrushWingBoxes(to: root, at: WorldCoords3D.place(.jumpArena))
+        addPastureShadeTreeRing(to: root, at: WorldCoords3D.place(.pasture))
+        addMeadowDryTurfIslands(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5519,6 +5523,67 @@ enum RanchSCNWorld {
             barrel.position = p + SCNVector3(2.2 + Float(i % 2) * 0.5, 0.4 + Float(i / 2) * 0.75, 0.8)
             barrel.castsShadow = true
             root.addChildNode(barrel)
+        }
+    }
+
+    /// Soft dressage long-side mirror panel (Abby densify)
+    private static func addDressageMirrorPanel(to root: SCNNode, at p: SCNVector3) {
+        let frame = SCNNode(geometry: SCNBox(width: 0.12, height: 1.8, length: 4.5, chamferRadius: 0.02))
+        frame.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+        frame.position = p + SCNVector3(6.2, 1.0, 0)
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        let glass = SCNNode(geometry: SCNBox(width: 0.04, height: 1.5, length: 4.1, chamferRadius: 0.01))
+        glass.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyHorizon, roughness: 0.18, metalness: 0.35)
+        glass.position = p + SCNVector3(6.12, 1.0, 0)
+        root.addChildNode(glass)
+    }
+
+    /// Soft jump brush wing boxes (Hilary densify)
+    private static func addJumpBrushWingBoxes(to root: SCNNode, at p: SCNVector3) {
+        let leaf = Materials3D.foliage(RanchPalette.sage)
+        for xSign: Float in [-1, 1] {
+            let box = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 0.55, chamferRadius: 0.06))
+            box.geometry?.firstMaterial = leaf
+            box.position = p + SCNVector3(xSign * 4.2, 0.35, 0.5)
+            box.castsShadow = true
+            root.addChildNode(box)
+            for b in 0..<5 {
+                let blade = GeometryKit3D.taperedBlade(width: 0.05, height: 0.4, material: leaf, curve: 0.15)
+                blade.position = p + SCNVector3(xSign * 4.2 + Float(b % 3) * 0.1 - 0.1, 0.7, 0.5)
+                blade.eulerAngles.y = Float(b) * 0.9
+                root.addChildNode(blade)
+            }
+        }
+    }
+
+    /// Soft pasture shade tree ring — dry turf pads under canopy (B14/B15)
+    private static func addPastureShadeTreeRing(to root: SCNNode, at p: SCNVector3) {
+        let turf = Materials3D.grass()
+        turf.roughness.contents = 0.98
+        for i in 0..<8 {
+            let a = Float(i) / 8 * (.pi * 2)
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.7 + Float(i % 3) * 0.1), height: 0.035))
+            pad.geometry?.firstMaterial = turf
+            pad.position = p + SCNVector3(cos(a) * 3.5 + 2.0, 0.015, sin(a) * 3.5 - 2.0)
+            pad.scale = SCNVector3(1.3, 1, 0.85)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft meadow dry turf islands (B14 no rectangular grass)
+    private static func addMeadowDryTurfIslands(to root: SCNNode, at p: SCNVector3) {
+        let turf = Materials3D.grass()
+        turf.roughness.contents = 0.98
+        turf.metalness.contents = 0.0
+        for i in 0..<7 {
+            let ox = Float((i * 5) % 11) * 0.9 - 4.5
+            let oz = Float((i * 3) % 9) * 0.85 - 3.5
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.8 + Float(i % 3) * 0.15), height: 0.03))
+            pad.geometry?.firstMaterial = turf
+            pad.position = p + SCNVector3(ox, 0.012, oz)
+            pad.scale = SCNVector3(1.4, 1, 0.8)
+            root.addChildNode(pad)
         }
     }
 
