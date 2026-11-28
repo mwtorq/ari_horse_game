@@ -1061,6 +1061,30 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.collider(tx1 + 0.75, y0 + 2.5, c.z, 0.75, 2.5, halfW + 1.5);
     // Soft dirt apron leading into the mouth (overview path → cave)
     wb.groundDisc(c.x - 6, c.z, 10, dirtSoft, 0.05, 40);
+    wb.groundDisc(c.x - 10, c.z, 6, dirtSoft, 0.048, 32);
+    // Stone floor pad just inside the mouth
+    {
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(halfW + 0.8, 28),
+        new THREE.MeshStandardMaterial({ color: 0x7a746c, roughness: 0.96, map: cloneTex(Textures.stone, 3, 3) }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(c.x - 1.5, y0 + 0.06, c.z);
+      floor.receiveShadow = true;
+      wb.group.add(floor);
+    }
+    // Mouth ferns / moss tufts (overview cave-lip greenery)
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI - Math.PI / 2;
+      const fx = c.x - 4.5 + Math.cos(a) * 1.2;
+      const fz = c.z + Math.sin(a) * (halfW + 1.8);
+      const fy = heightAt(fx, fz);
+      const fern = new THREE.Mesh(new THREE.SphereGeometry(0.45 + (k % 3) * 0.1, 10, 8), moss);
+      fern.scale.set(1.3, 0.45, 1.15);
+      fern.position.set(fx, fy + 0.2, fz);
+      fern.castShadow = true;
+      wb.group.add(fern);
+    }
     // Organic rock cladding / mouth arch (reads as natural cave in overview)
     for (let k = 0; k < 36; k++) {
       const t = k / 35;

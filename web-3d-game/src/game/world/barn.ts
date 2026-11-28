@@ -452,7 +452,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   // Cupola with horse weathervane
   {
     const cup = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.6), trim);
+    const base = new THREE.Mesh(beveledBoxGeo(1.6, 1.2, 1.6, 0.08, 2), trim);
     cup.add(base);
     for (const [x, z, r] of [[0, 0.81, 0], [0, -0.81, 0], [0.81, 0, Math.PI / 2], [-0.81, 0, Math.PI / 2]] as [number, number, number][]) {
       const louver = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), wb.mat(0x5a3a2a, 0.9));
