@@ -603,7 +603,7 @@ struct OpeningNYCView: View {
 
             // Nina's line freeze-frame cue.
             if beat == .ninaLine {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Text("GREAT-GRANDMA NINA · 98")
                         .font(.custom("AvenirNext-Bold", size: 12))
                         .tracking(2)
