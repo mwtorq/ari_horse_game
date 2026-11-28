@@ -521,6 +521,17 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
             }
 
+            // Soft will/envelope cue when Mom talks about Nina leaving the farm.
+            if beat == .callFarm {
+                Image(systemName: "envelope.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
+                    .shadow(color: Color(red: 0.95, green: 0.82, blue: 0.4).opacity(0.5), radius: 8)
+                    .transition(.scale.combined(with: .opacity))
+                    .allowsHitTesting(false)
+                    .offset(y: -60)
+            }
+
             // Inheritance beat — soft gold title card (storyboard 03).
             if beat == .callHorse {
                 VStack(spacing: 4) {
@@ -1451,6 +1462,10 @@ struct OpeningNYCView: View {
                         .font(.title3)
                         .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                         .transition(.scale.combined(with: .opacity))
+                    Text("··· ✦ ···")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55).opacity(0.7))
+                        .transition(.opacity)
                 }
             }
             .padding(.top, 56)
@@ -1994,6 +2009,9 @@ struct OpeningNYCView: View {
                     let doorH = bh * 0.55
                     ctx.fill(Path(CGRect(x: bx + bw * 0.36, y: by + bh - doorH, width: doorW, height: doorH)), with: .color(Color(red: 0.18, green: 0.14, blue: 0.12).opacity(0.85)))
                     ctx.fill(Path(CGRect(x: bx + bw * 0.36 + doorW, y: by + bh - doorH, width: 5, height: doorH)), with: .color(Color(red: 0.42, green: 0.36, blue: 0.30)))
+                    // Soft loft window above the door.
+                    ctx.fill(Path(CGRect(x: bx + bw * 0.42, y: by + bh * 0.18, width: bw * 0.12, height: bh * 0.12)), with: .color(Color(red: 0.22, green: 0.20, blue: 0.18).opacity(0.7)))
+                    ctx.fill(Path(CGRect(x: bx + bw * 0.44, y: by + bh * 0.20, width: bw * 0.08, height: bh * 0.08)), with: .color(Color(red: 1.0, green: 0.90, blue: 0.55).opacity(0.35)))
                     // Chimney + soft morning smoke
                     let chx = bx + bw * 0.72
                     ctx.fill(Path(CGRect(x: chx, y: by - size.height * 0.08, width: 10, height: size.height * 0.1)), with: .color(Color(red: 0.45, green: 0.40, blue: 0.36)))
