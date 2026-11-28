@@ -747,6 +747,9 @@ struct OpeningNYCView: View {
             // Drive chapter card.
             if beat == .driveCity {
                 VStack(spacing: 6) {
+                    Image(systemName: "car.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.75))
                     Text("TWO WEEKS LATER")
                         .font(.custom("AvenirNext-Bold", size: 22))
                         .tracking(3)
