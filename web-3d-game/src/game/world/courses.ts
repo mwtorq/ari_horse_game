@@ -294,7 +294,7 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(ring * 0.72, 72),
+      new THREE.CircleGeometry(ring * 0.8, 80),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -302,14 +302,14 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Inner sand flecks densify jump footing toward world-map-render
-    for (let k = 0; k < 28; k++) {
-      const a = (k / 28) * Math.PI * 2;
+    for (let k = 0; k < 36; k++) {
+      const a = (k / 36) * Math.PI * 2;
       const fleck = new THREE.Mesh(
-        new THREE.CircleGeometry(2.5 + (k % 3) * 0.55, 22),
+        new THREE.CircleGeometry(2.6 + (k % 3) * 0.6, 24),
         new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 3, 3) }),
       );
       fleck.rotation.x = -Math.PI / 2;
-      fleck.position.set(cx + Math.cos(a) * ring * (0.18 + (k % 4) * 0.09), y + 0.01, cz + Math.sin(a) * ring * (0.18 + (k % 4) * 0.09));
+      fleck.position.set(cx + Math.cos(a) * ring * (0.16 + (k % 5) * 0.09), y + 0.01, cz + Math.sin(a) * ring * (0.16 + (k % 5) * 0.09));
       fleck.receiveShadow = true;
       wb.group.add(fleck);
     }
@@ -330,8 +330,8 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
   );
   // Warm-up cavaletti outside the north gate — denser practice poles toward world-map-render
-  for (let k = 0; k < 10; k++) {
-    const px = cx - 14 * s + k * 2.8 * s;
+  for (let k = 0; k < 12; k++) {
+    const px = cx - 15 * s + k * 2.6 * s;
     const pz = cz - ring * 0.55 - 4;
     const py = heightAt(px, pz);
     for (const sx of [-1.4, 1.4]) {
@@ -353,7 +353,7 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     wb.groundDisc(
       lx,
       lz,
-      7.5 * s,
+      9.0 * s,
       new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }),
       0.05,
       44,
