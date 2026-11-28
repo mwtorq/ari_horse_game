@@ -770,6 +770,10 @@ enum RanchSCNWorld {
         addLawnSprinklerHead(to: root, at: WorldCoords3D.place(.lawn))
         addPastureFenceInsulator(to: root, at: WorldCoords3D.place(.pasture))
         addRaceStartFlagBase(to: root, at: WorldCoords3D.place(.raceTrack))
+        addJumpGroundFlowerPot(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPlazaCobbleWedge(to: root, at: WorldCoords3D.place(.plaza))
+        addAbbyLetterClip(to: root, at: WorldCoords3D.place(.dressageArena))
+        addGaryConditionerTin(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14996,6 +15000,67 @@ enum RanchSCNWorld {
             flag.position = pole.position + SCNVector3(0.22, 0.7, 0)
             root.addChildNode(flag)
         }
+    }
+
+    /// Soft jump ground flower pots
+    private static func addJumpGroundFlowerPot(to root: SCNNode, at p: SCNVector3) {
+        let clay = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
+        for x in [-4.0, 4.0] as [Float] {
+            let pot = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.28))
+            pot.geometry?.firstMaterial = clay
+            pot.position = p + SCNVector3(x, 0.15, 1.5)
+            pot.castsShadow = true
+            root.addChildNode(pot)
+            let soil = Materials3D.dirt()
+            soil.roughness.contents = 0.96
+            let dirt = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.05))
+            dirt.geometry?.firstMaterial = soil
+            dirt.position = pot.position + SCNVector3(0, 0.14, 0)
+            root.addChildNode(dirt)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.08))
+            bloom.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            bloom.position = dirt.position + SCNVector3(0, 0.08, 0)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft plaza cobble wedges (B14)
+    private static func addPlazaCobbleWedge(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let ang = Float(i) * 0.785
+            let cobble = SCNNode(geometry: SCNSphere(radius: 0.12))
+            cobble.geometry?.firstMaterial = stone
+            cobble.position = p + SCNVector3(cos(ang) * 2.2, 0.05, sin(ang) * 2.2)
+            cobble.scale = SCNVector3(1.3, 0.4, 1.1)
+            cobble.castsShadow = true
+            root.addChildNode(cobble)
+        }
+    }
+
+    /// Soft Abby letter clips
+    private static func addAbbyLetterClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for (dx, dz) in [(-10.0, 0.0), (10.0, 0.0), (0.0, -18.0)] as [(Float, Float)] {
+            let clip = SCNNode(geometry: SCNBox(width: 0.06, height: 0.08, length: 0.03, chamferRadius: 0.008))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(dx, 0.55, dz)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft Gary conditioner tin
+    private static func addGaryConditionerTin(to root: SCNNode, at p: SCNVector3) {
+        let tin = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.05))
+        tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        tin.position = p + SCNVector3(0.8, 0.95, 0.5)
+        tin.castsShadow = true
+        root.addChildNode(tin)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.072, height: 0.015))
+        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.8)
+        lid.position = tin.position + SCNVector3(0, 0.03, 0)
+        root.addChildNode(lid)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
