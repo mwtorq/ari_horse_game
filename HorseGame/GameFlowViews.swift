@@ -933,7 +933,7 @@ struct OpeningNYCView: View {
                             .font(.custom("AvenirNext-DemiBold", size: 17))
                             .foregroundStyle(.white.opacity(0.85))
                         Text("VIDEO · heels down · Nina")
-                            .font(.custom("AvenirNext-Medium", size: 10))
+                            .font(.custom("AvenirNext-Medium", size: 11))
                             .tracking(0.9)
                             .foregroundStyle(.white.opacity(0.45))
                     }
