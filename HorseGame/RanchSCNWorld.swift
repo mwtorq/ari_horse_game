@@ -1106,6 +1106,10 @@ enum RanchSCNWorld {
         addRacePhotoFinish(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureGateHinge(to: root, at: WorldCoords3D.place(.pasture))
         addGarySaddleRackEnd(to: root, at: WorldCoords3D.place(.garyTack))
+        addTownStreetLamp(to: root, at: WorldCoords3D.place(.town))
+        addMeadowStoneCircle(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addFrankTrowel(to: root, at: WorldCoords3D.place(.frankGarden))
+        addWashHoseGasket(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20322,6 +20326,65 @@ enum RanchSCNWorld {
         pad.eulerAngles.z = .pi / 2
         pad.position = end.position + SCNVector3(-0.3, 0.2, 0)
         root.addChildNode(pad)
+    }
+
+    /// Soft town street lamps
+    private static func addTownStreetLamp(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<2 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 2.8))
+            post.geometry?.firstMaterial = metal
+            post.position = p + SCNVector3(-2.0 + Float(i) * 4.0, 1.4, 1.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let globe = SCNNode(geometry: SCNSphere(radius: 0.15))
+            globe.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.3, metalness: 0.1)
+            globe.position = post.position + SCNVector3(0, 1.5, 0)
+            root.addChildNode(globe)
+        }
+    }
+
+    /// Soft meadow stone circle (B14)
+    private static func addMeadowStoneCircle(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let angle = Float(i) * (.pi * 2 / 8)
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.14 + Float(i % 3) * 0.03)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 1.2, 0.08, 3.0 + sin(angle) * 1.2)
+            rock.scale = SCNVector3(1.3, 0.4, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft Frank garden trowel
+    private static func addFrankTrowel(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let blade = SCNNode(geometry: SCNBox(width: 0.08, height: 0.02, length: 0.14, chamferRadius: 0.01))
+        blade.geometry?.firstMaterial = metal
+        blade.position = p + SCNVector3(0.6, 0.08, 0.9)
+        blade.castsShadow = true
+        root.addChildNode(blade)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.18))
+        handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        handle.position = blade.position + SCNVector3(0, 0.05, -0.12)
+        handle.eulerAngles.x = 0.4
+        root.addChildNode(handle)
+    }
+
+    /// Soft wash hose gasket
+    private static func addWashHoseGasket(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let gasket = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.012))
+        gasket.geometry?.firstMaterial = rubber
+        gasket.position = p + SCNVector3(1.5, 1.0, 0.3)
+        gasket.castsShadow = true
+        root.addChildNode(gasket)
+        let collar = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.05))
+        collar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        collar.position = gasket.position
+        root.addChildNode(collar)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
