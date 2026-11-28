@@ -842,6 +842,10 @@ enum RanchSCNWorld {
         addGardenTomatoCage(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnSprinklerValve(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardBirdBath(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseChimneyCap(to: root, at: WorldCoords3D.place(.house))
+        addWildMeadowButtercup(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addBarnStrawBale(to: root, at: WorldCoords3D.place(.barn))
+        addBeachShellPile(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16219,6 +16223,62 @@ enum RanchSCNWorld {
         water.geometry?.firstMaterial = Materials3D.water()
         water.position = bowl.position + SCNVector3(0, 0.04, 0)
         root.addChildNode(water)
+    }
+
+    /// Soft house chimney cap
+    private static func addHouseChimneyCap(to root: SCNNode, at p: SCNVector3) {
+        let brick = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        let stack = SCNNode(geometry: SCNBox(width: 0.45, height: 0.9, length: 0.45, chamferRadius: 0.02))
+        stack.geometry?.firstMaterial = brick
+        stack.position = p + SCNVector3(1.2, 4.2, -0.5)
+        stack.castsShadow = true
+        root.addChildNode(stack)
+        let cap = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.55, chamferRadius: 0.015))
+        cap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.88)
+        cap.position = stack.position + SCNVector3(0, 0.5, 0)
+        root.addChildNode(cap)
+    }
+
+    /// Soft wild meadow buttercups
+    private static func addWildMeadowButtercup(to root: SCNNode, at p: SCNVector3) {
+        let stemMat = Materials3D.foliage(RanchPalette.sage)
+        let petal = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<8 {
+            let stem = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.22))
+            stem.geometry?.firstMaterial = stemMat
+            stem.position = p + SCNVector3(-4.0 + Float(i) * 0.85, 0.12, 2.0 + Float(i % 3) * 0.35)
+            stem.castsShadow = true
+            root.addChildNode(stem)
+            let flower = SCNNode(geometry: SCNSphere(radius: 0.04))
+            flower.geometry?.firstMaterial = petal
+            flower.position = stem.position + SCNVector3(0, 0.12, 0)
+            root.addChildNode(flower)
+        }
+    }
+
+    /// Soft barn straw bales
+    private static func addBarnStrawBale(to root: SCNNode, at p: SCNVector3) {
+        let hay = Materials3D.hay()
+        for i in 0..<3 {
+            let bale = SCNNode(geometry: SCNBox(width: 0.7, height: 0.4, length: 0.45, chamferRadius: 0.05))
+            bale.geometry?.firstMaterial = hay
+            bale.position = p + SCNVector3(-2.5, 0.25 + Float(i / 2) * 0.42, -1.5 + Float(i % 2) * 0.5)
+            bale.castsShadow = true
+            root.addChildNode(bale)
+        }
+    }
+
+    /// Soft beach shell pile (B14)
+    private static func addBeachShellPile(to root: SCNNode, at p: SCNVector3) {
+        let shell = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+        for i in 0..<10 {
+            let s = SCNNode(geometry: SCNSphere(radius: CGFloat(0.04 + Float(i % 3) * 0.015)))
+            s.geometry?.firstMaterial = shell
+            s.position = p + SCNVector3(2.0 + Float(i % 5) * 0.15, 0.04, 1.5 + Float(i / 5) * 0.2)
+            s.scale = SCNVector3(1.3, 0.4, 1.0)
+            s.castsShadow = true
+            root.addChildNode(s)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
