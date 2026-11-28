@@ -378,6 +378,10 @@ enum RanchSCNWorld {
         addWashSaddlePadRail(to: root, at: WorldCoords3D.place(.washRack))
         addMeadowBeeSkep(to: root, at: WorldCoords3D.place(.wildMeadow))
         addGaryLeadShankHooks(to: root, at: WorldCoords3D.place(.garyTack))
+        addOliviaBarrelLids(to: root, at: WorldCoords3D.place(.barrelArena))
+        addFrankTrellisArch(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMarkTrailerJack(to: root, at: WorldCoords3D.place(.markEquipment))
+        addDressageLetterBlock(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -8267,6 +8271,79 @@ enum RanchSCNWorld {
             rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
             rope.position = hook.position + SCNVector3(0, -0.3, 0)
             root.addChildNode(rope)
+        }
+    }
+
+    /// Soft Olivia spare barrel lids stack
+    private static func addOliviaBarrelLids(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let lid = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.06))
+            lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            lid.position = p + SCNVector3(4.5, 0.08 + Float(i) * 0.08, -4.0)
+            lid.castsShadow = true
+            root.addChildNode(lid)
+        }
+    }
+
+    /// Soft Frank garden trellis arch
+    private static func addFrankTrellisArch(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.8, 0.8] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 2.2))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x - 2.5, 1.1, 2.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let arch = SCNNode(geometry: SCNTorus(ringRadius: 0.85, pipeRadius: 0.05))
+        arch.geometry?.firstMaterial = wood
+        arch.eulerAngles.x = .pi / 2
+        arch.position = p + SCNVector3(-2.5, 2.0, 2.0)
+        root.addChildNode(arch)
+        for i in 0..<6 {
+            let vine = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.06, height: 0.4))
+            vine.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sageDeep)
+            vine.position = p + SCNVector3(-3.1 + Float(i) * 0.2, 1.8 + Float(i % 2) * 0.2, 2.0)
+            root.addChildNode(vine)
+        }
+    }
+
+    /// Soft Mark trailer tongue jack
+    private static func addMarkTrailerJack(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.9))
+        post.geometry?.firstMaterial = metal
+        post.position = p + SCNVector3(0, 0.5, 3.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let foot = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.06))
+        foot.geometry?.firstMaterial = metal
+        foot.position = p + SCNVector3(0, 0.05, 3.5)
+        root.addChildNode(foot)
+        let crank = SCNNode(geometry: SCNBox(width: 0.25, height: 0.04, length: 0.04, chamferRadius: 0.005))
+        crank.geometry?.firstMaterial = metal
+        crank.position = p + SCNVector3(0.15, 0.85, 3.5)
+        root.addChildNode(crank)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.015, 3.5)
+        root.addChildNode(pad)
+    }
+
+    /// Soft Abby dressage letter block
+    private static func addDressageLetterBlock(to root: SCNNode, at p: SCNVector3) {
+        for (x, z) in [(-4.5, -3.5), (4.5, -3.5), (-4.5, 3.5), (4.5, 3.5)] as [(Float, Float)] {
+            let block = SCNNode(geometry: SCNBox(width: 0.4, height: 0.55, length: 0.25, chamferRadius: 0.03))
+            block.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            block.position = p + SCNVector3(x, 0.3, z)
+            block.castsShadow = true
+            root.addChildNode(block)
+            let plate = SCNNode(geometry: SCNBox(width: 0.28, height: 0.28, length: 0.03, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+            plate.position = block.position + SCNVector3(0, 0.1, 0.14)
+            root.addChildNode(plate)
         }
     }
 
