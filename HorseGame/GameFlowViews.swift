@@ -1365,7 +1365,7 @@ struct OpeningNYCView: View {
         .background(
             ZStack(alignment: .leading) {
                 LinearGradient(
-                    colors: [Color.black.opacity(0.68), Color(red: 0.10, green: 0.10, blue: 0.16).opacity(0.78)],
+                    colors: [Color.black.opacity(0.70), Color(red: 0.10, green: 0.10, blue: 0.16).opacity(0.78)],
                     startPoint: .leading, endPoint: .trailing
                 )
                 RoundedRectangle(cornerRadius: 2)
