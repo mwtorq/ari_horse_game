@@ -4441,6 +4441,14 @@ function buildBusyCity(wb: WorldBuilder) {
     const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     coin.position.set(kx + 0.35, ky + 1.45, kz + 0.15);
     wb.group.add(coin);
+    // Coffee cup + pencil stub on the news kiosk shelf
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0xc46848, 0.65));
+    cup.position.set(kx - 0.35, ky + 1.48, kz + 0.35);
+    wb.group.add(cup);
+    const pencil = new THREE.Mesh(softRailGeo(0.2, 0.012, 4), wb.mat(0xd8b858, 0.55));
+    pencil.position.set(kx + 0.1, ky + 1.42, kz + 0.4);
+    pencil.rotation.z = 0.4;
+    wb.group.add(pencil);
   }
   // Street planters along the plaza ring (overview city greenery flecks)
   for (let k = 0; k < 8; k++) {
@@ -4636,6 +4644,17 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       const capital = new THREE.Mesh(beveledBoxGeo(0.55, 0.18, 0.55, 0.04, 2), stone);
       capital.position.set(col.position.x, y + 2.35 + (k % 2) * 0.2, col.position.z);
       wb.group.add(capital);
+    }
+    // Fallen capital shard + barnacle cluster at every other arch base
+    if (k % 2 === 0) {
+      const shard = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), stone);
+      shard.position.set(x + Math.cos(a) * 0.8, y + 0.15, z + Math.sin(a) * 0.8);
+      shard.rotation.set(0.3, a, 0.2);
+      shard.castShadow = true;
+      wb.group.add(shard);
+      const barnacle = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), coralPal[k % coralPal.length]!);
+      barnacle.position.set(x - Math.cos(a) * 1.1, y + 0.12, z - Math.sin(a) * 1.1);
+      wb.group.add(barnacle);
     }
   }
   // Glowing shell ring at plaza center (overview lagoon jewel fleck)

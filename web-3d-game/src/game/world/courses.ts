@@ -1358,5 +1358,13 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.035, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     watch.position.set(mx + 0.55, my + 0.46, mz + 0.55);
     wb.group.add(watch);
+    // Course map pin + spare energy bar by the XC cooler
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0xc04040, 0.55));
+    pin.position.set(mx, my + 1.55, mz + 0.05);
+    wb.group.add(pin);
+    const bar = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
+    bar.position.set(mx + 0.75, my + 0.46, mz + 0.2);
+    bar.rotation.y = 0.3;
+    wb.group.add(bar);
   }
 }
