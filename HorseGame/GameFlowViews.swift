@@ -1184,26 +1184,26 @@ struct OpeningNYCView: View {
 
     private var dwellMs: UInt64 {
         switch beat {
-        case .nycIntro: return 6_840
-        case .memoryVideo: return 8_640
-        case .ninaLine: return 7_240
-        case .missHay: return 6_840
-        case .momRing: return 10_960
-        case .callSit, .callPassed: return 5_960
-        case .callOh: return 7_360
-        case .callCowgirl: return 5_960
-        case .callFarm: return 7_960
-        case .callHorse: return 7_160
-        case .callMe: return 7_360
-        case .callPhotos: return 6_160
-        case .photoShow: return 6_840
-        case .photoMess: return 7_160
-        case .photoBringBack: return 7_360
-        case .photoComing: return 7_040
-        case .driveCity: return 7_840
-        case .driveHills: return 7_440
-        case .driveHello, .driveArrive: return 6_640
-        case .ranchGate: return 7_840
+        case .nycIntro: return 6_920
+        case .memoryVideo: return 8_720
+        case .ninaLine: return 7_320
+        case .missHay: return 6_920
+        case .momRing: return 11_040
+        case .callSit, .callPassed: return 6_040
+        case .callOh: return 7_440
+        case .callCowgirl: return 6_040
+        case .callFarm: return 8_040
+        case .callHorse: return 7_240
+        case .callMe: return 7_440
+        case .callPhotos: return 6_240
+        case .photoShow: return 6_920
+        case .photoMess: return 7_240
+        case .photoBringBack: return 7_440
+        case .photoComing: return 7_120
+        case .driveCity: return 7_920
+        case .driveHills: return 7_520
+        case .driveHello, .driveArrive: return 6_720
+        case .ranchGate: return 7_920
         }
     }
 
