@@ -4,13 +4,25 @@ name: Build iOS (App Store IPA)
 # Includes App Store (signed) + SideStore (unsigned) IPA. No Android/Gradle.
 #
 # - push to main or ongoing → App Store IPA + SideStore IPA
+# - pull_request targeting main → same
 # - workflow_dispatch → same
+# - assert-pbxproj-sane runs before xcodebuild (guards #32-style merge damage)
+# - package-ios-sidestore fails immersive trees that emit thin/stub IPAs (<50MB)
+# - SIDESTORE_SKIP_IPA_PACKAGE: PR tips default to compile/archive-only (no fat zip)
+#   while store IPA refreshes are paused; push to main/ongoing still packages.
+#   Override with repo var SIDESTORE_SKIP_IPA_PACKAGE=0|1 or workflow_dispatch input.
 on:
   push:
     branches: [main, ongoing]
   pull_request:
-    branches: [main]
+    # Include immersive base so stacked #37 (opening-on-3d) still gets SideStore CI
+    branches: [main, ongoing, cursor/ios-immersive-3d-74b3]
   workflow_dispatch:
+    inputs:
+      skip_sidestore_ipa:
+        description: Skip SideStore IPA zip (archive/compile only)
+        type: boolean
+        default: false
 
 concurrency:
   group: build-ios-ipa-${{ github.ref_name }}
@@ -22,6 +34,11 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
+
+      - name: Assert pbxproj is merge-sane
+        run: |
+          chmod +x scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-pbxproj-sane.sh
 
       - name: Use Xcode 26 (iOS 26 SDK)
         run: |
@@ -39,12 +56,42 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Resolve SideStore IPA packaging mode
+        id: sidestore_pkg
+        env:
+          VAR_SKIP: ${{ vars.SIDESTORE_SKIP_IPA_PACKAGE }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SKIP: ${{ github.event.inputs.skip_sidestore_ipa }}
+        run: |
+          skip=0
+          v="$(printf '%s' "${VAR_SKIP:-}" | tr '[:upper:]' '[:lower:]')"
+          if [ "$v" = "0" ] || [ "$v" = "false" ] || [ "$v" = "no" ]; then
+            skip=0
+          elif [ "$v" = "1" ] || [ "$v" = "true" ] || [ "$v" = "yes" ]; then
+            skip=1
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "${INPUT_SKIP:-false}" = "true" ]; then skip=1; else skip=0; fi
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            # HT pause default: tip PRs compile-check without fat IPA zip.
+            skip=1
+          else
+            skip=0
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "SIDESTORE_SKIP_IPA_PACKAGE=$skip" >> "$GITHUB_ENV"
+          if [ "$skip" = "1" ]; then
+            echo "SideStore mode: compile/archive only (IPA zip skipped)"
+          else
+            echo "SideStore mode: full IPA package"
+          fi
+
       - name: Build unsigned IPA for SideStore
         run: |
           chmod +x scripts/package-ios-sidestore.sh
           ./scripts/package-ios-sidestore.sh
 
-      - name: Upload iOS artifacts
+      - name: Upload SideStore IPA artifact
+        if: steps.sidestore_pkg.outputs.skip != '1'
         uses: actions/upload-artifact@v6
         with:
           name: ios-sidestore
@@ -53,11 +100,24 @@ jobs:
             releases/ios-build-note.txt
           if-no-files-found: error
 
+      - name: Upload SideStore compile note (IPA skipped)
+        if: steps.sidestore_pkg.outputs.skip == '1'
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-sidestore
+          path: releases/ios-build-note.txt
+          if-no-files-found: error
+
   ios-appstore:
     name: iOS (App Store IPA)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
+
+      - name: Assert pbxproj is merge-sane
+        run: |
+          chmod +x scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-pbxproj-sane.sh
 
       - name: Use Xcode 26 (iOS 26 SDK)
         run: |
