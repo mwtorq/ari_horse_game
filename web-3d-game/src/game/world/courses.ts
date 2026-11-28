@@ -481,12 +481,17 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     flowers.scale.y = 0.55;
     flowers.position.set(p.x, y + 0.15, p.z + (p.z > cz ? 0.6 : -0.6));
     wb.group.add(flowers);
-    // Tiny bloom flecks on the letter planter
+    // Tiny bloom flecks on the letter planter (ranch neutrals — no pink)
     for (const s of [-0.15, 0.12] as const) {
-      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(s < 0 ? 0xe8a0b0 : 0xf0d878, 0.55));
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(s < 0 ? 0xc46848 : 0xf0d878, 0.55));
       petal.position.set(p.x + s, y + 0.28, p.z + (p.z > cz ? 0.6 : -0.6) + s * 0.4);
       wb.group.add(petal);
     }
+    // Terracotta planter rim under the blooms
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.14, 12), wb.mat(0xa85a38, 0.75));
+    rim.position.set(p.x, y + 0.08, p.z + (p.z > cz ? 0.6 : -0.6));
+    rim.castShadow = true;
+    wb.group.add(rim);
     for (let k = 0; k < 4; k++) {
       const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat([0xffd84a, 0xffffff, 0xc45a34, 0xe8dcc4][k]!, 0.55));
       const a = (k / 4) * Math.PI * 2;
