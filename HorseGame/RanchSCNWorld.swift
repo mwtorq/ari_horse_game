@@ -31,6 +31,7 @@ enum RanchSCNWorld {
         addHouse(to: root, at: WorldCoords3D.place(.house), farmName: farmName)
         addFenceRing(to: root, center: WorldCoords3D.place(.pasture), radius: 9.5)
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
+        addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
         addJumpCourse(to: root, at: WorldCoords3D.place(.jumpArena))
         addArena(to: root, at: WorldCoords3D.place(.dressageArena), color: RanchPalette.sand)
@@ -353,17 +354,19 @@ enum RanchSCNWorld {
             (8, 14, 6, 1.6), (14, 15.5, -1, 1.9), (22, 13, 10, 1.5),
             (-6, 15, 12, 1.7), (4, 17, -8, 1.8), (28, 14, 4, 1.4),
             (12, 12.5, 8, 1.3), (20, 15, 4, 1.7), (-12, 16, 2, 1.5),
-            (32, 13.5, -6, 1.6), (0, 14.5, 14, 1.4), (18, 16.5, 12, 1.5)
+            (32, 13.5, -6, 1.6), (0, 14.5, 14, 1.4), (18, 16.5, 12, 1.5),
+            (-20, 15, -10, 1.6), (36, 16, 8, 1.45), (-28, 14.5, 6, 1.55)
         ]
         for (x, y, z, s) in specs {
             if let puff = BundledModel3D.node(named: "cloud_puff") {
                 puff.position = SCNVector3(x, y, z)
-                puff.scale = SCNVector3(s * 1.2, s * 0.55, s)
+                puff.scale = SCNVector3(s * 1.35, s * 0.48, s * 1.1)
                 puff.enumerateChildNodes { n, _ in
                     guard let mat = n.geometry?.firstMaterial else { return }
-                    mat.transparency = 0.28
+                    mat.transparency = 0.34
                     mat.writesToDepthBuffer = false
-                    mat.diffuse.contents = UIColor(white: 0.97, alpha: 0.85)
+                    mat.lightingModel = .constant
+                    mat.diffuse.contents = UIColor(red: 0.98, green: 0.97, blue: 0.95, alpha: 0.8)
                 }
                 root.addChildNode(puff)
             } else {
@@ -407,16 +410,57 @@ enum RanchSCNWorld {
 
 
     private static func addDistantHills(to root: SCNNode) {
-        for (x, z, s, tint) in [
+        // Soft ridge line toward world-map-render emerald valley
+        let ridges: [(Float, Float, Float, UIColor)] = [
             (-70, 40, 22, RanchPalette.sageDeep), (80, 55, 28, RanchPalette.sage),
-            (-55, -60, 20, RanchPalette.sageDeep), (90, -40, 24, RanchPalette.sage)
-        ] as [(Float, Float, Float, UIColor)] {
+            (-55, -60, 20, RanchPalette.sageDeep), (90, -40, 24, RanchPalette.sage),
+            (-95, 10, 26, RanchPalette.sage), (65, -70, 21, RanchPalette.sageDeep),
+            (110, 20, 30, RanchPalette.sage), (-40, 85, 18, RanchPalette.meadow),
+            (30, 95, 25, RanchPalette.sageDeep), (-100, -35, 23, RanchPalette.sage)
+        ]
+        for (x, z, s, tint) in ridges {
             let hill = SCNNode(geometry: SCNSphere(radius: CGFloat(s)))
-            hill.geometry?.firstMaterial = Materials3D.foliage(tint)
-            hill.scale = SCNVector3(2.2, 0.35, 1.6)
-            hill.position = SCNVector3(x, -s * 0.12, z)
+            let mat = Materials3D.foliage(tint)
+            mat.transparency = 0.08
+            hill.geometry?.firstMaterial = mat
+            hill.scale = SCNVector3(2.4, 0.32, 1.7)
+            hill.position = SCNVector3(x, -s * 0.14, z)
             root.addChildNode(hill)
         }
+    }
+
+    /// Stone well + bucket — HT homestead prop (not empty hub disc)
+    private static func addWell(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        let curb = SCNNode(geometry: SCNCylinder(radius: 0.85, height: 0.55))
+        curb.geometry?.firstMaterial = stone
+        curb.position = p + SCNVector3(0, 0.28, 0)
+        curb.castsShadow = true
+        root.addChildNode(curb)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.62, height: 0.08))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(0, 0.42, 0)
+        root.addChildNode(water)
+        for xSign: Float in [-1, 1] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.6))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(xSign * 0.7, 1.1, 0)
+            root.addChildNode(post)
+        }
+        let beam = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.6))
+        beam.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        beam.eulerAngles.z = Float.pi / 2
+        beam.position = p + SCNVector3(0, 1.85, 0)
+        root.addChildNode(beam)
+        let roof = SCNNode(geometry: SCNBox(width: 1.9, height: 0.12, length: 1.4, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.shingles()
+        roof.position = p + SCNVector3(0, 2.05, 0)
+        roof.eulerAngles.x = -0.12
+        root.addChildNode(roof)
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.28))
+        bucket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+        bucket.position = p + SCNVector3(0.15, 0.95, 0.35)
+        root.addChildNode(bucket)
     }
 
     // MARK: - Barn with interior
