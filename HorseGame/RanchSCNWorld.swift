@@ -1046,6 +1046,10 @@ enum RanchSCNWorld {
         addHousePorchWreath(to: root, at: WorldCoords3D.place(.house))
         addBarnAisleMat(to: root, at: WorldCoords3D.place(.barn))
         addMeadowWildflowerClump(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addRaceLaneDivider(to: root, at: WorldCoords3D.place(.raceTrack))
+        addDressageCornerCone(to: root, at: WorldCoords3D.place(.dressageArena))
+        addLawnSteppingStone(to: root, at: WorldCoords3D.place(.lawn))
+        addJuanHalterHook(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19359,14 +19363,14 @@ enum RanchSCNWorld {
         wreath.castsShadow = true
         root.addChildNode(wreath)
         let bow = SCNNode(geometry: SCNSphere(radius: 0.06))
-        bow.geometry?.firstMaterial = Materials3D.matte(RanchPalette.red, roughness: 0.8)
+        bow.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.8)
         bow.position = wreath.position + SCNVector3(0, -0.22, 0.02)
         root.addChildNode(bow)
     }
 
     /// Soft barn aisle mat (B15 dry)
     private static func addBarnAisleMat(to root: SCNNode, at p: SCNVector3) {
-        let mat = Materials3D.dirt(RanchPalette.dirt, roughness: 0.96)
+        let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
         let aisle = SCNNode(geometry: SCNBox(width: 1.8, height: 0.03, length: 4.0, chamferRadius: 0.01))
         aisle.geometry?.firstMaterial = mat
         aisle.position = p + SCNVector3(0, 0.02, 0)
@@ -19386,11 +19390,66 @@ enum RanchSCNWorld {
             root.addChildNode(s)
             let bloom = SCNNode(geometry: SCNSphere(radius: 0.04))
             bloom.geometry?.firstMaterial = Materials3D.matte(
-                i % 2 == 0 ? RanchPalette.cream : RanchPalette.red, roughness: 0.85)
+                i % 2 == 0 ? RanchPalette.cream : RanchPalette.terracotta, roughness: 0.85)
             bloom.position = s.position + SCNVector3(0, 0.14, 0)
             bloom.castsShadow = true
             root.addChildNode(bloom)
         }
+    }
+
+    /// Soft race lane divider posts
+    private static func addRaceLaneDivider(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.9))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-4.0 + Float(i) * 2.0, 0.45, 1.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let rail = SCNNode(geometry: SCNBox(width: 8.2, height: 0.05, length: 0.05, chamferRadius: 0.01))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(0, 0.7, 1.5)
+        root.addChildNode(rail)
+    }
+
+    /// Soft dressage corner cones
+    private static func addDressageCornerCone(to root: SCNNode, at p: SCNVector3) {
+        let coneMat = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for (x, z) in [(-9.0, -9.0), (9.0, -9.0), (-9.0, 9.0), (9.0, 9.0)] as [(Float, Float)] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.35))
+            cone.geometry?.firstMaterial = coneMat
+            cone.position = p + SCNVector3(x, 0.18, z)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft lawn stepping stones (B14)
+    private static func addLawnSteppingStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.18 + Float(i % 2) * 0.04)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-1.0 + Float(i) * 0.55, 0.04, 0.8)
+            rock.scale = SCNVector3(1.5, 0.35, 1.3)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft Juan halter hook
+    private static func addJuanHalterHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        hook.geometry?.firstMaterial = metal
+        hook.position = p + SCNVector3(-1.0, 1.6, 1.5)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+        let strap = SCNNode(geometry: SCNBox(width: 0.08, height: 0.25, length: 0.02, chamferRadius: 0.005))
+        strap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        strap.position = hook.position + SCNVector3(0, -0.15, 0)
+        root.addChildNode(strap)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
