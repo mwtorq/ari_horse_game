@@ -607,11 +607,16 @@ struct OpeningNYCView: View {
     }
 
     private func answerCall() {
-        guard beat == .momRing else { return }
+        guard beat == .momRing, !callAnswered else { return }
         autoTask?.cancel()
         callAnswered = true
         ringPulse = false
-        advance()
+        // Brief "connected" hold so the Answer beat reads (browser hangs up ring first).
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 550_000_000)
+            guard !Task.isCancelled, beat == .momRing else { return }
+            advance()
+        }
     }
 
     private func advance() {
@@ -939,6 +944,23 @@ struct OpeningNYCView: View {
             .overlay(alignment: .trailing) {
                 LinearGradient(colors: [Color(red: 0.72, green: 0.35, blue: 0.42), Color(red: 0.55, green: 0.22, blue: 0.32)], startPoint: .leading, endPoint: .trailing)
                     .frame(width: 18)
+            }
+            .overlay {
+                // Soft rain streaks on the glass (city evening).
+                TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate
+                    Canvas { ctx, size in
+                        for i in 0..<18 {
+                            let x = size.width * CGFloat((Double(i) * 0.07 + t * 0.04).truncatingRemainder(dividingBy: 1))
+                            let y = size.height * CGFloat((Double(i) * 0.13 + t * 0.55).truncatingRemainder(dividingBy: 1))
+                            var streak = Path()
+                            streak.move(to: CGPoint(x: x, y: y))
+                            streak.addLine(to: CGPoint(x: x + 2, y: y + 14))
+                            ctx.stroke(streak, with: .color(.white.opacity(0.28)), lineWidth: 1)
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
             }
         }
     }
@@ -1606,6 +1628,13 @@ struct OpeningNYCView: View {
                     roof.addLine(to: CGPoint(x: bx + bw + 10, y: by))
                     roof.closeSubpath()
                     ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.34, blue: 0.32)))
+                    // Chimney + soft morning smoke
+                    let chx = bx + bw * 0.72
+                    ctx.fill(Path(CGRect(x: chx, y: by - size.height * 0.08, width: 10, height: size.height * 0.1)), with: .color(Color(red: 0.45, green: 0.40, blue: 0.36)))
+                    for i in 0..<4 {
+                        let sy = by - size.height * (0.10 + CGFloat(i) * 0.03)
+                        ctx.fill(Path(ellipseIn: CGRect(x: chx - 2 + CGFloat(i), y: sy, width: 14 + CGFloat(i) * 3, height: 8)), with: .color(Color.white.opacity(0.18 - Double(i) * 0.03)))
+                    }
                     // House
                     let hx = size.width * 0.62
                     let hy = size.height * 0.36
