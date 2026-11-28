@@ -1593,8 +1593,8 @@ struct OpeningNYCView: View {
                     ? Color(red: 0.48, green: 0.55, blue: 0.32) // dry dull turf
                     : Color(red: 0.34, green: 0.62, blue: 0.30) // map-bar emerald
                 let barn = weathered
-                    ? Color(red: 0.54, green: 0.48, blue: 0.44)
-                    : Color(red: 0.72, green: 0.20, blue: 0.22)
+                    ? Color(red: 0.58, green: 0.42, blue: 0.34) // map timber wash
+                    : Color(red: 0.68, green: 0.22, blue: 0.22) // vivid then-red
                 ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(sky))
                 ctx.fill(Path(CGRect(x: 0, y: size.height * 0.55, width: size.width, height: size.height * 0.45)), with: .color(grass))
                 let bx = size.width * 0.22
@@ -1697,8 +1697,8 @@ struct OpeningNYCView: View {
                         far.closeSubpath()
                         ctx.fill(far, with: .color(
                             autumn
-                                ? Color(red: 0.78, green: 0.38, blue: 0.22).opacity(0.8)
-                                : Color(red: 0.72, green: 0.48, blue: 0.28).opacity(leavingCity ? 0.35 : 0.7)
+                                ? Color(red: 0.62, green: 0.48, blue: 0.28).opacity(0.85)
+                                : Color(red: 0.40, green: 0.62, blue: 0.34).opacity(leavingCity ? 0.40 : 0.75) // map meadow
                         ))
 
                         var near = Path()
@@ -2111,13 +2111,16 @@ struct OpeningNYCView: View {
                         let wx = size.width * (0.1 + CGFloat(i) * 0.07)
                         ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.62, width: 10, height: 16)), with: .color(Color(red: 0.40, green: 0.48, blue: 0.26).opacity(0.85)))
                     }
-                    // Orchard trees along the far fence (unlocked on arrival).
-                    for i in 0..<4 {
-                        let ox = size.width * (0.08 + CGFloat(i) * 0.08)
-                        let oy = size.height * 0.48
-                        ctx.fill(Path(CGRect(x: ox + 6, y: oy, width: 4, height: 18)), with: .color(Color(red: 0.40, green: 0.28, blue: 0.18)))
-                        ctx.fill(Path(ellipseIn: CGRect(x: ox, y: oy - 14, width: 18, height: 16)), with: .color(Color(red: 0.30, green: 0.58, blue: 0.26).opacity(0.95)))
-                        ctx.fill(Path(ellipseIn: CGRect(x: ox + 4, y: oy - 6, width: 4, height: 4)), with: .color(Color(red: 0.78, green: 0.22, blue: 0.22).opacity(0.85)))
+                    // Lush tree cluster (map-bar forest density) + orchard fruit
+                    for i in 0..<5 {
+                        let ox = size.width * (0.06 + CGFloat(i) * 0.07)
+                        let oy = size.height * (0.46 + CGFloat(i % 2) * 0.02)
+                        ctx.fill(Path(CGRect(x: ox + 7, y: oy, width: 4, height: 20)), with: .color(Color(red: 0.36, green: 0.26, blue: 0.16)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: ox - 2, y: oy - 18, width: 22, height: 20)), with: .color(Color(red: 0.26, green: 0.55, blue: 0.24).opacity(0.95)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: ox + 4, y: oy - 22, width: 14, height: 12)), with: .color(Color(red: 0.32, green: 0.60, blue: 0.28).opacity(0.9)))
+                        if i < 4 {
+                            ctx.fill(Path(ellipseIn: CGRect(x: ox + 6, y: oy - 6, width: 4, height: 4)), with: .color(Color(red: 0.78, green: 0.22, blue: 0.22).opacity(0.85)))
+                        }
                     }
                     // Garden plots + well near the house.
                     ctx.fill(Path(CGRect(x: size.width * 0.52, y: size.height * 0.58, width: size.width * 0.08, height: size.height * 0.04)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.28).opacity(0.7)))
@@ -2161,6 +2164,7 @@ struct OpeningNYCView: View {
                     let coats = Theme.horseCoat(save.activeHorse?.coat ?? .bay)
                     let body = Color(uiColor: coats.body)
                     let mane = Color(uiColor: coats.mane)
+                    ctx.fill(Path(ellipseIn: CGRect(x: mx + 2, y: my + 16, width: 34, height: 8)), with: .color(Color.black.opacity(0.15)))
                     ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(body))
                     ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(body.opacity(0.95)))
                     ctx.fill(Path(roundedRect: CGRect(x: mx - 4, y: my - 2, width: 8, height: 22), cornerRadius: 3), with: .color(mane))
