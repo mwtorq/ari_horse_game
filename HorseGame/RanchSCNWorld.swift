@@ -1378,6 +1378,10 @@ enum RanchSCNWorld {
         addDressageCornerPegCap(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestPineStumpRing(to: root, at: WorldCoords3D.place(.forest))
         addPlazaBenchSpindleCap(to: root, at: WorldCoords3D.place(.townPlaza))
+        addGarySaddlePadEdge(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayShoeBoxLatch(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addAbbyLetterBraceFoot(to: root, at: WorldCoords3D.place(.dressageArena))
+        addFrankWheelbarrowStayCap(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24008,6 +24012,50 @@ enum RanchSCNWorld {
             let cap = SCNNode(geometry: SCNSphere(radius: 0.025))
             cap.geometry?.firstMaterial = wood
             cap.position = p + SCNVector3(-0.6 + Float(i) * 0.3, 0.95, 2.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Gary saddle pad edge binding
+    private static func addGarySaddlePadEdge(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let edge = SCNNode(geometry: SCNBox(width: 0.52, height: 0.02, length: 0.05, chamferRadius: 0.008))
+        edge.geometry?.firstMaterial = cloth
+        edge.position = p + SCNVector3(1.0, 1.04, -0.3)
+        edge.castsShadow = true
+        root.addChildNode(edge)
+    }
+
+    /// Soft Ray shoe box latch
+    private static func addRayShoeBoxLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let latch = SCNNode(geometry: SCNBox(width: 0.06, height: 0.03, length: 0.02, chamferRadius: 0.005))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(0.8, 0.28, 0.75)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+    }
+
+    /// Soft Abby letter brace feet
+    private static func addAbbyLetterBraceFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.15, 0.15] as [Float] {
+            let foot = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.08, chamferRadius: 0.01))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(x - 8.0, 0.04, -8.0)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft Frank wheelbarrow stay caps
+    private static func addFrankWheelbarrowStayCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.25, 0.25] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(1.8 + x, 0.75, -0.5)
             cap.castsShadow = true
             root.addChildNode(cap)
         }
