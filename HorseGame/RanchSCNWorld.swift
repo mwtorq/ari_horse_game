@@ -1314,6 +1314,10 @@ enum RanchSCNWorld {
         addRosaStallBrushRest(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMarkDiveMaskStrap(to: root, at: WorldCoords3D.place(.markEquipment))
         addMeadowStoneCircleCap(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addGaryReinsKeeperLoop(to: root, at: WorldCoords3D.place(.garyTack))
+        addAbbyLetterStandFoot(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaMittClipHook(to: root, at: WorldCoords3D.place(.washRack))
+        addFrankCompostLidHandle(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23221,6 +23225,48 @@ enum RanchSCNWorld {
             rock.castsShadow = true
             root.addChildNode(rock)
         }
+    }
+
+    /// Soft Gary reins keeper loop
+    private static func addGaryReinsKeeperLoop(to root: SCNNode, at p: SCNVector3) {
+        let leather = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        loop.geometry?.firstMaterial = leather
+        loop.position = p + SCNVector3(-0.7, 1.3, -0.2)
+        loop.castsShadow = true
+        root.addChildNode(loop)
+    }
+
+    /// Soft Abby letter stand feet
+    private static func addAbbyLetterStandFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let foot = SCNNode(geometry: SCNBox(width: 0.1, height: 0.05, length: 0.1, chamferRadius: 0.015))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.04, -9.05)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft Olivia mitt clip hook
+    private static func addOliviaMittClipHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        hook.geometry?.firstMaterial = metal
+        hook.position = p + SCNVector3(-1.25, 1.35, 0.5)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+    }
+
+    /// Soft Frank compost lid handle
+    private static func addFrankCompostLidHandle(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let handle = SCNNode(geometry: SCNBox(width: 0.18, height: 0.05, length: 0.06, chamferRadius: 0.01))
+        handle.geometry?.firstMaterial = wood
+        handle.position = p + SCNVector3(-1.5, 0.92, -0.8)
+        handle.castsShadow = true
+        root.addChildNode(handle)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
