@@ -1113,11 +1113,11 @@ struct OpeningNYCView: View {
                     Button("Skip  ››") { finish() }
                         .font(.custom("AvenirNext-DemiBold", size: 14))
                         .tracking(0.6)
-                        .foregroundStyle(.white.opacity(0.92))
+                        .foregroundStyle(.white.opacity(0.95))
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(
                             LinearGradient(
-                                colors: [Color.black.opacity(0.45), Color.black.opacity(0.28)],
+                                colors: [Color.black.opacity(0.50), Color.black.opacity(0.32)],
                                 startPoint: .top, endPoint: .bottom
                             )
                         )
