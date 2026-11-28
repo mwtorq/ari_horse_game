@@ -1038,6 +1038,10 @@ enum RanchSCNWorld {
         addOliviaWashMittHook(to: root, at: WorldCoords3D.place(.washRack))
         addJumpGroundFlagBase(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceWinnerPodiumStep(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGaryBitRack(to: root, at: WorldCoords3D.place(.garyTack))
+        addTownPlazaBenchArm(to: root, at: WorldCoords3D.place(.townPlaza))
+        addGardenToolRack(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWellBucketRopeCoil(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19267,6 +19271,67 @@ enum RanchSCNWorld {
         top.geometry?.firstMaterial = wood
         top.position = step.position + SCNVector3(0, 0.2, 0)
         root.addChildNode(top)
+    }
+
+    /// Soft Gary bit rack
+    private static func addGaryBitRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rail = SCNNode(geometry: SCNBox(width: 0.7, height: 0.04, length: 0.06, chamferRadius: 0.01))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(0.8, 1.5, -0.6)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for i in 0..<4 {
+            let bit = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.008))
+            bit.geometry?.firstMaterial = metal
+            bit.position = rail.position + SCNVector3(-0.25 + Float(i) * 0.16, -0.06, 0)
+            root.addChildNode(bit)
+        }
+    }
+
+    /// Soft town plaza bench arm
+    private static func addTownPlazaBenchArm(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.7, 0.7] as [Float] {
+            let arm = SCNNode(geometry: SCNBox(width: 0.08, height: 0.35, length: 0.35, chamferRadius: 0.02))
+            arm.geometry?.firstMaterial = wood
+            arm.position = p + SCNVector3(x, 0.55, 2.2)
+            arm.castsShadow = true
+            root.addChildNode(arm)
+        }
+    }
+
+    /// Soft garden tool rack
+    private static func addGardenToolRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rack = SCNNode(geometry: SCNBox(width: 0.9, height: 0.06, length: 0.08, chamferRadius: 0.01))
+        rack.geometry?.firstMaterial = wood
+        rack.position = p + SCNVector3(-1.8, 1.1, 0.4)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        for i in 0..<3 {
+            let handle = SCNNode(geometry: SCNCylinder(radius: 0.018, height: 0.9))
+            handle.geometry?.firstMaterial = wood
+            handle.position = rack.position + SCNVector3(-0.3 + Float(i) * 0.3, -0.35, 0)
+            root.addChildNode(handle)
+        }
+    }
+
+    /// Soft well bucket rope coil
+    private static func addWellBucketRopeCoil(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.18, pipeRadius: 0.035))
+        coil.geometry?.firstMaterial = rope
+        coil.position = p + SCNVector3(0.9, 0.06, 0.7)
+        coil.eulerAngles.x = .pi / 2
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        let coil2 = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.03))
+        coil2.geometry?.firstMaterial = rope
+        coil2.position = coil.position + SCNVector3(0, 0.04, 0)
+        coil2.eulerAngles.x = .pi / 2
+        root.addChildNode(coil2)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
