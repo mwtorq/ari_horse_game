@@ -1588,61 +1588,105 @@ struct OpeningNYCView: View {
         VStack(spacing: 8) {
             Canvas { ctx, size in
                 let sky = weathered
-                    ? Color(red: 0.70, green: 0.76, blue: 0.80)
-                    : Color(red: 0.55, green: 0.78, blue: 0.94)
+                    ? Color(red: 0.68, green: 0.74, blue: 0.78)
+                    : Color(red: 0.52, green: 0.76, blue: 0.94)
                 let grass = weathered
-                    ? Color(red: 0.48, green: 0.55, blue: 0.32) // dry dull turf
-                    : Color(red: 0.34, green: 0.62, blue: 0.30) // map-bar emerald
+                    ? Color(red: 0.48, green: 0.54, blue: 0.30) // dry dull turf — no pond-green
+                    : Color(red: 0.34, green: 0.60, blue: 0.28) // map-bar emerald
                 let barn = weathered
-                    ? Color(red: 0.58, green: 0.42, blue: 0.34) // map timber wash
-                    : Color(red: 0.68, green: 0.22, blue: 0.22) // vivid then-red
+                    ? Color(red: 0.56, green: 0.44, blue: 0.36) // faded timber wash
+                    : Color(red: 0.70, green: 0.20, blue: 0.20) // vivid then-red
+                // Soft sky gradient
                 ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(sky))
-                ctx.fill(Path(CGRect(x: 0, y: size.height * 0.55, width: size.width, height: size.height * 0.45)), with: .color(grass))
-                let bx = size.width * 0.22
-                let by = size.height * 0.32
-                let bw = size.width * 0.48
-                let bh = size.height * 0.38
-                ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(barn))
-                var roof = Path()
-                roof.move(to: CGPoint(x: bx - 6, y: by))
-                roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - size.height * 0.14))
-                roof.addLine(to: CGPoint(x: bx + bw + 6, y: by))
-                roof.closeSubpath()
-                ctx.fill(roof, with: .color(weathered ? Color(red: 0.35, green: 0.34, blue: 0.32) : Color(red: 0.35, green: 0.38, blue: 0.42)))
-                // Fence
-                for i in 0..<6 {
-                    let fx = size.width * 0.08 + CGFloat(i) * size.width * 0.14
-                    let lean: CGFloat = weathered && i % 3 == 1 ? 0.15 : 0
-                    var post = Path(CGRect(x: fx, y: size.height * 0.68, width: 4, height: size.height * 0.12))
-                    if lean != 0 {
-                        post = Path()
-                        post.addRect(CGRect(x: fx, y: size.height * 0.68, width: 4, height: size.height * 0.12))
+                if !weathered {
+                    ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.62, y: size.height * 0.08, width: 28, height: 28)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.55).opacity(0.85)))
+                    for i in 0..<3 {
+                        let cx = size.width * (0.15 + CGFloat(i) * 0.22)
+                        ctx.fill(Path(ellipseIn: CGRect(x: cx, y: size.height * 0.12, width: 36, height: 12)), with: .color(Color.white.opacity(0.45)))
                     }
-                    ctx.fill(post, with: .color(weathered ? Color(red: 0.55, green: 0.5, blue: 0.42) : .white))
-                }
-                if weathered {
-                    for i in 0..<8 {
-                        let wx = size.width * (0.1 + CGFloat(i) * 0.1)
-                        ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.72, width: 8, height: 14)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
-                    }
-                    // Discarded tire (browser weathered yard)
-                    ctx.stroke(Path(ellipseIn: CGRect(x: size.width * 0.72, y: size.height * 0.78, width: 22, height: 14)), with: .color(.black.opacity(0.7)), lineWidth: 4)
                 } else {
-                    for i in 0..<7 {
-                        let fx = size.width * (0.12 + CGFloat(i) * 0.1)
+                    // Overcast wash
+                    ctx.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.4)), with: .color(Color.white.opacity(0.08)))
+                }
+                ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(grass))
+                // Dirt drive path
+                var path = Path()
+                path.move(to: CGPoint(x: size.width * 0.35, y: size.height))
+                path.addLine(to: CGPoint(x: size.width * 0.48, y: size.height * 0.58))
+                path.addLine(to: CGPoint(x: size.width * 0.58, y: size.height * 0.58))
+                path.addLine(to: CGPoint(x: size.width * 0.72, y: size.height))
+                path.closeSubpath()
+                ctx.fill(path, with: .color(Color(red: 0.62, green: 0.52, blue: 0.38).opacity(weathered ? 0.55 : 0.4)))
+
+                let bx = size.width * 0.20
+                let by = size.height * 0.30
+                let bw = size.width * 0.50
+                let bh = size.height * 0.40
+                ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(barn))
+                // Board seams
+                for s in 0..<4 {
+                    let sx = bx + bw * (0.18 + CGFloat(s) * 0.18)
+                    ctx.fill(Path(CGRect(x: sx, y: by + 3, width: 1.2, height: bh - 6)), with: .color(Color.black.opacity(weathered ? 0.18 : 0.10)))
+                }
+                var roof = Path()
+                roof.move(to: CGPoint(x: bx - 7, y: by))
+                roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - size.height * 0.15))
+                roof.addLine(to: CGPoint(x: bx + bw + 7, y: by))
+                roof.closeSubpath()
+                ctx.fill(roof, with: .color(weathered ? Color(red: 0.34, green: 0.33, blue: 0.31) : Color(red: 0.32, green: 0.36, blue: 0.42)))
+                // Door + loft
+                ctx.fill(Path(roundedRect: CGRect(x: bx + bw * 0.36, y: by + bh * 0.38, width: bw * 0.28, height: bh * 0.55), cornerRadius: 2), with: .color(Color(red: 0.22, green: 0.18, blue: 0.14).opacity(0.85)))
+                ctx.fill(Path(CGRect(x: bx + bw * 0.40, y: by + bh * 0.12, width: bw * 0.18, height: bh * 0.16)), with: .color(Color.black.opacity(0.45)))
+
+                // Fence posts + rail
+                for i in 0..<7 {
+                    let fx = size.width * 0.06 + CGFloat(i) * size.width * 0.13
+                    let lean: CGFloat = weathered && i % 3 == 1 ? 3 : 0
+                    ctx.fill(Path(CGRect(x: fx + lean, y: size.height * 0.66, width: 3.5, height: size.height * 0.14)), with: .color(weathered ? Color(red: 0.55, green: 0.50, blue: 0.42) : Color.white.opacity(0.92)))
+                }
+                ctx.fill(Path(CGRect(x: size.width * 0.06, y: size.height * 0.70, width: size.width * 0.82, height: 2.5)), with: .color(weathered ? Color(red: 0.55, green: 0.50, blue: 0.42).opacity(0.8) : Color.white.opacity(0.75)))
+
+                if weathered {
+                    // Weeds + mess yard
+                    for i in 0..<10 {
+                        let wx = size.width * (0.08 + CGFloat(i) * 0.085)
+                        ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.74, width: 7, height: 16)), with: .color(Color(red: 0.40, green: 0.46, blue: 0.22)))
+                    }
+                    // Discarded tire
+                    ctx.stroke(Path(ellipseIn: CGRect(x: size.width * 0.70, y: size.height * 0.78, width: 24, height: 15)), with: .color(.black.opacity(0.72)), lineWidth: 4)
+                    // Rusted trough
+                    ctx.fill(Path(roundedRect: CGRect(x: size.width * 0.08, y: size.height * 0.80, width: 28, height: 10), cornerRadius: 2), with: .color(Color(red: 0.48, green: 0.42, blue: 0.36)))
+                    // Peeling paint flecks on barn
+                    for i in 0..<6 {
+                        let px = bx + bw * (0.1 + CGFloat(i) * 0.12)
+                        let py = by + bh * (0.2 + CGFloat(i % 3) * 0.15)
+                        ctx.fill(Path(ellipseIn: CGRect(x: px, y: py, width: 5, height: 3)), with: .color(Color(red: 0.72, green: 0.62, blue: 0.52).opacity(0.55)))
+                    }
+                } else {
+                    // Flower dots along fence
+                    for i in 0..<8 {
+                        let fx = size.width * (0.10 + CGFloat(i) * 0.09)
                         ctx.fill(Path(ellipseIn: CGRect(x: fx, y: size.height * 0.78, width: 7, height: 7)), with: .color(Color(red: 1.0, green: 0.55, blue: 0.70)))
                     }
-                    // Age-5 lesson horse + pink helmet in Then photo
-                    let hx = size.width * 0.62
-                    let hy = size.height * 0.58
-                    ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 28, height: 16)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
-                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 6, y: hy - 14, width: 12, height: 12)), with: .color(riderSkinColor))
-                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 5, y: hy - 18, width: 14, height: 8)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
+                    // Age-5 lesson: Morgan + pink helmet rider (B25 Then photo)
+                    let hx = size.width * 0.60
+                    let hy = size.height * 0.56
+                    // Legs
+                    ctx.fill(Path(CGRect(x: hx + 4, y: hy + 10, width: 4, height: 12)), with: .color(Color(red: 0.40, green: 0.24, blue: 0.14)))
+                    ctx.fill(Path(CGRect(x: hx + 18, y: hy + 10, width: 4, height: 12)), with: .color(Color(red: 0.40, green: 0.24, blue: 0.14)))
+                    // Body + neck + head
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 30, height: 16)), with: .color(Color(red: 0.48, green: 0.30, blue: 0.16)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 22, y: hy - 6, width: 14, height: 10)), with: .color(Color(red: 0.48, green: 0.30, blue: 0.16)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 30, y: hy - 4, width: 10, height: 7)), with: .color(Color(red: 0.48, green: 0.30, blue: 0.16)))
+                    // Rider
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 8, y: hy - 16, width: 12, height: 12)), with: .color(riderSkinColor))
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 7, y: hy - 20, width: 14, height: 9)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
+                    ctx.fill(Path(CGRect(x: hx + 10, y: hy - 6, width: 8, height: 10)), with: .color(Color(red: 0.85, green: 0.55, blue: 0.65)))
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.9), lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.92), lineWidth: 3))
 
             Text(caption)
                 .font(.custom("AvenirNext-Medium", size: 11))
