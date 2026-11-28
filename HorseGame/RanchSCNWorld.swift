@@ -1310,6 +1310,10 @@ enum RanchSCNWorld {
         addDressageCornerConeBase(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureGateLatchPlate(to: root, at: WorldCoords3D.place(.pasture))
         addForestMossLogCap(to: root, at: WorldCoords3D.place(.forest))
+        addJuanHalterRackHook(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaStallBrushRest(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMarkDiveMaskStrap(to: root, at: WorldCoords3D.place(.markEquipment))
+        addMeadowStoneCircleCap(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23170,6 +23174,52 @@ enum RanchSCNWorld {
             cap.position = p + SCNVector3(1.5 + x, 0.2, -1.5)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Juan halter rack hooks
+    private static func addJuanHalterRackHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.01))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(-1.2 - 0.25 + Float(i) * 0.25, 1.5, 1.4)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft Rosa stall brush rest
+    private static func addRosaStallBrushRest(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rest = SCNNode(geometry: SCNBox(width: 0.15, height: 0.04, length: 0.1, chamferRadius: 0.01))
+        rest.geometry?.firstMaterial = wood
+        rest.position = p + SCNVector3(-1.15, 1.1, 0.85)
+        rest.castsShadow = true
+        root.addChildNode(rest)
+    }
+
+    /// Soft Mark dive mask strap
+    private static func addMarkDiveMaskStrap(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let strap = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.015))
+        strap.geometry?.firstMaterial = rubber
+        strap.position = p + SCNVector3(-0.55, 1.0, 0.5)
+        strap.castsShadow = true
+        root.addChildNode(strap)
+    }
+
+    /// Soft meadow stone circle caps (B14)
+    private static func addMeadowStoneCircleCap(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<4 {
+            let angle = Float(i) * (.pi * 2 / 4) + 0.4
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.11))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 1.15, 0.1, 3.0 + sin(angle) * 1.15)
+            rock.scale = SCNVector3(1.3, 0.4, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
         }
     }
 
