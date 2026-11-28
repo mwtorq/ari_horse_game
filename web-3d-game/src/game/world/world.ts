@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Textures, cloneTex } from "../materials.ts";
 import { buildBarn, buildYard, type BarnInfo } from "./barn.ts";
-import { beveledBoxGeo, taperedPostGeo, WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
+import { beveledBoxGeo, softRailGeo, taperedPostGeo, WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
 import {
   buildBarrelCourse,
   buildDressageCourse,
@@ -276,6 +276,29 @@ export function buildWorld(scene: THREE.Scene): World {
     disc.position.set(x, y, z);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Gate-side lunge whip + mounting block (light round-pen clutter)
+    {
+      const gx = x + Math.cos(barnAng) * (r + 1.4);
+      const gz = z + Math.sin(barnAng) * (r + 1.4);
+      const gy = heightAt(gx, gz);
+      for (let s = 0; s < 3; s++) {
+        const step = new THREE.Mesh(beveledBoxGeo(0.9 - s * 0.1, 0.14, 0.45, 0.03, 2), wb.mat(0xf4efe4, 0.6));
+        step.position.set(gx, gy + 0.08 + s * 0.14, gz);
+        step.castShadow = true;
+        wb.group.add(step);
+      }
+      const whip = new THREE.Mesh(softRailGeo(1.8, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      whip.position.set(gx + 0.9, gy + 0.95, gz + 0.3);
+      whip.rotation.z = 0.55;
+      wb.group.add(whip);
+      const handle = new THREE.Mesh(beveledBoxGeo(0.12, 0.08, 0.12, 0.02, 2), wb.mat(0x8a6a48, 0.8));
+      handle.position.set(gx + 0.55, gy + 0.55, gz + 0.3);
+      wb.group.add(handle);
+      const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.4, 12), wb.mat(0x6a5040, 0.75));
+      tub.position.set(gx - 0.9, gy + 0.22, gz + 0.5);
+      tub.castShadow = true;
+      wb.group.add(tub);
+    }
   }
 
   const sg = L.showGrounds;
