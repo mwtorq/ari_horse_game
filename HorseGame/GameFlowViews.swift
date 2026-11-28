@@ -2375,7 +2375,7 @@ struct OpeningNYCView: View {
                     .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                     .symbolEffect(.bounce, value: beat == .photoShow)
                 Text("Mom sent 2 photos · keep")
-                    .font(.custom("AvenirNext-Bold", size: 25))
+                    .font(.custom("AvenirNext-Bold", size: 26))
                     .foregroundStyle(.white)
                 Text("camera roll · then & now · Mom")
                     .font(.custom("AvenirNext-Medium", size: 17))
