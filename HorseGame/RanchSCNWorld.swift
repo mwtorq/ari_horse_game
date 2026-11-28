@@ -1198,6 +1198,10 @@ enum RanchSCNWorld {
         addAbbyMountBrace(to: root, at: WorldCoords3D.place(.dressageArena))
         addJumpRailStopper(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelTimerArm(to: root, at: WorldCoords3D.place(.barrelArena))
+        addMaryJarLabel(to: root, at: WorldCoords3D.place(.maryTreats))
+        addTownCobbleInset(to: root, at: WorldCoords3D.place(.town))
+        addGardenRowTwine(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addLawnHoseClamp(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21647,6 +21651,58 @@ enum RanchSCNWorld {
         sensor.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.7)
         sensor.position = arm.position + SCNVector3(0.3, 0, 0)
         root.addChildNode(sensor)
+    }
+
+    /// Soft Mary jar labels
+    private static func addMaryJarLabel(to root: SCNNode, at p: SCNVector3) {
+        let paper = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<3 {
+            let label = SCNNode(geometry: SCNBox(width: 0.08, height: 0.05, length: 0.01, chamferRadius: 0.003))
+            label.geometry?.firstMaterial = paper
+            label.position = p + SCNVector3(-0.3 + Float(i) * 0.2, 0.95, 0.65)
+            label.castsShadow = true
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft town cobble insets (B14)
+    private static func addTownCobbleInset(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<9 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.09 + Float(i % 3) * 0.025)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-0.9 + Float(i % 3) * 0.5, 0.04, Float(i / 3) * 0.4)
+            rock.scale = SCNVector3(1.3, 0.35, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft garden row twine
+    private static func addGardenRowTwine(to root: SCNNode, at p: SCNVector3) {
+        let twine = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let line = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 3.0))
+            line.geometry?.firstMaterial = twine
+            line.eulerAngles.z = .pi / 2
+            line.position = p + SCNVector3(0, 0.35, -0.5 + Float(i) * 0.5)
+            line.castsShadow = true
+            root.addChildNode(line)
+        }
+    }
+
+    /// Soft lawn hose clamp
+    private static func addLawnHoseClamp(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let clamp = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        clamp.geometry?.firstMaterial = metal
+        clamp.position = p + SCNVector3(1.2, 0.08, -0.5)
+        clamp.castsShadow = true
+        root.addChildNode(clamp)
+        let stake = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.2))
+        stake.geometry?.firstMaterial = metal
+        stake.position = clamp.position + SCNVector3(0, -0.05, 0)
+        root.addChildNode(stake)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
