@@ -818,6 +818,10 @@ enum RanchSCNWorld {
         addPastureFencePostCap(to: root, at: WorldCoords3D.place(.pasture))
         addRayMannequinPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
         addOrchardAppleCrate(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseWindowShutter(to: root, at: WorldCoords3D.place(.house))
+        addTownPlanterRim(to: root, at: WorldCoords3D.place(.town))
+        addWashRackHoseBib(to: root, at: WorldCoords3D.place(.washRack))
+        addPlazaCobbleEdge(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15791,6 +15795,77 @@ enum RanchSCNWorld {
                 apple.position = crate.position + SCNVector3(-0.1 + Float(j % 2) * 0.2, 0.2, -0.08 + Float(j / 2) * 0.16)
                 root.addChildNode(apple)
             }
+        }
+    }
+
+    /// Soft house window shutters
+    private static func addHouseWindowShutter(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-1.8, 1.8] as [Float] {
+            let shutter = SCNNode(geometry: SCNBox(width: 0.35, height: 0.7, length: 0.05, chamferRadius: 0.01))
+            shutter.geometry?.firstMaterial = wood
+            shutter.position = p + SCNVector3(x, 1.6, 2.05)
+            shutter.castsShadow = true
+            root.addChildNode(shutter)
+            for i in 0..<3 {
+                let slat = SCNNode(geometry: SCNBox(width: 0.28, height: 0.04, length: 0.02, chamferRadius: 0.005))
+                slat.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+                slat.position = shutter.position + SCNVector3(0, -0.2 + Float(i) * 0.2, 0.03)
+                root.addChildNode(slat)
+            }
+        }
+    }
+
+    /// Soft town planter rims
+    private static func addTownPlanterRim(to root: SCNNode, at p: SCNVector3) {
+        let clay = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        for i in 0..<3 {
+            let pot = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.35))
+            pot.geometry?.firstMaterial = clay
+            pot.position = p + SCNVector3(-2.0 + Float(i) * 1.2, 0.2, 1.5)
+            pot.castsShadow = true
+            root.addChildNode(pot)
+            let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.26, pipeRadius: 0.025))
+            rim.geometry?.firstMaterial = clay
+            rim.position = pot.position + SCNVector3(0, 0.18, 0)
+            root.addChildNode(rim)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.12))
+            bloom.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            bloom.position = pot.position + SCNVector3(0, 0.28, 0)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft wash rack hose bib
+    private static func addWashRackHoseBib(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let bib = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.15))
+        bib.geometry?.firstMaterial = metal
+        bib.eulerAngles.z = .pi / 2
+        bib.position = p + SCNVector3(1.8, 1.1, -0.3)
+        bib.castsShadow = true
+        root.addChildNode(bib)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        handle.geometry?.firstMaterial = metal
+        handle.position = bib.position + SCNVector3(0, 0.08, 0)
+        root.addChildNode(handle)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.12))
+        spout.geometry?.firstMaterial = metal
+        spout.position = bib.position + SCNVector3(0.08, -0.05, 0)
+        root.addChildNode(spout)
+    }
+
+    /// Soft plaza cobble edge (B14)
+    private static func addPlazaCobbleEdge(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<12 {
+            let ang = Float(i) * 0.524
+            let cobble = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cobble.geometry?.firstMaterial = stone
+            cobble.position = p + SCNVector3(cos(ang) * 4.5, 0.04, sin(ang) * 4.5)
+            cobble.scale = SCNVector3(1.4, 0.45, 1.2)
+            cobble.castsShadow = true
+            root.addChildNode(cobble)
         }
     }
 
