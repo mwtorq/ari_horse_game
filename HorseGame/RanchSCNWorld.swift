@@ -2090,6 +2090,10 @@ enum RanchSCNWorld {
         addRosaBrushSpikeWasher(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryScoopSpikeWasher(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankPrunerCollarWasher(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMarkScubaSpikeWasher(to: root, at: WorldCoords3D.place(.markEquipment))
+        addAbbyFlagSpikeCollarWasher(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJuanStallSpikeWasher(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addGarySaddleSpikeWasher(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -33184,6 +33188,52 @@ enum RanchSCNWorld {
         washer.position = p + SCNVector3(0.55, 0.7, -0.25)
         washer.castsShadow = false
         root.addChildNode(washer)
+    }
+
+    /// Soft Mark scuba spike washers
+    private static func addMarkScubaSpikeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.25, metalness: 0.8)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(-1.0, 1.1, 0.5)
+        washer.castsShadow = false
+        root.addChildNode(washer)
+    }
+
+    /// Soft Abby flag spike collar washers
+    private static func addAbbyFlagSpikeCollarWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-9.5, 9.5] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 0.35, -5.0)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Juan stall spike washers
+    private static func addJuanStallSpikeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for y in [0.15, 0.5] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.025, pipeRadius: 0.006))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(1.15, y, -1.1)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Gary saddle spike washers
+    private static func addGarySaddleSpikeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-0.45, 0.45] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 0.85, -0.55)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
