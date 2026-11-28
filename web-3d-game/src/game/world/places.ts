@@ -4377,6 +4377,23 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     needle.position.set(cx + 0.25, cy + 0.42, cz + 0.2);
     needle.rotation.z = 0.3;
     wb.group.add(needle);
+    // Shell dish of loose pearls + kelp scissors beside Coralyn’s loom
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.06, 12), wb.mat(0xe8d0b0, 0.55));
+    dish.position.set(cx - 0.55, cy + 0.42, cz + 0.15);
+    dish.castShadow = true;
+    wb.group.add(dish);
+    for (let k = 0; k < 4; k++) {
+      const pearl = new THREE.Mesh(
+        new THREE.SphereGeometry(0.04, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf4efe4, emissive: 0xffe8c0, emissiveIntensity: 0.3, roughness: 0.3 }),
+      );
+      pearl.position.set(cx - 0.6 + (k % 2) * 0.1, cy + 0.48, cz + 0.1 + Math.floor(k / 2) * 0.08);
+      wb.group.add(pearl);
+    }
+    const scissors = new THREE.Mesh(softRailGeo(0.3, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    scissors.position.set(cx - 0.35, cy + 0.42, cz + 0.3);
+    scissors.rotation.z = 0.5;
+    wb.group.add(scissors);
   }
 }
 
