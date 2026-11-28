@@ -839,6 +839,24 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
         gs.add(step);
       }
     }
+    // Program kiosk + snack crate at the aisle
+    const kiosk = new THREE.Mesh(beveledBoxGeo(0.9, 1.4, 0.55, 0.05, 2), wb.mat(0xa85a38, 0.75));
+    kiosk.position.set(-7.2, 0.7, 1.2);
+    gs.add(kiosk);
+    const shelf = new THREE.Mesh(beveledBoxGeo(0.75, 0.06, 0.4, 0.02, 2), wb.mat(0xf4efe4, 0.65));
+    shelf.position.set(-7.2, 1.15, 1.35);
+    gs.add(shelf);
+    for (let k = 0; k < 3; k++) {
+      const prog = new THREE.Mesh(beveledBoxGeo(0.18, 0.28, 0.04, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      prog.position.set(-7.45 + k * 0.22, 1.35, 1.4);
+      gs.add(prog);
+    }
+    const snack = new THREE.Mesh(beveledBoxGeo(0.7, 0.45, 0.55, 0.04, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    snack.position.set(7.0, 0.25, 1.1);
+    gs.add(snack);
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.35, 10), wb.mat(0xd8c878, 0.7));
+    cone.position.set(7.0, 0.6, 1.1);
+    gs.add(cone);
     gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);
