@@ -1924,6 +1924,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const valveKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       valveKnob.position.set(cx - Math.cos(yaw + Math.PI / 2) * 0.55, cy + 0.1, cz - Math.sin(yaw + Math.PI / 2) * 0.55);
       wb.group.add(valveKnob);
+      // Snorkel purge valve + spare BC dump cord by Mark’s rack
+      const purgeValve = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.06, 8), wb.mat(0x3a7ac8, 0.55));
+      purgeValve.position.set(cx + Math.cos(yaw + Math.PI / 2) * 0.75, cy + 0.1, cz + Math.sin(yaw + Math.PI / 2) * 0.75);
+      wb.group.add(purgeValve);
+      const dumpCord = new THREE.Mesh(softRailGeo(0.2, 0.012, 4), wb.mat(0xc46848, 0.65));
+      dumpCord.position.set(cx - Math.cos(yaw) * 0.55, cy + 0.1, cz - Math.sin(yaw) * 0.55);
+      dumpCord.rotation.z = 0.4;
+      wb.group.add(dumpCord);
     }
     // Mary’s — outdoor treat basket stand (light plaza clutter)
     if (s.shop === "treat") {
@@ -2005,6 +2013,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bagClip.position.set(jx + Math.cos(yaw) * -0.55, jy + 0.1, jz + Math.sin(yaw) * -0.55);
       bagClip.rotation.y = yaw;
       wb.group.add(bagClip);
+      // Honey drizzle pot + spare twine bow by Mary’s treat stand
+      const honeyPot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0xd8a848, 0.65));
+      honeyPot.position.set(ox + Math.cos(yaw + Math.PI / 2) * 0.65, oy + 0.78, oz + Math.sin(yaw + Math.PI / 2) * 0.65);
+      wb.group.add(honeyPot);
+      const twineBow = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0xc8b070, 0.75));
+      twineBow.position.set(jx + Math.cos(yaw + Math.PI / 2) * -0.55, jy + 0.1, jz + Math.sin(yaw + Math.PI / 2) * -0.55);
+      wb.group.add(twineBow);
     }
     // Gary’s — outdoor saddle rack + bridle pegs
     if (s.shop === "tack") {
@@ -2654,6 +2669,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hatchPin.position.set(sx - 1.35, sy + 0.55, sz + 0.55);
       hatchPin.rotation.z = 0.4;
       wb.group.add(hatchPin);
+      // Auger grease tin + spare ladder rung by the farm silo
+      const greaseTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+      greaseTin.position.set(sx + 1.15, sy + 0.1, sz - 0.55);
+      wb.group.add(greaseTin);
+      const ladderRung = new THREE.Mesh(softRailGeo(0.35, 0.02, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      ladderRung.position.set(sx - 1.55, sy + 0.35, sz - 0.25);
+      ladderRung.rotation.z = 0.15;
+      wb.group.add(ladderRung);
     }
     // Per-farm landmark so the four spokes stay distinct (no labels)
     {
@@ -4139,6 +4162,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       packStrap.rotation.x = Math.PI / 2;
       packStrap.position.set(lx + 0.55, ly + 0.1, lz - 0.75);
       wb.group.add(packStrap);
+      // Crystal sample pouch + spare lip piton by the cave mouth
+      const samplePouch = new THREE.Mesh(beveledBoxGeo(0.14, 0.1, 0.1, 0.015, 2), wb.mat(0xc8b070, 0.75));
+      samplePouch.position.set(lx + 0.85, ly + 0.1, lz - 0.45);
+      samplePouch.rotation.y = 0.3;
+      wb.group.add(samplePouch);
+      const lipPiton = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      lipPiton.position.set(lx - 0.85, ly + 0.12, lz - 0.85);
+      lipPiton.rotation.z = 0.45;
+      wb.group.add(lipPiton);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
@@ -4693,6 +4725,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         fungusKnife.position.set(x - 0.35, y + 0.58, z + 0.15);
         fungusKnife.rotation.z = 0.35;
         wb.group.add(fungusKnife);
+        // Moss tuft + spare wedge chip by dark-forest stumps
+        const mossTuft = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), wb.mat(0x5aaa4a, 0.75));
+        mossTuft.position.set(x + 0.15, y + 0.58, z + 0.35);
+        wb.group.add(mossTuft);
+        const wedgeChip = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+        wedgeChip.position.set(x - 0.45, y + 0.1, z + 0.35);
+        wedgeChip.rotation.y = 0.3;
+        wb.group.add(wedgeChip);
       }
     }
     // Trail lantern stump + owl nest box on the south approach
@@ -5966,6 +6006,14 @@ function buildBusyCity(wb: WorldBuilder) {
       tieWire.rotation.x = Math.PI / 2;
       tieWire.position.set(px - 0.55, py + 0.1, pz + 0.15);
       wb.group.add(tieWire);
+      // Bloom pinch pot + spare drip spike on the odd city planters
+      const pinchPot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0xa85a38, 0.75));
+      pinchPot.position.set(px + 0.35, py + 0.12, pz - 0.45);
+      wb.group.add(pinchPot);
+      const dripSpike = new THREE.Mesh(softRailGeo(0.16, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      dripSpike.position.set(px - 0.35, py + 0.12, pz + 0.45);
+      dripSpike.rotation.z = 0.35;
+      wb.group.add(dripSpike);
     }
   }
   // Compact market cart on plaza edge

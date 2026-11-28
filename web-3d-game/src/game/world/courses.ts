@@ -851,6 +851,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     reinSnap.position.set(mx + 0.55, my + 0.58, mz + 0.25);
     reinSnap.rotation.z = 0.35;
     wb.group.add(reinSnap);
+    // Step grit cloth + spare rail ring by the dressage mounting block
+    const gritCloth = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    gritCloth.position.set(mx + 0.25, my + 0.58, mz - 0.15);
+    gritCloth.rotation.y = 0.3;
+    wb.group.add(gritCloth);
+    const railRing = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    railRing.position.set(mx - 0.75, my + 0.85, mz + 0.15);
+    wb.group.add(railRing);
   }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }
