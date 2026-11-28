@@ -2676,26 +2676,31 @@ struct OpeningNYCView: View {
                     // Rear-view mirror: city shrinking.
                     if leavingCity {
                         VStack(spacing: 4) {
-                            Text("CITY")
+                            Text("REAR VIEW")
                                 .font(.custom("AvenirNext-Bold", size: 8))
                                 .foregroundStyle(.white.opacity(0.7))
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.white.opacity(0.55), lineWidth: 2)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .fill(Color(red: 0.14, green: 0.15, blue: 0.26).opacity(0.6))
-                                )
-                                .frame(width: 78, height: 44)
-                                .overlay {
-                                    HStack(alignment: .bottom, spacing: 3) {
-                                        ForEach(0..<5, id: \.self) { i in
-                                            RoundedRectangle(cornerRadius: 1)
-                                                .fill(Color.white.opacity(0.32 + Double(i % 2) * 0.08))
-                                                .frame(width: 9, height: 14 + CGFloat(i % 4) * 5)
-                                        }
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(Color(red: 0.14, green: 0.15, blue: 0.26).opacity(0.7))
+                                RoundedRectangle(cornerRadius: 6)
+                                    .stroke(Color.white.opacity(0.55), lineWidth: 2)
+                                HStack(alignment: .bottom, spacing: 3) {
+                                    ForEach(0..<5, id: \.self) { i in
+                                        RoundedRectangle(cornerRadius: 1)
+                                            .fill(Color.white.opacity(0.32 + Double(i % 2) * 0.08))
+                                            .frame(width: 9, height: 14 + CGFloat(i % 4) * 5)
                                     }
-                                    .padding(.bottom, 4)
                                 }
+                                .padding(.bottom, 6)
+                                // Soft orange sunset wash in the glass
+                                LinearGradient(
+                                    colors: [Color(red: 0.95, green: 0.55, blue: 0.35).opacity(0.25), Color.clear],
+                                    startPoint: .top, endPoint: .bottom
+                                )
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                            }
+                            .frame(width: 84, height: 48)
+                            .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
                         }
                         .position(x: geo.size.width * 0.5, y: geo.size.height * 0.17)
                     }
