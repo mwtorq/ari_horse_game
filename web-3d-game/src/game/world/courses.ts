@@ -1103,6 +1103,20 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
       wb.fence(ax, az, bx, bz, { spacing: 3.4 });
     }
   }
+  // Rail paint tin + spare post wedge near the race entry gap
+  {
+    const gapA = Math.PI * 2 * 0.74;
+    const gx = cx + Math.cos(gapA) * (rx + width / 2 + 0.4);
+    const gz = cz + Math.sin(gapA) * (rz + width / 2 + 0.4);
+    const gy = heightAt(gx, gz);
+    const paintTin = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.12, 10), wb.mat(0xf4efe4, 0.65));
+    paintTin.position.set(gx + 0.45, gy + 0.1, gz + 0.25);
+    wb.group.add(paintTin);
+    const postWedge = new THREE.Mesh(beveledBoxGeo(0.12, 0.08, 0.1, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+    postWedge.position.set(gx - 0.35, gy + 0.08, gz + 0.35);
+    postWedge.rotation.y = 0.3;
+    wb.group.add(postWedge);
+  }
   // start gate (finish post) at angle 0 (east)
   const sx = cx + rx;
   const sz = cz;

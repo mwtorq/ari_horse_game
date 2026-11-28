@@ -2668,6 +2668,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         stoneWedge.position.set(lx - 1.85, ly + 0.12, lz + 1.15);
         stoneWedge.rotation.y = 0.4;
         wb.group.add(stoneWedge);
+        // Blade grease pot + spare hub peg by Heather’s windmill
+        const bladeGrease = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+        bladeGrease.position.set(lx + 0.85, ly + 0.1, lz + 1.15);
+        wb.group.add(bladeGrease);
+        const hubPeg = new THREE.Mesh(softRailGeo(0.16, 0.015, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+        hubPeg.position.set(lx - 0.35, ly + 6.35, lz + 0.35);
+        hubPeg.rotation.z = 0.4;
+        wb.group.add(hubPeg);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -2736,6 +2744,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const hoseWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x3a3a40, 0.55));
         hoseWasher.position.set(lx + 1.75, ly + 0.1, lz - 1.05);
         wb.group.add(hoseWasher);
+        // Ladder grease rag + spare tank vent cap by Arianna’s tower
+        const greaseRag = new THREE.Mesh(beveledBoxGeo(0.14, 0.04, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+        greaseRag.position.set(lx + 1.55, ly + 0.1, lz + 0.55);
+        greaseRag.rotation.y = 0.3;
+        wb.group.add(greaseRag);
+        const ventCap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.05, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+        ventCap.position.set(lx - 0.55, ly + 0.1, lz - 1.25);
+        wb.group.add(ventCap);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
