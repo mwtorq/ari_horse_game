@@ -510,6 +510,10 @@ enum RanchSCNWorld {
         addHilaryStandardLean(to: root, at: WorldCoords3D.place(.jumpArena))
         addWashBucketHook(to: root, at: WorldCoords3D.place(.washRack))
         addHouseSillFlowerBox(to: root, at: WorldCoords3D.place(.house))
+        addMaryScoopTray(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRayScarfHook(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addWellStoneLip(to: root, at: WorldCoords3D.place(.well))
+        addBobRailTie(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10676,6 +10680,68 @@ enum RanchSCNWorld {
             )
             bloom.position = p + SCNVector3(1.2 + Float(i) * 0.2, 1.6, 2.3)
             root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft Mary scoop tray
+    private static func addMaryScoopTray(to root: SCNNode, at p: SCNVector3) {
+        let tray = SCNNode(geometry: SCNBox(width: 0.5, height: 0.06, length: 0.35, chamferRadius: 0.015))
+        tray.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        tray.position = p + SCNVector3(-0.8, 1.05, 0.8)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        let scoop = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.2))
+        scoop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        scoop.eulerAngles.z = 0.6
+        scoop.position = p + SCNVector3(-0.7, 1.15, 0.8)
+        root.addChildNode(scoop)
+    }
+
+    /// Soft Ray scarf wall hooks
+    private static func addRayScarfHook(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 0.8, height: 0.2, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        board.position = p + SCNVector3(1.5, 1.5, -0.8)
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<3 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.1))
+            peg.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(1.3 + Float(i) * 0.2, 1.45, -0.72)
+            root.addChildNode(peg)
+            let scarf = SCNNode(geometry: SCNBox(width: 0.12, height: 0.4, length: 0.03, chamferRadius: 0.01))
+            scarf.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.ochre][i],
+                roughness: 0.7
+            )
+            scarf.position = peg.position + SCNVector3(0, -0.25, 0.02)
+            root.addChildNode(scarf)
+        }
+    }
+
+    /// Soft well stone lip — rounded (B14)
+    private static func addWellStoneLip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        for i in 0..<8 {
+            let a = Float(i) / 8 * .pi * 2
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.2 + Float(i % 2) * 0.04)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(a) * 0.95, 0.55, sin(a) * 0.95)
+            rock.scale = SCNVector3(1.2, 0.55, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft Bob rail tie wraps
+    private static func addBobRailTie(to root: SCNNode, at p: SCNVector3) {
+        for (x, z) in [(-10.0, 4.0), (10.0, 4.0)] as [(Float, Float)] {
+            let wrap = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.03))
+            wrap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.85)
+            wrap.position = p + SCNVector3(x, 0.9, z)
+            wrap.castsShadow = true
+            root.addChildNode(wrap)
         }
     }
 
