@@ -1350,7 +1350,7 @@ struct OpeningNYCView: View {
                     VStack(spacing: 2) {
                         Capsule()
                             .fill(on ? speakerColor : Color.white.opacity(0.28))
-                            .frame(width: on ? 18 : 10, height: 4)
+                            .frame(width: on ? 20 : 10, height: 4)
                         Text(label)
                             .font(.custom("AvenirNext-Medium", size: 7))
                             .foregroundStyle(on ? speakerColor.opacity(0.9) : Color.white.opacity(0.38))
