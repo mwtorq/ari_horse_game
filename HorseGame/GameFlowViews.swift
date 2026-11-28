@@ -2237,7 +2237,7 @@ struct OpeningNYCView: View {
                                 .offset(y: -6)
                         }
                     }
-                    Text("Mom ❤")
+                    Text("Mom ❤ · home")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
                     HStack(spacing: 6) {
