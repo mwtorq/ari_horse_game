@@ -2011,6 +2011,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const crossV = new THREE.Mesh(beveledBoxGeo(0.06, 0.22, 0.06, 0.01, 2), wb.mat(0xc04040, 0.55));
       crossV.position.set(lx + 1.5, ly + 0.4, lz - 0.6);
       wb.group.add(crossV);
+      // Binoculars on the cabin rail
+      const binoc = new THREE.Mesh(beveledBoxGeo(0.35, 0.12, 0.18, 0.03, 2), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
+      binoc.position.set(lx - 0.7, ly + 3.9, lz + 0.9);
+      binoc.castShadow = true;
+      wb.group.add(binoc);
+      for (const sx of [-0.1, 0.1]) {
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));
+        lens.rotation.z = Math.PI / 2;
+        lens.position.set(lx - 0.7 + sx, ly + 3.9, lz + 1.0);
+        wb.group.add(lens);
+      }
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
