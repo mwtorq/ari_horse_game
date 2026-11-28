@@ -781,6 +781,22 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const desk = new THREE.Mesh(beveledBoxGeo(2.4, 0.8, 0.7, 0.04, 2), wb.mat(0x8a6a48, 0.75));
     desk.position.set(0, 0.5, -0.4);
     booth.add(desk);
+    // Clipboard + binoculars on the judge desk
+    const clipboard = new THREE.Mesh(beveledBoxGeo(0.35, 0.04, 0.45, 0.015, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    clipboard.position.set(-0.55, 0.95, -0.35);
+    booth.add(clipboard);
+    const paper = new THREE.Mesh(beveledBoxGeo(0.28, 0.015, 0.35, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    paper.position.set(-0.55, 0.98, -0.35);
+    booth.add(paper);
+    const binoc = new THREE.Mesh(beveledBoxGeo(0.35, 0.12, 0.18, 0.03, 2), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
+    binoc.position.set(0.55, 0.98, -0.3);
+    booth.add(binoc);
+    for (const sx of [-0.1, 0.1]) {
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));
+      lens.rotation.z = Math.PI / 2;
+      lens.position.set(0.55 + sx, 0.98, -0.2);
+      booth.add(lens);
+    }
     booth.position.set(jx, jy, jz);
     booth.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(booth);
