@@ -6874,15 +6874,15 @@ function buildDesert(wb: WorldBuilder) {
   const sandWarm = new THREE.MeshStandardMaterial({ color: 0xd49848, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) });
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
   const scrub = wb.mat(0x8a7a48, 0.95);
-  // Long crescent dunes (half-ellipsoids, not sphere blobs)
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + 0.4;
-    const r = 14 + (k % 6) * 10;
+  // Long crescent dunes (half-ellipsoids, not sphere blobs) — denser toward world-map-render ripples
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2 + 0.4;
+    const r = 12 + (k % 7) * 9;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
     const y = heightAt(x, z);
-    const dune = new THREE.Mesh(new THREE.SphereGeometry(6.5 + (k % 4) * 1.1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), k % 2 ? sand : sandWarm);
-    dune.scale.set(2.2 + (k % 3) * 0.35, 0.28 + (k % 3) * 0.06, 1.15 + (k % 2) * 0.25);
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(6.2 + (k % 4) * 1.05, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), k % 2 ? sand : sandWarm);
+    dune.scale.set(2.05 + (k % 3) * 0.32, 0.26 + (k % 3) * 0.05, 1.1 + (k % 2) * 0.22);
     dune.rotation.y = a + 0.6;
     dune.position.set(x, y - 0.15, z);
     dune.receiveShadow = true;
@@ -6890,7 +6890,7 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 7; k++) {
+  for (let k = 0; k < 10; k++) {
     const a = (k / 7) * Math.PI * 2 + 0.2;
     const r = 32 + (k % 3) * 11;
     const x = d.x + Math.cos(a) * r;
@@ -6908,15 +6908,15 @@ function buildDesert(wb: WorldBuilder) {
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
   // Soft sand → grass feather discs on the inner rim (overview biome blend)
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2 + 0.2;
     const r = d.r * 0.72;
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 14 + (k % 3) * 3, sandWarm, 0.042, 36);
   }
-  // Sparse desert scrub + edge tufts — overview rocky grass/sand transition
-  for (let k = 0; k < 42; k++) {
-    const a = (k / 42) * Math.PI * 2 + 0.7;
-    const r = d.r * (0.48 + (k % 7) * 0.07);
+  // Desert scrub + edge tufts — denser transition toward world-map-render
+  for (let k = 0; k < 64; k++) {
+    const a = (k / 64) * Math.PI * 2 + 0.7;
+    const r = d.r * (0.42 + (k % 9) * 0.06);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -6927,7 +6927,7 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(bush);
   }
   // Weathered cactus pillars (sparse) — silhouette variety without Minecraft blocks
-  for (let k = 0; k < 9; k++) {
+  for (let k = 0; k < 14; k++) {
     const a = (k / 9) * Math.PI * 2 + 1.1;
     const r = 20 + (k % 4) * 9;
     const x = d.x + Math.cos(a) * r;
@@ -9300,10 +9300,10 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     beltWeightL.position.set(u.x - 0.95, cy + 0.1, u.z - 0.45);
     wb.group.add(beltWeightL);
   }
-  // Kelp beds (mer-horse food nodes) — fit compact NW basin
-  for (let k = 0; k < 18; k++) {
+  // Kelp beds (mer-horse food nodes) — denser NW basin toward world-map-render lagoon fill
+  for (let k = 0; k < 28; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
-    const r = 4 + mulberry(80 + k)() * (u.r * 0.65);
+    const r = 3.5 + mulberry(80 + k)() * (u.r * 0.72);
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
