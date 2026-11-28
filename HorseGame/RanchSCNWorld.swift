@@ -167,6 +167,10 @@ enum RanchSCNWorld {
         addForestResourceStumps(to: root, at: WorldCoords3D.place(.forest))
         addBarnTackShelfJars(to: root, at: WorldCoords3D.place(.barn))
         addDressageLetterCones(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureCornerShelter(to: root, at: WorldCoords3D.place(.pasture))
+        addBeachBoardwalkPlanks(to: root, at: WorldCoords3D.place(.beach))
+        addGardenRowLabels(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addRacePaddockFence(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4133,6 +4137,100 @@ enum RanchSCNWorld {
             band.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
             band.position = p + SCNVector3(x, 0.12, z)
             root.addChildNode(band)
+        }
+    }
+
+    /// Soft pasture corner run-in shelter (design-42 turnout densify)
+    private static func addPastureCornerShelter(to root: SCNNode, at p: SCNVector3) {
+        let siding = Materials3D.barnSiding()
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let back = SCNNode(geometry: SCNBox(width: 3.2, height: 2.0, length: 0.18, chamferRadius: 0.03))
+        back.geometry?.firstMaterial = siding
+        back.position = p + SCNVector3(-7.5, 1.0, -7.0)
+        back.castsShadow = true
+        root.addChildNode(back)
+        for x in [-1.5, 1.5] as [Float] {
+            let side = SCNNode(geometry: SCNBox(width: 0.18, height: 2.0, length: 2.2, chamferRadius: 0.03))
+            side.geometry?.firstMaterial = siding
+            side.position = p + SCNVector3(-7.5 + x, 1.0, -6.0)
+            root.addChildNode(side)
+        }
+        let roof = SCNNode(geometry: SCNBox(width: 3.5, height: 0.14, length: 2.6, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.shingles()
+        roof.position = p + SCNVector3(-7.5, 2.15, -6.2)
+        roof.eulerAngles.x = -0.12
+        root.addChildNode(roof)
+        for x in [-1.4, 1.4] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 2.1))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-7.5 + x, 1.05, -5.1)
+            root.addChildNode(post)
+        }
+        let straw = SCNNode(geometry: SCNBox(width: 2.8, height: 0.08, length: 1.8, chamferRadius: 0.02))
+        straw.geometry?.firstMaterial = Materials3D.hay()
+        straw.position = p + SCNVector3(-7.5, 0.05, -6.2)
+        root.addChildNode(straw)
+    }
+
+    /// Soft beach boardwalk planks (B13 shoreline path densify)
+    private static func addBeachBoardwalkPlanks(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<8 {
+            let plank = SCNNode(geometry: SCNBox(width: 1.4, height: 0.07, length: 0.35, chamferRadius: 0.015))
+            plank.geometry?.firstMaterial = wood
+            plank.position = p + SCNVector3(2.5, 0.05, -1.5 + Float(i) * 0.42)
+            plank.eulerAngles.y = Float(i % 2) * 0.04 - 0.02
+            plank.castsShadow = true
+            root.addChildNode(plank)
+        }
+        for z in [-1.4, 1.6] as [Float] {
+            let beam = SCNNode(geometry: SCNBox(width: 0.12, height: 0.12, length: 3.5, chamferRadius: 0.02))
+            beam.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            beam.position = p + SCNVector3(2.0 + (z > 0 ? 1.0 : 0), 0.02, z)
+            root.addChildNode(beam)
+        }
+    }
+
+    /// Soft garden row marker stakes (design-42 farm plant densify)
+    private static func addGardenRowLabels(to root: SCNNode, at p: SCNVector3) {
+        let labels = ["Carrots", "Lettuce", "Beans"]
+        for (i, title) in labels.enumerated() {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.55))
+            stake.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            stake.position = p + SCNVector3(-2.0, 0.28, Float(i) * 1.4 - 1.4)
+            root.addChildNode(stake)
+            let board = SCNNode(geometry: SCNBox(width: 0.55, height: 0.18, length: 0.04, chamferRadius: 0.01))
+            board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            board.position = p + SCNVector3(-2.0, 0.55, Float(i) * 1.4 - 1.4)
+            root.addChildNode(board)
+            let text = SCNText(string: title, extrusionDepth: 0.01)
+            text.font = UIFont(name: "Georgia", size: 0.09) ?? .systemFont(ofSize: 0.09)
+            text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.55)
+            let node = SCNNode(geometry: text)
+            let (bmin, bmax) = node.boundingBox
+            node.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            node.position = p + SCNVector3(-2.0, 0.48, Float(i) * 1.4 - 1.37)
+            root.addChildNode(node)
+        }
+    }
+
+    /// Soft race paddock fence spur (B107 densify)
+    private static func addRacePaddockFence(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.cream)
+        for i in 0..<6 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.15))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-7.5, 0.58, Float(i) * 1.3 - 2.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            if i < 5 {
+                for y: Float in [0.4, 0.85] {
+                    let rail = SCNNode(geometry: SCNBox(width: 0.07, height: 0.08, length: 1.25, chamferRadius: 0.01))
+                    rail.geometry?.firstMaterial = wood
+                    rail.position = p + SCNVector3(-7.5, y, Float(i) * 1.3 - 2.5 + 0.65)
+                    root.addChildNode(rail)
+                }
+            }
         }
     }
 
