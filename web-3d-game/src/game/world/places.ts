@@ -1860,6 +1860,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sail.position.set(bx + 0.35, WATER_LEVEL + 1.7, bz - 0.4);
       sail.rotation.y = 0.25;
       wb.group.add(sail);
+      // Oar + coiled rope on the skiff thwart
+      const oar = new THREE.Mesh(softRailGeo(2.2, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+      oar.position.set(bx - 0.55, WATER_LEVEL + 0.55, bz);
+      oar.rotation.z = 0.15;
+      oar.rotation.y = 0.2;
+      wb.group.add(oar);
+      const blade = new THREE.Mesh(beveledBoxGeo(0.18, 0.04, 0.45, 0.02, 2), wb.mat(0x8a6a48, 0.8, { map: Textures.wood }));
+      blade.position.set(bx - 0.55, WATER_LEVEL + 0.55, bz + 1.15);
+      blade.rotation.y = 0.2;
+      wb.group.add(blade);
+      const rope = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 14), wb.mat(0xc8b070, 0.75));
+      rope.rotation.x = Math.PI / 2;
+      rope.position.set(bx + 0.35, WATER_LEVEL + 0.55, bz + 0.6);
+      wb.group.add(rope);
     }
     // Pier-end fishing rod + bait bucket
     {
