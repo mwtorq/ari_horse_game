@@ -1081,6 +1081,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       awning.position.set(ox, oy + 1.25, oz);
       awning.rotation.y = yaw;
       wb.group.add(awning);
+      // Cookie jar + scoop beside the treat stand
+      const jx = ox + Math.cos(yaw + Math.PI / 2) * 0.95;
+      const jz = oz + Math.sin(yaw + Math.PI / 2) * 0.95;
+      const jy = heightAt(jx, jz);
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.4, 12), wb.mat(0xe8dcc0, 0.45, { metalness: 0.1 }));
+      jar.position.set(jx, jy + 0.25, jz);
+      jar.castShadow = true;
+      wb.group.add(jar);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 12), wb.mat(0xa85a38, 0.7));
+      lid.position.set(jx, jy + 0.48, jz);
+      wb.group.add(lid);
+      const scoop = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.28, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+      scoop.position.set(jx + Math.cos(yaw) * 0.35, jy + 0.08, jz + Math.sin(yaw) * 0.35);
+      scoop.rotation.y = yaw;
+      wb.group.add(scoop);
     }
     // Gary’s — outdoor saddle rack + bridle pegs
     if (s.shop === "tack") {
