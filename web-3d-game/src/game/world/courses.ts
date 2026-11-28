@@ -1104,6 +1104,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const caseBox = new THREE.Mesh(beveledBoxGeo(0.28, 0.12, 0.18, 0.02, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
     caseBox.position.set(2.2, 0.55, -0.5);
     gs.add(caseBox);
+    // Race card pencil + popcorn cone on the aisle
+    const racePencil = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0xd8b858, 0.55));
+    racePencil.position.set(-7.0, 1.2, 1.5);
+    racePencil.rotation.z = 0.35;
+    gs.add(racePencil);
+    const popcorn = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.28, 10), wb.mat(0xf4efe4, 0.7));
+    popcorn.position.set(6.55, 0.65, 0.9);
+    gs.add(popcorn);
     gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);

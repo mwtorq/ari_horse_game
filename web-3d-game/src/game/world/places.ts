@@ -1113,6 +1113,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       glove.position.set(wx - 0.25, wy + 0.08, wz + 0.7);
       glove.rotation.y = 0.35;
       wb.group.add(glove);
+      // Apple polish rag + picking bag by the orchard barrow
+      const rag = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.12, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+      rag.position.set(wx + 0.45, wy + 0.55, wz + 0.15);
+      rag.rotation.y = 0.25;
+      wb.group.add(rag);
+      const bag = new THREE.Mesh(beveledBoxGeo(0.28, 0.32, 0.22, 0.03, 2), wb.mat(0xc8b070, 0.8));
+      bag.position.set(wx - 0.85, wy + 0.18, wz - 0.35);
+      bag.rotation.y = 0.2;
+      bag.castShadow = true;
+      wb.group.add(bag);
     }
     // Scarecrow at orchard edge
     {
@@ -1271,6 +1281,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       scrub.position.set(fx - 0.15, fy + 0.12, fz - 0.3);
       scrub.rotation.z = 0.4;
       wb.group.add(scrub);
+      // Spare mop head + rinse cup by the fountain mop
+      const mopHead = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), wb.mat(0xc8b070, 0.85));
+      mopHead.scale.set(1.1, 0.45, 1.0);
+      mopHead.position.set(fx + 0.25, fy + 0.1, fz - 0.45);
+      wb.group.add(mopHead);
+      const rinse = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.3 }));
+      rinse.position.set(fx - 0.55, fy + 0.08, fz - 0.15);
+      rinse.castShadow = true;
+      wb.group.add(rinse);
     }
     // Plaza birdbath + stacked market crates
     {
@@ -2751,6 +2770,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cushion.rotation.y = 0.2;
       cushion.castShadow = true;
       wb.group.add(cushion);
+      // Dock cleat + spare float by the skiff
+      const cleat = new THREE.Mesh(beveledBoxGeo(0.22, 0.08, 0.12, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      cleat.position.set(bx - 1.15, WATER_LEVEL + 0.72, bz - 0.2);
+      cleat.castShadow = true;
+      wb.group.add(cleat);
+      const floaty = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), wb.mat(0xc46848, 0.55));
+      floaty.scale.set(1.0, 0.7, 1.2);
+      floaty.position.set(bx + 0.85, WATER_LEVEL + 0.22, bz + 1.4);
+      wb.group.add(floaty);
     }
     // Pier-end fishing rod + bait bucket
     {
