@@ -1450,6 +1450,10 @@ enum RanchSCNWorld {
         addGardenColdFrameHinge(to: root, at: WorldCoords3D.place(.gardenPlots))
         addForestLanternBailRing(to: root, at: WorldCoords3D.place(.forest))
         addBarnPitchforkTineTip(to: root, at: WorldCoords3D.place(.barn))
+        addWashBucketBailEar(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpWingBaseSpike(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPlazaLampGlobeRim(to: root, at: WorldCoords3D.place(.plaza))
+        addPastureHydrantStemCollar(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24941,6 +24945,51 @@ enum RanchSCNWorld {
             tip.castsShadow = false
             root.addChildNode(tip)
         }
+    }
+
+    /// Soft wash bucket bail ears
+    private static func addWashBucketBailEar(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for x in [-0.15, 0.15] as [Float] {
+            let ear = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            ear.geometry?.firstMaterial = metal
+            ear.eulerAngles.z = .pi / 2
+            ear.position = p + SCNVector3(x, 0.55, 0.9)
+            ear.castsShadow = true
+            root.addChildNode(ear)
+        }
+    }
+
+    /// Soft jump wing base spikes
+    private static func addJumpWingBaseSpike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-1.8, 1.8] as [Float] {
+            let spike = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.12))
+            spike.geometry?.firstMaterial = metal
+            spike.position = p + SCNVector3(x, 0.08, 0.3)
+            spike.castsShadow = true
+            root.addChildNode(spike)
+        }
+    }
+
+    /// Soft plaza lamp globe rims
+    private static func addPlazaLampGlobeRim(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.015))
+        rim.geometry?.firstMaterial = metal
+        rim.position = p + SCNVector3(1.5, 2.4, 0)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+    }
+
+    /// Soft pasture hydrant stem collar
+    private static func addPastureHydrantStemCollar(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.terracotta, roughness: 0.4, metalness: 0.5)
+        let collar = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.04))
+        collar.geometry?.firstMaterial = metal
+        collar.position = p + SCNVector3(-2.5, 0.65, 1.0)
+        collar.castsShadow = true
+        root.addChildNode(collar)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
