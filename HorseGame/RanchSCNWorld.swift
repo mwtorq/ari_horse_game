@@ -302,6 +302,10 @@ enum RanchSCNWorld {
         addAbbyLetterCone(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaBarrelPad(to: root, at: WorldCoords3D.place(.barrelArena))
         addBobFinishBunting(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGardenRowMarkers(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWildMeadowNestBox(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addBarnDutchTopLeaf(to: root, at: WorldCoords3D.place(.barn))
+        addTownPathDirtSeam(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6783,6 +6787,84 @@ enum RanchSCNWorld {
             )
             flag.position = p + SCNVector3(-2.4 + Float(i) * 0.8, 2.5, -12.0)
             root.addChildNode(flag)
+        }
+    }
+
+    /// Soft garden row markers (Frank densify / design-42 farm)
+    private static func addGardenRowMarkers(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for row in 0..<3 {
+            for i in 0..<4 {
+                let stake = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.55))
+                stake.geometry?.firstMaterial = wood
+                stake.position = p + SCNVector3(Float(i) * 1.1 - 1.6, 0.28, Float(row) * 1.2 - 1.0)
+                stake.castsShadow = true
+                root.addChildNode(stake)
+                let tag = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.02, chamferRadius: 0.005))
+                tag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+                tag.position = stake.position + SCNVector3(0.02, 0.2, 0)
+                root.addChildNode(tag)
+            }
+        }
+    }
+
+    /// Soft wild meadow nest box (nature densify)
+    private static func addWildMeadowNestBox(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 2.0))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(3.2, 1.0, -2.0)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let box = SCNNode(geometry: SCNBox(width: 0.35, height: 0.4, length: 0.3, chamferRadius: 0.02))
+        box.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        box.position = p + SCNVector3(3.2, 1.9, -2.0)
+        root.addChildNode(box)
+        let hole = SCNNode(geometry: SCNSphere(radius: 0.06))
+        hole.geometry?.firstMaterial = Materials3D.matte(RanchPalette.dirt, roughness: 0.95)
+        hole.position = p + SCNVector3(3.2, 1.95, -1.84)
+        root.addChildNode(hole)
+    }
+
+    /// Soft barn Dutch top leaf — hinged upper half (B11)
+    private static func addBarnDutchTopLeaf(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for x in [-1.0, 1.0] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 2.2))
+            post.geometry?.firstMaterial = bark
+            post.position = p + SCNVector3(x, 1.1, 4.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let leaf = SCNNode()
+        let panel = SCNNode(geometry: SCNBox(width: 1.85, height: 0.95, length: 0.08, chamferRadius: 0.02))
+        panel.geometry?.firstMaterial = wood
+        panel.position = SCNVector3(0.95, 0.5, 0)
+        leaf.addChildNode(panel)
+        for hy: Float in [0.2, 0.5, 0.85] {
+            let hinge = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
+            hinge.geometry?.firstMaterial = metal
+            hinge.eulerAngles.z = .pi / 2
+            hinge.position = SCNVector3(0.05, hy, 0)
+            leaf.addChildNode(hinge)
+        }
+        leaf.position = p + SCNVector3(-1.0, 1.15, 4.5)
+        leaf.eulerAngles.y = -0.55
+        root.addChildNode(leaf)
+    }
+
+    /// Soft town path dirt seam — dry matte (B13/B15)
+    private static func addTownPathDirtSeam(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        for i in 0..<9 {
+            let t = Float(i) / 8
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.55 + Float(i % 2) * 0.1), height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(-4.0 + t * 8.0, 0.015, 2.2 + sin(t * 3.0) * 0.3)
+            pad.scale = SCNVector3(1.3, 1, 0.85)
+            root.addChildNode(pad)
         }
     }
 
