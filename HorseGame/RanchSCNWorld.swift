@@ -642,6 +642,10 @@ enum RanchSCNWorld {
         addRaceRailSpike(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryOilTin(to: root, at: WorldCoords3D.place(.garyTack))
         addTownNoticeClip(to: root, at: WorldCoords3D.place(.town))
+        addAbbyMountStep(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaAlleyPad(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBarnHayFork(to: root, at: WorldCoords3D.place(.barn))
+        addWashSpongeShelf(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12871,6 +12875,70 @@ enum RanchSCNWorld {
             clip.position = p + SCNVector3(-0.35 + Float(i) * 0.22, 1.55, 1.55)
             clip.castsShadow = true
             root.addChildNode(clip)
+        }
+    }
+
+    /// Soft Abby mount steps
+    private static func addAbbyMountStep(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for (i, h) in [0.2, 0.4].enumerated() {
+            let step = SCNNode(geometry: SCNBox(width: 0.6, height: CGFloat(h), length: 0.4, chamferRadius: 0.03))
+            step.geometry?.firstMaterial = wood
+            step.position = p + SCNVector3(-5.0, Float(h) / 2, 3.0 + Float(i) * 0.35)
+            step.castsShadow = true
+            root.addChildNode(step)
+        }
+    }
+
+    /// Soft Olivia alley dirt pad (B15)
+    private static func addOliviaAlleyPad(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 3.5, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.015, 1.5)
+        pad.castsShadow = true
+        root.addChildNode(pad)
+        for i in 0..<4 {
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.1))
+            rock.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+            rock.position = p + SCNVector3(-2.5 + Float(i) * 1.5, 0.06, 3.5)
+            rock.scale = SCNVector3(1.3, 0.45, 1.1)
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft barn hay fork lean
+    private static func addBarnHayFork(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.5))
+        shaft.geometry?.firstMaterial = wood
+        shaft.position = p + SCNVector3(2.2, 0.7, -0.5)
+        shaft.eulerAngles.z = 0.25
+        shaft.castsShadow = true
+        root.addChildNode(shaft)
+        for i in 0..<4 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.25))
+            tine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            tine.position = shaft.position + SCNVector3(-0.06 + Float(i) * 0.04, 0.7, 0)
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft wash sponge shelf
+    private static func addWashSpongeShelf(to root: SCNNode, at p: SCNVector3) {
+        let shelf = SCNNode(geometry: SCNBox(width: 0.5, height: 0.05, length: 0.25, chamferRadius: 0.015))
+        shelf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        shelf.position = p + SCNVector3(-0.5, 1.1, 0.4)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let sponge = SCNNode(geometry: SCNBox(width: 0.1, height: 0.07, length: 0.1, chamferRadius: 0.02))
+            sponge.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.ochre, RanchPalette.cream, RanchPalette.sage][i], roughness: 0.85
+            )
+            sponge.position = shelf.position + SCNVector3(-0.15 + Float(i) * 0.15, 0.06, 0)
+            root.addChildNode(sponge)
         }
     }
 
