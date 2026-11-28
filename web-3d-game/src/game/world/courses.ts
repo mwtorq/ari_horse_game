@@ -2226,6 +2226,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     railChipT.position.set(wx + 2.15, wy + 1.05, wz + 0.15);
     railChipT.rotation.y = 0.4;
     wb.group.add(railChipT);
+    // Tote stub + finish flag by the winners tip board
+    const toteStubT = new THREE.Mesh(beveledBoxGeo(0.09, 0.025, 0.07, 0.01, 2), wb.mat(0x3a3a40, 0.7));
+    toteStubT.position.set(wx + 1.65, wy + 1.05, wz - 0.05);
+    toteStubT.rotation.y = 0.35;
+    wb.group.add(toteStubT);
+    const finishFlagT = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc85060, 0.55));
+    finishFlagT.position.set(wx + 2.35, wy + 0.28, wz + 0.35);
+    finishFlagT.rotation.z = 0.45;
+    wb.group.add(finishFlagT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
