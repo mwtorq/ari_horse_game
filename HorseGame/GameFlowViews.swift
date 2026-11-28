@@ -605,7 +605,7 @@ struct OpeningNYCView: View {
             if beat == .ninaLine {
                 VStack(spacing: 5) {
                     Text("GREAT-GRANDMA NINA · 98")
-                        .font(.custom("AvenirNext-Bold", size: 13))
+                        .font(.custom("AvenirNext-Bold", size: 14))
                         .tracking(2.5)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("“Heels down, sweetheart!”")
