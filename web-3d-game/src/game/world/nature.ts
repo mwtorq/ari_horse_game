@@ -259,17 +259,17 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
       if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
     }
-    // Desert (NW)
+    // Desert (SW)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
       if (dd < L.desert.r * 1.35) tmp.lerp(sand, THREE.MathUtils.smoothstep(L.desert.r * 1.35 - dd, 0, 40));
     }
-    // Tundra (SW)
+    // Tundra (SE)
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
       if (td < L.tundra.r * 1.3) tmp.lerp(snow, THREE.MathUtils.smoothstep(L.tundra.r * 1.3 - td, 0, 35) * 0.85);
     }
-    // Busy city pavement (SE — no beach)
+    // Busy city pavement (NE — no beach)
     if (inBusyCity(x, z)) tmp.lerp(rock, 0.55);
     // Underwater lagoon floor
     if (underwaterK(x, z) > 0.15) tmp.lerp(wetSand, 0.7);

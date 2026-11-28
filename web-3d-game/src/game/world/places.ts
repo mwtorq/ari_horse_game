@@ -107,15 +107,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   road([[0, L.arena.z + 2], [-20, 50], [-40, 80], [-55, 100]], 5);
   road([[-55, 100], [L.showGrounds.barrel.x, L.showGrounds.barrel.z]], 4.2);
   road([[-55, 100], [L.racetrack.x, L.racetrack.z - L.racetrack.rz - 8]], 4.5);
-  // East from town → show grounds
-  road([[L.town.x + 40, L.town.z], [200, 10], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.5);
-  road([[200, 10], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
+  // East / NE from town → show grounds (toward busy city)
+  road([[L.town.x + 40, L.town.z], [200, -10], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.5);
+  road([[200, -10], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
   // Beach spur (SW coast)
   road([[-40, 80], [-60, 140], [-80, 180], [L.beach.x, L.beach.z - 8]], 4.5);
-  // North → forest / secret cave / underwater approach
+  // NW → forest / secret cave / underwater approach
   road([[L.town.x, L.town.z - 40], [L.forest.x, L.forest.z + 20], [L.caves.x - 8, L.caves.z]], 4);
-  // South → mine / dark forest
-  road([[L.town.x, L.town.z + 40], [L.mines.x, L.mines.z - 8], [L.darkForest.x, L.darkForest.z - 20]], 4);
+  // NE → mine / dark forest / busy city approach
+  road([[L.town.x + 30, L.town.z - 20], [L.mines.x, L.mines.z + 8], [L.darkForest.x - 20, L.darkForest.z]], 4);
   // Neighbor farm spokes from town
   road([[L.town.x - 20, L.town.z - 20], [L.farms.heather.x, L.farms.heather.z]], 3.8);
   road([[L.town.x + 20, L.town.z - 20], [L.farms.arianna.x, L.farms.arianna.z]], 3.8);
@@ -1025,7 +1025,7 @@ export function mulberry(seed: number) {
   };
 }
 
-/** Soft sandstone mesas + dunes — NW desert */
+/** Soft sandstone mesas + dunes — SW desert */
 function buildDesert(wb: WorldBuilder) {
   const d = L.desert;
   const sand = new THREE.MeshStandardMaterial({ color: 0xe8c878, roughness: 0.96, map: cloneTex(Textures.sand, 8, 8) });
@@ -1056,7 +1056,7 @@ function buildDesert(wb: WorldBuilder) {
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
 }
 
-/** Snow-dusted pines + icy rocks — SW tundra */
+/** Snow-dusted pines + icy rocks — SE tundra */
 function buildTundra(wb: WorldBuilder) {
   const t = L.tundra;
   const snow = wb.mat(0xf0f4f8, 0.85);
@@ -1098,7 +1098,7 @@ function buildTundra(wb: WorldBuilder) {
   }
 }
 
-/** Dense urban block — SE busy city (no beach along this stretch) */
+/** Dense urban block — NE busy city (no beach along this stretch) */
 function buildBusyCity(wb: WorldBuilder) {
   const c = L.busyCity;
   const stone = new THREE.MeshStandardMaterial({ color: 0xb8b0a4, roughness: 0.88, map: cloneTex(Textures.stone, 4, 4) });

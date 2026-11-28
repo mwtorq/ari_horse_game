@@ -81,21 +81,21 @@ export function heightAt(x: number, z: number): number {
     h += mz * (16 + ridge * 40 + Math.sin(x * 0.031 + z * 0.02) * 6);
   }
 
-  // Desert dunes (NW) — soft rolling sand rises
+  // Desert dunes (SW) — soft rolling sand rises
   const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
   if (dd < L.desert.r * 1.4) {
     const dk = smooth01(1 - dd / (L.desert.r * 1.4));
     h += dk * (2.2 + Math.sin(x * 0.04) * Math.cos(z * 0.035) * 3.5);
   }
 
-  // Tundra plateau (SW)
+  // Tundra plateau (SE)
   const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
   if (td < L.tundra.r * 1.35) {
     const tk = smooth01(1 - td / (L.tundra.r * 1.35));
     h += tk * (3.5 + Math.sin(x * 0.02) * 1.8);
   }
 
-  // Busy city pad stays elevated (no beach)
+  // Busy city pad stays elevated (NE — no beach)
   if (inBusyCity(x, z)) {
     const ck = smooth01(1 - Math.hypot(x - L.busyCity.x, z - L.busyCity.z) / (L.busyCity.r + 30));
     h = h * (1 - ck * 0.55) + ck * 1.4;
@@ -108,7 +108,7 @@ export function heightAt(x: number, z: number): number {
   const pk = pondK(x, z);
   if (pk > 0) h = h * (1 - pk) + pk * -1.7;
 
-  // Underwater city lagoon (north)
+  // Underwater city lagoon (NW)
   const uk = underwaterK(x, z);
   if (uk > 0) h = h * (1 - uk) + uk * -3.2;
 
