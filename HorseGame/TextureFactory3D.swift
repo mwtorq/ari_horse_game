@@ -28,13 +28,13 @@ enum TextureFactory3D {
         c.restoreGState()
     }
 
-    /// CC0 photoreal dry lawn (ambientCG Grass001 + soil mottling) — v12e hard ban on streaky paint.
+    /// CC0 photoreal lawn — prefer lush grass_color (HT), dry as fallback. HARD BAN streaky paint.
     static let grass: UIImage = {
-        if let url = Bundle.main.url(forResource: "grass_dry_color", withExtension: "jpg", subdirectory: "Models/turf"),
+        if let url = Bundle.main.url(forResource: "grass_color", withExtension: "jpg", subdirectory: "Models/turf"),
            let img = UIImage(contentsOfFile: url.path) {
             return img
         }
-        if let url = Bundle.main.url(forResource: "grass_color", withExtension: "jpg", subdirectory: "Models/turf"),
+        if let url = Bundle.main.url(forResource: "grass_dry_color", withExtension: "jpg", subdirectory: "Models/turf"),
            let img = UIImage(contentsOfFile: url.path) {
             return img
         }
@@ -191,12 +191,12 @@ enum TextureFactory3D {
     }
 
     static let barnSiding: UIImage = image(size: 512) { c, s in
-        c.setFillColor(UIColor(red: 0.72, green: 0.38, blue: 0.28, alpha: 1).cgColor)
+        c.setFillColor(UIColor(red: 0.70, green: 0.20, blue: 0.14, alpha: 1).cgColor)
         c.fill(CGRect(x: 0, y: 0, width: s, height: s))
         let boardW = s / 12
         for i in 0..<12 {
             let x = CGFloat(i) * boardW
-            c.setFillColor(UIColor(red: 0.68 + CGFloat(i % 3) * 0.04, green: 0.32 + CGFloat(i % 2) * 0.03, blue: 0.22, alpha: 1).cgColor)
+            c.setFillColor(UIColor(red: 0.62 + CGFloat(i % 3) * 0.06, green: 0.16 + CGFloat(i % 2) * 0.04, blue: 0.12, alpha: 1).cgColor)
             c.fill(CGRect(x: x + 1, y: 0, width: boardW - 2, height: s))
             c.setStrokeColor(UIColor(red: 0.42, green: 0.18, blue: 0.12, alpha: 0.7).cgColor)
             c.setLineWidth(2.5)
@@ -247,17 +247,17 @@ enum TextureFactory3D {
 
     static let sky: UIImage = image(size: 512) { c, s in
         let space = CGColorSpaceCreateDeviceRGB()
-        // Soft painterly HT sky — muted blue aloft, warm haze (no hard punch)
-        let top = UIColor(red: 0.42, green: 0.58, blue: 0.76, alpha: 1).cgColor
-        let mid = UIColor(red: 0.62, green: 0.74, blue: 0.86, alpha: 1).cgColor
-        let bot = UIColor(red: 0.90, green: 0.87, blue: 0.78, alpha: 1).cgColor
-        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.48, 1]) {
+        // HT Emerald Valley sky — vibrant blue aloft, soft cool horizon (v15)
+        let top = UIColor(red: 0.29, green: 0.56, blue: 0.83, alpha: 1).cgColor
+        let mid = UIColor(red: 0.55, green: 0.74, blue: 0.90, alpha: 1).cgColor
+        let bot = UIColor(red: 0.85, green: 0.91, blue: 0.95, alpha: 1).cgColor
+        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.45, 1]) {
             c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
         }
-        for _ in 0..<12 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.08...s * 0.42),
-                     rx: CGFloat.random(in: 40...95), ry: CGFloat.random(in: 16...36),
-                     color: UIColor(red: 0.92, green: 0.94, blue: 0.96, alpha: 0.38))
+        for _ in 0..<16 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.06...s * 0.4),
+                     rx: CGFloat.random(in: 45...110), ry: CGFloat.random(in: 18...40),
+                     color: UIColor(red: 0.95, green: 0.97, blue: 0.99, alpha: 0.42))
         }
     }
 
