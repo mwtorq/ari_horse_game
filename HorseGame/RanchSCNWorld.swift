@@ -602,6 +602,10 @@ enum RanchSCNWorld {
         addRaceStartBell(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryPadRoll(to: root, at: WorldCoords3D.place(.garyTack))
         addPlazaBenchSlat(to: root, at: WorldCoords3D.place(.plaza))
+        addWashDrainMesh(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureHitchRing(to: root, at: WorldCoords3D.place(.pasture))
+        addCaveDripStone(to: root, at: WorldCoords3D.place(.forest))
+        addLawnStepDisk(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12201,6 +12205,60 @@ enum RanchSCNWorld {
             leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
             leg.position = p + SCNVector3(-1.5 + x, 0.2, -1.32)
             root.addChildNode(leg)
+        }
+    }
+
+    /// Soft wash drain mesh
+    private static func addWashDrainMesh(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let grate = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.04))
+        grate.geometry?.firstMaterial = metal
+        grate.position = p + SCNVector3(0.2, 0.03, 0.5)
+        grate.castsShadow = true
+        root.addChildNode(grate)
+        for i in 0..<5 {
+            let bar = SCNNode(geometry: SCNBox(width: 0.6, height: 0.02, length: 0.03, chamferRadius: 0.005))
+            bar.geometry?.firstMaterial = metal
+            bar.position = grate.position + SCNVector3(0, 0.025, -0.2 + Float(i) * 0.1)
+            root.addChildNode(bar)
+        }
+    }
+
+    /// Soft pasture hitch ring (B11)
+    private static func addPastureHitchRing(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 1.2))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(-3.5, 0.6, -1.0)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+        ring.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        ring.position = post.position + SCNVector3(0.1, 0.35, 0)
+        root.addChildNode(ring)
+    }
+
+    /// Soft cave drip stones (B14/B111)
+    private static func addCaveDripStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<5 {
+            let drip = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.1, height: CGFloat(0.35 + Float(i % 3) * 0.1)))
+            drip.geometry?.firstMaterial = stone
+            drip.position = p + SCNVector3(5.2 + Float(i) * 0.25, 1.6 - Float(i % 2) * 0.15, -1.2)
+            drip.eulerAngles.x = .pi
+            drip.castsShadow = true
+            root.addChildNode(drip)
+        }
+    }
+
+    /// Soft lawn stepping disks (B14)
+    private static func addLawnStepDisk(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        for i in 0..<5 {
+            let disk = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.22 + Float(i % 2) * 0.04), height: 0.05))
+            disk.geometry?.firstMaterial = stone
+            disk.position = p + SCNVector3(-1.0 + Float(i) * 0.55, 0.03, 0.5 + Float(i % 2) * 0.15)
+            disk.castsShadow = true
+            root.addChildNode(disk)
         }
     }
 
