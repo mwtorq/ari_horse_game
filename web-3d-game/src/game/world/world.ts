@@ -255,10 +255,17 @@ export function buildWorld(scene: THREE.Scene): World {
   };
   // Shared dirt apron between packed jump+dressage and between barrel+racetrack (overview continuity)
   {
+    const apron = new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) });
     const midX = (sg.jump.x + sg.dressage.x) / 2;
     const midZ = (sg.jump.z + sg.dressage.z) / 2;
-    wb.groundDisc(midX, midZ, 14, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) }), 0.05, 36);
-    wb.groundDisc(sg.barrel.x, (sg.barrel.z + L.racetrack.z - L.racetrack.rz) / 2, 16, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) }), 0.05, 40);
+    wb.groundDisc(midX, midZ, 18, apron, 0.048, 48);
+    wb.groundDisc(sg.jump.x + 6, midZ, 12, apron, 0.05, 36);
+    wb.groundDisc(sg.dressage.x - 6, midZ, 12, apron, 0.05, 36);
+    const bx = sg.barrel.x;
+    const bz = (sg.barrel.z + L.racetrack.z - L.racetrack.rz) / 2;
+    wb.groundDisc(bx, bz, 20, apron, 0.048, 48);
+    wb.groundDisc(bx, sg.barrel.z + 8, 14, apron, 0.05, 40);
+    wb.groundDisc(L.racetrack.x, L.racetrack.z - L.racetrack.rz - 4, 18, apron, 0.05, 44);
   }
 
   // purchasable ranch upgrades (hidden until bought; colliders tagged)

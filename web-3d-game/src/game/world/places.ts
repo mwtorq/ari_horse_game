@@ -1226,6 +1226,12 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(cap);
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
+  // Soft sand → grass feather discs on the inner rim (overview biome blend)
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2 + 0.2;
+    const r = d.r * 0.72;
+    wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 14 + (k % 3) * 3, sandWarm, 0.042, 36);
+  }
   // Sparse desert scrub + edge tufts — overview rocky grass/sand transition
   for (let k = 0; k < 42; k++) {
     const a = (k / 42) * Math.PI * 2 + 0.7;
@@ -1466,13 +1472,17 @@ function buildBusyCity(wb: WorldBuilder) {
 /** Underwater city — vivid coral, kelp, soft ruins (B112); mer-horses spawn via systems */
 function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const u = L.underwater;
-  const coralPal = [0xd46878, 0xe89060, 0x78b898, 0x6890c8, 0xc878a8].map((c) => wb.mat(c, 0.55));
+  // Coral can be saturated (overview lagoon) — pink/orange reefs OK here, not town/UI
+  const coralPal = [0xd46878, 0xe89060, 0x78b898, 0x6890c8, 0xc878a8, 0xe8a060].map((c) => wb.mat(c, 0.55));
   const stone = new THREE.MeshStandardMaterial({ color: 0x6a8890, roughness: 0.82, map: cloneTex(Textures.stone, 3, 2) });
   const kelpMat = wb.mat(0x1e6a48, 0.72);
+  const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
+  // Soft seafloor apron so ruins/coral sit in lagoon sand
+  wb.groundDisc(u.x, u.z, u.r * 0.85, sand, 0.04, 96);
   // Coral fans + towers (organic, not cubes) — denser lagoon like overview
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2;
-    const r = 12 + (k % 5) * 8;
+  for (let k = 0; k < 36; k++) {
+    const a = (k / 36) * Math.PI * 2 + (k % 5) * 0.17;
+    const r = 8 + (k % 7) * 9 + (k % 3) * 2;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -1483,6 +1493,11 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       fan.rotation.set(0.4, a, 0.8);
       fan.castShadow = true;
       wb.group.add(fan);
+      // Secondary fan for denser reef mass
+      const fan2 = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.16, 8, 16, Math.PI), mat);
+      fan2.position.set(x + 0.8, y + 2.2, z - 0.4);
+      fan2.rotation.set(0.9, a + 0.5, 0.3);
+      wb.group.add(fan2);
     } else {
       const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.7 + (k % 3) * 0.25, 1.5, 3.2 + (k % 4), 11), stone);
       tower.position.set(x, y + 1.8, z);
@@ -1492,7 +1507,7 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       dome.position.set(x, y + 3.8 + (k % 3) * 0.25, z);
       wb.group.add(dome);
       // Branchlets
-      for (let b = 0; b < 3; b++) {
+      for (let b = 0; b < 4; b++) {
         const tip = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), mat);
         tip.position.set(x + Math.cos(b + a) * 0.9, y + 4.4 + b * 0.25, z + Math.sin(b + a) * 0.9);
         wb.group.add(tip);
@@ -1511,17 +1526,17 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     arch.rotation.z = Math.PI / 2;
     wb.group.add(arch);
   }
-  // Kelp beds (mer-horse food nodes)
-  for (let k = 0; k < 20; k++) {
+  // Kelp beds (mer-horse food nodes) — denser beds toward overview lagoon
+  for (let k = 0; k < 32; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
-    const r = 6 + mulberry(80 + k)() * 48;
+    const r = 6 + mulberry(80 + k)() * 58;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
     const kelp = new THREE.Group();
-    for (let s = 0; s < 5; s++) {
-      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.09, 2.8 + s * 0.4, 6), kelpMat);
-      blade.position.set(Math.cos(s * 1.2) * 0.25, 1.4 + s * 0.12, Math.sin(s * 1.2) * 0.25);
+    for (let s = 0; s < 6; s++) {
+      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.09, 2.8 + s * 0.45, 6), kelpMat);
+      blade.position.set(Math.cos(s * 1.2) * 0.28, 1.4 + s * 0.12, Math.sin(s * 1.2) * 0.28);
       blade.rotation.z = Math.sin(s * 1.3) * 0.28;
       kelp.add(blade);
     }
