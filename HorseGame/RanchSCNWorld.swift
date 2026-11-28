@@ -1174,6 +1174,10 @@ enum RanchSCNWorld {
         addWellRopeCleat(to: root, at: WorldCoords3D.place(.well))
         addRaceLanePost(to: root, at: WorldCoords3D.place(.raceTrack))
         addBarnDutchPullRing(to: root, at: WorldCoords3D.place(.barn))
+        addHousePorchStep(to: root, at: WorldCoords3D.place(.house))
+        addLawnEdgeStone(to: root, at: WorldCoords3D.place(.lawn))
+        addOrchardPropWedge(to: root, at: WorldCoords3D.place(.orchard))
+        addWashBrushTray(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21295,6 +21299,54 @@ enum RanchSCNWorld {
         plate.geometry?.firstMaterial = metal
         plate.position = ring.position + SCNVector3(0, 0.05, -0.02)
         root.addChildNode(plate)
+    }
+
+    /// Soft house porch steps
+    private static func addHousePorchStep(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<2 {
+            let step = SCNNode(geometry: SCNBox(width: 1.4, height: 0.14, length: 0.4, chamferRadius: 0.02))
+            step.geometry?.firstMaterial = wood
+            step.position = p + SCNVector3(0, 0.1 + Float(i) * 0.14, 2.0 + Float(i) * 0.35)
+            step.castsShadow = true
+            root.addChildNode(step)
+        }
+    }
+
+    /// Soft lawn edge stones (B14)
+    private static func addLawnEdgeStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<7 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.1 + Float(i % 3) * 0.03)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-1.5 + Float(i) * 0.45, 0.05, -1.2)
+            rock.scale = SCNVector3(1.4, 0.35, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft orchard prop wedges
+    private static func addOrchardPropWedge(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let wedge = SCNNode(geometry: SCNBox(width: 0.15, height: 0.25, length: 0.4, chamferRadius: 0.02))
+            wedge.geometry?.firstMaterial = wood
+            wedge.position = p + SCNVector3(-1.5 + Float(i) * 1.2, 0.15, 0.9)
+            wedge.eulerAngles.x = 0.3
+            wedge.castsShadow = true
+            root.addChildNode(wedge)
+        }
+    }
+
+    /// Soft wash brush tray
+    private static func addWashBrushTray(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let tray = SCNNode(geometry: SCNBox(width: 0.35, height: 0.05, length: 0.2, chamferRadius: 0.015))
+        tray.geometry?.firstMaterial = plastic
+        tray.position = p + SCNVector3(1.1, 0.95, 0.45)
+        tray.castsShadow = true
+        root.addChildNode(tray)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
