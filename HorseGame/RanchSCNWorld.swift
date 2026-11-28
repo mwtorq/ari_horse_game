@@ -298,6 +298,10 @@ enum RanchSCNWorld {
         addWashBrushCaddy(to: root, at: WorldCoords3D.place(.washRack))
         addHouseMudroomBench(to: root, at: WorldCoords3D.place(.house))
         addForestTrailCairnStack(to: root, at: WorldCoords3D.place(.forest))
+        addHilaryJumpBrushBox(to: root, at: WorldCoords3D.place(.jumpArena))
+        addAbbyLetterCone(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaBarrelPad(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBobFinishBunting(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6708,6 +6712,77 @@ enum RanchSCNWorld {
             rock.castsShadow = true
             root.addChildNode(rock)
             y += r * 0.9
+        }
+    }
+
+    /// Soft Hilary jump brush box fill (show densify)
+    private static func addHilaryJumpBrushBox(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let box = SCNNode(geometry: SCNBox(width: 1.6, height: 0.55, length: 0.55, chamferRadius: 0.03))
+        box.geometry?.firstMaterial = wood
+        box.position = p + SCNVector3(2.5, 0.3, -3.0)
+        box.castsShadow = true
+        root.addChildNode(box)
+        for i in 0..<6 {
+            let frond = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.08, height: 0.55))
+            frond.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sageDeep)
+            frond.position = p + SCNVector3(2.0 + Float(i) * 0.2, 0.75, -3.0 + Float(i % 2) * 0.1)
+            frond.eulerAngles.z = Float(i % 3) * 0.1 - 0.1
+            root.addChildNode(frond)
+        }
+    }
+
+    /// Soft Abby dressage letter marker cone
+    private static func addAbbyLetterCone(to root: SCNNode, at p: SCNVector3) {
+        for (x, z) in [(-6.0, 0.0), (6.0, 0.0), (0.0, -4.5), (0.0, 4.5)] as [(Float, Float)] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.18, height: 0.5))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+            cone.position = p + SCNVector3(x, 0.25, z)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+            let disc = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.04))
+            disc.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.5)
+            disc.position = cone.position + SCNVector3(0, 0.28, 0)
+            root.addChildNode(disc)
+        }
+    }
+
+    /// Soft Olivia barrel approach pad — dry dirt (B15)
+    private static func addOliviaBarrelPad(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<5 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.9 - Float(i) * 0.05), height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(0, 0.015, 3.5 - Float(i) * 1.2)
+            pad.scale = SCNVector3(1.3, 1, 1.0)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Bob race finish bunting
+    private static func addBobFinishBunting(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-3.0, 3.0] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 3.0))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 1.5, -12.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let wire = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 6.0))
+        wire.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        wire.eulerAngles.z = .pi / 2
+        wire.position = p + SCNVector3(0, 2.8, -12.0)
+        root.addChildNode(wire)
+        for i in 0..<7 {
+            let flag = SCNNode(geometry: SCNBox(width: 0.35, height: 0.45, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.cream, RanchPalette.sage][i % 3],
+                roughness: 0.7
+            )
+            flag.position = p + SCNVector3(-2.4 + Float(i) * 0.8, 2.5, -12.0)
+            root.addChildNode(flag)
         }
     }
 
