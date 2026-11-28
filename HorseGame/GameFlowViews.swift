@@ -1433,6 +1433,19 @@ struct OpeningNYCView: View {
                         }
                         .offset(x: 8, y: -14)
                     }
+                    .overlay(alignment: .bottomTrailing) {
+                        // Soft coffee mug
+                        ZStack(alignment: .trailing) {
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(Color(red: 0.92, green: 0.90, blue: 0.86))
+                                .frame(width: 12, height: 11)
+                            Capsule()
+                                .stroke(Color(red: 0.75, green: 0.72, blue: 0.68), lineWidth: 1.5)
+                                .frame(width: 6, height: 6)
+                                .offset(x: 4)
+                        }
+                        .offset(x: -6, y: -10)
+                    }
                     .overlay {
                         // Skyline reflection on the glass tabletop.
                         LinearGradient(
