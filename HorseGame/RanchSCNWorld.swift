@@ -714,6 +714,10 @@ enum RanchSCNWorld {
         addRaceRailTie(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureHayCradle(to: root, at: WorldCoords3D.place(.pasture))
         addHouseBootTray(to: root, at: WorldCoords3D.place(.house))
+        addForestRootCurl(to: root, at: WorldCoords3D.place(.forest))
+        addCaveWallCrack(to: root, at: WorldCoords3D.place(.forest))
+        addTownFlowerSoil(to: root, at: WorldCoords3D.place(.town))
+        addLawnClocheGlass(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14048,6 +14052,65 @@ enum RanchSCNWorld {
             boot.position = tray.position + SCNVector3(-0.18 + Float(i) * 0.36, 0.15, 0)
             root.addChildNode(boot)
         }
+    }
+
+    /// Soft forest root curls (B14)
+    private static func addForestRootCurl(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let rootNode = SCNNode(geometry: SCNTorus(ringRadius: 0.25, pipeRadius: 0.04))
+            rootNode.geometry?.firstMaterial = wood
+            rootNode.position = p + SCNVector3(-4.0 + Float(i) * 0.6, 0.08, 1.5)
+            rootNode.eulerAngles.x = .pi / 2
+            rootNode.eulerAngles.z = Float(i) * 0.5
+            rootNode.castsShadow = true
+            root.addChildNode(rootNode)
+        }
+    }
+
+    /// Soft cave wall cracks (B111/B14)
+    private static func addCaveWallCrack(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<5 {
+            let crack = SCNNode(geometry: SCNBox(width: 0.04, height: CGFloat(0.4 + Float(i % 3) * 0.15), length: 0.08, chamferRadius: 0.01))
+            crack.geometry?.firstMaterial = stone
+            crack.position = p + SCNVector3(5.8, 0.8 + Float(i) * 0.2, -1.0 - Float(i) * 0.15)
+            crack.eulerAngles.z = Float(i) * 0.1 - 0.2
+            crack.castsShadow = true
+            root.addChildNode(crack)
+        }
+    }
+
+    /// Soft town flower soil (B15)
+    private static func addTownFlowerSoil(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        for x in [-2.5, 2.5] as [Float] {
+            let soil = SCNNode(geometry: SCNCylinder(radius: 0.3, height: 0.1))
+            soil.geometry?.firstMaterial = dirt
+            soil.position = p + SCNVector3(x, 0.45, 2.2)
+            soil.castsShadow = true
+            root.addChildNode(soil)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.2))
+            bloom.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            bloom.position = soil.position + SCNVector3(0, 0.2, 0)
+            bloom.scale = SCNVector3(1.1, 0.7, 1.1)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft lawn cloche glass dome
+    private static func addLawnClocheGlass(to root: SCNNode, at p: SCNVector3) {
+        let dome = SCNNode(geometry: SCNSphere(radius: 0.35))
+        dome.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.2, metalness: 0.15)
+        dome.position = p + SCNVector3(-2.0, 0.35, 1.2)
+        dome.scale = SCNVector3(1.0, 0.7, 1.0)
+        dome.castsShadow = true
+        root.addChildNode(dome)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.35, pipeRadius: 0.02))
+        rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        rim.position = dome.position + SCNVector3(0, -0.2, 0)
+        root.addChildNode(rim)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
