@@ -1004,7 +1004,7 @@ struct OpeningNYCView: View {
             if beat == .callHorse {
                 VStack(spacing: 7) {
                     Image(systemName: "house.and.flag.fill")
-                        .font(.system(size: 31))
+                        .font(.system(size: 32))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("THE FARM · yours")
                         .font(.custom("AvenirNext-Bold", size: 52))
