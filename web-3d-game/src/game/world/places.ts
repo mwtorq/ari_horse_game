@@ -777,6 +777,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   {
     const fr = L.forest;
     const rng = mulberry(7);
+    // Soft moss/leaf litter pads under the canopy (reads lush, not bare dirt)
+    const moss = new THREE.MeshStandardMaterial({ color: 0x4a6a40, roughness: 0.98, map: cloneTex(Textures.leaf, 4, 4) });
+    for (let k = 0; k < 18; k++) {
+      const a = rng() * Math.PI * 2;
+      const r = 4 + rng() * (fr.r - 6);
+      const x = fr.x + Math.cos(a) * r;
+      const z = fr.z + Math.sin(a) * r;
+      wb.groundDisc(x, z, 2.2 + rng() * 2.4, moss, 0.04, 24);
+    }
+    // Low fern clumps for understory silhouette
+    for (let k = 0; k < 36; k++) {
+      const a = rng() * Math.PI * 2;
+      const r = 5 + rng() * (fr.r - 5);
+      const x = fr.x + Math.cos(a) * r;
+      const z = fr.z + Math.sin(a) * r;
+      const y = heightAt(x, z);
+      const fern = new THREE.Mesh(new THREE.SphereGeometry(0.55 + rng() * 0.35, 10, 8), wb.mat(0x3a6a48, 0.9, { map: Textures.leaf }));
+      fern.scale.set(1.3, 0.45 + rng() * 0.25, 1.2);
+      fern.position.set(x, y + 0.2, z);
+      fern.castShadow = true;
+      wb.group.add(fern);
+    }
     for (let k = 0; k < 8; k++) {
       const a = rng() * Math.PI * 2;
       const r = 6 + rng() * (fr.r - 8);
@@ -1060,6 +1082,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   {
     const df = L.darkForest;
     const rng = mulberry(19);
+    const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
+    for (let k = 0; k < 14; k++) {
+      const a = rng() * Math.PI * 2;
+      const r = 4 + rng() * (df.r - 6);
+      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.4 + rng() * 2.2, darkMoss, 0.04, 22);
+    }
+    for (let k = 0; k < 28; k++) {
+      const a = rng() * Math.PI * 2;
+      const r = 5 + rng() * (df.r - 5);
+      const x = df.x + Math.cos(a) * r;
+      const z = df.z + Math.sin(a) * r;
+      const y = heightAt(x, z);
+      const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.6 + rng() * 0.4, 10, 8), wb.mat(0x2a3a28, 0.92, { map: Textures.leaf }));
+      shrub.scale.set(1.25, 0.5 + rng() * 0.3, 1.15);
+      shrub.position.set(x, y + 0.22, z);
+      shrub.castShadow = true;
+      wb.group.add(shrub);
+    }
     for (let k = 0; k < 6; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 8);
