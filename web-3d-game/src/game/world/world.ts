@@ -293,6 +293,34 @@ export function buildWorld(scene: THREE.Scene): World {
     wb.groundDisc(bx, bz, 20, apron, 0.048, 48);
     wb.groundDisc(bx, sg.barrel.z + 8, 14, apron, 0.05, 40);
     wb.groundDisc(L.racetrack.x, L.racetrack.z - L.racetrack.rz - 4, 18, apron, 0.05, 44);
+    // Far-show venue collars so highland/riverside rings sit in meadow (overview)
+    for (const fs of [L.farShows.highland, L.farShows.riverside]) {
+      wb.groundDisc(fs.x, fs.z, 22, apron, 0.046, 44);
+      wb.groundDisc(fs.x, fs.z, 14, apron, 0.05, 36);
+    }
+  }
+  // Soft entry posts + small shade tent at each far show
+  for (const fs of [L.farShows.highland, L.farShows.riverside]) {
+    const y = heightAt(fs.x, fs.z - 18);
+    for (const sx of [-4, 4]) {
+      const post = new THREE.Mesh(taperedPostGeo(3.2, 0.07, 0.1, 10), wb.mat(0xf0ebe2, 0.55));
+      post.position.set(fs.x + sx, y + 1.6, fs.z - 18);
+      post.castShadow = true;
+      wb.group.add(post);
+    }
+    const beam = new THREE.Mesh(beveledBoxGeo(8.4, 0.18, 0.22, 0.04, 2), wb.mat(0xa85a38, 0.75, { map: Textures.shingles }));
+    beam.position.set(fs.x, y + 3.25, fs.z - 18);
+    wb.group.add(beam);
+    // Tiny spectator shade
+    const tent = new THREE.Mesh(beveledBoxGeo(5.5, 0.12, 3.2, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+    tent.position.set(fs.x + 10, heightAt(fs.x + 10, fs.z - 8) + 2.6, fs.z - 8);
+    tent.castShadow = true;
+    wb.group.add(tent);
+    for (const [dx, dz] of [[-2.2, -1.2], [2.2, -1.2], [-2.2, 1.2], [2.2, 1.2]] as [number, number][]) {
+      const leg = new THREE.Mesh(taperedPostGeo(2.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+      leg.position.set(fs.x + 10 + dx, heightAt(fs.x + 10, fs.z - 8) + 1.25, fs.z - 8 + dz);
+      wb.group.add(leg);
+    }
   }
 
   // purchasable ranch upgrades (hidden until bought; colliders tagged)

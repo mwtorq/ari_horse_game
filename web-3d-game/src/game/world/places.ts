@@ -1703,9 +1703,16 @@ function lampPost(wb: WorldBuilder, x: number, z: number) {
   pole.position.set(x, y + 1.6, z);
   pole.castShadow = true;
   wb.group.add(pole);
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffd890, emissiveIntensity: 0.85 }));
-  lamp.position.set(x, y + 3.3, z);
+  // Soft lantern cage + warm globe (overview plaza lamps)
+  const cage = new THREE.Mesh(beveledBoxGeo(0.38, 0.42, 0.38, 0.04, 2), wb.mat(0x4a5258, 0.5, { metalness: 0.4 }));
+  cage.position.set(x, y + 3.15, z);
+  wb.group.add(cage);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffd890, emissiveIntensity: 0.85 }));
+  lamp.position.set(x, y + 3.15, z);
   wb.group.add(lamp);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 10), wb.mat(0x3a4248, 0.5, { metalness: 0.4 }));
+  cap.position.set(x, y + 3.45, z);
+  wb.group.add(cap);
   wb.collider(x, y + 1.6, z, 0.1, 1.6, 0.1);
 }
 
