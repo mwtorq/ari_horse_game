@@ -984,6 +984,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     spurStrapD.position.set(-0.25, 0.12, -0.35);
     spurStrapD.rotation.y = 0.3;
     jb.add(spurStrapD);
+    // Piaffe marker + white glove fold on the dressage desk
+    const piaffeMarkD = new THREE.Mesh(beveledBoxGeo(0.08, 0.03, 0.06, 0.01, 2), wb.mat(0xf4efe4, 0.65));
+    piaffeMarkD.position.set(-0.45, 0.96, 0.15);
+    piaffeMarkD.rotation.y = 0.25;
+    jb.add(piaffeMarkD);
+    const gloveFoldD = new THREE.Mesh(beveledBoxGeo(0.1, 0.02, 0.08, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    gloveFoldD.position.set(0.25, 0.12, 0.15);
+    gloveFoldD.rotation.y = 0.4;
+    jb.add(gloveFoldD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1415,6 +1424,13 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const coneBaseB = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.03, 10), wb.mat(0xe87830, 0.55));
     coneBaseB.position.set(px - 0.55, py + 0.1, pz + 0.55);
     wb.group.add(coneBaseB);
+    // Watch crystal + sand scoop by the practice drum
+    const watchCrystalB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.015, 12), wb.mat(0xc8d8e8, 0.35, { metalness: 0.3 }));
+    watchCrystalB.position.set(px + 0.25, py + 0.1, pz + 0.65);
+    wb.group.add(watchCrystalB);
+    const sandScoopB = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xc8a848, 0.4, { metalness: 0.4 }));
+    sandScoopB.position.set(px - 0.25, py + 0.1, pz + 1.05);
+    wb.group.add(sandScoopB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2421,6 +2437,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     jumpFlagX.position.set(fx - 0.55, fy + 0.12, fz + 0.25);
     jumpFlagX.rotation.y = 0.25;
     wb.group.add(jumpFlagX);
+    // Stud punch + bib number scrap by the XC start
+    const studPunchX = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.06, 8), wb.mat(0x4a5058, 0.45, { metalness: 0.55 }));
+    studPunchX.position.set(fx + 0.35, fy + 0.1, fz + 0.35);
+    wb.group.add(studPunchX);
+    const bibScrapX = new THREE.Mesh(beveledBoxGeo(0.1, 0.015, 0.08, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+    bibScrapX.position.set(fx - 0.15, fy + 0.1, fz - 0.25);
+    bibScrapX.rotation.y = 0.4;
+    wb.group.add(bibScrapX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
