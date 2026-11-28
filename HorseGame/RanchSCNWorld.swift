@@ -1146,6 +1146,10 @@ enum RanchSCNWorld {
         addGardenTrellisWire(to: root, at: WorldCoords3D.place(.gardenPlots))
         addForestMossKnob(to: root, at: WorldCoords3D.place(.forest))
         addBarnDutchHinge(to: root, at: WorldCoords3D.place(.barn))
+        addBarrelTimerCable(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageKickboardPeg(to: root, at: WorldCoords3D.place(.dressageArena))
+        addRaceSandRake(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGarySaddleSoapTin(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20905,6 +20909,58 @@ enum RanchSCNWorld {
             pin.position = hinge.position
             root.addChildNode(pin)
         }
+    }
+
+    /// Soft barrel timer cable
+    private static func addBarrelTimerCable(to root: SCNNode, at p: SCNVector3) {
+        let cable = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let line = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 3.0))
+        line.geometry?.firstMaterial = cable
+        line.eulerAngles.z = .pi / 2
+        line.position = p + SCNVector3(0, 0.9, -5.5)
+        line.castsShadow = true
+        root.addChildNode(line)
+    }
+
+    /// Soft dressage kickboard pegs
+    private static func addDressageKickboardPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<6 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.2))
+            peg.geometry?.firstMaterial = wood
+            peg.position = p + SCNVector3(-7.0 + Float(i) * 2.5, 0.15, -10.2)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft race sand rake
+    private static func addRaceSandRake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.4))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = 0.6
+        handle.position = p + SCNVector3(-4.5, 0.5, -4.0)
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.5, height: 0.04, length: 0.08, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        head.position = handle.position + SCNVector3(0.5, -0.5, 0)
+        root.addChildNode(head)
+    }
+
+    /// Soft Gary saddle soap tin
+    private static func addGarySaddleSoapTin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let tin = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.05))
+        tin.geometry?.firstMaterial = metal
+        tin.position = p + SCNVector3(-0.6, 0.95, 0.5)
+        tin.castsShadow = true
+        root.addChildNode(tin)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.072, height: 0.015))
+        lid.geometry?.firstMaterial = metal
+        lid.position = tin.position + SCNVector3(0, 0.03, 0)
+        root.addChildNode(lid)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
