@@ -4722,10 +4722,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       beachCapLg.position.set(lx + 1.85, ly + 0.1, lz + 1.55);
       wb.group.add(beachCapLg);
     }
-    // pier — weathered planks + soft railings
+    // pier — weathered planks + soft railings — denser toward world-map-render shoreline
     const px = b.x - 6;
-    for (let k = 0; k < 12; k++) {
-      const pz = L.oceanZ - 8 + k * 1.85;
+    for (let k = 0; k < 18; k++) {
+      const pz = L.oceanZ - 10 + k * 1.55;
       const plank = new THREE.Mesh(beveledBoxGeo(2.5, 0.14, 1.9, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xd8c8a8, map: cloneTex(Textures.planks, 1, 1), roughness: 0.9 }));
       plank.position.set(px, WATER_LEVEL + 0.65, pz);
       plank.castShadow = true;
@@ -4739,17 +4739,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         post.position.set(px + sx, WATER_LEVEL + 1.15, pz);
         wb.group.add(post);
       }
-      if (k < 11) {
+      if (k < 17) {
         for (const sx of [-1.15, 1.15]) {
-          const rail = new THREE.Mesh(softRailGeo(1.85, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
-          rail.position.set(px + sx, WATER_LEVEL + 1.35, pz + 0.925);
+          const rail = new THREE.Mesh(softRailGeo(1.55, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
+          rail.position.set(px + sx, WATER_LEVEL + 1.35, pz + 0.775);
           rail.rotation.y = Math.PI / 2;
           wb.group.add(rail);
         }
       }
     }
-    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 1, 1.2, 0.08, 10);
-    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 9 && z < L.oceanZ + 11);
+    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 2, 1.2, 0.08, 14);
+    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 11 && z < L.oceanZ + 16);
     // Tied fishing skiff at pier end (overview shoreline boat fleck)
     {
       const bx = px + 3.2;
