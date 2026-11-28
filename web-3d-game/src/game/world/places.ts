@@ -7544,8 +7544,8 @@ function buildTundra(wb: WorldBuilder) {
   const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.94, map: cloneTex(Textures.stone, 2, 2) });
   const needleMat = wb.mat(0x2e4a38, 0.92);
   // Soft snow drifts carpeting the floor — denser toward world-map-render
-  for (let k = 0; k < 44; k++) {
-    const a = (k / 44) * Math.PI * 2 + 0.3;
+  for (let k = 0; k < 60; k++) {
+    const a = (k / 60) * Math.PI * 2 + 0.3;
     const r = 5 + (k % 8) * 7;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
@@ -7557,14 +7557,14 @@ function buildTundra(wb: WorldBuilder) {
     wb.group.add(drift);
   }
   // Snow → meadow feather on the inner rim — denser toward world-map-render
-  for (let k = 0; k < 30; k++) {
-    const a = (k / 30) * Math.PI * 2 + 0.15;
+  for (let k = 0; k < 42; k++) {
+    const a = (k / 42) * Math.PI * 2 + 0.15;
     const r = t.r * (0.58 + (k % 4) * 0.06);
     wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 14 + (k % 4) * 3, snow, 0.04, 36);
   }
   // Jagged snow peaks near the outer rim — denser toward world-map-render
-  for (let k = 0; k < 18; k++) {
-    const a = (k / 18) * Math.PI * 2 + 0.5;
+  for (let k = 0; k < 26; k++) {
+    const a = (k / 26) * Math.PI * 2 + 0.5;
     const r = t.r * (0.52 + (k % 4) * 0.07);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
@@ -7580,8 +7580,8 @@ function buildTundra(wb: WorldBuilder) {
     snowCap.position.set(x, y + 11.2, z);
     wb.group.add(snowCap);
   }
-  for (let k = 0; k < 36; k++) {
-    const a = (k / 36) * Math.PI * 2;
+  for (let k = 0; k < 48; k++) {
+    const a = (k / 48) * Math.PI * 2;
     const r = 10 + (k % 7) * 8;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
@@ -8297,7 +8297,7 @@ function buildTundra(wb: WorldBuilder) {
     }
   }
   // Snow pines — denser SE canopy toward world-map-render
-  for (let k = 0; k < 96; k++) {
+  for (let k = 0; k < 128; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 7 + mulberry(50 + k)() * (t.r - 12);
     const x = t.x + Math.cos(a) * r;

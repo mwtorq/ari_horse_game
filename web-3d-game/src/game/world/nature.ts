@@ -302,9 +302,9 @@ export function buildTerrain(wb: WorldBuilder) {
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-      if (td < L.tundra.r * 1.7) {
-        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.7 - td, 0, 80);
-        tmp.lerp(snow, k * 0.96);
+      if (td < L.tundra.r * 1.85) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.85 - td, 0, 90);
+        tmp.lerp(snow, k * 0.97);
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
     }
