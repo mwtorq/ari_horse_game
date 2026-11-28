@@ -2143,7 +2143,7 @@ struct OpeningNYCView: View {
                                     .font(.system(size: 7, weight: .bold, design: .rounded))
                                     .foregroundStyle(showNinaCue ? Color.yellow : .white)
                                 Text("AGE 5 · NINA'S FARM")
-                                    .font(.custom("AvenirNext-Bold", size: 8))
+                                    .font(.custom("AvenirNext-Bold", size: 9))
                                     .foregroundStyle(.white)
                             }
                             .padding(.horizontal, 5)
