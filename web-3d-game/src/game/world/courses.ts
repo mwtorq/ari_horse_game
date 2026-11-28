@@ -991,6 +991,16 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const tipPost = new THREE.Mesh(taperedPostGeo(0.9, 0.035, 0.05, 6), wb.mat(0x6a4a32, 0.85));
     tipPost.position.set(wx + 1.5, wy + 0.45, wz - 0.4);
     wb.group.add(tipPost);
+    // Starting bell on a post by the tip board
+    const bellPost = new THREE.Mesh(taperedPostGeo(1.6, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
+    bellPost.position.set(wx - 1.6, wy + 0.8, wz - 0.5);
+    wb.group.add(bellPost);
+    const bell = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.65 }));
+    bell.position.set(wx - 1.6, wy + 1.55, wz - 0.5);
+    wb.group.add(bell);
+    const clapper = new THREE.Mesh(softRailGeo(0.16, 0.015, 4), wb.mat(0x6a4a32, 0.75));
+    clapper.position.set(wx - 1.6, wy + 1.7, wz - 0.5);
+    wb.group.add(clapper);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
