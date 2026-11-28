@@ -2277,7 +2277,7 @@ struct OpeningNYCView: View {
                         .padding(.top, 10)
                     } else {
                         // Ringing bars
-                        HStack(spacing: 6) {
+                        HStack(spacing: 7) {
                             ForEach(0..<5, id: \.self) { i in
                                 RoundedRectangle(cornerRadius: 2)
                                     .fill(Color.green.opacity(0.7))
