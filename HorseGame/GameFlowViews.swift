@@ -1426,6 +1426,19 @@ struct OpeningNYCView: View {
                     .overlay(alignment: .top) {
                         Rectangle().fill(Color.black.opacity(0.08)).frame(height: 1).padding(.top, 36)
                     }
+                    .overlay(alignment: .topLeading) {
+                        // Soft farm photo magnet
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(Color(red: 0.68, green: 0.22, blue: 0.22))
+                            .frame(width: 12, height: 10)
+                            .padding(6)
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        Circle()
+                            .fill(Color(red: 0.95, green: 0.82, blue: 0.35))
+                            .frame(width: 7, height: 7)
+                            .padding(8)
+                    }
                     .position(x: geo.size.width * 0.08, y: geo.size.height * 0.58)
 
                 // Framed Then-barn photo on the wall (memory foreshadow).
