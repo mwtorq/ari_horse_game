@@ -1674,6 +1674,10 @@ enum RanchSCNWorld {
         addFrankColdFramePropFoot(to: root, at: WorldCoords3D.place(.frankGarden))
         addAbbyMountRailWasher(to: root, at: WorldCoords3D.place(.dressageArena))
         addRaceSandEdgeChip(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWildMeadowFoxglove(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addBarrelTimerBoxLatch(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBeachPicnicCornerGrommet(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardBeeSkepRim(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27878,6 +27882,56 @@ enum RanchSCNWorld {
             chip.castsShadow = true
             root.addChildNode(chip)
         }
+    }
+
+    /// Soft wild meadow foxgloves
+    private static func addWildMeadowFoxglove(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.sage)
+        let bloom = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for i in 0..<4 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.4))
+            s.geometry?.firstMaterial = stem
+            s.position = p + SCNVector3(-1.5 + Float(i) * 0.7, 0.25, 2.2)
+            root.addChildNode(s)
+            for j in 0..<3 {
+                let b = SCNNode(geometry: SCNSphere(radius: 0.025))
+                b.geometry?.firstMaterial = bloom
+                b.position = p + SCNVector3(-1.5 + Float(i) * 0.7, 0.35 + Float(j) * 0.08, 2.2)
+                root.addChildNode(b)
+            }
+        }
+    }
+
+    /// Soft barrel timer box latches (B11)
+    private static func addBarrelTimerBoxLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let latch = SCNNode(geometry: SCNBox(width: 0.07, height: 0.025, length: 0.02, chamferRadius: 0.004))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(-2.4, 1.3, -4.0)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+    }
+
+    /// Soft beach picnic corner grommets
+    private static func addBeachPicnicCornerGrommet(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for (x, z) in [(-0.8, -0.6), (0.8, -0.6), (-0.8, 0.6), (0.8, 0.6)] as [(Float, Float)] {
+            let grommet = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.006))
+            grommet.geometry?.firstMaterial = metal
+            grommet.position = p + SCNVector3(x, 0.05, 1.5 + z)
+            grommet.castsShadow = false
+            root.addChildNode(grommet)
+        }
+    }
+
+    /// Soft orchard bee skep rims
+    private static func addOrchardBeeSkepRim(to root: SCNNode, at p: SCNVector3) {
+        let straw = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.15, pipeRadius: 0.015))
+        rim.geometry?.firstMaterial = straw
+        rim.position = p + SCNVector3(2.0, 0.55, 0.8)
+        rim.castsShadow = true
+        root.addChildNode(rim)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
