@@ -958,6 +958,10 @@ enum RanchSCNWorld {
         addGarySaddleRackPin(to: root, at: WorldCoords3D.place(.garyTack))
         addDressageCenterMarker(to: root, at: WorldCoords3D.place(.dressageArena))
         addTownClockFaceRim(to: root, at: WorldCoords3D.place(.town))
+        addFrankSeedTrayLid(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRosaStallLatch(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryJarLid(to: root, at: WorldCoords3D.place(.maryTreats))
+        addJuanFeedBucket(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18101,6 +18105,68 @@ enum RanchSCNWorld {
         rim.position = p + SCNVector3(0, 4.2, 1.25)
         rim.castsShadow = true
         root.addChildNode(rim)
+    }
+
+    /// Soft Frank seed tray lids
+    private static func addFrankSeedTrayLid(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.satin(RanchPalette.skySoft, roughness: 0.4)
+        for i in 0..<3 {
+            let tray = SCNNode(geometry: SCNBox(width: 0.4, height: 0.06, length: 0.3, chamferRadius: 0.015))
+            tray.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.55)
+            tray.position = p + SCNVector3(0.5 + Float(i) * 0.5, 0.4, 1.0)
+            tray.castsShadow = true
+            root.addChildNode(tray)
+            let lid = SCNNode(geometry: SCNBox(width: 0.42, height: 0.02, length: 0.32, chamferRadius: 0.01))
+            lid.geometry?.firstMaterial = plastic
+            lid.position = tray.position + SCNVector3(0, 0.04, 0)
+            lid.eulerAngles.z = Float(i) * 0.05
+            root.addChildNode(lid)
+        }
+    }
+
+    /// Soft Rosa stall latch (B11)
+    private static func addRosaStallLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let latch = SCNNode(geometry: SCNBox(width: 0.2, height: 0.05, length: 0.04, chamferRadius: 0.008))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(1.8, 1.1, 1.0)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+        let pivot = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.06))
+        pivot.geometry?.firstMaterial = metal
+        pivot.eulerAngles.x = .pi / 2
+        pivot.position = latch.position + SCNVector3(-0.08, 0, 0.02)
+        root.addChildNode(pivot)
+    }
+
+    /// Soft Mary jar lids
+    private static func addMaryJarLid(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.45)
+        for i in 0..<3 {
+            let lid = SCNNode(geometry: SCNCylinder(radius: 0.09, height: 0.025))
+            lid.geometry?.firstMaterial = metal
+            lid.position = p + SCNVector3(-0.5 + Float(i) * 0.25, 1.05, 0.85)
+            lid.castsShadow = true
+            root.addChildNode(lid)
+        }
+    }
+
+    /// Soft Juan feed bucket
+    private static func addJuanFeedBucket(to root: SCNNode, at p: SCNVector3) {
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.3))
+        bucket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5)
+        bucket.position = p + SCNVector3(-0.8, 0.2, 1.2)
+        bucket.castsShadow = true
+        root.addChildNode(bucket)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.18, pipeRadius: 0.015))
+        handle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        handle.eulerAngles.x = .pi / 2
+        handle.position = bucket.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(handle)
+        let grain = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.08))
+        grain.geometry?.firstMaterial = Materials3D.hay()
+        grain.position = bucket.position + SCNVector3(0, 0.1, 0)
+        root.addChildNode(grain)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
