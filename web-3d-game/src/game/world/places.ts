@@ -663,6 +663,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     rope.position.set(-0.55, 1.35, 0.15);
     rope.rotation.z = Math.PI / 2;
     g.add(rope);
+    // Spare pail + well-cover latch by the garden well
+    const sparePail = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 12), wood);
+    sparePail.position.set(0.85, 0.14, 0.55);
+    sparePail.castShadow = true;
+    g.add(sparePail);
+    const latch = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    latch.position.set(-0.75, 0.85, 0.35);
+    g.add(latch);
     wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
     wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
     // the watering can waits on a crate by the garden opening
@@ -731,6 +739,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const dibber = new THREE.Mesh(taperedPostGeo(0.28, 0.015, 0.025, 6), wb.mat(0x6a4a32, 0.85));
       dibber.position.set(mx + 1.05, my + 0.16, mz + 0.35);
       wb.group.add(dibber);
+      // Compost thermometer + spare twine by the mound
+      const thermo = new THREE.Mesh(softRailGeo(0.22, 0.012, 6), wb.mat(0xc8a848, 0.45, { metalness: 0.35 }));
+      thermo.position.set(mx - 0.25, my + 0.35, mz - 0.15);
+      thermo.rotation.z = 0.25;
+      wb.group.add(thermo);
+      const twine = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), wb.mat(0xc8b070, 0.75));
+      twine.rotation.z = Math.PI / 2;
+      twine.position.set(mx - 1.15, my + 0.12, mz + 0.55);
+      wb.group.add(twine);
     }
   }
 
@@ -3043,6 +3060,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       snack.position.set(cx + 0.55, cy + 0.55, cz + 0.25);
       snack.castShadow = true;
       wb.group.add(snack);
+      // Flint tin + spare boot lace at the forest fork
+      const flint = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.06, 10), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+      flint.position.set(cx + 1.15, cy + 0.08, cz + 0.7);
+      wb.group.add(flint);
+      const lace = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0xc8b070, 0.75));
+      lace.rotation.x = Math.PI / 2;
+      lace.position.set(cx + 0.25, cy + 0.08, cz + 0.55);
+      wb.group.add(lace);
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
