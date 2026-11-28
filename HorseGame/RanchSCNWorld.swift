@@ -850,6 +850,10 @@ enum RanchSCNWorld {
         addAbbyLetterBrace(to: root, at: WorldCoords3D.place(.dressageArena))
         addTownPlazaSeatRail(to: root, at: WorldCoords3D.place(.town))
         addWellWinchKnob(to: root, at: WorldCoords3D.place(.well))
+        addWashRackDrainCover(to: root, at: WorldCoords3D.place(.washRack))
+        addPlazaFountainLip(to: root, at: WorldCoords3D.place(.plaza))
+        addRacePaddockLatch(to: root, at: WorldCoords3D.place(.raceTrack))
+        addJumpWingSandbag(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16346,6 +16350,65 @@ enum RanchSCNWorld {
         knob.geometry?.firstMaterial = wood
         knob.position = arm.position + SCNVector3(0.25, 0, 0)
         root.addChildNode(knob)
+    }
+
+    /// Soft wash rack drain cover
+    private static func addWashRackDrainCover(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.6)
+        let cover = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.025))
+        cover.geometry?.firstMaterial = metal
+        cover.position = p + SCNVector3(0.3, 0.02, -0.5)
+        cover.castsShadow = true
+        root.addChildNode(cover)
+        for i in 0..<6 {
+            let slot = SCNNode(geometry: SCNBox(width: 0.3, height: 0.015, length: 0.02, chamferRadius: 0.003))
+            slot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+            slot.position = cover.position + SCNVector3(0, 0.015, -0.1 + Float(i) * 0.04)
+            root.addChildNode(slot)
+        }
+    }
+
+    /// Soft plaza fountain lip
+    private static func addPlazaFountainLip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        let lip = SCNNode(geometry: SCNTorus(ringRadius: 1.2, pipeRadius: 0.08))
+        lip.geometry?.firstMaterial = stone
+        lip.position = p + SCNVector3(0, 0.35, 0)
+        lip.castsShadow = true
+        root.addChildNode(lip)
+        let water = SCNNode(geometry: SCNCylinder(radius: 1.05, height: 0.05))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(0, 0.32, 0)
+        root.addChildNode(water)
+    }
+
+    /// Soft race paddock latch (B11)
+    private static func addRacePaddockLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let latch = SCNNode(geometry: SCNBox(width: 0.2, height: 0.05, length: 0.04, chamferRadius: 0.008))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(-10.5, 1.0, -8.0)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+        let pivot = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.06))
+        pivot.geometry?.firstMaterial = metal
+        pivot.eulerAngles.x = .pi / 2
+        pivot.position = latch.position + SCNVector3(-0.08, 0, 0.02)
+        root.addChildNode(pivot)
+    }
+
+    /// Soft jump wing sandbags
+    private static func addJumpWingSandbag(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        for x in [-3.5, 3.5] as [Float] {
+            for i in 0..<2 {
+                let bag = SCNNode(geometry: SCNBox(width: 0.35, height: 0.2, length: 0.25, chamferRadius: 0.04))
+                bag.geometry?.firstMaterial = cloth
+                bag.position = p + SCNVector3(x, 0.12 + Float(i) * 0.2, 0.6)
+                bag.castsShadow = true
+                root.addChildNode(bag)
+            }
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
