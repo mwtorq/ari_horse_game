@@ -2065,6 +2065,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     tin.position.set(px - 1.35, y + 0.08, pz + 0.9);
     tin.rotation.y = 0.3;
     wb.group.add(tin);
+    // Entry-tag spool + handheld radio on the host table
+    const tags = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.14, 10), wb.mat(0xd8c878, 0.7));
+    tags.rotation.z = Math.PI / 2;
+    tags.position.set(px + 0.45, y + 0.98, pz - 0.15);
+    wb.group.add(tags);
+    const radio = new THREE.Mesh(beveledBoxGeo(0.22, 0.12, 0.14, 0.02, 2), wb.mat(0x3a3a40, 0.45, { metalness: 0.4 }));
+    radio.position.set(px - 0.4, y + 0.98, pz + 0.2);
+    radio.castShadow = true;
+    wb.group.add(radio);
+    const antenna = new THREE.Mesh(softRailGeo(0.22, 0.008, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    antenna.position.set(px - 0.4, y + 1.12, pz + 0.2);
+    wb.group.add(antenna);
   }
   // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
@@ -2284,6 +2296,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         lens.position.set(lx - 0.7 + sx, ly + 3.9, lz + 1.0);
         wb.group.add(lens);
       }
+      // Sunscreen bottle + handheld radio at tower base
+      const lotion = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.18, 10), wb.mat(0xf4efe4, 0.65));
+      lotion.position.set(lx + 1.95, ly + 0.12, lz - 0.15);
+      lotion.castShadow = true;
+      wb.group.add(lotion);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.04, 8), wb.mat(0xc46848, 0.55));
+      cap.position.set(lx + 1.95, ly + 0.23, lz - 0.15);
+      wb.group.add(cap);
+      const radio = new THREE.Mesh(beveledBoxGeo(0.2, 0.12, 0.12, 0.02, 2), wb.mat(0x3a3a40, 0.45, { metalness: 0.4 }));
+      radio.position.set(lx + 1.15, ly + 0.1, lz + 0.95);
+      radio.castShadow = true;
+      wb.group.add(radio);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
@@ -4141,6 +4165,16 @@ function buildBusyCity(wb: WorldBuilder) {
     twine.position.set(mx - 0.35, my + 1.75, mz + 0.35);
     twine.rotation.z = Math.PI / 2;
     wb.group.add(twine);
+    // Coin pouch + napkin stack on the cart bed
+    const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), wb.mat(0x6a5040, 0.75));
+    pouch.scale.set(1.1, 0.7, 0.9);
+    pouch.position.set(mx + 0.15, my + 1.12, mz - 0.35);
+    pouch.castShadow = true;
+    wb.group.add(pouch);
+    const napkins = new THREE.Mesh(beveledBoxGeo(0.18, 0.05, 0.14, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+    napkins.position.set(mx - 0.55, my + 1.12, mz - 0.2);
+    napkins.rotation.y = 0.2;
+    wb.group.add(napkins);
   }
 }
 

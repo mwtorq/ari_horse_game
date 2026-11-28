@@ -405,6 +405,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     spool.rotation.z = Math.PI / 2;
     spool.position.set(px + 0.9 * s, py + 0.62, pz - 0.05);
     wb.group.add(spool);
+    // Number stickers tin + hoof pick by the jump crate
+    const stickers = new THREE.Mesh(beveledBoxGeo(0.2, 0.08, 0.16, 0.02, 2), wb.mat(0x3a4a58, 0.65));
+    stickers.position.set(px - 0.05 * s, py + 0.62, pz + 0.28);
+    stickers.castShadow = true;
+    wb.group.add(stickers);
+    const pick = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    pick.position.set(px + 0.35 * s, py + 0.58, pz - 0.25);
+    pick.rotation.z = 0.35;
+    wb.group.add(pick);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
@@ -562,6 +571,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     watch.position.set(-0.15, 0.94, 0.7);
     jb.add(watch);
+    // Quill + blotter pad beside the ink pot
+    const quill = new THREE.Mesh(softRailGeo(0.42, 0.012, 6), wb.mat(0xc8b070, 0.7));
+    quill.position.set(0.22, 0.98, 0.62);
+    quill.rotation.z = -0.55;
+    jb.add(quill);
+    const blotter = new THREE.Mesh(beveledBoxGeo(0.32, 0.02, 0.22, 0.01, 2), wb.mat(0x6a5040, 0.8));
+    blotter.position.set(-0.55, 0.92, 0.72);
+    jb.add(blotter);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -769,6 +786,16 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     card.position.set(px + 1.7, py + 0.52, pz + 1.7);
     card.rotation.y = 0.35;
     wb.group.add(card);
+    // Riding gloves + lead rope coil by the cooler
+    const gloves = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.16, 0.02, 2), wb.mat(0x6a5040, 0.75));
+    gloves.position.set(px + 0.45, py + 0.48, pz + 1.55);
+    gloves.rotation.y = 0.3;
+    gloves.castShadow = true;
+    wb.group.add(gloves);
+    const lead = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 14), wb.mat(0xc8b070, 0.75));
+    lead.rotation.x = Math.PI / 2;
+    lead.position.set(px + 0.15, py + 0.08, pz + 1.65);
+    wb.group.add(lead);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -1117,6 +1144,16 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     ribbon.rotation.z = Math.PI / 2;
     ribbon.position.set(wx + 2.15, wy + 0.12, wz + 0.25);
     wb.group.add(ribbon);
+    // Race program stack + pencil by the tip board
+    const programs = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.28, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+    programs.position.set(wx + 1.15, wy + 0.08, wz + 0.35);
+    programs.rotation.y = 0.25;
+    programs.castShadow = true;
+    wb.group.add(programs);
+    const pencil = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0xc8b070, 0.7));
+    pencil.position.set(wx + 1.35, wy + 0.12, wz + 0.5);
+    pencil.rotation.z = 0.4;
+    wb.group.add(pencil);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
