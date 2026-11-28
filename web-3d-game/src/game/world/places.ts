@@ -744,6 +744,34 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(bloom);
       }
     }
+    // Plaza birdbath + stacked market crates
+    {
+      const bx = T.x - 5.2;
+      const bz = T.z + 2.4;
+      const by = heightAt(bx, bz);
+      const pedestal = new THREE.Mesh(taperedPostGeo(0.7, 0.12, 0.18, 10), wb.mat(0xe8e0d4, 0.72, { map: Textures.stone }));
+      pedestal.position.set(bx, by + 0.35, bz);
+      pedestal.castShadow = true;
+      wb.group.add(pedestal);
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), wb.mat(0xf0ebe2, 0.55));
+      (bowl.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+      bowl.position.set(bx, by + 0.85, bz);
+      wb.group.add(bowl);
+      const water = new THREE.Mesh(
+        new THREE.CircleGeometry(0.35, 16),
+        new THREE.MeshStandardMaterial({ color: 0x5ac8e0, roughness: 0.2, transparent: true, opacity: 0.8 }),
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(bx, by + 0.82, bz);
+      wb.group.add(water);
+      for (let k = 0; k < 3; k++) {
+        const crate = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.55, 0.04, 2), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+        crate.position.set(T.x + 3.8 + (k % 2) * 0.5, heightAt(T.x + 3.8, T.z - 3.2) + 0.22 + Math.floor(k / 2) * 0.4, T.z - 3.2 + Math.floor(k / 2) * 0.15);
+        crate.rotation.y = k * 0.2;
+        crate.castShadow = true;
+        wb.group.add(crate);
+      }
+    }
   }
   // notice board (weekly shows + town requests)
   {
@@ -777,6 +805,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(g);
     wb.collider(x, 1.3, z, 1.2, 1.3, 0.2, g.rotation.y);
+    // Lean broom by the board
+    {
+      const by = heightAt(x + 1.4, z + 0.6);
+      const handle = new THREE.Mesh(softRailGeo(1.5, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      handle.position.set(x + 1.4, by + 0.75, z + 0.6);
+      handle.rotation.z = 0.35;
+      wb.group.add(handle);
+      const bristles = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.35, 10), wb.mat(0xc8b070, 0.9));
+      bristles.position.set(x + 1.85, by + 0.2, z + 0.6);
+      bristles.rotation.z = Math.PI + 0.35;
+      wb.group.add(bristles);
+    }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
   // lamp posts + benches
