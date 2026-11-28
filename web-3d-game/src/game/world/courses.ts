@@ -2368,23 +2368,25 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
 
 /** Soft XC practice loop at L.xc — natural logs + brush, not show rails */
 export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
-  // Meadow dirt collar so the pad reads from above (overview XC clearing)
+  // Meadow dirt collar so the pad reads from above
   wb.groundDisc(
     cx,
     cz,
-    14,
+    16,
     new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
     0.04,
-    40,
+    48,
   );
   const wood = wb.mat(0x6a4a32, 0.88, { map: Textures.wood });
   const bark = wb.mat(0x5a4030, 0.92, { map: Textures.wood });
   const leaf = wb.mat(0x4a6a3a, 0.85);
-  // Three natural obstacles around the clearing
+  // Natural obstacles around the clearing — denser toward world-map-render XC
   const logs: [number, number, number, number][] = [
     [-6, -3, 0.35, 3.2],
     [5, -5, -0.8, 2.8],
     [2, 6, 1.1, 3.0],
+    [-4, 5, 0.7, 2.6],
+    [7, 2, -0.4, 2.9],
   ];
   for (const [dx, dz, yaw, len] of logs) {
     const x = cx + dx;
@@ -2397,7 +2399,7 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     log.castShadow = true;
     wb.group.add(log);
     // Soft brush on the takeoff side
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 7; k++) {
       const bx = x + Math.cos(yaw) * (k - 2) * 0.35 + Math.sin(yaw) * 0.55;
       const bz = z - Math.sin(yaw) * (k - 2) * 0.35 + Math.cos(yaw) * 0.55;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55 + (k % 2) * 0.15, 7), leaf);

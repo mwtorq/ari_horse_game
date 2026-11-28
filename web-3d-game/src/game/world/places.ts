@@ -5647,11 +5647,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     // Soft dirt tipple yard + rails + cart
     wb.groundDisc(m.x, m.z, 14, dirtSoft, 0.05, 48);
     wb.groundDisc(m.x + 5, m.z + 2, 5, dirtSoft, 0.048, 28);
-    // Ore spoil piles beside the tipple
-    for (let k = 0; k < 4; k++) {
-      const ox = m.x + 5.5 + (k % 2) * 1.4;
-      const oz = m.z + 1.5 + Math.floor(k / 2) * 1.6;
-      const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + (k % 2) * 0.2, 0), rock);
+    // Ore spoil piles beside the tipple — denser yard mass toward world-map-render
+    for (let k = 0; k < 8; k++) {
+      const ox = m.x + 5.2 + (k % 3) * 1.25;
+      const oz = m.z + 1.2 + Math.floor(k / 3) * 1.4;
+      const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (k % 3) * 0.18, 0), rock);
       pile.scale.set(1.2, 0.55, 1.1);
       pile.position.set(ox, heightAt(ox, oz) + 0.25, oz);
       pile.rotation.y = k;
@@ -5663,7 +5663,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const sx = m.x + 3.8;
       const sz = m.z + 3.2;
       const sy = heightAt(sx, sz);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 5; k++) {
         const sack = new THREE.Mesh(beveledBoxGeo(0.5, 0.45, 0.4, 0.04, 2), wb.mat(0xc8b070, 0.85));
         sack.position.set(sx + k * 0.5, sy + 0.25, sz + (k % 2) * 0.2);
         sack.rotation.y = k * 0.25;
@@ -5831,11 +5831,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       pickWedge.rotation.y = 0.25;
       wb.group.add(pickWedge);
     }
-    // Crated ore beside the tipple chute
-    for (let k = 0; k < 3; k++) {
+    // Crated ore beside the tipple chute — denser tipple yard
+    for (let k = 0; k < 6; k++) {
       const crate = new THREE.Mesh(beveledBoxGeo(0.7, 0.55, 0.7, 0.04, 2), plank);
-      const cx = m.x + 6.2 + (k % 2) * 0.85;
-      const cz = m.z - 0.4 + Math.floor(k / 2) * 0.9;
+      const cx = m.x + 6.0 + (k % 3) * 0.8;
+      const cz = m.z - 0.5 + Math.floor(k / 3) * 0.85;
       crate.position.set(cx, heightAt(cx, cz) + 0.28, cz);
       crate.rotation.y = k * 0.4;
       crate.castShadow = true;
@@ -8576,9 +8576,9 @@ function buildBusyCity(wb: WorldBuilder) {
     coinShim.position.set(kx - 0.25, ky + 1.42, kz - 0.05);
     wb.group.add(coinShim);
   }
-  // Street planters along the plaza ring (overview city greenery flecks)
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2 + 0.2;
+  // Street planters along the plaza ring — denser city greenery toward world-map-render
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2 + 0.2;
     const px = c.x + Math.cos(a) * 11.5;
     const pz = c.z + Math.sin(a) * 11.5;
     const py = heightAt(px, pz);
