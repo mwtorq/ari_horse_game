@@ -530,6 +530,10 @@ enum RanchSCNWorld {
         addTownLampBase(to: root, at: WorldCoords3D.place(.town))
         addWashBrushCrate(to: root, at: WorldCoords3D.place(.washRack))
         addForestMossClump(to: root, at: WorldCoords3D.place(.forest))
+        addRaceRailEndKnob(to: root, at: WorldCoords3D.place(.raceTrack))
+        addMeadowRoseTuft(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addPorchBootJack(to: root, at: WorldCoords3D.place(.house))
+        addMarkDockRope(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11025,6 +11029,66 @@ enum RanchSCNWorld {
             clump.scale = SCNVector3(1.4, 0.45, 1.2)
             clump.castsShadow = true
             root.addChildNode(clump)
+        }
+    }
+
+    /// Soft race rail end knobs
+    private static func addRaceRailEndKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for z in [-8.0, 8.0] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.12))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(12.0, 0.95, z)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.0))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(12.0, 0.5, z)
+            root.addChildNode(post)
+        }
+    }
+
+    /// Soft meadow rose tufts
+    private static func addMeadowRoseTuft(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<4 {
+            let bush = SCNNode(geometry: SCNSphere(radius: 0.28))
+            bush.geometry?.firstMaterial = foliage
+            bush.position = p + SCNVector3(-2.0 + Float(i) * 0.9, 0.25, 3.0)
+            bush.scale = SCNVector3(1.2, 0.9, 1.1)
+            bush.castsShadow = true
+            root.addChildNode(bush)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.06))
+            bloom.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.7)
+            bloom.position = bush.position + SCNVector3(0.12, 0.2, 0.05)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft porch boot jack
+    private static func addPorchBootJack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let base = SCNNode(geometry: SCNBox(width: 0.35, height: 0.06, length: 0.55, chamferRadius: 0.02))
+        base.geometry?.firstMaterial = wood
+        base.position = p + SCNVector3(-1.5, 0.05, 1.8)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let wedge = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: 0.25, chamferRadius: 0.02))
+        wedge.geometry?.firstMaterial = wood
+        wedge.position = base.position + SCNVector3(0, 0.1, -0.1)
+        wedge.eulerAngles.x = -0.25
+        root.addChildNode(wedge)
+    }
+
+    /// Soft Mark dock rope coils
+    private static func addMarkDockRope(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.035))
+            coil.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
+            coil.position = p + SCNVector3(1.8, 0.12 + Float(i) * 0.08, -1.2)
+            coil.eulerAngles.x = .pi / 2
+            coil.castsShadow = true
+            root.addChildNode(coil)
         }
     }
 
