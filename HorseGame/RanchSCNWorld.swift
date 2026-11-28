@@ -490,6 +490,10 @@ enum RanchSCNWorld {
         addRayBootTray(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellBucketRest(to: root, at: WorldCoords3D.place(.well))
         addRosaSaddlePadBar(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanStallFan(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addOrchardCrateLid(to: root, at: WorldCoords3D.place(.orchard))
+        addCaveTorchBracket(to: root, at: WorldCoords3D.place(.forest))
+        addAbbyRailMountBlock(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10319,6 +10323,85 @@ enum RanchSCNWorld {
             pad.position = p + SCNVector3(-0.9 + Float(i) * 0.35, 0.9, -1.5)
             root.addChildNode(pad)
         }
+    }
+
+    /// Soft Juan stall fan blade
+    private static func addJuanStallFan(to root: SCNNode, at p: SCNVector3) {
+        let hub = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.1))
+        hub.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        hub.position = p + SCNVector3(-1.5, 2.2, 0.5)
+        hub.castsShadow = true
+        root.addChildNode(hub)
+        for i in 0..<4 {
+            let blade = SCNNode(geometry: SCNBox(width: 0.7, height: 0.08, length: 0.15, chamferRadius: 0.02))
+            blade.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            blade.position = hub.position
+            blade.eulerAngles.z = Float(i) * (.pi / 2)
+            // offset along local x after rotation via child
+            let offset = SCNNode()
+            offset.position = SCNVector3(0.35, 0, 0)
+            blade.addChildNode(offset)
+            // simpler: position blade tip from hub
+            blade.position = p + SCNVector3(-1.5 + cos(Float(i) * .pi / 2) * 0.35, 2.2, 0.5 + sin(Float(i) * .pi / 2) * 0.35)
+            blade.eulerAngles.y = Float(i) * (.pi / 2)
+            root.addChildNode(blade)
+        }
+        let stem = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.6))
+        stem.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        stem.position = p + SCNVector3(-1.5, 1.85, 0.5)
+        root.addChildNode(stem)
+    }
+
+    /// Soft orchard crate lid lean
+    private static func addOrchardCrateLid(to root: SCNNode, at p: SCNVector3) {
+        let lid = SCNNode(geometry: SCNBox(width: 0.6, height: 0.05, length: 0.5, chamferRadius: 0.015))
+        lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        lid.position = p + SCNVector3(1.0, 0.35, -1.5)
+        lid.eulerAngles.x = -0.5
+        lid.castsShadow = true
+        root.addChildNode(lid)
+        let crate = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.45, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        crate.position = p + SCNVector3(1.0, 0.2, -1.5)
+        root.addChildNode(crate)
+    }
+
+    /// Soft cave torch wall bracket (B111)
+    private static func addCaveTorchBracket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let bracket = SCNNode(geometry: SCNBox(width: 0.15, height: 0.25, length: 0.08, chamferRadius: 0.01))
+        bracket.geometry?.firstMaterial = metal
+        bracket.position = p + SCNVector3(4.2, 1.4, -3.5)
+        bracket.castsShadow = true
+        root.addChildNode(bracket)
+        let torch = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.5))
+        torch.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        torch.position = p + SCNVector3(4.2, 1.7, -3.35)
+        root.addChildNode(torch)
+        let flame = SCNNode(geometry: SCNCone(topRadius: 0.015, bottomRadius: 0.07, height: 0.2))
+        flame.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.4)
+        flame.position = p + SCNVector3(4.2, 2.05, -3.35)
+        root.addChildNode(flame)
+    }
+
+    /// Soft Abby rail mount block
+    private static func addAbbyRailMountBlock(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let block = SCNNode(geometry: SCNBox(width: 0.7, height: 0.5, length: 0.5, chamferRadius: 0.03))
+        block.geometry?.firstMaterial = wood
+        block.position = p + SCNVector3(-6.0, 0.3, 4.5)
+        block.castsShadow = true
+        root.addChildNode(block)
+        let step = SCNNode(geometry: SCNBox(width: 0.55, height: 0.2, length: 0.4, chamferRadius: 0.02))
+        step.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        step.position = p + SCNVector3(-6.0, 0.6, 4.5)
+        root.addChildNode(step)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.9, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(-6.0, 0.015, 4.5)
+        root.addChildNode(pad)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
