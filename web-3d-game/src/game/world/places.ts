@@ -267,6 +267,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     flagPin.position.set(hx + 0.28, hy + 1.25, hz);
     flagPin.rotation.z = 0.3;
     wb.group.add(flagPin);
+    // Parcel twine + spare address tag by the house mailbox
+    const twine = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 10), wb.mat(0xc8b070, 0.75));
+    twine.rotation.x = Math.PI / 2;
+    twine.position.set(hx - 0.35, hy + 0.12, hz + 0.25);
+    wb.group.add(twine);
+    const addrTag = new THREE.Mesh(beveledBoxGeo(0.12, 0.02, 0.08, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+    addrTag.position.set(hx + 0.15, hy + 0.1, hz + 0.3);
+    addrTag.rotation.y = 0.3;
+    wb.group.add(addrTag);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
@@ -2040,6 +2049,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       markerChalk.position.set(sx + Math.cos(yaw) * -0.7, sy + 0.1, sz + Math.sin(yaw) * -0.7);
       markerChalk.rotation.z = 0.4;
       wb.group.add(markerChalk);
+      // Rooting hormone jar + spare pot saucer by Frank’s nursery
+      const hormoneJar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 10), wb.mat(0xa85a38, 0.65));
+      hormoneJar.position.set(sx + Math.cos(yaw + Math.PI / 2) * -0.75, sy + 0.1, sz + Math.sin(yaw + Math.PI / 2) * -0.75);
+      wb.group.add(hormoneJar);
+      const potSaucer = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 12), wb.mat(0xa89888, 0.75));
+      potSaucer.position.set(sx + Math.cos(yaw) * 0.85, sy + 0.06, sz + Math.sin(yaw) * 0.85);
+      wb.group.add(potSaucer);
     }
     // Ray’s — outdoor clothing rack
     if (s.shop === "clothes") {
@@ -2195,6 +2211,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const spareRing = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 10), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));
       spareRing.position.set(ox + Math.cos(yaw + Math.PI / 2) * -2.3, oy + 0.1, oz + Math.sin(yaw + Math.PI / 2) * -2.3);
       wb.group.add(spareRing);
+      // Price card + spare lead clip by Rosa’s hitch
+      const priceCard = new THREE.Mesh(beveledBoxGeo(0.16, 0.12, 0.02, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+      priceCard.position.set(ox + Math.cos(yaw) * 0.35, oy + 1.05, oz + Math.sin(yaw) * 0.35);
+      priceCard.rotation.y = yaw;
+      wb.group.add(priceCard);
+      const leadClip = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      leadClip.position.set(ox + Math.cos(yaw + Math.PI / 2) * 2.1, oy + 0.1, oz + Math.sin(yaw + Math.PI / 2) * 2.1);
+      leadClip.rotation.z = 0.4;
+      wb.group.add(leadClip);
     }
     // Juan’s — outdoor foaling-barn water trough
     if (s.shop === "breeder") {
