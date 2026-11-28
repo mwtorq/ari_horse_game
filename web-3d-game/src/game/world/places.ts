@@ -4097,12 +4097,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     [sg.barrel.x + 14, sg.barrel.z - 8],
   ] as [number, number][]) {
     const y = heightAt(px, pz);
-    wb.groundDisc(px, pz, 12, dirtSoft, 0.046, 52);
+    wb.groundDisc(px, pz, 14, dirtSoft, 0.046, 60);
     // Edge grass flecks around host pads — denser toward world-map-render
-    for (let k = 0; k < 22; k++) {
-      const a = (k / 22) * Math.PI * 2;
-      const gx = px + Math.cos(a) * (4.2 + (k % 4) * 0.75);
-      const gz = pz + Math.sin(a) * (4.2 + (k % 4) * 0.75);
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2;
+      const gx = px + Math.cos(a) * (4.5 + (k % 4) * 0.8);
+      const gz = pz + Math.sin(a) * (4.5 + (k % 4) * 0.8);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), wb.mat(0x5a8a48, 0.9));
       tuft.scale.set(1.2, 0.4, 1.1);
       tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
@@ -6669,14 +6669,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const wetSand = new THREE.MeshStandardMaterial({ color: 0xc8b090, roughness: 0.98, map: cloneTex(Textures.sand, 4, 4) });
     for (const p of L.ponds) {
       // Wet-sand shore rings densify lake edges toward world-map-render
-      wb.groundDisc(p.x, p.z, p.r * 1.55, wetSand, 0.04, 72);
-      for (let k = 0; k < 42; k++) {
-        const a = (k / 42) * Math.PI * 2;
-        wb.groundDisc(p.x + Math.cos(a) * p.r * 1.08, p.z + Math.sin(a) * p.r * 1.08, 4.0 + (k % 3) * 1.3, wetSand, 0.042, 32);
+      wb.groundDisc(p.x, p.z, p.r * 1.65, wetSand, 0.04, 80);
+      for (let k = 0; k < 52; k++) {
+        const a = (k / 52) * Math.PI * 2;
+        wb.groundDisc(p.x + Math.cos(a) * p.r * 1.1, p.z + Math.sin(a) * p.r * 1.1, 4.2 + (k % 3) * 1.4, wetSand, 0.042, 36);
       }
-      for (let k = 0; k < 130; k++) {
-        const a = (k / 130) * Math.PI * 2 + k * 0.07;
-        const r = p.r * (0.82 + (k % 7) * 0.05);
+      for (let k = 0; k < 160; k++) {
+        const a = (k / 160) * Math.PI * 2 + k * 0.07;
+        const r = p.r * (0.8 + (k % 8) * 0.05);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const y = heightAt(x, z);
@@ -6691,9 +6691,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(clump);
       }
       // Soft lily pads floating toward the pond center
-      for (let k = 0; k < 80; k++) {
-        const a = (k / 80) * Math.PI * 2 + 0.4;
-        const r = p.r * (0.1 + (k % 10) * 0.08);
+      for (let k = 0; k < 100; k++) {
+        const a = (k / 100) * Math.PI * 2 + 0.4;
+        const r = p.r * (0.08 + (k % 11) * 0.08);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const pad = new THREE.Mesh(new THREE.CircleGeometry(0.55 + (k % 3) * 0.12, 12), lilyMat);
@@ -8344,12 +8344,12 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 1.22, stone, 0.055, 216);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.12);
+  wb.groundDisc(c.x, c.z, c.r * 1.28, stone, 0.055, 240);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.18);
   // Extra cobble pads densify city mass toward world-map-render
-  for (let k = 0; k < 48; k++) {
-    const a = (k / 48) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.4 + (k % 5) * 0.08), c.z + Math.sin(a) * c.r * (0.4 + (k % 5) * 0.08), 8.5 + (k % 3) * 2.2, stone, 0.052, 44);
+  for (let k = 0; k < 60; k++) {
+    const a = (k / 60) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.38 + (k % 5) * 0.09), c.z + Math.sin(a) * c.r * (0.38 + (k % 5) * 0.09), 9.0 + (k % 3) * 2.3, stone, 0.052, 48);
   }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
   for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, Math.PI / 16, -Math.PI / 16, (3 * Math.PI) / 8, -(3 * Math.PI) / 8]) {
@@ -8362,11 +8362,11 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -11; row <= 11; row++)
-    for (let col = -11; col <= 11; col++) {
+  for (let row = -12; row <= 12; row++)
+    for (let col = -12; col <= 12; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 8.4;
-      const z = c.z + row * 8.4;
+      const x = c.x + col * 7.8;
+      const z = c.z + row * 7.8;
       if (Math.hypot(x - c.x, z - c.z) > c.r - 4) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
@@ -11143,14 +11143,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   g.add(body);
   wb.collider(x, y + 1.7, z, 3, 1.7, 2.5, yaw);
   // Soft yard collar so cottages sit in meadow, not a hard cutout — denser toward world-map-render
-  wb.groundDisc(x, z, 9.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 52);
+  wb.groundDisc(x, z, 11.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 60);
   // Edge grass flecks around cottage yards
   {
     const fleck = wb.mat(0x5a8a48, 0.9);
-    for (let k = 0; k < 18; k++) {
-      const a = (k / 18) * Math.PI * 2;
-      const gx = x + Math.cos(a) * (5.2 + (k % 3) * 0.8);
-      const gz = z + Math.sin(a) * (5.2 + (k % 3) * 0.8);
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2;
+      const gx = x + Math.cos(a) * (5.6 + (k % 4) * 0.85);
+      const gz = z + Math.sin(a) * (5.6 + (k % 4) * 0.85);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.26 + (k % 3) * 0.07, 8, 6), fleck);
       tuft.scale.set(1.2, 0.4, 1.1);
       tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
