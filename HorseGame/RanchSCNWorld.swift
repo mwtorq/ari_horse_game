@@ -1530,6 +1530,10 @@ enum RanchSCNWorld {
         addWashRackHoseCoil(to: root, at: WorldCoords3D.place(.washRack))
         addJumpWingGuyWireClamp(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelAlleyChalkBag(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageBootsPegScrew(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureGateLatchSlot(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnAisleGritPile(to: root, at: WorldCoords3D.place(.barn))
+        addGarySaddleRackBumper(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25979,6 +25983,53 @@ enum RanchSCNWorld {
             bag.scale = SCNVector3(1.2, 0.7, 1.0)
             bag.castsShadow = true
             root.addChildNode(bag)
+        }
+    }
+
+    /// Soft dressage boots peg screws
+    private static func addDressageBootsPegScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-7.0, 0.9 - Float(i) * 0.15, 3.0)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft pasture gate latch slots (B11)
+    private static func addPastureGateLatchSlot(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let slot = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.02, chamferRadius: 0.004))
+        slot.geometry?.firstMaterial = metal
+        slot.position = p + SCNVector3(4.3, 0.9, -3.0)
+        slot.castsShadow = true
+        root.addChildNode(slot)
+    }
+
+    /// Soft barn aisle grit piles (B15)
+    private static func addBarnAisleGritPile(to root: SCNNode, at p: SCNVector3) {
+        let grit = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<4 {
+            let pile = SCNNode(geometry: SCNSphere(radius: 0.1))
+            pile.geometry?.firstMaterial = grit
+            pile.position = p + SCNVector3(-1.2 + Float(i) * 0.7, 0.04, 0)
+            pile.scale = SCNVector3(1.4, 0.3, 1.0)
+            pile.castsShadow = true
+            root.addChildNode(pile)
+        }
+    }
+
+    /// Soft Gary saddle rack bumpers
+    private static func addGarySaddleRackBumper(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<3 {
+            let bump = SCNNode(geometry: SCNSphere(radius: 0.03))
+            bump.geometry?.firstMaterial = rubber
+            bump.position = p + SCNVector3(-0.4 + Float(i) * 0.35, 1.05, -0.45)
+            bump.castsShadow = true
+            root.addChildNode(bump)
         }
     }
 
