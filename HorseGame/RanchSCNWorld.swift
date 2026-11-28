@@ -1006,6 +1006,10 @@ enum RanchSCNWorld {
         addForestCampStoolExtra(to: root, at: WorldCoords3D.place(.forest))
         addPastureFenceInsulatorExtra(to: root, at: WorldCoords3D.place(.pasture))
         addGaryBlanketFoldExtra(to: root, at: WorldCoords3D.place(.garyTack))
+        addJuanStallHayRack(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMaryTreatScaleBase(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankWateringCanSpout(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMarkToolCaddyLid(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18807,6 +18811,63 @@ enum RanchSCNWorld {
             fold.castsShadow = true
             root.addChildNode(fold)
         }
+    }
+
+    /// Soft Juan stall hay rack
+    private static func addJuanStallHayRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rack = SCNNode(geometry: SCNBox(width: 0.7, height: 0.5, length: 0.15, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = wood
+        rack.position = p + SCNVector3(-1.5, 1.2, 1.5)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        let hay = SCNNode(geometry: SCNSphere(radius: 0.2))
+        hay.geometry?.firstMaterial = Materials3D.hay()
+        hay.position = rack.position + SCNVector3(0, 0, 0.1)
+        hay.scale = SCNVector3(1.2, 0.8, 0.6)
+        root.addChildNode(hay)
+    }
+
+    /// Soft Mary treat scale base
+    private static func addMaryTreatScaleBase(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.08))
+        base.geometry?.firstMaterial = metal
+        base.position = p + SCNVector3(0.2, 0.9, 0.6)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let pan = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.03))
+        pan.geometry?.firstMaterial = metal
+        pan.position = base.position + SCNVector3(0, 0.08, 0)
+        root.addChildNode(pan)
+    }
+
+    /// Soft Frank watering can spout
+    private static func addFrankWateringCanSpout(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let rose = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.04))
+        rose.geometry?.firstMaterial = metal
+        rose.position = p + SCNVector3(1.0, 0.35, -1.0)
+        rose.castsShadow = true
+        root.addChildNode(rose)
+        for i in 0..<6 {
+            let hole = SCNNode(geometry: SCNSphere(radius: 0.008))
+            hole.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+            let ang = Float(i) * 1.047
+            hole.position = rose.position + SCNVector3(cos(ang) * 0.03, 0.03, sin(ang) * 0.03)
+            root.addChildNode(hole)
+        }
+    }
+
+    /// Soft Mark tool caddy lid
+    private static func addMarkToolCaddyLid(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let lid = SCNNode(geometry: SCNBox(width: 0.55, height: 0.04, length: 0.35, chamferRadius: 0.015))
+        lid.geometry?.firstMaterial = wood
+        lid.position = p + SCNVector3(-1.5, 0.4, 1.0)
+        lid.eulerAngles.z = 0.15
+        lid.castsShadow = true
+        root.addChildNode(lid)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
