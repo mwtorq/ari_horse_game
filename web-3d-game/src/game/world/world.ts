@@ -553,9 +553,9 @@ export function buildWorld(scene: THREE.Scene): World {
     n++;
   }
   // Cave hillside pines — denser far-north ridge toward world-map-render
-  for (let i = 0; i < 950 && treeSpots.length < 3800; i++) {
+  for (let i = 0; i < 1200 && treeSpots.length < 4200; i++) {
     const a = rnd() * Math.PI * 2;
-    const r = 10 + Math.sqrt(rnd()) * 58;
+    const r = 10 + Math.sqrt(rnd()) * 68;
     const x = L.caves.x + Math.cos(a) * r;
     const z = L.caves.z + Math.sin(a) * r;
     if (blocked(x, z, 3)) continue;
@@ -647,24 +647,24 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 2)) continue;
     rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
   }
-  for (let i = 0; i < 5600 && rocks.length < 1400; i++) {
+  for (let i = 0; i < 6800 && rocks.length < 1680; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
     const mountain = z < L.mountainsZ + 30;
-    if (!mountain && rnd() < 0.4) continue;
+    if (!mountain && rnd() < 0.35) continue;
     if (BUILD_PADS.some((p) => inPad(x, z, p, 2)) || isWater(x, z)) continue;
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
   // Blue Ridge crest outcrops — denser cliff flecks along the northern rim
-  for (let i = 0; i < 340 && rocks.length < 1480; i++) {
+  for (let i = 0; i < 440 && rocks.length < 1800; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
-    const z = L.mountainsZ - 15 - rnd() * 95;
+    const z = L.mountainsZ - 15 - rnd() * 110;
     if (isWater(x, z) || heightAt(x, z) < 8) continue;
     rocks.push({ x, z, s: 1.4 + rnd() * 3.2 });
   }
   // Coastal rock flecks (world-map-render beach outcrops) — beaches except busy city
-  for (let i = 0; i < 380 && rocks.length < 1650; i++) {
+  for (let i = 0; i < 480 && rocks.length < 1980; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     if (inBusyCity(x, z)) continue;
