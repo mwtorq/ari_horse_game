@@ -97,6 +97,9 @@ enum RanchSCNWorld {
         addRaceDistanceMarkers(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureHayNet(to: root, at: WorldCoords3D.place(.pasture))
         addPlazaPlanters(to: root, at: WorldCoords3D.place(.townPlaza))
+        addDressageCornerFlags(to: root, at: WorldCoords3D.place(.dressageArena))
+        addGardenTrellis(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addBarnGritBox(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2223,6 +2226,71 @@ enum RanchSCNWorld {
                 root.addChildNode(blade)
             }
         }
+    }
+
+    /// Soft dressage corner flags (HT arena)
+    private static func addDressageCornerFlags(to root: SCNNode, at p: SCNVector3) {
+        let offsets: [(Float, Float)] = [(-5.2, -5.2), (5.2, -5.2), (-5.2, 5.2), (5.2, 5.2)]
+        for (i, o) in offsets.enumerated() {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.8))
+            pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            pole.position = p + SCNVector3(o.0, 0.9, o.1)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.03, chamferRadius: 0.01))
+            flag.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.accent, RanchPalette.terracotta, RanchPalette.ochre, RanchPalette.meadow][i],
+                roughness: 0.55
+            )
+            flag.position = p + SCNVector3(o.0 + 0.28, 1.55, o.1)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft garden bean trellis (HT plots)
+    private static func addGardenTrellis(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-1.2, 1.2] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.6))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 0.8, -2.8)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        for row in 0..<4 {
+            let rail = SCNNode(geometry: SCNBox(width: 2.6, height: 0.04, length: 0.04, chamferRadius: 0))
+            rail.geometry?.firstMaterial = wood
+            rail.position = p + SCNVector3(0, 0.35 + Float(row) * 0.35, -2.8)
+            root.addChildNode(rail)
+        }
+        let vineMat = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<8 {
+            let blade = GeometryKit3D.taperedBlade(
+                width: 0.08, height: CGFloat(0.5 + Float(i % 3) * 0.12),
+                material: vineMat, curve: 0.18
+            )
+            blade.position = p + SCNVector3(Float(i) * 0.32 - 1.1, 0.6 + Float(i % 4) * 0.15, -2.75)
+            blade.eulerAngles.y = Float(i) * 0.4
+            root.addChildNode(blade)
+        }
+    }
+
+    /// Soft barn grit / mineral box (HT aisle apron)
+    private static func addBarnGritBox(to root: SCNNode, at p: SCNVector3) {
+        let box = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.5, chamferRadius: 0.02))
+        box.geometry?.firstMaterial = Materials3D.wood(RanchPalette.wood)
+        box.position = p + SCNVector3(4.2, 0.18, 3.5)
+        box.castsShadow = true
+        root.addChildNode(box)
+        let grit = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.35, chamferRadius: 0.01))
+        grit.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sand, roughness: 0.95)
+        grit.position = p + SCNVector3(4.2, 0.38, 3.5)
+        root.addChildNode(grit)
+        let scoop = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.35))
+        scoop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.35)
+        scoop.eulerAngles.z = .pi / 2
+        scoop.position = p + SCNVector3(4.55, 0.45, 3.5)
+        root.addChildNode(scoop)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
