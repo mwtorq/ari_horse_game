@@ -2313,7 +2313,7 @@ struct OpeningNYCView: View {
                                         .font(.custom("AvenirNext-DemiBold", size: 20))
                                         .foregroundStyle(.white)
                                     Text("slide to pick up · Mom")
-                                        .font(.custom("AvenirNext-Medium", size: 25))
+                                        .font(.custom("AvenirNext-Medium", size: 26))
                                         .foregroundStyle(.white.opacity(0.50))
                                 }
                                 .frame(minWidth: 100, minHeight: 120)
