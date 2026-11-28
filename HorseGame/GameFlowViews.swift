@@ -1191,7 +1191,7 @@ struct OpeningNYCView: View {
         case .momRing: return 8_640
         case .callSit, .callPassed: return 3_640
         case .callOh: return 5_040
-        case .callCowgirl: return 3_560
+        case .callCowgirl: return 3_640
         case .callFarm: return 5_560
         case .callHorse: return 4_760
         case .callMe: return 4_960
