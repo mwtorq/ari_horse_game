@@ -360,6 +360,21 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     plaque.position.set(px + 2.2 * s, py + 1.05, pz - 0.3);
     plaque.castShadow = true;
     wb.group.add(plaque);
+    // Water bucket + footing rake by the warm-up
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.35, 12), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+    bucket.position.set(px - 1.3 * s, py + 0.2, pz - 0.7);
+    bucket.castShadow = true;
+    wb.group.add(bucket);
+    const rake = new THREE.Mesh(softRailGeo(1.35, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    rake.position.set(px - 1.9 * s, py + 0.65, pz - 0.4);
+    rake.rotation.z = 0.45;
+    wb.group.add(rake);
+    for (let t = 0; t < 4; t++) {
+      const tine = new THREE.Mesh(softRailGeo(0.26, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      tine.position.set(px - 2.25 * s, py + 0.22 + t * 0.055, pz - 0.4 + (t - 1.5) * 0.05);
+      tine.rotation.z = 0.95;
+      wb.group.add(tine);
+    }
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
