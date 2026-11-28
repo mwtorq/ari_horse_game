@@ -285,6 +285,35 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       return open;
     };
     isTownGateOpen = () => open;
+    // Approach hitch rail + lantern (ranch-side gate clutter)
+    {
+      const hx = gateX - 3.2;
+      const hz = mid + 2.4;
+      const hy = heightAt(hx, hz);
+      for (const sz of [-1.1, 1.1]) {
+        const post = new THREE.Mesh(taperedPostGeo(1.3, 0.05, 0.07, 8), rail);
+        post.position.set(hx, hy + 0.65, hz + sz);
+        post.castShadow = true;
+        wb.group.add(post);
+      }
+      const hitch = new THREE.Mesh(softRailGeo(2.3, 0.04, 8), rail);
+      hitch.position.set(hx, hy + 1.05, hz);
+      hitch.rotation.y = Math.PI / 2;
+      wb.group.add(hitch);
+      const lx = gateX - 2.4;
+      const lz = mid - 2.6;
+      const ly = heightAt(lx, lz);
+      const lampPost = new THREE.Mesh(taperedPostGeo(2.2, 0.05, 0.07, 8), wood);
+      lampPost.position.set(lx, ly + 1.1, lz);
+      lampPost.castShadow = true;
+      wb.group.add(lampPost);
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.6 }),
+      );
+      lamp.position.set(lx, ly + 2.25, lz);
+      wb.group.add(lamp);
+    }
   }
 
   // ---------- home arena (rail rectangle) & round pen ----------
