@@ -29,6 +29,7 @@ enum RanchSCNWorld {
         addDistantHills(to: root)
         addBarnWithInterior(to: root, at: WorldCoords3D.place(.barn), weathered: weathered)
         addHouse(to: root, at: WorldCoords3D.place(.house), farmName: farmName)
+        addYardPath(to: root, from: WorldCoords3D.place(.house), to: WorldCoords3D.place(.barn))
         addFenceRing(to: root, center: WorldCoords3D.place(.pasture), radius: 9.5)
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
@@ -807,6 +808,33 @@ enum RanchSCNWorld {
         chimney.position = SCNVector3(-1.8, 4.6, -1.2)
         chimney.castsShadow = true
         house.addChildNode(chimney)
+        // Porch steps down to yard
+        for (i, z) in [5.45, 5.85].enumerated() {
+            let step = SCNNode(geometry: SCNBox(
+                width: CGFloat(1.4 - Double(i) * 0.15),
+                height: 0.1,
+                length: 0.38,
+                chamferRadius: 0.02
+            ))
+            step.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            step.position = SCNVector3(0, 0.05 + Float(i) * 0.08, Float(z))
+            house.addChildNode(step)
+        }
+        // Hitching rail beside porch (HT ranch yard)
+        let hitch = SCNNode()
+        hitch.position = SCNVector3(3.4, 0, 4.6)
+        for x: Float in [-0.7, 0.7] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.15))
+            post.geometry?.firstMaterial = Materials3D.wood()
+            post.position = SCNVector3(x, 0.55, 0)
+            hitch.addChildNode(post)
+        }
+        let cross = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.5))
+        cross.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        cross.eulerAngles.z = Float.pi / 2
+        cross.position = SCNVector3(0, 0.95, 0)
+        hitch.addChildNode(cross)
+        house.addChildNode(hitch)
         let text = SCNText(string: farmName, extrusionDepth: 0.05)
         text.font = UIFont(name: "Georgia-Bold", size: 0.32) ?? .systemFont(ofSize: 0.32, weight: .bold)
         text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
@@ -877,6 +905,36 @@ enum RanchSCNWorld {
             blade.eulerAngles.y = a
             blade.castsShadow = false
             root.addChildNode(blade)
+        }
+        // Soft lily pads — HT pond life, not empty water disc
+        let padMat = Materials3D.foliage(RanchPalette.sage)
+        padMat.isDoubleSided = true
+        for i in 0..<5 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.22 + Float(i % 3) * 0.06), height: 0.02))
+            pad.geometry?.firstMaterial = padMat
+            let a = Float(i) * 1.35 + 0.4
+            let r: Float = 0.6 + Float(i) * 0.28
+            pad.position = p + SCNVector3(cos(a) * r, 0.12, sin(a) * r)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft packed-earth yard path — house porch to barn aisle (HT homestead)
+    private static func addYardPath(to root: SCNNode, from a: SCNVector3, to b: SCNVector3) {
+        let steps = 14
+        let dirt = Materials3D.matte(RanchPalette.dirt, roughness: 0.95, map: TextureFactory3D.dirt)
+        dirt.diffuse.contentsTransform = SCNMatrix4MakeScale(2, 2, 1)
+        for i in 1..<steps {
+            let t = Float(i) / Float(steps)
+            let x = a.x + (b.x - a.x) * t
+            let z = a.z + (b.z - a.z) * t
+            // Slight weave so path is not a laser line
+            let weave = sin(t * .pi * 3) * 0.35
+            let stone = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.42 + Float(i % 3) * 0.08), height: 0.04))
+            stone.geometry?.firstMaterial = dirt
+            stone.position = SCNVector3(x + weave, 0.02, z)
+            stone.eulerAngles.y = Float(i) * 0.4
+            root.addChildNode(stone)
         }
     }
 
