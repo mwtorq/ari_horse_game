@@ -9010,13 +9010,13 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const stone = new THREE.MeshStandardMaterial({ color: 0x6a8890, roughness: 0.82, map: cloneTex(Textures.stone, 3, 2) });
   const kelpMat = wb.mat(0x1e6a48, 0.72);
   const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
-  // Soft seafloor apron — sized for the compact NW basin
-  wb.groundDisc(u.x, u.z, u.r * 0.78, sand, 0.04, 64);
+  // Soft seafloor apron — denser NW basin toward world-map-render lagoon
+  wb.groundDisc(u.x, u.z, u.r * 0.85, sand, 0.04, 72);
   // Sand ridge rings + anemone clusters (fit tiny basin)
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2 + 0.2;
-    const r = u.r * (0.26 + (k % 4) * 0.09);
-    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.5 + (k % 3) * 1.2, sand, 0.045, 28);
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2 + 0.2;
+    const r = u.r * (0.22 + (k % 5) * 0.09);
+    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.2 + (k % 3) * 1.2, sand, 0.045, 28);
   }
   for (let k = 0; k < 28; k++) {
     const a = mulberry(200 + k)() * Math.PI * 2;
@@ -9067,11 +9067,11 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       }
     }
   }
-  // Soft plaza arches + ruined column stubs
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    const x = u.x + Math.cos(a) * 11;
-    const z = u.z + Math.sin(a) * 11;
+  // Soft plaza arches + ruined column stubs — denser lagoon plaza
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2;
+    const x = u.x + Math.cos(a) * (9.5 + (k % 2) * 1.5);
+    const z = u.z + Math.sin(a) * (9.5 + (k % 2) * 1.5);
     const y = heightAt(x, z);
     const arch = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.32, 10, 24, Math.PI), stone);
     arch.position.set(x, y + 2.5, z);
