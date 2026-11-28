@@ -2298,7 +2298,7 @@ struct OpeningNYCView: View {
                                             .scaleEffect(ringPulse ? 1.12 : 1.0)
                                         Circle()
                                             .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
-                                            .frame(width: 72, height: 72)
+                                            .frame(width: 74, height: 74)
                                             .scaleEffect(ringPulse ? 1.08 : 1.0)
                                             .overlay(
                                                 Image(systemName: "phone.fill")
@@ -2327,7 +2327,7 @@ struct OpeningNYCView: View {
                                 VStack(spacing: 8) {
                                     Circle()
                                         .fill(Color(red: 0.82, green: 0.28, blue: 0.28).opacity(0.85))
-                                        .frame(width: 56, height: 56)
+                                        .frame(width: 58, height: 58)
                                         .overlay(
                                             Image(systemName: "phone.down.fill")
                                                 .font(.title3)
