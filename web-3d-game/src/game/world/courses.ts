@@ -680,6 +680,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       rimChalk.position.set(p.x - 0.45, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
       rimChalk.rotation.z = 0.4;
       wb.group.add(rimChalk);
+      // Corner letter B: spare planter drip cup + post pin
+      const dripCup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 10), wb.mat(0xa89888, 0.75));
+      dripCup.position.set(p.x + 0.25, y + 0.1, p.z + (p.z > cz ? 1.25 : -1.25));
+      wb.group.add(dripCup);
+      const postPinB = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      postPinB.position.set(p.x - 0.55, y + 0.55, p.z + (p.z > cz ? 0.85 : -0.85));
+      postPinB.rotation.z = 0.35;
+      wb.group.add(postPinB);
     }
     // Entry letter E: spare path broom + letter foot peg
     if (ch === "E") {
@@ -711,6 +719,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       const planterGrit = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.05, 10), wb.mat(0xc8b070, 0.75));
       planterGrit.position.set(p.x - 0.45, y + 0.08, p.z + (p.z > cz ? 0.95 : -0.95));
       wb.group.add(planterGrit);
+      // Corner letter K: spare flag cloth scrap + post washer
+      const flagCloth = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.08, 0.01, 2), wb.mat(0xc04040, 0.65));
+      flagCloth.position.set(p.x + 0.35, y + 0.1, p.z + (p.z > cz ? 1.25 : -1.25));
+      flagCloth.rotation.y = 0.25;
+      wb.group.add(flagCloth);
+      const postWasherK = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      postWasherK.position.set(p.x - 0.55, y + 0.55, p.z + (p.z > cz ? 0.85 : -0.85));
+      wb.group.add(postWasherK);
     }
     // Corner letter F: spare rail chalk + bloom water cup
     if (ch === "F") {
@@ -721,6 +737,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       const bloomCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa89888, 0.75));
       bloomCup.position.set(p.x - 0.45, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
       wb.group.add(bloomCup);
+      // Corner letter F: spare bloom stake tip + letter foot shim
+      const stakeTip = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      stakeTip.position.set(p.x + 0.55, y + 0.15, p.z + (p.z > cz ? 1.2 : -1.2));
+      stakeTip.rotation.z = 0.2;
+      wb.group.add(stakeTip);
+      const footShim = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+      footShim.position.set(p.x - 0.35, y + 0.1, p.z + (p.z > cz ? 1.15 : -1.15));
+      footShim.rotation.y = 0.25;
+      wb.group.add(footShim);
     }
     // Corner letter M: spare marker cloth + post shim
     if (ch === "M") {
@@ -843,6 +868,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     seatingPeg.position.set(0.85, 0.55, 0.75);
     seatingPeg.rotation.z = 0.35;
     jb.add(seatingPeg);
+    // Score pad blotter + spare desk hinge on the dressage desk
+    const scoreBlotter = new THREE.Mesh(beveledBoxGeo(0.2, 0.02, 0.14, 0.01, 2), wb.mat(0x6a5040, 0.75));
+    scoreBlotter.position.set(0.35, 0.96, -0.15);
+    jb.add(scoreBlotter);
+    const deskHinge = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    deskHinge.position.set(-0.95, 0.55, 0.55);
+    deskHinge.rotation.z = 0.4;
+    jb.add(deskHinge);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1180,6 +1213,13 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const coneBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.05, 10), wb.mat(0xc46848, 0.65));
     coneBase.position.set(px - 1.15, py + 0.08, pz + 0.95);
     wb.group.add(coneBase);
+    // Lane marker flag + spare drum bung washer by the practice drum
+    const laneFlag = new THREE.Mesh(taperedPostGeo(0.4, 0.012, 0.02, 4), wb.mat(0xf0ebe2, 0.55));
+    laneFlag.position.set(px + 1.35, py + 0.22, pz + 0.65);
+    wb.group.add(laneFlag);
+    const bungWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    bungWasher.position.set(px - 0.85, py + 0.55, pz - 0.45);
+    wb.group.add(bungWasher);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -1882,6 +1922,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     takeoffPin.position.set(bx - 1.05, heightAt(bx - 1.05, bz + 0.45) + 0.1, bz + 0.45);
     takeoffPin.rotation.z = 0.4;
     wb.group.add(takeoffPin);
+    // Landing stripe chalk + spare mound peg by the XC dirt mound
+    const landingChalk = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    landingChalk.position.set(bx + 0.85, heightAt(bx + 0.85, bz - 0.55) + 0.1, bz - 0.55);
+    landingChalk.rotation.z = 0.35;
+    wb.group.add(landingChalk);
+    const moundPegXc = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    moundPegXc.position.set(bx - 0.75, heightAt(bx - 0.75, bz - 0.45) + 0.1, bz - 0.45);
+    moundPegXc.rotation.z = 0.4;
+    wb.group.add(moundPegXc);
   }
   // Brush upright fence on the east edge (natural XC vertical)
   {
@@ -1927,6 +1976,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     numberPeg.position.set(fx + 1.65, fy + 0.55, fz - 0.25);
     numberPeg.rotation.z = 0.35;
     wb.group.add(numberPeg);
+    // Brush binding clip + spare post collar by the upright fence
+    const bindingClip = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.06, 0.01, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    bindingClip.position.set(fx - 1.45, fy + 0.7, fz + 0.25);
+    bindingClip.rotation.y = 0.3;
+    wb.group.add(bindingClip);
+    const postCollar = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    postCollar.position.set(fx + 1.5, fy + 0.35, fz + 0.15);
+    wb.group.add(postCollar);
   }
   // Start flag + water bucket at the south approach
   {
