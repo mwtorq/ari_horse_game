@@ -1058,7 +1058,7 @@ struct OpeningNYCView: View {
 
                             // Age-5 clarity badge + play/pause
                             HStack(spacing: 4) {
-                                Text(showNinaCue ? "❚❚" : (hayMood ? "♡" : "▶"))
+                                Text(showNinaCue ? "❚❚" : (hayMood ? "♡" : (beat == .memoryVideo ? "● REC" : "▶")))
                                     .font(.system(size: 7, weight: .bold, design: .rounded))
                                     .foregroundStyle(showNinaCue ? Color.yellow : .white)
                                 Text("AGE 5 · NINA'S FARM")
