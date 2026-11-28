@@ -278,6 +278,10 @@ enum RanchSCNWorld {
         addBarrelStartCones(to: root, at: WorldCoords3D.place(.barrelArena))
         addRacePaddockGate(to: root, at: WorldCoords3D.place(.raceTrack))
         addBeachSandbagSeam(to: root, at: WorldCoords3D.place(.beach))
+        addBarnAisleLanterns(to: root, at: WorldCoords3D.place(.barn))
+        addWashRubberMat(to: root, at: WorldCoords3D.place(.washRack))
+        addPlazaNoticeKiosk(to: root, at: WorldCoords3D.place(.townPlaza))
+        addCaveApproachDirtPads(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6299,6 +6303,72 @@ enum RanchSCNWorld {
             bag.eulerAngles.y = Float(i % 2) * 0.1 - 0.05
             bag.castsShadow = true
             root.addChildNode(bag)
+        }
+    }
+
+    /// Soft barn aisle lanterns (HT warm stall light densify)
+    private static func addBarnAisleLanterns(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let hanger = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.4))
+            hanger.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            hanger.position = p + SCNVector3(0, 3.4, Float(i) * 3.0 - 4.5)
+            root.addChildNode(hanger)
+            let lamp = SCNNode(geometry: SCNSphere(radius: 0.12))
+            lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.35)
+            lamp.position = p + SCNVector3(0, 3.15, Float(i) * 3.0 - 4.5)
+            root.addChildNode(lamp)
+            let light = SCNNode()
+            light.light = SCNLight()
+            light.light?.type = .omni
+            light.light?.color = UIColor(red: 1.0, green: 0.8, blue: 0.5, alpha: 1)
+            light.light?.intensity = 160
+            light.light?.attenuationStartDistance = 0.3
+            light.light?.attenuationEndDistance = 5
+            light.position = lamp.position
+            root.addChildNode(light)
+        }
+    }
+
+    /// Soft wash rubber mat — dry matte (B15)
+    private static func addWashRubberMat(to root: SCNNode, at p: SCNVector3) {
+        let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.97)
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.6, height: 0.04))
+        pad.geometry?.firstMaterial = mat
+        pad.position = p + SCNVector3(0, 0.025, 0)
+        pad.scale = SCNVector3(1.2, 1, 1.0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft plaza notice kiosk (town densify / design-42 quests)
+    private static func addPlazaNoticeKiosk(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 2.0))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(-3.5, 1.0, 3.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 1.3, height: 1.0, length: 0.08, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(-3.5, 1.5, 3.5)
+        root.addChildNode(board)
+        for i in 0..<3 {
+            let paper = SCNNode(geometry: SCNBox(width: 0.3, height: 0.35, length: 0.02, chamferRadius: 0.005))
+            paper.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            paper.position = p + SCNVector3(-3.85 + Float(i) * 0.35, 1.55, 3.55)
+            root.addChildNode(paper)
+        }
+    }
+
+    /// Soft cave approach dry dirt pads (B13/B15/B111)
+    private static func addCaveApproachDirtPads(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<6 {
+            let t = Float(i) / 5
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.5 + Float(i % 2) * 0.1), height: 0.035))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(3.0 + t * 2.0, 0.015, -2.5 - t * 1.8)
+            pad.scale = SCNVector3(1.3, 1, 0.85)
+            root.addChildNode(pad)
         }
     }
 
