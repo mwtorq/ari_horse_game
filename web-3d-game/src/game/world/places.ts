@@ -4749,8 +4749,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     // pier — weathered planks + soft railings — denser toward world-map-render shoreline
     const px = b.x - 6;
-    for (let k = 0; k < 24; k++) {
-      const pz = L.oceanZ - 12 + k * 1.4;
+    for (let k = 0; k < 32; k++) {
+      const pz = L.oceanZ - 14 + k * 1.35;
       const plank = new THREE.Mesh(beveledBoxGeo(2.5, 0.14, 1.9, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xd8c8a8, map: cloneTex(Textures.planks, 1, 1), roughness: 0.9 }));
       plank.position.set(px, WATER_LEVEL + 0.65, pz);
       plank.castShadow = true;
@@ -4764,7 +4764,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         post.position.set(px + sx, WATER_LEVEL + 1.15, pz);
         wb.group.add(post);
       }
-      if (k < 17) {
+      if (k < 25) {
         for (const sx of [-1.15, 1.15]) {
           const rail = new THREE.Mesh(softRailGeo(1.55, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
           rail.position.set(px + sx, WATER_LEVEL + 1.35, pz + 0.775);
@@ -4773,8 +4773,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         }
       }
     }
-    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 4, 1.2, 0.08, 18);
-    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 13 && z < L.oceanZ + 20);
+    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 6, 1.2, 0.08, 22);
+    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 15 && z < L.oceanZ + 28);
     // Tied fishing skiff at pier end (overview shoreline boat fleck)
     {
       const bx = px + 3.2;
@@ -7175,19 +7175,19 @@ function buildDesert(wb: WorldBuilder) {
     const ox = d.x + 6;
     const oz = d.z - 4;
     const oy = heightAt(ox, oz);
-    wb.groundDisc(ox, oz, 10, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 44);
+    wb.groundDisc(ox, oz, 14, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 56);
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(3.0, 32),
+      new THREE.CircleGeometry(3.6, 36),
       new THREE.MeshStandardMaterial({ color: 0x4aa8c0, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88 }),
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(ox, oy + 0.08, oz);
     wb.group.add(pool);
     const palmGreen = wb.mat(0x4a7850, 0.75);
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + 0.3;
-      const px = ox + Math.cos(a) * (3.8 + (k % 3) * 0.6);
-      const pz = oz + Math.sin(a) * (3.8 + (k % 3) * 0.6);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2 + 0.3;
+      const px = ox + Math.cos(a) * (3.6 + (k % 4) * 0.7);
+      const pz = oz + Math.sin(a) * (3.6 + (k % 4) * 0.7);
       const py = heightAt(px, pz);
       const trunk = new THREE.Mesh(taperedPostGeo(4.2 + (k % 2) * 0.6, 0.1, 0.18, 10), wb.mat(0x8a6a40, 0.9, { map: Textures.wood }));
       trunk.position.set(px, py + 2.2, pz);
@@ -7203,10 +7203,10 @@ function buildDesert(wb: WorldBuilder) {
       }
     }
     // Oasis rim stones + reed tufts — denser toward world-map-render
-    for (let k = 0; k < 14; k++) {
-      const a = (k / 14) * Math.PI * 2 + 0.2;
-      const rx = ox + Math.cos(a) * 3.4;
-      const rz = oz + Math.sin(a) * 3.4;
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * Math.PI * 2 + 0.2;
+      const rx = ox + Math.cos(a) * (3.2 + (k % 2) * 0.5);
+      const rz = oz + Math.sin(a) * (3.2 + (k % 2) * 0.5);
       const ry = heightAt(rx, rz);
       const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + (k % 3) * 0.08, 0), wb.mat(0xc4a878, 0.95, { map: Textures.stone }));
       stone.position.set(rx, ry + 0.18, rz);
