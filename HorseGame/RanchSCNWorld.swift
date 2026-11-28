@@ -46,6 +46,9 @@ enum RanchSCNWorld {
         addTreatsCart(to: root, at: WorldCoords3D.place(.maryTreats))
         addRosaHitch(to: root, at: WorldCoords3D.place(.rosaHorses))
         addHouseLaundry(to: root, at: WorldCoords3D.place(.house))
+        addMarkEquipment(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankPlanters(to: root, at: WorldCoords3D.place(.frankGarden))
+        addJuanBreedingSign(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1236,6 +1239,79 @@ enum RanchSCNWorld {
             sheet.position = p + SCNVector3(Float(i) * 0.95 - 1.4, 1.45, -4.5)
             root.addChildNode(sheet)
         }
+    }
+
+    /// Soft equipment crates + shovel at Mark’s (HT shop apron)
+    private static func addMarkEquipment(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let crate = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.7 + Float(i % 2) * 0.15),
+                height: CGFloat(0.45 + Float(i) * 0.08),
+                length: 0.55,
+                chamferRadius: 0.03
+            ))
+            crate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            crate.position = p + SCNVector3(Float(i) * 0.85 - 0.85, 0.28, 2.5)
+            crate.castsShadow = true
+            root.addChildNode(crate)
+        }
+        let shovelHandle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.4))
+        shovelHandle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        shovelHandle.position = p + SCNVector3(1.4, 0.7, 2.3)
+        shovelHandle.eulerAngles.x = -0.35
+        root.addChildNode(shovelHandle)
+        let blade = SCNNode(geometry: SCNBox(width: 0.28, height: 0.06, length: 0.35, chamferRadius: 0.02))
+        blade.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.5)
+        blade.position = p + SCNVector3(1.4, 0.12, 2.55)
+        root.addChildNode(blade)
+    }
+
+    /// Soft flower planters at Frank’s (HT garden shop)
+    private static func addFrankPlanters(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let pot = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.22 + Float(i % 2) * 0.05), height: 0.35))
+            pot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.88)
+            pot.position = p + SCNVector3(Float(i) * 0.7 - 1.05, 0.18, 2.4)
+            pot.castsShadow = true
+            root.addChildNode(pot)
+            let plantMat = Materials3D.foliage(
+                [RanchPalette.meadow, RanchPalette.sage, RanchPalette.ochre, RanchPalette.sageDeep][i]
+            )
+            for b in 0..<5 {
+                let blade = GeometryKit3D.taperedBlade(
+                    width: 0.06, height: CGFloat(0.35 + Float(b % 3) * 0.08),
+                    material: plantMat, curve: 0.12
+                )
+                blade.position = p + SCNVector3(
+                    Float(i) * 0.7 - 1.05 + Float(b % 3) * 0.04 - 0.04,
+                    0.35,
+                    2.4 + Float(b / 3) * 0.05
+                )
+                blade.eulerAngles.y = Float(b) * 0.7
+                root.addChildNode(blade)
+            }
+        }
+    }
+
+    /// Soft breeding yard sign at Juan’s (HT shop marker)
+    private static func addJuanBreedingSign(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.8))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(0, 0.9, 2.7)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 1.4, height: 0.55, length: 0.08, chamferRadius: 0.03))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(0, 1.55, 2.7)
+        root.addChildNode(board)
+        let text = SCNText(string: "Breeding", extrusionDepth: 0.02)
+        text.font = UIFont(name: "Georgia-Bold", size: 0.2) ?? .systemFont(ofSize: 0.2, weight: .bold)
+        text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+        let label = SCNNode(geometry: text)
+        let (bmin, bmax) = label.boundingBox
+        label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+        label.position = p + SCNVector3(0, 1.4, 2.75)
+        root.addChildNode(label)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
