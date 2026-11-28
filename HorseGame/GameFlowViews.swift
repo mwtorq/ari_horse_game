@@ -1964,13 +1964,21 @@ struct OpeningNYCView: View {
 
     private var callOverlay: some View {
         ZStack {
-            Color.black.opacity(0.25).ignoresSafeArea()
+            Color.black.opacity(callAnswered ? 0.35 : 0.28).ignoresSafeArea()
                 .allowsHitTesting(false)
             VStack {
                 Spacer()
                 VStack(spacing: 16) {
-                    // Mom avatar
+                    // Mom avatar + ring ripples
                     ZStack {
+                        if !callAnswered {
+                            ForEach(0..<3, id: \.self) { i in
+                                Circle()
+                                    .stroke(Color(red: 0.95, green: 0.72, blue: 0.78).opacity(ringPulse ? 0.35 - Double(i) * 0.1 : 0.12), lineWidth: 2)
+                                    .frame(width: CGFloat(88 + i * 22), height: CGFloat(88 + i * 22))
+                                    .scaleEffect(ringPulse ? 1.08 : 0.96)
+                            }
+                        }
                         Circle()
                             .fill(
                                 LinearGradient(
@@ -1978,29 +1986,38 @@ struct OpeningNYCView: View {
                                     startPoint: .top, endPoint: .bottom
                                 )
                             )
-                            .frame(width: 72, height: 72)
-                            .scaleEffect(ringPulse ? 1.06 : 1.0)
+                            .frame(width: 76, height: 76)
+                            .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 2))
+                            .scaleEffect(ringPulse && !callAnswered ? 1.06 : 1.0)
                             .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
                         VStack(spacing: 0) {
-                            Circle().fill(Color(uiColor: Theme.skinMedium)).frame(width: 28, height: 28)
-                            Capsule().fill(Color(uiColor: Theme.hairBrown)).frame(width: 32, height: 8).offset(y: -24)
+                            Circle().fill(Color(uiColor: Theme.skinMedium)).frame(width: 30, height: 30)
+                            Capsule().fill(Color(uiColor: Theme.hairBrown)).frame(width: 34, height: 9).offset(y: -26)
                             RoundedRectangle(cornerRadius: 4)
                                 .fill(Color(red: 0.45, green: 0.55, blue: 0.72))
-                                .frame(width: 36, height: 22)
+                                .frame(width: 38, height: 24)
                                 .offset(y: -6)
                         }
                     }
                     Text("Mom ❤")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
-                    Text(callAnswered ? "connected" : "mobile · incoming call…")
+                    Text("mobile · home")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.45))
+                    Text(callAnswered ? "connected · FaceTime audio" : "incoming call…")
                         .font(.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(callAnswered ? Color(red: 0.45, green: 0.90, blue: 0.55) : .white.opacity(0.75))
                     if callAnswered {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.title)
-                            .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
-                            .padding(.top, 4)
+                        HStack(spacing: 8) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
+                            Text("picking up…")
+                                .font(.custom("AvenirNext-DemiBold", size: 13))
+                                .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
+                        }
+                        .padding(.top, 4)
                     } else {
                         // Ringing bars
                         HStack(spacing: 5) {
