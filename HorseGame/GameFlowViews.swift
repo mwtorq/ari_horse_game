@@ -631,6 +631,25 @@ struct OpeningNYCView: View {
             }
 
             // Mom photos chapter.
+            if beat == .photoComing {
+                VStack(spacing: 4) {
+                    Text("I'M MOVING")
+                        .font(.custom("AvenirNext-Bold", size: 14))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
+                    Text("boxes packed · hatchback downstairs")
+                        .font(.custom("AvenirNext-Medium", size: 11))
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.4))
+                .clipShape(Capsule())
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -130)
+            }
+
             if beat == .photoShow {
                 VStack(spacing: 4) {
                     Text("MOM SENT 2 PHOTOS")
