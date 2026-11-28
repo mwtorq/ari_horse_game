@@ -1646,6 +1646,10 @@ enum RanchSCNWorld {
         addJuanFoalingMatEdge(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaHayNetKnot(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryJarShelfScrew(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankPlanterRimBead(to: root, at: WorldCoords3D.place(.frankGarden))
+        addAbbyMountStepBolt(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBeachCoolerDrainScreen(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardCrateStayBolt(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27517,6 +27521,55 @@ enum RanchSCNWorld {
             screw.position = p + SCNVector3(-0.5 + Float(i) * 0.35, 0.95, -0.55)
             screw.castsShadow = false
             root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Frank planter rim beads
+    private static func addFrankPlanterRimBead(to root: SCNNode, at p: SCNVector3) {
+        let clay = Materials3D.matte(RanchPalette.terracotta, roughness: 0.9)
+        for i in 0..<5 {
+            let a = Float(i) * (.pi * 2 / 5)
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.02))
+            bead.geometry?.firstMaterial = clay
+            bead.position = p + SCNVector3(-0.4 + cos(a) * 0.15, 0.45, 0.5 + sin(a) * 0.15)
+            bead.castsShadow = true
+            root.addChildNode(bead)
+        }
+    }
+
+    /// Soft Abby mount step bolts
+    private static func addAbbyMountStepBolt(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            for x in [-0.2, 0.2] as [Float] {
+                let bolt = SCNNode(geometry: SCNSphere(radius: 0.012))
+                bolt.geometry?.firstMaterial = metal
+                bolt.position = p + SCNVector3(8.0 + x, 0.15 + Float(i) * 0.2, 2.5 + Float(i) * 0.15)
+                bolt.castsShadow = false
+                root.addChildNode(bolt)
+            }
+        }
+    }
+
+    /// Soft beach cooler drain screens
+    private static func addBeachCoolerDrainScreen(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let screen = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.01))
+        screen.geometry?.firstMaterial = metal
+        screen.position = p + SCNVector3(2.2, 0.1, 0)
+        screen.castsShadow = false
+        root.addChildNode(screen)
+    }
+
+    /// Soft orchard crate stay bolts
+    private static func addOrchardCrateStayBolt(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for (x, z) in [(-0.25, -0.2), (0.25, -0.2), (-0.25, 0.2), (0.25, 0.2)] as [(Float, Float)] {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.012))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(x, 0.35, -0.8 + z)
+            bolt.castsShadow = false
+            root.addChildNode(bolt)
         }
     }
 
