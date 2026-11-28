@@ -599,8 +599,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   });
   // residential street north-west of the plaza: cottages only (no apartments)
   const NB = L.townHomes;
-  for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z - 9, 0, [0xfde2e4, 0xe2f0cb, 0xcde7f0, 0xfff1c1, 0xe8dff5][k]!);
-  for (let k = 0; k < 4; k++) cottage(wb, NB.x - 20 + k * 14, NB.z + 10, Math.PI, [0xf6d8e0, 0xd8e8f6, 0xf6eed8, 0xe8dff5][k]!);
+  // Ranch-neutral cottage washes — no pink / lilac (Ride-and-Rescue bar)
+  for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z - 9, 0, [0xe8e0d0, 0xd8e4c8, 0xd0dce8, 0xf0e8d0, 0xd8d0c4][k]!);
+  for (let k = 0; k < 4; k++) cottage(wb, NB.x - 20 + k * 14, NB.z + 10, Math.PI, [0xe4dcc8, 0xd0dce8, 0xe8e0c8, 0xd4cfc4][k]!);
   road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 
