@@ -1522,6 +1522,10 @@ enum RanchSCNWorld {
         addTownPlazaBenchScrew(to: root, at: WorldCoords3D.place(.townPlaza))
         addForestCampfireRingStone(to: root, at: WorldCoords3D.place(.forest))
         addLawnPathEdgeMoss(to: root, at: WorldCoords3D.place(.lawn))
+        addWellBucketLipBead(to: root, at: WorldCoords3D.place(.well))
+        addWildMeadowDaisyStem(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addMarkScubaFinStrap(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaScoreboardKnob(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25868,6 +25872,59 @@ enum RanchSCNWorld {
             tuft.scale = SCNVector3(1.3, 0.35, 1.0)
             tuft.castsShadow = true
             root.addChildNode(tuft)
+        }
+    }
+
+    /// Soft well bucket lip beads
+    private static func addWellBucketLipBead(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<6 {
+            let a = Float(i) * (.pi / 3)
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.015))
+            bead.geometry?.firstMaterial = wood
+            bead.position = p + SCNVector3(0.3 + cos(a) * 0.18, 0.75, 0.15 + sin(a) * 0.18)
+            bead.castsShadow = true
+            root.addChildNode(bead)
+        }
+    }
+
+    /// Soft wild meadow daisy stems
+    private static func addWildMeadowDaisyStem(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.sage)
+        let petal = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<5 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.006, height: 0.18))
+            s.geometry?.firstMaterial = stem
+            s.position = p + SCNVector3(-1.0 + Float(i) * 0.55, 0.12, -0.8)
+            root.addChildNode(s)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.03))
+            bloom.geometry?.firstMaterial = petal
+            bloom.position = p + SCNVector3(-1.0 + Float(i) * 0.55, 0.24, -0.8)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft Mark scuba fin straps (B108)
+    private static func addMarkScubaFinStrap(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<2 {
+            let strap = SCNNode(geometry: SCNBox(width: 0.15, height: 0.02, length: 0.01, chamferRadius: 0.003))
+            strap.geometry?.firstMaterial = rubber
+            strap.position = p + SCNVector3(0.3, 0.35 + Float(i) * 0.08, -0.7)
+            strap.castsShadow = true
+            root.addChildNode(strap)
+        }
+    }
+
+    /// Soft Olivia scoreboard knobs
+    private static func addOliviaScoreboardKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.025))
+            knob.geometry?.firstMaterial = wood
+            knob.position = p + SCNVector3(2.3, 1.1 - Float(i) * 0.15, -1.6)
+            knob.castsShadow = true
+            root.addChildNode(knob)
         }
     }
 
