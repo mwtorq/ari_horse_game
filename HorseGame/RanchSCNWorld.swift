@@ -874,6 +874,10 @@ enum RanchSCNWorld {
         addBarnDutchTopLatch(to: root, at: WorldCoords3D.place(.barn))
         addWashBucketStack(to: root, at: WorldCoords3D.place(.washRack))
         addJumpGroundFlag(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceRailReflector(to: root, at: WorldCoords3D.place(.raceTrack))
+        addDressageLetterStake(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureHitchCleat(to: root, at: WorldCoords3D.place(.pasture))
+        addWildMeadowFernClump(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16747,6 +16751,68 @@ enum RanchSCNWorld {
             flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
             flag.position = pole.position + SCNVector3(0.15, 0.35, 0)
             root.addChildNode(flag)
+        }
+    }
+
+    /// Soft race rail reflectors
+    private static func addRaceRailReflector(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.7)
+        for z in [-10.0, 0.0, 10.0] as [Float] {
+            let refl = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.03, chamferRadius: 0.008))
+            refl.geometry?.firstMaterial = plastic
+            refl.position = p + SCNVector3(-12.0, 0.7, z)
+            refl.castsShadow = true
+            root.addChildNode(refl)
+        }
+    }
+
+    /// Soft dressage letter stakes
+    private static func addDressageLetterStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (dx, dz) in [(-10.0, 0.0), (10.0, 0.0), (0.0, -18.0), (0.0, 18.0)] as [(Float, Float)] {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.7))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(dx, 0.4, dz)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+            let plate = SCNNode(geometry: SCNBox(width: 0.25, height: 0.3, length: 0.03, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            plate.position = stake.position + SCNVector3(0, 0.35, 0)
+            root.addChildNode(plate)
+        }
+    }
+
+    /// Soft pasture hitch cleat
+    private static func addPastureHitchCleat(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 1.2))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(5.0, 0.6, -2.0)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let cleat = SCNNode(geometry: SCNBox(width: 0.2, height: 0.06, length: 0.08, chamferRadius: 0.015))
+        cleat.geometry?.firstMaterial = metal
+        cleat.position = post.position + SCNVector3(0, 0.3, 0.08)
+        root.addChildNode(cleat)
+        for dx in [-0.08, 0.08] as [Float] {
+            let horn = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.1))
+            horn.geometry?.firstMaterial = metal
+            horn.eulerAngles.z = .pi / 2
+            horn.position = cleat.position + SCNVector3(dx, 0.04, 0)
+            root.addChildNode(horn)
+        }
+    }
+
+    /// Soft wild meadow fern clumps
+    private static func addWildMeadowFernClump(to root: SCNNode, at p: SCNVector3) {
+        let fern = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<6 {
+            let clump = SCNNode(geometry: SCNSphere(radius: 0.2))
+            clump.geometry?.firstMaterial = fern
+            clump.position = p + SCNVector3(-5.0 + Float(i) * 1.2, 0.15, -2.5 + Float(i % 2) * 0.5)
+            clump.scale = SCNVector3(1.3, 0.7, 1.0)
+            clump.castsShadow = true
+            root.addChildNode(clump)
         }
     }
 
