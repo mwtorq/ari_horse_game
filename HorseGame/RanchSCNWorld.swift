@@ -1542,6 +1542,10 @@ enum RanchSCNWorld {
         addTownClockBezelRing(to: root, at: WorldCoords3D.place(.townPlaza))
         addForestLanternGlassPane(to: root, at: WorldCoords3D.place(.forest))
         addLawnHoseReelFoot(to: root, at: WorldCoords3D.place(.lawn))
+        addWellCurbStoneChip(to: root, at: WorldCoords3D.place(.well))
+        addMarkScubaHoseClamp(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaJudgeChairCaster(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenTomatoCageClip(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26137,6 +26141,56 @@ enum RanchSCNWorld {
             foot.scale = SCNVector3(1.2, 0.4, 1.0)
             foot.castsShadow = true
             root.addChildNode(foot)
+        }
+    }
+
+    /// Soft well curb stone chips (B14)
+    private static func addWellCurbStoneChip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<6 {
+            let a = Float(i) * (.pi / 3)
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.05))
+            chip.geometry?.firstMaterial = stone
+            chip.position = p + SCNVector3(cos(a) * 0.85, 0.12, sin(a) * 0.85)
+            chip.scale = SCNVector3(1.3, 0.4, 1.0)
+            chip.castsShadow = true
+            root.addChildNode(chip)
+        }
+    }
+
+    /// Soft Mark scuba hose clamps (B108)
+    private static func addMarkScubaHoseClamp(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let clamp = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            clamp.geometry?.firstMaterial = metal
+            clamp.position = p + SCNVector3(-0.3, 1.0 - Float(i) * 0.12, -0.55)
+            clamp.castsShadow = true
+            root.addChildNode(clamp)
+        }
+    }
+
+    /// Soft Olivia judge chair casters
+    private static func addOliviaJudgeChairCaster(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for (x, z) in [(-0.2, -0.2), (0.2, -0.2), (-0.2, 0.2), (0.2, 0.2)] as [(Float, Float)] {
+            let caster = SCNNode(geometry: SCNSphere(radius: 0.025))
+            caster.geometry?.firstMaterial = rubber
+            caster.position = p + SCNVector3(2.5 + x, 0.04, -1.5 + z)
+            caster.castsShadow = true
+            root.addChildNode(caster)
+        }
+    }
+
+    /// Soft garden tomato cage clips
+    private static func addGardenTomatoCageClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let clip = SCNNode(geometry: SCNBox(width: 0.03, height: 0.03, length: 0.02, chamferRadius: 0.004))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 0.8, 0.5)
+            clip.castsShadow = true
+            root.addChildNode(clip)
         }
     }
 
