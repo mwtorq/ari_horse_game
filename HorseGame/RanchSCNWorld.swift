@@ -148,6 +148,11 @@ enum RanchSCNWorld {
         addOrchardLadderRail(to: root, at: WorldCoords3D.place(.orchard))
         addPastureTurnoutGatePair(to: root, at: WorldCoords3D.place(.pasture))
         addHouseKitchenGardenEdge(to: root, at: WorldCoords3D.place(.house))
+        addGarySaddleRack(to: root, at: WorldCoords3D.place(.garyTack))
+        addBeachTideWrack(to: root, at: WorldCoords3D.place(.beach))
+        addBarrelPracticeDrum(to: root, at: WorldCoords3D.place(.barrelArena))
+        addWellWinchBucket(to: root, at: WorldCoords3D.place(.well))
+        addWashBrushWall(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -3721,6 +3726,148 @@ enum RanchSCNWorld {
                 root.addChildNode(blade)
             }
         }
+    }
+
+    /// Soft Gary saddle rack — stacked trees + blankets (design-42 tack shop)
+    private static func addGarySaddleRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let light = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.55, 0.55] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.6))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(1.8 + x, 0.8, 2.4)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        for y: Float in [0.7, 1.15] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.045, height: 1.3))
+            rail.geometry?.firstMaterial = light
+            rail.eulerAngles.z = .pi / 2
+            rail.position = p + SCNVector3(1.8, y, 2.4)
+            root.addChildNode(rail)
+        }
+        // Soft saddle trees
+        for i in 0..<2 {
+            let tree = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.06))
+            tree.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.32, green: 0.2, blue: 0.12, alpha: 1), roughness: 0.7
+            )
+            tree.eulerAngles.y = .pi / 2
+            tree.position = p + SCNVector3(1.55 + Float(i) * 0.5, 1.25, 2.4)
+            root.addChildNode(tree)
+            let blanket = SCNNode(geometry: SCNBox(width: 0.4, height: 0.06, length: 0.5, chamferRadius: 0.015))
+            blanket.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.accent][i], roughness: 0.72
+            )
+            blanket.position = p + SCNVector3(1.55 + Float(i) * 0.5, 1.15, 2.4)
+            root.addChildNode(blanket)
+        }
+    }
+
+    /// Soft beach tide wrack — drift boards + dry sand pads (B13/B15 shoreline)
+    private static func addBeachTideWrack(to root: SCNNode, at p: SCNVector3) {
+        let sand = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<6 {
+            let a = Float(i) / 6 * (.pi * 1.2) - 0.3
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.7 + Float(i % 3) * 0.15), height: 0.04))
+            pad.geometry?.firstMaterial = sand
+            pad.position = p + SCNVector3(cos(a) * 3.5, 0.02, sin(a) * 2.2 - 1.5)
+            pad.scale = SCNVector3(1.4, 1, 0.8)
+            root.addChildNode(pad)
+        }
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let board = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.9 + Float(i % 2) * 0.4),
+                height: 0.08,
+                length: CGFloat(0.18 + Float(i % 3) * 0.05),
+                chamferRadius: 0.02
+            ))
+            board.geometry?.firstMaterial = wood
+            board.position = p + SCNVector3(Float(i) * 0.9 - 1.5, 0.06, -2.8 + Float(i % 2) * 0.4)
+            board.eulerAngles.y = Float(i) * 0.35 - 0.4
+            board.castsShadow = true
+            root.addChildNode(board)
+        }
+        // Soft kelp strand (visual only — mer treat path)
+        let kelp = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<5 {
+            let blade = GeometryKit3D.taperedBlade(width: 0.05, height: CGFloat(0.4 + Float(i) * 0.08), material: kelp, curve: 0.2)
+            blade.position = p + SCNVector3(-2.2 + Float(i) * 0.15, 0.05, -3.2)
+            blade.eulerAngles.y = Float(i) * 0.5
+            root.addChildNode(blade)
+        }
+    }
+
+    /// Soft barrel practice drum + cones (Olivia arena densify)
+    private static func addBarrelPracticeDrum(to root: SCNNode, at p: SCNVector3) {
+        let drum = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.95))
+        drum.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+        drum.position = p + SCNVector3(4.5, 0.48, 3.2)
+        drum.castsShadow = true
+        root.addChildNode(drum)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.46, pipeRadius: 0.03))
+        rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.5)
+        rim.position = p + SCNVector3(4.5, 0.9, 3.2)
+        root.addChildNode(rim)
+        for i in 0..<4 {
+            let a = Float(i) / 4 * (.pi * 2)
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.14, height: 0.35))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.6)
+            cone.position = p + SCNVector3(4.5 + cos(a) * 1.3, 0.18, 3.2 + sin(a) * 1.3)
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft well winch + hanging bucket (design-42 free well water)
+    private static func addWellWinchBucket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let winch = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.45))
+        winch.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        winch.eulerAngles.z = .pi / 2
+        winch.position = p + SCNVector3(0, 1.85, 0)
+        root.addChildNode(winch)
+        let crank = SCNNode(geometry: SCNBox(width: 0.06, height: 0.35, length: 0.06, chamferRadius: 0.01))
+        crank.geometry?.firstMaterial = metal
+        crank.position = p + SCNVector3(0.35, 1.85, 0)
+        root.addChildNode(crank)
+        let rope = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 1.1))
+        rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.85)
+        rope.position = p + SCNVector3(-0.2, 1.2, 0.25)
+        root.addChildNode(rope)
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.28))
+        bucket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+        bucket.position = p + SCNVector3(-0.2, 0.55, 0.25)
+        bucket.castsShadow = true
+        root.addChildNode(bucket)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.13, height: 0.04))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(-0.2, 0.68, 0.25)
+        root.addChildNode(water)
+    }
+
+    /// Soft wash brush wall — care loop densify (design-42 wash/brush)
+    private static func addWashBrushWall(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 1.2, height: 0.7, length: 0.08, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(-2.0, 1.2, 0.8)
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<5 {
+            let handle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.35))
+            handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            handle.position = p + SCNVector3(-2.4 + Float(i) * 0.22, 1.15, 0.9)
+            handle.eulerAngles.x = 0.4
+            root.addChildNode(handle)
+            let bristle = SCNNode(geometry: SCNBox(width: 0.08, height: 0.1, length: 0.08, chamferRadius: 0.01))
+            bristle.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            bristle.position = p + SCNVector3(-2.4 + Float(i) * 0.22, 0.95, 0.98)
+            root.addChildNode(bristle)
+        }
+        let comb = SCNNode(geometry: SCNBox(width: 0.06, height: 0.28, length: 0.04, chamferRadius: 0.008))
+        comb.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.3)
+        comb.position = p + SCNVector3(-1.55, 1.35, 0.9)
+        root.addChildNode(comb)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
