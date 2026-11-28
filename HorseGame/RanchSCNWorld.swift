@@ -1606,6 +1606,10 @@ enum RanchSCNWorld {
         addHousePorchRailScrew(to: root, at: WorldCoords3D.place(.house))
         addTownPlazaFlagGuy(to: root, at: WorldCoords3D.place(.townPlaza))
         addForestLanternFuelCap(to: root, at: WorldCoords3D.place(.forest))
+        addLawnHoseNozzleTip(to: root, at: WorldCoords3D.place(.lawn))
+        addWellBucketRimChip(to: root, at: WorldCoords3D.place(.well))
+        addMarkToolChestFoot(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaJudgeTableLeg(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26979,6 +26983,56 @@ enum RanchSCNWorld {
         cap.position = p + SCNVector3(1.5, 1.25, -1.0)
         cap.castsShadow = true
         root.addChildNode(cap)
+    }
+
+    /// Soft lawn hose nozzle tips
+    private static func addLawnHoseNozzleTip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let tip = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.06))
+        tip.geometry?.firstMaterial = metal
+        tip.eulerAngles.z = .pi / 2
+        tip.position = p + SCNVector3(1.4, 0.35, 0.9)
+        tip.castsShadow = true
+        root.addChildNode(tip)
+    }
+
+    /// Soft well bucket rim chips (B14)
+    private static func addWellBucketRimChip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<4 {
+            let a = Float(i) * (.pi / 2)
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.02))
+            chip.geometry?.firstMaterial = wood
+            chip.position = p + SCNVector3(0.3 + cos(a) * 0.2, 0.78, 0.15 + sin(a) * 0.2)
+            chip.scale = SCNVector3(1.2, 0.4, 0.9)
+            chip.castsShadow = true
+            root.addChildNode(chip)
+        }
+    }
+
+    /// Soft Mark tool chest feet
+    private static func addMarkToolChestFoot(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for (x, z) in [(-0.25, -0.2), (0.25, -0.2), (-0.25, 0.2), (0.25, 0.2)] as [(Float, Float)] {
+            let foot = SCNNode(geometry: SCNSphere(radius: 0.03))
+            foot.geometry?.firstMaterial = metal
+            foot.position = p + SCNVector3(0.5 + x, 0.05, -0.6 + z)
+            foot.scale = SCNVector3(1.2, 0.5, 1.0)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft Olivia judge table legs
+    private static func addOliviaJudgeTableLeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for (x, z) in [(-0.3, -0.2), (0.3, -0.2), (-0.3, 0.2), (0.3, 0.2)] as [(Float, Float)] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.7))
+            leg.geometry?.firstMaterial = wood
+            leg.position = p + SCNVector3(2.5 + x, 0.4, -1.5 + z)
+            leg.castsShadow = true
+            root.addChildNode(leg)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
