@@ -466,6 +466,10 @@ enum RanchSCNWorld {
         addRayMirrorStandSmall(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellCapStone(to: root, at: WorldCoords3D.place(.well))
         addBobWinnerFlag(to: root, at: WorldCoords3D.place(.raceTrack))
+        addRosaGrainScoop(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanTeasingGate(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addLawnSteppingOval(to: root, at: WorldCoords3D.place(.lawn))
+        addOrchardPropLadder(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9900,6 +9904,87 @@ enum RanchSCNWorld {
         pad.geometry?.firstMaterial = dirt
         pad.position = p + SCNVector3(7.5, 0.015, -6.5)
         root.addChildNode(pad)
+    }
+
+    /// Soft Rosa grain scoop bin
+    private static func addRosaGrainScoop(to root: SCNNode, at p: SCNVector3) {
+        let bin = SCNNode(geometry: SCNBox(width: 0.6, height: 0.4, length: 0.45, chamferRadius: 0.03))
+        bin.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+        bin.position = p + SCNVector3(1.2, 0.25, -0.8)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let grain = SCNNode(geometry: SCNBox(width: 0.5, height: 0.1, length: 0.35, chamferRadius: 0.02))
+        grain.geometry?.firstMaterial = Materials3D.hay()
+        grain.position = p + SCNVector3(1.2, 0.48, -0.8)
+        root.addChildNode(grain)
+        let scoop = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.25))
+        scoop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        scoop.eulerAngles.z = 0.5
+        scoop.position = p + SCNVector3(1.4, 0.55, -0.8)
+        root.addChildNode(scoop)
+    }
+
+    /// Soft Juan teasing gate leaf (B11)
+    private static func addJuanTeasingGate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for x in [-1.0, 1.0] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 1.5))
+            post.geometry?.firstMaterial = bark
+            post.position = p + SCNVector3(x + 2.5, 0.75, 3.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let leaf = SCNNode()
+        let panel = SCNNode(geometry: SCNBox(width: 1.9, height: 1.0, length: 0.08, chamferRadius: 0.02))
+        panel.geometry?.firstMaterial = wood
+        panel.position = SCNVector3(0.95, 0.55, 0)
+        leaf.addChildNode(panel)
+        for hy: Float in [0.2, 0.55, 0.95] {
+            let hinge = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
+            hinge.geometry?.firstMaterial = metal
+            hinge.eulerAngles.z = .pi / 2
+            hinge.position = SCNVector3(0.05, hy, 0)
+            leaf.addChildNode(hinge)
+        }
+        leaf.position = p + SCNVector3(1.5, 0, 3.0)
+        leaf.eulerAngles.y = 0.55
+        root.addChildNode(leaf)
+    }
+
+    /// Soft lawn stepping oval (B14)
+    private static func addLawnSteppingOval(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let a = Float(i) / 8 * .pi * 2
+            let rock = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.25 + Float(i % 2) * 0.06), height: 0.08))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(a) * 1.8, 0.04, sin(a) * 1.2 - 0.5)
+            rock.scale = SCNVector3(1.3, 1, 0.85)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft orchard prop ladder short
+    private static func addOrchardPropLadder(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [0.0, 0.45] as [Float] {
+            let rail = SCNNode(geometry: SCNBox(width: 0.06, height: 1.8, length: 0.06, chamferRadius: 0.01))
+            rail.geometry?.firstMaterial = wood
+            rail.position = p + SCNVector3(-2.5 + x, 0.85, 0.5)
+            rail.eulerAngles.z = -0.25
+            rail.castsShadow = true
+            root.addChildNode(rail)
+        }
+        for i in 0..<5 {
+            let rung = SCNNode(geometry: SCNBox(width: 0.5, height: 0.05, length: 0.05, chamferRadius: 0.01))
+            rung.geometry?.firstMaterial = wood
+            rung.position = p + SCNVector3(-2.25, 0.25 + Float(i) * 0.3, 0.5)
+            rung.eulerAngles.z = -0.25
+            root.addChildNode(rung)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
