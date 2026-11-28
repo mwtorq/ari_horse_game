@@ -1460,6 +1460,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           sack.castShadow = true;
           wb.group.add(sack);
         }
+        // Millstone disc beside the mast
+        const mill = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.18, 16), wb.mat(0xa8a098, 0.85, { map: Textures.stone }));
+        mill.position.set(lx - 1.3, ly + 0.12, lz + 0.8);
+        mill.castShadow = true;
+        wb.group.add(mill);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -1481,6 +1486,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         fill.position.set(lx + 2.0, ly + 0.2, lz + 0.4);
         fill.castShadow = true;
         wb.group.add(fill);
+        // Hose coil at tower base
+        const hose = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 8, 16), wb.mat(0x3a6a48, 0.7));
+        hose.rotation.x = Math.PI / 2;
+        hose.position.set(lx - 1.8, ly + 0.08, lz + 1.2);
+        wb.group.add(hose);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -1504,6 +1514,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         nest.position.set(lx - 1.5, ly + 0.25, lz + 1.0);
         nest.castShadow = true;
         wb.group.add(nest);
+        // Eggs in nest + waterer dish
+        for (let e = 0; e < 3; e++) {
+          const egg = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat(0xf4efe4, 0.55));
+          egg.position.set(lx - 1.5 + (e - 1) * 0.12, ly + 0.52, lz + 1.0 + (e % 2) * 0.06);
+          wb.group.add(egg);
+        }
+        const waterer = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.2, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+        waterer.position.set(lx + 0.9, ly + 0.12, lz - 1.4);
+        waterer.castShadow = true;
+        wb.group.add(waterer);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
@@ -1518,6 +1538,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         rope.position.set(lx + 0.55, ly + 0.85, lz);
         rope.rotation.z = 0.6;
         wb.group.add(rope);
+        // Well crank handle + stone rim cap
+        const crank = new THREE.Mesh(softRailGeo(0.55, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+        crank.position.set(lx - 0.55, ly + 1.15, lz);
+        crank.rotation.z = -0.4;
+        wb.group.add(crank);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.06, 8, 20), wb.mat(0xa8a098, 0.85, { map: Textures.stone }));
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(lx, ly + 0.92, lz);
+        wb.group.add(rim);
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
