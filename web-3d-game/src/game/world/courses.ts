@@ -2056,6 +2056,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const toteWasherT = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     toteWasherT.position.set(wx + 2.05, wy + 0.28, wz + 0.35);
     wb.group.add(toteWasherT);
+    // Torn ticket stub + odds pencil nub by the winners tip board
+    const ticketStubT = new THREE.Mesh(beveledBoxGeo(0.12, 0.02, 0.08, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+    ticketStubT.position.set(wx + 1.75, wy + 1.05, wz + 0.15);
+    ticketStubT.rotation.y = 0.4;
+    wb.group.add(ticketStubT);
+    const oddsPencilT = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0xd8c848, 0.55));
+    oddsPencilT.position.set(wx + 2.25, wy + 0.28, wz - 0.15);
+    oddsPencilT.rotation.z = 0.5;
+    wb.group.add(oddsPencilT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }

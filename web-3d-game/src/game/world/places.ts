@@ -1446,6 +1446,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const railWasherP = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
       railWasherP.position.set(hx + 0.55, hy + 0.55, hz + 4.05);
       wb.group.add(railWasherP);
+      // Hay twist + salt lick chip by the pasture trough
+      const hayTwistP = new THREE.Mesh(softRailGeo(0.14, 0.018, 5), wb.mat(0xc8b070, 0.9));
+      hayTwistP.position.set(hx + 1.35, hy + 0.1, hz + 4.65);
+      hayTwistP.rotation.z = 0.55;
+      wb.group.add(hayTwistP);
+      const saltChipP = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.015, 2), wb.mat(0xe8e4dc, 0.75));
+      saltChipP.position.set(hx + 0.85, hy + 0.1, hz + 3.95);
+      saltChipP.rotation.y = 0.4;
+      wb.group.add(saltChipP);
     }
   }
 
@@ -4100,6 +4109,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const railWasherLg = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
       railWasherLg.position.set(lx + 1.65, ly + 0.1, lz + 1.25);
       wb.group.add(railWasherLg);
+      // Whistle bead + folded towel corner at lifeguard tower base
+      const whistleBeadLg = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0xe05050, 0.45));
+      whistleBeadLg.position.set(lx + 1.85, ly + 0.12, lz + 0.45);
+      wb.group.add(whistleBeadLg);
+      const towelCornerLg = new THREE.Mesh(beveledBoxGeo(0.16, 0.03, 0.12, 0.01, 2), wb.mat(0xf0e8d0, 0.7));
+      towelCornerLg.position.set(lx + 2.25, ly + 0.1, lz + 1.05);
+      towelCornerLg.rotation.y = 0.35;
+      wb.group.add(towelCornerLg);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
@@ -4413,6 +4430,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const buoyWasherC = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       buoyWasherC.position.set(mx - 0.45, my + 0.14, mz + 0.85);
       wb.group.add(buoyWasherC);
+      // Claw shell shard + bait tin lid by the crab pots
+      const clawShellC = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xc86850, 0.55));
+      clawShellC.scale.set(1.2, 0.5, 0.8);
+      clawShellC.position.set(mx + 0.25, my + 0.08, mz + 1.25);
+      wb.group.add(clawShellC);
+      const baitTinC = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.04, 8), wb.mat(0x4a6a58, 0.5, { metalness: 0.4 }));
+      baitTinC.position.set(mx - 0.25, my + 0.12, mz + 1.05);
+      wb.group.add(baitTinC);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
@@ -5699,6 +5724,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const stumpWasherF = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       stumpWasherF.position.set(lx - 0.65, ly + 0.1, lz - 0.35);
       wb.group.add(stumpWasherF);
+      // Moss scrap + bark flake by the dark-forest stump
+      const mossScrapF = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0x4a7850, 0.9));
+      mossScrapF.position.set(lx + 0.55, ly + 0.1, lz - 0.45);
+      mossScrapF.rotation.y = 0.5;
+      wb.group.add(mossScrapF);
+      const barkFlakeF = new THREE.Mesh(beveledBoxGeo(0.12, 0.025, 0.08, 0.01, 2), wb.mat(0x5a3a28, 0.92));
+      barkFlakeF.position.set(lx - 0.45, ly + 0.1, lz + 0.45);
+      barkFlakeF.rotation.y = -0.3;
+      wb.group.add(barkFlakeF);
     }
   }
 
@@ -5888,6 +5922,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const stoolWasherP = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
         stoolWasherP.position.set(dx + 0.75, dy + 0.1, dz + 1.75);
         wb.group.add(stoolWasherP);
+        // Lily pad scrap + lead sinker by the pond dock
+        const lilyScrapP = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 10), wb.mat(0x4a7850, 0.85));
+        lilyScrapP.position.set(dx + 1.15, dy + 0.08, dz + 1.55);
+        wb.group.add(lilyScrapP);
+        const leadSinkerP = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), wb.mat(0x5a6068, 0.4, { metalness: 0.6 }));
+        leadSinkerP.position.set(dx + 0.95, dy + 0.1, dz + 1.05);
+        wb.group.add(leadSinkerP);
       }
     }
   }
@@ -6382,6 +6423,14 @@ function buildDesert(wb: WorldBuilder) {
       const tentWasherO = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       tentWasherO.position.set(bx - 0.85, by + 0.1, bz + 2.55);
       wb.group.add(tentWasherO);
+      // Date pit cluster + water-skin flap by the oasis camp
+      const datePitO = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), wb.mat(0x4a3020, 0.85));
+      datePitO.position.set(bx + 0.45, by + 0.1, bz + 2.55);
+      wb.group.add(datePitO);
+      const skinFlapO = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0x8a6040, 0.8));
+      skinFlapO.position.set(bx - 0.55, by + 0.1, bz + 2.15);
+      skinFlapO.rotation.y = 0.45;
+      wb.group.add(skinFlapO);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -6682,6 +6731,14 @@ function buildTundra(wb: WorldBuilder) {
       const holeWasherI = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       holeWasherI.position.set(fx + 1.65, fy + 0.1, fz + 1.05);
       wb.group.add(holeWasherI);
+      // Cork bobber + ice scoop shard by the ice hole
+      const corkBobberI = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), wb.mat(0xd85040, 0.55));
+      corkBobberI.position.set(fx + 1.15, fy + 0.12, fz + 1.55);
+      wb.group.add(corkBobberI);
+      const iceScoopI = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.08, 0.01, 2), wb.mat(0xc8d8e8, 0.4, { metalness: 0.35 }));
+      iceScoopI.position.set(fx + 1.85, fy + 0.1, fz + 1.35);
+      iceScoopI.rotation.y = 0.35;
+      wb.group.add(iceScoopI);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -6930,6 +6987,15 @@ function buildTundra(wb: WorldBuilder) {
       const maulWasherL = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
       maulWasherL.position.set(wx - 0.25, wy + 0.1, wz + 1.65);
       wb.group.add(maulWasherL);
+      // Kindling split + mitten cuff by the lodge woodpile
+      const kindlingSplitL = new THREE.Mesh(softRailGeo(0.16, 0.02, 5), wb.mat(0x8a6a48, 0.9));
+      kindlingSplitL.position.set(wx + 0.25, wy + 0.1, wz + 1.75);
+      kindlingSplitL.rotation.z = 0.6;
+      wb.group.add(kindlingSplitL);
+      const mittenCuffL = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.1, 0.015, 2), wb.mat(0x6a3a3a, 0.75));
+      mittenCuffL.position.set(wx - 0.55, wy + 0.1, wz + 1.25);
+      mittenCuffL.rotation.y = 0.3;
+      wb.group.add(mittenCuffL);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
@@ -7503,6 +7569,13 @@ function buildBusyCity(wb: WorldBuilder) {
     const axleWasherM = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     axleWasherM.position.set(mx - 0.35, my + 0.35, mz + 0.75);
     wb.group.add(axleWasherM);
+    // Apple core stub + scale weight by the market cart
+    const appleCoreM = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0xc05040, 0.65));
+    appleCoreM.position.set(mx + 0.25, my + 1.12, mz + 0.75);
+    wb.group.add(appleCoreM);
+    const scaleWeightM = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.06, 8), wb.mat(0x6a7080, 0.4, { metalness: 0.55 }));
+    scaleWeightM.position.set(mx - 0.55, my + 0.55, mz + 0.45);
+    wb.group.add(scaleWeightM);
   }
 }
 
@@ -7787,6 +7860,13 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const lampWasherL = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     lampWasherL.position.set(u.x - 2.05, cy + 0.15, u.z + 1.15);
     wb.group.add(lampWasherL);
+    // Coral chip + pearl bead by the lagoon nest
+    const coralChipL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.05, 0), wb.mat(0xd46878, 0.55));
+    coralChipL.position.set(u.x + 1.85, cy + 0.1, u.z + 0.55);
+    wb.group.add(coralChipL);
+    const pearlBeadL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), wb.mat(0xf4efe4, 0.35, { metalness: 0.4 }));
+    pearlBeadL.position.set(u.x - 1.65, cy + 0.12, u.z - 0.45);
+    wb.group.add(pearlBeadL);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
@@ -9472,6 +9552,15 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     latchPegC.position.set(-2.75, 0.55, 2.65);
     latchPegC.rotation.z = 0.4;
     g.add(latchPegC);
+    // Door wedge + flowerpot shard by the cottage
+    const doorWedgeC = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.06, 0.01, 2), wb.mat(0x8a6a48, 0.85));
+    doorWedgeC.position.set(-3.05, 0.1, 2.75);
+    doorWedgeC.rotation.y = 0.5;
+    g.add(doorWedgeC);
+    const potShardC = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6, 0, Math.PI * 1.2, 0, Math.PI / 2), wb.mat(0xa85a38, 0.7));
+    potShardC.scale.set(1, 0.45, 0.9);
+    potShardC.position.set(-2.85, 0.08, 2.35);
+    g.add(potShardC);
   }
 }
 
