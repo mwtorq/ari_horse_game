@@ -810,6 +810,10 @@ enum RanchSCNWorld {
         addRaceWinnerRibbon(to: root, at: WorldCoords3D.place(.raceTrack))
         addMaryTreatTin(to: root, at: WorldCoords3D.place(.maryTreats))
         addDressageRailCap(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelStartCone(to: root, at: WorldCoords3D.place(.barrelArena))
+        addJumpGroundLinePole(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addForestLanternHook(to: root, at: WorldCoords3D.place(.forest))
+        addGardenPlotMulch(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15655,6 +15659,70 @@ enum RanchSCNWorld {
             cap.position = p + SCNVector3(dx, 0.95, dz)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft barrel start cones
+    private static func addBarrelStartCone(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
+        for x in [-2.0, 2.0] as [Float] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.14, height: 0.45))
+            cone.geometry?.firstMaterial = rubber
+            cone.position = p + SCNVector3(x, 0.25, -9.0)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.04))
+            base.geometry?.firstMaterial = rubber
+            base.position = cone.position + SCNVector3(0, -0.22, 0)
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft jump ground line poles
+    private static func addJumpGroundLinePole(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 3.5))
+        pole.geometry?.firstMaterial = wood
+        pole.eulerAngles.z = .pi / 2
+        pole.position = p + SCNVector3(0, 0.08, 0.8)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        for i in 0..<3 {
+            let band = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.015))
+            band.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+            band.eulerAngles.z = .pi / 2
+            band.position = pole.position + SCNVector3(-1.0 + Float(i) * 1.0, 0, 0)
+            root.addChildNode(band)
+        }
+    }
+
+    /// Soft forest lantern hooks
+    private static func addForestLanternHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.2))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(-2.0 + Float(i) * 1.5, 2.0, 1.0)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+            let lantern = SCNNode(geometry: SCNBox(width: 0.15, height: 0.22, length: 0.15, chamferRadius: 0.02))
+            lantern.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.3, metalness: 0.15)
+            lantern.position = hook.position + SCNVector3(0, -0.2, 0.05)
+            root.addChildNode(lantern)
+        }
+    }
+
+    /// Soft garden plot mulch (B15)
+    private static func addGardenPlotMulch(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        for i in 0..<4 {
+            let bed = SCNNode(geometry: SCNBox(width: 1.2, height: 0.08, length: 0.7, chamferRadius: 0.03))
+            bed.geometry?.firstMaterial = dirt
+            bed.position = p + SCNVector3(-1.8 + Float(i) * 1.3, 0.06, 0.5)
+            bed.castsShadow = true
+            root.addChildNode(bed)
         }
     }
 
