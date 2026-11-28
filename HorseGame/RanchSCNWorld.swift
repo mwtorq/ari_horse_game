@@ -1974,6 +1974,10 @@ enum RanchSCNWorld {
         addPastureTroughRimWasher(to: root, at: WorldCoords3D.place(.pasture))
         addDressageLetterBaseWasher(to: root, at: WorldCoords3D.place(.dressageArena))
         addJumpWingFootWasher(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceLaneConeRimWasher(to: root, at: WorldCoords3D.place(.raceTrack))
+        addTownClockStemWasher(to: root, at: WorldCoords3D.place(.town))
+        addBeachUmbrellaPoleWasher(to: root, at: WorldCoords3D.place(.beach))
+        addPlazaLampCollarWasher(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -31706,6 +31710,52 @@ enum RanchSCNWorld {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.045, pipeRadius: 0.01))
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(x, 0.08, 0.3)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft race lane cone rim washers
+    private static func addRaceLaneConeRimWasher(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+        for x in [-1.5, 0.0, 1.5] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.055, pipeRadius: 0.01))
+            washer.geometry?.firstMaterial = rubber
+            washer.position = p + SCNVector3(x, 0.07, -6.0)
+            washer.castsShadow = true
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft town clock stem washers
+    private static func addTownClockStemWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.25, metalness: 0.8)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.01))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(0, 2.8, 0.1)
+        washer.castsShadow = false
+        root.addChildNode(washer)
+    }
+
+    /// Soft beach umbrella pole washers
+    private static func addBeachUmbrellaPoleWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.4, 1.0] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(2.5, y, -1.0)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft plaza lamp collar washers
+    private static func addPlazaLampCollarWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-2.0, 2.0] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.008))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 1.6, 0.5)
             washer.castsShadow = false
             root.addChildNode(washer)
         }
