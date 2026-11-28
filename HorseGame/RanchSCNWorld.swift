@@ -522,6 +522,10 @@ enum RanchSCNWorld {
         addOliviaAlleyPost(to: root, at: WorldCoords3D.place(.barrelArena))
         addStallKickBolt(to: root, at: WorldCoords3D.place(.barn))
         addGaryPadStackExtra(to: root, at: WorldCoords3D.place(.garyTack))
+        addJumpWingBase(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBeachSandRake(to: root, at: WorldCoords3D.place(.beach))
+        addPlazaBenchArm(to: root, at: WorldCoords3D.place(.plaza))
+        addOrchardAugerBit(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10884,6 +10888,74 @@ enum RanchSCNWorld {
             pad.eulerAngles.y = Float(i) * 0.06
             pad.castsShadow = true
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft jump wing base plates
+    private static func addJumpWingBase(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-3.2, 3.2] as [Float] {
+            let base = SCNNode(geometry: SCNBox(width: 0.7, height: 0.1, length: 0.5, chamferRadius: 0.03))
+            base.geometry?.firstMaterial = wood
+            base.position = p + SCNVector3(x, 0.05, -1.0)
+            base.castsShadow = true
+            root.addChildNode(base)
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.25))
+            peg.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            peg.position = base.position + SCNVector3(0, 0.15, 0)
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft beach sand rake
+    private static func addBeachSandRake(to root: SCNNode, at p: SCNVector3) {
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.2))
+        shaft.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        shaft.position = p + SCNVector3(3.5, 0.35, 1.5)
+        shaft.eulerAngles.z = 0.9
+        shaft.castsShadow = true
+        root.addChildNode(shaft)
+        let head = SCNNode(geometry: SCNBox(width: 0.45, height: 0.04, length: 0.08, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        head.position = shaft.position + SCNVector3(0.4, -0.35, 0)
+        root.addChildNode(head)
+        for i in 0..<5 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.12))
+            tine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+            tine.position = head.position + SCNVector3(-0.16 + Float(i) * 0.08, -0.08, 0)
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft plaza bench armrests
+    private static func addPlazaBenchArm(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.7, 0.7] as [Float] {
+            let arm = SCNNode(geometry: SCNBox(width: 0.08, height: 0.35, length: 0.45, chamferRadius: 0.02))
+            arm.geometry?.firstMaterial = wood
+            arm.position = p + SCNVector3(1.5 + x, 0.45, -1.2)
+            arm.castsShadow = true
+            root.addChildNode(arm)
+        }
+        let seat = SCNNode(geometry: SCNBox(width: 1.5, height: 0.08, length: 0.5, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        seat.position = p + SCNVector3(1.5, 0.3, -1.2)
+        root.addChildNode(seat)
+    }
+
+    /// Soft orchard auger bit rack
+    private static func addOrchardAugerBit(to root: SCNNode, at p: SCNVector3) {
+        let stand = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.9))
+        stand.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        stand.position = p + SCNVector3(-2.5, 0.45, 2.0)
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        for i in 0..<3 {
+            let bit = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.55))
+            bit.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+            bit.position = stand.position + SCNVector3(-0.15 + Float(i) * 0.15, 0.1, 0.08)
+            bit.eulerAngles.x = 0.3
+            root.addChildNode(bit)
         }
     }
 
