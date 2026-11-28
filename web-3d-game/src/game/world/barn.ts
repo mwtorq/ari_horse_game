@@ -493,20 +493,23 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   // Camera ceiling (invisible) so the camera stays under the loft inside
   col(0, BH + 0.1, 0, BW / 2, 0.1, BD / 2);
 
-  // Beams + lanterns
+  // Beams + lanterns — soft beveled timber + cage lanterns (overview barn interior)
   for (let i = -2; i <= 2; i++) {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.6, 0.3, 0.3), darkWood);
+    const beam = new THREE.Mesh(beveledBoxGeo(BW - 0.6, 0.3, 0.3, 0.04, 2), darkWood);
     beam.position.set(0, BH - 0.2, i * 6);
     beam.castShadow = true;
     g.add(beam);
   }
   const lanternMat = new THREE.MeshStandardMaterial({ color: 0xfff2d0, emissive: 0xffd8a0, emissiveIntensity: 1.4 });
   for (const z of [-9, -3, 3, 9]) {
-    const lan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.36, 10), lanternMat);
+    const cage = new THREE.Mesh(beveledBoxGeo(0.32, 0.42, 0.32, 0.04, 2), metal);
+    cage.position.set(0, BH - 0.9, z);
+    g.add(cage);
+    const lan = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), lanternMat);
     lan.position.set(0, BH - 0.9, z);
     g.add(lan);
-    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.6, 4), metal);
-    chain.position.set(0, BH - 0.45, z);
+    const chain = new THREE.Mesh(taperedPostGeo(0.55, 0.012, 0.018, 6), metal);
+    chain.position.set(0, BH - 0.5, z);
     g.add(chain);
   }
   for (const z of [-7, 6]) {

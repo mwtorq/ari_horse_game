@@ -78,7 +78,7 @@ function buildDebris(wb: WorldBuilder) {
     g.position.set(d.x, heightAt(d.x, d.z), d.z);
     if (d.kind === "boards" || d.kind === "scrap") {
       for (let i = 0; i < 6; i++) {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(1.6 + rnd() * 0.8, 0.05, 0.18), d.kind === "scrap" && i % 2 ? rust : wood);
+        const b = new THREE.Mesh(beveledBoxGeo(1.6 + rnd() * 0.8, 0.05, 0.18, 0.02, 2), d.kind === "scrap" && i % 2 ? rust : wood);
         b.position.set((rnd() - 0.5) * 0.6, 0.05 + i * 0.05, (rnd() - 0.5) * 0.6);
         b.rotation.set((rnd() - 0.5) * 0.3, rnd() * Math.PI, (rnd() - 0.5) * 0.2);
         b.castShadow = true;
@@ -93,14 +93,21 @@ function buildDebris(wb: WorldBuilder) {
         g.add(t);
       }
     } else if (d.kind === "barrel") {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.9, 16), rust);
+      // Warm wood/steel dump barrel — not a flat rust cylinder toy
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.9, 18), wb.mat(0xa85038, 0.75, { map: Textures.wood }));
       b.rotation.z = Math.PI / 2;
       b.position.y = 0.32;
       b.castShadow = true;
       g.add(b);
+      for (const by of [-0.28, 0, 0.28]) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.025, 6, 18), rust);
+        band.rotation.y = Math.PI / 2;
+        band.position.set(by, 0.32, 0);
+        g.add(band);
+      }
     } else if (d.kind === "bales") {
       for (let i = 0; i < 3; i++) {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.5), hay);
+        const b = new THREE.Mesh(beveledBoxGeo(0.9, 0.45, 0.5, 0.04, 2), hay);
         b.position.set(i * 0.4 - 0.4, 0.22 + (i === 1 ? 0.3 : 0), (rnd() - 0.5) * 0.3);
         b.rotation.y = rnd() * 0.6;
         b.castShadow = true;
@@ -108,9 +115,9 @@ function buildDebris(wb: WorldBuilder) {
       }
     }
     for (let i = 0; i < 5; i++) {
-      const w = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.6 + rnd() * 0.5, 5), weed);
-      w.position.set((rnd() - 0.5) * 1.6, 0.3, (rnd() - 0.5) * 1.6);
-      w.rotation.z = (rnd() - 0.5) * 0.5;
+      const w = new THREE.Mesh(new THREE.SphereGeometry(0.16 + rnd() * 0.08, 8, 6), weed);
+      w.scale.set(1.1, 1.4 + rnd() * 0.4, 1.0);
+      w.position.set((rnd() - 0.5) * 1.6, 0.22, (rnd() - 0.5) * 1.6);
       g.add(w);
     }
     wb.group.add(g);
