@@ -1974,12 +1974,26 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const cz = fr.z + fr.r * 0.62;
       const cy = heightAt(cx, cz);
       for (let k = 0; k < 4; k++) {
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22 - k * 0.03, 0), wb.mat(0xa09888, 0.92, { map: Textures.stone }));
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22 - k * 0.03, 0.0), wb.mat(0xa09888, 0.92, { map: Textures.stone }));
         rock.position.set(cx + (k % 2) * 0.08, cy + 0.12 + k * 0.18, cz);
         rock.rotation.y = k;
         rock.castShadow = true;
         wb.group.add(rock);
       }
+      // Daypack + walking stick left at the fork
+      const pack = new THREE.Mesh(beveledBoxGeo(0.4, 0.5, 0.28, 0.04, 2), wb.mat(0x6a5840, 0.75));
+      pack.position.set(cx + 0.85, cy + 0.28, cz + 0.4);
+      pack.rotation.y = 0.35;
+      pack.castShadow = true;
+      wb.group.add(pack);
+      const strap = new THREE.Mesh(softRailGeo(0.45, 0.015, 6), wb.mat(0x4a3a28, 0.7));
+      strap.position.set(cx + 0.85, cy + 0.48, cz + 0.28);
+      strap.rotation.z = 0.9;
+      wb.group.add(strap);
+      const stick = new THREE.Mesh(taperedPostGeo(1.5, 0.02, 0.035, 6), wb.mat(0x6a4a32, 0.85));
+      stick.position.set(cx + 1.25, cy + 0.75, cz + 0.15);
+      stick.rotation.z = 0.2;
+      wb.group.add(stick);
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
