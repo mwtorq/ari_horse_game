@@ -1214,6 +1214,10 @@ enum RanchSCNWorld {
         addFrankSeedScoop(to: root, at: WorldCoords3D.place(.frankGarden))
         addForestMossRing(to: root, at: WorldCoords3D.place(.forest))
         addRaceSandEdge(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWashHoseReel(to: root, at: WorldCoords3D.place(.washRack))
+        addGaryBitGuardPad(to: root, at: WorldCoords3D.place(.garyTack))
+        addMeadowStoneKnob(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addAbbyLetterSpikeRing(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21870,6 +21874,56 @@ enum RanchSCNWorld {
             mound.scale = SCNVector3(1.5, 0.3, 1.0)
             mound.castsShadow = true
             root.addChildNode(mound)
+        }
+    }
+
+    /// Soft wash hose reel
+    private static func addWashHoseReel(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.75)
+        let reel = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.15))
+        reel.geometry?.firstMaterial = plastic
+        reel.eulerAngles.z = .pi / 2
+        reel.position = p + SCNVector3(1.6, 0.7, 0.3)
+        reel.castsShadow = true
+        root.addChildNode(reel)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.16, pipeRadius: 0.022))
+        hose.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sage, roughness: 0.88)
+        hose.position = reel.position
+        root.addChildNode(hose)
+    }
+
+    /// Soft Gary bit guard pad
+    private static func addGaryBitGuardPad(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        let pad = SCNNode(geometry: SCNBox(width: 0.1, height: 0.06, length: 0.05, chamferRadius: 0.015))
+        pad.geometry?.firstMaterial = rubber
+        pad.position = p + SCNVector3(-0.45, 1.3, 0.45)
+        pad.castsShadow = true
+        root.addChildNode(pad)
+    }
+
+    /// Soft meadow stone knobs (B14)
+    private static func addMeadowStoneKnob(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.1 + Float(i % 3) * 0.03)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-0.5 + Float(i) * 0.4, 0.06, 2.8)
+            rock.scale = SCNVector3(1.3, 0.4, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft Abby letter spike rings
+    private static func addAbbyLetterSpikeRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.008))
+            ring.geometry?.firstMaterial = metal
+            ring.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.12, -9.0)
+            ring.castsShadow = true
+            root.addChildNode(ring)
         }
     }
 
