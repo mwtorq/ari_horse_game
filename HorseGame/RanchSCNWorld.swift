@@ -894,6 +894,10 @@ enum RanchSCNWorld {
         addPlazaCobbleInset(to: root, at: WorldCoords3D.place(.plaza))
         addRayBoutiqueDrawerKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
         addBeachDriftLog(to: root, at: WorldCoords3D.place(.beach))
+        addGaryBlanketClip(to: root, at: WorldCoords3D.place(.garyTack))
+        addBarnDutchBottomLatch(to: root, at: WorldCoords3D.place(.barn))
+        addDressageWarmupRail(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestCampfireRing(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17063,6 +17067,69 @@ enum RanchSCNWorld {
         knot.geometry?.firstMaterial = wood
         knot.position = log.position + SCNVector3(0.4, 0.1, 0)
         root.addChildNode(knot)
+    }
+
+    /// Soft Gary blanket clips
+    private static func addGaryBlanketClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let clip = SCNNode(geometry: SCNBox(width: 0.05, height: 0.08, length: 0.03, chamferRadius: 0.008))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(-1.0 + Float(i) * 0.35, 1.4, 0.75)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft barn Dutch bottom latch (B11)
+    private static func addBarnDutchBottomLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let bar = SCNNode(geometry: SCNBox(width: 0.28, height: 0.04, length: 0.04, chamferRadius: 0.008))
+        bar.geometry?.firstMaterial = metal
+        bar.position = p + SCNVector3(1.55, 0.55, 2.05)
+        bar.castsShadow = true
+        root.addChildNode(bar)
+        let catchPlate = SCNNode(geometry: SCNBox(width: 0.08, height: 0.1, length: 0.03, chamferRadius: 0.005))
+        catchPlate.geometry?.firstMaterial = metal
+        catchPlate.position = bar.position + SCNVector3(0.15, 0, 0)
+        root.addChildNode(catchPlate)
+    }
+
+    /// Soft dressage warmup rail
+    private static func addDressageWarmupRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 6.0))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 0.7, -24.0)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for x in [-2.8, 2.8] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.0))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 0.5, -24.0)
+            root.addChildNode(post)
+        }
+    }
+
+    /// Soft forest campfire ring (B14)
+    private static func addForestCampfireRing(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let ang = Float(i) * 0.785
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.15))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(ang) * 0.7, 0.1, sin(ang) * 0.7 + 3.0)
+            rock.scale = SCNVector3(1.3, 0.55, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+        let ash = Materials3D.dirt()
+        ash.roughness.contents = 0.97
+        let pit = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.05))
+        pit.geometry?.firstMaterial = ash
+        pit.position = p + SCNVector3(0, 0.03, 3.0)
+        root.addChildNode(pit)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
