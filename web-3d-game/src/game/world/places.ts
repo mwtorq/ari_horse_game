@@ -4215,18 +4215,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const b = L.beach;
     const sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d4a8, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
     // Soft sand apron so beach props sit on shore — denser toward world-map-render
-    wb.groundDisc(b.x, b.z, 100, sandMat, 0.045, 160);
-    wb.groundDisc(b.x, b.z + 6, 72, sandMat, 0.048, 120);
-    wb.groundDisc(b.x - 12, b.z + 4, 46, sandMat, 0.046, 80);
-    wb.groundDisc(b.x + 14, b.z + 2, 44, sandMat, 0.046, 76);
-    for (let k = 0; k < 60; k++) {
-      const a = (k / 60) * Math.PI * 2;
-      wb.groundDisc(b.x + Math.cos(a) * 40, b.z + Math.sin(a) * 24, 6.5 + (k % 3) * 1.8, sandMat, 0.045, 40);
+    wb.groundDisc(b.x, b.z, 112, sandMat, 0.045, 176);
+    wb.groundDisc(b.x, b.z + 6, 80, sandMat, 0.048, 132);
+    wb.groundDisc(b.x - 12, b.z + 4, 52, sandMat, 0.046, 88);
+    wb.groundDisc(b.x + 14, b.z + 2, 50, sandMat, 0.046, 84);
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2;
+      wb.groundDisc(b.x + Math.cos(a) * 44, b.z + Math.sin(a) * 26, 7.0 + (k % 3) * 1.9, sandMat, 0.045, 44);
     }
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
-    for (let k = 0; k < 42; k++) {
-      const x = b.x - 58 + k * 3.2;
-      const z = b.z - 8 + (k % 6) * 2.1;
+    for (let k = 0; k < 50; k++) {
+      const x = b.x - 64 + k * 3.0;
+      const z = b.z - 9 + (k % 6) * 2.2;
       const y = heightAt(x, z);
       const pole = new THREE.Mesh(taperedPostGeo(2.4, 0.035, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
       pole.position.set(x, y + 1.2, z);
@@ -4439,9 +4439,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(turretMold);
     }
     // Scattered beach shells (shoreline densify toward world-map-render)
-    for (let k = 0; k < 150; k++) {
-      const x = b.x - 48 + (k % 18) * 4.0 + Math.sin(k * 2.1) * 1.4;
-      const z = b.z + Math.floor(k / 18) * 2.6 + Math.cos(k * 1.7) * 1.2;
+    for (let k = 0; k < 180; k++) {
+      const x = b.x - 52 + (k % 20) * 3.8 + Math.sin(k * 2.1) * 1.4;
+      const z = b.z + Math.floor(k / 20) * 2.4 + Math.cos(k * 1.7) * 1.2;
       const y = heightAt(x, z);
       const shell = new THREE.Mesh(
         new THREE.SphereGeometry(0.12 + (k % 3) * 0.04, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
@@ -6671,14 +6671,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const wetSand = new THREE.MeshStandardMaterial({ color: 0xc8b090, roughness: 0.98, map: cloneTex(Textures.sand, 4, 4) });
     for (const p of L.ponds) {
       // Wet-sand shore rings densify lake edges toward world-map-render
-      wb.groundDisc(p.x, p.z, p.r * 1.75, wetSand, 0.04, 88);
-      for (let k = 0; k < 64; k++) {
-        const a = (k / 64) * Math.PI * 2;
-        wb.groundDisc(p.x + Math.cos(a) * p.r * 1.12, p.z + Math.sin(a) * p.r * 1.12, 4.4 + (k % 3) * 1.5, wetSand, 0.042, 40);
+      wb.groundDisc(p.x, p.z, p.r * 1.85, wetSand, 0.04, 96);
+      for (let k = 0; k < 76; k++) {
+        const a = (k / 76) * Math.PI * 2;
+        wb.groundDisc(p.x + Math.cos(a) * p.r * 1.14, p.z + Math.sin(a) * p.r * 1.14, 4.6 + (k % 3) * 1.6, wetSand, 0.042, 44);
       }
-      for (let k = 0; k < 190; k++) {
-        const a = (k / 190) * Math.PI * 2 + k * 0.07;
-        const r = p.r * (0.78 + (k % 9) * 0.05);
+      for (let k = 0; k < 220; k++) {
+        const a = (k / 220) * Math.PI * 2 + k * 0.07;
+        const r = p.r * (0.76 + (k % 10) * 0.05);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const y = heightAt(x, z);
@@ -6693,9 +6693,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(clump);
       }
       // Soft lily pads floating toward the pond center
-      for (let k = 0; k < 120; k++) {
-        const a = (k / 120) * Math.PI * 2 + 0.4;
-        const r = p.r * (0.07 + (k % 12) * 0.08);
+      for (let k = 0; k < 140; k++) {
+        const a = (k / 140) * Math.PI * 2 + 0.4;
+        const r = p.r * (0.06 + (k % 13) * 0.08);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const pad = new THREE.Mesh(new THREE.CircleGeometry(0.55 + (k % 3) * 0.12, 12), lilyMat);
@@ -8346,12 +8346,12 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 1.34, stone, 0.055, 260);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.22);
+  wb.groundDisc(c.x, c.z, c.r * 1.4, stone, 0.055, 280);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.26);
   // Extra cobble pads densify city mass toward world-map-render
-  for (let k = 0; k < 72; k++) {
-    const a = (k / 72) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.36 + (k % 6) * 0.09), c.z + Math.sin(a) * c.r * (0.36 + (k % 6) * 0.09), 9.5 + (k % 3) * 2.4, stone, 0.052, 52);
+  for (let k = 0; k < 84; k++) {
+    const a = (k / 84) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.34 + (k % 6) * 0.09), c.z + Math.sin(a) * c.r * (0.34 + (k % 6) * 0.09), 10.0 + (k % 3) * 2.5, stone, 0.052, 56);
   }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
   for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, Math.PI / 16, -Math.PI / 16, (3 * Math.PI) / 8, -(3 * Math.PI) / 8]) {
@@ -8364,11 +8364,11 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -13; row <= 13; row++)
-    for (let col = -13; col <= 13; col++) {
+  for (let row = -14; row <= 14; row++)
+    for (let col = -14; col <= 14; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 7.4;
-      const z = c.z + row * 7.4;
+      const x = c.x + col * 7.0;
+      const z = c.z + row * 7.0;
       if (Math.hypot(x - c.x, z - c.z) > c.r - 4) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
@@ -9085,14 +9085,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const kelpMat = wb.mat(0x1e6a48, 0.72);
   const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
   // Soft seafloor apron — denser NW basin toward world-map-render lagoon
-  wb.groundDisc(u.x, u.z, u.r * 1.4, sand, 0.04, 144);
+  wb.groundDisc(u.x, u.z, u.r * 1.48, sand, 0.04, 160);
   // Sand ridge rings + anemone clusters (fit tiny basin)
-  for (let k = 0; k < 68; k++) {
-    const a = (k / 68) * Math.PI * 2 + 0.2;
-    const r = u.r * (0.14 + (k % 8) * 0.09);
-    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.8 + (k % 3) * 1.5, sand, 0.045, 40);
+  for (let k = 0; k < 80; k++) {
+    const a = (k / 80) * Math.PI * 2 + 0.2;
+    const r = u.r * (0.12 + (k % 9) * 0.09);
+    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 4.0 + (k % 3) * 1.6, sand, 0.045, 44);
   }
-  for (let k = 0; k < 145; k++) {
+  for (let k = 0; k < 170; k++) {
     const a = mulberry(200 + k)() * Math.PI * 2;
     const r = 3.2 + mulberry(210 + k)() * (u.r * 0.68);
     const x = u.x + Math.cos(a) * r;
@@ -9142,8 +9142,8 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     }
   }
   // Soft plaza arches + ruined column stubs — denser lagoon plaza
-  for (let k = 0; k < 44; k++) {
-    const a = (k / 44) * Math.PI * 2;
+  for (let k = 0; k < 52; k++) {
+    const a = (k / 52) * Math.PI * 2;
     const x = u.x + Math.cos(a) * (9.0 + (k % 3) * 1.2);
     const z = u.z + Math.sin(a) * (9.0 + (k % 3) * 1.2);
     const y = heightAt(x, z);
