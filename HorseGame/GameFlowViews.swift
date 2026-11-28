@@ -2396,6 +2396,16 @@ struct OpeningNYCView: View {
                                         .overlay(alignment: .top) {
                                             Rectangle().fill(Color.black.opacity(0.12)).frame(height: 2).padding(.top, 8)
                                         }
+                                        .overlay {
+                                            // Soft packing tape X
+                                            Path { path in
+                                                path.move(to: CGPoint(x: 8, y: 8))
+                                                path.addLine(to: CGPoint(x: 32, y: 24))
+                                                path.move(to: CGPoint(x: 32, y: 8))
+                                                path.addLine(to: CGPoint(x: 8, y: 24))
+                                            }
+                                            .stroke(Color(red: 0.85, green: 0.75, blue: 0.35).opacity(0.55), lineWidth: 1.5)
+                                        }
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.system(size: 11))
                                         .foregroundStyle(Color(red: 0.28, green: 0.72, blue: 0.42))
