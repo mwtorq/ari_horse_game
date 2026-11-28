@@ -411,6 +411,10 @@ struct CreatorFlowView: View {
                             .padding(.horizontal, 10).padding(.vertical, 7)
                             .background(on ? Color(red: 0.18, green: 0.48, blue: 0.38) : Color.black.opacity(0.08))
                             .foregroundStyle(on ? .white : .primary)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(on ? Color.white.opacity(0.25) : Color.clear, lineWidth: 1)
+                            )
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
                 }
