@@ -975,6 +975,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     scoreCardD.position.set(-0.35, 0.12, 0.25);
     scoreCardD.rotation.y = 0.25;
     jb.add(scoreCardD);
+    // Whip tip + spur strap on the dressage desk
+    const whipTipD = new THREE.Mesh(softRailGeo(0.14, 0.01, 4), wb.mat(0x6a4a32, 0.85));
+    whipTipD.position.set(0.35, 0.96, 0.15);
+    whipTipD.rotation.z = 0.45;
+    jb.add(whipTipD);
+    const spurStrapD = new THREE.Mesh(beveledBoxGeo(0.1, 0.02, 0.06, 0.01, 2), wb.mat(0x4a3a30, 0.85));
+    spurStrapD.position.set(-0.25, 0.12, -0.35);
+    spurStrapD.rotation.y = 0.3;
+    jb.add(spurStrapD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1399,6 +1408,13 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const drumBungB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 10), wb.mat(0x6a4a32, 0.85));
     drumBungB.position.set(px - 0.35, py + 0.55, pz + 0.35);
     wb.group.add(drumBungB);
+    // Cloverleaf marker + pattern cone base by the practice drum
+    const cloverMarkB = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0x3a9a5a, 0.55));
+    cloverMarkB.position.set(px + 0.55, py + 0.12, pz + 0.95);
+    wb.group.add(cloverMarkB);
+    const coneBaseB = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.03, 10), wb.mat(0xe87830, 0.55));
+    coneBaseB.position.set(px - 0.55, py + 0.1, pz + 0.55);
+    wb.group.add(coneBaseB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2388,6 +2404,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     gloveFingerX.position.set(fx - 0.25, fy + 0.1, fz + 0.55);
     gloveFingerX.rotation.y = 0.3;
     wb.group.add(gloveFingerX);
+    // Fence brush tip + water-jump flag by the XC start
+    const fenceBrushX = new THREE.Mesh(softRailGeo(0.12, 0.015, 5), wb.mat(0x5a7a48, 0.9));
+    fenceBrushX.position.set(fx + 0.15, fy + 0.1, fz - 0.35);
+    fenceBrushX.rotation.z = 0.55;
+    wb.group.add(fenceBrushX);
+    const jumpFlagX = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.02, 0.005, 2), wb.mat(0xe05040, 0.55));
+    jumpFlagX.position.set(fx - 0.55, fy + 0.12, fz + 0.25);
+    jumpFlagX.rotation.y = 0.25;
+    wb.group.add(jumpFlagX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
