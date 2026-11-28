@@ -133,6 +133,7 @@ final class Horse3DNode: SCNNode {
             // Soft eye accents + crest mane ribbons (photo maps) — keep baked coat intact
             addEyeAccents(to: bodyRoot, around: bundled)
             addCrestMane(to: bodyRoot, around: bundled)
+            addTailAccentRibbons(to: bodyRoot, around: bundled)
             softCoatAO(on: bundled)
             // Horse-shaped contact AO (body + hoof pads — not a hard circle / green blob)
             let aoImg = TextureFactory3D.horseContactAO
@@ -384,6 +385,34 @@ final class Horse3DNode: SCNNode {
             eye.position = SCNVector3(0.58, 0.48, zSign * 0.09)
             eye.scale = SCNVector3(1.0, 0.85, 1.05)
             neck.addChildNode(eye)
+        }
+    }
+
+
+    /// Soft tail ribbons — denser dock volume (B12 storyboard)
+    private func addTailAccentRibbons(to root: SCNNode, around mesh: SCNNode) {
+        let hairImg = Self.morganTex("Hair12Main2k") ?? BundledModel3D.texture(named: "morgan_hair")
+        let mat = Materials3D.matte(RanchPalette.coat(coat).mane, roughness: 0.78, map: hairImg)
+        mat.isDoubleSided = true
+        let (bmin, bmax) = mesh.boundingBox
+        let sx = mesh.scale.x
+        let sy = mesh.scale.y
+        let sz = mesh.scale.z
+        let dockX = bmin.x * sx * 0.92
+        let dockY = (bmin.y + (bmax.y - bmin.y) * 0.55) * sy
+        for i in 0..<18 {
+            let t = Float(i) / 17
+            let blade = GeometryKit3D.taperedBlade(
+                width: CGFloat(0.04 + (1 - t) * 0.03),
+                height: CGFloat(0.25 + t * 0.45),
+                material: mat,
+                curve: 0.18
+            )
+            blade.name = "tailAccentRibbon"
+            blade.position = SCNVector3(dockX - t * 0.15 * sx, dockY - t * 0.25 * sy, (t - 0.5) * 0.08 * sz)
+            blade.eulerAngles = SCNVector3(Float(0.4 + t * 0.5), (t - 0.5) * 0.3, Float(0.2))
+            blade.castsShadow = false
+            root.addChildNode(blade)
         }
     }
 
