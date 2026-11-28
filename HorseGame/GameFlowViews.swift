@@ -2333,7 +2333,7 @@ struct OpeningNYCView: View {
                                                 .font(.title3)
                                                 .foregroundStyle(.white)
                                         )
-                                    Text("Decline")
+                                    Text("Decline · later")
                                         .font(.custom("AvenirNext-DemiBold", size: 12))
                                         .foregroundStyle(.white.opacity(0.65))
                                 }
