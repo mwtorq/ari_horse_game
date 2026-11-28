@@ -350,6 +350,10 @@ enum RanchSCNWorld {
         addJuanTeasingRail(to: root, at: WorldCoords3D.place(.juanBreeding))
         addBeachDuneGrassClump(to: root, at: WorldCoords3D.place(.beach))
         addTownLampPostBase(to: root, at: WorldCoords3D.place(.townPlaza))
+        addMaryCounterScale(to: root, at: WorldCoords3D.place(.maryTreats))
+        addGaryBridleTree(to: root, at: WorldCoords3D.place(.garyTack))
+        addMarkJumpCupBin(to: root, at: WorldCoords3D.place(.markEquipment))
+        addBarnAisleDirt(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7761,6 +7765,73 @@ enum RanchSCNWorld {
             lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
             lamp.position = p + SCNVector3(x, 3.4, z)
             root.addChildNode(lamp)
+        }
+    }
+
+    /// Soft Mary counter scale (treat shop densify)
+    private static func addMaryCounterScale(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.08))
+        base.geometry?.firstMaterial = metal
+        base.position = p + SCNVector3(0.8, 1.05, 0.3)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let column = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.25))
+        column.geometry?.firstMaterial = metal
+        column.position = p + SCNVector3(0.8, 1.2, 0.3)
+        root.addChildNode(column)
+        let pan = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.03))
+        pan.geometry?.firstMaterial = metal
+        pan.position = p + SCNVector3(0.8, 1.35, 0.3)
+        root.addChildNode(pan)
+    }
+
+    /// Soft Gary bridle tree (tack densify)
+    private static func addGaryBridleTree(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.6))
+        post.geometry?.firstMaterial = wood
+        post.position = p + SCNVector3(2.2, 0.8, 0.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        for y: Float in [1.2, 1.45] {
+            let arm = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.5))
+            arm.geometry?.firstMaterial = wood
+            arm.eulerAngles.z = .pi / 2
+            arm.position = p + SCNVector3(2.2, y, 0.5)
+            root.addChildNode(arm)
+            let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.02))
+            loop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
+            loop.position = p + SCNVector3(2.45, y - 0.15, 0.5)
+            root.addChildNode(loop)
+        }
+    }
+
+    /// Soft Mark jump cup storage bin (equipment densify)
+    private static func addMarkJumpCupBin(to root: SCNNode, at p: SCNVector3) {
+        let bin = SCNNode(geometry: SCNBox(width: 0.8, height: 0.5, length: 0.55, chamferRadius: 0.03))
+        bin.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        bin.position = p + SCNVector3(1.5, 0.28, -2.0)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        for i in 0..<6 {
+            let cup = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.1, chamferRadius: 0.01))
+            cup.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            cup.position = p + SCNVector3(1.25 + Float(i % 3) * 0.15, 0.55, -2.1 + Float(i / 3) * 0.15)
+            root.addChildNode(cup)
+        }
+    }
+
+    /// Soft barn aisle dirt — dry matte (B15)
+    private static func addBarnAisleDirt(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<7 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(0, 0.015, Float(i) * 1.4 - 4.0)
+            pad.scale = SCNVector3(1.1, 1, 1.2)
+            root.addChildNode(pad)
         }
     }
 
