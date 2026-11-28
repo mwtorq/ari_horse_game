@@ -174,6 +174,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     stallLatch.position.set(bx - 0.55, by + 0.1, bz + 1.0);
     stallLatch.rotation.y = 0.3;
     wb.group.add(stallLatch);
+    // Grease tin + hoof rasp by the barn barrow
+    const grease = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0x3a3a40, 0.55));
+    grease.position.set(wx - 0.55, wy + 0.12, wz + 0.75);
+    wb.group.add(grease);
+    const rasp = new THREE.Mesh(softRailGeo(0.35, 0.02, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    rasp.position.set(bx + 0.35, by + 0.1, bz + 1.35);
+    rasp.rotation.z = 0.35;
+    wb.group.add(rasp);
   }
   // House front: mailbox + doormat + boot scraper
   {
@@ -1046,6 +1054,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       twine.rotation.z = Math.PI / 2;
       twine.position.set(0.7, 1.16, 0.55);
       g.add(twine);
+      // Price chalk + change jar on the farm-stand counter
+      const priceChalk = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      priceChalk.position.set(-0.55, 1.18, 0.55);
+      priceChalk.rotation.z = 0.4;
+      g.add(priceChalk);
+      const changeJar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.14, 10), wb.mat(0x6aa8b0, 0.45));
+      changeJar.position.set(1.05, 1.2, 0.5);
+      g.add(changeJar);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
@@ -4394,6 +4410,15 @@ function buildDesert(wb: WorldBuilder) {
       pouch.position.set(bx - 0.85, by + 0.1, bz + 1.25);
       pouch.rotation.y = 0.3;
       wb.group.add(pouch);
+      // Rolled prayer rug + tea strainer at the oasis camp
+      const rug = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 10), wb.mat(0xa85a38, 0.75));
+      rug.rotation.z = Math.PI / 2;
+      rug.position.set(bx + 0.15, by + 0.12, bz + 1.85);
+      rug.castShadow = true;
+      wb.group.add(rug);
+      const strainer = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      strainer.position.set(bx + 1.05, by + 0.1, bz + 1.55);
+      wb.group.add(strainer);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -4719,6 +4744,14 @@ function buildTundra(wb: WorldBuilder) {
       cocoa.position.set(lx + 0.9, ly + 0.22, lz + 2.85);
       cocoa.castShadow = true;
       wb.group.add(cocoa);
+      // Ski-wax tin + snowshoe strap on the lodge stoop
+      const waxTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x3a4a58, 0.55));
+      waxTin.position.set(lx - 0.25, ly + 0.2, lz + 3.2);
+      wb.group.add(waxTin);
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 12), wb.mat(0x6a5040, 0.75));
+      strap.rotation.x = Math.PI / 2;
+      strap.position.set(lx + 1.2, ly + 0.12, lz + 3.05);
+      wb.group.add(strap);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
