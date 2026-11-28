@@ -2305,10 +2305,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- town (hub — roomy plaza for full shop ring) ----------
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
-  // Soft dirt collar → cobble plaza (overview town sits in meadow, not a hard disc cut)
-  wb.groundDisc(T.x, T.z, 48, dirtSoft, 0.048, 80);
-  wb.groundDisc(T.x, T.z, 42, cobble, 0.05, 120);
-  wb.groundDisc(T.x, T.z, 18, cobble, 0.052, 80);
+  // Soft dirt collar → cobble plaza — denser hub mass toward world-map-render
+  wb.groundDisc(T.x, T.z, 52, dirtSoft, 0.048, 96);
+  wb.groundDisc(T.x, T.z, 45, cobble, 0.05, 140);
+  wb.groundDisc(T.x, T.z, 22, cobble, 0.052, 96);
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2;
+    wb.groundDisc(T.x + Math.cos(a) * 32, T.z + Math.sin(a) * 32, 6 + (k % 3) * 1.5, cobble, 0.05, 36);
+  }
   wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 42);
   // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
   for (let k = 0; k < 12; k++) {
@@ -2656,6 +2660,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const a = (s.angle * Math.PI) / 180;
     const x = T.x + Math.cos(a) * SHOP_RING;
     const z = T.z + Math.sin(a) * SHOP_RING;
+    // Soft cobble apron under each shop — denser town ring toward world-map-render
+    wb.groundDisc(x, z, 9.5, cobble, 0.05, 40);
+    wb.groundDisc(x, z, 6.5, dirtSoft, 0.048, 32);
     // face the plaza: local +Z → toward center
     const yaw = Math.atan2(T.x - x, T.z - z);
     const info = shopBuilding(wb, x, z, yaw, s.name, s.color, s.accent, s.shop);
@@ -8712,11 +8719,30 @@ function buildBusyCity(wb: WorldBuilder) {
       post.position.set(mx + sx, my + 1.25, mz);
       wb.group.add(post);
     }
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 9; k++) {
       const crate = new THREE.Mesh(beveledBoxGeo(0.35, 0.28, 0.35, 0.03, 2), wb.mat(0xa88858, 0.85, { map: Textures.wood }));
-      crate.position.set(mx - 0.5 + (k % 3) * 0.4, my + 1.15, mz - 0.25 + Math.floor(k / 3) * 0.4);
+      crate.position.set(mx - 0.55 + (k % 3) * 0.4, my + 1.15, mz - 0.35 + Math.floor(k / 3) * 0.35);
       crate.castShadow = true;
       wb.group.add(crate);
+    }
+    // Second produce cart — denser plaza market toward world-map-render
+    {
+      const mx2 = c.x - 8.5;
+      const mz2 = c.z + 6.5;
+      const my2 = heightAt(mx2, mz2);
+      const bed2 = new THREE.Mesh(beveledBoxGeo(1.5, 0.65, 1.0, 0.05, 2), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+      bed2.position.set(mx2, my2 + 0.65, mz2);
+      bed2.castShadow = true;
+      wb.group.add(bed2);
+      const canopy2 = new THREE.Mesh(beveledBoxGeo(1.7, 0.08, 1.2, 0.02, 2), wb.mat(0xd8c878, 0.7));
+      canopy2.position.set(mx2, my2 + 1.75, mz2);
+      wb.group.add(canopy2);
+      for (let k = 0; k < 6; k++) {
+        const crate = new THREE.Mesh(beveledBoxGeo(0.32, 0.26, 0.32, 0.03, 2), wb.mat(0xa88858, 0.85, { map: Textures.wood }));
+        crate.position.set(mx2 - 0.4 + (k % 3) * 0.35, my2 + 1.1, mz2 - 0.2 + Math.floor(k / 3) * 0.35);
+        crate.castShadow = true;
+        wb.group.add(crate);
+      }
     }
     // Hand scale + hanging price slate on the cart
     const handScale = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.06, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
