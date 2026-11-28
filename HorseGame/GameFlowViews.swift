@@ -675,7 +675,7 @@ struct OpeningNYCView: View {
                 VStack(spacing: 4) {
                     Text("MOM SENT 2 PHOTOS")
                         .font(.custom("AvenirNext-Bold", size: 17))
-                        .tracking(2.3)
+                        .tracking(2.4)
                         .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                     Text("Then vs Now — \(save.farmName)")
                         .font(.custom("AvenirNext-Medium", size: 15))
