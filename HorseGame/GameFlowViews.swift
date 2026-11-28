@@ -1016,7 +1016,7 @@ struct OpeningNYCView: View {
                     Text("deed · barns · pasture · house")
                         .font(.custom("AvenirNext-Medium", size: 10))
                         .foregroundStyle(.white.opacity(0.55))
-                    Text("yours now · Day 1 waits")
+                    Text("yours now · Day 1 waits · ready")
                         .font(.custom("AvenirNext-Medium", size: 9))
                         .tracking(0.8)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55).opacity(0.65))
