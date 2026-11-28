@@ -502,19 +502,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- town (hub — roomy plaza for full shop ring) ----------
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
+  // Soft dirt collar → cobble plaza (overview town sits in meadow, not a hard disc cut)
+  wb.groundDisc(T.x, T.z, 48, dirtSoft, 0.048, 80);
   wb.groundDisc(T.x, T.z, 42, cobble, 0.05, 120);
+  wb.groundDisc(T.x, T.z, 18, cobble, 0.052, 80);
   wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 42);
+  // Plaza lamps + benches around the fountain ring
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    lampPost(wb, T.x + Math.cos(a) * 14, T.z + Math.sin(a) * 14);
+    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.35) * 10, T.z + Math.sin(a + 0.35) * 10, a + Math.PI / 2);
+  }
   // fountain
   {
     const g = new THREE.Group();
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.7, 32, 1, true), wb.mat(0xf0ece4, 0.5, { side: THREE.DoubleSide }));
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.7, 32, 1, true), wb.mat(0xf0ece4, 0.55, { side: THREE.DoubleSide }));
     basin.position.y = 0.35;
     g.add(basin);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.18, 8, 40), wb.mat(0xf8f4ee, 0.4));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.18, 8, 40), wb.mat(0xf8f4ee, 0.5));
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.72;
     g.add(rim);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(3.15, 32), new THREE.MeshStandardMaterial({ color: 0x5ac8e0, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.85 }));
+    const water = new THREE.Mesh(new THREE.CircleGeometry(3.15, 32), new THREE.MeshStandardMaterial({ color: 0x5ac8e0, roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.85 }));
     water.rotation.x = -Math.PI / 2;
     water.position.y = 0.55;
     g.add(water);
@@ -1381,11 +1390,11 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
 
 function lampPost(wb: WorldBuilder, x: number, z: number) {
   const y = heightAt(x, z);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.2, 8), wb.mat(0x2a3a3a, 0.4, { metalness: 0.6 }));
+  const pole = new THREE.Mesh(taperedPostGeo(3.2, 0.055, 0.085, 10), wb.mat(0x3a4248, 0.45, { metalness: 0.45 }));
   pole.position.set(x, y + 1.6, z);
   pole.castShadow = true;
   wb.group.add(pole);
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffd890, emissiveIntensity: 0.9 }));
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffd890, emissiveIntensity: 0.85 }));
   lamp.position.set(x, y + 3.3, z);
   wb.group.add(lamp);
   wb.collider(x, y + 1.6, z, 0.1, 1.6, 0.1);
@@ -1393,15 +1402,15 @@ function lampPost(wb: WorldBuilder, x: number, z: number) {
 
 function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
   const g = new THREE.Group();
-  const wood = wb.mat(0x9a6e48, 0.8);
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.5), wood);
+  const wood = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
+  const seat = new THREE.Mesh(beveledBoxGeo(1.8, 0.1, 0.5, 0.03, 2), wood);
   seat.position.y = 0.45;
   g.add(seat);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.45, 0.06), wood);
+  const back = new THREE.Mesh(beveledBoxGeo(1.8, 0.45, 0.08, 0.03, 2), wood);
   back.position.set(0, 0.75, -0.24);
   g.add(back);
   for (const sx of [-0.8, 0.8]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.45), wb.mat(0x2a3a3a, 0.4, { metalness: 0.6 }));
+    const leg = new THREE.Mesh(beveledBoxGeo(0.1, 0.45, 0.45, 0.02, 2), wb.mat(0x3a4248, 0.5, { metalness: 0.4 }));
     leg.position.set(sx, 0.22, 0);
     g.add(leg);
   }
