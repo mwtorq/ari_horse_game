@@ -1509,6 +1509,15 @@ struct OpeningNYCView: View {
                             .stroke(Color(red: 0.85, green: 0.45, blue: 0.58), lineWidth: 2)
                             .frame(width: 28, height: 10)
                             .offset(y: 2)
+                        // Soft chin strap
+                        Capsule()
+                            .fill(Color(red: 0.85, green: 0.45, blue: 0.58).opacity(0.7))
+                            .frame(width: 2, height: 10)
+                            .offset(x: -12, y: 6)
+                        Capsule()
+                            .fill(Color(red: 0.85, green: 0.45, blue: 0.58).opacity(0.7))
+                            .frame(width: 2, height: 10)
+                            .offset(x: 12, y: 6)
                     }
                     .rotationEffect(.degrees(-12))
                     .position(x: geo.size.width * 0.38, y: geo.size.height * 0.66)
