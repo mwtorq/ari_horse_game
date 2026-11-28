@@ -70,6 +70,9 @@ enum RanchSCNWorld {
         addForestMushrooms(to: root, at: WorldCoords3D.place(.forest))
         addBarnExteriorLadder(to: root, at: WorldCoords3D.place(.barn))
         addMeadowStoneRing(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addTownFlowerBoxes(to: root)
+        addPastureManureFork(to: root, at: WorldCoords3D.place(.pasture))
+        addWellFlowerRing(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1715,6 +1718,64 @@ enum RanchSCNWorld {
             stone.position = p + SCNVector3(cos(a) * 1.8, 0.12, sin(a) * 1.8 - 0.5)
             stone.castsShadow = true
             root.addChildNode(stone)
+        }
+    }
+
+    /// Soft flower boxes under town shop windows (HT street life)
+    private static func addTownFlowerBoxes(to root: SCNNode) {
+        let shops: [WorldPlace] = [.maryTreats, .garyTack, .rayBoutique, .markEquipment]
+        let plantMat = Materials3D.foliage(RanchPalette.meadow)
+        for place in shops {
+            let p = WorldCoords3D.place(place)
+            let box = SCNNode(geometry: SCNBox(width: 1.1, height: 0.2, length: 0.3, chamferRadius: 0.03))
+            box.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            box.position = p + SCNVector3(0.9, 1.35, 2.05)
+            box.castsShadow = true
+            root.addChildNode(box)
+            for i in 0..<4 {
+                let blade = GeometryKit3D.taperedBlade(
+                    width: 0.05, height: CGFloat(0.22 + Float(i % 3) * 0.05),
+                    material: plantMat, curve: 0.1
+                )
+                blade.position = p + SCNVector3(0.55 + Float(i) * 0.2, 1.5, 2.05)
+                blade.eulerAngles.y = Float(i) * 0.5
+                root.addChildNode(blade)
+            }
+        }
+    }
+
+    /// Soft pasture manure fork leaned on fence (HT paddock tool)
+    private static func addPastureManureFork(to root: SCNNode, at p: SCNVector3) {
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.5))
+        handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        handle.position = p + SCNVector3(5.5, 0.75, 0.5)
+        handle.eulerAngles.x = -0.4
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.35, height: 0.06, length: 0.2, chamferRadius: 0.02))
+        head.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.45)
+        head.position = p + SCNVector3(5.5, 0.2, 0.9)
+        root.addChildNode(head)
+        for i in 0..<4 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.25))
+            tine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.45)
+            tine.position = p + SCNVector3(5.35 + Float(i) * 0.1, 0.08, 1.0)
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft flower ring around well curb (HT homestead)
+    private static func addWellFlowerRing(to root: SCNNode, at p: SCNVector3) {
+        let plantMat = Materials3D.foliage(RanchPalette.meadow)
+        for i in 0..<10 {
+            let a = Float(i) / 10 * (.pi * 2)
+            let blade = GeometryKit3D.taperedBlade(
+                width: 0.06, height: CGFloat(0.28 + Float(i % 4) * 0.06),
+                material: plantMat, curve: 0.12
+            )
+            blade.position = p + SCNVector3(cos(a) * 1.15, 0.05, sin(a) * 1.15)
+            blade.eulerAngles.y = a
+            root.addChildNode(blade)
         }
     }
 
