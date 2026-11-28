@@ -906,6 +906,10 @@ enum RanchSCNWorld {
         addFrankSeedSack(to: root, at: WorldCoords3D.place(.frankGarden))
         addRosaHayNetRing(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanStallWaterBowl(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addOliviaSoapShelf(to: root, at: WorldCoords3D.place(.washRack))
+        addMarkScubaMaskShelf(to: root, at: WorldCoords3D.place(.markEquipment))
+        addBarrelPracticeCone(to: root, at: WorldCoords3D.place(.barrelArena))
+        addMaryRibbonTin(to: root, at: WorldCoords3D.place(.maryTreats))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17262,6 +17266,64 @@ enum RanchSCNWorld {
         water.geometry?.firstMaterial = Materials3D.water()
         water.position = bowl.position + SCNVector3(0, 0.08, 0)
         root.addChildNode(water)
+    }
+
+    /// Soft Olivia soap shelf
+    private static func addOliviaSoapShelf(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let shelf = SCNNode(geometry: SCNBox(width: 0.5, height: 0.05, length: 0.2, chamferRadius: 0.015))
+        shelf.geometry?.firstMaterial = wood
+        shelf.position = p + SCNVector3(-1.5, 1.2, 0.4)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let soap = SCNNode(geometry: SCNBox(width: 0.1, height: 0.04, length: 0.06, chamferRadius: 0.01))
+            soap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            soap.position = shelf.position + SCNVector3(-0.15 + Float(i) * 0.15, 0.04, 0)
+            root.addChildNode(soap)
+        }
+    }
+
+    /// Soft Mark scuba mask shelf
+    private static func addMarkScubaMaskShelf(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let shelf = SCNNode(geometry: SCNBox(width: 0.8, height: 0.06, length: 0.3, chamferRadius: 0.02))
+        shelf.geometry?.firstMaterial = wood
+        shelf.position = p + SCNVector3(-0.5, 1.2, 0.9)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let mask = SCNNode(geometry: SCNSphere(radius: 0.08))
+            mask.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skySoft, roughness: 0.25, metalness: 0.2)
+            mask.position = shelf.position + SCNVector3(-0.25 + Float(i) * 0.25, 0.08, 0)
+            mask.scale = SCNVector3(1.2, 0.7, 0.5)
+            root.addChildNode(mask)
+        }
+    }
+
+    /// Soft barrel practice cones
+    private static func addBarrelPracticeCone(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
+        for i in 0..<4 {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.4))
+            cone.geometry?.firstMaterial = rubber
+            cone.position = p + SCNVector3(-7.0 + Float(i) * 1.5, 0.22, 9.0)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft Mary ribbon tin
+    private static func addMaryRibbonTin(to root: SCNNode, at p: SCNVector3) {
+        let tin = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.15))
+        tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        tin.position = p + SCNVector3(0.7, 0.92, 0.5)
+        tin.castsShadow = true
+        root.addChildNode(tin)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.105, height: 0.02))
+        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        lid.position = tin.position + SCNVector3(0, 0.085, 0)
+        root.addChildNode(lid)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
