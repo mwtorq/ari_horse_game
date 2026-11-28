@@ -617,27 +617,46 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const bx = f.x + 7;
     const bz = f.z - 1;
     const by = heightAt(bx, bz);
-    wb.box(wb.group, 7.2, 4.4, 5.6, wb.mat(barn, 0.78, { map: Textures.wood }), bx, by + 2.2, bz, { collide: true });
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.2, 4), wb.mat(0xa85a38, 0.78));
+    // Beveled red barn — matches overview farmsteads (no flat AABB slab look)
+    const barnMat = wb.mat(barn, 0.82, { map: Textures.wood });
+    const barnBody = new THREE.Mesh(beveledBoxGeo(7.4, 4.6, 5.8, 0.14, 3), barnMat);
+    barnBody.position.set(bx, by + 2.3, bz);
+    barnBody.castShadow = true;
+    barnBody.receiveShadow = true;
+    wb.group.add(barnBody);
+    wb.collider(bx, by + 2.3, bz, 3.5, 2.3, 2.7);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(5.4, 2.35, 4), wb.mat(0xa85a38, 0.82));
     roof.rotation.y = Math.PI / 4;
-    roof.scale.set(1, 1, 0.85);
-    roof.position.set(bx, by + 5.4, bz);
+    roof.scale.set(1, 1, 0.88);
+    roof.position.set(bx, by + 5.55, bz);
     roof.castShadow = true;
     wb.group.add(roof);
-    // Paddock ring + crop rows so each spoke reads as a full farm
-    for (let a = 0; a < 8; a++) {
-      const t0 = (a / 8) * Math.PI * 2;
-      const t1 = ((a + 1) / 8) * Math.PI * 2;
-      const r = 13;
-      wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r);
+    // Loft door cut suggestion
+    const loft = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), wb.mat(0x3a2818, 0.95));
+    loft.position.set(bx, by + 3.6, bz + 2.95);
+    wb.group.add(loft);
+    // White-rail paddock ring + crop mounds + hay
+    for (let a = 0; a < 12; a++) {
+      const t0 = (a / 12) * Math.PI * 2;
+      const t1 = ((a + 1) / 12) * Math.PI * 2;
+      const r = 13.5;
+      wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r, { color: 0xf2ebe0 });
     }
-    for (let r = 0; r < 5; r++) {
-      const rz = f.z + 5 + r * 1.35;
-      const row = new THREE.Mesh(new THREE.BoxGeometry(11, 0.32, 0.48), wb.mat(0x5aa84e, 0.85));
-      row.position.set(f.x - 1, heightAt(f.x, rz) + 0.16, rz);
+    for (let r = 0; r < 6; r++) {
+      const rz = f.z + 4.5 + r * 1.25;
+      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 10.2, 4, 8), wb.mat(0x5a9850, 0.92));
+      row.rotation.z = Math.PI / 2;
+      row.position.set(f.x - 1, heightAt(f.x, rz) + 0.28, rz);
       wb.group.add(row);
     }
-    const shed = new THREE.Mesh(beveledBoxGeo(3.2, 2.2, 2.6, 0.08, 2), wb.mat(0xb89870, 0.85, { map: Textures.wood }));
+    for (let h = 0; h < 3; h++) {
+      const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 10), wb.mat(0xd8b858, 0.95));
+      hay.position.set(f.x + 2 + h * 1.2, heightAt(f.x + 2, f.z + 8) + 0.35, f.z + 8);
+      hay.rotation.z = Math.PI / 2;
+      hay.castShadow = true;
+      wb.group.add(hay);
+    }
+    const shed = new THREE.Mesh(beveledBoxGeo(3.2, 2.2, 2.6, 0.08, 2), wb.mat(0xb89870, 0.88, { map: Textures.wood }));
     shed.position.set(f.x - 8, heightAt(f.x - 8, f.z + 2) + 1.1, f.z + 2);
     shed.castShadow = true;
     wb.group.add(shed);

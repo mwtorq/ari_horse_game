@@ -422,10 +422,10 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
 }
 
 export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: number, rx: number, rz: number): RaceCourse {
-  const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 48, 2) });
+  const dirt = new THREE.MeshStandardMaterial({ color: 0xe8c898, roughness: 0.97, map: cloneTex(Textures.dirt, 48, 2) });
   // Bigger smoother oval — denser segments + wider ribbon (B107)
-  const segs = 220;
-  const width = 12;
+  const segs = 260;
+  const width = 13.5;
   const verts: number[] = [];
   const uvs: number[] = [];
   const idx: number[] = [];
@@ -483,11 +483,11 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   const sz = cz;
   const gate = new THREE.Group();
   for (const k of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.8, 0.28), wb.mat(0xffffff, 0.5));
+    const post = new THREE.Mesh(taperedPostGeo(0.16, 3.8, 8), wb.mat(0xf4f0e8, 0.55));
     post.position.set(k * (width / 2 + 0.7), 1.9, 0);
     gate.add(post);
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(width + 1.8, 0.7, 0.28), wb.mat(0x6a8a5a, 0.5));
+  const beam = new THREE.Mesh(beveledBoxGeo(width + 1.8, 0.55, 0.32, 0.06, 2), wb.mat(0x6a8a5a, 0.55));
   beam.position.y = 3.8;
   gate.add(beam);
   gate.position.set(sx, heightAt(sx, sz), sz);
@@ -496,11 +496,11 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   {
     const gs = new THREE.Group();
     for (let k = 0; k < 5; k++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 1.35), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.6));
+      const step = new THREE.Mesh(beveledBoxGeo(28, 0.5, 1.35, 0.04, 2), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.7));
       step.position.set(0, 0.25 + k * 0.5, -k * 1.3);
       gs.add(step);
     }
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(30, 0.18, 8), wb.mat(0x6aa9ad, 0.6));
+    const canopy = new THREE.Mesh(beveledBoxGeo(30, 0.18, 8, 0.04, 2), wb.mat(0x6aa9ad, 0.65));
     canopy.position.set(0, 4.6, -2.2);
     gs.add(canopy);
     gs.position.set(cx, heightAt(cx, cz - 6), cz - 6);
