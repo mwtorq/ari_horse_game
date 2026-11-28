@@ -582,6 +582,10 @@ enum RanchSCNWorld {
         addRaceRailBracket(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryBootJack(to: root, at: WorldCoords3D.place(.garyTack))
         addPlazaFountainRim(to: root, at: WorldCoords3D.place(.plaza))
+        addRosaFeedScoop(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanBreedBoard(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMaryTinShelf(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRayRibbonSpool(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11870,6 +11874,65 @@ enum RanchSCNWorld {
             rock.scale = SCNVector3(1.3, 0.55, 1.1)
             rock.castsShadow = true
             root.addChildNode(rock)
+        }
+    }
+
+    /// Soft Rosa feed scoop
+    private static func addRosaFeedScoop(to root: SCNNode, at p: SCNVector3) {
+        let scoop = SCNNode(geometry: SCNBox(width: 0.25, height: 0.08, length: 0.32, chamferRadius: 0.03))
+        scoop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        scoop.position = p + SCNVector3(-1.5, 0.7, 1.0)
+        scoop.eulerAngles.x = -0.4
+        scoop.castsShadow = true
+        root.addChildNode(scoop)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.3))
+        handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        handle.position = scoop.position + SCNVector3(0, 0.05, -0.18)
+        handle.eulerAngles.x = 1.0
+        root.addChildNode(handle)
+    }
+
+    /// Soft Juan breeding board
+    private static func addJuanBreedBoard(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 0.7, height: 0.9, length: 0.05, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(1.8, 1.3, -0.9)
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<3 {
+            let strip = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.02, chamferRadius: 0.005))
+            strip.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+            strip.position = board.position + SCNVector3(0, 0.25 - Float(i) * 0.22, 0.04)
+            root.addChildNode(strip)
+        }
+    }
+
+    /// Soft Mary tin shelf
+    private static func addMaryTinShelf(to root: SCNNode, at p: SCNVector3) {
+        let shelf = SCNNode(geometry: SCNBox(width: 0.8, height: 0.06, length: 0.3, chamferRadius: 0.015))
+        shelf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        shelf.position = p + SCNVector3(0.5, 1.2, 0.5)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let tin = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.14))
+            tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            tin.position = shelf.position + SCNVector3(-0.25 + Float(i) * 0.25, 0.1, 0)
+            root.addChildNode(tin)
+        }
+    }
+
+    /// Soft Ray ribbon spool
+    private static func addRayRibbonSpool(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let spool = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.03))
+            spool.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.ochre][i], roughness: 0.7
+            )
+            spool.position = p + SCNVector3(-0.8 + Float(i) * 0.2, 1.0, 0.6)
+            spool.eulerAngles.x = .pi / 2
+            spool.castsShadow = true
+            root.addChildNode(spool)
         }
     }
 
