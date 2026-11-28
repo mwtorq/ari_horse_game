@@ -2126,6 +2126,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hanger.position.set(ox - Math.cos(yaw) * 0.45, oy + 1.25, oz - Math.sin(yaw) * 0.45);
       hanger.rotation.z = 0.3;
       wb.group.add(hanger);
+      // Ribbon spool + spare cufflink by Ray’s rack
+      const ribbonSpool = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), wb.mat(0xc86a78, 0.65));
+      ribbonSpool.rotation.z = Math.PI / 2;
+      ribbonSpool.position.set(ox + Math.cos(yaw) * 0.55, oy + 0.1, oz + Math.sin(yaw) * 0.55);
+      wb.group.add(ribbonSpool);
+      const cufflink = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+      cufflink.position.set(ox - Math.cos(yaw + Math.PI / 2) * 0.85, oy + 0.08, oz - Math.sin(yaw + Math.PI / 2) * 0.85);
+      wb.group.add(cufflink);
     }
     // Rosa’s — outdoor hitching posts for market horses
     if (s.shop === "horse_market") {

@@ -1495,6 +1495,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     stub.position.set(wx + 1.35, wy + 0.1, wz + 0.75);
     stub.rotation.y = 0.4;
     wb.group.add(stub);
+    // Odds pencil + spare chalk nub by the winners tip board
+    const oddsPencil = new THREE.Mesh(softRailGeo(0.2, 0.012, 6), wb.mat(0xd8b858, 0.55));
+    oddsPencil.position.set(wx + 1.55, wy + 0.12, wz - 0.55);
+    oddsPencil.rotation.z = 0.4;
+    wb.group.add(oddsPencil);
+    const chalkNub = new THREE.Mesh(softRailGeo(0.08, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+    chalkNub.position.set(wx + 2.05, wy + 0.1, wz + 0.15);
+    chalkNub.rotation.z = 0.35;
+    wb.group.add(chalkNub);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
@@ -1704,5 +1713,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const battery = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.06, 0.01, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
     battery.position.set(mx + 0.65, my + 0.12, mz + 1.15);
     wb.group.add(battery);
+    // Electrolyte packet + spare cooler latch by the XC cooler
+    const elecPacket = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xc46848, 0.65));
+    elecPacket.position.set(mx + 1.35, my + 0.46, mz + 0.45);
+    elecPacket.rotation.y = 0.3;
+    wb.group.add(elecPacket);
+    const coolerLatch = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    coolerLatch.position.set(mx + 0.45, my + 0.55, mz + 0.85);
+    coolerLatch.rotation.z = 0.35;
+    wb.group.add(coolerLatch);
   }
 }
