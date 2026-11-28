@@ -2734,6 +2734,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         rod.position.set(dx + 0.7, dy + 0.85, dz + 0.55);
         rod.rotation.z = -0.55;
         wb.group.add(rod);
+        // Tackle box + bait tin beside the stool
+        const tackle = new THREE.Mesh(beveledBoxGeo(0.45, 0.22, 0.3, 0.03, 2), wb.mat(0x4a7a88, 0.55));
+        tackle.position.set(dx + 1.15, dy + 0.14, dz + 1.05);
+        tackle.rotation.y = 0.3;
+        tackle.castShadow = true;
+        wb.group.add(tackle);
+        const bait = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.12, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+        bait.position.set(dx + 0.85, dy + 0.1, dz + 1.15);
+        wb.group.add(bait);
       }
     }
   }
