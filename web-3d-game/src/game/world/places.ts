@@ -1041,6 +1041,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         valve.position.set(tx, oy + 1.0, tz);
         wb.group.add(valve);
       }
+      // Flipper crate + mask beside the tank rack
+      const cx = ox + Math.cos(yaw) * 1.2;
+      const cz = oz + Math.sin(yaw) * 1.2;
+      const cy = heightAt(cx, cz);
+      const crate = new THREE.Mesh(beveledBoxGeo(0.85, 0.4, 0.55, 0.04, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      crate.position.set(cx, cy + 0.22, cz);
+      crate.rotation.y = yaw;
+      crate.castShadow = true;
+      wb.group.add(crate);
+      for (const s of [-1, 1] as const) {
+        const fin = new THREE.Mesh(beveledBoxGeo(0.28, 0.06, 0.55, 0.02, 2), wb.mat(0x3a7ac8, 0.55));
+        fin.position.set(cx + Math.cos(yaw + Math.PI / 2) * s * 0.18, cy + 0.48, cz + Math.sin(yaw + Math.PI / 2) * s * 0.18);
+        fin.rotation.y = yaw;
+        wb.group.add(fin);
+      }
+      const mask = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 8, 14), wb.mat(0x2a2a2a, 0.45, { metalness: 0.3 }));
+      mask.position.set(cx + Math.cos(yaw) * 0.15, cy + 0.55, cz + Math.sin(yaw) * 0.15);
+      mask.rotation.y = yaw;
+      wb.group.add(mask);
     }
     // Mary’s — outdoor treat basket stand (light plaza clutter)
     if (s.shop === "treat") {
