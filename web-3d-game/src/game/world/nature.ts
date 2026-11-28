@@ -268,14 +268,14 @@ export function buildTerrain(wb: WorldBuilder) {
     // Named forest floors — normal = bright olive; dark = near-black (unmistakable)
     {
       const fd = Math.hypot(x - L.forest.x, z - L.forest.z);
-      if (fd < L.forest.r + 18) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 18 - fd, 0, 22) * 0.88);
+      if (fd < L.forest.r + 28) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 28 - fd, 0, 28) * 0.92);
       const dd = Math.hypot(x - L.darkForest.x, z - L.darkForest.z);
-      if (dd < L.darkForest.r + 18) {
-        tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 18 - dd, 0, 22) * 0.95);
-        tmp.lerp(new THREE.Color(0x0e1c14), THREE.MathUtils.smoothstep(L.darkForest.r - dd, 0, 40) * 0.35);
+      if (dd < L.darkForest.r + 28) {
+        tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 28 - dd, 0, 28) * 0.96);
+        tmp.lerp(new THREE.Color(0x0e1c14), THREE.MathUtils.smoothstep(L.darkForest.r - dd, 0, 48) * 0.4);
       }
       const cd = Math.hypot(x - L.caves.x, z - L.caves.z);
-      if (cd < 48) tmp.lerp(rock, THREE.MathUtils.smoothstep(48 - cd, 0, 22) * 0.35);
+      if (cd < 58) tmp.lerp(rock, THREE.MathUtils.smoothstep(58 - cd, 0, 26) * 0.4);
     }
     const core = Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20;
     if (core) {

@@ -7147,19 +7147,19 @@ function buildDesert(wb: WorldBuilder) {
     const ox = d.x + 6;
     const oz = d.z - 4;
     const oy = heightAt(ox, oz);
-    wb.groundDisc(ox, oz, 7.5, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 36);
+    wb.groundDisc(ox, oz, 10, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 44);
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(2.4, 28),
+      new THREE.CircleGeometry(3.0, 32),
       new THREE.MeshStandardMaterial({ color: 0x4aa8c0, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88 }),
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(ox, oy + 0.08, oz);
     wb.group.add(pool);
     const palmGreen = wb.mat(0x4a7850, 0.75);
-    for (let k = 0; k < 5; k++) {
-      const a = (k / 5) * Math.PI * 2 + 0.3;
-      const px = ox + Math.cos(a) * 4.2;
-      const pz = oz + Math.sin(a) * 4.2;
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + 0.3;
+      const px = ox + Math.cos(a) * (3.8 + (k % 3) * 0.6);
+      const pz = oz + Math.sin(a) * (3.8 + (k % 3) * 0.6);
       const py = heightAt(px, pz);
       const trunk = new THREE.Mesh(taperedPostGeo(4.2 + (k % 2) * 0.6, 0.1, 0.18, 10), wb.mat(0x8a6a40, 0.9, { map: Textures.wood }));
       trunk.position.set(px, py + 2.2, pz);
@@ -7174,23 +7174,21 @@ function buildDesert(wb: WorldBuilder) {
         wb.group.add(leaf);
       }
     }
-    // Oasis rim stones + reed tufts
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + 0.2;
-      const rx = ox + Math.cos(a) * 2.9;
-      const rz = oz + Math.sin(a) * 2.9;
+    // Oasis rim stones + reed tufts — denser toward world-map-render
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2 + 0.2;
+      const rx = ox + Math.cos(a) * 3.4;
+      const rz = oz + Math.sin(a) * 3.4;
       const ry = heightAt(rx, rz);
       const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + (k % 3) * 0.08, 0), wb.mat(0xc4a878, 0.95, { map: Textures.stone }));
       stone.position.set(rx, ry + 0.18, rz);
       stone.rotation.y = a;
       stone.castShadow = true;
       wb.group.add(stone);
-      if (k % 2 === 0) {
-        const reed = new THREE.Mesh(taperedPostGeo(0.9 + (k % 3) * 0.15, 0.015, 0.03, 6), wb.mat(0x5a7850, 0.85));
-        reed.position.set(rx + 0.15, ry + 0.5, rz + 0.1);
-        reed.rotation.z = 0.12;
-        wb.group.add(reed);
-      }
+      const reed = new THREE.Mesh(taperedPostGeo(0.9 + (k % 3) * 0.15, 0.015, 0.03, 6), wb.mat(0x5a7850, 0.85));
+      reed.position.set(rx + 0.15, ry + 0.5, rz + 0.1);
+      reed.rotation.z = 0.12;
+      wb.group.add(reed);
     }
     // Wooden water bucket + ladle at the oasis rim
     {
@@ -9112,10 +9110,10 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     }
   }
   // Soft plaza arches + ruined column stubs — denser lagoon plaza
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2;
-    const x = u.x + Math.cos(a) * (9.5 + (k % 2) * 1.5);
-    const z = u.z + Math.sin(a) * (9.5 + (k % 2) * 1.5);
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2;
+    const x = u.x + Math.cos(a) * (9.0 + (k % 3) * 1.2);
+    const z = u.z + Math.sin(a) * (9.0 + (k % 3) * 1.2);
     const y = heightAt(x, z);
     const arch = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.32, 10, 24, Math.PI), stone);
     arch.position.set(x, y + 2.5, z);
@@ -9151,13 +9149,13 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       wb.group.add(colDowel);
     }
   }
-  // Glowing shell ring at plaza center (overview lagoon jewel fleck)
+  // Glowing shell ring at plaza center — denser lagoon jewel fleck
   {
     const cy = heightAt(u.x, u.z);
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2;
-      const sx = u.x + Math.cos(a) * 3.4;
-      const sz = u.z + Math.sin(a) * 3.4;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      const sx = u.x + Math.cos(a) * (3.0 + (k % 3) * 0.35);
+      const sz = u.z + Math.sin(a) * (3.0 + (k % 3) * 0.35);
       const shell = new THREE.Mesh(
         new THREE.SphereGeometry(0.28 + (k % 3) * 0.05, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65),
         new THREE.MeshStandardMaterial({
