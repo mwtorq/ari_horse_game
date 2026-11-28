@@ -664,7 +664,7 @@ struct OpeningNYCView: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(Color.black.opacity(0.48))
+                .background(Color.black.opacity(0.50))
                 .clipShape(Capsule())
                 .transition(.opacity)
                 .allowsHitTesting(false)
