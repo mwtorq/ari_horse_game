@@ -1695,6 +1695,27 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       mossPad.receiveShadow = true;
       wb.group.add(mossPad);
     }
+    // Approach lantern + rope coil (lip props only — keep mouth compact)
+    {
+      const lx = c.x - 6.2;
+      const lz = c.z + halfW + 1.1;
+      const ly = heightAt(lx, lz);
+      const post = new THREE.Mesh(taperedPostGeo(1.8, 0.05, 0.07, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+      post.position.set(lx, ly + 0.9, lz);
+      post.castShadow = true;
+      wb.group.add(post);
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.65 }),
+      );
+      lamp.position.set(lx, ly + 1.85, lz);
+      wb.group.add(lamp);
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 8, 16), wb.mat(0x8a6a48, 0.8));
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(lx + 0.55, ly + 0.08, lz - 0.35);
+      coil.castShadow = true;
+      wb.group.add(coil);
+    }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
     for (let k = 0; k < 6; k++) {
@@ -2816,6 +2837,20 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     );
     pearl.position.set(u.x, cy + 0.45, u.z);
     wb.group.add(pearl);
+    // Coral nest basket of spare pearls (plaza clutter, not basin expand)
+    const nest = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), coralPal[2]!);
+    nest.scale.set(1.2, 0.45, 1.1);
+    nest.position.set(u.x + 1.8, cy + 0.12, u.z - 1.4);
+    nest.castShadow = true;
+    wb.group.add(nest);
+    for (let k = 0; k < 4; k++) {
+      const bead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.1, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xf4efe4, emissive: 0xffe8c0, emissiveIntensity: 0.4, roughness: 0.3 }),
+      );
+      bead.position.set(u.x + 1.6 + (k % 2) * 0.25, cy + 0.28, u.z - 1.55 + Math.floor(k / 2) * 0.25);
+      wb.group.add(bead);
+    }
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
