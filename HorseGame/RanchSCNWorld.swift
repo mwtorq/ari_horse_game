@@ -1550,6 +1550,10 @@ enum RanchSCNWorld {
         addJumpNumberStakeTip(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelStartLightHood(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageLetterStakeFoot(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureHayRingBolt(to: root, at: WorldCoords3D.place(.pasture))
+        addGaryBridleBarEnd(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayMirrorStandFoot(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaPlanterDrainHole(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26244,6 +26248,54 @@ enum RanchSCNWorld {
             foot.position = p + SCNVector3(x, 0.04, -6.5)
             foot.castsShadow = true
             root.addChildNode(foot)
+        }
+    }
+
+    /// Soft pasture hay ring bolts
+    private static func addPastureHayRingBolt(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.015))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(-1.5 + Float(i) * 0.7, 1.4, -0.5)
+            bolt.castsShadow = false
+            root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft Gary bridle bar ends
+    private static func addGaryBridleBarEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-0.35, 0.35] as [Float] {
+            let end = SCNNode(geometry: SCNSphere(radius: 0.03))
+            end.geometry?.firstMaterial = wood
+            end.position = p + SCNVector3(x, 1.45, -0.4)
+            end.castsShadow = true
+            root.addChildNode(end)
+        }
+    }
+
+    /// Soft Ray mirror stand feet
+    private static func addRayMirrorStandFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.2, 0.2] as [Float] {
+            let foot = SCNNode(geometry: SCNBox(width: 0.1, height: 0.04, length: 0.15, chamferRadius: 0.01))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(x, 0.04, -0.7)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft plaza planter drain holes
+    private static func addPlazaPlanterDrainHole(to root: SCNNode, at p: SCNVector3) {
+        let dark = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for i in 0..<3 {
+            let hole = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.01))
+            hole.geometry?.firstMaterial = dark
+            hole.position = p + SCNVector3(-0.15 + Float(i) * 0.15, 0.08, 0)
+            hole.castsShadow = false
+            root.addChildNode(hole)
         }
     }
 
