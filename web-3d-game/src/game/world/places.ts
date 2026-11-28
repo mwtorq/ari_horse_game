@@ -418,6 +418,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     spare.rotation.z = 0.08;
     spare.castShadow = true;
     wb.group.add(spare);
+    // Helmet + gloves on the home-arena mounting block
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), wb.mat(0x3a3a40, 0.55));
+    helmet.scale.y = 0.75;
+    helmet.position.set(ax, ay + 0.55, az);
+    helmet.castShadow = true;
+    wb.group.add(helmet);
+    const glove = new THREE.Mesh(beveledBoxGeo(0.18, 0.05, 0.12, 0.015, 2), wb.mat(0x4a4038, 0.8));
+    glove.position.set(ax + 0.35, ay + 0.48, az + 0.15);
+    glove.rotation.y = -0.3;
+    wb.group.add(glove);
   }
 
   // ---------- farm plots ----------
@@ -519,6 +529,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hose.rotation.x = Math.PI / 2;
       hose.position.set(tx - 1.1, ty + 0.08, tz + 0.2);
       wb.group.add(hose);
+      // Fertilizer bag + knee pads by the tool shed
+      const bag = new THREE.Mesh(beveledBoxGeo(0.5, 0.4, 0.35, 0.04, 2), wb.mat(0xc8b070, 0.85));
+      bag.position.set(tx + 0.2, ty + 0.22, tz - 0.85);
+      bag.rotation.y = 0.25;
+      bag.castShadow = true;
+      wb.group.add(bag);
+      for (const s of [-1, 1] as const) {
+        const pad = new THREE.Mesh(beveledBoxGeo(0.18, 0.06, 0.22, 0.02, 2), wb.mat(0x6a5040, 0.75));
+        pad.position.set(tx - 0.35 + s * 0.12, ty + 0.06, tz - 0.55);
+        pad.rotation.y = s * 0.15;
+        wb.group.add(pad);
+      }
     }
   }
 
