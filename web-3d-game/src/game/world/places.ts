@@ -448,6 +448,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hingePin.position.set(hx - 0.55, hy + 0.1, hz - 0.55);
       hingePin.rotation.z = 0.5;
       wb.group.add(hingePin);
+      // Sugar cube tin + spare lead snap at the town hitch
+      const sugarTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xf4efe4, 0.65));
+      sugarTin.position.set(hx + 0.65, hy + 0.1, hz + 0.35);
+      wb.group.add(sugarTin);
+      const leadSnap = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      leadSnap.position.set(hx - 0.25, hy + 0.95, hz - 0.55);
+      wb.group.add(leadSnap);
     }
   }
 
@@ -1873,6 +1880,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       gloves.position.set(sx - Math.cos(yaw) * 0.55, sy + 0.08, sz - Math.sin(yaw) * 0.55);
       gloves.rotation.y = yaw + 0.25;
       wb.group.add(gloves);
+      // Watering timer + plant marker chalk by Frank’s nursery
+      const timer = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), wb.mat(0x3a4a58, 0.55));
+      timer.position.set(sx + Math.cos(yaw + Math.PI / 2) * 0.65, sy + 0.08, sz + Math.sin(yaw + Math.PI / 2) * 0.65);
+      wb.group.add(timer);
+      const markerChalk = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      markerChalk.position.set(sx + Math.cos(yaw) * -0.7, sy + 0.1, sz + Math.sin(yaw) * -0.7);
+      markerChalk.rotation.z = 0.4;
+      wb.group.add(markerChalk);
     }
     // Ray’s — outdoor clothing rack
     if (s.shop === "clothes") {
@@ -2468,6 +2483,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         pitcher.position.set(lx - 0.85, ly + 0.14, lz + 1.35);
         pitcher.castShadow = true;
         wb.group.add(pitcher);
+        // Clothespin tin + washboard soap scrap by Willow’s tub
+        const pinTin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0xc8b070, 0.75));
+        pinTin.position.set(lx - 1.35, ly + 0.12, lz + 1.55);
+        wb.group.add(pinTin);
+        const soapScrap = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.07, 0.01, 2), wb.mat(0xf4efe4, 0.65));
+        soapScrap.position.set(lx - 2.05, ly + 0.1, lz + 1.0);
+        wb.group.add(soapScrap);
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
@@ -3116,6 +3138,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         peg.position.set(tx, ty + 1.42, tz + 0.2);
         peg.rotation.z = Math.PI / 2;
         wb.group.add(peg);
+        // Seed crumb + spare roof peg under the trail birdhouse
+        const crumb = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), wb.mat(0xd8c878, 0.7));
+        crumb.position.set(tx - 0.15, ty + 1.35, tz + 0.12);
+        wb.group.add(crumb);
+        const roofPeg = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0x6a4a32, 0.85));
+        roofPeg.position.set(tx + 0.12, ty + 1.7, tz);
+        roofPeg.rotation.z = 0.5;
+        wb.group.add(roofPeg);
       }
     }
     // Stone cairn at the trail fork
