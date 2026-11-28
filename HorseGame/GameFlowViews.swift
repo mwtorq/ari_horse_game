@@ -802,7 +802,7 @@ struct OpeningNYCView: View {
             }
 
             if beat == .driveHello {
-                VStack(spacing: 5) {
+                VStack(spacing: 6) {
                     Image(systemName: "mountain.2.fill")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.8))
