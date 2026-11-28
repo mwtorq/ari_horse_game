@@ -289,6 +289,35 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
 
   // ---------- home arena (rail rectangle) & round pen ----------
   // (built by courses.ts railArena from environment.ts)
+  // Light clutter at the north gate — mounting block + footing rake
+  {
+    const ax = L.arena.x - 3.2;
+    const az = L.arena.z - 14.5;
+    const ay = heightAt(ax, az);
+    for (let s = 0; s < 3; s++) {
+      const step = new THREE.Mesh(beveledBoxGeo(1.0 - s * 0.12, 0.16, 0.5, 0.03, 2), wb.mat(0xf4efe4, 0.6));
+      step.position.set(ax, ay + 0.1 + s * 0.16, az);
+      step.castShadow = true;
+      wb.group.add(step);
+    }
+    const rx = L.arena.x + 3.5;
+    const rz = L.arena.z - 14.2;
+    const ry = heightAt(rx, rz);
+    const rake = new THREE.Mesh(softRailGeo(1.5, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    rake.position.set(rx, ry + 0.7, rz);
+    rake.rotation.z = 0.4;
+    wb.group.add(rake);
+    for (let t = 0; t < 4; t++) {
+      const tine = new THREE.Mesh(softRailGeo(0.28, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      tine.position.set(rx + 0.4, ry + 0.25 + t * 0.06, rz + (t - 1.5) * 0.05);
+      tine.rotation.z = 0.9;
+      wb.group.add(tine);
+    }
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.3, 10), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+    bucket.position.set(rx - 0.7, ry + 0.18, rz + 0.5);
+    bucket.castShadow = true;
+    wb.group.add(bucket);
+  }
 
   // ---------- farm plots ----------
   const plotSpots: { x: number; z: number }[] = [];
