@@ -641,6 +641,7 @@ struct OpeningNYCView: View {
             s.discover(.barn)
             s.discover(.pasture)
             s.discover(.lawn)
+            s.discover(.washRack)
             s.touchPlayed()
             s.save()
             onFinished(s)
@@ -648,12 +649,20 @@ struct OpeningNYCView: View {
     }
 
     private func subtitleBar(speaker: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let isMom = speaker.hasPrefix("Mom")
+        let isNina = speaker.contains("Nina")
+        let speakerColor: Color = {
+            if isMom { return Color(red: 0.95, green: 0.72, blue: 0.78) }
+            if isNina { return Color(red: 0.85, green: 0.78, blue: 0.55) }
+            if !speaker.isEmpty { return Color(red: 0.65, green: 0.85, blue: 0.95) } // player
+            return Color(red: 0.95, green: 0.82, blue: 0.55)
+        }()
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 if !speaker.isEmpty {
                     Text(speaker)
                         .font(.custom("AvenirNext-DemiBold", size: 13))
-                        .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+                        .foregroundStyle(speakerColor)
                 }
                 Spacer(minLength: 8)
                 Text("tap ▸")
@@ -664,6 +673,15 @@ struct OpeningNYCView: View {
                 .font(.custom("AvenirNext-Medium", size: 16))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
+            // Beat progress pips
+            HStack(spacing: 3) {
+                ForEach(Array(OpeningBeat.allCases.enumerated()), id: \.offset) { i, b in
+                    Circle()
+                        .fill(b == beat ? speakerColor : Color.white.opacity(0.2))
+                        .frame(width: 4, height: 4)
+                }
+            }
+            .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
@@ -1057,6 +1075,27 @@ struct OpeningNYCView: View {
             VStack {
                 Spacer()
                 VStack(spacing: 16) {
+                    // Mom avatar
+                    ZStack {
+                        Circle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(red: 0.95, green: 0.72, blue: 0.78), Color(red: 0.85, green: 0.45, blue: 0.55)],
+                                    startPoint: .top, endPoint: .bottom
+                                )
+                            )
+                            .frame(width: 72, height: 72)
+                            .scaleEffect(ringPulse ? 1.06 : 1.0)
+                            .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
+                        VStack(spacing: 0) {
+                            Circle().fill(Color(uiColor: Theme.skinMedium)).frame(width: 28, height: 28)
+                            Capsule().fill(Color(uiColor: Theme.hairBrown)).frame(width: 32, height: 8).offset(y: -24)
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color(red: 0.45, green: 0.55, blue: 0.72))
+                                .frame(width: 36, height: 22)
+                                .offset(y: -6)
+                        }
+                    }
                     Text("Mom ❤")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
@@ -1162,6 +1201,25 @@ struct OpeningNYCView: View {
             .animation(.easeInOut(duration: 0.35), value: beat)
             .padding(.horizontal, 14)
             .transition(.scale.combined(with: .opacity))
+
+            // Packing for the move (photoComing → drive).
+            if beat == .photoComing {
+                HStack(spacing: 10) {
+                    ForEach(0..<3, id: \.self) { i in
+                        VStack(spacing: 4) {
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color(red: 0.72, green: 0.55, blue: 0.32))
+                                .frame(width: 36, height: 28)
+                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black.opacity(0.2), lineWidth: 1))
+                            Text(["clothes", "photos", "tack"][i])
+                                .font(.system(size: 9, weight: .medium, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.75))
+                        }
+                    }
+                }
+                .padding(.top, 8)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             Spacer()
         }
     }
