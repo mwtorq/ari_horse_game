@@ -1634,6 +1634,10 @@ enum RanchSCNWorld {
         addForestTrailCairnMoss(to: root, at: WorldCoords3D.place(.forest))
         addLawnPathSteppingChip(to: root, at: WorldCoords3D.place(.lawn))
         addWellCurbDrainSlot(to: root, at: WorldCoords3D.place(.well))
+        addMarkScubaMaskLens(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaScorePegWasher(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenTrellisCrossTie(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashDrainScreenScrew(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27353,6 +27357,56 @@ enum RanchSCNWorld {
             slot.eulerAngles.y = a
             slot.castsShadow = false
             root.addChildNode(slot)
+        }
+    }
+
+    /// Soft Mark scuba mask lenses (B108)
+    private static func addMarkScubaMaskLens(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.cream, roughness: 0.1, metalness: 0.05)
+        for x in [-0.04, 0.04] as [Float] {
+            let lens = SCNNode(geometry: SCNSphere(radius: 0.035))
+            lens.geometry?.firstMaterial = glass
+            lens.position = p + SCNVector3(-0.5 + x, 1.25, -0.4)
+            lens.scale = SCNVector3(1.0, 0.8, 0.3)
+            lens.castsShadow = false
+            root.addChildNode(lens)
+        }
+    }
+
+    /// Soft Olivia score peg washers
+    private static func addOliviaScorePegWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<5 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.015, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(2.2, 1.0 - Float(i) * 0.12, -1.8)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft garden trellis cross ties
+    private static func addGardenTrellisCrossTie(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<4 {
+            let tie = SCNNode(geometry: SCNSphere(radius: 0.02))
+            tie.geometry?.firstMaterial = rope
+            tie.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 1.2, 0.9)
+            tie.castsShadow = true
+            root.addChildNode(tie)
+        }
+    }
+
+    /// Soft wash drain screen screws
+    private static func addWashDrainScreenScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let a = Float(i) * (.pi / 2)
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(0.8 + cos(a) * 0.1, 0.05, 0.6 + sin(a) * 0.1)
+            screw.castsShadow = false
+            root.addChildNode(screw)
         }
     }
 
