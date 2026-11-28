@@ -302,9 +302,9 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
   const fences = plan.map(([fx, fz, yaw, h], i) =>
     buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
   );
-  // Warm-up cavaletti outside the north gate (reads from overview as practice poles)
-  for (let k = 0; k < 3; k++) {
-    const px = cx - 8 * s + k * 4 * s;
+  // Warm-up cavaletti outside the north gate — denser practice poles toward world-map-render
+  for (let k = 0; k < 5; k++) {
+    const px = cx - 10 * s + k * 3.2 * s;
     const pz = cz - ring * 0.55 - 4;
     const py = heightAt(px, pz);
     for (const sx of [-1.4, 1.4]) {
@@ -518,17 +518,29 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
   const halfX = 14;
   const halfZ = 7;
   arenaFooting(wb, cx, cz, halfX * 2 + 4, halfZ * 2 + 4);
-  // Soft outer round collar so the packed pair reads circular from afar (overview)
+  // Soft outer round collar so the packed pair reads circular from afar
   {
     const y = heightAt(cx, cz) + 0.055;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(16, 40),
+      new THREE.CircleGeometry(18, 48),
       new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 5, 5) }),
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(cx, y, cz);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Inner packed-sand flecks densify the dressage floor toward world-map-render
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      const fleck = new THREE.Mesh(
+        new THREE.CircleGeometry(2.2 + (k % 3) * 0.4, 20),
+        new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 3, 3) }),
+      );
+      fleck.rotation.x = -Math.PI / 2;
+      fleck.position.set(cx + Math.cos(a) * 6.5, y + 0.01, cz + Math.sin(a) * 3.2);
+      fleck.receiveShadow = true;
+      wb.group.add(fleck);
+    }
   }
   // low white boards (dressage arena border) with entry gap at A (west end)
   const board = wb.mat(0xffffff, 0.5);

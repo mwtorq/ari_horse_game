@@ -211,7 +211,7 @@ export class WorldBuilder {
     const postMat = this.mat(0x8a6a48, 0.82);
     const len = Math.hypot(bx - ax, bz - az);
     if (len < 0.01) return;
-    const spacing = opts.spacing ?? 2.45;
+    const spacing = opts.spacing ?? 2.1;
     const n = Math.max(1, Math.round(len / spacing));
     const height = opts.height ?? 1.25;
     const ang = Math.atan2(bz - az, bx - ax);
