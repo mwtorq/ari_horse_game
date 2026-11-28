@@ -1169,7 +1169,7 @@ struct OpeningNYCView: View {
         case .callFarm: return ("Mom", "She was ninety-eight, and she talked about you right up to the end. Her little cowgirl in the pink helmet — always.")
         case .callHorse: return ("Mom", "Honey… she left you the farm. \(save.farmName). All of it — barns, house, land.")
         case .callMe: return ("Mom", "And \(horseName), her \(horseColor) Morgan \(horseSex), is still in the barn. Waiting for you — every morning.")
-        case .callPhotos: return (save.playerName, "Me? The whole farm?")
+        case .callPhotos: return (save.playerName, "Me? The whole farm? Nina trusted me with it?")
         case .photoShow: return ("Mom", "I'm sending you some pictures. It isn't quite how you remember it.")
         case .photoMess: return ("Mom", "The barn lost its red, and the yard's a mess since her knees gave out.")
         case .photoBringBack: return ("Mom", "But Nina always said you'd be the one to bring it back.")
