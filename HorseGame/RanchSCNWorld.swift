@@ -1282,6 +1282,10 @@ enum RanchSCNWorld {
         addMeadowWildGrassTuft(to: root, at: WorldCoords3D.place(.wildMeadow))
         addWashHoseGasketRing(to: root, at: WorldCoords3D.place(.washRack))
         addHousePorchStepRail(to: root, at: WorldCoords3D.place(.house))
+        addJuanBreedingPostCap(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaCurryCombRest(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMarkSnorkelClip(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaDrainPlug(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22798,6 +22802,52 @@ enum RanchSCNWorld {
             post.position = rail.position + SCNVector3(x, -0.15, 0)
             root.addChildNode(post)
         }
+    }
+
+    /// Soft Juan breeding post caps
+    private static func addJuanBreedingPostCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.08))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-1.5 + Float(i) * 1.0, 1.4, 2.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Rosa curry comb rest
+    private static func addRosaCurryCombRest(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rest = SCNNode(geometry: SCNBox(width: 0.18, height: 0.04, length: 0.12, chamferRadius: 0.01))
+        rest.geometry?.firstMaterial = wood
+        rest.position = p + SCNVector3(-0.9, 1.0, 0.75)
+        rest.castsShadow = true
+        root.addChildNode(rest)
+    }
+
+    /// Soft Mark snorkel clip
+    private static func addMarkSnorkelClip(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.7)
+        let clip = SCNNode(geometry: SCNBox(width: 0.05, height: 0.06, length: 0.03, chamferRadius: 0.008))
+        clip.geometry?.firstMaterial = plastic
+        clip.position = p + SCNVector3(-0.85, 1.15, 0.25)
+        clip.castsShadow = true
+        root.addChildNode(clip)
+    }
+
+    /// Soft Olivia drain plug
+    private static func addOliviaDrainPlug(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let plug = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.04))
+        plug.geometry?.firstMaterial = rubber
+        plug.position = p + SCNVector3(0.15, 0.04, 0.75)
+        plug.castsShadow = true
+        root.addChildNode(plug)
+        let pull = SCNNode(geometry: SCNTorus(ringRadius: 0.025, pipeRadius: 0.008))
+        pull.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        pull.position = plug.position + SCNVector3(0, 0.04, 0)
+        root.addChildNode(pull)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
