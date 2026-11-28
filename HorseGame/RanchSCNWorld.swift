@@ -61,6 +61,9 @@ enum RanchSCNWorld {
         addWashBrushShelf(to: root, at: WorldCoords3D.place(.washRack))
         addLawnSteppingStones(to: root, at: WorldCoords3D.place(.lawn))
         addBeachDock(to: root, at: WorldCoords3D.place(.beach))
+        addPlazaFountain(to: root, at: WorldCoords3D.place(.townPlaza))
+        addMeadowLanterns(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addRaceBanner(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1544,6 +1547,62 @@ enum RanchSCNWorld {
                 root.addChildNode(pil)
             }
         }
+    }
+
+    /// Soft plaza fountain (HT town center)
+    private static func addPlazaFountain(to root: SCNNode, at p: SCNVector3) {
+        let base = SCNNode(geometry: SCNCylinder(radius: 1.4, height: 0.35))
+        base.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        base.position = p + SCNVector3(0, 0.18, 0)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let pool = SCNNode(geometry: SCNCylinder(radius: 1.15, height: 0.12))
+        pool.geometry?.firstMaterial = Materials3D.water()
+        pool.position = p + SCNVector3(0, 0.38, 0)
+        root.addChildNode(pool)
+        let stem = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 1.0))
+        stem.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.88)
+        stem.position = p + SCNVector3(0, 0.85, 0)
+        root.addChildNode(stem)
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.15))
+        bowl.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.88)
+        bowl.position = p + SCNVector3(0, 1.4, 0)
+        root.addChildNode(bowl)
+        let topWater = SCNNode(geometry: SCNCylinder(radius: 0.42, height: 0.05))
+        topWater.geometry?.firstMaterial = Materials3D.water()
+        topWater.position = p + SCNVector3(0, 1.48, 0)
+        root.addChildNode(topWater)
+    }
+
+    /// Soft meadow path lanterns (HT wild meadow)
+    private static func addMeadowLanterns(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.5))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(Float(i) * 2.2 - 2.2, 0.75, -1.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let lamp = SCNNode(geometry: SCNBox(width: 0.22, height: 0.28, length: 0.22, chamferRadius: 0.03))
+            lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.45)
+            lamp.position = p + SCNVector3(Float(i) * 2.2 - 2.2, 1.6, -1.5)
+            root.addChildNode(lamp)
+        }
+    }
+
+    /// Soft race finish banner cloth (HT track)
+    private static func addRaceBanner(to root: SCNNode, at p: SCNVector3) {
+        let cloth = SCNNode(geometry: SCNBox(width: 7.5, height: 0.55, length: 0.06, chamferRadius: 0.01))
+        cloth.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        cloth.position = p + SCNVector3(0, 2.55, -3.5)
+        root.addChildNode(cloth)
+        let text = SCNText(string: "FINISH", extrusionDepth: 0.02)
+        text.font = UIFont(name: "Georgia-Bold", size: 0.28) ?? .systemFont(ofSize: 0.28, weight: .bold)
+        text.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.5)
+        let label = SCNNode(geometry: text)
+        let (bmin, bmax) = label.boundingBox
+        label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+        label.position = p + SCNVector3(0, 2.4, -3.46)
+        root.addChildNode(label)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
