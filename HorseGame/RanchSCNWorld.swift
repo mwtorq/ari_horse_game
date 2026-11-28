@@ -1438,6 +1438,10 @@ enum RanchSCNWorld {
         addRosaWaterTroughSpigot(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryShelfBracketScrew(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankTrellisTieKnot(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachUmbrellaSpikeRing(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardCrateCornerBrace(to: root, at: WorldCoords3D.place(.orchard))
+        addLawnHoseReelCrank(to: root, at: WorldCoords3D.place(.lawn))
+        addTownCobbleEdgeWedge(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24782,6 +24786,56 @@ enum RanchSCNWorld {
             knot.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 1.4, 0.3)
             knot.castsShadow = true
             root.addChildNode(knot)
+        }
+    }
+
+    /// Soft beach umbrella spike rings
+    private static func addBeachUmbrellaSpikeRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.012))
+        ring.geometry?.firstMaterial = metal
+        ring.position = p + SCNVector3(-1.5, 0.08, 2.0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+    }
+
+    /// Soft orchard crate corner braces
+    private static func addOrchardCrateCornerBrace(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for (x, z) in [(-0.25, -0.2), (0.25, -0.2), (-0.25, 0.2), (0.25, 0.2)] as [(Float, Float)] {
+            let brace = SCNNode(geometry: SCNBox(width: 0.04, height: 0.04, length: 0.04, chamferRadius: 0.005))
+            brace.geometry?.firstMaterial = metal
+            brace.position = p + SCNVector3(x, 0.35, -0.8 + z)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft lawn hose reel crank
+    private static func addLawnHoseReelCrank(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let crank = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.18))
+        crank.geometry?.firstMaterial = metal
+        crank.eulerAngles.z = .pi / 2
+        crank.position = p + SCNVector3(1.5, 0.55, 0.5)
+        crank.castsShadow = true
+        root.addChildNode(crank)
+        let grip = SCNNode(geometry: SCNSphere(radius: 0.025))
+        grip.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        grip.position = p + SCNVector3(1.6, 0.55, 0.5)
+        root.addChildNode(grip)
+    }
+
+    /// Soft town cobble edge wedges (B14)
+    private static func addTownCobbleEdgeWedge(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<6 {
+            let wedge = SCNNode(geometry: SCNSphere(radius: 0.08))
+            wedge.geometry?.firstMaterial = stone
+            wedge.position = p + SCNVector3(-2.0 + Float(i) * 0.7, 0.04, 1.5)
+            wedge.scale = SCNVector3(1.3, 0.35, 0.9)
+            wedge.castsShadow = true
+            root.addChildNode(wedge)
         }
     }
 
