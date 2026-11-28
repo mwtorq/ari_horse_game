@@ -806,6 +806,10 @@ enum RanchSCNWorld {
         addRosaBridleHook(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanBreedingGatePin(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkScubaTankStand(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaWashSoapBar(to: root, at: WorldCoords3D.place(.washRack))
+        addRaceWinnerRibbon(to: root, at: WorldCoords3D.place(.raceTrack))
+        addMaryTreatTin(to: root, at: WorldCoords3D.place(.maryTreats))
+        addDressageRailCap(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15594,6 +15598,63 @@ enum RanchSCNWorld {
             valve.geometry?.firstMaterial = metal
             valve.position = tank.position + SCNVector3(0, 0.38, 0)
             root.addChildNode(valve)
+        }
+    }
+
+    /// Soft Olivia wash soap bars
+    private static func addOliviaWashSoapBar(to root: SCNNode, at p: SCNVector3) {
+        let soap = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<3 {
+            let bar = SCNNode(geometry: SCNBox(width: 0.1, height: 0.04, length: 0.06, chamferRadius: 0.015))
+            bar.geometry?.firstMaterial = soap
+            bar.position = p + SCNVector3(-1.0 + Float(i) * 0.15, 0.9, 0.6)
+            bar.castsShadow = true
+            root.addChildNode(bar)
+        }
+        let dish = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.03))
+        dish.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5)
+        dish.position = p + SCNVector3(-0.85, 0.86, 0.6)
+        root.addChildNode(dish)
+    }
+
+    /// Soft race winner ribbons
+    private static func addRaceWinnerRibbon(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        for i in 0..<3 {
+            let ribbon = SCNNode(geometry: SCNBox(width: 0.08, height: 0.45, length: 0.02, chamferRadius: 0.005))
+            ribbon.geometry?.firstMaterial = cloth
+            ribbon.position = p + SCNVector3(-0.2 + Float(i) * 0.2, 1.5, -12.0)
+            ribbon.castsShadow = true
+            root.addChildNode(ribbon)
+            let rosette = SCNNode(geometry: SCNSphere(radius: 0.06))
+            rosette.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.75)
+            rosette.position = ribbon.position + SCNVector3(0, 0.25, 0)
+            root.addChildNode(rosette)
+        }
+    }
+
+    /// Soft Mary treat tin
+    private static func addMaryTreatTin(to root: SCNNode, at p: SCNVector3) {
+        let tin = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.2))
+        tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        tin.position = p + SCNVector3(-0.8, 0.9, 0.5)
+        tin.castsShadow = true
+        root.addChildNode(tin)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.125, height: 0.025))
+        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        lid.position = tin.position + SCNVector3(0, 0.11, 0)
+        root.addChildNode(lid)
+    }
+
+    /// Soft dressage rail caps
+    private static func addDressageRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (dx, dz) in [(-12.0, -20.0), (12.0, -20.0), (-12.0, 20.0), (12.0, 20.0)] as [(Float, Float)] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(dx, 0.95, dz)
+            cap.castsShadow = true
+            root.addChildNode(cap)
         }
     }
 
