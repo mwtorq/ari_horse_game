@@ -1590,6 +1590,10 @@ enum RanchSCNWorld {
         addDressageBootsRailScrew(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureStileStepNose(to: root, at: WorldCoords3D.place(.pasture))
         addBarnDutchBottomBolt(to: root, at: WorldCoords3D.place(.barn))
+        addJuanFoalingGatePin(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaLeadRingWasher(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryShelfEndBracket(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankTrellisFootPad(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26764,6 +26768,56 @@ enum RanchSCNWorld {
             bolt.position = p + SCNVector3(1.85 + x, 0.55, -2.1)
             bolt.castsShadow = false
             root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft Juan foaling gate pins (B11)
+    private static func addJuanFoalingGatePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.45, 1.15] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.05))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(1.05, y, -1.1)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft Rosa lead ring washers
+    private static func addRosaLeadRingWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for i in 0..<3 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-0.8 + Float(i) * 0.7, 1.15, -0.7)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Mary shelf end brackets
+    private static func addMaryShelfEndBracket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-0.55, 0.55] as [Float] {
+            let bracket = SCNNode(geometry: SCNBox(width: 0.04, height: 0.08, length: 0.04, chamferRadius: 0.005))
+            bracket.geometry?.firstMaterial = metal
+            bracket.position = p + SCNVector3(x, 0.9, -0.55)
+            bracket.castsShadow = true
+            root.addChildNode(bracket)
+        }
+    }
+
+    /// Soft Frank trellis foot pads (B15)
+    private static func addFrankTrellisFootPad(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for x in [-0.8, 0.8] as [Float] {
+            let pad = SCNNode(geometry: SCNSphere(radius: 0.07))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(x, 0.04, 0.3)
+            pad.scale = SCNVector3(1.3, 0.3, 1.1)
+            pad.castsShadow = true
+            root.addChildNode(pad)
         }
     }
 
