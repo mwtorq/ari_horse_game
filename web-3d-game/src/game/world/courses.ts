@@ -1788,5 +1788,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     coolerLatch.position.set(mx + 0.45, my + 0.55, mz + 0.85);
     coolerLatch.rotation.z = 0.35;
     wb.group.add(coolerLatch);
+    // Vet wrap roll + spare flag pin by the XC cooler
+    const vetWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 10), wb.mat(0xf4efe4, 0.7));
+    vetWrap.rotation.z = Math.PI / 2;
+    vetWrap.position.set(mx + 1.15, my + 0.46, mz + 0.15);
+    wb.group.add(vetWrap);
+    const xcFlagPin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    xcFlagPin.position.set(mx + 0.75, my + 0.12, mz + 1.35);
+    xcFlagPin.rotation.z = 0.4;
+    wb.group.add(xcFlagPin);
   }
 }

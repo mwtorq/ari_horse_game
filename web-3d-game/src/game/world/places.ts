@@ -5432,6 +5432,15 @@ function buildTundra(wb: WorldBuilder) {
       stoopBroom.position.set(lx - 1.15, ly + 0.35, lz + 3.15);
       stoopBroom.rotation.z = 0.5;
       wb.group.add(stoopBroom);
+      // Sawbuck wedge + spare log dog by the lodge woodpile
+      const sawWedge = new THREE.Mesh(beveledBoxGeo(0.14, 0.08, 0.12, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+      sawWedge.position.set(wx - 0.35, wy + 0.1, wz + 1.15);
+      sawWedge.rotation.y = 0.3;
+      wb.group.add(sawWedge);
+      const logDog = new THREE.Mesh(softRailGeo(0.28, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      logDog.position.set(wx + 0.55, wy + 0.2, wz + 0.95);
+      logDog.rotation.z = 0.4;
+      wb.group.add(logDog);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
@@ -5463,6 +5472,15 @@ function buildTundra(wb: WorldBuilder) {
       const dust = new THREE.Mesh(new THREE.ConeGeometry(1.65 - tier * 0.28, 0.32, 14), snow);
       dust.position.set(x, y + 3.28 + tier * 1.05, z);
       wb.group.add(dust);
+    }
+    // Pine cone + spare sap scrap under every other tundra pine
+    if (k % 2 === 0) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 8), wb.mat(0x6a4a32, 0.85));
+      cone.position.set(x + 0.45, y + 0.12, z + 0.25);
+      wb.group.add(cone);
+      const sapScrap = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), wb.mat(0xd8c878, 0.7));
+      sapScrap.position.set(x - 0.35, y + 0.1, z + 0.35);
+      wb.group.add(sapScrap);
     }
   }
 }
