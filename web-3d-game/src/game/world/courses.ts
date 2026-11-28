@@ -333,6 +333,18 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     );
     water.position.set(lx, ly + 0.14, lz);
     wb.group.add(water);
+    // Takeoff wing flags flanking the liverpool
+    for (const side of [-1, 1] as const) {
+      const fx = lx + side * 2.2 * s;
+      const fz = lz - 1.0 * s;
+      const fy = heightAt(fx, fz);
+      const pole = new THREE.Mesh(taperedPostGeo(1.6, 0.03, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
+      pole.position.set(fx, fy + 0.8, fz);
+      wb.group.add(pole);
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.28), new THREE.MeshStandardMaterial({ color: side > 0 ? 0xc04040 : 0xf4efe4, side: THREE.DoubleSide }));
+      flag.position.set(fx + side * 0.18, fy + 1.5, fz);
+      wb.group.add(flag);
+    }
   }
   // Jump-cup crate + spare rail by the warm-up poles
   {
