@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Textures } from "../materials.ts";
-import type { WorldBuilder } from "./builders.ts";
+import { beveledBoxGeo, softRailGeo, taperedPostGeo, type WorldBuilder } from "./builders.ts";
 import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, beachEdgeK, inBusyCity, pondK, underwaterCliffK, underwaterK } from "./layout.ts";
 import { TERRAIN_SEGS, TERRAIN_SIZE, heightAt } from "./terrain.ts";
 
@@ -997,6 +997,34 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
     wb.group.remove(sign);
     grp.add(sign);
     wb.colliders[wb.colliders.length - 1]!.tag = `gate_${r.id}`;
+    // Trail milestones + lantern post flanking the gate (light road clutter)
+    {
+      const gy = heightAt(mx, mz);
+      for (const side of [-1, 1] as const) {
+        const sx = mx + (dx / len) * side * (len * 0.35) - nx * 0.6;
+        const sz = mz + (dz / len) * side * (len * 0.35) - nz * 0.6;
+        const stone = new THREE.Mesh(beveledBoxGeo(0.45, 0.7, 0.3, 0.04, 2), wb.mat(0xb0a898, 0.9));
+        stone.position.set(sx, gy + 0.35, sz);
+        stone.castShadow = true;
+        grp.add(stone);
+      }
+      const lx = mx - nx * 2.0;
+      const lz = mz - nz * 2.0;
+      const ly = heightAt(lx, lz);
+      const post = new THREE.Mesh(taperedPostGeo(2.0, 0.05, 0.07, 8), wb.mat(0x6a4a32, 0.9));
+      post.position.set(lx, ly + 1.0, lz);
+      post.castShadow = true;
+      grp.add(post);
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.55 }),
+      );
+      lamp.position.set(lx, ly + 2.05, lz);
+      grp.add(lamp);
+      const rail = new THREE.Mesh(softRailGeo(0.8, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+      rail.position.set(lx + nx * 0.35, ly + 1.5, lz + nz * 0.35);
+      grp.add(rail);
+    }
     wb.interact({
       id: `region_gate_${r.id}`,
       kind: "region_gate",
