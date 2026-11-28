@@ -1184,7 +1184,7 @@ struct OpeningNYCView: View {
 
     private var dwellMs: UInt64 {
         switch beat {
-        case .nycIntro: return 6_920
+        case .nycIntro: return 7_000
         case .memoryVideo: return 8_720
         case .ninaLine: return 7_320
         case .missHay: return 6_920
