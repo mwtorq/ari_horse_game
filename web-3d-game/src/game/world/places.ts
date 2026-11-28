@@ -2077,20 +2077,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   }
 
   // ---------- orchard (free apples) ----------
-  wb.groundDisc(L.orchard.x, L.orchard.z, 14, dirtSoft, 0.045, 48);
-  // Soft grass understory so trees sit in a clearing (overview orchard green)
+  wb.groundDisc(L.orchard.x, L.orchard.z, 16, dirtSoft, 0.045, 56);
+  // Soft grass understory so trees sit in a clearing — denser toward world-map-render
   wb.groundDisc(
     L.orchard.x,
     L.orchard.z,
-    11,
+    13,
     new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
     0.042,
-    40,
+    48,
   );
-  for (let row = 0; row < 3; row++)
-    for (let col = 0; col < 4; col++) {
-      const x = L.orchard.x - 7.5 + col * 5;
-      const z = L.orchard.z - 5 + row * 5;
+  for (let row = 0; row < 4; row++)
+    for (let col = 0; col < 5; col++) {
+      const x = L.orchard.x - 9 + col * 4.5;
+      const z = L.orchard.z - 6.5 + row * 4.5;
       const y = heightAt(x, z);
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(taperedPostGeo(1.7, 0.12, 0.2, 10), wb.mat(0x6a4a32, 0.95, { map: Textures.bark }));
@@ -5269,7 +5269,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cairnWedge.rotation.y = 0.25;
       wb.group.add(cairnWedge);
     }
-    for (let k = 0; k < 28; k++) {
+    for (let k = 0; k < 40; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (fr.r - 6);
       const x = fr.x + Math.cos(a) * r;
@@ -5277,7 +5277,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.groundDisc(x, z, 2.2 + rng() * 2.4, moss, 0.04, 24);
     }
     // Low fern clumps for understory silhouette — denser toward world-map-render
-    for (let k = 0; k < 52; k++) {
+    for (let k = 0; k < 72; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -5289,7 +5289,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       fern.castShadow = true;
       wb.group.add(fern);
     }
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 14; k++) {
       const a = rng() * Math.PI * 2;
       const r = 6 + rng() * (fr.r - 8);
       const x = fr.x + Math.cos(a) * r;
@@ -5304,7 +5304,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res: "wood", x, z, mesh: log });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.6, r: 1.8, label: "Gather firewood", data: { node: id } });
     }
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 12; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (fr.r - 6);
       const x = fr.x + Math.cos(a) * r;
