@@ -720,7 +720,7 @@ struct OpeningNYCView: View {
                         .tracking(2.6)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("you'd be the one to bring it back · yes")
-                        .font(.custom("AvenirNext-DemiBold", size: 13))
+                        .font(.custom("AvenirNext-DemiBold", size: 14))
                         .foregroundStyle(.white)
                     Text("heels down · heart open · go")
                         .font(.custom("AvenirNext-Medium", size: 10))
