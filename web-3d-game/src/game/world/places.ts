@@ -2298,6 +2298,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const nipple = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.06, 8), wb.mat(0xf4efe4, 0.55));
       nipple.position.set(bx - Math.cos(yaw) * 0.25, by + 0.38, bz - Math.sin(yaw) * 0.25);
       wb.group.add(nipple);
+      // Colostrum log + spare stall latch by Juan’s kit
+      const coloLog = new THREE.Mesh(beveledBoxGeo(0.18, 0.04, 0.14, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      coloLog.position.set(bx + Math.cos(yaw) * 0.45, by + 0.38, bz + Math.sin(yaw) * 0.45);
+      coloLog.rotation.y = yaw;
+      wb.group.add(coloLog);
+      const stallLatch = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      stallLatch.position.set(bx + Math.cos(yaw + Math.PI / 2) * -0.65, by + 0.1, bz + Math.sin(yaw + Math.PI / 2) * -0.65);
+      stallLatch.rotation.z = 0.4;
+      wb.group.add(stallLatch);
     }
   }
   // one interior light, parked in whichever store the player is in
@@ -2600,6 +2609,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         bolt.position.set(lx + 2.2, ly + 0.38, lz - 0.75);
         bolt.rotation.z = 0.35;
         wb.group.add(bolt);
+        // Drain plug + spare hose washer by Arianna’s tower
+        const drainPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.05, 10), wb.mat(0x3a3a40, 0.55));
+        drainPlug.position.set(lx + 2.35, ly + 0.08, lz + 0.25);
+        wb.group.add(drainPlug);
+        const hoseWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x3a3a40, 0.55));
+        hoseWasher.position.set(lx + 1.75, ly + 0.1, lz - 1.05);
+        wb.group.add(hoseWasher);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -2667,6 +2683,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         perchScrap.position.set(lx + 0.35, ly + 0.1, lz - 1.85);
         perchScrap.rotation.y = 0.4;
         wb.group.add(perchScrap);
+        // Nest pad + spare latch pin by Liz’s coop
+        const nestPad = new THREE.Mesh(beveledBoxGeo(0.22, 0.05, 0.18, 0.015, 2), wb.mat(0xd8c878, 0.75));
+        nestPad.position.set(lx + 1.55, ly + 0.08, lz - 0.85);
+        nestPad.rotation.y = 0.3;
+        wb.group.add(nestPad);
+        const latchPin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        latchPin.position.set(lx - 0.85, ly + 0.55, lz + 1.15);
+        latchPin.rotation.z = 0.4;
+        wb.group.add(latchPin);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
