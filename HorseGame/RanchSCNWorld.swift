@@ -222,6 +222,10 @@ enum RanchSCNWorld {
         addGaryBitDisplay(to: root, at: WorldCoords3D.place(.garyTack))
         addMaryElixirJars(to: root, at: WorldCoords3D.place(.maryTreats))
         addForestFallenLogBridge(to: root, at: WorldCoords3D.place(.forest))
+        addJumpLandingPoles(to: root, at: WorldCoords3D.place(.jumpArena))
+        addBarrelCloverleafDrums(to: root, at: WorldCoords3D.place(.barrelArena))
+        addRaceSpectatorUmbrellas(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPlazaMarketCrates(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5275,6 +5279,73 @@ enum RanchSCNWorld {
             plank.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
             plank.position = p + SCNVector3(-6.5 + Float(i) * 0.75, 0.58, 0.5)
             root.addChildNode(plank)
+        }
+    }
+
+    /// Soft jump landing ground poles (Hilary densify)
+    private static func addJumpLandingPoles(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.4))
+            pole.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.cream, RanchPalette.terracotta][i % 2], roughness: 0.6
+            )
+            pole.eulerAngles.z = .pi / 2
+            pole.position = p + SCNVector3(0, 0.05, -1.5 - Float(i) * 0.55)
+            root.addChildNode(pole)
+        }
+    }
+
+    /// Soft barrel cloverleaf practice drums (Olivia densify)
+    private static func addBarrelCloverleafDrums(to root: SCNNode, at p: SCNVector3) {
+        let spots: [(Float, Float)] = [(0, 3.5), (-2.8, -1.5), (2.8, -1.5)]
+        for (i, spot) in spots.enumerated() {
+            let drum = SCNNode(geometry: SCNCylinder(radius: 0.42, height: 0.9))
+            drum.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.ochre, RanchPalette.accent][i], roughness: 0.55
+            )
+            drum.position = p + SCNVector3(spot.0, 0.45, spot.1)
+            drum.castsShadow = true
+            root.addChildNode(drum)
+            let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.43, pipeRadius: 0.025))
+            rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.5)
+            rim.position = p + SCNVector3(spot.0, 0.85, spot.1)
+            root.addChildNode(rim)
+        }
+    }
+
+    /// Soft race spectator umbrellas (Bob densify)
+    private static func addRaceSpectatorUmbrellas(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let ox = Float(i) * 2.2 - 2.2
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.6))
+            pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            pole.position = p + SCNVector3(ox, 0.8, 7.2)
+            root.addChildNode(pole)
+            let canopy = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.75, height: 0.3))
+            canopy.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.accent, RanchPalette.ochre][i], roughness: 0.65
+            )
+            canopy.position = p + SCNVector3(ox, 1.7, 7.2)
+            canopy.castsShadow = true
+            root.addChildNode(canopy)
+        }
+    }
+
+    /// Soft plaza market crates (town densify)
+    private static func addPlazaMarketCrates(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let crate = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.5 + Float(i % 2) * 0.15),
+                height: CGFloat(0.4 + Float(i % 3) * 0.08),
+                length: 0.45,
+                chamferRadius: 0.025
+            ))
+            crate.geometry?.firstMaterial = wood
+            crate.position = p + SCNVector3(Float(i) * 0.7 - 1.4, 0.25, -4.0)
+            crate.eulerAngles.y = Float(i) * 0.1
+            crate.castsShadow = true
+            root.addChildNode(crate)
         }
     }
 
