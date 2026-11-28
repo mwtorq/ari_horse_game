@@ -888,26 +888,40 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     });
   }
 
-  // ---------- gem mines ----------
+  // ---------- gem mines (timbered quarry — must not read as a second cave) ----------
   {
     const m = L.mines;
     const y = heightAt(m.x, m.z);
     const timber = wb.mat(0x6a4a32, 0.9, { map: Textures.wood });
+    const plank = wb.mat(0x8a6a48, 0.85, { map: Textures.wood });
     const rock = new THREE.MeshStandardMaterial({ color: 0x7a6a5c, roughness: 0.95, map: cloneTex(Textures.stone, 3, 2) });
-    // hill with entrance facing north (toward road)
-    const hill = new THREE.Mesh(new THREE.SphereGeometry(11, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), rock);
-    hill.scale.set(1.3, 0.75, 1);
-    hill.position.set(m.x, y - 0.5, m.z - 14);
-    hill.castShadow = true;
-    hill.receiveShadow = true;
-    wb.group.add(hill);
-    wb.collider(m.x, y + 3, m.z - 14, 12, 3.5, 9);
-    // timber portal
-    for (const sx of [-1.8, 1.8]) wb.box(wb.group, 0.35, 3.2, 0.35, timber, m.x + sx, y + 1.6, m.z - 5, { collide: true });
-    wb.box(wb.group, 4.2, 0.4, 0.4, timber, m.x, y + 3.3, m.z - 5);
-    const dark = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3), wb.mat(0x0a0806, 1));
-    dark.position.set(m.x, y + 1.5, m.z - 5.1);
-    wb.group.add(dark);
+    // Low spoil mound behind the yard (not a cliff cave face)
+    const spoil = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), rock);
+    spoil.scale.set(1.15, 0.45, 0.95);
+    spoil.position.set(m.x, y - 0.35, m.z - 12);
+    spoil.castShadow = true;
+    spoil.receiveShadow = true;
+    wb.group.add(spoil);
+    wb.collider(m.x, y + 2, m.z - 12, 10, 2.2, 8);
+    // Squared timber portal + boarded lintel (mine headframe, not rock mouth)
+    for (const sx of [-2.1, 2.1]) wb.box(wb.group, 0.45, 3.6, 0.45, timber, m.x + sx, y + 1.8, m.z - 5, { collide: true });
+    wb.box(wb.group, 5.0, 0.5, 0.5, timber, m.x, y + 3.7, m.z - 5);
+    wb.box(wb.group, 5.0, 0.35, 0.35, timber, m.x, y + 4.35, m.z - 5);
+    // Cross-braced headframe / winch tower — silhouette ≠ cave
+    wb.box(wb.group, 0.28, 5.2, 0.28, timber, m.x - 2.6, y + 2.6, m.z - 3.2, { collide: true });
+    wb.box(wb.group, 0.28, 5.2, 0.28, timber, m.x + 2.6, y + 2.6, m.z - 3.2, { collide: true });
+    wb.box(wb.group, 5.6, 0.3, 0.3, timber, m.x, y + 5.3, m.z - 3.2);
+    wb.box(wb.group, 1.4, 0.9, 1.4, plank, m.x, y + 5.9, m.z - 3.2);
+    // Planked door panels instead of a bare black cave hole
+    for (const sx of [-0.85, 0.85]) {
+      wb.box(wb.group, 1.5, 2.8, 0.12, plank, m.x + sx, y + 1.5, m.z - 5.05, { cast: false });
+    }
+    // Ore tipple chute
+    const chute = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 4.2), plank);
+    chute.position.set(m.x + 4.2, y + 2.2, m.z - 2);
+    chute.rotation.z = -0.35;
+    chute.castShadow = true;
+    wb.group.add(chute);
     // rails + cart
     for (const sx of [-0.5, 0.5]) {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 10), wb.mat(0x5a5a60, 0.4, { metalness: 0.8 }));

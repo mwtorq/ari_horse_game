@@ -189,16 +189,16 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
       fog.far = 420;
     } else if (season === "fall") {
       hemi.groundColor.lerp(new THREE.Color(0xc49050), 0.22 * day);
-      fog.near = 80;
-      fog.far = 440;
+      fog.near = 100;
+      fog.far = 620;
     } else if (season === "summer") {
       hemi.groundColor.lerp(new THREE.Color(0x9aba58), 0.14 * day);
-      fog.near = 100;
-      fog.far = 500;
+      fog.near = 120;
+      fog.far = 700;
     } else {
       hemi.groundColor.lerp(new THREE.Color(0xa8b868), 0.12 * day);
-      fog.near = 95;
-      fog.far = 480;
+      fog.near = 110;
+      fog.far = 660;
     }
     cloudMat.color.set(0xffffff).lerp(new THREE.Color(0xffc8a0), (1 - THREE.MathUtils.smoothstep(elev, 0.05, 0.4)) * day).multiplyScalar(0.35 + day * 0.65);
     sky.position.copy(focus);

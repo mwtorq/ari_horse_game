@@ -4,8 +4,8 @@
  * Corrected corners: desert SW, tundra SE, busy city NE, underwater NW.
  * Spec: docs/world-map-guide.md — no on-map region labels in the 3D world.
  */
-/** Enlarged playable expanse (Steve: map not big enough; town size stays). */
-export const WORLD_HALF = 640;
+/** Enlarged playable expanse (Steve: map still needs to feel larger; town size stays). */
+export const WORLD_HALF = 800;
 /** Half-size of the original core map; the wilderness ring lies beyond it */
 export const CORE_HALF = 150;
 export const WATER_LEVEL = -0.35;
@@ -49,12 +49,15 @@ export const L = {
    */
   town: { x: 118, z: 12, r: 64 },
   townHomes: { x: 118, z: -70 },
-  /** Show grounds #1 — east of town (not at the far busy city) */
+  /**
+   * Show grounds #1 — east of town (not at the far busy city).
+   * Steve: jumping arena beside dressage (pair them tightly).
+   */
   showGrounds: {
-    jump: { x: 248, z: -40 },
-    dressage: { x: 248, z: 20 },
-    /** barrel racing sits with the racetrack on the west spoke (near desert SW) */
-    barrel: { x: -72, z: 118 },
+    jump: { x: 228, z: -8 },
+    dressage: { x: 278, z: -8 },
+    /** Barrel racing arena beside the racetrack (west spoke / toward desert SW) */
+    barrel: { x: -48, z: 112 },
   },
   /** Bigger smoother oval west of town (between ranch and desert SW) */
   racetrack: { x: -48, z: 168, rx: 78, rz: 40 },
@@ -62,45 +65,51 @@ export const L = {
   beach: { x: -90, z: 210 },
   oceanZ: 250,
   /** Normal forest — between hub and underwater city (NW); larger grove */
-  forest: { x: 10, z: -175, r: 58 },
+  forest: { x: -20, z: -220, r: 62 },
   /** Dark forest — between hub and far busy city (NE); larger grove */
-  darkForest: { x: 280, z: -160, r: 56 },
-  /** Secret cave near normal forest → underwater city (NW) */
-  caves: { x: -70, z: -255 },
-  /** Mine — between town and dark forest (NE approach) */
-  mines: { x: 230, z: -55 },
+  darkForest: { x: 320, z: -200, r: 60 },
+  /**
+   * Only secret cave — nearest the ocean / underwater (NW).
+   * Steve: one cave only; no second rock cave mouth.
+   */
+  caves: { x: -220, z: -420 },
+  /**
+   * Gem mine — sits where the overview’s second cave mouth used to be
+   * (north hillside toward dark forest / NE). Must read as timbered mine, not a cave.
+   */
+  mines: { x: 55, z: -255 },
   /** Corner biomes farther out for expanse (desert SW, tundra SE, busy city NE, underwater NW) */
-  desert: { x: -430, z: 430, r: 115 },
-  tundra: { x: 450, z: 440, r: 110 },
+  desert: { x: -540, z: 540, r: 130 },
+  tundra: { x: 560, z: 550, r: 125 },
   /** Busy city pushed farther NE — long ride from the hub */
-  busyCity: { x: 500, z: -450, r: 100 },
+  busyCity: { x: 620, z: -560, r: 110 },
   /** Underwater city/town — farther NW corner */
-  underwater: { x: -300, z: -480, r: 90 },
+  underwater: { x: -380, z: -600, r: 100 },
   /** Four neighbor farm spokes (plus your ranch at origin = five farms total) */
   farms: {
-    heather: { x: 5, z: -145 },
-    arianna: { x: 240, z: -135 },
-    liz: { x: 30, z: 145 },
-    willow: { x: 245, z: 140 },
+    heather: { x: 5, z: -160 },
+    arianna: { x: 260, z: -150 },
+    liz: { x: 30, z: 160 },
+    willow: { x: 265, z: 155 },
   },
   farShows: {
-    highland: { x: -440, z: 400, name: "Highland Classic" },
-    riverside: { x: 460, z: -420, name: "Riverside Fairgrounds" },
+    highland: { x: -550, z: 500, name: "Highland Classic" },
+    riverside: { x: 580, z: -520, name: "Riverside Fairgrounds" },
   },
   /** northern mountain range begins north of this z */
-  mountainsZ: -560,
+  mountainsZ: -720,
 } as const;
 
 /** Open wilderness areas (no gates) — named on the HUD and the map, discovery grants XP */
 export const WILDS: { id: string; name: string; rect: { x0: number; x1: number; z0: number; z1: number }; locale: "forest" | "beach" | "farm" }[] = [
-  { id: "wild_mountains", name: "Blue Ridge Mountains", rect: { x0: -640, x1: 640, z0: -640, z1: -560 }, locale: "forest" },
+  { id: "wild_mountains", name: "Blue Ridge Mountains", rect: { x0: -WORLD_HALF, x1: WORLD_HALF, z0: -WORLD_HALF, z1: L.mountainsZ }, locale: "forest" },
   { id: "wild_lake", name: "Mirror Pond", rect: { x0: 165, x1: 335, z0: -285, z1: -140 }, locale: "forest" },
-  { id: "wild_river", name: "Sunrise Ridge", rect: { x0: 400, x1: 640, z0: -320, z1: 640 }, locale: "forest" },
-  { id: "wild_woods", name: "Whispering Woods", rect: { x0: -640, x1: -260, z0: -320, z1: 40 }, locale: "forest" },
-  { id: "wild_prairie", name: "Wildflower Prairie", rect: { x0: 160, x1: 420, z0: 160, z1: 640 }, locale: "farm" },
+  { id: "wild_river", name: "Sunrise Ridge", rect: { x0: 400, x1: WORLD_HALF, z0: -320, z1: WORLD_HALF }, locale: "forest" },
+  { id: "wild_woods", name: "Whispering Woods", rect: { x0: -WORLD_HALF, x1: -260, z0: -320, z1: 40 }, locale: "forest" },
+  { id: "wild_prairie", name: "Wildflower Prairie", rect: { x0: 160, x1: 420, z0: 160, z1: WORLD_HALF }, locale: "farm" },
   { id: "wild_meadows", name: "Sweetgrass Meadows", rect: { x0: 160, x1: 400, z0: -140, z1: 150 }, locale: "farm" },
-  { id: "wild_coast", name: "Sunset Coast", rect: { x0: -640, x1: -140, z0: 100, z1: 640 }, locale: "beach" },
-  { id: "wild_valley", name: "Hidden Valley", rect: { x0: -220, x1: 160, z0: 160, z1: 640 }, locale: "farm" },
+  { id: "wild_coast", name: "Sunset Coast", rect: { x0: -WORLD_HALF, x1: -140, z0: 100, z1: WORLD_HALF }, locale: "beach" },
+  { id: "wild_valley", name: "Hidden Valley", rect: { x0: -220, x1: 160, z0: 160, z1: WORLD_HALF }, locale: "farm" },
   { id: "wild_hills", name: "Lonesome Hills", rect: { x0: -220, x1: 180, z0: -320, z1: -160 }, locale: "forest" },
 ];
 
@@ -144,8 +153,8 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "segment", ax: L.town.x + 40, az: L.town.z, bx: 200, bz: -10, w: 7, fall: 7 },
   { kind: "segment", ax: 200, az: -10, bx: L.showGrounds.jump.x, bz: L.showGrounds.jump.z, w: 6, fall: 6 },
   { kind: "segment", ax: 200, az: -10, bx: L.showGrounds.dressage.x, bz: L.showGrounds.dressage.z, w: 6, fall: 6 },
-  { kind: "rect", x0: 210, x1: 290, z0: -75, z1: 55, fall: 10 }, // show grounds
-  { kind: "rect", x0: -140, x1: 40, z0: 110, z1: 230, fall: 10 }, // racetrack pad
+  { kind: "rect", x0: 200, x1: 310, z0: -55, z1: 40, fall: 10 }, // jump + dressage (side by side)
+  { kind: "rect", x0: -140, x1: 40, z0: 95, z1: 230, fall: 10 }, // racetrack + barrel pad
   { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 14, fall: 6 },
@@ -193,8 +202,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "show_grounds",
     name: "Show Grounds",
-    rect: { x0: 210, x1: 290, z0: -75, z1: 55 },
-    gate: { ax: 200, az: -20, bx: 200, bz: 10 },
+    rect: { x0: 200, x1: 310, z0: -55, z1: 40 },
+    gate: { ax: 195, az: -25, bx: 195, bz: 15 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
@@ -217,72 +226,72 @@ export const REGIONS: RegionDef[] = [
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
-    rect: { x0: -140, x1: 40, z0: 110, z1: 230 },
-    gate: { ax: -70, az: 108, bx: -20, bz: 108 },
+    rect: { x0: -140, x1: 40, z0: 95, z1: 230 },
+    gate: { ax: -70, az: 95, bx: -20, bz: 95 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "forest",
     name: "Pine Forest",
-    rect: { x0: -55, x1: 75, z0: -240, z1: -110 },
-    gate: { ax: -10, az: -105, bx: 35, bz: -105 },
+    rect: { x0: L.forest.x - L.forest.r - 12, x1: L.forest.x + L.forest.r + 12, z0: L.forest.z - L.forest.r - 12, z1: L.forest.z + L.forest.r + 12 },
+    gate: { ax: L.forest.x - 20, az: L.forest.z + L.forest.r + 22, bx: L.forest.x + 40, bz: L.forest.z + L.forest.r + 22 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "dark_forest",
     name: "Dark Forest",
-    rect: { x0: 220, x1: 345, z0: -220, z1: -95 },
-    gate: { ax: 240, az: -90, bx: 290, bz: -90 },
+    rect: { x0: L.darkForest.x - L.darkForest.r - 12, x1: L.darkForest.x + L.darkForest.r + 12, z0: L.darkForest.z - L.darkForest.r - 12, z1: L.darkForest.z + L.darkForest.r + 12 },
+    gate: { ax: L.darkForest.x - 40, az: L.darkForest.z + L.darkForest.r + 22, bx: L.darkForest.x + 20, bz: L.darkForest.z + L.darkForest.r + 22 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "caves",
     name: "Secret Cave",
-    rect: { x0: -105, x1: -35, z0: -290, z1: -220 },
-    gate: { ax: -85, az: -215, bx: -50, bz: -215 },
+    rect: { x0: L.caves.x - 45, x1: L.caves.x + 35, z0: L.caves.z - 45, z1: L.caves.z + 40 },
+    gate: { ax: L.caves.x - 25, az: L.caves.z + 45, bx: L.caves.x + 20, bz: L.caves.z + 45 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "mines",
     name: "Gem Mines",
-    rect: { x0: 195, x1: 265, z0: -85, z1: -25 },
-    gate: { ax: 205, az: -20, bx: 250, bz: -20 },
+    rect: { x0: L.mines.x - 40, x1: L.mines.x + 40, z0: L.mines.z - 45, z1: L.mines.z + 35 },
+    gate: { ax: L.mines.x - 30, az: L.mines.z + 40, bx: L.mines.x + 25, bz: L.mines.z + 40 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "desert",
     name: "Sunstone Desert",
-    rect: { x0: -560, x1: -300, z0: 300, z1: 560 },
-    gate: { ax: -280, az: 400, bx: -280, bz: 450 },
+    rect: { x0: L.desert.x - L.desert.r - 20, x1: L.desert.x + L.desert.r + 20, z0: L.desert.z - L.desert.r - 20, z1: L.desert.z + L.desert.r + 20 },
+    gate: { ax: L.desert.x + L.desert.r + 20, az: L.desert.z - 40, bx: L.desert.x + L.desert.r + 20, bz: L.desert.z + 40 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "tundra",
     name: "Frostpine Tundra",
-    rect: { x0: 320, x1: 580, z0: 310, z1: 570 },
-    gate: { ax: 300, az: 400, bx: 300, bz: 450 },
+    rect: { x0: L.tundra.x - L.tundra.r - 20, x1: L.tundra.x + L.tundra.r + 20, z0: L.tundra.z - L.tundra.r - 20, z1: L.tundra.z + L.tundra.r + 20 },
+    gate: { ax: L.tundra.x - L.tundra.r - 20, az: L.tundra.z - 40, bx: L.tundra.x - L.tundra.r - 20, bz: L.tundra.z + 40 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "busy_city",
     name: "Harbor City",
-    rect: { x0: 390, x1: 610, z0: -560, z1: -340 },
-    gate: { ax: 370, az: -450, bx: 370, bz: -400 },
+    rect: { x0: L.busyCity.x - L.busyCity.r - 20, x1: L.busyCity.x + L.busyCity.r + 20, z0: L.busyCity.z - L.busyCity.r - 20, z1: L.busyCity.z + L.busyCity.r + 20 },
+    gate: { ax: L.busyCity.x - L.busyCity.r - 30, az: L.busyCity.z + 40, bx: L.busyCity.x - L.busyCity.r - 30, bz: L.busyCity.z + 90 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "underwater",
     name: "Underwater City",
-    rect: { x0: -400, x1: -200, z0: -580, z1: -390 },
-    gate: { ax: -320, az: -370, bx: -270, bz: -370 },
+    rect: { x0: L.underwater.x - L.underwater.r - 20, x1: L.underwater.x + L.underwater.r + 20, z0: L.underwater.z - L.underwater.r - 20, z1: L.underwater.z + L.underwater.r + 20 },
+    gate: { ax: L.underwater.x - 30, az: L.underwater.z + L.underwater.r + 30, bx: L.underwater.x + 30, bz: L.underwater.z + L.underwater.r + 30 },
     requirement: "Cave passage or scuba",
     level: 1,
   },
