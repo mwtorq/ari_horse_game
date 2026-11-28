@@ -1285,7 +1285,7 @@ struct OpeningNYCView: View {
             var s = save
             s.introDone = true
             // Farm arrives weathered (Mom's photos) until the player restores it.
-            s.weathered = max(s.weathered, 0.85)
+            s.weathered = max(s.weathered, 0.88)
             s.discover(.house)
             s.discover(.barn)
             s.discover(.pasture)
