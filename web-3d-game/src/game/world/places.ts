@@ -1127,6 +1127,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         plant.position.set(px, oy + 0.42, pz);
         wb.group.add(plant);
       }
+      // Seed sack + watering can at the nursery edge
+      const sx = ox + Math.cos(yaw) * 0.9;
+      const sz = oz + Math.sin(yaw) * 0.9;
+      const sy = heightAt(sx, sz);
+      const sack = new THREE.Mesh(beveledBoxGeo(0.45, 0.4, 0.35, 0.04, 2), wb.mat(0xc8b070, 0.85));
+      sack.position.set(sx, sy + 0.22, sz);
+      sack.rotation.y = yaw;
+      sack.castShadow = true;
+      wb.group.add(sack);
+      const can = wateringCanMesh();
+      can.position.set(sx + Math.cos(yaw + Math.PI / 2) * 0.55, sy + 0.05, sz + Math.sin(yaw + Math.PI / 2) * 0.55);
+      can.rotation.y = yaw;
+      wb.group.add(can);
     }
     // Ray’s — outdoor clothing rack
     if (s.shop === "clothes") {
@@ -1148,6 +1161,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         garment.position.set(ox + Math.cos(yaw + Math.PI / 2) * side, oy + 1.0, oz + Math.sin(yaw + Math.PI / 2) * side);
         garment.rotation.y = yaw;
         wb.group.add(garment);
+      }
+      // Boot pair under the rack
+      for (const s of [-1, 1] as const) {
+        const boot = new THREE.Mesh(beveledBoxGeo(0.18, 0.28, 0.35, 0.03, 2), wb.mat(0x4a3a28, 0.8));
+        boot.position.set(
+          ox + Math.cos(yaw) * 0.35 + Math.cos(yaw + Math.PI / 2) * s * 0.2,
+          oy + 0.16,
+          oz + Math.sin(yaw) * 0.35 + Math.sin(yaw + Math.PI / 2) * s * 0.2,
+        );
+        boot.rotation.y = yaw;
+        boot.castShadow = true;
+        wb.group.add(boot);
       }
     }
     // Rosa’s — outdoor hitching posts for market horses
