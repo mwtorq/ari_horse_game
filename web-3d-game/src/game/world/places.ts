@@ -2440,6 +2440,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       coil.position.set(lx + 0.55, ly + 0.08, lz - 0.35);
       coil.castShadow = true;
       wb.group.add(coil);
+      // Explorer satchel + short pick at the lip (keep mouth compact)
+      const satchel = new THREE.Mesh(beveledBoxGeo(0.4, 0.35, 0.25, 0.03, 2), wb.mat(0x6a5040, 0.75));
+      satchel.position.set(lx - 0.6, ly + 0.2, lz - 0.5);
+      satchel.rotation.y = 0.35;
+      satchel.castShadow = true;
+      wb.group.add(satchel);
+      const strap = new THREE.Mesh(softRailGeo(0.4, 0.015, 6), wb.mat(0x4a3a28, 0.7));
+      strap.position.set(lx - 0.6, ly + 0.4, lz - 0.6);
+      strap.rotation.z = 0.9;
+      wb.group.add(strap);
+      const pick = new THREE.Mesh(softRailGeo(0.9, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      pick.position.set(lx + 0.9, ly + 0.55, lz + 0.2);
+      pick.rotation.z = 0.55;
+      wb.group.add(pick);
+      const head = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.16, 0.02, 2), wb.mat(0x5a5a60, 0.4, { metalness: 0.65 }));
+      head.position.set(lx + 1.2, ly + 0.35, lz + 0.2);
+      wb.group.add(head);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
