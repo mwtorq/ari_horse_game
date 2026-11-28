@@ -926,4 +926,23 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
       wb.group.add(tuft);
     }
   }
+  // Start flag + water bucket at the south approach
+  {
+    const fx = cx - 3;
+    const fz = cz - 10;
+    const fy = heightAt(fx, fz);
+    const pole = new THREE.Mesh(taperedPostGeo(2.2, 0.03, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
+    pole.position.set(fx, fy + 1.1, fz);
+    wb.group.add(pole);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.3), new THREE.MeshStandardMaterial({ color: 0xc04040, side: THREE.DoubleSide }));
+    flag.position.set(fx + 0.22, fy + 2.0, fz);
+    wb.group.add(flag);
+    const bx = fx + 1.6;
+    const bz = fz + 0.4;
+    const by = heightAt(bx, bz);
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.4, 12), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+    bucket.position.set(bx, by + 0.22, bz);
+    bucket.castShadow = true;
+    wb.group.add(bucket);
+  }
 }

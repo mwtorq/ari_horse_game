@@ -909,6 +909,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rail.rotation.y = yaw + Math.PI / 2;
       wb.group.add(rail);
     }
+    // Juan’s — outdoor foaling-barn water trough
+    if (s.shop === "breeder") {
+      const ox = x + Math.cos(yaw) * 4.4;
+      const oz = z + Math.sin(yaw) * 4.4;
+      const oy = heightAt(ox, oz);
+      const trough = new THREE.Mesh(beveledBoxGeo(1.8, 0.5, 0.75, 0.05, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+      trough.position.set(ox, oy + 0.28, oz);
+      trough.rotation.y = yaw;
+      trough.castShadow = true;
+      wb.group.add(trough);
+      const water = new THREE.Mesh(
+        beveledBoxGeo(1.55, 0.06, 0.55, 0.02, 2),
+        new THREE.MeshStandardMaterial({ color: 0x5a9ab8, roughness: 0.25, metalness: 0.15 }),
+      );
+      water.position.set(ox, oy + 0.48, oz);
+      water.rotation.y = yaw;
+      wb.group.add(water);
+      const hay = new THREE.Mesh(beveledBoxGeo(0.9, 0.45, 0.55, 0.04, 2), wb.mat(0xd8c878, 0.9));
+      hay.position.set(ox + Math.cos(yaw + Math.PI / 2) * 1.4, oy + 0.25, oz + Math.sin(yaw + Math.PI / 2) * 1.4);
+      hay.rotation.y = yaw;
+      hay.castShadow = true;
+      wb.group.add(hay);
+    }
   }
   // one interior light, parked in whichever store the player is in
   const shopLight = new THREE.PointLight(0xfff2dc, 0, 16, 1.2);
