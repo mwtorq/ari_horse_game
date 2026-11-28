@@ -1210,6 +1210,10 @@ enum RanchSCNWorld {
         addJuanBreedingRail(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaStallCatch(to: root, at: WorldCoords3D.place(.rosaHorses))
         addPastureFencePin(to: root, at: WorldCoords3D.place(.pasture))
+        addMarkFinStrap(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankSeedScoop(to: root, at: WorldCoords3D.place(.frankGarden))
+        addForestMossRing(to: root, at: WorldCoords3D.place(.forest))
+        addRaceSandEdge(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21809,6 +21813,63 @@ enum RanchSCNWorld {
             pin.position = p + SCNVector3(-3.0 + Float(i) * 2.0, 1.15, 0)
             pin.castsShadow = true
             root.addChildNode(pin)
+        }
+    }
+
+    /// Soft Mark fin strap
+    private static func addMarkFinStrap(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let strap = SCNNode(geometry: SCNBox(width: 0.05, height: 0.2, length: 0.02, chamferRadius: 0.005))
+        strap.geometry?.firstMaterial = rubber
+        strap.position = p + SCNVector3(0.6, 0.9, 0.55)
+        strap.castsShadow = true
+        root.addChildNode(strap)
+        let buckle = SCNNode(geometry: SCNBox(width: 0.04, height: 0.03, length: 0.025, chamferRadius: 0.005))
+        buckle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        buckle.position = strap.position + SCNVector3(0, 0.08, 0)
+        root.addChildNode(buckle)
+    }
+
+    /// Soft Frank seed scoop
+    private static func addFrankSeedScoop(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.ochre, roughness: 0.85)
+        let scoop = SCNNode(geometry: SCNSphere(radius: 0.1))
+        scoop.geometry?.firstMaterial = plastic
+        scoop.position = p + SCNVector3(1.2, 0.2, 0.4)
+        scoop.scale = SCNVector3(1.0, 0.5, 1.2)
+        scoop.castsShadow = true
+        root.addChildNode(scoop)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.2))
+        handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        handle.eulerAngles.z = .pi / 2
+        handle.position = scoop.position + SCNVector3(0.15, 0.05, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft forest moss ring
+    private static func addForestMossRing(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<8 {
+            let angle = Float(i) * (.pi * 2 / 8)
+            let patch = SCNNode(geometry: SCNSphere(radius: 0.1))
+            patch.geometry?.firstMaterial = moss
+            patch.position = p + SCNVector3(cos(angle) * 0.8, 0.08, -1.5 + sin(angle) * 0.8)
+            patch.scale = SCNVector3(1.3, 0.4, 1.2)
+            patch.castsShadow = true
+            root.addChildNode(patch)
+        }
+    }
+
+    /// Soft race sand edge (B15 dry)
+    private static func addRaceSandEdge(to root: SCNNode, at p: SCNVector3) {
+        let sand = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<6 {
+            let mound = SCNNode(geometry: SCNSphere(radius: 0.2))
+            mound.geometry?.firstMaterial = sand
+            mound.position = p + SCNVector3(-6.0 + Float(i) * 2.4, 0.06, 3.0)
+            mound.scale = SCNVector3(1.5, 0.3, 1.0)
+            mound.castsShadow = true
+            root.addChildNode(mound)
         }
     }
 
