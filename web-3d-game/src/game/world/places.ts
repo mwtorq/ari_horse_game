@@ -2865,6 +2865,34 @@ function buildDesert(wb: WorldBuilder) {
       wb.group.add(tip);
     }
   }
+  // Trail campfire ring + kettle (light desert travel clutter)
+  {
+    const cx = d.x - 18;
+    const cz = d.z + 22;
+    const cy = heightAt(cx, cz);
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), stone);
+      rock.position.set(cx + Math.cos(a) * 0.7, cy + 0.12, cz + Math.sin(a) * 0.7);
+      rock.castShadow = true;
+      wb.group.add(rock);
+    }
+    for (let k = 0; k < 3; k++) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.7, 8), wb.mat(0x5a4030, 0.95, { map: Textures.wood }));
+      log.rotation.z = Math.PI / 2;
+      log.rotation.y = k * 1.05;
+      log.position.set(cx, cy + 0.1, cz);
+      wb.group.add(log);
+    }
+    const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
+    kettle.position.set(cx + 0.95, cy + 0.18, cz + 0.4);
+    kettle.castShadow = true;
+    wb.group.add(kettle);
+    const spout = new THREE.Mesh(softRailGeo(0.22, 0.025, 6), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
+    spout.position.set(cx + 1.1, cy + 0.22, cz + 0.4);
+    spout.rotation.z = -0.4;
+    wb.group.add(spout);
+  }
   // Scattered sandstone pebbles near buttes
   for (let k = 0; k < 24; k++) {
     const a = mulberry(90 + k)() * Math.PI * 2;
