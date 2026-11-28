@@ -373,6 +373,14 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     nozzle.position.set(lx - 0.9 * s, ly + 0.1, lz + 1.0 * s);
     nozzle.rotation.z = Math.PI / 2;
     wb.group.add(nozzle);
+    // Depth marker stick + spare tray bung by the liverpool
+    const depthStick = new THREE.Mesh(softRailGeo(0.45, 0.015, 6), wb.mat(0xf0ebe2, 0.55));
+    depthStick.position.set(lx + 0.55 * s, ly + 0.25, lz - 1.15 * s);
+    depthStick.rotation.z = 0.15;
+    wb.group.add(depthStick);
+    const trayBung = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0x6a4a32, 0.85));
+    trayBung.position.set(lx - 1.25 * s, ly + 0.1, lz - 0.65 * s);
+    wb.group.add(trayBung);
   }
   // Jump-cup crate + spare rail by the warm-up poles
   {

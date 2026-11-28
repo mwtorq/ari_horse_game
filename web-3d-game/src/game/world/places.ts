@@ -4097,6 +4097,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bagTie.position.set(bx - 0.65, by + 0.98, bz + 0.35);
       bagTie.rotation.z = 0.45;
       wb.group.add(bagTie);
+      // Survey chalk + spare claim stake by the sorting bench
+      const surveyChalk = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      surveyChalk.position.set(bx + 0.35, by + 0.98, bz + 0.45);
+      surveyChalk.rotation.z = 0.4;
+      wb.group.add(surveyChalk);
+      const claimStake = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+      claimStake.position.set(bx - 0.95, by + 0.25, bz - 0.55);
+      claimStake.rotation.z = 0.2;
+      wb.group.add(claimStake);
     }
     // Crated ore beside the tipple chute
     for (let k = 0; k < 3; k++) {
@@ -5883,6 +5892,13 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     conchFrag.position.set(ox - 0.25, oy + 0.1, oz + 0.55);
     conchFrag.rotation.x = 0.4;
     wb.group.add(conchFrag);
+    // Tide candle stub + spare offering bowl by Marina’s pedestal
+    const candleStub = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.08, 8), wb.mat(0xf4efe4, 0.65));
+    candleStub.position.set(ox + 0.75, oy + 0.1, oz + 0.25);
+    wb.group.add(candleStub);
+    const offerBowl = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xa89888, 0.7));
+    offerBowl.position.set(ox - 0.55, oy + 0.08, oz + 0.35);
+    wb.group.add(offerBowl);
   }
   // Nereus trident stand + kelp wreath (compact basin clutter)
   {
@@ -6973,6 +6989,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     stoopBrush.position.set(-2.55, 0.12, 3.15);
     stoopBrush.rotation.z = 0.35;
     g.add(stoopBrush);
+    // Herb pot + spare latch hook by the cottage stoop
+    const herbPot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.12, 10), wb.mat(0xa85a38, 0.75));
+    herbPot.position.set(-3.55, 0.12, 2.75);
+    g.add(herbPot);
+    const latchHook = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10, Math.PI * 1.3), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    latchHook.position.set(-2.7, 0.55, 2.15);
+    latchHook.rotation.z = 0.4;
+    g.add(latchHook);
   }
 }
 
