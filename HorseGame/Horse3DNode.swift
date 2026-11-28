@@ -130,6 +130,9 @@ final class Horse3DNode: SCNNode {
                 seatAnchor.position = SCNVector3(cx - h * 0.02, cy - h * 0.02, 0)
             }
             bodyRoot.addChildNode(seatAnchor)
+            // Soft eye accents + crest mane ribbons (photo maps) — keep baked coat intact
+            addEyeAccents(to: bodyRoot, around: bundled)
+            addCrestMane(to: bodyRoot, around: bundled)
             // Horse-shaped contact AO (body + hoof pads — not a hard circle / green blob)
             let aoImg = TextureFactory3D.horseContactAO
             let ao = SCNNode(geometry: SCNPlane(width: 1.85, height: 2.9))
@@ -179,22 +182,41 @@ final class Horse3DNode: SCNNode {
         neckMesh.castsShadow = true
         neckNode.addChildNode(neckMesh)
 
-        for i in 0..<36 {
-            let t = Float(i) / 35
-            let card = GeometryKit3D.ribbonCard(width: CGFloat(0.018 + (1 - t) * 0.012), height: CGFloat(0.22 + t * 0.18), material: maneMat)
-            card.position = SCNVector3(0.06 + t * 0.34, 0.18 - t * 0.04, (t - 0.5) * 0.14)
-            card.eulerAngles.z = -0.45 - t * 0.55
-            maneRoot.addChildNode(card)
+        // Photo mane strands (tapered blades) — denser HT crest
+        if let hairImg = Self.morganTex("Hair12Main2k") ?? BundledModel3D.texture(named: "morgan_hair") {
+            maneMat.diffuse.contents = hairImg
+            maneMat.lightingModel = .lambert
+        }
+        for i in 0..<48 {
+            let t = Float(i) / 47
+            let blade = GeometryKit3D.taperedBlade(
+                width: CGFloat(0.016 + (1 - t) * 0.014),
+                height: CGFloat(0.24 + t * 0.22),
+                material: maneMat,
+                curve: 0.14
+            )
+            blade.position = SCNVector3(0.06 + t * 0.34, 0.18 - t * 0.04, (t - 0.5) * 0.16)
+            blade.eulerAngles.z = -0.45 - t * 0.55
+            blade.eulerAngles.y = (t - 0.5) * 0.35
+            maneRoot.addChildNode(blade)
         }
         neckNode.addChildNode(maneRoot)
         bodyRoot.addChildNode(neckNode)
 
+        // Soft eyes on procedural head
+        addProceduralEyes(to: neckNode)
+
         tailRoot.position = SCNVector3(-0.82, 1.16, 0)
-        for i in 0..<32 {
-            let card = GeometryKit3D.ribbonCard(width: CGFloat(0.02 + Float(i % 4) * 0.006), height: 0.5, material: maneMat)
-            card.position = SCNVector3(-0.04, -0.08, (Float(i) - 15.5) * 0.012)
-            card.eulerAngles.z = 0.85
-            tailRoot.addChildNode(card)
+        for i in 0..<40 {
+            let blade = GeometryKit3D.taperedBlade(
+                width: CGFloat(0.018 + Float(i % 4) * 0.006),
+                height: 0.52,
+                material: maneMat,
+                curve: 0.1
+            )
+            blade.position = SCNVector3(-0.04, -0.08, (Float(i) - 19.5) * 0.011)
+            blade.eulerAngles.z = 0.85
+            tailRoot.addChildNode(blade)
         }
         bodyRoot.addChildNode(tailRoot)
 
@@ -245,5 +267,83 @@ final class Horse3DNode: SCNNode {
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let seat = json["seat"] as? [Double], seat.count >= 3 else { return nil }
         return (Float(seat[0]), Float(seat[1]), Float(seat[2]))
+    }
+
+    private static func morganTex(_ name: String) -> UIImage? {
+        BundledModel3D.texture(named: name, subdirectory: "morgan_tex")
+            ?? BundledModel3D.texture(named: name)
+    }
+
+    /// Glossy eye spheres with photo iris — HT facial read without rebinding baked coat.
+    private func addEyeAccents(to root: SCNNode, around mesh: SCNNode) {
+        let (bmin, bmax) = mesh.boundingBox
+        let sx = mesh.scale.x
+        let sy = mesh.scale.y
+        let sz = mesh.scale.z
+        let headX = bmax.x * sx * 0.82
+        let headY = (bmin.y + (bmax.y - bmin.y) * 0.72) * sy
+        let eyeZ = (bmax.z - bmin.z) * sz * 0.12
+        let eyeImg = Self.morganTex("eye_texture")
+        let sclera = SCNMaterial()
+        sclera.lightingModel = .physicallyBased
+        sclera.diffuse.contents = eyeImg ?? UIColor(white: 0.92, alpha: 1)
+        sclera.roughness.contents = NSNumber(value: 0.18)
+        sclera.metalness.contents = NSNumber(value: 0.05)
+        for zSign: Float in [-1, 1] {
+            let eye = SCNNode(geometry: SCNSphere(radius: 0.032))
+            eye.name = "eyeAccent"
+            eye.geometry?.firstMaterial = sclera
+            eye.position = SCNVector3(headX, headY, zSign * max(0.06, eyeZ))
+            eye.scale = SCNVector3(1.0, 0.85, 1.1)
+            root.addChildNode(eye)
+        }
+    }
+
+    /// Crest mane ribbons using Hair12 photo map — densifies sparse kit mane.
+    private func addCrestMane(to root: SCNNode, around mesh: SCNNode) {
+        let hairImg = Self.morganTex("Hair12Main2k") ?? BundledModel3D.texture(named: "morgan_hair")
+        let mat = Materials3D.matte(RanchPalette.coat(coat).mane, roughness: 0.78, map: hairImg)
+        mat.isDoubleSided = true
+        let (bmin, bmax) = mesh.boundingBox
+        let sx = mesh.scale.x
+        let sy = mesh.scale.y
+        let sz = mesh.scale.z
+        let crestY = (bmin.y + (bmax.y - bmin.y) * 0.78) * sy
+        maneRoot.name = "crestManeRoot"
+        for i in 0..<28 {
+            let t = Float(i) / 27
+            let blade = GeometryKit3D.taperedBlade(
+                width: CGFloat(0.04 + (1 - t) * 0.03),
+                height: CGFloat(0.18 + t * 0.28),
+                material: mat,
+                curve: 0.12
+            )
+            blade.name = "crestMane"
+            blade.position = SCNVector3(
+                (bmin.x + (bmax.x - bmin.x) * (0.55 + t * 0.28)) * sx,
+                crestY - t * 0.08 * sy,
+                (t - 0.5) * 0.06 * sz
+            )
+            blade.eulerAngles = SCNVector3(Float(0.15), (t - 0.5) * 0.4, Float(-0.55 - t * 0.35))
+            blade.castsShadow = false
+            maneRoot.addChildNode(blade)
+        }
+        if maneRoot.parent == nil { root.addChildNode(maneRoot) }
+    }
+
+    private func addProceduralEyes(to neck: SCNNode) {
+        let eyeImg = Self.morganTex("eye_texture")
+        let mat = SCNMaterial()
+        mat.lightingModel = .physicallyBased
+        mat.diffuse.contents = eyeImg ?? UIColor(white: 0.92, alpha: 1)
+        mat.roughness.contents = NSNumber(value: 0.2)
+        for zSign: Float in [-1, 1] {
+            let eye = SCNNode(geometry: SCNSphere(radius: 0.028))
+            eye.name = "eyeAccent"
+            eye.geometry?.firstMaterial = mat
+            eye.position = SCNVector3(0.58, 0.48, zSign * 0.09)
+            eye.scale = SCNVector3(1.0, 0.85, 1.05)
+            neck.addChildNode(eye)
+        }
     }
 }

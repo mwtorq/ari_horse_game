@@ -25,8 +25,12 @@ enum BundledModel3D {
             ?? node(named: name, subdirectory: "Models/barn_kit")
     }
 
-    static func texture(named name: String) -> UIImage? {
-        if let url = bundleURL(name: name, ext: "png") {
+    static func texture(named name: String, subdirectory: String? = nil) -> UIImage? {
+        if let url = bundleURL(name: name, ext: "png", subdirectory: subdirectory) {
+            return UIImage(contentsOfFile: url.path)
+        }
+        // Morgan coat/eye/hair packs live under Models/morgan_tex
+        if let url = bundleURL(name: name, ext: "png", subdirectory: "morgan_tex") {
             return UIImage(contentsOfFile: url.path)
         }
         return UIImage(named: name)
