@@ -1024,6 +1024,22 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
       const rail = new THREE.Mesh(softRailGeo(0.8, 0.03, 6), wb.mat(0x6a4a32, 0.85));
       rail.position.set(lx + nx * 0.35, ly + 1.5, lz + nz * 0.35);
       grp.add(rail);
+      // Hitch post + water can at the gate apron
+      const hx = mx + nx * 1.6 + (dx / len) * 1.2;
+      const hz = mz + nz * 1.6 + (dz / len) * 1.2;
+      const hy = heightAt(hx, hz);
+      const hitch = new THREE.Mesh(taperedPostGeo(1.3, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+      hitch.position.set(hx, hy + 0.65, hz);
+      hitch.castShadow = true;
+      grp.add(hitch);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      ring.position.set(hx, hy + 1.15, hz);
+      ring.rotation.y = Math.atan2(nx, nz);
+      grp.add(ring);
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.28, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      can.position.set(hx - nx * 0.45, hy + 0.16, hz - nz * 0.45);
+      can.castShadow = true;
+      grp.add(can);
     }
     wb.interact({
       id: `region_gate_${r.id}`,
