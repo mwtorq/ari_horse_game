@@ -605,13 +605,14 @@ enum RanchSCNWorld {
                 batten.position = SCNVector3(-4.4 + Float(b) * 0.55, 0.8, stallZ + 0.08)
                 barn.addChildNode(batten)
             }
-            let trough = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.5, chamferRadius: 0.04))
+            // Round water trough (HT timber tub — not sharp cuboid)
+            let trough = SCNNode(geometry: SCNCylinder(radius: 0.32, height: 0.32))
             trough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
-            trough.position = SCNVector3(-3.7, 0.25, stallZ + 0.7)
+            trough.position = SCNVector3(-3.7, 0.22, stallZ + 0.7)
             barn.addChildNode(trough)
-            let water = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.35, chamferRadius: 0.02))
+            let water = SCNNode(geometry: SCNCylinder(radius: 0.26, height: 0.06))
             water.geometry?.firstMaterial = Materials3D.water()
-            water.position = SCNVector3(-3.7, 0.42, stallZ + 0.7)
+            water.position = SCNVector3(-3.7, 0.36, stallZ + 0.7)
             barn.addChildNode(water)
             let plate = SCNNode(geometry: SCNBox(width: 0.5, height: 0.18, length: 0.04, chamferRadius: 0.02))
             plate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
@@ -650,28 +651,28 @@ enum RanchSCNWorld {
         lamp.light = SCNLight()
         lamp.light?.type = .omni
         lamp.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.48, alpha: 1)
-        lamp.light?.intensity = 760
+        lamp.light?.intensity = 640
         lamp.light?.attenuationStartDistance = 0.8
-        lamp.light?.attenuationEndDistance = 16
+        lamp.light?.attenuationEndDistance = 18
         lamp.position = SCNVector3(0, 4.0, 1.2)
         barn.addChildNode(lamp)
         let lamp2 = SCNNode()
         lamp2.light = SCNLight()
         lamp2.light?.type = .omni
-        lamp2.light?.color = UIColor(red: 1.0, green: 0.76, blue: 0.48, alpha: 1)
-        lamp2.light?.intensity = 480
+        lamp2.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.52, alpha: 1)
+        lamp2.light?.intensity = 420
         lamp2.light?.attenuationStartDistance = 0.5
-        lamp2.light?.attenuationEndDistance = 10
+        lamp2.light?.attenuationEndDistance = 12
         lamp2.position = SCNVector3(-2.8, 2.6, -1.5)
         barn.addChildNode(lamp2)
         let god = SCNNode()
         god.light = SCNLight()
         god.light?.type = .spot
-        god.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.62, alpha: 1)
-        god.light?.intensity = 980
-        god.light?.spotInnerAngle = 16
-        god.light?.spotOuterAngle = 46
-        god.light?.attenuationEndDistance = 20
+        god.light?.color = UIColor(red: 1.0, green: 0.90, blue: 0.68, alpha: 1)
+        god.light?.intensity = 820
+        god.light?.spotInnerAngle = 18
+        god.light?.spotOuterAngle = 52
+        god.light?.attenuationEndDistance = 22
         god.position = SCNVector3(0, 5.4, -6.2)
         god.look(at: SCNVector3(0, 0.4, 2))
         barn.addChildNode(god)
@@ -829,14 +830,34 @@ enum RanchSCNWorld {
             (.juanBreeding, RanchPalette.ochre)
         ]
         for (place, color) in shops {
-            let shop = SCNNode(geometry: SCNBox(width: 3.4, height: 2.8, length: 3.8, chamferRadius: 0.06))
-            shop.geometry?.firstMaterial = Materials3D.satin(color, roughness: 0.62)
-            shop.position = WorldCoords3D.place(place) + SCNVector3(0, 1.4, 0)
+            let p = WorldCoords3D.place(place)
+            let shop = SCNNode(geometry: SCNBox(width: 3.4, height: 2.8, length: 3.8, chamferRadius: 0.12))
+            shop.geometry?.firstMaterial = Materials3D.satin(color, roughness: 0.62, map: TextureFactory3D.wood)
+            shop.position = p + SCNVector3(0, 1.4, 0)
+            shop.castsShadow = true
             root.addChildNode(shop)
-            let roof = SCNNode(geometry: SCNBox(width: 3.8, height: 0.22, length: 4.2, chamferRadius: 0.03))
-            roof.geometry?.firstMaterial = Materials3D.shingles()
-            roof.position = WorldCoords3D.place(place) + SCNVector3(0, 2.95, 0)
-            root.addChildNode(roof)
+            // Soft pitched roof pair (HT town — not flat slab)
+            let roofL = SCNNode(geometry: SCNBox(width: 2.2, height: 0.2, length: 4.3, chamferRadius: 0.03))
+            roofL.geometry?.firstMaterial = Materials3D.shingles()
+            roofL.position = p + SCNVector3(-0.85, 3.15, 0)
+            roofL.eulerAngles.z = 0.32
+            root.addChildNode(roofL)
+            let roofR = roofL.clone()
+            roofR.position = p + SCNVector3(0.85, 3.15, 0)
+            roofR.eulerAngles.z = -0.32
+            root.addChildNode(roofR)
+            let awning = SCNNode(geometry: SCNBox(width: 2.4, height: 0.08, length: 1.1, chamferRadius: 0.02))
+            awning.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+            awning.position = p + SCNVector3(0, 2.05, 2.15)
+            awning.eulerAngles.x = -0.18
+            root.addChildNode(awning)
+            let win = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 0.06, chamferRadius: 0.02))
+            win.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.55, green: 0.72, blue: 0.88, alpha: 0.5),
+                roughness: 0.2, metalness: 0.12
+            )
+            win.position = p + SCNVector3(0, 1.55, 1.92)
+            root.addChildNode(win)
         }
         let plaza = SCNNode(geometry: SCNCylinder(radius: 7, height: 0.07))
         plaza.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
@@ -911,15 +932,22 @@ enum RanchSCNWorld {
             let pos = base + SCNVector3(Float((i * 37) % 28) - 14, 0, Float((i * 19) % 24) - 12)
             addShrub(to: root, at: pos, scale: 0.75 + Float(i % 4) * 0.12)
         }
-        // Beach
-        let sand = SCNNode(geometry: SCNBox(width: 16, height: 0.1, length: 7, chamferRadius: 0.03))
-        sand.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sand, roughness: 0.95)
-        sand.position = WorldCoords3D.place(.beach) + SCNVector3(0, 0.05, 0)
-        root.addChildNode(sand)
-        let surf = SCNNode(geometry: SCNBox(width: 16, height: 0.06, length: 3.5, chamferRadius: 0.02))
-        surf.geometry?.firstMaterial = Materials3D.water()
-        surf.position = WorldCoords3D.place(.beach) + SCNVector3(0, 0.04, 4.5)
-        root.addChildNode(surf)
+        // Beach — soft irregular sand lobes + water (HARD BAN: hard cuboid shoreline)
+        let beach = WorldCoords3D.place(.beach)
+        let sandMat = Materials3D.matte(RanchPalette.sand, roughness: 0.95)
+        for i in 0..<14 {
+            let a = Float(i) / 14 * (.pi * 2)
+            let rad: Float = 2.2 + Float(i % 4) * 0.55
+            let lobe = SCNNode(geometry: SCNSphere(radius: CGFloat(1.4 + Float(i % 3) * 0.25)))
+            lobe.geometry?.firstMaterial = sandMat
+            lobe.scale = SCNVector3(1.6, 0.12, 1.35)
+            lobe.position = beach + SCNVector3(cos(a) * rad * 1.8, -0.05, sin(a) * rad * 0.9)
+            root.addChildNode(lobe)
+        }
+        let waterDisk = SCNNode(geometry: SCNCylinder(radius: 5.5, height: 0.05))
+        waterDisk.geometry?.firstMaterial = Materials3D.water()
+        waterDisk.position = beach + SCNVector3(0, 0.03, 4.2)
+        root.addChildNode(waterDisk)
     }
 
     // MARK: - Authored vegetation (Models/) — HARD BAN runtime capsule/plane egg trees
