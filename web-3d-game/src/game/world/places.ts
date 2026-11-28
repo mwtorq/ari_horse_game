@@ -1263,6 +1263,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       head.scale.set(1.2, 0.5, 1.0);
       head.position.set(fx + 0.85, fy + 0.2, fz + 0.15);
       wb.group.add(head);
+      // Soap bar + scrub brush by the fountain mop
+      const soap = new THREE.Mesh(beveledBoxGeo(0.12, 0.05, 0.08, 0.015, 2), wb.mat(0xf4efe4, 0.65));
+      soap.position.set(fx - 0.35, fy + 0.06, fz + 0.25);
+      wb.group.add(soap);
+      const scrub = new THREE.Mesh(softRailGeo(0.28, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      scrub.position.set(fx - 0.15, fy + 0.12, fz - 0.3);
+      scrub.rotation.z = 0.4;
+      wb.group.add(scrub);
     }
     // Plaza birdbath + stacked market crates
     {
@@ -2607,6 +2615,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rope.rotation.x = Math.PI / 2;
       rope.position.set(bx + 0.35, WATER_LEVEL + 0.55, bz + 0.6);
       wb.group.add(rope);
+      // Bailer scoop + seat cushion in the skiff
+      const bailer = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.12, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      bailer.position.set(bx - 0.15, WATER_LEVEL + 0.52, bz - 0.85);
+      bailer.rotation.z = 0.35;
+      wb.group.add(bailer);
+      const cushion = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.35, 0.02, 2), wb.mat(0xa85a38, 0.75));
+      cushion.position.set(bx + 0.25, WATER_LEVEL + 0.5, bz + 0.15);
+      cushion.rotation.y = 0.2;
+      cushion.castShadow = true;
+      wb.group.add(cushion);
     }
     // Pier-end fishing rod + bait bucket
     {
@@ -2768,6 +2786,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       map.position.set(cx + 0.7, cy + 0.06, cz + 0.95);
       map.rotation.y = 0.4;
       wb.group.add(map);
+      // Trail whistle + snack tin at the forest fork
+      const whistle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.1, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      whistle.position.set(cx + 1.05, cy + 0.55, cz + 0.35);
+      whistle.rotation.z = Math.PI / 2;
+      wb.group.add(whistle);
+      const snack = new THREE.Mesh(beveledBoxGeo(0.16, 0.08, 0.12, 0.015, 2), wb.mat(0xc46848, 0.65));
+      snack.position.set(cx + 0.55, cy + 0.55, cz + 0.25);
+      snack.castShadow = true;
+      wb.group.add(snack);
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
@@ -4438,6 +4465,15 @@ function buildBusyCity(wb: WorldBuilder) {
       shears.position.set(px - 0.45, py + 0.08, pz + 0.5);
       shears.rotation.z = 0.5;
       wb.group.add(shears);
+      // Garden gloves + mulch scoop at those planters
+      const gloves = new THREE.Mesh(beveledBoxGeo(0.16, 0.05, 0.12, 0.015, 2), wb.mat(0x6a7a48, 0.75));
+      gloves.position.set(px + 0.35, py + 0.06, pz - 0.45);
+      gloves.rotation.y = 0.3;
+      wb.group.add(gloves);
+      const mulch = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 10), wb.mat(0x8a6a48, 0.85));
+      mulch.position.set(px - 0.55, py + 0.08, pz - 0.25);
+      mulch.rotation.z = 0.35;
+      wb.group.add(mulch);
     }
   }
   // Compact market cart on plaza edge
