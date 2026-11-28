@@ -649,7 +649,7 @@ struct OpeningNYCView: View {
 
             // Mom photos chapter.
             if beat == .photoComing {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Text("I'M MOVING · today")
                         .font(.custom("AvenirNext-Bold", size: 14))
                         .tracking(2.5)
@@ -691,7 +691,7 @@ struct OpeningNYCView: View {
             }
 
             if beat == .photoMess {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Text("NOW · ranch")
                         .font(.custom("AvenirNext-Bold", size: 16))
                         .tracking(3.5)
@@ -714,7 +714,7 @@ struct OpeningNYCView: View {
             }
 
             if beat == .photoBringBack {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Text("NINA KNEW · always")
                         .font(.custom("AvenirNext-Bold", size: 14))
                         .tracking(2.5)
