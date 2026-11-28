@@ -1140,6 +1140,24 @@ struct OpeningNYCView: View {
                 .frame(width: faceCamera ? 28 : 22, height: faceCamera ? 22 : 18)
                 .rotationEffect(.degrees(-18))
                 .offset(x: faceCamera ? 52 : 46, y: faceCamera ? -38 : -30)
+            // Soft quilt draped over the couch arm.
+            RoundedRectangle(cornerRadius: 4)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red: 0.85, green: 0.72, blue: 0.55), Color(red: 0.72, green: 0.48, blue: 0.42)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+                .frame(width: faceCamera ? 22 : 16, height: faceCamera ? 48 : 38)
+                .overlay(
+                    VStack(spacing: 4) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            Capsule().fill(Color.white.opacity(0.25)).frame(height: 2)
+                        }
+                    }
+                    .padding(4)
+                )
+                .offset(x: faceCamera ? 8 : 6, y: faceCamera ? -20 : -14)
             // Rider on couch — creator shirt/skin/hair; faces camera during Mom's call.
             ZStack {
                 VStack(spacing: 0) {
@@ -1876,7 +1894,7 @@ struct OpeningNYCView: View {
                     .frame(width: 72, height: 72)
                     .position(x: geo.size.width * 0.86, y: geo.size.height * 0.12)
 
-                // Soft grass sway in the morning breeze.
+                // Soft grass sway + morning dew sparkles.
                 TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
                     let t = timeline.date.timeIntervalSinceReferenceDate
                     Canvas { ctx, size in
@@ -1888,6 +1906,12 @@ struct OpeningNYCView: View {
                             blade.move(to: CGPoint(x: x, y: base))
                             blade.addQuadCurve(to: CGPoint(x: x + lean, y: base - 18), control: CGPoint(x: x + lean * 0.5, y: base - 10))
                             ctx.stroke(blade, with: .color(Color(red: 0.35, green: 0.55, blue: 0.28).opacity(0.55)), lineWidth: 1.5)
+                        }
+                        for i in 0..<12 {
+                            let dx = size.width * (0.1 + CGFloat(i) * 0.07)
+                            let dy = size.height * (0.68 + 0.04 * sin(t + Double(i)))
+                            let twinkle = 0.25 + 0.35 * abs(sin(t * 2.2 + Double(i)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: dx, y: dy, width: 2.5, height: 2.5)), with: .color(Color.white.opacity(twinkle)))
                         }
                     }
                 }
@@ -2044,6 +2068,20 @@ struct OpeningNYCView: View {
                         ctx.stroke(Path(roundedRect: CGRect(x: hbX, y: hbY, width: 16, height: 10), cornerRadius: 2), with: .color(Color(red: 0.62, green: 0.50, blue: 0.18).opacity(0.6)), lineWidth: 1)
                     }
                     ctx.fill(Path(roundedRect: CGRect(x: bx + 18, y: by + bh - 22, width: 16, height: 10), cornerRadius: 2), with: .color(Color(red: 0.78, green: 0.64, blue: 0.26)))
+                    // Soft chickens pecking near the barn.
+                    for i in 0..<3 {
+                        let cxHen = bx + bw * 0.55 + CGFloat(i) * 14
+                        let cyHen = by + bh + 4
+                        ctx.fill(Path(ellipseIn: CGRect(x: cxHen, y: cyHen, width: 8, height: 6)), with: .color(Color(red: 0.92, green: 0.88, blue: 0.78)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: cxHen + 6, y: cyHen + 1, width: 4, height: 3.5)), with: .color(Color(red: 0.90, green: 0.85, blue: 0.72)))
+                        ctx.fill(Path(CGRect(x: cxHen + 9, y: cyHen + 2, width: 3, height: 1.5)), with: .color(Color(red: 0.90, green: 0.55, blue: 0.18)))
+                    }
+                    // Soft porch swing under the house eaves.
+                    let swingX = hx - size.width * 0.04
+                    let swingY = hy + size.height * 0.12
+                    ctx.stroke(Path(CGRect(x: swingX, y: swingY, width: 1, height: 16)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.32)), lineWidth: 1)
+                    ctx.stroke(Path(CGRect(x: swingX + 14, y: swingY, width: 1, height: 16)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.32)), lineWidth: 1)
+                    ctx.fill(Path(roundedRect: CGRect(x: swingX - 2, y: swingY + 14, width: 18, height: 5), cornerRadius: 1), with: .color(Color(red: 0.55, green: 0.42, blue: 0.32)))
                     // Player Morgan waiting in pasture (Theme coat from creator).
                     let mx = size.width * 0.72
                     let my = size.height * 0.58
@@ -2084,6 +2122,14 @@ struct OpeningNYCView: View {
                     Text("\(horseName) is waiting in the barn")
                         .font(.custom("AvenirNext-Medium", size: 13))
                         .foregroundStyle(.white.opacity(0.85))
+                    Text(horseColor.uppercased())
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.18))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(morganCoatColor.opacity(0.85))
+                        .clipShape(Capsule())
+                        .padding(.top, 2)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
