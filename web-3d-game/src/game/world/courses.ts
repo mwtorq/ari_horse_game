@@ -1550,7 +1550,7 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
 export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: number, rx: number, rz: number): RaceCourse {
   const dirt = new THREE.MeshStandardMaterial({ color: 0xe8c898, roughness: 0.97, map: cloneTex(Textures.dirt, 48, 2) });
   // Compact smoother oval — under town hub scale (Steve: track was larger than town)
-  const segs = 200;
+  const segs = 240;
   const width = 9.5;
   const verts: number[] = [];
   const uvs: number[] = [];
@@ -1584,12 +1584,12 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const e = Math.hypot((x - cx) / rx, (z - cz) / rz);
     return Math.abs(e - 1) * Math.min(rx, rz) < width / 2;
   });
-  // inner & outer rails (white) — denser posts for a smoother oval feel
+  // inner & outer rails (white) — denser posts toward world-map-render oval
   for (const k of [-1, 1]) {
     const r = k * (width / 2 + 0.4);
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 96; i++) {
-      const a = (i / 96) * Math.PI * 2;
+    for (let i = 0; i <= 140; i++) {
+      const a = (i / 140) * Math.PI * 2;
       const nx = Math.cos(a) / rx;
       const nz = Math.sin(a) / rz;
       const nl = Math.hypot(nx, nz);
@@ -1601,7 +1601,22 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
       // gap in outer rail at the entry (toward the ranch / lower-z approach)
       const n = pts.length - 1;
       if (k > 0 && i >= Math.floor(n * 0.70) && i <= Math.floor(n * 0.78)) continue;
-      wb.fence(ax, az, bx, bz, { spacing: 3.4 });
+      wb.fence(ax, az, bx, bz, { spacing: 2.6 });
+    }
+  }
+  // Infield grass flecks (world-map-render double-ring fill)
+  {
+    const grass = wb.mat(0x5a8a48, 0.9);
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const r = 0.35 + (i % 5) * 0.1;
+      const x = cx + Math.cos(a) * rx * r;
+      const z = cz + Math.sin(a) * rz * r;
+      const y = heightAt(x, z);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.35 + (i % 3) * 0.1, 8, 6), grass);
+      tuft.scale.set(1.2, 0.45, 1.1);
+      tuft.position.set(x, y + 0.12, z);
+      wb.group.add(tuft);
     }
   }
   // Rail paint tin + spare post wedge near the race entry gap
