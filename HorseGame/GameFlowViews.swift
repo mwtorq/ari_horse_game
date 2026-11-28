@@ -2439,7 +2439,7 @@ struct OpeningNYCView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "shippingbox.fill")
                             .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
-                        Text("Moving day")
+                        Text("Moving day · packed")
                             .font(.custom("AvenirNext-Bold", size: 12))
                             .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
                         Text("· packed for \(save.farmName)")
