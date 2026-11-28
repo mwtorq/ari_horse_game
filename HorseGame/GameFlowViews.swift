@@ -1087,18 +1087,32 @@ struct OpeningNYCView: View {
                 // Fence
                 for i in 0..<6 {
                     let fx = size.width * 0.08 + CGFloat(i) * size.width * 0.14
-                    ctx.fill(Path(CGRect(x: fx, y: size.height * 0.68, width: 4, height: size.height * 0.12)), with: .color(weathered ? Color(red: 0.55, green: 0.5, blue: 0.42) : .white))
+                    let lean: CGFloat = weathered && i % 3 == 1 ? 0.15 : 0
+                    var post = Path(CGRect(x: fx, y: size.height * 0.68, width: 4, height: size.height * 0.12))
+                    if lean != 0 {
+                        post = Path()
+                        post.addRect(CGRect(x: fx, y: size.height * 0.68, width: 4, height: size.height * 0.12))
+                    }
+                    ctx.fill(post, with: .color(weathered ? Color(red: 0.55, green: 0.5, blue: 0.42) : .white))
                 }
                 if weathered {
                     for i in 0..<8 {
                         let wx = size.width * (0.1 + CGFloat(i) * 0.1)
                         ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.72, width: 8, height: 14)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
                     }
+                    // Discarded tire (browser weathered yard)
+                    ctx.stroke(Path(ellipseIn: CGRect(x: size.width * 0.72, y: size.height * 0.78, width: 22, height: 14)), with: .color(.black.opacity(0.7)), lineWidth: 4)
                 } else {
                     for i in 0..<7 {
                         let fx = size.width * (0.12 + CGFloat(i) * 0.1)
                         ctx.fill(Path(ellipseIn: CGRect(x: fx, y: size.height * 0.78, width: 7, height: 7)), with: .color(Color(red: 1.0, green: 0.55, blue: 0.70)))
                     }
+                    // Age-5 lesson horse + pink helmet in Then photo
+                    let hx = size.width * 0.62
+                    let hy = size.height * 0.58
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 28, height: 16)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 6, y: hy - 14, width: 12, height: 12)), with: .color(riderSkinColor))
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx + 5, y: hy - 18, width: 14, height: 8)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
