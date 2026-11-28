@@ -3096,6 +3096,14 @@ struct OpeningNYCView: View {
                         let mossY = size.height * (0.695 - mossT * 0.09)
                         ctx.fill(Path(ellipseIn: CGRect(x: mossX, y: mossY, width: 4, height: 2.5)), with: .color(Color(red: 0.30, green: 0.48, blue: 0.28).opacity(0.55)))
                     }
+                    // Soft orchard crowns along the spur (map apple trees)
+                    for i in 0..<4 {
+                        let ox = size.width * (0.70 + CGFloat(i) * 0.05)
+                        let oy = size.height * (0.48 + CGFloat(i % 2) * 0.03)
+                        ctx.fill(Path(ellipseIn: CGRect(x: ox, y: oy, width: 22, height: 16)), with: .color(Color(red: 0.32, green: 0.52, blue: 0.28).opacity(0.85)))
+                        ctx.fill(Path(CGRect(x: ox + 9, y: oy + 14, width: 3, height: 10)), with: .color(Color(red: 0.40, green: 0.28, blue: 0.18)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: ox + 6, y: oy + 6, width: 4, height: 4)), with: .color(Color(red: 0.82, green: 0.22, blue: 0.20).opacity(0.8)))
+                    }
                     // Weathered mailbox by the lane.
                     let mbx = size.width * 0.12
                     let mby = size.height * 0.58
