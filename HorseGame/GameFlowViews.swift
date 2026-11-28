@@ -144,15 +144,26 @@ struct CreatorFlowView: View {
 
                 HStack(spacing: 0) {
                     ForEach(CreatorTab.allCases, id: \.self) { t in
-                        Button(t.rawValue) { withAnimation(.easeInOut(duration: 0.2)) { tab = t } }
-                            .font(.custom("AvenirNext-DemiBold", size: 15))
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) { tab = t }
+                        } label: {
+                            VStack(spacing: 6) {
+                                Text(t.rawValue)
+                                    .font(.custom("AvenirNext-DemiBold", size: 15))
+                                Capsule()
+                                    .fill(tab == t ? Color(red: 0.18, green: 0.48, blue: 0.38) : Color.clear)
+                                    .frame(width: 36, height: 3)
+                            }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(tab == t ? Color.white.opacity(0.95) : Color.black.opacity(0.06))
                             .foregroundStyle(tab == t ? Color(red: 0.18, green: 0.42, blue: 0.34) : .primary)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.black.opacity(0.06), lineWidth: 1))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
 
