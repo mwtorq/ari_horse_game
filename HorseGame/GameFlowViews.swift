@@ -2355,6 +2355,10 @@ struct OpeningNYCView: View {
                 .foregroundStyle(Color(red: 0.25, green: 0.22, blue: 0.20).opacity(0.9))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            Text(weathered ? "Mom · last week" : "Nina · age 5 summer")
+                .font(.custom("AvenirNext-Medium", size: 9))
+                .foregroundStyle(Color(red: 0.45, green: 0.40, blue: 0.35).opacity(0.75))
+                .italic()
         }
         .padding(10)
         .padding(.top, 6)
@@ -2367,6 +2371,16 @@ struct OpeningNYCView: View {
                 .frame(width: 28, height: 10)
                 .rotationEffect(.degrees(-8))
                 .offset(x: 12, y: -3)
+        }
+        .overlay(alignment: .topTrailing) {
+            Text(weathered ? "NOW" : "THEN")
+                .font(.custom("AvenirNext-Bold", size: 8))
+                .foregroundStyle(weathered ? Color(red: 0.72, green: 0.28, blue: 0.24) : Color(red: 0.22, green: 0.48, blue: 0.38))
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(Color.white.opacity(0.85))
+                .clipShape(Capsule())
+                .offset(x: -8, y: 6)
         }
         .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
     }
