@@ -253,15 +253,15 @@ export function buildTerrain(wb: WorldBuilder) {
     tmp.lerp(gSage, Math.max(0, -goldWash) * 0.18);
     tmp.lerp(gCream, fine * 0.1);
     tmp.multiplyScalar(0.9 + fine * 0.16);
-    // Hub spokes — light woodland wash (Steve: some forest cover, not bare lawn, not wall-to-wall)
+    // Hub spokes — denser woodland/meadow wash toward world-map-render (not bare, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > 55 && cheb < 900) {
-        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 60) * (1 - THREE.MathUtils.smoothstep(cheb, 720, 900));
+      if (cheb > 55 && cheb < 1100) {
+        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 60) * (1 - THREE.MathUtils.smoothstep(cheb, 880, 1100));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -0.15) {
-          tmp.lerp(meadowRich, mk * (0.22 + nz * 0.1));
-          tmp.lerp(forest, mk * (0.2 + Math.max(0, clump) * 0.18));
+        if (clump > -0.22) {
+          tmp.lerp(meadowRich, mk * (0.28 + nz * 0.12));
+          tmp.lerp(forest, mk * (0.24 + Math.max(0, clump) * 0.22));
         }
       }
     }
@@ -525,8 +525,8 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   cross.receiveShadow = true;
   wb.group.add(cross);
 
-  // Wildflowers: small patches of one or two colors, with stems — natural meadow accents (no pink)
-  const FLOWERS = 4800;
+  // Wildflowers: denser meadow accents toward world-map-render plains (no pink)
+  const FLOWERS = 6400;
   const fGeo = new THREE.SphereGeometry(0.075, 16, 12);
   fGeo.scale(1, 0.62, 1);
   const stemGeo = new THREE.CylinderGeometry(0.008, 0.012, 1, 6, 1);
@@ -595,17 +595,17 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 6400;
+  const count = 8200;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   let n = 0;
   for (let tries = 0; tries < count * 6 && n < count; tries++) {
-    // Bias hard toward ranch core so empty flat green disappears at first glance
+    // Bias ranch core, then mid-spoke meadows (world-map-render density)
     const roll = Math.random();
-    const near = roll < 0.72;
-    const mid = roll < 0.9;
-    const extent = near ? 52 : mid ? 95 : 170;
+    const near = roll < 0.55;
+    const mid = roll < 0.82;
+    const extent = near ? 58 : mid ? 160 : 280;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -629,11 +629,11 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 
   // Second denser clump layer (smaller) — carpet the yard
   const micro = lumpyCrown(14, 10, 4.1);
-  const microCount = 4200;
+  const microCount = 5600;
   const microMesh = new THREE.InstancedMesh(micro, mat, microCount);
   let mn = 0;
   for (let tries = 0; tries < microCount * 5 && mn < microCount; tries++) {
-    const extent = Math.random() < 0.8 ? 48 : 110;
+    const extent = Math.random() < 0.7 ? 58 : Math.random() < 0.9 ? 150 : 240;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
