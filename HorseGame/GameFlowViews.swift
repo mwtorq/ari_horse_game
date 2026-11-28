@@ -2448,7 +2448,7 @@ struct OpeningNYCView: View {
                             .foregroundStyle(.white.opacity(0.66))
                         Text("city → ranch · two weeks · packed")
                             .font(.custom("AvenirNext-Medium", size: 13))
-                            .tracking(0.8)
+                            .tracking(1.0)
                             .foregroundStyle(.white.opacity(0.50))
                     }
                     HStack(spacing: 16) {
