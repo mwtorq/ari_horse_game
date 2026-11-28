@@ -264,7 +264,7 @@ enum RanchSCNWorld {
         }
 
         // Soft flower / clover dots — meadow mottling, not empty green void
-        for i in 0..<280 {
+        for i in 0..<360 {
             let p = WorldCoords3D.place(.pasture)
             let ang = Float(i) * 0.51
             let rad = 0.5 + Float(i % 40) * 0.22
@@ -789,6 +789,24 @@ enum RanchSCNWorld {
             col.position = SCNVector3(x, 1.3, 5.0)
             house.addChildNode(col)
         }
+        // Soft porch rail between columns (HT homestead)
+        for y: Float in [0.55, 0.95] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 3.5))
+            rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            rail.eulerAngles.z = Float.pi / 2
+            rail.position = SCNVector3(0, y, 5.0)
+            house.addChildNode(rail)
+        }
+        let door = SCNNode(geometry: SCNBox(width: 1.0, height: 2.0, length: 0.08, chamferRadius: 0.03))
+        door.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        door.position = SCNVector3(0, 1.05, 3.65)
+        house.addChildNode(door)
+        // Round chimney
+        let chimney = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 1.4))
+        chimney.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        chimney.position = SCNVector3(-1.8, 4.6, -1.2)
+        chimney.castsShadow = true
+        house.addChildNode(chimney)
         let text = SCNText(string: farmName, extrusionDepth: 0.05)
         text.font = UIFont(name: "Georgia-Bold", size: 0.32) ?? .systemFont(ofSize: 0.32, weight: .bold)
         text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
@@ -1391,10 +1409,14 @@ enum RanchSCNWorld {
     }
 
     private static func addHubMarkers(to root: SCNNode) {
+        // Soft moss rings — HT waypoint hint, not neon discs
         for place in WorldPlace.allCases {
-            let disc = SCNNode(geometry: SCNCylinder(radius: 0.32, height: 0.035))
-            disc.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent.withAlphaComponent(0.4), roughness: 0.4)
-            disc.position = WorldCoords3D.place(place) + SCNVector3(0, 0.04, 0)
+            let disc = SCNNode(geometry: SCNCylinder(radius: 0.38, height: 0.028))
+            let mat = Materials3D.foliage(RanchPalette.sage)
+            mat.transparency = 0.35
+            mat.writesToDepthBuffer = false
+            disc.geometry?.firstMaterial = mat
+            disc.position = WorldCoords3D.place(place) + SCNVector3(0, 0.03, 0)
             disc.name = "hub-\(place.rawValue)"
             root.addChildNode(disc)
         }
