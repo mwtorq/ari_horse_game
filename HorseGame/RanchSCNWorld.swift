@@ -1166,6 +1166,10 @@ enum RanchSCNWorld {
         addJuanNamePlateBracket(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaLeadSnap(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMarkTankBoot(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaSoapBracket(to: root, at: WorldCoords3D.place(.washRack))
+        addBarrelAlleyRail(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageCornerPeg(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestPineStump(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21186,6 +21190,52 @@ enum RanchSCNWorld {
         boot.position = p + SCNVector3(0.9, 0.7, -0.4)
         boot.castsShadow = true
         root.addChildNode(boot)
+    }
+
+    /// Soft Olivia soap bracket
+    private static func addOliviaSoapBracket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let bracket = SCNNode(geometry: SCNBox(width: 0.15, height: 0.04, length: 0.12, chamferRadius: 0.01))
+        bracket.geometry?.firstMaterial = metal
+        bracket.position = p + SCNVector3(0.9, 1.05, 0.5)
+        bracket.castsShadow = true
+        root.addChildNode(bracket)
+    }
+
+    /// Soft barrel alley rail
+    private static func addBarrelAlleyRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNBox(width: 4.0, height: 0.08, length: 0.08, chamferRadius: 0.02))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(0, 0.9, 5.0)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+    }
+
+    /// Soft dressage corner pegs
+    private static func addDressageCornerPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for (x, z) in [(-9.5, -9.5), (9.5, -9.5), (-9.5, 9.5), (9.5, 9.5)] as [(Float, Float)] {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.4))
+            peg.geometry?.firstMaterial = wood
+            peg.position = p + SCNVector3(x, 0.2, z)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft forest pine stump
+    private static func addForestPineStump(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let stump = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.4))
+        stump.geometry?.firstMaterial = wood
+        stump.position = p + SCNVector3(2.0, 0.2, -2.0)
+        stump.castsShadow = true
+        root.addChildNode(stump)
+        let rings = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.02))
+        rings.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        rings.position = stump.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(rings)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
