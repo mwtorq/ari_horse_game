@@ -292,24 +292,24 @@ export function buildTerrain(wb: WorldBuilder) {
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 1.65) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.65 - dd, 0, 90);
-        tmp.lerp(sand, k * 0.98);
-        tmp.lerp(sandDeep, k * (0.35 + 0.4 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
-        tmp.lerp(new THREE.Color(0xe8c070), k * 0.18);
+      if (dd < L.desert.r * 1.85) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.85 - dd, 0, 110);
+        tmp.lerp(sand, k * 0.99);
+        tmp.lerp(sandDeep, k * (0.4 + 0.4 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
+        tmp.lerp(new THREE.Color(0xe8c070), k * 0.22);
       }
     }
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-      if (td < L.tundra.r * 1.5) {
-        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.5 - td, 0, 65);
-        tmp.lerp(snow, k * 0.94);
+      if (td < L.tundra.r * 1.7) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.7 - td, 0, 80);
+        tmp.lerp(snow, k * 0.96);
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
     }
     // Busy city pavement (NE — no beach) — denser stone wash toward world-map-render
-    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.84);
+    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.9);
     // Mer-city cliff rim — rocky walls hide the basin (not an obvious turquoise lagoon)
     {
       const uck = underwaterCliffK(x, z);

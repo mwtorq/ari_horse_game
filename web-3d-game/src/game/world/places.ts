@@ -6639,10 +6639,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const wetSand = new THREE.MeshStandardMaterial({ color: 0xc8b090, roughness: 0.98, map: cloneTex(Textures.sand, 4, 4) });
     for (const p of L.ponds) {
       // Wet-sand shore rings densify lake edges toward world-map-render
-      wb.groundDisc(p.x, p.z, p.r * 1.15, wetSand, 0.04, 48);
-      for (let k = 0; k < 10; k++) {
-        const a = (k / 10) * Math.PI * 2;
-        wb.groundDisc(p.x + Math.cos(a) * p.r * 0.95, p.z + Math.sin(a) * p.r * 0.95, 3.5 + (k % 3) * 1.2, wetSand, 0.042, 28);
+      wb.groundDisc(p.x, p.z, p.r * 1.3, wetSand, 0.04, 56);
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        wb.groundDisc(p.x + Math.cos(a) * p.r * 1.0, p.z + Math.sin(a) * p.r * 1.0, 3.8 + (k % 3) * 1.2, wetSand, 0.042, 28);
       }
       for (let k = 0; k < 56; k++) {
         const a = (k / 56) * Math.PI * 2 + k * 0.07;
@@ -8391,11 +8391,11 @@ function buildBusyCity(wb: WorldBuilder) {
       if ((row + col) % 4 === 0) lampPost(wb, x + w * 0.55, z + d * 0.55);
     }
   const fy = heightAt(c.x, c.z);
-  // Soft cobble collar so the plaza fountain sits in the street
-  wb.groundDisc(c.x, c.z, 9.5, stone, 0.048, 48);
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * 6, c.z + Math.sin(a) * 6, 3.2, stone, 0.05, 28);
+  // Soft cobble collar so the plaza fountain sits in the street — denser toward world-map-render
+  wb.groundDisc(c.x, c.z, 12.5, stone, 0.048, 56);
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * 7, c.z + Math.sin(a) * 7, 3.5 + (k % 2), stone, 0.05, 28);
   }
   const stoneF = wb.mat(0xd8d0c4, 0.72, { map: Textures.stone });
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), stoneF.clone());
@@ -8422,10 +8422,10 @@ function buildBusyCity(wb: WorldBuilder) {
   wb.group.add(bowl);
   wb.collider(c.x, fy + 0.28, c.z, 3.8, 0.28, 3.8);
   // Plaza rim + lamps + benches around city fountain
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    lampPost(wb, c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8);
-    if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.5, c.z + Math.sin(a + 0.35) * 6.5, a + Math.PI / 2);
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2;
+    lampPost(wb, c.x + Math.cos(a) * 8.5, c.z + Math.sin(a) * 8.5);
+    if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.8, c.z + Math.sin(a + 0.35) * 6.8, a + Math.PI / 2);
   }
   // Wish coin stack + spare basin scrub by the city fountain
   {
