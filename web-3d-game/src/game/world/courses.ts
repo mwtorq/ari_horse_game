@@ -943,6 +943,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const deskWasherD = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     deskWasherD.position.set(-0.75, 0.12, -0.35);
     jb.add(deskWasherD);
+    // Bell chalk stub + spare letter washer on the dressage desk
+    const bellChalkD = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    bellChalkD.position.set(-0.25, 0.96, 0.55);
+    bellChalkD.rotation.z = 0.4;
+    jb.add(bellChalkD);
+    const letterWasherD = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    letterWasherD.position.set(0.55, 0.12, -0.45);
+    jb.add(letterWasherD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1335,6 +1343,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const coneWasherB = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     coneWasherB.position.set(px - 0.75, py + 0.1, pz + 0.75);
     wb.group.add(coneWasherB);
+    // Footing chalk stub + spare band washer by the practice drum
+    const footingChalkB = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    footingChalkB.position.set(px + 0.65, py + 0.1, pz + 1.25);
+    footingChalkB.rotation.z = 0.4;
+    wb.group.add(footingChalkB);
+    const bandWasherB = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    bandWasherB.position.set(px - 0.45, py + 0.55, pz + 0.55);
+    wb.group.add(bandWasherB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2256,6 +2272,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const poleWasherX = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     poleWasherX.position.set(fx + 0.55, fy + 0.15, fz + 0.25);
     wb.group.add(poleWasherX);
+    // Course map pin + spare cooler washer by the XC start
+    const mapPinX = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    mapPinX.position.set(fx - 0.15, fy + 0.1, fz - 0.45);
+    mapPinX.rotation.z = 0.4;
+    wb.group.add(mapPinX);
+    const coolerWasherX = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    coolerWasherX.position.set(fx + 0.35, fy + 0.1, fz + 0.55);
+    wb.group.add(coolerWasherX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;

@@ -556,6 +556,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const ringWasherH = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       ringWasherH.position.set(hx - 0.25, hy + 0.95, hz - 0.25);
       wb.group.add(ringWasherH);
+      // Lead polish cloth + spare post peg at the town hitch
+      const leadPolishH = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      leadPolishH.position.set(hx + 0.65, hy + 0.1, hz + 0.25);
+      leadPolishH.rotation.y = 0.3;
+      wb.group.add(leadPolishH);
+      const postPegH = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      postPegH.position.set(hx - 0.55, hy + 0.95, hz + 0.15);
+      postPegH.rotation.z = 0.35;
+      wb.group.add(postPegH);
     }
   }
 
@@ -719,6 +728,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     footingPegA.position.set(ax - 0.35, ay + 0.1, az - 0.75);
     footingPegA.rotation.z = 0.4;
     wb.group.add(footingPegA);
+    // Rail grease dab + spare standard washer by the home-arena block
+    const railGreaseA = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 8), wb.mat(0x3a3a40, 0.55));
+    railGreaseA.position.set(ax + 0.55, ay + 0.1, az + 0.55);
+    wb.group.add(railGreaseA);
+    const stdWasherA = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    stdWasherA.position.set(ax - 0.55, ay + 0.52, az - 0.45);
+    wb.group.add(stdWasherA);
   }
 
   // ---------- farm plots ----------
@@ -1009,6 +1025,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const ropeWasherW = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     ropeWasherW.position.set(-0.45, 1.15, -0.15);
     g.add(ropeWasherW);
+    // Crank grease dab + spare lid peg by the garden well
+    const crankGreaseW = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 8), wb.mat(0x3a3a40, 0.55));
+    crankGreaseW.position.set(0.25, 0.18, -0.55);
+    g.add(crankGreaseW);
+    const lidPegW = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    lidPegW.position.set(-0.25, 0.2, 0.45);
+    lidPegW.rotation.z = 0.4;
+    g.add(lidPegW);
     wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
     wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
     // the watering can waits on a crate by the garden opening
@@ -2915,6 +2939,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       kitSpikeJ.position.set(bx - Math.cos(yaw + Math.PI / 2) * 0.45, by + 0.12, bz - Math.sin(yaw + Math.PI / 2) * 0.45);
       kitSpikeJ.rotation.z = 0.35;
       wb.group.add(kitSpikeJ);
+      // Bandage scrap + spare kit collar by Juan’s kit
+      const bandageScrapJ = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0xf4efe4, 0.7));
+      bandageScrapJ.position.set(bx + Math.cos(yaw) * 0.45, by + 0.38, bz + Math.sin(yaw) * 0.45);
+      bandageScrapJ.rotation.z = 0.4;
+      wb.group.add(bandageScrapJ);
+      const kitCollarJ = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      kitCollarJ.position.set(bx - Math.cos(yaw) * 0.35, by + 0.12, bz - Math.sin(yaw) * 0.35);
+      wb.group.add(kitCollarJ);
     }
   }
   // one interior light, parked in whichever store the player is in
@@ -5199,6 +5231,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const scaleWasherA = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       scaleWasherA.position.set(sx - 0.45, sy + 0.1, sz - 0.35);
       wb.group.add(scaleWasherA);
+      // Sample tweezers + spare tray washer by the tipple assay
+      const tweezersA = new THREE.Mesh(softRailGeo(0.14, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      tweezersA.position.set(sx + 0.65, sy + 0.35, sz - 0.15);
+      tweezersA.rotation.z = 0.45;
+      wb.group.add(tweezersA);
+      const trayWasherA = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      trayWasherA.position.set(sx - 0.25, sy + 0.15, sz + 0.35);
+      wb.group.add(trayWasherA);
     }
     // gem veins around the quarry
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
@@ -7038,6 +7078,14 @@ function buildBusyCity(wb: WorldBuilder) {
     basinPegF.position.set(c.x - 2.35, fy + 0.1, c.z + 0.85);
     basinPegF.rotation.z = 0.4;
     wb.group.add(basinPegF);
+    // Coin polish pad + spare drain washer by the city fountain
+    const coinPadF = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.08, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    coinPadF.position.set(c.x + 2.65, fy + 0.1, c.z - 0.95);
+    coinPadF.rotation.y = 0.3;
+    wb.group.add(coinPadF);
+    const drainWasherF = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    drainWasherF.position.set(c.x - 2.55, fy + 0.1, c.z - 0.65);
+    wb.group.add(drainWasherF);
   }
   // News kiosk + stacked papers at plaza edge
   {
@@ -7931,6 +7979,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const shaftWasherN = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     shaftWasherN.position.set(nx - 0.35, ny + 0.15, nz + 0.35);
     wb.group.add(shaftWasherN);
+    // Offering chalk stub + spare stand washer by Nereus’s stand
+    const offerChalkN = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    offerChalkN.position.set(nx + 0.55, ny + 0.1, nz + 0.65);
+    offerChalkN.rotation.z = 0.4;
+    wb.group.add(offerChalkN);
+    const standWasherN = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    standWasherN.position.set(nx - 0.55, ny + 0.1, nz - 0.35);
+    wb.group.add(standWasherN);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
@@ -8100,6 +8156,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const loomWasherC = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     loomWasherC.position.set(cx - 0.45, cy + 0.75, cz + 0.05);
     wb.group.add(loomWasherC);
+    // Strand snip pad + spare bench bolt by Coralyn’s loom
+    const snipPadC = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.08, 0.01, 2), wb.mat(0xe8d0b0, 0.55));
+    snipPadC.position.set(cx + 0.15, cy + 0.44, cz + 0.25);
+    snipPadC.rotation.y = 0.3;
+    wb.group.add(snipPadC);
+    const benchBoltC = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    benchBoltC.position.set(cx - 0.55, cy + 0.2, cz + 0.15);
+    benchBoltC.rotation.z = 0.4;
+    wb.group.add(benchBoltC);
   }
 }
 
@@ -8511,6 +8576,13 @@ function horseMarketBarn(
     const hitchRivetR = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     hitchRivetR.position.set(-2.15, 1.05, F + 2.65);
     g.add(hitchRivetR);
+    // Board grease dab + spare post collar by Rosa’s hitch
+    const boardGreaseR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 8), wb.mat(0x3a3a40, 0.55));
+    boardGreaseR.position.set(3.15, 1.15, F + 2.15);
+    g.add(boardGreaseR);
+    const postCollarR = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    postCollarR.position.set(-1.95, 1.05, F + 3.25);
+    g.add(postCollarR);
   }
   wb.surface("dirt", 7, (px, pz) => {
     const dx = px - x;
