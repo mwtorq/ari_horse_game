@@ -2238,7 +2238,7 @@ struct OpeningNYCView: View {
                         }
                     }
                     Text("Mom ❤ · home")
-                        .font(.custom("AvenirNext-Bold", size: 46))
+                        .font(.custom("AvenirNext-Bold", size: 47))
                         .foregroundStyle(.white)
                     HStack(spacing: 6) {
                         Text("mobile · home · NYC")
