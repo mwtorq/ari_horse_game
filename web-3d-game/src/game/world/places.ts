@@ -7536,10 +7536,10 @@ function buildTundra(wb: WorldBuilder) {
     const r = t.r * (0.62 + (k % 3) * 0.06);
     wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 14 + (k % 4) * 3, snow, 0.04, 36);
   }
-  // Jagged snow peaks near the outer rim — lumpy rock, not perfect cones
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2 + 0.5;
-    const r = t.r * (0.55 + (k % 3) * 0.07);
+  // Jagged snow peaks near the outer rim — denser toward world-map-render
+  for (let k = 0; k < 18; k++) {
+    const a = (k / 18) * Math.PI * 2 + 0.5;
+    const r = t.r * (0.52 + (k % 4) * 0.07);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -7554,9 +7554,9 @@ function buildTundra(wb: WorldBuilder) {
     snowCap.position.set(x, y + 11.2, z);
     wb.group.add(snowCap);
   }
-  for (let k = 0; k < 26; k++) {
-    const a = (k / 26) * Math.PI * 2;
-    const r = 12 + (k % 6) * 9;
+  for (let k = 0; k < 36; k++) {
+    const a = (k / 36) * Math.PI * 2;
+    const r = 10 + (k % 7) * 8;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);

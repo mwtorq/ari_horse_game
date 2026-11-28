@@ -229,18 +229,18 @@ export function buildWorld(scene: THREE.Scene): World {
   wb.groundDisc(
     L.arena.x,
     L.arena.z,
-    26,
+    30,
     new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
     0.045,
-    56,
+    64,
   );
   // Edge grass flecks densify the home arena toward world-map-render
   {
     const grass = wb.mat(0x5a8a48, 0.9);
-    for (let k = 0; k < 20; k++) {
-      const a = (k / 20) * Math.PI * 2;
-      const gx = L.arena.x + Math.cos(a) * 20;
-      const gz = L.arena.z + Math.sin(a) * 15;
+    for (let k = 0; k < 32; k++) {
+      const a = (k / 32) * Math.PI * 2;
+      const gx = L.arena.x + Math.cos(a) * (18 + (k % 3) * 2);
+      const gz = L.arena.z + Math.sin(a) * (14 + (k % 3) * 1.5);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
       tuft.scale.set(1.25, 0.4, 1.1);
       tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
@@ -347,23 +347,27 @@ export function buildWorld(scene: THREE.Scene): World {
     highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.45),
     riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.45),
   };
-  // Shared dirt apron between packed jump+dressage and between barrel+racetrack (overview continuity)
+  // Shared dirt apron between packed jump+dressage and between barrel+racetrack — denser toward world-map-render
   {
     const apron = new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) });
     const midX = (sg.jump.x + sg.dressage.x) / 2;
     const midZ = (sg.jump.z + sg.dressage.z) / 2;
-    wb.groundDisc(midX, midZ, 12, apron, 0.048, 40);
-    wb.groundDisc(sg.jump.x + 4, midZ, 8, apron, 0.05, 32);
-    wb.groundDisc(sg.dressage.x - 4, midZ, 8, apron, 0.05, 32);
+    wb.groundDisc(midX, midZ, 16, apron, 0.048, 48);
+    wb.groundDisc(sg.jump.x + 4, midZ, 11, apron, 0.05, 36);
+    wb.groundDisc(sg.dressage.x - 4, midZ, 11, apron, 0.05, 36);
     const bx = sg.barrel.x;
     const bz = (sg.barrel.z + L.racetrack.z - L.racetrack.rz) / 2;
-    wb.groundDisc(bx, bz, 20, apron, 0.048, 48);
-    wb.groundDisc(bx, sg.barrel.z + 8, 14, apron, 0.05, 40);
-    wb.groundDisc(L.racetrack.x, L.racetrack.z - L.racetrack.rz - 4, 18, apron, 0.05, 44);
-    // Far-show venue collars so highland/riverside rings sit in meadow (overview)
+    wb.groundDisc(bx, bz, 26, apron, 0.048, 56);
+    wb.groundDisc(bx, sg.barrel.z + 8, 18, apron, 0.05, 48);
+    wb.groundDisc(L.racetrack.x, L.racetrack.z - L.racetrack.rz - 4, 24, apron, 0.05, 52);
+    // Far-show venue collars so highland/riverside rings sit in meadow
     for (const fs of [L.farShows.highland, L.farShows.riverside]) {
-      wb.groundDisc(fs.x, fs.z, 22, apron, 0.046, 44);
-      wb.groundDisc(fs.x, fs.z, 14, apron, 0.05, 36);
+      wb.groundDisc(fs.x, fs.z, 28, apron, 0.046, 52);
+      wb.groundDisc(fs.x, fs.z, 18, apron, 0.05, 44);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        wb.groundDisc(fs.x + Math.cos(a) * 16, fs.z + Math.sin(a) * 16, 5 + (k % 2), apron, 0.048, 28);
+      }
     }
   }
   // Soft entry posts + small shade tent at each far show

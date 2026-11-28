@@ -294,13 +294,25 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(ring * 0.55, 56),
+      new THREE.CircleGeometry(ring * 0.62, 64),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(cx, y, cz);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Inner sand flecks densify jump footing toward world-map-render
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      const fleck = new THREE.Mesh(
+        new THREE.CircleGeometry(2.4 + (k % 3) * 0.5, 20),
+        new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 3, 3) }),
+      );
+      fleck.rotation.x = -Math.PI / 2;
+      fleck.position.set(cx + Math.cos(a) * ring * 0.32, y + 0.01, cz + Math.sin(a) * ring * 0.32);
+      fleck.receiveShadow = true;
+      wb.group.add(fleck);
+    }
   }
   const s = scale;
   // Figure-eight style course; yaw = direction of travel (facing = cos, -sin)
@@ -318,8 +330,8 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
   );
   // Warm-up cavaletti outside the north gate — denser practice poles toward world-map-render
-  for (let k = 0; k < 5; k++) {
-    const px = cx - 10 * s + k * 3.2 * s;
+  for (let k = 0; k < 7; k++) {
+    const px = cx - 12 * s + k * 3.0 * s;
     const pz = cz - ring * 0.55 - 4;
     const py = heightAt(px, pz);
     for (const sx of [-1.4, 1.4]) {
@@ -1183,7 +1195,7 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(13.5, 48),
+      new THREE.CircleGeometry(15.5, 56),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -1191,14 +1203,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Lane chalk flecks densify the barrel floor toward world-map-render
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2;
       const fleck = new THREE.Mesh(
         new THREE.CircleGeometry(1.4 + (k % 3) * 0.3, 16),
         new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 2, 2) }),
       );
       fleck.rotation.x = -Math.PI / 2;
-      fleck.position.set(cx + Math.cos(a) * 6.5, y + 0.01, cz + Math.sin(a) * 6.5);
+      fleck.position.set(cx + Math.cos(a) * (5.5 + (k % 3)), y + 0.01, cz + Math.sin(a) * (5.5 + (k % 3)));
       fleck.receiveShadow = true;
       wb.group.add(fleck);
     }
