@@ -480,6 +480,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
 
   // ---------- orchard (free apples) ----------
   wb.groundDisc(L.orchard.x, L.orchard.z, 14, dirtSoft, 0.045, 48);
+  // Soft grass understory so trees sit in a clearing (overview orchard green)
+  wb.groundDisc(
+    L.orchard.x,
+    L.orchard.z,
+    11,
+    new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
+    0.042,
+    40,
+  );
   for (let row = 0; row < 3; row++)
     for (let col = 0; col < 4; col++) {
       const x = L.orchard.x - 7.5 + col * 5;
@@ -512,6 +521,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res: "apple", x, z, mesh: apples });
       wb.interact({ id, kind: "apple_tree", x, z, y: y + 1.8, r: 1.7, label: "Pick apples", data: { node: id } });
     }
+  // Harvest crates + leaning ladder at orchard edge
+  {
+    const ox = L.orchard.x + 9;
+    const oz = L.orchard.z + 6;
+    const oy = heightAt(ox, oz);
+    for (let k = 0; k < 3; k++) {
+      const crate = new THREE.Mesh(beveledBoxGeo(0.7, 0.45, 0.7, 0.04, 2), wb.mat(0x8a6a40, 0.9, { map: Textures.wood }));
+      crate.position.set(ox + k * 0.85, oy + 0.25, oz);
+      crate.castShadow = true;
+      wb.group.add(crate);
+      for (let a = 0; a < 4; a++) {
+        const ap = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(0xd83a3a, 0.45));
+        ap.position.set(ox + k * 0.85 + (a % 2) * 0.18 - 0.09, oy + 0.55, oz + Math.floor(a / 2) * 0.18 - 0.09);
+        wb.group.add(ap);
+      }
+    }
+    const ladder = new THREE.Mesh(beveledBoxGeo(0.55, 2.4, 0.08, 0.02, 2), wb.mat(0x9a7a50, 0.85, { map: Textures.wood }));
+    ladder.position.set(ox - 1.4, oy + 1.2, oz - 0.8);
+    ladder.rotation.z = -0.35;
+    ladder.castShadow = true;
+    wb.group.add(ladder);
+  }
 
   // ---------- town (hub — roomy plaza for full shop ring) ----------
   const T = L.town;
