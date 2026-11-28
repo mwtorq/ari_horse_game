@@ -1402,6 +1402,10 @@ enum RanchSCNWorld {
         addBarnAisleMatCorner(to: root, at: WorldCoords3D.place(.barn))
         addRaceSandEdgeMound(to: root, at: WorldCoords3D.place(.raceTrack))
         addLawnSteppingPadMoss(to: root, at: WorldCoords3D.place(.lawn))
+        addGaryBitRingHookPin(to: root, at: WorldCoords3D.place(.garyTack))
+        addAbbyMountRailEnd(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelAlleyConeStripe(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageMirrorStandFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24311,6 +24315,55 @@ enum RanchSCNWorld {
             patch.scale = SCNVector3(1.3, 0.3, 1.1)
             patch.castsShadow = true
             root.addChildNode(patch)
+        }
+    }
+
+    /// Soft Gary bit ring hook pins
+    private static func addGaryBitRingHookPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.04))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(0.65, 1.4 - Float(i) * 0.12, -0.28)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft Abby mount rail ends
+    private static func addAbbyMountRailEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.35, 0.35] as [Float] {
+            let end = SCNNode(geometry: SCNSphere(radius: 0.04))
+            end.geometry?.firstMaterial = wood
+            end.position = p + SCNVector3(8.0 + x, 0.55, 2.5)
+            end.castsShadow = true
+            root.addChildNode(end)
+        }
+    }
+
+    /// Soft barrel alley cone stripes
+    private static func addBarrelAlleyConeStripe(to root: SCNNode, at p: SCNVector3) {
+        let stripe = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<4 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.015))
+            ring.geometry?.firstMaterial = stripe
+            ring.position = p + SCNVector3(-1.5 + Float(i) * 1.0, 0.2, 4.5)
+            ring.castsShadow = true
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft dressage mirror stand feet
+    private static func addDressageMirrorStandFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.7, 0.7] as [Float] {
+            let foot = SCNNode(geometry: SCNBox(width: 0.12, height: 0.05, length: 0.2, chamferRadius: 0.015))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(10.5 + x, 0.04, 0)
+            foot.castsShadow = true
+            root.addChildNode(foot)
         }
     }
 
