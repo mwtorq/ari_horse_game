@@ -3581,6 +3581,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wick.position.set(lx + 0.35, ly + 0.1, lz - 0.85);
       wick.rotation.z = 0.4;
       wb.group.add(wick);
+      // Flint scrap + spare boot lace by the cave lip (keep mouth compact)
+      const flint = new THREE.Mesh(new THREE.DodecahedronGeometry(0.05, 0), wb.mat(0x6a6a70, 0.55));
+      flint.position.set(lx + 0.15, ly + 0.08, lz - 0.95);
+      wb.group.add(flint);
+      const lace = new THREE.Mesh(softRailGeo(0.22, 0.01, 4), wb.mat(0x4a3a28, 0.7));
+      lace.position.set(lx - 0.75, ly + 0.1, lz - 0.55);
+      lace.rotation.z = 0.55;
+      wb.group.add(lace);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
@@ -5278,6 +5286,14 @@ function buildBusyCity(wb: WorldBuilder) {
     napkins.position.set(mx - 0.55, my + 1.12, mz - 0.2);
     napkins.rotation.y = 0.2;
     wb.group.add(napkins);
+    // Receipt spike + spare produce sticker by the market cart
+    const spike = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    spike.position.set(mx + 0.35, my + 1.2, mz - 0.45);
+    spike.rotation.z = 0.2;
+    wb.group.add(spike);
+    const sticker = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), wb.mat(0xd8c878, 0.7));
+    sticker.position.set(mx - 0.2, my + 1.12, mz - 0.45);
+    wb.group.add(sticker);
   }
 }
 

@@ -1293,6 +1293,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const spareBloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat(0xc46848, 0.55));
     spareBloom.position.set(wx - 0.85, wy + 0.12, wz + 0.15);
     wb.group.add(spareBloom);
+    // Winner’s buttonhole pin + spare sash clip by the pedestal
+    const buttonPin = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    buttonPin.position.set(wx + 0.65, wy + 0.12, wz - 0.35);
+    buttonPin.rotation.z = 0.45;
+    wb.group.add(buttonPin);
+    const sashClip = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.06, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    sashClip.position.set(wx - 0.25, wy + 0.12, wz - 0.45);
+    wb.group.add(sashClip);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
