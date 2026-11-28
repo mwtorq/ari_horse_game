@@ -1001,6 +1001,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     testSheetD.position.set(-0.15, 0.12, -0.25);
     testSheetD.rotation.y = 0.3;
     jb.add(testSheetD);
+    // Stock-tie pin + bell boot on the dressage desk
+    const stockPinD = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.05, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+    stockPinD.position.set(-0.35, 0.96, -0.25);
+    jb.add(stockPinD);
+    const bellBootD = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.07, 0.015, 2), wb.mat(0x3a3a40, 0.7));
+    bellBootD.position.set(0.35, 0.12, 0.25);
+    bellBootD.rotation.y = 0.35;
+    jb.add(bellBootD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1447,6 +1455,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const timingLensB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 12), wb.mat(0x6890c8, 0.35, { metalness: 0.3 }));
     timingLensB.position.set(px - 0.45, py + 0.55, pz + 0.75);
     wb.group.add(timingLensB);
+    // Clover cone tip + grit mitt by the practice drum
+    const cloverConeB = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.09, 8), wb.mat(0x3a9a5a, 0.55));
+    cloverConeB.position.set(px + 0.65, py + 0.1, pz + 0.85);
+    wb.group.add(cloverConeB);
+    const gritMittB = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.08, 0.015, 2), wb.mat(0x6a5a48, 0.85));
+    gritMittB.position.set(px - 0.25, py + 0.1, pz + 1.25);
+    gritMittB.rotation.y = 0.4;
+    wb.group.add(gritMittB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2485,6 +2501,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const panelBoltX = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.05, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     panelBoltX.position.set(fx - 0.45, fy + 0.1, fz + 0.45);
     wb.group.add(panelBoltX);
+    // Brushing boot + vet scrap by the XC start
+    const brushBootX = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.07, 0.015, 2), wb.mat(0x3a3a40, 0.7));
+    brushBootX.position.set(fx + 0.25, fy + 0.1, fz + 0.55);
+    brushBootX.rotation.y = 0.35;
+    wb.group.add(brushBootX);
+    const vetScrapX = new THREE.Mesh(beveledBoxGeo(0.09, 0.025, 0.07, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    vetScrapX.position.set(fx - 0.55, fy + 0.1, fz - 0.35);
+    vetScrapX.rotation.y = 0.4;
+    wb.group.add(vetScrapX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
