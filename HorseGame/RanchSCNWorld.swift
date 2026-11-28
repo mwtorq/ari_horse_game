@@ -654,6 +654,10 @@ enum RanchSCNWorld {
         addRaceFinishBunting(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureShadeCloth(to: root, at: WorldCoords3D.place(.pasture))
         addCaveFloorGrit(to: root, at: WorldCoords3D.place(.forest))
+        addMaryJarRow(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRosaSaddleSoap(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanLeadHook(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRayHatPole(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13074,6 +13078,65 @@ enum RanchSCNWorld {
             grit.scale = SCNVector3(1.2, 0.4, 1.0)
             root.addChildNode(grit)
         }
+    }
+
+    /// Soft Mary treat jar row
+    private static func addMaryJarRow(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.16))
+            jar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.4)
+            jar.position = p + SCNVector3(-0.5 + Float(i) * 0.22, 0.95, 0.3)
+            jar.castsShadow = true
+            root.addChildNode(jar)
+            let lid = SCNNode(geometry: SCNCylinder(radius: 0.065, height: 0.025))
+            lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            lid.position = jar.position + SCNVector3(0, 0.09, 0)
+            root.addChildNode(lid)
+        }
+    }
+
+    /// Soft Rosa saddle soap tin
+    private static func addRosaSaddleSoap(to root: SCNNode, at p: SCNVector3) {
+        let tin = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.05))
+        tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        tin.position = p + SCNVector3(-0.8, 0.85, -0.5)
+        tin.castsShadow = true
+        root.addChildNode(tin)
+        let label = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.01))
+        label.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.6)
+        label.position = tin.position + SCNVector3(0, 0.03, 0)
+        root.addChildNode(label)
+    }
+
+    /// Soft Juan lead hooks
+    private static func addJuanLeadHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.045, pipeRadius: 0.012))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(-1.5, 1.4 - Float(i) * 0.25, 0.8)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft Ray hat pole
+    private static func addRayHatPole(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let stand = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.3))
+        stand.geometry?.firstMaterial = wood
+        stand.position = p + SCNVector3(-1.0, 0.65, 0.8)
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        let crown = SCNNode(geometry: SCNSphere(radius: 0.12))
+        crown.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
+        crown.position = stand.position + SCNVector3(0, 0.7, 0)
+        crown.scale = SCNVector3(1.2, 0.7, 1.2)
+        root.addChildNode(crown)
+        let brim = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.03))
+        brim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
+        brim.position = crown.position + SCNVector3(0, -0.08, 0)
+        root.addChildNode(brim)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
