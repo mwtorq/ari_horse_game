@@ -1330,6 +1330,15 @@ struct OpeningNYCView: View {
                         .blur(radius: 1)
                         .padding(.top, 36)
                         .padding(.trailing, 40)
+                    // Soft early stars
+                    ForEach(0..<6, id: \.self) { i in
+                        Circle()
+                            .fill(Color.white.opacity(0.35))
+                            .frame(width: 2, height: 2)
+                            .offset(x: CGFloat(-40 - i * 28), y: CGFloat(28 + (i % 3) * 12))
+                    }
+                    .padding(.top, 24)
+                    .padding(.trailing, 24)
                 }
             case .driveHills:
                 // world-map-render: soft sky → warm autumn hills (no cartoon orange wash)
