@@ -2501,7 +2501,7 @@ struct OpeningNYCView: View {
                                     .foregroundStyle(.white.opacity(0.82))
                                 Text(["NYC→", "Nina", "barn"][i])
                                     .font(.custom("AvenirNext-Bold", size: 9))
-                                    .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55).opacity(0.7))
+                                    .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55).opacity(0.75))
                             }
                         }
                     }
