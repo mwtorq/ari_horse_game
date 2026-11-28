@@ -952,7 +952,7 @@ struct OpeningNYCView: View {
                 ZStack {
                     Ellipse()
                         .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
-                        .frame(width: 56, height: 32)
+                        .frame(width: 58, height: 34)
                     Capsule()
                         .stroke(Color(red: 0.85, green: 0.45, blue: 0.58), lineWidth: 2.5)
                         .frame(width: 46, height: 16)
