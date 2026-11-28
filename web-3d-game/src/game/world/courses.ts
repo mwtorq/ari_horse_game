@@ -2457,7 +2457,7 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     log.castShadow = true;
     wb.group.add(log);
     // Soft brush on the takeoff side
-    for (let k = 0; k < 16; k++) {
+    for (let k = 0; k < 20; k++) {
       const bx = x + Math.cos(yaw) * (k - 2) * 0.35 + Math.sin(yaw) * 0.55;
       const bz = z - Math.sin(yaw) * (k - 2) * 0.35 + Math.cos(yaw) * 0.55;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55 + (k % 2) * 0.15, 7), leaf);
