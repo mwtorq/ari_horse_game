@@ -1488,6 +1488,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       weights.rotation.x = Math.PI / 2;
       weights.position.set(cx - Math.cos(yaw + Math.PI / 2) * 0.7, cy + 0.08, cz - Math.sin(yaw + Math.PI / 2) * 0.7);
       wb.group.add(weights);
+      // Dive marker pencil + spare O-ring by Mark’s slate
+      const marker = new THREE.Mesh(softRailGeo(0.22, 0.012, 6), wb.mat(0xc46848, 0.65));
+      marker.position.set(cx + Math.cos(yaw) * 0.95, cy + 0.12, cz + Math.sin(yaw) * 0.95);
+      marker.rotation.z = 0.35;
+      wb.group.add(marker);
+      const oring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), wb.mat(0x2a2a2a, 0.55));
+      oring.rotation.x = Math.PI / 2;
+      oring.position.set(cx + Math.cos(yaw + Math.PI / 2) * 0.85, cy + 0.06, cz + Math.sin(yaw + Math.PI / 2) * 0.85);
+      wb.group.add(oring);
     }
     // Mary’s — outdoor treat basket stand (light plaza clutter)
     if (s.shop === "treat") {
@@ -1542,6 +1551,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.05, 12), wb.mat(0xe8dcc0, 0.65));
       dish.position.set(ox + Math.cos(yaw) * 0.65, oy + 0.78, oz + Math.sin(yaw) * 0.65);
       wb.group.add(dish);
+      // Gift tag + candy tongs by Mary’s treat stand
+      const tag = new THREE.Mesh(beveledBoxGeo(0.12, 0.08, 0.02, 0.008, 2), wb.mat(0xf4efe4, 0.7));
+      tag.position.set(ox - Math.cos(yaw) * 0.55, oy + 0.82, oz - Math.sin(yaw) * 0.55);
+      tag.rotation.y = yaw;
+      wb.group.add(tag);
+      const tongs = new THREE.Mesh(softRailGeo(0.32, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      tongs.position.set(ox + Math.cos(yaw + Math.PI / 2) * 0.55, oy + 0.82, oz + Math.sin(yaw + Math.PI / 2) * 0.55);
+      tongs.rotation.z = -0.4;
+      wb.group.add(tongs);
     }
     // Gary’s — outdoor saddle rack + bridle pegs
     if (s.shop === "tack") {
@@ -1600,6 +1618,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       stirrup.position.set(kx - Math.cos(yaw) * 0.5, ky + 0.12, kz - Math.sin(yaw) * 0.5);
       stirrup.rotation.y = yaw;
       wb.group.add(stirrup);
+      // Hoof pick + spare bit by Gary’s kit
+      const pick = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      pick.position.set(kx + Math.cos(yaw + Math.PI / 2) * -0.55, ky + 0.35, kz + Math.sin(yaw + Math.PI / 2) * -0.55);
+      pick.rotation.z = 0.5;
+      wb.group.add(pick);
+      const bit = new THREE.Mesh(softRailGeo(0.2, 0.018, 6), wb.mat(0xa8b0a8, 0.35, { metalness: 0.6 }));
+      bit.position.set(kx + Math.cos(yaw + Math.PI / 2) * 0.6, ky + 0.35, kz + Math.sin(yaw + Math.PI / 2) * 0.6);
+      bit.rotation.y = yaw;
+      wb.group.add(bit);
     }
     // Frank’s — outdoor nursery pots
     if (s.shop === "plant") {
@@ -1707,6 +1734,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.06, 10), wb.mat(0x6a8a5a, 0.7));
       cushion.position.set(ox + Math.cos(yaw + Math.PI / 2) * -0.85, oy + 0.08, oz + Math.sin(yaw + Math.PI / 2) * -0.85);
       wb.group.add(cushion);
+      // Button tin + tailor chalk by Ray’s rack
+      const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 10), wb.mat(0xa85a38, 0.65));
+      tin.position.set(ox + Math.cos(yaw) * 0.7, oy + 0.08, oz + Math.sin(yaw) * 0.7);
+      tin.castShadow = true;
+      wb.group.add(tin);
+      const chalk = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.06, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      chalk.position.set(ox - Math.cos(yaw + Math.PI / 2) * 0.55, oy + 0.08, oz - Math.sin(yaw + Math.PI / 2) * 0.55);
+      chalk.rotation.y = yaw;
+      wb.group.add(chalk);
     }
     // Rosa’s — outdoor hitching posts for market horses
     if (s.shop === "horse_market") {
@@ -1775,6 +1811,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       mitt.position.set(ox + Math.cos(yaw) * 1.4, oy + 0.08, oz + Math.sin(yaw) * 1.4);
       mitt.rotation.y = yaw + 0.3;
       wb.group.add(mitt);
+      // Sale tag + hoof knife at Rosa’s hitch
+      const saleTag = new THREE.Mesh(beveledBoxGeo(0.14, 0.1, 0.02, 0.008, 2), wb.mat(0xd8c878, 0.7));
+      saleTag.position.set(ox + Math.cos(yaw + Math.PI / 2) * -1.5, oy + 1.2, oz + Math.sin(yaw + Math.PI / 2) * -1.5);
+      saleTag.rotation.y = yaw;
+      wb.group.add(saleTag);
+      const knife = new THREE.Mesh(softRailGeo(0.32, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      knife.position.set(ox - Math.cos(yaw) * 1.1, oy + 0.1, oz - Math.sin(yaw) * 1.1);
+      knife.rotation.z = 0.35;
+      wb.group.add(knife);
     }
     // Juan’s — outdoor foaling-barn water trough
     if (s.shop === "breeder") {
@@ -1836,6 +1881,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       salt.position.set(ox - Math.cos(yaw + Math.PI / 2) * 1.1, oy + 0.14, oz - Math.sin(yaw + Math.PI / 2) * 1.1);
       salt.castShadow = true;
       wb.group.add(salt);
+      // Foaling thermometer + milk bottle by Juan’s kit
+      const thermo = new THREE.Mesh(softRailGeo(0.22, 0.012, 6), wb.mat(0xc8a848, 0.45, { metalness: 0.35 }));
+      thermo.position.set(bx + Math.cos(yaw) * 0.35, by + 0.38, bz + Math.sin(yaw) * 0.35);
+      thermo.rotation.z = 0.2;
+      wb.group.add(thermo);
+      const milk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.22, 10), wb.mat(0xf4efe4, 0.55));
+      milk.position.set(bx - Math.cos(yaw) * 0.55, by + 0.14, bz - Math.sin(yaw) * 0.55);
+      milk.castShadow = true;
+      wb.group.add(milk);
     }
   }
   // one interior light, parked in whichever store the player is in

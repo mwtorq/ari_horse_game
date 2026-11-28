@@ -602,6 +602,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const blotter = new THREE.Mesh(beveledBoxGeo(0.32, 0.02, 0.22, 0.01, 2), wb.mat(0x6a5040, 0.8));
     blotter.position.set(-0.55, 0.92, 0.72);
     jb.add(blotter);
+    // Wax seal stamp + spare score sheet by the blotter
+    const stamp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa85a38, 0.75));
+    stamp.position.set(-0.35, 0.96, 0.55);
+    jb.add(stamp);
+    const spareSheet = new THREE.Mesh(beveledBoxGeo(0.28, 0.015, 0.35, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    spareSheet.position.set(0.45, 0.92, 0.75);
+    spareSheet.rotation.y = 0.25;
+    jb.add(spareSheet);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -931,6 +939,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
       digit.position.set(width / 2 + 0.7 + k * 0.18, 2.6, 0.16);
       gate.add(digit);
     }
+    // Starter whistle + radio clipped to the finish post
+    const whistle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.1, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    whistle.position.set(width / 2 + 0.85, 2.15, 0.15);
+    whistle.rotation.z = Math.PI / 2;
+    gate.add(whistle);
+    const radio = new THREE.Mesh(beveledBoxGeo(0.18, 0.22, 0.1, 0.02, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+    radio.position.set(-(width / 2 + 0.9), 2.2, 0.12);
+    gate.add(radio);
   }
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
@@ -979,6 +995,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
       lens.position.set(0.55 + sx, 0.98, -0.2);
       booth.add(lens);
     }
+    // Pencil + eraser on the race judge desk
+    const pencil = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0xd8b858, 0.55));
+    pencil.position.set(0.35, 0.96, -0.55);
+    pencil.rotation.z = 0.4;
+    booth.add(pencil);
+    const eraser = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
+    eraser.position.set(-0.35, 0.94, -0.55);
+    booth.add(eraser);
     booth.position.set(jx, jy, jz);
     booth.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(booth);
