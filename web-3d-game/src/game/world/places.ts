@@ -1349,6 +1349,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const table = new THREE.Mesh(beveledBoxGeo(1.6, 0.12, 0.7, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
     table.position.set(px, y + 0.85, pz);
     wb.group.add(table);
+    // Folding chairs + clipboard crate (host-tent clutter)
+    for (const sx of [-0.7, 0.7]) {
+      const seat = new THREE.Mesh(beveledBoxGeo(0.45, 0.06, 0.45, 0.02, 2), wb.mat(0xf0ebe2, 0.6));
+      seat.position.set(px + sx, y + 0.45, pz + 1.1);
+      seat.castShadow = true;
+      wb.group.add(seat);
+      const back = new THREE.Mesh(beveledBoxGeo(0.45, 0.45, 0.06, 0.02, 2), wb.mat(0xf0ebe2, 0.6));
+      back.position.set(px + sx, y + 0.7, pz + 1.3);
+      wb.group.add(back);
+      for (const corner of [-0.18, 0.18] as const) {
+        const leg = new THREE.Mesh(taperedPostGeo(0.45, 0.02, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+        leg.position.set(px + sx + corner, y + 0.22, pz + 1.1);
+        wb.group.add(leg);
+      }
+    }
+    const clipboard = new THREE.Mesh(beveledBoxGeo(0.4, 0.08, 0.55, 0.02, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    clipboard.position.set(px, y + 0.98, pz);
+    clipboard.castShadow = true;
+    wb.group.add(clipboard);
+    const paper = new THREE.Mesh(beveledBoxGeo(0.3, 0.02, 0.4, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    paper.position.set(px, y + 1.04, pz);
+    wb.group.add(paper);
   }
   // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
