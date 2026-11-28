@@ -834,6 +834,10 @@ enum RanchSCNWorld {
         addRaceFinishBanner(to: root, at: WorldCoords3D.place(.raceTrack))
         addJumpNumberPlaque(to: root, at: WorldCoords3D.place(.jumpCourse))
         addJuanStallClip(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addDressageJudgeBoothStep(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelRailPost(to: root, at: WorldCoords3D.place(.barrelArena))
+        addPastureShadePole(to: root, at: WorldCoords3D.place(.pasture))
+        addForestMossStone(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16079,6 +16083,73 @@ enum RanchSCNWorld {
             clip.position = p + SCNVector3(-1.0 + Float(i) * 0.5, 1.45, 1.85)
             clip.castsShadow = true
             root.addChildNode(clip)
+        }
+    }
+
+    /// Soft dressage judge booth steps
+    private static func addDressageJudgeBoothStep(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let step = SCNNode(geometry: SCNBox(width: 0.8, height: 0.12, length: 0.35, chamferRadius: 0.02))
+            step.geometry?.firstMaterial = wood
+            step.position = p + SCNVector3(14.0, 0.08 + Float(i) * 0.14, -2.0 + Float(i) * 0.2)
+            step.castsShadow = true
+            root.addChildNode(step)
+        }
+    }
+
+    /// Soft barrel rail posts
+    private static func addBarrelRailPost(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for z in [-8.0, 0.0, 8.0] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 1.2))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-8.0, 0.6, z)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cap.geometry?.firstMaterial = wood
+            cap.position = post.position + SCNVector3(0, 0.65, 0)
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft pasture shade poles
+    private static func addPastureShadePole(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-2.0, 2.0] as [Float] {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 2.4))
+            pole.geometry?.firstMaterial = wood
+            pole.position = p + SCNVector3(x, 1.2, 4.0)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+        }
+        let beam = SCNNode(geometry: SCNBox(width: 4.5, height: 0.1, length: 0.12, chamferRadius: 0.02))
+        beam.geometry?.firstMaterial = wood
+        beam.position = p + SCNVector3(0, 2.35, 4.0)
+        root.addChildNode(beam)
+        let cloth = SCNNode(geometry: SCNBox(width: 4.2, height: 0.04, length: 2.5, chamferRadius: 0.01))
+        cloth.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+        cloth.position = p + SCNVector3(0, 2.3, 4.0)
+        root.addChildNode(cloth)
+    }
+
+    /// Soft forest moss stones (B14)
+    private static func addForestMossStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        let moss = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<5 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.2 + Float(i % 3) * 0.06)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-2.5 + Float(i) * 1.0, 0.12, -1.5 + Float(i % 2) * 0.6)
+            rock.scale = SCNVector3(1.4, 0.5, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+            let patch = SCNNode(geometry: SCNSphere(radius: 0.08))
+            patch.geometry?.firstMaterial = moss
+            patch.position = rock.position + SCNVector3(0, 0.12, 0)
+            patch.scale = SCNVector3(1.2, 0.4, 1.0)
+            root.addChildNode(patch)
         }
     }
 
