@@ -1074,7 +1074,7 @@ struct OpeningNYCView: View {
                     ForEach(0..<2, id: \.self) { i in
                         RoundedRectangle(cornerRadius: 4)
                             .fill(Color(red: 0.96, green: 0.94, blue: 0.90))
-                            .frame(width: 48, height: 58)
+                            .frame(width: 50, height: 60)
                             .overlay {
                                 VStack(spacing: 2) {
                                     Rectangle()
