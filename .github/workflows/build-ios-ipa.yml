@@ -7,11 +7,13 @@ name: Build iOS (App Store IPA)
 # - pull_request targeting main → same
 # - workflow_dispatch → same
 # - assert-pbxproj-sane runs before xcodebuild (guards #32-style merge damage)
+# - package-ios-sidestore fails immersive trees that emit thin/stub IPAs (<50MB)
 on:
   push:
     branches: [main, ongoing]
   pull_request:
-    branches: [main]
+    # Include immersive base so stacked #37 (opening-on-3d) still gets SideStore CI
+    branches: [main, ongoing, cursor/ios-immersive-3d-74b3]
   workflow_dispatch:
 
 concurrency:

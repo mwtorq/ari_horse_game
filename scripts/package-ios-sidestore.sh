@@ -57,14 +57,36 @@ cp -R "$APP_PATH" "$PAYLOAD/"
 
 cp "$BUILD_DIR/$IPA_NAME" "$RELEASES/$IPA_NAME"
 
+IPA_PATH="$RELEASES/$IPA_NAME"
+IPA_BYTES=$(wc -c <"$IPA_PATH" | tr -d ' ')
+# Immersive trees ship Models / scnassets and must produce a fat IPA (≥50MB).
+# Mainline SpriteKit trees stay thin (~0.3MB); warn only — do not fail those.
+HAS_MODELS=0
+if [[ -d "$ROOT/HorseGame/Models" ]] || compgen -G "$ROOT/HorseGame/"*.scnassets >/dev/null 2>&1; then
+  HAS_MODELS=1
+fi
+MIN_FAT=${SIDESTORE_MIN_FAT_BYTES:-50000000}
+
 {
   echo "bundle_id=$BUNDLE_ID"
   echo "version=$VERSION"
   echo "build=$BUILD"
   echo "ipa=$IPA_NAME"
+  echo "ipa_bytes=$IPA_BYTES"
+  echo "has_models=$HAS_MODELS"
   echo "signing=unsigned-sidestore"
   echo "xcode=$(xcodebuild -version 2>/dev/null | tr '\n' ' ')"
   echo "sdk=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)"
 } > "$RELEASES/ios-build-note.txt"
 
-echo "SideStore IPA ready: $RELEASES/$IPA_NAME"
+echo "SideStore IPA ready: $IPA_PATH ($IPA_BYTES bytes, has_models=$HAS_MODELS)"
+
+if (( HAS_MODELS == 1 && IPA_BYTES < MIN_FAT )); then
+  echo "FATAL: immersive tree produced thin SideStore IPA ($IPA_BYTES < $MIN_FAT)." >&2
+  echo "Refusing to upload a stub that could overwrite Steve's latest playable build." >&2
+  exit 3
+fi
+
+if (( HAS_MODELS == 0 && IPA_BYTES < MIN_FAT )); then
+  echo "NOTE: thin SideStore IPA ($IPA_BYTES bytes) — expected on mainline SpriteKit; do not refresh media/horse-game-latest-sidestore.ipa from this artifact."
+fi
