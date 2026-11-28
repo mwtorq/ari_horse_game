@@ -3905,6 +3905,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sampleTag.position.set(bx - 0.45, by + 0.98, bz + 0.25);
       sampleTag.rotation.y = 0.2;
       wb.group.add(sampleTag);
+      // Carbide lamp tip + spare ore bag tie on the sorting bench
+      const carbideTip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.08, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      carbideTip.position.set(bx + 0.65, by + 0.98, bz - 0.35);
+      wb.group.add(carbideTip);
+      const bagTie = new THREE.Mesh(softRailGeo(0.16, 0.012, 4), wb.mat(0xc8b070, 0.75));
+      bagTie.position.set(bx - 0.65, by + 0.98, bz + 0.35);
+      bagTie.rotation.z = 0.45;
+      wb.group.add(bagTie);
     }
     // Crated ore beside the tipple chute
     for (let k = 0; k < 3; k++) {
@@ -4678,6 +4686,16 @@ function buildDesert(wb: WorldBuilder) {
       const strainer = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
       strainer.position.set(bx + 1.05, by + 0.1, bz + 1.55);
       wb.group.add(strainer);
+      // Water gourd + spare sandal by the oasis camp
+      const gourd = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), wb.mat(0xc4a060, 0.75));
+      gourd.scale.set(0.85, 1.2, 0.85);
+      gourd.position.set(bx - 0.55, by + 0.14, bz + 1.75);
+      gourd.castShadow = true;
+      wb.group.add(gourd);
+      const sandal = new THREE.Mesh(beveledBoxGeo(0.18, 0.04, 0.28, 0.015, 2), wb.mat(0x6a5040, 0.8));
+      sandal.position.set(bx + 0.65, by + 0.08, bz + 1.95);
+      sandal.rotation.y = 0.35;
+      wb.group.add(sandal);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -5022,6 +5040,15 @@ function buildTundra(wb: WorldBuilder) {
       strap.rotation.x = Math.PI / 2;
       strap.position.set(lx + 1.2, ly + 0.12, lz + 3.05);
       wb.group.add(strap);
+      // Kindling shavings + spare door latch on the lodge stoop
+      const shavings = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08, 0), wb.mat(0xd8c878, 0.9));
+      shavings.scale.set(1.3, 0.4, 0.9);
+      shavings.position.set(lx + 0.25, ly + 0.1, lz + 3.25);
+      wb.group.add(shavings);
+      const doorLatch = new THREE.Mesh(beveledBoxGeo(0.12, 0.05, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      doorLatch.position.set(lx - 0.85, ly + 0.22, lz + 2.95);
+      doorLatch.rotation.y = 0.25;
+      wb.group.add(doorLatch);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
