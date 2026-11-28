@@ -1054,9 +1054,10 @@ struct OpeningNYCView: View {
             VStack {
                 HStack {
                     Spacer()
-                    Button("Skip ▸▸") { finish() }
+                    Button("Skip  ››") { finish() }
                         .font(.custom("AvenirNext-DemiBold", size: 14))
-                        .foregroundStyle(.white)
+                        .tracking(0.6)
+                        .foregroundStyle(.white.opacity(0.92))
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(
                             LinearGradient(
