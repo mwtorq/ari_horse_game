@@ -1040,6 +1040,12 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
       can.position.set(hx - nx * 0.45, hy + 0.16, hz - nz * 0.45);
       can.castShadow = true;
       grp.add(can);
+      // Folded saddle blanket draped on the hitch
+      const blanket = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.55, 0.02, 2), wb.mat(0xa85a38, 0.75));
+      blanket.position.set(hx + nx * 0.15, hy + 1.05, hz + nz * 0.15);
+      blanket.rotation.y = Math.atan2(nx, nz);
+      blanket.castShadow = true;
+      grp.add(blanket);
     }
     wb.interact({
       id: `region_gate_${r.id}`,

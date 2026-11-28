@@ -3802,9 +3802,9 @@ function buildBusyCity(wb: WorldBuilder) {
       wb.group.add(crate);
     }
     // Hand scale + hanging price slate on the cart
-    const scale = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.06, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
-    scale.position.set(mx + 0.55, my + 1.45, mz + 0.15);
-    wb.group.add(scale);
+    const handScale = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.06, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    handScale.position.set(mx + 0.55, my + 1.45, mz + 0.15);
+    wb.group.add(handScale);
     const slate = new THREE.Mesh(beveledBoxGeo(0.35, 0.4, 0.04, 0.015, 2), wb.mat(0x2a3a2a, 0.7));
     slate.position.set(mx + 0.7, my + 1.55, mz - 0.35);
     slate.castShadow = true;
@@ -4032,6 +4032,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     conch.rotation.y = 0.6;
     conch.castShadow = true;
     wb.group.add(conch);
+    // Pearl pouch + coral knife by the offering dish
+    const pouch = new THREE.Mesh(beveledBoxGeo(0.22, 0.14, 0.18, 0.02, 2), wb.mat(0x6a7a88, 0.7));
+    pouch.position.set(ox - 0.55, oy + 0.1, oz + 0.35);
+    pouch.castShadow = true;
+    wb.group.add(pouch);
+    const knife = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    knife.position.set(ox - 0.35, oy + 0.12, oz + 0.55);
+    knife.rotation.z = 0.4;
+    wb.group.add(knife);
   }
   // Nereus trident stand + kelp wreath (compact basin clutter)
   {
