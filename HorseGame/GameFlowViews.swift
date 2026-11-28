@@ -798,6 +798,12 @@ struct OpeningNYCView: View {
                     .frame(width: faceCam ? 180 : 120, height: faceCam ? 180 : 120)
                     .blur(radius: 30)
                     .position(x: geo.size.width * 0.22, y: geo.size.height * 0.38)
+
+                // Warmer lamp wash during Mom's call (serious beat).
+                if faceCam {
+                    Color(red: 0.55, green: 0.28, blue: 0.22).opacity(0.12)
+                        .ignoresSafeArea()
+                }
             }
         }
         .allowsHitTesting(false)
@@ -1129,9 +1135,16 @@ struct OpeningNYCView: View {
             HStack(spacing: 8) {
                 Image(systemName: "photo.on.rectangle.angled")
                     .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+                    .symbolEffect(.bounce, value: beat == .photoShow)
                 Text("Mom sent 2 photos")
                     .font(.custom("AvenirNext-Bold", size: 20))
                     .foregroundStyle(.white)
+                if beat == .photoShow {
+                    Text("✧")
+                        .font(.title3)
+                        .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
             .padding(.top, 56)
             HStack(spacing: 12) {
@@ -1461,6 +1474,15 @@ struct OpeningNYCView: View {
                         ctx.fill(Path(CGRect(x: mx + 4 + CGFloat(i) * 7, y: my + 16, width: 3, height: 12)), with: .color(body.opacity(0.88)))
                     }
                 }
+
+                // Farm name on the hanging gate sign
+                Text(save.farmName)
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: geo.size.width * 0.16)
+                    .position(x: geo.size.width * 0.49, y: geo.size.height * 0.52 + 22)
 
                 VStack(spacing: 6) {
                     Text("Welcome home")
