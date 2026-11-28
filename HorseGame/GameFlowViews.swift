@@ -557,7 +557,7 @@ struct OpeningNYCView: View {
         case .driveHills: return ("", "The city shrinks in the mirror. The hills turn gold and red.")
         case .driveHello: return ("", "Goodbye, city. Hello, upstate — the road turns toward Nina's hills.")
         case .driveArrive: return ("", "Next stop: \(save.farmName). There's the weathered barn.")
-        case .ranchGate: return ("", "The lane turns to gravel. The gate swings open — \(save.farmName) is waiting.")
+        case .ranchGate: return ("", "Morning light on gravel. The gate swings open — \(save.farmName) is waiting.")
         }
     }
 
