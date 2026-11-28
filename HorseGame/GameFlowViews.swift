@@ -1725,6 +1725,10 @@ struct OpeningNYCView: View {
                                 ctx.fill(Path(ellipseIn: CGRect(x: cx + 16, y: cy - 4, width: 28, height: 14)), with: .color(Color.white.opacity(0.28)))
                             }
                         }
+                        // Soft turquoise shoreline glint (map-bar coast cue) when nearing farm.
+                        if nearFarm {
+                            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.02, y: size.height * 0.36, width: size.width * 0.2, height: 18)), with: .color(Color(red: 0.35, green: 0.72, blue: 0.78).opacity(0.28)))
+                        }
 
                         // Autumn tree crowns + falling leaves along the hills.
                         if autumn {
@@ -1962,6 +1966,15 @@ struct OpeningNYCView: View {
                             let twinkle = 0.25 + 0.35 * abs(sin(t * 2.2 + Double(i)))
                             ctx.fill(Path(ellipseIn: CGRect(x: dx, y: dy, width: 2.5, height: 2.5)), with: .color(Color.white.opacity(twinkle)))
                         }
+                        // Soft wildflower flecks (map meadow — not cartoon)
+                        for i in 0..<8 {
+                            let fx = size.width * (0.12 + CGFloat(i) * 0.1)
+                            let fy = size.height * (0.70 + 0.03 * sin(Double(i)))
+                            let petal = (i % 2 == 0)
+                                ? Color(red: 0.92, green: 0.78, blue: 0.35)
+                                : Color(red: 0.85, green: 0.45, blue: 0.42)
+                            ctx.fill(Path(ellipseIn: CGRect(x: fx, y: fy, width: 3, height: 3)), with: .color(petal.opacity(0.7)))
+                        }
                     }
                 }
                 .allowsHitTesting(false)
@@ -2085,7 +2098,7 @@ struct OpeningNYCView: View {
                     hRoof.addLine(to: CGPoint(x: hx + size.width * 0.11, y: hy - size.height * 0.08))
                     hRoof.addLine(to: CGPoint(x: hx + size.width * 0.22 + 6, y: hy))
                     hRoof.closeSubpath()
-                    ctx.fill(hRoof, with: .color(Color(red: 0.45, green: 0.32, blue: 0.28)))
+                    ctx.fill(hRoof, with: .color(Color(red: 0.62, green: 0.32, blue: 0.26))) // map terracotta wash
                     // Soft morning mist along the gravel lane.
                     for i in 0..<5 {
                         let mxMist = size.width * (0.25 + CGFloat(i) * 0.1)
