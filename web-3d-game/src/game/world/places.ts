@@ -554,7 +554,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     board.position.y = 1.7;
     g.add(board);
     for (let k = 0; k < 5; k++) {
-      const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.55), wb.mat([0xffffff, 0xfff4d0, 0xffe0ea][k % 3]!, 0.9));
+      const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.55), wb.mat([0xffffff, 0xfff4d0, 0xe8e0d0][k % 3]!, 0.9));
       paper.position.set(-0.8 + k * 0.4, 1.7 + (k % 2) * 0.2 - 0.1, 0.05);
       paper.rotation.z = (k - 2) * 0.05;
       g.add(paper);
@@ -741,7 +741,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
       const z = b.z + 4 + Math.cos(k * 1.7) * 2;
-      const shell = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat([0xffd8e0, 0xfff0d8, 0xe0f0ff][k % 3]!, 0.5));
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat([0xe8d8c8, 0xfff0d8, 0xe0f0ff][k % 3]!, 0.5));
       shell.scale.set(1, 0.6, 1.2);
       shell.position.set(x, heightAt(x, z) + 0.02, z);
       wb.group.add(shell);
@@ -1399,9 +1399,9 @@ function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
 /** Per-store facade style so the storefronts read as different businesses */
 type ShopStyle = { wall: number; wallTex?: "wood" | "stone"; tower: number; panel: number; canopy: number | [number, number]; parapet: number; towerH: number };
 const SHOP_STYLE: Partial<Record<ShopId, ShopStyle>> = {
-  treat: { wall: 0xf9dce6, tower: 0xffffff, panel: 0xbfe8d8, canopy: [0xe0457a, 0xffffff], parapet: 7.6, towerH: 0.92 },
+  treat: { wall: 0xf0e6d4, tower: 0xffffff, panel: 0xbfe8d8, canopy: [0xc46848, 0xf4efe6], parapet: 7.6, towerH: 0.92 },
   tack: { wall: 0x9a6a44, wallTex: "wood", tower: 0x6b4a32, panel: 0xc8a878, canopy: 0x2e5a3a, parapet: 8.6, towerH: 1.0 },
-  clothes: { wall: 0xebe4f6, tower: 0x2a2630, panel: 0xd8c8f0, canopy: 0x1e1c22, parapet: 8.1, towerH: 1.08 },
+  clothes: { wall: 0xe6e0d4, tower: 0x2a2630, panel: 0xd0c8bc, canopy: 0x1e1c22, parapet: 8.1, towerH: 1.08 },
   equipment: { wall: 0xb4bac2, tower: 0x5a6068, panel: 0x8a9098, canopy: 0xd03a2a, parapet: 7.7, towerH: 0.9 },
   plant: { wall: 0xf2ecd8, tower: 0x8a6a48, panel: 0xb8d8a8, canopy: [0x2e8a3a, 0xf6f2e4], parapet: 7.6, towerH: 0.88 },
   horse_market: { wall: 0xb8563a, wallTex: "wood", tower: 0xf4efe6, panel: 0xe0c49a, canopy: 0x6b4a32, parapet: 8.3, towerH: 0.95 },
@@ -1711,15 +1711,15 @@ function shopBuilding(
   const item = (k: number): THREE.Mesh => {
     switch (shop) {
       case "treat":
-        return new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 10), wb.mat([0xff9ac0, 0xffe066, 0x9ae0ff, 0xc0ff9a][k % 4]!, 0.25));
+        return new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 10), wb.mat([0xd8a858, 0xffe066, 0x9ae0ff, 0xc0ff9a][k % 4]!, 0.25));
       case "tack":
         return new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.04, 6, 14), wb.mat([0x6a3a24, 0x2a2a2a, 0x6a8a5a][k % 3]!, 0.5));
       case "clothes":
-        return new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.08), wb.mat([0xff8ab0, 0x6ac8d8, 0xffffff, 0xc09aff][k % 4]!, 0.8));
+        return new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.08), wb.mat([0xc46848, 0x6ac8d8, 0xffffff, 0x8a9a78][k % 4]!, 0.8));
       case "equipment":
         return new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.38, 10), wb.mat([0x3a7ac8, 0xe85a5a, 0xf0c040][k % 3]!, 0.4, { metalness: 0.3 }));
       case "plant":
-        return new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), wb.mat([0x5aaa4a, 0x7ac85a, 0xff8ab0][k % 3]!, 0.8));
+        return new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), wb.mat([0x5aaa4a, 0x7ac85a, 0xd8b070][k % 3]!, 0.8));
       default:
         return new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), wb.mat([0xd8b070, 0xc89a58][k % 2]!, 0.9));
     }
