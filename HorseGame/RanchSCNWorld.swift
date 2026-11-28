@@ -1230,6 +1230,10 @@ enum RanchSCNWorld {
         addMaryRibbonClamp(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankCompostStake(to: root, at: WorldCoords3D.place(.frankGarden))
         addDressageCornerBase(to: root, at: WorldCoords3D.place(.dressageArena))
+        addGarySaddlePad(to: root, at: WorldCoords3D.place(.garyTack))
+        addBeachTideMarkerPeg(to: root, at: WorldCoords3D.place(.beach))
+        addTownStreetLampBase(to: root, at: WorldCoords3D.place(.town))
+        addGardenMulchEdge(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22079,6 +22083,53 @@ enum RanchSCNWorld {
             base.position = p + SCNVector3(x, 0.05, z)
             base.castsShadow = true
             root.addChildNode(base)
+        }
+    }
+
+    /// Soft Gary saddle pad
+    private static func addGarySaddlePad(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        let pad = SCNNode(geometry: SCNBox(width: 0.5, height: 0.06, length: 0.4, chamferRadius: 0.02))
+        pad.geometry?.firstMaterial = cloth
+        pad.position = p + SCNVector3(1.0, 1.0, -0.3)
+        pad.castsShadow = true
+        root.addChildNode(pad)
+    }
+
+    /// Soft beach tide marker pegs
+    private static func addBeachTideMarkerPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.6))
+            peg.geometry?.firstMaterial = wood
+            peg.position = p + SCNVector3(-3.0 + Float(i) * 1.2, 0.3, 3.0)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft town street lamp bases
+    private static func addTownStreetLampBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        for i in 0..<2 {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.15))
+            base.geometry?.firstMaterial = stone
+            base.position = p + SCNVector3(-2.0 + Float(i) * 4.0, 0.08, 1.5)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft garden mulch edge (B15 dry)
+    private static func addGardenMulchEdge(to root: SCNNode, at p: SCNVector3) {
+        let mulch = Materials3D.matte(RanchPalette.bark, roughness: 0.96)
+        for i in 0..<6 {
+            let mound = SCNNode(geometry: SCNSphere(radius: 0.12))
+            mound.geometry?.firstMaterial = mulch
+            mound.position = p + SCNVector3(-1.2 + Float(i) * 0.45, 0.05, -0.3)
+            mound.scale = SCNVector3(1.3, 0.4, 1.0)
+            mound.castsShadow = true
+            root.addChildNode(mound)
         }
     }
 
