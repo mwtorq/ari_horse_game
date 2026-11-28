@@ -432,6 +432,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     pick.position.set(px + 0.35 * s, py + 0.58, pz - 0.25);
     pick.rotation.z = 0.35;
     wb.group.add(pick);
+    // Jump-cup wrench + spare pin by the warm-up crate
+    const wrench = new THREE.Mesh(softRailGeo(0.32, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    wrench.position.set(px - 0.55 * s, py + 0.6, pz + 0.2);
+    wrench.rotation.z = 0.4;
+    wb.group.add(wrench);
+    const pin = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    pin.position.set(px + 0.7 * s, py + 0.58, pz + 0.15);
+    pin.rotation.z = 0.25;
+    wb.group.add(pin);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }

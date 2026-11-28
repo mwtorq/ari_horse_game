@@ -696,6 +696,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       gglove.position.set(mx + 0.45, my + 0.06, mz + 0.75);
       gglove.rotation.y = 0.35;
       wb.group.add(gglove);
+      // Pruning snips + seed dibber by the compost
+      const snips = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      snips.position.set(mx + 0.15, my + 0.1, mz + 0.95);
+      snips.rotation.z = 0.45;
+      wb.group.add(snips);
+      const dibber = new THREE.Mesh(taperedPostGeo(0.28, 0.015, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      dibber.position.set(mx + 1.05, my + 0.16, mz + 0.35);
+      wb.group.add(dibber);
     }
   }
 
@@ -1354,6 +1362,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       scoop.position.set(bx - 0.35, by + 0.42, bz + 0.55);
       scoop.rotation.z = 0.4;
       wb.group.add(scoop);
+      // Feather + spare seed cup by the birdbath
+      const feather = new THREE.Mesh(softRailGeo(0.2, 0.01, 4), wb.mat(0xe8dcc0, 0.7));
+      feather.position.set(bx + 0.45, by + 0.9, bz + 0.15);
+      feather.rotation.z = 0.55;
+      wb.group.add(feather);
+      const seedCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa85a38, 0.75));
+      seedCup.position.set(bx + 0.65, by + 0.08, bz + 0.45);
+      seedCup.castShadow = true;
+      wb.group.add(seedCup);
     }
   }
   // notice board (weekly shows + town requests)
@@ -3213,6 +3230,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       chalk.position.set(lx - 0.15, ly + 0.12, lz - 0.55);
       chalk.rotation.z = 0.5;
       wb.group.add(chalk);
+      // Match tin + spare wick by the cave lip lantern
+      const matches = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
+      matches.position.set(lx + 0.75, ly + 0.08, lz - 0.45);
+      matches.rotation.y = 0.3;
+      wb.group.add(matches);
+      const wick = new THREE.Mesh(softRailGeo(0.14, 0.01, 4), wb.mat(0xf4efe4, 0.7));
+      wick.position.set(lx + 0.35, ly + 0.1, lz - 0.85);
+      wick.rotation.z = 0.4;
+      wb.group.add(wick);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
@@ -3467,6 +3493,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const board = new THREE.Mesh(beveledBoxGeo(0.7, 0.45, 0.06, 0.02, 2), wb.mat(0xc45a34, 0.65));
       board.position.set(bx + 0.2, by + 1.55, bz - 1.3);
       wb.group.add(board);
+      // Assay brush + spare fuse coil on the sorting bench
+      const assay = new THREE.Mesh(softRailGeo(0.32, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+      assay.position.set(bx + 0.85, by + 0.98, bz + 0.25);
+      assay.rotation.z = 0.35;
+      wb.group.add(assay);
+      const fuse = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 12), wb.mat(0xc8b070, 0.75));
+      fuse.rotation.x = Math.PI / 2;
+      fuse.position.set(bx - 0.85, by + 0.95, bz - 0.3);
+      wb.group.add(fuse);
     }
     // Crated ore beside the tipple chute
     for (let k = 0; k < 3; k++) {
