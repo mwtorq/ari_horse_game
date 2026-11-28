@@ -1226,6 +1226,10 @@ enum RanchSCNWorld {
         addRayDisplayHook(to: root, at: WorldCoords3D.place(.rayBoutique))
         addOliviaMittTray(to: root, at: WorldCoords3D.place(.washRack))
         addJuanHalterPeg(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaGrainLid(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryRibbonClamp(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankCompostStake(to: root, at: WorldCoords3D.place(.frankGarden))
+        addDressageCornerBase(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22026,6 +22030,55 @@ enum RanchSCNWorld {
             peg.position = p + SCNVector3(-1.0 + Float(i) * 0.25, 1.55, 1.4)
             peg.castsShadow = true
             root.addChildNode(peg)
+        }
+    }
+
+    /// Soft Rosa grain lid
+    private static func addRosaGrainLid(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.03))
+        lid.geometry?.firstMaterial = metal
+        lid.position = p + SCNVector3(0.8, 0.35, 0.6)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+    }
+
+    /// Soft Mary ribbon clamp
+    private static func addMaryRibbonClamp(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let clamp = SCNNode(geometry: SCNBox(width: 0.06, height: 0.04, length: 0.03, chamferRadius: 0.008))
+        clamp.geometry?.firstMaterial = metal
+        clamp.position = p + SCNVector3(0.55, 1.0, 0.4)
+        clamp.castsShadow = true
+        root.addChildNode(clamp)
+        let spring = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.006))
+        spring.geometry?.firstMaterial = metal
+        spring.position = clamp.position + SCNVector3(0, 0.03, 0)
+        root.addChildNode(spring)
+    }
+
+    /// Soft Frank compost stakes
+    private static func addFrankCompostStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let angle = Float(i) * (.pi * 2 / 4)
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.7))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(-1.5 + cos(angle) * 0.5, 0.4, -0.8 + sin(angle) * 0.5)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+        }
+    }
+
+    /// Soft dressage corner bases
+    private static func addDressageCornerBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for (x, z) in [(-9.5, -9.5), (9.5, -9.5), (-9.5, 9.5), (9.5, 9.5)] as [(Float, Float)] {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.08))
+            base.geometry?.firstMaterial = stone
+            base.position = p + SCNVector3(x, 0.05, z)
+            base.castsShadow = true
+            root.addChildNode(base)
         }
     }
 
