@@ -1670,6 +1670,10 @@ enum RanchSCNWorld {
         addBarnDutchTopWasher(to: root, at: WorldCoords3D.place(.barn))
         addJuanStallLatchWasher(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaLeadCleatScrew(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryCounterCornerBead(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankColdFramePropFoot(to: root, at: WorldCoords3D.place(.frankGarden))
+        addAbbyMountRailWasher(to: root, at: WorldCoords3D.place(.dressageArena))
+        addRaceSandEdgeChip(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27824,6 +27828,55 @@ enum RanchSCNWorld {
                 screw.castsShadow = false
                 root.addChildNode(screw)
             }
+        }
+    }
+
+    /// Soft Mary counter corner beads
+    private static func addMaryCounterCornerBead(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (x, z) in [(-0.5, -0.4), (0.5, -0.4), (-0.5, 0), (0.5, 0)] as [(Float, Float)] {
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.02))
+            bead.geometry?.firstMaterial = wood
+            bead.position = p + SCNVector3(x, 0.95, z)
+            bead.castsShadow = true
+            root.addChildNode(bead)
+        }
+    }
+
+    /// Soft Frank cold frame prop feet
+    private static func addFrankColdFramePropFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-0.3, 0.3] as [Float] {
+            let foot = SCNNode(geometry: SCNSphere(radius: 0.03))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(x, 0.15, 1.0)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft Abby mount rail washers
+    private static func addAbbyMountRailWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.35, 0.35] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(8.0 + x, 0.55, 2.5)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft race sand edge chips (B14)
+    private static func addRaceSandEdgeChip(to root: SCNNode, at p: SCNVector3) {
+        let sand = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<5 {
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.1))
+            chip.geometry?.firstMaterial = sand
+            chip.position = p + SCNVector3(-5.0 + Float(i) * 2.5, 0.04, 3.5)
+            chip.scale = SCNVector3(1.4, 0.3, 0.9)
+            chip.castsShadow = true
+            root.addChildNode(chip)
         }
     }
 
