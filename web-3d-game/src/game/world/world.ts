@@ -530,22 +530,22 @@ export function buildWorld(scene: THREE.Scene): World {
   const forest = L.forest;
   const darkForest = L.darkForest;
   // Normal forest (NW): brighter olive, mixed canopy, denser grove mass with glades
-  for (let i = 0, n = 0; i < 5000 && n < 2000; i++) {
+  for (let i = 0, n = 0; i < 6000 && n < 2400; i++) {
     const a = rnd() * Math.PI * 2;
     // Bias toward outer ring so canopy reads as a grove mass with glades
-    const r = (0.25 + Math.sqrt(rnd()) * 0.75) * (forest.r + 14);
+    const r = (0.25 + Math.sqrt(rnd()) * 0.75) * (forest.r + 16);
     const x = forest.x + Math.cos(a) * r;
     const z = forest.z + Math.sin(a) * r;
     if (blocked(x, z, 3.5)) continue;
     // Skip some samples → readable glades (less skip = denser toward world-map-render)
-    if (rnd() < 0.06) continue;
+    if (rnd() < 0.05) continue;
     treeSpots.push({ x, z, pine: rnd() < 0.55, s: 0.75 + rnd() * 0.65, biome: "normal" });
     n++;
   }
   // Dark forest (NE): denser, almost all tall black-green pines, tight packing
-  for (let i = 0, n = 0; i < 7200 && n < 3000; i++) {
+  for (let i = 0, n = 0; i < 8400 && n < 3600; i++) {
     const a = rnd() * Math.PI * 2;
-    const r = Math.sqrt(rnd()) * (darkForest.r + 10); // denser toward center
+    const r = Math.sqrt(rnd()) * (darkForest.r + 12); // denser toward center
     const x = darkForest.x + Math.cos(a) * r;
     const z = darkForest.z + Math.sin(a) * r;
     if (blocked(x, z, 2.2)) continue;
