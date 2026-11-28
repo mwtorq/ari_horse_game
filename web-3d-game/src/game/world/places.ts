@@ -1032,6 +1032,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bristles.position.set(x + 1.85, by + 0.2, z + 0.6);
       bristles.rotation.z = Math.PI + 0.35;
       wb.group.add(bristles);
+      // Chalk tin + thumbtack jar under the board
+      const chalk = new THREE.Mesh(beveledBoxGeo(0.35, 0.12, 0.22, 0.02, 2), wb.mat(0xf4efe4, 0.65));
+      chalk.position.set(x - 1.2, by + 0.1, z + 0.5);
+      chalk.castShadow = true;
+      wb.group.add(chalk);
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.16, 10), wb.mat(0x6aa8b0, 0.4, { metalness: 0.2 }));
+      jar.position.set(x - 0.85, by + 0.12, z + 0.55);
+      wb.group.add(jar);
     }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
