@@ -1494,6 +1494,10 @@ enum RanchSCNWorld {
         addOrchardLadderStayBrace(to: root, at: WorldCoords3D.place(.orchard))
         addHouseLanternBailHook(to: root, at: WorldCoords3D.place(.house))
         addTownNoticePinHead(to: root, at: WorldCoords3D.place(.town))
+        addForestTrailStakeCap(to: root, at: WorldCoords3D.place(.forest))
+        addLawnHoseBibWasher(to: root, at: WorldCoords3D.place(.lawn))
+        addWellRopeCleatScrew(to: root, at: WorldCoords3D.place(.well))
+        addWildMeadowCloverStem(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25501,6 +25505,56 @@ enum RanchSCNWorld {
             pin.position = p + SCNVector3(-0.25 + Float(i % 2) * 0.5, 1.4 - Float(i / 2) * 0.3, -0.9)
             pin.castsShadow = false
             root.addChildNode(pin)
+        }
+    }
+
+    /// Soft forest trail stake caps
+    private static func addForestTrailStakeCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.03))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-2.0 + Float(i) * 1.2, 0.85, 1.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft lawn hose bib washers
+    private static func addLawnHoseBibWasher(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.dirt, roughness: 0.9)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.025, pipeRadius: 0.006))
+        washer.geometry?.firstMaterial = rubber
+        washer.position = p + SCNVector3(1.2, 0.42, 0.8)
+        washer.castsShadow = false
+        root.addChildNode(washer)
+    }
+
+    /// Soft well rope cleat screws
+    private static func addWellRopeCleatScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.06, 0.06] as [Float] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(0.5 + x, 0.7, 0.35)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft wild meadow clover stems
+    private static func addWildMeadowCloverStem(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.sage)
+        let bloom = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<6 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.006, height: 0.12))
+            s.geometry?.firstMaterial = stem
+            s.position = p + SCNVector3(-1.8 + Float(i) * 0.6, 0.1, 0.5)
+            root.addChildNode(s)
+            let b = SCNNode(geometry: SCNSphere(radius: 0.025))
+            b.geometry?.firstMaterial = bloom
+            b.position = p + SCNVector3(-1.8 + Float(i) * 0.6, 0.18, 0.5)
+            root.addChildNode(b)
         }
     }
 
