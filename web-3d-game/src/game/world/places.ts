@@ -1653,6 +1653,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bucket.position.set(ox + Math.cos(yaw) * 1.8, oy + 0.2, oz + Math.sin(yaw) * 1.8);
       bucket.castShadow = true;
       wb.group.add(bucket);
+      // Sales clipboard + curry mitt at Rosa’s hitch
+      const clipboard = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.35, 0.015, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      clipboard.position.set(ox + Math.cos(yaw + Math.PI / 2) * 1.6, oy + 0.95, oz + Math.sin(yaw + Math.PI / 2) * 1.6);
+      clipboard.rotation.y = yaw;
+      clipboard.castShadow = true;
+      wb.group.add(clipboard);
+      const paper = new THREE.Mesh(beveledBoxGeo(0.22, 0.015, 0.28, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      paper.position.set(ox + Math.cos(yaw + Math.PI / 2) * 1.6, oy + 0.98, oz + Math.sin(yaw + Math.PI / 2) * 1.6);
+      paper.rotation.y = yaw;
+      wb.group.add(paper);
+      const mitt = new THREE.Mesh(beveledBoxGeo(0.18, 0.06, 0.14, 0.02, 2), wb.mat(0xc46848, 0.65));
+      mitt.position.set(ox + Math.cos(yaw) * 1.4, oy + 0.08, oz + Math.sin(yaw) * 1.4);
+      mitt.rotation.y = yaw + 0.3;
+      wb.group.add(mitt);
     }
     // Juan’s — outdoor foaling-barn water trough
     if (s.shop === "breeder") {
@@ -3585,6 +3599,16 @@ function buildDesert(wb: WorldBuilder) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
     cup.position.set(cx + 0.55, cy + 0.1, cz + 0.85);
     wb.group.add(cup);
+    // Kindling bundle + flint pouch by the desert campfire
+    const kindling = new THREE.Mesh(beveledBoxGeo(0.4, 0.18, 0.28, 0.03, 2), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+    kindling.position.set(cx - 0.55, cy + 0.12, cz + 1.05);
+    kindling.rotation.y = 0.35;
+    kindling.castShadow = true;
+    wb.group.add(kindling);
+    const flint = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(0x6a5040, 0.75));
+    flint.scale.set(1.2, 0.7, 0.9);
+    flint.position.set(cx + 0.25, cy + 0.08, cz + 1.15);
+    wb.group.add(flint);
   }
   // Scattered sandstone pebbles near buttes
   for (let k = 0; k < 24; k++) {
@@ -3881,6 +3905,15 @@ function buildTundra(wb: WorldBuilder) {
       glove.position.set(fx + 1.55, fy + 0.5, fz + 0.75);
       glove.rotation.y = -0.3;
       wb.group.add(glove);
+      // Ice chisel + spare line spool by the ice hole
+      const chisel = new THREE.Mesh(softRailGeo(0.45, 0.02, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      chisel.position.set(fx + 0.55, fy + 0.12, fz + 1.15);
+      chisel.rotation.z = 0.55;
+      wb.group.add(chisel);
+      const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10), wb.mat(0xc8b070, 0.7));
+      spool.rotation.z = Math.PI / 2;
+      spool.position.set(fx + 1.05, fy + 0.1, fz + 1.2);
+      wb.group.add(spool);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -4518,6 +4551,23 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     tablet.rotation.y = 0.3;
     tablet.castShadow = true;
     wb.group.add(tablet);
+    // Pearl offering bowl + kelp braid by Nereus’s stand
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.08, 12), wb.mat(0xe8d0b0, 0.55));
+    bowl.position.set(nx - 0.25, ny + 0.1, nz + 0.75);
+    bowl.castShadow = true;
+    wb.group.add(bowl);
+    for (let k = 0; k < 3; k++) {
+      const pearl = new THREE.Mesh(
+        new THREE.SphereGeometry(0.035, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf4efe4, emissive: 0xffe8c0, emissiveIntensity: 0.3, roughness: 0.3 }),
+      );
+      pearl.position.set(nx - 0.3 + (k % 2) * 0.08, ny + 0.16, nz + 0.7 + Math.floor(k / 2) * 0.06);
+      wb.group.add(pearl);
+    }
+    const braid = new THREE.Mesh(softRailGeo(0.45, 0.03, 6), kelpMat);
+    braid.position.set(nx + 0.55, ny + 0.12, nz + 0.55);
+    braid.rotation.z = 0.4;
+    wb.group.add(braid);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
@@ -5432,6 +5482,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     const bristles = new THREE.Mesh(beveledBoxGeo(0.18, 0.25, 0.12, 0.02, 2), wb.mat(0xc4a878, 0.75));
     bristles.position.set(-3.2, 0.2, 2.45);
     g.add(bristles);
+    // Doormat + mail parcel by the cottage stoop crate
+    const mat = new THREE.Mesh(beveledBoxGeo(0.7, 0.03, 0.4, 0.01, 2), wb.mat(0x6a5040, 0.85));
+    mat.position.set(-2.6, 0.04, 2.85);
+    g.add(mat);
+    const parcel = new THREE.Mesh(beveledBoxGeo(0.22, 0.12, 0.18, 0.02, 2), wb.mat(0xc8b070, 0.8));
+    parcel.position.set(-3.15, 0.45, 2.05);
+    parcel.rotation.y = 0.25;
+    g.add(parcel);
   }
 }
 
