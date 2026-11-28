@@ -3246,6 +3246,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       flagStick.position.set(sx + 0.15, sy + 0.55, sz - 0.15);
       flagStick.rotation.z = 0.15;
       wb.group.add(flagStick);
+      // Wet sand pail + castle turret mold by the sandcastle
+      const sandPail = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.18, 10), wb.mat(0xc46848, 0.65));
+      sandPail.position.set(sx + 0.85, sy + 0.12, sz + 0.45);
+      sandPail.castShadow = true;
+      wb.group.add(sandPail);
+      const turretMold = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.14, 8), wb.mat(0x3a9a5a, 0.55));
+      turretMold.position.set(sx - 0.55, sy + 0.1, sz + 0.85);
+      wb.group.add(turretMold);
     }
     // Scattered beach shells (light shoreline clutter — checklist beaches)
     for (let k = 0; k < 14; k++) {
@@ -6263,6 +6271,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const offerBowl = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xa89888, 0.7));
     offerBowl.position.set(ox - 0.55, oy + 0.08, oz + 0.35);
     wb.group.add(offerBowl);
+    // Tide lantern wick + pearl dish by Marina’s offering
+    const wick = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0xf4efe4, 0.65));
+    wick.position.set(ox + 0.45, oy + 0.12, oz + 0.55);
+    wick.rotation.z = 0.5;
+    wb.group.add(wick);
+    const pearlDish = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.04, 10), wb.mat(0xe8d0b0, 0.55));
+    pearlDish.position.set(ox - 0.35, oy + 0.08, oz + 0.65);
+    wb.group.add(pearlDish);
   }
   // Nereus trident stand + kelp wreath (compact basin clutter)
   {

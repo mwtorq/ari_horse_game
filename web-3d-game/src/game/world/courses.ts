@@ -644,6 +644,17 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       markerPeg.rotation.z = 0.4;
       wb.group.add(markerPeg);
     }
+    // Judge-side letter C: spare score pin + bloom snips
+    if (ch === "C") {
+      const scorePin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      scorePin.position.set(p.x + 0.45, y + 0.1, p.z + (p.z > cz ? 1.05 : -1.05));
+      scorePin.rotation.z = 0.4;
+      wb.group.add(scorePin);
+      const bloomSnips = new THREE.Mesh(softRailGeo(0.2, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      bloomSnips.position.set(p.x - 0.45, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
+      bloomSnips.rotation.z = 0.35;
+      wb.group.add(bloomSnips);
+    }
   }
   // judge's box at C
   {
@@ -1249,6 +1260,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     laneChalk.position.set(-0.7, 0.96, -0.55);
     laneChalk.rotation.z = 0.35;
     booth.add(laneChalk);
+    // Result stamp pad + spare booth peg on the race judge desk
+    const stampPad = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.14, 0.01, 2), wb.mat(0x6a5040, 0.75));
+    stampPad.position.set(0.55, 0.94, -0.55);
+    booth.add(stampPad);
+    const boothPeg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    boothPeg.position.set(-1.15, 0.55, 0.75);
+    boothPeg.rotation.z = 0.35;
+    booth.add(boothPeg);
     booth.position.set(jx, jy, jz);
     booth.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(booth);
@@ -1669,6 +1688,17 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
       tuft.castShadow = true;
       wb.group.add(tuft);
     }
+    // Binding twine spool + spare brush stake by the upright fence
+    const twine = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10), wb.mat(0xd8c088, 0.7));
+    twine.position.set(fx - 2.0, fy + 0.08, fz + 0.35);
+    twine.rotation.z = Math.PI / 2;
+    twine.castShadow = true;
+    wb.group.add(twine);
+    const brushStake = new THREE.Mesh(softRailGeo(0.55, 0.025, 6), wood);
+    brushStake.position.set(fx + 2.0, fy + 0.12, fz + 0.25);
+    brushStake.rotation.set(0.15, 0.4, 0.9);
+    brushStake.castShadow = true;
+    wb.group.add(brushStake);
   }
   // Start flag + water bucket at the south approach
   {
