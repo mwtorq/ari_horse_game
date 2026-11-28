@@ -2374,7 +2374,7 @@ struct OpeningNYCView: View {
                 Image(systemName: "photo.on.rectangle.angled")
                     .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                     .symbolEffect(.bounce, value: beat == .photoShow)
-                Text("Mom sent 2 photos")
+                Text("Mom sent 2 photos · keep")
                     .font(.custom("AvenirNext-Bold", size: 20))
                     .foregroundStyle(.white)
                 Text("camera roll · then & now · Mom")
