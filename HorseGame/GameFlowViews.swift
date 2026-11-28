@@ -2267,7 +2267,7 @@ struct OpeningNYCView: View {
                                 .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
                         }
                         .padding(.top, 4)
-                        HStack(spacing: 28) {
+                        HStack(spacing: 30) {
                             Image(systemName: "mic.fill")
                             Image(systemName: "speaker.wave.2.fill")
                             Image(systemName: "phone.down.fill")
