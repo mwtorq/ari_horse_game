@@ -2948,6 +2948,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       float.position.set(fx + 0.9, fy + 0.18, fz - 0.55);
       float.rotation.z = Math.PI / 2;
       wb.group.add(float);
+      // Hook tin + sinker lead by the pier bait bucket
+      const hookTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      hookTin.position.set(fx + 0.55, fy + 0.1, fz - 0.75);
+      wb.group.add(hookTin);
+      const sinker = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
+      sinker.position.set(fx + 1.15, fy + 0.1, fz - 0.35);
+      wb.group.add(sinker);
     }
     // Pier mid: crab pots + life ring
     {
@@ -2994,6 +3001,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       basket.position.set(mx - 0.9, my + 0.18, mz + 0.2);
       basket.castShadow = true;
       wb.group.add(basket);
+      // Spare pot rope coil + bait scoop by the crab pots
+      const potRope = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 14), wb.mat(0xc8b070, 0.75));
+      potRope.rotation.x = Math.PI / 2;
+      potRope.position.set(mx + 0.55, my + 0.1, mz + 1.45);
+      wb.group.add(potRope);
+      const baitScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+      baitScoop.position.set(mx - 0.55, my + 0.1, mz - 0.25);
+      baitScoop.rotation.z = 0.35;
+      wb.group.add(baitScoop);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;

@@ -637,6 +637,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     spareSheet.position.set(0.45, 0.92, 0.75);
     spareSheet.rotation.y = 0.25;
     jb.add(spareSheet);
+    // Reading spectacles + ink blot sponge on the dressage desk
+    const specs = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 6, 12), wb.mat(0x3a3a40, 0.45, { metalness: 0.35 }));
+    specs.rotation.x = Math.PI / 2;
+    specs.position.set(-0.05, 0.96, 0.4);
+    jb.add(specs);
+    const sponge = new THREE.Mesh(beveledBoxGeo(0.12, 0.05, 0.1, 0.015, 2), wb.mat(0xd8c878, 0.7));
+    sponge.position.set(0.55, 0.94, 0.5);
+    jb.add(sponge);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
