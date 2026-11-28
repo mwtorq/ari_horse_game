@@ -634,7 +634,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.65))
                     Text("replay · memory · soft")
-                        .font(.custom("AvenirNext-Medium", size: 13))
+                        .font(.custom("AvenirNext-Medium", size: 14))
                         .tracking(1.1)
                         .foregroundStyle(.white.opacity(0.4))
                 }
