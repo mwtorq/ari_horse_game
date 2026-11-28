@@ -1442,6 +1442,10 @@ enum RanchSCNWorld {
         addOrchardCrateCornerBrace(to: root, at: WorldCoords3D.place(.orchard))
         addLawnHoseReelCrank(to: root, at: WorldCoords3D.place(.lawn))
         addTownCobbleEdgeWedge(to: root, at: WorldCoords3D.place(.town))
+        addRaceSandRailBolt(to: root, at: WorldCoords3D.place(.raceTrack))
+        addHouseDoormatCornerTack(to: root, at: WorldCoords3D.place(.house))
+        addWellBucketBailHook(to: root, at: WorldCoords3D.place(.well))
+        addMarkScubaRegulatorKnob(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24837,6 +24841,55 @@ enum RanchSCNWorld {
             wedge.castsShadow = true
             root.addChildNode(wedge)
         }
+    }
+
+    /// Soft race sand rail bolts
+    private static func addRaceSandRailBolt(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<6 {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.018))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(-6.0 + Float(i) * 2.4, 0.85, 4.5)
+            bolt.castsShadow = false
+            root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft house doormat corner tacks
+    private static func addHouseDoormatCornerTack(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for (x, z) in [(-0.35, -0.2), (0.35, -0.2), (-0.35, 0.2), (0.35, 0.2)] as [(Float, Float)] {
+            let tack = SCNNode(geometry: SCNSphere(radius: 0.012))
+            tack.geometry?.firstMaterial = metal
+            tack.position = p + SCNVector3(x, 0.03, 2.2 + z)
+            tack.castsShadow = false
+            root.addChildNode(tack)
+        }
+    }
+
+    /// Soft well bucket bail hook
+    private static func addWellBucketBailHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        hook.geometry?.firstMaterial = metal
+        hook.eulerAngles.x = .pi / 2
+        hook.position = p + SCNVector3(0.3, 0.9, 0.15)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+    }
+
+    /// Soft Mark scuba regulator knobs (B108)
+    private static func addMarkScubaRegulatorKnob(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.75)
+        let valve = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.06))
+        valve.geometry?.firstMaterial = metal
+        valve.position = p + SCNVector3(-0.4, 1.35, -0.5)
+        valve.castsShadow = true
+        root.addChildNode(valve)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.02))
+        knob.geometry?.firstMaterial = metal
+        knob.position = p + SCNVector3(-0.4, 1.4, -0.5)
+        root.addChildNode(knob)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
