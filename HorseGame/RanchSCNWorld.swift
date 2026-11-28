@@ -1482,6 +1482,10 @@ enum RanchSCNWorld {
         addPlazaPlanterRimChip(to: root, at: WorldCoords3D.place(.plaza))
         addPastureStileHandrail(to: root, at: WorldCoords3D.place(.pasture))
         addBarnGrainSackTie(to: root, at: WorldCoords3D.place(.barn))
+        addGaryBridleCheekPiece(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayHatBoxCorner(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addAbbyLetterBaseSpike(to: root, at: WorldCoords3D.place(.dressageArena))
+        addRaceLaneMarkerPad(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25348,6 +25352,55 @@ enum RanchSCNWorld {
             tie.position = p + SCNVector3(-1.5 + Float(i) * 0.6, 0.55, 1.5)
             tie.castsShadow = true
             root.addChildNode(tie)
+        }
+    }
+
+    /// Soft Gary bridle cheek pieces
+    private static func addGaryBridleCheekPiece(to root: SCNNode, at p: SCNVector3) {
+        let leather = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<3 {
+            let piece = SCNNode(geometry: SCNBox(width: 0.02, height: 0.18, length: 0.01, chamferRadius: 0.003))
+            piece.geometry?.firstMaterial = leather
+            piece.position = p + SCNVector3(0.5, 1.3 - Float(i) * 0.05, -0.35)
+            piece.castsShadow = true
+            root.addChildNode(piece)
+        }
+    }
+
+    /// Soft Ray hat box corners
+    private static func addRayHatBoxCorner(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (x, z) in [(-0.2, -0.15), (0.2, -0.15), (-0.2, 0.15), (0.2, 0.15)] as [(Float, Float)] {
+            let corner = SCNNode(geometry: SCNSphere(radius: 0.02))
+            corner.geometry?.firstMaterial = wood
+            corner.position = p + SCNVector3(x, 0.55, -0.5 + z)
+            corner.castsShadow = true
+            root.addChildNode(corner)
+        }
+    }
+
+    /// Soft Abby letter base spikes
+    private static func addAbbyLetterBaseSpike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-8.0, -4.0, 0.0, 4.0, 8.0] as [Float] {
+            let spike = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.1))
+            spike.geometry?.firstMaterial = metal
+            spike.position = p + SCNVector3(x, 0.08, -6.5)
+            spike.castsShadow = true
+            root.addChildNode(spike)
+        }
+    }
+
+    /// Soft race lane marker pads (B15)
+    private static func addRaceLaneMarkerPad(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for i in 0..<5 {
+            let base = SCNNode(geometry: SCNSphere(radius: 0.08))
+            base.geometry?.firstMaterial = rubber
+            base.position = p + SCNVector3(-4.0 + Float(i) * 2.0, 0.04, 3.5)
+            base.scale = SCNVector3(1.3, 0.3, 1.3)
+            base.castsShadow = true
+            root.addChildNode(base)
         }
     }
 
