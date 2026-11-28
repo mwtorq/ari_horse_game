@@ -1203,7 +1203,7 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(15.5, 56),
+      new THREE.CircleGeometry(17.5, 64),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -1211,14 +1211,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Lane chalk flecks densify the barrel floor toward world-map-render
-    for (let k = 0; k < 18; k++) {
-      const a = (k / 18) * Math.PI * 2;
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2;
       const fleck = new THREE.Mesh(
         new THREE.CircleGeometry(1.4 + (k % 3) * 0.3, 16),
         new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 2, 2) }),
       );
       fleck.rotation.x = -Math.PI / 2;
-      fleck.position.set(cx + Math.cos(a) * (5.5 + (k % 3)), y + 0.01, cz + Math.sin(a) * (5.5 + (k % 3)));
+      fleck.position.set(cx + Math.cos(a) * (4.5 + (k % 4) * 1.2), y + 0.01, cz + Math.sin(a) * (4.5 + (k % 4) * 1.2));
       fleck.receiveShadow = true;
       wb.group.add(fleck);
     }
