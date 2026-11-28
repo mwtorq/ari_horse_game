@@ -954,6 +954,10 @@ enum RanchSCNWorld {
         addHousePorchLight(to: root, at: WorldCoords3D.place(.house))
         addWashRackBrushRack(to: root, at: WorldCoords3D.place(.washRack))
         addBarrelStartLine(to: root, at: WorldCoords3D.place(.barrelArena))
+        addWildMeadowCloverPatch(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addGarySaddleRackPin(to: root, at: WorldCoords3D.place(.garyTack))
+        addDressageCenterMarker(to: root, at: WorldCoords3D.place(.dressageArena))
+        addTownClockFaceRim(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18042,6 +18046,61 @@ enum RanchSCNWorld {
         line.position = p + SCNVector3(0, 0.02, -9.2)
         line.castsShadow = true
         root.addChildNode(line)
+    }
+
+    /// Soft wild meadow clover patch
+    private static func addWildMeadowCloverPatch(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<10 {
+            let leaf = SCNNode(geometry: SCNSphere(radius: 0.06))
+            leaf.geometry?.firstMaterial = foliage
+            leaf.position = p + SCNVector3(-2.0 + Float(i % 5) * 0.5, 0.05, -3.0 + Float(i / 5) * 0.4)
+            leaf.scale = SCNVector3(1.3, 0.35, 1.2)
+            leaf.castsShadow = true
+            root.addChildNode(leaf)
+        }
+    }
+
+    /// Soft Gary saddle rack pins
+    private static func addGarySaddleRackPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<3 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.15))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.x = .pi / 2
+            pin.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 1.2, 0.7)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft dressage center marker
+    private static func addDressageCenterMarker(to root: SCNNode, at p: SCNVector3) {
+        let chalk = Materials3D.matte(RanchPalette.cream, roughness: 0.92)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.8, pipeRadius: 0.03))
+        ring.geometry?.firstMaterial = chalk
+        ring.position = p + SCNVector3(0, 0.03, 0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+        let x = SCNNode(geometry: SCNBox(width: 0.6, height: 0.02, length: 0.08, chamferRadius: 0.01))
+        x.geometry?.firstMaterial = chalk
+        x.position = p + SCNVector3(0, 0.02, 0)
+        root.addChildNode(x)
+        let x2 = SCNNode(geometry: SCNBox(width: 0.08, height: 0.02, length: 0.6, chamferRadius: 0.01))
+        x2.geometry?.firstMaterial = chalk
+        x2.position = p + SCNVector3(0, 0.02, 0)
+        root.addChildNode(x2)
+    }
+
+    /// Soft town clock face rim
+    private static func addTownClockFaceRim(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.5, pipeRadius: 0.04))
+        rim.geometry?.firstMaterial = metal
+        rim.eulerAngles.x = .pi / 2
+        rim.position = p + SCNVector3(0, 4.2, 1.25)
+        rim.castsShadow = true
+        root.addChildNode(rim)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
