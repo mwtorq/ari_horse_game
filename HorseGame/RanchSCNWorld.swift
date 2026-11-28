@@ -1286,6 +1286,10 @@ enum RanchSCNWorld {
         addRosaCurryCombRest(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMarkSnorkelClip(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaDrainPlug(to: root, at: WorldCoords3D.place(.washRack))
+        addBarrelAlleyPostCap(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageMirrorBracePin(to: root, at: WorldCoords3D.place(.dressageArena))
+        addRaceLaneRailCap(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPastureTroughBrace(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22848,6 +22852,55 @@ enum RanchSCNWorld {
         pull.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
         pull.position = plug.position + SCNVector3(0, 0.04, 0)
         root.addChildNode(pull)
+    }
+
+    /// Soft barrel alley post caps
+    private static func addBarrelAlleyPostCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.09))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-2.0 + Float(i) * 1.3, 1.25, 5.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft dressage mirror brace pins
+    private static func addDressageMirrorBracePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for y in [0.3, 0.9] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(10.5, y, 0.05)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft race lane rail caps
+    private static func addRaceLaneRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<6 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.055))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-5.0 + Float(i) * 2.0, 1.05, 1.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft pasture trough braces
+    private static func addPastureTroughBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.5, 0.5] as [Float] {
+            let brace = SCNNode(geometry: SCNBox(width: 0.06, height: 0.5, length: 0.06, chamferRadius: 0.01))
+            brace.geometry?.firstMaterial = wood
+            brace.position = p + SCNVector3(-2.5 + x, 0.35, 1.5)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
