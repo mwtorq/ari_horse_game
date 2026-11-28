@@ -1512,7 +1512,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const cx = (P.x0 + P.x1) / 2;
     const cz = (P.z0 + P.z1) / 2;
     // Soft dirt/grass apron so the paddock sits in the meadow
-    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.75 + 4, dirtSoft, 0.044, 64);
+    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.82 + 6, dirtSoft, 0.044, 72);
     // Inner sand footing disc (pasture rings)
     {
       const y = heightAt(cx, cz) + 0.05;
@@ -1526,9 +1526,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(sand);
       // Edge grass flecks densify the pasture ring toward world-map-render
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 72; k++) {
-        const a = (k / 72) * Math.PI * 2;
-        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.32 + (k % 6) * 0.03);
+      for (let k = 0; k < 96; k++) {
+        const a = (k / 96) * Math.PI * 2;
+        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.3 + (k % 7) * 0.03);
         const gx = cx + Math.cos(a) * r;
         const gz = cz + Math.sin(a) * r;
         const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), grass);
@@ -2323,19 +2323,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
   // Soft dirt collar → cobble plaza — denser hub mass toward world-map-render
-  wb.groundDisc(T.x, T.z, 68, dirtSoft, 0.048, 120);
-  wb.groundDisc(T.x, T.z, 54, cobble, 0.05, 160);
-  wb.groundDisc(T.x, T.z, 32, cobble, 0.052, 120);
-  for (let k = 0; k < 32; k++) {
-    const a = (k / 32) * Math.PI * 2;
-    wb.groundDisc(T.x + Math.cos(a) * 36, T.z + Math.sin(a) * 36, 6 + (k % 3) * 1.5, cobble, 0.05, 36);
+  wb.groundDisc(T.x, T.z, 78, dirtSoft, 0.048, 136);
+  wb.groundDisc(T.x, T.z, 62, cobble, 0.05, 180);
+  wb.groundDisc(T.x, T.z, 38, cobble, 0.052, 136);
+  for (let k = 0; k < 42; k++) {
+    const a = (k / 42) * Math.PI * 2;
+    wb.groundDisc(T.x + Math.cos(a) * 40, T.z + Math.sin(a) * 40, 6.5 + (k % 3) * 1.6, cobble, 0.05, 40);
   }
-  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 52);
+  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 58);
   // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
-  for (let k = 0; k < 20; k++) {
-    const a = (k / 20) * Math.PI * 2;
-    lampPost(wb, T.x + Math.cos(a) * 14, T.z + Math.sin(a) * 14);
-    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 10, T.z + Math.sin(a + 0.28) * 10, a + Math.PI / 2);
+  for (let k = 0; k < 26; k++) {
+    const a = (k / 26) * Math.PI * 2;
+    lampPost(wb, T.x + Math.cos(a) * 15, T.z + Math.sin(a) * 15);
+    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 11, T.z + Math.sin(a + 0.28) * 11, a + Math.PI / 2);
   }
   // fountain — soft stone basin + dirt collar (overview plaza centerpiece)
   {
@@ -2379,10 +2379,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       });
     });
     // Flower urns around the fountain rim (plaza greenery flecks)
-    for (let k = 0; k < 20; k++) {
-      const a = (k / 20) * Math.PI * 2 + 0.15;
-      const ux = T.x + Math.cos(a) * (4.6 + (k % 2) * 0.5);
-      const uz = T.z + Math.sin(a) * (4.6 + (k % 2) * 0.5);
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2 + 0.15;
+      const ux = T.x + Math.cos(a) * (4.5 + (k % 3) * 0.55);
+      const uz = T.z + Math.sin(a) * (4.5 + (k % 3) * 0.55);
       const uy = heightAt(ux, uz);
       const urn = new THREE.Mesh(beveledBoxGeo(0.55, 0.55, 0.55, 0.05, 2), wb.mat(0xe8e0d4, 0.72, { map: Textures.stone }));
       urn.position.set(ux, uy + 0.3, uz);
