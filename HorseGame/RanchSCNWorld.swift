@@ -1410,6 +1410,10 @@ enum RanchSCNWorld {
         addWashDrainScreenMesh(to: root, at: WorldCoords3D.place(.washRack))
         addJumpWingCupLip(to: root, at: WorldCoords3D.place(.jumpCourse))
         addWellWinchCrankKnob(to: root, at: WorldCoords3D.place(.well))
+        addJuanStallNamePlateScrew(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaLeadRopeCleat(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryTreatJarLidKnob(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankPotRimChip(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24414,6 +24418,57 @@ enum RanchSCNWorld {
         knob.position = p + SCNVector3(0.55, 1.15, 0.2)
         knob.castsShadow = true
         root.addChildNode(knob)
+    }
+
+    /// Soft Juan stall name plate screws
+    private static func addJuanStallNamePlateScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [1.35, 1.35] as [Float] {
+            for x in [-0.08, 0.08] as [Float] {
+                let screw = SCNNode(geometry: SCNSphere(radius: 0.012))
+                screw.geometry?.firstMaterial = metal
+                screw.position = p + SCNVector3(x, y, -1.2)
+                screw.castsShadow = false
+                root.addChildNode(screw)
+            }
+        }
+    }
+
+    /// Soft Rosa lead rope cleats
+    private static func addRosaLeadRopeCleat(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for i in 0..<3 {
+            let cleat = SCNNode(geometry: SCNBox(width: 0.08, height: 0.03, length: 0.04, chamferRadius: 0.008))
+            cleat.geometry?.firstMaterial = metal
+            cleat.position = p + SCNVector3(-1.0 + Float(i) * 0.9, 1.1, -0.85)
+            cleat.castsShadow = true
+            root.addChildNode(cleat)
+        }
+    }
+
+    /// Soft Mary treat jar lid knobs
+    private static func addMaryTreatJarLidKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.025))
+            knob.geometry?.firstMaterial = wood
+            knob.position = p + SCNVector3(-0.4 + Float(i) * 0.35, 1.05, -0.3)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft Frank pot rim chips (B14)
+    private static func addFrankPotRimChip(to root: SCNNode, at p: SCNVector3) {
+        let clay = Materials3D.matte(RanchPalette.terracotta, roughness: 0.9)
+        for i in 0..<4 {
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.02))
+            chip.geometry?.firstMaterial = clay
+            chip.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 0.42, 0.5)
+            chip.scale = SCNVector3(1.2, 0.4, 0.8)
+            chip.castsShadow = true
+            root.addChildNode(chip)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
