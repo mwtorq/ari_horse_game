@@ -1404,6 +1404,33 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const blaze = new THREE.Mesh(beveledBoxGeo(0.18, 0.28, 0.04, 0.02, 2), wb.mat(0xe8dcc0, 0.6));
       blaze.position.set(tx, ty + 1.15, tz + 0.06);
       wb.group.add(blaze);
+      // Trail birdhouse on the middle blaze post
+      if (k === 2) {
+        const house = new THREE.Mesh(beveledBoxGeo(0.28, 0.28, 0.28, 0.03, 2), wb.mat(0xa85a38, 0.8, { map: Textures.wood }));
+        house.position.set(tx, ty + 1.55, tz);
+        house.castShadow = true;
+        wb.group.add(house);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.18, 4), wb.mat(0x6a4a32, 0.85));
+        roof.position.set(tx, ty + 1.78, tz);
+        roof.rotation.y = Math.PI / 4;
+        wb.group.add(roof);
+        const hole = new THREE.Mesh(new THREE.CircleGeometry(0.05, 10), wb.mat(0x2a2018, 0.9));
+        hole.position.set(tx, ty + 1.55, tz + 0.15);
+        wb.group.add(hole);
+      }
+    }
+    // Stone cairn at the trail fork
+    {
+      const cx = fr.x + 2;
+      const cz = fr.z + fr.r * 0.62;
+      const cy = heightAt(cx, cz);
+      for (let k = 0; k < 4; k++) {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22 - k * 0.03, 0), wb.mat(0xa09888, 0.92, { map: Textures.stone }));
+        rock.position.set(cx + (k % 2) * 0.08, cy + 0.12 + k * 0.18, cz);
+        rock.rotation.y = k;
+        rock.castShadow = true;
+        wb.group.add(rock);
+      }
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
@@ -1813,6 +1840,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         head.position.set(bx + 1.95, by + 0.55 + k * 0.25, bz + 0.05);
         wb.group.add(head);
       }
+      // Yard wheelbarrow + danger board
+      const wx = bx - 1.8;
+      const wz = bz + 1.4;
+      const wy = heightAt(wx, wz);
+      const barrow = new THREE.Mesh(beveledBoxGeo(0.85, 0.35, 1.2, 0.04, 2), plank);
+      barrow.position.set(wx, wy + 0.45, wz);
+      barrow.rotation.set(0.15, 0.4, 0.08);
+      barrow.castShadow = true;
+      wb.group.add(barrow);
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 8, 16), wb.mat(0x3a3a40, 0.4, { metalness: 0.7 }));
+      wheel.rotation.y = Math.PI / 2;
+      wheel.position.set(wx + 0.55, wy + 0.3, wz + 0.35);
+      wb.group.add(wheel);
+      const signPost = new THREE.Mesh(taperedPostGeo(1.5, 0.04, 0.06, 8), timber);
+      signPost.position.set(bx + 0.2, by + 0.75, bz - 1.3);
+      wb.group.add(signPost);
+      const board = new THREE.Mesh(beveledBoxGeo(0.7, 0.45, 0.06, 0.02, 2), wb.mat(0xc45a34, 0.65));
+      board.position.set(bx + 0.2, by + 1.55, bz - 1.3);
+      wb.group.add(board);
     }
     // Crated ore beside the tipple chute
     for (let k = 0; k < 3; k++) {
@@ -1921,6 +1967,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         shelf.scale.set(1.4, 0.35, 1.2);
         shelf.position.set(x + Math.cos(yaw) * (m * 0.35 - 0.35), y + 0.45, z - Math.sin(yaw) * (m * 0.35 - 0.35));
         wb.group.add(shelf);
+      }
+      // Hanging moss strands on half the logs
+      if (k % 2 === 0) {
+        for (let h = 0; h < 3; h++) {
+          const moss = new THREE.Mesh(taperedPostGeo(0.55 + h * 0.08, 0.01, 0.03, 5), wb.mat(0x3a5a38, 0.85));
+          moss.position.set(x + Math.cos(yaw) * (h * 0.25 - 0.25), y + 0.05, z - Math.sin(yaw) * (h * 0.25 - 0.25));
+          moss.rotation.z = 0.15;
+          wb.group.add(moss);
+        }
       }
       if (k < 6) {
         const id = `dark_wood_${k}`;
