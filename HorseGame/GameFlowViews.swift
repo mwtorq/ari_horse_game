@@ -975,7 +975,7 @@ struct OpeningNYCView: View {
                         .font(.system(size: 29))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("LAST WILL · Nina")
-                        .font(.custom("AvenirNext-Bold", size: 14))
+                        .font(.custom("AvenirNext-Bold", size: 15))
                         .tracking(2.7)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("for \(save.playerName) · forever")
