@@ -2121,6 +2121,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         lid.position.set(mx, my + 0.42, mz + k * 0.75);
         wb.group.add(lid);
       }
+      // Draped net + gaff hook by the crab pots
+      const net = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), wb.mat(0xc8b898, 0.75, { side: THREE.DoubleSide }));
+      net.position.set(mx + 0.55, my + 0.55, mz + 0.4);
+      net.rotation.y = -0.4;
+      net.rotation.x = 0.25;
+      wb.group.add(net);
+      const gaff = new THREE.Mesh(softRailGeo(1.2, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      gaff.position.set(mx - 0.5, my + 0.7, mz + 1.3);
+      gaff.rotation.z = 0.5;
+      wb.group.add(gaff);
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12, Math.PI * 1.2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      hook.position.set(mx - 0.85, my + 0.35, mz + 1.3);
+      hook.rotation.z = 0.8;
+      wb.group.add(hook);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.08, 8, 18), wb.mat(0xc45a34, 0.55));
       ring.position.set(px - 1.15, my + 0.95, L.oceanZ + 4);
       ring.rotation.y = Math.PI / 2;
