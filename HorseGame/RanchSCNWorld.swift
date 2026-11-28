@@ -2529,6 +2529,7 @@ enum RanchSCNWorld {
         addRaceBucketRailWasher(to: root, at: WorldCoords3D.place(.raceTrack))
         addBeachOarRailWasher(to: root, at: WorldCoords3D.place(.beach))
         addPlazaPlanterRailWasher(to: root, at: WorldCoords3D.place(.townPlaza))
+        addOliviaJudgeRailWasher(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -38765,6 +38766,18 @@ enum RanchSCNWorld {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.018, pipeRadius: 0.005))
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(cos(ang) * 1.8, 0.3, sin(ang) * 1.8)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Olivia judge rail washers
+    private static func addOliviaJudgeRailWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-0.6, 0.6] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.016, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-1.5 + x, 0.5, 1.2)
             washer.castsShadow = false
             root.addChildNode(washer)
         }
