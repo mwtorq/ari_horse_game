@@ -1086,6 +1086,10 @@ enum RanchSCNWorld {
         addForestFernClump(to: root, at: WorldCoords3D.place(.forest))
         addGaryBitGuard(to: root, at: WorldCoords3D.place(.garyTack))
         addRayShoeBox(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addMaryCandyJar(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRaceSandBucket(to: root, at: WorldCoords3D.place(.raceTrack))
+        addDressageCornerFlag(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureShadeRope(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20009,6 +20013,64 @@ enum RanchSCNWorld {
         lid.geometry?.firstMaterial = cardboard
         lid.position = box.position + SCNVector3(0, 0.1, 0)
         root.addChildNode(lid)
+    }
+
+    /// Soft Mary candy jar
+    private static func addMaryCandyJar(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.skyTop, roughness: 0.2, metalness: 0.15)
+        let jar = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.22))
+        jar.geometry?.firstMaterial = glass
+        jar.position = p + SCNVector3(-0.4, 1.0, 0.6)
+        jar.castsShadow = true
+        root.addChildNode(jar)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.11, height: 0.03))
+        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        lid.position = jar.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(lid)
+    }
+
+    /// Soft race sand buckets
+    private static func addRaceSandBucket(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.75)
+        for i in 0..<3 {
+            let bucket = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.28))
+            bucket.geometry?.firstMaterial = plastic
+            bucket.position = p + SCNVector3(-5.0 + Float(i) * 0.5, 0.16, -6.0)
+            bucket.castsShadow = true
+            root.addChildNode(bucket)
+            let sand = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.04))
+            sand.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sand, roughness: 0.95)
+            sand.position = bucket.position + SCNVector3(0, 0.12, 0)
+            root.addChildNode(sand)
+        }
+    }
+
+    /// Soft dressage corner flags
+    private static func addDressageCornerFlag(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let cloth = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for (x, z) in [(-9.5, -9.5), (9.5, -9.5)] as [(Float, Float)] {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.5))
+            pole.geometry?.firstMaterial = wood
+            pole.position = p + SCNVector3(x, 0.75, z)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.3, height: 0.2, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = cloth
+            flag.position = pole.position + SCNVector3(0.15, 0.55, 0)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft pasture shade rope
+    private static func addPastureShadeRope(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        let line = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 4.2))
+        line.geometry?.firstMaterial = rope
+        line.eulerAngles.z = .pi / 2
+        line.position = p + SCNVector3(0, 2.3, 4.0)
+        line.castsShadow = true
+        root.addChildNode(line)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
