@@ -1398,6 +1398,10 @@ enum RanchSCNWorld {
         addGardenTrellisStakeCap(to: root, at: WorldCoords3D.place(.gardenPlots))
         addTownLampBracketArmEnd(to: root, at: WorldCoords3D.place(.town))
         addOrchardCrateStayFoot(to: root, at: WorldCoords3D.place(.orchard))
+        addForestMossTuftStem(to: root, at: WorldCoords3D.place(.forest))
+        addBarnAisleMatCorner(to: root, at: WorldCoords3D.place(.barn))
+        addRaceSandEdgeMound(to: root, at: WorldCoords3D.place(.raceTrack))
+        addLawnSteppingPadMoss(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24257,6 +24261,56 @@ enum RanchSCNWorld {
             foot.position = p + SCNVector3(-1.2 + Float(i) * 1.0, 0.05, 0.6)
             foot.castsShadow = true
             root.addChildNode(foot)
+        }
+    }
+
+    /// Soft forest moss tuft stems
+    private static func addForestMossTuftStem(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<7 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.12))
+            s.geometry?.firstMaterial = stem
+            s.position = p + SCNVector3(-1.2 + Float(i) * 0.4, 0.1, -2.0)
+            root.addChildNode(s)
+        }
+    }
+
+    /// Soft barn aisle mat corners (B15)
+    private static func addBarnAisleMatCorner(to root: SCNNode, at p: SCNVector3) {
+        let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for (x, z) in [(-0.85, -1.9), (0.85, -1.9), (-0.85, 1.9), (0.85, 1.9)] as [(Float, Float)] {
+            let corner = SCNNode(geometry: SCNSphere(radius: 0.06))
+            corner.geometry?.firstMaterial = mat
+            corner.position = p + SCNVector3(x, 0.03, z)
+            corner.scale = SCNVector3(1.2, 0.35, 1.2)
+            corner.castsShadow = false
+            root.addChildNode(corner)
+        }
+    }
+
+    /// Soft race sand edge mounds (B15)
+    private static func addRaceSandEdgeMound(to root: SCNNode, at p: SCNVector3) {
+        let sand = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<5 {
+            let mound = SCNNode(geometry: SCNSphere(radius: 0.18))
+            mound.geometry?.firstMaterial = sand
+            mound.position = p + SCNVector3(-5.0 + Float(i) * 2.5, 0.05, 3.2)
+            mound.scale = SCNVector3(1.4, 0.3, 0.9)
+            mound.castsShadow = true
+            root.addChildNode(mound)
+        }
+    }
+
+    /// Soft lawn stepping pad moss
+    private static func addLawnSteppingPadMoss(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<5 {
+            let patch = SCNNode(geometry: SCNSphere(radius: 0.05))
+            patch.geometry?.firstMaterial = moss
+            patch.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 0.06, 1.0)
+            patch.scale = SCNVector3(1.3, 0.3, 1.1)
+            patch.castsShadow = true
+            root.addChildNode(patch)
         }
     }
 
