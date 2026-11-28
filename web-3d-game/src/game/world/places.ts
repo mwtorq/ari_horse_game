@@ -5672,9 +5672,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const timber = wb.mat(0x6a4a32, 0.9, { map: Textures.wood });
     const plank = wb.mat(0x8a6a48, 0.85, { map: Textures.wood });
     const rock = new THREE.MeshStandardMaterial({ color: 0x7a6a5c, roughness: 0.95, map: cloneTex(Textures.stone, 3, 2) });
-    // Low spoil mound behind the yard (not a cliff cave face)
-    const spoil = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), rock);
-    spoil.scale.set(1.15, 0.45, 0.95);
+    // Low spoil mound behind the yard — denser toward world-map-render
+    const spoil = new THREE.Mesh(new THREE.SphereGeometry(11, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), rock);
+    spoil.scale.set(1.25, 0.5, 1.05);
     spoil.position.set(m.x, y - 0.35, m.z - 12);
     spoil.castShadow = true;
     spoil.receiveShadow = true;
@@ -5722,9 +5722,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.groundDisc(m.x, m.z, 18, dirtSoft, 0.05, 56);
     wb.groundDisc(m.x + 5, m.z + 2, 7, dirtSoft, 0.048, 32);
     // Ore spoil piles beside the tipple — denser yard mass toward world-map-render
-    for (let k = 0; k < 14; k++) {
-      const ox = m.x + 4.8 + (k % 4) * 1.2;
-      const oz = m.z + 0.8 + Math.floor(k / 4) * 1.35;
+    for (let k = 0; k < 20; k++) {
+      const ox = m.x + 4.5 + (k % 5) * 1.15;
+      const oz = m.z + 0.6 + Math.floor(k / 5) * 1.3;
       const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (k % 3) * 0.18, 0), rock);
       pile.scale.set(1.2, 0.55, 1.1);
       pile.position.set(ox, heightAt(ox, oz) + 0.25, oz);
@@ -6980,9 +6980,9 @@ function buildDesert(wb: WorldBuilder) {
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
   const scrub = wb.mat(0x8a7a48, 0.95);
   // Long crescent dunes (half-ellipsoids, not sphere blobs) — denser toward world-map-render ripples
-  for (let k = 0; k < 42; k++) {
-    const a = (k / 42) * Math.PI * 2 + 0.4;
-    const r = 10 + (k % 8) * 7.2;
+  for (let k = 0; k < 52; k++) {
+    const a = (k / 52) * Math.PI * 2 + 0.4;
+    const r = 9 + (k % 9) * 6.8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
     const y = heightAt(x, z);
@@ -6995,9 +6995,9 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 20; k++) {
-    const a = (k / 20) * Math.PI * 2 + 0.2;
-    const r = 26 + (k % 5) * 9;
+  for (let k = 0; k < 26; k++) {
+    const a = (k / 26) * Math.PI * 2 + 0.2;
+    const r = 24 + (k % 6) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
