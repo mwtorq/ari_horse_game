@@ -2435,6 +2435,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       stallLatch.position.set(bx + Math.cos(yaw + Math.PI / 2) * -0.65, by + 0.1, bz + Math.sin(yaw + Math.PI / 2) * -0.65);
       stallLatch.rotation.z = 0.4;
       wb.group.add(stallLatch);
+      // Umbilical clamp + spare iodine swab by Juan’s kit
+      const clamp = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      clamp.position.set(bx + Math.cos(yaw + Math.PI / 2) * 0.55, by + 0.38, bz + Math.sin(yaw + Math.PI / 2) * 0.55);
+      clamp.rotation.z = 0.35;
+      wb.group.add(clamp);
+      const iodineSwab = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), wb.mat(0xa85a38, 0.55));
+      iodineSwab.position.set(bx - Math.cos(yaw + Math.PI / 2) * 0.45, by + 0.1, bz - Math.sin(yaw + Math.PI / 2) * 0.45);
+      wb.group.add(iodineSwab);
     }
   }
   // one interior light, parked in whichever store the player is in
@@ -2702,6 +2710,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         hubPeg.position.set(lx - 0.35, ly + 6.35, lz + 0.35);
         hubPeg.rotation.z = 0.4;
         wb.group.add(hubPeg);
+        // Sail cloth scrap + spare vane bolt by Heather’s windmill
+        const sailScrap = new THREE.Mesh(beveledBoxGeo(0.18, 0.03, 0.14, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+        sailScrap.position.set(lx + 1.25, ly + 0.1, lz + 0.55);
+        sailScrap.rotation.y = 0.35;
+        wb.group.add(sailScrap);
+        const vaneBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.06, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        vaneBolt.position.set(lx - 1.15, ly + 0.1, lz + 0.85);
+        wb.group.add(vaneBolt);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -2778,6 +2794,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const ventCap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.05, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
         ventCap.position.set(lx - 0.55, ly + 0.1, lz - 1.25);
         wb.group.add(ventCap);
+        // Sight glass wipe + spare fill-valve key by Arianna’s tower
+        const glassWipe = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xf4efe4, 0.65));
+        glassWipe.position.set(lx + 0.95, ly + 0.1, lz - 0.85);
+        glassWipe.rotation.y = 0.25;
+        wb.group.add(glassWipe);
+        const valveKey = new THREE.Mesh(softRailGeo(0.16, 0.015, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+        valveKey.position.set(lx - 1.35, ly + 0.1, lz + 0.65);
+        valveKey.rotation.z = 0.4;
+        wb.group.add(valveKey);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -3703,6 +3728,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const entryPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 8), wb.mat(0x6a4a32, 0.85));
         entryPlug.position.set(tx - 0.2, ty + 1.55, tz + 0.05);
         wb.group.add(entryPlug);
+        // Nest moss tuft + spare hinge pin under the trail birdhouse
+        const moss = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), wb.mat(0x5aaa4a, 0.75));
+        moss.position.set(tx - 0.1, ty + 1.32, tz + 0.2);
+        wb.group.add(moss);
+        const hingePin = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        hingePin.position.set(tx + 0.22, ty + 1.48, tz + 0.08);
+        hingePin.rotation.z = 0.5;
+        wb.group.add(hingePin);
       }
     }
     // Stone cairn at the trail fork
@@ -5577,6 +5610,14 @@ function buildTundra(wb: WorldBuilder) {
       logDog.position.set(wx + 0.55, wy + 0.2, wz + 0.95);
       logDog.rotation.z = 0.4;
       wb.group.add(logDog);
+      // Splitter maul head + spare kindling tin by the lodge woodpile
+      const maulHead = new THREE.Mesh(beveledBoxGeo(0.16, 0.1, 0.12, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      maulHead.position.set(wx - 0.65, wy + 0.12, wz + 0.75);
+      maulHead.rotation.y = 0.4;
+      wb.group.add(maulHead);
+      const kindlingTin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0xa85a38, 0.65));
+      kindlingTin.position.set(wx + 0.25, wy + 0.1, wz + 1.25);
+      wb.group.add(kindlingTin);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {

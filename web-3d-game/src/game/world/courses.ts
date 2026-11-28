@@ -381,6 +381,14 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     const trayBung = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0x6a4a32, 0.85));
     trayBung.position.set(lx - 1.25 * s, ly + 0.1, lz - 0.65 * s);
     wb.group.add(trayBung);
+    // Algae scrub pad + spare fill-cap by the liverpool
+    const scrubPad = new THREE.Mesh(beveledBoxGeo(0.14, 0.04, 0.1, 0.01, 2), wb.mat(0x3a9a5a, 0.65));
+    scrubPad.position.set(lx + 1.05 * s, ly + 0.08, lz + 0.75 * s);
+    scrubPad.rotation.y = 0.3;
+    wb.group.add(scrubPad);
+    const fillCap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.04, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    fillCap.position.set(lx - 0.55 * s, ly + 0.1, lz - 1.25 * s);
+    wb.group.add(fillCap);
   }
   // Jump-cup crate + spare rail by the warm-up poles
   {
