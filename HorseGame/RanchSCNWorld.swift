@@ -1538,6 +1538,10 @@ enum RanchSCNWorld {
         addPlazaFountainRimChip(to: root, at: WorldCoords3D.place(.plaza))
         addBeachUmbrellaGuyRing(to: root, at: WorldCoords3D.place(.beach))
         addOrchardBeeSkepDoor(to: root, at: WorldCoords3D.place(.orchard))
+        addHousePorchPostCollar(to: root, at: WorldCoords3D.place(.house))
+        addTownClockBezelRing(to: root, at: WorldCoords3D.place(.townPlaza))
+        addForestLanternGlassPane(to: root, at: WorldCoords3D.place(.forest))
+        addLawnHoseReelFoot(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26085,6 +26089,55 @@ enum RanchSCNWorld {
         door.position = p + SCNVector3(2.0, 0.35, 0.8)
         door.castsShadow = false
         root.addChildNode(door)
+    }
+
+    /// Soft house porch post collars
+    private static func addHousePorchPostCollar(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-1.4, 1.4] as [Float] {
+            let collar = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.04))
+            collar.geometry?.firstMaterial = wood
+            collar.position = p + SCNVector3(x, 0.15, 1.8)
+            collar.castsShadow = true
+            root.addChildNode(collar)
+        }
+    }
+
+    /// Soft town clock bezel rings
+    private static func addTownClockBezelRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.ochre, roughness: 0.3, metalness: 0.55)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.35, pipeRadius: 0.02))
+        rim.geometry?.firstMaterial = metal
+        rim.position = p + SCNVector3(0, 3.5, 0.1)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+    }
+
+    /// Soft forest lantern glass panes
+    private static func addForestLanternGlassPane(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.cream, roughness: 0.15, metalness: 0.05)
+        for i in 0..<4 {
+            let a = Float(i) * (.pi / 2)
+            let pane = SCNNode(geometry: SCNBox(width: 0.08, height: 0.12, length: 0.01, chamferRadius: 0.002))
+            pane.geometry?.firstMaterial = glass
+            pane.position = p + SCNVector3(1.5 + cos(a) * 0.08, 1.4, -1.0 + sin(a) * 0.08)
+            pane.eulerAngles.y = a
+            pane.castsShadow = false
+            root.addChildNode(pane)
+        }
+    }
+
+    /// Soft lawn hose reel feet
+    private static func addLawnHoseReelFoot(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.dirt, roughness: 0.92)
+        for (x, z) in [(-0.15, -0.1), (0.15, -0.1), (-0.15, 0.1), (0.15, 0.1)] as [(Float, Float)] {
+            let foot = SCNNode(geometry: SCNSphere(radius: 0.03))
+            foot.geometry?.firstMaterial = plastic
+            foot.position = p + SCNVector3(1.5 + x, 0.04, 0.5 + z)
+            foot.scale = SCNVector3(1.2, 0.4, 1.0)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
