@@ -2831,6 +2831,16 @@ struct OpeningNYCView: View {
                             .fill(Color(red: 0.55, green: 0.55, blue: 0.58))
                             .frame(width: 130, height: 7)
                             .offset(y: 18)
+                        // Soft NY plate
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(Color(red: 0.85, green: 0.88, blue: 0.92))
+                            .frame(width: 36, height: 12)
+                            .overlay(
+                                Text("HOME")
+                                    .font(.system(size: 7, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Color(red: 0.15, green: 0.25, blue: 0.55))
+                            )
+                            .offset(y: 18)
 
                         // Headlights + beams
                         Capsule().fill(Color(red: 1.0, green: 0.95, blue: 0.75)).frame(width: 16, height: 7).offset(x: -62, y: 6)
