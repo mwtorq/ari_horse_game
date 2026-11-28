@@ -1075,6 +1075,11 @@ enum RanchSCNWorld {
             label.position = p + SCNVector3(x, 1.15, z)
             label.eulerAngles.y = atan2(-x, -z)
             root.addChildNode(label)
+            // Soft base cone under letter post
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.16, height: 0.22))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+            cone.position = p + SCNVector3(x, 0.12, z)
+            root.addChildNode(cone)
         }
     }
 
@@ -1129,6 +1134,20 @@ enum RanchSCNWorld {
         water.geometry?.firstMaterial = Materials3D.water()
         water.position = p + SCNVector3(0.9, 0.38, 0.6)
         root.addChildNode(water)
+        // Soft hanging hose from crossbeam (HT wash rack)
+        let hoseMat = Materials3D.satin(
+            UIColor(red: 0.22, green: 0.38, blue: 0.55, alpha: 1),
+            roughness: 0.65
+        )
+        let hose = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 1.35))
+        hose.geometry?.firstMaterial = hoseMat
+        hose.position = p + SCNVector3(-0.55, 1.35, 0.15)
+        hose.eulerAngles.x = 0.35
+        root.addChildNode(hose)
+        let nozzle = SCNNode(geometry: SCNCylinder(radius: 0.045, height: 0.18))
+        nozzle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.35)
+        nozzle.position = p + SCNVector3(-0.55, 0.72, 0.35)
+        root.addChildNode(nozzle)
     }
 
     /// Soft garden beds — photo dirt + foliage rows (not empty lawn)
@@ -1354,6 +1373,17 @@ enum RanchSCNWorld {
         waterDisk.geometry?.firstMaterial = Materials3D.water()
         waterDisk.position = beach + SCNVector3(0, 0.03, 4.2)
         root.addChildNode(waterDisk)
+        // Soft forest-floor rocks near grove (HT undergrowth)
+        let forest = WorldCoords3D.place(.forest)
+        for i in 0..<10 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.18 + Float(i % 4) * 0.08)))
+            rock.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+            let a = Float(i) * 0.85
+            rock.position = forest + SCNVector3(cos(a) * (3.5 + Float(i % 3)), 0.1, sin(a) * (2.8 + Float(i % 4) * 0.4))
+            rock.scale = SCNVector3(1.3, 0.55, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
     }
 
     // MARK: - Authored vegetation (Models/) — HARD BAN runtime capsule/plane egg trees
