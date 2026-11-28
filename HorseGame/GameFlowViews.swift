@@ -1112,7 +1112,7 @@ struct OpeningNYCView: View {
                     Spacer()
                     Button("Skip  ››") { finish() }
                         .font(.custom("AvenirNext-DemiBold", size: 14))
-                        .tracking(0.6)
+                        .tracking(0.9)
                         .foregroundStyle(.white.opacity(0.95))
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(
