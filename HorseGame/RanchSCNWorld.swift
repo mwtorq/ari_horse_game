@@ -1454,6 +1454,10 @@ enum RanchSCNWorld {
         addJumpWingBaseSpike(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPlazaLampGlobeRim(to: root, at: WorldCoords3D.place(.plaza))
         addPastureHydrantStemCollar(to: root, at: WorldCoords3D.place(.pasture))
+        addGarySaddleTreeScrew(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayMirrorFrameCorner(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addAbbyMountBlockWedge(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelAlleyRailCap(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24990,6 +24994,55 @@ enum RanchSCNWorld {
         collar.position = p + SCNVector3(-2.5, 0.65, 1.0)
         collar.castsShadow = true
         root.addChildNode(collar)
+    }
+
+    /// Soft Gary saddle tree screws
+    private static func addGarySaddleTreeScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.012))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-0.3 + Float(i) * 0.15, 1.15, -0.4)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Ray mirror frame corners
+    private static func addRayMirrorFrameCorner(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (x, y) in [(-0.25, 1.4), (0.25, 1.4), (-0.25, 0.9), (0.25, 0.9)] as [(Float, Float)] {
+            let corner = SCNNode(geometry: SCNSphere(radius: 0.025))
+            corner.geometry?.firstMaterial = wood
+            corner.position = p + SCNVector3(x, y, -0.7)
+            corner.castsShadow = true
+            root.addChildNode(corner)
+        }
+    }
+
+    /// Soft Abby mount block wedges (B14)
+    private static func addAbbyMountBlockWedge(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-0.3, 0.3] as [Float] {
+            let wedge = SCNNode(geometry: SCNSphere(radius: 0.08))
+            wedge.geometry?.firstMaterial = wood
+            wedge.position = p + SCNVector3(8.0 + x, 0.12, 2.5)
+            wedge.scale = SCNVector3(1.2, 0.4, 0.9)
+            wedge.castsShadow = true
+            root.addChildNode(wedge)
+        }
+    }
+
+    /// Soft barrel alley rail caps
+    private static func addBarrelAlleyRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-2.0 + Float(i) * 1.3, 1.1, 3.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
