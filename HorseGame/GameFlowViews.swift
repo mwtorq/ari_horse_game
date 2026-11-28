@@ -649,7 +649,7 @@ struct OpeningNYCView: View {
 
             // Mom photos chapter.
             if beat == .photoComing {
-                VStack(spacing: 6) {
+                VStack(spacing: 7) {
                     Text("I'M MOVING · today")
                         .font(.custom("AvenirNext-Bold", size: 20))
                         .tracking(3.0)
