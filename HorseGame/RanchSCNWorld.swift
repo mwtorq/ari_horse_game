@@ -526,6 +526,10 @@ enum RanchSCNWorld {
         addBeachSandRake(to: root, at: WorldCoords3D.place(.beach))
         addPlazaBenchArm(to: root, at: WorldCoords3D.place(.plaza))
         addOrchardAugerBit(to: root, at: WorldCoords3D.place(.orchard))
+        addPastureSaltBlock(to: root, at: WorldCoords3D.place(.pasture))
+        addTownLampBase(to: root, at: WorldCoords3D.place(.town))
+        addWashBrushCrate(to: root, at: WorldCoords3D.place(.washRack))
+        addForestMossClump(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10956,6 +10960,71 @@ enum RanchSCNWorld {
             bit.position = stand.position + SCNVector3(-0.15 + Float(i) * 0.15, 0.1, 0.08)
             bit.eulerAngles.x = 0.3
             root.addChildNode(bit)
+        }
+    }
+
+    /// Soft pasture salt block
+    private static func addPastureSaltBlock(to root: SCNNode, at p: SCNVector3) {
+        let block = SCNNode(geometry: SCNBox(width: 0.35, height: 0.28, length: 0.35, chamferRadius: 0.04))
+        block.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.92)
+        block.position = p + SCNVector3(2.5, 0.2, -1.8)
+        block.castsShadow = true
+        root.addChildNode(block)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(2.5, 0.015, -1.8)
+        root.addChildNode(pad)
+    }
+
+    /// Soft town lamp base rings
+    private static func addTownLampBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        for x in [-4.0, 4.0] as [Float] {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.18))
+            base.geometry?.firstMaterial = stone
+            base.position = p + SCNVector3(x, 0.09, 2.0)
+            base.castsShadow = true
+            root.addChildNode(base)
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.025))
+            ring.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.55)
+            ring.position = base.position + SCNVector3(0, 0.12, 0)
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft wash brush crate
+    private static func addWashBrushCrate(to root: SCNNode, at p: SCNVector3) {
+        let caddy = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.3, chamferRadius: 0.03))
+        caddy.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        caddy.position = p + SCNVector3(-1.2, 0.3, 0.8)
+        caddy.castsShadow = true
+        root.addChildNode(caddy)
+        for i in 0..<3 {
+            let brush = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.28))
+            brush.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            brush.position = caddy.position + SCNVector3(-0.1 + Float(i) * 0.1, 0.2, 0)
+            root.addChildNode(brush)
+            let bristle = SCNNode(geometry: SCNSphere(radius: 0.045))
+            bristle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.85)
+            bristle.position = brush.position + SCNVector3(0, 0.16, 0)
+            bristle.scale = SCNVector3(1.0, 0.7, 1.0)
+            root.addChildNode(bristle)
+        }
+    }
+
+    /// Soft forest moss clumps (B15)
+    private static func addForestMossClump(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        moss.roughness.contents = 0.96
+        for i in 0..<5 {
+            let clump = SCNNode(geometry: SCNSphere(radius: CGFloat(0.15 + Float(i % 2) * 0.05)))
+            clump.geometry?.firstMaterial = moss
+            clump.position = p + SCNVector3(-3.0 + Float(i) * 0.4, 0.08, 3.5 + Float(i % 3) * 0.2)
+            clump.scale = SCNVector3(1.4, 0.45, 1.2)
+            clump.castsShadow = true
+            root.addChildNode(clump)
         }
     }
 
