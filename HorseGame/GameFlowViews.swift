@@ -701,7 +701,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(.white.opacity(0.8))
                     Text("restore · paint · love · begin")
                         .font(.custom("AvenirNext-Medium", size: 10))
-                        .tracking(0.8)
+                        .tracking(0.9)
                         .foregroundStyle(Color(red: 0.90, green: 0.55, blue: 0.40).opacity(0.75))
                 }
                 .padding(.horizontal, 14)
