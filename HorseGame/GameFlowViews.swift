@@ -606,7 +606,7 @@ struct OpeningNYCView: View {
                 VStack(spacing: 5) {
                     Text("GREAT-GRANDMA NINA · 98")
                         .font(.custom("AvenirNext-Bold", size: 12))
-                        .tracking(2)
+                        .tracking(2.4)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("“Heels down, sweetheart!”")
                         .font(.custom("AvenirNext-DemiBold", size: 16))
