@@ -2032,6 +2032,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const boardWasherT = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     boardWasherT.position.set(wx + 1.35, wy + 0.55, wz + 0.45);
     wb.group.add(boardWasherT);
+    // Stub clip pin + spare tote washer by the winners tip board
+    const stubClipT = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    stubClipT.position.set(wx + 1.55, wy + 1.1, wz - 0.25);
+    stubClipT.rotation.z = 0.35;
+    wb.group.add(stubClipT);
+    const toteWasherT = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    toteWasherT.position.set(wx + 2.05, wy + 0.28, wz + 0.35);
+    wb.group.add(toteWasherT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
