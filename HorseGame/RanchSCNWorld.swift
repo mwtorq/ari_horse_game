@@ -318,6 +318,10 @@ enum RanchSCNWorld {
         addOliviaTimingStand(to: root, at: WorldCoords3D.place(.barrelArena))
         addAbbyJudgeChair(to: root, at: WorldCoords3D.place(.dressageArena))
         addHilaryNumberPegs(to: root, at: WorldCoords3D.place(.jumpArena))
+        addBobRailFlag(to: root, at: WorldCoords3D.place(.raceTrack))
+        addOrchardWheelbarrow(to: root, at: WorldCoords3D.place(.orchard))
+        addRosaLeadRopeHooks(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addFrankPottingBench(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7114,6 +7118,85 @@ enum RanchSCNWorld {
             plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
             plate.position = post.position + SCNVector3(0, 0.35, 0.05)
             root.addChildNode(plate)
+        }
+    }
+
+    /// Soft Bob race rail corner flags
+    private static func addBobRailFlag(to root: SCNNode, at p: SCNVector3) {
+        for (x, z) in [(-10.0, 0.0), (10.0, 0.0), (0.0, -18.0)] as [(Float, Float)] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.8))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(x, 0.9, z)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let flag = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.65)
+            flag.position = post.position + SCNVector3(0.25, 0.6, 0)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft orchard wheelbarrow (farm densify)
+    private static func addOrchardWheelbarrow(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let tub = SCNNode(geometry: SCNBox(width: 0.9, height: 0.35, length: 0.55, chamferRadius: 0.04))
+        tub.geometry?.firstMaterial = wood
+        tub.position = p + SCNVector3(-2.0, 0.35, 1.5)
+        tub.eulerAngles.x = -0.15
+        tub.castsShadow = true
+        root.addChildNode(tub)
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.04))
+        wheel.geometry?.firstMaterial = metal
+        wheel.position = p + SCNVector3(-2.55, 0.25, 1.5)
+        wheel.eulerAngles.y = .pi / 2
+        root.addChildNode(wheel)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.9))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = .pi / 2
+        handle.position = p + SCNVector3(-1.4, 0.55, 1.5)
+        root.addChildNode(handle)
+    }
+
+    /// Soft Rosa lead rope hooks (horse sales densify)
+    private static func addRosaLeadRopeHooks(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.25, length: 0.08, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        board.position = p + SCNVector3(-1.8, 1.4, 1.2)
+        board.castsShadow = true
+        root.addChildNode(board)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(-2.15 + Float(i) * 0.22, 1.35, 1.28)
+            root.addChildNode(hook)
+            let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.025))
+            coil.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+            coil.position = hook.position + SCNVector3(0, -0.18, 0.02)
+            root.addChildNode(coil)
+        }
+    }
+
+    /// Soft Frank potting bench (garden densify / design-42)
+    private static func addFrankPottingBench(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let top = SCNNode(geometry: SCNBox(width: 1.6, height: 0.1, length: 0.7, chamferRadius: 0.02))
+        top.geometry?.firstMaterial = wood
+        top.position = p + SCNVector3(-1.5, 0.9, -1.2)
+        top.castsShadow = true
+        root.addChildNode(top)
+        for x in [-0.65, 0.65] as [Float] {
+            let leg = SCNNode(geometry: SCNBox(width: 0.08, height: 0.85, length: 0.08, chamferRadius: 0.01))
+            leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            leg.position = p + SCNVector3(-1.5 + x, 0.45, -1.2)
+            root.addChildNode(leg)
+        }
+        for i in 0..<3 {
+            let pot = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.2))
+            pot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.75)
+            pot.position = p + SCNVector3(-2.0 + Float(i) * 0.35, 1.1, -1.2)
+            root.addChildNode(pot)
         }
     }
 
