@@ -775,6 +775,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     npcSpots.push({ id: s.npc, x: info.npc.x, z: info.npc.z, yaw: yaw - Math.PI / 2 });
     wb.interact({ id: `shop_${s.shop}`, kind: "shop", x: info.browse.x, z: info.browse.z, y: 1.3, r: 1.6, label: `Browse ${s.name}`, data: { shop: s.shop, npc: s.npc } });
     shopRooms.push({ name: s.name, ...info.inside });
+    // Mark’s — outdoor scuba tank rack (B108 cue, light clutter)
+    if (s.shop === "equipment") {
+      const ox = x + Math.cos(yaw) * 4.2;
+      const oz = z + Math.sin(yaw) * 4.2;
+      const oy = heightAt(ox, oz);
+      const rack = new THREE.Mesh(beveledBoxGeo(1.8, 0.12, 0.55, 0.03, 2), wb.mat(0x8a6a48, 0.8, { map: Textures.wood }));
+      rack.position.set(ox, oy + 0.08, oz);
+      rack.rotation.y = yaw;
+      wb.group.add(rack);
+      for (let k = 0; k < 3; k++) {
+        const lx = (k - 1) * 0.55;
+        const tx = ox + Math.cos(yaw + Math.PI / 2) * lx;
+        const tz = oz + Math.sin(yaw + Math.PI / 2) * lx;
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.85, 12), wb.mat([0x3a7ac8, 0xe85a5a, 0xf0c040][k]!, 0.4, { metalness: 0.35 }));
+        tank.position.set(tx, oy + 0.55, tz);
+        tank.castShadow = true;
+        wb.group.add(tank);
+        const valve = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));
+        valve.position.set(tx, oy + 1.0, tz);
+        wb.group.add(valve);
+      }
+    }
   }
   // one interior light, parked in whichever store the player is in
   const shopLight = new THREE.PointLight(0xfff2dc, 0, 16, 1.2);
