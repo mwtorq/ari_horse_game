@@ -1108,6 +1108,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     scoop.position.set(tx - 0.95, ty + 0.52, tz + 0.2);
     scoop.rotation.z = 0.4;
     wb.group.add(scoop);
+    // Winner’s circle chalk bucket + ribbon spool by the tip board
+    const chalk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 10), wb.mat(0xf0ebe2, 0.7));
+    chalk.position.set(wx + 1.9, wy + 0.14, wz - 0.1);
+    chalk.castShadow = true;
+    wb.group.add(chalk);
+    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.14, 10), wb.mat(0xc46848, 0.65));
+    ribbon.rotation.z = Math.PI / 2;
+    ribbon.position.set(wx + 2.15, wy + 0.12, wz + 0.25);
+    wb.group.add(ribbon);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }

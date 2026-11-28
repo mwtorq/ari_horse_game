@@ -3861,6 +3861,15 @@ function buildTundra(wb: WorldBuilder) {
       thermos.position.set(lx - 0.55, ly + 0.28, lz + 2.9);
       thermos.castShadow = true;
       wb.group.add(thermos);
+      // Firewood tote + kindling knife by the lodge stoop
+      const tote = new THREE.Mesh(beveledBoxGeo(0.55, 0.3, 0.4, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      tote.position.set(lx + 1.1, ly + 0.2, lz + 2.6);
+      tote.castShadow = true;
+      wb.group.add(tote);
+      const knife = new THREE.Mesh(softRailGeo(0.28, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      knife.position.set(lx + 1.25, ly + 0.38, lz + 2.6);
+      knife.rotation.z = 0.4;
+      wb.group.add(knife);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
