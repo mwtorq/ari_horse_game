@@ -1354,6 +1354,10 @@ enum RanchSCNWorld {
         addMarkTankBootRing(to: root, at: WorldCoords3D.place(.markEquipment))
         addBarrelStartLatchPin(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageLetterSpikeCap(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestTrailPegCap(to: root, at: WorldCoords3D.place(.forest))
+        addHousePorchRailKnob(to: root, at: WorldCoords3D.place(.house))
+        addRayDisplayHookPin(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addGardenHoseNozzleTip(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23714,6 +23718,54 @@ enum RanchSCNWorld {
             cap.castsShadow = true
             root.addChildNode(cap)
         }
+    }
+
+    /// Soft forest trail peg caps
+    private static func addForestTrailPegCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-2.0 + Float(i) * 0.9, 0.5, -3.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft house porch rail knobs
+    private static func addHousePorchRailKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.7, 0.7] as [Float] {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.055))
+            knob.geometry?.firstMaterial = wood
+            knob.position = p + SCNVector3(x, 1.15, 1.8)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft Ray display hook pins
+    private static func addRayDisplayHookPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<4 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.04))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(-0.45 + Float(i) * 0.3, 1.55, 0.68)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft garden hose nozzle tip
+    private static func addGardenHoseNozzleTip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let tip = SCNNode(geometry: SCNCone(topRadius: 0.008, bottomRadius: 0.025, height: 0.05))
+        tip.geometry?.firstMaterial = metal
+        tip.eulerAngles.z = .pi / 2
+        tip.position = p + SCNVector3(-1.2, 0.4, 0.9)
+        tip.castsShadow = true
+        root.addChildNode(tip)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
