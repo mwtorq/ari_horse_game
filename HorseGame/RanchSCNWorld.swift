@@ -2448,6 +2448,7 @@ enum RanchSCNWorld {
         addHouseRailFootWasher(to: root, at: WorldCoords3D.place(.house))
         addWellCrankFootWasher(to: root, at: WorldCoords3D.place(.well))
         addWashBrushRailWasher(to: root, at: WorldCoords3D.place(.washRack))
+        addForestStoolFootWasher(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -37736,6 +37737,19 @@ enum RanchSCNWorld {
         washer.position = p + SCNVector3(-0.4, 0.7, 0.5)
         washer.castsShadow = true
         root.addChildNode(washer)
+    }
+
+    /// Soft forest stool foot washers
+    private static func addForestStoolFootWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for i in 0..<3 {
+            let ang = Float(i) * (.pi * 2 / 3)
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.012, pipeRadius: 0.003))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-0.8 + cos(ang) * 0.25, 0.06, 0.5 + sin(ang) * 0.25)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
