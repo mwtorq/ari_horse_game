@@ -5817,10 +5817,24 @@ struct RanchButtonStyle: ButtonStyle {
             .font(.custom("AvenirNext-DemiBold", size: 17))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(primary ? Color(red: 0.18, green: 0.48, blue: 0.38) : Color.white.opacity(0.85))
+            .background(
+                primary
+                    ? AnyShapeStyle(LinearGradient(
+                        colors: [Color(red: 0.22, green: 0.55, blue: 0.42), Color(red: 0.14, green: 0.42, blue: 0.34)],
+                        startPoint: .top, endPoint: .bottom
+                    ))
+                    : AnyShapeStyle(Color.white.opacity(0.88))
+            )
             .foregroundStyle(primary ? Color.white : Color.primary)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(primary ? Color.white.opacity(0.18) : Color.black.opacity(0.08), lineWidth: 1)
+            )
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .opacity(configuration.isPressed ? 0.85 : 1)
+            .shadow(color: primary ? Color(red: 0.14, green: 0.42, blue: 0.34).opacity(0.35) : Color.black.opacity(0.08), radius: configuration.isPressed ? 2 : 6, y: configuration.isPressed ? 1 : 3)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.92 : 1)
             .padding(.horizontal, 8)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
