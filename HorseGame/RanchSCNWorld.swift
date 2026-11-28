@@ -153,6 +153,11 @@ enum RanchSCNWorld {
         addBarrelPracticeDrum(to: root, at: WorldCoords3D.place(.barrelArena))
         addWellWinchBucket(to: root, at: WorldCoords3D.place(.well))
         addWashBrushWall(to: root, at: WorldCoords3D.place(.washRack))
+        addFrankSeedBins(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRayClothingRail(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addMeadowWildflowerDrift(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addJumpCourseBrushLine(to: root, at: WorldCoords3D.place(.jumpArena))
+        addTownPlazaBenchPair(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -3868,6 +3873,133 @@ enum RanchSCNWorld {
         comb.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.3)
         comb.position = p + SCNVector3(-1.55, 1.35, 0.9)
         root.addChildNode(comb)
+    }
+
+    /// Soft Frank seed bins + rake (design-42 plant shop)
+    private static func addFrankSeedBins(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<4 {
+            let bin = SCNNode(geometry: SCNBox(width: 0.45, height: 0.4, length: 0.45, chamferRadius: 0.03))
+            bin.geometry?.firstMaterial = wood
+            bin.position = p + SCNVector3(Float(i) * 0.6 - 0.9, 0.22, 2.55)
+            bin.castsShadow = true
+            root.addChildNode(bin)
+            let seed = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.08))
+            seed.geometry?.firstMaterial = Materials3D.matte(
+                [RanchPalette.ochre, RanchPalette.dirt, RanchPalette.meadow, RanchPalette.sand][i],
+                roughness: 0.95
+            )
+            seed.position = p + SCNVector3(Float(i) * 0.6 - 0.9, 0.45, 2.55)
+            root.addChildNode(seed)
+        }
+        let rake = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.3))
+        rake.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        rake.position = p + SCNVector3(1.5, 0.65, 2.4)
+        rake.eulerAngles.x = -0.4
+        root.addChildNode(rake)
+        let head = SCNNode(geometry: SCNBox(width: 0.4, height: 0.05, length: 0.12, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.4)
+        head.position = p + SCNVector3(1.5, 0.12, 2.65)
+        root.addChildNode(head)
+    }
+
+    /// Soft Ray clothing rail with hanging garments (design-42 clothes shop)
+    private static func addRayClothingRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.7, 0.7] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.7))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 0.85, 2.45)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.5))
+        rail.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 1.55, 2.45)
+        root.addChildNode(rail)
+        let colors: [UIColor] = [RanchPalette.terracotta, RanchPalette.accent, RanchPalette.ochre, RanchPalette.cream]
+        for i in 0..<4 {
+            let shirt = SCNNode(geometry: SCNBox(width: 0.28, height: 0.45, length: 0.06, chamferRadius: 0.02))
+            shirt.geometry?.firstMaterial = Materials3D.satin(colors[i], roughness: 0.65)
+            shirt.position = p + SCNVector3(Float(i) * 0.35 - 0.52, 1.25, 2.45)
+            root.addChildNode(shirt)
+        }
+    }
+
+    /// Soft meadow wildflower drift — photo turf pads + blooms (B14 no voxel lawn)
+    private static func addMeadowWildflowerDrift(to root: SCNNode, at p: SCNVector3) {
+        let turf = Materials3D.grass()
+        turf.roughness.contents = 0.98
+        let blooms: [UIColor] = [RanchPalette.ochre, RanchPalette.terracotta, RanchPalette.cream, RanchPalette.accent]
+        for i in 0..<10 {
+            let ox = Float((i * 7) % 11) * 0.7 - 3.5
+            let oz = Float((i * 5) % 9) * 0.8 - 3.0
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.45 + Float(i % 3) * 0.1), height: 0.035))
+            pad.geometry?.firstMaterial = turf
+            pad.position = p + SCNVector3(ox, 0.02, oz)
+            pad.scale = SCNVector3(1.25, 1, 0.85)
+            root.addChildNode(pad)
+            let leaf = Materials3D.foliage(RanchPalette.meadow)
+            for b in 0..<3 {
+                let blade = GeometryKit3D.taperedBlade(width: 0.045, height: 0.3, material: leaf, curve: 0.14)
+                blade.position = p + SCNVector3(ox + Float(b) * 0.08 - 0.08, 0.04, oz)
+                blade.eulerAngles.y = Float(b + i) * 0.9
+                root.addChildNode(blade)
+            }
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.05))
+            bloom.geometry?.firstMaterial = Materials3D.satin(blooms[i % blooms.count], roughness: 0.6)
+            bloom.position = p + SCNVector3(ox, 0.28, oz)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft jump course brush line — irregular foliage boxes (HT schooling)
+    private static func addJumpCourseBrushLine(to root: SCNNode, at p: SCNVector3) {
+        let leaf = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<6 {
+            let ox = Float(i) * 1.1 - 2.5
+            let box = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.7 + Float(i % 2) * 0.15),
+                height: CGFloat(0.45 + Float(i % 3) * 0.08),
+                length: 0.4,
+                chamferRadius: 0.08
+            ))
+            box.geometry?.firstMaterial = leaf
+            box.position = p + SCNVector3(ox, 0.28, -4.8 + Float(i % 2) * 0.2)
+            box.castsShadow = true
+            root.addChildNode(box)
+            for b in 0..<4 {
+                let blade = GeometryKit3D.taperedBlade(width: 0.05, height: 0.35, material: leaf, curve: 0.15)
+                blade.position = p + SCNVector3(ox + Float(b % 2) * 0.15 - 0.08, 0.45, -4.8)
+                blade.eulerAngles.y = Float(b) * 0.8
+                root.addChildNode(blade)
+            }
+        }
+    }
+
+    /// Soft town plaza bench pair (B13 plaza dwell densify)
+    private static func addTownPlazaBenchPair(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<2 {
+            let ox = Float(i) * 4.5 - 2.2
+            let seat = SCNNode(geometry: SCNBox(width: 1.6, height: 0.1, length: 0.45, chamferRadius: 0.02))
+            seat.geometry?.firstMaterial = wood
+            seat.position = p + SCNVector3(ox, 0.42, 4.5)
+            seat.castsShadow = true
+            root.addChildNode(seat)
+            let back = SCNNode(geometry: SCNBox(width: 1.6, height: 0.45, length: 0.08, chamferRadius: 0.02))
+            back.geometry?.firstMaterial = wood
+            back.position = p + SCNVector3(ox, 0.7, 4.7)
+            root.addChildNode(back)
+            for x in [-0.65, 0.65] as [Float] {
+                let leg = SCNNode(geometry: SCNBox(width: 0.08, height: 0.4, length: 0.08, chamferRadius: 0.01))
+                leg.geometry?.firstMaterial = bark
+                leg.position = p + SCNVector3(ox + x, 0.2, 4.5)
+                root.addChildNode(leg)
+            }
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
