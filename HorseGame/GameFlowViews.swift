@@ -626,10 +626,16 @@ struct OpeningNYCView: View {
 
     private func subtitleBar(speaker: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if !speaker.isEmpty {
-                Text(speaker)
-                    .font(.custom("AvenirNext-DemiBold", size: 13))
-                    .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+            HStack(alignment: .firstTextBaseline) {
+                if !speaker.isEmpty {
+                    Text(speaker)
+                        .font(.custom("AvenirNext-DemiBold", size: 13))
+                        .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+                }
+                Spacer(minLength: 8)
+                Text("tap ▸")
+                    .font(.custom("AvenirNext-Medium", size: 11))
+                    .foregroundStyle(.white.opacity(0.45))
             }
             Text(text)
                 .font(.custom("AvenirNext-Medium", size: 16))
@@ -640,6 +646,7 @@ struct OpeningNYCView: View {
         .padding(14)
         .background(Color.black.opacity(0.55))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: Scenes
