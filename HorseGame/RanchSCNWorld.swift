@@ -1386,6 +1386,10 @@ enum RanchSCNWorld {
         addOliviaMittTrayRim(to: root, at: WorldCoords3D.place(.washRack))
         addBarrelTimerSensorLens(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageKickboardEnd(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJumpNumberStakeCap(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPastureTroughLidHinge(to: root, at: WorldCoords3D.place(.pasture))
+        addWashHoseGasketWasher(to: root, at: WorldCoords3D.place(.washRack))
+        addHousePorchStepNose(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24110,6 +24114,53 @@ enum RanchSCNWorld {
                 end.castsShadow = true
                 root.addChildNode(end)
             }
+        }
+    }
+
+    /// Soft jump number stake caps
+    private static func addJumpNumberStakeCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.05))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-5.0 + Float(i) * 4.0, 0.75, 1.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft pasture trough lid hinge (B11)
+    private static func addPastureTroughLidHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.4, 0.4] as [Float] {
+            let hinge = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.08))
+            hinge.geometry?.firstMaterial = metal
+            hinge.eulerAngles.z = .pi / 2
+            hinge.position = p + SCNVector3(-2.5 + x, 0.7, 1.55)
+            hinge.castsShadow = true
+            root.addChildNode(hinge)
+        }
+    }
+
+    /// Soft wash hose gasket washer
+    private static func addWashHoseGasketWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.006))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(1.45, 0.98, 0.35)
+        washer.castsShadow = true
+        root.addChildNode(washer)
+    }
+
+    /// Soft house porch step nosing
+    private static func addHousePorchStepNose(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<2 {
+            let nose = SCNNode(geometry: SCNBox(width: 1.45, height: 0.03, length: 0.05, chamferRadius: 0.01))
+            nose.geometry?.firstMaterial = wood
+            nose.position = p + SCNVector3(0, 0.18 + Float(i) * 0.14, 2.2 + Float(i) * 0.35)
+            nose.castsShadow = true
+            root.addChildNode(nose)
         }
     }
 
