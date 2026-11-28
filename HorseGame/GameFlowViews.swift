@@ -2045,7 +2045,8 @@ struct OpeningNYCView: View {
                     rightGate.closeSubpath()
                     ctx.fill(rightGate, with: .color(Color(red: 0.52, green: 0.44, blue: 0.32).opacity(0.9)))
                     // Hanging farm sign
-                    ctx.fill(Path(roundedRect: CGRect(x: size.width * 0.40, y: postY + 10, width: size.width * 0.18, height: 22), cornerRadius: 3), with: .color(Color(red: 0.55, green: 0.28, blue: 0.22)))
+                    ctx.fill(Path(roundedRect: CGRect(x: size.width * 0.40, y: postY + 10, width: size.width * 0.18, height: 22), cornerRadius: 3), with: .color(Color(red: 0.62, green: 0.28, blue: 0.22)))
+                    ctx.fill(Path(roundedRect: CGRect(x: size.width * 0.40, y: postY + 10, width: size.width * 0.18, height: 4), cornerRadius: 2), with: .color(Color(red: 1.0, green: 0.9, blue: 0.7).opacity(0.2)))
                     // Soft gate latch on right post
                     ctx.fill(Path(ellipseIn: CGRect(x: rightPostX - 4, y: postY + postH * 0.45, width: 10, height: 8)), with: .color(Color(red: 0.55, green: 0.52, blue: 0.48)))
                     ctx.fill(Path(CGRect(x: rightPostX + 4, y: postY + postH * 0.48, width: 8, height: 2.5)), with: .color(Color(red: 0.45, green: 0.42, blue: 0.38)))
@@ -2111,6 +2112,14 @@ struct OpeningNYCView: View {
                         let mxMist = size.width * (0.25 + CGFloat(i) * 0.1)
                         ctx.fill(Path(ellipseIn: CGRect(x: mxMist, y: size.height * 0.56, width: 40, height: 12)), with: .color(Color.white.opacity(0.12)))
                     }
+                    // Soft distant hub ring (map town cue — faint, far mid)
+                    ctx.stroke(Path(ellipseIn: CGRect(x: size.width * 0.42, y: size.height * 0.38, width: size.width * 0.16, height: size.height * 0.08)), with: .color(Color(red: 0.55, green: 0.50, blue: 0.42).opacity(0.25)), lineWidth: 1.5)
+                    for i in 0..<5 {
+                        let a = Double(i) / 5.0 * .pi * 2
+                        let hx = size.width * 0.50 + cos(a) * size.width * 0.06
+                        let hy = size.height * 0.42 + sin(a) * size.height * 0.028
+                        ctx.fill(Path(CGRect(x: hx, y: hy, width: 4, height: 5)), with: .color(Color(red: 0.68, green: 0.32, blue: 0.26).opacity(0.35)))
+                    }
                     // Soft evergreen cluster (map forest density, far right)
                     for i in 0..<4 {
                         let ex = size.width * (0.88 + CGFloat(i) * 0.025)
@@ -2169,10 +2178,11 @@ struct OpeningNYCView: View {
                             ctx.fill(Path(ellipseIn: CGRect(x: ox + 6, y: oy - 6, width: 4, height: 4)), with: .color(Color(red: 0.78, green: 0.22, blue: 0.22).opacity(0.85)))
                         }
                     }
-                    // Garden plots + well near the house.
+                    // Garden plots + low stone wall (map homestead)
+                    ctx.fill(Path(CGRect(x: size.width * 0.51, y: size.height * 0.575, width: size.width * 0.10, height: size.height * 0.05)), with: .color(Color(red: 0.50, green: 0.46, blue: 0.40).opacity(0.75)))
                     ctx.fill(Path(CGRect(x: size.width * 0.52, y: size.height * 0.58, width: size.width * 0.08, height: size.height * 0.04)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.28).opacity(0.7)))
                     for i in 0..<3 {
-                        ctx.fill(Path(CGRect(x: size.width * 0.53 + CGFloat(i) * 8, y: size.height * 0.585, width: 6, height: 8)), with: .color(Color(red: 0.35, green: 0.52, blue: 0.28)))
+                        ctx.fill(Path(CGRect(x: size.width * 0.53 + CGFloat(i) * 8, y: size.height * 0.585, width: 6, height: 8)), with: .color(Color(red: 0.32, green: 0.55, blue: 0.28)))
                     }
                     let wellX = size.width * 0.48
                     let wellY = size.height * 0.54
