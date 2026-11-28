@@ -2212,7 +2212,7 @@ struct OpeningNYCView: View {
                         if !callAnswered {
                             ForEach(0..<3, id: \.self) { i in
                                 Circle()
-                                    .stroke(Color(red: 0.95, green: 0.72, blue: 0.78).opacity(ringPulse ? 0.35 - Double(i) * 0.1 : 0.12), lineWidth: 2)
+                                    .stroke(Color(red: 0.95, green: 0.72, blue: 0.78).opacity(ringPulse ? 0.35 - Double(i) * 0.1 : 0.12), lineWidth: 2.5)
                                     .frame(width: CGFloat(90 + i * 24), height: CGFloat(90 + i * 24))
                                     .scaleEffect(ringPulse ? 1.08 : 0.96)
                             }
