@@ -1271,10 +1271,19 @@ struct OpeningNYCView: View {
         Group {
             switch beat {
             case .driveCity:
-                LinearGradient(
-                    colors: [Color(red: 0.48, green: 0.66, blue: 0.90), Color(red: 0.72, green: 0.78, blue: 0.62), Color(red: 0.55, green: 0.48, blue: 0.38)],
-                    startPoint: .top, endPoint: .bottom
-                )
+                ZStack(alignment: .topTrailing) {
+                    LinearGradient(
+                        colors: [Color(red: 0.42, green: 0.55, blue: 0.82), Color(red: 0.72, green: 0.68, blue: 0.55), Color(red: 0.55, green: 0.48, blue: 0.38)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    // Soft dusk moon
+                    Circle()
+                        .fill(Color(red: 0.95, green: 0.92, blue: 0.82).opacity(0.55))
+                        .frame(width: 28, height: 28)
+                        .blur(radius: 1)
+                        .padding(.top, 36)
+                        .padding(.trailing, 40)
+                }
             case .driveHills:
                 // world-map-render: soft sky → warm autumn hills (no cartoon orange wash)
                 LinearGradient(
