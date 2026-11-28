@@ -1370,7 +1370,7 @@ struct OpeningNYCView: View {
                 )
                 RoundedRectangle(cornerRadius: 2)
                     .fill(speakerColor.opacity(0.9))
-                    .frame(width: 4)
+                    .frame(width: 5)
                     .padding(.vertical, 10)
                     .padding(.leading, 6)
             }
