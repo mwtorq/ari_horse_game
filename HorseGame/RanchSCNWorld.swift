@@ -722,6 +722,10 @@ enum RanchSCNWorld {
         addOliviaBarrelWedge(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnDutchHingeStrap(to: root, at: WorldCoords3D.place(.barn))
         addBeachSandRidge(to: root, at: WorldCoords3D.place(.beach))
+        addMarkFinRack(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOrchardHandCart(to: root, at: WorldCoords3D.place(.orchard))
+        addFrankTrellisCross(to: root, at: WorldCoords3D.place(.frankGarden))
+        addPlazaCobblePad(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14177,6 +14181,75 @@ enum RanchSCNWorld {
             mound.scale = SCNVector3(1.6, 0.35, 1.0)
             mound.castsShadow = true
             root.addChildNode(mound)
+        }
+    }
+
+    /// Soft Mark dive fin rack (B108)
+    private static func addMarkFinRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rack = SCNNode(geometry: SCNBox(width: 0.7, height: 0.1, length: 0.2, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = wood
+        rack.position = p + SCNVector3(1.5, 0.9, 1.0)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        for i in 0..<3 {
+            let fin = SCNNode(geometry: SCNBox(width: 0.16, height: 0.5, length: 0.04, chamferRadius: 0.02))
+            fin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.65)
+            fin.position = rack.position + SCNVector3(-0.2 + Float(i) * 0.2, -0.25, 0)
+            root.addChildNode(fin)
+        }
+    }
+
+    /// Soft orchard hand cart
+    private static func addOrchardHandCart(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bed = SCNNode(geometry: SCNBox(width: 0.8, height: 0.15, length: 0.5, chamferRadius: 0.03))
+        bed.geometry?.firstMaterial = wood
+        bed.position = p + SCNVector3(-1.5, 0.35, -1.0)
+        bed.castsShadow = true
+        root.addChildNode(bed)
+        for x in [-0.3, 0.3] as [Float] {
+            let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.15, pipeRadius: 0.03))
+            wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
+            wheel.position = bed.position + SCNVector3(x, -0.2, 0)
+            wheel.eulerAngles.y = .pi / 2
+            root.addChildNode(wheel)
+        }
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.7))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = 0.8
+        handle.position = bed.position + SCNVector3(-0.5, 0.25, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft Frank trellis crossbars
+    private static func addFrankTrellisCross(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for y in [0.6, 1.0, 1.4] as [Float] {
+            let cross = SCNNode(geometry: SCNBox(width: 1.8, height: 0.04, length: 0.04, chamferRadius: 0.01))
+            cross.geometry?.firstMaterial = wood
+            cross.position = p + SCNVector3(-0.5, y, -1.5)
+            cross.castsShadow = true
+            root.addChildNode(cross)
+        }
+    }
+
+    /// Soft plaza cobble pad (B14/B15)
+    private static func addPlazaCobblePad(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 2.2, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.015, 0)
+        pad.castsShadow = true
+        root.addChildNode(pad)
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.12))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-1.2 + Float(i) * 0.35, 0.06, 1.5)
+            rock.scale = SCNVector3(1.3, 0.4, 1.1)
+            root.addChildNode(rock)
         }
     }
 
