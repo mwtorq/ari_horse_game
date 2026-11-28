@@ -1157,7 +1157,7 @@ struct OpeningNYCView: View {
 
     private var currentLine: (String, String)? {
         switch beat {
-        case .nycIntro: return ("", "New York City. One apartment, one pink phone, and a farm I can't stop missing.")
+        case .nycIntro: return ("", "New York City. One apartment, one pink phone, and a farm I can't stop missing — not tonight.")
         case .memoryVideo: return ("", "An old video on my phone: me at five, on the brown lesson horse at Great-Grandma Nina's farm.")
         case .ninaLine: return ("Great-Grandma Nina (video)", "Heels down, sweetheart! Look at you go!")
         case .missHay: return ("", "I watch it whenever I miss the smell of hay — and Nina's laugh.")
