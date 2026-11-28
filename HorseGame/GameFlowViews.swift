@@ -573,7 +573,7 @@ struct OpeningNYCView: View {
                         .tracking(4.6)
                         .foregroundStyle(.white)
                     Text("one apartment · one pink phone · a farm I miss · tonight")
-                        .font(.custom("AvenirNext-Medium", size: 13))
+                        .font(.custom("AvenirNext-Medium", size: 14))
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 .shadow(color: .black.opacity(0.50), radius: 9, y: 2)
