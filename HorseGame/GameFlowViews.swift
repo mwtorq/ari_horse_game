@@ -2379,7 +2379,7 @@ struct OpeningNYCView: View {
                     .foregroundStyle(.white)
                 Text("camera roll · then & now · Mom")
                     .font(.custom("AvenirNext-Medium", size: 46))
-                    .tracking(1.7)
+                    .tracking(1.8)
                     .foregroundStyle(.white.opacity(0.5))
                 if beat == .photoShow {
                     Text("✧")
