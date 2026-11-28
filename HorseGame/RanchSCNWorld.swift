@@ -1050,6 +1050,10 @@ enum RanchSCNWorld {
         addDressageCornerCone(to: root, at: WorldCoords3D.place(.dressageArena))
         addLawnSteppingStone(to: root, at: WorldCoords3D.place(.lawn))
         addJuanHalterHook(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addOrchardPropBrace(to: root, at: WorldCoords3D.place(.orchard))
+        addRosaStallNameTag(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMarkDiveMask(to: root, at: WorldCoords3D.place(.markEquipment))
+        addForestPineConeScatter(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19450,6 +19454,61 @@ enum RanchSCNWorld {
         strap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
         strap.position = hook.position + SCNVector3(0, -0.15, 0)
         root.addChildNode(strap)
+    }
+
+    /// Soft orchard prop braces
+    private static func addOrchardPropBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let brace = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.4))
+            brace.geometry?.firstMaterial = wood
+            brace.eulerAngles.z = 0.35
+            brace.position = p + SCNVector3(-2.0 + Float(i) * 1.5, 0.7, 0.5)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft Rosa stall name tag
+    private static func addRosaStallNameTag(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let tag = SCNNode(geometry: SCNBox(width: 0.35, height: 0.14, length: 0.03, chamferRadius: 0.01))
+        tag.geometry?.firstMaterial = wood
+        tag.position = p + SCNVector3(0.5, 1.7, 1.4)
+        tag.castsShadow = true
+        root.addChildNode(tag)
+        let face = SCNNode(geometry: SCNBox(width: 0.28, height: 0.08, length: 0.012, chamferRadius: 0.004))
+        face.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        face.position = tag.position + SCNVector3(0, 0, 0.02)
+        root.addChildNode(face)
+    }
+
+    /// Soft Mark dive mask
+    private static func addMarkDiveMask(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let frame = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.02))
+        frame.geometry?.firstMaterial = rubber
+        frame.position = p + SCNVector3(-0.6, 1.0, 0.5)
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        let lens = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.02))
+        lens.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyTop, roughness: 0.2, metalness: 0.3)
+        lens.eulerAngles.x = .pi / 2
+        lens.position = frame.position
+        root.addChildNode(lens)
+    }
+
+    /// Soft forest pine cone scatter
+    private static func addForestPineConeScatter(to root: SCNNode, at p: SCNVector3) {
+        let cone = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
+        for i in 0..<9 {
+            let c = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.05, height: 0.1))
+            c.geometry?.firstMaterial = cone
+            c.position = p + SCNVector3(-1.5 + Float(i % 3) * 0.7, 0.05, -1.0 + Float(i / 3) * 0.6)
+            c.eulerAngles.x = Float(i % 3) * 0.2
+            c.castsShadow = true
+            root.addChildNode(c)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
