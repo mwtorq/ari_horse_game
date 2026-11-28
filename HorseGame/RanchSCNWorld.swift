@@ -1382,6 +1382,10 @@ enum RanchSCNWorld {
         addRayShoeBoxLatch(to: root, at: WorldCoords3D.place(.rayBoutique))
         addAbbyLetterBraceFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addFrankWheelbarrowStayCap(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMarkSnorkelMouthpiece(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaMittTrayRim(to: root, at: WorldCoords3D.place(.washRack))
+        addBarrelTimerSensorLens(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageKickboardEnd(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24058,6 +24062,54 @@ enum RanchSCNWorld {
             cap.position = p + SCNVector3(1.8 + x, 0.75, -0.5)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Mark snorkel mouthpiece
+    private static func addMarkSnorkelMouthpiece(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+        let mouth = SCNNode(geometry: SCNSphere(radius: 0.045))
+        mouth.geometry?.firstMaterial = rubber
+        mouth.position = p + SCNVector3(-0.9, 0.85, 0.3)
+        mouth.scale = SCNVector3(1.2, 0.7, 0.9)
+        mouth.castsShadow = true
+        root.addChildNode(mouth)
+    }
+
+    /// Soft Olivia mitt tray rim
+    private static func addOliviaMittTrayRim(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let rim = SCNNode(geometry: SCNBox(width: 0.32, height: 0.02, length: 0.04, chamferRadius: 0.008))
+        rim.geometry?.firstMaterial = plastic
+        rim.position = p + SCNVector3(-1.4, 1.03, 0.55)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+    }
+
+    /// Soft barrel timer sensor lenses
+    private static func addBarrelTimerSensorLens(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.skyTop, roughness: 0.2, metalness: 0.2)
+        for x in [-1.5, 1.5] as [Float] {
+            let lens = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.02))
+            lens.geometry?.firstMaterial = glass
+            lens.eulerAngles.x = .pi / 2
+            lens.position = p + SCNVector3(x, 0.95, -5.42)
+            lens.castsShadow = true
+            root.addChildNode(lens)
+        }
+    }
+
+    /// Soft dressage kickboard ends
+    private static func addDressageKickboardEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            for side in [-1.5, 1.5] as [Float] {
+                let end = SCNNode(geometry: SCNSphere(radius: 0.05))
+                end.geometry?.firstMaterial = wood
+                end.position = p + SCNVector3(-6.0 + Float(i) * 3.2 + side, 0.25, -10.2)
+                end.castsShadow = true
+                root.addChildNode(end)
+            }
         }
     }
 
