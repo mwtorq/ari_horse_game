@@ -739,7 +739,7 @@ struct OpeningNYCView: View {
             if beat == .driveArrive {
                 VStack(spacing: 6) {
                     Image(systemName: "building.2.fill")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70).opacity(0.85))
                         .padding(.bottom, 2)
                     Text("ARRIVING · barn")
