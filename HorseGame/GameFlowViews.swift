@@ -769,7 +769,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Bold", size: 22))
                         .tracking(3)
                         .foregroundStyle(.white)
-                    Text("Leaving the city")
+                    Text("Leaving the city · packed")
                         .font(.custom("AvenirNext-Medium", size: 14))
                         .foregroundStyle(.white.opacity(0.8))
                 }
