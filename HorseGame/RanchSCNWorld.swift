@@ -2,6 +2,7 @@ import SceneKit
 import UIKit
 
 /// Lush Emerald Pasture — Horse Tales soft light, dense meadow, detailed barn interior.
+/// Vegetation: Models/tree + meadow_clump + Models/turf photo albedo (HARD BAN runtime egg/capsule trees).
 enum RanchSCNWorld {
     static func build(
         into scene: SCNScene,
@@ -13,10 +14,10 @@ enum RanchSCNWorld {
         root.name = "ranch3d"
         scene.rootNode.addChildNode(root)
 
-        // Soft atmospheric fog — warm haze, not blown white
-        scene.fogStartDistance = 52
-        scene.fogEndDistance = 140
-        scene.fogColor = UIColor(red: 0.78, green: 0.82, blue: 0.74, alpha: 1)
+        // Soft HT atmospheric fog — cool-green haze toward emerald valley
+        scene.fogStartDistance = 58
+        scene.fogEndDistance = 155
+        scene.fogColor = UIColor(red: 0.78, green: 0.85, blue: 0.77, alpha: 1)
         scene.background.contents = TextureFactory3D.sky
         scene.lightingEnvironment.contents = TextureFactory3D.sky
         // Low env intensity — kills plastic specular on USDZ coats
@@ -143,7 +144,9 @@ enum RanchSCNWorld {
         ]
         for (x, z, s, tint) in hills {
             let hill = SCNNode(geometry: SCNSphere(radius: CGFloat(s)))
-            hill.geometry?.firstMaterial = Materials3D.foliage(tint)
+            let hm = Materials3D.grass()
+            hm.multiply.contents = tint
+            hill.geometry?.firstMaterial = hm
             hill.scale = SCNVector3(1.8, 0.26, 1.5)
             hill.position = SCNVector3(x, -s * 0.18, z)
             root.addChildNode(hill)
@@ -272,44 +275,48 @@ enum RanchSCNWorld {
         addCloudCards(to: root)
     }
 
-    /// Organic grass tuft — curved alpha silhouettes (HARD BAN: rectangular Minecraft cards).
+    /// Photo turf carpet + authored meadow_clump volume (HARD BAN: flat untextured egg mounds as primary turf).
     private static func addGrassTuft(to root: SCNNode, at p: SCNVector3, scale: Float) {
+        // Every ~7th tuft is an authored meadow_clump mesh for HT volume
+        if Int.random(in: 0...6) == 0, clumpPrototype != nil {
+            addMeadowClump(to: root, at: p, scale: scale * 0.9)
+            return
+        }
         let tuft = SCNNode()
         tuft.position = p
-        let clumpImg = TextureFactory3D.grassClump
         let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep, RanchPalette.ochre]
-        let makeMat: () -> SCNMaterial = {
-            let mat = SCNMaterial()
-            mat.lightingModel = .constant
-            mat.diffuse.contents = clumpImg
-            mat.transparent.contents = clumpImg
-            mat.transparencyMode = .aOne
-            mat.isDoubleSided = true
-            mat.writesToDepthBuffer = false
-            mat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
-            return mat
-        }
-        let w = CGFloat((0.7 + Float.random(in: 0...0.45)) * scale)
-        let h = CGFloat((0.55 + Float.random(in: 0...0.35)) * scale)
-        // Flat organic carpet only — HARD BAN: upright rectangular Minecraft cards
+        // Photo turf stamp (Models/turf grass_color) — not paint-only
+        let turfMat = Materials3D.grass()
+        turfMat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
+        turfMat.diffuse.contentsTransform = SCNMatrix4MakeScale(
+            CGFloat(2.5 + Float.random(in: 0...2)),
+            CGFloat(2.5 + Float.random(in: 0...2)),
+            1
+        )
+        let w = CGFloat((0.85 + Float.random(in: 0...0.55)) * scale)
+        let h = CGFloat((0.7 + Float.random(in: 0...0.45)) * scale)
         let carpet = SCNNode(geometry: SCNPlane(width: w, height: h))
-        carpet.geometry?.firstMaterial = makeMat()
+        carpet.geometry?.firstMaterial = turfMat
         carpet.eulerAngles.x = -.pi / 2
         carpet.eulerAngles.y = Float.random(in: 0...(2 * .pi))
-        carpet.position = SCNVector3(0, 0.02, 0)
+        carpet.position = SCNVector3(0, 0.018, 0)
         tuft.addChildNode(carpet)
-        // Soft rounded mound for volume (squashed sphere — not a cuboid blade)
-        if Int.random(in: 0...1) == 0 {
-            let mound = SCNNode(geometry: SCNSphere(radius: CGFloat(0.12 * scale)))
-            let mm = SCNMaterial()
-            mm.lightingModel = .lambert
-            mm.diffuse.contents = tints[Int.random(in: 0..<tints.count)]
-            mm.roughness.contents = NSNumber(value: 1.0)
-            mound.geometry?.firstMaterial = mm
-            mound.scale = SCNVector3(1.5, 0.28, 1.3)
-            mound.position = SCNVector3(Float.random(in: -0.08...0.08), 0.035 * scale, Float.random(in: -0.08...0.08))
-            tuft.addChildNode(mound)
-        }
+        // Soft alpha clump overlay for blade silhouette
+        let clumpImg = TextureFactory3D.grassClump
+        let alphaMat = SCNMaterial()
+        alphaMat.lightingModel = .constant
+        alphaMat.diffuse.contents = clumpImg
+        alphaMat.transparent.contents = clumpImg
+        alphaMat.transparencyMode = .aOne
+        alphaMat.isDoubleSided = true
+        alphaMat.writesToDepthBuffer = false
+        alphaMat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
+        let overlay = SCNNode(geometry: SCNPlane(width: w * 0.95, height: h * 0.95))
+        overlay.geometry?.firstMaterial = alphaMat
+        overlay.eulerAngles.x = -.pi / 2
+        overlay.eulerAngles.y = Float.random(in: 0...(2 * .pi))
+        overlay.position = SCNVector3(0, 0.022, 0)
+        tuft.addChildNode(overlay)
         root.addChildNode(tuft)
     }
 
@@ -350,33 +357,28 @@ enum RanchSCNWorld {
 
     /// Leaf-card shrub — never a sphere bush.
     private static func addShrub(to root: SCNNode, at p: SCNVector3, scale: Float) {
+        // Prefer authored meadow_clump (Models/) over leaf-card bushes
+        if clumpPrototype != nil {
+            addMeadowClump(to: root, at: p, scale: scale * 1.15)
+            return
+        }
         let shrub = SCNNode()
         shrub.position = p
         let wood = Materials3D.wood(RanchPalette.bark)
-        for s in 0..<6 {
+        for s in 0..<4 {
             let stem = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.02 * scale), height: CGFloat(0.42 * scale)))
             stem.geometry?.firstMaterial = wood
-            stem.position = SCNVector3(Float(s % 3 - 1) * 0.09 * scale, 0.2 * scale, Float(s / 3 - 1) * 0.08 * scale)
-            stem.eulerAngles.z = Float(s - 2) * 0.15
+            stem.position = SCNVector3(Float(s % 2) * 0.1 * scale, 0.2 * scale, Float(s / 2) * 0.1 * scale)
             shrub.addChildNode(stem)
         }
-        let tints = [RanchPalette.sage, RanchPalette.meadow, RanchPalette.sageDeep]
-        for i in 0..<36 {
-            let leaf = SCNNode(geometry: SCNPlane(
-                width: CGFloat((0.16 + Float(i % 4) * 0.03) * scale),
-                height: CGFloat((0.12 + Float(i % 3) * 0.03) * scale)
-            ))
-            leaf.geometry?.firstMaterial = Materials3D.foliage(tints[i % 3])
-            leaf.geometry?.firstMaterial?.isDoubleSided = true
-            let a = Float(i) / 36 * (.pi * 2)
-            let r = (0.12 + Float(i % 5) * 0.07) * scale
-            leaf.position = SCNVector3(cos(a) * r, (0.25 + Float(i % 6) * 0.07) * scale, sin(a) * r)
-            leaf.eulerAngles = SCNVector3(0.35, a, 0.3)
-            leaf.castsShadow = true
-            shrub.addChildNode(leaf)
-        }
+        let leaf = SCNNode(geometry: SCNSphere(radius: CGFloat(0.35 * scale)))
+        leaf.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+        leaf.scale = SCNVector3(1.3, 0.7, 1.2)
+        leaf.position = SCNVector3(0, 0.45 * scale, 0)
+        shrub.addChildNode(leaf)
         root.addChildNode(shrub)
     }
+
 
     private static func addDistantHills(to root: SCNNode) {
         for (x, z, s, tint) in [
@@ -821,63 +823,95 @@ enum RanchSCNWorld {
         root.addChildNode(surf)
     }
 
-    /// Trunk + branch armature + leaf-card canopy. Never sphere bushes.
+    // MARK: - Authored vegetation (Models/) — HARD BAN runtime capsule/plane egg trees
+
+    private static let treePrototype: SCNNode? = BundledModel3D.node(named: "tree")
+    private static let clumpPrototype: SCNNode? = BundledModel3D.node(named: "meadow_clump")
+
+    /// Place Models/tree mesh with photo-tinted foliage (not SCNPlane egg/capsule cards).
     private static func addTree(to root: SCNNode, at p: SCNVector3, scale: Float, pine: Bool) {
+        if let proto = treePrototype {
+            let tree = proto.clone()
+            tree.name = "ranchTree"
+            let (bmin, bmax) = tree.boundingBox
+            let h = max(0.01, bmax.y - bmin.y)
+            let target: Float = pine ? 5.2 : 4.4
+            let s = (target / h) * scale
+            tree.scale = SCNVector3(s, s * (pine ? 1.15 : 1.0), s)
+            tree.eulerAngles.y = Float.random(in: 0...(2 * .pi))
+            // Ground the roots
+            tree.position = SCNVector3(p.x, -bmin.y * s * (pine ? 1.15 : 1.0), p.z)
+            skinTreeMaterials(tree, pine: pine)
+            tree.castsShadow = true
+            tree.enumerateChildNodes { n, _ in n.castsShadow = true }
+            root.addChildNode(tree)
+            // Understory clumps from Models/meadow_clump
+            for i in 0..<3 {
+                addMeadowClump(
+                    to: root,
+                    at: p + SCNVector3(
+                        cos(Float(i) * 2.1) * (0.7 + Float(i) * 0.25) * scale,
+                        0,
+                        sin(Float(i) * 2.1) * (0.7 + Float(i) * 0.25) * scale
+                    ),
+                    scale: 0.55 + Float(i) * 0.12
+                )
+            }
+            return
+        }
+        // Last-resort fallback only if Models/tree missing from bundle
         let trunk = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.14 * scale), height: CGFloat(2.6 * scale)))
         trunk.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
         trunk.position = p + SCNVector3(0, 1.3 * scale, 0)
         trunk.castsShadow = true
         root.addChildNode(trunk)
-        if pine {
-            let needle = Materials3D.foliage(RanchPalette.sageDeep)
-            for tier in 0..<5 {
-                let y = (1.7 + Float(tier) * 0.7) * scale
-                let rad = (1.35 - Float(tier) * 0.22) * scale
-                for i in 0..<24 {
-                    let a = Float(i) / 24 * (.pi * 2) + Float(tier) * 0.2
-                    let card = SCNNode(geometry: SCNPlane(width: CGFloat(0.32 * scale), height: CGFloat(0.5 * scale)))
-                    card.geometry?.firstMaterial = needle
-                    card.geometry?.firstMaterial?.isDoubleSided = true
-                    card.position = p + SCNVector3(cos(a) * rad * 0.55, y, sin(a) * rad * 0.55)
-                    card.eulerAngles.y = a
-                    card.eulerAngles.x = 0.35
-                    card.castsShadow = true
-                    root.addChildNode(card)
-                }
+        let canopy = SCNNode(geometry: SCNSphere(radius: CGFloat(1.1 * scale)))
+        canopy.geometry?.firstMaterial = Materials3D.foliage(pine ? RanchPalette.sageDeep : RanchPalette.meadow)
+        canopy.position = p + SCNVector3(0, 2.8 * scale, 0)
+        canopy.scale = SCNVector3(1.1, pine ? 1.4 : 0.9, 1.1)
+        canopy.castsShadow = true
+        root.addChildNode(canopy)
+    }
+
+    private static func skinTreeMaterials(_ tree: SCNNode, pine: Bool) {
+        let leafTint = pine ? RanchPalette.sageDeep : RanchPalette.meadow
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let leaves = Materials3D.foliage(leafTint)
+        tree.enumerateChildNodes { node, _ in
+            guard let geo = node.geometry else { return }
+            let name = ((geo.firstMaterial?.name ?? node.name) ?? "").lowercased()
+            let useBark = name.contains("tree") || name.contains("bark") || name.contains("trunk") || name.contains("wood")
+            for i in 0..<geo.materials.count {
+                geo.materials[i] = useBark && !name.contains("leaf") ? bark : leaves
             }
-        } else {
-            // Branch stubs
-            for b in 0..<8 {
-                let a = Float(b) / 8 * (.pi * 2)
-                let branch = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.04 * scale), height: CGFloat(1.0 * scale)))
-                branch.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
-                branch.position = p + SCNVector3(cos(a) * 0.35 * scale, (2.15 + Float(b % 3) * 0.2) * scale, sin(a) * 0.35 * scale)
-                branch.eulerAngles.z = .pi / 2 - 0.4
-                branch.eulerAngles.y = a
-                root.addChildNode(branch)
-            }
-            // Dense leaf cards (ban sphere canopy)
-            let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep]
-            for i in 0..<72 {
-                let a = Float(i) / 72 * (.pi * 2) + Float(i % 5) * 0.15
-                let elev = 0.35 + Float(i % 7) * 0.08
-                let r = (0.4 + Float(i % 9) * 0.12) * scale
-                let card = SCNNode(geometry: SCNPlane(
-                    width: CGFloat((0.26 + Float(i % 4) * 0.05) * scale),
-                    height: CGFloat((0.18 + Float(i % 3) * 0.04) * scale)
-                ))
-                card.geometry?.firstMaterial = Materials3D.foliage(tints[i % 3])
-                card.geometry?.firstMaterial?.isDoubleSided = true
-                card.position = p + SCNVector3(
-                    cos(a) * sin(elev) * r,
-                    (2.35 + cos(elev) * r * 0.8) * scale,
-                    sin(a) * sin(elev) * r
-                )
-                card.eulerAngles = SCNVector3(0.4, a, 0.3)
-                card.castsShadow = true
-                root.addChildNode(card)
+            if geo.materials.isEmpty {
+                geo.firstMaterial = name.contains("leaf") ? leaves : bark
             }
         }
+        if let geo = tree.geometry {
+            geo.firstMaterial = leaves
+        }
+    }
+
+    private static func addMeadowClump(to root: SCNNode, at p: SCNVector3, scale: Float) {
+        guard let proto = clumpPrototype else { return }
+        let clump = proto.clone()
+        clump.name = "meadowClump"
+        let (bmin, bmax) = clump.boundingBox
+        let h = max(0.01, bmax.y - bmin.y)
+        let s = (0.55 / h) * scale
+        clump.scale = SCNVector3(s, s, s)
+        clump.eulerAngles.y = Float.random(in: 0...(2 * .pi))
+        clump.position = SCNVector3(p.x, -bmin.y * s, p.z)
+        clump.enumerateChildNodes { n, _ in
+            if let geo = n.geometry {
+                geo.firstMaterial = Materials3D.foliage(
+                    [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep].randomElement()!
+                )
+            }
+            n.castsShadow = false
+        }
+        root.addChildNode(clump)
     }
 
     private static func addHubMarkers(to root: SCNNode) {
