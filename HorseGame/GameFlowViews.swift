@@ -3097,6 +3097,17 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
 
                 Canvas { ctx, size in
+                    // Soft distant ridge under the sky
+                    var ridge = Path()
+                    ridge.move(to: CGPoint(x: 0, y: size.height * 0.52))
+                    for i in 0...16 {
+                        let x = size.width * CGFloat(i) / 16
+                        let y = size.height * (0.46 + 0.04 * sin(CGFloat(i) * 0.55))
+                        ridge.addLine(to: CGPoint(x: x, y: y))
+                    }
+                    ridge.addLine(to: CGPoint(x: size.width, y: size.height * 0.52))
+                    ridge.closeSubpath()
+                    ctx.fill(ridge, with: .color(Color(red: 0.40, green: 0.58, blue: 0.36).opacity(0.55)))
                     // Dry matte emerald turf (world-map-render / HT bar — not pond-green)
                     ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.34, green: 0.56, blue: 0.28)))
                     // Soft dirt patches (map path blend)
