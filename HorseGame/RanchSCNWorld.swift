@@ -862,6 +862,10 @@ enum RanchSCNWorld {
         addJuanGateHinge(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkScubaMaskHook(to: root, at: WorldCoords3D.place(.markEquipment))
         addDressageWarmupCone(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelTimingGate(to: root, at: WorldCoords3D.place(.barrelArena))
+        addHouseRainBarrelSpigot(to: root, at: WorldCoords3D.place(.house))
+        addLawnGardenGnome(to: root, at: WorldCoords3D.place(.lawn))
+        addForestTrailBlaze(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16534,6 +16538,75 @@ enum RanchSCNWorld {
             cone.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.22, -22.0)
             cone.castsShadow = true
             root.addChildNode(cone)
+        }
+    }
+
+    /// Soft barrel timing gate
+    private static func addBarrelTimingGate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-3.0, 3.0] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 2.0))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 1.0, -9.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let beam = SCNNode(geometry: SCNBox(width: 6.2, height: 0.1, length: 0.1, chamferRadius: 0.02))
+        beam.geometry?.firstMaterial = wood
+        beam.position = p + SCNVector3(0, 1.9, -9.5)
+        root.addChildNode(beam)
+        let sensor = SCNNode(geometry: SCNBox(width: 0.2, height: 0.15, length: 0.08, chamferRadius: 0.015))
+        sensor.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.5)
+        sensor.position = p + SCNVector3(0, 1.7, -9.5)
+        root.addChildNode(sensor)
+    }
+
+    /// Soft house rain barrel spigot
+    private static func addHouseRainBarrelSpigot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let barrel = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.9))
+        barrel.geometry?.firstMaterial = wood
+        barrel.position = p + SCNVector3(-2.5, 0.5, 1.8)
+        barrel.castsShadow = true
+        root.addChildNode(barrel)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let spigot = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.15))
+        spigot.geometry?.firstMaterial = metal
+        spigot.eulerAngles.z = .pi / 2
+        spigot.position = barrel.position + SCNVector3(0.42, -0.15, 0)
+        root.addChildNode(spigot)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        handle.geometry?.firstMaterial = metal
+        handle.position = spigot.position + SCNVector3(0, 0.06, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft lawn garden gnome
+    private static func addLawnGardenGnome(to root: SCNNode, at p: SCNVector3) {
+        let body = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.15, height: 0.4))
+        body.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
+        body.position = p + SCNVector3(2.5, 0.25, 1.5)
+        body.castsShadow = true
+        root.addChildNode(body)
+        let head = SCNNode(geometry: SCNSphere(radius: 0.08))
+        head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        head.position = body.position + SCNVector3(0, 0.25, 0)
+        root.addChildNode(head)
+        let hat = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.1, height: 0.18))
+        hat.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        hat.position = head.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(hat)
+    }
+
+    /// Soft forest trail blaze marks
+    private static func addForestTrailBlaze(to root: SCNNode, at p: SCNVector3) {
+        let paint = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<4 {
+            let blaze = SCNNode(geometry: SCNBox(width: 0.08, height: 0.2, length: 0.02, chamferRadius: 0.005))
+            blaze.geometry?.firstMaterial = paint
+            blaze.position = p + SCNVector3(-3.0 + Float(i) * 2.0, 1.4, 0.5)
+            blaze.castsShadow = true
+            root.addChildNode(blaze)
         }
     }
 
