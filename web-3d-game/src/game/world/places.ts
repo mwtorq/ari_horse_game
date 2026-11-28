@@ -1275,12 +1275,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const df = L.darkForest;
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
-    for (let k = 0; k < 14; k++) {
+    // Outer collar so the grove reads as a dark canopy island (overview)
+    wb.groundDisc(df.x, df.z, df.r * 0.85, darkMoss, 0.038, 48);
+    for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (df.r - 6);
       wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.4 + rng() * 2.2, darkMoss, 0.04, 22);
     }
-    for (let k = 0; k < 28; k++) {
+    for (let k = 0; k < 36; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -1292,20 +1294,46 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       shrub.castShadow = true;
       wb.group.add(shrub);
     }
-    for (let k = 0; k < 6; k++) {
+    // Shelf mushrooms on logs + stump rings (dark-forest clutter)
+    for (let k = 0; k < 8; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 8);
       const x = df.x + Math.cos(a) * r;
       const z = df.z + Math.sin(a) * r;
+      const y = heightAt(x, z);
+      const yaw = rng() * Math.PI;
       const log = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 2.2, 10), wb.mat(0x4a3a2a, 0.95, { map: Textures.wood }));
       log.rotation.z = Math.PI / 2;
-      log.rotation.y = rng() * Math.PI;
-      log.position.set(x, heightAt(x, z) + 0.28, z);
+      log.rotation.y = yaw;
+      log.position.set(x, y + 0.28, z);
       log.castShadow = true;
       wb.group.add(log);
-      const id = `dark_wood_${k}`;
-      resources.push({ id, res: "wood", x, z, mesh: log });
-      wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.55, r: 1.8, label: "Gather firewood", data: { node: id } });
+      for (let m = 0; m < 3; m++) {
+        const shelf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xc8a070, 0.7));
+        shelf.scale.set(1.4, 0.35, 1.2);
+        shelf.position.set(x + Math.cos(yaw) * (m * 0.35 - 0.35), y + 0.45, z - Math.sin(yaw) * (m * 0.35 - 0.35));
+        wb.group.add(shelf);
+      }
+      if (k < 6) {
+        const id = `dark_wood_${k}`;
+        resources.push({ id, res: "wood", x, z, mesh: log });
+        wb.interact({ id, kind: "resource", x, z, y: y + 0.55, r: 1.8, label: "Gather firewood", data: { node: id } });
+      }
+    }
+    for (let k = 0; k < 5; k++) {
+      const a = rng() * Math.PI * 2;
+      const r = 4 + rng() * (df.r - 7);
+      const x = df.x + Math.cos(a) * r;
+      const z = df.z + Math.sin(a) * r;
+      const y = heightAt(x, z);
+      const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.55, 12), wb.mat(0x4a3a2a, 0.95, { map: Textures.wood }));
+      stump.position.set(x, y + 0.28, z);
+      stump.castShadow = true;
+      wb.group.add(stump);
+      const rings = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), wb.mat(0x8a6a48, 0.85));
+      rings.rotation.x = -Math.PI / 2;
+      rings.position.set(x, y + 0.56, z);
+      wb.group.add(rings);
     }
   }
 
