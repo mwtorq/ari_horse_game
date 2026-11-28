@@ -5182,9 +5182,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     // Soft moss/leaf litter pads under the canopy (reads lush, not bare dirt)
     const moss = new THREE.MeshStandardMaterial({ color: 0x4a6a40, roughness: 0.98, map: cloneTex(Textures.leaf, 4, 4) });
     // Soft trail collar from the road approach into the grove — denser toward world-map-render
-    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 12, dirtSoft, 0.044, 48);
-    wb.groundDisc(fr.x, fr.z + fr.r * 0.55, 8, dirtSoft, 0.046, 40);
-    wb.groundDisc(fr.x + 4, fr.z + fr.r * 0.42, 7, dirtSoft, 0.045, 36);
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 15, dirtSoft, 0.044, 56);
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.55, 10, dirtSoft, 0.046, 48);
+    wb.groundDisc(fr.x + 4, fr.z + fr.r * 0.42, 9, dirtSoft, 0.045, 44);
+    wb.groundDisc(fr.x - 3, fr.z + fr.r * 0.48, 8, dirtSoft, 0.045, 40);
     for (let k = 0; k < 8; k++) {
       const tx = fr.x - 6 + k * 1.8;
       const tz = fr.z + fr.r * 0.6 - k * 1.9;
@@ -6342,9 +6343,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
-    for (let k = 0; k < 76; k++) {
+    for (let k = 0; k < 90; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 4.5 + rng() * (df.r - 7);
+      const r = 4.0 + rng() * (df.r - 6);
       const x = df.x + Math.cos(a) * r;
       const z = df.z + Math.sin(a) * r;
       const y = heightAt(x, z);
@@ -7560,14 +7561,14 @@ function buildTundra(wb: WorldBuilder) {
     wb.group.add(drift);
   }
   // Snow → meadow feather on the inner rim — denser toward world-map-render
-  for (let k = 0; k < 54; k++) {
-    const a = (k / 54) * Math.PI * 2 + 0.15;
-    const r = t.r * (0.56 + (k % 4) * 0.06);
-    wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 15 + (k % 4) * 3.2, snow, 0.04, 40);
+  for (let k = 0; k < 68; k++) {
+    const a = (k / 68) * Math.PI * 2 + 0.15;
+    const r = t.r * (0.54 + (k % 5) * 0.06);
+    wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 16 + (k % 4) * 3.4, snow, 0.04, 44);
   }
   // Jagged snow peaks near the outer rim — denser toward world-map-render
-  for (let k = 0; k < 34; k++) {
-    const a = (k / 34) * Math.PI * 2 + 0.5;
+  for (let k = 0; k < 44; k++) {
+    const a = (k / 44) * Math.PI * 2 + 0.5;
     const r = t.r * (0.52 + (k % 4) * 0.07);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
@@ -7583,9 +7584,9 @@ function buildTundra(wb: WorldBuilder) {
     snowCap.position.set(x, y + 11.2, z);
     wb.group.add(snowCap);
   }
-  for (let k = 0; k < 60; k++) {
-    const a = (k / 60) * Math.PI * 2;
-    const r = 9 + (k % 8) * 7.5;
+  for (let k = 0; k < 76; k++) {
+    const a = (k / 76) * Math.PI * 2;
+    const r = 8 + (k % 9) * 7.0;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);

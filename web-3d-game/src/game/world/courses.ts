@@ -2441,6 +2441,10 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     [6, 7, -1.1, 2.6],
     [-7, -6, 1.0, 2.9],
     [3, -8, -0.5, 2.7],
+    [-5, 9, 0.2, 2.8],
+    [9, 4, -0.7, 2.6],
+    [-9, -3, 1.2, 2.9],
+    [1, 10, -0.3, 2.7],
   ];
   for (const [dx, dz, yaw, len] of logs) {
     const x = cx + dx;
@@ -2453,7 +2457,7 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     log.castShadow = true;
     wb.group.add(log);
     // Soft brush on the takeoff side
-    for (let k = 0; k < 12; k++) {
+    for (let k = 0; k < 16; k++) {
       const bx = x + Math.cos(yaw) * (k - 2) * 0.35 + Math.sin(yaw) * 0.55;
       const bz = z - Math.sin(yaw) * (k - 2) * 0.35 + Math.cos(yaw) * 0.55;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55 + (k % 2) * 0.15, 7), leaf);
