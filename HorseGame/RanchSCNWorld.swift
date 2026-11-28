@@ -362,6 +362,10 @@ enum RanchSCNWorld {
         addDressageBootsRack(to: root, at: WorldCoords3D.place(.dressageArena))
         addJumpGroundLine(to: root, at: WorldCoords3D.place(.jumpArena))
         addRayScarvesRail(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addOrchardIrrigationRill(to: root, at: WorldCoords3D.place(.orchard))
+        addLawnHoseBib(to: root, at: WorldCoords3D.place(.lawn))
+        addCaveEntranceRubble(to: root, at: WorldCoords3D.place(.forest))
+        addOliviaAlleyCones(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7972,6 +7976,69 @@ enum RanchSCNWorld {
             )
             scarf.position = p + SCNVector3(-0.4 + Float(i) * 0.28, 1.3, -1.2)
             root.addChildNode(scarf)
+        }
+    }
+
+    /// Soft orchard irrigation rill — dry dirt channel (B15)
+    private static func addOrchardIrrigationRill(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<8 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.04))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(-2.5 + Float(i) * 0.7, 0.02, 0.8)
+            pad.scale = SCNVector3(1.0, 1, 0.6)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft lawn hose bib (house yard densify)
+    private static func addLawnHoseBib(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.7))
+        post.geometry?.firstMaterial = metal
+        post.position = p + SCNVector3(-1.5, 0.35, 0.8)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.2))
+        spout.geometry?.firstMaterial = metal
+        spout.eulerAngles.z = .pi / 2
+        spout.position = p + SCNVector3(-1.35, 0.55, 0.8)
+        root.addChildNode(spout)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.25, pipeRadius: 0.035))
+        coil.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.7)
+        coil.position = p + SCNVector3(-1.5, 0.15, 1.0)
+        coil.eulerAngles.x = .pi / 2
+        root.addChildNode(coil)
+    }
+
+    /// Soft cave entrance rubble (B111 / B13)
+    private static func addCaveEntranceRubble(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<7 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.15 + Float(i % 3) * 0.08)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(4.0 + Float(i) * 0.35, 0.12, -3.5 + Float(i % 2) * 0.4)
+            rock.scale = SCNVector3(1.3, 0.7, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.5, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(5.0, 0.015, -3.3)
+        root.addChildNode(pad)
+    }
+
+    /// Soft Olivia alley guide cones
+    private static func addOliviaAlleyCones(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<5 {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.14, height: 0.38))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.55)
+            cone.position = p + SCNVector3(-2.2, 0.19, 3.0 - Float(i) * 1.5)
+            cone.castsShadow = true
+            root.addChildNode(cone)
         }
     }
 
