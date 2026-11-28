@@ -598,6 +598,10 @@ enum RanchSCNWorld {
         addWellCrankHandle(to: root, at: WorldCoords3D.place(.well))
         addMarkFinMask(to: root, at: WorldCoords3D.place(.markEquipment))
         addFrankTrellisTie(to: root, at: WorldCoords3D.place(.frankGarden))
+        addJumpRailCup(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceStartBell(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGaryPadRoll(to: root, at: WorldCoords3D.place(.garyTack))
+        addPlazaBenchSlat(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12134,6 +12138,69 @@ enum RanchSCNWorld {
             tie.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 0.9, -1.5)
             tie.castsShadow = true
             root.addChildNode(tie)
+        }
+    }
+
+    /// Soft jump rail cups
+    private static func addJumpRailCup(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-2.2, 2.2] as [Float] {
+            let cup = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: 0.1, chamferRadius: 0.02))
+            cup.geometry?.firstMaterial = wood
+            cup.position = p + SCNVector3(x, 0.85, 0)
+            cup.castsShadow = true
+            root.addChildNode(cup)
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.12))
+            pin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            pin.position = cup.position + SCNVector3(0, 0.12, 0)
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft race start bell
+    private static func addRaceStartBell(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.5))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(-11.0, 0.75, -3.0)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let bell = SCNNode(geometry: SCNSphere(radius: 0.14))
+        bell.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.35, metalness: 0.55)
+        bell.position = post.position + SCNVector3(0, 0.7, 0)
+        bell.scale = SCNVector3(1.0, 0.85, 1.0)
+        root.addChildNode(bell)
+    }
+
+    /// Soft Gary pad roll
+    private static func addGaryPadRoll(to root: SCNNode, at p: SCNVector3) {
+        let roll = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.55))
+        roll.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sage, roughness: 0.75)
+        roll.eulerAngles.z = .pi / 2
+        roll.position = p + SCNVector3(1.5, 0.35, 1.2)
+        roll.castsShadow = true
+        root.addChildNode(roll)
+        let strap = SCNNode(geometry: SCNTorus(ringRadius: 0.15, pipeRadius: 0.015))
+        strap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
+        strap.position = roll.position
+        strap.eulerAngles.y = .pi / 2
+        root.addChildNode(strap)
+    }
+
+    /// Soft plaza bench slats
+    private static func addPlazaBenchSlat(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<4 {
+            let slat = SCNNode(geometry: SCNBox(width: 1.4, height: 0.04, length: 0.1, chamferRadius: 0.01))
+            slat.geometry?.firstMaterial = wood
+            slat.position = p + SCNVector3(-1.5, 0.42, -1.5 + Float(i) * 0.12)
+            slat.castsShadow = true
+            root.addChildNode(slat)
+        }
+        for x in [-0.6, 0.6] as [Float] {
+            let leg = SCNNode(geometry: SCNBox(width: 0.08, height: 0.4, length: 0.45, chamferRadius: 0.015))
+            leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            leg.position = p + SCNVector3(-1.5 + x, 0.2, -1.32)
+            root.addChildNode(leg)
         }
     }
 
