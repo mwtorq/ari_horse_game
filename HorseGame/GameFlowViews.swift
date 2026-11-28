@@ -2687,6 +2687,9 @@ struct OpeningNYCView: View {
                             ctx.fill(roof, with: .color(Color(red: 0.32, green: 0.31, blue: 0.29)))
                             // Door + loft window
                             ctx.fill(Path(roundedRect: CGRect(x: bx + bw * 0.38, y: by + bh * 0.35, width: bw * 0.24, height: bh * 0.58), cornerRadius: 2), with: .color(Color(red: 0.28, green: 0.24, blue: 0.20)))
+                            // Soft hinge plates
+                            ctx.fill(Path(ellipseIn: CGRect(x: bx + bw * 0.36, y: by + bh * 0.42, width: 5, height: 5)), with: .color(Color(red: 0.55, green: 0.50, blue: 0.42)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: bx + bw * 0.36, y: by + bh * 0.72, width: 5, height: 5)), with: .color(Color(red: 0.55, green: 0.50, blue: 0.42)))
                             ctx.fill(Path(CGRect(x: bx + bw * 0.42, y: by + bh * 0.12, width: bw * 0.16, height: bh * 0.14)), with: .color(Color(red: 0.15, green: 0.14, blue: 0.12).opacity(0.75)))
                             // Small house silhouette beside barn on arrival.
                             if beat == .driveArrive {
