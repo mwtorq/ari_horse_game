@@ -1442,6 +1442,32 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(rock);
       }
     }
+    // Sandcastle + beach ball (shoreline play clutter)
+    {
+      const sx = b.x - 8;
+      const sz = b.z + 5;
+      const sy = heightAt(sx, sz);
+      const base = new THREE.Mesh(beveledBoxGeo(1.1, 0.35, 1.1, 0.04, 2), wb.mat(0xe8d4a8, 0.95, { map: Textures.sand }));
+      base.position.set(sx, sy + 0.2, sz);
+      base.castShadow = true;
+      wb.group.add(base);
+      for (const [dx, dz] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]] as const) {
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.45, 8), wb.mat(0xe8d4a8, 0.95, { map: Textures.sand }));
+        tower.position.set(sx + dx, sy + 0.55, sz + dz);
+        wb.group.add(tower);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.2, 8), wb.mat(0xe0c898, 0.9));
+        tip.position.set(sx + dx, sy + 0.85, sz + dz);
+        wb.group.add(tip);
+      }
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), wb.mat(0xc45a34, 0.55));
+      ball.position.set(sx + 1.4, sy + 0.22, sz + 0.6);
+      ball.castShadow = true;
+      wb.group.add(ball);
+      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 6, 14), wb.mat(0xf4efe4, 0.6));
+      stripe.position.set(sx + 1.4, sy + 0.22, sz + 0.6);
+      stripe.rotation.z = 0.6;
+      wb.group.add(stripe);
+    }
     // Scattered beach shells (light shoreline clutter — checklist beaches)
     for (let k = 0; k < 14; k++) {
       const x = b.x - 22 + (k % 7) * 6.5 + Math.sin(k * 2.1) * 1.4;
