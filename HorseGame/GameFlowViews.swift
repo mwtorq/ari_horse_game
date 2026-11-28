@@ -2447,7 +2447,7 @@ struct OpeningNYCView: View {
                             .font(.custom("AvenirNext-Medium", size: 14))
                             .foregroundStyle(.white.opacity(0.66))
                         Text("city → ranch · two weeks · packed")
-                            .font(.custom("AvenirNext-Medium", size: 12))
+                            .font(.custom("AvenirNext-Medium", size: 13))
                             .tracking(0.8)
                             .foregroundStyle(.white.opacity(0.50))
                     }
