@@ -976,8 +976,15 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-DemiBold", size: 14))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(Color.black.opacity(0.35))
+                        .background(
+                            LinearGradient(
+                                colors: [Color.black.opacity(0.45), Color.black.opacity(0.28)],
+                                startPoint: .top, endPoint: .bottom
+                            )
+                        )
+                        .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 1))
                         .clipShape(Capsule())
+                        .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
                         .buttonStyle(.plain)
                 }
                 .padding(.top, 12)
