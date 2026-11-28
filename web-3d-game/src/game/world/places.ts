@@ -839,6 +839,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     can.name = "gardenCan";
     wb.group.add(can);
     wb.interact({ id: "watering_can", kind: "watering_can", x: cx, z: cz + 1.0, y: cy + 0.8, r: 1.5, label: "Pick up the watering can" });
+    // Can rose spare + crate corner wedge by the watering-can crate
+    const roseSpare = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 8), wb.mat(0x3a9a5a, 0.5, { metalness: 0.3 }));
+    roseSpare.position.set(cx + 0.45, cy + 0.1, cz + 0.35);
+    wb.group.add(roseSpare);
+    const crateWedge = new THREE.Mesh(beveledBoxGeo(0.1, 0.06, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+    crateWedge.position.set(cx - 0.45, cy + 0.1, cz - 0.35);
+    crateWedge.rotation.y = 0.3;
+    wb.group.add(crateWedge);
     // Compost mound + seed sack beside the well
     {
       const mx = x + 1.6;
@@ -935,6 +943,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       compostThermo.position.set(mx - 0.35, my + 0.35, mz + 0.55);
       compostThermo.rotation.z = 0.2;
       wb.group.add(compostThermo);
+      // Worm cast sieve + spare mound peg by the well compost
+      const castSieve = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 12), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+      castSieve.position.set(mx + 0.75, my + 0.1, mz - 0.55);
+      wb.group.add(castSieve);
+      const moundPeg = new THREE.Mesh(softRailGeo(0.16, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      moundPeg.position.set(mx - 0.65, my + 0.12, mz + 0.85);
+      moundPeg.rotation.z = 0.35;
+      wb.group.add(moundPeg);
     }
   }
 

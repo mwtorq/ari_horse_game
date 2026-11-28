@@ -692,6 +692,17 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       footPeg.rotation.z = 0.35;
       wb.group.add(footPeg);
     }
+    // Side letter H: spare bloom stake + rim wipe
+    if (ch === "H") {
+      const bloomStake = new THREE.Mesh(softRailGeo(0.28, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      bloomStake.position.set(p.x + 0.45, y + 0.18, p.z + (p.z > cz ? 1.05 : -1.05));
+      bloomStake.rotation.z = 0.15;
+      wb.group.add(bloomStake);
+      const rimWipe = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      rimWipe.position.set(p.x - 0.45, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
+      rimWipe.rotation.y = 0.3;
+      wb.group.add(rimWipe);
+    }
   }
   // judge's box at C
   {
@@ -1764,6 +1775,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
       face.rotation.y = yaw + Math.PI / 2;
       wb.group.add(face);
     }
+    // Log end sawdust pile + spare wedge chip by each XC log
+    const sawdust = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), wb.mat(0xc8b070, 0.9));
+    sawdust.scale.set(1.4, 0.4, 1.2);
+    sawdust.position.set(x + Math.cos(yaw) * (len / 2 + 0.35), y + 0.08, z - Math.sin(yaw) * (len / 2 + 0.35));
+    wb.group.add(sawdust);
+    const logWedge = new THREE.Mesh(beveledBoxGeo(0.12, 0.08, 0.1, 0.015, 2), wood);
+    logWedge.position.set(x - Math.cos(yaw) * (len / 2 + 0.25), y + 0.1, z + Math.sin(yaw) * (len / 2 + 0.25));
+    logWedge.rotation.y = yaw;
+    wb.group.add(logWedge);
   }
   // Small bank / dirt mound at the north edge
   {
@@ -1961,5 +1981,12 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     leatherScrap.position.set(mx + 0.35, my + 0.1, mz + 1.45);
     leatherScrap.rotation.y = 0.4;
     wb.group.add(leatherScrap);
+    // Sunscreen stick + spare cooler drain plug by the XC cooler
+    const sunStick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.12, 8), wb.mat(0xf4efe4, 0.65));
+    sunStick.position.set(mx + 1.25, my + 0.46, mz + 0.95);
+    wb.group.add(sunStick);
+    const drainPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.04, 8), wb.mat(0x3a3a40, 0.55));
+    drainPlug.position.set(mx + 0.55, my + 0.1, mz + 0.95);
+    wb.group.add(drainPlug);
   }
 }
