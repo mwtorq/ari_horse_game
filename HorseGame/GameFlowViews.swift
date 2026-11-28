@@ -2093,22 +2093,32 @@ struct OpeningNYCView: View {
                         HStack(spacing: 40) {
                             Button(action: answerCall) {
                                 VStack(spacing: 8) {
-                                    Circle()
-                                        .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
-                                        .frame(width: 72, height: 72)
-                                        .scaleEffect(ringPulse ? 1.1 : 1.0)
-                                        .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
-                                        .overlay(
-                                            Image(systemName: "phone.fill")
-                                                .font(.title)
-                                                .foregroundStyle(.white)
-                                        )
-                                        .shadow(color: Color(red: 0.22, green: 0.72, blue: 0.42).opacity(0.55), radius: 10)
+                                    ZStack {
+                                        Circle()
+                                            .stroke(Color(red: 0.22, green: 0.72, blue: 0.42).opacity(ringPulse ? 0.45 : 0.2), lineWidth: 3)
+                                            .frame(width: 84, height: 84)
+                                            .scaleEffect(ringPulse ? 1.12 : 1.0)
+                                        Circle()
+                                            .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
+                                            .frame(width: 72, height: 72)
+                                            .scaleEffect(ringPulse ? 1.08 : 1.0)
+                                            .overlay(
+                                                Image(systemName: "phone.fill")
+                                                    .font(.title)
+                                                    .foregroundStyle(.white)
+                                                    .rotationEffect(.degrees(ringPulse ? 12 : -8))
+                                            )
+                                            .shadow(color: Color(red: 0.22, green: 0.72, blue: 0.42).opacity(0.55), radius: 10)
+                                    }
+                                    .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
                                     Text("Answer")
                                         .font(.custom("AvenirNext-DemiBold", size: 14))
                                         .foregroundStyle(.white)
+                                    Text("slide to pick up")
+                                        .font(.custom("AvenirNext-Medium", size: 10))
+                                        .foregroundStyle(.white.opacity(0.45))
                                 }
-                                .frame(minWidth: 96, minHeight: 110)
+                                .frame(minWidth: 96, minHeight: 118)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
