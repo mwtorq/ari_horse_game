@@ -130,9 +130,6 @@ enum RanchSCNWorld {
         addDressageLetterStand(to: root, at: WorldCoords3D.place(.dressageArena))
         addTownClock(to: root, at: WorldCoords3D.place(.townPlaza))
         addPastureFenceStile(to: root, at: WorldCoords3D.place(.pasture))
-        addJumpPracticePoles(to: root, at: WorldCoords3D.place(.jumpArena))
-        addRaceBlanketRail(to: root, at: WorldCoords3D.place(.raceTrack))
-        addGaryBridleHooks(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -3018,109 +3015,6 @@ enum RanchSCNWorld {
         rail.geometry?.firstMaterial = wood
         rail.position = p + SCNVector3(0.5, 1.15, 9.3)
         root.addChildNode(rail)
-    }
-
-    /// Soft stacked practice rails beside the jump course (HT schooling)
-    private static func addJumpPracticePoles(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        let light = Materials3D.wood(RanchPalette.woodLight)
-        // Two upright rests (irregular spacing — HT, not perfect A-frame)
-        for (ox, oz) in [(-6.8, 3.4), (-5.55, 3.55)] as [(Float, Float)] {
-            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.95))
-            post.geometry?.firstMaterial = wood
-            post.position = p + SCNVector3(ox, 0.48, oz)
-            post.castsShadow = true
-            root.addChildNode(post)
-            let cap = SCNNode(geometry: SCNSphere(radius: 0.08))
-            cap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
-            cap.position = p + SCNVector3(ox, 0.98, oz)
-            root.addChildNode(cap)
-        }
-        // Stacked round rails with slight stagger
-        let colors: [UIColor] = [RanchPalette.cream, RanchPalette.terracotta, RanchPalette.accent]
-        for i in 0..<3 {
-            let rail = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.055 + Float(i % 2) * 0.01), height: 1.35))
-            rail.geometry?.firstMaterial = Materials3D.satin(colors[i], roughness: 0.62)
-            rail.eulerAngles.z = .pi / 2
-            rail.eulerAngles.y = Float(i) * 0.04 - 0.04
-            rail.position = p + SCNVector3(-6.15 + Float(i % 2) * 0.05, 0.28 + Float(i) * 0.14, 3.45 + Float(i) * 0.03)
-            rail.castsShadow = true
-            root.addChildNode(rail)
-        }
-        // Ground cradle plank under stack
-        let cradle = SCNNode(geometry: SCNBox(width: 1.5, height: 0.06, length: 0.35, chamferRadius: 0.01))
-        cradle.geometry?.firstMaterial = light
-        cradle.position = p + SCNVector3(-6.2, 0.03, 3.45)
-        root.addChildNode(cradle)
-    }
-
-    /// Soft race apron blanket rail with draped saddle cloths (HT paddock)
-    private static func addRaceBlanketRail(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        for x in [-0.85, 0.85] as [Float] {
-            let post = SCNNode(geometry: SCNCylinder(radius: 0.065, height: 1.35))
-            post.geometry?.firstMaterial = wood
-            post.position = p + SCNVector3(5.4 + x, 0.68, 4.1)
-            post.castsShadow = true
-            root.addChildNode(post)
-        }
-        let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.85))
-        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-        rail.eulerAngles.z = .pi / 2
-        rail.position = p + SCNVector3(5.4, 1.15, 4.1)
-        root.addChildNode(rail)
-        let cloths: [UIColor] = [RanchPalette.terracotta, RanchPalette.accent, RanchPalette.ochre]
-        for i in 0..<3 {
-            let ox = Float(i) * 0.55 - 0.55
-            let blanket = SCNNode(geometry: SCNBox(
-                width: CGFloat(0.42 + Float(i % 2) * 0.06),
-                height: 0.06,
-                length: CGFloat(0.65 + Float(i) * 0.04),
-                chamferRadius: 0.015
-            ))
-            blanket.geometry?.firstMaterial = Materials3D.satin(cloths[i], roughness: 0.72)
-            blanket.position = p + SCNVector3(5.4 + ox, 1.18, 4.1)
-            blanket.eulerAngles.z = Float(i % 2 == 0 ? 0.08 : -0.06)
-            blanket.castsShadow = true
-            root.addChildNode(blanket)
-            // Soft hanging flap under rail
-            let flap = SCNNode(geometry: SCNBox(width: 0.38, height: 0.45, length: 0.03, chamferRadius: 0.01))
-            flap.geometry?.firstMaterial = Materials3D.satin(cloths[i], roughness: 0.78)
-            flap.position = p + SCNVector3(5.4 + ox, 0.9, 4.22)
-            root.addChildNode(flap)
-        }
-    }
-
-    /// Soft bridle hooks on Gary's tack apron (HT shop detail)
-    private static func addGaryBridleHooks(to root: SCNNode, at p: SCNVector3) {
-        let board = SCNNode(geometry: SCNBox(width: 1.1, height: 0.55, length: 0.08, chamferRadius: 0.02))
-        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-        board.position = p + SCNVector3(-1.6, 1.15, 2.55)
-        board.castsShadow = true
-        root.addChildNode(board)
-        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.45)
-        for i in 0..<4 {
-            let ox = Float(i) * 0.24 - 0.36
-            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.012))
-            hook.geometry?.firstMaterial = metal
-            hook.eulerAngles.x = .pi / 2
-            hook.position = p + SCNVector3(-1.6 + ox, 1.05, 2.62)
-            root.addChildNode(hook)
-            // Soft hanging rein loop
-            let rein = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(0.09 + Float(i % 2) * 0.02), pipeRadius: 0.015))
-            rein.geometry?.firstMaterial = Materials3D.satin(
-                [RanchPalette.bark, RanchPalette.ochre, RanchPalette.hudInk, RanchPalette.terracotta][i],
-                roughness: 0.7
-            )
-            rein.eulerAngles.x = .pi / 2
-            rein.position = p + SCNVector3(-1.6 + ox, 0.92, 2.62)
-            root.addChildNode(rein)
-        }
-        let peg = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
-        peg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
-        peg.eulerAngles.x = .pi / 2
-        peg.position = p + SCNVector3(-1.6, 1.32, 2.6)
-        root.addChildNode(peg)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
