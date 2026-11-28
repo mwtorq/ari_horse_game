@@ -2202,7 +2202,7 @@ struct OpeningNYCView: View {
 
     private var callOverlay: some View {
         ZStack {
-            Color.black.opacity(callAnswered ? 0.35 : 0.28).ignoresSafeArea()
+            Color.black.opacity(callAnswered ? 0.38 : 0.32).ignoresSafeArea()
                 .allowsHitTesting(false)
             VStack {
                 Spacer()
