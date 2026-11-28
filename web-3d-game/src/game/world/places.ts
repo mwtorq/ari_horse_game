@@ -2175,6 +2175,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         oil.position.set(lx + 2.15, ly + 0.12, lz - 0.95);
         oil.castShadow = true;
         wb.group.add(oil);
+        // Gasket kit + pressure gauge by Arianna’s tower
+        const gasket = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12), wb.mat(0x2a2a2a, 0.55));
+        gasket.rotation.x = Math.PI / 2;
+        gasket.position.set(lx + 2.55, ly + 0.08, lz - 0.15);
+        wb.group.add(gasket);
+        const gauge = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+        gauge.position.set(lx + 1.9, ly + 0.38, lz - 0.35);
+        gauge.rotation.x = Math.PI / 2;
+        wb.group.add(gauge);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -2225,6 +2234,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
         lid.position.set(lx + 2.15, ly + 0.18, lz - 0.55);
         wb.group.add(lid);
+        // Chicken grit tin + nesting straw tuft by Liz’s coop
+        const grit = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.12, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+        grit.position.set(lx + 1.35, ly + 0.1, lz + 1.35);
+        grit.castShadow = true;
+        wb.group.add(grit);
+        const tuft = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), wb.mat(0xd8c878, 0.9));
+        tuft.scale.set(1.2, 0.5, 0.9);
+        tuft.position.set(lx - 1.15, ly + 0.1, lz + 1.45);
+        wb.group.add(tuft);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
@@ -4124,6 +4142,15 @@ function buildDesert(wb: WorldBuilder) {
         date.position.set(bx - 0.4 + (k % 2) * 0.08, by + 0.2, bz + 1.5 + Math.floor(k / 2) * 0.06);
         wb.group.add(date);
       }
+      // Travel cup + spice pouch at the oasis camp
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0xa85a38, 0.75));
+      cup.position.set(bx + 0.85, by + 0.1, bz + 1.35);
+      cup.castShadow = true;
+      wb.group.add(cup);
+      const pouch = new THREE.Mesh(beveledBoxGeo(0.14, 0.1, 0.1, 0.015, 2), wb.mat(0xc8b070, 0.75));
+      pouch.position.set(bx - 0.85, by + 0.1, bz + 1.25);
+      pouch.rotation.y = 0.3;
+      wb.group.add(pouch);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -4431,6 +4458,15 @@ function buildTundra(wb: WorldBuilder) {
       scraper.position.set(lx + 0.55, ly + 0.06, lz + 3.15);
       scraper.castShadow = true;
       wb.group.add(scraper);
+      // Spare glove + cocoa mug on the lodge stoop
+      const glove = new THREE.Mesh(beveledBoxGeo(0.14, 0.05, 0.18, 0.015, 2), wb.mat(0xa85a38, 0.75));
+      glove.position.set(lx - 0.55, ly + 0.22, lz + 3.05);
+      glove.rotation.y = 0.35;
+      wb.group.add(glove);
+      const cocoa = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0x6a5040, 0.65));
+      cocoa.position.set(lx + 0.9, ly + 0.22, lz + 2.85);
+      cocoa.castShadow = true;
+      wb.group.add(cocoa);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {

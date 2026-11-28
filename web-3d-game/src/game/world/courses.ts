@@ -680,6 +680,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const grate = new THREE.Mesh(softRailGeo(0.4, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     grate.position.set(mx + 0.55, my + 0.1, mz + 0.7);
     wb.group.add(grate);
+    // Mounting step towel + spare spur by the dressage block
+    const towel = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.2, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+    towel.position.set(mx - 0.15, my + 0.58, mz + 0.35);
+    towel.rotation.y = 0.2;
+    wb.group.add(towel);
+    const spur = new THREE.Mesh(softRailGeo(0.16, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    spur.position.set(mx + 0.35, my + 0.1, mz + 0.95);
+    spur.rotation.z = 0.35;
+    wb.group.add(spur);
   }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }
@@ -1144,6 +1153,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     shears.position.set(wx - 0.75, wy + 0.12, wz + 0.35);
     shears.rotation.z = 0.4;
     wb.group.add(shears);
+    // Winner’s sash spool + champagne flute by the pedestal
+    const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10), wb.mat(0xd8c878, 0.65));
+    sash.rotation.z = Math.PI / 2;
+    sash.position.set(wx + 0.55, wy + 0.12, wz + 0.55);
+    wb.group.add(sash);
+    const flute = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.18, 10), wb.mat(0xe8f0f4, 0.35, { metalness: 0.15 }));
+    flute.position.set(wx - 0.45, wy + 0.14, wz + 0.55);
+    flute.castShadow = true;
+    wb.group.add(flute);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
