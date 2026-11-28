@@ -188,6 +188,10 @@ enum RanchSCNWorld {
         addWashSteamDrainGrate(to: root, at: WorldCoords3D.place(.washRack))
         addRaceOddsBoard(to: root, at: WorldCoords3D.place(.raceTrack))
         addCaveLanternPosts(to: root, at: WorldCoords3D.place(.forest))
+        addMaryDisplayShelves(to: root, at: WorldCoords3D.place(.maryTreats))
+        addGaryBridleWallRails(to: root, at: WorldCoords3D.place(.garyTack))
+        addJumpWarmupStandards(to: root, at: WorldCoords3D.place(.jumpArena))
+        addMeadowStonePath(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4594,6 +4598,89 @@ enum RanchSCNWorld {
             light.light?.attenuationEndDistance = 6
             light.position = lamp.position
             root.addChildNode(light)
+        }
+    }
+
+    /// Soft Mary treat display shelves (design-42 treat shop densify)
+    private static func addMaryDisplayShelves(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for y: Float in [0.9, 1.35] {
+            let shelf = SCNNode(geometry: SCNBox(width: 1.8, height: 0.08, length: 0.4, chamferRadius: 0.02))
+            shelf.geometry?.firstMaterial = wood
+            shelf.position = p + SCNVector3(0, y, 1.9)
+            shelf.castsShadow = true
+            root.addChildNode(shelf)
+            for i in 0..<4 {
+                let jar = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.22))
+                jar.geometry?.firstMaterial = Materials3D.satin(
+                    [RanchPalette.ochre, RanchPalette.terracotta, RanchPalette.cream, RanchPalette.accent][i],
+                    roughness: 0.55
+                )
+                jar.position = p + SCNVector3(Float(i) * 0.4 - 0.6, y + 0.18, 1.9)
+                root.addChildNode(jar)
+            }
+        }
+    }
+
+    /// Soft Gary bridle wall rails (tack densify)
+    private static func addGaryBridleWallRails(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rail = SCNNode(geometry: SCNBox(width: 1.6, height: 0.1, length: 0.1, chamferRadius: 0.02))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(-1.8, 1.4, 1.9)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for i in 0..<5 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+            hook.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(-2.4 + Float(i) * 0.3, 1.3, 1.95)
+            root.addChildNode(hook)
+            let rein = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.018))
+            rein.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.bark, RanchPalette.ochre, RanchPalette.hudInk, RanchPalette.terracotta, RanchPalette.cream][i],
+                roughness: 0.7
+            )
+            rein.eulerAngles.x = .pi / 2
+            rein.position = p + SCNVector3(-2.4 + Float(i) * 0.3, 1.12, 1.95)
+            root.addChildNode(rein)
+        }
+    }
+
+    /// Soft jump warmup pair of standards + ground poles
+    private static func addJumpWarmupStandards(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [6.5, 7.8] as [Float] {
+            let std = SCNNode(geometry: SCNBox(width: 0.14, height: 1.5, length: 0.14, chamferRadius: 0.02))
+            std.geometry?.firstMaterial = wood
+            std.position = p + SCNVector3(x, 0.75, -3.5)
+            std.castsShadow = true
+            root.addChildNode(std)
+        }
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.35))
+        rail.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.6)
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(7.15, 0.95, -3.5)
+        root.addChildNode(rail)
+        for i in 0..<3 {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.2))
+            pole.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            pole.eulerAngles.z = .pi / 2
+            pole.position = p + SCNVector3(7.15, 0.05, -2.5 - Float(i) * 0.7)
+            root.addChildNode(pole)
+        }
+    }
+
+    /// Soft meadow stone path — irregular dry pads (B14 no rectangular grass)
+    private static func addMeadowStonePath(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<9 {
+            let rock = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.28 + Float(i % 3) * 0.06), height: 0.06))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(Float(i) * 0.85 - 3.5, 0.03, Float(i % 2) * 0.35 - 0.2)
+            rock.scale = SCNVector3(1.2 + Float(i % 2) * 0.2, 1, 0.9)
+            rock.castsShadow = true
+            root.addChildNode(rock)
         }
     }
 
