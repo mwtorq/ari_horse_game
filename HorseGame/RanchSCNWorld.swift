@@ -282,6 +282,10 @@ enum RanchSCNWorld {
         addWashRubberMat(to: root, at: WorldCoords3D.place(.washRack))
         addPlazaNoticeKiosk(to: root, at: WorldCoords3D.place(.townPlaza))
         addCaveApproachDirtPads(to: root, at: WorldCoords3D.place(.forest))
+        addJumpInGate(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGaryBlanketShelf(to: root, at: WorldCoords3D.place(.garyTack))
+        addMaryElixirShelf(to: root, at: WorldCoords3D.place(.maryTreats))
+        addMeadowTrailGritPads(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6368,6 +6372,101 @@ enum RanchSCNWorld {
             pad.geometry?.firstMaterial = dirt
             pad.position = p + SCNVector3(3.0 + t * 2.0, 0.015, -2.5 - t * 1.8)
             pad.scale = SCNVector3(1.3, 1, 0.85)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft jump arena in-gate — hinged leaf on posts (B11)
+    private static func addJumpInGate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for x in [-1.1, 1.1] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 1.55))
+            post.geometry?.firstMaterial = bark
+            post.position = p + SCNVector3(x - 6.5, 0.78, 7.2)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let leaf = SCNNode()
+        let kick = SCNNode(geometry: SCNBox(width: 2.0, height: 0.55, length: 0.09, chamferRadius: 0.015))
+        kick.geometry?.firstMaterial = bark
+        kick.position = SCNVector3(1.0, 0.3, 0)
+        leaf.addChildNode(kick)
+        for y: Float in [0.75, 1.15] {
+            let rail = SCNNode(geometry: SCNBox(width: 1.95, height: 0.08, length: 0.07, chamferRadius: 0.01))
+            rail.geometry?.firstMaterial = wood
+            rail.position = SCNVector3(1.0, y, 0)
+            leaf.addChildNode(rail)
+        }
+        for hy: Float in [0.28, 0.75, 1.22] {
+            let hinge = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
+            hinge.geometry?.firstMaterial = metal
+            hinge.eulerAngles.z = .pi / 2
+            hinge.position = SCNVector3(0.05, hy, 0)
+            leaf.addChildNode(hinge)
+        }
+        leaf.position = p + SCNVector3(-7.6, 0, 7.2)
+        leaf.eulerAngles.y = 0.7
+        root.addChildNode(leaf)
+    }
+
+    /// Soft Gary blanket shelf (tack shop densify / design-42)
+    private static func addGaryBlanketShelf(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let frame = SCNNode(geometry: SCNBox(width: 1.4, height: 1.2, length: 0.35, chamferRadius: 0.02))
+        frame.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        frame.position = p + SCNVector3(1.8, 0.7, -1.2)
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        for i in 0..<3 {
+            let shelf = SCNNode(geometry: SCNBox(width: 1.3, height: 0.05, length: 0.32, chamferRadius: 0.01))
+            shelf.geometry?.firstMaterial = wood
+            shelf.position = p + SCNVector3(1.8, 0.35 + Float(i) * 0.35, -1.2)
+            root.addChildNode(shelf)
+            let blanket = SCNNode(geometry: SCNBox(width: 1.1, height: 0.12, length: 0.28, chamferRadius: 0.02))
+            blanket.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.ochre][i],
+                roughness: 0.7
+            )
+            blanket.position = p + SCNVector3(1.8, 0.45 + Float(i) * 0.35, -1.2)
+            root.addChildNode(blanket)
+        }
+    }
+
+    /// Soft Mary elixir shelf (treat shop densify / design-42)
+    private static func addMaryElixirShelf(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let board = SCNNode(geometry: SCNBox(width: 1.1, height: 0.08, length: 0.35, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = wood
+        board.position = p + SCNVector3(-1.6, 1.1, 0.9)
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let bottle = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.28))
+            bottle.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.sage, RanchPalette.terracotta, RanchPalette.ochre, RanchPalette.cream][i],
+                roughness: 0.4
+            )
+            bottle.position = p + SCNVector3(-1.95 + Float(i) * 0.22, 1.28, 0.9)
+            root.addChildNode(bottle)
+            let cork = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.05))
+            cork.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            cork.position = bottle.position + SCNVector3(0, 0.16, 0)
+            root.addChildNode(cork)
+        }
+    }
+
+    /// Soft meadow trail grit pads — dry matte (B13/B15)
+    private static func addMeadowTrailGritPads(to root: SCNNode, at p: SCNVector3) {
+        let grit = Materials3D.dirt()
+        grit.roughness.contents = 0.97
+        for i in 0..<7 {
+            let t = Float(i) / 6
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.45 + Float(i % 3) * 0.08), height: 0.03))
+            pad.geometry?.firstMaterial = grit
+            pad.position = p + SCNVector3(-2.0 + t * 5.5, 0.015, 1.5 - t * 0.6)
+            pad.scale = SCNVector3(1.4, 1, 0.9)
             root.addChildNode(pad)
         }
     }
