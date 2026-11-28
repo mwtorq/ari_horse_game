@@ -914,6 +914,10 @@ enum RanchSCNWorld {
         addWellStoneCoping(to: root, at: WorldCoords3D.place(.well))
         addHouseDoormatBrush(to: root, at: WorldCoords3D.place(.house))
         addLawnBirdFeederPole(to: root, at: WorldCoords3D.place(.lawn))
+        addOrchardPropBeeBrick(to: root, at: WorldCoords3D.place(.orchard))
+        addRayScarfHookExtra(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaBenchBack(to: root, at: WorldCoords3D.place(.plaza))
+        addBeachTideLine(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17391,6 +17395,70 @@ enum RanchSCNWorld {
         roof.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
         roof.position = house.position + SCNVector3(0, 0.15, 0)
         root.addChildNode(roof)
+    }
+
+    /// Soft orchard bee brick
+    private static func addOrchardPropBeeBrick(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let brick = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.25, chamferRadius: 0.02))
+        brick.geometry?.firstMaterial = wood
+        brick.position = p + SCNVector3(1.8, 0.8, 1.0)
+        brick.castsShadow = true
+        root.addChildNode(brick)
+        for i in 0..<6 {
+            let hole = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.05))
+            hole.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+            hole.eulerAngles.x = .pi / 2
+            hole.position = brick.position + SCNVector3(-0.12 + Float(i % 3) * 0.12, -0.04 + Float(i / 3) * 0.1, 0.13)
+            root.addChildNode(hole)
+        }
+    }
+
+    /// Soft Ray scarf hooks extra
+    private static func addRayScarfHookExtra(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.12))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(-1.0 + Float(i) * 0.4, 1.55, 0.65)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft plaza bench back
+    private static func addPlazaBenchBack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let seat = SCNNode(geometry: SCNBox(width: 1.6, height: 0.08, length: 0.45, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = wood
+        seat.position = p + SCNVector3(-3.0, 0.45, 2.0)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let back = SCNNode(geometry: SCNBox(width: 1.6, height: 0.45, length: 0.06, chamferRadius: 0.015))
+        back.geometry?.firstMaterial = wood
+        back.position = seat.position + SCNVector3(0, 0.25, -0.2)
+        root.addChildNode(back)
+        for x in [-0.65, 0.65] as [Float] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.42))
+            leg.geometry?.firstMaterial = wood
+            leg.position = seat.position + SCNVector3(x, -0.25, 0)
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft beach tide line (B14)
+    private static func addBeachTideLine(to root: SCNNode, at p: SCNVector3) {
+        let sand = Materials3D.dirt()
+        sand.roughness.contents = 0.97
+        for i in 0..<12 {
+            let pebble = SCNNode(geometry: SCNSphere(radius: CGFloat(0.04 + Float(i % 3) * 0.015)))
+            pebble.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+            pebble.position = p + SCNVector3(-4.0 + Float(i) * 0.7, 0.03, 3.5 + Float(i % 2) * 0.15)
+            pebble.scale = SCNVector3(1.4, 0.35, 1.1)
+            pebble.castsShadow = true
+            root.addChildNode(pebble)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
