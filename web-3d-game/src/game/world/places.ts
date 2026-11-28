@@ -1432,6 +1432,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(cabinRoof);
     }
     wb.collider(lx, ly + 1.3, lz, 1, 1.3, 1);
+    // Lifeguard kit: buoy + first-aid crate at tower base
+    {
+      const buoy = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.08, 8, 16), wb.mat(0xc45a34, 0.55));
+      buoy.position.set(lx + 1.6, ly + 0.35, lz + 0.4);
+      buoy.rotation.x = Math.PI / 2;
+      buoy.castShadow = true;
+      wb.group.add(buoy);
+      const kit = new THREE.Mesh(beveledBoxGeo(0.55, 0.35, 0.4, 0.04, 2), wb.mat(0xf4efe4, 0.65));
+      kit.position.set(lx + 1.5, ly + 0.2, lz - 0.6);
+      kit.castShadow = true;
+      wb.group.add(kit);
+      const cross = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.06, 0.01, 2), wb.mat(0xc04040, 0.55));
+      cross.position.set(lx + 1.5, ly + 0.4, lz - 0.6);
+      wb.group.add(cross);
+      const crossV = new THREE.Mesh(beveledBoxGeo(0.06, 0.22, 0.06, 0.01, 2), wb.mat(0xc04040, 0.55));
+      crossV.position.set(lx + 1.5, ly + 0.4, lz - 0.6);
+      wb.group.add(crossV);
+    }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
     for (let k = 0; k < 12; k++) {
@@ -2095,6 +2113,34 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), wb.mat([0xc45a3a, 0x6a9ab0, 0xd8c060][k % 3]!, 0.6, { side: THREE.DoubleSide }));
       flag.position.set(x + 0.4, heightAt(x, z) + 3.6, z);
       wb.group.add(flag);
+    }
+    // Compact warm-up trailer + hitch rail at ring edge
+    {
+      const tx = fs.x + 18;
+      const tz = fs.z - 14;
+      const ty = heightAt(tx, tz);
+      const body = new THREE.Mesh(beveledBoxGeo(3.4, 1.6, 1.8, 0.08, 2), wb.mat(0xf0ebe2, 0.65));
+      body.position.set(tx, ty + 1.05, tz);
+      body.castShadow = true;
+      wb.group.add(body);
+      const roof = new THREE.Mesh(beveledBoxGeo(3.6, 0.12, 2.0, 0.03, 2), wb.mat(0xa85a38, 0.8, { map: Textures.shingles }));
+      roof.position.set(tx, ty + 1.95, tz);
+      wb.group.add(roof);
+      for (const wz of [-0.7, 0.7]) {
+        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.08, 8, 14), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(tx - 1.1, ty + 0.35, tz + wz);
+        wb.group.add(wheel);
+      }
+      for (const sz of [-1.0, 1.0]) {
+        const post = new THREE.Mesh(taperedPostGeo(1.2, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
+        post.position.set(tx - 2.6, ty + 0.6, tz + sz);
+        wb.group.add(post);
+      }
+      const hitch = new THREE.Mesh(softRailGeo(2.1, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
+      hitch.position.set(tx - 2.6, ty + 0.95, tz);
+      hitch.rotation.y = Math.PI / 2;
+      wb.group.add(hitch);
     }
   }
 
