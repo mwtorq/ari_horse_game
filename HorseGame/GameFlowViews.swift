@@ -737,7 +737,7 @@ struct OpeningNYCView: View {
             }
 
             if beat == .driveArrive {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Image(systemName: "building.2.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70).opacity(0.85))
@@ -779,7 +779,7 @@ struct OpeningNYCView: View {
             }
 
             if beat == .driveHills {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Image(systemName: "leaf.fill")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.28).opacity(0.9))
@@ -802,7 +802,7 @@ struct OpeningNYCView: View {
             }
 
             if beat == .driveHello {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Image(systemName: "mountain.2.fill")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.8))
