@@ -762,6 +762,14 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Bold", size: 11))
                         .tracking(2)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
+                    HStack(spacing: 8) {
+                        Image(systemName: "door.left.hand.open")
+                            .font(.system(size: 14))
+                            .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
+                        Text("gate open")
+                            .font(.custom("AvenirNext-Medium", size: 11))
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
                     Text("WELCOME HOME")
                         .font(.custom("AvenirNext-Bold", size: 22))
                         .tracking(3)
