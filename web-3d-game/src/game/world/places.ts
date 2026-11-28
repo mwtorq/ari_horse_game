@@ -3047,6 +3047,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         hat.position.set(x - 0.55, y + 0.28, z + 0.85);
         hat.castShadow = true;
         wb.group.add(hat);
+        // Bookmark ribbon + spare drink coaster on the even lounges
+        const bookmark = new THREE.Mesh(softRailGeo(0.14, 0.01, 4), wb.mat(0xc86a78, 0.7));
+        bookmark.position.set(x + 0.45, y + 0.44, z - 0.45);
+        bookmark.rotation.z = 0.5;
+        wb.group.add(bookmark);
+        const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12), wb.mat(0xa89888, 0.75));
+        coaster.position.set(x + 0.85, y + 0.42, z - 0.65);
+        wb.group.add(coaster);
       } else {
         // Beach tote + collected shell on the odd lounges
         const tote = new THREE.Mesh(beveledBoxGeo(0.35, 0.28, 0.22, 0.03, 2), wb.mat(0xa85a38, 0.75));
@@ -3061,6 +3069,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         shell.position.set(x - 0.35, y + 0.08, z + 0.95);
         shell.rotation.x = 0.4;
         wb.group.add(shell);
+        // Sand comb + spare cooler plug on the odd lounges
+        const sandComb = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0xf0ebe2, 0.55));
+        sandComb.position.set(x + 0.55, y + 0.1, z + 0.65);
+        sandComb.rotation.z = 0.4;
+        wb.group.add(sandComb);
+        const coolerPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 8), wb.mat(0x3a3a40, 0.55));
+        coolerPlug.position.set(x - 0.15, y + 0.42, z - 0.75);
+        wb.group.add(coolerPlug);
       }
     }
     // Driftwood + shore rocks for overview shoreline clutter
@@ -3151,6 +3167,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       handle2.position.set(sx + 0.55, sy + 0.08, sz + 1.15);
       handle2.rotation.z = 0.5;
       wb.group.add(handle2);
+      // Moat scoop + spare flag stick by the sandcastle
+      const moatScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.3 }));
+      moatScoop.position.set(sx - 0.75, sy + 0.1, sz + 0.55);
+      moatScoop.rotation.z = 0.35;
+      wb.group.add(moatScoop);
+      const flagStick = new THREE.Mesh(softRailGeo(0.35, 0.012, 4), wb.mat(0xf0ebe2, 0.55));
+      flagStick.position.set(sx + 0.15, sy + 0.55, sz - 0.15);
+      flagStick.rotation.z = 0.15;
+      wb.group.add(flagStick);
     }
     // Scattered beach shells (light shoreline clutter — checklist beaches)
     for (let k = 0; k < 14; k++) {
@@ -5601,6 +5626,16 @@ function buildBusyCity(wb: WorldBuilder) {
     const a = (k / 6) * Math.PI * 2;
     lampPost(wb, c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8);
     if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.5, c.z + Math.sin(a + 0.35) * 6.5, a + Math.PI / 2);
+  }
+  // Wish coin stack + spare basin scrub by the city fountain
+  {
+    const coinStack = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.06, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+    coinStack.position.set(c.x + 4.2, fy + 0.1, c.z + 1.15);
+    wb.group.add(coinStack);
+    const basinScrub = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+    basinScrub.position.set(c.x - 4.0, fy + 0.12, c.z + 0.85);
+    basinScrub.rotation.z = 0.4;
+    wb.group.add(basinScrub);
   }
   // News kiosk + stacked papers at plaza edge
   {
