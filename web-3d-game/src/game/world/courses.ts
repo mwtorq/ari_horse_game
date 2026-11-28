@@ -2154,6 +2154,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const toteHandleT = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 10), wb.mat(0x4a3a30, 0.85));
     toteHandleT.position.set(wx + 2.25, wy + 0.35, wz + 0.25);
     wb.group.add(toteHandleT);
+    // Photo-finish scrap + tote coin by the winners tip board
+    const photoScrapT = new THREE.Mesh(beveledBoxGeo(0.1, 0.015, 0.08, 0.005, 2), wb.mat(0xe8e0d0, 0.7));
+    photoScrapT.position.set(wx + 1.75, wy + 1.05, wz + 0.35);
+    photoScrapT.rotation.y = 0.3;
+    wb.group.add(photoScrapT);
+    const toteCoinT = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.015, 12), wb.mat(0xc8a848, 0.35, { metalness: 0.65 }));
+    toteCoinT.position.set(wx + 2.05, wy + 0.28, wz - 0.05);
+    wb.group.add(toteCoinT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
