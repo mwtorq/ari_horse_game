@@ -1610,6 +1610,10 @@ enum RanchSCNWorld {
         addWellBucketRimChip(to: root, at: WorldCoords3D.place(.well))
         addMarkToolChestFoot(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaJudgeTableLeg(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenColdFrameProp(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashBucketRimBead(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpPoleEndCap(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addDressageXBasePad(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27033,6 +27037,55 @@ enum RanchSCNWorld {
             leg.castsShadow = true
             root.addChildNode(leg)
         }
+    }
+
+    /// Soft garden cold frame props
+    private static func addGardenColdFrameProp(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-0.3, 0.3] as [Float] {
+            let prop = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.35))
+            prop.geometry?.firstMaterial = wood
+            prop.eulerAngles.z = x > 0 ? -.pi / 5 : .pi / 5
+            prop.position = p + SCNVector3(x, 0.35, 1.1)
+            prop.castsShadow = true
+            root.addChildNode(prop)
+        }
+    }
+
+    /// Soft wash bucket rim beads
+    private static func addWashBucketRimBead(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<6 {
+            let a = Float(i) * (.pi / 3)
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.012))
+            bead.geometry?.firstMaterial = plastic
+            bead.position = p + SCNVector3(cos(a) * 0.18, 0.55, 0.9 + sin(a) * 0.18)
+            bead.castsShadow = true
+            root.addChildNode(bead)
+        }
+    }
+
+    /// Soft jump pole end caps
+    private static func addJumpPoleEndCap(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.terracotta, roughness: 0.88)
+        for x in [-1.9, 1.9] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.05))
+            cap.geometry?.firstMaterial = rubber
+            cap.position = p + SCNVector3(x, 0.95, 0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft dressage X base pads (B15)
+    private static func addDressageXBasePad(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        let pad = SCNNode(geometry: SCNSphere(radius: 0.12))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.04, 6.5)
+        pad.scale = SCNVector3(1.4, 0.3, 1.4)
+        pad.castsShadow = true
+        root.addChildNode(pad)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
