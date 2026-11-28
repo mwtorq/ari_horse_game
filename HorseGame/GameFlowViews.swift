@@ -678,7 +678,7 @@ struct OpeningNYCView: View {
                         .tracking(2)
                         .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                     Text("Then vs Now — \(save.farmName)")
-                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .font(.custom("AvenirNext-Medium", size: 13))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .padding(.horizontal, 14)
