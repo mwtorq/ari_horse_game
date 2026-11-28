@@ -2326,6 +2326,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     pencilNubT.position.set(wx + 2.25, wy + 0.95, wz + 0.15);
     pencilNubT.rotation.z = 0.5;
     wb.group.add(pencilNubT);
+    // Form sheet + ink stick by the winners tip board
+    const formSheetT = new THREE.Mesh(beveledBoxGeo(0.1, 0.012, 0.07, 0.005, 2), wb.mat(0xe8e0d0, 0.7));
+    formSheetT.position.set(wx + 1.65, wy + 0.28, wz + 0.35);
+    formSheetT.rotation.y = 0.4;
+    wb.group.add(formSheetT);
+    const inkStickT = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0x3a3a40, 0.7));
+    inkStickT.position.set(wx + 2.15, wy + 0.95, wz - 0.15);
+    inkStickT.rotation.z = 0.45;
+    wb.group.add(inkStickT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
