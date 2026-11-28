@@ -551,7 +551,7 @@ struct OpeningNYCView: View {
                     Spacer().allowsHitTesting(false)
                     subtitleBar(speaker: line.0, text: line.1)
                         .padding(.horizontal, 16)
-                        .padding(.bottom, 28)
+                        .padding(.bottom, 32)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .onTapGesture { advance() }
                 }
