@@ -2887,6 +2887,16 @@ struct OpeningNYCView: View {
                                     y: -geo.size.height * 0.09 + sin(t * 3.2 + Double(i)) * 2.5
                                 )
                         }
+                        // Soft tire tread dashes on the gravel
+                        ForEach(0..<6, id: \.self) { i in
+                            Capsule()
+                                .fill(Color(red: 0.42, green: 0.36, blue: 0.28).opacity(0.35))
+                                .frame(width: 10, height: 3)
+                                .offset(
+                                    x: CGFloat(i - 2) * 14,
+                                    y: -geo.size.height * 0.06 + CGFloat(i % 2) * 4
+                                )
+                        }
                     }
                 }
             }
