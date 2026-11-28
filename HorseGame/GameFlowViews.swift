@@ -1172,7 +1172,7 @@ struct OpeningNYCView: View {
         case .callPhotos: return (save.playerName, "Me? The whole farm? Nina trusted me with it?")
         case .photoShow: return ("Mom", "I'm sending you some pictures. It isn't quite how you remember it — then and now.")
         case .photoMess: return ("Mom", "The barn lost its red, and the yard's a mess since her knees gave out — it needs you.")
-        case .photoBringBack: return ("Mom", "But Nina always said you'd be the one to bring it back.")
+        case .photoBringBack: return ("Mom", "But Nina always said you'd be the one to bring it back — heels down, heart first.")
         case .photoComing: return (save.playerName, "Then I'm coming home, Mom. I'm moving to the farm.")
         case .driveCity: return ("", "Two weeks later. One car, three boxes, and a whole new life packed tight.")
         case .driveHills: return ("", "The city shrinks in the mirror. The hills turn gold and red — autumn taking over.")
