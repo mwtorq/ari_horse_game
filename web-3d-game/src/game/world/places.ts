@@ -6304,13 +6304,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
     // Outer collar so the grove reads as a dark canopy island
-    wb.groundDisc(df.x, df.z, df.r * 0.85, darkMoss, 0.038, 48);
-    for (let k = 0; k < 42; k++) {
+    wb.groundDisc(df.x, df.z, df.r * 0.95, darkMoss, 0.038, 56);
+    for (let k = 0; k < 60; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (df.r - 6);
       wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.4 + rng() * 2.2, darkMoss, 0.04, 22);
     }
-    for (let k = 0; k < 72; k++) {
+    for (let k = 0; k < 100; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -6323,7 +6323,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
-    for (let k = 0; k < 22; k++) {
+    for (let k = 0; k < 32; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 8);
       const x = df.x + Math.cos(a) * r;
@@ -6351,13 +6351,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           wb.group.add(moss);
         }
       }
-      if (k < 6) {
+      if (k < 10) {
         const id = `dark_wood_${k}`;
         resources.push({ id, res: "wood", x, z, mesh: log });
         wb.interact({ id, kind: "resource", x, z, y: y + 0.55, r: 1.8, label: "Gather firewood", data: { node: id } });
       }
     }
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 8; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (df.r - 7);
       const x = df.x + Math.cos(a) * r;
