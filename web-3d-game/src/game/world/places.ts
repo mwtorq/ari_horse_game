@@ -560,6 +560,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const jumpCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     jumpCup.position.set(ax + 1.15, ay + 0.1, az + 0.55);
     wb.group.add(jumpCup);
+    // Footing sample tin + spare rail pin by the home-arena block
+    const footingTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xc8b070, 0.75));
+    footingTin.position.set(ax - 0.85, ay + 0.1, az + 0.45);
+    wb.group.add(footingTin);
+    const railPin = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    railPin.position.set(ax + 0.55, ay + 0.55, az + 0.65);
+    railPin.rotation.z = 0.35;
+    wb.group.add(railPin);
   }
 
   // ---------- farm plots ----------
@@ -3595,6 +3603,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       marker.position.set(cx + 1.35, cy + 0.55, cz + 0.55);
       marker.rotation.y = 0.3;
       wb.group.add(marker);
+      // Brush rinse cup + spare blaze nail by the forest fork
+      const rinseCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.3 }));
+      rinseCup.position.set(cx + 0.55, cy + 0.1, cz + 1.25);
+      wb.group.add(rinseCup);
+      const blazeNail = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      blazeNail.position.set(cx + 1.15, cy + 0.55, cz + 0.35);
+      blazeNail.rotation.z = 0.4;
+      wb.group.add(blazeNail);
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
@@ -5658,6 +5674,15 @@ function buildBusyCity(wb: WorldBuilder) {
     const sticker = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), wb.mat(0xd8c878, 0.7));
     sticker.position.set(mx - 0.2, my + 1.12, mz - 0.45);
     wb.group.add(sticker);
+    // Coin purse + spare awning rope by the market cart
+    const coinPurse = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(0x6a5040, 0.75));
+    coinPurse.scale.set(1.1, 0.7, 0.9);
+    coinPurse.position.set(mx + 0.55, my + 1.12, mz - 0.15);
+    wb.group.add(coinPurse);
+    const awningRope = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 6, 10), wb.mat(0xc8b070, 0.75));
+    awningRope.rotation.x = Math.PI / 2;
+    awningRope.position.set(mx - 0.65, my + 1.15, mz - 0.35);
+    wb.group.add(awningRope);
   }
 }
 
