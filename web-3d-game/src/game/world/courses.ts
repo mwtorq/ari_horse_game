@@ -2419,10 +2419,10 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
   wb.groundDisc(
     cx,
     cz,
-    22,
+    28,
     new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
     0.04,
-    56,
+    64,
   );
   const wood = wb.mat(0x6a4a32, 0.88, { map: Textures.wood });
   const bark = wb.mat(0x5a4030, 0.92, { map: Textures.wood });
@@ -2437,6 +2437,10 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     [-8, 1, 1.4, 2.7],
     [0, -7, -0.2, 3.1],
     [8, -2, 0.9, 2.5],
+    [-2, 8, 0.5, 2.8],
+    [6, 7, -1.1, 2.6],
+    [-7, -6, 1.0, 2.9],
+    [3, -8, -0.5, 2.7],
   ];
   for (const [dx, dz, yaw, len] of logs) {
     const x = cx + dx;
@@ -2449,7 +2453,7 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     log.castShadow = true;
     wb.group.add(log);
     // Soft brush on the takeoff side
-    for (let k = 0; k < 9; k++) {
+    for (let k = 0; k < 12; k++) {
       const bx = x + Math.cos(yaw) * (k - 2) * 0.35 + Math.sin(yaw) * 0.55;
       const bz = z - Math.sin(yaw) * (k - 2) * 0.35 + Math.cos(yaw) * 0.55;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55 + (k % 2) * 0.15, 7), leaf);
