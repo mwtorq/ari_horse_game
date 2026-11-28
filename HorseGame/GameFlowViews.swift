@@ -586,7 +586,7 @@ struct OpeningNYCView: View {
                 HStack(spacing: 8) {
                     Circle()
                         .fill(Color.red)
-                        .frame(width: 9, height: 9)
+                        .frame(width: 10, height: 10)
                     Text("PLAYING · AGE 5 LESSON · Nina")
                         .font(.custom("AvenirNext-Bold", size: 12))
                         .tracking(1.3)
