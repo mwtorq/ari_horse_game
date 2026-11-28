@@ -215,6 +215,10 @@ struct CreatorFlowView: View {
                             }
                             Button("Skip story — start at the ranch") { finish(skipStory: true) }
                                 .buttonStyle(RanchButtonStyle(primary: false))
+                            Text("Skip jumps to \(farmName.isEmpty ? "Emerald Pasture" : farmName) morning — Day 1 care.")
+                                .font(.custom("AvenirNext-Medium", size: 11))
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Button("Cancel") { onCancel() }
                             .font(.custom("AvenirNext-Medium", size: 14))
