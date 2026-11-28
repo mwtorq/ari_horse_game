@@ -606,6 +606,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       packet.position.set(tx - 0.7, ty + 0.12, tz - 0.75);
       packet.rotation.y = 0.25;
       wb.group.add(packet);
+      // Oil can + spare rake tine by the tool shed
+      const oilCan = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.16, 10), wb.mat(0x6a5040, 0.55));
+      oilCan.position.set(tx + 0.85, ty + 0.12, tz + 0.35);
+      oilCan.castShadow = true;
+      wb.group.add(oilCan);
+      const tine = new THREE.Mesh(softRailGeo(0.35, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      tine.position.set(tx - 0.55, ty + 0.1, tz + 0.45);
+      tine.rotation.z = 0.55;
+      wb.group.add(tine);
     }
   }
 
@@ -1220,6 +1229,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       shears.position.set(sx + 0.95, sy + 0.1, sz + 0.2);
       shears.rotation.z = 0.45;
       wb.group.add(shears);
+      // Straw tuft + spare hat pin by the scarecrow
+      const straw = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), wb.mat(0xd8c878, 0.9));
+      straw.scale.set(1.3, 0.45, 0.9);
+      straw.position.set(sx - 0.35, sy + 0.1, sz + 0.85);
+      wb.group.add(straw);
+      const hatPin = new THREE.Mesh(softRailGeo(0.14, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      hatPin.position.set(sx + 0.25, sy + 2.55, sz + 0.2);
+      hatPin.rotation.z = 0.4;
+      wb.group.add(hatPin);
     }
   }
 
@@ -3842,6 +3860,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const compass = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
       compass.position.set(lx - 0.95, ly + 0.5, lz + 0.2);
       wb.group.add(compass);
+      // Splitting wedge + nest feather by the dark-forest lantern stump
+      const wedge = new THREE.Mesh(beveledBoxGeo(0.12, 0.18, 0.08, 0.015, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      wedge.position.set(lx + 0.55, ly + 0.12, lz + 0.45);
+      wedge.rotation.z = 0.25;
+      wb.group.add(wedge);
+      const feather = new THREE.Mesh(softRailGeo(0.18, 0.01, 4), wb.mat(0xe8dcc0, 0.7));
+      feather.position.set(lx + 1.55, ly + 2.0, lz - 0.55);
+      feather.rotation.z = 0.55;
+      wb.group.add(feather);
     }
   }
 
