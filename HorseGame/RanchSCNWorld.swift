@@ -638,6 +638,10 @@ enum RanchSCNWorld {
         addLawnHoseCart(to: root, at: WorldCoords3D.place(.lawn))
         addWellMossPad(to: root, at: WorldCoords3D.place(.well))
         addBeachDriftRope(to: root, at: WorldCoords3D.place(.beach))
+        addJumpWingBrace(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceRailSpike(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGaryOilTin(to: root, at: WorldCoords3D.place(.garyTack))
+        addTownNoticeClip(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12816,6 +12820,57 @@ enum RanchSCNWorld {
             coil.eulerAngles.x = .pi / 2
             coil.castsShadow = true
             root.addChildNode(coil)
+        }
+    }
+
+    /// Soft jump wing braces
+    private static func addJumpWingBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-3.0, 3.0] as [Float] {
+            let brace = SCNNode(geometry: SCNBox(width: 0.1, height: 0.8, length: 0.08, chamferRadius: 0.02))
+            brace.geometry?.firstMaterial = wood
+            brace.position = p + SCNVector3(x, 0.5, 0.3)
+            brace.eulerAngles.z = x > 0 ? -0.35 : 0.35
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft race rail spikes
+    private static func addRaceRailSpike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for z in [-10.0, -5.0, 0.0, 5.0, 10.0] as [Float] {
+            let spike = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.04, height: 0.2))
+            spike.geometry?.firstMaterial = metal
+            spike.position = p + SCNVector3(12.2, 0.12, z)
+            spike.castsShadow = true
+            root.addChildNode(spike)
+        }
+    }
+
+    /// Soft Gary leather oil tin
+    private static func addGaryOilTin(to root: SCNNode, at p: SCNVector3) {
+        let tin = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.14))
+        tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        tin.position = p + SCNVector3(0.5, 0.95, -0.6)
+        tin.castsShadow = true
+        root.addChildNode(tin)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+        spout.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.45, metalness: 0.4)
+        spout.eulerAngles.z = 0.6
+        spout.position = tin.position + SCNVector3(0.06, 0.08, 0)
+        root.addChildNode(spout)
+    }
+
+    /// Soft town notice clips
+    private static func addTownNoticeClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for i in 0..<4 {
+            let clip = SCNNode(geometry: SCNBox(width: 0.06, height: 0.08, length: 0.04, chamferRadius: 0.005))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(-0.35 + Float(i) * 0.22, 1.55, 1.55)
+            clip.castsShadow = true
+            root.addChildNode(clip)
         }
     }
 
