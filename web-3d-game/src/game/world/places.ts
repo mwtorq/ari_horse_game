@@ -151,6 +151,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const scraper = new THREE.Mesh(beveledBoxGeo(0.35, 0.08, 0.25, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
     scraper.position.set(L.house.x + 1.1, heightAt(L.house.x + 1.1, L.house.z + 3.0) + 0.05, L.house.z + 3.0);
     wb.group.add(scraper);
+    // Porch planter + milk bottle by the stoop
+    const px = L.house.x - 1.2;
+    const pz = L.house.z + 3.1;
+    const py = heightAt(px, pz);
+    const planter = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.35, 12), wb.mat(0xa85a38, 0.75));
+    planter.position.set(px, py + 0.2, pz);
+    planter.castShadow = true;
+    wb.group.add(planter);
+    const greens = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), wb.mat(0x5aaa4a, 0.85, { map: Textures.leaf }));
+    greens.scale.y = 0.65;
+    greens.position.set(px, py + 0.48, pz);
+    wb.group.add(greens);
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 10), wb.mat(0xf4efe4, 0.45, { metalness: 0.15 }));
+    bottle.position.set(L.house.x + 0.85, heightAt(L.house.x + 0.85, L.house.z + 3.15) + 0.16, L.house.z + 3.15);
+    bottle.castShadow = true;
+    wb.group.add(bottle);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
