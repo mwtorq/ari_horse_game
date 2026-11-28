@@ -1270,6 +1270,10 @@ enum RanchSCNWorld {
         addPlazaFountainRimCap(to: root, at: WorldCoords3D.place(.townPlaza))
         addBarnAisleMatEdge(to: root, at: WorldCoords3D.place(.barn))
         addDressageKickboardCap(to: root, at: WorldCoords3D.place(.dressageArena))
+        addAbbyLetterBracePin(to: root, at: WorldCoords3D.place(.dressageArena))
+        addLawnSteppingPad(to: root, at: WorldCoords3D.place(.lawn))
+        addOrchardLadderRungCap(to: root, at: WorldCoords3D.place(.orchard))
+        addWellRopeCoilPin(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22631,6 +22635,57 @@ enum RanchSCNWorld {
             cap.castsShadow = true
             root.addChildNode(cap)
         }
+    }
+
+    /// Soft Abby letter brace pins
+    private static func addAbbyLetterBracePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.1))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.25, -8.95)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft lawn stepping pads (B14)
+    private static func addLawnSteppingPad(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<5 {
+            let pad = SCNNode(geometry: SCNSphere(radius: CGFloat(0.16 + Float(i % 2) * 0.03)))
+            pad.geometry?.firstMaterial = stone
+            pad.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 0.04, 1.0)
+            pad.scale = SCNVector3(1.4, 0.3, 1.2)
+            pad.castsShadow = true
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft orchard ladder rung caps
+    private static func addOrchardLadderRungCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-0.35 + Float(i % 2) * 0.7, 0.5 + Float(i / 2) * 0.4, 1.2)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft well rope coil pin
+    private static func addWellRopeCoilPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let pin = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.15))
+        pin.geometry?.firstMaterial = metal
+        pin.position = p + SCNVector3(0.85, 0.2, 0.65)
+        pin.castsShadow = true
+        root.addChildNode(pin)
+        let head = SCNNode(geometry: SCNSphere(radius: 0.03))
+        head.geometry?.firstMaterial = metal
+        head.position = pin.position + SCNVector3(0, 0.08, 0)
+        root.addChildNode(head)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
