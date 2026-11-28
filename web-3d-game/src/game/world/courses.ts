@@ -956,6 +956,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.35, 10), wb.mat(0xd8c878, 0.7));
     cone.position.set(7.0, 0.6, 1.1);
     gs.add(cone);
+    // Discarded program + drink cup on the snack crate
+    const scrap = new THREE.Mesh(beveledBoxGeo(0.22, 0.02, 0.28, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    scrap.position.set(7.25, 0.5, 1.25);
+    scrap.rotation.y = 0.4;
+    gs.add(scrap);
+    const drink = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 10), wb.mat(0xc46848, 0.65));
+    drink.position.set(6.75, 0.58, 1.25);
+    gs.add(drink);
     gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);

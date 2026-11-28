@@ -1195,6 +1195,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sparrow.scale.set(1.2, 0.7, 0.9);
       sparrow.position.set(bx + 0.25, by + 0.95, bz + 0.15);
       wb.group.add(sparrow);
+      // Seed sack + watering can by the birdbath crates
+      const sack = new THREE.Mesh(beveledBoxGeo(0.4, 0.35, 0.3, 0.03, 2), wb.mat(0xc8b070, 0.85));
+      sack.position.set(bx - 0.7, by + 0.2, bz + 0.55);
+      sack.rotation.y = 0.35;
+      sack.castShadow = true;
+      wb.group.add(sack);
+      const can = wateringCanMesh();
+      can.position.set(bx - 1.1, by + 0.05, bz + 0.15);
+      can.rotation.y = 0.6;
+      wb.group.add(can);
     }
   }
   // notice board (weekly shows + town requests)
@@ -1248,6 +1258,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.16, 10), wb.mat(0x6aa8b0, 0.4, { metalness: 0.2 }));
       jar.position.set(x - 0.85, by + 0.12, z + 0.55);
       wb.group.add(jar);
+      // Spare flyer stack + pencil under the notice board
+      const stack = new THREE.Mesh(beveledBoxGeo(0.3, 0.06, 0.22, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+      stack.position.set(x + 0.85, by + 0.06, z + 0.55);
+      stack.rotation.y = 0.25;
+      wb.group.add(stack);
+      const pencil = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0xd8b858, 0.55));
+      pencil.position.set(x + 1.05, by + 0.1, z + 0.55);
+      pencil.rotation.z = 0.3;
+      wb.group.add(pencil);
     }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
