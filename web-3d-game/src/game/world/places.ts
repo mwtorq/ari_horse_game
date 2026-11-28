@@ -797,6 +797,27 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(valve);
       }
     }
+    // Mary’s — outdoor treat basket stand (light plaza clutter)
+    if (s.shop === "treat") {
+      const ox = x + Math.cos(yaw) * 3.8;
+      const oz = z + Math.sin(yaw) * 3.8;
+      const oy = heightAt(ox, oz);
+      const stand = new THREE.Mesh(beveledBoxGeo(1.1, 0.7, 0.7, 0.04, 2), wb.mat(0x8a6a48, 0.8, { map: Textures.wood }));
+      stand.position.set(ox, oy + 0.38, oz);
+      stand.rotation.y = yaw;
+      stand.castShadow = true;
+      wb.group.add(stand);
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2 + 0.2;
+        const treat = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), wb.mat([0xc46848, 0xd8b070, 0x6a8a5a, 0xe8dcc0][k]!, 0.7));
+        treat.position.set(ox + Math.cos(a) * 0.22, oy + 0.85, oz + Math.sin(a) * 0.22);
+        wb.group.add(treat);
+      }
+      const awning = new THREE.Mesh(beveledBoxGeo(1.3, 0.06, 0.9, 0.02, 2), wb.mat(0xc46848, 0.75));
+      awning.position.set(ox, oy + 1.25, oz);
+      awning.rotation.y = yaw;
+      wb.group.add(awning);
+    }
   }
   // one interior light, parked in whichever store the player is in
   const shopLight = new THREE.PointLight(0xfff2dc, 0, 16, 1.2);
