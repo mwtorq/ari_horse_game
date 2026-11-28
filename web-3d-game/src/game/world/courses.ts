@@ -485,6 +485,14 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     wingPin.position.set(px - 0.45 * s, py + 0.55, pz - 0.25);
     wingPin.rotation.z = 0.35;
     wb.group.add(wingPin);
+    // Rail soap bar + spare standard foot by the jump warm-up
+    const railSoap = new THREE.Mesh(beveledBoxGeo(0.12, 0.05, 0.08, 0.01, 2), wb.mat(0xf4efe4, 0.65));
+    railSoap.position.set(px + 0.55 * s, py + 0.1, pz - 0.75);
+    railSoap.rotation.y = 0.3;
+    wb.group.add(railSoap);
+    const stdFoot = new THREE.Mesh(beveledBoxGeo(0.16, 0.06, 0.14, 0.015, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+    stdFoot.position.set(px - 1.05 * s, py + 0.08, pz + 0.35);
+    wb.group.add(stdFoot);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }

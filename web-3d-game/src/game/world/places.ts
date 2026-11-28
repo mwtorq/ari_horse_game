@@ -4472,6 +4472,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rings.rotation.x = -Math.PI / 2;
       rings.position.set(x, y + 0.56, z);
       wb.group.add(rings);
+      // Axe handle scrap + spare fungus knife by dark-forest stumps
+      if (k % 2 === 0) {
+        const axeHandle = new THREE.Mesh(softRailGeo(0.35, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+        axeHandle.position.set(x + 0.45, y + 0.12, z + 0.35);
+        axeHandle.rotation.z = 0.4;
+        wb.group.add(axeHandle);
+        const fungusKnife = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        fungusKnife.position.set(x - 0.35, y + 0.58, z + 0.15);
+        fungusKnife.rotation.z = 0.35;
+        wb.group.add(fungusKnife);
+      }
     }
     // Trail lantern stump + owl nest box on the south approach
     {
@@ -5642,6 +5653,14 @@ function buildBusyCity(wb: WorldBuilder) {
       mulch.position.set(px - 0.55, py + 0.08, pz - 0.25);
       mulch.rotation.z = 0.35;
       wb.group.add(mulch);
+      // Bloom snips + spare fertilizer pellet tin at even city planters
+      const bloomSnips = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      bloomSnips.position.set(px + 0.15, py + 0.1, pz + 0.65);
+      bloomSnips.rotation.z = 0.4;
+      wb.group.add(bloomSnips);
+      const fertTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10), wb.mat(0xa85a38, 0.65));
+      fertTin.position.set(px - 0.25, py + 0.1, pz - 0.65);
+      wb.group.add(fertTin);
     } else {
       // Spare bloom stake + leaf rake on the odd city planters
       const stake = new THREE.Mesh(taperedPostGeo(0.45, 0.012, 0.02, 4), wb.mat(0xf0ebe2, 0.65));
@@ -5659,6 +5678,14 @@ function buildBusyCity(wb: WorldBuilder) {
       const plantTag = new THREE.Mesh(beveledBoxGeo(0.08, 0.12, 0.02, 0.008, 2), wb.mat(0xf4efe4, 0.7));
       plantTag.position.set(px - 0.25, py + 0.2, pz - 0.5);
       wb.group.add(plantTag);
+      // Pot saucer + spare tie wire on the odd city planters
+      const potSaucer = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 12), wb.mat(0xa89888, 0.75));
+      potSaucer.position.set(px + 0.55, py + 0.06, pz + 0.15);
+      wb.group.add(potSaucer);
+      const tieWire = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      tieWire.rotation.x = Math.PI / 2;
+      tieWire.position.set(px - 0.55, py + 0.1, pz + 0.15);
+      wb.group.add(tieWire);
     }
   }
   // Compact market cart on plaza edge
