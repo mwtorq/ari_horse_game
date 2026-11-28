@@ -815,6 +815,30 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   npcSpots.push({ id: "joe", x: L.racetrack.x + 9, z: L.racetrack.z - L.racetrack.rz - 6, yaw: 0 });
   npcSpots.push({ id: "addie", x: sg.dressage.x + 7, z: sg.dressage.z - 18, yaw: 0 });
   npcSpots.push({ id: "caroline", x: sg.barrel.x + 7, z: sg.barrel.z + 20, yaw: Math.PI });
+  // Soft host tents beside each show venue (overview show-grounds flecks)
+  for (const [px, pz] of [
+    [sg.jump.x - 10, sg.jump.z - 18],
+    [sg.dressage.x + 10, sg.dressage.z - 16],
+    [sg.barrel.x + 10, sg.barrel.z + 18],
+  ] as [number, number][]) {
+    const y = heightAt(px, pz);
+    wb.groundDisc(px, pz, 4.5, dirtSoft, 0.046, 28);
+    for (const [dx, dz] of [[-1.4, -1.0], [1.4, -1.0], [-1.4, 1.0], [1.4, 1.0]] as [number, number][]) {
+      const leg = new THREE.Mesh(taperedPostGeo(2.2, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
+      leg.position.set(px + dx, y + 1.1, pz + dz);
+      wb.group.add(leg);
+    }
+    for (const s of [-1, 1] as const) {
+      const canopy = new THREE.Mesh(beveledBoxGeo(3.4, 0.1, 1.8, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      canopy.position.set(px, y + 2.35, pz + s * 0.75);
+      canopy.rotation.x = s * 0.35;
+      canopy.castShadow = true;
+      wb.group.add(canopy);
+    }
+    const table = new THREE.Mesh(beveledBoxGeo(1.6, 0.12, 0.7, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    table.position.set(px, y + 0.85, pz);
+    wb.group.add(table);
+  }
   // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
     const zOff = k === "barrel" ? 21 : -21;
