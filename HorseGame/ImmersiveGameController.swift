@@ -242,16 +242,20 @@ final class ImmersiveGameController: NSObject, ObservableObject {
 
         cameraNode = SCNNode()
         cameraNode.camera = SCNCamera()
-        cameraNode.camera?.fieldOfView = 55
-        cameraNode.camera?.zFar = 180
+        // HT soft cinematic ranch cam — warm, gentle bloom (not plastic HDR punch)
+        cameraNode.camera?.fieldOfView = 50
+        cameraNode.camera?.zFar = 200
         cameraNode.camera?.zNear = 0.08
         cameraNode.camera?.wantsHDR = true
         cameraNode.camera?.wantsExposureAdaptation = true
-        cameraNode.camera?.bloomIntensity = 0.22
-        cameraNode.camera?.bloomThreshold = 0.78
-        cameraNode.camera?.bloomBlurRadius = 6
-        cameraNode.camera?.contrast = 1.08
-        cameraNode.camera?.saturation = 1.12
+        cameraNode.camera?.bloomIntensity = 0.16
+        cameraNode.camera?.bloomThreshold = 0.85
+        cameraNode.camera?.bloomBlurRadius = 8
+        cameraNode.camera?.contrast = 1.04
+        cameraNode.camera?.saturation = 1.08
+        cameraNode.camera?.colorFringeIntensity = 0.02
+        cameraNode.camera?.vignettingIntensity = 0.12
+        cameraNode.camera?.vignettingPower = 0.7
         scnScene.rootNode.addChildNode(cameraNode)
 
         lastPos2D = WorldCoords3D.to2D(horse.position)
