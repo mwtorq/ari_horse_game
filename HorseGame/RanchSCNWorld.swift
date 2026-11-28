@@ -226,6 +226,10 @@ enum RanchSCNWorld {
         addBarrelCloverleafDrums(to: root, at: WorldCoords3D.place(.barrelArena))
         addRaceSpectatorUmbrellas(to: root, at: WorldCoords3D.place(.raceTrack))
         addPlazaMarketCrates(to: root, at: WorldCoords3D.place(.townPlaza))
+        addWashCrossTies(to: root, at: WorldCoords3D.place(.washRack))
+        addHouseWindowShutters(to: root, at: WorldCoords3D.place(.house))
+        addBeachTidePoolRocks(to: root, at: WorldCoords3D.place(.beach))
+        addLawnDryDirtPatchRing(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5346,6 +5350,69 @@ enum RanchSCNWorld {
             crate.eulerAngles.y = Float(i) * 0.1
             crate.castsShadow = true
             root.addChildNode(crate)
+        }
+    }
+
+    /// Soft wash cross-ties (care densify)
+    private static func addWashCrossTies(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-1.4, 1.4] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 2.0))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 1.0, -1.6)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let rope = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.0))
+            rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
+            rope.eulerAngles.z = x < 0 ? 0.9 : -0.9
+            rope.position = p + SCNVector3(x * 0.5, 1.5, -1.6)
+            root.addChildNode(rope)
+        }
+    }
+
+    /// Soft house window shutters (homestead densify)
+    private static func addHouseWindowShutters(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (x, y) in [(-1.8, 1.6), (1.8, 1.6), (-1.8, 2.8), (1.8, 2.8)] as [(Float, Float)] {
+            for side: Float in [-1, 1] {
+                let shutter = SCNNode(geometry: SCNBox(width: 0.35, height: 0.7, length: 0.06, chamferRadius: 0.015))
+                shutter.geometry?.firstMaterial = wood
+                shutter.position = p + SCNVector3(x + side * 0.4, y, 2.05)
+                shutter.eulerAngles.y = side * 0.35
+                root.addChildNode(shutter)
+            }
+        }
+    }
+
+    /// Soft beach tide-pool rocks — contained water (B50/B15)
+    private static func addBeachTidePoolRocks(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<7 {
+            let a = Float(i) / 7 * (.pi * 2)
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.22 + Float(i % 3) * 0.06)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(4.0 + cos(a) * 0.9, 0.12, cos(a) * 0.2 + sin(a) * 0.9 - 0.5)
+            rock.scale = SCNVector3(1.2, 0.55, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+        let pool = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.04))
+        pool.geometry?.firstMaterial = Materials3D.water()
+        pool.position = p + SCNVector3(4.0, 0.04, -0.5)
+        root.addChildNode(pool)
+    }
+
+    /// Soft lawn dry dirt wear ring — photo dirt, not green water (B14/B15)
+    private static func addLawnDryDirtPatchRing(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<8 {
+            let a = Float(i) / 8 * (.pi * 2)
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.4 + Float(i % 2) * 0.1), height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(cos(a) * 2.2, 0.014, sin(a) * 1.6)
+            pad.scale = SCNVector3(1.3, 1, 0.85)
+            root.addChildNode(pad)
         }
     }
 
