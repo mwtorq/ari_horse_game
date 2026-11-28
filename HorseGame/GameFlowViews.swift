@@ -890,9 +890,15 @@ struct OpeningNYCView: View {
                     Image(systemName: "heart.fill")
                         .font(.system(size: 22))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
-                    Text("Great-Grandma Nina · 98")
-                        .font(.custom("AvenirNext-DemiBold", size: 12))
-                        .foregroundStyle(.white.opacity(0.85))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Great-Grandma Nina · 98")
+                            .font(.custom("AvenirNext-DemiBold", size: 12))
+                            .foregroundStyle(.white.opacity(0.85))
+                        Text("VIDEO · heels down")
+                            .font(.custom("AvenirNext-Medium", size: 9))
+                            .tracking(0.8)
+                            .foregroundStyle(.white.opacity(0.45))
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
