@@ -855,6 +855,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 1, 1.2, 0.08, 10);
     wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 9 && z < L.oceanZ + 11);
+    // Tied fishing skiff at pier end (overview shoreline boat fleck)
+    {
+      const bx = px + 3.2;
+      const bz = L.oceanZ + 8;
+      const hull = new THREE.Mesh(beveledBoxGeo(1.6, 0.55, 3.4, 0.08, 3), wb.mat(0xc46848, 0.75, { map: Textures.wood }));
+      hull.position.set(bx, WATER_LEVEL + 0.15, bz);
+      hull.castShadow = true;
+      wb.group.add(hull);
+      const gunwale = new THREE.Mesh(beveledBoxGeo(1.7, 0.12, 3.5, 0.03, 2), wb.mat(0xf0ebe2, 0.65));
+      gunwale.position.set(bx, WATER_LEVEL + 0.42, bz);
+      wb.group.add(gunwale);
+      const mast = new THREE.Mesh(taperedPostGeo(2.8, 0.035, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
+      mast.position.set(bx, WATER_LEVEL + 1.6, bz - 0.4);
+      wb.group.add(mast);
+      const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.8), wb.mat(0xf4efe4, 0.7, { side: THREE.DoubleSide }));
+      sail.position.set(bx + 0.35, WATER_LEVEL + 1.7, bz - 0.4);
+      sail.rotation.y = 0.25;
+      wb.group.add(sail);
+    }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
       const z = b.z + 4 + Math.cos(k * 1.7) * 2;
