@@ -85,6 +85,9 @@ enum RanchSCNWorld {
         addPastureShadeAwning(to: root, at: WorldCoords3D.place(.pasture))
         addJumpNumberPlaques(to: root, at: WorldCoords3D.place(.jumpArena))
         addMeadowButterflyBush(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addBarnStrawCart(to: root, at: WorldCoords3D.place(.barn))
+        addHousePorchChair(to: root, at: WorldCoords3D.place(.house))
+        addHouseRainBarrel(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1999,6 +2002,63 @@ enum RanchSCNWorld {
             bloom.position = p + SCNVector3(cos(a) * 0.55 - 3.0, 0.5 + Float(i % 3) * 0.1, sin(a) * 0.55 + 2.5)
             root.addChildNode(bloom)
         }
+    }
+
+    /// Soft barn straw cart (HT apron)
+    private static func addBarnStrawCart(to root: SCNNode, at p: SCNVector3) {
+        let bed = SCNNode(geometry: SCNBox(width: 1.6, height: 0.35, length: 0.9, chamferRadius: 0.04))
+        bed.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        bed.position = p + SCNVector3(-6.5, 0.55, 3.5)
+        bed.castsShadow = true
+        root.addChildNode(bed)
+        for x: Float in [-0.5, 0.5] {
+            let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.04))
+            wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.65)
+            wheel.eulerAngles.y = Float.pi / 2
+            wheel.position = p + SCNVector3(-6.5 + x, 0.28, 3.5)
+            root.addChildNode(wheel)
+        }
+        let hay = SCNNode(geometry: SCNBox(width: 1.3, height: 0.4, length: 0.7, chamferRadius: 0.05))
+        hay.geometry?.firstMaterial = Materials3D.hay()
+        hay.position = p + SCNVector3(-6.5, 0.9, 3.5)
+        root.addChildNode(hay)
+    }
+
+    /// Soft porch rocking chair (HT homestead)
+    private static func addHousePorchChair(to root: SCNNode, at p: SCNVector3) {
+        let seat = SCNNode(geometry: SCNBox(width: 0.7, height: 0.1, length: 0.65, chamferRadius: 0.03))
+        seat.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        seat.position = p + SCNVector3(-1.4, 0.55, 4.6)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let back = SCNNode(geometry: SCNBox(width: 0.7, height: 0.7, length: 0.08, chamferRadius: 0.02))
+        back.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        back.position = p + SCNVector3(-1.4, 0.95, 4.9)
+        back.eulerAngles.x = -0.15
+        root.addChildNode(back)
+        for x: Float in [-0.28, 0.28] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.5))
+            leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            leg.position = p + SCNVector3(-1.4 + x, 0.25, 4.55)
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft rain barrel by house (HT homestead)
+    private static func addHouseRainBarrel(to root: SCNNode, at p: SCNVector3) {
+        let barrel = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.95))
+        barrel.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        barrel.position = p + SCNVector3(3.2, 0.48, -2.5)
+        barrel.castsShadow = true
+        root.addChildNode(barrel)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.4, pipeRadius: 0.03))
+        rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.35)
+        rim.position = p + SCNVector3(3.2, 0.9, -2.5)
+        root.addChildNode(rim)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.32, height: 0.06))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(3.2, 0.88, -2.5)
+        root.addChildNode(water)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
