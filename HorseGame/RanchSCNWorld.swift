@@ -1298,6 +1298,10 @@ enum RanchSCNWorld {
         addMaryRibbonSpoolPin(to: root, at: WorldCoords3D.place(.maryTreats))
         addTownLampBracketArm(to: root, at: WorldCoords3D.place(.town))
         addGardenTrellisStake(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addBeachCoolerDrain(to: root, at: WorldCoords3D.place(.beach))
+        addPlazaBenchBackRail(to: root, at: WorldCoords3D.place(.townPlaza))
+        addWashSpongeTrayRim(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpNumberDiscFace(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23003,6 +23007,59 @@ enum RanchSCNWorld {
             stake.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 0.75, 1.2)
             stake.castsShadow = true
             root.addChildNode(stake)
+        }
+    }
+
+    /// Soft beach cooler drain
+    private static func addBeachCoolerDrain(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.75)
+        let drain = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.04))
+        drain.geometry?.firstMaterial = plastic
+        drain.position = p + SCNVector3(1.5, 0.2, 0.95)
+        drain.castsShadow = true
+        root.addChildNode(drain)
+        let plug = SCNNode(geometry: SCNSphere(radius: 0.02))
+        plug.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        plug.position = drain.position + SCNVector3(0, 0.025, 0)
+        root.addChildNode(plug)
+    }
+
+    /// Soft plaza bench back rail
+    private static func addPlazaBenchBackRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNBox(width: 1.5, height: 0.08, length: 0.06, chamferRadius: 0.015))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(0, 0.75, 2.0)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for i in 0..<5 {
+            let spindle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.4))
+            spindle.geometry?.firstMaterial = wood
+            spindle.position = rail.position + SCNVector3(-0.6 + Float(i) * 0.3, -0.2, 0)
+            root.addChildNode(spindle)
+        }
+    }
+
+    /// Soft wash sponge tray rim
+    private static func addWashSpongeTrayRim(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.015))
+        rim.geometry?.firstMaterial = plastic
+        rim.position = p + SCNVector3(1.05, 0.98, 0.45)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+    }
+
+    /// Soft jump number disc faces
+    private static func addJumpNumberDiscFace(to root: SCNNode, at p: SCNVector3) {
+        let face = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<3 {
+            let disc = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.015))
+            disc.geometry?.firstMaterial = face
+            disc.eulerAngles.x = .pi / 2
+            disc.position = p + SCNVector3(-5.0 + Float(i) * 4.0, 0.7, 1.55)
+            disc.castsShadow = true
+            root.addChildNode(disc)
         }
     }
 
