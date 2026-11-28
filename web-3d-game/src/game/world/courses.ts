@@ -545,14 +545,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Inner packed-sand flecks densify the dressage floor toward world-map-render
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2;
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
       const fleck = new THREE.Mesh(
         new THREE.CircleGeometry(2.2 + (k % 3) * 0.4, 20),
         new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 3, 3) }),
       );
       fleck.rotation.x = -Math.PI / 2;
-      fleck.position.set(cx + Math.cos(a) * 6.5, y + 0.01, cz + Math.sin(a) * 3.2);
+      fleck.position.set(cx + Math.cos(a) * (5.5 + (k % 3)), y + 0.01, cz + Math.sin(a) * (2.8 + (k % 2) * 0.6));
       fleck.receiveShadow = true;
       wb.group.add(fleck);
     }

@@ -2306,17 +2306,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
   // Soft dirt collar → cobble plaza — denser hub mass toward world-map-render
-  wb.groundDisc(T.x, T.z, 52, dirtSoft, 0.048, 96);
-  wb.groundDisc(T.x, T.z, 45, cobble, 0.05, 140);
-  wb.groundDisc(T.x, T.z, 22, cobble, 0.052, 96);
+  wb.groundDisc(T.x, T.z, 58, dirtSoft, 0.048, 104);
+  wb.groundDisc(T.x, T.z, 48, cobble, 0.05, 148);
+  wb.groundDisc(T.x, T.z, 26, cobble, 0.052, 104);
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2;
+    wb.groundDisc(T.x + Math.cos(a) * 34, T.z + Math.sin(a) * 34, 6 + (k % 3) * 1.5, cobble, 0.05, 36);
+  }
+  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 46);
+  // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2;
-    wb.groundDisc(T.x + Math.cos(a) * 32, T.z + Math.sin(a) * 32, 6 + (k % 3) * 1.5, cobble, 0.05, 36);
-  }
-  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 42);
-  // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
     lampPost(wb, T.x + Math.cos(a) * 14, T.z + Math.sin(a) * 14);
     if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 10, T.z + Math.sin(a + 0.28) * 10, a + Math.PI / 2);
   }
@@ -2362,10 +2362,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       });
     });
     // Flower urns around the fountain rim (plaza greenery flecks)
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2 + 0.15;
-      const ux = T.x + Math.cos(a) * 4.6;
-      const uz = T.z + Math.sin(a) * 4.6;
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2 + 0.15;
+      const ux = T.x + Math.cos(a) * 4.8;
+      const uz = T.z + Math.sin(a) * 4.8;
       const uy = heightAt(ux, uz);
       const urn = new THREE.Mesh(beveledBoxGeo(0.55, 0.55, 0.55, 0.05, 2), wb.mat(0xe8e0d4, 0.72, { map: Textures.stone }));
       urn.position.set(ux, uy + 0.3, uz);
@@ -4190,13 +4190,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const b = L.beach;
     const sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d4a8, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
     // Soft sand apron so beach props sit on shore — denser toward world-map-render
-    wb.groundDisc(b.x, b.z, 44, sandMat, 0.045, 84);
-    wb.groundDisc(b.x, b.z + 6, 34, sandMat, 0.048, 64);
-    wb.groundDisc(b.x - 12, b.z + 4, 18, sandMat, 0.046, 40);
-    wb.groundDisc(b.x + 14, b.z + 2, 16, sandMat, 0.046, 36);
-    for (let k = 0; k < 14; k++) {
-      const a = (k / 14) * Math.PI * 2;
-      wb.groundDisc(b.x + Math.cos(a) * 22, b.z + Math.sin(a) * 14, 5 + (k % 3) * 1.5, sandMat, 0.045, 28);
+    wb.groundDisc(b.x, b.z, 52, sandMat, 0.045, 96);
+    wb.groundDisc(b.x, b.z + 6, 40, sandMat, 0.048, 72);
+    wb.groundDisc(b.x - 12, b.z + 4, 22, sandMat, 0.046, 48);
+    wb.groundDisc(b.x + 14, b.z + 2, 20, sandMat, 0.046, 44);
+    for (let k = 0; k < 20; k++) {
+      const a = (k / 20) * Math.PI * 2;
+      wb.groundDisc(b.x + Math.cos(a) * 26, b.z + Math.sin(a) * 16, 5 + (k % 3) * 1.5, sandMat, 0.045, 28);
     }
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
     for (let k = 0; k < 12; k++) {
