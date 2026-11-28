@@ -2297,6 +2297,21 @@ function buildDesert(wb: WorldBuilder) {
       handle.position.set(bx, by + 0.5, bz);
       handle.rotation.x = Math.PI / 2;
       wb.group.add(handle);
+      // Date basket + rolled camp mat
+      const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.3, 0.35, 12), wb.mat(0xc4a060, 0.85));
+      basket.position.set(bx + 0.9, by + 0.2, bz - 0.4);
+      basket.castShadow = true;
+      wb.group.add(basket);
+      for (let k = 0; k < 4; k++) {
+        const date = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat(0x6a3a28, 0.55));
+        date.position.set(bx + 0.8 + (k % 2) * 0.15, by + 0.42, bz - 0.35 + Math.floor(k / 2) * 0.12);
+        wb.group.add(date);
+      }
+      const mat = new THREE.Mesh(beveledBoxGeo(1.4, 0.08, 0.55, 0.02, 2), wb.mat(0xa85a38, 0.8));
+      mat.position.set(bx - 0.3, by + 0.08, bz + 1.1);
+      mat.rotation.y = 0.4;
+      mat.castShadow = true;
+      wb.group.add(mat);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -2459,6 +2474,29 @@ function buildTundra(wb: WorldBuilder) {
     const rail = new THREE.Mesh(softRailGeo(1.8, 0.04, 8), wb.mat(0x6a4a32, 0.85));
     rail.position.set(lx, ly + 1.05, lz + 3.15);
     wb.group.add(rail);
+    // Side woodpile + snowshoes
+    {
+      const wx = lx + 3.4;
+      const wz = lz + 0.8;
+      const wy = heightAt(wx, wz);
+      for (let k = 0; k < 5; k++) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.3, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+        log.rotation.z = Math.PI / 2;
+        log.position.set(wx, wy + 0.14 + Math.floor(k / 3) * 0.24, wz + (k % 3) * 0.28 - 0.28);
+        log.castShadow = true;
+        wb.group.add(log);
+      }
+      for (const s of [-1, 1] as const) {
+        const shoe = new THREE.Mesh(beveledBoxGeo(0.35, 0.06, 0.9, 0.02, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+        shoe.position.set(lx - 2.8 + s * 0.25, ly + 0.9, lz + 2.4);
+        shoe.rotation.z = s * 0.15;
+        shoe.castShadow = true;
+        wb.group.add(shoe);
+        const strap = new THREE.Mesh(softRailGeo(0.3, 0.015, 6), wb.mat(0x4a3a28, 0.7));
+        strap.position.set(lx - 2.8 + s * 0.25, ly + 0.98, lz + 2.4);
+        wb.group.add(strap);
+      }
+    }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
       const win = new THREE.Mesh(beveledBoxGeo(0.7, 0.85, 0.06, 0.02, 2), wb.mat(0xc8d8e8, 0.35, { metalness: 0.15 }));
