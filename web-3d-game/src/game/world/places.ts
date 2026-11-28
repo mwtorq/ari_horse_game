@@ -968,10 +968,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
     const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
     // Denser kitchen-garden beds toward world-map-render ranch plots
-    for (let row = 0; row < 4; row++)
-      for (let col = 0; col < 6; col++) {
-        const x = L.plots.x - 8.5 + col * 3.2;
-        const z = L.plots.z - 5.0 + row * 3.2;
+    for (let row = 0; row < 5; row++)
+      for (let col = 0; col < 7; col++) {
+        const x = L.plots.x - 9.6 + col * 3.2;
+        const z = L.plots.z - 6.4 + row * 3.2;
         const y = heightAt(x, z);
         const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
@@ -1002,7 +1002,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.45 });
     wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.45 });
     // Soft dirt apron under the garden plots
-    wb.groundDisc(L.plots.x, L.plots.z, 16, dirtSoft, 0.044, 56);
+    wb.groundDisc(L.plots.x, L.plots.z, 20, dirtSoft, 0.044, 64);
     // compost + tool shed — ranch-neutral wash (no mint carnival)
     const shed = new THREE.Group();
     const body = new THREE.Mesh(beveledBoxGeo(2.2, 2.2, 1.8, 0.08, 2), wb.mat(0xc8b898, 0.82, { map: Textures.wood }));
@@ -3586,12 +3586,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     loftHinge.rotation.z = 0.35;
     wb.group.add(loftHinge);
     // Soft dirt apron under barn + paddock — denser toward world-map-render
-    wb.groundDisc(f.x, f.z, 20, dirtSoft, 0.046, 72);
+    wb.groundDisc(f.x, f.z, 26, dirtSoft, 0.046, 84);
     // Sand footing disc inside the paddock ring
     {
       const y = heightAt(f.x, f.z) + 0.05;
       const sand = new THREE.Mesh(
-        new THREE.CircleGeometry(13.5, 56),
+        new THREE.CircleGeometry(14.5, 64),
         new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 5, 5) }),
       );
       sand.rotation.x = -Math.PI / 2;
@@ -3600,23 +3600,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(sand);
     }
     // White-rail paddock ring + crop mounds + hay — denser toward world-map-render farms
-    for (let a = 0; a < 24; a++) {
-      const t0 = (a / 24) * Math.PI * 2;
-      const t1 = ((a + 1) / 24) * Math.PI * 2;
-      const r = 13.5;
+    for (let a = 0; a < 32; a++) {
+      const t0 = (a / 32) * Math.PI * 2;
+      const t1 = ((a + 1) / 32) * Math.PI * 2;
+      const r = 14.5;
       wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r, { color: 0xf2ebe0 });
     }
     // Crop furrows sit on a soft earth strip south of the ring — denser patchwork
-    wb.groundRect(f.x - 1, f.z + 8.2, 15, 15, dirtSoft, 0.042);
-    for (let r = 0; r < 18; r++) {
-      const rz = f.z + 3.5 + r * 0.85;
-      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 12.0, 4, 8), wb.mat(r % 3 === 0 ? 0xc8b050 : 0x5a9850, 0.92));
+    wb.groundRect(f.x - 1, f.z + 8.2, 18, 18, dirtSoft, 0.042);
+    for (let r = 0; r < 24; r++) {
+      const rz = f.z + 3.5 + r * 0.75;
+      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 14.0, 4, 8), wb.mat(r % 3 === 0 ? 0xc8b050 : 0x5a9850, 0.92));
       row.rotation.z = Math.PI / 2;
       row.position.set(f.x - 1, heightAt(f.x, rz) + 0.28, rz);
       wb.group.add(row);
     }
-    for (let h = 0; h < 10; h++) {
-      const hx = f.x + 1.2 + h * 1.0;
+    for (let h = 0; h < 14; h++) {
+      const hx = f.x + 1.2 + h * 0.95;
       const hz = f.z + 8;
       const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 12), wb.mat(0xd8b858, 0.95));
       hay.position.set(hx, heightAt(hx, hz) + 0.35, hz);
