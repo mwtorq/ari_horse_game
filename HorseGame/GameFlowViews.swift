@@ -2441,7 +2441,7 @@ struct OpeningNYCView: View {
                             .font(.system(size: 27, weight: .semibold))
                             .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                         Text("Moving day · packed")
-                            .font(.custom("AvenirNext-Bold", size: 22))
+                            .font(.custom("AvenirNext-Bold", size: 23))
                             .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
                         Text("· packed for \(save.farmName) · go")
                             .font(.custom("AvenirNext-Medium", size: 20))
