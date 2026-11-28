@@ -1311,6 +1311,15 @@ struct OpeningNYCView: View {
                             .frame(width: 14, height: 18)
                             .offset(x: -10, y: -16)
                     }
+                    .overlay(alignment: .topLeading) {
+                        // Stacked paperbacks (apt life)
+                        VStack(spacing: 1) {
+                            RoundedRectangle(cornerRadius: 1).fill(Color(red: 0.55, green: 0.28, blue: 0.28)).frame(width: 18, height: 4)
+                            RoundedRectangle(cornerRadius: 1).fill(Color(red: 0.28, green: 0.42, blue: 0.55)).frame(width: 16, height: 4)
+                            RoundedRectangle(cornerRadius: 1).fill(Color(red: 0.42, green: 0.55, blue: 0.32)).frame(width: 17, height: 4)
+                        }
+                        .offset(x: 8, y: -14)
+                    }
                     .overlay {
                         // Skyline reflection on the glass tabletop.
                         LinearGradient(
@@ -1320,6 +1329,24 @@ struct OpeningNYCView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 40))
                     }
                     .position(x: geo.size.width * 0.52, y: geo.size.height * 0.68)
+
+                // Windowsill plant by the skyline.
+                if !faceCam {
+                    VStack(spacing: 0) {
+                        Ellipse()
+                            .fill(Color(red: 0.28, green: 0.55, blue: 0.32))
+                            .frame(width: 22, height: 14)
+                        Ellipse()
+                            .fill(Color(red: 0.32, green: 0.58, blue: 0.34))
+                            .frame(width: 16, height: 10)
+                            .offset(y: -4)
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(Color(red: 0.72, green: 0.42, blue: 0.32))
+                            .frame(width: 14, height: 12)
+                    }
+                    .position(x: geo.size.width * 0.78, y: geo.size.height * 0.42)
+                    .opacity(0.9)
+                }
 
                 // Childhood pink helmet on the table (storyboard OTS — memory of Nina).
                 if [.nycIntro, .memoryVideo, .ninaLine, .missHay].contains(beat) {
