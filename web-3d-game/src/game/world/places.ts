@@ -640,6 +640,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         sprout.position.set(mx + 0.05 + i * 0.12, my + 0.14, mz - 0.85);
         wb.group.add(sprout);
       }
+      // Hose coil + garden gloves by the compost
+      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 16), wb.mat(0x4a6a48, 0.7));
+      hose.rotation.x = Math.PI / 2;
+      hose.position.set(mx + 0.85, my + 0.08, mz + 0.55);
+      wb.group.add(hose);
+      const gglove = new THREE.Mesh(beveledBoxGeo(0.18, 0.05, 0.12, 0.015, 2), wb.mat(0x6a7a48, 0.75));
+      gglove.position.set(mx + 0.45, my + 0.06, mz + 0.75);
+      gglove.rotation.y = 0.35;
+      wb.group.add(gglove);
     }
   }
 
@@ -761,6 +770,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       pickHandle.position.set(hx - 0.4, hy + 1.05, hz + 2.5);
       pickHandle.rotation.z = 0.9;
       wb.group.add(pickHandle);
+      // Curry comb + towel draped on the pasture rail
+      const curry = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 12), wb.mat(0xc46848, 0.65));
+      curry.position.set(hx + 0.2, hy + 1.12, hz + 0.15);
+      wb.group.add(curry);
+      const towel = new THREE.Mesh(beveledBoxGeo(0.35, 0.04, 0.45, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+      towel.position.set(hx + 0.15, hy + 0.95, hz + 1.15);
+      towel.rotation.x = 0.4;
+      wb.group.add(towel);
     }
   }
 
@@ -1088,6 +1105,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       beak.rotation.z = -Math.PI / 2;
       beak.position.set(sx + 0.7, sy + 2.05, sz);
       wb.group.add(beak);
+      // Apple peck basket + pruning shears by the scarecrow
+      const peck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.28, 12), wb.mat(0xc4a060, 0.85));
+      peck.position.set(sx - 0.75, sy + 0.16, sz + 0.55);
+      peck.castShadow = true;
+      wb.group.add(peck);
+      for (let k = 0; k < 3; k++) {
+        const apple = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(0xd83a3a, 0.55));
+        apple.position.set(sx - 0.85 + (k % 2) * 0.15, sy + 0.35, sz + 0.5 + Math.floor(k / 2) * 0.1);
+        wb.group.add(apple);
+      }
+      const shears = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      shears.position.set(sx + 0.95, sy + 0.1, sz + 0.2);
+      shears.rotation.z = 0.45;
+      wb.group.add(shears);
     }
   }
 
@@ -1237,6 +1268,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       can.position.set(bx - 1.1, by + 0.05, bz + 0.15);
       can.rotation.y = 0.6;
       wb.group.add(can);
+      // Scrub brush + seed scoop by the birdbath
+      const scrub = new THREE.Mesh(softRailGeo(0.35, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      scrub.position.set(bx + 0.85, by + 0.12, bz - 0.25);
+      scrub.rotation.z = 0.35;
+      wb.group.add(scrub);
+      const bristle = new THREE.Mesh(beveledBoxGeo(0.12, 0.1, 0.14, 0.02, 2), wb.mat(0xc4a878, 0.75));
+      bristle.position.set(bx + 1.05, by + 0.08, bz - 0.25);
+      wb.group.add(bristle);
+      const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      scoop.position.set(bx - 0.35, by + 0.42, bz + 0.55);
+      scoop.rotation.z = 0.4;
+      wb.group.add(scoop);
     }
   }
   // notice board (weekly shows + town requests)
@@ -3080,6 +3123,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       );
       flame.position.set(sx + 0.45, sy + 0.3, sz - 0.25);
       wb.group.add(flame);
+      // Assay notebook + chalk stub by the ore crates
+      const notebook = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.28, 0.015, 2), wb.mat(0x6a5040, 0.8));
+      notebook.position.set(sx - 0.4, sy + 0.06, sz + 0.25);
+      notebook.rotation.y = 0.3;
+      notebook.castShadow = true;
+      wb.group.add(notebook);
+      const chalk = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      chalk.position.set(sx - 0.2, sy + 0.1, sz + 0.35);
+      chalk.rotation.z = 0.5;
+      wb.group.add(chalk);
     }
     // gem veins around the quarry
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
