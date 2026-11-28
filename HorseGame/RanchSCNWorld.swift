@@ -1250,6 +1250,10 @@ enum RanchSCNWorld {
         addOliviaSoapDishRim(to: root, at: WorldCoords3D.place(.washRack))
         addMarkDiveWeightBelt(to: root, at: WorldCoords3D.place(.markEquipment))
         addFrankTrowelRest(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMaryTreatScoopRest(to: root, at: WorldCoords3D.place(.maryTreats))
+        addGaryCinchKeeper(to: root, at: WorldCoords3D.place(.garyTack))
+        addBarrelAlleyFlag(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageLetterSpike(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22365,6 +22369,59 @@ enum RanchSCNWorld {
         peg.geometry?.firstMaterial = wood
         peg.position = rest.position + SCNVector3(0, 0.05, 0)
         root.addChildNode(peg)
+    }
+
+    /// Soft Mary treat scoop rest
+    private static func addMaryTreatScoopRest(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rest = SCNNode(geometry: SCNBox(width: 0.2, height: 0.04, length: 0.12, chamferRadius: 0.01))
+        rest.geometry?.firstMaterial = wood
+        rest.position = p + SCNVector3(0.4, 0.95, 0.5)
+        rest.castsShadow = true
+        root.addChildNode(rest)
+    }
+
+    /// Soft Gary cinch keeper
+    private static func addGaryCinchKeeper(to root: SCNNode, at p: SCNVector3) {
+        let leather = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let keeper = SCNNode(geometry: SCNBox(width: 0.06, height: 0.1, length: 0.03, chamferRadius: 0.008))
+        keeper.geometry?.firstMaterial = leather
+        keeper.position = p + SCNVector3(0.35, 1.15, 0.45)
+        keeper.castsShadow = true
+        root.addChildNode(keeper)
+        let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.025, pipeRadius: 0.008))
+        loop.geometry?.firstMaterial = leather
+        loop.position = keeper.position + SCNVector3(0, -0.06, 0)
+        root.addChildNode(loop)
+    }
+
+    /// Soft barrel alley flags
+    private static func addBarrelAlleyFlag(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let cloth = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for i in 0..<3 {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.4))
+            pole.geometry?.firstMaterial = wood
+            pole.position = p + SCNVector3(-2.0 + Float(i) * 2.0, 0.7, 5.5)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.25, height: 0.18, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = cloth
+            flag.position = pole.position + SCNVector3(0.12, 0.5, 0)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft dressage letter spikes
+    private static func addDressageLetterSpike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let spike = SCNNode(geometry: SCNCone(topRadius: 0.005, bottomRadius: 0.025, height: 0.18))
+            spike.geometry?.firstMaterial = metal
+            spike.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.12, -9.0)
+            spike.castsShadow = true
+            root.addChildNode(spike)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
