@@ -5865,6 +5865,15 @@ function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
   mitt.position.set(-0.55, 0.12, 0.1);
   mitt.rotation.y = 0.25;
   g.add(mitt);
+  // Seat cushion scrap + spare bench bolt under the seat
+  const cushionScrap = new THREE.Mesh(beveledBoxGeo(0.22, 0.05, 0.18, 0.015, 2), wb.mat(0xa85a38, 0.75));
+  cushionScrap.position.set(0.55, 0.12, 0.05);
+  cushionScrap.rotation.y = -0.2;
+  g.add(cushionScrap);
+  const bolt = new THREE.Mesh(softRailGeo(0.08, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+  bolt.position.set(-0.15, 0.18, 0.2);
+  bolt.rotation.z = 0.5;
+  g.add(bolt);
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = yaw;
   g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -6471,6 +6480,16 @@ function shopBuilding(
     const can = put(0.55, 0.85, 0.55, wb.mat(0x3a3f44, 0.5, { metalness: 0.4 }), s * 2.6, 0.43, F + CD + 0.9);
     void can;
     collide(0.55, 0.85, 0.55, s * 2.6, 0.43, F + CD + 0.9);
+    // Litter poke stick + spare can lid by the shopfront trash
+    {
+      const poke = new THREE.Mesh(softRailGeo(0.55, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+      poke.position.set(s * 2.9, 0.35, F + CD + 1.15);
+      poke.rotation.z = 0.45;
+      g.add(poke);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), wb.mat(0x3a3f44, 0.5, { metalness: 0.4 }));
+      lid.position.set(s * 2.25, 0.08, F + CD + 1.2);
+      g.add(lid);
+    }
     const lp = localToWorld(s * 8.6, F + CD + 1.4, frame);
     lampPost(wb, lp.x, lp.z);
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 1.0), wb.mat(brand, 0.7, { side: THREE.DoubleSide }));
@@ -6493,6 +6512,15 @@ function shopBuilding(
     bush.position.set(s * 5.9, 0.85, F + 1.0);
     bush.castShadow = true;
     g.add(bush);
+    // Hand trowel + spare bloom stake by each entrance planter
+    const trowel = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+    trowel.position.set(s * 6.25, 0.12, F + 1.35);
+    trowel.rotation.z = 0.4;
+    g.add(trowel);
+    const stake = new THREE.Mesh(softRailGeo(0.32, 0.012, 4), wb.mat(0xf0ebe2, 0.55));
+    stake.position.set(s * 5.55, 0.25, F + 1.4);
+    stake.rotation.z = 0.15;
+    g.add(stake);
   }
 
   // corral behind Juan's breeding barn (Rosa's market barn builds its own paddock)
