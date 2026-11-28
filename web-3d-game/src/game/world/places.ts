@@ -3016,6 +3016,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(gem);
       }
     }
+    // Assay scale + oil lamp by the tipple ore crates
+    {
+      const sx = m.x + 7.4;
+      const sz = m.z + 0.8;
+      const sy = heightAt(sx, sz);
+      const base = new THREE.Mesh(beveledBoxGeo(0.35, 0.08, 0.28, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      base.position.set(sx, sy + 0.08, sz);
+      wb.group.add(base);
+      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.04, 12), wb.mat(0xa8b0a8, 0.4, { metalness: 0.45 }));
+      pan.position.set(sx, sy + 0.28, sz);
+      wb.group.add(pan);
+      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.22, 10), wb.mat(0x5a5a60, 0.45, { metalness: 0.4 }));
+      lamp.position.set(sx + 0.45, sy + 0.14, sz - 0.25);
+      lamp.castShadow = true;
+      wb.group.add(lamp);
+      const flame = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.6 }),
+      );
+      flame.position.set(sx + 0.45, sy + 0.3, sz - 0.25);
+      wb.group.add(flame);
+    }
     // gem veins around the quarry
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
     for (let k = 0; k < 9; k++) {
@@ -3586,6 +3608,18 @@ function buildDesert(wb: WorldBuilder) {
       scarf.position.set(bx + 1.15, by + 0.06, bz + 0.35);
       scarf.rotation.y = -0.35;
       wb.group.add(scarf);
+      // Palm-frond broom + water scoop at the oasis camp
+      const broom = new THREE.Mesh(softRailGeo(1.1, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      broom.position.set(bx + 1.5, by + 0.6, bz - 0.2);
+      broom.rotation.z = 0.4;
+      wb.group.add(broom);
+      const frond = new THREE.Mesh(beveledBoxGeo(0.25, 0.35, 0.08, 0.02, 2), wb.mat(0x5a7850, 0.75));
+      frond.position.set(bx + 1.75, by + 0.25, bz - 0.2);
+      wb.group.add(frond);
+      const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      scoop.position.set(bx - 0.85, by + 0.5, bz + 0.35);
+      scoop.rotation.z = 0.35;
+      wb.group.add(scoop);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
