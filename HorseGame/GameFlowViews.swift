@@ -1165,7 +1165,7 @@ struct OpeningNYCView: View {
         case .callSit: return ("Mom", "Hi sweetheart — it's Mom. Are you sitting down? Take a breath.")
         case .callPassed: return (save.playerName, "I'm on the couch. Mom, what's wrong? Just say it.")
         case .callOh: return ("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep — no pain.")
-        case .callCowgirl: return (save.playerName, "Oh, Mom…")
+        case .callCowgirl: return (save.playerName, "Oh, Mom… I can't believe it.")
         case .callFarm: return ("Mom", "She was ninety-eight, and she talked about you right up to the end. Her little cowgirl in the pink helmet.")
         case .callHorse: return ("Mom", "Honey… she left you the farm. \(save.farmName). All of it.")
         case .callMe: return ("Mom", "And \(horseName), her \(horseColor) Morgan \(horseSex), is still in the barn. Waiting for you.")
