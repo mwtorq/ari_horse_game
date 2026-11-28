@@ -990,6 +990,10 @@ enum RanchSCNWorld {
         addMaryCandyScoopRest(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanGateStop(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkScubaGauge(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaSpongeClip(to: root, at: WorldCoords3D.place(.washRack))
+        addHouseStoopBootScraper(to: root, at: WorldCoords3D.place(.house))
+        addLawnHoseBibGuard(to: root, at: WorldCoords3D.place(.lawn))
+        addOrchardPropCrateLabel(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18576,6 +18580,57 @@ enum RanchSCNWorld {
         face.eulerAngles.x = .pi / 2
         face.position = gauge.position + SCNVector3(0, 0, 0.025)
         root.addChildNode(face)
+    }
+
+    /// Soft Olivia sponge clips
+    private static func addOliviaSpongeClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<3 {
+            let clip = SCNNode(geometry: SCNBox(width: 0.04, height: 0.06, length: 0.025, chamferRadius: 0.006))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(1.0 + Float(i) * 0.15, 1.05, 0.4)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft house stoop boot scraper
+    private static func addHouseStoopBootScraper(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let bar = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.5))
+        bar.geometry?.firstMaterial = metal
+        bar.eulerAngles.z = .pi / 2
+        bar.position = p + SCNVector3(0.5, 0.12, 2.5)
+        bar.castsShadow = true
+        root.addChildNode(bar)
+        for x in [-0.2, 0.2] as [Float] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.15))
+            leg.geometry?.firstMaterial = metal
+            leg.position = bar.position + SCNVector3(x, -0.08, 0)
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft lawn hose bib guard
+    private static func addLawnHoseBibGuard(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        let guard = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.15, chamferRadius: 0.02))
+        guard.geometry?.firstMaterial = metal
+        guard.position = p + SCNVector3(1.8, 0.2, -1.2)
+        guard.castsShadow = true
+        root.addChildNode(guard)
+    }
+
+    /// Soft orchard crate labels
+    private static func addOrchardPropCrateLabel(to root: SCNNode, at p: SCNVector3) {
+        let paper = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        for i in 0..<3 {
+            let label = SCNNode(geometry: SCNBox(width: 0.15, height: 0.08, length: 0.01, chamferRadius: 0.003))
+            label.geometry?.firstMaterial = paper
+            label.position = p + SCNVector3(-2.5, 0.35 + Float(i) * 0.32, 0.95)
+            label.castsShadow = true
+            root.addChildNode(label)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
