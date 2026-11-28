@@ -2640,6 +2640,7 @@ enum RanchSCNWorld {
         addMaryRailBandWasher(to: root, at: WorldCoords3D.place(.maryTreats))
         addRayRailBandWasher(to: root, at: WorldCoords3D.place(.rayBoutique))
         addLawnRailBandWasher(to: root, at: WorldCoords3D.place(.lawn))
+        addBarrelRailPegWasher(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -40190,6 +40191,19 @@ enum RanchSCNWorld {
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(x, 0.2, 0.6)
             washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft barrel rail peg washers
+    private static func addBarrelRailPegWasher(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+        for i in 0..<3 {
+            let ang = Float(i) * (.pi * 2 / 3) + 1.4
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.014, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = rubber
+            washer.position = p + SCNVector3(cos(ang) * 2.8, 0.2, sin(ang) * 2.8)
+            washer.castsShadow = true
             root.addChildNode(washer)
         }
     }
