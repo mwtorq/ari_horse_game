@@ -1706,6 +1706,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     troughBrace.position.set(tx - 1.15, ty + 0.2, tz - 0.25);
     troughBrace.rotation.z = 0.25;
     wb.group.add(troughBrace);
+    // Feed scoop lid + spare trough bolt by the infield water
+    const scoopLid = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 10), wb.mat(0x6a4a32, 0.85));
+    scoopLid.position.set(tx + 1.15, ty + 0.1, tz - 0.35);
+    wb.group.add(scoopLid);
+    const troughBolt = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    troughBolt.position.set(tx - 0.85, ty + 0.45, tz + 0.55);
+    troughBolt.rotation.z = 0.35;
+    wb.group.add(troughBolt);
     // Winner’s circle chalk bucket + ribbon spool by the tip board
     const chalk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 10), wb.mat(0xf0ebe2, 0.7));
     chalk.position.set(wx + 1.9, wy + 0.14, wz - 0.1);
@@ -1771,6 +1779,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     toteLatch.position.set(wx + 2.05, wy + 0.28, wz + 0.55);
     toteLatch.rotation.z = 0.35;
     wb.group.add(toteLatch);
+    // Odds card clip + spare board bolt by the winners tip board
+    const oddsClip = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.06, 0.01, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    oddsClip.position.set(wx + 1.65, wy + 1.15, wz - 0.35);
+    oddsClip.rotation.y = 0.2;
+    wb.group.add(oddsClip);
+    const boardBolt = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    boardBolt.position.set(wx + 0.95, wy + 0.55, wz + 0.75);
+    boardBolt.rotation.z = 0.4;
+    wb.group.add(boardBolt);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }

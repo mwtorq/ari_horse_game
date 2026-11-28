@@ -4853,6 +4853,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       doorProp.position.set(tx - 1.05, ty + 0.2, tz + 0.85);
       doorProp.rotation.z = 0.25;
       wb.group.add(doorProp);
+      // Stall curtain tie + spare ramp hinge by the far-show trailer
+      const curtainTie = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 10), wb.mat(0xc8b070, 0.75));
+      curtainTie.rotation.x = Math.PI / 2;
+      curtainTie.position.set(tx + 0.45, ty + 0.55, tz + 1.75);
+      wb.group.add(curtainTie);
+      const rampHinge = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      rampHinge.position.set(tx - 0.55, ty + 0.2, tz + 1.85);
+      rampHinge.rotation.z = 0.35;
+      wb.group.add(rampHinge);
     }
   }
 
@@ -5028,6 +5037,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       lanternWick.position.set(lx - 0.35, ly + 0.85, lz + 0.35);
       lanternWick.rotation.z = 0.45;
       wb.group.add(lanternWick);
+      // Moss scrap tin + spare pack buckle by the dark-forest stump
+      const mossTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), wb.mat(0x3a5a38, 0.65));
+      mossTin.position.set(lx + 1.15, ly + 0.1, lz + 0.55);
+      wb.group.add(mossTin);
+      const packBuckle = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.06, 0.01, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      packBuckle.position.set(lx - 0.65, ly + 0.12, lz - 0.45);
+      packBuckle.rotation.y = 0.3;
+      wb.group.add(packBuckle);
     }
   }
 
@@ -5356,6 +5373,15 @@ function buildDesert(wb: WorldBuilder) {
     tentStake.position.set(cx - 1.15, cy + 0.12, cz - 0.45);
     tentStake.rotation.z = 0.4;
     wb.group.add(tentStake);
+    // Coffee grounds scoop + spare bedroll strap by the desert campfire
+    const groundsScoop = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+    groundsScoop.position.set(cx + 0.95, cy + 0.1, cz - 0.55);
+    groundsScoop.rotation.y = 0.3;
+    wb.group.add(groundsScoop);
+    const bedrollStrap = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 6, 10), wb.mat(0x6a5040, 0.75));
+    bedrollStrap.rotation.x = Math.PI / 2;
+    bedrollStrap.position.set(cx - 0.45, cy + 0.1, cz - 1.05);
+    wb.group.add(bedrollStrap);
   }
   // Scattered sandstone pebbles near buttes
   for (let k = 0; k < 24; k++) {
@@ -5567,6 +5593,14 @@ function buildDesert(wb: WorldBuilder) {
       pestle.position.set(bx + 1.15, by + 0.18, bz + 1.65);
       pestle.rotation.z = 0.5;
       wb.group.add(pestle);
+      // Date syrup tin + spare shade rope by the oasis camp
+      const syrupTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.09, 10), wb.mat(0xa85a38, 0.65));
+      syrupTin.position.set(bx - 0.55, by + 0.12, bz + 2.25);
+      wb.group.add(syrupTin);
+      const shadeRope = new THREE.Mesh(softRailGeo(0.22, 0.015, 4), wb.mat(0xc8b070, 0.75));
+      shadeRope.position.set(bx + 1.35, by + 0.15, bz + 1.35);
+      shadeRope.rotation.z = 0.4;
+      wb.group.add(shadeRope);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -5792,6 +5826,15 @@ function buildTundra(wb: WorldBuilder) {
       const tipSpring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       tipSpring.position.set(fx + 1.35, fy + 0.12, fz + 1.55);
       wb.group.add(tipSpring);
+      // Line cutter scrap + spare hole cover pin by the ice hole
+      const lineCutter = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      lineCutter.position.set(fx + 0.95, fy + 0.1, fz + 1.75);
+      lineCutter.rotation.z = 0.35;
+      wb.group.add(lineCutter);
+      const coverPin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      coverPin.position.set(fx + 1.75, fy + 0.1, fz + 0.95);
+      coverPin.rotation.z = 0.4;
+      wb.group.add(coverPin);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -6395,6 +6438,15 @@ function buildBusyCity(wb: WorldBuilder) {
     brakeChock.position.set(mx - 0.75, my + 0.12, mz + 0.65);
     brakeChock.rotation.y = 0.3;
     wb.group.add(brakeChock);
+    // Price chalk stub + spare crate nail by the market cart
+    const priceChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    priceChalk.position.set(mx + 0.85, my + 1.05, mz - 0.15);
+    priceChalk.rotation.z = 0.35;
+    wb.group.add(priceChalk);
+    const crateNail = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    crateNail.position.set(mx - 0.35, my + 0.55, mz + 0.85);
+    crateNail.rotation.z = 0.5;
+    wb.group.add(crateNail);
   }
 }
 
@@ -6605,6 +6657,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const shellClasp = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xe8d0b0, 0.55));
     shellClasp.position.set(u.x - 1.95, cy + 0.1, u.z + 0.85);
     wb.group.add(shellClasp);
+    // Tide chalk nub + spare nest peg by the lagoon nest
+    const tideChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    tideChalk.position.set(u.x + 2.15, cy + 0.1, u.z - 0.25);
+    tideChalk.rotation.z = 0.4;
+    wb.group.add(tideChalk);
+    const nestPeg = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    nestPeg.position.set(u.x - 1.55, cy + 0.15, u.z + 1.95);
+    nestPeg.rotation.z = 0.35;
+    wb.group.add(nestPeg);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
@@ -7988,6 +8049,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     stoopPeg.position.set(-2.45, 0.35, 2.55);
     stoopPeg.rotation.z = 0.4;
     g.add(stoopPeg);
+    // Window putty tin + spare shutter pin by the cottage stoop
+    const puttyTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), wb.mat(0xf4efe4, 0.65));
+    puttyTin.position.set(-3.45, 0.1, 3.05);
+    g.add(puttyTin);
+    const shutterPin = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    shutterPin.position.set(-2.65, 0.55, 2.45);
+    shutterPin.rotation.z = 0.4;
+    g.add(shutterPin);
   }
 }
 
