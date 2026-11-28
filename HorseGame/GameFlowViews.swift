@@ -2934,7 +2934,7 @@ struct OpeningNYCView: View {
                                 .background(Color(red: 0.22, green: 0.48, blue: 0.32))
                                 .clipShape(RoundedRectangle(cornerRadius: 3))
                             Text(beat == .driveArrive ? "1 mi" : "3 mi")
-                                .font(.custom("AvenirNext-Medium", size: 10))
+                                .font(.custom("AvenirNext-Medium", size: 11))
                                 .foregroundStyle(.white.opacity(0.7))
                         }
                         .position(x: geo.size.width * 0.78, y: geo.size.height * 0.37)
