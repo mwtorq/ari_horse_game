@@ -542,6 +542,10 @@ enum RanchSCNWorld {
         addGaryBridlePeg(to: root, at: WorldCoords3D.place(.garyTack))
         addPlazaCobbleFan(to: root, at: WorldCoords3D.place(.plaza))
         addFrankTrellisStake(to: root, at: WorldCoords3D.place(.frankGarden))
+        addWashSoapTray(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureRailWedge(to: root, at: WorldCoords3D.place(.pasture))
+        addTownNoticePeg(to: root, at: WorldCoords3D.place(.town))
+        addCaveLedgeLip(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11215,6 +11219,66 @@ enum RanchSCNWorld {
         cross.geometry?.firstMaterial = wood
         cross.position = p + SCNVector3(-0.3, 1.0, -1.5)
         root.addChildNode(cross)
+    }
+
+    /// Soft wash soap tray
+    private static func addWashSoapTray(to root: SCNNode, at p: SCNVector3) {
+        let dish = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.04))
+        dish.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+        dish.position = p + SCNVector3(0.8, 0.85, -0.5)
+        dish.castsShadow = true
+        root.addChildNode(dish)
+        let soap = SCNNode(geometry: SCNBox(width: 0.1, height: 0.05, length: 0.07, chamferRadius: 0.015))
+        soap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        soap.position = dish.position + SCNVector3(0, 0.04, 0)
+        root.addChildNode(soap)
+    }
+
+    /// Soft pasture rail wedges (B11)
+    private static func addPastureRailWedge(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-4.0, 4.0] as [Float] {
+            let wedge = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.35, chamferRadius: 0.03))
+            wedge.geometry?.firstMaterial = wood
+            wedge.position = p + SCNVector3(x, 0.5, -3.5)
+            wedge.castsShadow = true
+            root.addChildNode(wedge)
+            let bolt = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.08))
+            bolt.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            bolt.eulerAngles.x = .pi / 2
+            bolt.position = wedge.position + SCNVector3(0, 0, 0.15)
+            root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft town notice board pegs
+    private static func addTownNoticePeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.12))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(-0.3 + Float(i) * 0.3, 1.4, 1.55)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.7, length: 0.05, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        board.position = p + SCNVector3(0, 1.2, 1.5)
+        root.addChildNode(board)
+    }
+
+    /// Soft cave ledge lip (B14/B111)
+    private static func addCaveLedgeLip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<5 {
+            let lip = SCNNode(geometry: SCNSphere(radius: CGFloat(0.18 + Float(i % 2) * 0.06)))
+            lip.geometry?.firstMaterial = stone
+            lip.position = p + SCNVector3(4.5 + Float(i) * 0.35, 0.7, -1.5)
+            lip.scale = SCNVector3(1.4, 0.55, 1.0)
+            lip.castsShadow = true
+            root.addChildNode(lip)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
