@@ -171,6 +171,10 @@ enum RanchSCNWorld {
         addBeachBoardwalkPlanks(to: root, at: WorldCoords3D.place(.beach))
         addGardenRowLabels(to: root, at: WorldCoords3D.place(.gardenPlots))
         addRacePaddockFence(to: root, at: WorldCoords3D.place(.raceTrack))
+        addHouseChimneySmokeStack(to: root, at: WorldCoords3D.place(.house))
+        addOrchardFenceSpur(to: root, at: WorldCoords3D.place(.orchard))
+        addMeadowPicnicBlanketSet(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addJumpJudgeFlags(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4231,6 +4235,84 @@ enum RanchSCNWorld {
                     root.addChildNode(rail)
                 }
             }
+        }
+    }
+
+    /// Soft house chimney stack densify (HT homestead silhouette)
+    private static func addHouseChimneySmokeStack(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        let stack = SCNNode(geometry: SCNBox(width: 0.55, height: 1.8, length: 0.55, chamferRadius: 0.04))
+        stack.geometry?.firstMaterial = stone
+        stack.position = p + SCNVector3(-1.2, 4.2, -0.8)
+        stack.castsShadow = true
+        root.addChildNode(stack)
+        let cap = SCNNode(geometry: SCNBox(width: 0.7, height: 0.12, length: 0.7, chamferRadius: 0.02))
+        cap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        cap.position = p + SCNVector3(-1.2, 5.15, -0.8)
+        root.addChildNode(cap)
+        // Soft pot
+        let pot = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.25))
+        pot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.7)
+        pot.position = p + SCNVector3(-1.2, 5.35, -0.8)
+        root.addChildNode(pot)
+    }
+
+    /// Soft orchard fence spur (B13 farm edge densify)
+    private static func addOrchardFenceSpur(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let light = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<7 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.2))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(Float(i) * 1.35 - 4.0, 0.6, 4.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            if i < 6 {
+                for y: Float in [0.4, 0.85] {
+                    let rail = SCNNode(geometry: SCNBox(width: 1.3, height: 0.07, length: 0.07, chamferRadius: 0.01))
+                    rail.geometry?.firstMaterial = light
+                    rail.position = p + SCNVector3(Float(i) * 1.35 - 4.0 + 0.65, y, 4.5)
+                    root.addChildNode(rail)
+                }
+            }
+        }
+    }
+
+    /// Soft meadow picnic set — blanket + basket (design-42 free roam densify)
+    private static func addMeadowPicnicBlanketSet(to root: SCNNode, at p: SCNVector3) {
+        let blanket = SCNNode(geometry: SCNBox(width: 1.6, height: 0.03, length: 1.2, chamferRadius: 0.01))
+        blanket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.75)
+        blanket.position = p + SCNVector3(-2.5, 0.02, 2.0)
+        blanket.eulerAngles.y = 0.3
+        root.addChildNode(blanket)
+        let stripe = SCNNode(geometry: SCNBox(width: 1.55, height: 0.02, length: 0.12, chamferRadius: 0.005))
+        stripe.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        stripe.position = p + SCNVector3(-2.5, 0.035, 2.0)
+        stripe.eulerAngles.y = 0.3
+        root.addChildNode(stripe)
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.28))
+        basket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+        basket.position = p + SCNVector3(-2.0, 0.18, 1.6)
+        basket.castsShadow = true
+        root.addChildNode(basket)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.23, height: 0.04))
+        lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        lid.position = p + SCNVector3(-2.0, 0.34, 1.6)
+        root.addChildNode(lid)
+    }
+
+    /// Soft jump judge corner flags (Hilary arena densify)
+    private static func addJumpJudgeFlags(to root: SCNNode, at p: SCNVector3) {
+        for (x, z) in [(-6.5, 5.5), (6.5, 5.5)] as [(Float, Float)] {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 2.0))
+            pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            pole.position = p + SCNVector3(x, 1.0, z)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.03, chamferRadius: 0.01))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.6)
+            flag.position = p + SCNVector3(x + (x < 0 ? -0.3 : 0.3), 1.7, z)
+            root.addChildNode(flag)
         }
     }
 
