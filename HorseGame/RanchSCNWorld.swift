@@ -1662,6 +1662,10 @@ enum RanchSCNWorld {
         addWellRopeCoilEnd(to: root, at: WorldCoords3D.place(.well))
         addMarkScubaFinBuckle(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaJudgeClipboardScrew(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenTomatoStakeCap(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashSoapDishRim(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpNumberPlaqueScrew(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addDressageLetterStakeWasher(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27720,6 +27724,54 @@ enum RanchSCNWorld {
             screw.position = p + SCNVector3(2.5 + x, 1.2, -1.5)
             screw.castsShadow = false
             root.addChildNode(screw)
+        }
+    }
+
+    /// Soft garden tomato stake caps
+    private static func addGardenTomatoStakeCap(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.025))
+            cap.geometry?.firstMaterial = plastic
+            cap.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 0.95, 0.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft wash soap dish rims
+    private static func addWashSoapDishRim(to root: SCNNode, at p: SCNVector3) {
+        let ceramic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.01))
+        rim.geometry?.firstMaterial = ceramic
+        rim.position = p + SCNVector3(-0.5, 0.75, 0.4)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+    }
+
+    /// Soft jump number plaque screws
+    private static func addJumpNumberPlaqueScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            for (dx, dy) in [(-0.04, 0.04), (0.04, 0.04), (-0.04, -0.04), (0.04, -0.04)] as [(Float, Float)] {
+                let screw = SCNNode(geometry: SCNSphere(radius: 0.008))
+                screw.geometry?.firstMaterial = metal
+                screw.position = p + SCNVector3(-2.0 + Float(i) * 2.0 + dx, 0.7 + dy, 0.8)
+                screw.castsShadow = false
+                root.addChildNode(screw)
+            }
+        }
+    }
+
+    /// Soft dressage letter stake washers
+    private static func addDressageLetterStakeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-8.0, -4.0, 0.0, 4.0, 8.0] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 0.12, -6.5)
+            washer.castsShadow = false
+            root.addChildNode(washer)
         }
     }
 
