@@ -2563,6 +2563,16 @@ struct OpeningNYCView: View {
                                     : Color(red: 0.92, green: 0.70, blue: 0.22)
                                 ctx.fill(Path(ellipseIn: CGRect(x: lx, y: ly, width: 6, height: 4)), with: .color(flake.opacity(0.82)))
                             }
+                            // Soft flock of birds crossing autumn sky
+                            for i in 0..<5 {
+                                let bx = size.width * ((0.15 + CGFloat(i) * 0.12 + CGFloat(t * 0.03)).truncatingRemainder(dividingBy: 1.1))
+                                let by = size.height * (0.16 + CGFloat(i % 3) * 0.02)
+                                var wing = Path()
+                                wing.move(to: CGPoint(x: bx - 4, y: by))
+                                wing.addLine(to: CGPoint(x: bx, y: by + 2))
+                                wing.addLine(to: CGPoint(x: bx + 4, y: by))
+                                ctx.stroke(wing, with: .color(Color.black.opacity(0.35)), lineWidth: 1.2)
+                            }
                         }
 
                         // Weathered barn with door + loft (drive → ranch).
