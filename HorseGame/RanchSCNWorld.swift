@@ -658,6 +658,10 @@ enum RanchSCNWorld {
         addRosaSaddleSoap(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanLeadHook(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRayHatPole(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addHouseLanternBracket(to: root, at: WorldCoords3D.place(.house))
+        addBeachShellFan(to: root, at: WorldCoords3D.place(.beach))
+        addWildMeadowClover(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addGaryStirrupHook(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13137,6 +13141,68 @@ enum RanchSCNWorld {
         brim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
         brim.position = crown.position + SCNVector3(0, -0.08, 0)
         root.addChildNode(brim)
+    }
+
+    /// Soft house lantern bracket
+    private static func addHouseLanternBracket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let arm = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.35))
+        arm.geometry?.firstMaterial = metal
+        arm.eulerAngles.z = .pi / 2
+        arm.position = p + SCNVector3(0.9, 2.1, 1.6)
+        arm.castsShadow = true
+        root.addChildNode(arm)
+        let lantern = SCNNode(geometry: SCNBox(width: 0.18, height: 0.28, length: 0.18, chamferRadius: 0.02))
+        lantern.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.45, metalness: 0.35)
+        lantern.position = arm.position + SCNVector3(0.15, -0.2, 0)
+        root.addChildNode(lantern)
+        let glow = SCNNode(geometry: SCNSphere(radius: 0.06))
+        glow.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.3)
+        glow.position = lantern.position
+        root.addChildNode(glow)
+    }
+
+    /// Soft beach shell fan (B14)
+    private static func addBeachShellFan(to root: SCNNode, at p: SCNVector3) {
+        let shell = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        for i in 0..<6 {
+            let s = SCNNode(geometry: SCNSphere(radius: CGFloat(0.08 + Float(i % 3) * 0.02)))
+            s.geometry?.firstMaterial = shell
+            s.position = p + SCNVector3(1.5 + Float(i) * 0.25, 0.05, 2.5)
+            s.scale = SCNVector3(1.3, 0.35, 1.0)
+            s.castsShadow = true
+            root.addChildNode(s)
+        }
+    }
+
+    /// Soft wild meadow clover patches (B15)
+    private static func addWildMeadowClover(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.sage)
+        foliage.roughness.contents = 0.96
+        for i in 0..<7 {
+            let clump = SCNNode(geometry: SCNSphere(radius: 0.15))
+            clump.geometry?.firstMaterial = foliage
+            clump.position = p + SCNVector3(-2.5 + Float(i) * 0.55, 0.06, -1.5 + Float(i % 3) * 0.25)
+            clump.scale = SCNVector3(1.4, 0.35, 1.2)
+            clump.castsShadow = true
+            root.addChildNode(clump)
+        }
+    }
+
+    /// Soft Gary stirrup hooks
+    private static func addGaryStirrupHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<2 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(1.5, 1.2 - Float(i) * 0.35, -0.8)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+            let stirrup = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+            stirrup.geometry?.firstMaterial = metal
+            stirrup.position = hook.position + SCNVector3(0, -0.15, 0)
+            root.addChildNode(stirrup)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
