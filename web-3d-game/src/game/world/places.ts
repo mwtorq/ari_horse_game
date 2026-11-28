@@ -1731,6 +1731,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       stripe.position.set(sx + 1.4, sy + 0.22, sz + 0.6);
       stripe.rotation.z = 0.6;
       wb.group.add(stripe);
+      // Pail + shovel beside the castle
+      const pail = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.28, 10), wb.mat(0x6aa8b0, 0.55));
+      pail.position.set(sx - 1.1, sy + 0.16, sz + 0.7);
+      pail.castShadow = true;
+      wb.group.add(pail);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 6, 12, Math.PI), wb.mat(0xf0ebe2, 0.55));
+      handle.position.set(sx - 1.1, sy + 0.32, sz + 0.7);
+      handle.rotation.x = Math.PI / 2;
+      wb.group.add(handle);
+      const shovel = new THREE.Mesh(softRailGeo(0.55, 0.02, 6), wb.mat(0xf0ebe2, 0.55));
+      shovel.position.set(sx - 0.7, sy + 0.12, sz + 1.0);
+      shovel.rotation.z = 0.9;
+      wb.group.add(shovel);
+      const blade = new THREE.Mesh(beveledBoxGeo(0.14, 0.02, 0.18, 0.01, 2), wb.mat(0x8a9aa8, 0.45, { metalness: 0.4 }));
+      blade.position.set(sx - 0.55, sy + 0.06, sz + 1.15);
+      blade.rotation.y = 0.4;
+      wb.group.add(blade);
     }
     // Scattered beach shells (light shoreline clutter — checklist beaches)
     for (let k = 0; k < 14; k++) {
