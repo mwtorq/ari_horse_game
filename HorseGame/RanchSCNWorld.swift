@@ -1650,6 +1650,10 @@ enum RanchSCNWorld {
         addAbbyMountStepBolt(to: root, at: WorldCoords3D.place(.dressageArena))
         addBeachCoolerDrainScreen(to: root, at: WorldCoords3D.place(.beach))
         addOrchardCrateStayBolt(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseLanternGlassRim(to: root, at: WorldCoords3D.place(.house))
+        addPastureGateHingePin(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnGrainSackKnot(to: root, at: WorldCoords3D.place(.barn))
+        addGarySaddleTreeWasher(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27570,6 +27574,52 @@ enum RanchSCNWorld {
             bolt.position = p + SCNVector3(x, 0.35, -0.8 + z)
             bolt.castsShadow = false
             root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft house lantern glass rims
+    private static func addHouseLanternGlassRim(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.01))
+        rim.geometry?.firstMaterial = metal
+        rim.position = p + SCNVector3(-1.2, 1.7, 1.5)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+    }
+
+    /// Soft pasture gate hinge pins (B11)
+    private static func addPastureGateHingePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.4, 1.1] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.05))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(4.2, y, -3.0)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft barn grain sack knots
+    private static func addBarnGrainSackKnot(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let knot = SCNNode(geometry: SCNSphere(radius: 0.03))
+            knot.geometry?.firstMaterial = rope
+            knot.position = p + SCNVector3(-1.5 + Float(i) * 0.6, 0.6, 1.5)
+            knot.castsShadow = true
+            root.addChildNode(knot)
+        }
+    }
+
+    /// Soft Gary saddle tree washers
+    private static func addGarySaddleTreeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.015, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-0.3 + Float(i) * 0.15, 1.15, -0.4)
+            washer.castsShadow = false
+            root.addChildNode(washer)
         }
     }
 
