@@ -2451,7 +2451,7 @@ struct OpeningNYCView: View {
                             .tracking(0.8)
                             .foregroundStyle(.white.opacity(0.46))
                     }
-                    HStack(spacing: 14) {
+                    HStack(spacing: 15) {
                         // Soft suitcase with strap
                         ZStack(alignment: .top) {
                             RoundedRectangle(cornerRadius: 6)
