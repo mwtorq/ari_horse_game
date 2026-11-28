@@ -1219,6 +1219,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const popcorn = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.28, 10), wb.mat(0xf4efe4, 0.7));
     popcorn.position.set(6.55, 0.65, 0.9);
     gs.add(popcorn);
+    // Napkin stack + spare seat plate on the aisle
+    const napkins = new THREE.Mesh(beveledBoxGeo(0.16, 0.05, 0.14, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+    napkins.position.set(7.2, 0.52, 0.85);
+    napkins.rotation.y = 0.25;
+    gs.add(napkins);
+    const seatPlate = new THREE.Mesh(beveledBoxGeo(0.18, 0.12, 0.03, 0.01, 2), wb.mat(0x3a4a58, 0.55));
+    seatPlate.position.set(-1.8, 0.55, -0.55);
+    gs.add(seatPlate);
     gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);

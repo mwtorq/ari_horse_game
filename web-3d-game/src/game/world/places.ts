@@ -4816,6 +4816,17 @@ function buildTundra(wb: WorldBuilder) {
       lantern.position.set(hx + 1.75, hy + 0.2, hz + 0.85);
       lantern.castShadow = true;
       wb.group.add(lantern);
+      // Hand warmer tin + spare tip-up flag by the ice hut
+      const warmer = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0xc46848, 0.65));
+      warmer.position.set(hx + 1.15, hy + 0.12, hz + 1.35);
+      warmer.castShadow = true;
+      wb.group.add(warmer);
+      const tipFlag = new THREE.Mesh(taperedPostGeo(0.55, 0.012, 0.02, 4), wb.mat(0xf0ebe2, 0.55));
+      tipFlag.position.set(fx + 0.85, fy + 0.3, fz + 1.45);
+      wb.group.add(tipFlag);
+      const flagTip = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.1), new THREE.MeshStandardMaterial({ color: 0xc04040, side: THREE.DoubleSide }));
+      flagTip.position.set(fx + 0.92, fy + 0.55, fz + 1.45);
+      wb.group.add(flagTip);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -5735,6 +5746,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     cloth.position.set(cx + 0.35, cy + 0.42, cz + 0.3);
     cloth.rotation.y = 0.4;
     wb.group.add(cloth);
+    // Bead awl + spare loom peg by Coralyn’s loom
+    const awl = new THREE.Mesh(softRailGeo(0.2, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    awl.position.set(cx - 0.7, cy + 0.44, cz + 0.05);
+    awl.rotation.z = 0.5;
+    wb.group.add(awl);
+    const loomPeg = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+    loomPeg.position.set(cx + 0.55, cy + 0.85, cz - 0.15);
+    loomPeg.rotation.z = 0.25;
+    wb.group.add(loomPeg);
   }
 }
 
