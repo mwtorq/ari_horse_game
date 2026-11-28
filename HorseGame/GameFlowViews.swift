@@ -1057,8 +1057,19 @@ struct OpeningNYCView: View {
             }
 
             if fadeOut {
-                Color.black.opacity(0.85).ignoresSafeArea().transition(.opacity)
-                    .allowsHitTesting(false)
+                ZStack {
+                    Color.black.opacity(0.88).ignoresSafeArea()
+                    VStack(spacing: 8) {
+                        Text(save.farmName)
+                            .font(.custom("AvenirNext-Bold", size: 22))
+                            .foregroundStyle(Color(red: 0.95, green: 0.90, blue: 0.70))
+                        Text("arriving…")
+                            .font(.custom("AvenirNext-Medium", size: 13))
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
+                }
+                .transition(.opacity)
+                .allowsHitTesting(false)
             }
         }
         .animation(.easeInOut(duration: 0.45), value: beat)
