@@ -659,7 +659,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(.white.opacity(0.75))
                     Text("keys · coffee · goodbye city · go")
                         .font(.custom("AvenirNext-Medium", size: 10))
-                        .tracking(0.8)
+                        .tracking(0.9)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.7))
                 }
                 .padding(.horizontal, 14)
