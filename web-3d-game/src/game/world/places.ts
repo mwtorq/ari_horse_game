@@ -968,10 +968,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
     const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
     // Denser kitchen-garden beds toward world-map-render ranch plots
-    for (let row = 0; row < 5; row++)
-      for (let col = 0; col < 7; col++) {
-        const x = L.plots.x - 9.6 + col * 3.2;
-        const z = L.plots.z - 6.4 + row * 3.2;
+    for (let row = 0; row < 6; row++)
+      for (let col = 0; col < 8; col++) {
+        const x = L.plots.x - 11.2 + col * 3.2;
+        const z = L.plots.z - 8.0 + row * 3.2;
         const y = heightAt(x, z);
         const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
@@ -993,16 +993,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.interact({ id: `plot_${idx}`, kind: "plot", x, z, y: y + 0.4, r: 1.7, label: `Garden plot ${idx + 1}`, data: { index: idx } });
       }
     // garden fence around plots with opening facing the house
-    const gx0 = L.plots.x - 11.0;
-    const gx1 = L.plots.x + 11.0;
-    const gz0 = L.plots.z - 7.2;
-    const gz1 = L.plots.z + 7.2;
+    const gx0 = L.plots.x - 13.0;
+    const gx1 = L.plots.x + 13.0;
+    const gz0 = L.plots.z - 9.0;
+    const gz1 = L.plots.z + 9.0;
     wb.fence(gx0, gz0, gx1, gz0, { height: 0.9, spacing: 1.45 });
     wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.45 });
     wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.45 });
     wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.45 });
     // Soft dirt apron under the garden plots
-    wb.groundDisc(L.plots.x, L.plots.z, 20, dirtSoft, 0.044, 64);
+    wb.groundDisc(L.plots.x, L.plots.z, 26, dirtSoft, 0.044, 72);
     // compost + tool shed — ranch-neutral wash (no mint carnival)
     const shed = new THREE.Group();
     const body = new THREE.Mesh(beveledBoxGeo(2.2, 2.2, 1.8, 0.08, 2), wb.mat(0xc8b898, 0.82, { map: Textures.wood }));
