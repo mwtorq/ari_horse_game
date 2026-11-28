@@ -382,15 +382,17 @@ export function buildWorld(scene: THREE.Scene): World {
     const beam = new THREE.Mesh(beveledBoxGeo(8.4, 0.18, 0.22, 0.04, 2), wb.mat(0xa85a38, 0.75, { map: Textures.shingles }));
     beam.position.set(fs.x, y + 3.25, fs.z - 18);
     wb.group.add(beam);
-    // Tiny spectator shade
-    const tent = new THREE.Mesh(beveledBoxGeo(5.5, 0.12, 3.2, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
-    tent.position.set(fs.x + 10, heightAt(fs.x + 10, fs.z - 8) + 2.6, fs.z - 8);
-    tent.castShadow = true;
-    wb.group.add(tent);
-    for (const [dx, dz] of [[-2.2, -1.2], [2.2, -1.2], [-2.2, 1.2], [2.2, 1.2]] as [number, number][]) {
-      const leg = new THREE.Mesh(taperedPostGeo(2.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
-      leg.position.set(fs.x + 10 + dx, heightAt(fs.x + 10, fs.z - 8) + 1.25, fs.z - 8 + dz);
-      wb.group.add(leg);
+    // Spectator shade tents — denser far-show host mass toward world-map-render
+    for (const [tx, tz] of [[10, -8], [-12, -6], [8, 10]] as [number, number][]) {
+      const tent = new THREE.Mesh(beveledBoxGeo(5.5, 0.12, 3.2, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      tent.position.set(fs.x + tx, heightAt(fs.x + tx, fs.z + tz) + 2.6, fs.z + tz);
+      tent.castShadow = true;
+      wb.group.add(tent);
+      for (const [dx, dz] of [[-2.2, -1.2], [2.2, -1.2], [-2.2, 1.2], [2.2, 1.2]] as [number, number][]) {
+        const leg = new THREE.Mesh(taperedPostGeo(2.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+        leg.position.set(fs.x + tx + dx, heightAt(fs.x + tx, fs.z + tz) + 1.25, fs.z + tz + dz);
+        wb.group.add(leg);
+      }
     }
   }
 

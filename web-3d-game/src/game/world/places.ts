@@ -2661,8 +2661,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const x = T.x + Math.cos(a) * SHOP_RING;
     const z = T.z + Math.sin(a) * SHOP_RING;
     // Soft cobble apron under each shop — denser town ring toward world-map-render
-    wb.groundDisc(x, z, 9.5, cobble, 0.05, 40);
-    wb.groundDisc(x, z, 6.5, dirtSoft, 0.048, 32);
+    wb.groundDisc(x, z, 12, cobble, 0.05, 48);
+    wb.groundDisc(x, z, 8, dirtSoft, 0.048, 36);
+    for (let k = 0; k < 4; k++) {
+      const sa = a + (k / 4) * Math.PI * 2;
+      wb.groundDisc(x + Math.cos(sa) * 5.5, z + Math.sin(sa) * 5.5, 3.2, cobble, 0.05, 24);
+    }
     // face the plaza: local +Z → toward center
     const yaw = Math.atan2(T.x - x, T.z - z);
     const info = shopBuilding(wb, x, z, yaw, s.name, s.color, s.accent, s.shop);
@@ -5596,9 +5600,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     // Crystal hues — teal / ice / mint (no lilac) — denser cave fill toward world-map-render
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
-    for (let k = 0; k < 10; k++) {
-      const x = tx0 + 3 + k * 1.5;
-      const z = c.z + (k % 2 ? -2.3 : 2.3);
+    for (let k = 0; k < 14; k++) {
+      const x = tx0 + 2.5 + k * 1.2;
+      const z = c.z + (k % 2 ? -2.5 : 2.5);
       const g = new THREE.Group();
       for (let j = 0; j < 4; j++) {
         const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ color: crystalCols[k % 3], emissive: crystalCols[k % 3], emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.1 }));
@@ -6145,16 +6149,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.groundDisc(
       fs.x,
       fs.z,
-      ringR * 0.85,
+      ringR * 0.95,
       new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.97, map: cloneTex(Textures.sand, 5, 5) }),
       0.045,
-      48,
+      56,
     );
     {
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 28; k++) {
-        const a = (k / 28) * Math.PI * 2;
-        const r = ringR * (0.25 + (k % 5) * 0.1);
+      for (let k = 0; k < 40; k++) {
+        const a = (k / 40) * Math.PI * 2;
+        const r = ringR * (0.22 + (k % 6) * 0.1);
         const gx = fs.x + Math.cos(a) * r;
         const gz = fs.z + Math.sin(a) * r;
         const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.35 + (k % 3) * 0.1, 8, 6), grass);
@@ -6164,14 +6168,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       }
     }
     // Denser rail segments toward world-map-render far-show ovals
-    for (let k = 0; k < 36; k++) {
-      const a0 = (k / 36) * Math.PI * 2;
-      const a1 = ((k + 1) / 36) * Math.PI * 2;
+    for (let k = 0; k < 48; k++) {
+      const a0 = (k / 48) * Math.PI * 2;
+      const a1 = ((k + 1) / 48) * Math.PI * 2;
       wb.fence(fs.x + Math.cos(a0) * ringR, fs.z + Math.sin(a0) * ringR, fs.x + Math.cos(a1) * ringR, fs.z + Math.sin(a1) * ringR, { color: 0xf2ebe0 });
     }
     // bunting poles (venue identity without floating map labels)
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2;
       const x = fs.x + Math.cos(a) * 23;
       const z = fs.z + Math.sin(a) * 23;
       const pole = new THREE.Mesh(taperedPostGeo(4, 0.045, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
