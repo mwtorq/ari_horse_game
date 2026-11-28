@@ -5706,12 +5706,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     chute.castShadow = true;
     wb.group.add(chute);
     // Soft dirt tipple yard + rails + cart
-    wb.groundDisc(m.x, m.z, 14, dirtSoft, 0.05, 48);
-    wb.groundDisc(m.x + 5, m.z + 2, 5, dirtSoft, 0.048, 28);
+    wb.groundDisc(m.x, m.z, 18, dirtSoft, 0.05, 56);
+    wb.groundDisc(m.x + 5, m.z + 2, 7, dirtSoft, 0.048, 32);
     // Ore spoil piles beside the tipple — denser yard mass toward world-map-render
-    for (let k = 0; k < 8; k++) {
-      const ox = m.x + 5.2 + (k % 3) * 1.25;
-      const oz = m.z + 1.2 + Math.floor(k / 3) * 1.4;
+    for (let k = 0; k < 14; k++) {
+      const ox = m.x + 4.8 + (k % 4) * 1.2;
+      const oz = m.z + 0.8 + Math.floor(k / 4) * 1.35;
       const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (k % 3) * 0.18, 0), rock);
       pile.scale.set(1.2, 0.55, 1.1);
       pile.position.set(ox, heightAt(ox, oz) + 0.25, oz);
@@ -8271,9 +8271,9 @@ function buildTundra(wb: WorldBuilder) {
     }
   }
   // Snow pines — denser SE canopy toward world-map-render
-  for (let k = 0; k < 52; k++) {
+  for (let k = 0; k < 72; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
-    const r = 9 + mulberry(50 + k)() * (t.r - 16);
+    const r = 8 + mulberry(50 + k)() * (t.r - 14);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -8316,11 +8316,11 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 0.95, stone, 0.055, 160);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.95);
+  wb.groundDisc(c.x, c.z, c.r * 1.05, stone, 0.055, 176);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.0);
   // Extra cobble pads densify city mass toward world-map-render
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
+  for (let k = 0; k < 18; k++) {
+    const a = (k / 18) * Math.PI * 2;
     wb.groundDisc(c.x + Math.cos(a) * c.r * 0.55, c.z + Math.sin(a) * c.r * 0.55, 8 + (k % 3) * 2, stone, 0.052, 40);
   }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
@@ -8334,12 +8334,12 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -6; row <= 6; row++)
-    for (let col = -6; col <= 6; col++) {
+  for (let row = -7; row <= 7; row++)
+    for (let col = -7; col <= 7; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 11.8;
-      const z = c.z + row * 11.8;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 8) continue;
+      const x = c.x + col * 10.8;
+      const z = c.z + row * 10.8;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 6) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
       const d = 6.4 + ((row * 2 + col) % 4) * 0.7;
@@ -8676,10 +8676,10 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.group.add(coinShim);
   }
   // Street planters along the plaza ring — denser city greenery toward world-map-render
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + 0.2;
-    const px = c.x + Math.cos(a) * 11.5;
-    const pz = c.z + Math.sin(a) * 11.5;
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * Math.PI * 2 + 0.2;
+    const px = c.x + Math.cos(a) * (10.5 + (k % 3) * 1.2);
+    const pz = c.z + Math.sin(a) * (10.5 + (k % 3) * 1.2);
     const py = heightAt(px, pz);
     const pot = new THREE.Mesh(beveledBoxGeo(0.9, 0.55, 0.9, 0.05, 2), wb.mat(0xa89888, 0.9, { map: Textures.stone }));
     pot.position.set(px, py + 0.28, pz);

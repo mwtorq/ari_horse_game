@@ -256,12 +256,12 @@ export function buildTerrain(wb: WorldBuilder) {
     // Hub spokes — denser woodland/meadow wash toward world-map-render (not bare, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > 55 && cheb < 1100) {
-        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 60) * (1 - THREE.MathUtils.smoothstep(cheb, 880, 1100));
+      if (cheb > 50 && cheb < 1200) {
+        const mk = THREE.MathUtils.smoothstep(cheb - 50, 0, 55) * (1 - THREE.MathUtils.smoothstep(cheb, 920, 1200));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -0.35) {
-          tmp.lerp(meadowRich, mk * (0.35 + nz * 0.14));
-          tmp.lerp(forest, mk * (0.3 + Math.max(0, clump) * 0.26));
+        if (clump > -0.42) {
+          tmp.lerp(meadowRich, mk * (0.42 + nz * 0.16));
+          tmp.lerp(forest, mk * (0.36 + Math.max(0, clump) * 0.3));
         }
       }
     }
