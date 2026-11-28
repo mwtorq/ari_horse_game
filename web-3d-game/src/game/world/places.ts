@@ -347,6 +347,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const P = L.pasture;
     const gate0 = 4.5;
     const gate1 = 8.5;
+    // Soft dirt/grass apron so the paddock sits in the meadow
+    wb.groundDisc((P.x0 + P.x1) / 2, (P.z0 + P.z1) / 2, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.55 + 2, dirtSoft, 0.044, 48);
     wb.fence(P.x0, P.z0, P.x1, P.z0);
     wb.fence(P.x0, P.z1, P.x1, P.z1);
     wb.fence(P.x0, P.z0, P.x0, P.z1);
@@ -771,7 +773,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     cabinRoof.castShadow = true;
     wb.group.add(cabinRoof);
     wb.collider(lx, ly + 1.3, lz, 1, 1.3, 1);
-    // pier — weathered planks
+    // pier — weathered planks + soft railings
     const px = b.x - 6;
     for (let k = 0; k < 12; k++) {
       const pz = L.oceanZ - 8 + k * 1.85;
@@ -781,9 +783,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       plank.receiveShadow = true;
       wb.group.add(plank);
       for (const sx of [-1.15, 1.15]) {
-        const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 2.6, 10), wb.mat(0x6a4a32, 0.92));
+        const pile = new THREE.Mesh(taperedPostGeo(2.6, 0.11, 0.15, 8), wb.mat(0x6a4a32, 0.92));
         pile.position.set(px + sx, WATER_LEVEL - 0.25, pz);
         wb.group.add(pile);
+        const post = new THREE.Mesh(taperedPostGeo(1.1, 0.04, 0.055, 8), wb.mat(0xf0ebe2, 0.6));
+        post.position.set(px + sx, WATER_LEVEL + 1.15, pz);
+        wb.group.add(post);
+      }
+      if (k < 11) {
+        for (const sx of [-1.15, 1.15]) {
+          const rail = new THREE.Mesh(softRailGeo(1.85, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
+          rail.position.set(px + sx, WATER_LEVEL + 1.35, pz + 0.925);
+          rail.rotation.y = Math.PI / 2;
+          wb.group.add(rail);
+        }
       }
     }
     wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 1, 1.2, 0.08, 10);
