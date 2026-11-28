@@ -1509,12 +1509,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const cx = (P.x0 + P.x1) / 2;
     const cz = (P.z0 + P.z1) / 2;
     // Soft dirt/grass apron so the paddock sits in the meadow
-    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.55 + 2, dirtSoft, 0.044, 48);
+    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.65 + 3, dirtSoft, 0.044, 56);
     // Inner sand footing disc (pasture rings)
     {
       const y = heightAt(cx, cz) + 0.05;
       const sand = new THREE.Mesh(
-        new THREE.CircleGeometry(Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.42, 48),
+        new THREE.CircleGeometry(Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.48, 56),
         new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 5, 5) }),
       );
       sand.rotation.x = -Math.PI / 2;
@@ -1523,9 +1523,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(sand);
       // Edge grass flecks densify the pasture ring toward world-map-render
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 36; k++) {
-        const a = (k / 36) * Math.PI * 2;
-        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.36 + (k % 5) * 0.03);
+      for (let k = 0; k < 48; k++) {
+        const a = (k / 48) * Math.PI * 2;
+        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.34 + (k % 5) * 0.03);
         const gx = cx + Math.cos(a) * r;
         const gz = cz + Math.sin(a) * r;
         const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), grass);
@@ -1534,11 +1534,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(tuft);
       }
     }
-    wb.fence(P.x0, P.z0, P.x1, P.z0, { spacing: 1.9 });
-    wb.fence(P.x0, P.z1, P.x1, P.z1, { spacing: 1.9 });
-    wb.fence(P.x0, P.z0, P.x0, P.z1, { spacing: 1.9 });
-    wb.fence(P.x1, P.z0, P.x1, gate0, { spacing: 1.9 });
-    wb.fence(P.x1, gate1, P.x1, P.z1, { spacing: 1.9 });
+    wb.fence(P.x0, P.z0, P.x1, P.z0, { spacing: 1.55 });
+    wb.fence(P.x0, P.z1, P.x1, P.z1, { spacing: 1.55 });
+    wb.fence(P.x0, P.z0, P.x0, P.z1, { spacing: 1.55 });
+    wb.fence(P.x1, P.z0, P.x1, gate0, { spacing: 1.55 });
+    wb.fence(P.x1, gate1, P.x1, P.z1, { spacing: 1.55 });
     // Fat gate posts flanking the opening
     const white = wb.mat(0xf4efe6, 0.55);
     for (const gz of [gate0, gate1]) {
@@ -4724,8 +4724,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     // pier — weathered planks + soft railings — denser toward world-map-render shoreline
     const px = b.x - 6;
-    for (let k = 0; k < 18; k++) {
-      const pz = L.oceanZ - 10 + k * 1.55;
+    for (let k = 0; k < 24; k++) {
+      const pz = L.oceanZ - 12 + k * 1.4;
       const plank = new THREE.Mesh(beveledBoxGeo(2.5, 0.14, 1.9, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xd8c8a8, map: cloneTex(Textures.planks, 1, 1), roughness: 0.9 }));
       plank.position.set(px, WATER_LEVEL + 0.65, pz);
       plank.castShadow = true;
@@ -4748,8 +4748,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         }
       }
     }
-    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 2, 1.2, 0.08, 14);
-    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 11 && z < L.oceanZ + 16);
+    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 4, 1.2, 0.08, 18);
+    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 13 && z < L.oceanZ + 20);
     // Tied fishing skiff at pier end (overview shoreline boat fleck)
     {
       const bx = px + 3.2;

@@ -259,7 +259,7 @@ export function buildWorld(scene: THREE.Scene): World {
   });
   {
     const { x, z, r } = L.roundPen;
-    const n = 36;
+    const n = 48;
     // Gate opens toward the barn (−X): skip the segment nearest west
     const barnAng = Math.atan2(L.barn.z - z, L.barn.x - x);
     const gateI = Math.round((((barnAng + Math.PI * 3) % (Math.PI * 2)) / (Math.PI * 2)) * n) % n;
@@ -269,14 +269,14 @@ export function buildWorld(scene: THREE.Scene): World {
       const a0 = (i / n) * Math.PI * 2;
       const a1 = ((i + 1) / n) * Math.PI * 2;
       wb.fence(x + Math.cos(a0) * r, z + Math.sin(a0) * r, x + Math.cos(a1) * r, z + Math.sin(a1) * r, {
-        spacing: 1.75,
+        spacing: 1.45,
         color: 0xf4efe6,
       });
     }
     wb.surface("sand", 6, (px, pz) => Math.hypot(px - x, pz - z) < r);
-    // Soft outer collar → sand disc (overview rings sit in meadow)
+    // Soft outer collar → sand disc — denser toward world-map-render
     const collar = new THREE.Mesh(
-      new THREE.CircleGeometry(r + 1.8, 48),
+      new THREE.CircleGeometry(r + 2.6, 56),
       new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 3, 3) }),
     );
     collar.rotation.x = -Math.PI / 2;
@@ -284,7 +284,7 @@ export function buildWorld(scene: THREE.Scene): World {
     collar.receiveShadow = true;
     wb.group.add(collar);
     const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 4, 4) });
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 48), sand);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 56), sand);
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(x, y, z);
     disc.receiveShadow = true;
@@ -621,17 +621,17 @@ export function buildWorld(scene: THREE.Scene): World {
   // Outer wilderness
   const outerDensity = (x: number, z: number) => {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
-    if (x < -228 && z > -285 && z < 20) return 0.85 * n;
-    if (z < L.mountainsZ) return heightAt(x, z) > 40 ? 0.02 : 0.5 * n;
+    if (x < -228 && z > -285 && z < 20) return 0.92 * n;
+    if (z < L.mountainsZ) return heightAt(x, z) > 40 ? 0.02 : 0.62 * n;
     for (const p of L.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r * 1.25) return 0;
-    if (x > 150 && z > 150) return 0.04;
-    return 0.16 * n;
+    if (x > 150 && z > 150) return 0.06;
+    return 0.22 * n;
   };
-  for (let i = 0, added = 0; i < 26000 && added < 3800; i++) {
+  for (let i = 0, added = 0; i < 32000 && added < 4800; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
-    if (rnd() > outerDensity(x, z)) continue;
+    if (rnd() > outerDensity(x, z) * 1.15) continue;
     if (blocked(x, z, 3)) continue;
     const pine = z < L.mountainsZ + 40 ? rnd() < 0.9 : x < -200 ? rnd() < 0.55 : rnd() < 0.3;
     treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8, biome: "wild" });
