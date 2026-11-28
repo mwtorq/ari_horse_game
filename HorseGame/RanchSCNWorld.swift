@@ -1586,6 +1586,10 @@ enum RanchSCNWorld {
         addOliviaClipboardCorner(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenHoseReelAxle(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashSpongeRackPeg(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpWingGuyAnchor(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addDressageBootsRailScrew(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureStileStepNose(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnDutchBottomBolt(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26712,6 +26716,54 @@ enum RanchSCNWorld {
             peg.position = p + SCNVector3(-0.7 + Float(i) * 0.25, 1.0, 0.3)
             peg.castsShadow = true
             root.addChildNode(peg)
+        }
+    }
+
+    /// Soft jump wing guy anchors
+    private static func addJumpWingGuyAnchor(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-2.2, 2.2] as [Float] {
+            let anchor = SCNNode(geometry: SCNSphere(radius: 0.04))
+            anchor.geometry?.firstMaterial = metal
+            anchor.position = p + SCNVector3(x, 0.06, 0.8)
+            anchor.castsShadow = true
+            root.addChildNode(anchor)
+        }
+    }
+
+    /// Soft dressage boots rail screws
+    private static func addDressageBootsRailScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-7.2 + Float(i) * 0.2, 0.7, 3.0)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft pasture stile step noses
+    private static func addPastureStileStepNose(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let nose = SCNNode(geometry: SCNBox(width: 0.4, height: 0.03, length: 0.04, chamferRadius: 0.008))
+            nose.geometry?.firstMaterial = wood
+            nose.position = p + SCNVector3(4.5, 0.25 + Float(i) * 0.3, -2.5 + Float(i) * 0.1)
+            nose.castsShadow = true
+            root.addChildNode(nose)
+        }
+    }
+
+    /// Soft barn Dutch bottom bolts (B11)
+    private static func addBarnDutchBottomBolt(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.05, 0.05] as [Float] {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.015))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(1.85 + x, 0.55, -2.1)
+            bolt.castsShadow = false
+            root.addChildNode(bolt)
         }
     }
 
