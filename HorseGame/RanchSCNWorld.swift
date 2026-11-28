@@ -774,6 +774,10 @@ enum RanchSCNWorld {
         addPlazaCobbleWedge(to: root, at: WorldCoords3D.place(.plaza))
         addAbbyLetterClip(to: root, at: WorldCoords3D.place(.dressageArena))
         addGaryConditionerTin(to: root, at: WorldCoords3D.place(.garyTack))
+        addBarnManureForkRest(to: root, at: WorldCoords3D.place(.barn))
+        addTownNoticeTack(to: root, at: WorldCoords3D.place(.town))
+        addBeachPail(to: root, at: WorldCoords3D.place(.beach))
+        addWildMeadowAster(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15061,6 +15065,77 @@ enum RanchSCNWorld {
         lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.8)
         lid.position = tin.position + SCNVector3(0, 0.03, 0)
         root.addChildNode(lid)
+    }
+
+    /// Soft barn manure fork rest
+    private static func addBarnManureForkRest(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rest = SCNNode(geometry: SCNBox(width: 0.5, height: 0.08, length: 0.12, chamferRadius: 0.02))
+        rest.geometry?.firstMaterial = wood
+        rest.position = p + SCNVector3(-2.2, 1.4, 1.0)
+        rest.castsShadow = true
+        root.addChildNode(rest)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.4))
+        handle.geometry?.firstMaterial = wood
+        handle.position = rest.position + SCNVector3(0, -0.5, 0)
+        root.addChildNode(handle)
+        let tines = SCNNode(geometry: SCNBox(width: 0.28, height: 0.04, length: 0.08, chamferRadius: 0.01))
+        tines.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        tines.position = handle.position + SCNVector3(0, -0.7, 0)
+        root.addChildNode(tines)
+    }
+
+    /// Soft town notice tacks
+    private static func addTownNoticeTack(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let pin = SCNNode(geometry: SCNSphere(radius: 0.025))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-0.3 + Float(i) * 0.3, 1.6, 0.9)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+            let paper = SCNNode(geometry: SCNBox(width: 0.25, height: 0.32, length: 0.01, chamferRadius: 0.002))
+            paper.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            paper.position = pin.position + SCNVector3(0, -0.15, -0.02)
+            root.addChildNode(paper)
+        }
+    }
+
+    /// Soft beach pail
+    private static func addBeachPail(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skySoft, roughness: 0.7)
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.28))
+        bucket.geometry?.firstMaterial = plastic
+        bucket.position = p + SCNVector3(-3.0, 0.15, 1.2)
+        bucket.castsShadow = true
+        root.addChildNode(bucket)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.16, pipeRadius: 0.015))
+        handle.geometry?.firstMaterial = plastic
+        handle.eulerAngles.x = .pi / 2
+        handle.position = bucket.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(handle)
+        let sand = Materials3D.dirt()
+        sand.roughness.contents = 0.97
+        let fill = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.08))
+        fill.geometry?.firstMaterial = sand
+        fill.position = bucket.position + SCNVector3(0, 0.08, 0)
+        root.addChildNode(fill)
+    }
+
+    /// Soft wild meadow aster
+    private static func addWildMeadowAster(to root: SCNNode, at p: SCNVector3) {
+        let stemMat = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<5 {
+            let stem = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.45))
+            stem.geometry?.firstMaterial = stemMat
+            stem.position = p + SCNVector3(-2.0 + Float(i) * 0.8, 0.25, -1.5 + Float(i % 2) * 0.4)
+            stem.castsShadow = true
+            root.addChildNode(stem)
+            let head = SCNNode(geometry: SCNSphere(radius: 0.06))
+            head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
+            head.position = stem.position + SCNVector3(0, 0.25, 0)
+            root.addChildNode(head)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
