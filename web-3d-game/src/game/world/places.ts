@@ -6667,13 +6667,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const wetSand = new THREE.MeshStandardMaterial({ color: 0xc8b090, roughness: 0.98, map: cloneTex(Textures.sand, 4, 4) });
     for (const p of L.ponds) {
       // Wet-sand shore rings densify lake edges toward world-map-render
-      wb.groundDisc(p.x, p.z, p.r * 1.3, wetSand, 0.04, 56);
-      for (let k = 0; k < 22; k++) {
-        const a = (k / 22) * Math.PI * 2;
+      wb.groundDisc(p.x, p.z, p.r * 1.45, wetSand, 0.04, 64);
+      for (let k = 0; k < 32; k++) {
+        const a = (k / 32) * Math.PI * 2;
         wb.groundDisc(p.x + Math.cos(a) * p.r * 1.05, p.z + Math.sin(a) * p.r * 1.05, 3.8 + (k % 3) * 1.2, wetSand, 0.042, 28);
       }
-      for (let k = 0; k < 72; k++) {
-        const a = (k / 72) * Math.PI * 2 + k * 0.07;
+      for (let k = 0; k < 100; k++) {
+        const a = (k / 100) * Math.PI * 2 + k * 0.07;
         const r = p.r * (0.84 + (k % 6) * 0.05);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
@@ -6689,9 +6689,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(clump);
       }
       // Soft lily pads floating toward the pond center
-      for (let k = 0; k < 42; k++) {
-        const a = (k / 42) * Math.PI * 2 + 0.4;
-        const r = p.r * (0.15 + (k % 8) * 0.085);
+      for (let k = 0; k < 60; k++) {
+        const a = (k / 60) * Math.PI * 2 + 0.4;
+        const r = p.r * (0.12 + (k % 9) * 0.08);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const pad = new THREE.Mesh(new THREE.CircleGeometry(0.55 + (k % 3) * 0.12, 12), lilyMat);

@@ -287,7 +287,7 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 12) tmp.lerp(gDry, Math.min(1, (h - 12) / 10) * 0.65);
       if (h > 22) tmp.lerp(rock, Math.min(1, (h - 22) / 10));
       if (h > 42) tmp.lerp(snow, Math.min(1, (h - 42) / 8));
-      if (h < 0.75 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.65);
+      if (h < 0.85 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.72);
     }
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
