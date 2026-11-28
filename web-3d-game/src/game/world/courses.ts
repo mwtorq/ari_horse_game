@@ -1111,6 +1111,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const eraser = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
     eraser.position.set(-0.35, 0.94, -0.55);
     booth.add(eraser);
+    // Headset mic + lane chalk stub on the race judge desk
+    const headset = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 6, 12), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+    headset.rotation.x = Math.PI / 2;
+    headset.position.set(0.75, 0.98, -0.55);
+    booth.add(headset);
+    const laneChalk = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+    laneChalk.position.set(-0.7, 0.96, -0.55);
+    laneChalk.rotation.z = 0.35;
+    booth.add(laneChalk);
     booth.position.set(jx, jy, jz);
     booth.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(booth);
@@ -1368,6 +1377,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     pencil.position.set(wx + 1.35, wy + 0.12, wz + 0.5);
     pencil.rotation.z = 0.4;
     wb.group.add(pencil);
+    // Medal tin + boutonniere stem by the winners tip board
+    const medalTin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.08, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+    medalTin.position.set(wx + 1.55, wy + 0.1, wz - 0.45);
+    medalTin.castShadow = true;
+    wb.group.add(medalTin);
+    const stem = new THREE.Mesh(softRailGeo(0.22, 0.01, 4), wb.mat(0x4a6a3a, 0.75));
+    stem.position.set(wx + 1.75, wy + 0.14, wz - 0.2);
+    stem.rotation.z = 0.55;
+    wb.group.add(stem);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
@@ -1560,5 +1578,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     scraper.position.set(mx + 1.45, my + 0.2, mz + 0.55);
     scraper.rotation.z = 0.3;
     wb.group.add(scraper);
+    // Boot brush + folded course slip by the XC cooler
+    const bootBrush = new THREE.Mesh(softRailGeo(0.22, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+    bootBrush.position.set(mx + 0.45, my + 0.12, mz + 1.15);
+    bootBrush.rotation.z = 0.25;
+    wb.group.add(bootBrush);
+    const courseSlip = new THREE.Mesh(beveledBoxGeo(0.18, 0.015, 0.24, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    courseSlip.position.set(mx + 1.2, my + 0.46, mz + 0.05);
+    courseSlip.rotation.y = 0.2;
+    wb.group.add(courseSlip);
   }
 }
