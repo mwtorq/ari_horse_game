@@ -1361,7 +1361,7 @@ struct OpeningNYCView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .padding(.leading, 6)
+        .padding(.leading, 7)
         .background(
             ZStack(alignment: .leading) {
                 LinearGradient(
