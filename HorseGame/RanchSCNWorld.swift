@@ -962,6 +962,10 @@ enum RanchSCNWorld {
         addRosaStallLatch(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryJarLid(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanFeedBucket(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMarkScubaHoseCoil(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaTowelHook(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpGroundPoleCup(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRacePaddockPostCap(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18167,6 +18171,61 @@ enum RanchSCNWorld {
         grain.geometry?.firstMaterial = Materials3D.hay()
         grain.position = bucket.position + SCNVector3(0, 0.1, 0)
         root.addChildNode(grain)
+    }
+
+    /// Soft Mark scuba hose coil
+    private static func addMarkScubaHoseCoil(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.85)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.25, pipeRadius: 0.04))
+        coil.geometry?.firstMaterial = rubber
+        coil.position = p + SCNVector3(1.5, 0.3, 1.0)
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        let coil2 = SCNNode(geometry: SCNTorus(ringRadius: 0.18, pipeRadius: 0.035))
+        coil2.geometry?.firstMaterial = rubber
+        coil2.position = coil.position + SCNVector3(0, 0.05, 0)
+        root.addChildNode(coil2)
+    }
+
+    /// Soft Olivia towel hooks
+    private static func addOliviaTowelHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(1.4, 1.4 - Float(i) * 0.25, -0.2)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+            let towel = SCNNode(geometry: SCNBox(width: 0.25, height: 0.35, length: 0.03, chamferRadius: 0.01))
+            towel.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+            towel.position = hook.position + SCNVector3(0, -0.15, 0.05)
+            root.addChildNode(towel)
+        }
+    }
+
+    /// Soft jump ground pole cups
+    private static func addJumpGroundPoleCup(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
+        for x in [-1.5, 1.5] as [Float] {
+            let cup = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.12))
+            cup.geometry?.firstMaterial = plastic
+            cup.position = p + SCNVector3(x, 0.08, 0.8)
+            cup.castsShadow = true
+            root.addChildNode(cup)
+        }
+    }
+
+    /// Soft race paddock post caps
+    private static func addRacePaddockPostCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for z in [-6.0, 0.0, 6.0] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.09))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-10.5, 1.3, z)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
