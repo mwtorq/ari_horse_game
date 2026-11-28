@@ -428,6 +428,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     glove.position.set(ax + 0.35, ay + 0.48, az + 0.15);
     glove.rotation.y = -0.3;
     wb.group.add(glove);
+    // Lead rope + boot scraper by the home-arena block
+    const lead = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 14), wb.mat(0xc8b070, 0.75));
+    lead.rotation.x = Math.PI / 2;
+    lead.position.set(ax - 0.55, ay + 0.08, az + 0.55);
+    wb.group.add(lead);
+    const scraper = new THREE.Mesh(beveledBoxGeo(0.4, 0.05, 0.25, 0.02, 2), wb.mat(0x6a5040, 0.8));
+    scraper.position.set(ax + 0.65, ay + 0.05, az + 0.55);
+    scraper.castShadow = true;
+    wb.group.add(scraper);
   }
 
   // ---------- farm plots ----------
@@ -1415,6 +1424,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       towel.rotation.y = yaw + 0.3;
       towel.castShadow = true;
       wb.group.add(towel);
+      // Dive slate + weight belt coil by Mark’s rack
+      const slate = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.35, 0.015, 2), wb.mat(0x3a4a58, 0.65));
+      slate.position.set(cx + Math.cos(yaw) * 0.7, cy + 0.08, cz + Math.sin(yaw) * 0.7);
+      slate.rotation.y = yaw + 0.2;
+      slate.castShadow = true;
+      wb.group.add(slate);
+      const weights = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 14), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
+      weights.rotation.x = Math.PI / 2;
+      weights.position.set(cx - Math.cos(yaw + Math.PI / 2) * 0.7, cy + 0.08, cz - Math.sin(yaw + Math.PI / 2) * 0.7);
+      wb.group.add(weights);
     }
     // Mary’s — outdoor treat basket stand (light plaza clutter)
     if (s.shop === "treat") {
@@ -1461,6 +1480,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bag.position.set(jx + Math.cos(yaw) * 0.55, jy + 0.16, jz + Math.sin(yaw) * 0.55);
       bag.rotation.y = yaw;
       wb.group.add(bag);
+      // Ribbon spool + crumb dish by Mary’s treat stand
+      const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10), wb.mat(0xc46848, 0.65));
+      ribbon.rotation.z = Math.PI / 2;
+      ribbon.position.set(ox + Math.cos(yaw + Math.PI / 2) * -0.85, oy + 0.78, oz + Math.sin(yaw + Math.PI / 2) * -0.85);
+      wb.group.add(ribbon);
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.05, 12), wb.mat(0xe8dcc0, 0.65));
+      dish.position.set(ox + Math.cos(yaw) * 0.65, oy + 0.78, oz + Math.sin(yaw) * 0.65);
+      wb.group.add(dish);
     }
     // Gary’s — outdoor saddle rack + bridle pegs
     if (s.shop === "tack") {
@@ -1510,6 +1537,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       oil.position.set(kx - Math.cos(yaw + Math.PI / 2) * 0.4, ky + 0.12, kz - Math.sin(yaw + Math.PI / 2) * 0.4);
       oil.castShadow = true;
       wb.group.add(oil);
+      // Polish rag + spare stirrup by Gary’s kit
+      const rag = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.16, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+      rag.position.set(kx + Math.cos(yaw) * 0.45, ky + 0.32, kz + Math.sin(yaw) * 0.45);
+      rag.rotation.y = yaw + 0.3;
+      wb.group.add(rag);
+      const stirrup = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      stirrup.position.set(kx - Math.cos(yaw) * 0.5, ky + 0.12, kz - Math.sin(yaw) * 0.5);
+      stirrup.rotation.y = yaw;
+      wb.group.add(stirrup);
     }
     // Frank’s — outdoor nursery pots
     if (s.shop === "plant") {
@@ -2846,6 +2882,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       tube.rotation.z = Math.PI / 2;
       tube.position.set(lx - 0.35, ly + 0.1, lz - 0.85);
       wb.group.add(tube);
+      // Lip lantern + chalk stub (keep mouth compact)
+      const lantern = new THREE.Mesh(beveledBoxGeo(0.14, 0.2, 0.14, 0.02, 2), wb.mat(0x5a5a60, 0.45, { metalness: 0.4 }));
+      lantern.position.set(lx + 0.55, ly + 0.18, lz - 0.65);
+      lantern.castShadow = true;
+      wb.group.add(lantern);
+      const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.05, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf0d080, emissive: 0xe8a040, emissiveIntensity: 0.35, roughness: 0.4 }),
+      );
+      glow.position.set(lx + 0.55, ly + 0.26, lz - 0.65);
+      wb.group.add(glow);
+      const chalk = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      chalk.position.set(lx - 0.15, ly + 0.12, lz - 0.55);
+      chalk.rotation.z = 0.5;
+      wb.group.add(chalk);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
