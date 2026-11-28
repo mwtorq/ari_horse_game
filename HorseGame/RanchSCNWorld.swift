@@ -334,6 +334,10 @@ enum RanchSCNWorld {
         addJumpLandingDirt(to: root, at: WorldCoords3D.place(.jumpArena))
         addGarySaddlePadStack(to: root, at: WorldCoords3D.place(.garyTack))
         addPastureWaterTroughRim(to: root, at: WorldCoords3D.place(.pasture))
+        addForestMushroomRing(to: root, at: WorldCoords3D.place(.forest))
+        addMaryKelpJar(to: root, at: WorldCoords3D.place(.maryTreats))
+        addMarkScubaFinRack(to: root, at: WorldCoords3D.place(.markEquipment))
+        addWashDrainGrate(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7429,6 +7433,78 @@ enum RanchSCNWorld {
         pad.position = p + SCNVector3(-3.0, 0.015, -3.5)
         pad.scale = SCNVector3(1.3, 1, 0.9)
         root.addChildNode(pad)
+    }
+
+    /// Soft forest mushroom ring (trail densify / B13)
+    private static func addForestMushroomRing(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<8 {
+            let a = Float(i) / 8 * .pi * 2
+            let stem = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.18))
+            stem.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            stem.position = p + SCNVector3(cos(a) * 1.2 - 2.0, 0.1, sin(a) * 1.2 + 1.5)
+            root.addChildNode(stem)
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.7)
+            cap.position = stem.position + SCNVector3(0, 0.12, 0)
+            cap.scale = SCNVector3(1.3, 0.6, 1.3)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Mary kelp jar (mer treat densify / B109)
+    private static func addMaryKelpJar(to root: SCNNode, at p: SCNVector3) {
+        let jar = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.35))
+        jar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+        jar.position = p + SCNVector3(-0.9, 1.0, 0.6)
+        jar.castsShadow = true
+        root.addChildNode(jar)
+        for i in 0..<4 {
+            let kelp = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.22))
+            kelp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.85)
+            kelp.position = p + SCNVector3(-0.95 + Float(i) * 0.04, 1.05, 0.6)
+            kelp.eulerAngles.z = Float(i) * 0.1 - 0.15
+            root.addChildNode(kelp)
+        }
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.04))
+        lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        lid.position = p + SCNVector3(-0.9, 1.2, 0.6)
+        root.addChildNode(lid)
+    }
+
+    /// Soft Mark scuba fin rack (B108 equipment densify)
+    private static func addMarkScubaFinRack(to root: SCNNode, at p: SCNVector3) {
+        let rack = SCNNode(geometry: SCNBox(width: 1.2, height: 1.1, length: 0.12, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        rack.position = p + SCNVector3(-2.0, 0.7, -1.5)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        for i in 0..<3 {
+            let fin = SCNNode(geometry: SCNBox(width: 0.25, height: 0.55, length: 0.06, chamferRadius: 0.02))
+            fin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyHorizon, roughness: 0.5)
+            fin.position = p + SCNVector3(-2.35 + Float(i) * 0.3, 0.75, -1.4)
+            root.addChildNode(fin)
+        }
+    }
+
+    /// Soft wash drain grate on dry dirt (care / B15)
+    private static func addWashDrainGrate(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.9, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(-1.2, 0.015, -0.8)
+        root.addChildNode(pad)
+        let grate = SCNNode(geometry: SCNBox(width: 0.55, height: 0.04, length: 0.55, chamferRadius: 0.01))
+        grate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.6)
+        grate.position = p + SCNVector3(-1.2, 0.04, -0.8)
+        root.addChildNode(grate)
+        for i in 0..<4 {
+            let slot = SCNNode(geometry: SCNBox(width: 0.45, height: 0.02, length: 0.04, chamferRadius: 0.005))
+            slot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.dirt, roughness: 0.95)
+            slot.position = p + SCNVector3(-1.2, 0.055, -0.95 + Float(i) * 0.1)
+            root.addChildNode(slot)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
