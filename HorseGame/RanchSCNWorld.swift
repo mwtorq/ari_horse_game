@@ -1234,6 +1234,10 @@ enum RanchSCNWorld {
         addBeachTideMarkerPeg(to: root, at: WorldCoords3D.place(.beach))
         addTownStreetLampBase(to: root, at: WorldCoords3D.place(.town))
         addGardenMulchEdge(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addLawnBirdBathBase(to: root, at: WorldCoords3D.place(.lawn))
+        addWashDrainScreen(to: root, at: WorldCoords3D.place(.washRack))
+        addBarrelStartPost(to: root, at: WorldCoords3D.place(.barrelArena))
+        addRacePhotoBeam(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22131,6 +22135,62 @@ enum RanchSCNWorld {
             mound.castsShadow = true
             root.addChildNode(mound)
         }
+    }
+
+    /// Soft lawn bird bath base
+    private static func addLawnBirdBathBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.12))
+        base.geometry?.firstMaterial = stone
+        base.position = p + SCNVector3(-1.5, 0.08, -1.0)
+        base.castsShadow = true
+        root.addChildNode(base)
+    }
+
+    /// Soft wash drain screen
+    private static func addWashDrainScreen(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let screen = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.02))
+        screen.geometry?.firstMaterial = metal
+        screen.position = p + SCNVector3(0, 0.025, 0.8)
+        screen.castsShadow = true
+        root.addChildNode(screen)
+        for i in 0..<4 {
+            let slot = SCNNode(geometry: SCNBox(width: 0.2, height: 0.008, length: 0.015, chamferRadius: 0.002))
+            slot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+            slot.position = screen.position + SCNVector3(0, 0.012, -0.06 + Float(i) * 0.04)
+            root.addChildNode(slot)
+        }
+    }
+
+    /// Soft barrel start posts
+    private static func addBarrelStartPost(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-1.3, 1.3] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.5))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 0.75, -6.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.08))
+            cap.geometry?.firstMaterial = wood
+            cap.position = post.position + SCNVector3(0, 0.75, 0)
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft race photo beam
+    private static func addRacePhotoBeam(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let beam = SCNNode(geometry: SCNBox(width: 3.2, height: 0.08, length: 0.08, chamferRadius: 0.015))
+        beam.geometry?.firstMaterial = metal
+        beam.position = p + SCNVector3(0, 2.5, 0)
+        beam.castsShadow = true
+        root.addChildNode(beam)
+        let cam = SCNNode(geometry: SCNBox(width: 0.15, height: 0.1, length: 0.12, chamferRadius: 0.02))
+        cam.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.8)
+        cam.position = beam.position + SCNVector3(0, -0.1, 0.1)
+        root.addChildNode(cam)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
