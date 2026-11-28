@@ -878,6 +878,10 @@ enum RanchSCNWorld {
         addDressageLetterStake(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureHitchCleat(to: root, at: WorldCoords3D.place(.pasture))
         addWildMeadowFernClump(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addFrankWheelbarrow(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRosaStallBroom(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanBreedingGateHook(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMarkWrenchHook(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16813,6 +16817,73 @@ enum RanchSCNWorld {
             clump.scale = SCNVector3(1.3, 0.7, 1.0)
             clump.castsShadow = true
             root.addChildNode(clump)
+        }
+    }
+
+    /// Soft Frank wheelbarrow
+    private static func addFrankWheelbarrow(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let bed = SCNNode(geometry: SCNBox(width: 0.9, height: 0.25, length: 0.55, chamferRadius: 0.04))
+        bed.geometry?.firstMaterial = wood
+        bed.position = p + SCNVector3(2.0, 0.4, 0.8)
+        bed.eulerAngles.x = -0.15
+        bed.castsShadow = true
+        root.addChildNode(bed)
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.04))
+        wheel.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        wheel.eulerAngles.y = .pi / 2
+        wheel.position = bed.position + SCNVector3(0.5, -0.2, 0)
+        root.addChildNode(wheel)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.7))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = .pi / 2
+        handle.position = bed.position + SCNVector3(-0.6, 0.1, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft Rosa stall broom
+    private static func addRosaStallBroom(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.2))
+        shaft.geometry?.firstMaterial = wood
+        shaft.position = p + SCNVector3(-1.5, 0.7, 1.2)
+        shaft.castsShadow = true
+        root.addChildNode(shaft)
+        let head = SCNNode(geometry: SCNBox(width: 0.35, height: 0.15, length: 0.08, chamferRadius: 0.02))
+        head.geometry?.firstMaterial = Materials3D.hay()
+        head.position = shaft.position + SCNVector3(0, -0.6, 0)
+        root.addChildNode(head)
+    }
+
+    /// Soft Juan breeding gate hook (B11)
+    private static func addJuanBreedingGateHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let hook = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.15))
+        hook.geometry?.firstMaterial = metal
+        hook.eulerAngles.x = .pi / 2
+        hook.position = p + SCNVector3(2.3, 1.1, 0.3)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+        let tip = SCNNode(geometry: SCNSphere(radius: 0.03))
+        tip.geometry?.firstMaterial = metal
+        tip.position = hook.position + SCNVector3(0, -0.05, 0.06)
+        root.addChildNode(tip)
+    }
+
+    /// Soft Mark wrench hooks
+    private static func addMarkWrenchHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(0.8, 1.3 - Float(i) * 0.2, 0.9)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+            let wrench = SCNNode(geometry: SCNBox(width: 0.25, height: 0.03, length: 0.05, chamferRadius: 0.008))
+            wrench.geometry?.firstMaterial = metal
+            wrench.position = hook.position + SCNVector3(0.1, 0, 0.04)
+            root.addChildNode(wrench)
         }
     }
 
