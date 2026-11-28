@@ -103,6 +103,32 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   wb.groundDisc(L.house.x + 6, L.house.z, 5.5, dirt, 0.045, 40);
   wb.groundDisc(L.barn.x, L.barn.z + 12, 6.5, dirt, 0.048, 40);
   wb.groundDisc(L.barn.x - 8, L.barn.z - 4, 4.2, dirt, 0.045, 32);
+  // Ranch barn-yard clutter (pitchfork + manure mound + spare board)
+  {
+    const bx = L.barn.x + 5.5;
+    const bz = L.barn.z + 10;
+    const by = heightAt(bx, bz);
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0x5a4030, 0.95, { map: Textures.dirt }));
+    mound.scale.set(1.3, 0.5, 1.15);
+    mound.position.set(bx, by - 0.05, bz);
+    mound.castShadow = true;
+    wb.group.add(mound);
+    const fork = new THREE.Mesh(softRailGeo(1.5, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    fork.position.set(bx + 1.1, by + 0.75, bz - 0.4);
+    fork.rotation.z = 0.4;
+    wb.group.add(fork);
+    for (let t = 0; t < 3; t++) {
+      const tine = new THREE.Mesh(softRailGeo(0.32, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      tine.position.set(bx + 1.5, by + 0.3 + t * 0.07, bz - 0.4 + (t - 1) * 0.05);
+      tine.rotation.z = 0.9;
+      wb.group.add(tine);
+    }
+    const board = new THREE.Mesh(beveledBoxGeo(1.4, 0.08, 0.25, 0.02, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    board.position.set(bx - 1.2, by + 0.08, bz + 0.6);
+    board.rotation.y = 0.35;
+    board.castShadow = true;
+    wb.group.add(board);
+  }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
   road([[-3, 10], [18, 16], [40, 18], [70, 14], [L.town.x - 40, L.town.z]], 5);
