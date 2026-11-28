@@ -358,6 +358,10 @@ enum RanchSCNWorld {
         addForestLogBench(to: root, at: WorldCoords3D.place(.forest))
         addPastureGateStop(to: root, at: WorldCoords3D.place(.pasture))
         addRaceWinnerPodium(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWellStoneCurb(to: root, at: WorldCoords3D.place(.well))
+        addDressageBootsRack(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJumpGroundLine(to: root, at: WorldCoords3D.place(.jumpArena))
+        addRayScarvesRail(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7903,6 +7907,72 @@ enum RanchSCNWorld {
         pad.geometry?.firstMaterial = dirt
         pad.position = p + SCNVector3(7.0, 0.015, -8.0)
         root.addChildNode(pad)
+    }
+
+    /// Soft well stone curb — non-blocky (B14)
+    private static func addWellStoneCurb(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        for i in 0..<10 {
+            let a = Float(i) / 10 * .pi * 2
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.22 + Float(i % 3) * 0.04)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(a) * 1.1, 0.15, sin(a) * 1.1)
+            rock.scale = SCNVector3(1.2, 0.7, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft Abby dressage boots rack
+    private static func addDressageBootsRack(to root: SCNNode, at p: SCNVector3) {
+        let shelf = SCNNode(geometry: SCNBox(width: 0.9, height: 0.08, length: 0.4, chamferRadius: 0.015))
+        shelf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        shelf.position = p + SCNVector3(5.5, 0.35, 5.5)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let boot = SCNNode(geometry: SCNBox(width: 0.16, height: 0.35, length: 0.28, chamferRadius: 0.03))
+            boot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.7)
+            boot.position = p + SCNVector3(5.25 + Float(i) * 0.25, 0.55, 5.5)
+            root.addChildNode(boot)
+        }
+    }
+
+    /// Soft Hilary jump ground line pole
+    private static func addJumpGroundLine(to root: SCNNode, at p: SCNVector3) {
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 3.6))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        pole.eulerAngles.z = .pi / 2
+        pole.position = p + SCNVector3(0, 0.08, 0.3)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<4 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(Float(i) * 1.0 - 1.5, 0.015, 0.3)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Ray scarves rail (boutique densify)
+    private static func addRayScarvesRail(to root: SCNNode, at p: SCNVector3) {
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.2))
+        rail.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 1.6, -1.2)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for i in 0..<4 {
+            let scarf = SCNNode(geometry: SCNBox(width: 0.2, height: 0.55, length: 0.04, chamferRadius: 0.015))
+            scarf.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.ochre, RanchPalette.cream][i],
+                roughness: 0.7
+            )
+            scarf.position = p + SCNVector3(-0.4 + Float(i) * 0.28, 1.3, -1.2)
+            root.addChildNode(scarf)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
