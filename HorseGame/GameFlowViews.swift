@@ -1332,7 +1332,7 @@ struct OpeningNYCView: View {
                     .foregroundStyle(.white.opacity(0.68))
             }
             Text(text)
-                .font(.custom("AvenirNext-Medium", size: 20))
+                .font(.custom("AvenirNext-Medium", size: 21))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
             // Phase pips: NYC → Call → Photos → Drive → Ranch
