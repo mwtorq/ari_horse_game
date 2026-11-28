@@ -434,6 +434,10 @@ enum RanchSCNWorld {
         addForestFernFrond(to: root, at: WorldCoords3D.place(.forest))
         addBeachSandToyBin(to: root, at: WorldCoords3D.place(.beach))
         addHilaryNumberBlock(to: root, at: WorldCoords3D.place(.jumpArena))
+        addStallKickboard(to: root, at: WorldCoords3D.place(.barn))
+        addTownMarketCrate(to: root, at: WorldCoords3D.place(.townPlaza))
+        addOliviaPracticePole(to: root, at: WorldCoords3D.place(.barrelArena))
+        addWashSpongeRack(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9297,6 +9301,72 @@ enum RanchSCNWorld {
             plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
             plate.position = block.position + SCNVector3(0, 0.05, 0.12)
             root.addChildNode(plate)
+        }
+    }
+
+    /// Soft stall kickboard panel — hinged family (B11)
+    private static func addStallKickboard(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let board = SCNNode(geometry: SCNBox(width: 1.6, height: 0.55, length: 0.08, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = wood
+        board.position = p + SCNVector3(-1.5, 0.35, -1.5)
+        board.castsShadow = true
+        root.addChildNode(board)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-0.7, 0.7] as [Float] {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.03))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(-1.5 + x, 0.5, -1.45)
+            root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft town market crate stack
+    private static func addTownMarketCrate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let crate = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.45, chamferRadius: 0.02))
+            crate.geometry?.firstMaterial = wood
+            crate.position = p + SCNVector3(-2.0, 0.2 + Float(i) * 0.38, 4.0)
+            crate.eulerAngles.y = Float(i) * 0.08
+            crate.castsShadow = true
+            root.addChildNode(crate)
+        }
+    }
+
+    /// Soft Olivia practice pole on ground
+    private static func addOliviaPracticePole(to root: SCNNode, at p: SCNVector3) {
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 2.8))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        pole.eulerAngles.z = .pi / 2
+        pole.position = p + SCNVector3(0, 0.08, 5.5)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<3 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(Float(i) * 1.0 - 1.0, 0.015, 5.5)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft wash sponge rack
+    private static func addWashSpongeRack(to root: SCNNode, at p: SCNVector3) {
+        let rack = SCNNode(geometry: SCNBox(width: 0.5, height: 0.4, length: 0.12, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        rack.position = p + SCNVector3(-1.5, 1.0, 0.5)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        for i in 0..<3 {
+            let sponge = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.1, chamferRadius: 0.02))
+            sponge.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.cream, RanchPalette.sage, RanchPalette.ochre][i],
+                roughness: 0.85
+            )
+            sponge.position = p + SCNVector3(-1.65 + Float(i) * 0.15, 1.05, 0.55)
+            root.addChildNode(sponge)
         }
     }
 
