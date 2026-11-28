@@ -1138,6 +1138,10 @@ enum RanchSCNWorld {
         addLawnSprinklerStake(to: root, at: WorldCoords3D.place(.lawn))
         addRayDisplayPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellCurbStone(to: root, at: WorldCoords3D.place(.well))
+        addJumpNumberDisc(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPastureHydrantCap(to: root, at: WorldCoords3D.place(.pasture))
+        addMaryJarStopper(to: root, at: WorldCoords3D.place(.maryTreats))
+        addOliviaHoseClamp(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20794,6 +20798,57 @@ enum RanchSCNWorld {
             rock.castsShadow = true
             root.addChildNode(rock)
         }
+    }
+
+    /// Soft jump number discs
+    private static func addJumpNumberDisc(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let disc = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.04))
+            disc.geometry?.firstMaterial = wood
+            disc.eulerAngles.x = .pi / 2
+            disc.position = p + SCNVector3(-5.0 + Float(i) * 4.0, 0.7, 1.5)
+            disc.castsShadow = true
+            root.addChildNode(disc)
+        }
+    }
+
+    /// Soft pasture hydrant cap
+    private static func addPastureHydrantCap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let cap = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.05))
+        cap.geometry?.firstMaterial = metal
+        cap.position = p + SCNVector3(-3.0, 0.9, 2.0)
+        cap.castsShadow = true
+        root.addChildNode(cap)
+        let stem = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.7))
+        stem.geometry?.firstMaterial = metal
+        stem.position = cap.position + SCNVector3(0, -0.35, 0)
+        root.addChildNode(stem)
+    }
+
+    /// Soft Mary jar stopper
+    private static func addMaryJarStopper(to root: SCNNode, at p: SCNVector3) {
+        let cork = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        let stopper = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.06))
+        stopper.geometry?.firstMaterial = cork
+        stopper.position = p + SCNVector3(-0.5, 1.15, 0.55)
+        stopper.castsShadow = true
+        root.addChildNode(stopper)
+    }
+
+    /// Soft Olivia hose clamp
+    private static func addOliviaHoseClamp(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let clamp = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.008))
+        clamp.geometry?.firstMaterial = metal
+        clamp.position = p + SCNVector3(1.4, 0.95, 0.4)
+        clamp.castsShadow = true
+        root.addChildNode(clamp)
+        let screw = SCNNode(geometry: SCNBox(width: 0.03, height: 0.03, length: 0.04, chamferRadius: 0.005))
+        screw.geometry?.firstMaterial = metal
+        screw.position = clamp.position + SCNVector3(0.04, 0, 0)
+        root.addChildNode(screw)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
