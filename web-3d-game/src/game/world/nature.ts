@@ -999,7 +999,6 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
     wb.colliders[wb.colliders.length - 1]!.tag = `gate_${r.id}`;
     // Trail milestones + lantern post flanking the gate — denser toward world-map-render
     {
-      const gy = heightAt(mx, mz);
       for (const side of [-1, 1] as const) {
         for (let m = 0; m < 3; m++) {
           const sx = mx + (dx / len) * side * (len * (0.22 + m * 0.12)) - nx * (0.5 + m * 0.15);
