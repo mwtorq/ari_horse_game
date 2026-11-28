@@ -626,6 +626,10 @@ enum RanchSCNWorld {
         addOliviaAlleyChalk(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnDutchLeafBolt(to: root, at: WorldCoords3D.place(.barn))
         addWashSpongeCaddy(to: root, at: WorldCoords3D.place(.washRack))
+        addCaveWallNiche(to: root, at: WorldCoords3D.place(.forest))
+        addPlazaPlanterRim(to: root, at: WorldCoords3D.place(.plaza))
+        addMarkTankStrap(to: root, at: WorldCoords3D.place(.markEquipment))
+        addPastureGateWedge(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12615,6 +12619,73 @@ enum RanchSCNWorld {
             sponge.position = caddy.position + SCNVector3(-0.1 + Float(i) * 0.1, 0.12, 0)
             root.addChildNode(sponge)
         }
+    }
+
+    /// Soft cave wall niches (B111/B14)
+    private static func addCaveWallNiche(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<3 {
+            let niche = SCNNode(geometry: SCNSphere(radius: 0.35))
+            niche.geometry?.firstMaterial = stone
+            niche.position = p + SCNVector3(4.8, 1.0 + Float(i) * 0.5, -0.5 - Float(i) * 0.3)
+            niche.scale = SCNVector3(1.2, 0.7, 0.5)
+            niche.castsShadow = true
+            root.addChildNode(niche)
+        }
+    }
+
+    /// Soft plaza planter rims
+    private static func addPlazaPlanterRim(to root: SCNNode, at p: SCNVector3) {
+        let terracotta = Materials3D.satin(RanchPalette.terracotta, roughness: 0.8)
+        for x in [-2.0, 2.0] as [Float] {
+            let pot = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.4))
+            pot.geometry?.firstMaterial = terracotta
+            pot.position = p + SCNVector3(x, 0.25, 2.0)
+            pot.castsShadow = true
+            root.addChildNode(pot)
+            let soil = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.08))
+            soil.geometry?.firstMaterial = Materials3D.dirt()
+            soil.geometry?.firstMaterial?.roughness.contents = 0.97
+            soil.position = pot.position + SCNVector3(0, 0.2, 0)
+            root.addChildNode(soil)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.22))
+            bloom.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            bloom.position = pot.position + SCNVector3(0, 0.4, 0)
+            bloom.scale = SCNVector3(1.1, 0.7, 1.1)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft Mark scuba tank straps (B108)
+    private static func addMarkTankStrap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let tank = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.7))
+        tank.geometry?.firstMaterial = metal
+        tank.position = p + SCNVector3(-0.8, 0.55, -0.5)
+        tank.castsShadow = true
+        root.addChildNode(tank)
+        for y in [-0.15, 0.15] as [Float] {
+            let strap = SCNNode(geometry: SCNTorus(ringRadius: 0.13, pipeRadius: 0.015))
+            strap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
+            strap.position = tank.position + SCNVector3(0, y, 0)
+            root.addChildNode(strap)
+        }
+    }
+
+    /// Soft pasture gate wedge stop (B11)
+    private static func addPastureGateWedge(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let wedge = SCNNode(geometry: SCNBox(width: 0.25, height: 0.2, length: 0.4, chamferRadius: 0.03))
+        wedge.geometry?.firstMaterial = wood
+        wedge.position = p + SCNVector3(4.2, 0.12, -3.2)
+        wedge.eulerAngles.x = -0.2
+        wedge.castsShadow = true
+        root.addChildNode(wedge)
+        let bolt = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.08))
+        bolt.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        bolt.eulerAngles.x = .pi / 2
+        bolt.position = wedge.position + SCNVector3(0, 0.05, 0.15)
+        root.addChildNode(bolt)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
