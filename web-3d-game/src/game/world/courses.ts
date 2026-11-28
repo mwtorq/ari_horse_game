@@ -1666,9 +1666,9 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   // Infield grass flecks (world-map-render double-ring fill)
   {
     const grass = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 72; i++) {
-      const a = (i / 72) * Math.PI * 2;
-      const r = 0.28 + (i % 6) * 0.09;
+    for (let i = 0; i < 96; i++) {
+      const a = (i / 96) * Math.PI * 2;
+      const r = 0.22 + (i % 7) * 0.09;
       const x = cx + Math.cos(a) * rx * r;
       const z = cz + Math.sin(a) * rz * r;
       const y = heightAt(x, z);
@@ -2059,7 +2059,7 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   {
     const y = heightAt(cx, cz) + 0.045;
     const infield = new THREE.Mesh(
-      new THREE.CircleGeometry(Math.min(rx, rz) - width / 2 - 2.5, 56),
+      new THREE.CircleGeometry(Math.min(rx, rz) - width / 2 - 1.8, 64),
       new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 8, 8) }),
     );
     infield.rotation.x = -Math.PI / 2;
@@ -2067,9 +2067,9 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     infield.receiveShadow = true;
     wb.group.add(infield);
     // Infield flower urns + water trough — denser meadow flecks toward world-map-render
-    for (const a of [0.3, 1.1, 2.0, 2.9, 3.8, 4.8, 5.6] as const) {
-      const ux = cx + Math.cos(a) * (Math.min(rx, rz) * (0.22 + (a % 1) * 0.08));
-      const uz = cz + Math.sin(a) * (Math.min(rx, rz) * (0.22 + (a % 1) * 0.08));
+    for (const a of [0.2, 0.8, 1.4, 2.0, 2.6, 3.2, 3.9, 4.5, 5.1, 5.8] as const) {
+      const ux = cx + Math.cos(a) * (Math.min(rx, rz) * (0.18 + (a % 1) * 0.1));
+      const uz = cz + Math.sin(a) * (Math.min(rx, rz) * (0.18 + (a % 1) * 0.1));
       const uy = heightAt(ux, uz);
       const pot = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.55, 0.04, 2), wb.mat(0xa85a38, 0.75));
       pot.position.set(ux, uy + 0.22, uz);
