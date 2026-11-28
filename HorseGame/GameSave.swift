@@ -36,13 +36,13 @@ struct HorseRecord: Codable, Equatable, Identifiable {
     var homeX: Double?
     var homeY: Double?
 
-    static func starter(name: String, coat: MorganCoat) -> HorseRecord {
+    static func starter(name: String, coat: MorganCoat, sex: String = "mare") -> HorseRecord {
         HorseRecord(
             id: "starter",
             name: name,
             coat: coat,
             breed: "morgan",
-            sex: "mare",
+            sex: sex,
             needs: .fresh,
             stallIndex: 0,
             owned: true,
@@ -222,9 +222,16 @@ struct GameSave: Codable, Equatable {
         farmName: String,
         look: PlayerLook,
         coat: MorganCoat,
-        tack: AppearanceCatalog.Tack
+        tack: AppearanceCatalog.Tack,
+        horseSex: String = "mare",
+        skipStory: Bool = false
     ) -> GameSave {
-        let horse = HorseRecord.starter(name: PlayerProfile.clampName(horseName, fallback: "Morgan"), coat: coat)
+        let sex = ["mare", "stallion", "gelding"].contains(horseSex) ? horseSex : "mare"
+        let horse = HorseRecord.starter(
+            name: PlayerProfile.clampName(horseName, fallback: "Morgan"),
+            coat: coat,
+            sex: sex
+        )
         let tackId = tack == .western ? "western_brown" : "english_brown"
         var h = horse
         h.tackId = tackId
@@ -244,7 +251,7 @@ struct GameSave: Codable, Equatable {
             playerName: PlayerProfile.clampName(playerName, fallback: "Rider"),
             farmName: PlayerProfile.clampName(farmName, fallback: "Emerald Pasture", max: 24),
             look: look,
-            introDone: false,
+            introDone: skipStory,
             weathered: 1,
             lawnHeight: 0.85,
             coins: 40,

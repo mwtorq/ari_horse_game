@@ -23,10 +23,13 @@ struct HorseGameApp: App {
                         onNew: { phase = .creator }
                     )
                 case .creator:
-                    CreatorFlowView { save in
-                        session = GameSession(save: save)
-                        phase = .opening
-                    }
+                    CreatorFlowView(
+                        onCancel: { phase = .title },
+                        onDone: { save in
+                            session = GameSession(save: save)
+                            phase = save.introDone ? .playing : .opening
+                        }
+                    )
                 case .opening:
                     if let session {
                         OpeningNYCView(save: session.save) { updated in
