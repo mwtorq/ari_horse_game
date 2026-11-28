@@ -4218,9 +4218,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.groundDisc(b.x, b.z, 112, sandMat, 0.045, 176);
     wb.groundDisc(b.x, b.z + 6, 80, sandMat, 0.048, 132);
     wb.groundDisc(b.x - 12, b.z + 4, 52, sandMat, 0.046, 88);
-    wb.groundDisc(b.x + 14, b.z + 2, 50, sandMat, 0.046, 84);
-    for (let k = 0; k < 72; k++) {
-      const a = (k / 72) * Math.PI * 2;
+    wb.groundDisc(b.x + 14, b.z + 2, 58, sandMat, 0.046, 96);
+    for (let k = 0; k < 88; k++) {
+      const a = (k / 88) * Math.PI * 2;
       wb.groundDisc(b.x + Math.cos(a) * 44, b.z + Math.sin(a) * 26, 7.0 + (k % 3) * 1.9, sandMat, 0.045, 44);
     }
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
@@ -4439,7 +4439,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(turretMold);
     }
     // Scattered beach shells (shoreline densify toward world-map-render)
-    for (let k = 0; k < 210; k++) {
+    for (let k = 0; k < 240; k++) {
       const x = b.x - 52 + (k % 20) * 3.8 + Math.sin(k * 2.1) * 1.4;
       const z = b.z + Math.floor(k / 20) * 2.4 + Math.cos(k * 1.7) * 1.2;
       const y = heightAt(x, z);
@@ -6324,8 +6324,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
     // Outer collar so the grove reads as a dark canopy island
-    wb.groundDisc(df.x, df.z, df.r * 1.28, darkMoss, 0.038, 96);
-    for (let k = 0; k < 200; k++) {
+    wb.groundDisc(df.x, df.z, df.r * 1.38, darkMoss, 0.038, 108);
+    for (let k = 0; k < 240; k++) {
       const a = rng() * Math.PI * 2;
       const r = 2.5 + rng() * (df.r - 3);
       wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 3.2 + rng() * 3.0, darkMoss, 0.04, 32);
@@ -6343,7 +6343,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
-    for (let k = 0; k < 130; k++) {
+    for (let k = 0; k < 150; k++) {
       const a = rng() * Math.PI * 2;
       const r = 3.5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -6671,9 +6671,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const wetSand = new THREE.MeshStandardMaterial({ color: 0xc8b090, roughness: 0.98, map: cloneTex(Textures.sand, 4, 4) });
     for (const p of L.ponds) {
       // Wet-sand shore rings densify lake edges toward world-map-render
-      wb.groundDisc(p.x, p.z, p.r * 1.85, wetSand, 0.04, 96);
-      for (let k = 0; k < 76; k++) {
-        const a = (k / 76) * Math.PI * 2;
+      wb.groundDisc(p.x, p.z, p.r * 2.05, wetSand, 0.04, 108);
+      for (let k = 0; k < 90; k++) {
+        const a = (k / 90) * Math.PI * 2;
         wb.groundDisc(p.x + Math.cos(a) * p.r * 1.14, p.z + Math.sin(a) * p.r * 1.14, 4.6 + (k % 3) * 1.6, wetSand, 0.042, 44);
       }
       for (let k = 0; k < 220; k++) {
@@ -6693,8 +6693,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(clump);
       }
       // Soft lily pads floating toward the pond center
-      for (let k = 0; k < 165; k++) {
-        const a = (k / 165) * Math.PI * 2 + 0.4;
+      for (let k = 0; k < 190; k++) {
+        const a = (k / 190) * Math.PI * 2 + 0.4;
         const r = p.r * (0.06 + (k % 13) * 0.08);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
@@ -7013,8 +7013,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 76; k++) {
-    const a = (k / 76) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 88; k++) {
+    const a = (k / 88) * Math.PI * 2 + 0.2;
     const r = 24 + (k % 6) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7031,14 +7031,14 @@ function buildDesert(wb: WorldBuilder) {
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
   // Soft sand → grass feather discs on the inner rim
-  for (let k = 0; k < 76; k++) {
-    const a = (k / 76) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 88; k++) {
+    const a = (k / 88) * Math.PI * 2 + 0.2;
     const r = d.r * (0.64 + (k % 4) * 0.045);
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 16 + (k % 3) * 3.4, sandWarm, 0.042, 44);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
-  for (let k = 0; k < 360; k++) {
-    const a = (k / 360) * Math.PI * 2 + 0.7;
+  for (let k = 0; k < 400; k++) {
+    const a = (k / 400) * Math.PI * 2 + 0.7;
     const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -8301,7 +8301,7 @@ function buildTundra(wb: WorldBuilder) {
     }
   }
   // Snow pines — denser SE canopy toward world-map-render
-  for (let k = 0; k < 320; k++) {
+  for (let k = 0; k < 360; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 7 + mulberry(50 + k)() * (t.r - 12);
     const x = t.x + Math.cos(a) * r;
@@ -9107,8 +9107,8 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(head);
   }
   // Coral fans + towers — denser reef mass toward world-map-render lagoon
-  for (let k = 0; k < 210; k++) {
-    const a = (k / 210) * Math.PI * 2 + (k % 5) * 0.17;
+  for (let k = 0; k < 240; k++) {
+    const a = (k / 240) * Math.PI * 2 + (k % 5) * 0.17;
     const r = 4.0 + (k % 6) * 4.0 + (k % 3) * 1.1;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
@@ -9452,7 +9452,7 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(beltWeightL);
   }
   // Kelp beds (mer-horse food nodes) — denser NW basin toward world-map-render lagoon fill
-  for (let k = 0; k < 200; k++) {
+  for (let k = 0; k < 230; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
     const r = 3.2 + mulberry(80 + k)() * (u.r * 0.78);
     const x = u.x + Math.cos(a) * r;
