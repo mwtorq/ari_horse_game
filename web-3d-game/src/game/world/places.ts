@@ -2164,6 +2164,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       milk.position.set(bx - Math.cos(yaw) * 0.55, by + 0.14, bz - Math.sin(yaw) * 0.55);
       milk.castShadow = true;
       wb.group.add(milk);
+      // Foal halter + spare nipple tip by Juan’s kit
+      const foalHalter = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 12), wb.mat(0xc8b070, 0.75));
+      foalHalter.rotation.x = Math.PI / 2;
+      foalHalter.position.set(bx + Math.cos(yaw + Math.PI / 2) * 0.55, by + 0.1, bz + Math.sin(yaw + Math.PI / 2) * 0.55);
+      wb.group.add(foalHalter);
+      const nipple = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.06, 8), wb.mat(0xf4efe4, 0.55));
+      nipple.position.set(bx - Math.cos(yaw) * 0.25, by + 0.38, bz - Math.sin(yaw) * 0.25);
+      wb.group.add(nipple);
     }
   }
   // one interior light, parked in whichever store the player is in
@@ -3081,6 +3089,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       floaty.scale.set(1.0, 0.7, 1.2);
       floaty.position.set(bx + 0.85, WATER_LEVEL + 0.22, bz + 1.4);
       wb.group.add(floaty);
+      // Bilge sponge + spare oarlock by the skiff
+      const sponge = new THREE.Mesh(beveledBoxGeo(0.18, 0.06, 0.14, 0.015, 2), wb.mat(0xd8c878, 0.7));
+      sponge.position.set(bx - 0.35, WATER_LEVEL + 0.52, bz + 0.55);
+      sponge.rotation.y = 0.3;
+      wb.group.add(sponge);
+      const oarlock = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      oarlock.position.set(bx + 0.75, WATER_LEVEL + 0.5, bz - 0.55);
+      wb.group.add(oarlock);
     }
     // Pier-end fishing rod + bait bucket
     {
@@ -3997,6 +4013,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const snap = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
       snap.position.set(tx - 0.45, ty + 0.55, tz + 1.45);
       wb.group.add(snap);
+      // Wheel chock + spare hitch pin by the far-show trailer
+      const chock = new THREE.Mesh(beveledBoxGeo(0.28, 0.12, 0.18, 0.02, 2), wb.mat(0x6a4a32, 0.85));
+      chock.position.set(tx + 1.15, ty + 0.1, tz + 0.85);
+      chock.rotation.y = 0.25;
+      chock.castShadow = true;
+      wb.group.add(chock);
+      const hitchPin = new THREE.Mesh(softRailGeo(0.16, 0.015, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      hitchPin.position.set(tx - 0.15, ty + 0.55, tz + 1.65);
+      hitchPin.rotation.z = 0.35;
+      wb.group.add(hitchPin);
     }
   }
 
@@ -5615,6 +5641,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     vial.position.set(nx + 0.35, ny + 0.12, nz + 0.85);
     vial.castShadow = true;
     wb.group.add(vial);
+    // Trident polish cloth + spare stand peg by Nereus’s stand
+    const polish = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.12, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+    polish.position.set(nx + 0.75, ny + 0.1, nz - 0.25);
+    polish.rotation.y = 0.35;
+    wb.group.add(polish);
+    const standPeg = new THREE.Mesh(softRailGeo(0.18, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+    standPeg.position.set(nx - 0.35, ny + 0.12, nz - 0.55);
+    standPeg.rotation.z = 0.4;
+    wb.group.add(standPeg);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
