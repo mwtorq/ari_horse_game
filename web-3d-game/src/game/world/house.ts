@@ -673,19 +673,26 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const post = new THREE.Mesh(taperedPostGeo(1.1, 0.04, 0.055, 8), wood);
     post.position.set(mx, 0.55, mz);
     g.add(post);
-    const box = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.5, 14, 1, false, 0, Math.PI), wb.mat(0xb05a3a, 0.55));
-    box.rotation.z = Math.PI / 2;
-    box.rotation.y = Math.PI / 2;
+    // Soft beveled mailbox (not a half-cylinder toy)
+    const box = new THREE.Mesh(beveledBoxGeo(0.55, 0.32, 0.28, 0.04, 2), wb.mat(0xb05a3a, 0.55));
     box.position.set(mx, 1.15, mz);
     g.add(box);
-    const base = new THREE.Mesh(beveledBoxGeo(0.36, 0.04, 0.5, 0.015), wb.mat(0xb05a3a, 0.55));
-    base.position.set(mx, 1.13, mz);
-    g.add(base);
+    const lid = new THREE.Mesh(beveledBoxGeo(0.58, 0.08, 0.32, 0.02, 2), wb.mat(0xa05038, 0.55));
+    lid.position.set(mx, 1.34, mz);
+    g.add(lid);
+    const flag = new THREE.Mesh(beveledBoxGeo(0.06, 0.22, 0.28, 0.015, 2), wb.mat(0xc46848, 0.5));
+    flag.position.set(mx + 0.32, 1.28, mz);
+    g.add(flag);
     pushLocal(wb, frame, mx, 0.6, mz, 0.18, 0.6, 0.25);
     const wp = localToWorld(mx, mz, frame);
     wb.interact({ id: "mailbox", kind: "mailbox", x: wp.x, z: wp.z, y: 1.2, r: 1.5, label: "Check the mail" });
+    // Soft dirt path under stepping stones
+    {
+      const path = localToWorld(W / 2 + porchD + 3.2, -0.1, frame);
+      wb.groundDisc(path.x, path.z, 3.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.5, 1.5) }), 0.042, 24);
+    }
     for (let k = 0; k < 7; k++) {
-      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.06, 10), stone);
+      const s = new THREE.Mesh(beveledBoxGeo(0.72, 0.06, 0.55, 0.03, 2), stone);
       s.position.set(W / 2 + porchD + 1.2 + k * 1.05, 0.04, (k % 2) * 0.25 - 0.1);
       s.receiveShadow = true;
       g.add(s);

@@ -885,24 +885,39 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(rock);
       }
     }
-    // lifeguard tower
+    // lifeguard tower — sand pad, ladder, pitched shingle roof
     const lx = b.x + 12;
     const lz = b.z + 2;
     const ly = heightAt(lx, lz);
+    wb.groundDisc(lx, lz, 4.5, sandMat, 0.046, 28);
     for (const [ox, oz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) {
       const leg = new THREE.Mesh(taperedPostGeo(2.6, 0.07, 0.1, 8), wb.mat(0xf0ebe2, 0.65));
       leg.position.set(lx + ox!, ly + 1.3, lz + oz!);
       wb.group.add(leg);
     }
+    // Soft cross braces + ladder on the seaward face
+    for (const s of [-1, 1] as const) {
+      const brace = new THREE.Mesh(softRailGeo(2.3, 0.035, 8), wb.mat(0xf0ebe2, 0.6));
+      brace.position.set(lx, ly + 1.6, lz);
+      brace.rotation.set(0, Math.PI / 4, s * 0.55);
+      wb.group.add(brace);
+    }
+    for (let r = 0; r < 6; r++) {
+      const rung = new THREE.Mesh(softRailGeo(0.7, 0.025, 6), wb.mat(0xf0ebe2, 0.55));
+      rung.position.set(lx, ly + 0.35 + r * 0.4, lz + 1.05);
+      wb.group.add(rung);
+    }
     const cabin = new THREE.Mesh(beveledBoxGeo(2.1, 1.35, 2.1, 0.08, 2), wb.mat(0xc46848, 0.78, { map: Textures.wood }));
     cabin.position.set(lx, ly + 3.25, lz);
     cabin.castShadow = true;
     wb.group.add(cabin);
-    const cabinRoof = new THREE.Mesh(beveledBoxGeo(2.4, 0.12, 2.4, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
-    cabinRoof.position.set(lx, ly + 4.05, lz);
-    cabinRoof.rotation.x = 0.15;
-    cabinRoof.castShadow = true;
-    wb.group.add(cabinRoof);
+    for (const s of [-1, 1] as const) {
+      const cabinRoof = new THREE.Mesh(beveledBoxGeo(2.5, 0.12, 1.35, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      cabinRoof.position.set(lx, ly + 4.1, lz + s * 0.6);
+      cabinRoof.rotation.x = s * 0.45;
+      cabinRoof.castShadow = true;
+      wb.group.add(cabinRoof);
+    }
     wb.collider(lx, ly + 1.3, lz, 1, 1.3, 1);
     // pier — weathered planks + soft railings
     const px = b.x - 6;
