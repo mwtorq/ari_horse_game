@@ -845,7 +845,7 @@ struct OpeningNYCView: View {
                     }
                     Text("WELCOME HOME · ranch")
                         .font(.custom("AvenirNext-Bold", size: 50))
-                        .tracking(6.3)
+                        .tracking(6.4)
                         .foregroundStyle(Color(red: 0.95, green: 0.92, blue: 0.78))
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 19))
