@@ -9081,14 +9081,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const kelpMat = wb.mat(0x1e6a48, 0.72);
   const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
   // Soft seafloor apron — denser NW basin toward world-map-render lagoon
-  wb.groundDisc(u.x, u.z, u.r * 0.95, sand, 0.04, 80);
+  wb.groundDisc(u.x, u.z, u.r * 1.1, sand, 0.04, 96);
   // Sand ridge rings + anemone clusters (fit tiny basin)
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 32; k++) {
+    const a = (k / 32) * Math.PI * 2 + 0.2;
     const r = u.r * (0.2 + (k % 5) * 0.09);
     wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.2 + (k % 3) * 1.2, sand, 0.045, 28);
   }
-  for (let k = 0; k < 48; k++) {
+  for (let k = 0; k < 72; k++) {
     const a = mulberry(200 + k)() * Math.PI * 2;
     const r = 3.2 + mulberry(210 + k)() * (u.r * 0.68);
     const x = u.x + Math.cos(a) * r;
@@ -9103,8 +9103,8 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(head);
   }
   // Coral fans + towers — denser reef mass toward world-map-render lagoon
-  for (let k = 0; k < 64; k++) {
-    const a = (k / 64) * Math.PI * 2 + (k % 5) * 0.17;
+  for (let k = 0; k < 88; k++) {
+    const a = (k / 88) * Math.PI * 2 + (k % 5) * 0.17;
     const r = 4.0 + (k % 6) * 4.0 + (k % 3) * 1.1;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
@@ -9138,8 +9138,8 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     }
   }
   // Soft plaza arches + ruined column stubs — denser lagoon plaza
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2;
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * Math.PI * 2;
     const x = u.x + Math.cos(a) * (9.0 + (k % 3) * 1.2);
     const z = u.z + Math.sin(a) * (9.0 + (k % 3) * 1.2);
     const y = heightAt(x, z);
@@ -9448,7 +9448,7 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(beltWeightL);
   }
   // Kelp beds (mer-horse food nodes) — denser NW basin toward world-map-render lagoon fill
-  for (let k = 0; k < 56; k++) {
+  for (let k = 0; k < 80; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
     const r = 3.2 + mulberry(80 + k)() * (u.r * 0.78);
     const x = u.x + Math.cos(a) * r;
