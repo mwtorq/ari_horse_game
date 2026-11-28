@@ -1911,6 +1911,28 @@ function buildBusyCity(wb: WorldBuilder) {
     lampPost(wb, c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8);
     if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.5, c.z + Math.sin(a + 0.35) * 6.5, a + Math.PI / 2);
   }
+  // Street planters along the plaza ring (overview city greenery flecks)
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + 0.2;
+    const px = c.x + Math.cos(a) * 11.5;
+    const pz = c.z + Math.sin(a) * 11.5;
+    const py = heightAt(px, pz);
+    const pot = new THREE.Mesh(beveledBoxGeo(0.9, 0.55, 0.9, 0.05, 2), wb.mat(0xa89888, 0.9, { map: Textures.stone }));
+    pot.position.set(px, py + 0.28, pz);
+    pot.castShadow = true;
+    wb.group.add(pot);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), wb.mat(0x5aaa4a, 0.85, { map: Textures.leaf }));
+    bush.scale.y = 0.75;
+    bush.position.set(px, py + 0.85, pz);
+    bush.castShadow = true;
+    wb.group.add(bush);
+    for (let b = 0; b < 3; b++) {
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat([0xe8dcc0, 0xd8b858, 0xc46848][b]!, 0.55));
+      const ba = (b / 3) * Math.PI * 2;
+      bloom.position.set(px + Math.cos(ba) * 0.25, py + 1.05, pz + Math.sin(ba) * 0.25);
+      wb.group.add(bloom);
+    }
+  }
 }
 
 /** Underwater city — vivid coral, kelp, soft ruins (B112); mer-horses spawn via systems */
