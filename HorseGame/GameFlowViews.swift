@@ -2369,7 +2369,7 @@ struct OpeningNYCView: View {
         let focusNow = (beat == .photoMess)
         let focusThen = (beat == .photoBringBack || beat == .photoShow)
         let focusBoth = (beat == .photoComing || beat == .photoShow)
-        return VStack(spacing: 17) {
+        return VStack(spacing: 18) {
             HStack(spacing: 9) {
                 Image(systemName: "photo.on.rectangle.angled")
                     .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
