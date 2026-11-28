@@ -229,11 +229,24 @@ export function buildWorld(scene: THREE.Scene): World {
   wb.groundDisc(
     L.arena.x,
     L.arena.z,
-    22,
+    26,
     new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
     0.045,
-    48,
+    56,
   );
+  // Edge grass flecks densify the home arena toward world-map-render
+  {
+    const grass = wb.mat(0x5a8a48, 0.9);
+    for (let k = 0; k < 20; k++) {
+      const a = (k / 20) * Math.PI * 2;
+      const gx = L.arena.x + Math.cos(a) * 20;
+      const gz = L.arena.z + Math.sin(a) * 15;
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
+      tuft.scale.set(1.25, 0.4, 1.1);
+      tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+      wb.group.add(tuft);
+    }
+  }
   // North gate gap of home arena — E teleports into the school ring
   wb.interact({
     id: "arena_gate_home",
@@ -246,7 +259,7 @@ export function buildWorld(scene: THREE.Scene): World {
   });
   {
     const { x, z, r } = L.roundPen;
-    const n = 24;
+    const n = 36;
     // Gate opens toward the barn (−X): skip the segment nearest west
     const barnAng = Math.atan2(L.barn.z - z, L.barn.x - x);
     const gateI = Math.round((((barnAng + Math.PI * 3) % (Math.PI * 2)) / (Math.PI * 2)) * n) % n;
@@ -256,7 +269,7 @@ export function buildWorld(scene: THREE.Scene): World {
       const a0 = (i / n) * Math.PI * 2;
       const a1 = ((i + 1) / n) * Math.PI * 2;
       wb.fence(x + Math.cos(a0) * r, z + Math.sin(a0) * r, x + Math.cos(a1) * r, z + Math.sin(a1) * r, {
-        spacing: 2.2,
+        spacing: 1.75,
         color: 0xf4efe6,
       });
     }
@@ -387,6 +400,8 @@ export function buildWorld(scene: THREE.Scene): World {
     buildJumpFence(wb, L.arena.x - 7, L.arena.z, 0, 0.7, 1, [0x8a6a48, 0xf4efe4]);
     buildJumpFence(wb, L.arena.x + 7, L.arena.z - 5, Math.PI, 0.85, 2, [0x5a8a6a, 0xf4efe4]);
     buildJumpFence(wb, L.arena.x + 2, L.arena.z + 7, 0.4, 1.0, 3, [0xc4a060, 0xf4efe4]);
+    buildJumpFence(wb, L.arena.x - 4, L.arena.z + 5, -0.5, 0.9, 4, [0x8a6a48, 0xf4efe4]);
+    buildJumpFence(wb, L.arena.x + 5, L.arena.z + 2, 1.1, 0.95, 5, [0x5a8a6a, 0xf4efe4]);
     for (const c of wb.group.children.slice(before)) g.add(c);
     for (const c of wb.colliders.slice(cs)) c.tag = "upgrade_jumps";
     upgrades.upgrade_jumps = g;
