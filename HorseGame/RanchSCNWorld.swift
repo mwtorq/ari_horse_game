@@ -1570,6 +1570,10 @@ enum RanchSCNWorld {
         addBarnPitchforkHandleEnd(to: root, at: WorldCoords3D.place(.barn))
         addWashDrainTrapLid(to: root, at: WorldCoords3D.place(.washRack))
         addJumpJudgeBoothLatch(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelAlleyFlagFerrule(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageMirrorBezel(to: root, at: WorldCoords3D.place(.dressageArena))
+        addGaryBitBarWasher(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayBoutiqueDoorKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26508,6 +26512,50 @@ enum RanchSCNWorld {
         latch.position = p + SCNVector3(-3.4, 1.05, -2.0)
         latch.castsShadow = true
         root.addChildNode(latch)
+    }
+
+    /// Soft barrel alley flag ferrules
+    private static func addBarrelAlleyFlagFerrule(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.65)
+        for i in 0..<4 {
+            let ferrule = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.05))
+            ferrule.geometry?.firstMaterial = metal
+            ferrule.position = p + SCNVector3(-1.5 + Float(i) * 1.0, 1.9, 4.5)
+            ferrule.castsShadow = true
+            root.addChildNode(ferrule)
+        }
+    }
+
+    /// Soft dressage mirror bezels
+    private static func addDressageMirrorBezel(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let bezel = SCNNode(geometry: SCNBox(width: 1.6, height: 0.04, length: 0.04, chamferRadius: 0.008))
+        bezel.geometry?.firstMaterial = wood
+        bezel.position = p + SCNVector3(10.5, 1.8, 0)
+        bezel.castsShadow = true
+        root.addChildNode(bezel)
+    }
+
+    /// Soft Gary bit bar washers
+    private static func addGaryBitBarWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.018, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(0.55, 1.35 - Float(i) * 0.1, -0.3)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Ray boutique door knobs
+    private static func addRayBoutiqueDoorKnob(to root: SCNNode, at p: SCNVector3) {
+        let brass = Materials3D.satin(RanchPalette.ochre, roughness: 0.3, metalness: 0.6)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.04))
+        knob.geometry?.firstMaterial = brass
+        knob.position = p + SCNVector3(0.7, 1.0, -0.85)
+        knob.castsShadow = true
+        root.addChildNode(knob)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
