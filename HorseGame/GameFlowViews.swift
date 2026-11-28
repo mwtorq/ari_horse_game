@@ -827,7 +827,7 @@ struct OpeningNYCView: View {
             // Ranch gate welcome — prologue lands into morning care loop.
             if beat == .ranchGate {
                 VStack(spacing: 8) {
-                    Text("DAY 1 · 7:00 AM")
+                    Text("DAY 1 · 7:00 AM · open")
                         .font(.custom("AvenirNext-Bold", size: 11))
                         .tracking(2)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
