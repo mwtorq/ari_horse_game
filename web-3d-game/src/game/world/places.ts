@@ -1681,6 +1681,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       scoop.position.set(sx + Math.cos(yaw + Math.PI / 2) * -0.55, sy + 0.08, sz + Math.sin(yaw + Math.PI / 2) * -0.55);
       scoop.rotation.z = 0.35;
       wb.group.add(scoop);
+      // Seed packet + garden gloves by Frank’s nursery
+      const packet = new THREE.Mesh(beveledBoxGeo(0.12, 0.16, 0.02, 0.008, 2), wb.mat(0xd8c878, 0.7));
+      packet.position.set(sx + Math.cos(yaw) * 0.55, sy + 0.35, sz + Math.sin(yaw) * 0.55);
+      packet.rotation.y = yaw;
+      wb.group.add(packet);
+      const gloves = new THREE.Mesh(beveledBoxGeo(0.2, 0.05, 0.14, 0.015, 2), wb.mat(0x6a8a5a, 0.75));
+      gloves.position.set(sx - Math.cos(yaw) * 0.55, sy + 0.08, sz - Math.sin(yaw) * 0.55);
+      gloves.rotation.y = yaw + 0.25;
+      wb.group.add(gloves);
     }
     // Ray’s — outdoor clothing rack
     if (s.shop === "clothes") {
@@ -4922,6 +4931,18 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     spoon.position.set(ox - 0.15, oy + 0.12, oz + 0.65);
     spoon.rotation.x = 0.4;
     wb.group.add(spoon);
+    // Tide chart slate + coral bead by Marina’s offering
+    const tide = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.22, 0.015, 2), wb.mat(0x3a4a58, 0.65));
+    tide.position.set(ox + 0.65, oy + 0.1, oz + 0.7);
+    tide.rotation.y = 0.35;
+    tide.castShadow = true;
+    wb.group.add(tide);
+    const bead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.05, 8, 6),
+      new THREE.MeshStandardMaterial({ color: 0xc46848, emissive: 0xa04028, emissiveIntensity: 0.2, roughness: 0.4 }),
+    );
+    bead.position.set(ox - 0.35, oy + 0.1, oz + 0.35);
+    wb.group.add(bead);
   }
   // Nereus trident stand + kelp wreath (compact basin clutter)
   {
@@ -4977,6 +4998,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     braid.position.set(nx + 0.55, ny + 0.12, nz + 0.55);
     braid.rotation.z = 0.4;
     wb.group.add(braid);
+    // Spare tine tip + oil vial by Nereus’s stand
+    const tip = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    tip.position.set(nx - 0.7, ny + 0.12, nz + 0.15);
+    tip.rotation.z = 0.55;
+    wb.group.add(tip);
+    const vial = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.14, 10), wb.mat(0x6aa8b0, 0.4));
+    vial.position.set(nx + 0.35, ny + 0.12, nz + 0.85);
+    vial.castShadow = true;
+    wb.group.add(vial);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
@@ -5053,6 +5083,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
     clasp.position.set(cx + 0.15, cy + 0.44, cz + 0.35);
     wb.group.add(clasp);
+    // Spare thread bobbin + polishing cloth by Coralyn’s loom
+    const bobbin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), wb.mat(0xc8b070, 0.7));
+    bobbin.position.set(cx - 0.55, cy + 0.44, cz - 0.15);
+    bobbin.castShadow = true;
+    wb.group.add(bobbin);
+    const cloth = new THREE.Mesh(beveledBoxGeo(0.18, 0.03, 0.14, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    cloth.position.set(cx + 0.35, cy + 0.42, cz + 0.3);
+    cloth.rotation.y = 0.4;
+    wb.group.add(cloth);
   }
 }
 

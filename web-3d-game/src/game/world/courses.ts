@@ -354,6 +354,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     scrub.position.set(lx - 1.4 * s, ly + 0.15, lz + 0.9 * s);
     scrub.rotation.z = 0.4;
     wb.group.add(scrub);
+    // Rinse pail + spare wing flag pin by the liverpool
+    const pail = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.28, 12), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+    pail.position.set(lx + 2.0 * s, ly + 0.16, lz + 0.4 * s);
+    pail.castShadow = true;
+    wb.group.add(pail);
+    const pin = new THREE.Mesh(softRailGeo(0.2, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    pin.position.set(lx - 1.9 * s, ly + 0.12, lz + 0.5 * s);
+    pin.rotation.z = 0.3;
+    wb.group.add(pin);
   }
   // Jump-cup crate + spare rail by the warm-up poles
   {
@@ -836,6 +845,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     whip.position.set(px + 2.0, py + 0.45, pz + 1.35);
     whip.rotation.z = 0.55;
     wb.group.add(whip);
+    // Water cup + spare barrel stripe tape by the stool
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 10), wb.mat(0xc46848, 0.65));
+    cup.position.set(px + 1.85, py + 0.54, pz + 1.4);
+    wb.group.add(cup);
+    const tape = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), wb.mat(0xf4efe4, 0.7));
+    tape.rotation.z = Math.PI / 2;
+    tape.position.set(px + 0.7, py + 0.1, pz + 1.7);
+    wb.group.add(tape);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -1399,5 +1416,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     bar.position.set(mx + 0.75, my + 0.46, mz + 0.2);
     bar.rotation.y = 0.3;
     wb.group.add(bar);
+    // Spare XC gloves + whistle lanyard by the cooler
+    const spareGloves = new THREE.Mesh(beveledBoxGeo(0.2, 0.05, 0.14, 0.015, 2), wb.mat(0x6a5040, 0.75));
+    spareGloves.position.set(mx + 1.35, my + 0.1, mz + 0.75);
+    spareGloves.rotation.y = 0.25;
+    spareGloves.castShadow = true;
+    wb.group.add(spareGloves);
+    const lanyard = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0xc46848, 0.65));
+    lanyard.rotation.x = Math.PI / 2;
+    lanyard.position.set(mx + 0.2, my + 0.46, mz + 0.35);
+    wb.group.add(lanyard);
   }
 }
