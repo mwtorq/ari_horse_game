@@ -257,6 +257,12 @@ struct CreatorFlowView: View {
                     hills.addLine(to: CGPoint(x: size.width, y: size.height))
                     hills.closeSubpath()
                     ctx.fill(hills, with: .color(Color(red: 0.36, green: 0.58, blue: 0.30).opacity(0.9)))
+                    // Soft fence rail behind the preview
+                    ctx.fill(Path(CGRect(x: size.width * 0.08, y: size.height * 0.62, width: size.width * 0.84, height: 2)), with: .color(Color.white.opacity(0.45)))
+                    for i in 0..<6 {
+                        let fx = size.width * (0.12 + CGFloat(i) * 0.14)
+                        ctx.fill(Path(CGRect(x: fx, y: size.height * 0.58, width: 3, height: size.height * 0.12)), with: .color(Color.white.opacity(0.4)))
+                    }
                     let floor = Path(ellipseIn: CGRect(x: size.width * 0.10, y: size.height * 0.74, width: size.width * 0.80, height: size.height * 0.20))
                     ctx.fill(floor, with: .color(Color(red: 0.58, green: 0.48, blue: 0.34).opacity(0.55)))
                     drawPreviewHorse(ctx: ctx, size: size, t: t)
