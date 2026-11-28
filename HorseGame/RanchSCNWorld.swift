@@ -618,6 +618,10 @@ enum RanchSCNWorld {
         addTownCobbleEdge(to: root, at: WorldCoords3D.place(.town))
         addWildMeadowThistle(to: root, at: WorldCoords3D.place(.wildMeadow))
         addOrchardPickLadder(to: root, at: WorldCoords3D.place(.orchard))
+        addJumpGuideRail(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRacePodiumStep(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGaryBlanketFold(to: root, at: WorldCoords3D.place(.garyTack))
+        addFrankSeedTray(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12470,6 +12474,73 @@ enum RanchSCNWorld {
             rung.eulerAngles.z = .pi / 2
             rung.position = p + SCNVector3(-2.0, 0.3 + Float(i) * 0.35, 1.8)
             root.addChildNode(rung)
+        }
+    }
+
+    /// Soft jump guide rails
+    private static func addJumpGuideRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 2.0))
+            pole.geometry?.firstMaterial = wood
+            pole.eulerAngles.z = .pi / 2
+            pole.position = p + SCNVector3(0, 0.06, -1.5 + Float(i) * 0.8)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 2.5, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.015, -0.7)
+        root.addChildNode(pad)
+    }
+
+    /// Soft race podium steps
+    private static func addRacePodiumStep(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let heights: [Float] = [0.35, 0.5, 0.25]
+        for (i, h) in heights.enumerated() {
+            let step = SCNNode(geometry: SCNBox(width: 0.55, height: CGFloat(h), length: 0.45, chamferRadius: 0.03))
+            step.geometry?.firstMaterial = wood
+            step.position = p + SCNVector3(-1.0 + Float(i) * 0.6, h / 2, 10.0)
+            step.castsShadow = true
+            root.addChildNode(step)
+        }
+    }
+
+    /// Soft Gary blanket fold stack
+    private static func addGaryBlanketFold(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let fold = SCNNode(geometry: SCNBox(width: 0.6, height: 0.08, length: 0.45, chamferRadius: 0.025))
+            fold.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.cream][i], roughness: 0.8
+            )
+            fold.position = p + SCNVector3(-1.2, 0.2 + Float(i) * 0.1, -1.0)
+            fold.eulerAngles.y = Float(i) * 0.05
+            fold.castsShadow = true
+            root.addChildNode(fold)
+        }
+    }
+
+    /// Soft Frank seed tray
+    private static func addFrankSeedTray(to root: SCNNode, at p: SCNVector3) {
+        let tray = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.35, chamferRadius: 0.02))
+        tray.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.55)
+        tray.position = p + SCNVector3(-1.5, 0.5, 1.0)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let soil = SCNNode(geometry: SCNBox(width: 0.48, height: 0.04, length: 0.28, chamferRadius: 0.01))
+        soil.geometry?.firstMaterial = dirt
+        soil.position = tray.position + SCNVector3(0, 0.05, 0)
+        root.addChildNode(soil)
+        for i in 0..<6 {
+            let sprout = SCNNode(geometry: SCNSphere(radius: 0.025))
+            sprout.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            sprout.position = soil.position + SCNVector3(-0.15 + Float(i % 3) * 0.15, 0.04, -0.06 + Float(i / 3) * 0.12)
+            root.addChildNode(sprout)
         }
     }
 
