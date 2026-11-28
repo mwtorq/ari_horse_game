@@ -2377,7 +2377,7 @@ struct OpeningNYCView: View {
                 Text("Mom sent 2 photos")
                     .font(.custom("AvenirNext-Bold", size: 20))
                     .foregroundStyle(.white)
-                Text("camera roll · then & now")
+                Text("camera roll · then & now · Mom")
                     .font(.custom("AvenirNext-Medium", size: 11))
                     .tracking(0.8)
                     .foregroundStyle(.white.opacity(0.5))
