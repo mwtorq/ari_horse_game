@@ -655,7 +655,7 @@ struct OpeningNYCView: View {
                         .tracking(3.5)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("boxes packed · hatchback downstairs · go")
-                        .font(.custom("AvenirNext-Medium", size: 21))
+                        .font(.custom("AvenirNext-Medium", size: 22))
                         .foregroundStyle(.white.opacity(0.75))
                     Text("keys · coffee · goodbye city · go")
                         .font(.custom("AvenirNext-Medium", size: 11))
