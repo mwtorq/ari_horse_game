@@ -1042,6 +1042,10 @@ enum RanchSCNWorld {
         addTownPlazaBenchArm(to: root, at: WorldCoords3D.place(.townPlaza))
         addGardenToolRack(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWellBucketRopeCoil(to: root, at: WorldCoords3D.place(.well))
+        addBarrelConeStripe(to: root, at: WorldCoords3D.place(.barrelArena))
+        addHousePorchWreath(to: root, at: WorldCoords3D.place(.house))
+        addBarnAisleMat(to: root, at: WorldCoords3D.place(.barn))
+        addMeadowWildflowerClump(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19332,6 +19336,61 @@ enum RanchSCNWorld {
         coil2.position = coil.position + SCNVector3(0, 0.04, 0)
         coil2.eulerAngles.x = .pi / 2
         root.addChildNode(coil2)
+    }
+
+    /// Soft barrel cone stripe rings
+    private static func addBarrelConeStripe(to root: SCNNode, at p: SCNVector3) {
+        let stripe = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for i in 0..<3 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.025))
+            ring.geometry?.firstMaterial = stripe
+            ring.position = p + SCNVector3(-3.5 + Float(i) * 3.5, 0.55, 0)
+            ring.castsShadow = true
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft house porch wreath
+    private static func addHousePorchWreath(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.leaf)
+        let wreath = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.05))
+        wreath.geometry?.firstMaterial = foliage
+        wreath.position = p + SCNVector3(0, 1.8, 1.55)
+        wreath.castsShadow = true
+        root.addChildNode(wreath)
+        let bow = SCNNode(geometry: SCNSphere(radius: 0.06))
+        bow.geometry?.firstMaterial = Materials3D.matte(RanchPalette.red, roughness: 0.8)
+        bow.position = wreath.position + SCNVector3(0, -0.22, 0.02)
+        root.addChildNode(bow)
+    }
+
+    /// Soft barn aisle mat (B15 dry)
+    private static func addBarnAisleMat(to root: SCNNode, at p: SCNVector3) {
+        let mat = Materials3D.dirt(RanchPalette.dirt, roughness: 0.96)
+        let aisle = SCNNode(geometry: SCNBox(width: 1.8, height: 0.03, length: 4.0, chamferRadius: 0.01))
+        aisle.geometry?.firstMaterial = mat
+        aisle.position = p + SCNVector3(0, 0.02, 0)
+        aisle.castsShadow = false
+        root.addChildNode(aisle)
+    }
+
+    /// Soft meadow wildflower clump
+    private static func addMeadowWildflowerClump(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.leaf)
+        for i in 0..<8 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.25))
+            s.geometry?.firstMaterial = stem
+            let ox = Float(i % 4) * 0.2 - 0.3
+            let oz = Float(i / 4) * 0.25 - 0.1
+            s.position = p + SCNVector3(ox, 0.15, 2.5 + oz)
+            root.addChildNode(s)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.04))
+            bloom.geometry?.firstMaterial = Materials3D.matte(
+                i % 2 == 0 ? RanchPalette.cream : RanchPalette.red, roughness: 0.85)
+            bloom.position = s.position + SCNVector3(0, 0.14, 0)
+            bloom.castsShadow = true
+            root.addChildNode(bloom)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
