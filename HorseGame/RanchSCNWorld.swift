@@ -1430,6 +1430,10 @@ enum RanchSCNWorld {
         addRayHatStandKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
         addAbbyLetterStandClip(to: root, at: WorldCoords3D.place(.dressageArena))
         addPlazaBenchBoltHead(to: root, at: WorldCoords3D.place(.plaza))
+        addWashSoapDishFoot(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpJudgeBoothKnob(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelTimingPoleCap(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageFlagPoleFerrule(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24677,6 +24681,52 @@ enum RanchSCNWorld {
             bolt.position = p + SCNVector3(x, 0.42, z)
             bolt.castsShadow = false
             root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft wash soap dish feet
+    private static func addWashSoapDishFoot(to root: SCNNode, at p: SCNVector3) {
+        let ceramic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for (x, z) in [(-0.08, -0.06), (0.08, -0.06), (-0.08, 0.06), (0.08, 0.06)] as [(Float, Float)] {
+            let foot = SCNNode(geometry: SCNSphere(radius: 0.015))
+            foot.geometry?.firstMaterial = ceramic
+            foot.position = p + SCNVector3(-0.5 + x, 0.72, 0.4 + z)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft jump judge booth knobs
+    private static func addJumpJudgeBoothKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.035))
+        knob.geometry?.firstMaterial = wood
+        knob.position = p + SCNVector3(-3.5, 1.1, -2.0)
+        knob.castsShadow = true
+        root.addChildNode(knob)
+    }
+
+    /// Soft barrel timing pole caps
+    private static func addBarrelTimingPoleCap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.65)
+        for x in [-2.5, 2.5] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = metal
+            cap.position = p + SCNVector3(x, 1.8, -4.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft dressage flag pole ferrules
+    private static func addDressageFlagPoleFerrule(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-9.0, 9.0] as [Float] {
+            let ferrule = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.06))
+            ferrule.geometry?.firstMaterial = metal
+            ferrule.position = p + SCNVector3(x, 2.1, -5.5)
+            ferrule.castsShadow = true
+            root.addChildNode(ferrule)
         }
     }
 
