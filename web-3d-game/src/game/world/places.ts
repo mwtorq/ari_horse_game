@@ -2321,6 +2321,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         grindPin.position.set(lx - 1.65, ly + 0.28, lz + 1.0);
         grindPin.rotation.z = 0.4;
         wb.group.add(grindPin);
+        // Bag clip + flour sieve by Heather’s millstone
+        const bagClip = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        bagClip.position.set(lx - 1.35, ly + 0.28, lz + 1.35);
+        bagClip.rotation.y = 0.3;
+        wb.group.add(bagClip);
+        const sieve = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 12), wb.mat(0xc8b070, 0.75));
+        sieve.position.set(lx - 0.55, ly + 0.28, lz + 0.85);
+        wb.group.add(sieve);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -2373,6 +2381,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         gauge.position.set(lx + 1.9, ly + 0.38, lz - 0.35);
         gauge.rotation.x = Math.PI / 2;
         wb.group.add(gauge);
+        // Pipe coupling + spare bolt by Arianna’s tower crate
+        const coupling = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        coupling.position.set(lx + 2.65, ly + 0.1, lz - 0.85);
+        coupling.rotation.z = Math.PI / 2;
+        wb.group.add(coupling);
+        const bolt = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+        bolt.position.set(lx + 2.2, ly + 0.38, lz - 0.75);
+        bolt.rotation.z = 0.35;
+        wb.group.add(bolt);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -2432,6 +2449,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         tuft.scale.set(1.2, 0.5, 0.9);
         tuft.position.set(lx - 1.15, ly + 0.1, lz + 1.45);
         wb.group.add(tuft);
+        // Egg timer + perch scrap by Liz’s coop
+        const eggTimer = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 10), wb.mat(0xc46848, 0.65));
+        eggTimer.position.set(lx - 1.55, ly + 0.55, lz + 0.7);
+        wb.group.add(eggTimer);
+        const perchScrap = new THREE.Mesh(softRailGeo(0.35, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+        perchScrap.position.set(lx + 0.35, ly + 0.1, lz - 1.85);
+        perchScrap.rotation.y = 0.4;
+        wb.group.add(perchScrap);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
