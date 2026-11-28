@@ -1658,6 +1658,10 @@ enum RanchSCNWorld {
         addPlazaLampGlobeWasher(to: root, at: WorldCoords3D.place(.plaza))
         addTownNoticeCornerScrew(to: root, at: WorldCoords3D.place(.town))
         addForestCampfireAshPile(to: root, at: WorldCoords3D.place(.forest))
+        addLawnHoseBibPacking(to: root, at: WorldCoords3D.place(.lawn))
+        addWellRopeCoilEnd(to: root, at: WorldCoords3D.place(.well))
+        addMarkScubaFinBuckle(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaJudgeClipboardScrew(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27670,6 +27674,52 @@ enum RanchSCNWorld {
             pile.scale = SCNVector3(1.2, 0.3, 1.0)
             pile.castsShadow = true
             root.addChildNode(pile)
+        }
+    }
+
+    /// Soft lawn hose bib packing
+    private static func addLawnHoseBibPacking(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let packing = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.006))
+        packing.geometry?.firstMaterial = rubber
+        packing.position = p + SCNVector3(1.2, 0.42, 0.8)
+        packing.castsShadow = false
+        root.addChildNode(packing)
+    }
+
+    /// Soft well rope coil ends
+    private static func addWellRopeCoilEnd(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let end = SCNNode(geometry: SCNSphere(radius: 0.025))
+            end.geometry?.firstMaterial = rope
+            end.position = p + SCNVector3(0.45, 0.85 - Float(i) * 0.06, 0.3)
+            end.castsShadow = true
+            root.addChildNode(end)
+        }
+    }
+
+    /// Soft Mark scuba fin buckles (B108)
+    private static func addMarkScubaFinBuckle(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<2 {
+            let buckle = SCNNode(geometry: SCNBox(width: 0.04, height: 0.025, length: 0.015, chamferRadius: 0.003))
+            buckle.geometry?.firstMaterial = metal
+            buckle.position = p + SCNVector3(0.3, 0.35 + Float(i) * 0.08, -0.7)
+            buckle.castsShadow = true
+            root.addChildNode(buckle)
+        }
+    }
+
+    /// Soft Olivia judge clipboard screws
+    private static func addOliviaJudgeClipboardScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.06, 0.06] as [Float] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(2.5 + x, 1.2, -1.5)
+            screw.castsShadow = false
+            root.addChildNode(screw)
         }
     }
 
