@@ -955,7 +955,7 @@ struct OpeningNYCView: View {
                         .frame(width: 64, height: 40)
                     Capsule()
                         .stroke(Color(red: 0.85, green: 0.45, blue: 0.58), lineWidth: 2.5)
-                        .frame(width: 52, height: 19)
+                        .frame(width: 54, height: 20)
                         .offset(y: 2)
                     Text("little cowgirl · ♡ · forever")
                         .font(.custom("AvenirNext-Bold", size: 14))
