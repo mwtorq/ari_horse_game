@@ -2080,22 +2080,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   }
 
   // ---------- orchard (free apples) ----------
-  wb.groundDisc(L.orchard.x, L.orchard.z, 32, dirtSoft, 0.045, 84);
+  wb.groundDisc(L.orchard.x, L.orchard.z, 38, dirtSoft, 0.045, 96);
   // Soft grass understory so trees sit in a clearing — denser toward world-map-render
   wb.groundDisc(
     L.orchard.x,
     L.orchard.z,
-    32,
+    38,
     new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
     0.042,
-    84,
+    96,
   );
   // Orchard meadow flecks between tree rows — denser toward world-map-render
   {
     const fleck = wb.mat(0x5a8a48, 0.92);
-    for (let i = 0; i < 96; i++) {
-      const a = (i / 96) * Math.PI * 2 + (i % 5) * 0.11;
-      const r = 2.2 + (i % 11) * 1.4;
+    for (let i = 0; i < 120; i++) {
+      const a = (i / 120) * Math.PI * 2 + (i % 5) * 0.11;
+      const r = 2.0 + (i % 12) * 1.35;
       const fx = L.orchard.x + Math.cos(a) * r;
       const fz = L.orchard.z + Math.sin(a) * r;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.35, 5), fleck);
@@ -2104,10 +2104,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(tuft);
     }
   }
-  for (let row = 0; row < 6; row++)
-    for (let col = 0; col < 7; col++) {
-      const x = L.orchard.x - 12.6 + col * 4.0;
-      const z = L.orchard.z - 10 + row * 3.8;
+  for (let row = 0; row < 7; row++)
+    for (let col = 0; col < 8; col++) {
+      const x = L.orchard.x - 14 + col * 3.8;
+      const z = L.orchard.z - 11.4 + row * 3.6;
       const y = heightAt(x, z);
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(taperedPostGeo(1.7, 0.12, 0.2, 10), wb.mat(0x6a4a32, 0.95, { map: Textures.bark }));
@@ -7031,10 +7031,10 @@ function buildDesert(wb: WorldBuilder) {
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
   // Soft sand → grass feather discs on the inner rim
-  for (let k = 0; k < 52; k++) {
-    const a = (k / 52) * Math.PI * 2 + 0.2;
-    const r = d.r * (0.66 + (k % 4) * 0.04);
-    wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 15 + (k % 3) * 3.2, sandWarm, 0.042, 40);
+  for (let k = 0; k < 64; k++) {
+    const a = (k / 64) * Math.PI * 2 + 0.2;
+    const r = d.r * (0.64 + (k % 4) * 0.045);
+    wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 16 + (k % 3) * 3.4, sandWarm, 0.042, 44);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
   for (let k = 0; k < 240; k++) {
@@ -7179,19 +7179,19 @@ function buildDesert(wb: WorldBuilder) {
     const ox = d.x + 6;
     const oz = d.z - 4;
     const oy = heightAt(ox, oz);
-    wb.groundDisc(ox, oz, 18, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 64);
+    wb.groundDisc(ox, oz, 22, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 72);
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(4.2, 40),
+      new THREE.CircleGeometry(4.8, 44),
       new THREE.MeshStandardMaterial({ color: 0x4aa8c0, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88 }),
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(ox, oy + 0.08, oz);
     wb.group.add(pool);
     const palmGreen = wb.mat(0x4a7850, 0.75);
-    for (let k = 0; k < 16; k++) {
-      const a = (k / 16) * Math.PI * 2 + 0.3;
-      const px = ox + Math.cos(a) * (4.2 + (k % 4) * 0.75);
-      const pz = oz + Math.sin(a) * (4.2 + (k % 4) * 0.75);
+    for (let k = 0; k < 20; k++) {
+      const a = (k / 20) * Math.PI * 2 + 0.3;
+      const px = ox + Math.cos(a) * (4.8 + (k % 5) * 0.7);
+      const pz = oz + Math.sin(a) * (4.8 + (k % 5) * 0.7);
       const py = heightAt(px, pz);
       const trunk = new THREE.Mesh(taperedPostGeo(4.2 + (k % 2) * 0.6, 0.1, 0.18, 10), wb.mat(0x8a6a40, 0.9, { map: Textures.wood }));
       trunk.position.set(px, py + 2.2, pz);
@@ -7207,10 +7207,10 @@ function buildDesert(wb: WorldBuilder) {
       }
     }
     // Oasis rim stones + reed tufts — denser toward world-map-render
-    for (let k = 0; k < 30; k++) {
-      const a = (k / 30) * Math.PI * 2 + 0.2;
-      const rx = ox + Math.cos(a) * (3.6 + (k % 3) * 0.55);
-      const rz = oz + Math.sin(a) * (3.6 + (k % 3) * 0.55);
+    for (let k = 0; k < 38; k++) {
+      const a = (k / 38) * Math.PI * 2 + 0.2;
+      const rx = ox + Math.cos(a) * (4.0 + (k % 3) * 0.6);
+      const rz = oz + Math.sin(a) * (4.0 + (k % 3) * 0.6);
       const ry = heightAt(rx, rz);
       const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + (k % 3) * 0.08, 0), wb.mat(0xc4a878, 0.95, { map: Textures.stone }));
       stone.position.set(rx, ry + 0.18, rz);
