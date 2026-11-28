@@ -2492,7 +2492,7 @@ struct OpeningNYCView: View {
                                             .stroke(Color(red: 0.85, green: 0.75, blue: 0.35).opacity(0.70), lineWidth: 1.5)
                                         }
                                     Image(systemName: "checkmark.circle.fill")
-                                        .font(.system(size: 16))
+                                        .font(.system(size: 17))
                                         .foregroundStyle(Color(red: 0.28, green: 0.72, blue: 0.42))
                                         .offset(x: 5, y: -5)
                                 }
