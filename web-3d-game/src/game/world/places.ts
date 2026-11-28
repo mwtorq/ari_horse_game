@@ -2080,22 +2080,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   }
 
   // ---------- orchard (free apples) ----------
-  wb.groundDisc(L.orchard.x, L.orchard.z, 26, dirtSoft, 0.045, 72);
+  wb.groundDisc(L.orchard.x, L.orchard.z, 32, dirtSoft, 0.045, 84);
   // Soft grass understory so trees sit in a clearing — denser toward world-map-render
   wb.groundDisc(
     L.orchard.x,
     L.orchard.z,
-    26,
+    32,
     new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
     0.042,
-    72,
+    84,
   );
   // Orchard meadow flecks between tree rows — denser toward world-map-render
   {
     const fleck = wb.mat(0x5a8a48, 0.92);
-    for (let i = 0; i < 72; i++) {
-      const a = (i / 72) * Math.PI * 2 + (i % 5) * 0.11;
-      const r = 2.5 + (i % 9) * 1.5;
+    for (let i = 0; i < 96; i++) {
+      const a = (i / 96) * Math.PI * 2 + (i % 5) * 0.11;
+      const r = 2.2 + (i % 11) * 1.4;
       const fx = L.orchard.x + Math.cos(a) * r;
       const fz = L.orchard.z + Math.sin(a) * r;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.35, 5), fleck);
@@ -2104,10 +2104,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(tuft);
     }
   }
-  for (let row = 0; row < 5; row++)
-    for (let col = 0; col < 6; col++) {
-      const x = L.orchard.x - 11 + col * 4.2;
-      const z = L.orchard.z - 8 + row * 4.0;
+  for (let row = 0; row < 6; row++)
+    for (let col = 0; col < 7; col++) {
+      const x = L.orchard.x - 12.6 + col * 4.0;
+      const z = L.orchard.z - 10 + row * 3.8;
       const y = heightAt(x, z);
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(taperedPostGeo(1.7, 0.12, 0.2, 10), wb.mat(0x6a4a32, 0.95, { map: Textures.bark }));
