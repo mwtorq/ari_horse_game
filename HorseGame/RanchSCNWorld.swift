@@ -946,6 +946,10 @@ enum RanchSCNWorld {
         addPlazaFountainSpout(to: root, at: WorldCoords3D.place(.plaza))
         addLawnSprinklerArc(to: root, at: WorldCoords3D.place(.lawn))
         addBeachSandComb(to: root, at: WorldCoords3D.place(.beach))
+        addJumpWingSandbagStrap(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceRailSpacer(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPastureShadeClothTie(to: root, at: WorldCoords3D.place(.pasture))
+        addForestTrailLogSeat(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17928,6 +17932,59 @@ enum RanchSCNWorld {
             tine.position = handle.position + SCNVector3(0.35, -0.05, -0.08 + Float(i) * 0.04)
             root.addChildNode(tine)
         }
+    }
+
+    /// Soft jump wing sandbag straps
+    private static func addJumpWingSandbagStrap(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for x in [-3.5, 3.5] as [Float] {
+            let strap = SCNNode(geometry: SCNBox(width: 0.04, height: 0.35, length: 0.02, chamferRadius: 0.005))
+            strap.geometry?.firstMaterial = cloth
+            strap.position = p + SCNVector3(x, 0.35, 0.6)
+            strap.castsShadow = true
+            root.addChildNode(strap)
+        }
+    }
+
+    /// Soft race rail spacers
+    private static func addRaceRailSpacer(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for z in [-8.0, 0.0, 8.0] as [Float] {
+            let spacer = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.25))
+            spacer.geometry?.firstMaterial = wood
+            spacer.eulerAngles.x = .pi / 2
+            spacer.position = p + SCNVector3(-12.0, 0.6, z)
+            spacer.castsShadow = true
+            root.addChildNode(spacer)
+        }
+    }
+
+    /// Soft pasture shade cloth ties
+    private static func addPastureShadeClothTie(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.woodLight, roughness: 0.9)
+        for x in [-2.0, 2.0] as [Float] {
+            let tie = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.015))
+            tie.geometry?.firstMaterial = rope
+            tie.position = p + SCNVector3(x, 2.3, 4.0)
+            tie.castsShadow = true
+            root.addChildNode(tie)
+        }
+    }
+
+    /// Soft forest trail log seat
+    private static func addForestTrailLogSeat(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let log = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 1.4))
+        log.geometry?.firstMaterial = wood
+        log.eulerAngles.z = .pi / 2
+        log.position = p + SCNVector3(2.0, 0.25, -1.5)
+        log.castsShadow = true
+        root.addChildNode(log)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.18, pipeRadius: 0.02))
+        ring.geometry?.firstMaterial = wood
+        ring.eulerAngles.y = .pi / 2
+        ring.position = log.position + SCNVector3(0.5, 0, 0)
+        root.addChildNode(ring)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
