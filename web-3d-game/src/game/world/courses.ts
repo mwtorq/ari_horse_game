@@ -882,6 +882,13 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     booth.add(paper);
     const binoc = new THREE.Mesh(beveledBoxGeo(0.35, 0.12, 0.18, 0.03, 2), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
     binoc.position.set(0.55, 0.98, -0.3);
+    // Coffee mug + stopwatch on the race judge desk
+    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.12, 10), wb.mat(0xc46848, 0.65));
+    mug.position.set(0.1, 0.98, -0.15);
+    booth.add(mug);
+    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    watch.position.set(-0.15, 0.96, -0.55);
+    booth.add(watch);
     booth.add(binoc);
     for (const sx of [-0.1, 0.1]) {
       const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));

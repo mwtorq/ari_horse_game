@@ -4092,6 +4092,19 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       pearl.position.set(cx - 0.35 + k * 0.18, cy + 0.42, cz + 0.15);
       wb.group.add(pearl);
     }
+    // Thread spool + bone needle on the loom bench
+    const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.12, 10), wb.mat(0xa85a38, 0.75));
+    spool.position.set(cx + 0.45, cy + 0.45, cz + 0.1);
+    spool.castShadow = true;
+    wb.group.add(spool);
+    const thread = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 6, 12), wb.mat(0xf4efe4, 0.55));
+    thread.rotation.x = Math.PI / 2;
+    thread.position.set(cx + 0.45, cy + 0.5, cz + 0.1);
+    wb.group.add(thread);
+    const needle = new THREE.Mesh(softRailGeo(0.28, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    needle.position.set(cx + 0.25, cy + 0.42, cz + 0.2);
+    needle.rotation.z = 0.3;
+    wb.group.add(needle);
   }
 }
 
