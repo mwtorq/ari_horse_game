@@ -306,6 +306,10 @@ enum RanchSCNWorld {
         addWildMeadowNestBox(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarnDutchTopLeaf(to: root, at: WorldCoords3D.place(.barn))
         addTownPathDirtSeam(to: root, at: WorldCoords3D.place(.townPlaza))
+        addMaryDisplayBasket(to: root, at: WorldCoords3D.place(.maryTreats))
+        addGaryBitBoard(to: root, at: WorldCoords3D.place(.garyTack))
+        addMarkTrailerChock(to: root, at: WorldCoords3D.place(.markEquipment))
+        addJumpWarmupPoleRack(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6865,6 +6869,85 @@ enum RanchSCNWorld {
             pad.position = p + SCNVector3(-4.0 + t * 8.0, 0.015, 2.2 + sin(t * 3.0) * 0.3)
             pad.scale = SCNVector3(1.3, 1, 0.85)
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Mary display basket (treat shop densify)
+    private static func addMaryDisplayBasket(to root: SCNNode, at p: SCNVector3) {
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.28))
+        basket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+        basket.position = p + SCNVector3(1.3, 0.2, -0.8)
+        basket.castsShadow = true
+        root.addChildNode(basket)
+        for i in 0..<6 {
+            let treat = SCNNode(geometry: SCNSphere(radius: 0.07))
+            treat.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.cream, RanchPalette.sage][i % 3],
+                roughness: 0.65
+            )
+            let a = Float(i) * (.pi / 3)
+            treat.position = p + SCNVector3(1.3 + cos(a) * 0.15, 0.38, -0.8 + sin(a) * 0.15)
+            root.addChildNode(treat)
+        }
+    }
+
+    /// Soft Gary bit board (tack densify / design-42)
+    private static func addGaryBitBoard(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        board.position = p + SCNVector3(-1.4, 1.3, -1.0)
+        board.castsShadow = true
+        root.addChildNode(board)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(-1.65 + Float(i) * 0.18, 1.45, -0.95)
+            root.addChildNode(hook)
+            let bit = SCNNode(geometry: SCNTorus(ringRadius: 0.07, pipeRadius: 0.012))
+            bit.geometry?.firstMaterial = metal
+            bit.position = hook.position + SCNVector3(0, -0.12, 0.02)
+            root.addChildNode(bit)
+        }
+    }
+
+    /// Soft Mark trailer wheel chock (equipment densify)
+    private static func addMarkTrailerChock(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.9, 0.9] as [Float] {
+            let chock = SCNNode(geometry: SCNBox(width: 0.35, height: 0.22, length: 0.45, chamferRadius: 0.03))
+            chock.geometry?.firstMaterial = wood
+            chock.position = p + SCNVector3(x, 0.12, 2.4)
+            chock.eulerAngles.z = x > 0 ? -0.4 : 0.4
+            chock.castsShadow = true
+            root.addChildNode(chock)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.2, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.015, 2.4)
+        pad.scale = SCNVector3(1.4, 1, 0.8)
+        root.addChildNode(pad)
+    }
+
+    /// Soft jump warmup pole rack (Hilary densify)
+    private static func addJumpWarmupPoleRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for z in [-0.4, 0.4] as [Float] {
+            let rail = SCNNode(geometry: SCNBox(width: 2.2, height: 0.08, length: 0.08, chamferRadius: 0.01))
+            rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            rail.position = p + SCNVector3(-4.0, 0.7, z - 5.0)
+            rail.castsShadow = true
+            root.addChildNode(rail)
+        }
+        for i in 0..<5 {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 2.0))
+            pole.geometry?.firstMaterial = wood
+            pole.eulerAngles.z = .pi / 2
+            pole.position = p + SCNVector3(-4.0, 0.85 + Float(i) * 0.12, -5.0)
+            root.addChildNode(pole)
         }
     }
 
