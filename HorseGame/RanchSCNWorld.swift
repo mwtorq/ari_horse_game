@@ -1029,6 +1029,11 @@ enum RanchSCNWorld {
                 rail.castsShadow = true
                 root.addChildNode(rail)
             }
+            // Soft ground line / takeoff strip under each fence
+            let strip = SCNNode(geometry: SCNBox(width: 2.8, height: 0.04, length: 0.35, chamferRadius: 0.02))
+            strip.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sand, roughness: 0.9)
+            strip.position = p + SCNVector3(ox, 0.03, oz)
+            root.addChildNode(strip)
         }
     }
 
@@ -1045,6 +1050,11 @@ enum RanchSCNWorld {
             rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.5, metalness: 0.2)
             rim.position = p + SCNVector3(ox, 0.92, oz)
             root.addChildNode(rim)
+            // Mid hoop band — HT barrel read
+            let mid = SCNNode(geometry: SCNTorus(ringRadius: 0.39, pipeRadius: 0.025))
+            mid.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+            mid.position = p + SCNVector3(ox, 0.48, oz)
+            root.addChildNode(mid)
         }
     }
 
@@ -1083,6 +1093,13 @@ enum RanchSCNWorld {
         beam.eulerAngles.z = Float.pi / 2
         beam.position = p + SCNVector3(0, 2.25, -3.5)
         root.addChildNode(beam)
+        // Soft finish pennants on gate posts
+        for xSign: Float in [-1, 1] {
+            let flag = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.03, chamferRadius: 0.01))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.6)
+            flag.position = p + SCNVector3(xSign * 4.2 + xSign * 0.35, 2.15, -3.5)
+            root.addChildNode(flag)
+        }
     }
 
     /// Wash rack — round posts, soft pad, hanging hose (HT barn-yard prop)
