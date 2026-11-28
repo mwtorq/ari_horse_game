@@ -1170,6 +1170,10 @@ enum RanchSCNWorld {
         addBarrelAlleyRail(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageCornerPeg(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestPineStump(to: root, at: WorldCoords3D.place(.forest))
+        addTownLampGlobe(to: root, at: WorldCoords3D.place(.town))
+        addWellRopeCleat(to: root, at: WorldCoords3D.place(.well))
+        addRaceLanePost(to: root, at: WorldCoords3D.place(.raceTrack))
+        addBarnDutchPullRing(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21236,6 +21240,61 @@ enum RanchSCNWorld {
         rings.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
         rings.position = stump.position + SCNVector3(0, 0.2, 0)
         root.addChildNode(rings)
+    }
+
+    /// Soft town lamp globes
+    private static func addTownLampGlobe(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.cream, roughness: 0.25, metalness: 0.1)
+        for i in 0..<2 {
+            let globe = SCNNode(geometry: SCNSphere(radius: 0.14))
+            globe.geometry?.firstMaterial = glass
+            globe.position = p + SCNVector3(-2.0 + Float(i) * 4.0, 2.9, 1.5)
+            globe.castsShadow = true
+            root.addChildNode(globe)
+        }
+    }
+
+    /// Soft well rope cleat
+    private static func addWellRopeCleat(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let cleat = SCNNode(geometry: SCNBox(width: 0.18, height: 0.04, length: 0.06, chamferRadius: 0.01))
+        cleat.geometry?.firstMaterial = metal
+        cleat.position = p + SCNVector3(0.7, 1.1, 0.4)
+        cleat.castsShadow = true
+        root.addChildNode(cleat)
+        for x in [-0.06, 0.06] as [Float] {
+            let horn = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+            horn.geometry?.firstMaterial = metal
+            horn.eulerAngles.z = .pi / 2
+            horn.position = cleat.position + SCNVector3(x, 0.03, 0)
+            root.addChildNode(horn)
+        }
+    }
+
+    /// Soft race lane posts
+    private static func addRaceLanePost(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<6 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.0))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-5.0 + Float(i) * 2.0, 0.5, 1.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+    }
+
+    /// Soft barn Dutch pull ring (B11)
+    private static func addBarnDutchPullRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.012))
+        ring.geometry?.firstMaterial = metal
+        ring.position = p + SCNVector3(1.9, 1.3, 2.05)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+        let plate = SCNNode(geometry: SCNBox(width: 0.08, height: 0.08, length: 0.02, chamferRadius: 0.005))
+        plate.geometry?.firstMaterial = metal
+        plate.position = ring.position + SCNVector3(0, 0.05, -0.02)
+        root.addChildNode(plate)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
