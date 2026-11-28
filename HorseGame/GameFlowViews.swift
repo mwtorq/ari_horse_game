@@ -1514,6 +1514,17 @@ struct OpeningNYCView: View {
                         }
                     }
 
+                    if beat == .driveHello || beat == .driveArrive {
+                        Text("→ \(save.farmName)")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color(red: 0.22, green: 0.48, blue: 0.32))
+                            .clipShape(RoundedRectangle(cornerRadius: 3))
+                            .position(x: geo.size.width * 0.78, y: geo.size.height * 0.40)
+                    }
+
                     // Rear-view: city shrinking (driveCity).
                     if leavingCity {
                         VStack(spacing: 4) {
