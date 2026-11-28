@@ -3006,6 +3006,25 @@ function buildTundra(wb: WorldBuilder) {
         wb.group.add(runner);
       }
     }
+    // Ice-fishing rod + bait tin at the hole
+    {
+      const fx = x - 3.5;
+      const fz = z + 1.2;
+      const fy = y + 0.11;
+      const pole = new THREE.Mesh(taperedPostGeo(1.6, 0.015, 0.028, 6), wb.mat(0x6a4a32, 0.85));
+      pole.position.set(fx + 0.55, fy + 0.55, fz + 0.35);
+      pole.rotation.z = -0.85;
+      pole.castShadow = true;
+      wb.group.add(pole);
+      const tip = new THREE.Mesh(softRailGeo(0.7, 0.006, 4), wb.mat(0xd8d0c0, 0.55));
+      tip.position.set(fx + 0.15, fy + 0.95, fz + 0.35);
+      tip.rotation.z = -1.1;
+      wb.group.add(tip);
+      const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.14, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.4 }));
+      tin.position.set(fx + 0.85, fy + 0.1, fz + 0.55);
+      tin.castShadow = true;
+      wb.group.add(tin);
+    }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
   {
