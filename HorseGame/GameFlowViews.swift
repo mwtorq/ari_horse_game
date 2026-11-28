@@ -2260,7 +2260,7 @@ struct OpeningNYCView: View {
                     if callAnswered {
                         HStack(spacing: 8) {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.title2)
+                                .font(.title)
                                 .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
                             Text("picking up… · Mom")
                                 .font(.custom("AvenirNext-DemiBold", size: 16))
