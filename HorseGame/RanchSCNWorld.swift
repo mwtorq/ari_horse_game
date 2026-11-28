@@ -1054,6 +1054,10 @@ enum RanchSCNWorld {
         addRosaStallNameTag(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMarkDiveMask(to: root, at: WorldCoords3D.place(.markEquipment))
         addForestPineConeScatter(to: root, at: WorldCoords3D.place(.forest))
+        addPastureGateLatchPin(to: root, at: WorldCoords3D.place(.pasture))
+        addWashBrushHolder(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpNumberPlate(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelTimerBox(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19509,6 +19513,62 @@ enum RanchSCNWorld {
             c.castsShadow = true
             root.addChildNode(c)
         }
+    }
+
+    /// Soft pasture gate latch pin (B11)
+    private static func addPastureGateLatchPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.18))
+        pin.geometry?.firstMaterial = metal
+        pin.position = p + SCNVector3(3.2, 1.1, 0)
+        pin.castsShadow = true
+        root.addChildNode(pin)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        ring.geometry?.firstMaterial = metal
+        ring.position = pin.position + SCNVector3(0, 0.1, 0)
+        root.addChildNode(ring)
+    }
+
+    /// Soft wash brush holder
+    private static func addWashBrushHolder(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let cup = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.15))
+        cup.geometry?.firstMaterial = wood
+        cup.position = p + SCNVector3(1.2, 0.9, 0.4)
+        cup.castsShadow = true
+        root.addChildNode(cup)
+        let brush = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.22))
+        brush.geometry?.firstMaterial = wood
+        brush.position = cup.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(brush)
+    }
+
+    /// Soft jump number plate
+    private static func addJumpNumberPlate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let plate = SCNNode(geometry: SCNBox(width: 0.3, height: 0.3, length: 0.04, chamferRadius: 0.015))
+        plate.geometry?.firstMaterial = wood
+        plate.position = p + SCNVector3(-6.0, 0.9, 2.0)
+        plate.castsShadow = true
+        root.addChildNode(plate)
+        let face = SCNNode(geometry: SCNBox(width: 0.22, height: 0.22, length: 0.015, chamferRadius: 0.005))
+        face.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        face.position = plate.position + SCNVector3(0, 0, 0.03)
+        root.addChildNode(face)
+    }
+
+    /// Soft barrel timer box
+    private static func addBarrelTimerBox(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.7)
+        let box = SCNNode(geometry: SCNBox(width: 0.35, height: 0.2, length: 0.25, chamferRadius: 0.02))
+        box.geometry?.firstMaterial = plastic
+        box.position = p + SCNVector3(0, 1.1, -5.5)
+        box.castsShadow = true
+        root.addChildNode(box)
+        let screen = SCNNode(geometry: SCNBox(width: 0.22, height: 0.1, length: 0.02, chamferRadius: 0.005))
+        screen.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyTop, roughness: 0.25, metalness: 0.2)
+        screen.position = box.position + SCNVector3(0, 0.02, 0.14)
+        root.addChildNode(screen)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
