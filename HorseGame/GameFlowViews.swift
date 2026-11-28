@@ -1714,6 +1714,14 @@ struct OpeningNYCView: View {
                 .padding(.trailing, 28)
                 .padding(.bottom, 10)
             }
+            .overlay(alignment: .top) {
+                // Curtain rod
+                Capsule()
+                    .fill(Color(red: 0.55, green: 0.48, blue: 0.38))
+                    .frame(height: 4)
+                    .padding(.horizontal, 6)
+                    .padding(.top, 2)
+            }
             .overlay(alignment: .leading) {
                 LinearGradient(colors: [Color(red: 0.55, green: 0.22, blue: 0.32), Color(red: 0.72, green: 0.35, blue: 0.42)], startPoint: .leading, endPoint: .trailing)
                     .frame(width: 20)
