@@ -1670,242 +1670,388 @@ struct OpeningNYCView: View {
             let t = timeline.date.timeIntervalSinceReferenceDate
             let leavingCity = (beat == .driveCity)
             let nearFarm = (beat == .driveHello || beat == .driveArrive)
+            let autumn = (beat == .driveHills)
+            let wheelSpin = Angle.degrees(t * 420)
             GeometryReader { geo in
                 ZStack(alignment: .bottom) {
                     Canvas { ctx, size in
-                        // City skyline shrinks in the mirror (driveCity).
+                        // B54: denser city skyline with lit windows (driveCity).
                         if leavingCity {
                             var x: CGFloat = 0
                             var i = 0
                             while x < size.width {
-                                let w = 14 + CGFloat((i * 19) % 36)
-                                let h = size.height * (0.18 + CGFloat((i * 11) % 40) / 120)
-                                ctx.fill(Path(CGRect(x: x, y: size.height * 0.28 - h * 0.15, width: w, height: h)), with: .color(Color(red: 0.22, green: 0.24, blue: 0.38).opacity(0.75)))
-                                x += w + 3
+                                let w = 16 + CGFloat((i * 23) % 42)
+                                let h = size.height * (0.20 + CGFloat((i * 13) % 48) / 110)
+                                let by = size.height * 0.30 - h * 0.12
+                                ctx.fill(Path(CGRect(x: x, y: by, width: w, height: h)), with: .color(Color(red: 0.18, green: 0.20, blue: 0.34).opacity(0.88)))
+                                // Lit windows
+                                var wy = by + 8
+                                while wy < by + h - 10 {
+                                    var wx = x + 4
+                                    while wx < x + w - 6 {
+                                        let lit = ((i * 7 + Int(wx) + Int(wy)) % 5) != 0
+                                        if lit {
+                                            ctx.fill(Path(CGRect(x: wx, y: wy, width: 3.5, height: 4.5)), with: .color(Color(red: 0.95, green: 0.88, blue: 0.55).opacity(0.55)))
+                                        }
+                                        wx += 7
+                                    }
+                                    wy += 10
+                                }
+                                x += w + 4
                                 i += 1
                             }
+                            // Soft haze above the skyline.
+                            ctx.fill(Path(ellipseIn: CGRect(x: 0, y: size.height * 0.18, width: size.width, height: 36)), with: .color(Color.white.opacity(0.08)))
                         }
 
-                        let autumn = (beat == .driveHills)
+                        // Far hills (dry matte meadow / autumn — map bar, no pond-green).
                         var far = Path()
                         far.move(to: CGPoint(x: 0, y: size.height))
-                        for i in 0...20 {
-                            let x = size.width * CGFloat(i) / 20
-                            let y = size.height * (0.42 + 0.08 * sin(CGFloat(t * 0.3) + CGFloat(i) * 0.5))
+                        for i in 0...24 {
+                            let x = size.width * CGFloat(i) / 24
+                            let y = size.height * (0.40 + 0.09 * sin(CGFloat(t * 0.28) + CGFloat(i) * 0.48))
                             far.addLine(to: CGPoint(x: x, y: y))
                         }
                         far.addLine(to: CGPoint(x: size.width, y: size.height))
                         far.closeSubpath()
                         ctx.fill(far, with: .color(
                             autumn
-                                ? Color(red: 0.62, green: 0.48, blue: 0.28).opacity(0.85)
-                                : Color(red: 0.40, green: 0.62, blue: 0.34).opacity(leavingCity ? 0.40 : 0.75) // map meadow
+                                ? Color(red: 0.58, green: 0.46, blue: 0.26).opacity(0.88)
+                                : Color(red: 0.42, green: 0.58, blue: 0.32).opacity(leavingCity ? 0.38 : 0.78)
                         ))
 
+                        // Near hills / meadow verge.
                         var near = Path()
                         near.move(to: CGPoint(x: 0, y: size.height))
-                        for i in 0...20 {
-                            let x = size.width * CGFloat(i) / 20
-                            let y = size.height * (0.55 + 0.06 * sin(CGFloat(t * 0.55) + CGFloat(i) * 0.7))
+                        for i in 0...24 {
+                            let x = size.width * CGFloat(i) / 24
+                            let y = size.height * (0.54 + 0.07 * sin(CGFloat(t * 0.52) + CGFloat(i) * 0.65))
                             near.addLine(to: CGPoint(x: x, y: y))
                         }
                         near.addLine(to: CGPoint(x: size.width, y: size.height))
                         near.closeSubpath()
                         ctx.fill(near, with: .color(
                             autumn
-                                ? Color(red: 0.62, green: 0.55, blue: 0.28).opacity(0.9)
-                                : Color(red: 0.34, green: 0.58, blue: 0.28) // map-bar emerald
+                                ? Color(red: 0.60, green: 0.52, blue: 0.26).opacity(0.92)
+                                : Color(red: 0.36, green: 0.55, blue: 0.28)
                         ))
-                        // Soft drifting clouds (drive hills / upstate).
-                        if autumn || nearFarm {
-                            for i in 0..<4 {
-                                let cx = size.width * ((0.1 + CGFloat(i) * 0.22 + CGFloat(t * 0.02)).truncatingRemainder(dividingBy: 1.1))
-                                let cy = size.height * (0.12 + CGFloat(i % 2) * 0.06)
-                                ctx.fill(Path(ellipseIn: CGRect(x: cx, y: cy, width: 48, height: 16)), with: .color(Color.white.opacity(0.35)))
-                                ctx.fill(Path(ellipseIn: CGRect(x: cx + 16, y: cy - 4, width: 28, height: 14)), with: .color(Color.white.opacity(0.28)))
+
+                        // Soft drifting clouds.
+                        if autumn || nearFarm || leavingCity {
+                            for i in 0..<5 {
+                                let cx = size.width * ((0.08 + CGFloat(i) * 0.2 + CGFloat(t * 0.018)).truncatingRemainder(dividingBy: 1.15))
+                                let cy = size.height * (0.10 + CGFloat(i % 3) * 0.045)
+                                ctx.fill(Path(ellipseIn: CGRect(x: cx, y: cy, width: 56, height: 18)), with: .color(Color.white.opacity(0.32)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: cx + 18, y: cy - 5, width: 32, height: 15)), with: .color(Color.white.opacity(0.24)))
                             }
-                        }
-                        // Soft turquoise shoreline glint (map-bar coast cue) when nearing farm.
-                        if nearFarm {
-                            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.02, y: size.height * 0.36, width: size.width * 0.2, height: 18)), with: .color(Color(red: 0.35, green: 0.72, blue: 0.78).opacity(0.28)))
-                            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.04, y: size.height * 0.40, width: size.width * 0.14, height: 10)), with: .color(Color(red: 0.86, green: 0.74, blue: 0.48).opacity(0.35))) // soft sand shelf
                         }
 
-                        // Autumn tree crowns + falling leaves along the hills.
+                        // Coast cue when nearing farm (map bar).
+                        if nearFarm {
+                            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.01, y: size.height * 0.35, width: size.width * 0.22, height: 20)), with: .color(Color(red: 0.35, green: 0.72, blue: 0.78).opacity(0.26)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.03, y: size.height * 0.39, width: size.width * 0.15, height: 11)), with: .color(Color(red: 0.86, green: 0.74, blue: 0.48).opacity(0.32)))
+                        }
+
+                        // Autumn crowns + falling leaves.
                         if autumn {
-                            for i in 0..<7 {
-                                let tx = size.width * (0.08 + CGFloat(i) * 0.13)
-                                let ty = size.height * (0.48 + 0.04 * sin(CGFloat(i) + t))
-                                let leaf = (i % 2 == 0)
-                                    ? Color(red: 0.85, green: 0.35, blue: 0.18)
-                                    : Color(red: 0.90, green: 0.62, blue: 0.18)
-                                ctx.fill(Path(ellipseIn: CGRect(x: tx, y: ty, width: 28, height: 22)), with: .color(leaf.opacity(0.85)))
-                                ctx.fill(Path(CGRect(x: tx + 12, y: ty + 18, width: 4, height: 16)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.12)))
+                            for i in 0..<9 {
+                                let tx = size.width * (0.05 + CGFloat(i) * 0.11)
+                                let ty = size.height * (0.46 + 0.045 * sin(CGFloat(i) + t))
+                                let leaf = [Color(red: 0.85, green: 0.35, blue: 0.18),
+                                            Color(red: 0.90, green: 0.62, blue: 0.18),
+                                            Color(red: 0.55, green: 0.48, blue: 0.22)][i % 3]
+                                ctx.fill(Path(ellipseIn: CGRect(x: tx, y: ty, width: 30, height: 24)), with: .color(leaf.opacity(0.88)))
+                                ctx.fill(Path(CGRect(x: tx + 13, y: ty + 20, width: 4, height: 18)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.12)))
                             }
-                            for i in 0..<12 {
-                                let drift = (t * 0.35 + Double(i) * 0.77).truncatingRemainder(dividingBy: 1)
-                                let lx = size.width * ((CGFloat(i) * 0.09 + CGFloat(sin(t + Double(i))) * 0.02).truncatingRemainder(dividingBy: 1))
-                                let ly = size.height * (0.25 + CGFloat(drift) * 0.55)
+                            for i in 0..<14 {
+                                let drift = (t * 0.38 + Double(i) * 0.71).truncatingRemainder(dividingBy: 1)
+                                let lx = size.width * ((CGFloat(i) * 0.08 + CGFloat(sin(t + Double(i))) * 0.025).truncatingRemainder(dividingBy: 1))
+                                let ly = size.height * (0.22 + CGFloat(drift) * 0.58)
                                 let flake = (i % 2 == 0)
                                     ? Color(red: 0.90, green: 0.40, blue: 0.18)
                                     : Color(red: 0.92, green: 0.70, blue: 0.22)
-                                ctx.fill(Path(ellipseIn: CGRect(x: lx, y: ly, width: 6, height: 4)), with: .color(flake.opacity(0.8)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: lx, y: ly, width: 6, height: 4)), with: .color(flake.opacity(0.82)))
                             }
                         }
 
-                        // Approaching weathered barn (drive → ranch beat).
+                        // Weathered barn with door + loft (drive → ranch).
                         if nearFarm {
-                            let scale = beat == .driveArrive ? 1.35 : 0.85
-                            let bx = size.width * 0.58
-                            let by = size.height * (0.38 - (beat == .driveArrive ? 0.04 : 0))
-                            let bw = size.width * 0.22 * scale
-                            let bh = size.height * 0.16 * scale
-                            ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(Color(red: 0.54, green: 0.48, blue: 0.44)))
+                            let scale: CGFloat = beat == .driveArrive ? 1.42 : 0.88
+                            let bx = size.width * 0.56
+                            let by = size.height * (0.36 - (beat == .driveArrive ? 0.05 : 0))
+                            let bw = size.width * 0.24 * scale
+                            let bh = size.height * 0.17 * scale
+                            ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(Color(red: 0.52, green: 0.46, blue: 0.40)))
+                            // Board seams
+                            for s in 0..<5 {
+                                let sx = bx + bw * (0.12 + CGFloat(s) * 0.16)
+                                ctx.fill(Path(CGRect(x: sx, y: by + 4, width: 1.2, height: bh - 8)), with: .color(Color.black.opacity(0.12)))
+                            }
                             var roof = Path()
-                            roof.move(to: CGPoint(x: bx - 6, y: by))
-                            roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - bh * 0.45))
-                            roof.addLine(to: CGPoint(x: bx + bw + 6, y: by))
+                            roof.move(to: CGPoint(x: bx - 8, y: by))
+                            roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - bh * 0.48))
+                            roof.addLine(to: CGPoint(x: bx + bw + 8, y: by))
                             roof.closeSubpath()
-                            ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.34, blue: 0.32)))
+                            ctx.fill(roof, with: .color(Color(red: 0.32, green: 0.31, blue: 0.29)))
+                            // Door + loft window
+                            ctx.fill(Path(roundedRect: CGRect(x: bx + bw * 0.38, y: by + bh * 0.35, width: bw * 0.24, height: bh * 0.58), cornerRadius: 2), with: .color(Color(red: 0.28, green: 0.24, blue: 0.20)))
+                            ctx.fill(Path(CGRect(x: bx + bw * 0.42, y: by + bh * 0.12, width: bw * 0.16, height: bh * 0.14)), with: .color(Color(red: 0.15, green: 0.14, blue: 0.12).opacity(0.75)))
+                            // Small house silhouette beside barn on arrival.
+                            if beat == .driveArrive {
+                                let hx = bx - bw * 0.55
+                                let hy = by + bh * 0.25
+                                let hw = bw * 0.42
+                                let hh = bh * 0.65
+                                ctx.fill(Path(CGRect(x: hx, y: hy, width: hw, height: hh)), with: .color(Color(red: 0.78, green: 0.72, blue: 0.62)))
+                                var hroof = Path()
+                                hroof.move(to: CGPoint(x: hx - 4, y: hy))
+                                hroof.addLine(to: CGPoint(x: hx + hw / 2, y: hy - hh * 0.4))
+                                hroof.addLine(to: CGPoint(x: hx + hw + 4, y: hy))
+                                hroof.closeSubpath()
+                                ctx.fill(hroof, with: .color(Color(red: 0.42, green: 0.28, blue: 0.22)))
+                            }
                         }
+
+                        // Gravel shoulders + two-lane asphalt (web driveScene parity).
+                        var shoulder = Path()
+                        shoulder.move(to: CGPoint(x: size.width * 0.30, y: size.height * 0.57))
+                        shoulder.addLine(to: CGPoint(x: size.width * 0.70, y: size.height * 0.57))
+                        shoulder.addLine(to: CGPoint(x: size.width * 1.08, y: size.height))
+                        shoulder.addLine(to: CGPoint(x: -size.width * 0.08, y: size.height))
+                        shoulder.closeSubpath()
+                        ctx.fill(shoulder, with: .color(Color(red: 0.62, green: 0.58, blue: 0.48).opacity(0.85)))
 
                         var road = Path()
-                        road.move(to: CGPoint(x: size.width * 0.35, y: size.height * 0.58))
-                        road.addLine(to: CGPoint(x: size.width * 0.65, y: size.height * 0.58))
-                        road.addLine(to: CGPoint(x: size.width * 1.05, y: size.height))
-                        road.addLine(to: CGPoint(x: -size.width * 0.05, y: size.height))
+                        road.move(to: CGPoint(x: size.width * 0.36, y: size.height * 0.58))
+                        road.addLine(to: CGPoint(x: size.width * 0.64, y: size.height * 0.58))
+                        road.addLine(to: CGPoint(x: size.width * 1.02, y: size.height))
+                        road.addLine(to: CGPoint(x: -size.width * 0.02, y: size.height))
                         road.closeSubpath()
-                        ctx.fill(road, with: .color(Color(red: 0.35, green: 0.35, blue: 0.38)))
-                        for i in 0..<8 {
-                            let p = (CGFloat(i) + CGFloat(t.truncatingRemainder(dividingBy: 1))) / 8
-                            let y = size.height * (0.62 + p * 0.38)
-                            let w = 4 + p * 10
-                            ctx.fill(Path(CGRect(x: size.width * 0.5 - w / 2, y: y, width: w, height: 10 + p * 12)), with: .color(Color.yellow.opacity(0.85)))
-                        }
-                        // Soft rain puddles reflecting city lights (driveCity).
-                        if leavingCity {
-                            for i in 0..<4 {
-                                let px = size.width * (0.28 + CGFloat(i) * 0.14)
-                                let py = size.height * (0.78 + CGFloat(i % 2) * 0.06)
-                                ctx.fill(Path(ellipseIn: CGRect(x: px, y: py, width: 28, height: 8)), with: .color(Color(red: 0.55, green: 0.65, blue: 0.85).opacity(0.35)))
+                        ctx.fill(road, with: .color(Color(red: 0.32, green: 0.33, blue: 0.36)))
+
+                        // Edge lines
+                        for edge in [-0.28, 0.28] as [CGFloat] {
+                            for i in 0..<10 {
+                                let p = (CGFloat(i) + CGFloat((t * 1.1).truncatingRemainder(dividingBy: 1))) / 10
+                                let y = size.height * (0.60 + p * 0.40)
+                                let mid = size.width * 0.5
+                                let spread = size.width * (0.08 + p * 0.38)
+                                let x = mid + edge * spread
+                                let w: CGFloat = 2 + p * 3
+                                ctx.fill(Path(CGRect(x: x - w / 2, y: y, width: w, height: 8 + p * 10)), with: .color(Color.white.opacity(0.55)))
                             }
                         }
-                        // Upstate directional sign near the farm.
-                        if beat == .driveHello || beat == .driveArrive {
-                            let sx = size.width * 0.78
-                            let sy = size.height * 0.42
-                            ctx.fill(Path(CGRect(x: sx, y: sy, width: 4, height: size.height * 0.14)), with: .color(Color(red: 0.35, green: 0.32, blue: 0.28)))
-                            ctx.fill(Path(roundedRect: CGRect(x: sx - 36, y: sy - 6, width: 76, height: 22), cornerRadius: 3), with: .color(Color(red: 0.22, green: 0.48, blue: 0.32)))
+                        // Center dashes
+                        for i in 0..<9 {
+                            let p = (CGFloat(i) + CGFloat(t.truncatingRemainder(dividingBy: 1))) / 9
+                            let y = size.height * (0.61 + p * 0.39)
+                            let w = 5 + p * 12
+                            ctx.fill(Path(CGRect(x: size.width * 0.5 - w / 2, y: y, width: w, height: 9 + p * 11)), with: .color(Color(red: 0.95, green: 0.86, blue: 0.35).opacity(0.9)))
                         }
-                        // Roadside fence posts rushing past.
-                        for i in 0..<6 {
-                            let p = (CGFloat(i) + CGFloat((t * 1.4).truncatingRemainder(dividingBy: 1))) / 6
-                            let y = size.height * (0.58 + p * 0.4)
-                            let xL = size.width * (0.28 - p * 0.2)
-                            let xR = size.width * (0.72 + p * 0.2)
-                            let h = 10 + p * 28
-                            ctx.fill(Path(CGRect(x: xL, y: y, width: 3 + p * 2, height: h)), with: .color(Color.white.opacity(0.55)))
-                            ctx.fill(Path(CGRect(x: xR, y: y, width: 3 + p * 2, height: h)), with: .color(Color.white.opacity(0.55)))
+
+                        // Soft rain puddles reflecting city lights.
+                        if leavingCity {
+                            for i in 0..<5 {
+                                let px = size.width * (0.26 + CGFloat(i) * 0.12)
+                                let py = size.height * (0.76 + CGFloat(i % 2) * 0.07)
+                                ctx.fill(Path(ellipseIn: CGRect(x: px, y: py, width: 32, height: 9)), with: .color(Color(red: 0.55, green: 0.65, blue: 0.85).opacity(0.32)))
+                            }
+                        }
+
+                        // Upstate directional post (label drawn in SwiftUI overlay).
+                        if nearFarm {
+                            let sx = size.width * 0.78
+                            let sy = size.height * 0.41
+                            ctx.fill(Path(CGRect(x: sx, y: sy, width: 4, height: size.height * 0.15)), with: .color(Color(red: 0.35, green: 0.32, blue: 0.28)))
+                            ctx.fill(Path(roundedRect: CGRect(x: sx - 38, y: sy - 8, width: 80, height: 24), cornerRadius: 3), with: .color(Color(red: 0.20, green: 0.46, blue: 0.30)))
+                        }
+
+                        // Roadside fence posts + rails rushing past.
+                        for i in 0..<7 {
+                            let p = (CGFloat(i) + CGFloat((t * 1.45).truncatingRemainder(dividingBy: 1))) / 7
+                            let y = size.height * (0.57 + p * 0.42)
+                            let xL = size.width * (0.27 - p * 0.22)
+                            let xR = size.width * (0.73 + p * 0.22)
+                            let h = 12 + p * 32
+                            let postW = 3 + p * 2.5
+                            let rail = Color(red: 0.86, green: 0.82, blue: 0.74).opacity(0.7)
+                            ctx.fill(Path(CGRect(x: xL, y: y, width: postW, height: h)), with: .color(rail))
+                            ctx.fill(Path(CGRect(x: xR, y: y, width: postW, height: h)), with: .color(rail))
+                            ctx.fill(Path(CGRect(x: xL - 6, y: y + h * 0.35, width: 14 + p * 8, height: 2)), with: .color(rail.opacity(0.85)))
+                            ctx.fill(Path(CGRect(x: xR - 6, y: y + h * 0.35, width: 14 + p * 8, height: 2)), with: .color(rail.opacity(0.85)))
                         }
                     }
 
-                    if beat == .driveHello || beat == .driveArrive {
+                    if nearFarm {
                         VStack(spacing: 2) {
                             Image(systemName: "mappin.circle.fill")
                                 .font(.system(size: 14))
                                 .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                             Text("→ \(save.farmName)")
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .font(.custom("AvenirNext-Bold", size: 10))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(Color(red: 0.22, green: 0.48, blue: 0.32))
                                 .clipShape(RoundedRectangle(cornerRadius: 3))
                         }
-                        .position(x: geo.size.width * 0.78, y: geo.size.height * 0.38)
+                        .position(x: geo.size.width * 0.78, y: geo.size.height * 0.37)
                     }
 
-                    // Rear-view: city shrinking (driveCity).
+                    // Rear-view mirror: city shrinking.
                     if leavingCity {
                         VStack(spacing: 4) {
                             Text("CITY")
-                                .font(.system(size: 8, weight: .bold, design: .rounded))
+                                .font(.custom("AvenirNext-Bold", size: 8))
                                 .foregroundStyle(.white.opacity(0.7))
                             RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.white.opacity(0.5), lineWidth: 2)
+                                .stroke(Color.white.opacity(0.55), lineWidth: 2)
                                 .background(
                                     RoundedRectangle(cornerRadius: 6)
-                                        .fill(Color(red: 0.15, green: 0.16, blue: 0.28).opacity(0.55))
+                                        .fill(Color(red: 0.14, green: 0.15, blue: 0.26).opacity(0.6))
                                 )
-                                .frame(width: 72, height: 40)
+                                .frame(width: 78, height: 44)
                                 .overlay {
-                                    HStack(spacing: 3) {
-                                        ForEach(0..<4, id: \.self) { i in
+                                    HStack(alignment: .bottom, spacing: 3) {
+                                        ForEach(0..<5, id: \.self) { i in
                                             RoundedRectangle(cornerRadius: 1)
-                                                .fill(Color.white.opacity(0.35))
-                                                .frame(width: 8, height: 12 + CGFloat(i % 3) * 6)
+                                                .fill(Color.white.opacity(0.32 + Double(i % 2) * 0.08))
+                                                .frame(width: 9, height: 14 + CGFloat(i % 4) * 5)
                                         }
                                     }
+                                    .padding(.bottom, 4)
                                 }
                         }
-                        .position(x: geo.size.width * 0.5, y: geo.size.height * 0.18)
+                        .position(x: geo.size.width * 0.5, y: geo.size.height * 0.17)
                     }
 
-                    // Car + three moving boxes (B54 / drive beat).
+                    // Pink hatchback + moving boxes (web driveScene / B54).
                     ZStack {
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(Color(red: 0.78, green: 0.32, blue: 0.38))
-                            .frame(width: 148, height: 48)
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color(red: 0.70, green: 0.86, blue: 0.95).opacity(0.9))
-                            .frame(width: 78, height: 30)
-                            .offset(y: -22)
-                        // Headlights + soft beam cones + taillights
-                        Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: -58, y: 8)
-                        Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: 58, y: 8)
+                        // Soft under-car shadow
                         Ellipse()
-                            .fill(Color.yellow.opacity(leavingCity ? 0.18 : 0.10))
-                            .frame(width: 48, height: 18)
-                            .offset(x: -70, y: 4)
+                            .fill(Color.black.opacity(0.22))
+                            .frame(width: 150, height: 18)
+                            .offset(y: 36)
+
+                        // Body
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(red: 0.86, green: 0.38, blue: 0.46), Color(red: 0.72, green: 0.26, blue: 0.34)],
+                                    startPoint: .top, endPoint: .bottom
+                                )
+                            )
+                            .frame(width: 156, height: 46)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(Color.black.opacity(0.18), lineWidth: 1)
+                            )
+
+                        // Cabin / hatch glass
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(red: 0.62, green: 0.80, blue: 0.92).opacity(0.95), Color(red: 0.40, green: 0.58, blue: 0.72).opacity(0.85)],
+                                    startPoint: .topLeading, endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 86, height: 32)
+                            .offset(y: -24)
+                            .overlay(alignment: .trailing) {
+                                // Rear hatch pillar
+                                Rectangle()
+                                    .fill(Color(red: 0.72, green: 0.26, blue: 0.34).opacity(0.7))
+                                    .frame(width: 8, height: 28)
+                                    .offset(x: 4)
+                            }
+
+                        // Bumper
+                        Capsule()
+                            .fill(Color(red: 0.55, green: 0.55, blue: 0.58))
+                            .frame(width: 130, height: 7)
+                            .offset(y: 18)
+
+                        // Headlights + beams
+                        Capsule().fill(Color(red: 1.0, green: 0.95, blue: 0.75)).frame(width: 16, height: 7).offset(x: -62, y: 6)
+                        Capsule().fill(Color(red: 1.0, green: 0.95, blue: 0.75)).frame(width: 16, height: 7).offset(x: 62, y: 6)
                         Ellipse()
-                            .fill(Color.yellow.opacity(leavingCity ? 0.18 : 0.10))
-                            .frame(width: 48, height: 18)
-                            .offset(x: 70, y: 4)
-                        Capsule().fill(Color.red.opacity(0.75)).frame(width: 10, height: 5).offset(x: -52, y: 14)
-                        Capsule().fill(Color.red.opacity(0.75)).frame(width: 10, height: 5).offset(x: 52, y: 14)
-                        // Wheels
-                        Circle().fill(Color.black).frame(width: 24, height: 24).offset(x: -42, y: 22)
-                        Circle().fill(Color.black).frame(width: 24, height: 24).offset(x: 42, y: 22)
-                        // Moving boxes
+                            .fill(Color.yellow.opacity(leavingCity ? 0.20 : 0.12))
+                            .frame(width: 56, height: 20)
+                            .offset(x: -74, y: 2)
+                        Ellipse()
+                            .fill(Color.yellow.opacity(leavingCity ? 0.20 : 0.12))
+                            .frame(width: 56, height: 20)
+                            .offset(x: 74, y: 2)
+
+                        // Taillights
+                        Capsule().fill(Color(red: 0.85, green: 0.15, blue: 0.18)).frame(width: 12, height: 6).offset(x: -54, y: 16)
+                        Capsule().fill(Color(red: 0.85, green: 0.15, blue: 0.18)).frame(width: 12, height: 6).offset(x: 54, y: 16)
+
+                        // Side mirrors
+                        Capsule().fill(Color(red: 0.72, green: 0.26, blue: 0.34)).frame(width: 10, height: 5).offset(x: -78, y: -8)
+                        Capsule().fill(Color(red: 0.72, green: 0.26, blue: 0.34)).frame(width: 10, height: 5).offset(x: 78, y: -8)
+
+                        // Spinning wheels
+                        ForEach([-44, 44], id: \.self) { wx in
+                            ZStack {
+                                Circle().fill(Color(red: 0.12, green: 0.12, blue: 0.14)).frame(width: 28, height: 28)
+                                Circle().stroke(Color(red: 0.45, green: 0.45, blue: 0.48), lineWidth: 3).frame(width: 22, height: 22)
+                                Capsule().fill(Color(red: 0.70, green: 0.70, blue: 0.72)).frame(width: 3, height: 16)
+                                Capsule().fill(Color(red: 0.70, green: 0.70, blue: 0.72)).frame(width: 16, height: 3)
+                                Circle().fill(Color(red: 0.55, green: 0.55, blue: 0.58)).frame(width: 8, height: 8)
+                            }
+                            .rotationEffect(wheelSpin)
+                            .offset(x: CGFloat(wx), y: 24)
+                        }
+
+                        // Three moving boxes on the roof rack
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(Color(red: 0.40, green: 0.40, blue: 0.42))
+                            .frame(width: 100, height: 3)
+                            .offset(y: -42)
                         ForEach(0..<3, id: \.self) { i in
                             RoundedRectangle(cornerRadius: 3)
-                                .fill(Color(red: 0.72, green: 0.55, blue: 0.32))
-                                .frame(width: 22, height: 16)
-                                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.black.opacity(0.2), lineWidth: 1))
-                                .offset(x: CGFloat(i - 1) * 26, y: -38 - CGFloat(i % 2) * 4)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color(red: 0.78, green: 0.60, blue: 0.36), Color(red: 0.62, green: 0.46, blue: 0.28)],
+                                        startPoint: .top, endPoint: .bottom
+                                    )
+                                )
+                                .frame(width: 24, height: 18)
+                                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.black.opacity(0.22), lineWidth: 1))
+                                .overlay(alignment: .top) {
+                                    Rectangle().fill(Color.black.opacity(0.15)).frame(height: 2).padding(.top, 6)
+                                }
+                                .offset(x: CGFloat(i - 1) * 28, y: -52 - CGFloat(i % 2) * 3)
                         }
-                        // Driver silhouette (player heading home)
+
+                        // Driver silhouette
                         Circle()
                             .fill(riderSkinColor)
-                            .frame(width: 14, height: 14)
-                            .offset(x: -8, y: -28)
+                            .frame(width: 15, height: 15)
+                            .offset(x: -10, y: -28)
                         Capsule()
                             .fill(riderHairColor)
-                            .frame(width: 16, height: 5)
-                            .offset(x: -8, y: -34)
+                            .frame(width: 17, height: 6)
+                            .offset(x: -10, y: -35)
+                        // Shirt peek
+                        Capsule()
+                            .fill(riderShirtColor)
+                            .frame(width: 12, height: 8)
+                            .offset(x: -10, y: -18)
                     }
-                    .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2)
-                    .shadow(color: .black.opacity(0.28), radius: 8, y: 5)
+                    .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2.2)
+                    .shadow(color: .black.opacity(0.30), radius: 10, y: 6)
 
                     // Soft gravel dust near the tires on arrival.
                     if beat == .driveArrive {
-                        ForEach(0..<3, id: \.self) { i in
+                        ForEach(0..<4, id: \.self) { i in
                             Ellipse()
-                                .fill(Color(red: 0.72, green: 0.66, blue: 0.55).opacity(0.35 - Double(i) * 0.08))
-                                .frame(width: 28 + CGFloat(i) * 10, height: 8)
+                                .fill(Color(red: 0.72, green: 0.66, blue: 0.55).opacity(0.38 - Double(i) * 0.07))
+                                .frame(width: 26 + CGFloat(i) * 12, height: 8)
                                 .offset(
-                                    x: CGFloat(i - 1) * 22,
-                                    y: -geo.size.height * 0.10 + sin(t * 3 + Double(i)) * 2
+                                    x: CGFloat(i - 1) * 20,
+                                    y: -geo.size.height * 0.09 + sin(t * 3.2 + Double(i)) * 2.5
                                 )
                         }
                     }
