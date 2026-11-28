@@ -703,6 +703,36 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       rimWipe.rotation.y = 0.3;
       wb.group.add(rimWipe);
     }
+    // Corner letter K: spare corner flag + planter grit
+    if (ch === "K") {
+      const cornerFlag = new THREE.Mesh(taperedPostGeo(0.45, 0.012, 0.02, 4), wb.mat(0xf0ebe2, 0.55));
+      cornerFlag.position.set(p.x + 0.55, y + 0.25, p.z + (p.z > cz ? 1.05 : -1.05));
+      wb.group.add(cornerFlag);
+      const planterGrit = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.05, 10), wb.mat(0xc8b070, 0.75));
+      planterGrit.position.set(p.x - 0.45, y + 0.08, p.z + (p.z > cz ? 0.95 : -0.95));
+      wb.group.add(planterGrit);
+    }
+    // Corner letter F: spare rail chalk + bloom water cup
+    if (ch === "F") {
+      const railChalk = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      railChalk.position.set(p.x + 0.45, y + 0.1, p.z + (p.z > cz ? 1.05 : -1.05));
+      railChalk.rotation.z = 0.4;
+      wb.group.add(railChalk);
+      const bloomCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa89888, 0.75));
+      bloomCup.position.set(p.x - 0.45, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
+      wb.group.add(bloomCup);
+    }
+    // Corner letter M: spare marker cloth + post shim
+    if (ch === "M") {
+      const markerCloth = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      markerCloth.position.set(p.x + 0.45, y + 0.1, p.z + (p.z > cz ? 1.05 : -1.05));
+      markerCloth.rotation.y = 0.3;
+      wb.group.add(markerCloth);
+      const postShim = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+      postShim.position.set(p.x - 0.35, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
+      postShim.rotation.y = 0.25;
+      wb.group.add(postShim);
+    }
   }
   // judge's box at C
   {
@@ -1794,6 +1824,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     mound.scale.set(1.4, 0.55, 1.1);
     mound.receiveShadow = true;
     wb.group.add(mound);
+    // Bank rake head + spare takeoff flag pin by the XC dirt mound
+    const bankRake = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.14, 0.01, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+    bankRake.position.set(bx + 1.15, heightAt(bx + 1.15, bz + 0.55) + 0.1, bz + 0.55);
+    bankRake.rotation.y = 0.35;
+    wb.group.add(bankRake);
+    const takeoffPin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    takeoffPin.position.set(bx - 1.05, heightAt(bx - 1.05, bz + 0.45) + 0.1, bz + 0.45);
+    takeoffPin.rotation.z = 0.4;
+    wb.group.add(takeoffPin);
   }
   // Brush upright fence on the east edge (natural XC vertical)
   {
@@ -1830,6 +1869,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     brushStake.rotation.set(0.15, 0.4, 0.9);
     brushStake.castShadow = true;
     wb.group.add(brushStake);
+    // Pruning saw scrap + spare fence number peg by the upright fence
+    const sawScrap = new THREE.Mesh(softRailGeo(0.28, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    sawScrap.position.set(fx - 1.75, fy + 0.12, fz - 0.35);
+    sawScrap.rotation.z = 0.4;
+    wb.group.add(sawScrap);
+    const numberPeg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    numberPeg.position.set(fx + 1.65, fy + 0.55, fz - 0.25);
+    numberPeg.rotation.z = 0.35;
+    wb.group.add(numberPeg);
   }
   // Start flag + water bucket at the south approach
   {
@@ -1863,6 +1911,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 14), wb.mat(0xf4efe4, 0.6));
     disc.position.set(fx + 0.05, fy + 1.35, fz + 0.04);
     wb.group.add(disc);
+    // Flag halyard coil + spare bucket bail by the XC start
+    const halyard = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 10), wb.mat(0xc8b070, 0.75));
+    halyard.rotation.x = Math.PI / 2;
+    halyard.position.set(fx + 0.35, fy + 0.1, fz + 0.45);
+    wb.group.add(halyard);
+    const bucketBail = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 6, 10, Math.PI), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    bucketBail.position.set(bx + 0.35, by + 0.45, bz);
+    bucketBail.rotation.z = Math.PI / 2;
+    wb.group.add(bucketBail);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
