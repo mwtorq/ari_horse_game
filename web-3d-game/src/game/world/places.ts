@@ -2323,17 +2323,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
   // Soft dirt collar → cobble plaza — denser hub mass toward world-map-render
-  wb.groundDisc(T.x, T.z, 58, dirtSoft, 0.048, 104);
-  wb.groundDisc(T.x, T.z, 48, cobble, 0.05, 148);
-  wb.groundDisc(T.x, T.z, 26, cobble, 0.052, 104);
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2;
-    wb.groundDisc(T.x + Math.cos(a) * 34, T.z + Math.sin(a) * 34, 6 + (k % 3) * 1.5, cobble, 0.05, 36);
+  wb.groundDisc(T.x, T.z, 68, dirtSoft, 0.048, 120);
+  wb.groundDisc(T.x, T.z, 54, cobble, 0.05, 160);
+  wb.groundDisc(T.x, T.z, 32, cobble, 0.052, 120);
+  for (let k = 0; k < 32; k++) {
+    const a = (k / 32) * Math.PI * 2;
+    wb.groundDisc(T.x + Math.cos(a) * 36, T.z + Math.sin(a) * 36, 6 + (k % 3) * 1.5, cobble, 0.05, 36);
   }
-  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 46);
+  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 52);
   // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
-  for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * Math.PI * 2;
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * Math.PI * 2;
     lampPost(wb, T.x + Math.cos(a) * 14, T.z + Math.sin(a) * 14);
     if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 10, T.z + Math.sin(a + 0.28) * 10, a + Math.PI / 2);
   }
@@ -2379,10 +2379,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       });
     });
     // Flower urns around the fountain rim (plaza greenery flecks)
-    for (let k = 0; k < 14; k++) {
-      const a = (k / 14) * Math.PI * 2 + 0.15;
-      const ux = T.x + Math.cos(a) * 4.8;
-      const uz = T.z + Math.sin(a) * 4.8;
+    for (let k = 0; k < 20; k++) {
+      const a = (k / 20) * Math.PI * 2 + 0.15;
+      const ux = T.x + Math.cos(a) * (4.6 + (k % 2) * 0.5);
+      const uz = T.z + Math.sin(a) * (4.6 + (k % 2) * 0.5);
       const uy = heightAt(ux, uz);
       const urn = new THREE.Mesh(beveledBoxGeo(0.55, 0.55, 0.55, 0.05, 2), wb.mat(0xe8e0d4, 0.72, { map: Textures.stone }));
       urn.position.set(ux, uy + 0.3, uz);
