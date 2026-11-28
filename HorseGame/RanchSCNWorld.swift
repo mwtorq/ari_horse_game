@@ -1134,6 +1134,10 @@ enum RanchSCNWorld {
         addBarrelAlleyPost(to: root, at: WorldCoords3D.place(.barrelArena))
         addPastureFenceCap(to: root, at: WorldCoords3D.place(.pasture))
         addRosaGrainPail(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addHouseWindowSill(to: root, at: WorldCoords3D.place(.house))
+        addLawnSprinklerStake(to: root, at: WorldCoords3D.place(.lawn))
+        addRayDisplayPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addWellCurbStone(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20739,6 +20743,57 @@ enum RanchSCNWorld {
         grain.geometry?.firstMaterial = Materials3D.hay()
         grain.position = pail.position + SCNVector3(0, 0.12, 0)
         root.addChildNode(grain)
+    }
+
+    /// Soft house window sill
+    private static func addHouseWindowSill(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let sill = SCNNode(geometry: SCNBox(width: 0.9, height: 0.06, length: 0.18, chamferRadius: 0.015))
+        sill.geometry?.firstMaterial = wood
+        sill.position = p + SCNVector3(1.2, 1.15, 1.55)
+        sill.castsShadow = true
+        root.addChildNode(sill)
+    }
+
+    /// Soft lawn sprinkler stake
+    private static func addLawnSprinklerStake(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let stake = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.5))
+        stake.geometry?.firstMaterial = metal
+        stake.position = p + SCNVector3(1.5, 0.25, -0.8)
+        stake.castsShadow = true
+        root.addChildNode(stake)
+        let head = SCNNode(geometry: SCNSphere(radius: 0.05))
+        head.geometry?.firstMaterial = metal
+        head.position = stake.position + SCNVector3(0, 0.28, 0)
+        root.addChildNode(head)
+    }
+
+    /// Soft Ray display pegs
+    private static func addRayDisplayPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.1))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.z = .pi / 2
+            peg.position = p + SCNVector3(-0.4 + Float(i) * 0.25, 1.4, 0.75)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft well curb stones (B14)
+    private static func addWellCurbStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let angle = Float(i) * (.pi * 2 / 8)
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.12 + Float(i % 2) * 0.03)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 0.9, 0.1, sin(angle) * 0.9)
+            rock.scale = SCNVector3(1.3, 0.5, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
