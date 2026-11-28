@@ -887,6 +887,18 @@ struct OpeningNYCView: View {
                     .transition(.opacity)
                 }
 
+                // Soft kitchen fridge silhouette (apt depth).
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color(red: 0.78, green: 0.82, blue: 0.86).opacity(0.85))
+                    .frame(width: 42, height: 90)
+                    .overlay(alignment: .trailing) {
+                        Capsule().fill(Color(red: 0.55, green: 0.58, blue: 0.62)).frame(width: 3, height: 18).padding(.trailing, 6)
+                    }
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(Color.black.opacity(0.08)).frame(height: 1).padding(.top, 36)
+                    }
+                    .position(x: geo.size.width * 0.08, y: geo.size.height * 0.58)
+
                 // Floor lamp glow
                 VStack(spacing: 0) {
                     TrapezoidLampShade()
@@ -924,6 +936,13 @@ struct OpeningNYCView: View {
 
                 // Ringing pink phone on table during Mom's call (before Answer).
                 if beat == .momRing {
+                    ForEach(0..<3, id: \.self) { i in
+                        Circle()
+                            .stroke(Color(red: 0.95, green: 0.66, blue: 0.75).opacity(ringPulse ? 0.35 - Double(i) * 0.1 : 0.15), lineWidth: 2)
+                            .frame(width: CGFloat(50 + i * 28), height: CGFloat(50 + i * 28))
+                            .scaleEffect(ringPulse ? 1.08 : 0.95)
+                            .position(x: geo.size.width * 0.52, y: geo.size.height * 0.64)
+                    }
                     phoneShell(compact: true)
                         .scaleEffect(ringPulse ? 1.06 : 1.0)
                         .position(x: geo.size.width * 0.52, y: geo.size.height * 0.64)
@@ -1982,6 +2001,9 @@ struct OpeningNYCView: View {
                     ctx.fill(rightGate, with: .color(Color(red: 0.52, green: 0.44, blue: 0.32).opacity(0.9)))
                     // Hanging farm sign
                     ctx.fill(Path(roundedRect: CGRect(x: size.width * 0.40, y: postY + 10, width: size.width * 0.18, height: 22), cornerRadius: 3), with: .color(Color(red: 0.55, green: 0.28, blue: 0.22)))
+                    // Soft gate latch on right post
+                    ctx.fill(Path(ellipseIn: CGRect(x: rightPostX - 4, y: postY + postH * 0.45, width: 10, height: 8)), with: .color(Color(red: 0.55, green: 0.52, blue: 0.48)))
+                    ctx.fill(Path(CGRect(x: rightPostX + 4, y: postY + postH * 0.48, width: 8, height: 2.5)), with: .color(Color(red: 0.45, green: 0.42, blue: 0.38)))
                     // Weathered barn
                     let bx = size.width * 0.18
                     let by = size.height * 0.28
