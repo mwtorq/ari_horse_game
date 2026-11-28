@@ -383,9 +383,17 @@ struct OpeningNYCView: View {
         switch beat {
         case .nycIntro: return 0.72
         case .memoryVideo, .ninaLine: return 1.18
-        case .missHay: return 1.05
+        case .missHay: return 0.92
         default: return 1.0
         }
+    }
+
+    private var riderShirtColor: Color {
+        Color(uiColor: lookShirtColor)
+    }
+
+    private var lookShirtColor: UIColor {
+        save.look.shirt.color
     }
 
     private var onCallBeats: Bool {
@@ -658,7 +666,17 @@ struct OpeningNYCView: View {
     private var sceneBackground: some View {
         Group {
             switch beat {
-            case .driveCity, .driveHills, .driveHello, .driveArrive:
+            case .driveCity:
+                LinearGradient(
+                    colors: [Color(red: 0.45, green: 0.58, blue: 0.88), Color(red: 0.92, green: 0.55, blue: 0.42)],
+                    startPoint: .top, endPoint: .bottom
+                )
+            case .driveHills:
+                LinearGradient(
+                    colors: [Color(red: 0.55, green: 0.70, blue: 0.88), Color(red: 0.82, green: 0.42, blue: 0.28), Color(red: 0.72, green: 0.55, blue: 0.22)],
+                    startPoint: .top, endPoint: .bottom
+                )
+            case .driveHello, .driveArrive:
                 LinearGradient(
                     colors: [Color(red: 0.55, green: 0.72, blue: 0.92), Color(red: 0.85, green: 0.62, blue: 0.38)],
                     startPoint: .top, endPoint: .bottom
@@ -836,17 +854,23 @@ struct OpeningNYCView: View {
                 .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
                 .frame(width: 36, height: 28)
                 .offset(x: 40, y: faceCamera ? -52 : -42)
-            // Rider on couch — faces camera during Mom's call.
-            VStack(spacing: 0) {
-                Circle().fill(riderSkinColor).frame(width: faceCamera ? 40 : 28, height: faceCamera ? 40 : 28)
-                // Hair
+            // Rider on couch — creator shirt/skin/hair; faces camera during Mom's call.
+            ZStack {
+                VStack(spacing: 0) {
+                    Circle().fill(riderSkinColor).frame(width: faceCamera ? 40 : 28, height: faceCamera ? 40 : 28)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(riderShirtColor)
+                        .frame(width: faceCamera ? 48 : 36, height: faceCamera ? 52 : 40)
+                    // Pants
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(uiColor: save.look.pants.color))
+                        .frame(width: faceCamera ? 44 : 32, height: faceCamera ? 18 : 12)
+                        .offset(y: -4)
+                }
                 Capsule()
                     .fill(riderHairColor)
-                    .frame(width: faceCamera ? 36 : 24, height: faceCamera ? 10 : 7)
-                    .offset(y: faceCamera ? -38 : -26)
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color(red: 0.35, green: 0.42, blue: 0.62))
-                    .frame(width: faceCamera ? 48 : 36, height: faceCamera ? 52 : 40)
+                    .frame(width: faceCamera ? 38 : 26, height: faceCamera ? 12 : 8)
+                    .offset(y: faceCamera ? -48 : -36)
             }
             .offset(x: faceCamera ? 78 : 70, y: faceCamera ? -72 : -55)
         }
@@ -877,8 +901,11 @@ struct OpeningNYCView: View {
     /// B95 / storyboard: pastel-pink phone with screen facing the camera; age-5 farm lesson video.
     private var phoneWithMemory: some View {
         TimelineView(.animation(minimumInterval: 1 / 24)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+            let rawT = timeline.date.timeIntervalSinceReferenceDate
+            // Freeze the lesson on Nina's line; soften on missHay (memory pull-back).
+            let t = (beat == .ninaLine) ? 2.4 : rawT
             let showNinaCue = (beat == .ninaLine)
+            let hayMood = (beat == .missHay)
             ZStack {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(
@@ -949,15 +976,20 @@ struct OpeningNYCView: View {
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-                            // Age-5 clarity badge
-                            Text("AGE 5 · NINA'S FARM")
-                                .font(.system(size: 7, weight: .bold, design: .rounded))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 3)
-                                .background(Color.black.opacity(0.55))
-                                .clipShape(Capsule())
-                                .padding(10)
+                            // Age-5 clarity badge + play/pause
+                            HStack(spacing: 4) {
+                                Text(showNinaCue ? "❚❚" : (hayMood ? "♡" : "▶"))
+                                    .font(.system(size: 7, weight: .bold, design: .rounded))
+                                    .foregroundStyle(showNinaCue ? Color.yellow : .white)
+                                Text("AGE 5 · NINA'S FARM")
+                                    .font(.system(size: 7, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.white)
+                            }
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 3)
+                            .background(Color.black.opacity(0.55))
+                            .clipShape(Capsule())
+                            .padding(10)
 
                             if showNinaCue {
                                 Text("“Heels down!”")
@@ -970,13 +1002,25 @@ struct OpeningNYCView: View {
                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                                     .padding(10)
                             }
+
+                            if hayMood {
+                                Color(red: 0.85, green: 0.72, blue: 0.35).opacity(0.18)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .padding(6)
+                                Text("smell of hay…")
+                                    .font(.system(size: 8, weight: .medium, design: .rounded))
+                                    .foregroundStyle(.white.opacity(0.85))
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                                    .padding(12)
+                            }
                         }
                         .padding(6)
                     }
             }
+            .opacity(hayMood ? 0.88 : 1)
             // Slight tilt only — screen still faces the camera (B95).
-            .rotation3DEffect(.degrees(beat == .nycIntro ? 10 : 4), axis: (x: 0.12, y: 1, z: 0), perspective: 0.55)
-            .rotationEffect(.degrees(beat == .nycIntro ? -8 : -3))
+            .rotation3DEffect(.degrees(beat == .nycIntro ? 10 : (hayMood ? 8 : 4)), axis: (x: 0.12, y: 1, z: 0), perspective: 0.55)
+            .rotationEffect(.degrees(beat == .nycIntro ? -8 : (hayMood ? -6 : -3)))
         }
     }
 
@@ -1162,6 +1206,7 @@ struct OpeningNYCView: View {
                             }
                         }
 
+                        let autumn = (beat == .driveHills)
                         var far = Path()
                         far.move(to: CGPoint(x: 0, y: size.height))
                         for i in 0...20 {
@@ -1171,7 +1216,11 @@ struct OpeningNYCView: View {
                         }
                         far.addLine(to: CGPoint(x: size.width, y: size.height))
                         far.closeSubpath()
-                        ctx.fill(far, with: .color(Color(red: 0.72, green: 0.48, blue: 0.28).opacity(leavingCity ? 0.35 : 0.7)))
+                        ctx.fill(far, with: .color(
+                            autumn
+                                ? Color(red: 0.78, green: 0.38, blue: 0.22).opacity(0.8)
+                                : Color(red: 0.72, green: 0.48, blue: 0.28).opacity(leavingCity ? 0.35 : 0.7)
+                        ))
 
                         var near = Path()
                         near.move(to: CGPoint(x: 0, y: size.height))
@@ -1182,7 +1231,23 @@ struct OpeningNYCView: View {
                         }
                         near.addLine(to: CGPoint(x: size.width, y: size.height))
                         near.closeSubpath()
-                        ctx.fill(near, with: .color(Color(red: 0.45, green: 0.62, blue: 0.32)))
+                        ctx.fill(near, with: .color(
+                            autumn
+                                ? Color(red: 0.72, green: 0.52, blue: 0.18).opacity(0.9)
+                                : Color(red: 0.45, green: 0.62, blue: 0.32)
+                        ))
+                        // Autumn tree crowns along the hills.
+                        if autumn {
+                            for i in 0..<7 {
+                                let tx = size.width * (0.08 + CGFloat(i) * 0.13)
+                                let ty = size.height * (0.48 + 0.04 * sin(CGFloat(i) + t))
+                                let leaf = (i % 2 == 0)
+                                    ? Color(red: 0.85, green: 0.35, blue: 0.18)
+                                    : Color(red: 0.90, green: 0.62, blue: 0.18)
+                                ctx.fill(Path(ellipseIn: CGRect(x: tx, y: ty, width: 28, height: 22)), with: .color(leaf.opacity(0.85)))
+                                ctx.fill(Path(CGRect(x: tx + 12, y: ty + 18, width: 4, height: 16)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.12)))
+                            }
+                        }
 
                         // Approaching weathered barn (drive → ranch beat).
                         if nearFarm {
@@ -1292,13 +1357,17 @@ struct OpeningNYCView: View {
                         let wx = size.width * (0.1 + CGFloat(i) * 0.07)
                         ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.62, width: 10, height: 16)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
                     }
-                    // Player Morgan waiting in pasture (coat from creator).
+                    // Player Morgan waiting in pasture (Theme coat from creator).
                     let mx = size.width * 0.72
                     let my = size.height * 0.58
-                    ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(morganCoatColor))
-                    ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(morganCoatColor.opacity(0.92)))
+                    let coats = Theme.horseCoat(save.activeHorse?.coat ?? .bay)
+                    let body = Color(uiColor: coats.body)
+                    let mane = Color(uiColor: coats.mane)
+                    ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(body))
+                    ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(body.opacity(0.95)))
+                    ctx.fill(Path(roundedRect: CGRect(x: mx - 4, y: my - 2, width: 8, height: 22), cornerRadius: 3), with: .color(mane))
                     for i in 0..<4 {
-                        ctx.fill(Path(CGRect(x: mx + 4 + CGFloat(i) * 7, y: my + 16, width: 3, height: 12)), with: .color(morganCoatColor.opacity(0.85)))
+                        ctx.fill(Path(CGRect(x: mx + 4 + CGFloat(i) * 7, y: my + 16, width: 3, height: 12)), with: .color(body.opacity(0.88)))
                     }
                 }
 
