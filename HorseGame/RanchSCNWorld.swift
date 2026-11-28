@@ -1510,6 +1510,10 @@ enum RanchSCNWorld {
         addGaryBitRingWasher(to: root, at: WorldCoords3D.place(.garyTack))
         addRayBoutiqueShelfPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPlazaLampArmCollar(to: root, at: WorldCoords3D.place(.plaza))
+        addAbbyMountStepNosing(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJuanStallNameClip(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaHayNetEyelet(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryCounterEdgeBead(to: root, at: WorldCoords3D.place(.maryTreats))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25710,6 +25714,54 @@ enum RanchSCNWorld {
         collar.position = p + SCNVector3(1.2, 2.2, 0)
         collar.castsShadow = true
         root.addChildNode(collar)
+    }
+
+    /// Soft Abby mount step nosings
+    private static func addAbbyMountStepNosing(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<3 {
+            let nose = SCNNode(geometry: SCNBox(width: 0.5, height: 0.03, length: 0.04, chamferRadius: 0.01))
+            nose.geometry?.firstMaterial = wood
+            nose.position = p + SCNVector3(8.0, 0.15 + Float(i) * 0.2, 2.5 + Float(i) * 0.15)
+            nose.castsShadow = true
+            root.addChildNode(nose)
+        }
+    }
+
+    /// Soft Juan stall name clips
+    private static func addJuanStallNameClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.12, 0.12] as [Float] {
+            let clip = SCNNode(geometry: SCNBox(width: 0.03, height: 0.04, length: 0.015, chamferRadius: 0.003))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(x, 1.4, -1.2)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft Rosa hay net eyelets
+    private static func addRosaHayNetEyelet(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for i in 0..<4 {
+            let eye = SCNNode(geometry: SCNTorus(ringRadius: 0.025, pipeRadius: 0.006))
+            eye.geometry?.firstMaterial = metal
+            eye.position = p + SCNVector3(-0.9 + Float(i) * 0.55, 1.3, -0.6)
+            eye.castsShadow = true
+            root.addChildNode(eye)
+        }
+    }
+
+    /// Soft Mary counter edge beads
+    private static func addMaryCounterEdgeBead(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.015))
+            bead.geometry?.firstMaterial = wood
+            bead.position = p + SCNVector3(-0.5 + Float(i) * 0.25, 0.95, -0.4)
+            bead.castsShadow = true
+            root.addChildNode(bead)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
