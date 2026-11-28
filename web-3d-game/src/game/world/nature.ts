@@ -256,12 +256,12 @@ export function buildTerrain(wb: WorldBuilder) {
     // Hub spokes — denser woodland/meadow wash toward world-map-render (not bare, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > -65 && cheb < 3500) {
-        const mk = THREE.MathUtils.smoothstep(cheb + 65, 0, 170) * (1 - THREE.MathUtils.smoothstep(cheb, 2720, 3500));
+      if (cheb > -70 && cheb < 3600) {
+        const mk = THREE.MathUtils.smoothstep(cheb + 70, 0, 175) * (1 - THREE.MathUtils.smoothstep(cheb, 2800, 3600));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -0.98) {
-          tmp.lerp(meadowRich, mk * (1.2 + nz * 0.62));
-          tmp.lerp(forest, mk * (1.12 + Math.max(0, clump) * 0.8));
+        if (clump > -1.0) {
+          tmp.lerp(meadowRich, mk * (1.22 + nz * 0.64));
+          tmp.lerp(forest, mk * (1.15 + Math.max(0, clump) * 0.82));
         }
       }
     }
@@ -292,18 +292,18 @@ export function buildTerrain(wb: WorldBuilder) {
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 5.35) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 5.35 - dd, 0, 455);
+      if (dd < L.desert.r * 5.5) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 5.5 - dd, 0, 470);
         tmp.lerp(sand, k * 0.999);
-        tmp.lerp(sandDeep, k * (0.88 + 0.0 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
-        tmp.lerp(new THREE.Color(0xe8c070), k * 0.72);
+        tmp.lerp(sandDeep, k * 0.9);
+        tmp.lerp(new THREE.Color(0xe8c070), k * 0.74);
       }
     }
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-      if (td < L.tundra.r * 5.2) {
-        const k = THREE.MathUtils.smoothstep(L.tundra.r * 5.2 - td, 0, 425);
+      if (td < L.tundra.r * 5.35) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 5.35 - td, 0, 440);
         tmp.lerp(snow, k * 0.999);
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
