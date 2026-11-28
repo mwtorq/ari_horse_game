@@ -699,6 +699,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       footPeg.position.set(p.x - 0.35, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
       footPeg.rotation.z = 0.35;
       wb.group.add(footPeg);
+      // Entry letter E: spare path chalk + letter post washer
+      const pathChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+      pathChalk.position.set(p.x + 0.35, y + 0.1, p.z + (p.z > cz ? 1.25 : -1.25));
+      pathChalk.rotation.z = 0.4;
+      wb.group.add(pathChalk);
+      const postWasherE = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      postWasherE.position.set(p.x - 0.55, y + 0.55, p.z + (p.z > cz ? 0.85 : -0.85));
+      wb.group.add(postWasherE);
     }
     // Side letter H: spare bloom stake + rim wipe
     if (ch === "H") {
@@ -710,6 +718,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       rimWipe.position.set(p.x - 0.45, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
       rimWipe.rotation.y = 0.3;
       wb.group.add(rimWipe);
+      // Side letter H: spare bloom water tin + post pin
+      const bloomTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), wb.mat(0xa89888, 0.75));
+      bloomTin.position.set(p.x + 0.55, y + 0.1, p.z + (p.z > cz ? 1.2 : -1.2));
+      wb.group.add(bloomTin);
+      const postPinH = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      postPinH.position.set(p.x - 0.55, y + 0.55, p.z + (p.z > cz ? 0.85 : -0.85));
+      postPinH.rotation.z = 0.35;
+      wb.group.add(postPinH);
     }
     // Corner letter K: spare corner flag + planter grit
     if (ch === "K") {
@@ -1844,6 +1860,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     boardBolt.position.set(wx + 0.95, wy + 0.55, wz + 0.75);
     boardBolt.rotation.z = 0.4;
     wb.group.add(boardBolt);
+    // Tip form rubber + spare post washer by the winners tip board
+    const formRubber = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.08, 0.01, 2), wb.mat(0x3a3a40, 0.55));
+    formRubber.position.set(wx + 1.85, wy + 0.1, wz + 0.85);
+    formRubber.rotation.y = 0.25;
+    wb.group.add(formRubber);
+    const tipWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    tipWasher.position.set(wx + 1.15, wy + 0.95, wz - 0.65);
+    wb.group.add(tipWasher);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
