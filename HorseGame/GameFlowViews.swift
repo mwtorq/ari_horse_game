@@ -839,6 +839,22 @@ struct OpeningNYCView: View {
                     }
                     .position(x: geo.size.width * 0.52, y: geo.size.height * 0.68)
 
+                // Childhood pink helmet on the table (storyboard OTS — memory of Nina).
+                if [.nycIntro, .memoryVideo, .ninaLine, .missHay].contains(beat) {
+                    ZStack {
+                        Ellipse()
+                            .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
+                            .frame(width: 34, height: 18)
+                        Capsule()
+                            .stroke(Color(red: 0.85, green: 0.45, blue: 0.58), lineWidth: 2)
+                            .frame(width: 28, height: 10)
+                            .offset(y: 2)
+                    }
+                    .rotationEffect(.degrees(-12))
+                    .position(x: geo.size.width * 0.38, y: geo.size.height * 0.66)
+                    .transition(.opacity)
+                }
+
                 // Floor lamp glow
                 VStack(spacing: 0) {
                     TrapezoidLampShade()
@@ -995,6 +1011,20 @@ struct OpeningNYCView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.white, lineWidth: 3))
+            .overlay(alignment: .bottomTrailing) {
+                // Soft street lamp glow outside the window.
+                VStack(spacing: 0) {
+                    Circle()
+                        .fill(Color(red: 1.0, green: 0.88, blue: 0.55).opacity(0.85))
+                        .frame(width: 10, height: 10)
+                        .shadow(color: Color(red: 1.0, green: 0.85, blue: 0.4).opacity(0.7), radius: 8)
+                    Rectangle()
+                        .fill(Color.black.opacity(0.45))
+                        .frame(width: 2, height: 22)
+                }
+                .padding(.trailing, 28)
+                .padding(.bottom, 10)
+            }
             .overlay(alignment: .leading) {
                 // Curtain panel
                 LinearGradient(colors: [Color(red: 0.55, green: 0.22, blue: 0.32), Color(red: 0.72, green: 0.35, blue: 0.42)], startPoint: .leading, endPoint: .trailing)
@@ -1558,6 +1588,16 @@ struct OpeningNYCView: View {
                                 ? Color(red: 0.72, green: 0.52, blue: 0.18).opacity(0.9)
                                 : Color(red: 0.45, green: 0.62, blue: 0.32)
                         ))
+                        // Soft drifting clouds (drive hills / upstate).
+                        if autumn || nearFarm {
+                            for i in 0..<4 {
+                                let cx = size.width * ((0.1 + CGFloat(i) * 0.22 + CGFloat(t * 0.02)).truncatingRemainder(dividingBy: 1.1))
+                                let cy = size.height * (0.12 + CGFloat(i % 2) * 0.06)
+                                ctx.fill(Path(ellipseIn: CGRect(x: cx, y: cy, width: 48, height: 16)), with: .color(Color.white.opacity(0.35)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: cx + 16, y: cy - 4, width: 28, height: 14)), with: .color(Color.white.opacity(0.28)))
+                            }
+                        }
+
                         // Autumn tree crowns + falling leaves along the hills.
                         if autumn {
                             for i in 0..<7 {
@@ -1814,6 +1854,11 @@ struct OpeningNYCView: View {
                     roof.addLine(to: CGPoint(x: bx + bw + 10, y: by))
                     roof.closeSubpath()
                     ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.34, blue: 0.32)))
+                    // Barn door ajar (dark opening — waiting for the player).
+                    let doorW = bw * 0.28
+                    let doorH = bh * 0.55
+                    ctx.fill(Path(CGRect(x: bx + bw * 0.36, y: by + bh - doorH, width: doorW, height: doorH)), with: .color(Color(red: 0.18, green: 0.14, blue: 0.12).opacity(0.85)))
+                    ctx.fill(Path(CGRect(x: bx + bw * 0.36 + doorW, y: by + bh - doorH, width: 5, height: doorH)), with: .color(Color(red: 0.42, green: 0.36, blue: 0.30)))
                     // Chimney + soft morning smoke
                     let chx = bx + bw * 0.72
                     ctx.fill(Path(CGRect(x: chx, y: by - size.height * 0.08, width: 10, height: size.height * 0.1)), with: .color(Color(red: 0.45, green: 0.40, blue: 0.36)))
@@ -1835,6 +1880,11 @@ struct OpeningNYCView: View {
                     hRoof.addLine(to: CGPoint(x: hx + size.width * 0.22 + 6, y: hy))
                     hRoof.closeSubpath()
                     ctx.fill(hRoof, with: .color(Color(red: 0.45, green: 0.32, blue: 0.28)))
+                    // Soft morning mist along the gravel lane.
+                    for i in 0..<5 {
+                        let mxMist = size.width * (0.25 + CGFloat(i) * 0.1)
+                        ctx.fill(Path(ellipseIn: CGRect(x: mxMist, y: size.height * 0.56, width: 40, height: 12)), with: .color(Color.white.opacity(0.12)))
+                    }
                     // Soft morning birds over the pasture
                     for i in 0..<5 {
                         let bxBird = size.width * (0.2 + CGFloat(i) * 0.12)
