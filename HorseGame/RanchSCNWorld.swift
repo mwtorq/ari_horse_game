@@ -159,48 +159,53 @@ enum RanchSCNWorld {
         lawn.position = WorldCoords3D.place(.lawn) + SCNVector3(0, 0.03, 0)
         root.addChildNode(lawn)
 
-        // Soft-edge dirt path — irregular feathered stamps (HARD BAN: cuboid strip / hard circles)
+        // Soft-edge dirt paths — irregular feathered stamps (HARD BAN: cuboid strip / hard circles)
         let house = WorldCoords3D.place(.house)
         let barn = WorldCoords3D.place(.barn)
+        let pasture = WorldCoords3D.place(.pasture)
         let stampImg = TextureFactory3D.dirtStamp
-        for i in 0..<48 {
-            let t = Float(i) / 47
-            let px = house.x + (barn.x - house.x) * t
-            let pz = house.z + (barn.z - house.z) * t
-            let yaw = atan2(barn.x - house.x, barn.z - house.z)
-            let stampMat = SCNMaterial()
-            stampMat.lightingModel = .constant
-            stampMat.diffuse.contents = stampImg
-            stampMat.transparent.contents = stampImg
-            stampMat.transparencyMode = .aOne
-            stampMat.writesToDepthBuffer = false
-            stampMat.transparency = CGFloat(0.15 + Double(i % 4) * 0.05)
-            let stamp = SCNNode(geometry: SCNPlane(
-                width: CGFloat(1.5 + Float(i % 4) * 0.22),
-                height: CGFloat(2.2 + Float(i % 3) * 0.3)
-            ))
-            stamp.geometry?.firstMaterial = stampMat
-            stamp.eulerAngles.x = -.pi / 2
-            stamp.eulerAngles.y = yaw + Float.random(in: -0.3...0.3)
-            stamp.position = SCNVector3(px + Float.random(in: -0.35...0.35), 0.014, pz + Float.random(in: -0.3...0.3))
-            root.addChildNode(stamp)
-            // Soft shoulder blend into grass
-            if i % 2 == 0 {
-                let side: Float = i % 4 == 0 ? 1.1 : -1.1
-                let softMat = SCNMaterial()
-                softMat.lightingModel = .constant
-                softMat.diffuse.contents = stampImg
-                softMat.transparent.contents = stampImg
-                softMat.transparencyMode = .aOne
-                softMat.writesToDepthBuffer = false
-                softMat.transparency = 0.55
-                let soft = SCNNode(geometry: SCNPlane(width: 1.2, height: 1.5))
-                soft.geometry?.firstMaterial = softMat
-                soft.eulerAngles.x = -.pi / 2
-                soft.position = SCNVector3(px + side, 0.012, pz)
-                root.addChildNode(soft)
+        func addDirtTrail(from a: SCNVector3, to b: SCNVector3, count: Int) {
+            for i in 0..<count {
+                let t = Float(i) / Float(max(1, count - 1))
+                let px = a.x + (b.x - a.x) * t
+                let pz = a.z + (b.z - a.z) * t
+                let yaw = atan2(b.x - a.x, b.z - a.z)
+                let stampMat = SCNMaterial()
+                stampMat.lightingModel = .constant
+                stampMat.diffuse.contents = stampImg
+                stampMat.transparent.contents = stampImg
+                stampMat.transparencyMode = .aOne
+                stampMat.writesToDepthBuffer = false
+                stampMat.transparency = CGFloat(0.14 + Double(i % 4) * 0.05)
+                let stamp = SCNNode(geometry: SCNPlane(
+                    width: CGFloat(1.45 + Float(i % 4) * 0.22),
+                    height: CGFloat(2.1 + Float(i % 3) * 0.28)
+                ))
+                stamp.geometry?.firstMaterial = stampMat
+                stamp.eulerAngles.x = -.pi / 2
+                stamp.eulerAngles.y = yaw + Float.random(in: -0.28...0.28)
+                stamp.position = SCNVector3(px + Float.random(in: -0.32...0.32), 0.014, pz + Float.random(in: -0.28...0.28))
+                root.addChildNode(stamp)
+                if i % 2 == 0 {
+                    let side: Float = i % 4 == 0 ? 1.05 : -1.05
+                    let softMat = SCNMaterial()
+                    softMat.lightingModel = .constant
+                    softMat.diffuse.contents = stampImg
+                    softMat.transparent.contents = stampImg
+                    softMat.transparencyMode = .aOne
+                    softMat.writesToDepthBuffer = false
+                    softMat.transparency = 0.55
+                    let soft = SCNNode(geometry: SCNPlane(width: 1.15, height: 1.45))
+                    soft.geometry?.firstMaterial = softMat
+                    soft.eulerAngles.x = -.pi / 2
+                    soft.position = SCNVector3(px + side, 0.012, pz)
+                    root.addChildNode(soft)
+                }
             }
         }
+        addDirtTrail(from: house, to: barn, count: 56)
+        addDirtTrail(from: barn, to: pasture, count: 40)
+        addDirtTrail(from: house, to: WorldCoords3D.place(.lawn), count: 24)
 
         let debris = SCNNode()
         debris.name = "debrisGroup"
@@ -216,7 +221,6 @@ enum RanchSCNWorld {
         root.addChildNode(debris)
 
         // Soft alpha grass clumps — never meadow_clump meshes / prism blades / voxel lawn
-        let pasture = WorldCoords3D.place(.pasture)
         for i in 0..<3200 {
             let ang = Float(i) * 0.239
             let rad = 0.18 + Float(i % 72) * 0.20
@@ -252,7 +256,7 @@ enum RanchSCNWorld {
         }
 
         // Soft flower / clover dots — meadow mottling, not empty green void
-        for i in 0..<180 {
+        for i in 0..<280 {
             let p = WorldCoords3D.place(.pasture)
             let ang = Float(i) * 0.51
             let rad = 0.5 + Float(i % 40) * 0.22
@@ -699,10 +703,21 @@ enum RanchSCNWorld {
     private static func addHouse(to root: SCNNode, at p: SCNVector3, farmName: String) {
         let house = SCNNode()
         house.position = p
-        let body = SCNNode(geometry: SCNBox(width: 6.2, height: 3.6, length: 7.2, chamferRadius: 0.08))
+        let body = SCNNode(geometry: SCNBox(width: 6.2, height: 3.6, length: 7.2, chamferRadius: 0.14))
         body.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.62, map: TextureFactory3D.wood)
         body.position = SCNVector3(0, 1.8, 0)
+        body.castsShadow = true
         house.addChildNode(body)
+        // Soft window panes (HT homestead — not blank wall)
+        for (x, y) in [(-1.6, 2.2), (1.6, 2.2), (-1.6, 1.2), (1.6, 1.2)] as [(Float, Float)] {
+            let win = SCNNode(geometry: SCNBox(width: 0.7, height: 0.85, length: 0.06, chamferRadius: 0.02))
+            win.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.55, green: 0.72, blue: 0.88, alpha: 0.55),
+                roughness: 0.2, metalness: 0.15
+            )
+            win.position = SCNVector3(x, y, 3.62)
+            house.addChildNode(win)
+        }
         let roofL = SCNNode(geometry: SCNBox(width: 4.2, height: 0.28, length: 8.2, chamferRadius: 0.03))
         roofL.geometry?.firstMaterial = Materials3D.shingles()
         roofL.position = SCNVector3(-1.6, 4.1, 0)
