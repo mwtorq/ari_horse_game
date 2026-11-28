@@ -4422,6 +4422,23 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
       g.add(sheet);
     }
   }
+  // Side woodpile + milk crate
+  {
+    for (let k = 0; k < 4; k++) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.1, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+      log.rotation.z = Math.PI / 2;
+      log.position.set(3.6, 0.14 + Math.floor(k / 2) * 0.2, -0.4 + (k % 2) * 0.28);
+      log.castShadow = true;
+      g.add(log);
+    }
+    const crate = new THREE.Mesh(beveledBoxGeo(0.45, 0.35, 0.4, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    crate.position.set(-3.5, 0.22, 2.2);
+    crate.castShadow = true;
+    g.add(crate);
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.22, 10), wb.mat(0xf4efe4, 0.45));
+    bottle.position.set(-3.5, 0.5, 2.2);
+    g.add(bottle);
+  }
 }
 
 /** Little green watering can (also held in the hand while watering) */
