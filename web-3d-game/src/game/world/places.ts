@@ -629,6 +629,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       scoop.position.set(hx + 0.15, hy + 0.85, hz + 0.7);
       scoop.rotation.z = -0.25;
       wb.group.add(scoop);
+      // Gate water trough + fly-mask crate
+      const trough = new THREE.Mesh(beveledBoxGeo(1.6, 0.45, 0.7, 0.04, 2), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      trough.position.set(hx + 0.2, hy + 0.25, hz + 3.2);
+      trough.castShadow = true;
+      wb.group.add(trough);
+      const water = new THREE.Mesh(
+        beveledBoxGeo(1.4, 0.05, 0.5, 0.02, 2),
+        new THREE.MeshStandardMaterial({ color: 0x6ab0c8, roughness: 0.25, transparent: true, opacity: 0.75 }),
+      );
+      water.position.set(hx + 0.2, hy + 0.42, hz + 3.2);
+      wb.group.add(water);
+      const maskCrate = new THREE.Mesh(beveledBoxGeo(0.5, 0.3, 0.4, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      maskCrate.position.set(hx + 1.5, hy + 0.18, hz + 2.6);
+      maskCrate.castShadow = true;
+      wb.group.add(maskCrate);
     }
   }
 
