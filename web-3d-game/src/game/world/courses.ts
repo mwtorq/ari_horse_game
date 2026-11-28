@@ -967,6 +967,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     letterMarkD.position.set(0.45, 0.12, 0.35);
     letterMarkD.rotation.y = 0.3;
     jb.add(letterMarkD);
+    // Judge stamp + score-card corner on the dressage desk
+    const judgeStampD = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.05, 10), wb.mat(0x6a4a32, 0.85));
+    judgeStampD.position.set(0.15, 0.96, -0.25);
+    jb.add(judgeStampD);
+    const scoreCardD = new THREE.Mesh(beveledBoxGeo(0.1, 0.015, 0.08, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+    scoreCardD.position.set(-0.35, 0.12, 0.25);
+    scoreCardD.rotation.y = 0.25;
+    jb.add(scoreCardD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1383,6 +1391,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const coneTipB = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 8), wb.mat(0xe87830, 0.55));
     coneTipB.position.set(px - 0.55, py + 0.12, pz + 0.75);
     wb.group.add(coneTipB);
+    // Stopwatch strap + drum bung by the practice drum
+    const watchStrapB = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0x3a3a40, 0.7));
+    watchStrapB.position.set(px + 0.35, py + 0.1, pz + 1.15);
+    watchStrapB.rotation.z = 0.4;
+    wb.group.add(watchStrapB);
+    const drumBungB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 10), wb.mat(0x6a4a32, 0.85));
+    drumBungB.position.set(px - 0.35, py + 0.55, pz + 0.35);
+    wb.group.add(drumBungB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2354,6 +2370,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     energyWrapX.position.set(fx - 0.45, fy + 0.1, fz - 0.15);
     energyWrapX.rotation.y = 0.4;
     wb.group.add(energyWrapX);
+    // Number pin + glove finger by the XC start
+    const numberPinX = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    numberPinX.position.set(fx + 0.45, fy + 0.1, fz + 0.15);
+    numberPinX.rotation.z = 0.5;
+    wb.group.add(numberPinX);
+    const gloveFingerX = new THREE.Mesh(beveledBoxGeo(0.08, 0.03, 0.05, 0.01, 2), wb.mat(0x4a3a30, 0.85));
+    gloveFingerX.position.set(fx - 0.25, fy + 0.1, fz + 0.55);
+    gloveFingerX.rotation.y = 0.3;
+    wb.group.add(gloveFingerX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
