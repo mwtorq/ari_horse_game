@@ -525,6 +525,20 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       bloom.position.set(flowers.position.x + Math.cos(a) * 0.22, flowers.position.y + 0.12, flowers.position.z + Math.sin(a) * 0.22);
       wb.group.add(bloom);
     }
+    // Watering can + plant tag by letter A planter only
+    if (ch === "A") {
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.16, 10), wb.mat(0x3a9a5a, 0.5, { metalness: 0.3 }));
+      can.position.set(p.x + 0.55, y + 0.1, p.z + (p.z > cz ? 0.9 : -0.9));
+      can.castShadow = true;
+      wb.group.add(can);
+      const spout = new THREE.Mesh(softRailGeo(0.18, 0.015, 4), wb.mat(0x3a9a5a, 0.5, { metalness: 0.3 }));
+      spout.position.set(p.x + 0.7, y + 0.16, p.z + (p.z > cz ? 0.9 : -0.9));
+      spout.rotation.z = -0.6;
+      wb.group.add(spout);
+      const tag = new THREE.Mesh(beveledBoxGeo(0.1, 0.14, 0.03, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      tag.position.set(p.x - 0.45, y + 0.18, p.z + (p.z > cz ? 0.75 : -0.75));
+      wb.group.add(tag);
+    }
   }
   // judge's box at C
   {
@@ -1015,6 +1029,13 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const drink = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 10), wb.mat(0xc46848, 0.65));
     drink.position.set(6.75, 0.58, 1.25);
     gs.add(drink);
+    // Seat cushion + binoculars case on the aisle
+    const cushion = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.4, 0.02, 2), wb.mat(0xa85a38, 0.75));
+    cushion.position.set(-2.5, 0.55, -0.3);
+    gs.add(cushion);
+    const caseBox = new THREE.Mesh(beveledBoxGeo(0.28, 0.12, 0.18, 0.02, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+    caseBox.position.set(2.2, 0.55, -0.5);
+    gs.add(caseBox);
     gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);

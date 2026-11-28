@@ -4671,6 +4671,19 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       bead.position.set(u.x + 1.6 + (k % 2) * 0.25, cy + 0.28, u.z - 1.55 + Math.floor(k / 2) * 0.25);
       wb.group.add(bead);
     }
+    // Shell lamp + kelp braid by the pearl plaza nest
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65),
+      new THREE.MeshStandardMaterial({ color: 0xe8d0b0, emissive: 0xffe8c0, emissiveIntensity: 0.35, roughness: 0.4 }),
+    );
+    lamp.position.set(u.x - 1.6, cy + 0.2, u.z + 1.3);
+    lamp.scale.set(1.2, 0.55, 1.0);
+    lamp.castShadow = true;
+    wb.group.add(lamp);
+    const braid = new THREE.Mesh(softRailGeo(0.4, 0.03, 6), kelpMat);
+    braid.position.set(u.x - 1.25, cy + 0.12, u.z + 1.55);
+    braid.rotation.z = 0.35;
+    wb.group.add(braid);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
@@ -4761,6 +4774,18 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     jar.position.set(ox + 0.95, oy + 0.14, oz + 0.25);
     jar.castShadow = true;
     wb.group.add(jar);
+    // Incense stick + shell spoon by Marina’s offering
+    const incense = new THREE.Mesh(softRailGeo(0.28, 0.01, 4), wb.mat(0xc8b070, 0.7));
+    incense.position.set(ox + 0.15, oy + 0.28, oz + 0.15);
+    incense.rotation.z = 0.25;
+    wb.group.add(incense);
+    const spoon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      wb.mat(0xe8d0b0, 0.55),
+    );
+    spoon.position.set(ox - 0.15, oy + 0.12, oz + 0.65);
+    spoon.rotation.x = 0.4;
+    wb.group.add(spoon);
   }
   // Nereus trident stand + kelp wreath (compact basin clutter)
   {
