@@ -1682,6 +1682,10 @@ enum RanchSCNWorld {
         addPlazaFountainDrainHole(to: root, at: WorldCoords3D.place(.plaza))
         addGaryBitRingScrew(to: root, at: WorldCoords3D.place(.garyTack))
         addRayBoutiqueDoorHinge(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaBenchArmScrew(to: root, at: WorldCoords3D.place(.plaza))
+        addTownClockHandScrew(to: root, at: WorldCoords3D.place(.townPlaza))
+        addForestTrailStakeWasher(to: root, at: WorldCoords3D.place(.forest))
+        addLawnSteppingPadChip(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27984,6 +27988,53 @@ enum RanchSCNWorld {
             hinge.position = p + SCNVector3(0.85, y, -0.85)
             hinge.castsShadow = true
             root.addChildNode(hinge)
+        }
+    }
+
+    /// Soft plaza bench arm screws
+    private static func addPlazaBenchArmScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.7, 0.7] as [Float] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.012))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(x, 0.65, -0.15)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft town clock hand screws
+    private static func addTownClockHandScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.ochre, roughness: 0.3, metalness: 0.6)
+        let screw = SCNNode(geometry: SCNSphere(radius: 0.02))
+        screw.geometry?.firstMaterial = metal
+        screw.position = p + SCNVector3(0, 3.5, 0.12)
+        screw.castsShadow = true
+        root.addChildNode(screw)
+    }
+
+    /// Soft forest trail stake washers
+    private static func addForestTrailStakeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-2.0 + Float(i) * 1.2, 0.8, 1.5)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft lawn stepping pad chips (B14)
+    private static func addLawnSteppingPadChip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<5 {
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.06))
+            chip.geometry?.firstMaterial = stone
+            chip.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 0.04, 1.05)
+            chip.scale = SCNVector3(1.3, 0.3, 1.1)
+            chip.castsShadow = true
+            root.addChildNode(chip)
         }
     }
 
