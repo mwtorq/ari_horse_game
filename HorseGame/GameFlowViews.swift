@@ -988,7 +988,7 @@ struct OpeningNYCView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 12)
-                .background(Color.black.opacity(0.45))
+                .background(Color.black.opacity(0.50))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(Color(red: 0.95, green: 0.88, blue: 0.55).opacity(0.35), lineWidth: 1)
