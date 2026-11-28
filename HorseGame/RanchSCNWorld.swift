@@ -578,6 +578,10 @@ enum RanchSCNWorld {
         addFrankCompostBin(to: root, at: WorldCoords3D.place(.frankGarden))
         addCaveTorchArm(to: root, at: WorldCoords3D.place(.forest))
         addLawnClocheFrame(to: root, at: WorldCoords3D.place(.lawn))
+        addJumpWingFlag(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceRailBracket(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGaryBootJack(to: root, at: WorldCoords3D.place(.garyTack))
+        addPlazaFountainRim(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11810,6 +11814,62 @@ enum RanchSCNWorld {
             leg.geometry?.firstMaterial = metal
             leg.position = arch.position + SCNVector3(x, -0.15, 0)
             root.addChildNode(leg)
+        }
+    }
+
+    /// Soft jump wing flags
+    private static func addJumpWingFlag(to root: SCNNode, at p: SCNVector3) {
+        for x in [-2.5, 2.5] as [Float] {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.2))
+            pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            pole.position = p + SCNVector3(x, 0.6, 0.5)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.3, height: 0.22, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.65)
+            flag.position = pole.position + SCNVector3(0.18, 0.4, 0)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft race rail brackets (B11)
+    private static func addRaceRailBracket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for z in [-6.0, 0.0, 6.0] as [Float] {
+            let bracket = SCNNode(geometry: SCNBox(width: 0.12, height: 0.2, length: 0.08, chamferRadius: 0.01))
+            bracket.geometry?.firstMaterial = metal
+            bracket.position = p + SCNVector3(11.5, 0.7, z)
+            bracket.castsShadow = true
+            root.addChildNode(bracket)
+        }
+    }
+
+    /// Soft Gary boot jack
+    private static func addGaryBootJack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let base = SCNNode(geometry: SCNBox(width: 0.3, height: 0.05, length: 0.5, chamferRadius: 0.02))
+        base.geometry?.firstMaterial = wood
+        base.position = p + SCNVector3(-1.0, 0.04, 1.5)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let wedge = SCNNode(geometry: SCNBox(width: 0.1, height: 0.16, length: 0.22, chamferRadius: 0.02))
+        wedge.geometry?.firstMaterial = wood
+        wedge.position = base.position + SCNVector3(0, 0.08, -0.08)
+        wedge.eulerAngles.x = -0.3
+        root.addChildNode(wedge)
+    }
+
+    /// Soft plaza fountain rim stones (B14)
+    private static func addPlazaFountainRim(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let angle = Float(i) / 8.0 * Float.pi * 2
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.16))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 1.4, 0.12, sin(angle) * 1.4 - 0.5)
+            rock.scale = SCNVector3(1.3, 0.55, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
         }
     }
 
