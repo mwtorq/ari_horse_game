@@ -1235,6 +1235,33 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     // Soft dirt apron leading into the mouth (overview path → cave)
     wb.groundDisc(c.x - 6, c.z, 10, dirtSoft, 0.05, 40);
     wb.groundDisc(c.x - 10, c.z, 6, dirtSoft, 0.048, 32);
+    // Trail lantern + supply crate + fallen log on the apron (far-north mouth detail)
+    {
+      const lx = c.x - 9.5;
+      const lz = c.z + 3.2;
+      const ly = heightAt(lx, lz);
+      const post = new THREE.Mesh(taperedPostGeo(2.6, 0.05, 0.08, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+      post.position.set(lx, ly + 1.3, lz);
+      post.castShadow = true;
+      wb.group.add(post);
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.75 }),
+      );
+      lamp.position.set(lx, ly + 2.75, lz);
+      wb.group.add(lamp);
+      const crate = new THREE.Mesh(beveledBoxGeo(0.85, 0.55, 0.7, 0.04, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      crate.position.set(c.x - 8.2, heightAt(c.x - 8.2, c.z - 2.8) + 0.28, c.z - 2.8);
+      crate.rotation.y = 0.35;
+      crate.castShadow = true;
+      wb.group.add(crate);
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.4, 10), wb.mat(0x5a4030, 0.92, { map: Textures.wood }));
+      log.rotation.z = Math.PI / 2;
+      log.rotation.y = 0.4;
+      log.position.set(c.x - 11.5, heightAt(c.x - 11.5, c.z - 1.2) + 0.22, c.z - 1.2);
+      log.castShadow = true;
+      wb.group.add(log);
+    }
     // Stone floor pad just inside the mouth
     {
       const floor = new THREE.Mesh(
@@ -1924,6 +1951,31 @@ function buildTundra(wb: WorldBuilder) {
     rim.rotation.x = Math.PI / 2;
     rim.position.set(x, y + 0.1, z);
     wb.group.add(rim);
+    // Ice crack lines + small fishing hut on the shore
+    for (let k = 0; k < 5; k++) {
+      const crack = new THREE.Mesh(softRailGeo(2.2 + (k % 2) * 0.8, 0.02, 6), wb.mat(0xa8c0d8, 0.35, { metalness: 0.2 }));
+      crack.position.set(x + (k - 2) * 1.1, y + 0.1, z + Math.sin(k * 1.4) * 2.2);
+      crack.rotation.y = k * 0.55;
+      wb.group.add(crack);
+    }
+    const hx = x - 9.5;
+    const hz = z + 2.5;
+    const hy = heightAt(hx, hz);
+    const hut = new THREE.Mesh(beveledBoxGeo(2.4, 1.8, 2.2, 0.08, 2), wb.mat(0x6a4a32, 0.88, { map: Textures.wood }));
+    hut.position.set(hx, hy + 0.95, hz);
+    hut.castShadow = true;
+    wb.group.add(hut);
+    wb.collider(hx, hy + 0.95, hz, 1.2, 0.95, 1.1);
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(2.8, 0.1, 1.3, 0.02, 2), snow);
+      roof.position.set(hx, hy + 2.05, hz + s * 0.55);
+      roof.rotation.x = s * 0.5;
+      wb.group.add(roof);
+    }
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.45, 16), wb.mat(0x2a4a68, 0.3));
+    hole.rotation.x = -Math.PI / 2;
+    hole.position.set(x - 3.5, y + 0.11, z + 1.2);
+    wb.group.add(hole);
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
   {
@@ -2226,6 +2278,34 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       capital.position.set(col.position.x, y + 2.35 + (k % 2) * 0.2, col.position.z);
       wb.group.add(capital);
     }
+  }
+  // Glowing shell ring at plaza center (overview lagoon jewel fleck)
+  {
+    const cy = heightAt(u.x, u.z);
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      const sx = u.x + Math.cos(a) * 3.4;
+      const sz = u.z + Math.sin(a) * 3.4;
+      const shell = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28 + (k % 3) * 0.05, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65),
+        new THREE.MeshStandardMaterial({
+          color: coralPal[k % coralPal.length]!.color,
+          emissive: coralPal[k % coralPal.length]!.color,
+          emissiveIntensity: 0.35,
+          roughness: 0.4,
+        }),
+      );
+      shell.position.set(sx, cy + 0.2, sz);
+      shell.rotation.y = a;
+      shell.scale.set(1.2, 0.55, 1.0);
+      wb.group.add(shell);
+    }
+    const pearl = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf4efe4, emissive: 0xffe8c0, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.2 }),
+    );
+    pearl.position.set(u.x, cy + 0.45, u.z);
+    wb.group.add(pearl);
   }
   // Kelp beds (mer-horse food nodes) — denser beds toward overview lagoon
   for (let k = 0; k < 32; k++) {
