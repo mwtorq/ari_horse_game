@@ -886,7 +886,7 @@ struct OpeningNYCView: View {
                     Image(systemName: "sofa.fill")
                         .font(.system(size: 20))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
-                    Text("Mom is calling…")
+                    Text("Mom is calling… · sit")
                         .font(.custom("AvenirNext-DemiBold", size: 13))
                         .foregroundStyle(.white)
                     Text("sit down, sweetheart")
