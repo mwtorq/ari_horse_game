@@ -283,9 +283,13 @@ enum RanchSCNWorld {
         addPlazaNoticeKiosk(to: root, at: WorldCoords3D.place(.townPlaza))
         addCaveApproachDirtPads(to: root, at: WorldCoords3D.place(.forest))
         addJumpInGate(to: root, at: WorldCoords3D.place(.jumpArena))
-        addGaryBlanketShelf(to: root, at: WorldCoords3D.place(.garyTack))
+        addGaryStirrupHooks(to: root, at: WorldCoords3D.place(.garyTack))
         addMaryElixirShelf(to: root, at: WorldCoords3D.place(.maryTreats))
         addMeadowTrailGritPads(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addRosaHayWallRack(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanBreedingBoard(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addFrankCompostForkLean(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachKelpTreatCrate(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6411,30 +6415,6 @@ enum RanchSCNWorld {
         root.addChildNode(leaf)
     }
 
-    /// Soft Gary blanket shelf (tack shop densify / design-42)
-    private static func addGaryBlanketShelf(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.woodLight)
-        let frame = SCNNode(geometry: SCNBox(width: 1.4, height: 1.2, length: 0.35, chamferRadius: 0.02))
-        frame.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
-        frame.position = p + SCNVector3(1.8, 0.7, -1.2)
-        frame.castsShadow = true
-        root.addChildNode(frame)
-        for i in 0..<3 {
-            let shelf = SCNNode(geometry: SCNBox(width: 1.3, height: 0.05, length: 0.32, chamferRadius: 0.01))
-            shelf.geometry?.firstMaterial = wood
-            shelf.position = p + SCNVector3(1.8, 0.35 + Float(i) * 0.35, -1.2)
-            root.addChildNode(shelf)
-            let blanket = SCNNode(geometry: SCNBox(width: 1.1, height: 0.12, length: 0.28, chamferRadius: 0.02))
-            blanket.geometry?.firstMaterial = Materials3D.satin(
-                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.ochre][i],
-                roughness: 0.7
-            )
-            blanket.position = p + SCNVector3(1.8, 0.45 + Float(i) * 0.35, -1.2)
-            root.addChildNode(blanket)
-        }
-    }
-
-    /// Soft Mary elixir shelf (treat shop densify / design-42)
     private static func addMaryElixirShelf(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         let board = SCNNode(geometry: SCNBox(width: 1.1, height: 0.08, length: 0.35, chamferRadius: 0.015))
@@ -6468,6 +6448,105 @@ enum RanchSCNWorld {
             pad.position = p + SCNVector3(-2.0 + t * 5.5, 0.015, 1.5 - t * 0.6)
             pad.scale = SCNVector3(1.4, 1, 0.9)
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Gary stirrup hooks (tack shop densify / design-42)
+    private static func addGaryStirrupHooks(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let board = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 0.08, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = wood
+        board.position = p + SCNVector3(-1.7, 1.2, 1.1)
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<3 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.14))
+            peg.geometry?.firstMaterial = metal
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(-1.95 + Float(i) * 0.25, 1.35, 1.18)
+            root.addChildNode(peg)
+            let stirrup = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.02))
+            stirrup.geometry?.firstMaterial = metal
+            stirrup.position = peg.position + SCNVector3(0, -0.18, 0.05)
+            stirrup.eulerAngles.x = 0.3
+            root.addChildNode(stirrup)
+        }
+    }
+
+    /// Soft Rosa hay wall rack (horse sales densify)
+    private static func addRosaHayWallRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let hay = Materials3D.hay()
+        let frame = SCNNode(geometry: SCNBox(width: 1.6, height: 1.0, length: 0.4, chamferRadius: 0.02))
+        frame.geometry?.firstMaterial = wood
+        frame.position = p + SCNVector3(2.0, 0.7, -1.4)
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        for i in 0..<2 {
+            let flake = SCNNode(geometry: SCNBox(width: 1.4, height: 0.35, length: 0.32, chamferRadius: 0.04))
+            flake.geometry?.firstMaterial = hay
+            flake.position = p + SCNVector3(2.0, 0.4 + Float(i) * 0.4, -1.4)
+            root.addChildNode(flake)
+        }
+    }
+
+    /// Soft Juan breeding record board (design-42 breeding)
+    private static func addJuanBreedingBoard(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.8))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(-2.2, 0.9, 1.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 1.2, height: 0.9, length: 0.07, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(-2.2, 1.4, 1.5)
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let slip = SCNNode(geometry: SCNBox(width: 0.45, height: 0.15, length: 0.02, chamferRadius: 0.005))
+            slip.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            slip.position = p + SCNVector3(-2.4 + Float(i % 2) * 0.4, 1.55 - Float(i / 2) * 0.25, 1.55)
+            root.addChildNode(slip)
+        }
+    }
+
+    /// Soft Frank compost fork lean (garden densify)
+    private static func addFrankCompostForkLean(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.4))
+        handle.geometry?.firstMaterial = wood
+        handle.position = p + SCNVector3(1.5, 0.7, 1.8)
+        handle.eulerAngles.z = 0.25
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.35, height: 0.08, length: 0.12, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = metal
+        head.position = p + SCNVector3(1.65, 0.12, 1.8)
+        head.eulerAngles.z = 0.25
+        root.addChildNode(head)
+        for i in 0..<4 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.28))
+            tine.geometry?.firstMaterial = metal
+            tine.position = p + SCNVector3(1.52 + Float(i) * 0.08, 0.02, 1.8)
+            tine.eulerAngles.z = 0.25
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft beach kelp treat crate (B109 mer densify)
+    private static func addBeachKelpTreatCrate(to root: SCNNode, at p: SCNVector3) {
+        let crate = SCNNode(geometry: SCNBox(width: 0.7, height: 0.4, length: 0.55, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        crate.position = p + SCNVector3(-2.5, 0.22, -2.0)
+        crate.castsShadow = true
+        root.addChildNode(crate)
+        for i in 0..<5 {
+            let kelp = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.35 + Float(i % 2) * 0.1))
+            kelp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.85)
+            kelp.position = p + SCNVector3(-2.7 + Float(i) * 0.1, 0.45, -2.0)
+            kelp.eulerAngles.z = Float(i) * 0.15 - 0.3
+            root.addChildNode(kelp)
         }
     }
 
