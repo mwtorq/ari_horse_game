@@ -265,6 +265,10 @@ enum RanchSCNWorld {
         addJumpCupStandards(to: root, at: WorldCoords3D.place(.jumpArena))
         addOrchardCrateLadderPair(to: root, at: WorldCoords3D.place(.orchard))
         addHouseChimneyPot(to: root, at: WorldCoords3D.place(.house))
+        addWashSoapBottles(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureGateLatchPost(to: root, at: WorldCoords3D.place(.pasture))
+        addForestFernClumps(to: root, at: WorldCoords3D.place(.forest))
+        addLawnSteppingDirtPads(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6065,6 +6069,67 @@ enum RanchSCNWorld {
         rim.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
         rim.position = p + SCNVector3(1.5, 5.55, -0.5)
         root.addChildNode(rim)
+    }
+
+    /// Soft wash soap bottles (care densify)
+    private static func addWashSoapBottles(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let bottle = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.05 + Float(i % 2) * 0.015), height: 0.22))
+            bottle.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.cream, RanchPalette.accent, RanchPalette.ochre, RanchPalette.skyHorizon][i],
+                roughness: 0.4
+            )
+            bottle.position = p + SCNVector3(-1.5 + Float(i) * 0.25, 1.1, 1.4)
+            root.addChildNode(bottle)
+        }
+    }
+
+    /// Soft pasture gate latch post densify (B11)
+    private static func addPastureGateLatchPost(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 1.5))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(0, 0.75, 0.3)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let latch = SCNNode(geometry: SCNBox(width: 0.35, height: 0.08, length: 0.08, chamferRadius: 0.015))
+        latch.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        latch.position = p + SCNVector3(0.15, 0.9, 0.3)
+        root.addChildNode(latch)
+        let cap = SCNNode(geometry: SCNSphere(radius: 0.12))
+        cap.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        cap.position = p + SCNVector3(0, 1.55, 0.3)
+        root.addChildNode(cap)
+    }
+
+    /// Soft forest fern clumps — foliage blades (B14)
+    private static func addForestFernClumps(to root: SCNNode, at p: SCNVector3) {
+        let fern = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<7 {
+            let ox = Float((i * 5) % 10) * 0.8 - 3.5
+            let oz = Float((i * 3) % 8) * 0.7 - 2.5
+            for b in 0..<5 {
+                let blade = GeometryKit3D.taperedBlade(
+                    width: 0.06, height: CGFloat(0.4 + Float(b) * 0.08),
+                    material: fern, curve: 0.18
+                )
+                blade.position = p + SCNVector3(ox, 0.05, oz)
+                blade.eulerAngles.y = Float(b) * 0.9 + Float(i) * 0.2
+                root.addChildNode(blade)
+            }
+        }
+    }
+
+    /// Soft lawn stepping dirt pads (B15 dry path)
+    private static func addLawnSteppingDirtPads(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<6 {
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.35 + Float(i % 2) * 0.08), height: 0.04))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(Float(i) * 0.7 - 1.8, 0.02, 1.5 + Float(i % 2) * 0.2)
+            pad.scale = SCNVector3(1.2, 1, 0.9)
+            root.addChildNode(pad)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
