@@ -1018,6 +1018,10 @@ enum RanchSCNWorld {
         addTownPlanterSaucer(to: root, at: WorldCoords3D.place(.town))
         addWellStoneStep(to: root, at: WorldCoords3D.place(.well))
         addLawnGardenEdge(to: root, at: WorldCoords3D.place(.lawn))
+        addOrchardPropBeeGuard(to: root, at: WorldCoords3D.place(.orchard))
+        addRayBoutiqueShelfPin(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaFountainBasin(to: root, at: WorldCoords3D.place(.plaza))
+        addBeachOarBlade(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18981,6 +18985,56 @@ enum RanchSCNWorld {
             rock.scale = SCNVector3(1.3, 0.45, 1.1)
             rock.castsShadow = true
             root.addChildNode(rock)
+        }
+    }
+
+    /// Soft orchard bee guard mesh
+    private static func addOrchardPropBeeGuard(to root: SCNNode, at p: SCNVector3) {
+        let mesh = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
+        let guard = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.05, chamferRadius: 0.01))
+        guard.geometry?.firstMaterial = mesh
+        guard.position = p + SCNVector3(1.8, 1.0, 1.0)
+        guard.castsShadow = true
+        root.addChildNode(guard)
+    }
+
+    /// Soft Ray boutique shelf pins
+    private static func addRayBoutiqueShelfPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<5 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.x = .pi / 2
+            pin.position = p + SCNVector3(-1.0 + Float(i) * 0.35, 1.3, 0.7)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft plaza fountain basin
+    private static func addPlazaFountainBasin(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        let basin = SCNNode(geometry: SCNCylinder(radius: 1.0, height: 0.25))
+        basin.geometry?.firstMaterial = stone
+        basin.position = p + SCNVector3(0, 0.2, 0)
+        basin.castsShadow = true
+        root.addChildNode(basin)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.85, height: 0.05))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = basin.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(water)
+    }
+
+    /// Soft beach oar blades
+    private static func addBeachOarBlade(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<2 {
+            let blade = SCNNode(geometry: SCNBox(width: 0.18, height: 0.4, length: 0.03, chamferRadius: 0.015))
+            blade.geometry?.firstMaterial = wood
+            blade.position = p + SCNVector3(-2.5 + Float(i) * 0.4, 0.5, 0.5)
+            blade.eulerAngles.z = 0.2
+            blade.castsShadow = true
+            root.addChildNode(blade)
         }
     }
 
