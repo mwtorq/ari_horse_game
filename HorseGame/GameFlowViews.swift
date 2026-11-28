@@ -3011,6 +3011,9 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(CGRect(x: mbx + 10, y: mby, width: 4, height: size.height * 0.12)), with: .color(Color(red: 0.45, green: 0.40, blue: 0.34)))
                     ctx.fill(Path(roundedRect: CGRect(x: mbx, y: mby - 8, width: 28, height: 16), cornerRadius: 3), with: .color(Color(red: 0.62, green: 0.24, blue: 0.22)))
                     ctx.fill(Path(CGRect(x: mbx, y: mby - 8, width: 3, height: 16)), with: .color(Color(red: 1.0, green: 0.9, blue: 0.7).opacity(0.2)))
+                    // Raised flag — mail waiting for the new owner
+                    ctx.fill(Path(CGRect(x: mbx + 24, y: mby - 14, width: 2, height: 12)), with: .color(Color(red: 0.75, green: 0.70, blue: 0.55)))
+                    ctx.fill(Path(CGRect(x: mbx + 26, y: mby - 14, width: 8, height: 5)), with: .color(Color(red: 0.90, green: 0.75, blue: 0.25)))
                     ctx.fill(Path(CGRect(x: mbx + 22, y: mby - 2, width: 8, height: 3)), with: .color(Color(red: 0.75, green: 0.70, blue: 0.55)))
                     // Soft flower bed by mailbox (map garden cue)
                     ctx.fill(Path(ellipseIn: CGRect(x: mbx - 6, y: mby + size.height * 0.08, width: 40, height: 10)), with: .color(Color(red: 0.32, green: 0.48, blue: 0.26).opacity(0.4)))
