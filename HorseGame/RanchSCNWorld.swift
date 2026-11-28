@@ -686,6 +686,10 @@ enum RanchSCNWorld {
         addOliviaBarrelTag(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnGrainBin(to: root, at: WorldCoords3D.place(.barn))
         addWashHoseHook(to: root, at: WorldCoords3D.place(.washRack))
+        addForestPineNeedle(to: root, at: WorldCoords3D.place(.forest))
+        addHouseSillPlanter(to: root, at: WorldCoords3D.place(.house))
+        addRaceMileMarker(to: root, at: WorldCoords3D.place(.raceTrack))
+        addLawnPathDisk(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13600,6 +13604,69 @@ enum RanchSCNWorld {
         hose.position = hook.position + SCNVector3(0, -0.25, 0)
         hose.eulerAngles.x = .pi / 2
         root.addChildNode(hose)
+    }
+
+    /// Soft forest pine needle mulch (B15)
+    private static func addForestPineNeedle(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.5, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(-1.5, 0.015, 2.5)
+        pad.castsShadow = true
+        root.addChildNode(pad)
+        let needles = Materials3D.satin(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<8 {
+            let needle = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.25))
+            needle.geometry?.firstMaterial = needles
+            needle.position = p + SCNVector3(-2.0 + Float(i) * 0.3, 0.05, 2.2 + Float(i % 3) * 0.2)
+            needle.eulerAngles.z = Float(i) * 0.4
+            needle.eulerAngles.x = 0.3
+            root.addChildNode(needle)
+        }
+    }
+
+    /// Soft house sill planter
+    private static func addHouseSillPlanter(to root: SCNNode, at p: SCNVector3) {
+        let box = SCNNode(geometry: SCNBox(width: 0.9, height: 0.22, length: 0.3, chamferRadius: 0.03))
+        box.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.8)
+        box.position = p + SCNVector3(0, 1.3, 1.65)
+        box.castsShadow = true
+        root.addChildNode(box)
+        let blooms = SCNNode(geometry: SCNSphere(radius: 0.2))
+        blooms.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+        blooms.position = box.position + SCNVector3(0, 0.2, 0)
+        blooms.scale = SCNVector3(1.5, 0.6, 0.8)
+        root.addChildNode(blooms)
+    }
+
+    /// Soft race mile markers
+    private static func addRaceMileMarker(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for z in [-20.0, 0.0, 20.0] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.1))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(14.0, 0.55, z)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let plate = SCNNode(geometry: SCNBox(width: 0.3, height: 0.2, length: 0.04, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.65)
+            plate.position = post.position + SCNVector3(0, 0.35, 0)
+            root.addChildNode(plate)
+        }
+    }
+
+    /// Soft lawn path disks (B14)
+    private static func addLawnPathDisk(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        for i in 0..<6 {
+            let angle = Float(i) / 6.0 * Float.pi * 2
+            let disk = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.05))
+            disk.geometry?.firstMaterial = stone
+            disk.position = p + SCNVector3(cos(angle) * 1.2, 0.03, sin(angle) * 1.2 + 0.5)
+            disk.castsShadow = true
+            root.addChildNode(disk)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
