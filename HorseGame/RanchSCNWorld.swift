@@ -610,6 +610,10 @@ enum RanchSCNWorld {
         addOliviaBarrelChalkLine(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnPitchforkRest(to: root, at: WorldCoords3D.place(.barn))
         addMaryTreatScale(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRayDressForm(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addRosaLeadHook(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanNamePlate(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addHousePorchBell(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12332,6 +12336,66 @@ enum RanchSCNWorld {
         pan.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.45, metalness: 0.4)
         pan.position = base.position + SCNVector3(0, 0.08, 0)
         root.addChildNode(pan)
+    }
+
+    /// Soft Ray dress form
+    private static func addRayDressForm(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.08))
+        base.geometry?.firstMaterial = wood
+        base.position = p + SCNVector3(1.2, 0.05, 0.5)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.4))
+        pole.geometry?.firstMaterial = wood
+        pole.position = base.position + SCNVector3(0, 0.7, 0)
+        root.addChildNode(pole)
+        let torso = SCNNode(geometry: SCNBox(width: 0.35, height: 0.5, length: 0.2, chamferRadius: 0.05))
+        torso.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        torso.position = pole.position + SCNVector3(0, 0.55, 0)
+        root.addChildNode(torso)
+    }
+
+    /// Soft Rosa lead hooks
+    private static func addRosaLeadHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(-1.8, 1.3 - Float(i) * 0.2, 0.5)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft Juan stall name plates
+    private static func addJuanNamePlate(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let card = SCNNode(geometry: SCNBox(width: 0.28, height: 0.18, length: 0.03, chamferRadius: 0.01))
+            card.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            card.position = p + SCNVector3(-1.5 + Float(i) * 1.2, 1.5, -0.9)
+            card.castsShadow = true
+            root.addChildNode(card)
+            let clip = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.04, chamferRadius: 0.005))
+            clip.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            clip.position = card.position + SCNVector3(0, 0.1, 0.02)
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft house porch bell
+    private static func addHousePorchBell(to root: SCNNode, at p: SCNVector3) {
+        let bracket = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.25))
+        bracket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        bracket.eulerAngles.z = .pi / 2
+        bracket.position = p + SCNVector3(-0.8, 2.0, 1.7)
+        bracket.castsShadow = true
+        root.addChildNode(bracket)
+        let bell = SCNNode(geometry: SCNSphere(radius: 0.08))
+        bell.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.4, metalness: 0.5)
+        bell.position = bracket.position + SCNVector3(0.1, -0.1, 0)
+        bell.scale = SCNVector3(1.0, 0.9, 1.0)
+        root.addChildNode(bell)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
