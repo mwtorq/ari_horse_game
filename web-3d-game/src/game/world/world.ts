@@ -582,8 +582,8 @@ export function buildWorld(scene: THREE.Scene): World {
       treeSpots.push({ x, z, pine: true, s: 0.45 + rnd() * 0.28, biome: "wild" });
     }
   }
-  // Mountain foothill pines + pond-shore groves
-  for (let i = 0; i < 1100 && treeSpots.length < 5600; i++) {
+  // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
+  for (let i = 0; i < 1600 && treeSpots.length < 6200; i++) {
     if (rnd() < 0.55) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
       const z = L.mountainsZ + 10 + rnd() * 90;
@@ -608,7 +608,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (x > 150 && z > 150) return 0.04;
     return 0.16 * n;
   };
-  for (let i = 0, added = 0; i < 22000 && added < 3200; i++) {
+  for (let i = 0, added = 0; i < 26000 && added < 3800; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
@@ -626,24 +626,24 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 2)) continue;
     rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
   }
-  for (let i = 0; i < 3800 && rocks.length < 900; i++) {
+  for (let i = 0; i < 4800 && rocks.length < 1100; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
     const mountain = z < L.mountainsZ + 30;
-    if (!mountain && rnd() < 0.52) continue;
+    if (!mountain && rnd() < 0.48) continue;
     if (BUILD_PADS.some((p) => inPad(x, z, p, 2)) || isWater(x, z)) continue;
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
-  // Blue Ridge crest outcrops — denser cliff flecks along the northern rim (overview)
-  for (let i = 0; i < 160 && rocks.length < 1040; i++) {
+  // Blue Ridge crest outcrops — denser cliff flecks along the northern rim
+  for (let i = 0; i < 240 && rocks.length < 1280; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
     const z = L.mountainsZ - 20 - rnd() * 80;
     if (isWater(x, z) || heightAt(x, z) < 8) continue;
     rocks.push({ x, z, s: 1.4 + rnd() * 3.2 });
   }
   // Coastal rock flecks (world-map-render beach outcrops) — beaches except busy city
-  for (let i = 0; i < 220 && rocks.length < 1180; i++) {
+  for (let i = 0; i < 280 && rocks.length < 1450; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     if (inBusyCity(x, z)) continue;
@@ -653,11 +653,11 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   buildRocks(wb, rocks);
   buildGrass(wb, (x, z) => surfaceAt(x, z) !== "grass");
-  // Soft meadow wildflower flecks between ranch and town (overview plains color)
+  // Soft meadow wildflower flecks between ranch and town (world-map-render plains)
   {
     const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
     const leaf = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 220; i++) {
+    for (let i = 0; i < 340; i++) {
       const t = rnd();
       const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 36;
       const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 48;
