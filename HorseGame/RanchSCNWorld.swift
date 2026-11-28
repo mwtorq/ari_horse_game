@@ -1886,6 +1886,10 @@ enum RanchSCNWorld {
         addJuanHalterRingWasher(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRayHangerEndWasher(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWildMeadowCornflowerStem(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addTownNoticeLatchWasher(to: root, at: WorldCoords3D.place(.town))
+        addBeachOarBladeWasher(to: root, at: WorldCoords3D.place(.beach))
+        addWellWinchDrumWasher(to: root, at: WorldCoords3D.place(.well))
+        addBarnGrainBinWasher(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -30599,6 +30603,50 @@ enum RanchSCNWorld {
             flower.castsShadow = true
             root.addChildNode(flower)
         }
+    }
+
+    /// Soft town notice latch washers (B11)
+    private static func addTownNoticeLatchWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.016, pipeRadius: 0.004))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(1.15, 1.45, -0.8)
+        washer.castsShadow = false
+        root.addChildNode(washer)
+    }
+
+    /// Soft beach oar blade washers
+    private static func addBeachOarBladeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for z in [-0.4, 0.4] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-2.0, 0.35, z)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft well winch drum washers
+    private static func addWellWinchDrumWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.15, 0.15] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 1.2, 0)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft barn grain bin washers
+    private static func addBarnGrainBinWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.01))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(-1.5, 0.7, 1.4)
+        washer.castsShadow = false
+        root.addChildNode(washer)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
