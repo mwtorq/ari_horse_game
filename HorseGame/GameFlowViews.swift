@@ -766,7 +766,7 @@ struct OpeningNYCView: View {
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))
                     Text("TWO WEEKS LATER · road")
-                        .font(.custom("AvenirNext-Bold", size: 25))
+                        .font(.custom("AvenirNext-Bold", size: 26))
                         .tracking(4.0)
                         .foregroundStyle(.white)
                     Text("Leaving the city · packed")
