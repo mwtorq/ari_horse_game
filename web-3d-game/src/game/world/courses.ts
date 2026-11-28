@@ -355,10 +355,16 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
   };
   for (const [ch, p] of Object.entries(letters)) {
     if (ch === "X") {
-      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), wb.mat(0xffffff, 0.6));
-      dot.rotation.x = -Math.PI / 2;
-      dot.position.set(p.x, heightAt(p.x, p.z) + 0.08, p.z);
-      wb.group.add(dot);
+      // Soft center marker — concentric cream discs (not a flat sticker)
+      const y = heightAt(p.x, p.z) + 0.08;
+      const outer = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), wb.mat(0xf4efe4, 0.55));
+      outer.rotation.x = -Math.PI / 2;
+      outer.position.set(p.x, y, p.z);
+      wb.group.add(outer);
+      const inner = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), wb.mat(0xd8c088, 0.6));
+      inner.rotation.x = -Math.PI / 2;
+      inner.position.set(p.x, y + 0.01, p.z);
+      wb.group.add(inner);
       continue;
     }
     const c = document.createElement("canvas");
@@ -373,17 +379,22 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     ctx.fillText(ch, 64, 70);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.6), [
+    const y = heightAt(p.x, p.z);
+    // Soft beveled letter block on a short post (overview marker cones)
+    const post = new THREE.Mesh(taperedPostGeo(0.35, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.6));
+    post.position.set(p.x, y + 0.18, p.z);
+    wb.group.add(post);
+    const sign = new THREE.Mesh(beveledBoxGeo(0.62, 0.72, 0.62, 0.06, 3), [
       wb.mat(0xffffff), wb.mat(0xffffff), wb.mat(0xffffff), wb.mat(0xffffff),
       new THREE.MeshStandardMaterial({ map: tex }), new THREE.MeshStandardMaterial({ map: tex }),
     ]);
-    sign.position.set(p.x, heightAt(p.x, p.z) + 0.45, p.z);
+    sign.position.set(p.x, y + 0.72, p.z);
     sign.lookAt(cx, sign.position.y, cz);
     sign.castShadow = true;
     wb.group.add(sign);
     const flowers = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 12), wb.mat(0x7aaa58, 0.75));
     flowers.scale.y = 0.55;
-    flowers.position.set(p.x, heightAt(p.x, p.z) + 0.15, p.z + (p.z > cz ? 0.6 : -0.6));
+    flowers.position.set(p.x, y + 0.15, p.z + (p.z > cz ? 0.6 : -0.6));
     wb.group.add(flowers);
     for (let k = 0; k < 4; k++) {
       const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat([0xffd84a, 0xffffff, 0xc45a34, 0xe8dcc4][k]!, 0.55));
