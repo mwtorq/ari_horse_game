@@ -3491,9 +3491,9 @@ struct OpeningNYCView: View {
                     let cloverChickweedY = my + 18
                     ctx.fill(Path(ellipseIn: CGRect(x: cloverChickweedX, y: cloverChickweedY, width: 3, height: 3)), with: .color(Color(red: 0.88, green: 0.92, blue: 0.86).opacity(0.7)))
                     // Soft buttercup bloom near chickweed (map meadow detail)
-                    let cloverButtercupX = mx + 22
-                    let cloverButtercupY = my + 16
-                    ctx.fill(Path(ellipseIn: CGRect(x: cloverButtercupX, y: cloverButtercupY, width: 3.5, height: 3.5)), with: .color(Color(red: 0.92, green: 0.78, blue: 0.22).opacity(0.8)))
+                    let meadowButtercupNearChickweedX = mx + 22
+                    let meadowButtercupNearChickweedY = my + 16
+                    ctx.fill(Path(ellipseIn: CGRect(x: meadowButtercupNearChickweedX, y: meadowButtercupNearChickweedY, width: 3.5, height: 3.5)), with: .color(Color(red: 0.92, green: 0.78, blue: 0.22).opacity(0.8)))
                     // Soft daisy petal ring near buttercup (map meadow detail)
                     let cloverDaisyRingX = mx + 26
                     let cloverDaisyRingY = my + 14
@@ -3567,10 +3567,10 @@ struct OpeningNYCView: View {
                     let goatHoofPrintX = goatX + 4
                     let goatHoofPrintY = goatY + 10
                     ctx.fill(Path(ellipseIn: CGRect(x: goatHoofPrintX, y: goatHoofPrintY, width: 2.5, height: 1.8)), with: .color(Color(red: 0.35, green: 0.28, blue: 0.20).opacity(0.45)))
-                    // Soft goat beard tuft tip (map livestock cue)
-                    let goatBeardTuftX = goatX + 11
-                    let goatBeardTuftY = goatY + 5
-                    ctx.fill(Path(ellipseIn: CGRect(x: goatBeardTuftX, y: goatBeardTuftY, width: 2, height: 3)), with: .color(Color(red: 0.72, green: 0.68, blue: 0.58).opacity(0.75)))
+                    // Soft goat chin beard flick (map livestock cue)
+                    let goatChinBeardFlickX = goatX + 11
+                    let goatChinBeardFlickY = goatY + 5
+                    ctx.fill(Path(ellipseIn: CGRect(x: goatChinBeardFlickX, y: goatChinBeardFlickY, width: 2, height: 3)), with: .color(Color(red: 0.72, green: 0.68, blue: 0.58).opacity(0.75)))
                     // Soft goat ear tip highlight (map livestock cue)
                     let goatEarTipX = goatX + 8
                     let goatEarTipY = goatY - 2
