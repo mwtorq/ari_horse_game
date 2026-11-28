@@ -1951,6 +1951,21 @@ struct OpeningNYCView: View {
                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                                     .padding(12)
                             }
+
+                            // Soft timeline scrubber (phone chrome)
+                            VStack {
+                                Spacer()
+                                HStack(spacing: 4) {
+                                    Capsule()
+                                        .fill(Color.white.opacity(0.85))
+                                        .frame(width: showNinaCue ? 48 : (hayMood ? 72 : 28), height: 3)
+                                    Capsule()
+                                        .fill(Color.white.opacity(0.25))
+                                        .frame(height: 3)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.bottom, 8)
+                            }
                         }
                         .padding(6)
                     }
