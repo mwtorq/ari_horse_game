@@ -882,7 +882,7 @@ struct OpeningNYCView: View {
 
             // Mom call beat fidelity — storyboard cues over the face-cam apt.
             if beat == .callSit {
-                VStack(spacing: 6) {
+                VStack(spacing: 7) {
                     Image(systemName: "sofa.fill")
                         .font(.system(size: 20))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
