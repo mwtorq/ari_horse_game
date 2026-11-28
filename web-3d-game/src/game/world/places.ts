@@ -1696,6 +1696,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       grateKey.position.set(fx - 0.75, fy + 0.1, fz + 0.25);
       grateKey.rotation.z = 0.35;
       wb.group.add(grateKey);
+      // Basin polish cloth + spare spout gasket by the town fountain
+      const polishCloth = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      polishCloth.position.set(fx + 0.65, fy + 0.08, fz + 0.35);
+      polishCloth.rotation.y = 0.3;
+      wb.group.add(polishCloth);
+      const spoutGasket = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x3a3a40, 0.55));
+      spoutGasket.position.set(fx - 0.45, fy + 0.1, fz - 0.55);
+      wb.group.add(spoutGasket);
     }
     // Plaza birdbath + stacked market crates
     {
@@ -4967,6 +4975,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       stumpPeg.position.set(lx + 0.25, ly + 0.55, lz + 0.65);
       stumpPeg.rotation.z = 0.35;
       wb.group.add(stumpPeg);
+      // Nest box hinge + spare lantern wick by the dark-forest stump
+      const nestHinge = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      nestHinge.position.set(lx + 1.45, ly + 1.85, lz - 0.45);
+      nestHinge.rotation.z = 0.4;
+      wb.group.add(nestHinge);
+      const lanternWick = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0xf4efe4, 0.7));
+      lanternWick.position.set(lx - 0.35, ly + 0.85, lz + 0.35);
+      lanternWick.rotation.z = 0.45;
+      wb.group.add(lanternWick);
     }
   }
 
@@ -5085,6 +5102,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         cleatPin.position.set(dx + 0.45, dy + 0.1, dz + 1.55);
         cleatPin.rotation.z = 0.4;
         wb.group.add(cleatPin);
+        // Hook hone stone + spare rod guide by the pond dock
+        const honeStone = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0xa09888, 0.85));
+        honeStone.position.set(dx + 1.55, dy + 0.1, dz + 1.45);
+        honeStone.rotation.y = 0.25;
+        wb.group.add(honeStone);
+        const rodGuide = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        rodGuide.position.set(dx + 0.65, dy + 0.95, dz + 0.55);
+        wb.group.add(rodGuide);
       }
     }
   }
@@ -5490,6 +5515,14 @@ function buildDesert(wb: WorldBuilder) {
       fringePin.position.set(bx - 1.25, by + 0.1, bz + 1.55);
       fringePin.rotation.z = 0.4;
       wb.group.add(fringePin);
+      // Coffee mortar + spare pestle by the oasis camp
+      const coffeeMortar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 10), wb.mat(0x6a5040, 0.75));
+      coffeeMortar.position.set(bx + 0.95, by + 0.12, bz + 1.85);
+      wb.group.add(coffeeMortar);
+      const pestle = new THREE.Mesh(softRailGeo(0.2, 0.02, 4), wb.mat(0x6a4a32, 0.85));
+      pestle.position.set(bx + 1.15, by + 0.18, bz + 1.65);
+      pestle.rotation.z = 0.5;
+      wb.group.add(pestle);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -6064,6 +6097,14 @@ function buildBusyCity(wb: WorldBuilder) {
     const drainGrate = new THREE.Mesh(beveledBoxGeo(0.16, 0.03, 0.16, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     drainGrate.position.set(c.x - 3.4, fy + 0.08, c.z - 1.05);
     wb.group.add(drainGrate);
+    // Wish coin purse + spare basin plug by the city fountain
+    const coinPurse = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat(0x6a5040, 0.75));
+    coinPurse.scale.set(1.1, 0.7, 0.9);
+    coinPurse.position.set(c.x + 3.2, fy + 0.1, c.z + 0.55);
+    wb.group.add(coinPurse);
+    const basinPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0x3a3a40, 0.55));
+    basinPlug.position.set(c.x - 3.0, fy + 0.1, c.z + 0.75);
+    wb.group.add(basinPlug);
   }
   // News kiosk + stacked papers at plaza edge
   {
@@ -6293,6 +6334,15 @@ function buildBusyCity(wb: WorldBuilder) {
     axlePin.position.set(mx - 0.45, my + 0.35, mz + 0.55);
     axlePin.rotation.z = 0.4;
     wb.group.add(axlePin);
+    // Scale pan brush + spare cart brake chock by the market cart
+    const panBrush = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    panBrush.position.set(mx + 0.55, my + 1.15, mz + 0.15);
+    panBrush.rotation.z = 0.4;
+    wb.group.add(panBrush);
+    const brakeChock = new THREE.Mesh(beveledBoxGeo(0.14, 0.08, 0.1, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+    brakeChock.position.set(mx - 0.75, my + 0.12, mz + 0.65);
+    brakeChock.rotation.y = 0.3;
+    wb.group.add(brakeChock);
   }
 }
 
