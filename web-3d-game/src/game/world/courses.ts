@@ -2278,6 +2278,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     railSpikeT.position.set(wx + 2.45, wy + 1.05, wz + 0.25);
     railSpikeT.rotation.z = 0.5;
     wb.group.add(railSpikeT);
+    // Odds card + winner badge by the winners tip board
+    const oddsCardT = new THREE.Mesh(beveledBoxGeo(0.1, 0.015, 0.08, 0.005, 2), wb.mat(0xe8e0d0, 0.7));
+    oddsCardT.position.set(wx + 1.55, wy + 0.28, wz + 0.15);
+    oddsCardT.rotation.y = 0.3;
+    wb.group.add(oddsCardT);
+    const winnerBadgeT = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 10), wb.mat(0xc8a848, 0.35, { metalness: 0.55 }));
+    winnerBadgeT.position.set(wx + 2.05, wy + 1.05, wz + 0.35);
+    wb.group.add(winnerBadgeT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
