@@ -811,7 +811,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Bold", size: 16))
                         .tracking(2)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
-                    Text("road turns toward \(save.farmName)")
+                    Text("road turns toward \(save.farmName) · hills")
                         .font(.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.8))
                 }
