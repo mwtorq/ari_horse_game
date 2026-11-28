@@ -64,6 +64,9 @@ enum RanchSCNWorld {
         addPlazaFountain(to: root, at: WorldCoords3D.place(.townPlaza))
         addMeadowLanterns(to: root, at: WorldCoords3D.place(.wildMeadow))
         addRaceBanner(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGardenCompost(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addHouseWindowBoxes(to: root, at: WorldCoords3D.place(.house))
+        addJumpBrushBoxes(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1603,6 +1606,62 @@ enum RanchSCNWorld {
         label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
         label.position = p + SCNVector3(0, 2.4, -3.46)
         root.addChildNode(label)
+    }
+
+    /// Soft garden compost heap (HT plot edge)
+    private static func addGardenCompost(to root: SCNNode, at p: SCNVector3) {
+        let bin = SCNNode(geometry: SCNBox(width: 1.4, height: 0.7, length: 1.0, chamferRadius: 0.05))
+        bin.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        bin.position = p + SCNVector3(3.8, 0.35, -2.8)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let heap = SCNNode(geometry: SCNSphere(radius: 0.55))
+        heap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.dirt, roughness: 0.95)
+        heap.scale = SCNVector3(1.2, 0.55, 1.0)
+        heap.position = p + SCNVector3(3.8, 0.75, -2.8)
+        root.addChildNode(heap)
+    }
+
+    /// Soft window flower boxes on house (HT homestead)
+    private static func addHouseWindowBoxes(to root: SCNNode, at p: SCNVector3) {
+        let plantMat = Materials3D.foliage(RanchPalette.meadow)
+        for x: Float in [-1.6, 1.6] {
+            let box = SCNNode(geometry: SCNBox(width: 0.9, height: 0.22, length: 0.28, chamferRadius: 0.03))
+            box.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            box.position = p + SCNVector3(x, 1.55, 3.85)
+            box.castsShadow = true
+            root.addChildNode(box)
+            for i in 0..<4 {
+                let blade = GeometryKit3D.taperedBlade(
+                    width: 0.05, height: CGFloat(0.25 + Float(i % 3) * 0.06),
+                    material: plantMat, curve: 0.1
+                )
+                blade.position = p + SCNVector3(x + Float(i) * 0.18 - 0.27, 1.7, 3.85)
+                blade.eulerAngles.y = Float(i) * 0.5
+                root.addChildNode(blade)
+            }
+        }
+    }
+
+    /// Soft jump course brush boxes (HT arena fill)
+    private static func addJumpBrushBoxes(to root: SCNNode, at p: SCNVector3) {
+        let plantMat = Materials3D.foliage(RanchPalette.sage)
+        for (ox, oz) in [(-2.5, -1.5), (0.5, 0.8), (2.8, -0.6)] as [(Float, Float)] {
+            let box = SCNNode(geometry: SCNBox(width: 1.0, height: 0.35, length: 0.45, chamferRadius: 0.04))
+            box.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            box.position = p + SCNVector3(ox, 0.2, oz + 0.85)
+            box.castsShadow = true
+            root.addChildNode(box)
+            for i in 0..<5 {
+                let blade = GeometryKit3D.taperedBlade(
+                    width: 0.06, height: CGFloat(0.4 + Float(i % 3) * 0.08),
+                    material: plantMat, curve: 0.12
+                )
+                blade.position = p + SCNVector3(ox + Float(i) * 0.15 - 0.3, 0.4, oz + 0.85)
+                blade.eulerAngles.y = Float(i) * 0.6
+                root.addChildNode(blade)
+            }
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
