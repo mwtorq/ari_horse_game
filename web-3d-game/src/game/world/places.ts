@@ -3216,6 +3216,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       baitScoop.position.set(mx - 0.55, my + 0.1, mz - 0.25);
       baitScoop.rotation.z = 0.35;
       wb.group.add(baitScoop);
+      // Life-ring spare rope + dock whistle by the crab pots
+      const ringRope = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 12), wb.mat(0xc8b070, 0.75));
+      ringRope.rotation.x = Math.PI / 2;
+      ringRope.position.set(px - 1.15, my + 0.12, L.oceanZ + 4.35);
+      wb.group.add(ringRope);
+      const dockWhistle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.08, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      dockWhistle.position.set(mx + 0.85, my + 0.1, mz + 0.55);
+      dockWhistle.rotation.z = Math.PI / 2;
+      wb.group.add(dockWhistle);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
@@ -3334,6 +3343,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       lace.rotation.x = Math.PI / 2;
       lace.position.set(cx + 0.25, cy + 0.08, cz + 0.55);
       wb.group.add(lace);
+      // Blaze paint tin + spare trail marker by the forest fork
+      const blazeTin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0xc46848, 0.65));
+      blazeTin.position.set(cx + 0.95, cy + 0.1, cz + 0.95);
+      blazeTin.castShadow = true;
+      wb.group.add(blazeTin);
+      const marker = new THREE.Mesh(beveledBoxGeo(0.12, 0.16, 0.03, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      marker.position.set(cx + 1.35, cy + 0.55, cz + 0.55);
+      marker.rotation.y = 0.3;
+      wb.group.add(marker);
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;

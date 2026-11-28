@@ -977,6 +977,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     gritScoop.position.set(px + 0.95, py + 0.1, pz - 0.45);
     gritScoop.rotation.z = 0.4;
     wb.group.add(gritScoop);
+    // Pattern broom + spare cone tip by the practice drum
+    const patternBroom = new THREE.Mesh(softRailGeo(0.85, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+    patternBroom.position.set(px + 1.25, py + 0.45, pz + 0.55);
+    patternBroom.rotation.z = 0.5;
+    wb.group.add(patternBroom);
+    const coneTip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.1, 8), wb.mat(0xc46848, 0.65));
+    coneTip.position.set(px - 0.75, py + 0.1, pz + 1.25);
+    wb.group.add(coneTip);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
