@@ -1222,6 +1222,10 @@ enum RanchSCNWorld {
         addBarrelAlleyConeBase(to: root, at: WorldCoords3D.place(.barrelArena))
         addPastureTroughLid(to: root, at: WorldCoords3D.place(.pasture))
         addForestTrailPeg(to: root, at: WorldCoords3D.place(.forest))
+        addHousePorchRailCap(to: root, at: WorldCoords3D.place(.house))
+        addRayDisplayHook(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addOliviaMittTray(to: root, at: WorldCoords3D.place(.washRack))
+        addJuanHalterPeg(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21973,6 +21977,53 @@ enum RanchSCNWorld {
             let peg = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.5))
             peg.geometry?.firstMaterial = wood
             peg.position = p + SCNVector3(-2.0 + Float(i) * 0.9, 0.25, -3.0)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft house porch rail caps
+    private static func addHousePorchRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.7, 0.7] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.07))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(x, 1.1, 1.8)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Ray display hooks
+    private static func addRayDisplayHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.01))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(-0.45 + Float(i) * 0.3, 1.55, 0.7)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft Olivia mitt tray
+    private static func addOliviaMittTray(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let tray = SCNNode(geometry: SCNBox(width: 0.3, height: 0.04, length: 0.18, chamferRadius: 0.015))
+        tray.geometry?.firstMaterial = plastic
+        tray.position = p + SCNVector3(-1.4, 1.0, 0.5)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+    }
+
+    /// Soft Juan halter pegs
+    private static func addJuanHalterPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.12))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.z = .pi / 2
+            peg.position = p + SCNVector3(-1.0 + Float(i) * 0.25, 1.55, 1.4)
             peg.castsShadow = true
             root.addChildNode(peg)
         }
