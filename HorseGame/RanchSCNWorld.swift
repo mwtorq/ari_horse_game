@@ -230,6 +230,11 @@ enum RanchSCNWorld {
         addHouseWindowShutters(to: root, at: WorldCoords3D.place(.house))
         addBeachTidePoolRocks(to: root, at: WorldCoords3D.place(.beach))
         addLawnDryDirtPatchRing(to: root, at: WorldCoords3D.place(.lawn))
+        addRosaHitchPosts(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanBreedingRailFence(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addFrankToolLeanTo(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRayHatStand(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addMarkBarrelStack(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5413,6 +5418,107 @@ enum RanchSCNWorld {
             pad.position = p + SCNVector3(cos(a) * 2.2, 0.014, sin(a) * 1.6)
             pad.scale = SCNVector3(1.3, 1, 0.85)
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Rosa hitch posts for sale horses (design-42 horse seller)
+    private static func addRosaHitchPosts(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.09, height: 1.5))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(Float(i) * 2.0 - 2.0, 0.75, 1.2)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+            ring.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            ring.eulerAngles.x = .pi / 2
+            ring.position = p + SCNVector3(Float(i) * 2.0 - 2.0, 1.2, 1.2)
+            root.addChildNode(ring)
+        }
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.045, height: 4.2))
+        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 1.15, 1.2)
+        root.addChildNode(rail)
+    }
+
+    /// Soft Juan breeding rail fence spur (B11 family)
+    private static func addJuanBreedingRailFence(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let light = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.35))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-3.5, 0.68, Float(i) * 1.4 - 2.8)
+            post.castsShadow = true
+            root.addChildNode(post)
+            if i < 4 {
+                for y: Float in [0.4, 0.85] {
+                    let rail = SCNNode(geometry: SCNBox(width: 0.07, height: 0.08, length: 1.35, chamferRadius: 0.01))
+                    rail.geometry?.firstMaterial = light
+                    rail.position = p + SCNVector3(-3.5, y, Float(i) * 1.4 - 2.8 + 0.7)
+                    root.addChildNode(rail)
+                }
+            }
+        }
+    }
+
+    /// Soft Frank tool lean-to (plant shop densify)
+    private static func addFrankToolLeanTo(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let roof = SCNNode(geometry: SCNBox(width: 2.2, height: 0.1, length: 1.2, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.shingles()
+        roof.position = p + SCNVector3(-2.0, 1.6, 1.5)
+        roof.eulerAngles.x = -0.25
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        for x in [-0.9, 0.9] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.5))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-2.0 + x, 0.75, 1.8)
+            root.addChildNode(post)
+        }
+        for i in 0..<3 {
+            let tool = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.1))
+            tool.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            tool.position = p + SCNVector3(-2.4 + Float(i) * 0.35, 0.7, 1.5)
+            tool.eulerAngles.x = -0.3
+            root.addChildNode(tool)
+        }
+    }
+
+    /// Soft Ray hat stand (clothes shop densify)
+    private static func addRayHatStand(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.5))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(-1.5, 0.75, 2.2)
+        post.castsShadow = true
+        root.addChildNode(post)
+        for i in 0..<3 {
+            let brim = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.22 + Float(i) * 0.02), height: 0.04))
+            brim.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.ochre, RanchPalette.cream][i], roughness: 0.65
+            )
+            brim.position = p + SCNVector3(-1.5, 1.2 + Float(i) * 0.22, 2.2)
+            root.addChildNode(brim)
+            let crown = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.14))
+            crown.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.ochre, RanchPalette.cream][i], roughness: 0.65
+            )
+            crown.position = p + SCNVector3(-1.5, 1.3 + Float(i) * 0.22, 2.2)
+            root.addChildNode(crown)
+        }
+    }
+
+    /// Soft Mark barrel stack for sale (equipment densify)
+    private static func addMarkBarrelStack(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let barrel = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.75))
+            barrel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            barrel.position = p + SCNVector3(2.2 + Float(i % 2) * 0.5, 0.4 + Float(i / 2) * 0.75, 0.8)
+            barrel.castsShadow = true
+            root.addChildNode(barrel)
         }
     }
 
