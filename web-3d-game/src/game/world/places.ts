@@ -1025,163 +1025,239 @@ export function mulberry(seed: number) {
   };
 }
 
-/** Soft sandstone mesas + dunes — SW desert */
+/** Soft sandstone buttes + layered dunes — SW desert (overview-render quality) */
 function buildDesert(wb: WorldBuilder) {
   const d = L.desert;
-  const sand = new THREE.MeshStandardMaterial({ color: 0xe8c878, roughness: 0.96, map: cloneTex(Textures.sand, 8, 8) });
-  const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.92, map: cloneTex(Textures.stone, 3, 2) });
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * Math.PI * 2;
-    const r = 28 + (k % 3) * 14;
+  const sand = new THREE.MeshStandardMaterial({ color: 0xe8b860, roughness: 0.98, map: cloneTex(Textures.sand, 10, 10) });
+  const sandWarm = new THREE.MeshStandardMaterial({ color: 0xd49848, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) });
+  const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
+  // Long crescent dunes (half-ellipsoids, not sphere blobs)
+  for (let k = 0; k < 11; k++) {
+    const a = (k / 11) * Math.PI * 2 + 0.4;
+    const r = 16 + (k % 5) * 11;
+    const x = d.x + Math.cos(a) * r;
+    const z = d.z + Math.sin(a) * r * 0.85;
+    const y = heightAt(x, z);
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(6.5 + (k % 4) * 1.1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), k % 2 ? sand : sandWarm);
+    dune.scale.set(2.2 + (k % 3) * 0.35, 0.28 + (k % 3) * 0.06, 1.15 + (k % 2) * 0.25);
+    dune.rotation.y = a + 0.6;
+    dune.position.set(x, y - 0.15, z);
+    dune.receiveShadow = true;
+    dune.castShadow = true;
+    wb.group.add(dune);
+  }
+  // Weathered buttes — tapered cylinders, not cubes
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2 + 0.2;
+    const r = 34 + (k % 3) * 10;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const mesa = new THREE.Mesh(beveledBoxGeo(9 + (k % 3) * 2.5, 3.2 + (k % 2), 7 + (k % 4), 0.35, 4), stone);
-    mesa.position.set(x, y + 1.8, z);
-    mesa.rotation.y = a * 0.3;
-    mesa.castShadow = true;
-    mesa.receiveShadow = true;
-    wb.group.add(mesa);
-    wb.collider(x, y + 1.8, z, 4, 1.8, 3.2);
-  }
-  for (let k = 0; k < 5; k++) {
-    const x = d.x + Math.cos(k * 1.7) * 18;
-    const z = d.z + Math.sin(k * 1.3) * 22;
-    const dune = new THREE.Mesh(new THREE.SphereGeometry(5 + k * 0.6, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), sand);
-    dune.scale.set(1.6, 0.35, 1.1);
-    dune.position.set(x, heightAt(x, z) - 0.2, z);
-    dune.receiveShadow = true;
-    wb.group.add(dune);
+    const h = 4.5 + (k % 3) * 1.8;
+    const butte = new THREE.Mesh(new THREE.CylinderGeometry(2.2 + (k % 2), 4.5 + (k % 3) * 0.8, h, 14), stone);
+    butte.position.set(x, y + h / 2, z);
+    butte.castShadow = true;
+    butte.receiveShadow = true;
+    wb.group.add(butte);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, 0.55, 12), sandWarm);
+    cap.position.set(x, y + h + 0.2, z);
+    wb.group.add(cap);
+    wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
 }
 
-/** Snow-dusted pines + icy rocks — SE tundra */
+/** Snow pines, iced rocks, foothill peaks — SE tundra */
 function buildTundra(wb: WorldBuilder) {
   const t = L.tundra;
-  const snow = wb.mat(0xf0f4f8, 0.85);
-  const rock = new THREE.MeshStandardMaterial({ color: 0x8a9098, roughness: 0.9, map: cloneTex(Textures.stone, 2, 2) });
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    const r = 20 + (k % 4) * 12;
+  const snow = new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.82 });
+  const ice = new THREE.MeshStandardMaterial({ color: 0xc8dcec, roughness: 0.25, metalness: 0.15, transparent: true, opacity: 0.85 });
+  const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.92, map: cloneTex(Textures.stone, 2, 2) });
+  const needleMat = wb.mat(0x2e4a38, 0.9);
+  // Jagged snow peaks near the outer rim
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2 + 0.5;
+    const r = t.r * 0.62;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (k % 3) * 0.4, 1), rock);
-    boulder.position.set(x, y + 0.9, z);
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(5.5 + (k % 3), 9 + (k % 2) * 3, 7), rock);
+    peak.position.set(x, y + 4.5, z);
+    peak.rotation.y = a;
+    peak.castShadow = true;
+    wb.group.add(peak);
+    const snowCap = new THREE.Mesh(new THREE.ConeGeometry(3.2, 3.5, 7), snow);
+    snowCap.position.set(x, y + 10.2, z);
+    wb.group.add(snowCap);
+  }
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2;
+    const r = 18 + (k % 4) * 11;
+    const x = t.x + Math.cos(a) * r;
+    const z = t.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5 + (k % 3) * 0.45, 1), rock);
+    boulder.position.set(x, y + 1.0, z);
+    boulder.rotation.set(0.2, a, 0.1);
     boulder.castShadow = true;
     wb.group.add(boulder);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(1.1 + (k % 3) * 0.25, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), snow);
-    cap.scale.set(1.2, 0.35, 1.2);
-    cap.position.set(x, y + 1.5, z);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1.2 + (k % 3) * 0.28, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), snow);
+    cap.scale.set(1.25, 0.4, 1.25);
+    cap.position.set(x, y + 1.7, z);
     wb.group.add(cap);
   }
-  for (let k = 0; k < 14; k++) {
+  // Frozen pond
+  {
+    const x = t.x + 18;
+    const z = t.z - 12;
+    const y = heightAt(x, z);
+    const sheet = new THREE.Mesh(new THREE.CircleGeometry(7.5, 32), ice);
+    sheet.rotation.x = -Math.PI / 2;
+    sheet.position.set(x, y + 0.08, z);
+    wb.group.add(sheet);
+  }
+  for (let k = 0; k < 22; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
-    const r = 12 + mulberry(50 + k)() * (t.r - 20);
+    const r = 10 + mulberry(50 + k)() * (t.r - 18);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 3.2, 8), wb.mat(0x5a4a3a, 0.95));
-    trunk.position.set(x, y + 1.6, z);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.2, 3.6, 9), wb.mat(0x4a3a2e, 0.95));
+    trunk.position.set(x, y + 1.8, z);
     trunk.castShadow = true;
     wb.group.add(trunk);
-    for (let tier = 0; tier < 3; tier++) {
-      const needle = new THREE.Mesh(new THREE.ConeGeometry(1.4 - tier * 0.3, 1.6, 10), wb.mat(0x3a5a48, 0.88));
-      needle.position.set(x, y + 2.4 + tier * 1.1, z);
+    for (let tier = 0; tier < 4; tier++) {
+      const needle = new THREE.Mesh(new THREE.ConeGeometry(1.55 - tier * 0.28, 1.55, 11), needleMat);
+      needle.position.set(x, y + 2.6 + tier * 1.05, z);
       needle.castShadow = true;
       wb.group.add(needle);
-      const dust = new THREE.Mesh(new THREE.ConeGeometry(1.45 - tier * 0.3, 0.25, 10), snow);
-      dust.position.set(x, y + 3.1 + tier * 1.1, z);
+      const dust = new THREE.Mesh(new THREE.ConeGeometry(1.6 - tier * 0.28, 0.28, 11), snow);
+      dust.position.set(x, y + 3.25 + tier * 1.05, z);
       wb.group.add(dust);
     }
   }
 }
 
-/** Dense urban block — NE busy city (no beach along this stretch) */
+/** Dense terracotta-roof city — NE busy city (no beach along this stretch) */
 function buildBusyCity(wb: WorldBuilder) {
   const c = L.busyCity;
-  const stone = new THREE.MeshStandardMaterial({ color: 0xb8b0a4, roughness: 0.88, map: cloneTex(Textures.stone, 4, 4) });
-  const brick = wb.mat(0x8a6a58, 0.85);
-  const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.15, metalness: 0.45, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 0.85, stone, 0.06, 96);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.85);
-  for (let row = -2; row <= 2; row++)
-    for (let col = -2; col <= 2; col++) {
-      if (row === 0 && col === 0) continue;
-      const x = c.x + col * 22;
-      const z = c.z + row * 22;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 18) continue;
-      const h = 8 + ((row + col + 5) % 4) * 3.5;
+  const stone = new THREE.MeshStandardMaterial({ color: 0xb0a898, roughness: 0.9, map: cloneTex(Textures.stone, 5, 5) });
+  const plaster = [
+    wb.mat(0xd8cfc4, 0.88),
+    wb.mat(0xc8b8a8, 0.88),
+    wb.mat(0xb8a090, 0.88),
+    wb.mat(0x9a7a68, 0.86),
+  ];
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.78, map: cloneTex(Textures.wood, 3, 2) });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.12, metalness: 0.4, transparent: true, opacity: 0.55 });
+  wb.groundDisc(c.x, c.z, c.r * 0.9, stone, 0.055, 120);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.9);
+  // Street ribbons
+  for (const yaw of [0, Math.PI / 2]) {
+    const street = new THREE.Mesh(new THREE.BoxGeometry(c.r * 1.5, 0.06, 7.5), stone);
+    street.position.set(c.x, heightAt(c.x, c.z) + 0.04, c.z);
+    street.rotation.y = yaw;
+    street.receiveShadow = true;
+    wb.group.add(street);
+  }
+  for (let row = -3; row <= 3; row++)
+    for (let col = -3; col <= 3; col++) {
+      if (Math.abs(row) + Math.abs(col) === 0) continue;
+      const x = c.x + col * 16;
+      const z = c.z + row * 16;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 14) continue;
+      const h = 6.5 + ((row * 3 + col * 5 + 11) % 5) * 2.4;
+      const w = 8 + ((row + col) % 3);
+      const d = 7 + ((row * 2 + col) % 3);
       const y = heightAt(x, z);
-      const b = new THREE.Mesh(beveledBoxGeo(12, h, 10, 0.2, 3), brick);
+      const facade = plaster[(row + col + 8) % plaster.length]!;
+      const b = new THREE.Mesh(beveledBoxGeo(w, h, d, 0.12, 3), facade);
       b.position.set(x, y + h / 2, z);
       b.castShadow = true;
       b.receiveShadow = true;
       wb.group.add(b);
-      wb.collider(x, y + h / 2, z, 5.5, h / 2, 4.5);
-      for (let fy = 0; fy < Math.floor(h / 2.4); fy++)
-        for (const side of [-1, 1]) {
-          const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), glass);
-          win.position.set(x + side * 6.05, y + 1.8 + fy * 2.4, z);
+      wb.collider(x, y + h / 2, z, w / 2 - 0.2, h / 2, d / 2 - 0.2);
+      // Terracotta hip roof
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.2 + (h > 12 ? 0.8 : 0), 4), roofMat);
+      roof.position.set(x, y + h + 1.0, z);
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      wb.group.add(roof);
+      for (let fy = 0; fy < Math.floor(h / 2.5); fy++)
+        for (const side of [-1, 1] as const) {
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.25), glass);
+          win.position.set(x + side * (w / 2 + 0.02), y + 1.6 + fy * 2.45, z);
           win.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
           wb.group.add(win);
         }
     }
-  // plaza fountain
   const fy = heightAt(c.x, c.z);
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.2, 0.6, 28, 1, true), wb.mat(0xd8d0c4, 0.5, { side: THREE.DoubleSide }));
-  basin.position.set(c.x, fy + 0.3, c.z);
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), wb.mat(0xd8d0c4, 0.5, { side: THREE.DoubleSide }));
+  basin.position.set(c.x, fy + 0.28, c.z);
   wb.group.add(basin);
-  wb.collider(c.x, fy + 0.3, c.z, 4.1, 0.3, 4.1);
+  wb.collider(c.x, fy + 0.28, c.z, 3.8, 0.28, 3.8);
 }
 
-/** Underwater city — merfolk + kelp + coral (B112); mer-horses spawn via systems */
+/** Underwater city — vivid coral, kelp, soft ruins (B112); mer-horses spawn via systems */
 function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const u = L.underwater;
-  const coral = wb.mat(0xc86868, 0.55);
-  const coralB = wb.mat(0x68a888, 0.6);
-  const stone = new THREE.MeshStandardMaterial({ color: 0x6a7a88, roughness: 0.85, map: cloneTex(Textures.stone, 3, 2) });
-  const kelpMat = wb.mat(0x2a7a58, 0.75);
-  // Soft coral towers / ruins (not blocky cubes)
-  for (let k = 0; k < 9; k++) {
-    const a = (k / 9) * Math.PI * 2;
-    const r = 18 + (k % 3) * 10;
+  const coralPal = [0xd46878, 0xe89060, 0x78b898, 0x6890c8, 0xc878a8].map((c) => wb.mat(c, 0.55));
+  const stone = new THREE.MeshStandardMaterial({ color: 0x6a8890, roughness: 0.82, map: cloneTex(Textures.stone, 3, 2) });
+  const kelpMat = wb.mat(0x1e6a48, 0.72);
+  // Coral fans + towers (organic, not cubes)
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2;
+    const r = 14 + (k % 4) * 9;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.2 + (k % 3) * 0.4, 1.8, 4 + (k % 4), 12), stone);
-    tower.position.set(x, y + 2.2, z);
-    tower.castShadow = true;
-    wb.group.add(tower);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.6 + (k % 3) * 0.3, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), k % 2 ? coral : coralB);
-    dome.position.set(x, y + 4.5 + (k % 4) * 0.3, z);
-    wb.group.add(dome);
+    const mat = coralPal[k % coralPal.length]!;
+    if (k % 3 === 0) {
+      const fan = new THREE.Mesh(new THREE.TorusGeometry(1.8 + (k % 3) * 0.4, 0.22, 8, 20, Math.PI * 1.2), mat);
+      fan.position.set(x, y + 1.6, z);
+      fan.rotation.set(0.4, a, 0.8);
+      fan.castShadow = true;
+      wb.group.add(fan);
+    } else {
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.7 + (k % 3) * 0.25, 1.5, 3.2 + (k % 4), 11), stone);
+      tower.position.set(x, y + 1.8, z);
+      tower.castShadow = true;
+      wb.group.add(tower);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 + (k % 3) * 0.35, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+      dome.position.set(x, y + 3.8 + (k % 3) * 0.25, z);
+      wb.group.add(dome);
+      // Branchlets
+      for (let b = 0; b < 3; b++) {
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), mat);
+        tip.position.set(x + Math.cos(b + a) * 0.9, y + 4.4 + b * 0.25, z + Math.sin(b + a) * 0.9);
+        wb.group.add(tip);
+      }
+    }
   }
-  // Plaza ring of soft arches
+  // Soft plaza arches
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
-    const x = u.x + Math.cos(a) * 12;
-    const z = u.z + Math.sin(a) * 12;
+    const x = u.x + Math.cos(a) * 11;
+    const z = u.z + Math.sin(a) * 11;
     const y = heightAt(x, z);
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.35, 10, 24, Math.PI), stone);
-    arch.position.set(x, y + 2.4, z);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.32, 10, 24, Math.PI), stone);
+    arch.position.set(x, y + 2.5, z);
     arch.rotation.y = a + Math.PI / 2;
     arch.rotation.z = Math.PI / 2;
     wb.group.add(arch);
   }
   // Kelp beds (mer-horse food nodes)
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 14; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
-    const r = 8 + mulberry(80 + k)() * 40;
+    const r = 6 + mulberry(80 + k)() * 42;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
     const kelp = new THREE.Group();
-    for (let s = 0; s < 4; s++) {
-      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 2.4 + s * 0.35, 6), kelpMat);
-      blade.position.set(Math.cos(s) * 0.2, 1.2 + s * 0.1, Math.sin(s) * 0.2);
-      blade.rotation.z = Math.sin(s * 1.3) * 0.25;
+    for (let s = 0; s < 5; s++) {
+      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.09, 2.8 + s * 0.4, 6), kelpMat);
+      blade.position.set(Math.cos(s * 1.2) * 0.25, 1.4 + s * 0.12, Math.sin(s * 1.2) * 0.25);
+      blade.rotation.z = Math.sin(s * 1.3) * 0.28;
       kelp.add(blade);
     }
     kelp.position.set(x, y, z);
@@ -1197,7 +1273,6 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       data: { node: `kelp_bed_${k}` },
     });
   }
-  // Return passage to the cave
   wb.interact({
     id: "cave_passage_return",
     kind: "cave_passage",
@@ -1208,7 +1283,6 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     label: "Return through the secret cave",
     data: { dest: "caves" },
   });
-  // Merfolk NPCs (B112) — no land townsfolk as residents
   npcSpots.push({ id: "marina", x: u.x - 6, z: u.z + 4, yaw: 0.4 });
   npcSpots.push({ id: "nereus", x: u.x + 8, z: u.z - 2, yaw: -0.6 });
   npcSpots.push({ id: "coralyn", x: u.x + 2, z: u.z + 10, yaw: Math.PI });
@@ -1867,7 +1941,7 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   body.receiveShadow = true;
   g.add(body);
   wb.collider(x, y + 1.5, z, 3, 1.5, 2.5, yaw);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x8a6670, roughness: 0.8, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.78, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const r = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.12, 3.3), roofMat);
     r.position.set(0, 3.75, s * 1.35);

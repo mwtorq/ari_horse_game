@@ -81,24 +81,29 @@ export function heightAt(x: number, z: number): number {
     h += mz * (16 + ridge * 40 + Math.sin(x * 0.031 + z * 0.02) * 6);
   }
 
-  // Desert dunes (SW) — soft rolling sand rises
+  // Desert dunes (SW) — long rolling ridges (match overview render)
   const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-  if (dd < L.desert.r * 1.4) {
-    const dk = smooth01(1 - dd / (L.desert.r * 1.4));
-    h += dk * (2.2 + Math.sin(x * 0.04) * Math.cos(z * 0.035) * 3.5);
+  if (dd < L.desert.r * 1.45) {
+    const dk = smooth01(1 - dd / (L.desert.r * 1.45));
+    const ridge =
+      Math.sin(x * 0.028 + z * 0.012) * 4.2 +
+      Math.cos(z * 0.033 - x * 0.018) * 2.8 +
+      Math.sin((x + z) * 0.055) * 1.6;
+    h += dk * (1.4 + Math.max(0, ridge));
   }
 
-  // Tundra plateau (SE)
+  // Tundra plateau + foothills (SE)
   const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-  if (td < L.tundra.r * 1.35) {
-    const tk = smooth01(1 - td / (L.tundra.r * 1.35));
-    h += tk * (3.5 + Math.sin(x * 0.02) * 1.8);
+  if (td < L.tundra.r * 1.4) {
+    const tk = smooth01(1 - td / (L.tundra.r * 1.4));
+    const peak = Math.max(0, 1 - td / (L.tundra.r * 0.55));
+    h += tk * (2.8 + Math.sin(x * 0.022) * 2.2 + peak * peak * 14);
   }
 
   // Busy city pad stays elevated (NE — no beach)
   if (inBusyCity(x, z)) {
     const ck = smooth01(1 - Math.hypot(x - L.busyCity.x, z - L.busyCity.z) / (L.busyCity.r + 30));
-    h = h * (1 - ck * 0.55) + ck * 1.4;
+    h = h * (1 - ck * 0.7) + ck * 1.55;
   }
 
   // Dry land never dips below the water line — water only sits in ponds and the sea
