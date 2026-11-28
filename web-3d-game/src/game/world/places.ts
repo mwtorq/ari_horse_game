@@ -354,6 +354,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     can.name = "gardenCan";
     wb.group.add(can);
     wb.interact({ id: "watering_can", kind: "watering_can", x: cx, z: cz + 1.0, y: cy + 0.8, r: 1.5, label: "Pick up the watering can" });
+    // Compost mound + seed sack beside the well
+    {
+      const mx = x + 1.6;
+      const mz = z + 1.3;
+      const my = heightAt(mx, mz);
+      const compost = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0x5a4030, 0.95, { map: Textures.dirt }));
+      compost.scale.set(1.2, 0.55, 1.1);
+      compost.position.set(mx, my - 0.05, mz);
+      compost.castShadow = true;
+      wb.group.add(compost);
+      const sack = new THREE.Mesh(beveledBoxGeo(0.55, 0.45, 0.4, 0.04, 2), wb.mat(0xc8b070, 0.85));
+      sack.position.set(mx - 0.9, my + 0.25, mz + 0.3);
+      sack.rotation.y = 0.35;
+      sack.castShadow = true;
+      wb.group.add(sack);
+      const tie = new THREE.Mesh(softRailGeo(0.35, 0.02, 6), wb.mat(0x6a4a32, 0.8));
+      tie.position.set(mx - 0.9, my + 0.5, mz + 0.3);
+      wb.group.add(tie);
+    }
   }
 
   // ---------- pasture fence (gate on the east side) ----------
@@ -434,6 +453,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const lick = new THREE.Mesh(beveledBoxGeo(0.35, 0.35, 0.35, 0.04, 2), wb.mat(0xe8dcc8, 0.7));
       lick.position.set(hx - 0.5, hy + 0.2, hz + 1.9);
       wb.group.add(lick);
+      // Grooming brush + feed scoop hung on the rail
+      const brush = new THREE.Mesh(softRailGeo(0.35, 0.04, 6), wb.mat(0x6a4a32, 0.85));
+      brush.position.set(hx + 0.15, hy + 0.95, hz - 0.6);
+      brush.rotation.z = 0.5;
+      wb.group.add(brush);
+      const bristles = new THREE.Mesh(beveledBoxGeo(0.18, 0.12, 0.12, 0.02, 2), wb.mat(0xc8b070, 0.85));
+      bristles.position.set(hx + 0.15, hy + 0.78, hz - 0.6);
+      wb.group.add(bristles);
+      const scoop = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.35, 0.03, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+      scoop.position.set(hx + 0.15, hy + 0.85, hz + 0.7);
+      scoop.rotation.z = -0.25;
+      wb.group.add(scoop);
     }
   }
 
