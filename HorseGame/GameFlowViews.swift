@@ -1033,7 +1033,7 @@ struct OpeningNYCView: View {
                                               : Color(red: 0.56, green: 0.44, blue: 0.36))
                                         .frame(height: 28)
                                         .padding(4)
-                                    Text(i == 0 ? "Then" : "Now")
+                                    Text(i == 0 ? "Then · NYC" : "Now · ranch")
                                         .font(.custom("AvenirNext-Bold", size: 8))
                                         .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.22))
                                 }
