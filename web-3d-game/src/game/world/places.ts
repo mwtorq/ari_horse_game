@@ -999,6 +999,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wheel.position.set(wx + 0.35, wy + 0.22, wz + sz);
         wb.group.add(wheel);
       }
+      // Cider jug + work gloves by the orchard barrow
+      const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.35, 12), wb.mat(0xa85a38, 0.75));
+      jug.position.set(wx - 0.55, wy + 0.2, wz + 0.55);
+      jug.castShadow = true;
+      wb.group.add(jug);
+      const glove = new THREE.Mesh(beveledBoxGeo(0.18, 0.05, 0.12, 0.015, 2), wb.mat(0x4a4038, 0.8));
+      glove.position.set(wx - 0.25, wy + 0.08, wz + 0.7);
+      glove.rotation.y = 0.35;
+      wb.group.add(glove);
     }
     // Scarecrow at orchard edge
     {
@@ -1532,6 +1541,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         tine.rotation.z = 0.9;
         wb.group.add(tine);
       }
+      // Lead rope coil + water bucket at Rosa’s hitch
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 14), wb.mat(0xc8b070, 0.75));
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(ox + Math.cos(yaw + Math.PI / 2) * -2.0, oy + 0.08, oz + Math.sin(yaw + Math.PI / 2) * -2.0);
+      wb.group.add(coil);
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.35, 12), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      bucket.position.set(ox + Math.cos(yaw) * 1.8, oy + 0.2, oz + Math.sin(yaw) * 1.8);
+      bucket.castShadow = true;
+      wb.group.add(bucket);
     }
     // Juan’s — outdoor foaling-barn water trough
     if (s.shop === "breeder") {
