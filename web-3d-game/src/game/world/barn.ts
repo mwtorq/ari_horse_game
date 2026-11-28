@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { DEFAULT_FARM_NAME } from "../systems/appearance.ts";
 import { Textures, cloneTex } from "../materials.ts";
-import { addBoardRhythm, beveledBoxGeo, localToWorld, taperedPostGeo, wallWithOpenings, type WorldBuilder } from "./builders.ts";
+import { addBoardRhythm, beveledBoxGeo, localToWorld, softRailGeo, taperedPostGeo, wallWithOpenings, type WorldBuilder } from "./builders.ts";
 import { L } from "./layout.ts";
 
 export type StallSlot = {
@@ -257,7 +257,8 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   const darkWood = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.82, map: cloneTex(Textures.wood, 2, 1) });
   const straw = wb.mat(0xe0c47a, 0.95);
   const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6a5a4a, roughness: 0.82, map: cloneTex(Textures.shingles, 6, 4), side: THREE.DoubleSide });
+  // White/cream gable — matches overview farmstead (red barn + white roof)
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.88, map: cloneTex(Textures.shingles, 6, 4), side: THREE.DoubleSide });
 
   // Floor: packed dirt, rubber-mat aisle
   const floor = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.4, 0.1, BD - 0.4), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 6, 8) }));
@@ -451,7 +452,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   // Cupola with horse weathervane
   {
     const cup = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.6), trim);
+    const base = new THREE.Mesh(beveledBoxGeo(1.6, 1.2, 1.6, 0.08, 2), trim);
     cup.add(base);
     for (const [x, z, r] of [[0, 0.81, 0], [0, -0.81, 0], [0.81, 0, Math.PI / 2], [-0.81, 0, Math.PI / 2]] as [number, number, number][]) {
       const louver = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), wb.mat(0x5a3a2a, 0.9));
@@ -492,20 +493,23 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   // Camera ceiling (invisible) so the camera stays under the loft inside
   col(0, BH + 0.1, 0, BW / 2, 0.1, BD / 2);
 
-  // Beams + lanterns
+  // Beams + lanterns — soft beveled timber + cage lanterns (overview barn interior)
   for (let i = -2; i <= 2; i++) {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.6, 0.3, 0.3), darkWood);
+    const beam = new THREE.Mesh(beveledBoxGeo(BW - 0.6, 0.3, 0.3, 0.04, 2), darkWood);
     beam.position.set(0, BH - 0.2, i * 6);
     beam.castShadow = true;
     g.add(beam);
   }
   const lanternMat = new THREE.MeshStandardMaterial({ color: 0xfff2d0, emissive: 0xffd8a0, emissiveIntensity: 1.4 });
   for (const z of [-9, -3, 3, 9]) {
-    const lan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.36, 10), lanternMat);
+    const cage = new THREE.Mesh(beveledBoxGeo(0.32, 0.42, 0.32, 0.04, 2), metal);
+    cage.position.set(0, BH - 0.9, z);
+    g.add(cage);
+    const lan = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), lanternMat);
     lan.position.set(0, BH - 0.9, z);
     g.add(lan);
-    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.6, 4), metal);
-    chain.position.set(0, BH - 0.45, z);
+    const chain = new THREE.Mesh(taperedPostGeo(0.55, 0.012, 0.018, 6), metal);
+    chain.position.set(0, BH - 0.5, z);
     g.add(chain);
   }
   for (const z of [-7, 6]) {
@@ -793,7 +797,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   // West back: hay stack + tack rack
   {
     const hl = { x: L.hay.x - frame.x, z: L.hay.z - frame.z };
-    const baleGeo = new THREE.BoxGeometry(1.1, 0.5, 0.55);
+    const baleGeo = beveledBoxGeo(1.1, 0.5, 0.55, 0.04, 2);
     for (let lvl = 0; lvl < 3; lvl++)
       for (let i = 0; i < 4 - lvl; i++)
         for (let j = 0; j < 2; j++) {
@@ -803,7 +807,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
           b.receiveShadow = true;
           g.add(b);
           for (const tz of [-0.15, 0.15]) {
-            const twine = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.51, 0.02), wb.mat(0xb89a50, 0.9));
+            const twine = new THREE.Mesh(beveledBoxGeo(1.12, 0.51, 0.02, 0.01, 2), wb.mat(0xb89a50, 0.9));
             twine.position.copy(b.position);
             twine.position.z += tz;
             g.add(twine);
@@ -820,15 +824,15 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     // wall-mounted saddle racks + bridle hooks on the partition (facing south)
     for (let k = 0; k < 3; k++) {
       const rx = tl.x - 1.6 + k * 1.6;
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.6), darkWood);
-      arm.position.set(rx, 1.3, tl.z - 0.1 - 1.2);
-      arm.position.z = -4.2 - 0.4;
+      const arm = new THREE.Mesh(taperedPostGeo(0.6, 0.04, 0.06, 8), darkWood);
+      arm.rotation.x = Math.PI / 2;
+      arm.position.set(rx, 1.3, -4.2 - 0.4);
       g.add(arm);
       const saddle = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat([0x6a3a24, 0x3a2a20, 0xe8d8c8][k]!, 0.5));
       saddle.scale.set(0.9, 0.6, 1.2);
       saddle.position.set(rx, 1.38, -4.2 - 0.45);
       g.add(saddle);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.85), wb.mat([0xc4a878, 0x6a8a5a, 0xf5efe4][k]!, 0.8));
+      const pad = new THREE.Mesh(beveledBoxGeo(0.75, 0.04, 0.85, 0.02, 2), wb.mat([0xc4a878, 0x6a8a5a, 0xf5efe4][k]!, 0.8));
       pad.position.set(rx, 1.3, -4.2 - 0.45);
       g.add(pad);
       const hook = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 6, 12), metal);
@@ -839,7 +843,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       bridle.scale.y = 1.5;
       g.add(bridle);
     }
-    const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 0.6), darkWood);
+    const trunk = new THREE.Mesh(beveledBoxGeo(1.2, 0.6, 0.6, 0.05, 2), darkWood);
     trunk.position.set(tl.x + 2.4, 0.35, -4.2 - 0.5);
     g.add(trunk);
     col(tl.x + 2.4, 0.35, -4.2 - 0.5, 0.6, 0.35, 0.3);
@@ -852,15 +856,15 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   {
     const gl = { x: L.grain.x - frame.x, z: L.grain.z - frame.z };
     const bin = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.9, 0.9), darkWood);
+    const body = new THREE.Mesh(beveledBoxGeo(1.8, 0.9, 0.9, 0.06, 2), darkWood);
     body.position.y = 0.45;
     bin.add(body);
-    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 0.96), wood);
+    const lid = new THREE.Mesh(beveledBoxGeo(1.86, 0.08, 0.96, 0.03, 2), wood);
     lid.position.set(0, 0.95, -0.25);
     lid.rotation.x = -0.9;
     lid.position.y = 1.15;
     bin.add(lid);
-    const grain = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.05, 0.8), wb.mat(0xd8b060, 0.95));
+    const grain = new THREE.Mesh(beveledBoxGeo(1.7, 0.05, 0.8, 0.02, 2), wb.mat(0xd8b060, 0.95));
     grain.position.y = 0.82;
     bin.add(grain);
     const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 10, 1, true), metal);
@@ -978,7 +982,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
 
   const aisleW = localToWorld(0, 10, frame);
   const fresh = { red: red.color.clone(), trim: trim.color.clone(), roof: roofMat.color.clone() };
-  const aged = { red: new THREE.Color(0x7a6a58), trim: new THREE.Color(0xa8a090), roof: new THREE.Color(0x4a4038) };
+  const aged = { red: new THREE.Color(0x7a6a58), trim: new THREE.Color(0xa8a090), roof: new THREE.Color(0xd0c8b8) };
   const setWeathered = (t: number) => {
     red.color.copy(fresh.red).lerp(aged.red, t);
     trim.color.copy(fresh.trim).lerp(aged.trim, t);
@@ -999,7 +1003,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
 export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
   const stone = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.stone, 3, 1) });
   const wood = new THREE.MeshStandardMaterial({ color: 0x9a6e48, roughness: 0.8, map: cloneTex(Textures.wood, 1, 1) });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6a655c, roughness: 0.8, map: cloneTex(Textures.shingles, 1, 1), side: THREE.DoubleSide });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 1.5, 1.2), side: THREE.DoubleSide });
   const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
 
   // Stone well with crank and bucket
@@ -1008,6 +1012,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
+    wb.groundDisc(x, z, 3.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.045, 28);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.9, 20, 1, true), stone);
     ring.position.y = 0.45;
     ring.material.side = THREE.DoubleSide;
@@ -1017,7 +1022,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     lip.rotation.x = Math.PI / 2;
     lip.position.y = 0.9;
     g.add(lip);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(0.88, 20), new THREE.MeshStandardMaterial({ color: 0x2a6a8a, roughness: 0.1, metalness: 0.3 }));
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.88, 20), new THREE.MeshStandardMaterial({ color: 0x2a6a8a, roughness: 0.18, metalness: 0.2 }));
     water.rotation.x = -Math.PI / 2;
     water.position.y = 0.35;
     g.add(water);
@@ -1032,7 +1037,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     axle.position.y = 1.65;
     g.add(axle);
     const crank = new THREE.Group();
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), metal);
+    const arm = new THREE.Mesh(beveledBoxGeo(0.05, 0.35, 0.05, 0.01, 2), metal);
     arm.position.y = -0.17;
     crank.add(arm);
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6), wood);
@@ -1047,11 +1052,14 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.26, 12), wood);
     bucket.position.set(0, 0.92, 0);
     g.add(bucket);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.9, 4, 1, true), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = 2.6;
-    roof.castShadow = true;
-    g.add(roof);
+    // Pitched shingle roof (not pyramid cone)
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(2.2, 0.1, 1.15, 0.02, 2), roofMat);
+      roof.position.set(0, 2.45, s * 0.5);
+      roof.rotation.x = s * 0.45;
+      roof.castShadow = true;
+      g.add(roof);
+    }
     wb.collider(x, 0.6, z, 1.05, 0.6, 1.05);
     wb.interact({ id: "well", kind: "well", x: x + 1.6, z, y: 1.0, r: 1.7, label: "Draw water from the well (free)" });
     let spin = 0;
@@ -1086,7 +1094,8 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 3.4), wb.mat(0xc0c4c8, 0.6));
+    wb.groundDisc(x, z, 4.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.042, 32);
+    const pad = new THREE.Mesh(beveledBoxGeo(5, 0.12, 3.4, 0.04, 2), wb.mat(0xc0c4c8, 0.7, { map: Textures.stone }));
     pad.position.y = 0.08;
     pad.receiveShadow = true;
     g.add(pad);
@@ -1096,8 +1105,8 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
       post.castShadow = true;
       g.add(post);
       wb.collider(x, 1.1, z + sz, 0.1, 1.1, 0.1);
-      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 4), wb.mat(0x6a8a5a, 0.6));
-      tie.rotation.x = Math.PI / 2;
+      const tie = new THREE.Mesh(softRailGeo(1.5, 0.02, 8), wb.mat(0x6a8a5a, 0.6));
+      tie.rotation.y = Math.PI / 2;
       tie.position.set(0, 1.5, sz * 0.55);
       g.add(tie);
     }
@@ -1108,7 +1117,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.3, 12), wb.mat(0xc47848, 0.55));
     bucket.position.set(-1.8, 0.25, 1.2);
     g.add(bucket);
-    const sponge = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.12), wb.mat(0xffe060, 0.9));
+    const sponge = new THREE.Mesh(beveledBoxGeo(0.2, 0.08, 0.12, 0.02, 2), wb.mat(0xe8d060, 0.9));
     sponge.position.set(-1.8, 0.44, 1.2);
     g.add(sponge);
     wb.label("Wash & Groom", x, 2.8, z, 0.6);
@@ -1119,10 +1128,11 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     wb.interact({ id: "wash", kind: "wash", x, z, y: 1, r: 2.8, label: "Wash rack — lead your horse on, then bathe" });
     wb.surface("stone", 6, (px, pz) => Math.abs(px - x) < 2.5 && Math.abs(pz - z) < 1.7);
   }
-  // Trailer parking pad
+  // Trailer parking pad — soft gravel with dirt collar
   {
     const { x, z } = L.trailerSpot;
-    wb.groundRect(x, z, 4.5, 8.5, wb.mat(0xa8a49c, 0.9), 0.04);
+    wb.groundDisc(x, z, 6.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.04, 36);
+    wb.groundRect(x, z, 4.5, 8.5, wb.mat(0xa8a49c, 0.92, { map: Textures.stone }), 0.045);
   }
   void wood;
   return { trough: yardTrough };

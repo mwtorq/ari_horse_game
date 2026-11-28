@@ -4,8 +4,8 @@ import SwiftUI
 struct OnboardingView: View {
     var onDone: (PlayerProfile) -> Void
     var body: some View {
-        CreatorFlowView { save in
+        CreatorFlowView(onDone: { save in
             onDone(save.lookProfile)
-        }
+        })
     }
 }

@@ -341,6 +341,7 @@ export class Game {
   private makeActor(rec: HorseRecord): HorseActor {
     const model = new HorseModel(rec.coat, rec.breed, this.horseTackId(rec));
     model.setStyle(rec.mane, rec.tail);
+    if (rec.merHorse) model.applyMerForm();
     this.scene.add(model.root);
     const a: HorseActor = {
       rec,
@@ -699,8 +700,11 @@ export class Game {
     const az = this.pos.z + moveDir.z * 1.6;
     const depthAhead = waterDepth(ax, az);
     const towardShore = depthAhead < depth - 0.12 || depthAhead < 0.85;
-    this.swimming = depth > 1.05 && !(towardShore && depthAhead < 0.95);
-    let max = this.swimming ? 2.4 : sprint ? 7.4 : 3.3;
+    const hasScuba = invQty(this.p, "scuba_gear") > 0;
+    // Scuba unlocks deep underwater city swimming (B108)
+    const scubaDeep = hasScuba && depth > 1.05;
+    this.swimming = (depth > 1.05 || scubaDeep) && !(towardShore && depthAhead < 0.95 && !scubaDeep);
+    let max = this.swimming ? (hasScuba ? 3.2 : 2.4) : sprint ? 7.4 : 3.3;
     if (depth > 0.35 && towardShore) max = Math.max(max, 4.6);
     if (buffActive(this.p, "player_speed")) max *= 1.3;
     if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
@@ -1317,20 +1321,34 @@ export class Game {
     const a = this.nearestHorse(3.2);
     if (!a) return this.ui.toast("Stand next to a horse to feed it (F).", "warn");
     if (a.rec.wild) return this.tame(a);
-    const order: [string, FoodKind][] = [
-      ["hay_flake", "hay"],
-      ["cut_grass", "hay"],
-      ["grain_scoop", "grain"],
-      ["crop_carrot", "carrot"],
-      ["carrot", "carrot"],
-      ["apple", "apple"],
-      ["power_grain", "power_grain"],
-      ["energy_mash", "energy_mash"],
-      ["horse_treat", "treat"],
-      ["sugar", "sugar"],
-    ];
+    const order: [string, FoodKind][] = a.rec.merHorse
+      ? [
+          ["kelp", "kelp"],
+          ["mermaid_treat", "mermaid_treat"],
+          ["coral_crunch", "coral_crunch"],
+          ["horse_treat", "treat"],
+          ["hay_flake", "hay"],
+          ["grain_scoop", "grain"],
+        ]
+      : [
+          ["hay_flake", "hay"],
+          ["cut_grass", "hay"],
+          ["grain_scoop", "grain"],
+          ["crop_carrot", "carrot"],
+          ["carrot", "carrot"],
+          ["apple", "apple"],
+          ["power_grain", "power_grain"],
+          ["energy_mash", "energy_mash"],
+          ["horse_treat", "treat"],
+          ["sugar", "sugar"],
+        ];
     const pick = order.find(([id]) => invQty(this.p, id) > 0);
-    if (!pick) return this.ui.toast("No food in your bag — take hay or grain in the barn (E).", "warn");
+    if (!pick) {
+      return this.ui.toast(
+        a.rec.merHorse ? "Mer-horses need kelp or mer treats." : "No food in your bag — take hay or grain in the barn (E).",
+        "warn",
+      );
+    }
     takeItem(this.p, pick[0]);
     const msg = feedHorse(a.rec, pick[1]);
     this.audio.nicker();
@@ -1401,6 +1419,10 @@ export class Game {
   /** Pet a wild horse — builds trust so you can mount and eventually adopt them */
   petWild(a: HorseActor) {
     if (a.pos.distanceTo(this.pos) > 3.2) return this.ui.toast(`Walk closer to pet ${a.rec.name}.`, "warn");
+    if (a.rec.merHorse) {
+      const deep = waterDepth(a.pos.x, a.pos.z) > 1.4 || Math.hypot(a.pos.x - L.underwater.x, a.pos.z - L.underwater.z) < L.underwater.r;
+      if (!deep) return this.ui.toast(`${a.rec.name} is a mer-horse — approach them underwater.`, "warn");
+    }
     const maxWalk = a.rec.tier >= 3 ? 2.4 : a.rec.tier === 2 ? 3.0 : 3.5;
     if (this.moveSpeed > maxWalk) return this.ui.toast("Slow down — walk calmly to pet a wild horse.", "warn");
     const raw = 8 + a.rec.stats.calmness * 0.1;
@@ -1451,6 +1473,31 @@ export class Game {
     if (a.pos.distanceTo(this.pos) > 3.5) return this.ui.toast(`Walk closer to feed ${a.rec.name}.`, "warn");
     const maxRun = a.rec.tier >= 3 ? 2.6 : a.rec.tier === 2 ? 3.2 : 4;
     if (this.moveSpeed > maxRun) return this.ui.toast("Approach slowly — don't run at a wild horse.", "warn");
+    // Mer-horses: tame only underwater (B109)
+    if (a.rec.merHorse) {
+      const deep = waterDepth(a.pos.x, a.pos.z) > 1.4 || Math.hypot(a.pos.x - L.underwater.x, a.pos.z - L.underwater.z) < L.underwater.r;
+      if (!deep) return this.ui.toast(`${a.rec.name} is a mer-horse — they can only be tamed underwater.`, "warn");
+      const merFoods = ["kelp", "mermaid_treat", "coral_crunch"];
+      const mf = merFoods.find((id) => invQty(this.p, id) > 0);
+      if (!mf) return this.ui.toast("Mer-horses want kelp or mer treats (gather kelp underwater, or buy from Mary once you own one).", "warn");
+      takeItem(this.p, mf);
+      const raw = 14 + a.rec.stats.calmness * 0.18 + (mf === "mermaid_treat" ? 12 : mf === "coral_crunch" ? 8 : 6);
+      const gain = raw * wildTrustScale(a.rec);
+      const before = a.rec.bonded;
+      a.rec.bonded = Math.min(100, a.rec.bonded + gain);
+      a.rec.needs.hunger = Math.min(100, a.rec.needs.hunger + 14);
+      a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 12);
+      this.audio.nicker();
+      const trust = Math.round(a.rec.bonded);
+      if (before < WILD_ADOPT && a.rec.bonded >= WILD_ADOPT) {
+        this.ui.toast(`${a.rec.name} is ready to adopt — use the Adopt sign in the barn aisle.`, "good", 5000);
+      } else {
+        this.ui.toast(`${a.rec.name} trusts you more (${trust}%). Keep offering kelp underwater.`, "good");
+      }
+      this.msgs(bump(this.p, "feed"));
+      this.requestSave();
+      return;
+    }
     const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar", "hay_flake", "cut_grass", "grain_scoop"];
     const f = foods.find((id) => invQty(this.p, id) > 0);
     if (!f) return this.ui.toast("Wild horses like treats, apples, carrots, hay, or grain.", "warn");
@@ -1572,7 +1619,7 @@ export class Game {
       const r = it.r + (riding ? 1.6 : 0);
       if (d > r || d >= bd) continue;
       if (it.kind === "debris" && this.p.debrisCleared.includes(it.id)) continue;
-      if (it.kind === "resource" || it.kind === "apple_tree") if (this.p.harvestedToday.includes(String(it.data?.node ?? it.id))) continue;
+      if (it.kind === "resource" || it.kind === "apple_tree" || it.kind === "kelp") if (this.p.harvestedToday.includes(String(it.data?.node ?? it.id))) continue;
       if (it.kind === "trailer" && !this.p.upgrades.includes("upgrade_trailer")) continue;
       if (Math.abs(heightAt(it.x, it.z) + 1 - this.pos.y) > 4 && it.kind !== "npc") continue;
       bd = d;
@@ -1604,7 +1651,7 @@ export class Game {
 
   interact(it: Interactable) {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate", "cave_passage", "kelp"];
     if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then D).", "warn");
     const p = this.p;
     switch (it.kind) {
@@ -1687,7 +1734,7 @@ export class Game {
         // Closed → open leaves. Open + discovered → fast travel. Open + not found → tip / close.
         if (this.world.places.isTownGateOpen()) {
           if (!p.explored.includes("town")) {
-            return this.ui.toast("Ride west into Willow Creek to discover it — then you can fast travel.", "info");
+            return this.ui.toast("Ride east into Willow Creek to discover it — then you can fast travel.", "info");
           }
           const err = this.fastTravel("town");
           if (err) return this.ui.toast(err, "warn");
@@ -1699,10 +1746,34 @@ export class Game {
         this.audio.door();
         return this.ui.toast(
           p.explored.includes("town")
-            ? "Town gate open — press E to fast travel, or ride west."
-            : "Town gate open — ride west to Willow Creek to discover it.",
+            ? "Town gate open — press E to fast travel, or ride east."
+            : "Town gate open — ride east to Willow Creek to discover it.",
           "good",
         );
+      }
+      case "cave_passage": {
+        const dest = String(it.data?.dest ?? "underwater");
+        if (dest === "underwater") {
+          this.teleportPlayer(L.underwater.x, L.underwater.z + 18);
+          markExplored(p, "underwater");
+          markExplored(p, "caves");
+          this.ui.toast("You slip through the secret cave into the underwater city.", "good", 4000);
+        } else {
+          this.teleportPlayer(L.caves.x - 8, L.caves.z);
+          markExplored(p, "caves");
+          this.ui.toast("You climb back through the cave to the pine forest.", "good", 3500);
+        }
+        this.requestSave();
+        return;
+      }
+      case "kelp": {
+        if (p.harvestedToday.includes(it.id)) return this.ui.toast("You already gathered from this kelp bed today.");
+        addItem(p, "kelp", 2);
+        p.harvestedToday.push(it.id);
+        this.audio.pick();
+        this.msgs(bump(p, "gather_herb"));
+        this.requestSave();
+        return this.ui.toast("Gathered fresh kelp — mer-horses love it.", "good");
       }
       case "region_gate": {
         const rid = String(it.data?.region ?? "");
@@ -2723,7 +2794,16 @@ export class Game {
       const r = REGIONS.find((rg) => x > rg.rect.x0 && x < rg.rect.x1 && z > rg.rect.z0 && z < rg.rect.z1);
       if (r) {
         name = r.name;
-        loc = r.id === "beach" ? "beach" : r.id === "forest" ? "forest" : r.id === "caves" || r.id === "mines" ? "cave" : r.id === "show_grounds" || r.id === "racetrack" ? "show" : "farm";
+        loc =
+          r.id === "beach" || r.id === "underwater"
+            ? "beach"
+            : r.id === "forest" || r.id === "dark_forest"
+              ? "forest"
+              : r.id === "caves" || r.id === "mines"
+                ? "cave"
+                : r.id === "show_grounds" || r.id === "racetrack"
+                  ? "show"
+                  : "farm";
         if (markExplored(this.p, r.id)) {
           this.ui.toast(`Discovered ${r.name}! +20 XP`, "good");
           this.msgs(addXp(this.p, 20));

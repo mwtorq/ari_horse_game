@@ -23,7 +23,7 @@ import {
 } from "./systems/playerState.ts";
 import { formatPlayTime } from "./systems/profiles.ts";
 import { MAIN_QUESTS, SIDE_QUESTS, npcQuestFor, questProgressText } from "./systems/quests.ts";
-import { backpackCategory, BREED_TIERS, BUYER_BLURB, BUYERS, itemById, itemsForShop, SHOP_LABELS, standable, standPrice } from "./systems/shops.ts";
+import { backpackCategory, BREED_TIERS, BUYER_BLURB, BUYERS, itemById, itemsForShop, ownsMerHorse, SHOP_LABELS, standable, standPrice } from "./systems/shops.ts";
 import type { HorseRecord, ManeStyle, ShopId, TailStyle } from "./systems/types.ts";
 import { button, el } from "./ui.ts";
 import type { Interactable } from "./world/builders.ts";
@@ -90,7 +90,7 @@ export class Menus {
         el("div", "coins-line", `🪙 ${p.coins} coins · Level ${p.level}`, body);
         el("h3", "", "Buy", body);
         const list = el("div", "item-list", "", body);
-        for (const item of itemsForShop(id)) {
+        for (const item of itemsForShop(id, { ownsMerHorse: ownsMerHorse(p.horses) })) {
           const owned =
             (item.kind === "tack" && p.ownedTack.includes(item.id)) ||
             (item.kind === "outfit" && p.ownedOutfits.includes(item.id)) ||

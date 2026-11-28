@@ -321,12 +321,12 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   // ---------- chimney (stone, outside -X wall) ----------
   const chimZ = 1.2;
   const chimH = roofTop + 1.4;
-  const chim = new THREE.Mesh(new THREE.BoxGeometry(1.1, chimH, 1.5), new THREE.MeshStandardMaterial({ color: 0xc4b8ac, roughness: 0.95, map: cloneTex(Textures.stone, 1, 4) }));
+  const chim = new THREE.Mesh(beveledBoxGeo(1.1, chimH, 1.5, 0.06, 2), new THREE.MeshStandardMaterial({ color: 0xc4b8ac, roughness: 0.95, map: cloneTex(Textures.stone, 1, 4) }));
   chim.position.set(-W / 2 - 0.55, chimH / 2, chimZ);
   chim.castShadow = true;
   g.add(chim);
   pushLocal(wb, frame, -W / 2 - 0.55, chimH / 2, chimZ, 0.55, chimH / 2, 0.75);
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 1.7), stone);
+  const cap = new THREE.Mesh(beveledBoxGeo(1.3, 0.14, 1.7, 0.03, 2), stone);
   cap.position.set(-W / 2 - 0.55, chimH + 0.07, chimZ);
   g.add(cap);
   const smoke: THREE.Mesh[] = [];
@@ -340,12 +340,12 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   // ---------- porch (+X) ----------
   const porchD = 2.8;
   const porchX0 = W / 2;
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(porchD, 0.12, D - 0.6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, map: cloneTex(Textures.planks, 1.5, 4) }));
+  const deck = new THREE.Mesh(beveledBoxGeo(porchD, 0.12, D - 0.6, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, map: cloneTex(Textures.planks, 1.5, 4) }));
   deck.position.set(porchX0 + porchD / 2, F - 0.06, 0);
   deck.receiveShadow = true;
   deck.castShadow = true;
   g.add(deck);
-  const deckBase = new THREE.Mesh(new THREE.BoxGeometry(porchD, F - 0.12, D - 0.6), stone);
+  const deckBase = new THREE.Mesh(beveledBoxGeo(porchD, F - 0.12, D - 0.6, 0.04, 2), stone);
   deckBase.position.set(porchX0 + porchD / 2, (F - 0.12) / 2, 0);
   g.add(deckBase);
   pushLocal(wb, frame, porchX0 + porchD / 2, F / 2, 0, porchD / 2, F / 2, (D - 0.6) / 2);
@@ -362,7 +362,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   for (let i = 0; i < 2; i++) {
     const stepTop = F - 0.15 * (i + 1);
     const sx = porchX0 + porchD + 0.2 + i * 0.36;
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.36, stepTop, 2.0), wood);
+    const st = new THREE.Mesh(beveledBoxGeo(0.36, stepTop, 2.0, 0.03, 2), wood);
     st.position.set(sx, stepTop / 2, 0);
     st.castShadow = true;
     st.receiveShadow = true;
@@ -418,10 +418,10 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   // Rocking chair + planters on porch
   {
     const chair = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 0.55), wood);
+    const seat = new THREE.Mesh(beveledBoxGeo(0.55, 0.06, 0.55, 0.02, 2), wood);
     seat.position.y = 0.45;
     chair.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.55), wood);
+    const back = new THREE.Mesh(beveledBoxGeo(0.06, 0.7, 0.55, 0.02, 2), wood);
     back.position.set(-0.26, 0.8, 0);
     back.rotation.z = 0.12;
     chair.add(back);
@@ -432,7 +432,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       rocker.rotation.set(0, 0, -Math.PI / 2 - 0.55);
       chair.add(rocker);
       for (const x of [-0.24, 0.24]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.04), wood);
+        const leg = new THREE.Mesh(taperedPostGeo(0.42, 0.015, 0.025, 6), wood);
         leg.position.set(x, 0.22, z);
         chair.add(leg);
       }
@@ -465,13 +465,13 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const bx = -3.4;
     const bz = -D / 2 + 1.25;
     const bed = new THREE.Group();
-    const frameM = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.32, 2.2), wood);
+    const frameM = new THREE.Mesh(beveledBoxGeo(1.7, 0.32, 2.2, 0.04, 2), wood);
     frameM.position.y = 0.28;
     bed.add(frameM);
-    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 2.05), wb.mat(0xfffaf4, 0.9));
+    const mattress = new THREE.Mesh(beveledBoxGeo(1.6, 0.22, 2.05, 0.03, 2), wb.mat(0xfffaf4, 0.9));
     mattress.position.y = 0.55;
     bed.add(mattress);
-    const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.08, 1.45), quilt);
+    const blanket = new THREE.Mesh(beveledBoxGeo(1.66, 0.08, 1.45, 0.02, 2), quilt);
     blanket.position.set(0, 0.68, 0.32);
     bed.add(blanket);
     for (const px of [-0.4, 0.4]) {
@@ -480,10 +480,10 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       pillow.position.set(px, 0.74, -0.75);
       bed.add(pillow);
     }
-    const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, 0.1), darkWood);
+    const headboard = new THREE.Mesh(beveledBoxGeo(1.8, 1.2, 0.1, 0.03, 2), darkWood);
     headboard.position.set(0, 0.7, -1.1);
     bed.add(headboard);
-    const footboard = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 0.08), darkWood);
+    const footboard = new THREE.Mesh(beveledBoxGeo(1.8, 0.7, 0.08, 0.02, 2), darkWood);
     footboard.position.set(0, 0.45, 1.1);
     bed.add(footboard);
     bed.position.set(bx, F, bz);
@@ -498,7 +498,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const wp = localToWorld(bx + 1.2, bz + 0.6, frame);
     wb.interact({ id: "bed", kind: "bed", x: wp.x, z: wp.z, y: F + 0.6, r: 1.9, label: "Sleep until morning" });
     // nightstand + lamp
-    const ns = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.45), wood);
+    const ns = new THREE.Mesh(beveledBoxGeo(0.5, 0.55, 0.45, 0.03, 2), wood);
     ns.position.set(bx + 1.25, F + 0.275, bz - 0.8);
     ns.castShadow = true;
     g.add(ns);
@@ -519,14 +519,14 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     body.position.y = 1.1;
     wd.add(body);
     for (const dz of [-0.4, 0.4]) {
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.9, 0.76), wb.mat(0xc4a878, 0.5));
+      const door = new THREE.Mesh(beveledBoxGeo(0.04, 1.9, 0.76, 0.015, 2), wb.mat(0xc4a878, 0.5));
       door.position.set(0.34, 1.15, dz);
       wd.add(door);
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), wb.mat(0xd8b860, 0.3, { metalness: 0.8 }));
       knob.position.set(0.38, 1.15, dz > 0 ? 0.06 : -0.06);
       wd.add(knob);
     }
-    const crown = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 1.7), trim);
+    const crown = new THREE.Mesh(beveledBoxGeo(0.72, 0.1, 1.7, 0.02, 2), trim);
     crown.position.y = 2.25;
     wd.add(crown);
     wd.position.set(wx, F, wz);
@@ -547,13 +547,13 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const fx = -W / 2 + 0.35;
     const fz = chimZ - 2.6;
     const brick = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: cloneTex(Textures.brick, 1, 1) });
-    const surround = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 1.8), brick);
+    const surround = new THREE.Mesh(beveledBoxGeo(0.5, 1.5, 1.8, 0.04, 2), brick);
     surround.position.set(fx, F + 0.75, fz);
     g.add(surround);
-    const hole = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.8, 0.9), wb.mat(0x1a1210, 1));
+    const hole = new THREE.Mesh(beveledBoxGeo(0.06, 0.8, 0.9, 0.02, 2), wb.mat(0x1a1210, 1));
     hole.position.set(fx + 0.23, F + 0.45, fz);
     g.add(hole);
-    const mantel = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 2.0), darkWood);
+    const mantel = new THREE.Mesh(beveledBoxGeo(0.6, 0.1, 2.0, 0.025, 2), darkWood);
     mantel.position.set(fx + 0.05, F + 1.55, fz);
     g.add(mantel);
     pushLocal(wb, frame, fx, F + 0.8, fz, 0.3, 0.8, 0.9);
@@ -578,15 +578,15 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   // Kitchen along south wall
   {
     const kz = D / 2 - 0.4;
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.9, 0.62), wb.mat(0xf6f0e6, 0.6));
+    const counter = new THREE.Mesh(beveledBoxGeo(3.6, 0.9, 0.62, 0.04, 2), wb.mat(0xf6f0e6, 0.6));
     counter.position.set(1.2, F + 0.45, kz);
     counter.castShadow = true;
     g.add(counter);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.05, 0.68), wb.mat(0xd8c8b8, 0.3));
+    const top = new THREE.Mesh(beveledBoxGeo(3.7, 0.05, 0.68, 0.02, 2), wb.mat(0xd8c8b8, 0.3));
     top.position.set(1.2, F + 0.92, kz);
     g.add(top);
     pushLocal(wb, frame, 1.2, F + 0.47, kz, 1.85, 0.47, 0.34);
-    const sink = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.06, 0.4), wb.mat(0xc8d0d8, 0.2, { metalness: 0.7 }));
+    const sink = new THREE.Mesh(beveledBoxGeo(0.6, 0.06, 0.4, 0.02, 2), wb.mat(0xc8d0d8, 0.2, { metalness: 0.7 }));
     sink.position.set(1.0, F + 0.94, kz);
     g.add(sink);
     for (let k = 0; k < 4; k++) {
@@ -625,15 +625,15 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     }
     for (const side of [-1, 1]) {
       const chair = new THREE.Group();
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.05, 0.45), wood);
+      const seat = new THREE.Mesh(beveledBoxGeo(0.45, 0.05, 0.45, 0.015, 2), wood);
       seat.position.y = 0.46;
       chair.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.45), wood);
+      const back = new THREE.Mesh(beveledBoxGeo(0.05, 0.55, 0.45, 0.015, 2), wood);
       back.position.set(-0.21, 0.75, 0);
       chair.add(back);
       for (const lx of [-0.19, 0.19])
         for (const lz of [-0.19, 0.19]) {
-          const l = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.46, 0.04), darkWood);
+          const l = new THREE.Mesh(taperedPostGeo(0.46, 0.015, 0.025, 6), darkWood);
           l.position.set(lx, 0.23, lz);
           chair.add(l);
         }
@@ -654,7 +654,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const horsePic = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.65), wb.mat(0xf2d6b8, 0.6));
     horsePic.position.set(1.6, F + 1.9, -D / 2 + T / 2 + 0.14);
     g.add(horsePic);
-    const picFrame = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.75, 0.03), darkWood);
+    const picFrame = new THREE.Mesh(beveledBoxGeo(1.0, 0.75, 0.03, 0.01, 2), darkWood);
     picFrame.position.set(1.6, F + 1.9, -D / 2 + T / 2 + 0.12);
     g.add(picFrame);
   }
@@ -673,19 +673,26 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const post = new THREE.Mesh(taperedPostGeo(1.1, 0.04, 0.055, 8), wood);
     post.position.set(mx, 0.55, mz);
     g.add(post);
-    const box = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.5, 14, 1, false, 0, Math.PI), wb.mat(0xb05a3a, 0.55));
-    box.rotation.z = Math.PI / 2;
-    box.rotation.y = Math.PI / 2;
+    // Soft beveled mailbox (not a half-cylinder toy)
+    const box = new THREE.Mesh(beveledBoxGeo(0.55, 0.32, 0.28, 0.04, 2), wb.mat(0xb05a3a, 0.55));
     box.position.set(mx, 1.15, mz);
     g.add(box);
-    const base = new THREE.Mesh(beveledBoxGeo(0.36, 0.04, 0.5, 0.015), wb.mat(0xb05a3a, 0.55));
-    base.position.set(mx, 1.13, mz);
-    g.add(base);
+    const lid = new THREE.Mesh(beveledBoxGeo(0.58, 0.08, 0.32, 0.02, 2), wb.mat(0xa05038, 0.55));
+    lid.position.set(mx, 1.34, mz);
+    g.add(lid);
+    const flag = new THREE.Mesh(beveledBoxGeo(0.06, 0.22, 0.28, 0.015, 2), wb.mat(0xc46848, 0.5));
+    flag.position.set(mx + 0.32, 1.28, mz);
+    g.add(flag);
     pushLocal(wb, frame, mx, 0.6, mz, 0.18, 0.6, 0.25);
     const wp = localToWorld(mx, mz, frame);
     wb.interact({ id: "mailbox", kind: "mailbox", x: wp.x, z: wp.z, y: 1.2, r: 1.5, label: "Check the mail" });
+    // Soft dirt path under stepping stones
+    {
+      const path = localToWorld(W / 2 + porchD + 3.2, -0.1, frame);
+      wb.groundDisc(path.x, path.z, 3.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.5, 1.5) }), 0.042, 24);
+    }
     for (let k = 0; k < 7; k++) {
-      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.06, 10), stone);
+      const s = new THREE.Mesh(beveledBoxGeo(0.72, 0.06, 0.55, 0.03, 2), stone);
       s.position.set(W / 2 + porchD + 1.2 + k * 1.05, 0.04, (k % 2) * 0.25 - 0.1);
       s.receiveShadow = true;
       g.add(s);

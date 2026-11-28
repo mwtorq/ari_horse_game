@@ -113,6 +113,22 @@ export function createWildHorse(
   };
 }
 
+const MER_NAMES = ["Pearl", "Tide", "Coral", "Maris", "Kelpie", "Azure", "Sirena", "Cascade"];
+const MER_COATS = ["mer_pearl", "mer_tide", "mer_reef"];
+
+/** Mer-horse — only found / tamable underwater (B109) */
+export function createMerHorse(i: number, rng: () => number, home?: { x: number; z: number }): HorseRecord {
+  const h = createWildHorse(i + 900, rng, home, 2);
+  h.id = `mer_${i}_${Math.floor(rng() * 1e6)}`;
+  h.name = MER_NAMES[Math.floor(rng() * MER_NAMES.length)]!;
+  h.coat = MER_COATS[Math.floor(rng() * MER_COATS.length)]!;
+  h.breed = "merhorse";
+  h.merHorse = true;
+  h.stats.calmness = clamp(Math.round(35 + rng() * 25), 25, 70);
+  h.stats.specialty.racing = clamp(h.stats.specialty.racing + 8, 20, 95);
+  return h;
+}
+
 /** Trust gain scale when feeding/petting wild horses (harder tiers learn slower) */
 export function wildTrustScale(h: HorseRecord): number {
   if (h.tier >= 3) return 0.38;
@@ -228,7 +244,18 @@ export function tickNeeds(h: HorseRecord, gameHours: number, autoWater: boolean)
   }
 }
 
-export type FoodKind = "hay" | "grain" | "treat" | "carrot" | "sugar" | "power_grain" | "energy_mash" | "apple";
+export type FoodKind =
+  | "hay"
+  | "grain"
+  | "treat"
+  | "carrot"
+  | "sugar"
+  | "power_grain"
+  | "energy_mash"
+  | "apple"
+  | "kelp"
+  | "mermaid_treat"
+  | "coral_crunch";
 
 export function feedHorse(h: HorseRecord, food: FoodKind): string {
   const add: Record<FoodKind, number> = {
@@ -240,15 +267,20 @@ export function feedHorse(h: HorseRecord, food: FoodKind): string {
     power_grain: 45,
     energy_mash: 25,
     apple: 10,
+    kelp: 28,
+    mermaid_treat: 16,
+    coral_crunch: 14,
   };
   h.needs.hunger = clamp(h.needs.hunger + add[food], 0, 100);
-  const happy = food === "treat" || food === "sugar" || food === "carrot" || food === "apple" ? 9 : 3;
-  h.needs.happiness = clamp(h.needs.happiness + happy, 0, 100);
-  h.bonded = clamp(h.bonded + (happy > 5 ? 3 : 1), 0, 100);
+  const mer = food === "kelp" || food === "mermaid_treat" || food === "coral_crunch";
+  const happy = food === "treat" || food === "sugar" || food === "carrot" || food === "apple" || mer ? 9 : 3;
+  h.needs.happiness = clamp(h.needs.happiness + happy + (mer && h.merHorse ? 6 : 0), 0, 100);
+  h.bonded = clamp(h.bonded + (happy > 5 ? 3 : 1) + (mer && h.merHorse ? 4 : 0), 0, 100);
   if (food === "hay") h.hayToday = true;
   if (food === "energy_mash") h.needs.energy = clamp(h.needs.energy + 35, 0, 100);
   if (food === "power_grain") h.needs.energy = clamp(h.needs.energy + 15, 0, 100);
-  return `${h.name} ate the ${food.replace("_", " ")}.`;
+  if (mer && h.merHorse) h.needs.energy = clamp(h.needs.energy + 8, 0, 100);
+  return `${h.name} ate the ${food.replace(/_/g, " ")}.`;
 }
 
 export function waterHorse(h: HorseRecord, amount = 40, special = false) {
