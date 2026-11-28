@@ -284,10 +284,10 @@ export function buildTerrain(wb: WorldBuilder) {
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
       if (x > 140 && x < 360 && z > 140) tmp.lerp(prairie, 0.68 + nz * 0.22);
-      if (h > 14) tmp.lerp(gDry, Math.min(1, (h - 14) / 10) * 0.6);
-      if (h > 24) tmp.lerp(rock, Math.min(1, (h - 24) / 10));
-      if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
-      if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
+      if (h > 12) tmp.lerp(gDry, Math.min(1, (h - 12) / 10) * 0.65);
+      if (h > 22) tmp.lerp(rock, Math.min(1, (h - 22) / 10));
+      if (h > 42) tmp.lerp(snow, Math.min(1, (h - 42) / 8));
+      if (h < 0.75 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.65);
     }
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
@@ -321,20 +321,20 @@ export function buildTerrain(wb: WorldBuilder) {
         tmp.lerp(reef, uk * 0.45);
       }
     }
-    // Beaches on all edges except busy city / mer-city cliff
+    // Beaches on all edges except busy city / mer-city cliff — denser shore wash toward world-map-render
     {
       const bk = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2));
-      if (bk > 0.05) {
-        tmp.lerp(sand, bk);
-        if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.55);
+      if (bk > 0.03) {
+        tmp.lerp(sand, Math.min(1, bk * 1.15));
+        if (h < WATER_LEVEL + 0.35) tmp.lerp(wetSand, 0.65);
       }
     }
-    // Barn / house dirt apron — soft radial falloff (no hard rectangle cut)
-    const yard = Math.max(Math.abs(x) / 18, Math.abs(z + 4) / 22);
-    if (yard < 1.15) {
-      const soft = 1 - THREE.MathUtils.smoothstep(yard, 0.55, 1.15);
-      tmp.lerp(dirt, soft * 0.55);
-      tmp.lerp(dirtSoft, soft * 0.18);
+    // Barn / house dirt apron — denser ranch yard wash toward world-map-render
+    const yard = Math.max(Math.abs(x) / 22, Math.abs(z + 4) / 26);
+    if (yard < 1.25) {
+      const soft = 1 - THREE.MathUtils.smoothstep(yard, 0.45, 1.25);
+      tmp.lerp(dirt, soft * 0.62);
+      tmp.lerp(dirtSoft, soft * 0.24);
     }
     colors[i * 3] = tmp.r;
     colors[i * 3 + 1] = tmp.g;
