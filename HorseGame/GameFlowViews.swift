@@ -505,6 +505,22 @@ struct OpeningNYCView: View {
                     .allowsHitTesting(false)
             }
 
+            // Drive chapter card.
+            if beat == .driveCity {
+                VStack(spacing: 6) {
+                    Text("TWO WEEKS LATER")
+                        .font(.custom("AvenirNext-Bold", size: 22))
+                        .tracking(3)
+                        .foregroundStyle(.white)
+                    Text("Leaving the city")
+                        .font(.custom("AvenirNext-Medium", size: 14))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .shadow(color: .black.opacity(0.4), radius: 8, y: 2)
+                .transition(.opacity)
+                .allowsHitTesting(false)
+            }
+
             // Skip always on top and tappable (browser parity).
             VStack {
                 HStack {
@@ -810,6 +826,14 @@ struct OpeningNYCView: View {
                             .fill(Color(red: 0.95, green: 0.72, blue: 0.78))
                             .frame(width: 14, height: 18)
                             .offset(x: -10, y: -16)
+                    }
+                    .overlay {
+                        // Skyline reflection on the glass tabletop.
+                        LinearGradient(
+                            colors: [Color(red: 0.85, green: 0.42, blue: 0.48).opacity(0.25), Color.clear],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 40))
                     }
                     .position(x: geo.size.width * 0.52, y: geo.size.height * 0.68)
 
@@ -1632,6 +1656,23 @@ struct OpeningNYCView: View {
                     endRadius: geo.size.width * 0.7
                 )
                 .ignoresSafeArea()
+
+                // Soft grass sway in the morning breeze.
+                TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate
+                    Canvas { ctx, size in
+                        for i in 0..<20 {
+                            let x = size.width * (0.05 + CGFloat(i) * 0.045)
+                            let base = size.height * 0.72
+                            let lean = sin(t * 1.6 + Double(i)) * 4
+                            var blade = Path()
+                            blade.move(to: CGPoint(x: x, y: base))
+                            blade.addQuadCurve(to: CGPoint(x: x + lean, y: base - 18), control: CGPoint(x: x + lean * 0.5, y: base - 10))
+                            ctx.stroke(blade, with: .color(Color(red: 0.35, green: 0.55, blue: 0.28).opacity(0.55)), lineWidth: 1.5)
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
 
                 Canvas { ctx, size in
                     ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.48, green: 0.62, blue: 0.34)))
