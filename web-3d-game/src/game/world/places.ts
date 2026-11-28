@@ -892,6 +892,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       turnerHandle.position.set(mx - 0.85, my + 0.12, mz - 0.55);
       turnerHandle.rotation.z = 0.4;
       wb.group.add(turnerHandle);
+      // Leaf rake head + spare compost thermometer by the mound
+      const rakeHead = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.14, 0.01, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+      rakeHead.position.set(mx + 0.95, my + 0.1, mz + 0.45);
+      rakeHead.rotation.y = 0.35;
+      wb.group.add(rakeHead);
+      const compostThermo = new THREE.Mesh(softRailGeo(0.28, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      compostThermo.position.set(mx - 0.35, my + 0.35, mz + 0.55);
+      compostThermo.rotation.z = 0.2;
+      wb.group.add(compostThermo);
     }
   }
 
@@ -1482,6 +1491,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       poleWedge.position.set(sx - 0.15, sy + 0.1, sz + 0.55);
       poleWedge.rotation.y = 0.25;
       wb.group.add(poleWedge);
+      // Button jar + spare arm peg by the scarecrow
+      const buttonJar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0xa85a38, 0.65));
+      buttonJar.position.set(sx + 0.45, sy + 0.12, sz + 0.55);
+      wb.group.add(buttonJar);
+      const armPeg = new THREE.Mesh(softRailGeo(0.18, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+      armPeg.position.set(sx - 0.55, sy + 1.15, sz + 0.2);
+      armPeg.rotation.z = 0.4;
+      wb.group.add(armPeg);
     }
   }
 
@@ -2072,6 +2089,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       keepers.rotation.x = Math.PI / 2;
       keepers.position.set(kx + Math.cos(yaw + Math.PI / 2) * 0.35, ky + 0.12, kz + Math.sin(yaw + Math.PI / 2) * 0.35);
       wb.group.add(keepers);
+      // Edge beveler + spare concho by Gary’s kit
+      const beveler = new THREE.Mesh(softRailGeo(0.16, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      beveler.position.set(kx + Math.cos(yaw + Math.PI / 2) * -0.55, ky + 0.12, kz + Math.sin(yaw + Math.PI / 2) * -0.55);
+      beveler.rotation.z = 0.35;
+      wb.group.add(beveler);
+      const concho = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+      concho.position.set(kx - Math.cos(yaw) * 0.4, ky + 0.1, kz - Math.sin(yaw) * 0.4);
+      wb.group.add(concho);
     }
     // Frank’s — outdoor nursery pots
     if (s.shop === "plant") {
@@ -2887,6 +2912,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         runWire.rotation.x = Math.PI / 2;
         runWire.position.set(lx - 2.15, ly + 0.1, lz - 0.55);
         wb.group.add(runWire);
+        // Shell grit scoop + spare nest hinge by Liz’s coop
+        const gritScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 8), wb.mat(0x8a6a48, 0.85));
+        gritScoop.position.set(lx + 1.25, ly + 0.1, lz + 1.15);
+        gritScoop.rotation.z = 0.35;
+        wb.group.add(gritScoop);
+        const nestHinge = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        nestHinge.position.set(lx - 0.45, ly + 0.55, lz + 0.95);
+        nestHinge.rotation.z = 0.4;
+        wb.group.add(nestHinge);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
@@ -5035,6 +5069,14 @@ function buildDesert(wb: WorldBuilder) {
     const cookPan = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.05, 12), wb.mat(0x3a3a40, 0.55));
     cookPan.position.set(cx - 0.75, cy + 0.08, cz + 0.95);
     wb.group.add(cookPan);
+    // Trail spice tin + spare tent stake by the desert campfire
+    const spiceTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10), wb.mat(0xa85a38, 0.65));
+    spiceTin.position.set(cx + 0.35, cy + 0.1, cz - 0.85);
+    wb.group.add(spiceTin);
+    const tentStake = new THREE.Mesh(softRailGeo(0.28, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    tentStake.position.set(cx - 1.15, cy + 0.12, cz - 0.45);
+    tentStake.rotation.z = 0.4;
+    wb.group.add(tentStake);
   }
   // Scattered sandstone pebbles near buttes
   for (let k = 0; k < 24; k++) {

@@ -501,6 +501,14 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     const stdFoot = new THREE.Mesh(beveledBoxGeo(0.16, 0.06, 0.14, 0.015, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
     stdFoot.position.set(px - 1.05 * s, py + 0.08, pz + 0.35);
     wb.group.add(stdFoot);
+    // Cup height chart + spare rail stopper by the jump warm-up
+    const heightChart = new THREE.Mesh(beveledBoxGeo(0.14, 0.22, 0.03, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    heightChart.position.set(px + 2.0 * s, py + 0.7, pz + 0.15);
+    heightChart.rotation.y = 0.2;
+    wb.group.add(heightChart);
+    const railStopper = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 10), wb.mat(0xc46848, 0.65));
+    railStopper.position.set(px - 0.25 * s, py + 0.1, pz + 0.75);
+    wb.group.add(railStopper);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
