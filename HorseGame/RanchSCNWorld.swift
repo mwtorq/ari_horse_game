@@ -1294,6 +1294,10 @@ enum RanchSCNWorld {
         addGarySaddleRackPad(to: root, at: WorldCoords3D.place(.garyTack))
         addRayShoeBoxLid(to: root, at: WorldCoords3D.place(.rayBoutique))
         addAbbyMountBlockRail(to: root, at: WorldCoords3D.place(.dressageArena))
+        addFrankWheelbarrowStayPin(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMaryRibbonSpoolPin(to: root, at: WorldCoords3D.place(.maryTreats))
+        addTownLampBracketArm(to: root, at: WorldCoords3D.place(.town))
+        addGardenTrellisStake(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22953,6 +22957,53 @@ enum RanchSCNWorld {
         rail.position = p + SCNVector3(8.0, 0.55, 2.5)
         rail.castsShadow = true
         root.addChildNode(rail)
+    }
+
+    /// Soft Frank wheelbarrow stay pins
+    private static func addFrankWheelbarrowStayPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for x in [-0.25, 0.25] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.12))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(1.8 + x, 0.15, -0.5)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft Mary ribbon spool pin
+    private static func addMaryRibbonSpoolPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.15))
+        pin.geometry?.firstMaterial = metal
+        pin.eulerAngles.z = .pi / 2
+        pin.position = p + SCNVector3(0.55, 1.0, 0.4)
+        pin.castsShadow = true
+        root.addChildNode(pin)
+    }
+
+    /// Soft town lamp bracket arms
+    private static func addTownLampBracketArm(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<2 {
+            let arm = SCNNode(geometry: SCNBox(width: 0.35, height: 0.04, length: 0.04, chamferRadius: 0.008))
+            arm.geometry?.firstMaterial = metal
+            arm.position = p + SCNVector3(-2.0 + Float(i) * 4.0, 2.7, 1.5)
+            arm.castsShadow = true
+            root.addChildNode(arm)
+        }
+    }
+
+    /// Soft garden trellis stakes
+    private static func addGardenTrellisStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.5))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 0.75, 1.2)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
