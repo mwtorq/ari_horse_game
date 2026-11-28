@@ -1252,18 +1252,20 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.mat(0x9a7a68, 0.88),
     wb.mat(0xe0d4c4, 0.9),
   ];
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.82, map: cloneTex(Textures.wood, 3, 2) });
-  const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.84, map: cloneTex(Textures.wood, 2, 2) });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
+  const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
   wb.groundDisc(c.x, c.z, c.r * 0.92, stone, 0.055, 140);
   wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.92);
-  // Street ribbons + diagonal alleys
+  // Street ribbons + diagonal alleys (soft strips hug terrain)
   for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
-    const street = new THREE.Mesh(new THREE.BoxGeometry(c.r * (yaw % (Math.PI / 2) === 0 ? 1.55 : 1.1), 0.06, yaw % (Math.PI / 2) === 0 ? 7.2 : 5.2), stone);
-    street.position.set(c.x, heightAt(c.x, c.z) + 0.04, c.z);
-    street.rotation.y = yaw;
-    street.receiveShadow = true;
-    wb.group.add(street);
+    const len = c.r * (yaw % (Math.PI / 2) === 0 ? 1.55 : 1.1);
+    const width = yaw % (Math.PI / 2) === 0 ? 7.2 : 5.2;
+    const ax = c.x - Math.sin(yaw) * (len / 2);
+    const az = c.z - Math.cos(yaw) * (len / 2);
+    const bx = c.x + Math.sin(yaw) * (len / 2);
+    const bz = c.z + Math.cos(yaw) * (len / 2);
+    wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   for (let row = -4; row <= 4; row++)
     for (let col = -4; col <= 4; col++) {
@@ -1282,18 +1284,36 @@ function buildBusyCity(wb: WorldBuilder) {
       b.receiveShadow = true;
       wb.group.add(b);
       wb.collider(x, y + h / 2, z, w / 2 - 0.2, h / 2, d / 2 - 0.2);
+      // Pitched terracotta gables (overview city) — not pyramid cones
       const rm = (row + col) % 3 === 0 ? roofDark : roofMat;
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.2 + (h > 12 ? 0.9 : 0), 4), rm);
-      roof.position.set(x, y + h + 1.05, z);
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      wb.group.add(roof);
-      // Chimney — silhouette density like the overview city
+      const ridgeAlongX = (row + col) % 2 === 0;
+      for (const s of [-1, 1] as const) {
+        const panel = new THREE.Mesh(
+          beveledBoxGeo(ridgeAlongX ? w + 0.9 : d + 0.9, 0.14, (ridgeAlongX ? d : w) * 0.58 + 0.4, 0.03, 2),
+          rm,
+        );
+        if (ridgeAlongX) {
+          panel.position.set(x, y + h + 0.85, z + s * (d * 0.28));
+          panel.rotation.x = s * 0.52;
+        } else {
+          panel.position.set(x + s * (w * 0.28), y + h + 0.85, z);
+          panel.rotation.z = -s * 0.52;
+        }
+        panel.castShadow = true;
+        wb.group.add(panel);
+      }
+      // Chimney silhouette density like the overview city
       if ((row + col) % 2 === 0) {
-        const ch = new THREE.Mesh(beveledBoxGeo(0.7, 1.6, 0.7, 0.05, 2), plaster[2]!);
-        ch.position.set(x + w * 0.28, y + h + 1.9, z - d * 0.2);
+        const ch = new THREE.Mesh(beveledBoxGeo(0.7, 1.8, 0.7, 0.05, 2), wb.mat(0xb07060, 0.9, { map: Textures.brick }));
+        ch.position.set(x + w * 0.28, y + h + 1.7, z - d * 0.2);
         ch.castShadow = true;
         wb.group.add(ch);
+      }
+      if ((row * 2 + col) % 3 === 0) {
+        const ch2 = new THREE.Mesh(beveledBoxGeo(0.55, 1.4, 0.55, 0.04, 2), wb.mat(0x9a6050, 0.9, { map: Textures.brick }));
+        ch2.position.set(x - w * 0.22, y + h + 1.45, z + d * 0.18);
+        ch2.castShadow = true;
+        wb.group.add(ch2);
       }
       for (let fy = 0; fy < Math.floor(h / 2.5); fy++)
         for (const side of [-1, 1] as const) {
@@ -1302,12 +1322,19 @@ function buildBusyCity(wb: WorldBuilder) {
           win.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
           wb.group.add(win);
         }
+      // Street lamp at building corner
+      if ((row + col) % 4 === 0) lampPost(wb, x + w * 0.55, z + d * 0.55);
     }
   const fy = heightAt(c.x, c.z);
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), wb.mat(0xd8d0c4, 0.55, { side: THREE.DoubleSide }));
   basin.position.set(c.x, fy + 0.28, c.z);
   wb.group.add(basin);
   wb.collider(c.x, fy + 0.28, c.z, 3.8, 0.28, 3.8);
+  // Plaza rim + lamps around city fountain
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    lampPost(wb, c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8);
+  }
 }
 
 /** Underwater city — vivid coral, kelp, soft ruins (B112); mer-horses spawn via systems */
