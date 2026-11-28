@@ -450,6 +450,10 @@ enum RanchSCNWorld {
         addOliviaAlleyRail(to: root, at: WorldCoords3D.place(.barrelArena))
         addPastureDutchStop(to: root, at: WorldCoords3D.place(.pasture))
         addGaryBitHookExtra(to: root, at: WorldCoords3D.place(.garyTack))
+        addMarkPoleCupCrate(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankSeedDibber(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachTideRope(to: root, at: WorldCoords3D.place(.beach))
+        addMeadowLogSeat(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9610,6 +9614,73 @@ enum RanchSCNWorld {
             bit.geometry?.firstMaterial = metal
             bit.position = hook.position + SCNVector3(0, -0.12, 0.02)
             root.addChildNode(bit)
+        }
+    }
+
+    /// Soft Mark pole cup crate
+    private static func addMarkPoleCupCrate(to root: SCNNode, at p: SCNVector3) {
+        let crate = SCNNode(geometry: SCNBox(width: 0.75, height: 0.4, length: 0.55, chamferRadius: 0.03))
+        crate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        crate.position = p + SCNVector3(0.5, 0.25, -2.5)
+        crate.castsShadow = true
+        root.addChildNode(crate)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<5 {
+            let cup = SCNNode(geometry: SCNBox(width: 0.1, height: 0.07, length: 0.1, chamferRadius: 0.01))
+            cup.geometry?.firstMaterial = metal
+            cup.position = p + SCNVector3(0.25 + Float(i) * 0.12, 0.5, -2.5)
+            root.addChildNode(cup)
+        }
+    }
+
+    /// Soft Frank seed dibber lean
+    private static func addFrankSeedDibber(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.9))
+        handle.geometry?.firstMaterial = wood
+        handle.position = p + SCNVector3(0.8, 0.5, 1.2)
+        handle.eulerAngles.z = 0.35
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let tip = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.04, height: 0.2))
+        tip.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        tip.position = p + SCNVector3(1.0, 0.12, 1.2)
+        tip.eulerAngles.z = 0.35
+        root.addChildNode(tip)
+    }
+
+    /// Soft beach tide rope line
+    private static func addBeachTideRope(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<5 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.9))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(-4.0 + Float(i) * 1.5, 0.45, 4.0)
+            post.eulerAngles.z = Float(i % 2) * 0.06 - 0.03
+            post.castsShadow = true
+            root.addChildNode(post)
+            if i < 4 {
+                let rope = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.4))
+                rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.85)
+                rope.eulerAngles.z = .pi / 2
+                rope.position = p + SCNVector3(-3.25 + Float(i) * 1.5, 0.65, 4.0)
+                root.addChildNode(rope)
+            }
+        }
+    }
+
+    /// Soft meadow log seat (B13/B14)
+    private static func addMeadowLogSeat(to root: SCNNode, at p: SCNVector3) {
+        let log = SCNNode(geometry: SCNCylinder(radius: 0.3, height: 1.8))
+        log.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        log.eulerAngles.z = .pi / 2
+        log.position = p + SCNVector3(-1.5, 0.3, 2.5)
+        log.castsShadow = true
+        root.addChildNode(log)
+        for x in [-0.6, 0.6] as [Float] {
+            let stump = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.4))
+            stump.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            stump.position = p + SCNVector3(-1.5 + x, 0.2, 2.5)
+            root.addChildNode(stump)
         }
     }
 
