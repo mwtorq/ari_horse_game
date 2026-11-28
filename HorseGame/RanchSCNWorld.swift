@@ -918,6 +918,10 @@ enum RanchSCNWorld {
         addRayScarfHookExtra(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPlazaBenchBack(to: root, at: WorldCoords3D.place(.plaza))
         addBeachTideLine(to: root, at: WorldCoords3D.place(.beach))
+        addGaryOilBottle(to: root, at: WorldCoords3D.place(.garyTack))
+        addBarnPitchforkTines(to: root, at: WorldCoords3D.place(.barn))
+        addDressageMirrorBrace(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestLanternGlass(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17458,6 +17462,70 @@ enum RanchSCNWorld {
             pebble.scale = SCNVector3(1.4, 0.35, 1.1)
             pebble.castsShadow = true
             root.addChildNode(pebble)
+        }
+    }
+
+    /// Soft Gary oil bottle
+    private static func addGaryOilBottle(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.1)
+        let bottle = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.18))
+        bottle.geometry?.firstMaterial = glass
+        bottle.position = p + SCNVector3(0.9, 0.95, 0.4)
+        bottle.castsShadow = true
+        root.addChildNode(bottle)
+        let neck = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.06))
+        neck.geometry?.firstMaterial = glass
+        neck.position = bottle.position + SCNVector3(0, 0.11, 0)
+        root.addChildNode(neck)
+        let cap = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.02))
+        cap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        cap.position = neck.position + SCNVector3(0, 0.04, 0)
+        root.addChildNode(cap)
+    }
+
+    /// Soft barn pitchfork tines
+    private static func addBarnPitchforkTines(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.3))
+        shaft.geometry?.firstMaterial = wood
+        shaft.position = p + SCNVector3(2.0, 0.8, -1.0)
+        shaft.castsShadow = true
+        root.addChildNode(shaft)
+        for i in 0..<4 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.25))
+            tine.geometry?.firstMaterial = metal
+            tine.position = shaft.position + SCNVector3(-0.09 + Float(i) * 0.06, -0.7, 0)
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft dressage mirror braces
+    private static func addDressageMirrorBrace(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for z in [-5.0, 5.0] as [Float] {
+            let brace = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.8))
+            brace.geometry?.firstMaterial = metal
+            brace.eulerAngles.z = 0.4
+            brace.position = p + SCNVector3(12.5, 1.0, z)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft forest lantern glass
+    private static func addForestLanternGlass(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.5)
+        for i in 0..<2 {
+            let frame = SCNNode(geometry: SCNBox(width: 0.18, height: 0.28, length: 0.18, chamferRadius: 0.02))
+            frame.geometry?.firstMaterial = metal
+            frame.position = p + SCNVector3(-1.5 + Float(i) * 3.0, 1.8, 1.5)
+            frame.castsShadow = true
+            root.addChildNode(frame)
+            let glass = SCNNode(geometry: SCNBox(width: 0.12, height: 0.2, length: 0.12, chamferRadius: 0.01))
+            glass.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.2, metalness: 0.1)
+            glass.position = frame.position
+            root.addChildNode(glass)
         }
     }
 
