@@ -593,6 +593,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       soilScoop.position.set(p.x - 0.25, y + 0.08, p.z + (p.z > cz ? 1.05 : -1.05));
       soilScoop.rotation.z = 0.35;
       wb.group.add(soilScoop);
+      // Plant stake + drip tray by letter A
+      const stake = new THREE.Mesh(softRailGeo(0.35, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      stake.position.set(p.x + 0.15, y + 0.2, p.z + (p.z > cz ? 1.25 : -1.25));
+      stake.rotation.z = 0.15;
+      wb.group.add(stake);
+      const dripTray = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.3 }));
+      dripTray.position.set(p.x + 0.55, y + 0.06, p.z + (p.z > cz ? 1.25 : -1.25));
+      wb.group.add(dripTray);
     }
   }
   // judge's box at C
@@ -734,6 +742,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     spur.position.set(mx + 0.35, my + 0.1, mz + 0.95);
     spur.rotation.z = 0.35;
     wb.group.add(spur);
+    // Stirrup iron + chalk stub by the dressage mounting block
+    const stirrup = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    stirrup.position.set(mx - 0.45, my + 0.12, mz + 0.55);
+    wb.group.add(stirrup);
+    const chalkStub = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+    chalkStub.position.set(mx + 0.15, my + 0.58, mz + 0.55);
+    chalkStub.rotation.z = 0.4;
+    wb.group.add(chalkStub);
   }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }

@@ -258,6 +258,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     matBrush.position.set(L.house.x + 0.55, heightAt(L.house.x + 0.55, L.house.z + 3.35) + 0.08, L.house.z + 3.35);
     matBrush.rotation.z = 0.35;
     wb.group.add(matBrush);
+    // Letter opener + spare flag pin by the house mailbox
+    const opener = new THREE.Mesh(softRailGeo(0.22, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    opener.position.set(hx + 0.35, hy + 0.95, hz - 0.1);
+    opener.rotation.z = 0.45;
+    wb.group.add(opener);
+    const flagPin = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    flagPin.position.set(hx + 0.28, hy + 1.25, hz);
+    flagPin.rotation.z = 0.3;
+    wb.group.add(flagPin);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
@@ -3778,6 +3787,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       fuse.rotation.x = Math.PI / 2;
       fuse.position.set(bx - 0.85, by + 0.95, bz - 0.3);
       wb.group.add(fuse);
+      // Assay loupe + sample tag on the sorting bench
+      const loupe = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+      loupe.rotation.x = Math.PI / 2;
+      loupe.position.set(bx + 0.25, by + 0.98, bz + 0.3);
+      wb.group.add(loupe);
+      const sampleTag = new THREE.Mesh(beveledBoxGeo(0.1, 0.12, 0.02, 0.008, 2), wb.mat(0xf4efe4, 0.7));
+      sampleTag.position.set(bx - 0.45, by + 0.98, bz + 0.25);
+      sampleTag.rotation.y = 0.2;
+      wb.group.add(sampleTag);
     }
     // Crated ore beside the tipple chute
     for (let k = 0; k < 3; k++) {
