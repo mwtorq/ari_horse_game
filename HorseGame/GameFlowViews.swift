@@ -974,7 +974,7 @@ struct OpeningNYCView: View {
                     Image(systemName: "envelope.fill")
                         .font(.system(size: 26))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
-                    Text("LAST WILL")
+                    Text("LAST WILL · Nina")
                         .font(.custom("AvenirNext-Bold", size: 11))
                         .tracking(2)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
