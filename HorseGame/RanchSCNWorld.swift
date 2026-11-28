@@ -698,6 +698,10 @@ enum RanchSCNWorld {
         addOrchardPropHook(to: root, at: WorldCoords3D.place(.orchard))
         addFrankHoseBib(to: root, at: WorldCoords3D.place(.frankGarden))
         addBeachKelpPile(to: root, at: WorldCoords3D.place(.beach))
+        addAbbySandEdge(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaChuteLatch(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBarnDutchStrike(to: root, at: WorldCoords3D.place(.barn))
+        addPlazaFountainEdge(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13797,6 +13801,64 @@ enum RanchSCNWorld {
         pad.geometry?.firstMaterial = dirt
         pad.position = p + SCNVector3(-1.0, 0.015, -2.5)
         root.addChildNode(pad)
+    }
+
+    /// Soft Abby arena sand edge (B15)
+    private static func addAbbySandEdge(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        for i in 0..<8 {
+            let angle = Float(i) / 8.0 * Float.pi * 2
+            let mound = SCNNode(geometry: SCNSphere(radius: 0.25))
+            mound.geometry?.firstMaterial = dirt
+            mound.position = p + SCNVector3(cos(angle) * 7.5, 0.08, sin(angle) * 4.5)
+            mound.scale = SCNVector3(1.5, 0.35, 1.2)
+            mound.castsShadow = true
+            root.addChildNode(mound)
+        }
+    }
+
+    /// Soft Olivia chute latch (B11)
+    private static func addOliviaChuteLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let latch = SCNNode(geometry: SCNBox(width: 0.15, height: 0.08, length: 0.05, chamferRadius: 0.01))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(1.55, 0.7, -4.5)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.12))
+        handle.geometry?.firstMaterial = metal
+        handle.eulerAngles.z = .pi / 2
+        handle.position = latch.position + SCNVector3(0.08, 0, 0.03)
+        root.addChildNode(handle)
+    }
+
+    /// Soft barn Dutch strike plate (B11)
+    private static func addBarnDutchStrike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let strike = SCNNode(geometry: SCNBox(width: 0.08, height: 0.2, length: 0.04, chamferRadius: 0.01))
+        strike.geometry?.firstMaterial = metal
+        strike.position = p + SCNVector3(-1.55, 1.0, -1.35)
+        strike.castsShadow = true
+        root.addChildNode(strike)
+        let slot = SCNNode(geometry: SCNBox(width: 0.03, height: 0.1, length: 0.02, chamferRadius: 0.005))
+        slot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        slot.position = strike.position + SCNVector3(0, 0, 0.03)
+        root.addChildNode(slot)
+    }
+
+    /// Soft plaza fountain edge stones (B14)
+    private static func addPlazaFountainEdge(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<12 {
+            let angle = Float(i) / 12.0 * Float.pi * 2
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.12))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 1.6, 0.1, sin(angle) * 1.6 - 0.3)
+            rock.scale = SCNVector3(1.2, 0.5, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
