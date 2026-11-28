@@ -51,13 +51,13 @@ export const L = {
   townHomes: { x: 118, z: -70 },
   /**
    * Show grounds #1 — east of town (not at the far busy city).
-   * Steve: jumping arena beside dressage (pair them tightly).
+   * Steve: jumping + dressage packed tightly side-by-side.
    */
   showGrounds: {
-    jump: { x: 228, z: -8 },
-    dressage: { x: 278, z: -8 },
-    /** Barrel racing arena beside the racetrack (west spoke / toward desert SW) */
-    barrel: { x: -48, z: 112 },
+    jump: { x: 242, z: -8 },
+    dressage: { x: 268, z: -8 },
+    /** Barrel racing packed tightly against the racetrack north edge */
+    barrel: { x: -48, z: 124 },
   },
   /** Bigger smoother oval west of town (between ranch and desert SW) */
   racetrack: { x: -48, z: 168, rx: 78, rz: 40 },
@@ -69,15 +69,14 @@ export const L = {
   /** Dark forest — between hub and far busy city (NE); larger grove */
   darkForest: { x: 320, z: -200, r: 60 },
   /**
-   * Only secret cave — nearest the ocean / underwater (NW).
-   * Steve: one cave only; no second rock cave mouth.
+   * Only secret cave (Steve: one cave) — at the former mine hillside north of town.
+   * Passage still leads to the underwater city.
    */
-  caves: { x: -220, z: -420 },
+  caves: { x: 55, z: -255 },
   /**
-   * Gem mine — sits where the overview’s second cave mouth used to be
-   * (north hillside toward dark forest / NE). Must read as timbered mine, not a cave.
+   * Gem mine — closeish to the busy city (NE). Timbered headframe; must not read as a cave.
    */
-  mines: { x: 55, z: -255 },
+  mines: { x: 520, z: -470 },
   /** Corner biomes farther out for expanse (desert SW, tundra SE, busy city NE, underwater NW) */
   desert: { x: -540, z: 540, r: 130 },
   tundra: { x: 560, z: 550, r: 125 },
@@ -153,8 +152,8 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "segment", ax: L.town.x + 40, az: L.town.z, bx: 200, bz: -10, w: 7, fall: 7 },
   { kind: "segment", ax: 200, az: -10, bx: L.showGrounds.jump.x, bz: L.showGrounds.jump.z, w: 6, fall: 6 },
   { kind: "segment", ax: 200, az: -10, bx: L.showGrounds.dressage.x, bz: L.showGrounds.dressage.z, w: 6, fall: 6 },
-  { kind: "rect", x0: 200, x1: 310, z0: -55, z1: 40, fall: 10 }, // jump + dressage (side by side)
-  { kind: "rect", x0: -140, x1: 40, z0: 95, z1: 230, fall: 10 }, // racetrack + barrel pad
+  { kind: "rect", x0: 220, x1: 295, z0: -40, z1: 28, fall: 10 }, // jump + dressage packed together
+  { kind: "rect", x0: -140, x1: 40, z0: 105, z1: 230, fall: 10 }, // racetrack + barrel pad
   { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 14, fall: 6 },
   { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 14, fall: 6 },
@@ -202,8 +201,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "show_grounds",
     name: "Show Grounds",
-    rect: { x0: 200, x1: 310, z0: -55, z1: 40 },
-    gate: { ax: 195, az: -25, bx: 195, bz: 15 },
+    rect: { x0: 220, x1: 295, z0: -40, z1: 28 },
+    gate: { ax: 215, az: -25, bx: 215, bz: 15 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
@@ -226,8 +225,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
-    rect: { x0: -140, x1: 40, z0: 95, z1: 230 },
-    gate: { ax: -70, az: 95, bx: -20, bz: 95 },
+    rect: { x0: -140, x1: 40, z0: 105, z1: 230 },
+    gate: { ax: -70, az: 105, bx: -20, bz: 105 },
     requirement: "Open — ride or walk in",
     level: 1,
   },

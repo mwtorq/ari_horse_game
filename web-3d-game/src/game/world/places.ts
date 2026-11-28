@@ -112,10 +112,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   road([[200, -10], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
   // Beach spur (SW coast)
   road([[-40, 80], [-60, 140], [-80, 180], [L.beach.x, L.beach.z - 8]], 4.5);
-  // NW → forest / secret cave / underwater approach
-  road([[L.town.x, L.town.z - 40], [L.forest.x, L.forest.z + 20], [L.caves.x - 8, L.caves.z]], 4);
-  // NE → mine / dark forest / busy city approach
-  road([[L.town.x + 30, L.town.z - 20], [L.mines.x, L.mines.z + 8], [L.darkForest.x - 20, L.darkForest.z]], 4);
+  // North → forest / secret cave (one cave only — former mine hillside)
+  road([[L.town.x, L.town.z - 40], [L.forest.x + 30, L.forest.z + 20], [L.caves.x - 8, L.caves.z]], 4);
+  // NE → dark forest → gem mine near busy city
+  road([[L.town.x + 30, L.town.z - 20], [L.darkForest.x - 20, L.darkForest.z], [L.mines.x - 20, L.mines.z + 20]], 4);
   // Neighbor farm spokes from town
   road([[L.town.x - 20, L.town.z - 20], [L.farms.heather.x, L.farms.heather.z]], 3.8);
   road([[L.town.x + 20, L.town.z - 20], [L.farms.arianna.x, L.farms.arianna.z]], 3.8);
