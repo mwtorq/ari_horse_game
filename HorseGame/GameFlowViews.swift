@@ -558,6 +558,30 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
             }
 
+            // Ranch gate welcome — prologue lands into morning care loop.
+            if beat == .ranchGate {
+                VStack(spacing: 8) {
+                    Text("WELCOME HOME")
+                        .font(.custom("AvenirNext-Bold", size: 22))
+                        .tracking(3)
+                        .foregroundStyle(Color(red: 0.95, green: 0.92, blue: 0.78))
+                    Text(save.farmName)
+                        .font(.custom("AvenirNext-DemiBold", size: 16))
+                        .foregroundStyle(.white)
+                    Text("\(horseName) is waiting · gate open · morning light")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                .background(Color.black.opacity(0.38))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+                .transition(.opacity.combined(with: .scale))
+                .allowsHitTesting(false)
+                .offset(y: -80)
+            }
+
             // Mom call beat fidelity — storyboard cues over the face-cam apt.
             if beat == .callOh {
                 VStack(spacing: 6) {
