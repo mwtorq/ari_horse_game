@@ -52,6 +52,9 @@ enum RanchSCNWorld {
         addRayBoutiqueDisplay(to: root, at: WorldCoords3D.place(.rayBoutique))
         addRaceBleachers(to: root, at: WorldCoords3D.place(.raceTrack))
         addDressageCornerFlowers(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelChute(to: root, at: WorldCoords3D.place(.barrelArena))
+        addJumpWingCups(to: root, at: WorldCoords3D.place(.jumpArena))
+        addHouseMailbox(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1379,6 +1382,55 @@ enum RanchSCNWorld {
                 root.addChildNode(blade)
             }
         }
+    }
+
+    /// Soft barrel-arena entry chute rails (HT arena apron)
+    private static func addBarrelChute(to root: SCNNode, at p: SCNVector3) {
+        for x: Float in [-2.0, 2.0] {
+            for z: Float in [4.5, 5.5, 6.5] {
+                let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.2))
+                post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+                post.position = p + SCNVector3(x, 0.6, z)
+                post.castsShadow = true
+                root.addChildNode(post)
+            }
+            for y: Float in [0.4, 0.85] {
+                let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.2))
+                rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+                rail.eulerAngles.x = Float.pi / 2
+                rail.position = p + SCNVector3(x, y, 5.5)
+                root.addChildNode(rail)
+            }
+        }
+    }
+
+    /// Soft jump wing cups on standards (HT jump detail)
+    private static func addJumpWingCups(to root: SCNNode, at p: SCNVector3) {
+        for (ox, oz) in [(-2.5, -1.5), (0.5, 0.8), (2.8, -0.6)] as [(Float, Float)] {
+            for xSign: Float in [-1, 1] {
+                let cup = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.18, chamferRadius: 0.02))
+                cup.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.35)
+                cup.position = p + SCNVector3(ox + xSign * 1.35, 0.75, oz)
+                root.addChildNode(cup)
+            }
+        }
+    }
+
+    /// Soft roadside mailbox (HT homestead)
+    private static func addHouseMailbox(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.2))
+        post.geometry?.firstMaterial = Materials3D.wood()
+        post.position = p + SCNVector3(3.8, 0.6, 5.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let box = SCNNode(geometry: SCNBox(width: 0.35, height: 0.28, length: 0.5, chamferRadius: 0.04))
+        box.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+        box.position = p + SCNVector3(3.8, 1.25, 5.5)
+        root.addChildNode(box)
+        let flag = SCNNode(geometry: SCNBox(width: 0.08, height: 0.18, length: 0.03, chamferRadius: 0.01))
+        flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.5)
+        flag.position = p + SCNVector3(4.0, 1.35, 5.5)
+        root.addChildNode(flag)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
