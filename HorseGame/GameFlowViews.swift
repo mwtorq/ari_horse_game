@@ -837,7 +837,8 @@ struct OpeningNYCView: View {
                 // Room walls / floor
                 VStack(spacing: 0) {
                     ZStack {
-                        Color(red: 0.95, green: 0.92, blue: 0.88)
+                        // Warm ranch-neutral plaster (map bar — avoid pink toy cream)
+                        Color(red: 0.93, green: 0.90, blue: 0.84)
                         skylineWindow
                             .frame(height: geo.size.height * 0.42)
                             .padding(.top, geo.size.height * 0.08)
@@ -845,17 +846,17 @@ struct OpeningNYCView: View {
                             .opacity(faceCam ? 0.35 : (beat == .nycIntro ? 1 : 0.55))
                     }
                     .frame(height: geo.size.height * (faceCam ? 0.48 : 0.55))
-                    Color(red: 0.68, green: 0.52, blue: 0.38)
+                    Color(red: 0.58, green: 0.46, blue: 0.32) // earth floor like map dirt paths
                         .frame(maxHeight: .infinity)
                 }
 
                 // Rug + coffee table (browser apt parity)
                 Ellipse()
-                    .fill(Color(red: 0.91, green: 0.72, blue: 0.78).opacity(0.85))
+                    .fill(Color(red: 0.72, green: 0.48, blue: 0.38).opacity(0.75)) // ranch-neutral rug
                     .frame(width: geo.size.width * 0.42, height: 70)
                     .position(x: geo.size.width * 0.55, y: geo.size.height * 0.72)
                 RoundedRectangle(cornerRadius: 40)
-                    .fill(Color.white.opacity(0.92))
+                    .fill(Color(red: 0.78, green: 0.68, blue: 0.52).opacity(0.95)) // warm wood (map neutrals)
                     .frame(width: 70, height: 12)
                     .overlay(alignment: .topTrailing) {
                         Capsule()
@@ -1156,11 +1157,11 @@ struct OpeningNYCView: View {
     private func couchBlock(faceCamera: Bool) -> some View {
         ZStack(alignment: .bottomLeading) {
             RoundedRectangle(cornerRadius: 8)
-                .fill(Color(red: 0.48, green: 0.54, blue: 0.66))
+                .fill(Color(red: 0.42, green: 0.44, blue: 0.48)) // ranch-neutral sofa
                 .frame(height: faceCamera ? 58 : 48)
                 .padding(.leading, 18)
             RoundedRectangle(cornerRadius: 8)
-                .fill(Color(red: 0.42, green: 0.48, blue: 0.60))
+                .fill(Color(red: 0.36, green: 0.38, blue: 0.42))
                 .frame(width: faceCamera ? 34 : 28, height: faceCamera ? 110 : 90)
             Capsule()
                 .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
