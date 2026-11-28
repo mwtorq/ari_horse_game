@@ -1114,7 +1114,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-DemiBold", size: 14))
                         .tracking(0.9)
                         .foregroundStyle(.white.opacity(0.95))
-                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .padding(.horizontal, 16).padding(.vertical, 9)
                         .background(
                             LinearGradient(
                                 colors: [Color.black.opacity(0.50), Color.black.opacity(0.32)],
