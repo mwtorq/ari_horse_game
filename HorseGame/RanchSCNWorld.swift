@@ -41,6 +41,9 @@ enum RanchSCNWorld {
         addArena(to: root, at: WorldCoords3D.place(.raceTrack), color: RanchPalette.dirt, wide: true)
         addRaceGates(to: root, at: WorldCoords3D.place(.raceTrack))
         addTownShops(to: root)
+        addWashRack(to: root, at: WorldCoords3D.place(.washRack))
+        addGardenPlots(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addOrchardFruit(to: root, at: WorldCoords3D.place(.orchard))
         addLushVegetation(to: root)
         addHubMarkers(to: root)
 
@@ -999,6 +1002,83 @@ enum RanchSCNWorld {
         beam.eulerAngles.z = Float.pi / 2
         beam.position = p + SCNVector3(0, 2.25, -3.5)
         root.addChildNode(beam)
+    }
+
+    /// Wash rack — round posts, soft pad, hanging hose (HT barn-yard prop)
+    private static func addWashRack(to root: SCNNode, at p: SCNVector3) {
+        let pad = SCNNode(geometry: SCNCylinder(radius: 2.2, height: 0.08))
+        pad.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9, map: TextureFactory3D.dirt)
+        pad.position = p + SCNVector3(0, 0.04, 0)
+        root.addChildNode(pad)
+        for i in 0..<4 {
+            let a = Float(i) / 4 * (.pi * 2) + 0.4
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 2.2))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            post.position = p + SCNVector3(cos(a) * 1.6, 1.1, sin(a) * 1.6)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let cross = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 3.2))
+        cross.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        cross.eulerAngles.z = Float.pi / 2
+        cross.position = p + SCNVector3(0, 2.05, 0)
+        root.addChildNode(cross)
+        let trough = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.35))
+        trough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        trough.position = p + SCNVector3(0.9, 0.22, 0.6)
+        root.addChildNode(trough)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.36, height: 0.06))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(0.9, 0.38, 0.6)
+        root.addChildNode(water)
+    }
+
+    /// Soft garden beds — photo dirt + foliage rows (not empty lawn)
+    private static func addGardenPlots(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        for row in 0..<3 {
+            let bed = SCNNode(geometry: SCNBox(width: 4.2, height: 0.14, length: 1.1, chamferRadius: 0.05))
+            bed.geometry?.firstMaterial = dirt
+            bed.position = p + SCNVector3(0, 0.08, Float(row) * 1.4 - 1.4)
+            bed.castsShadow = true
+            root.addChildNode(bed)
+            let plantMat = Materials3D.foliage(
+                [RanchPalette.meadow, RanchPalette.sage, RanchPalette.ochre][row]
+            )
+            for c in 0..<8 {
+                let plant = GeometryKit3D.taperedBlade(
+                    width: 0.08, height: CGFloat(0.28 + Float(c % 3) * 0.08),
+                    material: plantMat, curve: 0.1
+                )
+                plant.position = p + SCNVector3(
+                    Float(c) * 0.5 - 1.75,
+                    0.12,
+                    Float(row) * 1.4 - 1.4
+                )
+                plant.eulerAngles.y = Float(c) * 0.4
+                root.addChildNode(plant)
+            }
+        }
+    }
+
+    /// Soft orchard fruit spheres in canopy — HT orchard read
+    private static func addOrchardFruit(to root: SCNNode, at p: SCNVector3) {
+        let fruitMat = Materials3D.satin(
+            UIColor(red: 0.78, green: 0.22, blue: 0.18, alpha: 1),
+            roughness: 0.55
+        )
+        for i in 0..<18 {
+            let a = Float(i) * 0.9
+            let rad: Float = 1.2 + Float(i % 5) * 0.55
+            let fruit = SCNNode(geometry: SCNSphere(radius: 0.07))
+            fruit.geometry?.firstMaterial = fruitMat
+            fruit.position = p + SCNVector3(
+                cos(a) * rad,
+                1.6 + Float(i % 4) * 0.35,
+                sin(a) * rad * 0.85
+            )
+            root.addChildNode(fruit)
+        }
     }
 
     private static func addTownShops(to root: SCNNode) {
