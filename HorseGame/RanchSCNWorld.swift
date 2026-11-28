@@ -694,6 +694,10 @@ enum RanchSCNWorld {
         addPastureFenceBrace(to: root, at: WorldCoords3D.place(.pasture))
         addCaveLichenPatch(to: root, at: WorldCoords3D.place(.forest))
         addTownLampBracket(to: root, at: WorldCoords3D.place(.town))
+        addMarkMaskStrap(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOrchardPropHook(to: root, at: WorldCoords3D.place(.orchard))
+        addFrankHoseBib(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachKelpPile(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13731,6 +13735,68 @@ enum RanchSCNWorld {
             globe.position = arm.position + SCNVector3(0.2 * (x > 0 ? -1 : 1), -0.1, 0)
             root.addChildNode(globe)
         }
+    }
+
+    /// Soft Mark dive mask strap rack (B108)
+    private static func addMarkMaskStrap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rack = SCNNode(geometry: SCNBox(width: 0.5, height: 0.08, length: 0.12, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = wood
+        rack.position = p + SCNVector3(-1.0, 1.2, -0.8)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        for i in 0..<3 {
+            let mask = SCNNode(geometry: SCNTorus(ringRadius: 0.09, pipeRadius: 0.02))
+            mask.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.3)
+            mask.position = rack.position + SCNVector3(-0.15 + Float(i) * 0.15, -0.12, 0)
+            root.addChildNode(mask)
+        }
+    }
+
+    /// Soft orchard prop hooks
+    private static func addOrchardPropHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(-2.5, 1.5 - Float(i) * 0.25, 0.5)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft Frank garden hose bib
+    private static func addFrankHoseBib(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let pipe = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.3))
+        pipe.geometry?.firstMaterial = metal
+        pipe.eulerAngles.z = .pi / 2
+        pipe.position = p + SCNVector3(0.5, 0.6, -0.8)
+        pipe.castsShadow = true
+        root.addChildNode(pipe)
+        let valve = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        valve.geometry?.firstMaterial = metal
+        valve.position = pipe.position + SCNVector3(0.08, 0.05, 0)
+        root.addChildNode(valve)
+    }
+
+    /// Soft beach kelp pile (B109/B110)
+    private static func addBeachKelpPile(to root: SCNNode, at p: SCNVector3) {
+        let kelp = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<6 {
+            let strand = SCNNode(geometry: SCNCylinder(radius: 0.02, height: CGFloat(0.4 + Float(i % 3) * 0.1)))
+            strand.geometry?.firstMaterial = kelp
+            strand.position = p + SCNVector3(-1.5 + Float(i) * 0.2, 0.2, -2.5)
+            strand.eulerAngles.z = Float(i) * 0.15 - 0.3
+            strand.castsShadow = true
+            root.addChildNode(strand)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(-1.0, 0.015, -2.5)
+        root.addChildNode(pad)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
