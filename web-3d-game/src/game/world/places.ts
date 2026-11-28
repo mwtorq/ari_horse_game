@@ -1809,6 +1809,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         mill.position.set(lx - 1.3, ly + 0.12, lz + 0.8);
         mill.castShadow = true;
         wb.group.add(mill);
+        // Flour scoop + broom by Heather’s millstone
+        const scoop = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.35, 0.03, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+        scoop.position.set(lx - 0.7, ly + 0.1, lz + 1.2);
+        scoop.rotation.y = 0.4;
+        wb.group.add(scoop);
+        const broom = new THREE.Mesh(softRailGeo(1.2, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+        broom.position.set(lx - 1.8, ly + 0.65, lz + 0.4);
+        broom.rotation.z = 0.35;
+        wb.group.add(broom);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -1835,6 +1844,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         hose.rotation.x = Math.PI / 2;
         hose.position.set(lx - 1.8, ly + 0.08, lz + 1.2);
         wb.group.add(hose);
+        // Tool crate + wrench by Arianna’s tower ladder
+        const crate = new THREE.Mesh(beveledBoxGeo(0.5, 0.3, 0.4, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+        crate.position.set(lx + 2.4, ly + 0.18, lz - 0.5);
+        crate.castShadow = true;
+        wb.group.add(crate);
+        const wrench = new THREE.Mesh(softRailGeo(0.4, 0.02, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        wrench.position.set(lx + 2.4, ly + 0.38, lz - 0.5);
+        wrench.rotation.z = 0.4;
+        wb.group.add(wrench);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -1868,6 +1886,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         waterer.position.set(lx + 0.9, ly + 0.12, lz - 1.4);
         waterer.castShadow = true;
         wb.group.add(waterer);
+        // Grain scoop + straw bale by Liz’s coop
+        const scoop = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.35, 0.03, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+        scoop.position.set(lx + 1.9, ly + 0.1, lz - 0.4);
+        scoop.rotation.y = -0.3;
+        wb.group.add(scoop);
+        const bale = new THREE.Mesh(beveledBoxGeo(0.7, 0.4, 0.5, 0.04, 2), wb.mat(0xd8c878, 0.9));
+        bale.position.set(lx - 0.4, ly + 0.22, lz - 1.8);
+        bale.castShadow = true;
+        wb.group.add(bale);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
@@ -1891,6 +1918,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         rim.rotation.x = Math.PI / 2;
         rim.position.set(lx, ly + 0.92, lz);
         wb.group.add(rim);
+        // Wash tub + scrub brush by Willow’s well
+        const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.35, 12), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+        tub.position.set(lx - 1.4, ly + 0.2, lz + 0.9);
+        tub.castShadow = true;
+        wb.group.add(tub);
+        const brush = new THREE.Mesh(softRailGeo(0.35, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+        brush.position.set(lx - 1.15, ly + 0.45, lz + 0.9);
+        brush.rotation.z = 0.4;
+        wb.group.add(brush);
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
@@ -3007,6 +3043,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bucket.position.set(tx - 2.0, ty + 0.18, tz - 1.4);
       bucket.castShadow = true;
       wb.group.add(bucket);
+      // Cooler + folded cooler blanket by the far-show trailer
+      const cooler = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.45, 0.04, 2), wb.mat(0x4a7a88, 0.55));
+      cooler.position.set(tx + 1.5, ty + 0.22, tz + 1.2);
+      cooler.castShadow = true;
+      wb.group.add(cooler);
+      const blanket = new THREE.Mesh(beveledBoxGeo(0.5, 0.08, 0.4, 0.02, 2), wb.mat(0xa85a38, 0.75));
+      blanket.position.set(tx + 1.9, ty + 0.08, tz + 0.7);
+      blanket.rotation.y = 0.3;
+      wb.group.add(blanket);
     }
   }
 
