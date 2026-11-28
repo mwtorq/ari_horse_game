@@ -1278,6 +1278,10 @@ enum RanchSCNWorld {
         addRaceWinnerRibbonPole(to: root, at: WorldCoords3D.place(.raceTrack))
         addJumpGroundRailStop(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureShadeKnot(to: root, at: WorldCoords3D.place(.pasture))
+        addGaryBitRingHook(to: root, at: WorldCoords3D.place(.garyTack))
+        addMeadowWildGrassTuft(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addWashHoseGasketRing(to: root, at: WorldCoords3D.place(.washRack))
+        addHousePorchStepRail(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22741,6 +22745,58 @@ enum RanchSCNWorld {
             knot.position = p + SCNVector3(x, 2.25, 4.0)
             knot.castsShadow = true
             root.addChildNode(knot)
+        }
+    }
+
+    /// Soft Gary bit ring hooks
+    private static func addGaryBitRingHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(0.65, 1.4 - Float(i) * 0.12, -0.25)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft meadow wild grass tufts (B14)
+    private static func addMeadowWildGrassTuft(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.meadow)
+        for i in 0..<9 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: 0.09))
+            tuft.geometry?.firstMaterial = foliage
+            tuft.position = p + SCNVector3(-0.9 + Float(i % 3) * 0.4, 0.1, 2.2 + Float(i / 3) * 0.35)
+            tuft.scale = SCNVector3(0.55, 1.5, 0.45)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
+        }
+    }
+
+    /// Soft wash hose gasket ring
+    private static func addWashHoseGasketRing(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.01))
+        ring.geometry?.firstMaterial = rubber
+        ring.position = p + SCNVector3(1.45, 0.98, 0.35)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+    }
+
+    /// Soft house porch step rail
+    private static func addHousePorchStepRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.9))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0.6, 0.45, 2.15)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for x in [-0.4, 0.4] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.55))
+            post.geometry?.firstMaterial = wood
+            post.position = rail.position + SCNVector3(x, -0.15, 0)
+            root.addChildNode(post)
         }
     }
 
