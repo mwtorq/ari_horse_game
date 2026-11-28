@@ -1422,6 +1422,10 @@ enum RanchSCNWorld {
         addOliviaJudgeClipboardClip(to: root, at: WorldCoords3D.place(.jumpArena))
         addRaceWinnerRibbonTie(to: root, at: WorldCoords3D.place(.raceTrack))
         addGardenHoseBibCap(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addBarnDutchLatchPin(to: root, at: WorldCoords3D.place(.barn))
+        addPastureGateHingeLeaf(to: root, at: WorldCoords3D.place(.pasture))
+        addForestTrailCairnCap(to: root, at: WorldCoords3D.place(.forest))
+        addWildMeadowThistleStem(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24570,6 +24574,58 @@ enum RanchSCNWorld {
         cap.position = p + SCNVector3(1.2, 0.45, 0.8)
         cap.castsShadow = true
         root.addChildNode(cap)
+    }
+
+    /// Soft barn Dutch latch pins (B11)
+    private static func addBarnDutchLatchPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.55, 1.35] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.05))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(1.85, y, -2.1)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft pasture gate hinge leaves (B11)
+    private static func addPastureGateHingeLeaf(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for y in [0.4, 1.1] as [Float] {
+            let leaf = SCNNode(geometry: SCNBox(width: 0.06, height: 0.1, length: 0.02, chamferRadius: 0.004))
+            leaf.geometry?.firstMaterial = metal
+            leaf.position = p + SCNVector3(4.2, y, -3.0)
+            leaf.castsShadow = true
+            root.addChildNode(leaf)
+        }
+    }
+
+    /// Soft forest trail cairn caps (B14)
+    private static func addForestTrailCairnCap(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        let cap = SCNNode(geometry: SCNSphere(radius: 0.08))
+        cap.geometry?.firstMaterial = stone
+        cap.position = p + SCNVector3(-2.5, 0.55, 1.8)
+        cap.scale = SCNVector3(1.1, 0.7, 1.0)
+        cap.castsShadow = true
+        root.addChildNode(cap)
+    }
+
+    /// Soft wild meadow thistle stems
+    private static func addWildMeadowThistleStem(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.sageDeep)
+        let bloom = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for i in 0..<5 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.28))
+            s.geometry?.firstMaterial = stem
+            s.position = p + SCNVector3(-1.5 + Float(i) * 0.7, 0.2, 2.0)
+            root.addChildNode(s)
+            let b = SCNNode(geometry: SCNSphere(radius: 0.03))
+            b.geometry?.firstMaterial = bloom
+            b.position = p + SCNVector3(-1.5 + Float(i) * 0.7, 0.38, 2.0)
+            root.addChildNode(b)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
