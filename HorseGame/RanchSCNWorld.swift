@@ -1506,6 +1506,10 @@ enum RanchSCNWorld {
         addBarrelTimerBoxHinge(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageXMarkerSpike(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureShadePoleFerrule(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnDutchDoorKnob(to: root, at: WorldCoords3D.place(.barn))
+        addGaryBitRingWasher(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayBoutiqueShelfPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaLampArmCollar(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25658,6 +25662,54 @@ enum RanchSCNWorld {
             ferrule.castsShadow = true
             root.addChildNode(ferrule)
         }
+    }
+
+    /// Soft barn Dutch door knobs (B11)
+    private static func addBarnDutchDoorKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for y in [0.55, 1.35] as [Float] {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.035))
+            knob.geometry?.firstMaterial = wood
+            knob.position = p + SCNVector3(1.9, y, -2.1)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft Gary bit ring washers
+    private static func addGaryBitRingWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(0.65, 1.4 - Float(i) * 0.12, -0.28)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Ray boutique shelf pegs
+    private static func addRayBoutiqueShelfPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.06))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.z = .pi / 2
+            peg.position = p + SCNVector3(-0.5 + Float(i) * 0.3, 1.1, -0.65)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft plaza lamp arm collars
+    private static func addPlazaLampArmCollar(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let collar = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.05))
+        collar.geometry?.firstMaterial = metal
+        collar.eulerAngles.z = .pi / 2
+        collar.position = p + SCNVector3(1.2, 2.2, 0)
+        collar.castsShadow = true
+        root.addChildNode(collar)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
