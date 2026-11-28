@@ -367,10 +367,12 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const body = new THREE.Mesh(beveledBoxGeo(2.4, 2.2, 2.4, 0.1, 3), wb.mat(0xf4f0e8, 0.7));
     body.position.y = 1.1;
     jb.add(body);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), wb.mat(0x6a8a5a, 0.7));
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = 2.7;
-    jb.add(roof);
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(2.7, 0.12, 1.55, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      roof.position.set(0, 2.55, s * 0.7);
+      roof.rotation.x = s * 0.5;
+      jb.add(roof);
+    }
     const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), wb.mat(0x2a3a4a, 0.25));
     win.position.set(-1.21, 1.4, 0);
     win.rotation.y = -Math.PI / 2;
@@ -507,13 +509,29 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   {
     const gs = new THREE.Group();
     for (let k = 0; k < 5; k++) {
-      const step = new THREE.Mesh(beveledBoxGeo(28, 0.5, 1.35, 0.04, 2), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.7));
+      const step = new THREE.Mesh(beveledBoxGeo(28, 0.5, 1.35, 0.04, 2), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.78));
       step.position.set(0, 0.25 + k * 0.5, -k * 1.3);
       gs.add(step);
     }
-    const canopy = new THREE.Mesh(beveledBoxGeo(30, 0.18, 8, 0.04, 2), wb.mat(0x6aa9ad, 0.65));
-    canopy.position.set(0, 4.6, -2.2);
-    gs.add(canopy);
+    // Support posts + pitched canopy (reads as a stand, not a floating slab)
+    for (const sx of [-12, -4, 4, 12]) {
+      for (const sz of [0.4, -4.2]) {
+        const post = new THREE.Mesh(taperedPostGeo(4.4, 0.08, 0.12, 8), wb.mat(0xf0ebe2, 0.55));
+        post.position.set(sx, 2.2, sz);
+        gs.add(post);
+      }
+    }
+    for (const s of [-1, 1] as const) {
+      const canopy = new THREE.Mesh(beveledBoxGeo(30, 0.16, 4.4, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      canopy.position.set(0, 4.55, -2.2 + s * 1.9);
+      canopy.rotation.x = s * 0.28;
+      gs.add(canopy);
+    }
+    // Soft dirt pad under the stand
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(16, 40), dirt);
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(0, 0.02, -2);
+    gs.add(pad);
     gs.position.set(cx, heightAt(cx, cz - 6), cz - 6);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);
