@@ -4209,9 +4209,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.groundDisc(b.x + Math.cos(a) * 26, b.z + Math.sin(a) * 16, 5 + (k % 3) * 1.5, sandMat, 0.045, 28);
     }
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
-    for (let k = 0; k < 12; k++) {
-      const x = b.x - 30 + k * 5.5;
-      const z = b.z - 4 + (k % 2) * 3.2;
+    for (let k = 0; k < 16; k++) {
+      const x = b.x - 36 + k * 4.8;
+      const z = b.z - 5 + (k % 3) * 2.8;
       const y = heightAt(x, z);
       const pole = new THREE.Mesh(taperedPostGeo(2.4, 0.035, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
       pole.position.set(x, y + 1.2, z);
