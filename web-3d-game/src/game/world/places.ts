@@ -156,6 +156,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     jug.position.set(wx - 0.35, wy + 0.22, wz + 0.95);
     jug.castShadow = true;
     wb.group.add(jug);
+    // Pitchfork lean + feed scoop lid by the barn barrow
+    const fork = new THREE.Mesh(softRailGeo(1.3, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    fork.position.set(wx + 1.1, wy + 0.7, wz + 0.15);
+    fork.rotation.z = 0.35;
+    wb.group.add(fork);
+    for (let t = 0; t < 3; t++) {
+      const tine = new THREE.Mesh(softRailGeo(0.28, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      tine.position.set(wx + 1.45, wy + 0.25 + t * 0.06, wz + 0.15 + (t - 1) * 0.05);
+      tine.rotation.z = 0.9;
+      wb.group.add(tine);
+    }
+    const scoopLid = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    scoopLid.position.set(bx + 0.65, by + 0.08, bz + 1.25);
+    wb.group.add(scoopLid);
   }
   // House front: mailbox + doormat + boot scraper
   {
@@ -204,6 +218,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     parcel.position.set(hx - 0.35, hy + 0.12, hz + 0.35);
     parcel.castShadow = true;
     wb.group.add(parcel);
+    // Milk bottles + welcome chalk by the house mailbox
+    for (const s of [-1, 1] as const) {
+      const milk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.2, 10), wb.mat(0xf4efe4, 0.45));
+      milk.position.set(hx + s * 0.22, hy + 0.14, hz - 0.25);
+      wb.group.add(milk);
+    }
+    const chalk = new THREE.Mesh(beveledBoxGeo(0.35, 0.2, 0.04, 0.015, 2), wb.mat(0x2a3a2a, 0.7));
+    chalk.position.set(hx - 0.55, hy + 0.7, hz);
+    chalk.castShadow = true;
+    wb.group.add(chalk);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
@@ -560,6 +584,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         pad.rotation.y = s * 0.15;
         wb.group.add(pad);
       }
+      // Hand pruners + seed packet by the tool shed
+      const pruners = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      pruners.position.set(tx + 0.65, ty + 0.08, tz - 0.45);
+      pruners.rotation.z = 0.4;
+      wb.group.add(pruners);
+      const packet = new THREE.Mesh(beveledBoxGeo(0.12, 0.16, 0.04, 0.01, 2), wb.mat(0xc46848, 0.65));
+      packet.position.set(tx - 0.7, ty + 0.12, tz - 0.75);
+      packet.rotation.y = 0.25;
+      wb.group.add(packet);
     }
   }
 
@@ -2319,6 +2352,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const lotion = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.18, 10), wb.mat(0xf0ebe2, 0.65));
       lotion.position.set(x + 0.75, y + 0.45, z - 0.8);
       wb.group.add(lotion);
+      // Magazine + sun hat by lounge cooler (every other umbrella)
+      if (k % 2 === 0) {
+        const mag = new THREE.Mesh(beveledBoxGeo(0.22, 0.02, 0.28, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+        mag.position.set(x + 0.35, y + 0.42, z - 0.55);
+        mag.rotation.y = 0.3;
+        wb.group.add(mag);
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.08, 12), wb.mat(0xd8c878, 0.7));
+        hat.position.set(x - 0.55, y + 0.28, z + 0.85);
+        hat.castShadow = true;
+        wb.group.add(hat);
+      }
     }
     // Driftwood + shore rocks for overview shoreline clutter
     for (let k = 0; k < 8; k++) {
@@ -2391,6 +2435,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rake.position.set(sx + 1.25, sy + 0.1, sz - 0.5);
       rake.rotation.z = 0.3;
       wb.group.add(rake);
+      // Seashell dish + spare shovel handle by the sandcastle
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 12), wb.mat(0xe8d0b0, 0.55));
+      dish.position.set(sx - 0.35, sy + 0.08, sz - 0.95);
+      dish.castShadow = true;
+      wb.group.add(dish);
+      for (let k = 0; k < 3; k++) {
+        const shell = new THREE.Mesh(
+          new THREE.SphereGeometry(0.05, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+          wb.mat(k % 2 ? 0xf4efe4 : 0xe8c8a0, 0.55),
+        );
+        shell.position.set(sx - 0.4 + (k % 2) * 0.1, sy + 0.14, sz - 1.0 + Math.floor(k / 2) * 0.08);
+        wb.group.add(shell);
+      }
+      const handle2 = new THREE.Mesh(softRailGeo(0.45, 0.02, 6), wb.mat(0xf0ebe2, 0.55));
+      handle2.position.set(sx + 0.55, sy + 0.08, sz + 1.15);
+      handle2.rotation.z = 0.5;
+      wb.group.add(handle2);
     }
     // Scattered beach shells (light shoreline clutter — checklist beaches)
     for (let k = 0; k < 14; k++) {
