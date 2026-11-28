@@ -7177,19 +7177,19 @@ function buildDesert(wb: WorldBuilder) {
     const ox = d.x + 6;
     const oz = d.z - 4;
     const oy = heightAt(ox, oz);
-    wb.groundDisc(ox, oz, 14, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 56);
+    wb.groundDisc(ox, oz, 18, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 64);
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(3.6, 36),
+      new THREE.CircleGeometry(4.2, 40),
       new THREE.MeshStandardMaterial({ color: 0x4aa8c0, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88 }),
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(ox, oy + 0.08, oz);
     wb.group.add(pool);
     const palmGreen = wb.mat(0x4a7850, 0.75);
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2 + 0.3;
-      const px = ox + Math.cos(a) * (3.6 + (k % 4) * 0.7);
-      const pz = oz + Math.sin(a) * (3.6 + (k % 4) * 0.7);
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2 + 0.3;
+      const px = ox + Math.cos(a) * (4.2 + (k % 4) * 0.75);
+      const pz = oz + Math.sin(a) * (4.2 + (k % 4) * 0.75);
       const py = heightAt(px, pz);
       const trunk = new THREE.Mesh(taperedPostGeo(4.2 + (k % 2) * 0.6, 0.1, 0.18, 10), wb.mat(0x8a6a40, 0.9, { map: Textures.wood }));
       trunk.position.set(px, py + 2.2, pz);
@@ -7205,10 +7205,10 @@ function buildDesert(wb: WorldBuilder) {
       }
     }
     // Oasis rim stones + reed tufts — denser toward world-map-render
-    for (let k = 0; k < 22; k++) {
-      const a = (k / 22) * Math.PI * 2 + 0.2;
-      const rx = ox + Math.cos(a) * (3.2 + (k % 2) * 0.5);
-      const rz = oz + Math.sin(a) * (3.2 + (k % 2) * 0.5);
+    for (let k = 0; k < 30; k++) {
+      const a = (k / 30) * Math.PI * 2 + 0.2;
+      const rx = ox + Math.cos(a) * (3.6 + (k % 3) * 0.55);
+      const rz = oz + Math.sin(a) * (3.6 + (k % 3) * 0.55);
       const ry = heightAt(rx, rz);
       const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + (k % 3) * 0.08, 0), wb.mat(0xc4a878, 0.95, { map: Textures.stone }));
       stone.position.set(rx, ry + 0.18, rz);
