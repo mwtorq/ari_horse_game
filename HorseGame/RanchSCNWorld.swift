@@ -73,6 +73,9 @@ enum RanchSCNWorld {
         addTownFlowerBoxes(to: root)
         addPastureManureFork(to: root, at: WorldCoords3D.place(.pasture))
         addWellFlowerRing(to: root, at: WorldCoords3D.place(.well))
+        addDressageCenterX(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelEntryCones(to: root, at: WorldCoords3D.place(.barrelArena))
+        addOrchardWateringCan(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1777,6 +1780,47 @@ enum RanchSCNWorld {
             blade.eulerAngles.y = a
             root.addChildNode(blade)
         }
+    }
+
+    /// Soft dressage center X (HT arena mark)
+    private static func addDressageCenterX(to root: SCNNode, at p: SCNVector3) {
+        for ang: Float in [0.25 * .pi, -0.25 * .pi] {
+            let bar = SCNNode(geometry: SCNBox(width: 1.6, height: 0.04, length: 0.18, chamferRadius: 0.02))
+            bar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+            bar.position = p + SCNVector3(0, 0.04, 0)
+            bar.eulerAngles.y = ang
+            root.addChildNode(bar)
+        }
+    }
+
+    /// Soft barrel-entry cones (HT arena chute mouth)
+    private static func addBarrelEntryCones(to root: SCNNode, at p: SCNVector3) {
+        for x: Float in [-2.4, 2.4] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.22, height: 0.55))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.65)
+            cone.position = p + SCNVector3(x, 0.28, 7.2)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft orchard watering can (HT harvest prop)
+    private static func addOrchardWateringCan(to root: SCNNode, at p: SCNVector3) {
+        let body = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.35))
+        body.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.45, metalness: 0.25)
+        body.position = p + SCNVector3(-2.2, 0.22, 2.0)
+        body.castsShadow = true
+        root.addChildNode(body)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.4))
+        spout.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.45, metalness: 0.25)
+        spout.eulerAngles.z = -0.7
+        spout.position = p + SCNVector3(-1.95, 0.35, 2.0)
+        root.addChildNode(spout)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.16, pipeRadius: 0.025))
+        handle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.6)
+        handle.eulerAngles.x = Float.pi / 2
+        handle.position = p + SCNVector3(-2.2, 0.42, 2.0)
+        root.addChildNode(handle)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
