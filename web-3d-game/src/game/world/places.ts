@@ -1621,6 +1621,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       tape.rotation.z = Math.PI / 2;
       tape.position.set(x - 0.6, by + 0.08, z + 0.7);
       wb.group.add(tape);
+      // Lost-and-found key + spare flyer clip under the notice board
+      const foundKey = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      foundKey.position.set(x + 0.65, by + 0.1, z + 0.45);
+      foundKey.rotation.z = 0.4;
+      wb.group.add(foundKey);
+      const flyerClip = new THREE.Mesh(beveledBoxGeo(0.08, 0.03, 0.06, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      flyerClip.position.set(x - 0.15, by + 0.08, z + 0.75);
+      wb.group.add(flyerClip);
     }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
@@ -1976,6 +1984,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       chalk.position.set(ox - Math.cos(yaw + Math.PI / 2) * 0.55, oy + 0.08, oz - Math.sin(yaw + Math.PI / 2) * 0.55);
       chalk.rotation.y = yaw;
       wb.group.add(chalk);
+      // Thimble + spare hanger hook by Ray’s rack
+      const thimble = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      thimble.position.set(ox + Math.cos(yaw + Math.PI / 2) * 0.75, oy + 0.08, oz + Math.sin(yaw + Math.PI / 2) * 0.75);
+      wb.group.add(thimble);
+      const hanger = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.01, 6, 10, Math.PI * 1.2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      hanger.position.set(ox - Math.cos(yaw) * 0.45, oy + 1.25, oz - Math.sin(yaw) * 0.45);
+      hanger.rotation.z = 0.3;
+      wb.group.add(hanger);
     }
     // Rosa’s — outdoor hitching posts for market horses
     if (s.shop === "horse_market") {
@@ -5125,6 +5141,14 @@ function buildBusyCity(wb: WorldBuilder) {
       rake.position.set(px - 0.5, py + 0.3, pz + 0.4);
       rake.rotation.z = 0.4;
       wb.group.add(rake);
+      // Watering nozzle + spare plant tag on the odd city planters
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.1, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      nozzle.position.set(px + 0.2, py + 0.1, pz + 0.5);
+      nozzle.rotation.z = Math.PI / 2;
+      wb.group.add(nozzle);
+      const plantTag = new THREE.Mesh(beveledBoxGeo(0.08, 0.12, 0.02, 0.008, 2), wb.mat(0xf4efe4, 0.7));
+      plantTag.position.set(px - 0.25, py + 0.2, pz - 0.5);
+      wb.group.add(plantTag);
     }
   }
   // Compact market cart on plaza edge
@@ -5491,6 +5515,17 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const votiveLid = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     votiveLid.position.set(ox - 0.65, oy + 0.1, oz - 0.15);
     wb.group.add(votiveLid);
+    // Sea-salt dish + spare conch fragment by Marina’s offering
+    const saltDish = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.04, 12), wb.mat(0xa89888, 0.75));
+    saltDish.position.set(ox + 0.55, oy + 0.08, oz - 0.35);
+    wb.group.add(saltDish);
+    const conchFrag = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      wb.mat(0xe8d0b0, 0.55),
+    );
+    conchFrag.position.set(ox - 0.25, oy + 0.1, oz + 0.55);
+    conchFrag.rotation.x = 0.4;
+    wb.group.add(conchFrag);
   }
   // Nereus trident stand + kelp wreath (compact basin clutter)
   {
