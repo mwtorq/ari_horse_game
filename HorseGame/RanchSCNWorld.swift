@@ -1418,6 +1418,10 @@ enum RanchSCNWorld {
         addBeachCoolerHingePin(to: root, at: WorldCoords3D.place(.beach))
         addOrchardLadderRungEnd(to: root, at: WorldCoords3D.place(.orchard))
         addHousePorchRailFinial(to: root, at: WorldCoords3D.place(.house))
+        addMarkToolRackPegTip(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaJudgeClipboardClip(to: root, at: WorldCoords3D.place(.jumpArena))
+        addRaceWinnerRibbonTie(to: root, at: WorldCoords3D.place(.raceTrack))
+        addGardenHoseBibCap(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24522,6 +24526,50 @@ enum RanchSCNWorld {
             finial.castsShadow = true
             root.addChildNode(finial)
         }
+    }
+
+    /// Soft Mark tool rack peg tips
+    private static func addMarkToolRackPegTip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<5 {
+            let tip = SCNNode(geometry: SCNSphere(radius: 0.018))
+            tip.geometry?.firstMaterial = wood
+            tip.position = p + SCNVector3(-0.6 + Float(i) * 0.3, 1.25, -0.9)
+            tip.castsShadow = true
+            root.addChildNode(tip)
+        }
+    }
+
+    /// Soft Olivia judge clipboard clip
+    private static func addOliviaJudgeClipboardClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let clip = SCNNode(geometry: SCNBox(width: 0.08, height: 0.02, length: 0.04, chamferRadius: 0.005))
+        clip.geometry?.firstMaterial = metal
+        clip.position = p + SCNVector3(2.5, 1.15, -1.5)
+        clip.castsShadow = true
+        root.addChildNode(clip)
+    }
+
+    /// Soft race winner ribbon ties
+    private static func addRaceWinnerRibbonTie(to root: SCNNode, at p: SCNVector3) {
+        let ribbon = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for i in 0..<3 {
+            let tie = SCNNode(geometry: SCNBox(width: 0.04, height: 0.18, length: 0.01, chamferRadius: 0.002))
+            tie.geometry?.firstMaterial = ribbon
+            tie.position = p + SCNVector3(-1.0 + Float(i) * 0.5, 1.4, 5.5)
+            tie.castsShadow = true
+            root.addChildNode(tie)
+        }
+    }
+
+    /// Soft garden hose bib caps
+    private static func addGardenHoseBibCap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let cap = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.025))
+        cap.geometry?.firstMaterial = metal
+        cap.position = p + SCNVector3(1.2, 0.45, 0.8)
+        cap.castsShadow = true
+        root.addChildNode(cap)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
