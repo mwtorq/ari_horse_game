@@ -473,6 +473,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const leadSnap = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
       leadSnap.position.set(hx - 0.25, hy + 0.95, hz - 0.55);
       wb.group.add(leadSnap);
+      // Cross-tie rope + spare post cap at the town hitch
+      const crossTie = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 12), wb.mat(0xc8b070, 0.75));
+      crossTie.rotation.x = Math.PI / 2;
+      crossTie.position.set(hx + 0.35, hy + 0.1, hz - 0.65);
+      wb.group.add(crossTie);
+      const postCap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 10), wb.mat(0x6a4a32, 0.85));
+      postCap.position.set(hx - 0.65, hy + 1.05, hz + 0.15);
+      wb.group.add(postCap);
     }
   }
 
@@ -1168,6 +1176,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       crateLabel.position.set(0.95, 1.18, 0.35);
       crateLabel.rotation.y = 0.2;
       g.add(crateLabel);
+      // Pencil stub + spare price card on the farm-stand counter
+      const pencilStub = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xd8b858, 0.55));
+      pencilStub.position.set(0.35, 1.18, 0.55);
+      pencilStub.rotation.z = 0.45;
+      g.add(pencilStub);
+      const priceCard = new THREE.Mesh(beveledBoxGeo(0.12, 0.1, 0.02, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+      priceCard.position.set(-0.85, 1.2, 0.4);
+      priceCard.rotation.y = 0.25;
+      g.add(priceCard);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
@@ -6176,6 +6193,15 @@ function lampPost(wb: WorldBuilder, x: number, z: number) {
   const bulbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
   bulbBase.position.set(x - 0.25, y + 0.1, z - 0.25);
   wb.group.add(bulbBase);
+  // Lens wipe cloth + spare fuse cartridge at the lamp foot
+  const lensWipe = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+  lensWipe.position.set(x + 0.35, y + 0.1, z - 0.15);
+  lensWipe.rotation.y = 0.3;
+  wb.group.add(lensWipe);
+  const fuseCart = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0x3a3a40, 0.55));
+  fuseCart.position.set(x - 0.15, y + 0.1, z + 0.35);
+  fuseCart.rotation.z = 0.4;
+  wb.group.add(fuseCart);
   wb.collider(x, y + 1.6, z, 0.1, 1.6, 0.1);
 }
 
