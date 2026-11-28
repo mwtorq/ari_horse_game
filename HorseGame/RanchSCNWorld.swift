@@ -734,6 +734,10 @@ enum RanchSCNWorld {
         addJuanWaterHose(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMaryTreatScoop(to: root, at: WorldCoords3D.place(.maryTreats))
         addRayDressFormBase(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addCaveStalactite(to: root, at: WorldCoords3D.place(.forest))
+        addForestMossPad(to: root, at: WorldCoords3D.place(.forest))
+        addTownCobbleStrip(to: root, at: WorldCoords3D.place(.town))
+        addWellBucketRope(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14380,6 +14384,63 @@ enum RanchSCNWorld {
         pole.geometry?.firstMaterial = wood
         pole.position = base.position + SCNVector3(0, 0.65, 0)
         root.addChildNode(pole)
+    }
+
+    /// Soft cave stalactites (B111/B14)
+    private static func addCaveStalactite(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<5 {
+            let tip = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: CGFloat(0.1 + Float(i % 3) * 0.03), height: CGFloat(0.4 + Float(i % 2) * 0.2)))
+            tip.geometry?.firstMaterial = stone
+            tip.position = p + SCNVector3(5.0 + Float(i) * 0.3, 2.0 - Float(i % 2) * 0.2, -1.5)
+            tip.eulerAngles.x = .pi
+            tip.castsShadow = true
+            root.addChildNode(tip)
+        }
+    }
+
+    /// Soft forest moss pad (B15)
+    private static func addForestMossPad(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        moss.roughness.contents = 0.96
+        for i in 0..<6 {
+            let clump = SCNNode(geometry: SCNSphere(radius: CGFloat(0.15 + Float(i % 2) * 0.05)))
+            clump.geometry?.firstMaterial = moss
+            clump.position = p + SCNVector3(2.0 + Float(i) * 0.4, 0.07, -4.0 + Float(i % 3) * 0.25)
+            clump.scale = SCNVector3(1.4, 0.4, 1.2)
+            clump.castsShadow = true
+            root.addChildNode(clump)
+        }
+    }
+
+    /// Soft town cobble strip (B14)
+    private static func addTownCobbleStrip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.11 + Float(i % 3) * 0.03)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-5.0 + Float(i) * 0.5, 0.07, 0.5)
+            rock.scale = SCNVector3(1.4, 0.45, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft well bucket rope
+    private static func addWellBucketRope(to root: SCNNode, at p: SCNVector3) {
+        let rope = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 1.2))
+        rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+        rope.position = p + SCNVector3(0.2, 0.8, 0)
+        rope.castsShadow = true
+        root.addChildNode(rope)
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.28))
+        bucket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        bucket.position = rope.position + SCNVector3(0, -0.7, 0)
+        root.addChildNode(bucket)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.015))
+        handle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        handle.position = bucket.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(handle)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
