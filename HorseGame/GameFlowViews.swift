@@ -833,7 +833,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("golden hour · cool dew · hush")
                         .font(.custom("AvenirNext-Medium", size: 10))
-                        .tracking(1.3)
+                        .tracking(1.4)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.75))
                     HStack(spacing: 9) {
                         Image(systemName: "door.left.hand.open")
