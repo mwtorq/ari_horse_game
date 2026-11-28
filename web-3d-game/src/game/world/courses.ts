@@ -1301,6 +1301,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const seatPlate = new THREE.Mesh(beveledBoxGeo(0.18, 0.12, 0.03, 0.01, 2), wb.mat(0x3a4a58, 0.55));
     seatPlate.position.set(-1.8, 0.55, -0.55);
     gs.add(seatPlate);
+    // Form sheet stub + spare aisle bolt on the grandstand
+    const formStub = new THREE.Mesh(beveledBoxGeo(0.14, 0.015, 0.2, 0.008, 2), wb.mat(0xf4efe4, 0.7));
+    formStub.position.set(-6.6, 1.15, 1.4);
+    formStub.rotation.y = 0.3;
+    gs.add(formStub);
+    const aisleBolt = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    aisleBolt.position.set(2.55, 0.55, -0.25);
+    aisleBolt.rotation.z = 0.35;
+    gs.add(aisleBolt);
     gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);

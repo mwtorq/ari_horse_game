@@ -4525,6 +4525,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const stoolPad = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 10), wb.mat(0xa85a38, 0.75));
         stoolPad.position.set(dx + 0.9, dy + 0.5, dz + 0.55);
         wb.group.add(stoolPad);
+        // Bait jar + spare dock cleat pin by the pond dock
+        const baitJar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0x6aa8b0, 0.45));
+        baitJar.position.set(dx + 1.25, dy + 0.12, dz + 1.55);
+        wb.group.add(baitJar);
+        const cleatPin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        cleatPin.position.set(dx + 0.45, dy + 0.1, dz + 1.55);
+        cleatPin.rotation.z = 0.4;
+        wb.group.add(cleatPin);
       }
     }
   }
@@ -5972,6 +5980,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     standPeg.position.set(nx - 0.35, ny + 0.12, nz - 0.55);
     standPeg.rotation.z = 0.4;
     wb.group.add(standPeg);
+    // Tide slate chalk + spare wreath tie by Nereus’s stand
+    const tideChalk = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+    tideChalk.position.set(nx + 0.95, ny + 0.55, nz - 0.05);
+    tideChalk.rotation.z = 0.4;
+    wb.group.add(tideChalk);
+    const wreathTie = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8b070, 0.75));
+    wreathTie.position.set(nx + 0.45, ny + 0.2, nz + 0.45);
+    wreathTie.rotation.z = 0.5;
+    wb.group.add(wreathTie);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
