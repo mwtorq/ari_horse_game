@@ -931,6 +931,19 @@ struct OpeningNYCView: View {
                     .shadow(color: wallGlow ? Color(red: 1.0, green: 0.9, blue: 0.5).opacity(0.5) : .clear, radius: 10)
                     .position(x: geo.size.width * 0.78, y: geo.size.height * 0.28)
                     .animation(.easeInOut(duration: 0.4), value: wallGlow)
+
+                // Evening wall clock (Mom calls after the memory).
+                ZStack {
+                    Circle()
+                        .fill(Color(red: 0.96, green: 0.94, blue: 0.90))
+                        .overlay(Circle().stroke(Color(red: 0.45, green: 0.38, blue: 0.32), lineWidth: 2))
+                    // Hour hand ~8, minute near 0
+                    Capsule().fill(Color(red: 0.25, green: 0.22, blue: 0.20)).frame(width: 2, height: 10).offset(y: -4).rotationEffect(.degrees(60))
+                    Capsule().fill(Color(red: 0.25, green: 0.22, blue: 0.20)).frame(width: 1.5, height: 14).offset(y: -6).rotationEffect(.degrees(0))
+                    Circle().fill(Color(red: 0.55, green: 0.28, blue: 0.22)).frame(width: 3, height: 3)
+                }
+                .frame(width: 36, height: 36)
+                .position(x: geo.size.width * 0.62, y: geo.size.height * 0.22)
             }
         }
         .allowsHitTesting(false)
@@ -1808,6 +1821,28 @@ struct OpeningNYCView: View {
                         let wx = size.width * (0.1 + CGFloat(i) * 0.07)
                         ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.62, width: 10, height: 16)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
                     }
+                    // Orchard trees along the far fence (unlocked on arrival).
+                    for i in 0..<4 {
+                        let ox = size.width * (0.08 + CGFloat(i) * 0.08)
+                        let oy = size.height * 0.48
+                        ctx.fill(Path(CGRect(x: ox + 6, y: oy, width: 4, height: 18)), with: .color(Color(red: 0.40, green: 0.28, blue: 0.18)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: ox, y: oy - 14, width: 18, height: 16)), with: .color(Color(red: 0.42, green: 0.58, blue: 0.28).opacity(0.9)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: ox + 4, y: oy - 6, width: 4, height: 4)), with: .color(Color(red: 0.78, green: 0.22, blue: 0.22).opacity(0.85)))
+                    }
+                    // Garden plots + well near the house.
+                    ctx.fill(Path(CGRect(x: size.width * 0.52, y: size.height * 0.58, width: size.width * 0.08, height: size.height * 0.04)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.28).opacity(0.7)))
+                    for i in 0..<3 {
+                        ctx.fill(Path(CGRect(x: size.width * 0.53 + CGFloat(i) * 8, y: size.height * 0.585, width: 6, height: 8)), with: .color(Color(red: 0.35, green: 0.52, blue: 0.28)))
+                    }
+                    let wellX = size.width * 0.48
+                    let wellY = size.height * 0.54
+                    ctx.fill(Path(ellipseIn: CGRect(x: wellX, y: wellY, width: 16, height: 10)), with: .color(Color(red: 0.55, green: 0.52, blue: 0.48)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: wellX + 3, y: wellY + 2, width: 10, height: 6)), with: .color(Color(red: 0.35, green: 0.48, blue: 0.62).opacity(0.75)))
+                    // Wash-rack posts by the barn.
+                    for i in 0..<3 {
+                        let wx = bx + bw + 8 + CGFloat(i) * 10
+                        ctx.fill(Path(CGRect(x: wx, y: by + bh * 0.55, width: 3, height: bh * 0.4)), with: .color(Color(red: 0.70, green: 0.68, blue: 0.62)))
+                    }
                     // Player Morgan waiting in pasture (Theme coat from creator).
                     let mx = size.width * 0.72
                     let my = size.height * 0.58
@@ -1832,6 +1867,13 @@ struct OpeningNYCView: View {
                     .position(x: geo.size.width * 0.49, y: geo.size.height * 0.52 + 22)
 
                 VStack(spacing: 6) {
+                    Text("Day 1 · 7:00 AM")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.18))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color(red: 1.0, green: 0.94, blue: 0.72).opacity(0.92))
+                        .clipShape(Capsule())
                     Text("Welcome home")
                         .font(.custom("AvenirNext-Bold", size: 22))
                         .foregroundStyle(.white)
