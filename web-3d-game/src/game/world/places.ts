@@ -223,6 +223,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     chalk.position.set(hx - 0.55, hy + 0.7, hz);
     chalk.castShadow = true;
     wb.group.add(chalk);
+    // Mail key + spare stamp roll by the house mailbox
+    const key = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    key.position.set(hx + 0.15, hy + 0.95, hz + 0.15);
+    key.rotation.z = 0.35;
+    wb.group.add(key);
+    const stamps = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 10), wb.mat(0xc46848, 0.65));
+    stamps.rotation.z = Math.PI / 2;
+    stamps.position.set(hx - 0.2, hy + 0.95, hz + 0.15);
+    wb.group.add(stamps);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
@@ -466,6 +475,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     scraper.position.set(ax + 0.65, ay + 0.05, az + 0.55);
     scraper.castShadow = true;
     wb.group.add(scraper);
+    // Crop whip + spare stirrup by the home-arena block
+    const whip = new THREE.Mesh(softRailGeo(0.7, 0.012, 6), wb.mat(0x6a5040, 0.75));
+    whip.position.set(ax - 0.85, ay + 0.4, az + 0.2);
+    whip.rotation.z = 0.5;
+    wb.group.add(whip);
+    const stirrup = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    stirrup.position.set(ax + 0.85, ay + 0.12, az + 0.2);
+    stirrup.rotation.y = 0.3;
+    wb.group.add(stirrup);
   }
 
   // ---------- farm plots ----------
@@ -833,6 +851,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       towel.position.set(hx + 0.15, hy + 0.95, hz + 1.15);
       towel.rotation.x = 0.4;
       wb.group.add(towel);
+      // Salt lick + spare fly mask by the pasture trough
+      const salt = new THREE.Mesh(beveledBoxGeo(0.28, 0.22, 0.28, 0.03, 2), wb.mat(0xe8dcc8, 0.7));
+      salt.position.set(hx + 1.1, hy + 0.14, hz + 3.5);
+      salt.castShadow = true;
+      wb.group.add(salt);
+      const flyMask = new THREE.Mesh(beveledBoxGeo(0.22, 0.08, 0.18, 0.02, 2), wb.mat(0x3a3a40, 0.55));
+      flyMask.position.set(hx + 1.5, hy + 0.38, hz + 2.6);
+      flyMask.rotation.y = 0.25;
+      wb.group.add(flyMask);
     }
   }
 
@@ -957,6 +984,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       chalkStub.position.set(1.35, 1.18, 0.55);
       chalkStub.rotation.z = 0.5;
       g.add(chalkStub);
+      // Receipt pad + twine spool on the farm-stand counter
+      const pad = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.28, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+      pad.position.set(0.35, 1.16, 0.55);
+      pad.rotation.y = 0.2;
+      g.add(pad);
+      const twine = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 10), wb.mat(0xc8b070, 0.75));
+      twine.rotation.z = Math.PI / 2;
+      twine.position.set(0.7, 1.16, 0.55);
+      g.add(twine);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
