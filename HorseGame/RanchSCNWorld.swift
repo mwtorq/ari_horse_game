@@ -1014,6 +1014,10 @@ enum RanchSCNWorld {
         addJumpWingNumberPlate(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRosaWaterPail(to: root, at: WorldCoords3D.place(.rosaHorses))
         addRaceRailCleat(to: root, at: WorldCoords3D.place(.raceTrack))
+        addHousePorchRailingKnob(to: root, at: WorldCoords3D.place(.house))
+        addTownPlanterSaucer(to: root, at: WorldCoords3D.place(.town))
+        addWellStoneStep(to: root, at: WorldCoords3D.place(.well))
+        addLawnGardenEdge(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18928,6 +18932,55 @@ enum RanchSCNWorld {
             cleat.position = p + SCNVector3(-12.0, 0.55, z)
             cleat.castsShadow = true
             root.addChildNode(cleat)
+        }
+    }
+
+    /// Soft house porch railing knobs
+    private static func addHousePorchRailingKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<5 {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.05))
+            knob.geometry?.firstMaterial = wood
+            knob.position = p + SCNVector3(-1.5 + Float(i) * 0.4, 1.0, 2.1)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft town planter saucers
+    private static func addTownPlanterSaucer(to root: SCNNode, at p: SCNVector3) {
+        let clay = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        for i in 0..<3 {
+            let saucer = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.04))
+            saucer.geometry?.firstMaterial = clay
+            saucer.position = p + SCNVector3(-2.0 + Float(i) * 1.2, 0.05, 1.5)
+            saucer.castsShadow = true
+            root.addChildNode(saucer)
+        }
+    }
+
+    /// Soft well stone steps (B14)
+    private static func addWellStoneStep(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<3 {
+            let step = SCNNode(geometry: SCNBox(width: 0.8, height: 0.12, length: 0.4, chamferRadius: 0.03))
+            step.geometry?.firstMaterial = stone
+            step.position = p + SCNVector3(0, 0.08 + Float(i) * 0.14, 1.2 + Float(i) * 0.25)
+            step.castsShadow = true
+            root.addChildNode(step)
+        }
+    }
+
+    /// Soft lawn garden edge stones (B14)
+    private static func addLawnGardenEdge(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.08 + Float(i % 3) * 0.02)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-3.0 + Float(i) * 0.6, 0.05, 0.5)
+            rock.scale = SCNVector3(1.3, 0.45, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
         }
     }
 
