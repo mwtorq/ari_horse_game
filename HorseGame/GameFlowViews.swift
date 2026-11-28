@@ -2377,6 +2377,11 @@ struct OpeningNYCView: View {
                     let crowY = postY - 4
                     ctx.fill(Path(ellipseIn: CGRect(x: crowX, y: crowY, width: 8, height: 5)), with: .color(Color.black.opacity(0.55)))
                     ctx.fill(Path(ellipseIn: CGRect(x: crowX + 6, y: crowY - 1, width: 4, height: 3.5)), with: .color(Color.black.opacity(0.55)))
+                    // Soft second crow farther on crossbeam (map wildlife cue)
+                    let crow2X = size.width * 0.54
+                    let crow2Y = postY - 3
+                    ctx.fill(Path(ellipseIn: CGRect(x: crow2X, y: crow2Y, width: 7, height: 4.5)), with: .color(Color.black.opacity(0.45)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: crow2X + 5, y: crow2Y - 1, width: 3.5, height: 3)), with: .color(Color.black.opacity(0.45)))
                     // Soft rooster on fence (map ranch cue)
                     let rox = size.width * 0.28
                     let roy = size.height * 0.565
@@ -2534,6 +2539,11 @@ struct OpeningNYCView: View {
                         ctx.fill(Path(ellipseIn: CGRect(x: px, y: size.height * 0.565, width: 9, height: 7)), with: .color(Color(red: 0.90, green: 0.48, blue: 0.18).opacity(0.85)))
                         ctx.fill(Path(CGRect(x: px + 3.5, y: size.height * 0.562, width: 2, height: 3)), with: .color(Color(red: 0.35, green: 0.45, blue: 0.22).opacity(0.7)))
                     }
+                    // Soft gourd beside pumpkins (map harvest cue)
+                    let gourdX = size.width * 0.545
+                    let gourdY = size.height * 0.568
+                    ctx.fill(Path(ellipseIn: CGRect(x: gourdX, y: gourdY, width: 7, height: 5)), with: .color(Color(red: 0.55, green: 0.70, blue: 0.30).opacity(0.85)))
+                    ctx.fill(Path(CGRect(x: gourdX + 2.5, y: gourdY - 2, width: 1.5, height: 3)), with: .color(Color(red: 0.35, green: 0.45, blue: 0.22).opacity(0.7)))
                     // Soft watering can by garden (map homestead cue)
                     let wcx = size.width * 0.50
                     let wcy = size.height * 0.552
@@ -2875,6 +2885,11 @@ struct OpeningNYCView: View {
                         frame.addLine(to: CGPoint(x: bikx + 10, y: biky - 6))
                         return frame
                     }(), with: .color(Color(red: 0.55, green: 0.22, blue: 0.20).opacity(0.75)), lineWidth: 1.5)
+                    // Soft bike basket with flowers (map homestead cue)
+                    ctx.fill(Path(ellipseIn: CGRect(x: bikx + 12, y: biky - 4, width: 8, height: 5)), with: .color(Color(red: 0.55, green: 0.40, blue: 0.25).opacity(0.8)))
+                    for i in 0..<3 {
+                        ctx.fill(Path(ellipseIn: CGRect(x: bikx + 13 + CGFloat(i) * 2, y: biky - 6, width: 3, height: 3)), with: .color(Color(red: 0.85, green: 0.40 + Double(i) * 0.1, blue: 0.55).opacity(0.75)))
+                    }
                     // Player Morgan waiting in pasture (Theme coat from creator).
                     let mx = size.width * 0.72
                     let my = size.height * 0.58
