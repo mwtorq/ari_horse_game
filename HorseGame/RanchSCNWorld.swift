@@ -1486,6 +1486,10 @@ enum RanchSCNWorld {
         addRayHatBoxCorner(to: root, at: WorldCoords3D.place(.rayBoutique))
         addAbbyLetterBaseSpike(to: root, at: WorldCoords3D.place(.dressageArena))
         addRaceLaneMarkerPad(to: root, at: WorldCoords3D.place(.raceTrack))
+        addJuanFoalingMatCorner(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaLeadSnapRing(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryTreatScoopLip(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankWaterCanSpout(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25402,6 +25406,52 @@ enum RanchSCNWorld {
             base.castsShadow = true
             root.addChildNode(base)
         }
+    }
+
+    /// Soft Juan foaling mat corners (B15)
+    private static func addJuanFoalingMatCorner(to root: SCNNode, at p: SCNVector3) {
+        let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for (x, z) in [(-0.7, -0.9), (0.7, -0.9), (-0.7, 0.9), (0.7, 0.9)] as [(Float, Float)] {
+            let corner = SCNNode(geometry: SCNSphere(radius: 0.05))
+            corner.geometry?.firstMaterial = mat
+            corner.position = p + SCNVector3(x, 0.03, z)
+            corner.scale = SCNVector3(1.2, 0.35, 1.2)
+            corner.castsShadow = false
+            root.addChildNode(corner)
+        }
+    }
+
+    /// Soft Rosa lead snap rings
+    private static func addRosaLeadSnapRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            ring.geometry?.firstMaterial = metal
+            ring.position = p + SCNVector3(-0.8 + Float(i) * 0.7, 1.15, -0.7)
+            ring.castsShadow = true
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft Mary treat scoop lips
+    private static func addMaryTreatScoopLip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let lip = SCNNode(geometry: SCNBox(width: 0.12, height: 0.02, length: 0.08, chamferRadius: 0.008))
+        lip.geometry?.firstMaterial = wood
+        lip.position = p + SCNVector3(0.3, 0.85, -0.2)
+        lip.castsShadow = true
+        root.addChildNode(lip)
+    }
+
+    /// Soft Frank water can spout
+    private static func addFrankWaterCanSpout(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.18))
+        spout.geometry?.firstMaterial = metal
+        spout.eulerAngles.z = .pi / 4
+        spout.position = p + SCNVector3(0.7, 0.45, 0.4)
+        spout.castsShadow = true
+        root.addChildNode(spout)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
