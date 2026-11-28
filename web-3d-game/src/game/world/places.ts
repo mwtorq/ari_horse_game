@@ -4062,14 +4062,27 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   npcSpots.push({ id: "joe", x: L.racetrack.x + 9, z: L.racetrack.z - L.racetrack.rz - 6, yaw: 0 });
   npcSpots.push({ id: "addie", x: sg.dressage.x + 7, z: sg.dressage.z - 18, yaw: 0 });
   npcSpots.push({ id: "caroline", x: sg.barrel.x + 7, z: sg.barrel.z + 20, yaw: Math.PI });
-  // Soft host tents beside each show venue (overview show-grounds flecks)
+  // Soft host tents beside each show venue — denser show-grounds flecks toward world-map-render
   for (const [px, pz] of [
     [sg.jump.x - 10, sg.jump.z - 18],
+    [sg.jump.x + 12, sg.jump.z - 14],
     [sg.dressage.x + 10, sg.dressage.z - 16],
+    [sg.dressage.x - 12, sg.dressage.z - 12],
     [sg.barrel.x + 10, sg.barrel.z + 18],
+    [sg.barrel.x - 12, sg.barrel.z + 14],
   ] as [number, number][]) {
     const y = heightAt(px, pz);
-    wb.groundDisc(px, pz, 4.5, dirtSoft, 0.046, 28);
+    wb.groundDisc(px, pz, 5.5, dirtSoft, 0.046, 32);
+    // Edge grass flecks around host pads
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      const gx = px + Math.cos(a) * 4.2;
+      const gz = pz + Math.sin(a) * 4.2;
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), wb.mat(0x5a8a48, 0.9));
+      tuft.scale.set(1.2, 0.4, 1.1);
+      tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+      wb.group.add(tuft);
+    }
     for (const [dx, dz] of [[-1.4, -1.0], [1.4, -1.0], [-1.4, 1.0], [1.4, 1.0]] as [number, number][]) {
       const leg = new THREE.Mesh(taperedPostGeo(2.2, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
       leg.position.set(px + dx, y + 1.1, pz + dz);
@@ -6128,6 +6141,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- far show grounds (trailer only) ----------
   for (const fs of Object.values(L.farShows)) {
     const ringR = 26;
+    // Infield sand + grass flecks densify far-show ovals toward world-map-render
+    wb.groundDisc(
+      fs.x,
+      fs.z,
+      ringR * 0.85,
+      new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.97, map: cloneTex(Textures.sand, 5, 5) }),
+      0.045,
+      48,
+    );
+    {
+      const grass = wb.mat(0x5a8a48, 0.9);
+      for (let k = 0; k < 28; k++) {
+        const a = (k / 28) * Math.PI * 2;
+        const r = ringR * (0.25 + (k % 5) * 0.1);
+        const gx = fs.x + Math.cos(a) * r;
+        const gz = fs.z + Math.sin(a) * r;
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.35 + (k % 3) * 0.1, 8, 6), grass);
+        tuft.scale.set(1.3, 0.4, 1.15);
+        tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+        wb.group.add(tuft);
+      }
+    }
     // Denser rail segments toward world-map-render far-show ovals
     for (let k = 0; k < 36; k++) {
       const a0 = (k / 36) * Math.PI * 2;
