@@ -2248,7 +2248,7 @@ struct OpeningNYCView: View {
                         HStack(alignment: .bottom, spacing: 1.5) {
                             ForEach(0..<4, id: \.self) { i in
                                 RoundedRectangle(cornerRadius: 0.5)
-                                    .fill(Color.white.opacity(i < 3 ? 0.55 : 0.22))
+                                    .fill(Color.white.opacity(i < 3 ? 0.65 : 0.28))
                                     .frame(width: 2.5, height: CGFloat(4 + i * 2))
                             }
                         }
