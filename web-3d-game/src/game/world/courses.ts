@@ -1934,6 +1934,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     toteHinge.position.set(wx + 2.25, wy + 0.28, wz + 0.25);
     toteHinge.rotation.z = 0.35;
     wb.group.add(toteHinge);
+    // Scratch pad nub + spare board cleat by the winners tip board
+    const scratchNub = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    scratchNub.position.set(wx + 1.55, wy + 1.1, wz + 0.35);
+    scratchNub.rotation.z = 0.4;
+    wb.group.add(scratchNub);
+    const boardCleat = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    boardCleat.position.set(wx + 2.05, wy + 0.55, wz - 0.35);
+    boardCleat.rotation.z = 0.35;
+    wb.group.add(boardCleat);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
