@@ -937,6 +937,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       flyMask.position.set(hx + 1.5, hy + 0.38, hz + 2.6);
       flyMask.rotation.y = 0.25;
       wb.group.add(flyMask);
+      // Trough scrub pad + spare snap ring by the pasture trough
+      const scrubPad = new THREE.Mesh(beveledBoxGeo(0.18, 0.04, 0.14, 0.015, 2), wb.mat(0xc8b070, 0.75));
+      scrubPad.position.set(hx + 0.75, hy + 0.1, hz + 3.85);
+      scrubPad.rotation.y = 0.3;
+      wb.group.add(scrubPad);
+      const snapRing = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      snapRing.position.set(hx + 1.75, hy + 0.12, hz + 3.15);
+      wb.group.add(snapRing);
     }
   }
 
@@ -1314,6 +1322,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hatPin.position.set(sx + 0.25, sy + 2.55, sz + 0.2);
       hatPin.rotation.z = 0.4;
       wb.group.add(hatPin);
+      // Crow bait scrap + spare work glove by the scarecrow
+      const bait = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.1, 0.01, 2), wb.mat(0xd8c878, 0.7));
+      bait.position.set(sx + 0.55, sy + 0.1, sz + 0.75);
+      bait.rotation.y = 0.35;
+      wb.group.add(bait);
+      const workGlove = new THREE.Mesh(beveledBoxGeo(0.16, 0.05, 0.12, 0.015, 2), wb.mat(0x4a4038, 0.8));
+      workGlove.position.set(sx - 0.95, sy + 0.1, sz + 0.15);
+      workGlove.rotation.y = -0.3;
+      wb.group.add(workGlove);
     }
   }
 
@@ -4051,6 +4068,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       feather.position.set(lx + 1.55, ly + 2.0, lz - 0.55);
       feather.rotation.z = 0.55;
       wb.group.add(feather);
+      // Matchbook + trail map scrap by the dark-forest pack
+      const matchbook = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.14, 0.01, 2), wb.mat(0xc46848, 0.65));
+      matchbook.position.set(lx - 0.7, ly + 0.52, lz + 0.75);
+      matchbook.rotation.y = 0.25;
+      wb.group.add(matchbook);
+      const mapScrap = new THREE.Mesh(beveledBoxGeo(0.2, 0.015, 0.26, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      mapScrap.position.set(lx - 1.15, ly + 0.08, lz + 0.55);
+      mapScrap.rotation.y = 0.4;
+      wb.group.add(mapScrap);
     }
   }
 
@@ -5313,6 +5339,18 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
     clasp.position.set(u.x + 1.45, cy + 0.28, u.z - 1.15);
     wb.group.add(clasp);
+    // Coral comb + shell cup by the lagoon nest
+    const comb = new THREE.Mesh(softRailGeo(0.22, 0.015, 6), wb.mat(0xe8a090, 0.55));
+    comb.position.set(u.x + 1.85, cy + 0.12, u.z - 0.75);
+    comb.rotation.z = 0.35;
+    wb.group.add(comb);
+    const shellCup = new THREE.Mesh(
+      new THREE.SphereGeometry(0.1, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      wb.mat(0xe8d0b0, 0.55),
+    );
+    shellCup.position.set(u.x + 2.35, cy + 0.1, u.z - 0.55);
+    shellCup.rotation.x = 0.5;
+    wb.group.add(shellCup);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
