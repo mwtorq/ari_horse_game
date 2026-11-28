@@ -1458,6 +1458,10 @@ enum RanchSCNWorld {
         addRayMirrorFrameCorner(to: root, at: WorldCoords3D.place(.rayBoutique))
         addAbbyMountBlockWedge(to: root, at: WorldCoords3D.place(.dressageArena))
         addBarrelAlleyRailCap(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageMirrorClip(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJuanStallLatchBar(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaFeedScoopHandle(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryJarShelfLip(to: root, at: WorldCoords3D.place(.maryTreats))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25043,6 +25047,50 @@ enum RanchSCNWorld {
             cap.castsShadow = true
             root.addChildNode(cap)
         }
+    }
+
+    /// Soft dressage mirror clips
+    private static func addDressageMirrorClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.4, 1.6] as [Float] {
+            let clip = SCNNode(geometry: SCNBox(width: 0.06, height: 0.03, length: 0.02, chamferRadius: 0.004))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(10.5, y, 0)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft Juan stall latch bars (B11)
+    private static func addJuanStallLatchBar(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let bar = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.25))
+        bar.geometry?.firstMaterial = metal
+        bar.eulerAngles.z = .pi / 2
+        bar.position = p + SCNVector3(0.9, 1.1, -1.2)
+        bar.castsShadow = true
+        root.addChildNode(bar)
+    }
+
+    /// Soft Rosa feed scoop handles
+    private static func addRosaFeedScoopHandle(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.2))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = .pi / 2
+        handle.position = p + SCNVector3(-0.8, 0.45, 0.6)
+        handle.castsShadow = true
+        root.addChildNode(handle)
+    }
+
+    /// Soft Mary jar shelf lips
+    private static func addMaryJarShelfLip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let lip = SCNNode(geometry: SCNBox(width: 1.0, height: 0.03, length: 0.04, chamferRadius: 0.008))
+        lip.geometry?.firstMaterial = wood
+        lip.position = p + SCNVector3(0, 0.95, -0.55)
+        lip.castsShadow = true
+        root.addChildNode(lip)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
