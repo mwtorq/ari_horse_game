@@ -198,8 +198,9 @@ struct CreatorFlowView: View {
                             HStack(spacing: 10) {
                                 Button("← Back") { withAnimation { tab = .you } }
                                     .buttonStyle(RanchButtonStyle(primary: false))
-                                Button("Begin the story") { finish(skipStory: false) }
-                                    .buttonStyle(RanchButtonStyle(primary: true))
+                            Button("Begin the story") { finish(skipStory: false) }
+                                .buttonStyle(RanchButtonStyle(primary: true))
+                                .shadow(color: Color(red: 0.18, green: 0.48, blue: 0.38).opacity(0.35), radius: 8, y: 3)
                             }
                             Button("Skip story — start at the ranch") { finish(skipStory: true) }
                                 .buttonStyle(RanchButtonStyle(primary: false))
@@ -1156,9 +1157,9 @@ struct OpeningNYCView: View {
                     Text("Mom ❤")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
-                    Text("mobile · incoming call…")
+                    Text(callAnswered ? "connected" : "mobile · incoming call…")
                         .font(.custom("AvenirNext-Medium", size: 15))
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundStyle(callAnswered ? Color(red: 0.45, green: 0.90, blue: 0.55) : .white.opacity(0.75))
                     // Ringing bars
                     HStack(spacing: 5) {
                         ForEach(0..<5, id: \.self) { i in
@@ -1464,6 +1465,16 @@ struct OpeningNYCView: View {
                             let y = size.height * (0.62 + p * 0.38)
                             let w = 4 + p * 10
                             ctx.fill(Path(CGRect(x: size.width * 0.5 - w / 2, y: y, width: w, height: 10 + p * 12)), with: .color(Color.yellow.opacity(0.85)))
+                        }
+                        // Roadside fence posts rushing past.
+                        for i in 0..<6 {
+                            let p = (CGFloat(i) + CGFloat((t * 1.4).truncatingRemainder(dividingBy: 1))) / 6
+                            let y = size.height * (0.58 + p * 0.4)
+                            let xL = size.width * (0.28 - p * 0.2)
+                            let xR = size.width * (0.72 + p * 0.2)
+                            let h = 10 + p * 28
+                            ctx.fill(Path(CGRect(x: xL, y: y, width: 3 + p * 2, height: h)), with: .color(Color.white.opacity(0.55)))
+                            ctx.fill(Path(CGRect(x: xR, y: y, width: 3 + p * 2, height: h)), with: .color(Color.white.opacity(0.55)))
                         }
                     }
 
