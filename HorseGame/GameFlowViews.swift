@@ -609,7 +609,7 @@ struct OpeningNYCView: View {
                         .tracking(2.5)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("“Heels down, sweetheart!”")
-                        .font(.custom("AvenirNext-DemiBold", size: 17))
+                        .font(.custom("AvenirNext-DemiBold", size: 18))
                         .foregroundStyle(.white)
                 }
                 .padding(.horizontal, 18)
