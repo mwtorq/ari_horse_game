@@ -574,6 +574,27 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     ladder.rotation.z = -0.35;
     ladder.castShadow = true;
     wb.group.add(ladder);
+    // Wheelbarrow by the crates
+    {
+      const wx = ox + 2.6;
+      const wz = oz + 1.2;
+      const wy = heightAt(wx, wz);
+      const bed = new THREE.Mesh(beveledBoxGeo(1.1, 0.35, 0.7, 0.04, 2), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+      bed.position.set(wx, wy + 0.45, wz);
+      bed.rotation.z = -0.12;
+      bed.castShadow = true;
+      wb.group.add(bed);
+      const handle = new THREE.Mesh(softRailGeo(1.0, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+      handle.position.set(wx - 0.85, wy + 0.7, wz);
+      handle.rotation.z = 0.45;
+      wb.group.add(handle);
+      for (const sz of [-0.28, 0.28]) {
+        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 14), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(wx + 0.35, wy + 0.22, wz + sz);
+        wb.group.add(wheel);
+      }
+    }
   }
 
   // ---------- town (hub — roomy plaza for full shop ring) ----------
@@ -631,6 +652,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         d.position.set(Math.cos(a) * r, 2.5 + Math.sin(life * Math.PI) * 0.9 - life * 1.6, Math.sin(a) * r);
       });
     });
+    // Flower urns around the fountain rim (plaza greenery flecks)
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + 0.15;
+      const ux = T.x + Math.cos(a) * 4.6;
+      const uz = T.z + Math.sin(a) * 4.6;
+      const uy = heightAt(ux, uz);
+      const urn = new THREE.Mesh(beveledBoxGeo(0.55, 0.55, 0.55, 0.05, 2), wb.mat(0xe8e0d4, 0.72, { map: Textures.stone }));
+      urn.position.set(ux, uy + 0.3, uz);
+      urn.castShadow = true;
+      wb.group.add(urn);
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), wb.mat(0x5aaa4a, 0.85, { map: Textures.leaf }));
+      bush.scale.y = 0.7;
+      bush.position.set(ux, uy + 0.75, uz);
+      bush.castShadow = true;
+      wb.group.add(bush);
+      for (let b = 0; b < 3; b++) {
+        const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat([0xe8dcc0, 0xd8b858, 0xc46848][b]!, 0.55));
+        const ba = (b / 3) * Math.PI * 2 + a;
+        bloom.position.set(ux + Math.cos(ba) * 0.2, uy + 0.95, uz + Math.sin(ba) * 0.2);
+        wb.group.add(bloom);
+      }
+    }
   }
   // notice board (weekly shows + town requests)
   {
@@ -1088,6 +1131,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sail.position.set(bx + 0.35, WATER_LEVEL + 1.7, bz - 0.4);
       sail.rotation.y = 0.25;
       wb.group.add(sail);
+    }
+    // Pier-end fishing rod + bait bucket
+    {
+      const fx = px - 0.9;
+      const fz = L.oceanZ + 10.5;
+      const fy = WATER_LEVEL + 0.72;
+      const pole = new THREE.Mesh(taperedPostGeo(2.8, 0.015, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+      pole.position.set(fx, fy + 1.0, fz);
+      pole.rotation.z = -0.55;
+      pole.castShadow = true;
+      wb.group.add(pole);
+      const line = new THREE.Mesh(softRailGeo(1.6, 0.008, 4), wb.mat(0xd8d0c0, 0.6));
+      line.position.set(fx - 0.55, fy + 1.55, fz);
+      line.rotation.z = -0.9;
+      wb.group.add(line);
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.28, 10), wb.mat(0x6aa8b0, 0.55));
+      bucket.position.set(fx + 0.45, fy + 0.2, fz - 0.3);
+      wb.group.add(bucket);
+      const reel = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.02, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      reel.position.set(fx + 0.05, fy + 0.85, fz);
+      reel.rotation.y = Math.PI / 2;
+      wb.group.add(reel);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
