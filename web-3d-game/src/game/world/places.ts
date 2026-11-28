@@ -5280,6 +5280,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     );
     bead.position.set(ox - 0.35, oy + 0.1, oz + 0.35);
     wb.group.add(bead);
+    // Prayer chalk + votive lid by Marina’s offering
+    const prayerChalk = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+    prayerChalk.position.set(ox + 0.45, oy + 0.82, oz + 0.15);
+    prayerChalk.rotation.z = 0.4;
+    wb.group.add(prayerChalk);
+    const votiveLid = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    votiveLid.position.set(ox - 0.65, oy + 0.1, oz - 0.15);
+    wb.group.add(votiveLid);
   }
   // Nereus trident stand + kelp wreath (compact basin clutter)
   {

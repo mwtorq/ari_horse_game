@@ -1188,6 +1188,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     flute.position.set(wx - 0.45, wy + 0.14, wz + 0.55);
     flute.castShadow = true;
     wb.group.add(flute);
+    // Winner photo placard + spare garland bloom by the pedestal
+    const placard = new THREE.Mesh(beveledBoxGeo(0.28, 0.2, 0.04, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+    placard.position.set(wx + 0.25, wy + 0.25, wz + 0.75);
+    placard.castShadow = true;
+    wb.group.add(placard);
+    const spareBloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat(0xc46848, 0.55));
+    spareBloom.position.set(wx - 0.85, wy + 0.12, wz + 0.15);
+    wb.group.add(spareBloom);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
@@ -1277,6 +1285,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     ribbon.rotation.z = Math.PI / 2;
     ribbon.position.set(wx + 2.15, wy + 0.12, wz + 0.25);
     wb.group.add(ribbon);
+    // Race program pad + spare bell clapper by the tip board
+    const programPad = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.28, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+    programPad.position.set(wx + 1.15, wy + 0.1, wz - 0.85);
+    programPad.rotation.y = 0.25;
+    wb.group.add(programPad);
+    const spareClapper = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x6a4a32, 0.75));
+    spareClapper.position.set(wx - 1.35, wy + 0.1, wz - 0.75);
+    spareClapper.rotation.z = 0.4;
+    wb.group.add(spareClapper);
     // Race program stack + pencil by the tip board
     const programs = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.28, 0.015, 2), wb.mat(0xf4efe4, 0.7));
     programs.position.set(wx + 1.15, wy + 0.08, wz + 0.35);
