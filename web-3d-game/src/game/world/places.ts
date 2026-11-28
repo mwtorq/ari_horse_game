@@ -3083,6 +3083,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.07, 10), wb.mat(0x1a1410, 0.9));
       hole.position.set(lx + 1.4, ly + 2.15, lz - 0.22);
       wb.group.add(hole);
+      // Trail pack + walking stick at the dark-forest lantern stump
+      const pack = new THREE.Mesh(beveledBoxGeo(0.4, 0.45, 0.28, 0.03, 2), wb.mat(0x4a5040, 0.75));
+      pack.position.set(lx - 0.75, ly + 0.25, lz + 0.35);
+      pack.rotation.y = 0.35;
+      pack.castShadow = true;
+      wb.group.add(pack);
+      const stick = new THREE.Mesh(softRailGeo(1.5, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+      stick.position.set(lx - 1.1, ly + 0.75, lz + 0.15);
+      stick.rotation.z = 0.25;
+      wb.group.add(stick);
     }
   }
 
@@ -3155,6 +3165,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(tackle);
         const bait = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.12, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
         bait.position.set(dx + 0.85, dy + 0.1, dz + 1.15);
+        // Landing net + thermos by the pond dock
+        const netPole = new THREE.Mesh(softRailGeo(1.2, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+        netPole.position.set(dx + 0.3, dy + 0.7, dz + 1.0);
+        netPole.rotation.z = 0.55;
+        wb.group.add(netPole);
+        const net = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.02, 6, 14), wb.mat(0x8a9088, 0.4, { metalness: 0.35 }));
+        net.position.set(dx + 0.05, dy + 0.35, dz + 1.0);
+        wb.group.add(net);
+        const thermos = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.28, 10), wb.mat(0x6a5040, 0.55));
+        thermos.position.set(dx + 1.35, dy + 0.18, dz + 0.75);
+        thermos.castShadow = true;
+        wb.group.add(thermos);
         wb.group.add(bait);
       }
     }
@@ -3305,6 +3327,15 @@ function buildDesert(wb: WorldBuilder) {
     spout.position.set(cx + 1.1, cy + 0.22, cz + 0.4);
     spout.rotation.z = -0.4;
     wb.group.add(spout);
+    // Bedroll + tin cup by the desert campfire
+    const bedroll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 12), wb.mat(0xa85a38, 0.75));
+    bedroll.rotation.z = Math.PI / 2;
+    bedroll.position.set(cx - 1.1, cy + 0.16, cz + 0.55);
+    bedroll.castShadow = true;
+    wb.group.add(bedroll);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    cup.position.set(cx + 0.55, cy + 0.1, cz + 0.85);
+    wb.group.add(cup);
   }
   // Scattered sandstone pebbles near buttes
   for (let k = 0; k < 24; k++) {
