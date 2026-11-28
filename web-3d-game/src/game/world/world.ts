@@ -16,7 +16,7 @@ import {
   type RaceCourse,
 } from "./courses.ts";
 import { buildHouse, type HouseInfo } from "./house.ts";
-import { BUILD_PADS, CORE_HALF, L, REGIONS, WORLD_HALF, type FlatZone } from "./layout.ts";
+import { BUILD_PADS, CORE_HALF, L, WORLD_HALF, type FlatZone } from "./layout.ts";
 import { buildGates, buildGrass, buildRocks, buildSky, buildTerrain, buildTrees, buildWater, windUniform, type SkyRig } from "./nature.ts";
 import { buildPlaces, mulberry, type PlacesInfo } from "./places.ts";
 import { heightAt, isWater } from "./terrain.ts";
@@ -455,75 +455,92 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // trees + rocks (kept off pads, roads, water and region interiors that have their own props)
   const rnd = mulberry(1234);
-  const treeSpots: { x: number; z: number; pine: boolean; s: number }[] = [];
+  type TreeSpot = { x: number; z: number; pine: boolean; s: number; biome?: "normal" | "dark" | "wild" };
+  const treeSpots: TreeSpot[] = [];
   const blocked = (x: number, z: number, m: number) =>
     BUILD_PADS.some((p) => inPad(x, z, p, m)) || isWater(x, z) || surfaceAt(x, z) !== "grass" || heightAt(x, z) < 0.1;
   const forest = L.forest;
   const darkForest = L.darkForest;
-  // Dense normal + dark forest groves (match lush overview canopy mass)
-  for (let i = 0; i < 3200 && treeSpots.length < 1400; i++) {
-    let x: number;
-    let z: number;
-    let pine: boolean;
-    if (i < 900) {
-      const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd()) * (forest.r + 6);
-      x = forest.x + Math.cos(a) * r;
-      z = forest.z + Math.sin(a) * r;
-      pine = rnd() < 0.9;
-    } else if (i < 1900) {
-      const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd()) * (darkForest.r + 8);
-      x = darkForest.x + Math.cos(a) * r;
-      z = darkForest.z + Math.sin(a) * r;
-      pine = rnd() < 0.88;
-    } else if (i < 2100) {
-      // Cave hillside pines — one cave landmark reads as wooded ridge
-      const a = rnd() * Math.PI * 2;
-      const r = 8 + Math.sqrt(rnd()) * 36;
-      x = L.caves.x + Math.cos(a) * r;
-      z = L.caves.z + Math.sin(a) * r;
-      pine = rnd() < 0.85;
-    } else {
-      x = (rnd() * 2 - 1) * (CORE_HALF - 8);
-      z = (rnd() * 2 - 1) * (CORE_HALF - 8);
-      pine = rnd() < 0.35;
-      if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
-    }
-    if (blocked(x, z, 3)) continue;
-    if (REGIONS.some((r) => r.id !== "forest" && r.id !== "dark_forest" && r.id !== "caves" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
-    treeSpots.push({ x, z, pine, s: 0.8 + rnd() * 0.7 });
-  }
-  // Mid-spoke meadow clumps (overview plains are dotted, not empty lawn)
-  for (let i = 0; i < 900 && treeSpots.length < 1750; i++) {
+  // Normal forest (NW): brighter olive, mixed canopy, more open spacing
+  for (let i = 0, n = 0; i < 2200 && n < 900; i++) {
     const a = rnd() * Math.PI * 2;
-    const r = 70 + Math.sqrt(rnd()) * 160;
-    const x = L.town.x + Math.cos(a) * r;
-    const z = L.town.z + Math.sin(a) * r;
-    if (Math.hypot(x - L.town.x, z - L.town.z) < 58) continue;
+    // Bias toward outer ring so canopy reads as a grove mass with glades
+    const r = (0.35 + Math.sqrt(rnd()) * 0.65) * (forest.r + 8);
+    const x = forest.x + Math.cos(a) * r;
+    const z = forest.z + Math.sin(a) * r;
     if (blocked(x, z, 3.5)) continue;
-    if (REGIONS.some((reg) => x > reg.rect.x0 && x < reg.rect.x1 && z > reg.rect.z0 && z < reg.rect.z1) && rnd() < 0.55) continue;
-    treeSpots.push({ x, z, pine: rnd() < 0.4, s: 0.75 + rnd() * 0.65 });
+    // Skip some samples → lighter density / readable glades
+    if (rnd() < 0.28) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.55, s: 0.75 + rnd() * 0.65, biome: "normal" });
+    n++;
   }
-  // NW lagoon pine fringe (overview: dense evergreens along the turquoise coast)
+  // Dark forest (NE): denser, almost all tall black-green pines, tight packing
+  for (let i = 0, n = 0; i < 4200 && n < 1600; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = Math.sqrt(rnd()) * (darkForest.r + 6); // denser toward center
+    const x = darkForest.x + Math.cos(a) * r;
+    const z = darkForest.z + Math.sin(a) * r;
+    if (blocked(x, z, 2.2)) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.97, s: 0.95 + rnd() * 0.85, biome: "dark" });
+    n++;
+  }
+  // Cave hillside pines — far-north wooded ridge (one cave only; keeps spacing from farms)
+  for (let i = 0; i < 500 && treeSpots.length < 2800; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = 10 + Math.sqrt(rnd()) * 48;
+    const x = L.caves.x + Math.cos(a) * r;
+    const z = L.caves.z + Math.sin(a) * r;
+    if (blocked(x, z, 3)) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.85, s: 0.85 + rnd() * 0.7, biome: "wild" });
+  }
+  // Ranch-core accents (sparse)
+  for (let i = 0; i < 400 && treeSpots.length < 3000; i++) {
+    const x = (rnd() * 2 - 1) * (CORE_HALF - 8);
+    const z = (rnd() * 2 - 1) * (CORE_HALF - 8);
+    if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
+    if (blocked(x, z, 3)) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.35, s: 0.8 + rnd() * 0.7, biome: "wild" });
+  }
+  // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
+  for (let i = 0; i < 2200 && treeSpots.length < 3800; i++) {
+    const x = L.town.x + (rnd() * 2 - 1) * 520;
+    const z = L.town.z + (rnd() * 2 - 1) * 720;
+    if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
+    if (Math.hypot(x - L.farms.heather.x, z - L.farms.heather.z) < 32) continue;
+    if (Math.hypot(x - L.farms.arianna.x, z - L.farms.arianna.z) < 32) continue;
+    if (Math.hypot(x - L.farms.liz.x, z - L.farms.liz.z) < 32) continue;
+    if (Math.hypot(x - L.farms.willow.x, z - L.farms.willow.z) < 32) continue;
+    if (Math.hypot(x, z) < 58) continue;
+    if (Math.hypot(x - L.showGrounds.jump.x, z - L.showGrounds.jump.z) < 42) continue;
+    if (Math.hypot(x - L.showGrounds.dressage.x, z - L.showGrounds.dressage.z) < 38) continue;
+    if (Math.hypot(x - L.showGrounds.barrel.x, z - L.showGrounds.barrel.z) < 38) continue;
+    if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
+    // Clump noise → patchy groves with meadow gaps (not continuous canopy)
+    const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
+    if (clump < 0.25) continue;
+    if (rnd() > 0.45) continue;
+    if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
+    treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
+  }
+  // NW lagoon pine fringe
   {
     const u = L.underwater;
-    for (let i = 0; i < 700 && treeSpots.length < 2100; i++) {
+    for (let i = 0; i < 700 && treeSpots.length < 4300; i++) {
       const a = rnd() * Math.PI * 2;
       const r = u.r * (0.85 + rnd() * 0.55);
       const x = u.x + Math.cos(a) * r;
       const z = u.z + Math.sin(a) * r;
       if (blocked(x, z, 3)) continue;
-      treeSpots.push({ x, z, pine: rnd() < 0.92, s: 0.9 + rnd() * 0.75 });
+      treeSpots.push({ x, z, pine: rnd() < 0.92, s: 0.9 + rnd() * 0.75, biome: "wild" });
     }
   }
-  // Mountain foothill pines + pond-shore groves (overview northern ridge / lakes)
-  for (let i = 0; i < 800 && treeSpots.length < 2400; i++) {
+  // Mountain foothill pines + pond-shore groves
+  for (let i = 0; i < 800 && treeSpots.length < 4800; i++) {
     if (rnd() < 0.55) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
       const z = L.mountainsZ + 10 + rnd() * 90;
       if (blocked(x, z, 3)) continue;
-      treeSpots.push({ x, z, pine: rnd() < 0.93, s: 0.85 + rnd() * 0.8 });
+      treeSpots.push({ x, z, pine: rnd() < 0.93, s: 0.85 + rnd() * 0.8, biome: "wild" });
     } else {
       const p = L.ponds[Math.floor(rnd() * L.ponds.length)]!;
       const a = rnd() * Math.PI * 2;
@@ -531,10 +548,10 @@ export function buildWorld(scene: THREE.Scene): World {
       const x = p.x + Math.cos(a) * r;
       const z = p.z + Math.sin(a) * r;
       if (blocked(x, z, 2.5)) continue;
-      treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.7 + rnd() * 0.55 });
+      treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.7 + rnd() * 0.55, biome: "wild" });
     }
   }
-  // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees
+  // Outer wilderness
   const outerDensity = (x: number, z: number) => {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
     if (x < -228 && z > -285 && z < 20) return 0.85 * n;
@@ -550,7 +567,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (rnd() > outerDensity(x, z)) continue;
     if (blocked(x, z, 3)) continue;
     const pine = z < L.mountainsZ + 40 ? rnd() < 0.9 : x < -200 ? rnd() < 0.55 : rnd() < 0.3;
-    treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8 });
+    treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8, biome: "wild" });
     added++;
   }
   buildTrees(wb, treeSpots);

@@ -220,7 +220,10 @@ export function buildTerrain(wb: WorldBuilder) {
   const gGold = new THREE.Color(0xd8b858);
   const gSage = new THREE.Color(0x6a8860);
   const gCream = new THREE.Color(0xc8c890);
-  const forest = new THREE.Color(0x4a7850);
+  /** Normal pine forest floor — bright olive (clearly lighter than dark forest) */
+  const forest = new THREE.Color(0x5a9058);
+  /** Dark forest floor — near-black green (unmistakable vs normal) */
+  const woods = new THREE.Color(0x1a3020);
   /** Mid-spoke meadow — soft emerald like the overview (matte, not pond-green) */
   const meadowRich = new THREE.Color(0x6a9458);
   const dirt = new THREE.Color(0xc4a070);
@@ -231,7 +234,6 @@ export function buildTerrain(wb: WorldBuilder) {
   const rock = new THREE.Color(0x96928c);
   const snow = new THREE.Color(0xf2f6fa);
   const ice = new THREE.Color(0xd8e8f4);
-  const woods = new THREE.Color(0x2f5a38);
   const prairie = new THREE.Color(0xd8c878);
   const reef = new THREE.Color(0x6a9888);
   const cityStone = new THREE.Color(0xa89888);
@@ -251,20 +253,27 @@ export function buildTerrain(wb: WorldBuilder) {
     tmp.lerp(gSage, Math.max(0, -goldWash) * 0.18);
     tmp.lerp(gCream, fine * 0.1);
     tmp.multiplyScalar(0.9 + fine * 0.16);
-    // Hub spokes / mid meadows — richer matte emerald toward the overview look
+    // Hub spokes — light woodland wash (Steve: some forest cover, not bare lawn, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > 55 && cheb < 420) {
-        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 50) * (1 - THREE.MathUtils.smoothstep(cheb, 320, 420));
-        tmp.lerp(meadowRich, mk * (0.34 + nz * 0.14));
+      if (cheb > 55 && cheb < 900) {
+        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 60) * (1 - THREE.MathUtils.smoothstep(cheb, 720, 900));
+        const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
+        if (clump > -0.15) {
+          tmp.lerp(meadowRich, mk * (0.22 + nz * 0.1));
+          tmp.lerp(forest, mk * (0.2 + Math.max(0, clump) * 0.18));
+        }
       }
     }
-    // Named forest floors always (positions sit outside CORE_HALF after expanse bump)
+    // Named forest floors — normal = bright olive; dark = near-black (unmistakable)
     {
       const fd = Math.hypot(x - L.forest.x, z - L.forest.z);
-      if (fd < L.forest.r + 14) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 14 - fd, 0, 18) * 0.78);
+      if (fd < L.forest.r + 18) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 18 - fd, 0, 22) * 0.88);
       const dd = Math.hypot(x - L.darkForest.x, z - L.darkForest.z);
-      if (dd < L.darkForest.r + 14) tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 14 - dd, 0, 18) * 0.82);
+      if (dd < L.darkForest.r + 18) {
+        tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 18 - dd, 0, 22) * 0.95);
+        tmp.lerp(new THREE.Color(0x0e1c14), THREE.MathUtils.smoothstep(L.darkForest.r - dd, 0, 40) * 0.35);
+      }
       const cd = Math.hypot(x - L.caves.x, z - L.caves.z);
       if (cd < 48) tmp.lerp(rock, THREE.MathUtils.smoothstep(48 - cd, 0, 22) * 0.35);
     }
@@ -788,10 +797,13 @@ const CANOPY_NEAR: number[][] = [
 const CANOPY_MID: number[][] = CANOPY_NEAR.slice(0, 8);
 const CANOPY_FAR: number[][] = CANOPY_NEAR.slice(0, 5);
 
-/** Instanced trees: multi-lump deciduous canopies + layered pines, each with a trunk collider */
+export type TreeBiome = "normal" | "dark" | "wild";
+
+/** Instanced trees: multi-lump deciduous canopies + layered pines, each with a trunk collider.
+ *  `biome: "dark"` → taller/narrower silhouette + near-black canopy (vs bright olive normal forest). */
 export function buildTrees(
   wb: WorldBuilder,
-  spots: { x: number; z: number; pine: boolean; s: number }[],
+  spots: { x: number; z: number; pine: boolean; s: number; biome?: TreeBiome }[],
 ) {
   const trunkNear = bentTrunk(24, 6);
   const trunkFar = bentTrunk(14, 3);
@@ -799,6 +811,7 @@ export function buildTrees(
   const crownLod = [lumpyCrown(48, 34, 0.4), lumpyCrown(36, 26, 1.9), lumpyCrown(28, 20, 3.1)];
   const pineLod = [pineTier(44, 12), pineTier(32, 8), pineTier(24, 4)];
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a5a40, roughness: 0.92, map: Textures.bark });
+  const darkTrunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95, map: Textures.bark });
   const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, envMapIntensity: 0.35, map: Textures.leaf });
   leafMat.onBeforeCompile = (sh) => {
     sh.uniforms.wind = windUniform;
@@ -820,53 +833,74 @@ export function buildTrees(
     const lod = dist <= CORE_HALF + 20 ? 0 : dist <= CORE_HALF + 150 ? 1 : 2;
     const far = lod > 0;
     const canopy = lod === 0 ? CANOPY_NEAR : lod === 1 ? CANOPY_MID : CANOPY_FAR;
-    const pineTiers = lod === 0 ? 5 : 4;
+    const basePineTiers = lod === 0 ? 5 : 4;
     const decid = tile.filter((s) => !s.pine);
     const pines = tile.filter((s) => s.pine);
-    const trunks = new THREE.InstancedMesh(lod === 0 ? trunkNear : trunkFar, trunkMat, tile.length);
+    const darkHeavy = tile.filter((s) => s.biome === "dark").length > tile.length * 0.4;
+    const trunks = new THREE.InstancedMesh(lod === 0 ? trunkNear : trunkFar, darkHeavy ? darkTrunkMat : trunkMat, tile.length);
     const crowns = new THREE.InstancedMesh(crownLod[lod]!, leafMat, Math.max(1, decid.length * canopy.length));
-    const pineLayers = new THREE.InstancedMesh(pineLod[lod]!, leafMat, Math.max(1, pines.length * pineTiers));
+    // Dark forest: extra pine tiers for taller spire silhouette
+    const maxPineTiers = basePineTiers + 2;
+    const pineLayers = new THREE.InstancedMesh(pineLod[lod]!, leafMat, Math.max(1, pines.length * maxPineTiers));
     let ti = 0;
     let ci = 0;
     let pi = 0;
     for (const s of tile) {
+      const dark = s.biome === "dark";
       const y = heightAt(s.x, s.z);
+      // Dark forest: taller, narrower trunks (spire silhouette vs rounded normal grove)
+      const trunkScale = dark ? s.s * 1.25 : s.s;
       d.position.set(s.x, y - 0.1, s.z);
       d.rotation.set(0, Math.random() * Math.PI * 2, 0);
-      d.scale.setScalar(s.s);
+      d.scale.set(dark ? trunkScale * 0.85 : trunkScale, trunkScale * (dark ? 1.35 : 1), dark ? trunkScale * 0.85 : trunkScale);
       d.updateMatrix();
       trunks.setMatrixAt(ti++, d.matrix);
       d.rotation.set(0, 0, 0);
       if (s.pine) {
+        const pineTiers = dark ? basePineTiers + 2 : basePineTiers;
+        const heightSpan = dark ? 5.2 : 3.8;
         for (let k = 0; k < pineTiers; k++) {
           const t = k / (pineTiers - 1);
-          d.position.set(s.x, y + (1.8 + k * (3.8 / (pineTiers - 1))) * s.s, s.z);
-          const w = s.s * (1.3 - t * 0.9);
+          d.position.set(s.x, y + (1.8 + k * (heightSpan / (pineTiers - 1))) * s.s * (dark ? 1.15 : 1), s.z);
+          // Dark: tighter cone (narrower tiers); normal: fuller crown
+          const w = s.s * (dark ? 1.05 - t * 0.95 : 1.3 - t * 0.9) * (dark ? 0.85 : 1);
           d.rotation.set(0, Math.random() * Math.PI * 2, 0);
-          d.scale.set(w, s.s * 1.05, w);
+          d.scale.set(w, s.s * (dark ? 1.2 : 1.05), w);
           d.updateMatrix();
           pineLayers.setMatrixAt(pi, d.matrix);
-          const pineHue = currentSeason === "winter" ? 0.38 : currentSeason === "fall" ? 0.28 : 0.36;
-          pineLayers.setColorAt(pi++, c.setHSL(pineHue + Math.random() * 0.03, currentSeason === "winter" ? 0.25 : 0.5, 0.24 + t * 0.1 + Math.random() * 0.02));
+          if (dark) {
+            // Near-black / deep spruce — unmistakable vs bright normal pines
+            const lit = 0.08 + t * 0.06 + Math.random() * 0.02;
+            pineLayers.setColorAt(pi++, c.setHSL(0.33 + Math.random() * 0.02, 0.35, lit));
+          } else {
+            // Bright olive–sage pine canopy
+            const pineHue = currentSeason === "winter" ? 0.38 : currentSeason === "fall" ? 0.28 : 0.34;
+            pineLayers.setColorAt(pi++, c.setHSL(pineHue + Math.random() * 0.03, currentSeason === "winter" ? 0.25 : 0.48, 0.32 + t * 0.14 + Math.random() * 0.03));
+          }
         }
       } else {
         const hueJit = (Math.random() - 0.5) * 0.03;
         for (const [ox, oy, oz, sc] of canopy) {
           const jx = (Math.random() - 0.5) * 0.2;
           const jz = (Math.random() - 0.5) * 0.2;
-          d.position.set(s.x + (ox! + jx) * s.s, y + oy! * s.s, s.z + (oz! + jz) * s.s);
-          const squash = 0.9 + Math.random() * 0.12;
+          const liftY = dark ? oy! * 1.15 : oy!;
+          d.position.set(s.x + (ox! + jx) * s.s * (dark ? 0.85 : 1), y + liftY * s.s, s.z + (oz! + jz) * s.s * (dark ? 0.85 : 1));
+          const squash = dark ? 1.05 + Math.random() * 0.08 : 0.9 + Math.random() * 0.12;
           d.rotation.set(0, Math.random() * Math.PI * 2, 0);
-          d.scale.set(s.s * sc! * 1.15, s.s * sc! * squash, s.s * sc! * 1.15);
+          const scx = s.s * sc! * (dark ? 0.95 : 1.15);
+          d.scale.set(scx, s.s * sc! * squash * (dark ? 1.2 : 1), scx);
           d.updateMatrix();
           crowns.setMatrixAt(ci, d.matrix);
-          // higher lumps catch more sun: lighter on top, deeper green low
           const lift = (oy! - 2.4) * 0.05;
-          // Dusty olive–gold canopy (clearly not neon Minecraft green)
-          const hue = (currentSeason === "fall" ? 0.08 + Math.random() * 0.08 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.18 + Math.random() * 0.05 : 0.2 + Math.random() * 0.05) + hueJit;
-          const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.72 : 0.42;
-          const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.48 : 0.44 + Math.random() * 0.1) + lift;
-          crowns.setColorAt(ci++, c.setHSL(hue, sat, lit));
+          if (dark) {
+            crowns.setColorAt(ci++, c.setHSL(0.32 + hueJit, 0.28, 0.1 + lift * 0.4 + Math.random() * 0.03));
+          } else {
+            // Bright dusty olive–gold canopy (normal forest)
+            const hue = (currentSeason === "fall" ? 0.08 + Math.random() * 0.08 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.18 + Math.random() * 0.05 : 0.22 + Math.random() * 0.05) + hueJit;
+            const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.72 : 0.45;
+            const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.48 : 0.48 + Math.random() * 0.1) + lift;
+            crowns.setColorAt(ci++, c.setHSL(hue, sat, lit));
+          }
         }
       }
       wb.collider(s.x, y + 1.2, s.z, 0.32 * s.s, 1.2, 0.32 * s.s);

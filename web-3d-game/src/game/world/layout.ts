@@ -97,15 +97,21 @@ export const L = {
   /** Silver Beach spur toward the vast south-west coast */
   beach: { x: -420, z: 1100 },
   oceanZ: 1180,
-  /** Normal forest — between hub and underwater city (NW); large grove with meadow space */
-  forest: { x: -220, z: -980, r: 200 },
-  /** Dark forest — between hub and far busy city (NE); large grove */
-  darkForest: { x: 1180, z: -880, r: 190 },
   /**
-   * Only secret cave (Steve: one cave) — north ridge beyond the normal forest.
-   * Passage still leads to the underwater city.
+   * Normal forest (NW) — bright olive mixed canopy, open glades.
+   * Must read clearly distinct from darkForest (color / density / silhouette).
    */
-  caves: { x: 50, z: -1200 },
+  forest: { x: -180, z: -1280, r: 320 },
+  /**
+   * Dark forest (NE) — near-black dense pine spires, tighter packing.
+   * Unmistakable vs normal forest in playable + overview.
+   */
+  darkForest: { x: 1180, z: -980, r: 280 },
+  /**
+   * Only secret cave (Steve: one cave) — far north ridge well beyond neighbor farms.
+   * Passage still leads to the underwater city. (Moved farther — farm was too close.)
+   */
+  caves: { x: 40, z: -2200 },
   /**
    * Gem mine — closeish to the busy city (NE), still an enormous ride from the hub.
    */
@@ -144,9 +150,9 @@ export const MAP_TILES: MapTile[] = [
   { id: "farm_willow", rect: { x0: 680, x1: 1280, z0: 460, z1: 1060 } },
   { id: "shows_east", rect: { x0: 620, x1: 980, z0: -200, z1: 160 } },
   { id: "track_west", rect: { x0: -420, x1: 120, z0: 420, z1: 920 } },
-  { id: "forest_nw", rect: { x0: -520, x1: 120, z0: -1400, z1: -620 } },
-  { id: "dark_forest_ne", rect: { x0: 880, x1: 1520, z0: -1260, z1: -520 } },
-  { id: "cave_ridge", rect: { x0: -200, x1: 280, z0: -1520, z1: -900 } },
+  { id: "forest_nw", rect: { x0: -620, x1: 220, z0: -1900, z1: -700 } },
+  { id: "dark_forest_ne", rect: { x0: 820, x1: 1580, z0: -1500, z1: -520 } },
+  { id: "cave_ridge", rect: { x0: -220, x1: 300, z0: -2550, z1: -1750 } },
   { id: "mine_ne", rect: { x0: 1800, x1: 2450, z0: -2300, z1: -1650 } },
   { id: "desert_sw", rect: { x0: -WORLD_HALF, x1: -1800, z0: 1600, z1: WORLD_HALF } },
   { id: "tundra_se", rect: { x0: 1850, x1: WORLD_HALF, z0: 1650, z1: WORLD_HALF } },

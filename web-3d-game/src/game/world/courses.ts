@@ -318,6 +318,22 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     pole.castShadow = true;
     wb.group.add(pole);
   }
+  // Liverpool / water tray near course center (shallow blue tray, not a pond)
+  {
+    const lx = cx + 2 * s;
+    const lz = cz - 2 * s;
+    const ly = heightAt(lx, lz);
+    const tray = new THREE.Mesh(beveledBoxGeo(3.6 * s, 0.12, 1.4 * s, 0.03, 2), wb.mat(0xf4efe4, 0.55));
+    tray.position.set(lx, ly + 0.08, lz);
+    tray.castShadow = true;
+    wb.group.add(tray);
+    const water = new THREE.Mesh(
+      beveledBoxGeo(3.2 * s, 0.04, 1.05 * s, 0.02, 2),
+      new THREE.MeshStandardMaterial({ color: 0x5a9ab8, roughness: 0.25, metalness: 0.15 }),
+    );
+    water.position.set(lx, ly + 0.14, lz);
+    wb.group.add(water);
+  }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
 
@@ -705,10 +721,44 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     pad.rotation.x = -Math.PI / 2;
     pad.position.set(0, 0.02, -2);
     gs.add(pad);
+    // Seat-back rails + aisle steps (reads as real grandstand seating)
+    for (let k = 1; k < 5; k++) {
+      const back = new THREE.Mesh(softRailGeo(26, 0.045, 8), wb.mat(0xf0ebe2, 0.55));
+      back.position.set(0, 0.55 + k * 0.5, -k * 1.3 + 0.45);
+      gs.add(back);
+    }
+    for (const ax of [-10, 0, 10]) {
+      for (let s = 0; s < 3; s++) {
+        const step = new THREE.Mesh(beveledBoxGeo(1.1, 0.14, 0.4, 0.02, 2), wb.mat(0xd8c8a8, 0.75));
+        step.position.set(ax, 0.08 + s * 0.14, 1.1 + s * 0.35);
+        gs.add(step);
+      }
+    }
     gs.position.set(cx, heightAt(cx, cz - 6), cz - 6);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);
     wb.collider(cx, 1.4, cz - 8, 14, 1.4, 3.5);
+  }
+  // Winner's circle just inside the finish
+  {
+    const wx = sx - 6;
+    const wz = sz - 2;
+    const wy = heightAt(wx, wz) + 0.07;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2.4, 3.0, 40),
+      new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.7, side: THREE.DoubleSide }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(wx, wy, wz);
+    wb.group.add(ring);
+    const pad = new THREE.Mesh(
+      new THREE.CircleGeometry(2.35, 36),
+      new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.95, map: cloneTex(Textures.dirt, 2, 2) }),
+    );
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(wx, wy - 0.01, wz);
+    pad.receiveShadow = true;
+    wb.group.add(pad);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
@@ -781,5 +831,30 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     mound.scale.set(1.4, 0.55, 1.1);
     mound.receiveShadow = true;
     wb.group.add(mound);
+  }
+  // Brush upright fence on the east edge (natural XC vertical)
+  {
+    const fx = cx + 10;
+    const fz = cz + 1;
+    const fy = heightAt(fx, fz);
+    for (const sx of [-1.5, 1.5]) {
+      const post = new THREE.Mesh(taperedPostGeo(1.4, 0.05, 0.08, 8), bark);
+      post.position.set(fx + sx, fy + 0.7, fz);
+      post.castShadow = true;
+      wb.group.add(post);
+    }
+    for (let k = 0; k < 7; k++) {
+      const stick = new THREE.Mesh(softRailGeo(0.95, 0.035, 6), wood);
+      stick.position.set(fx - 1.35 + k * 0.45, fy + 0.55 + (k % 2) * 0.2, fz);
+      stick.rotation.z = Math.PI / 2 + (k % 2 ? 0.15 : -0.1);
+      stick.castShadow = true;
+      wb.group.add(stick);
+    }
+    for (let k = 0; k < 6; k++) {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45 + (k % 2) * 0.12, 7), leaf);
+      tuft.position.set(fx - 1.2 + k * 0.4, fy + 1.05, fz + 0.15);
+      tuft.castShadow = true;
+      wb.group.add(tuft);
+    }
   }
 }

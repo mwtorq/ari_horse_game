@@ -1459,6 +1459,40 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     cart.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(cart);
     wb.collider(m.x, y + 0.6, m.z + 1, 0.6, 0.6, 0.8);
+    // Sorting bench + pick rack (yard props — mine stays timbered, not a second cave)
+    {
+      const bx = m.x - 4.2;
+      const bz = m.z + 0.5;
+      const by = heightAt(bx, bz);
+      const bench = new THREE.Mesh(beveledBoxGeo(2.2, 0.12, 0.9, 0.03, 2), plank);
+      bench.position.set(bx, by + 0.85, bz);
+      bench.castShadow = true;
+      wb.group.add(bench);
+      for (const sx of [-0.9, 0.9]) {
+        const leg = new THREE.Mesh(taperedPostGeo(0.85, 0.04, 0.06, 6), timber);
+        leg.position.set(bx + sx, by + 0.42, bz);
+        wb.group.add(leg);
+      }
+      for (let k = 0; k < 4; k++) {
+        const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + (k % 2) * 0.04, 0), rock);
+        chunk.position.set(bx - 0.6 + k * 0.4, by + 0.98, bz + (k % 2) * 0.15 - 0.05);
+        chunk.castShadow = true;
+        wb.group.add(chunk);
+      }
+      const rack = new THREE.Mesh(softRailGeo(1.6, 0.04, 8), timber);
+      rack.position.set(bx + 1.6, by + 1.1, bz);
+      rack.rotation.z = Math.PI / 2;
+      wb.group.add(rack);
+      for (let k = 0; k < 3; k++) {
+        const handle = new THREE.Mesh(softRailGeo(0.9, 0.03, 6), timber);
+        handle.position.set(bx + 1.6, by + 0.7 + k * 0.25, bz + 0.05);
+        handle.rotation.z = 0.55;
+        wb.group.add(handle);
+        const head = new THREE.Mesh(beveledBoxGeo(0.28, 0.12, 0.18, 0.02, 2), wb.mat(0x5a5a60, 0.4, { metalness: 0.7 }));
+        head.position.set(bx + 1.95, by + 0.55 + k * 0.25, bz + 0.05);
+        wb.group.add(head);
+      }
+    }
     // Crated ore beside the tipple chute
     for (let k = 0; k < 3; k++) {
       const crate = new THREE.Mesh(beveledBoxGeo(0.7, 0.55, 0.7, 0.04, 2), plank);
