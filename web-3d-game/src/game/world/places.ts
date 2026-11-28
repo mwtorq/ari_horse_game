@@ -3166,6 +3166,20 @@ function buildDesert(wb: WorldBuilder) {
       mat.rotation.y = 0.4;
       mat.castShadow = true;
       wb.group.add(mat);
+      // Tea kettle + cups on the camp mat
+      const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
+      kettle.position.set(bx - 0.5, by + 0.22, bz + 1.0);
+      kettle.castShadow = true;
+      wb.group.add(kettle);
+      const spout = new THREE.Mesh(softRailGeo(0.2, 0.02, 6), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
+      spout.position.set(bx - 0.35, by + 0.26, bz + 1.0);
+      spout.rotation.z = -0.35;
+      wb.group.add(spout);
+      for (const s of [-1, 1] as const) {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0xe8dcc0, 0.65));
+        cup.position.set(bx - 0.1 + s * 0.25, by + 0.16, bz + 1.25);
+        wb.group.add(cup);
+      }
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
