@@ -690,6 +690,10 @@ enum RanchSCNWorld {
         addHouseSillPlanter(to: root, at: WorldCoords3D.place(.house))
         addRaceMileMarker(to: root, at: WorldCoords3D.place(.raceTrack))
         addLawnPathDisk(to: root, at: WorldCoords3D.place(.lawn))
+        addJumpWingNumber(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPastureFenceBrace(to: root, at: WorldCoords3D.place(.pasture))
+        addCaveLichenPatch(to: root, at: WorldCoords3D.place(.forest))
+        addTownLampBracket(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13666,6 +13670,66 @@ enum RanchSCNWorld {
             disk.position = p + SCNVector3(cos(angle) * 1.2, 0.03, sin(angle) * 1.2 + 0.5)
             disk.castsShadow = true
             root.addChildNode(disk)
+        }
+    }
+
+    /// Soft jump wing numbers
+    private static func addJumpWingNumber(to root: SCNNode, at p: SCNVector3) {
+        for (i, x) in [(-3.5, 0), (3.5, 1)].enumerated() {
+            let plate = SCNNode(geometry: SCNBox(width: 0.25, height: 0.3, length: 0.04, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.65)
+            plate.position = p + SCNVector3(Float(x.0), 1.2, 0.2)
+            plate.castsShadow = true
+            root.addChildNode(plate)
+        }
+    }
+
+    /// Soft pasture fence braces (B11)
+    private static func addPastureFenceBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-5.0, 5.0] as [Float] {
+            let brace = SCNNode(geometry: SCNBox(width: 0.1, height: 1.0, length: 0.08, chamferRadius: 0.02))
+            brace.geometry?.firstMaterial = wood
+            brace.position = p + SCNVector3(x, 0.55, -4.0)
+            brace.eulerAngles.z = x > 0 ? -0.4 : 0.4
+            brace.castsShadow = true
+            root.addChildNode(brace)
+            let bolt = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.08))
+            bolt.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            bolt.eulerAngles.x = .pi / 2
+            bolt.position = brace.position + SCNVector3(0, 0.3, 0.05)
+            root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft cave lichen patches (B15/B111)
+    private static func addCaveLichenPatch(to root: SCNNode, at p: SCNVector3) {
+        let lichen = Materials3D.foliage(RanchPalette.sage)
+        lichen.roughness.contents = 0.96
+        for i in 0..<6 {
+            let patch = SCNNode(geometry: SCNSphere(radius: CGFloat(0.1 + Float(i % 3) * 0.04)))
+            patch.geometry?.firstMaterial = lichen
+            patch.position = p + SCNVector3(4.5 + Float(i) * 0.25, 0.9 + Float(i % 2) * 0.4, -2.0)
+            patch.scale = SCNVector3(1.3, 0.35, 1.0)
+            patch.castsShadow = true
+            root.addChildNode(patch)
+        }
+    }
+
+    /// Soft town lamp brackets
+    private static func addTownLampBracket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for x in [-3.5, 3.5] as [Float] {
+            let arm = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.45))
+            arm.geometry?.firstMaterial = metal
+            arm.eulerAngles.z = .pi / 2
+            arm.position = p + SCNVector3(x, 2.5, 1.8)
+            arm.castsShadow = true
+            root.addChildNode(arm)
+            let globe = SCNNode(geometry: SCNSphere(radius: 0.14))
+            globe.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+            globe.position = arm.position + SCNVector3(0.2 * (x > 0 ? -1 : 1), -0.1, 0)
+            root.addChildNode(globe)
         }
     }
 
