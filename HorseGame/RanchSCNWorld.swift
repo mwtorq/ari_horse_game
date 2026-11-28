@@ -854,6 +854,10 @@ enum RanchSCNWorld {
         addPlazaFountainLip(to: root, at: WorldCoords3D.place(.plaza))
         addRacePaddockLatch(to: root, at: WorldCoords3D.place(.raceTrack))
         addJumpWingSandbag(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addOliviaSpongeRack(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureSaltBrick(to: root, at: WorldCoords3D.place(.pasture))
+        addFrankCompostMound(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRosaOatScoop(to: root, at: WorldCoords3D.place(.rosaHorses))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16409,6 +16413,62 @@ enum RanchSCNWorld {
                 root.addChildNode(bag)
             }
         }
+    }
+
+    /// Soft Olivia sponge rack
+    private static func addOliviaSpongeRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rack = SCNNode(geometry: SCNBox(width: 0.45, height: 0.08, length: 0.25, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = wood
+        rack.position = p + SCNVector3(1.2, 1.0, 0.4)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        for i in 0..<3 {
+            let sponge = SCNNode(geometry: SCNBox(width: 0.1, height: 0.05, length: 0.08, chamferRadius: 0.015))
+            sponge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
+            sponge.position = rack.position + SCNVector3(-0.12 + Float(i) * 0.12, 0.06, 0)
+            root.addChildNode(sponge)
+        }
+    }
+
+    /// Soft pasture salt brick
+    private static func addPastureSaltBrick(to root: SCNNode, at p: SCNVector3) {
+        let brick = SCNNode(geometry: SCNBox(width: 0.3, height: 0.2, length: 0.2, chamferRadius: 0.03))
+        brick.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.93)
+        brick.position = p + SCNVector3(-4.0, 0.15, 3.0)
+        brick.castsShadow = true
+        root.addChildNode(brick)
+        let holder = SCNNode(geometry: SCNBox(width: 0.4, height: 0.08, length: 0.3, chamferRadius: 0.02))
+        holder.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        holder.position = brick.position + SCNVector3(0, -0.12, 0)
+        root.addChildNode(holder)
+    }
+
+    /// Soft Frank compost mound (B15)
+    private static func addFrankCompostMound(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pile = SCNNode(geometry: SCNSphere(radius: 0.45))
+        pile.geometry?.firstMaterial = dirt
+        pile.position = p + SCNVector3(-2.0, 0.2, 1.5)
+        pile.scale = SCNVector3(1.5, 0.5, 1.2)
+        pile.castsShadow = true
+        root.addChildNode(pile)
+    }
+
+    /// Soft Rosa oat scoop
+    private static func addRosaOatScoop(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let scoop = SCNNode(geometry: SCNBox(width: 0.25, height: 0.08, length: 0.18, chamferRadius: 0.02))
+        scoop.geometry?.firstMaterial = wood
+        scoop.position = p + SCNVector3(1.5, 0.85, 0.6)
+        scoop.castsShadow = true
+        root.addChildNode(scoop)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.3))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = .pi / 2
+        handle.position = scoop.position + SCNVector3(-0.2, 0, 0)
+        root.addChildNode(handle)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
