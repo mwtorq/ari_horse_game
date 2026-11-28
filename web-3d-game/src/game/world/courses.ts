@@ -1035,6 +1035,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     testClipD.position.set(-0.15, 0.12, 0.25);
     testClipD.rotation.z = 0.45;
     jb.add(testClipD);
+    // Letter tile + crop tip on the dressage desk
+    const letterTileD = new THREE.Mesh(beveledBoxGeo(0.06, 0.04, 0.03, 0.008, 2), wb.mat(0xf4efe4, 0.65));
+    letterTileD.position.set(-0.2, 0.96, 0.2);
+    letterTileD.rotation.y = -0.35;
+    jb.add(letterTileD);
+    const cropTipD = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0x4a3a32, 0.75));
+    cropTipD.position.set(0.2, 0.12, -0.2);
+    cropTipD.rotation.z = 0.55;
+    jb.add(cropTipD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1512,6 +1521,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     sandRakeB.position.set(px - 0.65, py + 0.1, pz + 1.05);
     sandRakeB.rotation.z = 0.5;
     wb.group.add(sandRakeB);
+    // Timer flag + cloverleaf chip by the practice drum
+    const timerFlagB = new THREE.Mesh(beveledBoxGeo(0.08, 0.05, 0.02, 0.008, 2), wb.mat(0xc85040, 0.55));
+    timerFlagB.position.set(px + 0.55, py + 0.12, pz + 0.95);
+    timerFlagB.rotation.y = 0.3;
+    wb.group.add(timerFlagB);
+    const cloverChipB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.015, 8), wb.mat(0x3a6a38, 0.7));
+    cloverChipB.position.set(px - 0.35, py + 0.1, pz + 1.45);
+    wb.group.add(cloverChipB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2619,6 +2636,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     brushBoxX.position.set(fx - 0.15, fy + 0.1, fz + 0.55);
     brushBoxX.rotation.y = 0.35;
     wb.group.add(brushBoxX);
+    // Pin flag + stud scraper by the XC start
+    const pinFlagX = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 8), wb.mat(0xe87830, 0.55));
+    pinFlagX.position.set(fx + 0.35, fy + 0.12, fz + 0.45);
+    wb.group.add(pinFlagX);
+    const studScrapX = new THREE.Mesh(beveledBoxGeo(0.08, 0.025, 0.05, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    studScrapX.position.set(fx - 0.45, fy + 0.1, fz + 0.15);
+    studScrapX.rotation.y = -0.3;
+    wb.group.add(studScrapX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
