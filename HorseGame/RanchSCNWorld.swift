@@ -890,6 +890,10 @@ enum RanchSCNWorld {
         addGardenPlotEdgeStone(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnHoseReelStand(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropCrateStack(to: root, at: WorldCoords3D.place(.orchard))
+        addHousePorchSwingChain(to: root, at: WorldCoords3D.place(.house))
+        addPlazaCobbleInset(to: root, at: WorldCoords3D.place(.plaza))
+        addRayBoutiqueDrawerKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addBeachDriftLog(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17002,6 +17006,63 @@ enum RanchSCNWorld {
             crate.castsShadow = true
             root.addChildNode(crate)
         }
+    }
+
+    /// Soft house porch swing chains
+    private static func addHousePorchSwingChain(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for x in [-0.5, 0.5] as [Float] {
+            let chain = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.9))
+            chain.geometry?.firstMaterial = metal
+            chain.position = p + SCNVector3(x, 1.8, 2.3)
+            chain.castsShadow = true
+            root.addChildNode(chain)
+        }
+        let seat = SCNNode(geometry: SCNBox(width: 1.2, height: 0.06, length: 0.4, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        seat.position = p + SCNVector3(0, 1.3, 2.3)
+        root.addChildNode(seat)
+    }
+
+    /// Soft plaza cobble inset (B14)
+    private static func addPlazaCobbleInset(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let ang = Float(i) * 1.047
+            let cobble = SCNNode(geometry: SCNSphere(radius: 0.14))
+            cobble.geometry?.firstMaterial = stone
+            cobble.position = p + SCNVector3(cos(ang) * 1.5, 0.05, sin(ang) * 1.5)
+            cobble.scale = SCNVector3(1.4, 0.4, 1.2)
+            cobble.castsShadow = true
+            root.addChildNode(cobble)
+        }
+    }
+
+    /// Soft Ray boutique drawer knobs
+    private static func addRayBoutiqueDrawerKnob(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<4 {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.03))
+            knob.geometry?.firstMaterial = metal
+            knob.position = p + SCNVector3(-0.6 + Float(i) * 0.3, 0.7, 0.85)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft beach drift log
+    private static func addBeachDriftLog(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let log = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 2.2))
+        log.geometry?.firstMaterial = wood
+        log.eulerAngles.z = .pi / 2
+        log.position = p + SCNVector3(1.5, 0.15, 2.5)
+        log.castsShadow = true
+        root.addChildNode(log)
+        let knot = SCNNode(geometry: SCNSphere(radius: 0.08))
+        knot.geometry?.firstMaterial = wood
+        knot.position = log.position + SCNVector3(0.4, 0.1, 0)
+        root.addChildNode(knot)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
