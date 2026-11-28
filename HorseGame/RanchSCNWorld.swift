@@ -630,6 +630,10 @@ enum RanchSCNWorld {
         addPlazaPlanterRim(to: root, at: WorldCoords3D.place(.plaza))
         addMarkTankStrap(to: root, at: WorldCoords3D.place(.markEquipment))
         addPastureGateWedge(to: root, at: WorldCoords3D.place(.pasture))
+        addRosaLeadBucketTray(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanGrainBinLid(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMaryHerbMortar(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRayScarfPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12686,6 +12690,66 @@ enum RanchSCNWorld {
         bolt.eulerAngles.x = .pi / 2
         bolt.position = wedge.position + SCNVector3(0, 0.05, 0.15)
         root.addChildNode(bolt)
+    }
+
+    /// Soft Rosa lead bucket tray
+    private static func addRosaLeadBucketTray(to root: SCNNode, at p: SCNVector3) {
+        let tray = SCNNode(geometry: SCNBox(width: 0.5, height: 0.08, length: 0.4, chamferRadius: 0.02))
+        tray.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        tray.position = p + SCNVector3(0.8, 0.15, 1.2)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.28))
+        bucket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.4)
+        bucket.position = tray.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(bucket)
+    }
+
+    /// Soft Juan grain bin lid
+    private static func addJuanGrainBinLid(to root: SCNNode, at p: SCNVector3) {
+        let bin = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.7))
+        bin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.35)
+        bin.position = p + SCNVector3(2.0, 0.4, 1.0)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.38, height: 0.06))
+        lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        lid.position = bin.position + SCNVector3(0.05, 0.4, 0.05)
+        lid.eulerAngles.x = -0.25
+        root.addChildNode(lid)
+    }
+
+    /// Soft Mary herb mortar
+    private static func addMaryHerbMortar(to root: SCNNode, at p: SCNVector3) {
+        let mortar = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.12))
+        mortar.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        mortar.position = p + SCNVector3(0.3, 0.95, -0.4)
+        mortar.castsShadow = true
+        root.addChildNode(mortar)
+        let pestle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.22))
+        pestle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        pestle.position = mortar.position + SCNVector3(0.08, 0.12, 0)
+        pestle.eulerAngles.z = 0.5
+        root.addChildNode(pestle)
+    }
+
+    /// Soft Ray scarf pegs
+    private static func addRayScarfPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.15))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(-1.2 + Float(i) * 0.25, 1.4, -0.7)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+            let drape = SCNNode(geometry: SCNBox(width: 0.12, height: 0.4, length: 0.04, chamferRadius: 0.015))
+            drape.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.ochre, RanchPalette.cream][i], roughness: 0.75
+            )
+            drape.position = peg.position + SCNVector3(0, -0.2, 0.05)
+            root.addChildNode(drape)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
