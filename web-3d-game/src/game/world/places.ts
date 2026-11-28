@@ -2188,6 +2188,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       blade.position.set(sx - 0.55, sy + 0.06, sz + 1.15);
       blade.rotation.y = 0.4;
       wb.group.add(blade);
+      // Star mold + rake beside the sandcastle
+      const mold = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.1, 5), wb.mat(0xc46848, 0.65));
+      mold.position.set(sx + 0.9, sy + 0.08, sz - 0.85);
+      mold.castShadow = true;
+      wb.group.add(mold);
+      const rake = new THREE.Mesh(softRailGeo(0.7, 0.02, 6), wb.mat(0xf0ebe2, 0.55));
+      rake.position.set(sx + 1.25, sy + 0.1, sz - 0.5);
+      rake.rotation.z = 0.3;
+      wb.group.add(rake);
     }
     // Scattered beach shells (light shoreline clutter — checklist beaches)
     for (let k = 0; k < 14; k++) {

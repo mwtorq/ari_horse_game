@@ -396,6 +396,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     const spareCup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     spareCup.position.set(px - 0.25 * s, py + 0.61, pz - 0.1);
     wb.group.add(spareCup);
+    // Measuring tape + chalk line spool by the jump warm-up
+    const tape = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.22, 0.02, 2), wb.mat(0xc46848, 0.65));
+    tape.position.set(px + 0.55 * s, py + 0.6, pz + 0.25);
+    tape.castShadow = true;
+    wb.group.add(tape);
+    const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.12, 10), wb.mat(0xf4efe4, 0.7));
+    spool.rotation.z = Math.PI / 2;
+    spool.position.set(px + 0.9 * s, py + 0.62, pz - 0.05);
+    wb.group.add(spool);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
