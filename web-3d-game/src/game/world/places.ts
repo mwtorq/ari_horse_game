@@ -165,6 +165,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const scoopLid = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
     scoopLid.position.set(bx + 0.65, by + 0.08, bz + 1.25);
     wb.group.add(scoopLid);
+    // Twine spool + spare stall latch by the barn barrow
+    const twine = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 10), wb.mat(0xc8b070, 0.75));
+    twine.rotation.z = Math.PI / 2;
+    twine.position.set(wx + 0.25, wy + 0.5, wz + 0.15);
+    wb.group.add(twine);
+    const stallLatch = new THREE.Mesh(beveledBoxGeo(0.14, 0.05, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    stallLatch.position.set(bx - 0.55, by + 0.1, bz + 1.0);
+    stallLatch.rotation.y = 0.3;
+    wb.group.add(stallLatch);
   }
   // House front: mailbox + doormat + boot scraper
   {
@@ -5464,6 +5473,15 @@ function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
   cup.position.set(0.45, 0.55, 0.05);
   g.add(cup);
+  // Satchel strap + spare mitten under the bench seat
+  const strap = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x6a5040, 0.75));
+  strap.position.set(0.15, 0.2, 0.15);
+  strap.rotation.z = 0.4;
+  g.add(strap);
+  const mitt = new THREE.Mesh(beveledBoxGeo(0.14, 0.05, 0.16, 0.015, 2), wb.mat(0xa85a38, 0.75));
+  mitt.position.set(-0.55, 0.12, 0.1);
+  mitt.rotation.y = 0.25;
+  g.add(mitt);
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = yaw;
   g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
