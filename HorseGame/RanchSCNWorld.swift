@@ -410,6 +410,10 @@ enum RanchSCNWorld {
         addDressageSandRake(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestMossPatch(to: root, at: WorldCoords3D.place(.forest))
         addPastureGateBrace(to: root, at: WorldCoords3D.place(.pasture))
+        addOliviaBarrelChalk(to: root, at: WorldCoords3D.place(.barrelArena))
+        addHilaryWarmupRail(to: root, at: WorldCoords3D.place(.jumpArena))
+        addTownFountainRim(to: root, at: WorldCoords3D.place(.townPlaza))
+        addWashLeadTieRing(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -8880,6 +8884,69 @@ enum RanchSCNWorld {
             bolt.position = p + SCNVector3(-4.2 + t * 1.4, 0.4 + t * 0.6, 3.6)
             root.addChildNode(bolt)
         }
+    }
+
+    /// Soft Olivia barrel pattern chalk marks — dry grit (B15)
+    private static func addOliviaBarrelChalk(to root: SCNNode, at p: SCNVector3) {
+        let chalk = Materials3D.matte(RanchPalette.cream, roughness: 0.95)
+        for (x, z) in [(-3.5, 2.0), (3.5, 2.0), (0.0, -3.5)] as [(Float, Float)] {
+            let mark = SCNNode(geometry: SCNTorus(ringRadius: 0.9, pipeRadius: 0.04))
+            mark.geometry?.firstMaterial = chalk
+            mark.position = p + SCNVector3(x, 0.02, z)
+            root.addChildNode(mark)
+        }
+    }
+
+    /// Soft Hilary warmup rail pair
+    private static func addHilaryWarmupRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for z in [-0.4, 0.4] as [Float] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 3.0))
+            rail.geometry?.firstMaterial = wood
+            rail.eulerAngles.z = .pi / 2
+            rail.position = p + SCNVector3(-5.5, 0.45, z - 3.0)
+            rail.castsShadow = true
+            root.addChildNode(rail)
+        }
+        for x in [-1.4, 1.4] as [Float] {
+            let block = SCNNode(geometry: SCNBox(width: 0.35, height: 0.35, length: 0.35, chamferRadius: 0.04))
+            block.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            block.position = p + SCNVector3(-5.5 + x, 0.2, -3.0)
+            root.addChildNode(block)
+        }
+    }
+
+    /// Soft town fountain rim stones (B14 rounded)
+    private static func addTownFountainRim(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        for i in 0..<12 {
+            let a = Float(i) / 12 * .pi * 2
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.2 + Float(i % 2) * 0.05)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(a) * 1.8, 0.15, sin(a) * 1.8)
+            rock.scale = SCNVector3(1.2, 0.65, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft wash lead tie ring
+    private static func addWashLeadTieRing(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 1.4))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(1.8, 0.7, -1.2)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.02))
+        ring.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        ring.position = p + SCNVector3(1.8, 1.2, -1.05)
+        root.addChildNode(ring)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(1.8, 0.015, -1.2)
+        root.addChildNode(pad)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
