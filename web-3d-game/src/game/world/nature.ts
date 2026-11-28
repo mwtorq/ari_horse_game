@@ -472,7 +472,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
          diffuseColor.rgb *= mix(0.6, 1.14, smoothstep(0.0, 0.5, vBladeY));`,
       );
   };
-  const count = 52000;
+  const count = 62000;
   // Ranch yard gets a thick carpet: ~65% of blades land within the inner ranch square
   const sampleXZ = (extent: number): [number, number] => {
     const e = Math.random() < 0.65 ? 0.38 : 1;
@@ -526,7 +526,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(cross);
 
   // Wildflowers: denser meadow accents toward world-map-render plains (no pink)
-  const FLOWERS = 6400;
+  const FLOWERS = 8200;
   const fGeo = new THREE.SphereGeometry(0.075, 16, 12);
   fGeo.scale(1, 0.62, 1);
   const stemGeo = new THREE.CylinderGeometry(0.008, 0.012, 1, 6, 1);
@@ -595,7 +595,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 8200;
+  const count = 10000;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
@@ -629,7 +629,7 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 
   // Second denser clump layer (smaller) — carpet the yard
   const micro = lumpyCrown(14, 10, 4.1);
-  const microCount = 5600;
+  const microCount = 7200;
   const microMesh = new THREE.InstancedMesh(micro, mat, microCount);
   let mn = 0;
   for (let tries = 0; tries < microCount * 5 && mn < microCount; tries++) {
@@ -657,7 +657,7 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 function buildBushes(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const lump = lumpyCrown(28, 20, 5.1);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, map: Textures.leaf, envMapIntensity: 0.3 });
-  const count = 1100;
+  const count = 1400;
   const mesh = new THREE.InstancedMesh(lump, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
