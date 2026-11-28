@@ -345,6 +345,29 @@ final class Horse3DNode: SCNNode {
             ear.eulerAngles = SCNVector3(zSign * 0.15, 0, Float(-0.35))
             root.addChildNode(ear)
         }
+        // Soft fetlock tufts — R&R lower-leg hair without rebinding bake (B12)
+        let fetlockMat = Materials3D.matte(RanchPalette.coat(coat).mane, roughness: 0.8)
+        fetlockMat.isDoubleSided = true
+        let legHints: [(Float, Float, Float)] = [
+            (0.35, 0.12, 0.18), (0.35, 0.12, -0.18),
+            (-0.45, 0.12, 0.16), (-0.45, 0.12, -0.16)
+        ]
+        for (lx, ly, lz) in legHints {
+            for j in 0..<4 {
+                let tuft = GeometryKit3D.taperedBlade(
+                    width: 0.025, height: CGFloat(0.08 + Float(j) * 0.02),
+                    material: fetlockMat, curve: 0.1
+                )
+                tuft.name = "fetlockAccent"
+                tuft.position = SCNVector3(
+                    (bmin.x + (bmax.x - bmin.x) * (0.5 + lx * 0.15)) * sx,
+                    (bmin.y + ly) * sy,
+                    lz * sz
+                )
+                tuft.eulerAngles = SCNVector3(0.2, Float(j) * 0.7, 0.9)
+                root.addChildNode(tuft)
+            }
+        }
         if maneRoot.parent == nil { root.addChildNode(maneRoot) }
     }
 

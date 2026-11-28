@@ -183,6 +183,11 @@ enum RanchSCNWorld {
         addPastureMineralBlock(to: root, at: WorldCoords3D.place(.pasture))
         addDressageQuarterLine(to: root, at: WorldCoords3D.place(.dressageArena))
         addPlazaFountainRimPlanters(to: root, at: WorldCoords3D.place(.townPlaza))
+        addHouseBarnGravelRibbon(to: root)
+        addBarnHayLoftLadder(to: root, at: WorldCoords3D.place(.barn))
+        addWashSteamDrainGrate(to: root, at: WorldCoords3D.place(.washRack))
+        addRaceOddsBoard(to: root, at: WorldCoords3D.place(.raceTrack))
+        addCaveLanternPosts(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4478,6 +4483,117 @@ enum RanchSCNWorld {
             )
             bloom.position = p + SCNVector3(cos(a) * 2.8, 0.48, sin(a) * 2.8)
             root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft house↔barn gravel ribbon — dry matte dirt stamps (B13/B15 path continuity)
+    private static func addHouseBarnGravelRibbon(to root: SCNNode) {
+        let house = WorldCoords3D.place(.house)
+        let barn = WorldCoords3D.place(.barn)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        dirt.metalness.contents = 0.0
+        for i in 0..<12 {
+            let t = Float(i) / 11
+            let x = house.x + (barn.x - house.x) * t
+            let z = house.z + (barn.z - house.z) * t
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.55 + Float(i % 3) * 0.1), height: 0.04))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = SCNVector3(x + Float(i % 2) * 0.25 - 0.12, 0.018, z + Float((i * 2) % 3) * 0.1 - 0.1)
+            pad.scale = SCNVector3(1.45, 1, 0.75 + Float(i % 2) * 0.15)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft barn loft access ladder (HT aisle densify)
+    private static func addBarnHayLoftLadder(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let light = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.25, 0.25] as [Float] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 3.4))
+            rail.geometry?.firstMaterial = wood
+            rail.position = p + SCNVector3(2.8 + x, 1.7, -2.5)
+            rail.eulerAngles.x = -0.18
+            rail.castsShadow = true
+            root.addChildNode(rail)
+        }
+        for i in 0..<8 {
+            let rung = SCNNode(geometry: SCNBox(width: 0.55, height: 0.05, length: 0.08, chamferRadius: 0.01))
+            rung.geometry?.firstMaterial = light
+            rung.position = p + SCNVector3(2.8, 0.35 + Float(i) * 0.38, -2.5 - Float(i) * 0.05)
+            root.addChildNode(rung)
+        }
+    }
+
+    /// Soft wash drain grate — dry stone, not wet green (B15 care apron)
+    private static func addWashSteamDrainGrate(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        let grate = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.05))
+        grate.geometry?.firstMaterial = stone
+        grate.position = p + SCNVector3(0, 0.03, -0.4)
+        root.addChildNode(grate)
+        for i in 0..<5 {
+            let slot = SCNNode(geometry: SCNBox(width: 0.9, height: 0.02, length: 0.04, chamferRadius: 0.005))
+            slot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5, metalness: 0.4)
+            slot.position = p + SCNVector3(0, 0.06, -0.7 + Float(i) * 0.15)
+            root.addChildNode(slot)
+        }
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.56, pipeRadius: 0.03))
+        rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.35)
+        rim.position = p + SCNVector3(0, 0.05, -0.4)
+        root.addChildNode(rim)
+    }
+
+    /// Soft race odds / entry board (Bob densify)
+    private static func addRaceOddsBoard(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 2.0))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(7.2, 1.0, -2.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 1.5, height: 1.0, length: 0.08, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(7.2, 1.55, -2.5)
+        root.addChildNode(board)
+        let title = SCNText(string: "Entries", extrusionDepth: 0.015)
+        title.font = UIFont(name: "Georgia-Bold", size: 0.16) ?? .systemFont(ofSize: 0.16, weight: .bold)
+        title.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+        let label = SCNNode(geometry: title)
+        let (bmin, bmax) = label.boundingBox
+        label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+        label.position = p + SCNVector3(7.2, 1.85, -2.45)
+        root.addChildNode(label)
+        for i in 0..<3 {
+            let row = SCNNode(geometry: SCNBox(width: 1.2, height: 0.08, length: 0.03, chamferRadius: 0.005))
+            row.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            row.position = p + SCNVector3(7.2, 1.55 - Float(i) * 0.22, -2.45)
+            root.addChildNode(row)
+        }
+    }
+
+    /// Soft cave approach lantern posts (B111 path densify)
+    private static func addCaveLanternPosts(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let t = Float(i) / 3
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.5))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(3.5 + t * 1.5, 0.75, -3.5 - t * 1.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let lamp = SCNNode(geometry: SCNSphere(radius: 0.1))
+            lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.4)
+            lamp.position = p + SCNVector3(3.5 + t * 1.5, 1.55, -3.5 - t * 1.0)
+            root.addChildNode(lamp)
+            let light = SCNNode()
+            light.light = SCNLight()
+            light.light?.type = .omni
+            light.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.45, alpha: 1)
+            light.light?.intensity = 180
+            light.light?.attenuationStartDistance = 0.4
+            light.light?.attenuationEndDistance = 6
+            light.position = lamp.position
+            root.addChildNode(light)
         }
     }
 
