@@ -742,6 +742,10 @@ enum RanchSCNWorld {
         addOliviaAlleyMirror(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnDutchLatchBar(to: root, at: WorldCoords3D.place(.barn))
         addBeachTideStaff(to: root, at: WorldCoords3D.place(.beach))
+        addGaryBlanketPeg(to: root, at: WorldCoords3D.place(.garyTack))
+        addHousePorchSpindle(to: root, at: WorldCoords3D.place(.house))
+        addLawnTapStem(to: root, at: WorldCoords3D.place(.lawn))
+        addWildMeadowRock(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14500,6 +14504,67 @@ enum RanchSCNWorld {
             mark.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
             mark.position = post.position + SCNVector3(0.08, -0.4 + Float(i) * 0.3, 0)
             root.addChildNode(mark)
+        }
+    }
+
+    /// Soft Gary blanket pegs
+    private static func addGaryBlanketPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.18))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(-1.0 + Float(i) * 0.3, 1.35, 0.8)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft house porch spindles
+    private static func addHousePorchSpindle(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<5 {
+            let spindle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.7))
+            spindle.geometry?.firstMaterial = wood
+            spindle.position = p + SCNVector3(-1.5 + Float(i) * 0.4, 0.55, 2.1)
+            spindle.castsShadow = true
+            root.addChildNode(spindle)
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.045))
+            bead.geometry?.firstMaterial = wood
+            bead.position = spindle.position + SCNVector3(0, 0.1, 0)
+            root.addChildNode(bead)
+        }
+    }
+
+    /// Soft lawn tap stem
+    private static func addLawnTapStem(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let stem = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.55))
+        stem.geometry?.firstMaterial = metal
+        stem.position = p + SCNVector3(1.8, 0.3, -1.2)
+        stem.castsShadow = true
+        root.addChildNode(stem)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.2))
+        spout.geometry?.firstMaterial = metal
+        spout.eulerAngles.z = .pi / 2
+        spout.position = stem.position + SCNVector3(0.1, 0.2, 0)
+        root.addChildNode(spout)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        handle.geometry?.firstMaterial = metal
+        handle.position = stem.position + SCNVector3(0, 0.3, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft wild meadow rocks (B14)
+    private static func addWildMeadowRock(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.15 + Float(i % 3) * 0.05)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-3.0 + Float(i) * 0.7, 0.1, 1.5 + Float(i % 2) * 0.4)
+            rock.scale = SCNVector3(1.4, 0.55, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
         }
     }
 
