@@ -617,6 +617,21 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     board.position.set(bx, by + 1.55, bz);
     board.castShadow = true;
     wb.group.add(board);
+    // Gate chalk bucket + rake
+    const chalk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.28, 10), wb.mat(0xf0ebe2, 0.7));
+    chalk.position.set(px - 1.2, py + 0.16, pz + 0.8);
+    chalk.castShadow = true;
+    wb.group.add(chalk);
+    const rake = new THREE.Mesh(softRailGeo(1.4, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    rake.position.set(px - 1.8, py + 0.7, pz + 0.5);
+    rake.rotation.z = 0.4;
+    wb.group.add(rake);
+    for (let t = 0; t < 4; t++) {
+      const tine = new THREE.Mesh(softRailGeo(0.28, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      tine.position.set(px - 2.2, py + 0.25 + t * 0.06, pz + 0.5 + (t - 1.5) * 0.05);
+      tine.rotation.z = 0.9;
+      wb.group.add(tine);
+    }
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -840,6 +855,25 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     );
     water.position.set(tx, ty + 0.42, tz);
     wb.group.add(water);
+    // Winner's circle rope + tip board
+    const wx = cx - 3.2;
+    const wz = cz + 2.8;
+    const wy = heightAt(wx, wz);
+    for (const s of [-1, 1] as const) {
+      const post = new THREE.Mesh(taperedPostGeo(1.1, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
+      post.position.set(wx + s * 1.1, wy + 0.55, wz);
+      wb.group.add(post);
+    }
+    const rope = new THREE.Mesh(softRailGeo(2.2, 0.025, 8), wb.mat(0xc45a34, 0.6));
+    rope.position.set(wx, wy + 0.75, wz);
+    wb.group.add(rope);
+    const tip = new THREE.Mesh(beveledBoxGeo(0.55, 0.7, 0.06, 0.02, 2), wb.mat(0x3a4a58, 0.65));
+    tip.position.set(wx + 1.5, wy + 0.9, wz - 0.4);
+    tip.castShadow = true;
+    wb.group.add(tip);
+    const tipPost = new THREE.Mesh(taperedPostGeo(0.9, 0.035, 0.05, 6), wb.mat(0x6a4a32, 0.85));
+    tipPost.position.set(wx + 1.5, wy + 0.45, wz - 0.4);
+    wb.group.add(tipPost);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
