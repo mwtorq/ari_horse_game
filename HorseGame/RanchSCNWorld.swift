@@ -1262,6 +1262,10 @@ enum RanchSCNWorld {
         addOliviaBootTray(to: root, at: WorldCoords3D.place(.washRack))
         addJuanStallRail(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaWaterPailLid(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMarkRegulatorHoseCoil(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankSeedFlatLid(to: root, at: WorldCoords3D.place(.frankGarden))
+        addTownPlanterSoilEdge(to: root, at: WorldCoords3D.place(.town))
+        addGardenHoseNozzle(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22526,6 +22530,56 @@ enum RanchSCNWorld {
         knob.geometry?.firstMaterial = metal
         knob.position = lid.position + SCNVector3(0, 0.025, 0)
         root.addChildNode(knob)
+    }
+
+    /// Soft Mark regulator hose coil
+    private static func addMarkRegulatorHoseCoil(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.15, pipeRadius: 0.02))
+        coil.geometry?.firstMaterial = rubber
+        coil.position = p + SCNVector3(0.4, 0.85, 0.7)
+        coil.eulerAngles.x = .pi / 2
+        coil.castsShadow = true
+        root.addChildNode(coil)
+    }
+
+    /// Soft Frank seed flat lid
+    private static func addFrankSeedFlatLid(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let lid = SCNNode(geometry: SCNBox(width: 0.4, height: 0.03, length: 0.25, chamferRadius: 0.01))
+        lid.geometry?.firstMaterial = plastic
+        lid.position = p + SCNVector3(1.0, 0.35, -0.4)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+    }
+
+    /// Soft town planter soil edge (B15)
+    private static func addTownPlanterSoilEdge(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for i in 0..<6 {
+            let mound = SCNNode(geometry: SCNSphere(radius: 0.1))
+            mound.geometry?.firstMaterial = dirt
+            mound.position = p + SCNVector3(-1.0 + Float(i) * 0.4, 0.35, 0.8)
+            mound.scale = SCNVector3(1.2, 0.4, 1.0)
+            mound.castsShadow = true
+            root.addChildNode(mound)
+        }
+    }
+
+    /// Soft garden hose nozzle
+    private static func addGardenHoseNozzle(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let nozzle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
+        nozzle.geometry?.firstMaterial = metal
+        nozzle.eulerAngles.z = .pi / 2
+        nozzle.position = p + SCNVector3(-1.3, 0.4, 0.9)
+        nozzle.castsShadow = true
+        root.addChildNode(nozzle)
+        let tip = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.03, height: 0.06))
+        tip.geometry?.firstMaterial = metal
+        tip.eulerAngles.z = .pi / 2
+        tip.position = nozzle.position + SCNVector3(0.08, 0, 0)
+        root.addChildNode(tip)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
