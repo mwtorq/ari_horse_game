@@ -240,24 +240,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   wb.group.add(cropRoot);
   {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
-    const edge = wb.mat(0x9a6e48, 0.8);
+    const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
     for (let row = 0; row < 2; row++)
       for (let col = 0; col < 4; col++) {
         const x = L.plots.x - 5.1 + col * 3.4;
         const z = L.plots.z - 1.7 + row * 3.4;
         const y = heightAt(x, z);
-        const bed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 2.6), soil);
+        const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
         bed.receiveShadow = true;
         wb.group.add(bed);
         for (const [w, d, ox, oz] of [[2.8, 0.12, 0, 1.35], [2.8, 0.12, 0, -1.35], [0.12, 2.8, 1.35, 0], [0.12, 2.8, -1.35, 0]] as [number, number, number, number][]) {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), edge);
+          const b = new THREE.Mesh(beveledBoxGeo(w, 0.3, d, 0.03, 2), edge);
           b.position.set(x + ox, y + 0.15, z + oz);
           b.castShadow = true;
           wb.group.add(b);
         }
         for (let k = 0; k < 3; k++) {
-          const furrow = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.05, 0.12), wb.mat(0x4a3220, 1));
+          const furrow = new THREE.Mesh(beveledBoxGeo(2.3, 0.05, 0.12, 0.02, 2), wb.mat(0x4a3220, 1));
           furrow.position.set(x, y + 0.26, z - 0.8 + k * 0.8);
           wb.group.add(furrow);
         }
