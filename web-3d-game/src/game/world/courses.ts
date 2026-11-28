@@ -546,6 +546,13 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const handle = new THREE.Mesh(softRailGeo(0.18, 0.015, 6), wb.mat(0x6a4a32, 0.75));
     handle.position.set(0.35, 1.1, 0.55);
     jb.add(handle);
+    // Ink pot + stopwatch on the dressage judge desk
+    const ink = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 10), wb.mat(0x2a2a2a, 0.55));
+    ink.position.set(0.05, 0.96, 0.55);
+    jb.add(ink);
+    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    watch.position.set(-0.15, 0.94, 0.7);
+    jb.add(watch);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1227,5 +1234,19 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     glove.position.set(mx + 1.55, my + 0.12, mz + 0.35);
     glove.rotation.y = -0.4;
     wb.group.add(glove);
+    // First-aid kit + handheld radio by the XC start cooler
+    const kit = new THREE.Mesh(beveledBoxGeo(0.4, 0.22, 0.3, 0.03, 2), wb.mat(0xf4efe4, 0.65));
+    kit.position.set(mx + 0.35, my + 0.14, mz + 0.9);
+    kit.castShadow = true;
+    wb.group.add(kit);
+    const cross = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.04, 0.01, 2), wb.mat(0xc04040, 0.55));
+    cross.position.set(mx + 0.35, my + 0.28, mz + 0.9);
+    wb.group.add(cross);
+    const radio = new THREE.Mesh(beveledBoxGeo(0.18, 0.28, 0.1, 0.02, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+    radio.position.set(mx + 0.9, my + 0.18, mz + 0.95);
+    wb.group.add(radio);
+    const antenna = new THREE.Mesh(softRailGeo(0.22, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    antenna.position.set(mx + 0.9, my + 0.4, mz + 0.95);
+    wb.group.add(antenna);
   }
 }
