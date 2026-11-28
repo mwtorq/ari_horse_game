@@ -2924,7 +2924,7 @@ struct OpeningNYCView: View {
                     if nearFarm {
                         VStack(spacing: 2) {
                             Image(systemName: "mappin.circle.fill")
-                                .font(.system(size: 16))
+                                .font(.system(size: 17))
                                 .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                             Text("→ \(save.farmName)")
                                 .font(.custom("AvenirNext-Bold", size: 11))
