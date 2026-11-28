@@ -175,6 +175,10 @@ enum RanchSCNWorld {
         addOrchardFenceSpur(to: root, at: WorldCoords3D.place(.orchard))
         addMeadowPicnicBlanketSet(to: root, at: WorldCoords3D.place(.wildMeadow))
         addJumpJudgeFlags(to: root, at: WorldCoords3D.place(.jumpArena))
+        addWashHoseReelCart(to: root, at: WorldCoords3D.place(.washRack))
+        addBarrelAlleyPoles(to: root, at: WorldCoords3D.place(.barrelArena))
+        addTownShopAwnings(to: root)
+        addForestPineNeedleCarpet(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4313,6 +4317,86 @@ enum RanchSCNWorld {
             flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.6)
             flag.position = p + SCNVector3(x + (x < 0 ? -0.3 : 0.3), 1.7, z)
             root.addChildNode(flag)
+        }
+    }
+
+    /// Soft wash hose reel cart (care densify — design-42 wash)
+    private static func addWashHoseReelCart(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let cart = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.5, chamferRadius: 0.03))
+        cart.geometry?.firstMaterial = wood
+        cart.position = p + SCNVector3(1.8, 0.35, -1.5)
+        cart.castsShadow = true
+        root.addChildNode(cart)
+        let reel = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.05))
+        reel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.meadow, roughness: 0.65)
+        reel.eulerAngles.y = .pi / 2
+        reel.position = p + SCNVector3(1.8, 0.7, -1.5)
+        root.addChildNode(reel)
+        for x in [-0.25, 0.25] as [Float] {
+            let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.14, pipeRadius: 0.03))
+            wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.55)
+            wheel.eulerAngles.y = .pi / 2
+            wheel.position = p + SCNVector3(1.8 + x, 0.16, -1.5)
+            root.addChildNode(wheel)
+        }
+    }
+
+    /// Soft barrel alley guide poles (Olivia densify)
+    private static func addBarrelAlleyPoles(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<5 {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.3))
+            pole.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.6)
+            pole.position = p + SCNVector3(-4.5, 0.65, Float(i) * 1.5 - 3.0)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let tip = SCNNode(geometry: SCNSphere(radius: 0.08))
+            tip.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            tip.position = p + SCNVector3(-4.5, 1.35, Float(i) * 1.5 - 3.0)
+            root.addChildNode(tip)
+        }
+    }
+
+    /// Soft town shop awnings — plaza densify (B13)
+    private static func addTownShopAwnings(to root: SCNNode) {
+        let shops: [(WorldPlace, UIColor)] = [
+            (.maryTreats, RanchPalette.terracotta),
+            (.garyTack, RanchPalette.ochre),
+            (.rayBoutique, RanchPalette.accent),
+            (.frankGarden, RanchPalette.meadow)
+        ]
+        for (place, color) in shops {
+            let p = WorldCoords3D.place(place)
+            let awning = SCNNode(geometry: SCNBox(width: 2.4, height: 0.08, length: 1.0, chamferRadius: 0.02))
+            awning.geometry?.firstMaterial = Materials3D.satin(color, roughness: 0.7)
+            awning.position = p + SCNVector3(0, 2.35, 1.8)
+            awning.eulerAngles.x = -0.25
+            awning.castsShadow = true
+            root.addChildNode(awning)
+            for x in [-1.1, 1.1] as [Float] {
+                let strut = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.9))
+                strut.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+                strut.position = p + SCNVector3(x, 1.95, 2.1)
+                strut.eulerAngles.x = 0.35
+                root.addChildNode(strut)
+            }
+        }
+    }
+
+    /// Soft forest pine-needle carpet — dry matte (B14/B15 forest floor)
+    private static func addForestPineNeedleCarpet(to root: SCNNode, at p: SCNVector3) {
+        let needles = Materials3D.matte(
+            UIColor(red: 0.42, green: 0.38, blue: 0.28, alpha: 1),
+            roughness: 0.98
+        )
+        for i in 0..<9 {
+            let ox = Float((i * 4) % 10) * 0.85 - 4.0
+            let oz = Float((i * 7) % 9) * 0.9 - 3.5
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.7 + Float(i % 3) * 0.15), height: 0.03))
+            pad.geometry?.firstMaterial = needles
+            pad.position = p + SCNVector3(ox, 0.015, oz)
+            pad.scale = SCNVector3(1.3, 1, 0.85)
+            root.addChildNode(pad)
         }
     }
 
