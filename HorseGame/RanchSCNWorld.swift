@@ -32,9 +32,13 @@ enum RanchSCNWorld {
         addFenceRing(to: root, center: WorldCoords3D.place(.pasture), radius: 9.5)
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
+        addJumpCourse(to: root, at: WorldCoords3D.place(.jumpArena))
         addArena(to: root, at: WorldCoords3D.place(.dressageArena), color: RanchPalette.sand)
+        addDressageLetters(to: root, at: WorldCoords3D.place(.dressageArena))
         addArena(to: root, at: WorldCoords3D.place(.barrelArena), color: RanchPalette.ochre)
+        addBarrelPattern(to: root, at: WorldCoords3D.place(.barrelArena))
         addArena(to: root, at: WorldCoords3D.place(.raceTrack), color: RanchPalette.dirt, wide: true)
+        addRaceGates(to: root, at: WorldCoords3D.place(.raceTrack))
         addTownShops(to: root)
         addLushVegetation(to: root)
         addHubMarkers(to: root)
@@ -875,6 +879,82 @@ enum RanchSCNWorld {
                 root.addChildNode(rail)
             }
         }
+    }
+
+    /// HT jump standards + round rails (not empty dirt pad)
+    private static func addJumpCourse(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let paint = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+        for (ox, oz, h) in [(-2.5, -1.5, 0.85), (0.5, 0.8, 1.05), (2.8, -0.6, 0.95)] as [(Float, Float, Float)] {
+            for xSign: Float in [-1, 1] {
+                let std = SCNNode(geometry: SCNCylinder(radius: 0.06, height: CGFloat(h + 0.35)))
+                std.geometry?.firstMaterial = wood
+                std.position = p + SCNVector3(ox + xSign * 1.35, (h + 0.35) * 0.5, oz)
+                std.castsShadow = true
+                root.addChildNode(std)
+            }
+            for railI in 0..<2 {
+                let rail = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 2.6))
+                rail.geometry?.firstMaterial = railI == 0 ? paint : wood
+                rail.eulerAngles.z = Float.pi / 2
+                rail.position = p + SCNVector3(ox, 0.35 + Float(railI) * h * 0.45, oz)
+                rail.castsShadow = true
+                root.addChildNode(rail)
+            }
+        }
+    }
+
+    /// Cloverleaf barrel markers
+    private static func addBarrelPattern(to root: SCNNode, at p: SCNVector3) {
+        let barrelMat = Materials3D.satin(RanchPalette.terracotta, roughness: 0.7, map: TextureFactory3D.wood)
+        for (ox, oz) in [(-2.2, 1.8), (2.2, 1.8), (0, -2.4)] as [(Float, Float)] {
+            let barrel = SCNNode(geometry: SCNCylinder(radius: 0.38, height: 0.95))
+            barrel.geometry?.firstMaterial = barrelMat
+            barrel.position = p + SCNVector3(ox, 0.48, oz)
+            barrel.castsShadow = true
+            root.addChildNode(barrel)
+            let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.38, pipeRadius: 0.03))
+            rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.5, metalness: 0.2)
+            rim.position = p + SCNVector3(ox, 0.92, oz)
+            root.addChildNode(rim)
+        }
+    }
+
+    /// Soft dressage arena letters A/C/E/B
+    private static func addDressageLetters(to root: SCNNode, at p: SCNVector3) {
+        let letters: [(String, Float, Float)] = [("A", 0, 4.2), ("C", 0, -4.2), ("E", -5.0, 0), ("B", 5.0, 0)]
+        for (ch, x, z) in letters {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 1.1))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            post.position = p + SCNVector3(x, 0.55, z)
+            root.addChildNode(post)
+            let text = SCNText(string: ch, extrusionDepth: 0.04)
+            text.font = UIFont(name: "Georgia-Bold", size: 0.38) ?? .systemFont(ofSize: 0.38, weight: .bold)
+            text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.45)
+            let label = SCNNode(geometry: text)
+            let (bmin, bmax) = label.boundingBox
+            label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            label.position = p + SCNVector3(x, 1.15, z)
+            label.eulerAngles.y = atan2(-x, -z)
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft race start/finish posts
+    private static func addRaceGates(to root: SCNNode, at p: SCNVector3) {
+        let stripe = Materials3D.satin(RanchPalette.accent, roughness: 0.5)
+        for xSign: Float in [-1, 1] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.09, height: 2.4))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            post.position = p + SCNVector3(xSign * 4.2, 1.2, -3.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let beam = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 8.5))
+        beam.geometry?.firstMaterial = stripe
+        beam.eulerAngles.z = Float.pi / 2
+        beam.position = p + SCNVector3(0, 2.25, -3.5)
+        root.addChildNode(beam)
     }
 
     private static func addTownShops(to root: SCNNode) {
