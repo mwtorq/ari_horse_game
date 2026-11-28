@@ -858,6 +858,10 @@ enum RanchSCNWorld {
         addPastureSaltBrick(to: root, at: WorldCoords3D.place(.pasture))
         addFrankCompostMound(to: root, at: WorldCoords3D.place(.frankGarden))
         addRosaOatScoop(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryRibbonSpool(to: root, at: WorldCoords3D.place(.maryTreats))
+        addJuanGateHinge(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMarkScubaMaskHook(to: root, at: WorldCoords3D.place(.markEquipment))
+        addDressageWarmupCone(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16469,6 +16473,68 @@ enum RanchSCNWorld {
         handle.eulerAngles.z = .pi / 2
         handle.position = scoop.position + SCNVector3(-0.2, 0, 0)
         root.addChildNode(handle)
+    }
+
+    /// Soft Mary ribbon spool
+    private static func addMaryRibbonSpool(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let spool = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.12))
+        spool.geometry?.firstMaterial = wood
+        spool.eulerAngles.z = .pi / 2
+        spool.position = p + SCNVector3(-0.5, 0.95, 0.7)
+        spool.castsShadow = true
+        root.addChildNode(spool)
+        let ribbon = SCNNode(geometry: SCNTorus(ringRadius: 0.09, pipeRadius: 0.02))
+        ribbon.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        ribbon.eulerAngles.z = .pi / 2
+        ribbon.position = spool.position
+        root.addChildNode(ribbon)
+    }
+
+    /// Soft Juan gate hinge (B11)
+    private static func addJuanGateHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.6, 1.2] as [Float] {
+            let hinge = SCNNode(geometry: SCNBox(width: 0.08, height: 0.14, length: 0.04, chamferRadius: 0.008))
+            hinge.geometry?.firstMaterial = metal
+            hinge.position = p + SCNVector3(2.2, y, 0.15)
+            hinge.castsShadow = true
+            root.addChildNode(hinge)
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.16))
+            pin.geometry?.firstMaterial = metal
+            pin.position = hinge.position + SCNVector3(0, 0, 0.03)
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft Mark scuba mask hooks
+    private static func addMarkScubaMaskHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(-0.8 + Float(i) * 0.35, 1.5, 0.85)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+            let mask = SCNNode(geometry: SCNSphere(radius: 0.08))
+            mask.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skySoft, roughness: 0.25, metalness: 0.2)
+            mask.position = hook.position + SCNVector3(0, -0.08, 0.05)
+            mask.scale = SCNVector3(1.2, 0.7, 0.5)
+            root.addChildNode(mask)
+        }
+    }
+
+    /// Soft dressage warmup cones
+    private static func addDressageWarmupCone(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
+        for i in 0..<4 {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.4))
+            cone.geometry?.firstMaterial = rubber
+            cone.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.22, -22.0)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
