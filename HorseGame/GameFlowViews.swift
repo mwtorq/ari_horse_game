@@ -2316,7 +2316,7 @@ struct OpeningNYCView: View {
                                         .font(.custom("AvenirNext-Medium", size: 10))
                                         .foregroundStyle(.white.opacity(0.45))
                                 }
-                                .frame(minWidth: 96, minHeight: 118)
+                                .frame(minWidth: 100, minHeight: 120)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
