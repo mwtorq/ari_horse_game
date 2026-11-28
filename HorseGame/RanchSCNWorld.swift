@@ -1558,6 +1558,10 @@ enum RanchSCNWorld {
         addOrchardLadderRungPeg(to: root, at: WorldCoords3D.place(.orchard))
         addHousePorchLatticePeg(to: root, at: WorldCoords3D.place(.house))
         addTownNoticeFrameBead(to: root, at: WorldCoords3D.place(.town))
+        addForestTrailMilePost(to: root, at: WorldCoords3D.place(.forest))
+        addLawnSteppingEdgeMoss(to: root, at: WorldCoords3D.place(.lawn))
+        addJuanStallHingeLeaf(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaWaterBucketBail(to: root, at: WorldCoords3D.place(.rosaHorses))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26350,6 +26354,56 @@ enum RanchSCNWorld {
             rail.castsShadow = true
             root.addChildNode(rail)
         }
+    }
+
+    /// Soft forest trail mile posts
+    private static func addForestTrailMilePost(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.2))
+        post.geometry?.firstMaterial = wood
+        post.position = p + SCNVector3(-2.5, 0.7, 1.8)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let cap = SCNNode(geometry: SCNSphere(radius: 0.06))
+        cap.geometry?.firstMaterial = wood
+        cap.position = p + SCNVector3(-2.5, 1.35, 1.8)
+        root.addChildNode(cap)
+    }
+
+    /// Soft lawn stepping edge moss
+    private static func addLawnSteppingEdgeMoss(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<5 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: 0.035))
+            tuft.geometry?.firstMaterial = moss
+            tuft.position = p + SCNVector3(-0.9 + Float(i) * 0.5, 0.05, 1.15)
+            tuft.scale = SCNVector3(1.2, 0.35, 1.0)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
+        }
+    }
+
+    /// Soft Juan stall hinge leaves (B11)
+    private static func addJuanStallHingeLeaf(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.5, 1.2] as [Float] {
+            let leaf = SCNNode(geometry: SCNBox(width: 0.05, height: 0.08, length: 0.02, chamferRadius: 0.004))
+            leaf.geometry?.firstMaterial = metal
+            leaf.position = p + SCNVector3(1.0, y, -1.2)
+            leaf.castsShadow = true
+            root.addChildNode(leaf)
+        }
+    }
+
+    /// Soft Rosa water bucket bails
+    private static func addRosaWaterBucketBail(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let bail = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.01))
+        bail.geometry?.firstMaterial = metal
+        bail.eulerAngles.x = .pi / 2
+        bail.position = p + SCNVector3(0.8, 0.55, 0.5)
+        bail.castsShadow = true
+        root.addChildNode(bail)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
