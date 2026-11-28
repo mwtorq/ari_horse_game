@@ -812,7 +812,7 @@ struct OpeningNYCView: View {
                         .tracking(2.5)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("road turns toward \(save.farmName) · hills")
-                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .font(.custom("AvenirNext-Medium", size: 13))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .padding(.horizontal, 16)
