@@ -3528,6 +3528,13 @@ function horseMarketBarn(
     wb.fence(b.x, b.z, c2.x, c2.z);
     wb.fence(d2.x, d2.z, a.x, a.z);
   }
+  // Front hitch rail + sales chalkboard (outdoor barn clutter)
+  put(0.12, 1.2, 0.12, timber, -2.2, 0.6, F + 3.4);
+  put(0.12, 1.2, 0.12, timber, 2.2, 0.6, F + 3.4);
+  put(4.5, 0.08, 0.08, trim, 0, 1.05, F + 3.4, false);
+  put(0.9, 0.7, 0.08, timber, 3.4, 1.15, F + 1.8);
+  put(0.7, 0.5, 0.04, trim, 3.4, 1.2, F + 1.86, false);
+  put(0.55, 0.35, 0.45, straw, -3.2, 0.2, F + 2.8);
   wb.surface("dirt", 7, (px, pz) => {
     const dx = px - x;
     const dz = pz - z;
