@@ -1190,6 +1190,10 @@ enum RanchSCNWorld {
         addMarkRegulatorKnob(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaBootBrush(to: root, at: WorldCoords3D.place(.washRack))
         addFrankHoeHandle(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRaceWinnerStep(to: root, at: WorldCoords3D.place(.raceTrack))
+        addForestFernStem(to: root, at: WorldCoords3D.place(.forest))
+        addPastureShadeGuy(to: root, at: WorldCoords3D.place(.pasture))
+        addWashSpongeClip(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21529,6 +21533,64 @@ enum RanchSCNWorld {
         blade.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
         blade.position = handle.position + SCNVector3(0.4, -0.45, 0)
         root.addChildNode(blade)
+    }
+
+    /// Soft race winner circle steps
+    private static func addRaceWinnerStep(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let step = SCNNode(geometry: SCNBox(width: 0.8 - Float(i) * 0.15, height: 0.12, length: 0.5, chamferRadius: 0.02))
+            step.geometry?.firstMaterial = wood
+            step.position = p + SCNVector3(0, 0.08 + Float(i) * 0.12, -8.5)
+            step.castsShadow = true
+            root.addChildNode(step)
+        }
+    }
+
+    /// Soft forest fern stems
+    private static func addForestFernStem(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<6 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.45))
+            s.geometry?.firstMaterial = stem
+            s.eulerAngles.z = 0.2 * Float(i % 3 - 1)
+            s.position = p + SCNVector3(-1.8 + Float(i) * 0.4, 0.25, -2.2)
+            s.castsShadow = true
+            root.addChildNode(s)
+            let frond = SCNNode(geometry: SCNSphere(radius: 0.1))
+            frond.geometry?.firstMaterial = stem
+            frond.position = s.position + SCNVector3(0, 0.25, 0)
+            frond.scale = SCNVector3(1.3, 0.35, 0.8)
+            root.addChildNode(frond)
+        }
+    }
+
+    /// Soft pasture shade guy lines
+    private static func addPastureShadeGuy(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        for x in [-2.0, 2.0] as [Float] {
+            let guy = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 2.8))
+            guy.geometry?.firstMaterial = rope
+            guy.eulerAngles.z = 0.35 * (x > 0 ? 1 : -1)
+            guy.position = p + SCNVector3(x * 0.5, 1.2, 4.0)
+            guy.castsShadow = true
+            root.addChildNode(guy)
+        }
+    }
+
+    /// Soft wash sponge clip
+    private static func addWashSpongeClip(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.75)
+        let clip = SCNNode(geometry: SCNBox(width: 0.05, height: 0.07, length: 0.03, chamferRadius: 0.008))
+        clip.geometry?.firstMaterial = plastic
+        clip.position = p + SCNVector3(-1.3, 1.25, 0.55)
+        clip.castsShadow = true
+        root.addChildNode(clip)
+        let sponge = SCNNode(geometry: SCNSphere(radius: 0.06))
+        sponge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.ochre, roughness: 0.92)
+        sponge.position = clip.position + SCNVector3(0, -0.08, 0)
+        sponge.scale = SCNVector3(1.2, 0.7, 1.0)
+        root.addChildNode(sponge)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
