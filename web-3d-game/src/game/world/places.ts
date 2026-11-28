@@ -5769,7 +5769,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rail.rotation.y = Math.PI / 2;
       wb.group.add(rail);
     }
-    for (let k = 0; k < 10; k++) wb.box(wb.group, 1.4, 0.06, 0.2, timber, m.x, y + 0.03, m.z - 4.5 + k, { cast: false });
+    for (let k = 0; k < 14; k++) wb.box(wb.group, 1.4, 0.06, 0.2, timber, m.x, y + 0.03, m.z - 5.5 + k * 0.9, { cast: false });
     const cart = new THREE.Group();
     const tub = new THREE.Mesh(beveledBoxGeo(1.2, 0.7, 1.6, 0.06, 2), wb.mat(0x6a5040, 0.75, { metalness: 0.35 }));
     tub.position.y = 0.6;
@@ -6125,10 +6125,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     // gem veins around the quarry — denser toward world-map-render mine yard
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
-    for (let k = 0; k < 15; k++) {
-      const a = Math.PI * (0.1 + (k / 14) * 0.8);
-      const x = m.x + Math.cos(a + Math.PI) * (8 + (k % 3) * 1.2);
-      const z = m.z - 5 - Math.sin(a) * 3.5 + (k % 4) * 0.6;
+    for (let k = 0; k < 22; k++) {
+      const a = Math.PI * (0.08 + (k / 21) * 0.85);
+      const x = m.x + Math.cos(a + Math.PI) * (7.5 + (k % 4) * 1.15);
+      const z = m.z - 4.5 - Math.sin(a) * 3.8 + (k % 5) * 0.55;
       const [res, colr] = gemDefs[k % 3]!;
       const g = new THREE.Group();
       const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 0), rock);
@@ -6147,7 +6147,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res, x, z, mesh: g });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 1, r: 1.9, label: `Mine ${res}`, data: { node: id } });
     }
-    for (let k = 0; k < 5; k++) lampPost(wb, m.x - 8 + k * 4.5, m.z + 5);
+    for (let k = 0; k < 8; k++) lampPost(wb, m.x - 10 + k * 3.5, m.z + 5);
+    for (let k = 0; k < 4; k++) lampPost(wb, m.x - 6 + k * 4, m.z - 8);
   }
 
   // ---------- far show grounds (trailer only) ----------
