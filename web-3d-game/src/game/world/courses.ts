@@ -569,10 +569,44 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   const banner = new THREE.Mesh(beveledBoxGeo(width + 1.2, 0.35, 0.08, 0.03, 2), wb.mat(0xa85a38, 0.7));
   banner.position.set(0, 3.35, 0.05);
   gate.add(banner);
+  // Lane markers along the gate beam
+  for (let lane = 0; lane < 4; lane++) {
+    const plate = new THREE.Mesh(beveledBoxGeo(0.55, 0.45, 0.06, 0.02, 2), wb.mat(0xf4efe4, 0.55));
+    plate.position.set(-width / 2 + 2.2 + lane * ((width - 1.5) / 3), 3.35, 0.12);
+    gate.add(plate);
+    const digit = new THREE.Mesh(beveledBoxGeo(0.22, 0.28, 0.04, 0.01, 2), wb.mat(0x2a2a2a, 0.45));
+    digit.position.set(plate.position.x, 3.35, 0.16);
+    gate.add(digit);
+  }
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
   // Dirt apron at the finish line
   wb.groundDisc(sx, sz, 10, dirt, 0.05, 36);
+  // Judge booth just outside the outer rail near the finish
+  {
+    const jx = sx + 8;
+    const jz = sz + 4;
+    const jy = heightAt(jx, jz);
+    const booth = new THREE.Group();
+    const floor = new THREE.Mesh(beveledBoxGeo(3.2, 0.12, 2.4, 0.03, 2), wb.mat(0xc4b090, 0.8));
+    floor.position.y = 0.06;
+    booth.add(floor);
+    for (const [px, pz] of [[-1.3, -0.9], [1.3, -0.9], [-1.3, 0.9], [1.3, 0.9]] as const) {
+      const post = new THREE.Mesh(taperedPostGeo(2.4, 0.05, 0.08, 8), wb.mat(0xf0ebe2, 0.55));
+      post.position.set(px, 1.2, pz);
+      booth.add(post);
+    }
+    const roof = new THREE.Mesh(beveledBoxGeo(3.6, 0.12, 2.8, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+    roof.position.y = 2.5;
+    booth.add(roof);
+    const desk = new THREE.Mesh(beveledBoxGeo(2.4, 0.8, 0.7, 0.04, 2), wb.mat(0x8a6a48, 0.75));
+    desk.position.set(0, 0.5, -0.4);
+    booth.add(desk);
+    booth.position.set(jx, jy, jz);
+    booth.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+    wb.group.add(booth);
+    wb.collider(jx, jy + 0.5, jz, 1.6, 0.5, 1.2);
+  }
   // grandstand inside the oval (scaled up with the bigger track)
   {
     const gs = new THREE.Group();

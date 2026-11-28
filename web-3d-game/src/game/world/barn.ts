@@ -797,7 +797,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   // West back: hay stack + tack rack
   {
     const hl = { x: L.hay.x - frame.x, z: L.hay.z - frame.z };
-    const baleGeo = new THREE.BoxGeometry(1.1, 0.5, 0.55);
+    const baleGeo = beveledBoxGeo(1.1, 0.5, 0.55, 0.04, 2);
     for (let lvl = 0; lvl < 3; lvl++)
       for (let i = 0; i < 4 - lvl; i++)
         for (let j = 0; j < 2; j++) {
@@ -807,7 +807,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
           b.receiveShadow = true;
           g.add(b);
           for (const tz of [-0.15, 0.15]) {
-            const twine = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.51, 0.02), wb.mat(0xb89a50, 0.9));
+            const twine = new THREE.Mesh(beveledBoxGeo(1.12, 0.51, 0.02, 0.01, 2), wb.mat(0xb89a50, 0.9));
             twine.position.copy(b.position);
             twine.position.z += tz;
             g.add(twine);
@@ -824,15 +824,15 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
     // wall-mounted saddle racks + bridle hooks on the partition (facing south)
     for (let k = 0; k < 3; k++) {
       const rx = tl.x - 1.6 + k * 1.6;
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.6), darkWood);
-      arm.position.set(rx, 1.3, tl.z - 0.1 - 1.2);
-      arm.position.z = -4.2 - 0.4;
+      const arm = new THREE.Mesh(taperedPostGeo(0.6, 0.04, 0.06, 8), darkWood);
+      arm.rotation.x = Math.PI / 2;
+      arm.position.set(rx, 1.3, -4.2 - 0.4);
       g.add(arm);
       const saddle = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat([0x6a3a24, 0x3a2a20, 0xe8d8c8][k]!, 0.5));
       saddle.scale.set(0.9, 0.6, 1.2);
       saddle.position.set(rx, 1.38, -4.2 - 0.45);
       g.add(saddle);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.85), wb.mat([0xc4a878, 0x6a8a5a, 0xf5efe4][k]!, 0.8));
+      const pad = new THREE.Mesh(beveledBoxGeo(0.75, 0.04, 0.85, 0.02, 2), wb.mat([0xc4a878, 0x6a8a5a, 0xf5efe4][k]!, 0.8));
       pad.position.set(rx, 1.3, -4.2 - 0.45);
       g.add(pad);
       const hook = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 6, 12), metal);
@@ -843,7 +843,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
       bridle.scale.y = 1.5;
       g.add(bridle);
     }
-    const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 0.6), darkWood);
+    const trunk = new THREE.Mesh(beveledBoxGeo(1.2, 0.6, 0.6, 0.05, 2), darkWood);
     trunk.position.set(tl.x + 2.4, 0.35, -4.2 - 0.5);
     g.add(trunk);
     col(tl.x + 2.4, 0.35, -4.2 - 0.5, 0.6, 0.35, 0.3);
@@ -856,15 +856,15 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   {
     const gl = { x: L.grain.x - frame.x, z: L.grain.z - frame.z };
     const bin = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.9, 0.9), darkWood);
+    const body = new THREE.Mesh(beveledBoxGeo(1.8, 0.9, 0.9, 0.06, 2), darkWood);
     body.position.y = 0.45;
     bin.add(body);
-    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 0.96), wood);
+    const lid = new THREE.Mesh(beveledBoxGeo(1.86, 0.08, 0.96, 0.03, 2), wood);
     lid.position.set(0, 0.95, -0.25);
     lid.rotation.x = -0.9;
     lid.position.y = 1.15;
     bin.add(lid);
-    const grain = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.05, 0.8), wb.mat(0xd8b060, 0.95));
+    const grain = new THREE.Mesh(beveledBoxGeo(1.7, 0.05, 0.8, 0.02, 2), wb.mat(0xd8b060, 0.95));
     grain.position.y = 0.82;
     bin.add(grain);
     const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 10, 1, true), metal);

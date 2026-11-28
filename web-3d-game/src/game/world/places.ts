@@ -801,6 +801,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(roof);
       }
     }
+    // Paddock water trough + feed tub on the sand footing
+    {
+      const tx = f.x + 4.5;
+      const tz = f.z - 3.5;
+      const ty = heightAt(tx, tz);
+      const trough = new THREE.Mesh(beveledBoxGeo(2.4, 0.55, 0.85, 0.05, 2), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      trough.position.set(tx, ty + 0.28, tz);
+      trough.castShadow = true;
+      wb.group.add(trough);
+      const water = new THREE.Mesh(
+        beveledBoxGeo(2.1, 0.06, 0.65, 0.02, 2),
+        new THREE.MeshStandardMaterial({ color: 0x6ab0c8, roughness: 0.25, transparent: true, opacity: 0.75 }),
+      );
+      water.position.set(tx, ty + 0.48, tz);
+      wb.group.add(water);
+      const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.55, 12), wb.mat(0x6a5040, 0.75));
+      tub.position.set(tx - 2.2, ty + 0.28, tz + 0.2);
+      tub.castShadow = true;
+      wb.group.add(tub);
+      const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 10), wb.mat(0xd8b858, 0.95));
+      feed.position.set(tx - 2.2, ty + 0.52, tz + 0.2);
+      wb.group.add(feed);
+    }
     if (npc) npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
   }
 
@@ -1335,6 +1358,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const tub = new THREE.Mesh(beveledBoxGeo(1.2, 0.7, 1.6, 0.06, 2), wb.mat(0x6a5040, 0.75, { metalness: 0.35 }));
     tub.position.y = 0.6;
     cart.add(tub);
+    const axleMat = wb.mat(0x3a3a40, 0.35, { metalness: 0.8 });
+    for (const wz of [-0.55, 0.55]) {
+      const axle = new THREE.Mesh(softRailGeo(1.35, 0.04, 8), axleMat);
+      axle.position.set(0, 0.28, wz);
+      cart.add(axle);
+      for (const wx of [-0.55, 0.55]) {
+        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 8, 16), axleMat);
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(wx, 0.28, wz);
+        cart.add(wheel);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.1, 8), axleMat);
+        hub.rotation.z = Math.PI / 2;
+        hub.position.set(wx, 0.28, wz);
+        cart.add(hub);
+      }
+    }
     for (let k = 0; k < 6; k++) {
       const ore = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), wb.mat([0xe04060, 0x4060e0, 0x40c070][k % 3]!, 0.3));
       ore.position.set((k % 3) * 0.3 - 0.3, 1.0, Math.floor(k / 3) * 0.4 - 0.2);
@@ -1344,6 +1383,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     cart.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(cart);
     wb.collider(m.x, y + 0.6, m.z + 1, 0.6, 0.6, 0.8);
+    // Crated ore beside the tipple chute
+    for (let k = 0; k < 3; k++) {
+      const crate = new THREE.Mesh(beveledBoxGeo(0.7, 0.55, 0.7, 0.04, 2), plank);
+      const cx = m.x + 6.2 + (k % 2) * 0.85;
+      const cz = m.z - 0.4 + Math.floor(k / 2) * 0.9;
+      crate.position.set(cx, heightAt(cx, cz) + 0.28, cz);
+      crate.rotation.y = k * 0.4;
+      crate.castShadow = true;
+      wb.group.add(crate);
+      if (k < 2) {
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), new THREE.MeshStandardMaterial({ color: [0xe04060, 0x4a6ae8][k]!, emissive: [0xe04060, 0x4a6ae8][k]!, emissiveIntensity: 0.3, roughness: 0.15 }));
+        gem.position.set(cx, heightAt(cx, cz) + 0.62, cz);
+        wb.group.add(gem);
+      }
+    }
     // gem veins around the quarry
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
     for (let k = 0; k < 9; k++) {
@@ -2431,22 +2485,30 @@ function shopBuilding(
       case "tack":
         return new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.04, 6, 14), wb.mat([0x6a3a24, 0x2a2a2a, 0x6a8a5a][k % 3]!, 0.5));
       case "clothes":
-        return new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.08), wb.mat([0xc46848, 0x6ac8d8, 0xffffff, 0x8a9a78][k % 4]!, 0.8));
+        return new THREE.Mesh(beveledBoxGeo(0.4, 0.5, 0.08, 0.02, 2), wb.mat([0xc46848, 0x6ac8d8, 0xffffff, 0x8a9a78][k % 4]!, 0.8));
       case "equipment":
         return new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.38, 10), wb.mat([0x3a7ac8, 0xe85a5a, 0xf0c040][k % 3]!, 0.4, { metalness: 0.3 }));
       case "plant":
         return new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), wb.mat([0x5aaa4a, 0x7ac85a, 0xd8b070][k % 3]!, 0.8));
       default:
-        return new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), wb.mat([0xd8b070, 0xc89a58][k % 2]!, 0.9));
+        return new THREE.Mesh(beveledBoxGeo(0.3, 0.3, 0.3, 0.03, 2), wb.mat([0xd8b070, 0xc89a58][k % 2]!, 0.9));
     }
   };
   // a shelving run of `len` along local Z (rot 0) or X (rot 1), items on 3 levels facing `face`
   const shelving = (cx: number, cz: number, len: number, alongX: boolean, depth = 0.6, hgt = 2.0) => {
     const w = alongX ? len : depth;
     const d = alongX ? depth : len;
-    put(w, 0.1, d, shelfMat, cx, 0.12, cz);
-    put(alongX ? len : 0.06, hgt, alongX ? 0.06 : len, shelfMat, cx, hgt / 2, cz);
-    for (let lvl = 0; lvl < 3; lvl++) put(w, 0.05, d, shelfMat, cx, 0.5 + lvl * 0.6, cz, false);
+    const base = new THREE.Mesh(beveledBoxGeo(w, 0.1, d, 0.02, 2), shelfMat);
+    base.position.set(cx, 0.12, cz);
+    g.add(base);
+    const back = new THREE.Mesh(beveledBoxGeo(alongX ? len : 0.06, hgt, alongX ? 0.06 : len, 0.02, 2), shelfMat);
+    back.position.set(cx, hgt / 2, cz);
+    g.add(back);
+    for (let lvl = 0; lvl < 3; lvl++) {
+      const shelf = new THREE.Mesh(beveledBoxGeo(w, 0.05, d, 0.015, 2), shelfMat);
+      shelf.position.set(cx, 0.5 + lvl * 0.6, cz);
+      g.add(shelf);
+    }
     collide(w, hgt, d, cx, hgt / 2, cz);
     const n = Math.floor(len / 0.55);
     for (let lvl = 0; lvl < 3; lvl++)
