@@ -2497,7 +2497,7 @@ struct OpeningNYCView: View {
                                         .offset(x: 5, y: -5)
                                 }
                                 Text(["clothes", "photos", "tack"][i])
-                                    .font(.custom("AvenirNext-Medium", size: 9))
+                                    .font(.custom("AvenirNext-Medium", size: 10))
                                     .foregroundStyle(.white.opacity(0.78))
                                 Text(["NYC→", "Nina", "barn"][i])
                                     .font(.custom("AvenirNext-Bold", size: 8))
