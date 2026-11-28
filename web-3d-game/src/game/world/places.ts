@@ -968,10 +968,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
     const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
     // Denser kitchen-garden beds toward world-map-render ranch plots
-    for (let row = 0; row < 16; row++)
-      for (let col = 0; col < 18; col++) {
-        const x = L.plots.x - 27.2 + col * 3.2;
-        const z = L.plots.z - 24.0 + row * 3.2;
+    for (let row = 0; row < 17; row++)
+      for (let col = 0; col < 19; col++) {
+        const x = L.plots.x - 28.8 + col * 3.2;
+        const z = L.plots.z - 25.6 + row * 3.2;
         const y = heightAt(x, z);
         const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
@@ -1526,8 +1526,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(sand);
       // Edge grass flecks densify the pasture ring toward world-map-render
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 430; k++) {
-        const a = (k / 430) * Math.PI * 2;
+      for (let k = 0; k < 460; k++) {
+        const a = (k / 460) * Math.PI * 2;
         const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.26 + (k % 9) * 0.03);
         const gx = cx + Math.cos(a) * r;
         const gz = cz + Math.sin(a) * r;
@@ -2093,8 +2093,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // Orchard meadow flecks between tree rows — denser toward world-map-render
   {
     const fleck = wb.mat(0x5a8a48, 0.92);
-    for (let i = 0; i < 470; i++) {
-      const a = (i / 470) * Math.PI * 2 + (i % 5) * 0.11;
+    for (let i = 0; i < 500; i++) {
+      const a = (i / 500) * Math.PI * 2 + (i % 5) * 0.11;
       const r = 1.6 + (i % 14) * 1.25;
       const fx = L.orchard.x + Math.cos(a) * r;
       const fz = L.orchard.z + Math.sin(a) * r;
@@ -6184,8 +6184,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     );
     {
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 128; k++) {
-        const a = (k / 128) * Math.PI * 2;
+      for (let k = 0; k < 140; k++) {
+        const a = (k / 140) * Math.PI * 2;
         const r = ringR * (0.2 + (k % 7) * 0.09);
         const gx = fs.x + Math.cos(a) * r;
         const gz = fs.z + Math.sin(a) * r;
@@ -6343,7 +6343,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
-    for (let k = 0; k < 380; k++) {
+    for (let k = 0; k < 410; k++) {
       const a = rng() * Math.PI * 2;
       const r = 3.5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -7013,8 +7013,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 205; k++) {
-    const a = (k / 205) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 220; k++) {
+    const a = (k / 220) * Math.PI * 2 + 0.2;
     const r = 24 + (k % 6) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7050,8 +7050,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(bush);
   }
   // Weathered cactus pillars — denser silhouette toward world-map-render desert
-  for (let k = 0; k < 236; k++) {
-    const a = (k / 236) * Math.PI * 2 + 1.1;
+  for (let k = 0; k < 252; k++) {
+    const a = (k / 252) * Math.PI * 2 + 1.1;
     const r = 14 + (k % 6) * 7.5;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7207,8 +7207,8 @@ function buildDesert(wb: WorldBuilder) {
       }
     }
     // Oasis rim stones + reed tufts — denser toward world-map-render
-    for (let k = 0; k < 164; k++) {
-      const a = (k / 164) * Math.PI * 2 + 0.2;
+    for (let k = 0; k < 176; k++) {
+      const a = (k / 176) * Math.PI * 2 + 0.2;
       const rx = ox + Math.cos(a) * (4.4 + (k % 3) * 0.65);
       const rz = oz + Math.sin(a) * (4.4 + (k % 3) * 0.65);
       const ry = heightAt(rx, rz);
@@ -7567,8 +7567,8 @@ function buildTundra(wb: WorldBuilder) {
     wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 17 + (k % 4) * 3.5, snow, 0.04, 48);
   }
   // Jagged snow peaks near the outer rim — denser toward world-map-render
-  for (let k = 0; k < 190; k++) {
-    const a = (k / 190) * Math.PI * 2 + 0.5;
+  for (let k = 0; k < 205; k++) {
+    const a = (k / 205) * Math.PI * 2 + 0.5;
     const r = t.r * (0.52 + (k % 4) * 0.07);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
