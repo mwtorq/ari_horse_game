@@ -1490,6 +1490,13 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     scoop.position.set(tx - 0.95, ty + 0.52, tz + 0.2);
     scoop.rotation.z = 0.4;
     wb.group.add(scoop);
+    // Float valve + spare trough plug by the infield water
+    const floatValve = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    floatValve.position.set(tx + 0.55, ty + 0.48, tz - 0.25);
+    wb.group.add(floatValve);
+    const troughPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0x3a3a40, 0.55));
+    troughPlug.position.set(tx - 0.55, ty + 0.1, tz + 0.45);
+    wb.group.add(troughPlug);
     // Winner’s circle chalk bucket + ribbon spool by the tip board
     const chalk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 10), wb.mat(0xf0ebe2, 0.7));
     chalk.position.set(wx + 1.9, wy + 0.14, wz - 0.1);

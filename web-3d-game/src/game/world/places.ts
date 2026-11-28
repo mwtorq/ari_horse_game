@@ -850,6 +850,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sackClip.position.set(mx - 1.05, my + 0.52, mz + 0.25);
       sackClip.rotation.y = 0.3;
       wb.group.add(sackClip);
+      // Moisture meter + spare turner handle by the compost mound
+      const moisture = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.14, 8), wb.mat(0x3a4a58, 0.55));
+      moisture.position.set(mx + 0.55, my + 0.35, mz - 0.15);
+      wb.group.add(moisture);
+      const turnerHandle = new THREE.Mesh(softRailGeo(0.32, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      turnerHandle.position.set(mx - 0.85, my + 0.12, mz - 0.55);
+      turnerHandle.rotation.z = 0.4;
+      wb.group.add(turnerHandle);
     }
   }
 
@@ -6842,6 +6850,15 @@ function shopBuilding(
     stake.position.set(s * 5.55, 0.25, F + 1.4);
     stake.rotation.z = 0.15;
     g.add(stake);
+    // Watering spike + spare pot rim by each entrance planter
+    const waterSpike = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+    waterSpike.position.set(s * 6.35, 0.15, F + 0.75);
+    waterSpike.rotation.z = 0.35;
+    g.add(waterSpike);
+    const potRim = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 6, 12), wb.mat(0xa85038, 0.75));
+    potRim.rotation.x = Math.PI / 2;
+    potRim.position.set(s * 5.45, 0.1, F + 0.7);
+    g.add(potRim);
   }
 
   // corral behind Juan's breeding barn (Rosa's market barn builds its own paddock)
