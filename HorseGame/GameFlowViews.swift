@@ -789,7 +789,7 @@ struct OpeningNYCView: View {
                         .tracking(3.5)
                         .foregroundStyle(Color(red: 0.95, green: 0.78, blue: 0.42))
                     Text("hills turn gold and red · autumn")
-                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .font(.custom("AvenirNext-Medium", size: 13))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .padding(.horizontal, 16)
