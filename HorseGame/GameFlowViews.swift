@@ -2262,7 +2262,7 @@ struct OpeningNYCView: View {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.title2)
                                 .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
-                            Text("picking up…")
+                            Text("picking up… · Mom")
                                 .font(.custom("AvenirNext-DemiBold", size: 13))
                                 .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
                         }
