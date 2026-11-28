@@ -1478,6 +1478,10 @@ enum RanchSCNWorld {
         addWashDrainGrateBar(to: root, at: WorldCoords3D.place(.washRack))
         addJumpCourseNumberPlaque(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelStartGatePin(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageBootsRailEnd(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPlazaPlanterRimChip(to: root, at: WorldCoords3D.place(.plaza))
+        addPastureStileHandrail(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnGrainSackTie(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25295,6 +25299,55 @@ enum RanchSCNWorld {
             pin.position = p + SCNVector3(0, y, -5.0)
             pin.castsShadow = true
             root.addChildNode(pin)
+        }
+    }
+
+    /// Soft dressage boots rail ends
+    private static func addDressageBootsRailEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-0.4, 0.4] as [Float] {
+            let end = SCNNode(geometry: SCNSphere(radius: 0.035))
+            end.geometry?.firstMaterial = wood
+            end.position = p + SCNVector3(-7.0 + x, 0.7, 3.0)
+            end.castsShadow = true
+            root.addChildNode(end)
+        }
+    }
+
+    /// Soft plaza planter rim chips (B14)
+    private static func addPlazaPlanterRimChip(to root: SCNNode, at p: SCNVector3) {
+        let clay = Materials3D.matte(RanchPalette.terracotta, roughness: 0.9)
+        for i in 0..<5 {
+            let a = Float(i) * (.pi * 2 / 5)
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.025))
+            chip.geometry?.firstMaterial = clay
+            chip.position = p + SCNVector3(cos(a) * 0.35, 0.55, sin(a) * 0.35)
+            chip.scale = SCNVector3(1.1, 0.4, 0.9)
+            chip.castsShadow = true
+            root.addChildNode(chip)
+        }
+    }
+
+    /// Soft pasture stile handrails
+    private static func addPastureStileHandrail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.8))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(4.5, 1.2, -2.5)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+    }
+
+    /// Soft barn grain sack ties
+    private static func addBarnGrainSackTie(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let tie = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+            tie.geometry?.firstMaterial = rope
+            tie.position = p + SCNVector3(-1.5 + Float(i) * 0.6, 0.55, 1.5)
+            tie.castsShadow = true
+            root.addChildNode(tie)
         }
     }
 
