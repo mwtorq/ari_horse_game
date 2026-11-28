@@ -1088,7 +1088,7 @@ struct OpeningNYCView: View {
                                         .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.22))
                                 }
                             }
-                            .rotationEffect(.degrees(i == 0 ? -8 : 8))
+                            .rotationEffect(.degrees(i == 0 ? -10 : 10))
                             .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
                     }
                 }
