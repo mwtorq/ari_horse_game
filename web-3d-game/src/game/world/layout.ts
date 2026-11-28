@@ -4,11 +4,42 @@
  * Corrected corners: desert SW, tundra SE, busy city NE, underwater NW.
  * Spec: docs/world-map-guide.md — no on-map region labels in the 3D world.
  */
-/** Enlarged playable expanse (Steve: map still needs to feel larger; town size stays). */
-export const WORLD_HALF = 800;
+/**
+ * VAST playable expanse (Steve 2026-11-27: prior 800 under-delivered — enormous world).
+ * Seamless heightfield spans all interlocked MAP_TILES; town hub radius stays fixed.
+ */
+export const WORLD_HALF = 3600;
 /** Half-size of the original core map; the wilderness ring lies beyond it */
-export const CORE_HALF = 150;
+export const CORE_HALF = 280;
 export const WATER_LEVEL = -0.35;
+
+/**
+ * Interlocked map tiles / region plates (Steve: prefer multi-tile expanse over one cramped plate).
+ * Seamless to ride — tiles overlap at edges; anchors define where content lives.
+ */
+export type MapTileId =
+  | "hub_core"
+  | "farm_heather"
+  | "farm_arianna"
+  | "farm_liz"
+  | "farm_willow"
+  | "shows_east"
+  | "track_west"
+  | "forest_nw"
+  | "dark_forest_ne"
+  | "cave_ridge"
+  | "mine_ne"
+  | "desert_sw"
+  | "tundra_se"
+  | "city_ne"
+  | "underwater_nw"
+  | "mountains_n";
+
+export type MapTile = {
+  id: MapTileId;
+  /** Inclusive world AABB; neighboring tiles overlap so seams stay seamless */
+  rect: { x0: number; x1: number; z0: number; z1: number };
+};
 
 export type Pond = { x: number; z: number; r: number };
 
@@ -34,10 +65,12 @@ export const L = {
   /** small fenced-off ponds; the only fresh water besides the ocean beach */
   ponds: [
     { x: -30, z: 42, r: 7 },
-    { x: 250, z: -220, r: 26 },
-    { x: 240, z: 40, r: 15 },
-    { x: -40, z: 300, r: 17 },
-    { x: -330, z: -120, r: 14 },
+    { x: 520, z: -700, r: 38 },
+    { x: 700, z: 120, r: 22 },
+    { x: -80, z: 900, r: 26 },
+    { x: -980, z: -400, r: 20 },
+    { x: 1200, z: 980, r: 28 },
+    { x: -1200, z: 560, r: 22 },
   ],
   orchard: { x: 28, z: -36 },
   meadow: { x: 36, z: 8 },
@@ -45,71 +78,94 @@ export const L = {
   ranchFence: 55,
   /**
    * Hub town — east of your farm so the ranch reads as the west spoke.
-   * Steve: town size is good — keep this radius (roomy shops, no stacking).
+   * Steve: town size is good — keep this radius (roomy shops, no stacking). Do NOT enlarge.
    */
   town: { x: 118, z: 12, r: 64 },
   townHomes: { x: 118, z: -70 },
   /**
    * Show grounds #1 — east of town (not at the far busy city).
-   * Steve: jumping + dressage packed tightly side-by-side.
+   * Steve: jumping + dressage packed tightly side-by-side; long meadow ride from the hub.
    */
   showGrounds: {
-    jump: { x: 242, z: -8 },
-    dressage: { x: 268, z: -8 },
+    jump: { x: 780, z: -40 },
+    dressage: { x: 820, z: -40 },
     /** Barrel racing packed tightly against the racetrack north edge */
-    barrel: { x: -48, z: 124 },
+    barrel: { x: -180, z: 560 },
   },
-  /** Bigger smoother oval west of town (between ranch and desert SW) */
-  racetrack: { x: -48, z: 168, rx: 78, rz: 40 },
-  /** Silver Beach spur near the south-west coast (pier / umbrellas) */
-  beach: { x: -90, z: 210 },
-  oceanZ: 250,
-  /** Normal forest — between hub and underwater city (NW); larger grove */
-  forest: { x: -20, z: -220, r: 62 },
-  /** Dark forest — between hub and far busy city (NE); larger grove */
-  darkForest: { x: 320, z: -200, r: 60 },
+  /** Bigger smoother oval — west/south of ranch-town, with vast meadow between hub and track */
+  racetrack: { x: -180, z: 700, rx: 110, rz: 58 },
+  /** Silver Beach spur toward the vast south-west coast */
+  beach: { x: -420, z: 1100 },
+  oceanZ: 1180,
+  /** Normal forest — between hub and underwater city (NW); large grove with meadow space */
+  forest: { x: -220, z: -980, r: 200 },
+  /** Dark forest — between hub and far busy city (NE); large grove */
+  darkForest: { x: 1180, z: -880, r: 190 },
   /**
-   * Only secret cave (Steve: one cave) — at the former mine hillside north of town.
+   * Only secret cave (Steve: one cave) — north ridge beyond the normal forest.
    * Passage still leads to the underwater city.
    */
-  caves: { x: 55, z: -255 },
+  caves: { x: 50, z: -1200 },
   /**
-   * Gem mine — closeish to the busy city (NE). Timbered headframe; must not read as a cave.
+   * Gem mine — closeish to the busy city (NE), still an enormous ride from the hub.
    */
-  mines: { x: 520, z: -470 },
-  /** Corner biomes farther out for expanse (desert SW, tundra SE, busy city NE, underwater NW) */
-  desert: { x: -540, z: 540, r: 130 },
-  tundra: { x: 560, z: 550, r: 125 },
-  /** Busy city pushed farther NE — long ride from the hub */
-  busyCity: { x: 620, z: -560, r: 110 },
-  /** Underwater city/town — farther NW corner */
-  underwater: { x: -380, z: -600, r: 100 },
-  /** Four neighbor farm spokes (plus your ranch at origin = five farms total) */
+  mines: { x: 2100, z: -1950 },
+  /** Corner biomes at the vast rim (desert SW, tundra SE, busy city NE, underwater NW) */
+  desert: { x: -2600, z: 2550, r: 420 },
+  tundra: { x: 2650, z: 2580, r: 400 },
+  /** Busy city far NE — multi-tile ride from the hub */
+  busyCity: { x: 2800, z: -2550, r: 340 },
+  /** Underwater city/town — far NW corner lagoon tile */
+  underwater: { x: -2300, z: -2750, r: 320 },
+  /**
+   * Four neighbor farm spokes (plus your ranch at origin = five farms total).
+   * Each farm sits on its own interlocked tile — long rides between spokes.
+   */
   farms: {
-    heather: { x: 5, z: -160 },
-    arianna: { x: 260, z: -150 },
-    liz: { x: 30, z: 160 },
-    willow: { x: 265, z: 155 },
+    heather: { x: -80, z: -720 },
+    arianna: { x: 920, z: -640 },
+    liz: { x: -120, z: 820 },
+    willow: { x: 980, z: 760 },
   },
   farShows: {
-    highland: { x: -550, z: 500, name: "Highland Classic" },
-    riverside: { x: 580, z: -520, name: "Riverside Fairgrounds" },
+    highland: { x: -2400, z: 2100, name: "Highland Classic" },
+    riverside: { x: 2300, z: -2100, name: "Riverside Fairgrounds" },
   },
   /** northern mountain range begins north of this z */
-  mountainsZ: -720,
+  mountainsZ: -3100,
 } as const;
+
+/** Interlocked region plates covering the vast map (overlap = seamless seams) */
+export const MAP_TILES: MapTile[] = [
+  { id: "hub_core", rect: { x0: -220, x1: 320, z0: -220, z1: 220 } },
+  { id: "farm_heather", rect: { x0: -280, x1: 200, z0: -980, z1: -420 } },
+  { id: "farm_arianna", rect: { x0: 620, x1: 1220, z0: -920, z1: -320 } },
+  { id: "farm_liz", rect: { x0: -360, x1: 220, z0: 520, z1: 1120 } },
+  { id: "farm_willow", rect: { x0: 680, x1: 1280, z0: 460, z1: 1060 } },
+  { id: "shows_east", rect: { x0: 620, x1: 980, z0: -200, z1: 160 } },
+  { id: "track_west", rect: { x0: -420, x1: 120, z0: 420, z1: 920 } },
+  { id: "forest_nw", rect: { x0: -520, x1: 120, z0: -1400, z1: -620 } },
+  { id: "dark_forest_ne", rect: { x0: 880, x1: 1520, z0: -1260, z1: -520 } },
+  { id: "cave_ridge", rect: { x0: -200, x1: 280, z0: -1520, z1: -900 } },
+  { id: "mine_ne", rect: { x0: 1800, x1: 2450, z0: -2300, z1: -1650 } },
+  { id: "desert_sw", rect: { x0: -WORLD_HALF, x1: -1800, z0: 1600, z1: WORLD_HALF } },
+  { id: "tundra_se", rect: { x0: 1850, x1: WORLD_HALF, z0: 1650, z1: WORLD_HALF } },
+  { id: "city_ne", rect: { x0: 2100, x1: WORLD_HALF, z0: -WORLD_HALF, z1: -1900 } },
+  { id: "underwater_nw", rect: { x0: -WORLD_HALF, x1: -1650, z0: -WORLD_HALF, z1: -2100 } },
+  { id: "mountains_n", rect: { x0: -WORLD_HALF, x1: WORLD_HALF, z0: -WORLD_HALF, z1: L.mountainsZ + 80 } },
+];
 
 /** Open wilderness areas (no gates) — named on the HUD and the map, discovery grants XP */
 export const WILDS: { id: string; name: string; rect: { x0: number; x1: number; z0: number; z1: number }; locale: "forest" | "beach" | "farm" }[] = [
   { id: "wild_mountains", name: "Blue Ridge Mountains", rect: { x0: -WORLD_HALF, x1: WORLD_HALF, z0: -WORLD_HALF, z1: L.mountainsZ }, locale: "forest" },
-  { id: "wild_lake", name: "Mirror Pond", rect: { x0: 165, x1: 335, z0: -285, z1: -140 }, locale: "forest" },
-  { id: "wild_river", name: "Sunrise Ridge", rect: { x0: 400, x1: WORLD_HALF, z0: -320, z1: WORLD_HALF }, locale: "forest" },
-  { id: "wild_woods", name: "Whispering Woods", rect: { x0: -WORLD_HALF, x1: -260, z0: -320, z1: 40 }, locale: "forest" },
-  { id: "wild_prairie", name: "Wildflower Prairie", rect: { x0: 160, x1: 420, z0: 160, z1: WORLD_HALF }, locale: "farm" },
-  { id: "wild_meadows", name: "Sweetgrass Meadows", rect: { x0: 160, x1: 400, z0: -140, z1: 150 }, locale: "farm" },
-  { id: "wild_coast", name: "Sunset Coast", rect: { x0: -WORLD_HALF, x1: -140, z0: 100, z1: WORLD_HALF }, locale: "beach" },
-  { id: "wild_valley", name: "Hidden Valley", rect: { x0: -220, x1: 160, z0: 160, z1: WORLD_HALF }, locale: "farm" },
-  { id: "wild_hills", name: "Lonesome Hills", rect: { x0: -220, x1: 180, z0: -320, z1: -160 }, locale: "forest" },
+  { id: "wild_lake", name: "Mirror Pond", rect: { x0: 400, x1: 720, z0: -860, z1: -520 }, locale: "forest" },
+  { id: "wild_river", name: "Sunrise Ridge", rect: { x0: 1400, x1: WORLD_HALF, z0: -1200, z1: WORLD_HALF }, locale: "forest" },
+  { id: "wild_woods", name: "Whispering Woods", rect: { x0: -WORLD_HALF, x1: -900, z0: -1200, z1: 200 }, locale: "forest" },
+  { id: "wild_prairie", name: "Wildflower Prairie", rect: { x0: 600, x1: 1600, z0: 600, z1: WORLD_HALF }, locale: "farm" },
+  { id: "wild_meadows", name: "Sweetgrass Meadows", rect: { x0: 400, x1: 1300, z0: -400, z1: 480 }, locale: "farm" },
+  { id: "wild_coast", name: "Sunset Coast", rect: { x0: -WORLD_HALF, x1: -480, z0: 400, z1: WORLD_HALF }, locale: "beach" },
+  { id: "wild_valley", name: "Hidden Valley", rect: { x0: -700, x1: 500, z0: 600, z1: WORLD_HALF }, locale: "farm" },
+  { id: "wild_hills", name: "Lonesome Hills", rect: { x0: -700, x1: 500, z0: -1200, z1: -520 }, locale: "forest" },
 ];
 
 /** Flat build pads (height forced to 0 inside, smooth falloff outside) */
@@ -144,30 +200,30 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "segment", ax: L.house.x + 9, az: L.house.z, bx: -12.6, bz: -20.6, w: 5, fall: 5 },
   { kind: "segment", ax: -19, az: -21.4, bx: -4, bz: 10.5, w: 5, fall: 5 },
   { kind: "segment", ax: 0, az: 8, bx: 0, bz: L.arena.z, w: 7, fall: 6 },
-  // West road → racetrack + barrel
-  { kind: "segment", ax: -40, az: 40, bx: -55, bz: 100, w: 7, fall: 7 },
-  { kind: "segment", ax: -55, az: 100, bx: L.showGrounds.barrel.x, bz: L.showGrounds.barrel.z, w: 6, fall: 6 },
-  { kind: "segment", ax: -55, az: 100, bx: L.racetrack.x, bz: L.racetrack.z - L.racetrack.rz - 8, w: 7, fall: 7 },
-  // East / NE road → show grounds (toward busy city)
-  { kind: "segment", ax: L.town.x + 40, az: L.town.z, bx: 200, bz: -10, w: 7, fall: 7 },
-  { kind: "segment", ax: 200, az: -10, bx: L.showGrounds.jump.x, bz: L.showGrounds.jump.z, w: 6, fall: 6 },
-  { kind: "segment", ax: 200, az: -10, bx: L.showGrounds.dressage.x, bz: L.showGrounds.dressage.z, w: 6, fall: 6 },
-  { kind: "rect", x0: 220, x1: 295, z0: -40, z1: 28, fall: 10 }, // jump + dressage packed together
-  { kind: "rect", x0: -140, x1: 40, z0: 105, z1: 230, fall: 10 }, // racetrack + barrel pad
-  { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 14, fall: 6 },
-  { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 14, fall: 6 },
-  { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 14, fall: 6 },
-  { kind: "circle", x: L.farms.willow.x, z: L.farms.willow.z, r: 14, fall: 6 },
-  { kind: "circle", x: L.mines.x, z: L.mines.z, r: 14, fall: 6 },
-  { kind: "circle", x: L.caves.x, z: L.caves.z, r: 14, fall: 6 },
-  { kind: "circle", x: L.forest.x, z: L.forest.z, r: L.forest.r + 4, fall: 8 },
-  { kind: "circle", x: L.darkForest.x, z: L.darkForest.z, r: L.darkForest.r + 4, fall: 8 },
-  { kind: "circle", x: L.busyCity.x, z: L.busyCity.z, r: L.busyCity.r + 8, fall: 20 },
-  { kind: "circle", x: L.desert.x, z: L.desert.z, r: 40, fall: 30 },
-  { kind: "circle", x: L.tundra.x, z: L.tundra.z, r: 40, fall: 30 },
-  { kind: "circle", x: L.underwater.x, z: L.underwater.z, r: L.underwater.r + 10, fall: 24 },
-  { kind: "circle", x: L.farShows.highland.x, z: L.farShows.highland.z, r: 30, fall: 36 },
-  { kind: "circle", x: L.farShows.riverside.x, z: L.farShows.riverside.z, r: 30, fall: 30 },
+  // West/south road → racetrack + barrel (long meadow ride)
+  { kind: "segment", ax: -40, az: 40, bx: -80, bz: 200, w: 8, fall: 8 },
+  { kind: "segment", ax: -80, az: 200, bx: L.showGrounds.barrel.x, bz: L.showGrounds.barrel.z, w: 7, fall: 7 },
+  { kind: "segment", ax: -80, az: 200, bx: L.racetrack.x, bz: L.racetrack.z - L.racetrack.rz - 10, w: 8, fall: 8 },
+  // East road → show grounds (toward busy city) — long spoke
+  { kind: "segment", ax: L.town.x + 40, az: L.town.z, bx: 320, bz: -20, w: 8, fall: 8 },
+  { kind: "segment", ax: 320, az: -20, bx: L.showGrounds.jump.x, bz: L.showGrounds.jump.z, w: 7, fall: 7 },
+  { kind: "segment", ax: 320, az: -20, bx: L.showGrounds.dressage.x, bz: L.showGrounds.dressage.z, w: 7, fall: 7 },
+  { kind: "rect", x0: L.showGrounds.jump.x - 40, x1: L.showGrounds.dressage.x + 40, z0: -70, z1: 40, fall: 14 },
+  { kind: "rect", x0: L.racetrack.x - 140, x1: L.racetrack.x + 140, z0: L.showGrounds.barrel.z - 40, z1: L.racetrack.z + L.racetrack.rz + 40, fall: 14 },
+  { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 18, fall: 8 },
+  { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 18, fall: 8 },
+  { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 18, fall: 8 },
+  { kind: "circle", x: L.farms.willow.x, z: L.farms.willow.z, r: 18, fall: 8 },
+  { kind: "circle", x: L.mines.x, z: L.mines.z, r: 20, fall: 10 },
+  { kind: "circle", x: L.caves.x, z: L.caves.z, r: 20, fall: 10 },
+  { kind: "circle", x: L.forest.x, z: L.forest.z, r: L.forest.r + 8, fall: 16 },
+  { kind: "circle", x: L.darkForest.x, z: L.darkForest.z, r: L.darkForest.r + 8, fall: 16 },
+  { kind: "circle", x: L.busyCity.x, z: L.busyCity.z, r: L.busyCity.r + 12, fall: 36 },
+  { kind: "circle", x: L.desert.x, z: L.desert.z, r: 80, fall: 60 },
+  { kind: "circle", x: L.tundra.x, z: L.tundra.z, r: 80, fall: 60 },
+  { kind: "circle", x: L.underwater.x, z: L.underwater.z, r: L.underwater.r + 16, fall: 40 },
+  { kind: "circle", x: L.farShows.highland.x, z: L.farShows.highland.z, r: 40, fall: 48 },
+  { kind: "circle", x: L.farShows.riverside.x, z: L.farShows.riverside.z, r: 40, fall: 40 },
 ];
 
 /** Named regions — free to ride/walk into from level 1; fast travel still needs discovery */
@@ -201,32 +257,37 @@ export const REGIONS: RegionDef[] = [
   {
     id: "show_grounds",
     name: "Show Grounds",
-    rect: { x0: 220, x1: 295, z0: -40, z1: 28 },
-    gate: { ax: 215, az: -25, bx: 215, bz: 15 },
+    rect: { x0: L.showGrounds.jump.x - 50, x1: L.showGrounds.dressage.x + 50, z0: -80, z1: 50 },
+    gate: { ax: L.showGrounds.jump.x - 55, az: -40, bx: L.showGrounds.jump.x - 55, bz: 20 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "beach",
     name: "Silver Beach",
-    rect: { x0: -160, x1: -40, z0: 180, z1: 260 },
-    gate: { ax: -100, az: 175, bx: -60, bz: 175 },
+    rect: { x0: L.beach.x - 100, x1: L.beach.x + 100, z0: L.beach.z - 80, z1: L.beach.z + 120 },
+    gate: { ax: L.beach.x - 40, az: L.beach.z - 90, bx: L.beach.x + 40, bz: L.beach.z - 90 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "north_farms",
     name: "Neighbor Farms",
-    rect: { x0: 20, x1: 200, z0: -120, z1: 100 },
-    gate: { ax: 80, az: -40, bx: 100, bz: -40 },
+    rect: {
+      x0: Math.min(L.farms.heather.x, L.farms.liz.x) - 80,
+      x1: Math.max(L.farms.arianna.x, L.farms.willow.x) + 80,
+      z0: Math.min(L.farms.heather.z, L.farms.arianna.z) - 80,
+      z1: Math.max(L.farms.liz.z, L.farms.willow.z) + 80,
+    },
+    gate: { ax: L.town.x - 20, az: L.town.z - 80, bx: L.town.x + 20, bz: L.town.z - 80 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
-    rect: { x0: -140, x1: 40, z0: 105, z1: 230 },
-    gate: { ax: -70, az: 105, bx: -20, bz: 105 },
+    rect: { x0: L.racetrack.x - 140, x1: L.racetrack.x + 140, z0: L.showGrounds.barrel.z - 40, z1: L.racetrack.z + L.racetrack.rz + 40 },
+    gate: { ax: L.racetrack.x - 40, az: L.showGrounds.barrel.z - 45, bx: L.racetrack.x + 40, bz: L.showGrounds.barrel.z - 45 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
@@ -317,22 +378,24 @@ export function pondK(x: number, z: number): number {
   return k;
 }
 
-/** Quiet rural meadows where wild herds graze — all well outside the ranch fence */
+/** Quiet rural meadows where wild herds graze — spread across interlocked tiles */
 export const WILD_SPOTS: { x: number; z: number; r: number }[] = [
-  { x: 95, z: 55, r: 26 },
-  { x: 200, z: -40, r: 28 },
-  { x: 210, z: 90, r: 26 },
-  { x: 280, z: -160, r: 30 },
-  { x: -220, z: -80, r: 28 },
-  { x: -280, z: 40, r: 26 },
-  { x: -90, z: 200, r: 28 },
-  { x: 40, z: 210, r: 26 },
-  { x: -160, z: -200, r: 30 },
-  { x: 120, z: -200, r: 26 },
-  { x: -40, z: 260, r: 24 },
-  { x: 200, z: 250, r: 28 },
-  { x: 320, z: 40, r: 24 },
-  { x: -320, z: -160, r: 26 },
+  { x: 160, z: 90, r: 32 },
+  { x: 360, z: -80, r: 34 },
+  { x: 420, z: 180, r: 30 },
+  { x: 700, z: -280, r: 36 },
+  { x: -420, z: -140, r: 32 },
+  { x: -560, z: 80, r: 30 },
+  { x: -240, z: 420, r: 34 },
+  { x: 80, z: 480, r: 30 },
+  { x: -360, z: -420, r: 36 },
+  { x: 280, z: -480, r: 32 },
+  { x: -100, z: 680, r: 28 },
+  { x: 520, z: 620, r: 34 },
+  { x: 900, z: 100, r: 30 },
+  { x: -800, z: -360, r: 32 },
+  { x: 1400, z: 400, r: 36 },
+  { x: -1100, z: 700, r: 34 },
 ];
 
 /** Mer-horse wild homes — underwater only */
@@ -370,15 +433,15 @@ export const FAST_TRAVEL: FastTravelSpot[] = [
   { id: "tundra", name: "Frostpine Tundra", x: L.tundra.x - 40, z: L.tundra.z - 40, region: "tundra" },
   { id: "busy_city", name: "Harbor City", x: L.busyCity.x - 40, z: L.busyCity.z + 40, region: "busy_city" },
   { id: "underwater", name: "Underwater City", x: L.underwater.x + 20, z: L.underwater.z + 20, region: "underwater" },
-  { id: "wild_lake", name: "Mirror Pond", x: 250, z: -200 },
-  { id: "wild_meadows", name: "Sweetgrass Meadows", x: 220, z: 40 },
-  { id: "wild_prairie", name: "Wildflower Prairie", x: 240, z: 280 },
-  { id: "wild_woods", name: "Whispering Woods", x: -280, z: -80 },
-  { id: "wild_coast", name: "Sunset Coast", x: -200, z: 200 },
-  { id: "wild_valley", name: "Hidden Valley", x: 20, z: 260 },
-  { id: "wild_hills", name: "Lonesome Hills", x: -40, z: -200 },
-  { id: "wild_mountains", name: "Blue Ridge Mountains", x: 0, z: -420 },
-  { id: "wild_river", name: "Sunrise Ridge", x: 400, z: 80 },
+  { id: "wild_lake", name: "Mirror Pond", x: 560, z: -680 },
+  { id: "wild_meadows", name: "Sweetgrass Meadows", x: 700, z: 80 },
+  { id: "wild_prairie", name: "Wildflower Prairie", x: 900, z: 900 },
+  { id: "wild_woods", name: "Whispering Woods", x: -1100, z: -200 },
+  { id: "wild_coast", name: "Sunset Coast", x: -800, z: 900 },
+  { id: "wild_valley", name: "Hidden Valley", x: 40, z: 900 },
+  { id: "wild_hills", name: "Lonesome Hills", x: -80, z: -700 },
+  { id: "wild_mountains", name: "Blue Ridge Mountains", x: 0, z: -2800 },
+  { id: "wild_river", name: "Sunrise Ridge", x: 1600, z: 200 },
 ];
 
 /** True inside the busy-city footprint (no beach along this stretch) */
@@ -386,16 +449,17 @@ export function inBusyCity(x: number, z: number): boolean {
   return Math.hypot(x - L.busyCity.x, z - L.busyCity.z) < L.busyCity.r + 30;
 }
 
-/** Perimeter beach mask — all edges except busy city NE */
+/** Perimeter beach mask — all edges except busy city NE (wider band on vast map) */
 export function beachEdgeK(x: number, z: number): number {
   if (inBusyCity(x, z)) return 0;
   const half = WORLD_HALF - 8;
+  const band = 120;
   const edge = Math.max(
-    Math.max(0, Math.abs(x) - (half - 55)) / 55,
-    Math.max(0, Math.abs(z) - (half - 55)) / 55,
+    Math.max(0, Math.abs(x) - (half - band)) / band,
+    Math.max(0, Math.abs(z) - (half - band)) / band,
   );
   // Also deepen the south-west Silver Beach cove
-  const cove = Math.max(0, 1 - Math.hypot(x - L.beach.x, z - (L.oceanZ + 20)) / 90);
+  const cove = Math.max(0, 1 - Math.hypot(x - L.beach.x, z - (L.oceanZ + 40)) / 160);
   return Math.min(1, Math.max(edge * edge, cove * 0.85));
 }
 

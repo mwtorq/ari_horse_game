@@ -141,7 +141,7 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fog = new THREE.Fog(0xe8eef4, 110, 620);
+  const fog = new THREE.Fog(0xe8eef4, 180, 1600);
   scene.fog = fog;
   scene.background = null;
 
@@ -185,20 +185,20 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     skyUniforms.horizon.value.lerp(new THREE.Color(seasonTint), seasonMix * 0.65);
     if (season === "winter") {
       hemi.groundColor.lerp(new THREE.Color(0xc8d8e8), 0.35 * day);
-      fog.near = 75;
-      fog.far = 420;
+      fog.near = 140;
+      fog.far = 1200;
     } else if (season === "fall") {
       hemi.groundColor.lerp(new THREE.Color(0xc49050), 0.22 * day);
-      fog.near = 100;
-      fog.far = 620;
+      fog.near = 160;
+      fog.far = 1500;
     } else if (season === "summer") {
       hemi.groundColor.lerp(new THREE.Color(0x9aba58), 0.14 * day);
-      fog.near = 120;
-      fog.far = 700;
+      fog.near = 200;
+      fog.far = 1800;
     } else {
       hemi.groundColor.lerp(new THREE.Color(0xa8b868), 0.12 * day);
-      fog.near = 110;
-      fog.far = 660;
+      fog.near = 180;
+      fog.far = 1600;
     }
     cloudMat.color.set(0xffffff).lerp(new THREE.Color(0xffc8a0), (1 - THREE.MathUtils.smoothstep(elev, 0.05, 0.4)) * day).multiplyScalar(0.35 + day * 0.65);
     sky.position.copy(focus);

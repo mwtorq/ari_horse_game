@@ -417,6 +417,18 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     win.position.set(-1.21, 1.4, 0);
     win.rotation.y = -Math.PI / 2;
     jb.add(win);
+    // Raised platform + steps facing the arena
+    const deck = new THREE.Mesh(beveledBoxGeo(3.0, 0.18, 2.8, 0.03, 2), wb.mat(0xc4b090, 0.8));
+    deck.position.set(0, 0.1, 0);
+    jb.add(deck);
+    for (let s = 0; s < 3; s++) {
+      const step = new THREE.Mesh(beveledBoxGeo(1.4 - s * 0.15, 0.14, 0.45, 0.02, 2), wb.mat(0xd8c8a8, 0.75));
+      step.position.set(-1.5 - s * 0.35, 0.08 + s * 0.14, 0);
+      jb.add(step);
+    }
+    const desk = new THREE.Mesh(beveledBoxGeo(1.6, 0.7, 0.55, 0.04, 2), wb.mat(0x8a6a48, 0.75));
+    desk.position.set(-0.2, 0.55, 0.55);
+    jb.add(desk);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -473,17 +485,34 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   const lineA = { x: cx - 3, z: cz + 11 };
   const lineB = { x: cx + 3, z: cz + 11 };
   for (const p of [lineA, lineB]) {
+    const py = heightAt(p.x, p.z);
+    const base = new THREE.Mesh(beveledBoxGeo(0.45, 0.12, 0.45, 0.03, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+    base.position.set(p.x, py + 0.06, p.z);
+    wb.group.add(base);
     const post = new THREE.Mesh(taperedPostGeo(1.4, 0.05, 0.07, 8), wb.mat(0xe8d878, 0.5));
-    post.position.set(p.x, heightAt(p.x, p.z) + 0.7, p.z);
+    post.position.set(p.x, py + 0.7, p.z);
     wb.group.add(post);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0xc04040, emissive: 0x801010, emissiveIntensity: 0.6 }));
-    eye.position.set(p.x, heightAt(p.x, p.z) + 1.4, p.z);
+    eye.position.set(p.x, py + 1.4, p.z);
     wb.group.add(eye);
   }
   const line = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.18), wb.mat(0xffffff, 0.6));
   line.rotation.x = -Math.PI / 2;
   line.position.set(cx, heightAt(cx, cz + 11) + 0.09, cz + 11);
   wb.group.add(line);
+  // Entry cones flanking the start alley
+  for (const sx of [-4.5, 4.5]) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.7, 10), wb.mat(0xc45a34, 0.55));
+    const kx = cx + sx;
+    const kz = cz + 14;
+    cone.position.set(kx, heightAt(kx, kz) + 0.35, kz);
+    cone.castShadow = true;
+    wb.group.add(cone);
+    const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 6, 14), wb.mat(0xf4efe4, 0.5));
+    stripe.rotation.x = Math.PI / 2;
+    stripe.position.set(kx, heightAt(kx, kz) + 0.35, kz);
+    wb.group.add(stripe);
+  }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 15, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
 

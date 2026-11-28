@@ -145,7 +145,7 @@ export function waterDepth(x: number, z: number): number {
 
 export const TERRAIN_SIZE = WORLD_HALF * 2;
 /** Keep heightfield resolution reasonable as WORLD_HALF grows */
-export const TERRAIN_SEGS = 560;
+export const TERRAIN_SEGS = 640;
 
 /**
  * Heights for Rapier's heightfield: (nrows+1)*(ncols+1) column-major,

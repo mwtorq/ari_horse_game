@@ -418,10 +418,10 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   // Rocking chair + planters on porch
   {
     const chair = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 0.55), wood);
+    const seat = new THREE.Mesh(beveledBoxGeo(0.55, 0.06, 0.55, 0.02, 2), wood);
     seat.position.y = 0.45;
     chair.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.55), wood);
+    const back = new THREE.Mesh(beveledBoxGeo(0.06, 0.7, 0.55, 0.02, 2), wood);
     back.position.set(-0.26, 0.8, 0);
     back.rotation.z = 0.12;
     chair.add(back);
@@ -432,7 +432,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       rocker.rotation.set(0, 0, -Math.PI / 2 - 0.55);
       chair.add(rocker);
       for (const x of [-0.24, 0.24]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.04), wood);
+        const leg = new THREE.Mesh(taperedPostGeo(0.42, 0.015, 0.025, 6), wood);
         leg.position.set(x, 0.22, z);
         chair.add(leg);
       }

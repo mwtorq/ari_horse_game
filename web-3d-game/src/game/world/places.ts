@@ -106,15 +106,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
   road([[-3, 10], [18, 16], [40, 18], [70, 14], [L.town.x - 40, L.town.z]], 5);
-  // West spur → barrel + racetrack
-  road([[0, L.arena.z + 2], [-20, 50], [-40, 80], [-55, 100]], 5);
-  road([[-55, 100], [L.showGrounds.barrel.x, L.showGrounds.barrel.z]], 4.2);
-  road([[-55, 100], [L.racetrack.x, L.racetrack.z - L.racetrack.rz - 8]], 4.5);
-  // East / NE from town → show grounds (toward busy city)
-  road([[L.town.x + 40, L.town.z], [200, -10], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.5);
-  road([[200, -10], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
-  // Beach spur (SW coast)
-  road([[-40, 80], [-60, 140], [-80, 180], [L.beach.x, L.beach.z - 8]], 4.5);
+  // West spur → barrel + racetrack (long meadow tile)
+  road([[0, L.arena.z + 2], [-40, 120], [-80, 280], [-120, 400]], 5);
+  road([[-120, 400], [L.showGrounds.barrel.x, L.showGrounds.barrel.z]], 4.2);
+  road([[-120, 400], [L.racetrack.x, L.racetrack.z - L.racetrack.rz - 10]], 4.5);
+  // East from town → show grounds (long spoke toward busy city tile)
+  road([[L.town.x + 40, L.town.z], [420, -20], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.5);
+  road([[420, -20], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
+  // Beach spur (SW coast tile)
+  road([[-40, 120], [-120, 360], [-240, 700], [L.beach.x, L.beach.z - 8]], 4.5);
   // North → forest / secret cave (one cave only — former mine hillside)
   road([[L.town.x, L.town.z - 40], [L.forest.x + 30, L.forest.z + 20], [L.caves.x - 8, L.caves.z]], 4);
   // NE → dark forest → gem mine near busy city
@@ -2096,7 +2096,7 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       }
     }
   }
-  // Soft plaza arches
+  // Soft plaza arches + ruined column stubs
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
     const x = u.x + Math.cos(a) * 11;
@@ -2107,6 +2107,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     arch.rotation.y = a + Math.PI / 2;
     arch.rotation.z = Math.PI / 2;
     wb.group.add(arch);
+    for (const side of [-1, 1] as const) {
+      const col = new THREE.Mesh(taperedPostGeo(2.2 + (k % 2) * 0.4, 0.14, 0.22, 10), stone);
+      col.position.set(x + Math.cos(a) * side * 2.4, y + 1.2, z + Math.sin(a) * side * 2.4);
+      col.castShadow = true;
+      wb.group.add(col);
+      const capital = new THREE.Mesh(beveledBoxGeo(0.55, 0.18, 0.55, 0.04, 2), stone);
+      capital.position.set(col.position.x, y + 2.35 + (k % 2) * 0.2, col.position.z);
+      wb.group.add(capital);
+    }
   }
   // Kelp beds (mer-horse food nodes) — denser beds toward overview lagoon
   for (let k = 0; k < 32; k++) {
@@ -2868,15 +2877,21 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   stoop.position.set(0, 0.35, 2.95);
   stoop.castShadow = true;
   g.add(stoop);
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.0), wb.mat(0x6a4a32, 0.7, { map: Textures.wood }));
-  door.position.set(0, 1.2, 2.51);
+  const doorFrame = new THREE.Mesh(beveledBoxGeo(1.2, 2.15, 0.1, 0.03, 2), wb.mat(0xf0ebe2, 0.55));
+  doorFrame.position.set(0, 1.25, 2.48);
+  g.add(doorFrame);
+  const door = new THREE.Mesh(beveledBoxGeo(0.95, 1.95, 0.08, 0.025, 2), wb.mat(0x6a4a32, 0.7, { map: Textures.wood }));
+  door.position.set(0, 1.2, 2.54);
   g.add(door);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0xd8b860, 0.3, { metalness: 0.8 }));
+  knob.position.set(0.35, 1.15, 2.6);
+  g.add(knob);
   for (const sx of [-1.8, 1.8]) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), wb.mat(0xbfe0f0, 0.15, { metalness: 0.3 }));
+    const w = new THREE.Mesh(beveledBoxGeo(1.0, 1.0, 0.06, 0.02, 2), wb.mat(0xbfe0f0, 0.15, { metalness: 0.3 }));
     w.position.set(sx, 1.9, 2.51);
     g.add(w);
     // Sage shutters — ranch neutral
-    const shutterL = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 1.0), wb.mat(0x6a8a68, 0.7));
+    const shutterL = new THREE.Mesh(beveledBoxGeo(0.35, 1.0, 0.05, 0.015, 2), wb.mat(0x6a8a68, 0.7));
     shutterL.position.set(sx - 0.7, 1.9, 2.52);
     g.add(shutterL);
     const shutterR = shutterL.clone();
