@@ -838,6 +838,10 @@ struct OpeningNYCView: View {
                     Text("\(horseName) is waiting · gate open · morning light")
                         .font(.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.75))
+                    Text("Day 1 care starts now")
+                        .font(.custom("AvenirNext-Medium", size: 10))
+                        .tracking(0.8)
+                        .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.75))
                     HStack(spacing: 6) {
                         ForEach(["house", "barn", "pasture", "well", "orchard"], id: \.self) { label in
                             Text(label)
