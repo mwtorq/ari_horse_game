@@ -1342,6 +1342,10 @@ enum RanchSCNWorld {
         addDressageMirrorGlassClip(to: root, at: WorldCoords3D.place(.dressageArena))
         addGaryBitGuardPadPin(to: root, at: WorldCoords3D.place(.garyTack))
         addAbbyMountPadEdge(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureHydrantStem(to: root, at: WorldCoords3D.place(.pasture))
+        addWashDrainLipSlot(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpGroundRailEnd(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceWinnerStepRail(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23572,6 +23576,53 @@ enum RanchSCNWorld {
         edge.position = p + SCNVector3(8.0, 0.24, 2.55)
         edge.castsShadow = true
         root.addChildNode(edge)
+    }
+
+    /// Soft pasture hydrant stem collar
+    private static func addPastureHydrantStem(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let collar = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        collar.geometry?.firstMaterial = metal
+        collar.position = p + SCNVector3(-3.0, 0.55, 2.0)
+        collar.castsShadow = true
+        root.addChildNode(collar)
+    }
+
+    /// Soft wash drain lip slots
+    private static func addWashDrainLipSlot(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<4 {
+            let slot = SCNNode(geometry: SCNBox(width: 0.18, height: 0.01, length: 0.02, chamferRadius: 0.003))
+            slot.geometry?.firstMaterial = metal
+            slot.position = p + SCNVector3(0, 0.04, 0.65 + Float(i) * 0.05)
+            slot.castsShadow = true
+            root.addChildNode(slot)
+        }
+    }
+
+    /// Soft jump ground rail ends
+    private static func addJumpGroundRailEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            for side in [-1.5, 1.5] as [Float] {
+                let end = SCNNode(geometry: SCNSphere(radius: 0.07))
+                end.geometry?.firstMaterial = wood
+                end.position = p + SCNVector3(side, 0.08 + Float(i) * 0.1, 4.0 + Float(i) * 0.8)
+                end.castsShadow = true
+                root.addChildNode(end)
+            }
+        }
+    }
+
+    /// Soft race winner step rail
+    private static func addRaceWinnerStepRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.9))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 0.55, -8.2)
+        rail.castsShadow = true
+        root.addChildNode(rail)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
