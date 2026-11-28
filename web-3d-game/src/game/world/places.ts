@@ -706,6 +706,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const latch = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     latch.position.set(-0.75, 0.85, 0.35);
     g.add(latch);
+    // Well brush + spare dipper hook by the garden well
+    const wellBrush = new THREE.Mesh(softRailGeo(0.28, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    wellBrush.position.set(0.55, 0.2, 0.75);
+    wellBrush.rotation.z = 0.4;
+    g.add(wellBrush);
+    const dipperHook = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10, Math.PI * 1.3), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    dipperHook.position.set(-0.95, 1.15, 0.2);
+    dipperHook.rotation.z = 0.6;
+    g.add(dipperHook);
     wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
     wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
     // the watering can waits on a crate by the garden opening
@@ -1412,6 +1421,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rinse.position.set(fx - 0.55, fy + 0.08, fz - 0.15);
       rinse.castShadow = true;
       wb.group.add(rinse);
+      // Coin dish + spare coin by the fountain mop
+      const coinDish = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.04, 12), wb.mat(0xa89888, 0.75));
+      coinDish.position.set(fx + 0.55, fy + 0.06, fz - 0.35);
+      wb.group.add(coinDish);
+      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+      coin.position.set(fx + 0.55, fy + 0.1, fz - 0.35);
+      wb.group.add(coin);
     }
     // Plaza birdbath + stacked market crates
     {
@@ -1485,6 +1501,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       seedCup.position.set(bx + 0.65, by + 0.08, bz + 0.45);
       seedCup.castShadow = true;
       wb.group.add(seedCup);
+      // Nest twig + grit jar by the birdbath
+      const twig = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      twig.position.set(bx - 0.2, by + 0.9, bz + 0.25);
+      twig.rotation.z = 0.45;
+      wb.group.add(twig);
+      const gritJar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.3 }));
+      gritJar.position.set(bx + 0.85, by + 0.1, bz + 0.55);
+      wb.group.add(gritJar);
     }
   }
   // notice board (weekly shows + town requests)
@@ -2853,6 +2877,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bottle.position.set(lx + 1.75, ly + 0.14, lz - 0.85);
       bottle.castShadow = true;
       wb.group.add(bottle);
+      // Folded beach towel + swim goggles at lifeguard tower base
+      const towel = new THREE.Mesh(beveledBoxGeo(0.4, 0.06, 0.28, 0.02, 2), wb.mat(0x4a7a88, 0.7));
+      towel.position.set(lx + 2.35, ly + 0.08, lz - 0.35);
+      towel.rotation.y = 0.3;
+      towel.castShadow = true;
+      wb.group.add(towel);
+      const goggles = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0x3a3a40, 0.45, { metalness: 0.35 }));
+      goggles.rotation.x = Math.PI / 2;
+      goggles.position.set(lx + 1.45, ly + 0.1, lz + 1.15);
+      wb.group.add(goggles);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
