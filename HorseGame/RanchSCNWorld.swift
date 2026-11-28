@@ -1306,6 +1306,10 @@ enum RanchSCNWorld {
         addWellWinchCrank(to: root, at: WorldCoords3D.place(.well))
         addLawnHoseBibCap(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropWedgePin(to: root, at: WorldCoords3D.place(.orchard))
+        addBarrelStartHinge(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageCornerConeBase(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureGateLatchPlate(to: root, at: WorldCoords3D.place(.pasture))
+        addForestMossLogCap(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23117,6 +23121,55 @@ enum RanchSCNWorld {
             pin.position = p + SCNVector3(-1.5 + Float(i) * 1.2, 0.1, 0.9)
             pin.castsShadow = true
             root.addChildNode(pin)
+        }
+    }
+
+    /// Soft barrel start hinges (B11)
+    private static func addBarrelStartHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-1.2, 1.2] as [Float] {
+            for i in 0..<2 {
+                let hinge = SCNNode(geometry: SCNBox(width: 0.06, height: 0.1, length: 0.04, chamferRadius: 0.008))
+                hinge.geometry?.firstMaterial = metal
+                hinge.position = p + SCNVector3(x, 0.6 + Float(i) * 0.5, -6.45)
+                hinge.castsShadow = true
+                root.addChildNode(hinge)
+            }
+        }
+    }
+
+    /// Soft dressage corner cone bases
+    private static func addDressageCornerConeBase(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for (x, z) in [(-9.0, -9.0), (9.0, -9.0), (-9.0, 9.0), (9.0, 9.0)] as [(Float, Float)] {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.13, height: 0.035))
+            base.geometry?.firstMaterial = rubber
+            base.position = p + SCNVector3(x, 0.03, z)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft pasture gate latch plate (B11)
+    private static func addPastureGateLatchPlate(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let plate = SCNNode(geometry: SCNBox(width: 0.12, height: 0.1, length: 0.03, chamferRadius: 0.008))
+        plate.geometry?.firstMaterial = metal
+        plate.position = p + SCNVector3(3.25, 1.1, 0)
+        plate.castsShadow = true
+        root.addChildNode(plate)
+    }
+
+    /// Soft forest moss log end caps
+    private static func addForestMossLogCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.9, 0.9] as [Float] {
+            let cap = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.eulerAngles.z = .pi / 2
+            cap.position = p + SCNVector3(1.5 + x, 0.2, -1.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
         }
     }
 
