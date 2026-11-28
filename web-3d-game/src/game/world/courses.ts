@@ -422,10 +422,10 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
 }
 
 export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: number, rx: number, rz: number): RaceCourse {
-  const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 40, 2) });
-  // track ribbon: ring between inner and outer ellipse
-  const segs = 160;
-  const width = 10;
+  const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 48, 2) });
+  // Bigger smoother oval — denser segments + wider ribbon (B107)
+  const segs = 220;
+  const width = 12;
   const verts: number[] = [];
   const uvs: number[] = [];
   const idx: number[] = [];
@@ -458,12 +458,12 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const e = Math.hypot((x - cx) / rx, (z - cz) / rz);
     return Math.abs(e - 1) * Math.min(rx, rz) < width / 2;
   });
-  // inner & outer rails (white)
+  // inner & outer rails (white) — denser posts for a smoother oval feel
   for (const k of [-1, 1]) {
     const r = k * (width / 2 + 0.4);
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 72; i++) {
-      const a = (i / 72) * Math.PI * 2;
+    for (let i = 0; i <= 96; i++) {
+      const a = (i / 96) * Math.PI * 2;
       const nx = Math.cos(a) / rx;
       const nz = Math.sin(a) / rz;
       const nl = Math.hypot(nx, nz);

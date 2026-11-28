@@ -436,6 +436,49 @@ export class HorseModel {
     });
   }
 
+  /**
+   * Mer-horse look: graceful unicorn horn + soft mermaid fluke (horse + unicorn + mermaid).
+   * Soft tapered meshes — not bubbly cartoon blobs.
+   */
+  applyMerForm() {
+    const hornMat = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.38, metalness: 0.12 });
+    const hornMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.05, 0.44, 14), hornMat);
+    hornMesh.position.set(0.12, 0.22, 0);
+    hornMesh.rotation.z = -0.55;
+    hornMesh.castShadow = true;
+    this.head.add(hornMesh);
+
+    for (const leg of this.legs) {
+      if (!leg.front) leg.upper.visible = false;
+    }
+
+    const flukeMat = new THREE.MeshStandardMaterial({
+      color: this.coat.mane,
+      roughness: 0.55,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+    });
+    const flukeRoot = joint(this.body, -0.78, 0.85, 0, "merFluke");
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.7, 16), this.coatMat);
+    mid.rotation.z = Math.PI / 2;
+    mid.position.set(-0.35, -0.05, 0);
+    mid.castShadow = true;
+    flukeRoot.add(mid);
+    const taper = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.2, 0.55, 14), flukeMat);
+    taper.rotation.z = Math.PI / 2;
+    taper.position.set(-0.85, -0.08, 0);
+    taper.castShadow = true;
+    flukeRoot.add(taper);
+    for (const side of [-1, 1] as const) {
+      const blade = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 10), flukeMat);
+      blade.scale.set(0.35, 0.12, 1.15);
+      blade.position.set(-1.15, -0.05, side * 0.22);
+      blade.rotation.y = side * 0.35;
+      blade.castShadow = true;
+      flukeRoot.add(blade);
+    }
+  }
+
   private buildMaterials() {
     const c = this.coat;
     this.coatMat = coatMaterial(c.body);

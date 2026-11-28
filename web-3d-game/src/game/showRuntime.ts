@@ -343,7 +343,8 @@ export class ShowRun {
     let da = a - this.raceLast;
     while (da > Math.PI) da -= Math.PI * 2;
     while (da < -Math.PI) da += Math.PI * 2;
-    this.raceAng += Math.abs(da) < 0.5 ? Math.abs(da) : 0;
+    // Wider tolerance on the bigger oval so lap progress stays smooth (B107)
+    this.raceAng += Math.abs(da) < 0.85 ? Math.abs(da) : 0;
     this.raceLast = a;
     const per = Math.PI * 2 * Math.sqrt((c.rx * c.rx + c.rz * c.rz) / 2);
     for (const r of this.rivals) {

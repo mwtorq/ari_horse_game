@@ -1,4 +1,15 @@
-import { BUILD_PADS, CORE_HALF, L, WATER_LEVEL, WORLD_HALF, pondK, type FlatZone } from "./layout.ts";
+import {
+  BUILD_PADS,
+  CORE_HALF,
+  L,
+  WATER_LEVEL,
+  WORLD_HALF,
+  beachEdgeK,
+  inBusyCity,
+  pondK,
+  underwaterK,
+  type FlatZone,
+} from "./layout.ts";
 
 function smooth01(t: number) {
   const c = Math.min(1, Math.max(0, t));
@@ -63,11 +74,31 @@ export function heightAt(x: number, z: number): number {
       (7.5 +
         (Math.sin(x * 0.0085 + 0.7) * Math.cos(z * 0.0072 - 0.4) * 7 + Math.sin(x * 0.019 - z * 0.013) * 3 + Math.cos(z * 0.023 + x * 0.004) * 2.2) * 0.55);
   }
-  // Northern mountain range
+  // Northern mountain range (beyond underwater city)
   const mz = smooth01((-z + L.mountainsZ) / 140);
   if (mz > 0) {
     const ridge = 1 - Math.abs(Math.sin(x * 0.0105 + Math.sin(z * 0.01) * 1.3));
     h += mz * (16 + ridge * 40 + Math.sin(x * 0.031 + z * 0.02) * 6);
+  }
+
+  // Desert dunes (NW) — soft rolling sand rises
+  const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
+  if (dd < L.desert.r * 1.4) {
+    const dk = smooth01(1 - dd / (L.desert.r * 1.4));
+    h += dk * (2.2 + Math.sin(x * 0.04) * Math.cos(z * 0.035) * 3.5);
+  }
+
+  // Tundra plateau (SW)
+  const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
+  if (td < L.tundra.r * 1.35) {
+    const tk = smooth01(1 - td / (L.tundra.r * 1.35));
+    h += tk * (3.5 + Math.sin(x * 0.02) * 1.8);
+  }
+
+  // Busy city pad stays elevated (no beach)
+  if (inBusyCity(x, z)) {
+    const ck = smooth01(1 - Math.hypot(x - L.busyCity.x, z - L.busyCity.z) / (L.busyCity.r + 30));
+    h = h * (1 - ck * 0.55) + ck * 1.4;
   }
 
   // Dry land never dips below the water line — water only sits in ponds and the sea
@@ -77,19 +108,23 @@ export function heightAt(x: number, z: number): number {
   const pk = pondK(x, z);
   if (pk > 0) h = h * (1 - pk) + pk * -1.7;
 
-  // Beach slope down into the ocean
-  // coastline bends south-west beyond the old map so the sea doesn't end in a straight edge
-  const coastX = -20 - Math.max(0, z - 150) * 0.55 + Math.sin(z * 0.025) * Math.min(12, Math.max(0, z - 150) * 0.2);
-  const beachK = smooth01((z - 100) / 26) * smooth01((coastX - x) / 20 + 0.5);
-  h = h * (1 - beachK) + beachK * (0.15 - smooth01((z - L.oceanZ + 6) / 10) * 1.8);
+  // Underwater city lagoon (north)
+  const uk = underwaterK(x, z);
+  if (uk > 0) h = h * (1 - uk) + uk * -3.2;
 
-  // Cave cliff rising east of the caves
-  const cliff = smooth01((x - 132) / 6) * smooth01(1 - Math.abs(z - L.caves.z) / 30) * smooth01((190 - x) / 25);
+  // Beaches on all map edges except busy city
+  const beachK = beachEdgeK(x, z);
+  if (beachK > 0) {
+    h = h * (1 - beachK) + beachK * (0.12 - smooth01(beachK) * 1.85);
+  }
+
+  // Cave cliff framing the secret passage
+  const cliff = smooth01((x - (L.caves.x + 8)) / 6) * smooth01(1 - Math.abs(z - L.caves.z) / 30) * smooth01((L.caves.x + 60 - x) / 25);
   h += cliff * 7;
 
-  // Edge of world berm
+  // Edge of world berm — leave beach edges open
   const edge = cheb - (WORLD_HALF - 14);
-  if (edge > 0 && !(z > 120 && x < 40)) h += edge * 1.2;
+  if (edge > 0 && beachK < 0.35 && !inBusyCity(x, z)) h += edge * 1.2;
 
   const mask = padMask(x, z);
   return h * mask;

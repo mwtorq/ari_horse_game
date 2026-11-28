@@ -371,16 +371,23 @@ export function buildWorld(scene: THREE.Scene): World {
   const blocked = (x: number, z: number, m: number) =>
     BUILD_PADS.some((p) => inPad(x, z, p, m)) || isWater(x, z) || surfaceAt(x, z) !== "grass" || heightAt(x, z) < 0.1;
   const forest = L.forest;
-  for (let i = 0; i < 1100 && treeSpots.length < 520; i++) {
+  const darkForest = L.darkForest;
+  for (let i = 0; i < 1400 && treeSpots.length < 620; i++) {
     let x: number;
     let z: number;
     let pine: boolean;
-    if (i < 420) {
+    if (i < 360) {
       const a = rnd() * Math.PI * 2;
       const r = Math.sqrt(rnd()) * forest.r;
       x = forest.x + Math.cos(a) * r;
       z = forest.z + Math.sin(a) * r;
       pine = rnd() < 0.8;
+    } else if (i < 700) {
+      const a = rnd() * Math.PI * 2;
+      const r = Math.sqrt(rnd()) * darkForest.r;
+      x = darkForest.x + Math.cos(a) * r;
+      z = darkForest.z + Math.sin(a) * r;
+      pine = rnd() < 0.55;
     } else {
       x = (rnd() * 2 - 1) * (CORE_HALF - 8);
       z = (rnd() * 2 - 1) * (CORE_HALF - 8);
@@ -388,7 +395,7 @@ export function buildWorld(scene: THREE.Scene): World {
       if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
     }
     if (blocked(x, z, 3)) continue;
-    if (REGIONS.some((r) => r.id !== "forest" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
+    if (REGIONS.some((r) => r.id !== "forest" && r.id !== "dark_forest" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
     treeSpots.push({ x, z, pine, s: 0.8 + rnd() * 0.7 });
   }
   // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees

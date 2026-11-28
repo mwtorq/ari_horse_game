@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Textures } from "../materials.ts";
 import type { WorldBuilder } from "./builders.ts";
-import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, pondK } from "./layout.ts";
+import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, beachEdgeK, inBusyCity, pondK, underwaterK } from "./layout.ts";
 import { TERRAIN_SEGS, TERRAIN_SIZE, heightAt } from "./terrain.ts";
 
 /** Shared wind uniform for grass/foliage sway */
@@ -249,6 +249,7 @@ export function buildTerrain(wb: WorldBuilder) {
     if (core) {
       if (h > 1.6) tmp.lerp(gDry, Math.min(1, (h - 1.6) / 3));
       if (Math.hypot(x - L.forest.x, z - L.forest.z) < L.forest.r + 8) tmp.lerp(forest, 0.7);
+      if (Math.hypot(x - L.darkForest.x, z - L.darkForest.z) < L.darkForest.r + 8) tmp.lerp(woods, 0.75);
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
@@ -258,11 +259,27 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
       if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
     }
-    // beach
-    if (z > 98 && x < 0 && h < 2) {
-      const k = THREE.MathUtils.smoothstep(z, 100, 108);
-      tmp.lerp(sand, k);
-      if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.6);
+    // Desert (NW)
+    {
+      const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
+      if (dd < L.desert.r * 1.35) tmp.lerp(sand, THREE.MathUtils.smoothstep(L.desert.r * 1.35 - dd, 0, 40));
+    }
+    // Tundra (SW)
+    {
+      const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
+      if (td < L.tundra.r * 1.3) tmp.lerp(snow, THREE.MathUtils.smoothstep(L.tundra.r * 1.3 - td, 0, 35) * 0.85);
+    }
+    // Busy city pavement (SE — no beach)
+    if (inBusyCity(x, z)) tmp.lerp(rock, 0.55);
+    // Underwater lagoon floor
+    if (underwaterK(x, z) > 0.15) tmp.lerp(wetSand, 0.7);
+    // Beaches on all edges except busy city
+    {
+      const bk = beachEdgeK(x, z);
+      if (bk > 0.05) {
+        tmp.lerp(sand, bk);
+        if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.55);
+      }
     }
     // Barn / house dirt apron — soft radial falloff (no hard rectangle cut)
     const yard = Math.max(Math.abs(x) / 18, Math.abs(z + 4) / 22);
@@ -296,7 +313,7 @@ export function buildTerrain(wb: WorldBuilder) {
   m.receiveShadow = true;
   wb.group.add(m);
 
-  wb.surface("sand", 2, (x, z) => z > 102 && x < 0 && heightAt(x, z) < 2);
+  wb.surface("sand", 2, (x, z) => beachEdgeK(x, z) > 0.35 && heightAt(x, z) < 2);
   wb.surface("stone", 2, (x, z) => {
     const h = heightAt(x, z);
     return Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20 ? h > 4.5 || (x > 110 && x < 150 && z > 5 && z < 35) : h > 26;

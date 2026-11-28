@@ -53,7 +53,9 @@ export type Interactable = {
     | "ranch_gate"
     | "region_gate"
     | "arena_gate"
-    | "adopt_board";
+    | "adopt_board"
+    | "cave_passage"
+    | "kelp";
   x: number;
   z: number;
   /** World Y of the item (for prompts / particles) */

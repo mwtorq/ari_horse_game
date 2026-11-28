@@ -43,17 +43,18 @@ function inRoom(r: ShopRoom, px: number, pz: number) {
   return Math.abs(lx) < r.hw && Math.abs(lz) < r.hd;
 }
 
+/** Evenly spaced shop angles — roomy ring so buildings never stack */
 const SHOP_LAYOUT: { shop: ShopId; npc: string; name: string; angle: number; color: number; accent: number }[] = [
-  { shop: "treat", npc: "mary", name: "Mary’s Treats", angle: 40, color: 0xb87848, accent: 0x6a8a5a },
-  { shop: "tack", npc: "gary", name: "Gary’s Tack", angle: 80, color: 0x8a4a22, accent: 0x8a5a32 },
-  { shop: "clothes", npc: "ray", name: "Ray’s Boutique", angle: 120, color: 0x6a4ac0, accent: 0x7a6ac8 },
-  { shop: "equipment", npc: "mark", name: "Mark’s Equipment", angle: 160, color: 0xd03a2a, accent: 0x4a5a6a },
-  { shop: "plant", npc: "frank", name: "Frank’s Garden", angle: 200, color: 0x2e8a3a, accent: 0x4aaa48 },
-  { shop: "horse_market", npc: "rosa", name: "Rosa’s Horses", angle: 290, color: 0xb8742a, accent: 0xc49040 },
-  { shop: "breeder", npc: "juan", name: "Juan’s Breeding Barn", angle: 328, color: 0xa03a3a, accent: 0xb06040 },
+  { shop: "treat", npc: "mary", name: "Mary’s Treats", angle: 12, color: 0xb87848, accent: 0x6a8a5a },
+  { shop: "tack", npc: "gary", name: "Gary’s Tack", angle: 63, color: 0x8a4a22, accent: 0x8a5a32 },
+  { shop: "clothes", npc: "ray", name: "Ray’s Boutique", angle: 115, color: 0x5a6a8a, accent: 0x4a5a72 },
+  { shop: "equipment", npc: "mark", name: "Mark’s Equipment", angle: 166, color: 0xa85038, accent: 0x4a5a6a },
+  { shop: "plant", npc: "frank", name: "Frank’s Garden", angle: 218, color: 0x2e8a3a, accent: 0x4aaa48 },
+  { shop: "horse_market", npc: "rosa", name: "Rosa’s Horses", angle: 270, color: 0xb8742a, accent: 0xc49040 },
+  { shop: "breeder", npc: "juan", name: "Juan’s Breeding Barn", angle: 322, color: 0xa03a3a, accent: 0xb06040 },
 ];
-/** distance from the town center to each shop building's center */
-const SHOP_RING = 38;
+/** distance from the town center to each shop building's center — sized for full shop set */
+const SHOP_RING = 48;
 
 export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   let setFarmName: (name: string) => void = () => {};
@@ -100,20 +101,26 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   wb.groundDisc(L.barn.x, L.barn.z + 12, 6.5, dirt, 0.048, 40);
   wb.groundDisc(L.barn.x - 8, L.barn.z - 4, 4.2, dirt, 0.045, 32);
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
-  road([[-3, 10], [-16, 21], [-40, 22.5], [-56, 22], [-72, 24], [L.town.x + 30, L.town.z]], 5); // ranch → town
-  // South gate → show grounds hub → courses + racetrack (starts at arena, no orphan gap)
-  road([[0, L.arena.z + 2], [2, 46], [3, 80], [8, 120], [8, 160]], 5);
-  road([[8, 160], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.2);
-  road([[8, 160], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
-  road([[8, 160], [20, 185], [L.showGrounds.barrel.x, L.showGrounds.barrel.z]], 4.2);
-  road([[20, 185], [40, L.racetrack.z - L.racetrack.rz - 6]], 4.5);
-  // Beach spur joins the south road (was a disconnected stub at x≈-8)
-  road([[8, 100], [-8, 100], [-40, 110], [-60, 116]], 4.5);
-  road([[40, -18], [62, -19], [92, -14], [110, 12], [124, 18]], 4); // → forest/caves
-  road([[92, -14], [110, -48], [118, -60]], 4); // → mines
-  road([[-30, -30], [-48, -50], [-60, -58], [L.farms.heather.x, L.farms.heather.z]], 4); // → north farms
-  road([[-60, -58], [-92, -66], [L.farms.arianna.x, L.farms.arianna.z]], 3.6);
-  road([[-48, -50], [-44, -80], [-42, -112], [L.farms.liz.x, L.farms.liz.z]], 3.6);
+  // Ranch → hub town (east)
+  road([[-3, 10], [18, 16], [40, 18], [70, 14], [L.town.x - 40, L.town.z]], 5);
+  // West spur → barrel + racetrack
+  road([[0, L.arena.z + 2], [-20, 50], [-40, 80], [-55, 100]], 5);
+  road([[-55, 100], [L.showGrounds.barrel.x, L.showGrounds.barrel.z]], 4.2);
+  road([[-55, 100], [L.racetrack.x, L.racetrack.z - L.racetrack.rz - 8]], 4.5);
+  // East from town → show grounds
+  road([[L.town.x + 40, L.town.z], [200, 10], [L.showGrounds.jump.x, L.showGrounds.jump.z]], 4.5);
+  road([[200, 10], [L.showGrounds.dressage.x, L.showGrounds.dressage.z]], 4.2);
+  // Beach spur (SW coast)
+  road([[-40, 80], [-60, 140], [-80, 180], [L.beach.x, L.beach.z - 8]], 4.5);
+  // North → forest / secret cave / underwater approach
+  road([[L.town.x, L.town.z - 40], [L.forest.x, L.forest.z + 20], [L.caves.x - 8, L.caves.z]], 4);
+  // South → mine / dark forest
+  road([[L.town.x, L.town.z + 40], [L.mines.x, L.mines.z - 8], [L.darkForest.x, L.darkForest.z - 20]], 4);
+  // Neighbor farm spokes from town
+  road([[L.town.x - 20, L.town.z - 20], [L.farms.heather.x, L.farms.heather.z]], 3.8);
+  road([[L.town.x + 20, L.town.z - 20], [L.farms.arianna.x, L.farms.arianna.z]], 3.8);
+  road([[L.town.x - 20, L.town.z + 20], [L.farms.liz.x, L.farms.liz.z]], 3.8);
+  road([[L.town.x + 20, L.town.z + 20], [L.farms.willow.x, L.farms.willow.z]], 3.8);
 
   // ---------- ranch perimeter with gaps ----------
   const F = L.ranchFence;
@@ -130,67 +137,61 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   fenceWithGap(-F, F, F, F, RANCH_GAPS.south, true);
   fenceWithGap(-F, -F, -F, F, RANCH_GAPS.west, false);
   fenceWithGap(F, -F, F, F, RANCH_GAPS.east, false);
-  // Town-road ranch gate: posts + crossbeam + double door on the dirt path
+  // Town-road ranch gate on the EAST fence (path to hub town)
   {
-    const gz0 = RANCH_GAPS.west[0];
-    const gz1 = RANCH_GAPS.west[1];
+    const gz0 = RANCH_GAPS.east[0];
+    const gz1 = RANCH_GAPS.east[1];
     const wood = wb.mat(0x7a5536, 0.85);
     const rail = wb.mat(0xf0ebe2, 0.55);
     const iron = wb.mat(0x3a4048, 0.4, { metalness: 0.55 });
     const mid = (gz0 + gz1) / 2;
     const opening = gz1 - gz0;
-    const y0 = heightAt(-F, mid);
-    // Tall rounded gate posts flanking the path
+    const gateX = F;
+    const y0 = heightAt(gateX, mid);
     for (const z of [gz0, gz1]) {
       const post = new THREE.Mesh(taperedPostGeo(3.4, 0.14, 0.2, 12), wood);
-      post.position.set(-F, y0 + 1.7, z);
+      post.position.set(gateX, y0 + 1.7, z);
       post.castShadow = true;
       wb.group.add(post);
-      wb.collider(-F, y0 + 1.7, z, 0.22, 1.7, 0.22);
+      wb.collider(gateX, y0 + 1.7, z, 0.22, 1.7, 0.22);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), wood);
-      cap.position.set(-F, y0 + 3.45, z);
+      cap.position.set(gateX, y0 + 3.45, z);
       cap.scale.set(1.15, 0.55, 1.15);
       cap.castShadow = true;
       wb.group.add(cap);
     }
-    // Soft crossbeam + farm name
     {
       const beam = new THREE.Mesh(beveledBoxGeo(0.38, 0.32, opening + 0.6, 0.04), wood);
-      beam.position.set(-F, y0 + 3.15, mid);
+      beam.position.set(gateX, y0 + 3.15, mid);
       beam.castShadow = true;
       wb.group.add(beam);
     }
-    const sp = wb.label(DEFAULT_FARM_NAME, -F, y0 + 3.85, mid, 1.0, "#b03a48");
+    const sp = wb.label(DEFAULT_FARM_NAME, gateX, y0 + 3.85, mid, 1.0, "#b03a48");
     setFarmName = (n) => (sp.userData.setText as (t: string) => void)(n);
 
-    // Double swinging leaves (hinged at posts) — closed by default so the path has a real door
     const leafW = opening / 2 - 0.12;
     const leafH = 1.7;
     const makeLeaf = (hingeZ: number, side: 1 | -1) => {
       const leaf = new THREE.Group();
-      // Soft vertical stiles
       for (const lz of [0.06, leafW - 0.06]) {
         const stile = new THREE.Mesh(taperedPostGeo(leafH, 0.032, 0.042, 8), wood);
         stile.position.set(0, leafH / 2, lz * side);
         leaf.add(stile);
       }
-      // Soft round horizontal rails
       for (const yy of [0.18, leafH * 0.5, leafH - 0.18]) {
         const railM = new THREE.Mesh(softRailGeo(leafW - 0.08, 0.04, 8), rail);
         railM.rotation.y = Math.PI / 2;
         railM.position.set(0, yy, (leafW / 2) * side);
         leaf.add(railM);
       }
-      // Diagonal brace
       const brace = new THREE.Mesh(softRailGeo(Math.hypot(leafW - 0.2, leafH - 0.4), 0.032, 6), wood);
       brace.position.set(0, leafH / 2, (leafW / 2) * side);
       brace.rotation.x = side * Math.atan2(leafW - 0.2, leafH - 0.4);
       leaf.add(brace);
-      // Latch plate near meeting edge
       const latch = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.14), iron);
       latch.position.set(0.02, leafH * 0.55, (leafW - 0.08) * side);
       leaf.add(latch);
-      leaf.position.set(-F, y0, hingeZ);
+      leaf.position.set(gateX, y0, hingeZ);
       leaf.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
       });
@@ -201,20 +202,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const right = makeLeaf(gz1, -1);
     let open = false;
     let tOpen = 0;
-    const swing = 1.15; // radians ≈ open against the fence line
+    const swing = 1.15;
     wb.updaters.push((_t, dt) => {
       const want = open ? 1 : 0;
       if (tOpen === want) return;
       tOpen += Math.sign(want - tOpen) * Math.min(Math.abs(want - tOpen), dt * 1.8);
-      left.rotation.y = -tOpen * swing;
-      right.rotation.y = tOpen * swing;
+      left.rotation.y = tOpen * swing;
+      right.rotation.y = -tOpen * swing;
     });
-    // Collider blocks the path while closed
-    wb.collider(-F, y0 + leafH / 2, mid, 0.12, leafH / 2, opening / 2 - 0.05, 0, "ranch_gate_town");
+    wb.collider(gateX, y0 + leafH / 2, mid, 0.12, leafH / 2, opening / 2 - 0.05, 0, "ranch_gate_town");
     wb.interact({
       id: "ranch_gate_town",
       kind: "ranch_gate",
-      x: -F + 1.2,
+      x: gateX - 1.2,
       z: mid,
       y: y0 + 1.2,
       r: 2.4,
@@ -496,11 +496,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.interact({ id, kind: "apple_tree", x, z, y: y + 1.8, r: 1.7, label: "Pick apples", data: { node: id } });
     }
 
-  // ---------- town ----------
+  // ---------- town (hub — roomy plaza for full shop ring) ----------
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
-  wb.groundDisc(T.x, T.z, 29, cobble, 0.05, 96);
-  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 29);
+  wb.groundDisc(T.x, T.z, 42, cobble, 0.05, 120);
+  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 42);
   // fountain
   {
     const g = new THREE.Group();
@@ -604,26 +604,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 
-  // ---------- neighbor farms ----------
-  const farmDefs: [keyof typeof L.farms, string, number][] = [
-    ["heather", "heather", 0xf2b8c6],
-    ["arianna", "arianna", 0xb8d8f2],
-    ["liz", "liz", 0xf2e0b8],
+  // ---------- neighbor farms (spokes — no floating world labels) ----------
+  const farmDefs: { key: keyof typeof L.farms; npc: string | null; color: number }[] = [
+    { key: "heather", npc: "heather", color: 0xc8b098 },
+    { key: "arianna", npc: "arianna", color: 0xb8d0c8 },
+    { key: "liz", npc: "liz", color: 0xd8c8a8 },
+    { key: "willow", npc: null, color: 0xb8c0b0 },
   ];
-  for (const [key, npc, color] of farmDefs) {
+  for (const { key, npc, color } of farmDefs) {
     const f = L.farms[key];
     cottage(wb, f.x - 4, f.z - 3, 0, color);
-    // small red barn
     const bx = f.x + 6;
     const bz = f.z - 2;
-    wb.box(wb.group, 6, 4, 5, wb.mat(0xc8505a, 0.75, { map: Textures.wood }), bx, heightAt(bx, bz) + 2, bz, { collide: true });
+    wb.box(wb.group, 6, 4, 5, wb.mat(0xa85048, 0.75, { map: Textures.wood }), bx, heightAt(bx, bz) + 2, bz, { collide: true });
     const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2, 4), wb.mat(0x5a5560, 0.8));
     roof.rotation.y = Math.PI / 4;
     roof.scale.set(1, 1, 0.85);
     roof.position.set(bx, heightAt(bx, bz) + 5, bz);
     roof.castShadow = true;
     wb.group.add(roof);
-    // crop rows
     for (let r = 0; r < 4; r++) {
       const rz = f.z + 6 + r * 1.4;
       const row = new THREE.Mesh(new THREE.BoxGeometry(10, 0.35, 0.5), wb.mat(0x5aa84e, 0.85));
@@ -632,8 +631,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     wb.fence(f.x - 11, f.z - 9, f.x + 11, f.z - 9);
     wb.fence(f.x + 11, f.z - 9, f.x + 11, f.z + 12);
-    npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
-    wb.label(`${npc[0]!.toUpperCase()}${npc.slice(1)}’s Farm`, f.x - 4, 6.2 + heightAt(f.x, f.z), f.z - 3, 0.9);
+    if (npc) npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
   }
 
   // ---------- show grounds hosts (NPC positions) ----------
@@ -647,6 +645,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   npcSpots.push({ id: "joe", x: L.racetrack.x + 9, z: L.racetrack.z - L.racetrack.rz - 6, yaw: 0 });
   npcSpots.push({ id: "addie", x: sg.dressage.x + 7, z: sg.dressage.z - 18, yaw: 0 });
   npcSpots.push({ id: "caroline", x: sg.barrel.x + 7, z: sg.barrel.z + 20, yaw: Math.PI });
+  // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
     const zOff = k === "barrel" ? 21 : -21;
     wb.signBoard(
@@ -717,7 +716,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res: "shell", x, z, mesh: shell });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.3, r: 1.3, label: "Pick up seashell", data: { node: id } });
     }
-    wb.signBoard("Silver Beach", b.x + 18, b.z - 12, 0, "Swim at your own risk");
+    // Beach props only — no on-map region name
   }
 
   // ---------- forest resources ----------
@@ -844,7 +843,39 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     glow.position.set(c.x + 6, heightAt(c.x, c.z) + 3, c.z);
     wb.group.add(glow);
     wb.surface("stone", 8, (x, z) => x > tx0 - 1 && x < tx1 && Math.abs(z - c.z) < halfW + 0.5);
-    wb.signBoard("Echo Caves", c.x - 8, c.z - 7, -Math.PI / 2);
+    // Secret passageway → underwater city (B111)
+    const portalX = tx1 - 2.5;
+    const portalZ = c.z;
+    const portalY = heightAt(c.x, c.z);
+    const veil = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.8, 3.4),
+      new THREE.MeshStandardMaterial({
+        color: 0x3a8ab8,
+        emissive: 0x1a5080,
+        emissiveIntensity: 0.55,
+        transparent: true,
+        opacity: 0.55,
+        roughness: 0.25,
+        metalness: 0.15,
+        side: THREE.DoubleSide,
+      }),
+    );
+    veil.position.set(portalX, portalY + 1.7, portalZ);
+    veil.rotation.y = Math.PI / 2;
+    wb.group.add(veil);
+    wb.updaters.push((t) => {
+      (veil.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.4 + Math.sin(t * 2.2) * 0.2;
+    });
+    wb.interact({
+      id: "cave_passage_underwater",
+      kind: "cave_passage",
+      x: portalX - 1.2,
+      z: portalZ,
+      y: portalY + 1.2,
+      r: 2.2,
+      label: "Enter the secret underwater passage",
+      data: { dest: "underwater" },
+    });
   }
 
   // ---------- gem mines ----------
@@ -867,7 +898,6 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const dark = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3), wb.mat(0x0a0806, 1));
     dark.position.set(m.x, y + 1.5, m.z - 5.1);
     wb.group.add(dark);
-    wb.label("Gem Mines", m.x, y + 4.3, m.z - 4.8, 0.8);
     // rails + cart
     for (const sx of [-0.5, 0.5]) {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 10), wb.mat(0x5a5a60, 0.4, { metalness: 0.8 }));
@@ -923,8 +953,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const a1 = ((k + 1) / 24) * Math.PI * 2;
       wb.fence(fs.x + Math.cos(a0) * ringR, fs.z + Math.sin(a0) * ringR, fs.x + Math.cos(a1) * ringR, fs.z + Math.sin(a1) * ringR, { color: 0xf0d8e0 });
     }
-    wb.label(fs.name, fs.x, heightAt(fs.x, fs.z) + 7, fs.z - 20, 1.3, "#7a3a8a");
-    // bunting poles
+    // bunting poles (venue identity without floating map labels)
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
       const x = fs.x + Math.cos(a) * 23;
@@ -932,11 +961,38 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), wb.mat(0xffffff, 0.5));
       pole.position.set(x, heightAt(x, z) + 2, z);
       wb.group.add(pole);
-      const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), wb.mat([0xff8ab0, 0x6ac8d8, 0xffe066][k % 3]!, 0.6, { side: THREE.DoubleSide }));
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), wb.mat([0xc45a3a, 0x6a9ab0, 0xd8c060][k % 3]!, 0.6, { side: THREE.DoubleSide }));
       flag.position.set(x + 0.4, heightAt(x, z) + 3.6, z);
       wb.group.add(flag);
     }
   }
+
+  // ---------- dark forest (south of town) ----------
+  {
+    const df = L.darkForest;
+    const rng = mulberry(19);
+    for (let k = 0; k < 6; k++) {
+      const a = rng() * Math.PI * 2;
+      const r = 5 + rng() * (df.r - 8);
+      const x = df.x + Math.cos(a) * r;
+      const z = df.z + Math.sin(a) * r;
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 2.2, 10), wb.mat(0x4a3a2a, 0.95, { map: Textures.wood }));
+      log.rotation.z = Math.PI / 2;
+      log.rotation.y = rng() * Math.PI;
+      log.position.set(x, heightAt(x, z) + 0.28, z);
+      log.castShadow = true;
+      wb.group.add(log);
+      const id = `dark_wood_${k}`;
+      resources.push({ id, res: "wood", x, z, mesh: log });
+      wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.55, r: 1.8, label: "Gather firewood", data: { node: id } });
+    }
+  }
+
+  // ---------- desert, tundra, busy city landmarks (realistic props, no floating labels) ----------
+  buildDesert(wb);
+  buildTundra(wb);
+  buildBusyCity(wb);
+  buildUnderwaterCity(wb, npcSpots);
 
   return {
     npcSpots,
@@ -967,6 +1023,195 @@ export function mulberry(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** Soft sandstone mesas + dunes — NW desert */
+function buildDesert(wb: WorldBuilder) {
+  const d = L.desert;
+  const sand = new THREE.MeshStandardMaterial({ color: 0xe8c878, roughness: 0.96, map: cloneTex(Textures.sand, 8, 8) });
+  const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.92, map: cloneTex(Textures.stone, 3, 2) });
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2;
+    const r = 28 + (k % 3) * 14;
+    const x = d.x + Math.cos(a) * r;
+    const z = d.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const mesa = new THREE.Mesh(beveledBoxGeo(9 + (k % 3) * 2.5, 3.2 + (k % 2), 7 + (k % 4), 0.35, 4), stone);
+    mesa.position.set(x, y + 1.8, z);
+    mesa.rotation.y = a * 0.3;
+    mesa.castShadow = true;
+    mesa.receiveShadow = true;
+    wb.group.add(mesa);
+    wb.collider(x, y + 1.8, z, 4, 1.8, 3.2);
+  }
+  for (let k = 0; k < 5; k++) {
+    const x = d.x + Math.cos(k * 1.7) * 18;
+    const z = d.z + Math.sin(k * 1.3) * 22;
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(5 + k * 0.6, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), sand);
+    dune.scale.set(1.6, 0.35, 1.1);
+    dune.position.set(x, heightAt(x, z) - 0.2, z);
+    dune.receiveShadow = true;
+    wb.group.add(dune);
+  }
+  wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
+}
+
+/** Snow-dusted pines + icy rocks — SW tundra */
+function buildTundra(wb: WorldBuilder) {
+  const t = L.tundra;
+  const snow = wb.mat(0xf0f4f8, 0.85);
+  const rock = new THREE.MeshStandardMaterial({ color: 0x8a9098, roughness: 0.9, map: cloneTex(Textures.stone, 2, 2) });
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const r = 20 + (k % 4) * 12;
+    const x = t.x + Math.cos(a) * r;
+    const z = t.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (k % 3) * 0.4, 1), rock);
+    boulder.position.set(x, y + 0.9, z);
+    boulder.castShadow = true;
+    wb.group.add(boulder);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1.1 + (k % 3) * 0.25, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), snow);
+    cap.scale.set(1.2, 0.35, 1.2);
+    cap.position.set(x, y + 1.5, z);
+    wb.group.add(cap);
+  }
+  for (let k = 0; k < 14; k++) {
+    const a = mulberry(40 + k)() * Math.PI * 2;
+    const r = 12 + mulberry(50 + k)() * (t.r - 20);
+    const x = t.x + Math.cos(a) * r;
+    const z = t.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 3.2, 8), wb.mat(0x5a4a3a, 0.95));
+    trunk.position.set(x, y + 1.6, z);
+    trunk.castShadow = true;
+    wb.group.add(trunk);
+    for (let tier = 0; tier < 3; tier++) {
+      const needle = new THREE.Mesh(new THREE.ConeGeometry(1.4 - tier * 0.3, 1.6, 10), wb.mat(0x3a5a48, 0.88));
+      needle.position.set(x, y + 2.4 + tier * 1.1, z);
+      needle.castShadow = true;
+      wb.group.add(needle);
+      const dust = new THREE.Mesh(new THREE.ConeGeometry(1.45 - tier * 0.3, 0.25, 10), snow);
+      dust.position.set(x, y + 3.1 + tier * 1.1, z);
+      wb.group.add(dust);
+    }
+  }
+}
+
+/** Dense urban block — SE busy city (no beach along this stretch) */
+function buildBusyCity(wb: WorldBuilder) {
+  const c = L.busyCity;
+  const stone = new THREE.MeshStandardMaterial({ color: 0xb8b0a4, roughness: 0.88, map: cloneTex(Textures.stone, 4, 4) });
+  const brick = wb.mat(0x8a6a58, 0.85);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.15, metalness: 0.45, transparent: true, opacity: 0.55 });
+  wb.groundDisc(c.x, c.z, c.r * 0.85, stone, 0.06, 96);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.85);
+  for (let row = -2; row <= 2; row++)
+    for (let col = -2; col <= 2; col++) {
+      if (row === 0 && col === 0) continue;
+      const x = c.x + col * 22;
+      const z = c.z + row * 22;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 18) continue;
+      const h = 8 + ((row + col + 5) % 4) * 3.5;
+      const y = heightAt(x, z);
+      const b = new THREE.Mesh(beveledBoxGeo(12, h, 10, 0.2, 3), brick);
+      b.position.set(x, y + h / 2, z);
+      b.castShadow = true;
+      b.receiveShadow = true;
+      wb.group.add(b);
+      wb.collider(x, y + h / 2, z, 5.5, h / 2, 4.5);
+      for (let fy = 0; fy < Math.floor(h / 2.4); fy++)
+        for (const side of [-1, 1]) {
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), glass);
+          win.position.set(x + side * 6.05, y + 1.8 + fy * 2.4, z);
+          win.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+          wb.group.add(win);
+        }
+    }
+  // plaza fountain
+  const fy = heightAt(c.x, c.z);
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.2, 0.6, 28, 1, true), wb.mat(0xd8d0c4, 0.5, { side: THREE.DoubleSide }));
+  basin.position.set(c.x, fy + 0.3, c.z);
+  wb.group.add(basin);
+  wb.collider(c.x, fy + 0.3, c.z, 4.1, 0.3, 4.1);
+}
+
+/** Underwater city — merfolk + kelp + coral (B112); mer-horses spawn via systems */
+function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
+  const u = L.underwater;
+  const coral = wb.mat(0xc86868, 0.55);
+  const coralB = wb.mat(0x68a888, 0.6);
+  const stone = new THREE.MeshStandardMaterial({ color: 0x6a7a88, roughness: 0.85, map: cloneTex(Textures.stone, 3, 2) });
+  const kelpMat = wb.mat(0x2a7a58, 0.75);
+  // Soft coral towers / ruins (not blocky cubes)
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2;
+    const r = 18 + (k % 3) * 10;
+    const x = u.x + Math.cos(a) * r;
+    const z = u.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.2 + (k % 3) * 0.4, 1.8, 4 + (k % 4), 12), stone);
+    tower.position.set(x, y + 2.2, z);
+    tower.castShadow = true;
+    wb.group.add(tower);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.6 + (k % 3) * 0.3, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), k % 2 ? coral : coralB);
+    dome.position.set(x, y + 4.5 + (k % 4) * 0.3, z);
+    wb.group.add(dome);
+  }
+  // Plaza ring of soft arches
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    const x = u.x + Math.cos(a) * 12;
+    const z = u.z + Math.sin(a) * 12;
+    const y = heightAt(x, z);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.35, 10, 24, Math.PI), stone);
+    arch.position.set(x, y + 2.4, z);
+    arch.rotation.y = a + Math.PI / 2;
+    arch.rotation.z = Math.PI / 2;
+    wb.group.add(arch);
+  }
+  // Kelp beds (mer-horse food nodes)
+  for (let k = 0; k < 12; k++) {
+    const a = mulberry(70 + k)() * Math.PI * 2;
+    const r = 8 + mulberry(80 + k)() * 40;
+    const x = u.x + Math.cos(a) * r;
+    const z = u.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const kelp = new THREE.Group();
+    for (let s = 0; s < 4; s++) {
+      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 2.4 + s * 0.35, 6), kelpMat);
+      blade.position.set(Math.cos(s) * 0.2, 1.2 + s * 0.1, Math.sin(s) * 0.2);
+      blade.rotation.z = Math.sin(s * 1.3) * 0.25;
+      kelp.add(blade);
+    }
+    kelp.position.set(x, y, z);
+    wb.group.add(kelp);
+    wb.interact({
+      id: `kelp_bed_${k}`,
+      kind: "kelp",
+      x,
+      z,
+      y: y + 1.2,
+      r: 1.8,
+      label: "Gather kelp",
+      data: { node: `kelp_bed_${k}` },
+    });
+  }
+  // Return passage to the cave
+  wb.interact({
+    id: "cave_passage_return",
+    kind: "cave_passage",
+    x: u.x,
+    z: u.z + u.r - 8,
+    y: heightAt(u.x, u.z + u.r - 8) + 1.2,
+    r: 2.4,
+    label: "Return through the secret cave",
+    data: { dest: "caves" },
+  });
+  // Merfolk NPCs (B112) — no land townsfolk as residents
+  npcSpots.push({ id: "marina", x: u.x - 6, z: u.z + 4, yaw: 0.4 });
+  npcSpots.push({ id: "nereus", x: u.x + 8, z: u.z - 2, yaw: -0.6 });
+  npcSpots.push({ id: "coralyn", x: u.x + 2, z: u.z + 10, yaw: Math.PI });
 }
 
 function lampPost(wb: WorldBuilder, x: number, z: number) {
