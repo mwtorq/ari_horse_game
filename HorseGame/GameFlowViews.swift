@@ -2506,7 +2506,7 @@ struct OpeningNYCView: View {
                         }
                     }
                     // Soft car silhouette cue → drive beat
-                    HStack(spacing: 4) {
+                    HStack(spacing: 5) {
                         Image(systemName: "car.fill")
                             .font(.system(size: 11))
                             .foregroundStyle(Color(red: 0.86, green: 0.38, blue: 0.46))
