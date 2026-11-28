@@ -195,6 +195,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     bottle.position.set(L.house.x + 0.85, heightAt(L.house.x + 0.85, L.house.z + 3.15) + 0.16, L.house.z + 3.15);
     bottle.castShadow = true;
     wb.group.add(bottle);
+    // Folded newspaper + parcel by the mailbox post
+    const paper = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.35, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+    paper.position.set(hx + 0.35, hy + 0.06, hz + 0.25);
+    paper.rotation.y = 0.4;
+    wb.group.add(paper);
+    const parcel = new THREE.Mesh(beveledBoxGeo(0.32, 0.18, 0.28, 0.02, 2), wb.mat(0xc4a878, 0.8));
+    parcel.position.set(hx - 0.35, hy + 0.12, hz + 0.35);
+    parcel.castShadow = true;
+    wb.group.add(parcel);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)

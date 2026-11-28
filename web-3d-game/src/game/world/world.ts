@@ -312,6 +312,16 @@ export function buildWorld(scene: THREE.Scene): World {
       lead.rotation.x = Math.PI / 2;
       lead.position.set(gx + 1.35, gy + 0.08, gz + 0.15);
       wb.group.add(lead);
+      // Folded saddle pad + marker cone by the round-pen gate
+      const pad = new THREE.Mesh(beveledBoxGeo(0.5, 0.08, 0.4, 0.02, 2), wb.mat(0x6a5040, 0.85));
+      pad.position.set(gx - 1.2, gy + 0.08, gz + 0.85);
+      pad.rotation.y = 0.35;
+      pad.castShadow = true;
+      wb.group.add(pad);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45, 10), wb.mat(0xc46848, 0.65));
+      cone.position.set(gx + 0.4, gy + 0.25, gz + 1.1);
+      cone.castShadow = true;
+      wb.group.add(cone);
     }
   }
 
