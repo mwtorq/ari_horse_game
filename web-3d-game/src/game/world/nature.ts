@@ -283,7 +283,7 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
-      if (x > 150 && x < 345 && z > 150) tmp.lerp(prairie, 0.45 + nz * 0.2);
+      if (x > 150 && x < 345 && z > 150) tmp.lerp(prairie, 0.58 + nz * 0.22);
       if (h > 14) tmp.lerp(gDry, Math.min(1, (h - 14) / 10) * 0.6);
       if (h > 24) tmp.lerp(rock, Math.min(1, (h - 24) / 10));
       if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
@@ -308,8 +308,8 @@ export function buildTerrain(wb: WorldBuilder) {
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
     }
-    // Busy city pavement (NE — no beach)
-    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.72);
+    // Busy city pavement (NE — no beach) — denser stone wash toward world-map-render
+    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.84);
     // Mer-city cliff rim — rocky walls hide the basin (not an obvious turquoise lagoon)
     {
       const uck = underwaterCliffK(x, z);

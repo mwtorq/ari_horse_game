@@ -7017,10 +7017,10 @@ function buildDesert(wb: WorldBuilder) {
     bush.castShadow = true;
     wb.group.add(bush);
   }
-  // Weathered cactus pillars (sparse) — silhouette variety without Minecraft blocks
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 9) * Math.PI * 2 + 1.1;
-    const r = 20 + (k % 4) * 9;
+  // Weathered cactus pillars — denser silhouette toward world-map-render desert
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2 + 1.1;
+    const r = 16 + (k % 5) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
