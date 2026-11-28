@@ -689,6 +689,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
       tine.rotation.z = 0.9;
       wb.group.add(tine);
     }
+    // Cooler + water bottle at the practice gate
+    const cooler = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.45, 0.04, 2), wb.mat(0x4a7a88, 0.55));
+    cooler.position.set(px + 0.8, py + 0.22, pz + 1.4);
+    cooler.castShadow = true;
+    wb.group.add(cooler);
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.22, 10), wb.mat(0x6aa8b0, 0.45));
+    bottle.position.set(px + 1.15, py + 0.52, pz + 1.4);
+    wb.group.add(bottle);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
