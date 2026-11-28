@@ -3564,13 +3564,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     loftHinge.position.set(bx - 0.65, by + 3.15, bz + 2.85);
     loftHinge.rotation.z = 0.35;
     wb.group.add(loftHinge);
-    // Soft dirt apron under barn + paddock (reads grounded, not floating)
-    wb.groundDisc(f.x, f.z, 16, dirtSoft, 0.046, 64);
-    // Sand footing disc inside the paddock ring (overview farm corrals)
+    // Soft dirt apron under barn + paddock — denser toward world-map-render
+    wb.groundDisc(f.x, f.z, 20, dirtSoft, 0.046, 72);
+    // Sand footing disc inside the paddock ring
     {
       const y = heightAt(f.x, f.z) + 0.05;
       const sand = new THREE.Mesh(
-        new THREE.CircleGeometry(12.2, 48),
+        new THREE.CircleGeometry(13.5, 56),
         new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 5, 5) }),
       );
       sand.rotation.x = -Math.PI / 2;

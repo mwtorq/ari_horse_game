@@ -546,10 +546,10 @@ export function buildWorld(scene: THREE.Scene): World {
     treeSpots.push({ x, z, pine: rnd() < 0.97, s: 0.95 + rnd() * 0.85, biome: "dark" });
     n++;
   }
-  // Cave hillside pines — far-north wooded ridge (one cave only; keeps spacing from farms)
-  for (let i = 0; i < 650 && treeSpots.length < 3200; i++) {
+  // Cave hillside pines — denser far-north ridge toward world-map-render
+  for (let i = 0; i < 950 && treeSpots.length < 3800; i++) {
     const a = rnd() * Math.PI * 2;
-    const r = 10 + Math.sqrt(rnd()) * 52;
+    const r = 10 + Math.sqrt(rnd()) * 58;
     const x = L.caves.x + Math.cos(a) * r;
     const z = L.caves.z + Math.sin(a) * r;
     if (blocked(x, z, 3)) continue;
