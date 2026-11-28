@@ -402,6 +402,10 @@ enum RanchSCNWorld {
         addOliviaTimerCone(to: root, at: WorldCoords3D.place(.barrelArena))
         addTownNoticePin(to: root, at: WorldCoords3D.place(.townPlaza))
         addBarnStallNameplate(to: root, at: WorldCoords3D.place(.barn))
+        addGaryCurryCombCup(to: root, at: WorldCoords3D.place(.garyTack))
+        addMarkJumpPoleCart(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankWheelHoe(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachUmbrellaPole(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -8721,6 +8725,84 @@ enum RanchSCNWorld {
             screwR.position = plate.position + SCNVector3(0.18, 0, 0.03)
             root.addChildNode(screwR)
         }
+    }
+
+    /// Soft Gary curry comb cup (tack densify)
+    private static func addGaryCurryCombCup(to root: SCNNode, at p: SCNVector3) {
+        let cup = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.15))
+        cup.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.65)
+        cup.position = p + SCNVector3(0.8, 1.1, -0.6)
+        cup.castsShadow = true
+        root.addChildNode(cup)
+        for i in 0..<3 {
+            let comb = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.08))
+            comb.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.4)
+            comb.position = p + SCNVector3(0.75 + Float(i) * 0.05, 1.22, -0.6)
+            root.addChildNode(comb)
+        }
+    }
+
+    /// Soft Mark jump pole cart
+    private static func addMarkJumpPoleCart(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let bed = SCNNode(geometry: SCNBox(width: 1.6, height: 0.15, length: 0.7, chamferRadius: 0.02))
+        bed.geometry?.firstMaterial = wood
+        bed.position = p + SCNVector3(-1.5, 0.45, 1.0)
+        bed.castsShadow = true
+        root.addChildNode(bed)
+        for x in [-0.6, 0.6] as [Float] {
+            let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.04))
+            wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            wheel.eulerAngles.y = .pi / 2
+            wheel.position = p + SCNVector3(-1.5 + x, 0.25, 1.0)
+            root.addChildNode(wheel)
+        }
+        for i in 0..<4 {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.045, height: 1.5))
+            pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            pole.eulerAngles.z = .pi / 2
+            pole.position = p + SCNVector3(-1.5, 0.6 + Float(i) * 0.1, 1.0)
+            root.addChildNode(pole)
+        }
+    }
+
+    /// Soft Frank wheel hoe
+    private static func addFrankWheelHoe(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.2))
+        handle.geometry?.firstMaterial = wood
+        handle.position = p + SCNVector3(1.8, 0.7, 0.5)
+        handle.eulerAngles.z = 0.4
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.03))
+        wheel.geometry?.firstMaterial = metal
+        wheel.eulerAngles.y = .pi / 2
+        wheel.position = p + SCNVector3(2.1, 0.25, 0.5)
+        root.addChildNode(wheel)
+        let blade = SCNNode(geometry: SCNBox(width: 0.25, height: 0.08, length: 0.15, chamferRadius: 0.01))
+        blade.geometry?.firstMaterial = metal
+        blade.position = p + SCNVector3(1.95, 0.12, 0.5)
+        root.addChildNode(blade)
+    }
+
+    /// Soft beach umbrella pole + canopy
+    private static func addBeachUmbrellaPole(to root: SCNNode, at p: SCNVector3) {
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.4))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        pole.position = p + SCNVector3(-1.5, 1.2, 0.5)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        let canopy = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 1.2, height: 0.4))
+        canopy.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        canopy.position = p + SCNVector3(-1.5, 2.5, 0.5)
+        root.addChildNode(canopy)
+        let sand = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.12))
+        base.geometry?.firstMaterial = sand
+        base.position = p + SCNVector3(-1.5, 0.06, 0.5)
+        root.addChildNode(base)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
