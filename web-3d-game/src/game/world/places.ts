@@ -541,6 +541,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     spare.rotation.z = 0.08;
     spare.castShadow = true;
     wb.group.add(spare);
+    // Gate latch grease + spare cup pin at the home-arena gate
+    const latchGrease = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+    latchGrease.position.set(ax + 1.75, ay + 0.1, az + 0.25);
+    wb.group.add(latchGrease);
+    const cupPin = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    cupPin.position.set(ax - 0.85, ay + 0.12, az + 1.35);
+    cupPin.rotation.z = 0.4;
+    wb.group.add(cupPin);
     // Helmet + gloves on the home-arena mounting block
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), wb.mat(0x3a3a40, 0.55));
     helmet.scale.y = 0.75;
@@ -1120,6 +1128,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       leadSnap.position.set(hx - 0.75, hy + 0.95, hz + 2.65);
       leadSnap.rotation.z = 0.4;
       wb.group.add(leadSnap);
+      // Trough brush + spare fence staple by the pasture trough
+      const troughBrush = new THREE.Mesh(softRailGeo(0.22, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      troughBrush.position.set(hx + 1.35, hy + 0.2, hz + 4.05);
+      troughBrush.rotation.z = 0.35;
+      wb.group.add(troughBrush);
+      const fenceStaple = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      fenceStaple.position.set(hx + 0.55, hy + 0.55, hz + 3.55);
+      fenceStaple.rotation.z = 0.5;
+      wb.group.add(fenceStaple);
     }
   }
 
@@ -2575,6 +2592,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const iodineSwab = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), wb.mat(0xa85a38, 0.55));
       iodineSwab.position.set(bx - Math.cos(yaw + Math.PI / 2) * 0.45, by + 0.1, bz - Math.sin(yaw + Math.PI / 2) * 0.45);
       wb.group.add(iodineSwab);
+      // Foal weight tape + spare stall chalk by Juan’s kit
+      const weightTape = new THREE.Mesh(beveledBoxGeo(0.16, 0.03, 0.06, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      weightTape.position.set(bx + Math.cos(yaw) * 0.55, by + 0.38, bz + Math.sin(yaw) * 0.55);
+      weightTape.rotation.y = yaw + 0.2;
+      wb.group.add(weightTape);
+      const stallChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.55));
+      stallChalk.position.set(bx - Math.cos(yaw) * 0.5, by + 0.1, bz - Math.sin(yaw) * 0.5);
+      stallChalk.rotation.z = 0.35;
+      wb.group.add(stallChalk);
     }
   }
   // one interior light, parked in whichever store the player is in
@@ -3616,6 +3642,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       shadeClip.position.set(lx + 1.35, ly + 0.1, lz + 1.65);
       shadeClip.rotation.z = 0.35;
       wb.group.add(shadeClip);
+      // Sand rake head + spare tower bolt at lifeguard tower base
+      const sandRake = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.1, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+      sandRake.position.set(lx + 2.45, ly + 0.08, lz + 0.85);
+      sandRake.rotation.y = 0.35;
+      wb.group.add(sandRake);
+      const towerBolt = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      towerBolt.position.set(lx + 1.55, ly + 0.1, lz + 1.55);
+      towerBolt.rotation.z = 0.4;
+      wb.group.add(towerBolt);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
@@ -3776,6 +3811,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rodTip.position.set(fx + 0.95, fy + 0.15, fz + 0.25);
       rodTip.rotation.z = 0.5;
       wb.group.add(rodTip);
+      // Bait knife sheath + spare pier cleat pin by the pier bait bucket
+      const knifeSheath = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.06, 0.01, 2), wb.mat(0x6a5040, 0.85));
+      knifeSheath.position.set(fx + 0.55, fy + 0.1, fz - 0.95);
+      knifeSheath.rotation.y = 0.3;
+      wb.group.add(knifeSheath);
+      const cleatPin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      cleatPin.position.set(fx + 1.25, fy + 0.1, fz + 0.05);
+      cleatPin.rotation.z = 0.4;
+      wb.group.add(cleatPin);
     }
     // Pier mid: crab pots + life ring
     {
@@ -5919,6 +5963,14 @@ function buildTundra(wb: WorldBuilder) {
       const kindlingTin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0xa85a38, 0.65));
       kindlingTin.position.set(wx + 0.25, wy + 0.1, wz + 1.25);
       wb.group.add(kindlingTin);
+      // Axle grease pot + spare splitting wedge by the lodge woodpile
+      const axleGrease = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+      axleGrease.position.set(wx + 0.65, wy + 0.1, wz + 1.05);
+      wb.group.add(axleGrease);
+      const splitWedge = new THREE.Mesh(beveledBoxGeo(0.12, 0.08, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      splitWedge.position.set(wx - 0.45, wy + 0.1, wz + 1.35);
+      splitWedge.rotation.y = 0.35;
+      wb.group.add(splitWedge);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
@@ -7274,6 +7326,13 @@ function horseMarketBarn(
     const hitchRing = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     hitchRing.position.set(-2.2, 1.05, F + 3.55);
     g.add(hitchRing);
+    // Sales eraser + spare rail washer by Rosa’s front hitch
+    const salesEraser = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
+    salesEraser.position.set(3.25, 1.2, F + 1.95);
+    g.add(salesEraser);
+    const railWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    railWasher.position.set(2.2, 1.05, F + 3.55);
+    g.add(railWasher);
   }
   wb.surface("dirt", 7, (px, pz) => {
     const dx = px - x;

@@ -827,6 +827,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     deskPeg.position.set(-0.75, 0.55, 0.85);
     deskPeg.rotation.z = 0.35;
     jb.add(deskPeg);
+    // Score stamp ink + spare seating peg on the dressage desk
+    const stampInk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 10), wb.mat(0x3a3a40, 0.55));
+    stampInk.position.set(-0.45, 0.96, 0.35);
+    jb.add(stampInk);
+    const seatingPeg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    seatingPeg.position.set(0.85, 0.55, 0.75);
+    seatingPeg.rotation.z = 0.35;
+    jb.add(seatingPeg);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1156,6 +1164,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     patternPin.position.set(px - 0.45, py + 0.1, pz - 1.05);
     patternPin.rotation.z = 0.4;
     wb.group.add(patternPin);
+    // Barrel polish rag + spare cone base by the practice drum
+    const polishRag = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    polishRag.position.set(px + 0.85, py + 0.1, pz + 1.45);
+    polishRag.rotation.y = 0.3;
+    wb.group.add(polishRag);
+    const coneBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.05, 10), wb.mat(0xc46848, 0.65));
+    coneBase.position.set(px - 1.15, py + 0.08, pz + 0.95);
+    wb.group.add(coneBase);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2045,5 +2061,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const drainPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.04, 8), wb.mat(0x3a3a40, 0.55));
     drainPlug.position.set(mx + 0.55, my + 0.1, mz + 0.95);
     wb.group.add(drainPlug);
+    // Course ribbon scrap + spare cooler hinge by the XC cooler
+    const ribbonScrap = new THREE.Mesh(beveledBoxGeo(0.18, 0.02, 0.06, 0.01, 2), wb.mat(0xc46848, 0.65));
+    ribbonScrap.position.set(mx + 1.65, my + 0.1, mz + 1.15);
+    ribbonScrap.rotation.y = 0.35;
+    wb.group.add(ribbonScrap);
+    const coolerHinge = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    coolerHinge.position.set(mx + 0.75, my + 0.55, mz + 0.65);
+    coolerHinge.rotation.z = 0.35;
+    wb.group.add(coolerHinge);
   }
 }
