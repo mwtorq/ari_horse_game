@@ -94,6 +94,9 @@ enum RanchSCNWorld {
         addJumpJudgeBooth(to: root, at: WorldCoords3D.place(.jumpArena))
         addWashBuckets(to: root, at: WorldCoords3D.place(.washRack))
         addForestPathLanterns(to: root, at: WorldCoords3D.place(.forest))
+        addRaceDistanceMarkers(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPastureHayNet(to: root, at: WorldCoords3D.place(.pasture))
+        addPlazaPlanters(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2159,6 +2162,66 @@ enum RanchSCNWorld {
             lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.45)
             lamp.position = p + SCNVector3(Float(i) * 2.5 - 3.5, 1.5, -5.0)
             root.addChildNode(lamp)
+        }
+    }
+
+    /// Soft race furlong markers (HT track)
+    private static func addRaceDistanceMarkers(to root: SCNNode, at p: SCNVector3) {
+        let labels = ["1/4", "1/2", "3/4"]
+        for (i, title) in labels.enumerated() {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.3))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            post.position = p + SCNVector3(5.5, 0.65, Float(i) * 2.5 - 2.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let text = SCNText(string: title, extrusionDepth: 0.02)
+            text.font = UIFont(name: "Georgia-Bold", size: 0.18) ?? .systemFont(ofSize: 0.18, weight: .bold)
+            text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+            let label = SCNNode(geometry: text)
+            let (bmin, bmax) = label.boundingBox
+            label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            label.position = p + SCNVector3(5.5, 1.2, Float(i) * 2.5 - 2.0)
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft pasture hanging hay net (HT paddock)
+    private static func addPastureHayNet(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.09, height: 2.0))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(6.5, 1.0, 1.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let net = SCNNode(geometry: SCNSphere(radius: 0.45))
+        net.geometry?.firstMaterial = Materials3D.hay()
+        net.scale = SCNVector3(0.85, 1.1, 0.85)
+        net.position = p + SCNVector3(6.5, 1.4, 1.5)
+        root.addChildNode(net)
+        let rope = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.5))
+        rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.8)
+        rope.position = p + SCNVector3(6.5, 1.85, 1.5)
+        root.addChildNode(rope)
+    }
+
+    /// Soft plaza corner planters (HT town)
+    private static func addPlazaPlanters(to root: SCNNode, at p: SCNVector3) {
+        let plantMat = Materials3D.foliage(RanchPalette.meadow)
+        for i in 0..<4 {
+            let a = Float(i) / 4 * (.pi * 2) + 0.8
+            let pot = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.5))
+            pot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.9)
+            pot.position = p + SCNVector3(cos(a) * 6.5, 0.25, sin(a) * 6.5)
+            pot.castsShadow = true
+            root.addChildNode(pot)
+            for b in 0..<5 {
+                let blade = GeometryKit3D.taperedBlade(
+                    width: 0.07, height: CGFloat(0.45 + Float(b) * 0.06),
+                    material: plantMat, curve: 0.12
+                )
+                blade.position = p + SCNVector3(cos(a) * 6.5, 0.5, sin(a) * 6.5)
+                blade.eulerAngles.y = Float(b) * 0.7
+                root.addChildNode(blade)
+            }
         }
     }
 
