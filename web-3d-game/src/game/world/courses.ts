@@ -1311,5 +1311,13 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const antenna = new THREE.Mesh(softRailGeo(0.22, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     antenna.position.set(mx + 0.9, my + 0.4, mz + 0.95);
     wb.group.add(antenna);
+    // Water bottle + stopwatch by the XC start cooler
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.2, 10), wb.mat(0x6aa8b0, 0.45));
+    bottle.position.set(mx + 1.15, my + 0.48, mz + 0.35);
+    bottle.castShadow = true;
+    wb.group.add(bottle);
+    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.035, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    watch.position.set(mx + 0.55, my + 0.46, mz + 0.55);
+    wb.group.add(watch);
   }
 }

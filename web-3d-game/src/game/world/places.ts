@@ -875,6 +875,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const bristles = new THREE.Mesh(beveledBoxGeo(0.2, 0.28, 0.12, 0.02, 2), wb.mat(0xc4a878, 0.75));
       bristles.position.set(1.35, 0.2, 1.35);
       g.add(bristles);
+      // Scale weights + chalk stub by the counter
+      for (let w = 0; w < 3; w++) {
+        const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.06 + w * 0.015, 0.07 + w * 0.015, 0.05, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        weight.position.set(-1.35 + w * 0.14, 1.16, 0.75);
+        g.add(weight);
+      }
+      const chalkStub = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      chalkStub.position.set(1.35, 1.18, 0.55);
+      chalkStub.rotation.z = 0.5;
+      g.add(chalkStub);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
@@ -3653,6 +3663,19 @@ function buildDesert(wb: WorldBuilder) {
       scoop.position.set(bx - 0.85, by + 0.5, bz + 0.35);
       scoop.rotation.z = 0.35;
       wb.group.add(scoop);
+      // Oil lantern + seat cushion at the oasis camp
+      const lantern = new THREE.Mesh(beveledBoxGeo(0.16, 0.22, 0.16, 0.02, 2), wb.mat(0x5a5a60, 0.45, { metalness: 0.4 }));
+      lantern.position.set(bx - 1.15, by + 0.2, bz + 0.85);
+      lantern.castShadow = true;
+      wb.group.add(lantern);
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf0d080, emissive: 0xe8a040, emissiveIntensity: 0.4, roughness: 0.4 }));
+      glow.position.set(bx - 1.15, by + 0.28, bz + 0.85);
+      wb.group.add(glow);
+      const cushion = new THREE.Mesh(beveledBoxGeo(0.55, 0.08, 0.45, 0.02, 2), wb.mat(0xa85a38, 0.75));
+      cushion.position.set(bx + 0.2, by + 0.08, bz + 1.45);
+      cushion.rotation.y = 0.35;
+      cushion.castShadow = true;
+      wb.group.add(cushion);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -3903,6 +3926,15 @@ function buildTundra(wb: WorldBuilder) {
       knife.position.set(lx + 1.25, ly + 0.38, lz + 2.6);
       knife.rotation.z = 0.4;
       wb.group.add(knife);
+      // Match tin + folded trail map on the lodge stoop
+      const matches = new THREE.Mesh(beveledBoxGeo(0.14, 0.05, 0.1, 0.015, 2), wb.mat(0xc46848, 0.65));
+      matches.position.set(lx - 0.2, ly + 0.22, lz + 2.95);
+      matches.rotation.y = 0.25;
+      wb.group.add(matches);
+      const trailMap = new THREE.Mesh(beveledBoxGeo(0.28, 0.02, 0.22, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      trailMap.position.set(lx + 0.2, ly + 0.2, lz + 2.95);
+      trailMap.rotation.y = -0.2;
+      wb.group.add(trailMap);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
@@ -4491,6 +4523,16 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     scissors.position.set(cx - 0.35, cy + 0.42, cz + 0.3);
     scissors.rotation.z = 0.5;
     wb.group.add(scissors);
+    // Wax tablet + stylus beside Coralyn’s loom
+    const tablet = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.22, 0.015, 2), wb.mat(0x6a5040, 0.8));
+    tablet.position.set(cx + 0.55, cy + 0.42, cz - 0.15);
+    tablet.rotation.y = 0.3;
+    tablet.castShadow = true;
+    wb.group.add(tablet);
+    const stylus = new THREE.Mesh(softRailGeo(0.22, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    stylus.position.set(cx + 0.7, cy + 0.46, cz - 0.05);
+    stylus.rotation.z = 0.45;
+    wb.group.add(stylus);
   }
 }
 
