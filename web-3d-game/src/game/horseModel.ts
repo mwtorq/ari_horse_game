@@ -437,45 +437,76 @@ export class HorseModel {
   }
 
   /**
-   * Mer-horse look: graceful unicorn horn + soft mermaid fluke (horse + unicorn + mermaid).
+   * Mer-horse look (Steve example): full horse with **four equine legs**, unicorn horn,
+   * and a mermaid/fish fluke trailing from the dock — not a hippocampus (front-legs-only).
    * Soft tapered meshes — not bubbly cartoon blobs.
    */
   applyMerForm() {
-    const hornMat = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.38, metalness: 0.12 });
-    const hornMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.05, 0.44, 14), hornMat);
-    hornMesh.position.set(0.12, 0.22, 0);
-    hornMesh.rotation.z = -0.55;
-    hornMesh.castShadow = true;
-    this.head.add(hornMesh);
-
+    // Keep all four legs visible (front + hind). Never hide hindquarters.
     for (const leg of this.legs) {
-      if (!leg.front) leg.upper.visible = false;
+      leg.upper.visible = true;
+      leg.mid.visible = true;
+      leg.fet.visible = true;
     }
 
-    const flukeMat = new THREE.MeshStandardMaterial({
-      color: this.coat.mane,
-      roughness: 0.55,
-      metalness: 0.05,
+    // Golden spiral unicorn horn (forehead)
+    const hornMat = new THREE.MeshStandardMaterial({ color: 0xd4b45a, roughness: 0.32, metalness: 0.55 });
+    const hornGroup = new THREE.Group();
+    hornGroup.name = "merHorn";
+    hornGroup.position.set(0.12, 0.22, 0);
+    hornGroup.rotation.z = -0.55;
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      const r0 = 0.048 - t * 0.036;
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.72, r0, 0.1, 12), hornMat);
+      seg.position.set(0, 0.05 + i * 0.09, 0);
+      seg.rotation.y = i * 0.55;
+      seg.castShadow = true;
+      hornGroup.add(seg);
+    }
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.06, 10), hornMat);
+    tip.position.set(0, 0.52, 0);
+    tip.castShadow = true;
+    hornGroup.add(tip);
+    this.head.add(hornGroup);
+
+    // Iridescent fish midsection + fluke trailing behind the dock (hind legs remain)
+    const scaleMat = new THREE.MeshStandardMaterial({
+      color: 0xa8d4e0,
+      roughness: 0.42,
+      metalness: 0.28,
       side: THREE.DoubleSide,
     });
-    const flukeRoot = joint(this.body, -0.78, 0.85, 0, "merFluke");
-    const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.7, 16), this.coatMat);
+    const flukeMat = new THREE.MeshStandardMaterial({
+      color: this.coat.mane,
+      roughness: 0.48,
+      metalness: 0.18,
+      side: THREE.DoubleSide,
+    });
+    const goldEdge = new THREE.MeshStandardMaterial({ color: 0xc9a84a, roughness: 0.4, metalness: 0.45 });
+    const flukeRoot = joint(this.body, -0.92, 0.92, 0, "merFluke");
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 0.55, 16), scaleMat);
     mid.rotation.z = Math.PI / 2;
-    mid.position.set(-0.35, -0.05, 0);
+    mid.position.set(-0.28, -0.02, 0);
     mid.castShadow = true;
     flukeRoot.add(mid);
-    const taper = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.2, 0.55, 14), flukeMat);
+    const taper = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.14, 0.5, 14), flukeMat);
     taper.rotation.z = Math.PI / 2;
-    taper.position.set(-0.85, -0.08, 0);
+    taper.position.set(-0.72, -0.06, 0);
     taper.castShadow = true;
     flukeRoot.add(taper);
     for (const side of [-1, 1] as const) {
-      const blade = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 10), flukeMat);
-      blade.scale.set(0.35, 0.12, 1.15);
-      blade.position.set(-1.15, -0.05, side * 0.22);
-      blade.rotation.y = side * 0.35;
+      const blade = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 10), flukeMat);
+      blade.scale.set(0.32, 0.1, 1.2);
+      blade.position.set(-1.02, -0.04, side * 0.2);
+      blade.rotation.y = side * 0.38;
       blade.castShadow = true;
       flukeRoot.add(blade);
+      const edge = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 6, 20, Math.PI), goldEdge);
+      edge.scale.set(1.1, 0.35, 1);
+      edge.position.set(-1.05, -0.04, side * 0.2);
+      edge.rotation.set(Math.PI / 2, side * 0.2, side * 0.4);
+      flukeRoot.add(edge);
     }
   }
 
