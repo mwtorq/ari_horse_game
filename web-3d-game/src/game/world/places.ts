@@ -2479,6 +2479,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       stick.position.set(cx + 1.25, cy + 0.75, cz + 0.15);
       stick.rotation.z = 0.2;
       wb.group.add(stick);
+      // Canteen + folded trail map at the forest fork
+      const canteen = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.22, 10), wb.mat(0x6a7a68, 0.55));
+      canteen.position.set(cx + 0.45, cy + 0.14, cz + 0.85);
+      canteen.castShadow = true;
+      wb.group.add(canteen);
+      const map = new THREE.Mesh(beveledBoxGeo(0.28, 0.03, 0.35, 0.01, 2), wb.mat(0xe8dcc0, 0.75));
+      map.position.set(cx + 0.7, cy + 0.06, cz + 0.95);
+      map.rotation.y = 0.4;
+      wb.group.add(map);
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
