@@ -1426,6 +1426,10 @@ enum RanchSCNWorld {
         addPastureGateHingeLeaf(to: root, at: WorldCoords3D.place(.pasture))
         addForestTrailCairnCap(to: root, at: WorldCoords3D.place(.forest))
         addWildMeadowThistleStem(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addGaryBridleHookScrew(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayHatStandKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addAbbyLetterStandClip(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPlazaBenchBoltHead(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24625,6 +24629,54 @@ enum RanchSCNWorld {
             b.geometry?.firstMaterial = bloom
             b.position = p + SCNVector3(-1.5 + Float(i) * 0.7, 0.38, 2.0)
             root.addChildNode(b)
+        }
+    }
+
+    /// Soft Gary bridle hook screws
+    private static func addGaryBridleHookScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-0.7, 1.5 - Float(i) * 0.2, -0.5)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Ray hat stand knobs
+    private static func addRayHatStandKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.03))
+            knob.geometry?.firstMaterial = wood
+            knob.position = p + SCNVector3(0.4 + Float(i) * 0.25, 1.3, -0.6)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft Abby letter stand clips
+    private static func addAbbyLetterStandClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for x in [-8.0, -4.0, 0.0, 4.0, 8.0] as [Float] {
+            let clip = SCNNode(geometry: SCNBox(width: 0.05, height: 0.03, length: 0.02, chamferRadius: 0.004))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(x, 0.85, -6.5)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft plaza bench bolt heads
+    private static func addPlazaBenchBoltHead(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for (x, z) in [(-0.7, -0.2), (0.7, -0.2), (-0.7, 0.2), (0.7, 0.2)] as [(Float, Float)] {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.015))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(x, 0.42, z)
+            bolt.castsShadow = false
+            root.addChildNode(bolt)
         }
     }
 
