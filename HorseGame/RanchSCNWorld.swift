@@ -1094,6 +1094,10 @@ enum RanchSCNWorld {
         addGardenRowMarker(to: root, at: WorldCoords3D.place(.gardenPlots))
         addOliviaSoapDish(to: root, at: WorldCoords3D.place(.washRack))
         addJuanWaterPail(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaLeadRope(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMarkSnorkelTube(to: root, at: WorldCoords3D.place(.markEquipment))
+        addBeachCoolerLid(to: root, at: WorldCoords3D.place(.beach))
+        addWellWinchDrum(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20130,6 +20134,65 @@ enum RanchSCNWorld {
         handle.eulerAngles.x = .pi / 2
         handle.position = pail.position + SCNVector3(0, 0.2, 0)
         root.addChildNode(handle)
+    }
+
+    /// Soft Rosa lead rope coil
+    private static func addRosaLeadRope(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.025))
+        coil.geometry?.firstMaterial = rope
+        coil.position = p + SCNVector3(-0.8, 1.3, 1.0)
+        coil.eulerAngles.x = .pi / 2
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        let coil2 = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.02))
+        coil2.geometry?.firstMaterial = rope
+        coil2.position = coil.position + SCNVector3(0, 0.03, 0)
+        coil2.eulerAngles.x = .pi / 2
+        root.addChildNode(coil2)
+    }
+
+    /// Soft Mark snorkel tube
+    private static func addMarkSnorkelTube(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.7)
+        let tube = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.4))
+        tube.geometry?.firstMaterial = plastic
+        tube.position = p + SCNVector3(-0.9, 1.0, 0.3)
+        tube.castsShadow = true
+        root.addChildNode(tube)
+        let mouth = SCNNode(geometry: SCNSphere(radius: 0.04))
+        mouth.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        mouth.position = tube.position + SCNVector3(0, -0.2, 0)
+        root.addChildNode(mouth)
+    }
+
+    /// Soft beach cooler lid
+    private static func addBeachCoolerLid(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.75)
+        let lid = SCNNode(geometry: SCNBox(width: 0.55, height: 0.06, length: 0.35, chamferRadius: 0.02))
+        lid.geometry?.firstMaterial = plastic
+        lid.position = p + SCNVector3(1.5, 0.55, 0.8)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+        let handle = SCNNode(geometry: SCNBox(width: 0.2, height: 0.03, length: 0.06, chamferRadius: 0.01))
+        handle.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.8)
+        handle.position = lid.position + SCNVector3(0, 0.04, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft well winch drum
+    private static func addWellWinchDrum(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let drum = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.35))
+        drum.geometry?.firstMaterial = wood
+        drum.eulerAngles.z = .pi / 2
+        drum.position = p + SCNVector3(0, 1.4, 0.3)
+        drum.castsShadow = true
+        root.addChildNode(drum)
+        let rope = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.02))
+        rope.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        rope.position = drum.position
+        root.addChildNode(rope)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
