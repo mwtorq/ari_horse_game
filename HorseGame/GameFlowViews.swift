@@ -222,11 +222,33 @@ struct CreatorFlowView: View {
     private var creatorPreview: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
-            Canvas { ctx, size in
-                let floor = Path(ellipseIn: CGRect(x: size.width * 0.12, y: size.height * 0.72, width: size.width * 0.76, height: size.height * 0.22))
-                ctx.fill(floor, with: .color(Color(red: 0.78, green: 0.88, blue: 0.68)))
-                drawPreviewHorse(ctx: ctx, size: size, t: t)
-                drawPreviewRider(ctx: ctx, size: size, t: t)
+            ZStack(alignment: .bottomTrailing) {
+                Canvas { ctx, size in
+                    let floor = Path(ellipseIn: CGRect(x: size.width * 0.12, y: size.height * 0.72, width: size.width * 0.76, height: size.height * 0.22))
+                    ctx.fill(floor, with: .color(Color(red: 0.78, green: 0.88, blue: 0.68)))
+                    drawPreviewHorse(ctx: ctx, size: size, t: t)
+                    drawPreviewRider(ctx: ctx, size: size, t: t)
+                }
+                // Pink phone prop (B95 teaser) when creating You.
+                if tab == .you {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(red: 1.0, green: 0.72, blue: 0.82), Color(red: 0.95, green: 0.55, blue: 0.70)],
+                                startPoint: .topLeading, endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 36, height: 64)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(Color(red: 0.08, green: 0.10, blue: 0.14))
+                                .padding(4)
+                        )
+                        .rotationEffect(.degrees(-12))
+                        .padding(.trailing, 28)
+                        .padding(.bottom, 18)
+                        .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
+                }
             }
         }
         .background(
@@ -673,15 +695,29 @@ struct OpeningNYCView: View {
                 .font(.custom("AvenirNext-Medium", size: 16))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-            // Beat progress pips
-            HStack(spacing: 3) {
-                ForEach(Array(OpeningBeat.allCases.enumerated()), id: \.offset) { i, b in
-                    Circle()
-                        .fill(b == beat ? speakerColor : Color.white.opacity(0.2))
-                        .frame(width: 4, height: 4)
+            // Phase pips: NYC → Call → Photos → Drive → Ranch
+            HStack(spacing: 5) {
+                ForEach(Array(["NYC", "Call", "Photos", "Drive", "Ranch"].enumerated()), id: \.offset) { i, label in
+                    let on: Bool = {
+                        switch i {
+                        case 0: return [.nycIntro, .memoryVideo, .ninaLine, .missHay].contains(beat)
+                        case 1: return onCallBeats
+                        case 2: return [.photoShow, .photoMess, .photoBringBack, .photoComing].contains(beat)
+                        case 3: return [.driveCity, .driveHills, .driveHello, .driveArrive].contains(beat)
+                        default: return beat == .ranchGate
+                        }
+                    }()
+                    VStack(spacing: 2) {
+                        Capsule()
+                            .fill(on ? speakerColor : Color.white.opacity(0.22))
+                            .frame(width: on ? 18 : 10, height: 4)
+                        Text(label)
+                            .font(.system(size: 7, weight: .medium, design: .rounded))
+                            .foregroundStyle(on ? speakerColor.opacity(0.9) : Color.white.opacity(0.3))
+                    }
                 }
             }
-            .padding(.top, 2)
+            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
@@ -1346,7 +1382,7 @@ struct OpeningNYCView: View {
                                 ? Color(red: 0.72, green: 0.52, blue: 0.18).opacity(0.9)
                                 : Color(red: 0.45, green: 0.62, blue: 0.32)
                         ))
-                        // Autumn tree crowns along the hills.
+                        // Autumn tree crowns + falling leaves along the hills.
                         if autumn {
                             for i in 0..<7 {
                                 let tx = size.width * (0.08 + CGFloat(i) * 0.13)
@@ -1356,6 +1392,15 @@ struct OpeningNYCView: View {
                                     : Color(red: 0.90, green: 0.62, blue: 0.18)
                                 ctx.fill(Path(ellipseIn: CGRect(x: tx, y: ty, width: 28, height: 22)), with: .color(leaf.opacity(0.85)))
                                 ctx.fill(Path(CGRect(x: tx + 12, y: ty + 18, width: 4, height: 16)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.12)))
+                            }
+                            for i in 0..<12 {
+                                let drift = (t * 0.35 + Double(i) * 0.77).truncatingRemainder(dividingBy: 1)
+                                let lx = size.width * ((CGFloat(i) * 0.09 + CGFloat(sin(t + Double(i))) * 0.02).truncatingRemainder(dividingBy: 1))
+                                let ly = size.height * (0.25 + CGFloat(drift) * 0.55)
+                                let flake = (i % 2 == 0)
+                                    ? Color(red: 0.90, green: 0.40, blue: 0.18)
+                                    : Color(red: 0.92, green: 0.70, blue: 0.22)
+                                ctx.fill(Path(ellipseIn: CGRect(x: lx, y: ly, width: 6, height: 4)), with: .color(flake.opacity(0.8)))
                             }
                         }
 
@@ -1461,6 +1506,15 @@ struct OpeningNYCView: View {
     private var ranchArrivalScene: some View {
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
+                // Morning sun wash
+                RadialGradient(
+                    colors: [Color(red: 1.0, green: 0.92, blue: 0.65).opacity(0.55), Color.clear],
+                    center: .topTrailing,
+                    startRadius: 10,
+                    endRadius: geo.size.width * 0.7
+                )
+                .ignoresSafeArea()
+
                 Canvas { ctx, size in
                     ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.48, green: 0.62, blue: 0.34)))
                     // Gravel lane
