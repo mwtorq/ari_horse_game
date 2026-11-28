@@ -1366,6 +1366,10 @@ enum RanchSCNWorld {
         addPastureFenceCapPin(to: root, at: WorldCoords3D.place(.pasture))
         addBeachUmbrellaFerruleRing(to: root, at: WorldCoords3D.place(.beach))
         addTownStreetLampGlobeClip(to: root, at: WorldCoords3D.place(.town))
+        addBarnDutchPullRingPlate(to: root, at: WorldCoords3D.place(.barn))
+        addMeadowCloverStemBase(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addWellRopeCleatHorn(to: root, at: WorldCoords3D.place(.well))
+        addRaceLanePostCap(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23861,6 +23865,54 @@ enum RanchSCNWorld {
             clip.position = p + SCNVector3(-2.0 + Float(i) * 4.0, 2.85, 1.5)
             clip.castsShadow = true
             root.addChildNode(clip)
+        }
+    }
+
+    /// Soft barn Dutch pull ring plate
+    private static func addBarnDutchPullRingPlate(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let plate = SCNNode(geometry: SCNBox(width: 0.1, height: 0.1, length: 0.025, chamferRadius: 0.008))
+        plate.geometry?.firstMaterial = metal
+        plate.position = p + SCNVector3(1.9, 1.35, 2.02)
+        plate.castsShadow = true
+        root.addChildNode(plate)
+    }
+
+    /// Soft meadow clover stem bases
+    private static func addMeadowCloverStemBase(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<8 {
+            let base = SCNNode(geometry: SCNSphere(radius: 0.035))
+            base.geometry?.firstMaterial = foliage
+            base.position = p + SCNVector3(-0.7 + Float(i % 4) * 0.35, 0.03, 1.5 + Float(i / 4) * 0.3)
+            base.scale = SCNVector3(1.3, 0.4, 1.1)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft well rope cleat horns
+    private static func addWellRopeCleatHorn(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for x in [-0.07, 0.07] as [Float] {
+            let horn = SCNNode(geometry: SCNCylinder(radius: 0.018, height: 0.1))
+            horn.geometry?.firstMaterial = metal
+            horn.eulerAngles.z = .pi / 2
+            horn.position = p + SCNVector3(0.7 + x, 1.15, 0.4)
+            horn.castsShadow = true
+            root.addChildNode(horn)
+        }
+    }
+
+    /// Soft race lane post caps
+    private static func addRaceLanePostCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<6 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.06))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-5.0 + Float(i) * 2.0, 1.05, 1.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
         }
     }
 
