@@ -568,7 +568,7 @@ struct OpeningNYCView: View {
                     Image(systemName: "building.2.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
-                    Text("NEW YORK CITY")
+                    Text("NEW YORK CITY · dawn")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .tracking(4)
                         .foregroundStyle(.white)
