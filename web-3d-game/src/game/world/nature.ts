@@ -472,7 +472,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
          diffuseColor.rgb *= mix(0.6, 1.14, smoothstep(0.0, 0.5, vBladeY));`,
       );
   };
-  const count = 62000;
+  const count = 78000;
   // Ranch yard gets a thick carpet: ~65% of blades land within the inner ranch square
   const sampleXZ = (extent: number): [number, number] => {
     const e = Math.random() < 0.65 ? 0.38 : 1;
@@ -595,7 +595,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 10000;
+  const count = 14000;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
@@ -603,9 +603,9 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
   for (let tries = 0; tries < count * 6 && n < count; tries++) {
     // Bias ranch core, then mid-spoke meadows (world-map-render density)
     const roll = Math.random();
-    const near = roll < 0.55;
-    const mid = roll < 0.82;
-    const extent = near ? 58 : mid ? 160 : 280;
+    const near = roll < 0.52;
+    const mid = roll < 0.8;
+    const extent = near ? 62 : mid ? 190 : 320;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -629,11 +629,11 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 
   // Second denser clump layer (smaller) — carpet the yard
   const micro = lumpyCrown(14, 10, 4.1);
-  const microCount = 7200;
+  const microCount = 9600;
   const microMesh = new THREE.InstancedMesh(micro, mat, microCount);
   let mn = 0;
   for (let tries = 0; tries < microCount * 5 && mn < microCount; tries++) {
-    const extent = Math.random() < 0.7 ? 58 : Math.random() < 0.9 ? 150 : 240;
+    const extent = Math.random() < 0.68 ? 62 : Math.random() < 0.9 ? 180 : 280;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;

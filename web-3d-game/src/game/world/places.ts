@@ -3579,23 +3579,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(sand);
     }
     // White-rail paddock ring + crop mounds + hay — denser toward world-map-render farms
-    for (let a = 0; a < 18; a++) {
-      const t0 = (a / 18) * Math.PI * 2;
-      const t1 = ((a + 1) / 18) * Math.PI * 2;
+    for (let a = 0; a < 24; a++) {
+      const t0 = (a / 24) * Math.PI * 2;
+      const t1 = ((a + 1) / 24) * Math.PI * 2;
       const r = 13.5;
       wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r, { color: 0xf2ebe0 });
     }
     // Crop furrows sit on a soft earth strip south of the ring — denser patchwork
-    wb.groundRect(f.x - 1, f.z + 8.2, 13, 13, dirtSoft, 0.042);
-    for (let r = 0; r < 14; r++) {
-      const rz = f.z + 3.8 + r * 0.95;
-      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 10.6, 4, 8), wb.mat(r % 3 === 0 ? 0xc8b050 : 0x5a9850, 0.92));
+    wb.groundRect(f.x - 1, f.z + 8.2, 15, 15, dirtSoft, 0.042);
+    for (let r = 0; r < 18; r++) {
+      const rz = f.z + 3.5 + r * 0.85;
+      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 12.0, 4, 8), wb.mat(r % 3 === 0 ? 0xc8b050 : 0x5a9850, 0.92));
       row.rotation.z = Math.PI / 2;
       row.position.set(f.x - 1, heightAt(f.x, rz) + 0.28, rz);
       wb.group.add(row);
     }
-    for (let h = 0; h < 7; h++) {
-      const hx = f.x + 1.5 + h * 1.05;
+    for (let h = 0; h < 10; h++) {
+      const hx = f.x + 1.2 + h * 1.0;
       const hz = f.z + 8;
       const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 12), wb.mat(0xd8b858, 0.95));
       hay.position.set(hx, heightAt(hx, hz) + 0.35, hz);
