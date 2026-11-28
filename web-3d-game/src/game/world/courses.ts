@@ -917,6 +917,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     letterPeg.position.set(0.75, 0.12, -0.55);
     letterPeg.rotation.z = 0.4;
     jb.add(letterPeg);
+    // Judge ink blotter + spare desk hinge on the dressage desk
+    const inkBlotter = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0x4a5a68, 0.7));
+    inkBlotter.position.set(0.25, 0.96, -0.35);
+    inkBlotter.rotation.y = 0.2;
+    jb.add(inkBlotter);
+    const deskHingeD = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    deskHingeD.position.set(-0.65, 0.55, 0.45);
+    deskHingeD.rotation.z = 0.35;
+    jb.add(deskHingeD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1285,6 +1294,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     gatePinB.position.set(px - 0.35, py + 0.55, pz + 1.05);
     gatePinB.rotation.z = 0.35;
     wb.group.add(gatePinB);
+    // Drum chalk nub + spare band rivet by the practice drum
+    const drumChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    drumChalk.position.set(px + 0.45, py + 0.1, pz + 1.15);
+    drumChalk.rotation.z = 0.4;
+    wb.group.add(drumChalk);
+    const bandRivet = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    bandRivet.position.set(px - 0.55, py + 0.55, pz + 0.65);
+    wb.group.add(bandRivet);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2158,6 +2175,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     coolerLatchX.position.set(fx + 0.65, fy + 0.1, fz - 0.25);
     coolerLatchX.rotation.z = 0.35;
     wb.group.add(coolerLatchX);
+    // Timing chalk nub + spare start peg by the XC start
+    const timingChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    timingChalk.position.set(fx - 0.15, fy + 0.1, fz + 0.55);
+    timingChalk.rotation.z = 0.4;
+    wb.group.add(timingChalk);
+    const startPegX = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    startPegX.position.set(fx + 0.45, fy + 0.1, fz - 0.55);
+    startPegX.rotation.z = 0.35;
+    wb.group.add(startPegX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
