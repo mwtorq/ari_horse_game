@@ -829,7 +829,7 @@ struct OpeningNYCView: View {
                 VStack(spacing: 11) {
                     Text("DAY 1 · 7:00 AM · open")
                         .font(.custom("AvenirNext-Bold", size: 15))
-                        .tracking(2.7)
+                        .tracking(2.9)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("golden hour · cool dew · hush")
                         .font(.custom("AvenirNext-Medium", size: 12))
