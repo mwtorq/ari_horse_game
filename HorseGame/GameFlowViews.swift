@@ -2227,7 +2227,7 @@ struct OpeningNYCView: View {
                             .frame(width: 76, height: 76)
                             .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 2))
                             .scaleEffect(ringPulse && !callAnswered ? 1.08 : 1.0)
-                            .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
+                            .animation(.easeInOut(duration: 0.60).repeatForever(autoreverses: true), value: ringPulse)
                         VStack(spacing: 0) {
                             Circle().fill(Color(uiColor: Theme.skinMedium)).frame(width: 30, height: 30)
                             Capsule().fill(Color(uiColor: Theme.hairBrown)).frame(width: 34, height: 9).offset(y: -26)
