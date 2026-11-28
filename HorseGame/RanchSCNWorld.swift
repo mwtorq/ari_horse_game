@@ -34,6 +34,9 @@ enum RanchSCNWorld {
         addPastureGate(to: root, at: WorldCoords3D.place(.pasture) + SCNVector3(0, 0, 9.5))
         addTrailSignposts(to: root)
         addOrchardLadder(to: root, at: WorldCoords3D.place(.orchard))
+        addBeachDriftwood(to: root, at: WorldCoords3D.place(.beach))
+        addPastureSaltLick(to: root, at: WorldCoords3D.place(.pasture))
+        addMeadowPicnic(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -983,6 +986,55 @@ enum RanchSCNWorld {
             rung.position = p + SCNVector3(1.6, 0.35 + t * 2.1, 0.8 - t * 0.9)
             root.addChildNode(rung)
         }
+    }
+
+    /// Soft beach driftwood + shell scatter (HT shore life)
+    private static func addBeachDriftwood(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let log = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.12 + Float(i) * 0.04), height: CGFloat(1.6 + Float(i) * 0.4)))
+            log.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            log.eulerAngles.z = Float.pi / 2
+            log.eulerAngles.y = Float(i) * 0.7
+            log.position = p + SCNVector3(Float(i) * 1.2 - 1.2, 0.12, 1.5 + Float(i) * 0.4)
+            log.castsShadow = true
+            root.addChildNode(log)
+        }
+        let shellMat = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+        for i in 0..<12 {
+            let shell = SCNNode(geometry: SCNSphere(radius: CGFloat(0.06 + Float(i % 3) * 0.02)))
+            shell.geometry?.firstMaterial = shellMat
+            shell.scale = SCNVector3(1.4, 0.35, 1.1)
+            let a = Float(i) * 0.7
+            shell.position = p + SCNVector3(cos(a) * 3.2, 0.04, sin(a) * 2.4 + 2.0)
+            root.addChildNode(shell)
+        }
+    }
+
+    /// Soft pasture salt lick block (HT paddock prop)
+    private static func addPastureSaltLick(to root: SCNNode, at p: SCNVector3) {
+        let block = SCNNode(geometry: SCNBox(width: 0.55, height: 0.45, length: 0.4, chamferRadius: 0.04))
+        block.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        block.position = p + SCNVector3(3.2, 0.22, -2.4)
+        block.castsShadow = true
+        root.addChildNode(block)
+        let stand = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.55))
+        stand.geometry?.firstMaterial = Materials3D.wood()
+        stand.position = p + SCNVector3(3.2, 0.28, -2.4)
+        root.addChildNode(stand)
+    }
+
+    /// Soft meadow picnic cloth + basket (HT wild meadow life)
+    private static func addMeadowPicnic(to root: SCNNode, at p: SCNVector3) {
+        let cloth = SCNNode(geometry: SCNBox(width: 1.8, height: 0.03, length: 1.4, chamferRadius: 0.02))
+        cloth.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.75)
+        cloth.position = p + SCNVector3(1.5, 0.03, 1.2)
+        cloth.eulerAngles.y = 0.35
+        root.addChildNode(cloth)
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.35))
+        basket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+        basket.position = p + SCNVector3(1.9, 0.2, 1.0)
+        basket.castsShadow = true
+        root.addChildNode(basket)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
