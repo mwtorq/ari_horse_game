@@ -1389,6 +1389,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- pond reeds (shore silhouette toward overview lakes) ----------
   {
     const reedMat = wb.mat(0x5a7a48, 0.9);
+    const lilyMat = wb.mat(0x4a7850, 0.85);
+    const bloomMat = wb.mat(0xe8dcc0, 0.55);
     for (const p of L.ponds) {
       for (let k = 0; k < 18; k++) {
         const a = (k / 18) * Math.PI * 2 + k * 0.07;
@@ -1405,6 +1407,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         }
         clump.position.set(x, y, z);
         wb.group.add(clump);
+      }
+      // Soft lily pads floating toward the pond center (overview lake flecks)
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + 0.4;
+        const r = p.r * (0.25 + (k % 4) * 0.12);
+        const x = p.x + Math.cos(a) * r;
+        const z = p.z + Math.sin(a) * r;
+        const pad = new THREE.Mesh(new THREE.CircleGeometry(0.55 + (k % 3) * 0.12, 12), lilyMat);
+        pad.rotation.x = -Math.PI / 2;
+        pad.position.set(x, WATER_LEVEL + 0.04, z);
+        wb.group.add(pad);
+        if (k % 2 === 0) {
+          const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), bloomMat);
+          bloom.position.set(x, WATER_LEVEL + 0.12, z);
+          bloom.scale.set(1, 0.55, 1);
+          wb.group.add(bloom);
+        }
       }
     }
   }
