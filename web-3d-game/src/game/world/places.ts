@@ -1738,6 +1738,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       oring.rotation.x = Math.PI / 2;
       oring.position.set(cx + Math.cos(yaw + Math.PI / 2) * 0.85, cy + 0.06, cz + Math.sin(yaw + Math.PI / 2) * 0.85);
       wb.group.add(oring);
+      // Pressure gauge + spare fin strap by Mark’s rack
+      const gauge = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      gauge.position.set(cx - Math.cos(yaw) * 0.85, cy + 0.1, cz - Math.sin(yaw) * 0.85);
+      gauge.rotation.x = Math.PI / 2;
+      wb.group.add(gauge);
+      const finStrap = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0x3a7ac8, 0.55));
+      finStrap.rotation.x = Math.PI / 2;
+      finStrap.position.set(cx + Math.cos(yaw + Math.PI / 2) * -0.95, cy + 0.08, cz + Math.sin(yaw + Math.PI / 2) * -0.95);
+      wb.group.add(finStrap);
     }
     // Mary’s — outdoor treat basket stand (light plaza clutter)
     if (s.shop === "treat") {
@@ -1801,6 +1810,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       tongs.position.set(ox + Math.cos(yaw + Math.PI / 2) * 0.55, oy + 0.82, oz + Math.sin(yaw + Math.PI / 2) * 0.55);
       tongs.rotation.z = -0.4;
       wb.group.add(tongs);
+      // Sugar scoop + spare jar ring by Mary’s treat stand
+      const sugarScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+      sugarScoop.position.set(jx - Math.cos(yaw) * 0.4, jy + 0.1, jz - Math.sin(yaw) * 0.4);
+      sugarScoop.rotation.z = 0.35;
+      wb.group.add(sugarScoop);
+      const jarRing = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 12), wb.mat(0xa85a38, 0.7));
+      jarRing.rotation.x = Math.PI / 2;
+      jarRing.position.set(jx + Math.cos(yaw + Math.PI / 2) * 0.45, jy + 0.1, jz + Math.sin(yaw + Math.PI / 2) * 0.45);
+      wb.group.add(jarRing);
     }
     // Gary’s — outdoor saddle rack + bridle pegs
     if (s.shop === "tack") {
@@ -6666,6 +6684,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     welcomeStub.position.set(-2.4, 0.08, 2.95);
     welcomeStub.rotation.z = 0.5;
     g.add(welcomeStub);
+    // Milk bottle + spare stoop brush by the cottage crate
+    const milk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.18, 10), wb.mat(0xf4efe4, 0.45));
+    milk.position.set(-3.35, 0.45, 2.25);
+    g.add(milk);
+    const stoopBrush = new THREE.Mesh(softRailGeo(0.28, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+    stoopBrush.position.set(-2.55, 0.12, 3.15);
+    stoopBrush.rotation.z = 0.35;
+    g.add(stoopBrush);
   }
 }
 
