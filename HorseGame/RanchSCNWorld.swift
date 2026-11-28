@@ -1358,6 +1358,10 @@ enum RanchSCNWorld {
         addHousePorchRailKnob(to: root, at: WorldCoords3D.place(.house))
         addRayDisplayHookPin(to: root, at: WorldCoords3D.place(.rayBoutique))
         addGardenHoseNozzleTip(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addGaryCinchKeeperLoop(to: root, at: WorldCoords3D.place(.garyTack))
+        addAbbyMountBraceFoot(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaBootTrayEdge(to: root, at: WorldCoords3D.place(.washRack))
+        addWashBucketLipRing(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23766,6 +23770,48 @@ enum RanchSCNWorld {
         tip.position = p + SCNVector3(-1.2, 0.4, 0.9)
         tip.castsShadow = true
         root.addChildNode(tip)
+    }
+
+    /// Soft Gary cinch keeper loop
+    private static func addGaryCinchKeeperLoop(to root: SCNNode, at p: SCNVector3) {
+        let leather = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        loop.geometry?.firstMaterial = leather
+        loop.position = p + SCNVector3(0.35, 1.08, 0.45)
+        loop.castsShadow = true
+        root.addChildNode(loop)
+    }
+
+    /// Soft Abby mount brace feet
+    private static func addAbbyMountBraceFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.2, 0.2] as [Float] {
+            let foot = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.08, chamferRadius: 0.01))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(8.0 + x, 0.05, 2.4)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft Olivia boot tray edge
+    private static func addOliviaBootTrayEdge(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.8)
+        let edge = SCNNode(geometry: SCNBox(width: 0.48, height: 0.025, length: 0.04, chamferRadius: 0.008))
+        edge.geometry?.firstMaterial = plastic
+        edge.position = p + SCNVector3(-0.8, 0.08, 1.28)
+        edge.castsShadow = true
+        root.addChildNode(edge)
+    }
+
+    /// Soft wash bucket lip ring
+    private static func addWashBucketLipRing(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.75)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.15, pipeRadius: 0.015))
+        ring.geometry?.firstMaterial = plastic
+        ring.position = p + SCNVector3(-1.0, 0.48, 0.5)
+        ring.castsShadow = true
+        root.addChildNode(ring)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
