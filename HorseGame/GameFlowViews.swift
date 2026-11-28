@@ -627,7 +627,7 @@ struct OpeningNYCView: View {
                     Image(systemName: "leaf.fill")
                         .font(.system(size: 18))
                         .foregroundStyle(Color(red: 0.82, green: 0.72, blue: 0.35))
-                    Text("smell of hay…")
+                    Text("smell of hay… · home")
                         .font(.custom("AvenirNext-DemiBold", size: 13))
                         .foregroundStyle(Color(red: 0.95, green: 0.90, blue: 0.70))
                     Text("Nina's laugh still in the clip")
