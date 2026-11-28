@@ -1203,7 +1203,7 @@ struct OpeningNYCView: View {
         case .driveCity: return 5_600
         case .driveHills: return 5_200
         case .driveHello, .driveArrive: return 4_400
-        case .ranchGate: return 5_520
+        case .ranchGate: return 5_600
         }
     }
 
