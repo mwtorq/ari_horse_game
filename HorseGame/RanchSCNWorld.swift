@@ -546,6 +546,10 @@ enum RanchSCNWorld {
         addPastureRailWedge(to: root, at: WorldCoords3D.place(.pasture))
         addTownNoticePeg(to: root, at: WorldCoords3D.place(.town))
         addCaveLedgeLip(to: root, at: WorldCoords3D.place(.forest))
+        addAbbyMountCrate(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaGateCone(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBarnDutchPinPair(to: root, at: WorldCoords3D.place(.barn))
+        addMarySpiceJar(to: root, at: WorldCoords3D.place(.maryTreats))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11278,6 +11282,68 @@ enum RanchSCNWorld {
             lip.scale = SCNVector3(1.4, 0.55, 1.0)
             lip.castsShadow = true
             root.addChildNode(lip)
+        }
+    }
+
+    /// Soft Abby mount crate
+    private static func addAbbyMountCrate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let block = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.45, chamferRadius: 0.04))
+        block.geometry?.firstMaterial = wood
+        block.position = p + SCNVector3(-4.5, 0.25, 2.5)
+        block.castsShadow = true
+        root.addChildNode(block)
+        let step = SCNNode(geometry: SCNBox(width: 0.55, height: 0.2, length: 0.35, chamferRadius: 0.03))
+        step.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        step.position = block.position + SCNVector3(0, -0.1, 0.35)
+        root.addChildNode(step)
+    }
+
+    /// Soft Olivia gate cones
+    private static func addOliviaGateCone(to root: SCNNode, at p: SCNVector3) {
+        for x in [-1.8, 1.8] as [Float] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.14, height: 0.45))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
+            cone.position = p + SCNVector3(x, 0.22, 3.8)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 2.2, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.015, 3.8)
+        root.addChildNode(pad)
+    }
+
+    /// Soft barn Dutch hinge pin pair (B11)
+    private static func addBarnDutchPinPair(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for y in [0.55, 1.15] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.12))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-2.05, y, -1.4)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+            let strap = SCNNode(geometry: SCNBox(width: 0.08, height: 0.14, length: 0.03, chamferRadius: 0.005))
+            strap.geometry?.firstMaterial = metal
+            strap.position = pin.position + SCNVector3(0.05, 0, 0)
+            root.addChildNode(strap)
+        }
+    }
+
+    /// Soft Mary spice jars
+    private static func addMarySpiceJar(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.18))
+            jar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.45)
+            jar.position = p + SCNVector3(-0.4 + Float(i) * 0.25, 0.85, 0.6)
+            jar.castsShadow = true
+            root.addChildNode(jar)
+            let lid = SCNNode(geometry: SCNCylinder(radius: 0.075, height: 0.03))
+            lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            lid.position = jar.position + SCNVector3(0, 0.1, 0)
+            root.addChildNode(lid)
         }
     }
 
