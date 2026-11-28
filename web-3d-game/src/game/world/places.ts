@@ -8316,12 +8316,17 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 0.92, stone, 0.055, 140);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.92);
+  wb.groundDisc(c.x, c.z, c.r * 0.95, stone, 0.055, 160);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.95);
+  // Extra cobble pads densify city mass toward world-map-render
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * 0.55, c.z + Math.sin(a) * c.r * 0.55, 8 + (k % 3) * 2, stone, 0.052, 40);
+  }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
-  for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
-    const len = c.r * (yaw % (Math.PI / 2) === 0 ? 1.55 : 1.1);
-    const width = yaw % (Math.PI / 2) === 0 ? 7.2 : 5.2;
+  for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8]) {
+    const len = c.r * (yaw % (Math.PI / 2) === 0 ? 1.55 : 1.2);
+    const width = yaw % (Math.PI / 2) === 0 ? 7.2 : 5.5;
     const ax = c.x - Math.sin(yaw) * (len / 2);
     const az = c.z - Math.cos(yaw) * (len / 2);
     const bx = c.x + Math.sin(yaw) * (len / 2);
@@ -8388,8 +8393,12 @@ function buildBusyCity(wb: WorldBuilder) {
       if ((row + col) % 4 === 0) lampPost(wb, x + w * 0.55, z + d * 0.55);
     }
   const fy = heightAt(c.x, c.z);
-  // Soft cobble collar so the plaza fountain sits in the street (overview)
-  wb.groundDisc(c.x, c.z, 7.5, stone, 0.048, 40);
+  // Soft cobble collar so the plaza fountain sits in the street
+  wb.groundDisc(c.x, c.z, 9.5, stone, 0.048, 48);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * 6, c.z + Math.sin(a) * 6, 3.2, stone, 0.05, 28);
+  }
   const stoneF = wb.mat(0xd8d0c4, 0.72, { map: Textures.stone });
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), stoneF.clone());
   (basin.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
