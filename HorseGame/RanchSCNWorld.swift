@@ -1694,6 +1694,10 @@ enum RanchSCNWorld {
         addJumpWingGuyWasher(to: root, at: WorldCoords3D.place(.jumpCourse))
         addDressageBootsRailWasher(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureStileRailCap(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnAisleGritEdge(to: root, at: WorldCoords3D.place(.barn))
+        addJuanFoalingGateWasher(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaFeedBinLatch(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryTreatJarWasher(to: root, at: WorldCoords3D.place(.maryTreats))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -28138,6 +28142,53 @@ enum RanchSCNWorld {
             cap.position = p + SCNVector3(4.5 + x, 1.2, -2.5)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft barn aisle grit edges (B15)
+    private static func addBarnAisleGritEdge(to root: SCNNode, at p: SCNVector3) {
+        let grit = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<5 {
+            let edge = SCNNode(geometry: SCNSphere(radius: 0.07))
+            edge.geometry?.firstMaterial = grit
+            edge.position = p + SCNVector3(-1.4 + Float(i) * 0.7, 0.03, 0.3)
+            edge.scale = SCNVector3(1.3, 0.3, 0.9)
+            edge.castsShadow = true
+            root.addChildNode(edge)
+        }
+    }
+
+    /// Soft Juan foaling gate washers (B11)
+    private static func addJuanFoalingGateWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.45, 1.15] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(1.05, y, -1.1)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Rosa feed bin latches (B11)
+    private static func addRosaFeedBinLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let latch = SCNNode(geometry: SCNBox(width: 0.06, height: 0.025, length: 0.02, chamferRadius: 0.004))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(-0.8, 0.7, 0.35)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+    }
+
+    /// Soft Mary treat jar washers
+    private static func addMaryTreatJarWasher(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.terracotta, roughness: 0.88)
+        for i in 0..<3 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.006))
+            washer.geometry?.firstMaterial = rubber
+            washer.position = p + SCNVector3(-0.4 + Float(i) * 0.35, 1.0, -0.3)
+            washer.castsShadow = false
+            root.addChildNode(washer)
         }
     }
 
