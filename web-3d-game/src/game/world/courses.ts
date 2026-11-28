@@ -427,6 +427,12 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     flowers.scale.y = 0.55;
     flowers.position.set(p.x, y + 0.15, p.z + (p.z > cz ? 0.6 : -0.6));
     wb.group.add(flowers);
+    // Tiny bloom flecks on the letter planter
+    for (const s of [-0.15, 0.12] as const) {
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), wb.mat(s < 0 ? 0xe8a0b0 : 0xf0d878, 0.55));
+      petal.position.set(p.x + s, y + 0.28, p.z + (p.z > cz ? 0.6 : -0.6) + s * 0.4);
+      wb.group.add(petal);
+    }
     for (let k = 0; k < 4; k++) {
       const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat([0xffd84a, 0xffffff, 0xc45a34, 0xe8dcc4][k]!, 0.55));
       const a = (k / 4) * Math.PI * 2;
@@ -573,6 +579,17 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
       band.position.set(px, py + y, pz);
       wb.group.add(band);
     }
+    // Small timing board on a post near the practice drum
+    const bx = px + 1.6;
+    const bz = pz + 0.4;
+    const by = heightAt(bx, bz);
+    const post = new THREE.Mesh(taperedPostGeo(1.6, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
+    post.position.set(bx, by + 0.8, bz);
+    wb.group.add(post);
+    const board = new THREE.Mesh(beveledBoxGeo(0.7, 0.5, 0.06, 0.02, 2), wb.mat(0x3a4a58, 0.65));
+    board.position.set(bx, by + 1.55, bz);
+    board.castShadow = true;
+    wb.group.add(board);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -769,6 +786,33 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     infield.position.set(cx, y, cz);
     infield.receiveShadow = true;
     wb.group.add(infield);
+    // Infield flower urns + water trough (light race-day clutter)
+    for (const a of [0.4, 2.2, 3.9] as const) {
+      const ux = cx + Math.cos(a) * (Math.min(rx, rz) * 0.28);
+      const uz = cz + Math.sin(a) * (Math.min(rx, rz) * 0.28);
+      const uy = heightAt(ux, uz);
+      const pot = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.55, 0.04, 2), wb.mat(0xa85a38, 0.75));
+      pot.position.set(ux, uy + 0.22, uz);
+      pot.castShadow = true;
+      wb.group.add(pot);
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), wb.mat(0x6aaa58, 0.7));
+      bloom.scale.y = 0.55;
+      bloom.position.set(ux, uy + 0.55, uz);
+      wb.group.add(bloom);
+    }
+    const tx = cx + 2.5;
+    const tz = cz - 1.5;
+    const ty = heightAt(tx, tz);
+    const trough = new THREE.Mesh(beveledBoxGeo(1.6, 0.45, 0.7, 0.05, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+    trough.position.set(tx, ty + 0.25, tz);
+    trough.castShadow = true;
+    wb.group.add(trough);
+    const water = new THREE.Mesh(
+      beveledBoxGeo(1.35, 0.06, 0.5, 0.02, 2),
+      new THREE.MeshStandardMaterial({ color: 0x5a9ab8, roughness: 0.25, metalness: 0.15 }),
+    );
+    water.position.set(tx, ty + 0.42, tz);
+    wb.group.add(water);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }

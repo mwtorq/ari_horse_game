@@ -1098,6 +1098,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(rock);
       }
     }
+    // Scattered beach shells (light shoreline clutter — checklist beaches)
+    for (let k = 0; k < 14; k++) {
+      const x = b.x - 22 + (k % 7) * 6.5 + Math.sin(k * 2.1) * 1.4;
+      const z = b.z + 2 + Math.floor(k / 7) * 5 + Math.cos(k * 1.7) * 1.2;
+      const y = heightAt(x, z);
+      const shell = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12 + (k % 3) * 0.04, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        wb.mat(k % 2 ? 0xf4efe4 : 0xe8c8a0, 0.55),
+      );
+      shell.position.set(x, y + 0.06, z);
+      shell.rotation.set(0.4, k * 0.7, 0.2);
+      wb.group.add(shell);
+    }
     // lifeguard tower — sand pad, ladder, pitched shingle roof
     const lx = b.x + 12;
     const lz = b.z + 2;
@@ -1419,12 +1432,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       b.castShadow = true;
       wb.group.add(b);
     }
-    // stalactites
-    for (let k = 0; k < 10; k++) {
-      const st = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.1, 6), rock);
+    // stalactites (scaled to compact mouth)
+    for (let k = 0; k < 7; k++) {
+      const st = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.85, 6), rock);
       st.rotation.x = Math.PI;
-      st.position.set(tx0 + 2 + k * 1.6, heightAt(c.x, c.z) + 4.1, c.z + Math.sin(k * 2.1) * 2);
+      st.position.set(tx0 + 1.6 + k * 1.35, heightAt(c.x, c.z) + 3.2, c.z + Math.sin(k * 2.1) * 1.4);
       wb.group.add(st);
+    }
+    // Soft moss carpet just inside the mouth
+    {
+      const mossPad = new THREE.Mesh(
+        new THREE.CircleGeometry(halfW + 0.4, 24),
+        new THREE.MeshStandardMaterial({ color: 0x4a5a3a, roughness: 0.98, map: cloneTex(Textures.grass, 2, 2) }),
+      );
+      mossPad.rotation.x = -Math.PI / 2;
+      mossPad.position.set(c.x - 0.5, y0 + 0.04, c.z);
+      mossPad.receiveShadow = true;
+      wb.group.add(mossPad);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
