@@ -156,17 +156,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     jug.position.set(wx - 0.35, wy + 0.22, wz + 0.95);
     jug.castShadow = true;
     wb.group.add(jug);
-    // Pitchfork lean + feed scoop lid by the barn barrow
-    const fork = new THREE.Mesh(softRailGeo(1.3, 0.025, 6), wb.mat(0x6a4a32, 0.85));
-    fork.position.set(wx + 1.1, wy + 0.7, wz + 0.15);
-    fork.rotation.z = 0.35;
-    wb.group.add(fork);
-    for (let t = 0; t < 3; t++) {
-      const tine = new THREE.Mesh(softRailGeo(0.28, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
-      tine.position.set(wx + 1.45, wy + 0.25 + t * 0.06, wz + 0.15 + (t - 1) * 0.05);
-      tine.rotation.z = 0.9;
-      wb.group.add(tine);
-    }
+    // Work gloves + feed scoop lid by the barn barrow
+    const gloves = new THREE.Mesh(beveledBoxGeo(0.2, 0.06, 0.14, 0.02, 2), wb.mat(0x4a4038, 0.8));
+    gloves.position.set(wx + 0.85, wy + 0.08, wz + 0.55);
+    gloves.rotation.y = 0.35;
+    gloves.castShadow = true;
+    wb.group.add(gloves);
     const scoopLid = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
     scoopLid.position.set(bx + 0.65, by + 0.08, bz + 1.25);
     wb.group.add(scoopLid);
