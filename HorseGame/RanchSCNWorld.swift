@@ -1498,6 +1498,10 @@ enum RanchSCNWorld {
         addLawnHoseBibWasher(to: root, at: WorldCoords3D.place(.lawn))
         addWellRopeCleatScrew(to: root, at: WorldCoords3D.place(.well))
         addWildMeadowCloverStem(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addMarkScubaMaskStrap(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaJumpFlagFerrule(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenRowStakeTip(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashSpongeTrayFoot(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25555,6 +25559,54 @@ enum RanchSCNWorld {
             b.geometry?.firstMaterial = bloom
             b.position = p + SCNVector3(-1.8 + Float(i) * 0.6, 0.18, 0.5)
             root.addChildNode(b)
+        }
+    }
+
+    /// Soft Mark scuba mask straps (B108)
+    private static func addMarkScubaMaskStrap(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<2 {
+            let strap = SCNNode(geometry: SCNBox(width: 0.12, height: 0.015, length: 0.01, chamferRadius: 0.002))
+            strap.geometry?.firstMaterial = rubber
+            strap.position = p + SCNVector3(-0.5, 1.2 + Float(i) * 0.05, -0.4)
+            strap.castsShadow = true
+            root.addChildNode(strap)
+        }
+    }
+
+    /// Soft Olivia jump flag ferrules
+    private static func addOliviaJumpFlagFerrule(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-1.5, 1.5] as [Float] {
+            let ferrule = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.05))
+            ferrule.geometry?.firstMaterial = metal
+            ferrule.position = p + SCNVector3(x, 1.8, -2.0)
+            ferrule.castsShadow = true
+            root.addChildNode(ferrule)
+        }
+    }
+
+    /// Soft garden row stake tips
+    private static func addGardenRowStakeTip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<5 {
+            let tip = SCNNode(geometry: SCNSphere(radius: 0.02))
+            tip.geometry?.firstMaterial = wood
+            tip.position = p + SCNVector3(-1.0 + Float(i) * 0.5, 0.7, 0.3)
+            tip.castsShadow = true
+            root.addChildNode(tip)
+        }
+    }
+
+    /// Soft wash sponge tray feet
+    private static func addWashSpongeTrayFoot(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        for (x, z) in [(-0.12, -0.08), (0.12, -0.08), (-0.12, 0.08), (0.12, 0.08)] as [(Float, Float)] {
+            let foot = SCNNode(geometry: SCNSphere(radius: 0.015))
+            foot.geometry?.firstMaterial = plastic
+            foot.position = p + SCNVector3(-0.6 + x, 0.65, 0.5 + z)
+            foot.castsShadow = true
+            root.addChildNode(foot)
         }
     }
 
