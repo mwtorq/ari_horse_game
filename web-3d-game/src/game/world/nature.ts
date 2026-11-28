@@ -483,7 +483,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   const color = new THREE.Color();
   let n = 0;
   for (let tries = 0; tries < count * 3 && n < count; tries++) {
-    const [x, z] = sampleXZ(240);
+    const [x, z] = sampleXZ(300);
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.15) continue;
@@ -507,7 +507,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   let cn = 0;
   const crossCap = cross.count;
   for (let tries = 0; tries < crossCap * 3 && cn < crossCap; tries++) {
-    const [x, z] = sampleXZ(220);
+    const [x, z] = sampleXZ(280);
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.15) continue;
@@ -526,7 +526,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(cross);
 
   // Wildflowers: denser meadow accents toward world-map-render plains (no pink)
-  const FLOWERS = 8200;
+  const FLOWERS = 11000;
   const fGeo = new THREE.SphereGeometry(0.075, 16, 12);
   fGeo.scale(1, 0.62, 1);
   const stemGeo = new THREE.CylinderGeometry(0.008, 0.012, 1, 6, 1);
@@ -555,8 +555,8 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   let patchB = 0xffffff;
   for (let tries = 0; tries < FLOWERS * 4 && f < FLOWERS; tries++) {
     if (patchLeft <= 0) {
-      [patchX, patchZ] = sampleXZ(240);
-      patchLeft = 6 + Math.floor(Math.random() * 14);
+      [patchX, patchZ] = sampleXZ(300);
+      patchLeft = 8 + Math.floor(Math.random() * 16);
       patchA = pickColor();
       patchB = pickColor();
     }
