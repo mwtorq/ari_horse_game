@@ -604,16 +604,16 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
   // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
-  for (let i = 0; i < 2200 && treeSpots.length < 7200; i++) {
-    if (rnd() < 0.55) {
+  for (let i = 0; i < 2800 && treeSpots.length < 7800; i++) {
+    if (rnd() < 0.58) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
-      const z = L.mountainsZ + 8 + rnd() * 110;
+      const z = L.mountainsZ + 8 + rnd() * 130;
       if (blocked(x, z, 3)) continue;
       treeSpots.push({ x, z, pine: rnd() < 0.93, s: 0.85 + rnd() * 0.8, biome: "wild" });
     } else {
       const p = L.ponds[Math.floor(rnd() * L.ponds.length)]!;
       const a = rnd() * Math.PI * 2;
-      const r = p.r * (1.05 + rnd() * 0.55);
+      const r = p.r * (1.05 + rnd() * 0.65);
       const x = p.x + Math.cos(a) * r;
       const z = p.z + Math.sin(a) * r;
       if (blocked(x, z, 2.5)) continue;
@@ -629,11 +629,11 @@ export function buildWorld(scene: THREE.Scene): World {
     if (x > 150 && z > 150) return 0.06;
     return 0.22 * n;
   };
-  for (let i = 0, added = 0; i < 32000 && added < 4800; i++) {
+  for (let i = 0, added = 0; i < 36000 && added < 5400; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
-    if (rnd() > outerDensity(x, z) * 1.15) continue;
+    if (rnd() > outerDensity(x, z) * 1.22) continue;
     if (blocked(x, z, 3)) continue;
     const pine = z < L.mountainsZ + 40 ? rnd() < 0.9 : x < -200 ? rnd() < 0.55 : rnd() < 0.3;
     treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8, biome: "wild" });
