@@ -2484,6 +2484,15 @@ struct OpeningNYCView: View {
                             }
                             // Soft haze above the skyline.
                             ctx.fill(Path(ellipseIn: CGRect(x: 0, y: size.height * 0.18, width: size.width, height: 36)), with: .color(Color.white.opacity(0.08)))
+                            // Soft power lines dipping across the skyline
+                            var wire = Path()
+                            wire.move(to: CGPoint(x: 0, y: size.height * 0.26))
+                            wire.addQuadCurve(to: CGPoint(x: size.width, y: size.height * 0.24), control: CGPoint(x: size.width * 0.5, y: size.height * 0.30))
+                            ctx.stroke(wire, with: .color(Color.black.opacity(0.25)), lineWidth: 1)
+                            var wire2 = Path()
+                            wire2.move(to: CGPoint(x: 0, y: size.height * 0.28))
+                            wire2.addQuadCurve(to: CGPoint(x: size.width, y: size.height * 0.27), control: CGPoint(x: size.width * 0.5, y: size.height * 0.33))
+                            ctx.stroke(wire2, with: .color(Color.black.opacity(0.18)), lineWidth: 1)
                         }
 
                         // Far hills (dry matte meadow / autumn — map bar, no pond-green).
