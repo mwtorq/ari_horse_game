@@ -83,7 +83,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const uz = (bz - az) / len;
       const px = -uz;
       const pz = ux;
-      const n = Math.max(14, Math.floor(len / 4.5));
+      const n = Math.max(16, Math.floor(len / 4));
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n;
         const mx = ax + ux * len * t;
@@ -968,10 +968,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
     const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
     // Denser kitchen-garden beds toward world-map-render ranch plots
-    for (let row = 0; row < 7; row++)
-      for (let col = 0; col < 9; col++) {
-        const x = L.plots.x - 12.8 + col * 3.2;
-        const z = L.plots.z - 9.6 + row * 3.2;
+    for (let row = 0; row < 8; row++)
+      for (let col = 0; col < 10; col++) {
+        const x = L.plots.x - 14.4 + col * 3.2;
+        const z = L.plots.z - 11.2 + row * 3.2;
         const y = heightAt(x, z);
         const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
@@ -4749,8 +4749,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     // pier — weathered planks + soft railings — denser toward world-map-render shoreline
     const px = b.x - 6;
-    for (let k = 0; k < 48; k++) {
-      const pz = L.oceanZ - 18 + k * 1.2;
+    for (let k = 0; k < 56; k++) {
+      const pz = L.oceanZ - 20 + k * 1.15;
       const plank = new THREE.Mesh(beveledBoxGeo(2.5, 0.14, 1.9, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xd8c8a8, map: cloneTex(Textures.planks, 1, 1), roughness: 0.9 }));
       plank.position.set(px, WATER_LEVEL + 0.65, pz);
       plank.castShadow = true;
@@ -4764,7 +4764,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         post.position.set(px + sx, WATER_LEVEL + 1.15, pz);
         wb.group.add(post);
       }
-      if (k < 40) {
+      if (k < 48) {
         for (const sx of [-1.15, 1.15]) {
           const rail = new THREE.Mesh(softRailGeo(1.55, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
           rail.position.set(px + sx, WATER_LEVEL + 1.35, pz + 0.775);
@@ -7013,8 +7013,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 64; k++) {
-    const a = (k / 64) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 76; k++) {
+    const a = (k / 76) * Math.PI * 2 + 0.2;
     const r = 24 + (k % 6) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7037,8 +7037,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 16 + (k % 3) * 3.4, sandWarm, 0.042, 44);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
-  for (let k = 0; k < 320; k++) {
-    const a = (k / 320) * Math.PI * 2 + 0.7;
+  for (let k = 0; k < 360; k++) {
+    const a = (k / 360) * Math.PI * 2 + 0.7;
     const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7050,8 +7050,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(bush);
   }
   // Weathered cactus pillars — denser silhouette toward world-map-render desert
-  for (let k = 0; k < 80; k++) {
-    const a = (k / 80) * Math.PI * 2 + 1.1;
+  for (let k = 0; k < 92; k++) {
+    const a = (k / 92) * Math.PI * 2 + 1.1;
     const r = 14 + (k % 6) * 7.5;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7567,8 +7567,8 @@ function buildTundra(wb: WorldBuilder) {
     wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 17 + (k % 4) * 3.5, snow, 0.04, 48);
   }
   // Jagged snow peaks near the outer rim — denser toward world-map-render
-  for (let k = 0; k < 54; k++) {
-    const a = (k / 54) * Math.PI * 2 + 0.5;
+  for (let k = 0; k < 64; k++) {
+    const a = (k / 64) * Math.PI * 2 + 0.5;
     const r = t.r * (0.52 + (k % 4) * 0.07);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
@@ -8301,7 +8301,7 @@ function buildTundra(wb: WorldBuilder) {
     }
   }
   // Snow pines — denser SE canopy toward world-map-render
-  for (let k = 0; k < 280; k++) {
+  for (let k = 0; k < 320; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 7 + mulberry(50 + k)() * (t.r - 12);
     const x = t.x + Math.cos(a) * r;
@@ -9107,8 +9107,8 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(head);
   }
   // Coral fans + towers — denser reef mass toward world-map-render lagoon
-  for (let k = 0; k < 185; k++) {
-    const a = (k / 185) * Math.PI * 2 + (k % 5) * 0.17;
+  for (let k = 0; k < 210; k++) {
+    const a = (k / 210) * Math.PI * 2 + (k % 5) * 0.17;
     const r = 4.0 + (k % 6) * 4.0 + (k % 3) * 1.1;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
@@ -9452,7 +9452,7 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(beltWeightL);
   }
   // Kelp beds (mer-horse food nodes) — denser NW basin toward world-map-render lagoon fill
-  for (let k = 0; k < 175; k++) {
+  for (let k = 0; k < 200; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
     const r = 3.2 + mulberry(80 + k)() * (u.r * 0.78);
     const x = u.x + Math.cos(a) * r;
@@ -11145,14 +11145,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   g.add(body);
   wb.collider(x, y + 1.7, z, 3, 1.7, 2.5, yaw);
   // Soft yard collar so cottages sit in meadow, not a hard cutout — denser toward world-map-render
-  wb.groundDisc(x, z, 13.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 68);
+  wb.groundDisc(x, z, 15.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 76);
   // Edge grass flecks around cottage yards
   {
     const fleck = wb.mat(0x5a8a48, 0.9);
-    for (let k = 0; k < 30; k++) {
-      const a = (k / 30) * Math.PI * 2;
-      const gx = x + Math.cos(a) * (6.0 + (k % 4) * 0.9);
-      const gz = z + Math.sin(a) * (6.0 + (k % 4) * 0.9);
+    for (let k = 0; k < 36; k++) {
+      const a = (k / 36) * Math.PI * 2;
+      const gx = x + Math.cos(a) * (6.4 + (k % 4) * 0.95);
+      const gz = z + Math.sin(a) * (6.4 + (k % 4) * 0.95);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.26 + (k % 3) * 0.07, 8, 6), fleck);
       tuft.scale.set(1.2, 0.4, 1.1);
       tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
