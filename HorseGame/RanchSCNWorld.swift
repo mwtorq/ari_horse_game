@@ -1446,6 +1446,10 @@ enum RanchSCNWorld {
         addHouseDoormatCornerTack(to: root, at: WorldCoords3D.place(.house))
         addWellBucketBailHook(to: root, at: WorldCoords3D.place(.well))
         addMarkScubaRegulatorKnob(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaJumpScorePeg(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenColdFrameHinge(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addForestLanternBailRing(to: root, at: WorldCoords3D.place(.forest))
+        addBarnPitchforkTineTip(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24890,6 +24894,53 @@ enum RanchSCNWorld {
         knob.geometry?.firstMaterial = metal
         knob.position = p + SCNVector3(-0.4, 1.4, -0.5)
         root.addChildNode(knob)
+    }
+
+    /// Soft Olivia jump score pegs
+    private static func addOliviaJumpScorePeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<5 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.06))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.z = .pi / 2
+            peg.position = p + SCNVector3(2.2, 1.0 - Float(i) * 0.12, -1.8)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft garden cold frame hinges (B11)
+    private static func addGardenColdFrameHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for x in [-0.4, 0.4] as [Float] {
+            let hinge = SCNNode(geometry: SCNBox(width: 0.05, height: 0.03, length: 0.02, chamferRadius: 0.004))
+            hinge.geometry?.firstMaterial = metal
+            hinge.position = p + SCNVector3(x, 0.55, 1.2)
+            hinge.castsShadow = true
+            root.addChildNode(hinge)
+        }
+    }
+
+    /// Soft forest lantern bail rings
+    private static func addForestLanternBailRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        ring.geometry?.firstMaterial = metal
+        ring.position = p + SCNVector3(1.5, 1.6, -1.0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+    }
+
+    /// Soft barn pitchfork tine tips
+    private static func addBarnPitchforkTineTip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.75)
+        for i in 0..<4 {
+            let tip = SCNNode(geometry: SCNSphere(radius: 0.012))
+            tip.geometry?.firstMaterial = metal
+            tip.position = p + SCNVector3(-1.2 + Float(i) * 0.06, 0.85, -1.5)
+            tip.castsShadow = false
+            root.addChildNode(tip)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
