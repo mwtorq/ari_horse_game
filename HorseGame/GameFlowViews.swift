@@ -521,6 +521,27 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
             }
 
+            // Inheritance beat — soft gold title card (storyboard 03).
+            if beat == .callHorse {
+                VStack(spacing: 4) {
+                    Text("THE FARM")
+                        .font(.custom("AvenirNext-Bold", size: 20))
+                        .tracking(4)
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
+                    Text(save.farmName)
+                        .font(.custom("AvenirNext-DemiBold", size: 14))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.4))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .shadow(color: Color(red: 0.95, green: 0.82, blue: 0.4).opacity(0.35), radius: 12)
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .offset(y: -40)
+            }
+
             // Skip always on top and tappable (browser parity).
             VStack {
                 HStack {
@@ -999,6 +1020,17 @@ struct OpeningNYCView: View {
                             if (i + Int(wx) + Int(wy) + Int(t * 2)) % 5 == 0 {
                                 ctx.fill(Path(CGRect(x: wx, y: wy, width: 4, height: 5)), with: .color(Color(red: 1, green: 0.85, blue: 0.55).opacity(0.85)))
                             }
+                        }
+                    }
+                    // Soft fire-escape ladders on every other building.
+                    if i % 2 == 0 && w > 22 {
+                        ctx.stroke(
+                            Path(CGRect(x: x + w - 8, y: size.height - h + 6, width: 6, height: h - 14)),
+                            with: .color(Color.white.opacity(0.18)),
+                            lineWidth: 1
+                        )
+                        for r in stride(from: size.height - h + 12, to: size.height - 10, by: 10) {
+                            ctx.fill(Path(CGRect(x: x + w - 8, y: r, width: 6, height: 1.5)), with: .color(Color.white.opacity(0.22)))
                         }
                     }
                     x += w + 2
@@ -1750,6 +1782,19 @@ struct OpeningNYCView: View {
                     }
                     .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2)
                     .shadow(color: .black.opacity(0.28), radius: 8, y: 5)
+
+                    // Soft gravel dust near the tires on arrival.
+                    if beat == .driveArrive {
+                        ForEach(0..<3, id: \.self) { i in
+                            Ellipse()
+                                .fill(Color(red: 0.72, green: 0.66, blue: 0.55).opacity(0.35 - Double(i) * 0.08))
+                                .frame(width: 28 + CGFloat(i) * 10, height: 8)
+                                .offset(
+                                    x: CGFloat(i - 1) * 22,
+                                    y: -geo.size.height * 0.10 + sin(t * 3 + Double(i)) * 2
+                                )
+                        }
+                    }
                 }
             }
         }
@@ -1854,6 +1899,16 @@ struct OpeningNYCView: View {
                     roof.addLine(to: CGPoint(x: bx + bw + 10, y: by))
                     roof.closeSubpath()
                     ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.34, blue: 0.32)))
+                    // Weather vane on the barn peak.
+                    let vx = bx + bw / 2
+                    let vy = by - size.height * 0.12
+                    ctx.fill(Path(CGRect(x: vx - 1, y: vy, width: 2, height: 14)), with: .color(Color(red: 0.45, green: 0.42, blue: 0.38)))
+                    var vane = Path()
+                    vane.move(to: CGPoint(x: vx, y: vy + 2))
+                    vane.addLine(to: CGPoint(x: vx + 10, y: vy + 5))
+                    vane.addLine(to: CGPoint(x: vx, y: vy + 8))
+                    vane.closeSubpath()
+                    ctx.fill(vane, with: .color(Color(red: 0.72, green: 0.28, blue: 0.24).opacity(0.9)))
                     // Barn door ajar (dark opening — waiting for the player).
                     let doorW = bw * 0.28
                     let doorH = bh * 0.55
