@@ -1630,6 +1630,10 @@ enum RanchSCNWorld {
         addGaryBridleCheekScrew(to: root, at: WorldCoords3D.place(.garyTack))
         addRayBoutiqueShelfLip(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPlazaBenchSeatBolt(to: root, at: WorldCoords3D.place(.plaza))
+        addTownCobbleEdgeMoss(to: root, at: WorldCoords3D.place(.town))
+        addForestTrailCairnMoss(to: root, at: WorldCoords3D.place(.forest))
+        addLawnPathSteppingChip(to: root, at: WorldCoords3D.place(.lawn))
+        addWellCurbDrainSlot(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27296,6 +27300,59 @@ enum RanchSCNWorld {
             bolt.position = p + SCNVector3(x, 0.48, z)
             bolt.castsShadow = false
             root.addChildNode(bolt)
+        }
+    }
+
+    /// Soft town cobble edge moss
+    private static func addTownCobbleEdgeMoss(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<6 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: 0.035))
+            tuft.geometry?.firstMaterial = moss
+            tuft.position = p + SCNVector3(-2.0 + Float(i) * 0.7, 0.05, 1.6)
+            tuft.scale = SCNVector3(1.3, 0.35, 1.0)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
+        }
+    }
+
+    /// Soft forest trail cairn moss
+    private static func addForestTrailCairnMoss(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<4 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: 0.03))
+            tuft.geometry?.firstMaterial = moss
+            tuft.position = p + SCNVector3(-2.5 + Float(i) * 0.08, 0.5, 1.8)
+            tuft.scale = SCNVector3(1.2, 0.4, 1.0)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
+        }
+    }
+
+    /// Soft lawn path stepping chips (B14)
+    private static func addLawnPathSteppingChip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<5 {
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.08))
+            chip.geometry?.firstMaterial = stone
+            chip.position = p + SCNVector3(-1.0 + Float(i) * 0.55, 0.04, -0.5)
+            chip.scale = SCNVector3(1.4, 0.3, 1.1)
+            chip.castsShadow = true
+            root.addChildNode(chip)
+        }
+    }
+
+    /// Soft well curb drain slots
+    private static func addWellCurbDrainSlot(to root: SCNNode, at p: SCNVector3) {
+        let dark = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for i in 0..<4 {
+            let a = Float(i) * (.pi / 2)
+            let slot = SCNNode(geometry: SCNBox(width: 0.08, height: 0.015, length: 0.02, chamferRadius: 0.003))
+            slot.geometry?.firstMaterial = dark
+            slot.position = p + SCNVector3(cos(a) * 0.75, 0.3, sin(a) * 0.75)
+            slot.eulerAngles.y = a
+            slot.castsShadow = false
+            root.addChildNode(slot)
         }
     }
 
