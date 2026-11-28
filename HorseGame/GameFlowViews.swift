@@ -2069,6 +2069,11 @@ struct OpeningNYCView: View {
                     for i in 0..<3 {
                         ctx.fill(Path(ellipseIn: CGRect(x: tirePlanterX + 4 + CGFloat(i) * 3, y: tirePlanterY - 1, width: 4, height: 4)), with: .color(Color(red: 0.90, green: 0.45 + Double(i) * 0.1, blue: 0.55).opacity(0.75)))
                     }
+                    // Soft ladybug on tire planter leaf (map wildlife cue)
+                    let tireLadybugX = tirePlanterX + 6
+                    let tireLadybugY = tirePlanterY - 2
+                    ctx.fill(Path(ellipseIn: CGRect(x: tireLadybugX, y: tireLadybugY, width: 3.5, height: 2.5)), with: .color(Color(red: 0.85, green: 0.18, blue: 0.15).opacity(0.9)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: tireLadybugX + 0.5, y: tireLadybugY + 0.3, width: 1.2, height: 1)), with: .color(Color.black.opacity(0.55)))
                     // Soft newspaper rolled in mailbox (map homestead cue)
                     let mailboxPaperX = mbx + 4
                     let mailboxPaperY = mby - 4
@@ -2132,6 +2137,11 @@ struct OpeningNYCView: View {
                     welcomeFlag.addLine(to: CGPoint(x: rightPostX + 8, y: postY + 12))
                     welcomeFlag.closeSubpath()
                     ctx.fill(welcomeFlag, with: .color(Color(red: 0.85, green: 0.30, blue: 0.22).opacity(0.8)))
+                    // Soft gate number plate on left post (map homestead cue)
+                    let gateNumberPlateX = leftPostX - 6
+                    let gateNumberPlateY = postY + postH * 0.35
+                    ctx.fill(Path(roundedRect: CGRect(x: gateNumberPlateX, y: gateNumberPlateY, width: 8, height: 6), cornerRadius: 1), with: .color(Color(red: 0.55, green: 0.50, blue: 0.38).opacity(0.85)))
+                    ctx.fill(Path(CGRect(x: gateNumberPlateX + 1.5, y: gateNumberPlateY + 2, width: 5, height: 1.5)), with: .color(Color(red: 0.25, green: 0.22, blue: 0.18).opacity(0.55)))
                     // Soft lantern on left gate post (map homestead cue)
                     ctx.fill(Path(CGRect(x: leftPostX - 2, y: postY - 10, width: 12, height: 10)), with: .color(Color(red: 0.35, green: 0.32, blue: 0.28).opacity(0.85)))
                     ctx.fill(Path(ellipseIn: CGRect(x: leftPostX, y: postY - 8, width: 8, height: 6)), with: .color(Color(red: 1.0, green: 0.85, blue: 0.45).opacity(0.7)))
@@ -2397,6 +2407,11 @@ struct OpeningNYCView: View {
                     // Soft frog on pond edge (map wildlife cue)
                     ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.09, y: size.height * 0.50, width: 6, height: 4)), with: .color(Color(red: 0.30, green: 0.55, blue: 0.28).opacity(0.85)))
                     ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.093, y: size.height * 0.498, width: 2, height: 2)), with: .color(Color(red: 0.15, green: 0.15, blue: 0.12).opacity(0.7)))
+                    // Soft cattail by pond edge (map water cue)
+                    let pondCattailX = size.width * 0.015
+                    let pondCattailY = size.height * 0.475
+                    ctx.fill(Path(CGRect(x: pondCattailX, y: pondCattailY, width: 1.5, height: 14)), with: .color(Color(red: 0.35, green: 0.48, blue: 0.28).opacity(0.8)))
+                    ctx.fill(Path(roundedRect: CGRect(x: pondCattailX - 1, y: pondCattailY - 5, width: 3.5, height: 6), cornerRadius: 1), with: .color(Color(red: 0.45, green: 0.32, blue: 0.18).opacity(0.85)))
                     // Soft lily pads on pond (map water cue)
                     for i in 0..<3 {
                         let lilyX = size.width * (0.02 + CGFloat(i) * 0.025)
@@ -2412,6 +2427,10 @@ struct OpeningNYCView: View {
                     // Soft round hay bale by trough (map ranch cue)
                     ctx.fill(Path(ellipseIn: CGRect(x: bx + bw + 30, y: by + bh * 0.72, width: 18, height: 12)), with: .color(Color(red: 0.78, green: 0.68, blue: 0.38).opacity(0.85)))
                     ctx.stroke(Path(ellipseIn: CGRect(x: bx + bw + 30, y: by + bh * 0.72, width: 18, height: 12)), with: .color(Color(red: 0.55, green: 0.45, blue: 0.25).opacity(0.45)), lineWidth: 1)
+                    // Soft baling twine remnant on hay bale (map ranch cue)
+                    let baleTwineX = bx + bw + 34
+                    let baleTwineY = by + bh * 0.74
+                    ctx.stroke(Path(ellipseIn: CGRect(x: baleTwineX, y: baleTwineY, width: 10, height: 7)), with: .color(Color(red: 0.55, green: 0.40, blue: 0.25).opacity(0.55)), lineWidth: 1.2)
                     // Soft milking stool by trough (map ranch cue)
                     let stx = bx + bw + 20
                     let sty = by + bh * 0.85
@@ -2546,6 +2565,11 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(CGRect(x: dragonflyX, y: dragonflyY, width: 6, height: 1.5)), with: .color(Color(red: 0.25, green: 0.35, blue: 0.40).opacity(0.8)))
                     ctx.fill(Path(ellipseIn: CGRect(x: dragonflyX - 2, y: dragonflyY - 2, width: 5, height: 3)), with: .color(Color(red: 0.55, green: 0.75, blue: 0.70).opacity(0.55)))
                     ctx.fill(Path(ellipseIn: CGRect(x: dragonflyX + 3, y: dragonflyY - 2, width: 5, height: 3)), with: .color(Color(red: 0.55, green: 0.75, blue: 0.70).opacity(0.55)))
+                    // Soft cricket in fence weeds (map wildlife cue)
+                    let fenceCricketX = size.width * 0.48
+                    let fenceCricketY = size.height * 0.618
+                    ctx.fill(Path(ellipseIn: CGRect(x: fenceCricketX, y: fenceCricketY, width: 4, height: 2.5)), with: .color(Color(red: 0.35, green: 0.42, blue: 0.22).opacity(0.8)))
+                    ctx.fill(Path(CGRect(x: fenceCricketX - 2, y: fenceCricketY + 1, width: 2, height: 0.8)), with: .color(Color(red: 0.30, green: 0.35, blue: 0.18).opacity(0.7)))
                     // Soft corn stalks strip (map crop cue)
                     for i in 0..<6 {
                         let cx = size.width * (0.78 + CGFloat(i) * 0.025)
@@ -2818,6 +2842,12 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(roundedRect: CGRect(x: milkCanX, y: milkCanY, width: 9, height: 14), cornerRadius: 2), with: .color(Color(red: 0.72, green: 0.74, blue: 0.76).opacity(0.9)))
                     ctx.fill(Path(ellipseIn: CGRect(x: milkCanX - 1, y: milkCanY - 2, width: 11, height: 5)), with: .color(Color(red: 0.65, green: 0.67, blue: 0.70).opacity(0.85)))
                     ctx.fill(Path(CGRect(x: milkCanX + 3, y: milkCanY - 5, width: 3, height: 4)), with: .color(Color(red: 0.55, green: 0.55, blue: 0.58).opacity(0.8)))
+                    // Soft milk stool beside can (map ranch cue)
+                    let milkStoolX = milkCanX + 11
+                    let milkStoolY = milkCanY + 8
+                    ctx.fill(Path(ellipseIn: CGRect(x: milkStoolX, y: milkStoolY, width: 8, height: 3.5)), with: .color(Color(red: 0.48, green: 0.36, blue: 0.24).opacity(0.85)))
+                    ctx.fill(Path(CGRect(x: milkStoolX + 1, y: milkStoolY + 3, width: 1.5, height: 4)), with: .color(Color(red: 0.42, green: 0.32, blue: 0.20).opacity(0.8)))
+                    ctx.fill(Path(CGRect(x: milkStoolX + 5, y: milkStoolY + 3, width: 1.5, height: 4)), with: .color(Color(red: 0.42, green: 0.32, blue: 0.20).opacity(0.8)))
                     // Soft doghouse near barn (map homestead cue)
                     let dhx = bx + bw * 0.22
                     let dhy = by + bh + 2
@@ -2942,6 +2972,11 @@ struct OpeningNYCView: View {
                     ctx.stroke(Path(CGRect(x: swingX, y: swingY, width: 1, height: 16)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.32)), lineWidth: 1)
                     ctx.stroke(Path(CGRect(x: swingX + 14, y: swingY, width: 1, height: 16)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.32)), lineWidth: 1)
                     ctx.fill(Path(roundedRect: CGRect(x: swingX - 2, y: swingY + 14, width: 18, height: 5), cornerRadius: 1), with: .color(Color(red: 0.55, green: 0.42, blue: 0.32)))
+                    // Soft quilt square on porch swing seat (map homestead cue)
+                    let swingQuiltX = swingX
+                    let swingQuiltY = swingY + 14
+                    ctx.fill(Path(CGRect(x: swingQuiltX, y: swingQuiltY, width: 7, height: 4)), with: .color(Color(red: 0.70, green: 0.35, blue: 0.40).opacity(0.75)))
+                    ctx.fill(Path(CGRect(x: swingQuiltX + 7, y: swingQuiltY, width: 7, height: 4)), with: .color(Color(red: 0.40, green: 0.55, blue: 0.65).opacity(0.7)))
                     // Soft cat on porch (map homestead cue)
                     let catX = hx + size.width * 0.08
                     let catY = hy + size.height * 0.195
