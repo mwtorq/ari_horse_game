@@ -1330,6 +1330,10 @@ enum RanchSCNWorld {
         addRosaGrainPailHandle(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryJarLabelPin(to: root, at: WorldCoords3D.place(.maryTreats))
         addMarkFinStrapBuckle(to: root, at: WorldCoords3D.place(.markEquipment))
+        addBeachTideMarkerCap(to: root, at: WorldCoords3D.place(.beach))
+        addGardenMulchEdgeStone(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addBarnAisleBrushRest(to: root, at: WorldCoords3D.place(.barn))
+        addForestFernStemBase(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23417,6 +23421,54 @@ enum RanchSCNWorld {
         buckle.position = p + SCNVector3(0.6, 0.98, 0.55)
         buckle.castsShadow = true
         root.addChildNode(buckle)
+    }
+
+    /// Soft beach tide marker caps
+    private static func addBeachTideMarkerCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-3.0 + Float(i) * 1.2, 0.6, 3.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft garden mulch edge stones (B14)
+    private static func addGardenMulchEdgeStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.09 + Float(i % 3) * 0.02)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-1.2 + Float(i) * 0.45, 0.06, -0.45)
+            rock.scale = SCNVector3(1.3, 0.4, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft barn aisle brush rest
+    private static func addBarnAisleBrushRest(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rest = SCNNode(geometry: SCNBox(width: 0.2, height: 0.05, length: 0.12, chamferRadius: 0.01))
+        rest.geometry?.firstMaterial = wood
+        rest.position = p + SCNVector3(-1.0, 0.9, 1.4)
+        rest.castsShadow = true
+        root.addChildNode(rest)
+    }
+
+    /// Soft forest fern stem bases
+    private static func addForestFernStemBase(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<6 {
+            let base = SCNNode(geometry: SCNSphere(radius: 0.06))
+            base.geometry?.firstMaterial = moss
+            base.position = p + SCNVector3(-1.8 + Float(i) * 0.4, 0.05, -2.2)
+            base.scale = SCNVector3(1.2, 0.4, 1.0)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
