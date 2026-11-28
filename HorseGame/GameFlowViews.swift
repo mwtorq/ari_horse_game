@@ -1160,7 +1160,7 @@ struct OpeningNYCView: View {
         case .nycIntro: return ("", "New York City. One apartment, one pink phone, and a farm I can't stop missing — not tonight.")
         case .memoryVideo: return ("", "An old video on my phone: me at five, on the brown lesson horse at Great-Grandma Nina's farm — heels already finding home.")
         case .ninaLine: return ("Great-Grandma Nina (video)", "Heels down, sweetheart! Look at you go!")
-        case .missHay: return ("", "I watch it whenever I miss the smell of hay — and Nina's laugh.")
+        case .missHay: return ("", "I watch it whenever I miss the smell of hay — and Nina's laugh in the clip.")
         case .momRing: return nil
         case .callSit: return ("Mom", "Hi sweetheart — it's Mom. Are you sitting down?")
         case .callPassed: return (save.playerName, "I'm on the couch. Mom, what's wrong?")
