@@ -2460,6 +2460,11 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(ellipseIn: CGRect(x: rox + 7, y: roy - 1, width: 5, height: 4)), with: .color(Color(red: 0.80, green: 0.50, blue: 0.22).opacity(0.9)))
                     ctx.fill(Path(CGRect(x: rox + 3, y: roy - 4, width: 3, height: 4)), with: .color(Color(red: 0.85, green: 0.20, blue: 0.18).opacity(0.85)))
                     ctx.fill(Path(CGRect(x: rox + 11, y: roy + 1, width: 3, height: 1.5)), with: .color(Color(red: 0.90, green: 0.55, blue: 0.15).opacity(0.9)))
+                    // Soft grain scoop lean by rooster fence (map ranch cue)
+                    let fenceGrainScoopX = size.width * 0.31
+                    let fenceGrainScoopY = size.height * 0.575
+                    ctx.fill(Path(CGRect(x: fenceGrainScoopX, y: fenceGrainScoopY, width: 2, height: 8)), with: .color(Color(red: 0.42, green: 0.32, blue: 0.22).opacity(0.8)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: fenceGrainScoopX - 3, y: fenceGrainScoopY + 6, width: 9, height: 5)), with: .color(Color(red: 0.55, green: 0.45, blue: 0.28).opacity(0.85)))
                     // Soft birdhouse on fence post (map homestead cue)
                     let bhx = size.width * 0.38
                     let bhy = size.height * 0.555
@@ -2492,6 +2497,10 @@ struct OpeningNYCView: View {
                     for step in 0..<3 {
                         ctx.fill(Path(CGRect(x: stileX, y: stileY + 4 + CGFloat(step) * 5, width: 13, height: 2)), with: .color(Color(red: 0.52, green: 0.40, blue: 0.28).opacity(0.8)))
                     }
+                    // Soft stile handrail knot (map path detail)
+                    let stileRailKnotX = stileX + 4
+                    let stileRailKnotY = stileY + 1
+                    ctx.fill(Path(ellipseIn: CGRect(x: stileRailKnotX, y: stileRailKnotY, width: 5, height: 3.5)), with: .color(Color(red: 0.55, green: 0.40, blue: 0.25).opacity(0.8)))
                     // Soft grape vine on fence (map crop cue)
                     for i in 0..<6 {
                         let vx = size.width * (0.15 + CGFloat(i) * 0.08)
@@ -2664,16 +2673,16 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(CGRect(x: wellX + 6, y: wellY - 8, width: 2, height: 8)), with: .color(Color(red: 0.40, green: 0.35, blue: 0.30).opacity(0.8)))
                     ctx.fill(Path(CGRect(x: wellX + 2, y: wellY - 8, width: 10, height: 2)), with: .color(Color(red: 0.40, green: 0.35, blue: 0.30).opacity(0.8)))
                     // Soft hanging well bucket (map homestead cue)
-                    let wellBucketX = wellX + 12
-                    let wellBucketY = wellY - 2
+                    let wellPailHangX = wellX + 12
+                    let wellPailHangY = wellY - 2
                     ctx.stroke({
                         var wellRope = Path()
                         wellRope.move(to: CGPoint(x: wellX + 10, y: wellY - 8))
-                        wellRope.addLine(to: CGPoint(x: wellBucketX + 3, y: wellBucketY))
+                        wellRope.addLine(to: CGPoint(x: wellPailHangX + 3, y: wellPailHangY))
                         return wellRope
                     }(), with: .color(Color(red: 0.45, green: 0.40, blue: 0.32).opacity(0.65)), lineWidth: 1)
-                    ctx.fill(Path(roundedRect: CGRect(x: wellBucketX, y: wellBucketY, width: 7, height: 6), cornerRadius: 1), with: .color(Color(red: 0.42, green: 0.38, blue: 0.34).opacity(0.85)))
-                    ctx.fill(Path(ellipseIn: CGRect(x: wellBucketX + 1, y: wellBucketY + 1, width: 5, height: 2)), with: .color(Color(red: 0.40, green: 0.58, blue: 0.70).opacity(0.45)))
+                    ctx.fill(Path(roundedRect: CGRect(x: wellPailHangX, y: wellPailHangY, width: 7, height: 6), cornerRadius: 1), with: .color(Color(red: 0.42, green: 0.38, blue: 0.34).opacity(0.85)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: wellPailHangX + 1, y: wellPailHangY + 1, width: 5, height: 2)), with: .color(Color(red: 0.40, green: 0.58, blue: 0.70).opacity(0.45)))
                     // Soft well bucket on rope (map homestead cue)
                     let wellBucketX = wellX + 5
                     let wellBucketY = wellY - 2
@@ -2694,6 +2703,11 @@ struct OpeningNYCView: View {
                     let scrubBrushY = washBucketY - 2
                     ctx.fill(Path(CGRect(x: scrubBrushX, y: scrubBrushY, width: 2, height: 10)), with: .color(Color(red: 0.40, green: 0.30, blue: 0.20).opacity(0.8)))
                     ctx.fill(Path(roundedRect: CGRect(x: scrubBrushX - 2, y: scrubBrushY + 8, width: 7, height: 4), cornerRadius: 1), with: .color(Color(red: 0.70, green: 0.55, blue: 0.35).opacity(0.85)))
+                    // Soft sponge on wash rack rail (map ranch cue)
+                    let washSpongeX = washBucketX + 4
+                    let washSpongeY = by + bh * 0.58
+                    ctx.fill(Path(roundedRect: CGRect(x: washSpongeX, y: washSpongeY, width: 8, height: 5), cornerRadius: 1), with: .color(Color(red: 0.95, green: 0.75, blue: 0.35).opacity(0.85)))
+                    ctx.fill(Path(CGRect(x: washSpongeX + 1, y: washSpongeY + 1, width: 6, height: 1)), with: .color(Color(red: 0.85, green: 0.60, blue: 0.25).opacity(0.5)))
                     // Soft tool rack on barn wall (map ranch cue)
                     ctx.fill(Path(CGRect(x: bx + 6, y: by + bh * 0.35, width: 18, height: 3)), with: .color(Color(red: 0.40, green: 0.32, blue: 0.22).opacity(0.8)))
                     for i in 0..<3 {
@@ -2722,6 +2736,11 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(roundedRect: CGRect(x: siloX, y: siloY, width: 16, height: bh * 0.7), cornerRadius: 3), with: .color(Color(red: 0.62, green: 0.58, blue: 0.52)))
                     ctx.fill(Path(ellipseIn: CGRect(x: siloX - 1, y: siloY - 6, width: 18, height: 10)), with: .color(Color(red: 0.55, green: 0.28, blue: 0.22)))
                     ctx.fill(Path(CGRect(x: siloX, y: siloY, width: 3, height: bh * 0.7)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.7).opacity(0.2)))
+                    // Soft silo chute pipe (map ranch cue)
+                    let siloChuteX = siloX + 14
+                    let siloChuteY = siloY + bh * 0.35
+                    ctx.fill(Path(roundedRect: CGRect(x: siloChuteX, y: siloChuteY, width: 10, height: 3), cornerRadius: 1), with: .color(Color(red: 0.50, green: 0.48, blue: 0.44).opacity(0.8)))
+                    ctx.fill(Path(CGRect(x: siloChuteX + 8, y: siloChuteY + 2, width: 2.5, height: 12)), with: .color(Color(red: 0.48, green: 0.46, blue: 0.42).opacity(0.75)))
                     // Soft wind sock on silo (map rural cue)
                     ctx.fill(Path(CGRect(x: siloX + 7, y: siloY - 14, width: 1.5, height: 10)), with: .color(Color(red: 0.45, green: 0.42, blue: 0.38).opacity(0.8)))
                     var sock = Path()
