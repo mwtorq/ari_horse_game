@@ -902,14 +902,39 @@ struct OpeningNYCView: View {
                     }
                     .position(x: geo.size.width * 0.08, y: geo.size.height * 0.58)
 
+                // Framed Then-barn photo on the wall (memory foreshadow).
+                if !faceCam {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(Color(red: 0.45, green: 0.32, blue: 0.22))
+                            .frame(width: 44, height: 36)
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(Color(red: 0.55, green: 0.78, blue: 0.95))
+                            .frame(width: 36, height: 26)
+                            .overlay {
+                                VStack(spacing: 0) {
+                                    Rectangle().fill(Color(red: 0.68, green: 0.22, blue: 0.22)).frame(width: 18, height: 10)
+                                    Rectangle().fill(Color(red: 0.34, green: 0.58, blue: 0.28)).frame(height: 8)
+                                }
+                            }
+                    }
+                    .rotationEffect(.degrees(-4))
+                    .position(x: geo.size.width * 0.88, y: geo.size.height * 0.28)
+                    .opacity(beat == .nycIntro ? 1 : 0.55)
+                }
+
                 // Floor lamp glow
                 VStack(spacing: 0) {
                     TrapezoidLampShade()
                         .fill(Color(red: 1.0, green: 0.94, blue: 0.82))
-                        .frame(width: 36, height: 22)
+                        .frame(width: 38, height: 24)
+                        .shadow(color: Color(red: 1.0, green: 0.88, blue: 0.55).opacity(0.55), radius: 12)
                     Rectangle()
                         .fill(Color(red: 0.22, green: 0.22, blue: 0.22))
-                        .frame(width: 3, height: 70)
+                        .frame(width: 3, height: 72)
+                    Ellipse()
+                        .fill(Color(red: 0.28, green: 0.28, blue: 0.30))
+                        .frame(width: 18, height: 6)
                 }
                 .position(x: geo.size.width * 0.18, y: geo.size.height * 0.52)
 
@@ -1071,34 +1096,51 @@ struct OpeningNYCView: View {
             let t = timeline.date.timeIntervalSinceReferenceDate
             Canvas { ctx, size in
                 let grad = Gradient(colors: [
-                    Color(red: 0.16, green: 0.16, blue: 0.35),
-                    Color(red: 0.85, green: 0.42, blue: 0.48),
-                    Color(red: 0.95, green: 0.72, blue: 0.47)
+                    Color(red: 0.12, green: 0.12, blue: 0.32),
+                    Color(red: 0.78, green: 0.38, blue: 0.48),
+                    Color(red: 0.95, green: 0.68, blue: 0.42)
                 ])
                 ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(grad, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                // Distant haze band
+                ctx.fill(Path(ellipseIn: CGRect(x: -20, y: size.height * 0.35, width: size.width + 40, height: 28)), with: .color(Color.white.opacity(0.06)))
                 var x: CGFloat = 0
                 var i = 0
                 while x < size.width {
-                    let w = 18 + CGFloat((i * 17) % 40)
-                    let h = size.height * (0.35 + CGFloat((i * 13) % 50) / 100)
-                    let rect = CGRect(x: x, y: size.height - h, width: w, height: h)
-                    ctx.fill(Path(rect), with: .color(Color(red: 0.12, green: 0.12, blue: 0.2)))
-                    for wy in stride(from: size.height - h + 8, to: size.height - 8, by: 12) {
-                        for wx in stride(from: x + 4, to: x + w - 4, by: 9) {
-                            if (i + Int(wx) + Int(wy) + Int(t * 2)) % 5 == 0 {
-                                ctx.fill(Path(CGRect(x: wx, y: wy, width: 4, height: 5)), with: .color(Color(red: 1, green: 0.85, blue: 0.55).opacity(0.85)))
+                    let w = 16 + CGFloat((i * 19) % 44)
+                    let h = size.height * (0.32 + CGFloat((i * 13) % 55) / 95)
+                    let by = size.height - h
+                    let tone = 0.10 + Double(i % 4) * 0.02
+                    ctx.fill(Path(CGRect(x: x, y: by, width: w, height: h)), with: .color(Color(red: tone, green: tone, blue: tone + 0.08)))
+                    // Rooftop water tower / antenna on taller buildings
+                    if h > size.height * 0.55 && i % 3 == 0 {
+                        let tw = min(w * 0.45, 14)
+                        ctx.fill(Path(CGRect(x: x + w * 0.3, y: by - 10, width: tw, height: 10)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.18).opacity(0.85)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: x + w * 0.28, y: by - 18, width: tw + 4, height: 10)), with: .color(Color(red: 0.42, green: 0.28, blue: 0.22).opacity(0.9)))
+                    } else if i % 4 == 1 {
+                        ctx.fill(Path(CGRect(x: x + w * 0.5, y: by - 14, width: 1.5, height: 14)), with: .color(Color.white.opacity(0.35)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: x + w * 0.5 - 2, y: by - 16, width: 5, height: 5)), with: .color(Color.red.opacity(0.55 + 0.25 * sin(t * 3 + Double(i)))))
+                    }
+                    for wy in stride(from: by + 8, to: size.height - 8, by: 11) {
+                        for wx in stride(from: x + 4, to: x + w - 4, by: 8) {
+                            if (i + Int(wx) + Int(wy) + Int(t * 2.2)) % 4 != 0 {
+                                let warm = ((i + Int(wx)) % 3 == 0)
+                                ctx.fill(Path(CGRect(x: wx, y: wy, width: 3.5, height: 4.5)), with: .color(
+                                    warm
+                                        ? Color(red: 1, green: 0.88, blue: 0.55).opacity(0.88)
+                                        : Color(red: 0.65, green: 0.82, blue: 0.95).opacity(0.55)
+                                ))
                             }
                         }
                     }
-                    // Soft fire-escape ladders on every other building.
+                    // Fire-escape ladders
                     if i % 2 == 0 && w > 22 {
                         ctx.stroke(
-                            Path(CGRect(x: x + w - 8, y: size.height - h + 6, width: 6, height: h - 14)),
-                            with: .color(Color.white.opacity(0.18)),
+                            Path(CGRect(x: x + w - 8, y: by + 6, width: 6, height: h - 14)),
+                            with: .color(Color.white.opacity(0.20)),
                             lineWidth: 1
                         )
-                        for r in stride(from: size.height - h + 12, to: size.height - 10, by: 10) {
-                            ctx.fill(Path(CGRect(x: x + w - 8, y: r, width: 6, height: 1.5)), with: .color(Color.white.opacity(0.22)))
+                        for r in stride(from: by + 12, to: size.height - 10, by: 9) {
+                            ctx.fill(Path(CGRect(x: x + w - 8, y: r, width: 6, height: 1.4)), with: .color(Color.white.opacity(0.24)))
                         }
                     }
                     x += w + 2
@@ -1106,46 +1148,49 @@ struct OpeningNYCView: View {
                 }
                 // Mullions
                 for mx in [size.width * 0.33, size.width * 0.66] {
-                    ctx.fill(Path(CGRect(x: mx - 2, y: 0, width: 4, height: size.height)), with: .color(.white.opacity(0.85)))
+                    ctx.fill(Path(CGRect(x: mx - 2, y: 0, width: 4, height: size.height)), with: .color(.white.opacity(0.88)))
                 }
+                // Horizontal sash
+                ctx.fill(Path(CGRect(x: 0, y: size.height * 0.48, width: size.width, height: 3)), with: .color(.white.opacity(0.75)))
             }
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.white, lineWidth: 3))
             .overlay(alignment: .bottomTrailing) {
-                // Soft street lamp glow outside the window.
                 VStack(spacing: 0) {
                     Circle()
-                        .fill(Color(red: 1.0, green: 0.88, blue: 0.55).opacity(0.85))
-                        .frame(width: 10, height: 10)
-                        .shadow(color: Color(red: 1.0, green: 0.85, blue: 0.4).opacity(0.7), radius: 8)
+                        .fill(Color(red: 1.0, green: 0.88, blue: 0.55).opacity(0.9))
+                        .frame(width: 11, height: 11)
+                        .shadow(color: Color(red: 1.0, green: 0.85, blue: 0.4).opacity(0.75), radius: 9)
                     Rectangle()
                         .fill(Color.black.opacity(0.45))
-                        .frame(width: 2, height: 22)
+                        .frame(width: 2, height: 24)
                 }
                 .padding(.trailing, 28)
                 .padding(.bottom, 10)
             }
             .overlay(alignment: .leading) {
-                // Curtain panel
                 LinearGradient(colors: [Color(red: 0.55, green: 0.22, blue: 0.32), Color(red: 0.72, green: 0.35, blue: 0.42)], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: 18)
+                    .frame(width: 20)
+                    .overlay(alignment: .trailing) {
+                        // Curtain fold highlight
+                        Rectangle().fill(Color.white.opacity(0.12)).frame(width: 3)
+                    }
             }
             .overlay(alignment: .trailing) {
                 LinearGradient(colors: [Color(red: 0.72, green: 0.35, blue: 0.42), Color(red: 0.55, green: 0.22, blue: 0.32)], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: 18)
+                    .frame(width: 20)
             }
             .overlay {
-                // Soft rain streaks on the glass (city evening).
                 TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
                     let t = timeline.date.timeIntervalSinceReferenceDate
                     Canvas { ctx, size in
-                        for i in 0..<18 {
-                            let x = size.width * CGFloat((Double(i) * 0.07 + t * 0.04).truncatingRemainder(dividingBy: 1))
-                            let y = size.height * CGFloat((Double(i) * 0.13 + t * 0.55).truncatingRemainder(dividingBy: 1))
+                        for i in 0..<22 {
+                            let x = size.width * CGFloat((Double(i) * 0.065 + t * 0.045).truncatingRemainder(dividingBy: 1))
+                            let y = size.height * CGFloat((Double(i) * 0.11 + t * 0.58).truncatingRemainder(dividingBy: 1))
                             var streak = Path()
                             streak.move(to: CGPoint(x: x, y: y))
-                            streak.addLine(to: CGPoint(x: x + 2, y: y + 14))
-                            ctx.stroke(streak, with: .color(.white.opacity(0.28)), lineWidth: 1)
+                            streak.addLine(to: CGPoint(x: x + 1.8, y: y + 16))
+                            ctx.stroke(streak, with: .color(.white.opacity(0.26)), lineWidth: 1)
                         }
                     }
                 }
@@ -1156,24 +1201,45 @@ struct OpeningNYCView: View {
 
     private func couchBlock(faceCamera: Bool) -> some View {
         ZStack(alignment: .bottomLeading) {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color(red: 0.42, green: 0.44, blue: 0.48)) // ranch-neutral sofa
-                .frame(height: faceCamera ? 58 : 48)
-                .padding(.leading, 18)
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color(red: 0.36, green: 0.38, blue: 0.42))
-                .frame(width: faceCamera ? 34 : 28, height: faceCamera ? 110 : 90)
+            // Seat cushion
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red: 0.46, green: 0.48, blue: 0.52), Color(red: 0.36, green: 0.38, blue: 0.42)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+                .frame(height: faceCamera ? 60 : 50)
+                .padding(.leading, 20)
+                .overlay(alignment: .top) {
+                    // Seam
+                    Capsule().fill(Color.black.opacity(0.12)).frame(height: 2).padding(.horizontal, 28).padding(.top, 18)
+                }
+            // Back cushion
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color(red: 0.40, green: 0.42, blue: 0.46))
+                .frame(width: faceCamera ? 120 : 90, height: faceCamera ? 36 : 28)
+                .offset(x: faceCamera ? 36 : 30, y: faceCamera ? -58 : -48)
+            // Arm
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color(red: 0.34, green: 0.36, blue: 0.40))
+                .frame(width: faceCamera ? 36 : 30, height: faceCamera ? 112 : 92)
+                .overlay(alignment: .top) {
+                    Capsule().fill(Color(red: 0.42, green: 0.44, blue: 0.48)).frame(height: 14).padding(4)
+                }
+            // Pink phone resting on cushion before pickup
             Capsule()
                 .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
                 .frame(width: 36, height: 28)
-                .offset(x: 40, y: faceCamera ? -52 : -42)
-            // Soft throw pillow (farm-memory coral)
+                .overlay(RoundedRectangle(cornerRadius: 4).fill(Color(red: 0.08, green: 0.10, blue: 0.14)).padding(5))
+                .offset(x: 42, y: faceCamera ? -54 : -44)
+            // Throw pillow
             RoundedRectangle(cornerRadius: 6)
                 .fill(Color(red: 0.92, green: 0.55, blue: 0.48))
-                .frame(width: faceCamera ? 28 : 22, height: faceCamera ? 22 : 18)
-                .rotationEffect(.degrees(-18))
-                .offset(x: faceCamera ? 52 : 46, y: faceCamera ? -38 : -30)
-            // Soft quilt draped over the couch arm.
+                .frame(width: faceCamera ? 30 : 24, height: faceCamera ? 24 : 18)
+                .rotationEffect(.degrees(-16))
+                .offset(x: faceCamera ? 54 : 48, y: faceCamera ? -40 : -32)
+            // Quilt on arm
             RoundedRectangle(cornerRadius: 4)
                 .fill(
                     LinearGradient(
@@ -1181,24 +1247,23 @@ struct OpeningNYCView: View {
                         startPoint: .top, endPoint: .bottom
                     )
                 )
-                .frame(width: faceCamera ? 22 : 16, height: faceCamera ? 48 : 38)
+                .frame(width: faceCamera ? 24 : 18, height: faceCamera ? 52 : 40)
                 .overlay(
                     VStack(spacing: 4) {
-                        ForEach(0..<3, id: \.self) { _ in
-                            Capsule().fill(Color.white.opacity(0.25)).frame(height: 2)
+                        ForEach(0..<4, id: \.self) { _ in
+                            Capsule().fill(Color.white.opacity(0.22)).frame(height: 2)
                         }
                     }
                     .padding(4)
                 )
-                .offset(x: faceCamera ? 8 : 6, y: faceCamera ? -20 : -14)
-            // Rider on couch — creator shirt/skin/hair; faces camera during Mom's call.
+                .offset(x: faceCamera ? 8 : 6, y: faceCamera ? -22 : -16)
+            // Rider on couch
             ZStack {
                 VStack(spacing: 0) {
                     Circle().fill(riderSkinColor).frame(width: faceCamera ? 40 : 28, height: faceCamera ? 40 : 28)
                     RoundedRectangle(cornerRadius: 6)
                         .fill(riderShirtColor)
                         .frame(width: faceCamera ? 48 : 36, height: faceCamera ? 52 : 40)
-                    // Pants
                     RoundedRectangle(cornerRadius: 4)
                         .fill(Color(uiColor: save.look.pants.color))
                         .frame(width: faceCamera ? 44 : 32, height: faceCamera ? 18 : 12)
@@ -1460,8 +1525,18 @@ struct OpeningNYCView: View {
                 }
                 .padding(28)
                 .frame(maxWidth: 360)
-                .background(Color.black.opacity(0.62))
+                .background(
+                    LinearGradient(
+                        colors: [Color.black.opacity(0.72), Color(red: 0.12, green: 0.10, blue: 0.18).opacity(0.78)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                )
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .shadow(color: .black.opacity(0.35), radius: 18, y: 8)
                 .padding(.bottom, 56)
             }
         }
