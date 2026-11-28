@@ -1126,6 +1126,10 @@ enum RanchSCNWorld {
         addGaryCinchBuckle(to: root, at: WorldCoords3D.place(.garyTack))
         addRayHatHook(to: root, at: WorldCoords3D.place(.rayBoutique))
         addAbbyLetterBase(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJuanHalterRack(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMaryRibbonReel(to: root, at: WorldCoords3D.place(.maryTreats))
+        addMarkDiveWeight(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaMittClip(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20618,6 +20622,64 @@ enum RanchSCNWorld {
             base.castsShadow = true
             root.addChildNode(base)
         }
+    }
+
+    /// Soft Juan halter rack
+    private static func addJuanHalterRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rail = SCNNode(geometry: SCNBox(width: 0.8, height: 0.05, length: 0.06, chamferRadius: 0.01))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(-1.2, 1.6, 1.4)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            hook.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+            hook.position = rail.position + SCNVector3(-0.25 + Float(i) * 0.25, -0.06, 0)
+            root.addChildNode(hook)
+        }
+    }
+
+    /// Soft Mary ribbon reel
+    private static func addMaryRibbonReel(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.terracotta, roughness: 0.8)
+        let reel = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.12))
+        reel.geometry?.firstMaterial = plastic
+        reel.eulerAngles.z = .pi / 2
+        reel.position = p + SCNVector3(0.6, 1.0, 0.4)
+        reel.castsShadow = true
+        root.addChildNode(reel)
+        let ribbon = SCNNode(geometry: SCNTorus(ringRadius: 0.07, pipeRadius: 0.015))
+        ribbon.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        ribbon.position = reel.position
+        root.addChildNode(ribbon)
+    }
+
+    /// Soft Mark dive weights
+    private static func addMarkDiveWeight(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.7)
+        for i in 0..<4 {
+            let w = SCNNode(geometry: SCNBox(width: 0.1, height: 0.04, length: 0.06, chamferRadius: 0.008))
+            w.geometry?.firstMaterial = metal
+            w.position = p + SCNVector3(-0.3 + Float(i) * 0.12, 0.85, 0.7)
+            w.castsShadow = true
+            root.addChildNode(w)
+        }
+    }
+
+    /// Soft Olivia mitt clip
+    private static func addOliviaMittClip(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.75)
+        let clip = SCNNode(geometry: SCNBox(width: 0.06, height: 0.08, length: 0.03, chamferRadius: 0.008))
+        clip.geometry?.firstMaterial = plastic
+        clip.position = p + SCNVector3(-1.2, 1.3, 0.5)
+        clip.castsShadow = true
+        root.addChildNode(clip)
+        let mitt = SCNNode(geometry: SCNSphere(radius: 0.07))
+        mitt.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        mitt.position = clip.position + SCNVector3(0, -0.1, 0)
+        mitt.scale = SCNVector3(1.1, 0.7, 0.9)
+        root.addChildNode(mitt)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
