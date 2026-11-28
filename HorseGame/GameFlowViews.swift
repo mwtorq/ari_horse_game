@@ -2673,7 +2673,7 @@ struct OpeningNYCView: View {
             Text(weathered ? "NOW" : "THEN")
                 .font(.custom("AvenirNext-Bold", size: 9))
                 .foregroundStyle(weathered ? Color(red: 0.72, green: 0.28, blue: 0.24) : Color(red: 0.22, green: 0.48, blue: 0.38))
-                .padding(.horizontal, 5)
+                .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Color.white.opacity(0.85))
                 .clipShape(Capsule())
