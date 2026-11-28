@@ -474,6 +474,10 @@ enum RanchSCNWorld {
         addMarkStandardUpright(to: root, at: WorldCoords3D.place(.markEquipment))
         addFrankHoseReelStake(to: root, at: WorldCoords3D.place(.frankGarden))
         addCaveMouthDirtFan(to: root, at: WorldCoords3D.place(.forest))
+        addHilaryWingFlag(to: root, at: WorldCoords3D.place(.jumpArena))
+        addOliviaConeCaddy(to: root, at: WorldCoords3D.place(.barrelArena))
+        addPastureShadeRail(to: root, at: WorldCoords3D.place(.pasture))
+        addBeachKelpBucket(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10044,6 +10048,74 @@ enum RanchSCNWorld {
             pad.position = p + SCNVector3(5.0 + t * 1.5, 0.015, -3.0 - t * 0.8)
             pad.scale = SCNVector3(1.3, 1, 0.9)
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Hilary jump wing corner flags
+    private static func addHilaryWingFlag(to root: SCNNode, at p: SCNVector3) {
+        for x in [-2.8, 2.8] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.2))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(x, 0.6, 1.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let flag = SCNNode(geometry: SCNBox(width: 0.3, height: 0.22, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.65)
+            flag.position = post.position + SCNVector3(x > 0 ? 0.18 : -0.18, 0.4, 0)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft Olivia spare cone caddy
+    private static func addOliviaConeCaddy(to root: SCNNode, at p: SCNVector3) {
+        let caddy = SCNNode(geometry: SCNBox(width: 0.65, height: 0.3, length: 0.45, chamferRadius: 0.03))
+        caddy.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        caddy.position = p + SCNVector3(-5.0, 0.18, -4.5)
+        caddy.castsShadow = true
+        root.addChildNode(caddy)
+        for i in 0..<4 {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.11, height: 0.32))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            cone.position = p + SCNVector3(-5.2 + Float(i) * 0.14, 0.45, -4.5)
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft pasture shade rail under awning
+    private static func addPastureShadeRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-1.2, 1.2] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 2.0))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x + 3.5, 1.0, -2.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let rail = SCNNode(geometry: SCNBox(width: 2.5, height: 0.1, length: 0.1, chamferRadius: 0.02))
+        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        rail.position = p + SCNVector3(3.5, 1.9, -2.0)
+        root.addChildNode(rail)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.6, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(3.5, 0.015, -2.0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft beach kelp treat bucket (B109)
+    private static func addBeachKelpBucket(to root: SCNNode, at p: SCNVector3) {
+        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.35))
+        bucket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.5)
+        bucket.position = p + SCNVector3(-3.0, 0.2, -1.0)
+        bucket.castsShadow = true
+        root.addChildNode(bucket)
+        for i in 0..<4 {
+            let kelp = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.3))
+            kelp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.85)
+            kelp.position = p + SCNVector3(-3.1 + Float(i) * 0.06, 0.4, -1.0)
+            kelp.eulerAngles.z = Float(i) * 0.12 - 0.18
+            root.addChildNode(kelp)
         }
     }
 
