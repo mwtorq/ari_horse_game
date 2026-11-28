@@ -892,6 +892,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     deskHinge.position.set(-0.95, 0.55, 0.55);
     deskHinge.rotation.z = 0.4;
     jb.add(deskHinge);
+    // Judge pencil stub + spare window latch on the dressage desk
+    const judgePencil = new THREE.Mesh(softRailGeo(0.14, 0.01, 4), wb.mat(0xd8b858, 0.55));
+    judgePencil.position.set(-0.15, 0.96, 0.55);
+    judgePencil.rotation.z = 0.5;
+    jb.add(judgePencil);
+    const windowLatch = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.05, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    windowLatch.position.set(0.95, 1.35, 0.15);
+    jb.add(windowLatch);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1236,6 +1244,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const bungWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     bungWasher.position.set(px - 0.85, py + 0.55, pz - 0.45);
     wb.group.add(bungWasher);
+    // Pattern stopwatch + spare cone spike by the practice drum
+    const stopWatch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    stopWatch.position.set(px + 1.15, py + 0.1, pz + 1.15);
+    wb.group.add(stopWatch);
+    const coneSpike = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    coneSpike.position.set(px - 1.35, py + 0.1, pz + 0.65);
+    coneSpike.rotation.z = 0.4;
+    wb.group.add(coneSpike);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2058,6 +2074,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const flagGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
     flagGrommet.position.set(fx + 0.15, fy + 1.9, fz + 0.08);
     wb.group.add(flagGrommet);
+    // Start whistle lanyard + spare bucket lid by the XC start
+    const whistleLanXc = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 10), wb.mat(0xc8b070, 0.75));
+    whistleLanXc.rotation.x = Math.PI / 2;
+    whistleLanXc.position.set(fx + 0.55, fy + 0.1, fz - 0.35);
+    wb.group.add(whistleLanXc);
+    const bucketLid = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.03, 10), wb.mat(0x6a4a32, 0.85));
+    bucketLid.position.set(bx + 0.45, by + 0.45, bz + 0.15);
+    wb.group.add(bucketLid);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
