@@ -1154,6 +1154,10 @@ enum RanchSCNWorld {
         addJuanBreedingLatch(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaCurryPad(to: root, at: WorldCoords3D.place(.rosaHorses))
         addBeachTidePoolRim(to: root, at: WorldCoords3D.place(.beach))
+        addGardenHoseReel(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addPlazaFountainJet(to: root, at: WorldCoords3D.place(.townPlaza))
+        addWashDrainLip(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpWingCup(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21015,6 +21019,58 @@ enum RanchSCNWorld {
             rock.scale = SCNVector3(1.3, 0.4, 1.2)
             rock.castsShadow = true
             root.addChildNode(rock)
+        }
+    }
+
+    /// Soft garden hose reel
+    private static func addGardenHoseReel(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.75)
+        let reel = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.18))
+        reel.geometry?.firstMaterial = plastic
+        reel.eulerAngles.z = .pi / 2
+        reel.position = p + SCNVector3(-1.5, 0.5, 0.8)
+        reel.castsShadow = true
+        root.addChildNode(reel)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.18, pipeRadius: 0.025))
+        hose.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sage, roughness: 0.88)
+        hose.position = reel.position
+        root.addChildNode(hose)
+    }
+
+    /// Soft plaza fountain jet
+    private static func addPlazaFountainJet(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        let nozzle = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.2))
+        nozzle.geometry?.firstMaterial = stone
+        nozzle.position = p + SCNVector3(0, 0.9, 0)
+        nozzle.castsShadow = true
+        root.addChildNode(nozzle)
+        let spray = SCNNode(geometry: SCNSphere(radius: 0.08))
+        spray.geometry?.firstMaterial = Materials3D.water()
+        spray.position = nozzle.position + SCNVector3(0, 0.2, 0)
+        spray.scale = SCNVector3(0.6, 1.5, 0.6)
+        root.addChildNode(spray)
+    }
+
+    /// Soft wash drain lip
+    private static func addWashDrainLip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let lip = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.02))
+        lip.geometry?.firstMaterial = metal
+        lip.position = p + SCNVector3(0, 0.03, 0.8)
+        lip.castsShadow = true
+        root.addChildNode(lip)
+    }
+
+    /// Soft jump wing cups
+    private static func addJumpWingCup(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.terracotta, roughness: 0.8)
+        for i in 0..<4 {
+            let cup = SCNNode(geometry: SCNCone(topRadius: 0.04, bottomRadius: 0.06, height: 0.1))
+            cup.geometry?.firstMaterial = plastic
+            cup.position = p + SCNVector3(-4.0, 0.5 + Float(i) * 0.3, 0)
+            cup.castsShadow = true
+            root.addChildNode(cup)
         }
     }
 
