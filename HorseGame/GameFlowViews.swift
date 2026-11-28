@@ -558,20 +558,80 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
             }
 
-            // Soft will/envelope cue when Mom talks about Nina leaving the farm.
+            // Mom call beat fidelity — storyboard cues over the face-cam apt.
+            if beat == .callOh {
+                VStack(spacing: 6) {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 22))
+                        .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
+                    Text("Great-Grandma Nina · 98")
+                        .font(.custom("AvenirNext-DemiBold", size: 12))
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.42))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .transition(.opacity.combined(with: .scale))
+                .allowsHitTesting(false)
+                .offset(y: -70)
+            }
+
+            if beat == .callCowgirl {
+                // Childhood pink helmet memory flash
+                ZStack {
+                    Ellipse()
+                        .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
+                        .frame(width: 52, height: 28)
+                    Capsule()
+                        .stroke(Color(red: 0.85, green: 0.45, blue: 0.58), lineWidth: 2.5)
+                        .frame(width: 42, height: 14)
+                        .offset(y: 2)
+                    Text("little cowgirl")
+                        .font(.custom("AvenirNext-Bold", size: 10))
+                        .foregroundStyle(Color(red: 0.45, green: 0.22, blue: 0.28))
+                        .offset(y: 28)
+                }
+                .shadow(color: Color(red: 0.95, green: 0.66, blue: 0.75).opacity(0.45), radius: 10)
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .offset(y: -55)
+            }
+
+            // Soft will/deed cue when Mom talks about Nina leaving the farm.
             if beat == .callFarm {
-                Image(systemName: "envelope.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
-                    .shadow(color: Color(red: 0.95, green: 0.82, blue: 0.4).opacity(0.5), radius: 8)
-                    .transition(.scale.combined(with: .opacity))
-                    .allowsHitTesting(false)
-                    .offset(y: -60)
+                VStack(spacing: 8) {
+                    Image(systemName: "envelope.fill")
+                        .font(.system(size: 26))
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
+                    Text("LAST WILL")
+                        .font(.custom("AvenirNext-Bold", size: 11))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
+                    Text("for \(save.playerName)")
+                        .font(.custom("AvenirNext-Medium", size: 11))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(Color.black.opacity(0.45))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(Color(red: 0.95, green: 0.88, blue: 0.55).opacity(0.35), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .shadow(color: Color(red: 0.95, green: 0.82, blue: 0.4).opacity(0.45), radius: 10)
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .offset(y: -55)
             }
 
             // Inheritance beat — soft gold title card (storyboard 03).
             if beat == .callHorse {
-                VStack(spacing: 4) {
+                VStack(spacing: 6) {
+                    Image(systemName: "house.and.flag.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("THE FARM")
                         .font(.custom("AvenirNext-Bold", size: 20))
                         .tracking(4)
@@ -579,15 +639,89 @@ struct OpeningNYCView: View {
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 14))
                         .foregroundStyle(.white.opacity(0.9))
+                    Text("deed · barns · pasture · house")
+                        .font(.custom("AvenirNext-Medium", size: 10))
+                        .foregroundStyle(.white.opacity(0.55))
                 }
                 .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(Color.black.opacity(0.4))
+                .padding(.vertical, 12)
+                .background(Color.black.opacity(0.45))
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .shadow(color: Color(red: 0.95, green: 0.82, blue: 0.4).opacity(0.35), radius: 12)
                 .transition(.scale.combined(with: .opacity))
                 .allowsHitTesting(false)
                 .offset(y: -40)
+            }
+
+            // Morgan waiting in the barn.
+            if beat == .callMe {
+                VStack(spacing: 8) {
+                    ZStack {
+                        // Soft Morgan silhouette
+                        Capsule()
+                            .fill(morganCoatColor)
+                            .frame(width: 64, height: 28)
+                        Circle()
+                            .fill(morganCoatColor)
+                            .frame(width: 22, height: 22)
+                            .offset(x: 28, y: -10)
+                        Capsule()
+                            .fill(Color(red: 0.22, green: 0.18, blue: 0.14))
+                            .frame(width: 28, height: 8)
+                            .offset(y: -12)
+                    }
+                    Text(horseName)
+                        .font(.custom("AvenirNext-Bold", size: 16))
+                        .foregroundStyle(.white)
+                    Text("\(horseColor) Morgan \(horseSex) · barn stall")
+                        .font(.custom("AvenirNext-Medium", size: 11))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(Color.black.opacity(0.48))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .offset(y: -48)
+            }
+
+            // Photos incoming teaser.
+            if beat == .callPhotos {
+                HStack(spacing: -12) {
+                    ForEach(0..<2, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color(red: 0.96, green: 0.94, blue: 0.90))
+                            .frame(width: 48, height: 58)
+                            .overlay {
+                                VStack(spacing: 2) {
+                                    Rectangle()
+                                        .fill(i == 0
+                                              ? Color(red: 0.68, green: 0.22, blue: 0.22)
+                                              : Color(red: 0.56, green: 0.44, blue: 0.36))
+                                        .frame(height: 28)
+                                        .padding(4)
+                                    Text(i == 0 ? "Then" : "Now")
+                                        .font(.custom("AvenirNext-Bold", size: 8))
+                                        .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.22))
+                                }
+                            }
+                            .rotationEffect(.degrees(i == 0 ? -8 : 8))
+                            .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    Text("2")
+                        .font(.custom("AvenirNext-Bold", size: 11))
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .background(Color(red: 0.82, green: 0.28, blue: 0.28))
+                        .clipShape(Circle())
+                        .offset(x: 10, y: -10)
+                }
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .offset(y: -50)
             }
 
             // Skip always on top and tappable (browser parity).
@@ -779,9 +913,16 @@ struct OpeningNYCView: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 if !speaker.isEmpty {
-                    Text(speaker)
-                        .font(.custom("AvenirNext-DemiBold", size: 13))
-                        .foregroundStyle(speakerColor)
+                    HStack(spacing: 5) {
+                        if isMom {
+                            Image(systemName: "phone.fill")
+                                .font(.system(size: 10))
+                                .foregroundStyle(speakerColor)
+                        }
+                        Text(speaker)
+                            .font(.custom("AvenirNext-DemiBold", size: 13))
+                            .foregroundStyle(speakerColor)
+                    }
                 }
                 Spacer(minLength: 8)
                 Text("tap ▸")
