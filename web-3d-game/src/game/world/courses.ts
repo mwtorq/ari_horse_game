@@ -1051,6 +1051,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const reinGuideD = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 6, 10, Math.PI * 1.3), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     reinGuideD.position.set(-0.25, 0.12, 0.15);
     jb.add(reinGuideD);
+    // Letter flag + boot scraper on the dressage desk
+    const letterFlagD = new THREE.Mesh(beveledBoxGeo(0.06, 0.04, 0.02, 0.008, 2), wb.mat(0xf4efe4, 0.65));
+    letterFlagD.position.set(-0.15, 0.96, -0.2);
+    letterFlagD.rotation.y = 0.3;
+    jb.add(letterFlagD);
+    const bootScraperD = new THREE.Mesh(beveledBoxGeo(0.1, 0.025, 0.05, 0.01, 2), wb.mat(0x4a5058, 0.45, { metalness: 0.5 }));
+    bootScraperD.position.set(0.15, 0.12, 0.3);
+    bootScraperD.rotation.y = -0.35;
+    jb.add(bootScraperD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1543,6 +1552,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const alleyMarkerB = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 8), wb.mat(0xe87830, 0.55));
     alleyMarkerB.position.set(px - 0.55, py + 0.12, pz + 1.25);
     wb.group.add(alleyMarkerB);
+    // Barrel peg + sand timer by the practice drum
+    const barrelPegB = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    barrelPegB.position.set(px + 0.65, py + 0.1, pz + 1.35);
+    barrelPegB.rotation.z = 0.4;
+    wb.group.add(barrelPegB);
+    const sandTimerB = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.07, 8), wb.mat(0xc8a848, 0.45, { metalness: 0.35 }));
+    sandTimerB.position.set(px - 0.15, py + 0.12, pz + 1.65);
+    wb.group.add(sandTimerB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2685,6 +2702,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     jumpMarkerX.position.set(fx - 0.25, fy + 0.1, fz + 0.65);
     jumpMarkerX.rotation.z = 0.45;
     wb.group.add(jumpMarkerX);
+    // XC bib + brush mitt by the XC start
+    const xcBibX = new THREE.Mesh(beveledBoxGeo(0.09, 0.02, 0.07, 0.01, 2), wb.mat(0xe87830, 0.55));
+    xcBibX.position.set(fx + 0.15, fy + 0.1, fz + 0.75);
+    xcBibX.rotation.y = -0.3;
+    wb.group.add(xcBibX);
+    const brushMittX = new THREE.Mesh(beveledBoxGeo(0.08, 0.03, 0.06, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+    brushMittX.position.set(fx - 0.55, fy + 0.1, fz + 0.35);
+    brushMittX.rotation.y = 0.4;
+    wb.group.add(brushMittX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
