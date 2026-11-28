@@ -1533,10 +1533,12 @@ struct OpeningNYCView: View {
                 TimelineView(.animation(minimumInterval: 1 / 15)) { timeline in
                     let t = timeline.date.timeIntervalSinceReferenceDate
                     Canvas { ctx, size in
-                        for i in 0..<10 {
-                            let x = size.width * (0.12 + 0.08 * sin(t * 0.4 + Double(i)))
-                            let y = size.height * (0.28 + 0.2 * CGFloat((t * 0.08 + Double(i) * 0.17).truncatingRemainder(dividingBy: 1)))
-                            ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 2.5, height: 2.5)), with: .color(Color.white.opacity(0.35)))
+                        for i in 0..<16 {
+                            let x = size.width * (0.10 + 0.10 * sin(t * 0.35 + Double(i) * 0.7))
+                            let y = size.height * (0.26 + 0.24 * CGFloat((t * 0.09 + Double(i) * 0.13).truncatingRemainder(dividingBy: 1)))
+                            let s = 1.8 + CGFloat(i % 3)
+                            let a = 0.22 + 0.2 * abs(sin(t * 1.4 + Double(i)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: s, height: s)), with: .color(Color(red: 1.0, green: 0.94, blue: 0.80).opacity(a)))
                         }
                     }
                 }
