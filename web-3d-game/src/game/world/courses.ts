@@ -554,12 +554,25 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const post = new THREE.Mesh(taperedPostGeo(3.8, 0.14, 0.18, 8), wb.mat(0xf4f0e8, 0.55));
     post.position.set(k * (width / 2 + 0.7), 1.9, 0);
     gate.add(post);
+    // Soft checkered finish flags
+    const flag = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.7, 0.5),
+      new THREE.MeshStandardMaterial({ color: k > 0 ? 0xf4efe4 : 0x2a2a2a, side: THREE.DoubleSide, roughness: 0.7 }),
+    );
+    flag.position.set(k * (width / 2 + 0.95), 3.55, 0.05);
+    gate.add(flag);
   }
   const beam = new THREE.Mesh(beveledBoxGeo(width + 1.8, 0.55, 0.32, 0.06, 2), wb.mat(0x6a8a5a, 0.55));
   beam.position.y = 3.8;
   gate.add(beam);
+  // Soft banner strip under the beam
+  const banner = new THREE.Mesh(beveledBoxGeo(width + 1.2, 0.35, 0.08, 0.03, 2), wb.mat(0xa85a38, 0.7));
+  banner.position.set(0, 3.35, 0.05);
+  gate.add(banner);
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
+  // Dirt apron at the finish line
+  wb.groundDisc(sx, sz, 10, dirt, 0.05, 36);
   // grandstand inside the oval (scaled up with the bigger track)
   {
     const gs = new THREE.Group();
