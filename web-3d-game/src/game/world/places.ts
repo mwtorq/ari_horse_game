@@ -7526,9 +7526,9 @@ function buildTundra(wb: WorldBuilder) {
   const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.94, map: cloneTex(Textures.stone, 2, 2) });
   const needleMat = wb.mat(0x2e4a38, 0.92);
   // Soft snow drifts carpeting the floor — denser toward world-map-render
-  for (let k = 0; k < 32; k++) {
-    const a = (k / 32) * Math.PI * 2 + 0.3;
-    const r = 6 + (k % 7) * 8;
+  for (let k = 0; k < 44; k++) {
+    const a = (k / 44) * Math.PI * 2 + 0.3;
+    const r = 5 + (k % 8) * 7;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -7539,9 +7539,9 @@ function buildTundra(wb: WorldBuilder) {
     wb.group.add(drift);
   }
   // Snow → meadow feather on the inner rim — denser toward world-map-render
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2 + 0.15;
-    const r = t.r * (0.62 + (k % 3) * 0.06);
+  for (let k = 0; k < 30; k++) {
+    const a = (k / 30) * Math.PI * 2 + 0.15;
+    const r = t.r * (0.58 + (k % 4) * 0.06);
     wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 14 + (k % 4) * 3, snow, 0.04, 36);
   }
   // Jagged snow peaks near the outer rim — denser toward world-map-render
@@ -9430,9 +9430,9 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(beltWeightL);
   }
   // Kelp beds (mer-horse food nodes) — denser NW basin toward world-map-render lagoon fill
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < 56; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
-    const r = 3.5 + mulberry(80 + k)() * (u.r * 0.72);
+    const r = 3.2 + mulberry(80 + k)() * (u.r * 0.78);
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
