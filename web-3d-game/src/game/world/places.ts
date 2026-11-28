@@ -846,10 +846,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       top.position.set(x, y + 2.4, z);
       top.castShadow = true;
       wb.group.add(top);
+      // Soft ring rim so the canopy reads less like a raw cone
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.04, 6, 24), wb.mat(umbrellaCols[k % 4]!, 0.65));
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(x, y + 2.12, z);
+      wb.group.add(rim);
       const towel = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.8), wb.mat(umbrellaCols[(k + 1) % 4]!, 0.92));
       towel.rotation.x = -Math.PI / 2;
       towel.position.set(x + 1.2, y + 0.04, z + 0.5);
       wb.group.add(towel);
+      // Low beach lounge + cooler crate
+      const lounge = new THREE.Mesh(beveledBoxGeo(0.7, 0.12, 1.6, 0.03, 2), wb.mat(0xf0ebe2, 0.7, { map: Textures.wood }));
+      lounge.position.set(x - 1.1, y + 0.2, z + 0.3);
+      lounge.rotation.x = -0.35;
+      lounge.castShadow = true;
+      wb.group.add(lounge);
+      const cooler = new THREE.Mesh(beveledBoxGeo(0.45, 0.35, 0.55, 0.04, 2), wb.mat(0x6aa8b0, 0.55));
+      cooler.position.set(x + 0.5, y + 0.2, z - 0.8);
+      wb.group.add(cooler);
     }
     // Driftwood + shore rocks for overview shoreline clutter
     for (let k = 0; k < 8; k++) {
