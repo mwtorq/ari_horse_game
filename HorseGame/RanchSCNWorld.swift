@@ -538,6 +538,10 @@ enum RanchSCNWorld {
         addBarrelConePair(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnGrainScoop(to: root, at: WorldCoords3D.place(.barn))
         addBeachDriftPost(to: root, at: WorldCoords3D.place(.beach))
+        addJumpStandardWedge(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addGaryBridlePeg(to: root, at: WorldCoords3D.place(.garyTack))
+        addPlazaCobbleFan(to: root, at: WorldCoords3D.place(.plaza))
+        addFrankTrellisStake(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11157,6 +11161,60 @@ enum RanchSCNWorld {
         rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
         rope.position = post.position + SCNVector3(0, 0.35, 0)
         root.addChildNode(rope)
+    }
+
+    /// Soft jump standard wedges
+    private static func addJumpStandardWedge(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-2.8, 2.8] as [Float] {
+            let wedge = SCNNode(geometry: SCNBox(width: 0.45, height: 0.18, length: 0.55, chamferRadius: 0.04))
+            wedge.geometry?.firstMaterial = wood
+            wedge.position = p + SCNVector3(x, 0.1, 1.5)
+            wedge.castsShadow = true
+            root.addChildNode(wedge)
+        }
+    }
+
+    /// Soft Gary bridle pegs
+    private static func addGaryBridlePeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.18))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(-1.5, 1.2 - Float(i) * 0.22, -0.9)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft plaza cobble fan (B14)
+    private static func addPlazaCobbleFan(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<7 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.1 + Float(i % 3) * 0.04)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-1.5 + Float(i) * 0.35, 0.06, 2.5)
+            rock.scale = SCNVector3(1.3, 0.45, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft Frank trellis stakes
+    private static func addFrankTrellisStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.3))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(-1.0 + Float(i) * 0.7, 0.65, -1.5)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+        }
+        let cross = SCNNode(geometry: SCNBox(width: 1.6, height: 0.04, length: 0.04, chamferRadius: 0.01))
+        cross.geometry?.firstMaterial = wood
+        cross.position = p + SCNVector3(-0.3, 1.0, -1.5)
+        root.addChildNode(cross)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
