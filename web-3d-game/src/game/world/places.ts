@@ -917,22 +917,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     back.visible = false;
     wb.group.add(back);
     wb.collider(tx1 + 0.75, y0 + 2.5, c.z, 0.75, 2.5, halfW + 1.5);
+    // Soft dirt apron leading into the mouth (overview path → cave)
+    wb.groundDisc(c.x - 6, c.z, 10, dirtSoft, 0.05, 40);
     // Organic rock cladding / mouth arch (reads as natural cave in overview)
-    for (let k = 0; k < 28; k++) {
-      const t = k / 27;
+    for (let k = 0; k < 36; k++) {
+      const t = k / 35;
       const along = tx0 + t * (tx1 - tx0 + 2);
       const side = k % 2 ? 1 : -1;
       const s = 1.1 + (k % 5) * 0.35 + (k % 3) * 0.15;
-      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), k % 4 === 0 ? moss : rock);
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), k % 3 === 0 ? moss : rock);
       const oz = side * (halfW + 0.4 + (k % 3) * 0.55);
       b.position.set(along, heightAt(along, c.z + oz) + s * 0.55, c.z + oz);
       b.rotation.set(k * 0.4, k * 0.7, k * 0.2);
       b.castShadow = true;
       wb.group.add(b);
     }
-    // Arch boulders at the mouth
-    for (const [ox, oz, s] of [[-5.2, -4.2, 2.6], [-5.5, 4.4, 2.5], [-3.8, -0.2, 1.9], [-2.2, -7.2, 1.7], [-2.4, 7.4, 1.85], [-6.2, 0.8, 2.1]] as [number, number, number][]) {
-      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), rock);
+    // Arch boulders at the mouth — denser hillside silhouette
+    for (const [ox, oz, s] of [[-5.2, -4.2, 2.6], [-5.5, 4.4, 2.5], [-3.8, -0.2, 1.9], [-2.2, -7.2, 1.7], [-2.4, 7.4, 1.85], [-6.2, 0.8, 2.1], [-7.4, -2.6, 2.0], [-7.1, 3.2, 2.2], [-4.6, -5.8, 1.6], [-4.4, 6.0, 1.7]] as [number, number, number][]) {
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), Math.abs(oz) > 5 ? moss : rock);
       b.position.set(c.x + ox, heightAt(c.x + ox, c.z + oz) + s * 0.55, c.z + oz);
       b.rotation.set(ox * 0.1, oz * 0.15, s);
       b.castShadow = true;
@@ -945,7 +947,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       st.position.set(tx0 + 2 + k * 1.6, heightAt(c.x, c.z) + 4.1, c.z + Math.sin(k * 2.1) * 2);
       wb.group.add(st);
     }
-    const crystalCols = [0x9ad8ff, 0xd8a8ff, 0x8affd8];
+    // Crystal hues — teal / ice / mint (no lilac)
+    const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
     for (let k = 0; k < 6; k++) {
       const x = tx0 + 4 + k * 2;
       const z = c.z + (k % 2 ? -2.3 : 2.3);
