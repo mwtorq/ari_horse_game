@@ -969,6 +969,30 @@ struct OpeningNYCView: View {
                     .position(x: geo.size.width * 0.78, y: geo.size.height * 0.28)
                     .animation(.easeInOut(duration: 0.4), value: wallGlow)
 
+                // Soft Nina polaroid tucked beside the farm frame.
+                VStack(spacing: 3) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color(red: 0.92, green: 0.86, blue: 0.78))
+                        .frame(width: 36, height: 28)
+                        .overlay {
+                            VStack(spacing: 1) {
+                                Circle().fill(Color(uiColor: Theme.skinLight)).frame(width: 10, height: 10)
+                                Capsule().fill(Color(red: 0.85, green: 0.82, blue: 0.78)).frame(width: 14, height: 4)
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(Color(red: 0.78, green: 0.60, blue: 0.66))
+                                    .frame(width: 16, height: 10)
+                            }
+                        }
+                    Text("Nina")
+                        .font(.system(size: 7, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.22))
+                }
+                .padding(4)
+                .background(Color(red: 0.97, green: 0.95, blue: 0.90))
+                .rotationEffect(.degrees(8))
+                .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
+                .position(x: geo.size.width * 0.90, y: geo.size.height * 0.34)
+
                 // Evening wall clock (Mom calls after the memory).
                 ZStack {
                     Circle()
@@ -981,6 +1005,17 @@ struct OpeningNYCView: View {
                 }
                 .frame(width: 36, height: 36)
                 .position(x: geo.size.width * 0.62, y: geo.size.height * 0.22)
+
+                // Soft windowsill plant under the skyline.
+                VStack(spacing: 0) {
+                    Capsule()
+                        .fill(Color(red: 0.32, green: 0.55, blue: 0.32))
+                        .frame(width: 8, height: 16)
+                    Ellipse()
+                        .fill(Color(red: 0.72, green: 0.42, blue: 0.38))
+                        .frame(width: 22, height: 10)
+                }
+                .position(x: geo.size.width * 0.88, y: geo.size.height * 0.48)
             }
         }
         .allowsHitTesting(false)
@@ -1462,6 +1497,12 @@ struct OpeningNYCView: View {
                                     .fill(Color(red: 0.72, green: 0.55, blue: 0.32))
                                     .frame(width: 36, height: 28)
                                     .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black.opacity(0.2), lineWidth: 1))
+                                    .overlay(alignment: .topTrailing) {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.system(size: 10))
+                                            .foregroundStyle(Color(red: 0.28, green: 0.72, blue: 0.42))
+                                            .offset(x: 4, y: -4)
+                                    }
                                 Text(["clothes", "photos", "tack"][i])
                                     .font(.system(size: 9, weight: .medium, design: .rounded))
                                     .foregroundStyle(.white.opacity(0.75))
@@ -1681,6 +1722,14 @@ struct OpeningNYCView: View {
                             let w = 4 + p * 10
                             ctx.fill(Path(CGRect(x: size.width * 0.5 - w / 2, y: y, width: w, height: 10 + p * 12)), with: .color(Color.yellow.opacity(0.85)))
                         }
+                        // Soft rain puddles reflecting city lights (driveCity).
+                        if leavingCity {
+                            for i in 0..<4 {
+                                let px = size.width * (0.28 + CGFloat(i) * 0.14)
+                                let py = size.height * (0.78 + CGFloat(i % 2) * 0.06)
+                                ctx.fill(Path(ellipseIn: CGRect(x: px, y: py, width: 28, height: 8)), with: .color(Color(red: 0.55, green: 0.65, blue: 0.85).opacity(0.35)))
+                            }
+                        }
                         // Upstate directional sign near the farm.
                         if beat == .driveHello || beat == .driveArrive {
                             let sx = size.width * 0.78
@@ -1854,6 +1903,13 @@ struct OpeningNYCView: View {
                     lane.addLine(to: CGPoint(x: size.width * 0.15, y: size.height))
                     lane.closeSubpath()
                     ctx.fill(lane, with: .color(Color(red: 0.62, green: 0.56, blue: 0.44)))
+                    // Soft tire tracks down the gravel lane.
+                    for side in [-1.0, 1.0] {
+                        var track = Path()
+                        track.move(to: CGPoint(x: size.width * (0.5 + side * 0.04), y: size.height * 0.56))
+                        track.addLine(to: CGPoint(x: size.width * (0.5 + side * 0.12), y: size.height * 0.98))
+                        ctx.stroke(track, with: .color(Color(red: 0.48, green: 0.42, blue: 0.34).opacity(0.55)), lineWidth: 2.5)
+                    }
                     // Weathered mailbox by the lane.
                     let mbx = size.width * 0.12
                     let mby = size.height * 0.58
