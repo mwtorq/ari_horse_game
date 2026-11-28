@@ -58,6 +58,9 @@ enum RanchSCNWorld {
         addPastureTrough(to: root, at: WorldCoords3D.place(.pasture))
         addForestLogPile(to: root, at: WorldCoords3D.place(.forest))
         addOrchardBaskets(to: root, at: WorldCoords3D.place(.orchard))
+        addWashBrushShelf(to: root, at: WorldCoords3D.place(.washRack))
+        addLawnSteppingStones(to: root, at: WorldCoords3D.place(.lawn))
+        addBeachDock(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1492,6 +1495,53 @@ enum RanchSCNWorld {
                     2.2 + Float(f % 2) * 0.06 - 0.03
                 )
                 root.addChildNode(fruit)
+            }
+        }
+    }
+
+    /// Soft wash-rack brush shelf (HT barn-yard detail)
+    private static func addWashBrushShelf(to root: SCNNode, at p: SCNVector3) {
+        let shelf = SCNNode(geometry: SCNBox(width: 1.2, height: 0.08, length: 0.35, chamferRadius: 0.02))
+        shelf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        shelf.position = p + SCNVector3(-1.4, 1.35, 0.2)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<4 {
+            let brush = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.35))
+            brush.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            brush.position = p + SCNVector3(-1.75 + Float(i) * 0.25, 1.55, 0.2)
+            root.addChildNode(brush)
+            let bristles = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.12))
+            bristles.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.8)
+            bristles.position = p + SCNVector3(-1.75 + Float(i) * 0.25, 1.72, 0.2)
+            root.addChildNode(bristles)
+        }
+    }
+
+    /// Soft lawn stepping stones (HT homestead path)
+    private static func addLawnSteppingStones(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<6 {
+            let stone = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.28 + Float(i % 3) * 0.05), height: 0.06))
+            stone.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+            stone.position = p + SCNVector3(Float(i) * 0.7 - 1.5, 0.03, Float(i % 2) * 0.25 - 2.0)
+            stone.eulerAngles.y = Float(i) * 0.4
+            root.addChildNode(stone)
+        }
+    }
+
+    /// Soft beach dock planks (HT shore)
+    private static func addBeachDock(to root: SCNNode, at p: SCNVector3) {
+        let dock = SCNNode(geometry: SCNBox(width: 1.4, height: 0.12, length: 4.5, chamferRadius: 0.03))
+        dock.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        dock.position = p + SCNVector3(0, 0.18, 5.5)
+        dock.castsShadow = true
+        root.addChildNode(dock)
+        for z: Float in [4.0, 5.5, 7.0] {
+            for x: Float in [-0.55, 0.55] {
+                let pil = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.7))
+                pil.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+                pil.position = p + SCNVector3(x, 0.05, z)
+                root.addChildNode(pil)
             }
         }
     }
