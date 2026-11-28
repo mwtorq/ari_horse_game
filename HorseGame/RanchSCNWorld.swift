@@ -1194,6 +1194,10 @@ enum RanchSCNWorld {
         addForestFernStem(to: root, at: WorldCoords3D.place(.forest))
         addPastureShadeGuy(to: root, at: WorldCoords3D.place(.pasture))
         addWashSpongeClip(to: root, at: WorldCoords3D.place(.washRack))
+        addGaryStirrupStrap(to: root, at: WorldCoords3D.place(.garyTack))
+        addAbbyMountBrace(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJumpRailStopper(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelTimerArm(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21591,6 +21595,58 @@ enum RanchSCNWorld {
         sponge.position = clip.position + SCNVector3(0, -0.08, 0)
         sponge.scale = SCNVector3(1.2, 0.7, 1.0)
         root.addChildNode(sponge)
+    }
+
+    /// Soft Gary stirrup strap
+    private static func addGaryStirrupStrap(to root: SCNNode, at p: SCNVector3) {
+        let leather = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let strap = SCNNode(geometry: SCNBox(width: 0.04, height: 0.4, length: 0.015, chamferRadius: 0.004))
+        strap.geometry?.firstMaterial = leather
+        strap.position = p + SCNVector3(0.55, 1.15, 0.35)
+        strap.castsShadow = true
+        root.addChildNode(strap)
+        let buckle = SCNNode(geometry: SCNBox(width: 0.05, height: 0.03, length: 0.02, chamferRadius: 0.005))
+        buckle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        buckle.position = strap.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(buckle)
+    }
+
+    /// Soft Abby mount brace
+    private static func addAbbyMountBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.2, 0.2] as [Float] {
+            let brace = SCNNode(geometry: SCNBox(width: 0.05, height: 0.45, length: 0.05, chamferRadius: 0.01))
+            brace.geometry?.firstMaterial = wood
+            brace.position = p + SCNVector3(8.0 + x, 0.35, 2.4)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft jump rail stoppers
+    private static func addJumpRailStopper(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<3 {
+            let stop = SCNNode(geometry: SCNSphere(radius: 0.06))
+            stop.geometry?.firstMaterial = rubber
+            stop.position = p + SCNVector3(-1.4 + Float(i) * 1.4, 0.7, 0)
+            stop.castsShadow = true
+            root.addChildNode(stop)
+        }
+    }
+
+    /// Soft barrel timer arm
+    private static func addBarrelTimerArm(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let arm = SCNNode(geometry: SCNBox(width: 0.6, height: 0.04, length: 0.04, chamferRadius: 0.008))
+        arm.geometry?.firstMaterial = metal
+        arm.position = p + SCNVector3(0.3, 1.6, -5.5)
+        arm.castsShadow = true
+        root.addChildNode(arm)
+        let sensor = SCNNode(geometry: SCNBox(width: 0.08, height: 0.08, length: 0.06, chamferRadius: 0.01))
+        sensor.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.7)
+        sensor.position = arm.position + SCNVector3(0.3, 0, 0)
+        root.addChildNode(sensor)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
