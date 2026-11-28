@@ -630,7 +630,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const bx = f.x + 7;
     const bz = f.z - 1;
     const by = heightAt(bx, bz);
-    // Beveled red barn — matches overview farmsteads (no flat AABB slab look)
+    // Beveled red barn + white gable roof — matches overview farmsteads
     const barnMat = wb.mat(barn, 0.82, { map: Textures.wood });
     const barnBody = new THREE.Mesh(beveledBoxGeo(7.4, 4.6, 5.8, 0.14, 3), barnMat);
     barnBody.position.set(bx, by + 2.3, bz);
@@ -638,16 +638,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     barnBody.receiveShadow = true;
     wb.group.add(barnBody);
     wb.collider(bx, by + 2.3, bz, 3.5, 2.3, 2.7);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(5.4, 2.35, 4), wb.mat(0xa85a38, 0.82));
-    roof.rotation.y = Math.PI / 4;
-    roof.scale.set(1, 1, 0.88);
-    roof.position.set(bx, by + 5.55, bz);
-    roof.castShadow = true;
-    wb.group.add(roof);
+    const whiteRoof = new THREE.MeshStandardMaterial({
+      color: 0xf4f0e8,
+      roughness: 0.88,
+      map: cloneTex(Textures.shingles, 2.2, 1.4),
+      side: THREE.DoubleSide,
+    });
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(8.2, 0.14, 3.6, 0.03, 2), whiteRoof);
+      roof.position.set(bx, by + 5.15, bz + s * 1.55);
+      roof.rotation.x = s * 0.55;
+      roof.castShadow = true;
+      wb.group.add(roof);
+    }
     // Loft door cut suggestion
     const loft = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), wb.mat(0x3a2818, 0.95));
     loft.position.set(bx, by + 3.6, bz + 2.95);
     wb.group.add(loft);
+    // Soft dirt apron under barn + paddock (reads grounded, not floating)
+    wb.groundDisc(f.x, f.z, 16, dirtSoft, 0.046, 64);
     // White-rail paddock ring + crop mounds + hay
     for (let a = 0; a < 12; a++) {
       const t0 = (a / 12) * Math.PI * 2;
@@ -796,7 +805,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         leaf.rotation.z = Math.cos(j) * 0.5;
         herb.add(leaf);
       }
-      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), wb.mat(0xb07aff, 0.5));
+      // Cream / gold / rust blooms — no pink / lilac
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), wb.mat([0xe8dcc0, 0xd8b858, 0xc46848][k % 3]!, 0.55));
       bloom.position.y = 0.42;
       herb.add(bloom);
       herb.position.set(x, heightAt(x, z), z);
@@ -975,15 +985,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     chute.rotation.z = -0.35;
     chute.castShadow = true;
     wb.group.add(chute);
-    // rails + cart
+    // Soft dirt tipple yard + rails + cart
+    wb.groundDisc(m.x, m.z, 14, dirtSoft, 0.05, 48);
     for (const sx of [-0.5, 0.5]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 10), wb.mat(0x5a5a60, 0.4, { metalness: 0.8 }));
+      const rail = new THREE.Mesh(softRailGeo(10, 0.035, 8), wb.mat(0x5a5a60, 0.4, { metalness: 0.75 }));
       rail.position.set(m.x + sx, y + 0.08, m.z);
+      rail.rotation.y = Math.PI / 2;
       wb.group.add(rail);
     }
     for (let k = 0; k < 10; k++) wb.box(wb.group, 1.4, 0.06, 0.2, timber, m.x, y + 0.03, m.z - 4.5 + k, { cast: false });
     const cart = new THREE.Group();
-    const tub = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 1.6), wb.mat(0x6a5040, 0.7, { metalness: 0.4 }));
+    const tub = new THREE.Mesh(beveledBoxGeo(1.2, 0.7, 1.6, 0.06, 2), wb.mat(0x6a5040, 0.75, { metalness: 0.35 }));
     tub.position.y = 0.6;
     cart.add(tub);
     for (let k = 0; k < 6; k++) {
@@ -1028,14 +1040,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     for (let k = 0; k < 24; k++) {
       const a0 = (k / 24) * Math.PI * 2;
       const a1 = ((k + 1) / 24) * Math.PI * 2;
-      wb.fence(fs.x + Math.cos(a0) * ringR, fs.z + Math.sin(a0) * ringR, fs.x + Math.cos(a1) * ringR, fs.z + Math.sin(a1) * ringR, { color: 0xf0d8e0 });
+      wb.fence(fs.x + Math.cos(a0) * ringR, fs.z + Math.sin(a0) * ringR, fs.x + Math.cos(a1) * ringR, fs.z + Math.sin(a1) * ringR, { color: 0xf2ebe0 });
     }
     // bunting poles (venue identity without floating map labels)
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
       const x = fs.x + Math.cos(a) * 23;
       const z = fs.z + Math.sin(a) * 23;
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), wb.mat(0xffffff, 0.5));
+      const pole = new THREE.Mesh(taperedPostGeo(4, 0.045, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
       pole.position.set(x, heightAt(x, z) + 2, z);
       wb.group.add(pole);
       const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), wb.mat([0xc45a3a, 0x6a9ab0, 0xd8c060][k % 3]!, 0.6, { side: THREE.DoubleSide }));
@@ -2034,16 +2046,18 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   g.position.set(x, y, z);
   g.rotation.y = yaw;
   wb.group.add(g);
-  const walls = new THREE.MeshStandardMaterial({ color, roughness: 0.78, map: cloneTex(Textures.siding, 2, 1.2) });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 5), walls);
+  const walls = new THREE.MeshStandardMaterial({ color, roughness: 0.82, map: cloneTex(Textures.siding, 2, 1.2) });
+  const body = new THREE.Mesh(beveledBoxGeo(6, 3, 5, 0.1, 3), walls);
   body.position.y = 1.5;
   body.castShadow = true;
   body.receiveShadow = true;
   g.add(body);
   wb.collider(x, y + 1.5, z, 3, 1.5, 2.5, yaw);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.78, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
+  // Soft yard collar so cottages sit in meadow, not a hard cutout
+  wb.groundDisc(x, z, 5.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 36);
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.82, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
-    const r = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.12, 3.3), roofMat);
+    const r = new THREE.Mesh(beveledBoxGeo(6.6, 0.14, 3.3, 0.03, 2), roofMat);
     r.position.set(0, 3.75, s * 1.35);
     r.rotation.x = s * 0.6;
     r.castShadow = true;
@@ -2075,7 +2089,7 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     shutterR.position.x = sx + 0.7;
     g.add(shutterR);
   }
-  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.6, 0.6), wb.mat(0xb07060, 0.9, { map: Textures.brick }));
+  const chimney = new THREE.Mesh(beveledBoxGeo(0.6, 1.6, 0.6, 0.04, 2), wb.mat(0xb07060, 0.9, { map: Textures.brick }));
   chimney.position.set(1.8, 4.2, -0.8);
   g.add(chimney);
 }

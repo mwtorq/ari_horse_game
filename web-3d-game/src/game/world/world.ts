@@ -414,6 +414,17 @@ export function buildWorld(scene: THREE.Scene): World {
     if (REGIONS.some((r) => r.id !== "forest" && r.id !== "dark_forest" && r.id !== "caves" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
     treeSpots.push({ x, z, pine, s: 0.8 + rnd() * 0.7 });
   }
+  // Mid-spoke meadow clumps (overview plains are dotted, not empty lawn)
+  for (let i = 0; i < 900 && treeSpots.length < 1750; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = 70 + Math.sqrt(rnd()) * 160;
+    const x = L.town.x + Math.cos(a) * r;
+    const z = L.town.z + Math.sin(a) * r;
+    if (Math.hypot(x - L.town.x, z - L.town.z) < 58) continue;
+    if (blocked(x, z, 3.5)) continue;
+    if (REGIONS.some((reg) => x > reg.rect.x0 && x < reg.rect.x1 && z > reg.rect.z0 && z < reg.rect.z1) && rnd() < 0.55) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.4, s: 0.75 + rnd() * 0.65 });
+  }
   // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees
   const outerDensity = (x: number, z: number) => {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
