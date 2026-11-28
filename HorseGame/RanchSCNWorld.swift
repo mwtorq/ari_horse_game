@@ -1158,6 +1158,10 @@ enum RanchSCNWorld {
         addPlazaFountainJet(to: root, at: WorldCoords3D.place(.townPlaza))
         addWashDrainLip(to: root, at: WorldCoords3D.place(.washRack))
         addJumpWingCup(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPastureTroughFloat(to: root, at: WorldCoords3D.place(.pasture))
+        addGaryBitRing(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayShoeHorn(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addAbbyLetterSpikeCap(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21071,6 +21075,61 @@ enum RanchSCNWorld {
             cup.position = p + SCNVector3(-4.0, 0.5 + Float(i) * 0.3, 0)
             cup.castsShadow = true
             root.addChildNode(cup)
+        }
+    }
+
+    /// Soft pasture trough float
+    private static func addPastureTroughFloat(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.75)
+        let float = SCNNode(geometry: SCNSphere(radius: 0.08))
+        float.geometry?.firstMaterial = plastic
+        float.position = p + SCNVector3(-2.5, 0.55, 1.5)
+        float.castsShadow = true
+        root.addChildNode(float)
+        let arm = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.25))
+        arm.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        arm.position = float.position + SCNVector3(0.1, -0.05, 0)
+        arm.eulerAngles.z = 0.5
+        root.addChildNode(arm)
+    }
+
+    /// Soft Gary bit rings
+    private static func addGaryBitRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.01))
+            ring.geometry?.firstMaterial = metal
+            ring.position = p + SCNVector3(0.7, 1.3 - Float(i) * 0.15, -0.3)
+            ring.castsShadow = true
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft Ray shoe horn
+    private static func addRayShoeHorn(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.ochre, roughness: 0.85)
+        let horn = SCNNode(geometry: SCNBox(width: 0.06, height: 0.35, length: 0.02, chamferRadius: 0.01))
+        horn.geometry?.firstMaterial = plastic
+        horn.position = p + SCNVector3(0.9, 0.9, 0.5)
+        horn.eulerAngles.z = 0.3
+        horn.castsShadow = true
+        root.addChildNode(horn)
+        let scoop = SCNNode(geometry: SCNSphere(radius: 0.05))
+        scoop.geometry?.firstMaterial = plastic
+        scoop.position = horn.position + SCNVector3(0, -0.18, 0)
+        scoop.scale = SCNVector3(1.2, 0.4, 0.8)
+        root.addChildNode(scoop)
+    }
+
+    /// Soft Abby letter spike caps
+    private static func addAbbyLetterSpikeCap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.03))
+            cap.geometry?.firstMaterial = metal
+            cap.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.18, -9.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
         }
     }
 
