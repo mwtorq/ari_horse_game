@@ -1664,38 +1664,72 @@ struct OpeningNYCView: View {
 
             // Packing for the move (photoComing → drive).
             if beat == .photoComing {
-                VStack(spacing: 8) {
-                    Text("Moving day")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
-                    HStack(spacing: 10) {
-                        // Soft suitcase
-                        RoundedRectangle(cornerRadius: 5)
-                            .fill(Color(red: 0.35, green: 0.42, blue: 0.55))
-                            .frame(width: 28, height: 34)
-                            .overlay(alignment: .top) {
-                                Capsule().fill(Color(red: 0.55, green: 0.60, blue: 0.70)).frame(width: 14, height: 4).offset(y: -2)
-                            }
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.white.opacity(0.25), lineWidth: 1))
+                VStack(spacing: 10) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "shippingbox.fill")
+                            .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+                        Text("Moving day")
+                            .font(.custom("AvenirNext-Bold", size: 12))
+                            .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
+                        Text("· packed for \(save.farmName)")
+                            .font(.custom("AvenirNext-Medium", size: 10))
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
+                    HStack(spacing: 12) {
+                        // Soft suitcase with strap
+                        ZStack(alignment: .top) {
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color(red: 0.40, green: 0.46, blue: 0.58), Color(red: 0.28, green: 0.34, blue: 0.46)],
+                                        startPoint: .top, endPoint: .bottom
+                                    )
+                                )
+                                .frame(width: 32, height: 38)
+                            Capsule().fill(Color(red: 0.55, green: 0.60, blue: 0.70)).frame(width: 16, height: 5).offset(y: -3)
+                            Capsule().fill(Color(red: 0.75, green: 0.72, blue: 0.55)).frame(width: 22, height: 3).offset(y: 16)
+                        }
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.22), lineWidth: 1))
                         ForEach(0..<3, id: \.self) { i in
-                            VStack(spacing: 4) {
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(Color(red: 0.72, green: 0.55, blue: 0.32))
-                                    .frame(width: 36, height: 28)
-                                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black.opacity(0.2), lineWidth: 1))
-                                    .overlay(alignment: .topTrailing) {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .font(.system(size: 10))
-                                            .foregroundStyle(Color(red: 0.28, green: 0.72, blue: 0.42))
-                                            .offset(x: 4, y: -4)
-                                    }
+                            VStack(spacing: 5) {
+                                ZStack(alignment: .topTrailing) {
+                                    RoundedRectangle(cornerRadius: 4)
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [Color(red: 0.80, green: 0.62, blue: 0.38), Color(red: 0.62, green: 0.46, blue: 0.28)],
+                                                startPoint: .top, endPoint: .bottom
+                                            )
+                                        )
+                                        .frame(width: 40, height: 32)
+                                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black.opacity(0.22), lineWidth: 1))
+                                        .overlay(alignment: .top) {
+                                            Rectangle().fill(Color.black.opacity(0.12)).frame(height: 2).padding(.top, 8)
+                                        }
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(Color(red: 0.28, green: 0.72, blue: 0.42))
+                                        .offset(x: 5, y: -5)
+                                }
                                 Text(["clothes", "photos", "tack"][i])
-                                    .font(.system(size: 9, weight: .medium, design: .rounded))
-                                    .foregroundStyle(.white.opacity(0.75))
+                                    .font(.custom("AvenirNext-Medium", size: 9))
+                                    .foregroundStyle(.white.opacity(0.78))
                             }
                         }
                     }
+                    // Soft car silhouette cue → drive beat
+                    HStack(spacing: 4) {
+                        Image(systemName: "car.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(Color(red: 0.86, green: 0.38, blue: 0.46))
+                        Text("hatchback waiting downstairs")
+                            .font(.custom("AvenirNext-Medium", size: 10))
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
                 }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.28))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .padding(.top, 8)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
