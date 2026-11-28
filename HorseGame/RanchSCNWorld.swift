@@ -37,6 +37,9 @@ enum RanchSCNWorld {
         addBeachDriftwood(to: root, at: WorldCoords3D.place(.beach))
         addPastureSaltLick(to: root, at: WorldCoords3D.place(.pasture))
         addMeadowPicnic(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addLawnBirdbath(to: root, at: WorldCoords3D.place(.lawn))
+        addPlazaBench(to: root, at: WorldCoords3D.place(.townPlaza))
+        addForestStump(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1035,6 +1038,55 @@ enum RanchSCNWorld {
         basket.position = p + SCNVector3(1.9, 0.2, 1.0)
         basket.castsShadow = true
         root.addChildNode(basket)
+    }
+
+    /// Soft lawn birdbath (HT homestead yard)
+    private static func addLawnBirdbath(to root: SCNNode, at p: SCNVector3) {
+        let pedestal = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.85))
+        pedestal.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        pedestal.position = p + SCNVector3(2.2, 0.42, -1.4)
+        pedestal.castsShadow = true
+        root.addChildNode(pedestal)
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.42, height: 0.12))
+        bowl.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.88)
+        bowl.position = p + SCNVector3(2.2, 0.9, -1.4)
+        root.addChildNode(bowl)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.34, height: 0.04))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(2.2, 0.96, -1.4)
+        root.addChildNode(water)
+    }
+
+    /// Soft plaza bench (HT town rest)
+    private static func addPlazaBench(to root: SCNNode, at p: SCNVector3) {
+        let seat = SCNNode(geometry: SCNBox(width: 1.8, height: 0.12, length: 0.55, chamferRadius: 0.03))
+        seat.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        seat.position = p + SCNVector3(0, 0.45, 3.8)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let back = SCNNode(geometry: SCNBox(width: 1.8, height: 0.55, length: 0.08, chamferRadius: 0.02))
+        back.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        back.position = p + SCNVector3(0, 0.78, 4.05)
+        root.addChildNode(back)
+        for x: Float in [-0.7, 0.7] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.42))
+            leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            leg.position = p + SCNVector3(x, 0.21, 3.8)
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft forest stump + moss (HT undergrowth prop)
+    private static func addForestStump(to root: SCNNode, at p: SCNVector3) {
+        let stump = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.55))
+        stump.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        stump.position = p + SCNVector3(-2.5, 0.28, 1.8)
+        stump.castsShadow = true
+        root.addChildNode(stump)
+        let moss = SCNNode(geometry: SCNCylinder(radius: 0.42, height: 0.06))
+        moss.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+        moss.position = p + SCNVector3(-2.5, 0.58, 1.8)
+        root.addChildNode(moss)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
