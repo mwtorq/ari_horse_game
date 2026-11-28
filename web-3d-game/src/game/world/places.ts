@@ -1250,6 +1250,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       gatePinP.position.set(hx + 0.35, hy + 0.55, hz + 3.75);
       gatePinP.rotation.z = 0.4;
       wb.group.add(gatePinP);
+      // Trough drain plug + spare fence washer by the pasture trough
+      const drainPlugP = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.04, 8), wb.mat(0x3a3a40, 0.55));
+      drainPlugP.position.set(hx + 1.45, hy + 0.1, hz + 4.25);
+      wb.group.add(drainPlugP);
+      const fenceWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      fenceWasher.position.set(hx + 0.95, hy + 0.55, hz + 3.45);
+      wb.group.add(fenceWasher);
     }
   }
 
@@ -3808,6 +3815,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sandChalk.position.set(lx + 1.95, ly + 0.1, lz + 1.85);
       sandChalk.rotation.z = 0.35;
       wb.group.add(sandChalk);
+      // Rescue whistle cork + spare rail spike at lifeguard tower base
+      const whistleCork = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.05, 8), wb.mat(0xc8b070, 0.75));
+      whistleCork.position.set(lx + 2.15, ly + 0.1, lz + 1.55);
+      wb.group.add(whistleCork);
+      const railSpikeLg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      railSpikeLg.position.set(lx + 1.65, ly + 0.1, lz + 0.65);
+      railSpikeLg.rotation.z = 0.4;
+      wb.group.add(railSpikeLg);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
@@ -4074,6 +4089,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       potHinge.position.set(mx - 0.45, my + 0.35, mz + 1.15);
       potHinge.rotation.z = 0.35;
       wb.group.add(potHinge);
+      // Net mend needle + spare buoy collar by the crab pots
+      const mendNeedle = new THREE.Mesh(softRailGeo(0.16, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      mendNeedle.position.set(mx + 0.35, my + 0.1, mz + 0.55);
+      mendNeedle.rotation.z = 0.45;
+      wb.group.add(mendNeedle);
+      const buoyCollar = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      buoyCollar.position.set(mx - 0.15, my + 0.14, mz + 1.75);
+      wb.group.add(buoyCollar);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
@@ -5260,6 +5283,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       nestPegF.position.set(lx - 0.45, ly + 1.85, lz - 0.55);
       nestPegF.rotation.z = 0.35;
       wb.group.add(nestPegF);
+      // Pack strap buckle + spare stump wedge by the dark-forest stump
+      const strapBuckle = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.06, 0.01, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      strapBuckle.position.set(lx + 0.55, ly + 0.1, lz + 0.65);
+      strapBuckle.rotation.y = 0.3;
+      wb.group.add(strapBuckle);
+      const stumpWedge = new THREE.Mesh(beveledBoxGeo(0.12, 0.06, 0.1, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+      stumpWedge.position.set(lx - 1.15, ly + 0.1, lz - 0.25);
+      stumpWedge.rotation.y = 0.25;
+      wb.group.add(stumpWedge);
     }
   }
 
@@ -5402,6 +5434,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         stoolFoot.position.set(dx + 0.75, dy + 0.1, dz + 1.95);
         stoolFoot.rotation.z = 0.4;
         wb.group.add(stoolFoot);
+        // Line grease tin + spare dock spike by the pond dock
+        const lineGrease = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), wb.mat(0x3a3a40, 0.55));
+        lineGrease.position.set(dx + 1.15, dy + 0.1, dz + 1.25);
+        wb.group.add(lineGrease);
+        const dockSpike = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        dockSpike.position.set(dx + 0.55, dy + 0.1, dz + 1.85);
+        dockSpike.rotation.z = 0.35;
+        wb.group.add(dockSpike);
       }
     }
   }
@@ -5849,6 +5889,13 @@ function buildDesert(wb: WorldBuilder) {
       campPeg.position.set(bx - 0.75, by + 0.1, bz + 2.45);
       campPeg.rotation.z = 0.4;
       wb.group.add(campPeg);
+      // Date basket lid + spare shade grommet by the oasis camp
+      const basketLid = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 10), wb.mat(0xc8b070, 0.75));
+      basketLid.position.set(bx + 0.45, by + 0.1, bz + 2.55);
+      wb.group.add(basketLid);
+      const shadeGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      shadeGrommet.position.set(bx - 1.25, by + 0.15, bz + 1.95);
+      wb.group.add(shadeGrommet);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -6099,6 +6146,14 @@ function buildTundra(wb: WorldBuilder) {
       const lineWeight = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
       lineWeight.position.set(fx + 1.95, fy + 0.1, fz + 1.25);
       wb.group.add(lineWeight);
+      // Bait mitt + spare auger collar by the ice hole
+      const baitMitt = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.1, 0.01, 2), wb.mat(0x4a5a68, 0.7));
+      baitMitt.position.set(fx + 1.25, fy + 0.1, fz + 1.85);
+      baitMitt.rotation.y = 0.25;
+      wb.group.add(baitMitt);
+      const augerCollar = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      augerCollar.position.set(fx + 0.55, fy + 0.1, fz + 0.95);
+      wb.group.add(augerCollar);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -6296,6 +6351,14 @@ function buildTundra(wb: WorldBuilder) {
       dogPin.position.set(wx - 0.25, wy + 0.15, wz + 0.75);
       dogPin.rotation.z = 0.4;
       wb.group.add(dogPin);
+      // Kindling match tin + spare maul wedge by the lodge woodpile
+      const matchTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), wb.mat(0xa85a38, 0.65));
+      matchTin.position.set(wx + 0.15, wy + 0.1, wz + 1.55);
+      wb.group.add(matchTin);
+      const maulWedge = new THREE.Mesh(beveledBoxGeo(0.1, 0.06, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      maulWedge.position.set(wx - 0.85, wy + 0.1, wz + 1.15);
+      maulWedge.rotation.y = 0.3;
+      wb.group.add(maulWedge);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
@@ -6769,6 +6832,15 @@ function buildBusyCity(wb: WorldBuilder) {
     const tirePlug = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.04, 8), wb.mat(0x3a3a40, 0.55));
     tirePlug.position.set(mx - 0.55, my + 0.2, mz + 0.75);
     wb.group.add(tirePlug);
+    // Produce crate chalk + spare handle grip by the market cart
+    const crateChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    crateChalk.position.set(mx + 0.15, my + 0.55, mz + 0.65);
+    crateChalk.rotation.z = 0.4;
+    wb.group.add(crateChalk);
+    const handleGrip = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+    handleGrip.position.set(mx - 0.25, my + 1.05, mz - 0.45);
+    handleGrip.rotation.z = 0.35;
+    wb.group.add(handleGrip);
   }
 }
 
@@ -7004,6 +7076,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const lampGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.08, 10), wb.mat(0xc8d8e8, 0.35, { metalness: 0.1 }));
     lampGlass.position.set(u.x - 2.15, cy + 0.12, u.z + 1.25);
     wb.group.add(lampGlass);
+    // Tide brush stub + spare nest ring by the lagoon nest
+    const tideBrush = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    tideBrush.position.set(u.x + 1.65, cy + 0.1, u.z - 0.85);
+    tideBrush.rotation.z = 0.4;
+    wb.group.add(tideBrush);
+    const nestRing = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    nestRing.position.set(u.x - 1.35, cy + 0.1, u.z + 2.05);
+    wb.group.add(nestRing);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
@@ -8496,6 +8576,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     stoopNail.position.set(-3.05, 0.35, 2.35);
     stoopNail.rotation.z = 0.4;
     g.add(stoopNail);
+    // Parcel string stub + spare stoop washer by the cottage
+    const parcelString = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0xc8b070, 0.75));
+    parcelString.position.set(-3.25, 0.48, 2.35);
+    parcelString.rotation.z = 0.4;
+    g.add(parcelString);
+    const stoopWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    stoopWasher.position.set(-2.75, 0.55, 2.75);
+    g.add(stoopWasher);
   }
 }
 
