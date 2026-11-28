@@ -628,7 +628,7 @@ struct OpeningNYCView: View {
                         .font(.system(size: 23))
                         .foregroundStyle(Color(red: 0.82, green: 0.72, blue: 0.35))
                     Text("smell of hay… · home")
-                        .font(.custom("AvenirNext-DemiBold", size: 23))
+                        .font(.custom("AvenirNext-DemiBold", size: 24))
                         .foregroundStyle(Color(red: 0.95, green: 0.90, blue: 0.70))
                     Text("Nina's laugh still in the clip · soft")
                         .font(.custom("AvenirNext-Medium", size: 12))
