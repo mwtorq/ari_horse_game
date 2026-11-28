@@ -623,7 +623,7 @@ struct OpeningNYCView: View {
 
             // Memory pull-back — hay scent cue (missHay).
             if beat == .missHay {
-                VStack(spacing: 6) {
+                VStack(spacing: 7) {
                     Image(systemName: "leaf.fill")
                         .font(.system(size: 18))
                         .foregroundStyle(Color(red: 0.82, green: 0.72, blue: 0.35))
