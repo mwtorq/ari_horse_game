@@ -752,6 +752,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
       leg.position.set(px + 1.55 + sx, py + 0.24, pz + 1.55 + sz);
       wb.group.add(leg);
     }
+    // Stopwatch + score card on the barrel folding stool
+    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    watch.position.set(px + 1.55, py + 0.54, pz + 1.55);
+    wb.group.add(watch);
+    const card = new THREE.Mesh(beveledBoxGeo(0.22, 0.02, 0.28, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    card.position.set(px + 1.7, py + 0.52, pz + 1.7);
+    card.rotation.y = 0.35;
+    wb.group.add(card);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }

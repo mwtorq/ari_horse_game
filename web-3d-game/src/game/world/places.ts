@@ -4312,6 +4312,21 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wreath.rotation.x = Math.PI / 2;
     wreath.position.set(nx + 0.55, ny + 0.15, nz + 0.3);
     wb.group.add(wreath);
+    // Shell horn + stone tablet by Nereus’s stand
+    const horn = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65),
+      wb.mat(0xe8d0b0, 0.55),
+    );
+    horn.scale.set(1.4, 0.6, 0.9);
+    horn.position.set(nx - 0.55, ny + 0.15, nz + 0.45);
+    horn.rotation.y = -0.5;
+    horn.castShadow = true;
+    wb.group.add(horn);
+    const tablet = new THREE.Mesh(beveledBoxGeo(0.35, 0.45, 0.08, 0.02, 2), stone);
+    tablet.position.set(nx + 0.85, ny + 0.3, nz - 0.2);
+    tablet.rotation.y = 0.3;
+    tablet.castShadow = true;
+    wb.group.add(tablet);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
