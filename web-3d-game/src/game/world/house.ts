@@ -689,11 +689,11 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     // Soft dirt path under stepping stones
     {
       const path = localToWorld(W / 2 + porchD + 3.2, -0.1, frame);
-      wb.groundDisc(path.x, path.z, 3.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.5, 1.5) }), 0.042, 24);
+      wb.groundDisc(path.x, path.z, 4.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.5, 1.5) }), 0.042, 32);
     }
-    for (let k = 0; k < 11; k++) {
+    for (let k = 0; k < 15; k++) {
       const s = new THREE.Mesh(beveledBoxGeo(0.72, 0.06, 0.55, 0.03, 2), stone);
-      s.position.set(W / 2 + porchD + 1.0 + k * 0.85, 0.04, (k % 2) * 0.25 - 0.1);
+      s.position.set(W / 2 + porchD + 0.8 + k * 0.75, 0.04, (k % 2) * 0.25 - 0.1);
       s.receiveShadow = true;
       g.add(s);
     }

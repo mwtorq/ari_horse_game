@@ -965,10 +965,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
     const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
     // Denser kitchen-garden beds toward world-map-render ranch plots
-    for (let row = 0; row < 3; row++)
-      for (let col = 0; col < 5; col++) {
-        const x = L.plots.x - 6.8 + col * 3.4;
-        const z = L.plots.z - 3.4 + row * 3.4;
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 6; col++) {
+        const x = L.plots.x - 8.5 + col * 3.2;
+        const z = L.plots.z - 5.0 + row * 3.2;
         const y = heightAt(x, z);
         const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
@@ -990,16 +990,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.interact({ id: `plot_${idx}`, kind: "plot", x, z, y: y + 0.4, r: 1.7, label: `Garden plot ${idx + 1}`, data: { index: idx } });
       }
     // garden fence around plots with opening facing the house
-    const gx0 = L.plots.x - 9.2;
-    const gx1 = L.plots.x + 9.2;
-    const gz0 = L.plots.z - 5.8;
-    const gz1 = L.plots.z + 5.8;
-    wb.fence(gx0, gz0, gx1, gz0, { height: 0.9, spacing: 1.55 });
-    wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.55 });
-    wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.55 });
-    wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.55 });
+    const gx0 = L.plots.x - 11.0;
+    const gx1 = L.plots.x + 11.0;
+    const gz0 = L.plots.z - 7.2;
+    const gz1 = L.plots.z + 7.2;
+    wb.fence(gx0, gz0, gx1, gz0, { height: 0.9, spacing: 1.45 });
+    wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.45 });
+    wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.45 });
+    wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.45 });
     // Soft dirt apron under the garden plots
-    wb.groundDisc(L.plots.x, L.plots.z, 13, dirtSoft, 0.044, 48);
+    wb.groundDisc(L.plots.x, L.plots.z, 16, dirtSoft, 0.044, 56);
     // compost + tool shed — ranch-neutral wash (no mint carnival)
     const shed = new THREE.Group();
     const body = new THREE.Mesh(beveledBoxGeo(2.2, 2.2, 1.8, 0.08, 2), wb.mat(0xc8b898, 0.82, { map: Textures.wood }));
@@ -3503,8 +3503,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // residential street north-west of the plaza: cottages only (no apartments)
   const NB = L.townHomes;
   // Ranch-neutral cottage washes — denser street toward world-map-render (no pink/lilac)
-  for (let k = 0; k < 6; k++) cottage(wb, NB.x - 28 + k * 11, NB.z - 9, 0, [0xe8e0d0, 0xd8e4c8, 0xd0dce8, 0xf0e8d0, 0xd8d0c4, 0xe0d8c8][k]!);
-  for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z + 10, Math.PI, [0xe4dcc8, 0xd0dce8, 0xe8e0c8, 0xd4cfc4, 0xd8e0d0][k]!);
+  for (let k = 0; k < 8; k++) cottage(wb, NB.x - 32 + k * 9.5, NB.z - 9, 0, [0xe8e0d0, 0xd8e4c8, 0xd0dce8, 0xf0e8d0, 0xd8d0c4, 0xe0d8c8, 0xd4e0d0, 0xe8e4d4][k]!);
+  for (let k = 0; k < 7; k++) cottage(wb, NB.x - 28 + k * 10, NB.z + 10, Math.PI, [0xe4dcc8, 0xd0dce8, 0xe8e0c8, 0xd4cfc4, 0xd8e0d0, 0xe0d8c0, 0xd8dce8][k]!);
   road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 
@@ -11115,7 +11115,7 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   g.add(body);
   wb.collider(x, y + 1.7, z, 3, 1.7, 2.5, yaw);
   // Soft yard collar so cottages sit in meadow, not a hard cutout
-  wb.groundDisc(x, z, 5.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 36);
+  wb.groundDisc(x, z, 7.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 44);
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.82, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const r = new THREE.Mesh(beveledBoxGeo(6.6, 0.14, 3.3, 0.03, 2), roofMat);
@@ -11198,14 +11198,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
       g.add(post);
     }
   }
-  // Side planters
-  for (const s of [-1, 1] as const) {
+  // Side planters — denser cottage greenery toward world-map-render
+  for (const [sx, sz] of [[-1, 1.2], [1, 1.2], [-1, -1.0], [1, -1.0], [-1, 2.4], [1, 2.4]] as [number, number][]) {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.4, 10), wb.mat(0xa87858, 0.85));
-    pot.position.set(s * 3.4, 0.35, 1.2);
+    pot.position.set(sx * 3.4, 0.35, sz);
     g.add(pot);
     const bush = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), wb.mat(0x5aaa4a, 0.88, { map: Textures.leaf }));
     bush.scale.y = 0.7;
-    bush.position.set(s * 3.4, 0.75, 1.2);
+    bush.position.set(sx * 3.4, 0.75, sz);
     bush.castShadow = true;
     g.add(bush);
   }

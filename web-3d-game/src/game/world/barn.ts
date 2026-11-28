@@ -1013,7 +1013,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
-    wb.groundDisc(x, z, 3.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.045, 28);
+    wb.groundDisc(x, z, 4.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.045, 36);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.9, 20, 1, true), stone);
     ring.position.y = 0.45;
     ring.material.side = THREE.DoubleSide;
