@@ -175,7 +175,7 @@ struct CreatorFlowView: View {
                             field("Your name", $playerName, "Ari")
                             field("Farm name", $farmName, "Emerald Pasture")
                             Text("Shown on the ranch gate and Mom's photos.")
-                                .font(.custom("AvenirNext-Medium", size: 11))
+                                .font(.custom("AvenirNext-Medium", size: 12))
                                 .foregroundStyle(.secondary)
                             labeledChips("I am a", PlayerGender.allCases.map { ($0, $0 == .female ? "Girl" : "Boy") }, look.gender) { g in
                                 look.gender = g
