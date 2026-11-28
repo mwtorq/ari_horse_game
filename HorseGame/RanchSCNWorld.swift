@@ -112,6 +112,9 @@ enum RanchSCNWorld {
         addDressageMountingBlock(to: root, at: WorldCoords3D.place(.dressageArena))
         addGardenTomatoCages(to: root, at: WorldCoords3D.place(.gardenPlots))
         addForestCampStools(to: root, at: WorldCoords3D.place(.forest))
+        addBeachCooler(to: root, at: WorldCoords3D.place(.beach))
+        addBarnPitchforkRack(to: root, at: WorldCoords3D.place(.barn))
+        addLawnHoseReel(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2550,6 +2553,62 @@ enum RanchSCNWorld {
             leg.position = p + SCNVector3(cos(a) * 1.4 + 2.5, 0.22, sin(a) * 1.4 - 1.5)
             root.addChildNode(leg)
         }
+    }
+
+    /// Soft beach picnic cooler (HT shore)
+    private static func addBeachCooler(to root: SCNNode, at p: SCNVector3) {
+        let body = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.45, chamferRadius: 0.04))
+        body.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.5)
+        body.position = p + SCNVector3(2.8, 0.22, 2.0)
+        body.castsShadow = true
+        root.addChildNode(body)
+        let lid = SCNNode(geometry: SCNBox(width: 0.72, height: 0.06, length: 0.47, chamferRadius: 0.02))
+        lid.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+        lid.position = p + SCNVector3(2.8, 0.48, 2.0)
+        root.addChildNode(lid)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+        handle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.4)
+        handle.eulerAngles.x = .pi / 2
+        handle.position = p + SCNVector3(2.8, 0.48, 2.28)
+        root.addChildNode(handle)
+    }
+
+    /// Soft barn pitchfork rack (HT aisle)
+    private static func addBarnPitchforkRack(to root: SCNNode, at p: SCNVector3) {
+        let rail = SCNNode(geometry: SCNBox(width: 1.2, height: 0.08, length: 0.1, chamferRadius: 0.01))
+        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        rail.position = p + SCNVector3(-3.8, 1.4, 3.2)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for i in 0..<3 {
+            let handle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.5))
+            handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            handle.position = p + SCNVector3(-3.8 + Float(i) * 0.35 - 0.35, 0.85, 3.2)
+            root.addChildNode(handle)
+            let head = SCNNode(geometry: SCNBox(width: 0.22, height: 0.08, length: 0.04, chamferRadius: 0.01))
+            head.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.5)
+            head.position = p + SCNVector3(-3.8 + Float(i) * 0.35 - 0.35, 0.15, 3.2)
+            root.addChildNode(head)
+        }
+    }
+
+    /// Soft lawn hose reel (HT yard)
+    private static func addLawnHoseReel(to root: SCNNode, at p: SCNVector3) {
+        let stand = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.4, chamferRadius: 0.02))
+        stand.geometry?.firstMaterial = Materials3D.wood(RanchPalette.wood)
+        stand.position = p + SCNVector3(2.5, 0.04, -1.8)
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        let reel = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.35))
+        reel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.3)
+        reel.eulerAngles.z = .pi / 2
+        reel.position = p + SCNVector3(2.5, 0.4, -1.8)
+        root.addChildNode(reel)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.035))
+        hose.geometry?.firstMaterial = Materials3D.satin(RanchPalette.meadow, roughness: 0.7)
+        hose.eulerAngles.z = .pi / 2
+        hose.position = p + SCNVector3(2.5, 0.4, -1.8)
+        root.addChildNode(hose)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
