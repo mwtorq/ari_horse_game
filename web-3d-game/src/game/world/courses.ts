@@ -108,7 +108,7 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   const collar = new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.99, map: cloneTex(Textures.dirt, w / 10, d / 10) });
   const y = heightAt(x, z) + 0.06;
   // Soft outer collar → apron → sand — denser toward world-map-render
-  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 13.0, d + 13.0), collar);
+  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 15.0, d + 15.0), collar);
   collarMesh.rotation.x = -Math.PI / 2;
   collarMesh.position.set(x, y - 0.02, z);
   collarMesh.receiveShadow = true;
@@ -127,10 +127,10 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
   // Edge meadow flecks densify arena collars toward world-map-render
   const grass = wb.mat(0x5a8a48, 0.9);
-  for (let k = 0; k < 80; k++) {
-    const a = (k / 80) * Math.PI * 2;
-    const rx = (w / 2 + 1.7 + (k % 5) * 0.8) * Math.cos(a);
-    const rz = (d / 2 + 1.7 + (k % 5) * 0.8) * Math.sin(a);
+  for (let k = 0; k < 96; k++) {
+    const a = (k / 96) * Math.PI * 2;
+    const rx = (w / 2 + 1.8 + (k % 5) * 0.85) * Math.cos(a);
+    const rz = (d / 2 + 1.8 + (k % 5) * 0.85) * Math.sin(a);
     const gx = x + rx;
     const gz = z + rz;
     const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
@@ -1666,9 +1666,9 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   // Infield grass flecks (world-map-render double-ring fill) — denser toward overview
   {
     const grass = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 210; i++) {
-      const a = (i / 210) * Math.PI * 2;
-      const r = 0.12 + (i % 12) * 0.07;
+    for (let i = 0; i < 250; i++) {
+      const a = (i / 250) * Math.PI * 2;
+      const r = 0.1 + (i % 14) * 0.065;
       const x = cx + Math.cos(a) * rx * r;
       const z = cz + Math.sin(a) * rz * r;
       const y = heightAt(x, z);

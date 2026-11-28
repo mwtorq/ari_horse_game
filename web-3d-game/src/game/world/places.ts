@@ -2323,19 +2323,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
   // Soft dirt collar → cobble plaza — denser hub mass toward world-map-render
-  wb.groundDisc(T.x, T.z, 84, dirtSoft, 0.048, 148);
-  wb.groundDisc(T.x, T.z, 68, cobble, 0.05, 196);
-  wb.groundDisc(T.x, T.z, 42, cobble, 0.052, 148);
-  for (let k = 0; k < 52; k++) {
-    const a = (k / 52) * Math.PI * 2;
-    wb.groundDisc(T.x + Math.cos(a) * 42, T.z + Math.sin(a) * 42, 7.0 + (k % 3) * 1.7, cobble, 0.05, 44);
+  wb.groundDisc(T.x, T.z, 88, dirtSoft, 0.048, 156);
+  wb.groundDisc(T.x, T.z, 72, cobble, 0.05, 208);
+  wb.groundDisc(T.x, T.z, 46, cobble, 0.052, 156);
+  for (let k = 0; k < 60; k++) {
+    const a = (k / 60) * Math.PI * 2;
+    wb.groundDisc(T.x + Math.cos(a) * 44, T.z + Math.sin(a) * 44, 7.2 + (k % 3) * 1.8, cobble, 0.05, 48);
   }
-  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 62);
+  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 63);
   // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
-  for (let k = 0; k < 32; k++) {
-    const a = (k / 32) * Math.PI * 2;
-    lampPost(wb, T.x + Math.cos(a) * 16, T.z + Math.sin(a) * 16);
-    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 12, T.z + Math.sin(a + 0.28) * 12, a + Math.PI / 2);
+  for (let k = 0; k < 36; k++) {
+    const a = (k / 36) * Math.PI * 2;
+    lampPost(wb, T.x + Math.cos(a) * 16.5, T.z + Math.sin(a) * 16.5);
+    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 12.5, T.z + Math.sin(a + 0.28) * 12.5, a + Math.PI / 2);
   }
   // fountain — soft stone basin + dirt collar (overview plaza centerpiece)
   {
@@ -4097,12 +4097,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     [sg.barrel.x + 14, sg.barrel.z - 8],
   ] as [number, number][]) {
     const y = heightAt(px, pz);
-    wb.groundDisc(px, pz, 14, dirtSoft, 0.046, 60);
+    wb.groundDisc(px, pz, 16, dirtSoft, 0.046, 68);
     // Edge grass flecks around host pads — denser toward world-map-render
-    for (let k = 0; k < 28; k++) {
-      const a = (k / 28) * Math.PI * 2;
-      const gx = px + Math.cos(a) * (4.5 + (k % 4) * 0.8);
-      const gz = pz + Math.sin(a) * (4.5 + (k % 4) * 0.8);
+    for (let k = 0; k < 34; k++) {
+      const a = (k / 34) * Math.PI * 2;
+      const gx = px + Math.cos(a) * (4.8 + (k % 4) * 0.85);
+      const gz = pz + Math.sin(a) * (4.8 + (k % 4) * 0.85);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), wb.mat(0x5a8a48, 0.9));
       tuft.scale.set(1.2, 0.4, 1.1);
       tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
@@ -5323,15 +5323,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cairnWedge.rotation.y = 0.25;
       wb.group.add(cairnWedge);
     }
-    for (let k = 0; k < 120; k++) {
+    for (let k = 0; k < 145; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 3.0 + rng() * (fr.r - 4);
+      const r = 2.8 + rng() * (fr.r - 3.5);
       const x = fr.x + Math.cos(a) * r;
       const z = fr.z + Math.sin(a) * r;
-      wb.groundDisc(x, z, 2.6 + rng() * 2.8, moss, 0.04, 30);
+      wb.groundDisc(x, z, 2.8 + rng() * 3.0, moss, 0.04, 32);
     }
     // Low fern clumps for understory silhouette — denser toward world-map-render
-    for (let k = 0; k < 220; k++) {
+    for (let k = 0; k < 260; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -6324,13 +6324,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
     // Outer collar so the grove reads as a dark canopy island
-    wb.groundDisc(df.x, df.z, df.r * 1.18, darkMoss, 0.038, 80);
-    for (let k = 0; k < 140; k++) {
+    wb.groundDisc(df.x, df.z, df.r * 1.22, darkMoss, 0.038, 88);
+    for (let k = 0; k < 170; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 3.0 + rng() * (df.r - 4);
-      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.8 + rng() * 2.6, darkMoss, 0.04, 28);
+      const r = 2.8 + rng() * (df.r - 3.5);
+      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 3.0 + rng() * 2.8, darkMoss, 0.04, 30);
     }
-    for (let k = 0; k < 220; k++) {
+    for (let k = 0; k < 260; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -8346,12 +8346,12 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 1.28, stone, 0.055, 240);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.18);
+  wb.groundDisc(c.x, c.z, c.r * 1.34, stone, 0.055, 260);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.22);
   // Extra cobble pads densify city mass toward world-map-render
-  for (let k = 0; k < 60; k++) {
-    const a = (k / 60) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.38 + (k % 5) * 0.09), c.z + Math.sin(a) * c.r * (0.38 + (k % 5) * 0.09), 9.0 + (k % 3) * 2.3, stone, 0.052, 48);
+  for (let k = 0; k < 72; k++) {
+    const a = (k / 72) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.36 + (k % 6) * 0.09), c.z + Math.sin(a) * c.r * (0.36 + (k % 6) * 0.09), 9.5 + (k % 3) * 2.4, stone, 0.052, 52);
   }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
   for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, Math.PI / 16, -Math.PI / 16, (3 * Math.PI) / 8, -(3 * Math.PI) / 8]) {
@@ -8364,11 +8364,11 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -12; row <= 12; row++)
-    for (let col = -12; col <= 12; col++) {
+  for (let row = -13; row <= 13; row++)
+    for (let col = -13; col <= 13; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 7.8;
-      const z = c.z + row * 7.8;
+      const x = c.x + col * 7.4;
+      const z = c.z + row * 7.4;
       if (Math.hypot(x - c.x, z - c.z) > c.r - 4) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
