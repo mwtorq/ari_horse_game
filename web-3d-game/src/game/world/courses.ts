@@ -348,6 +348,18 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     spare.rotation.z = 0.08;
     spare.castShadow = true;
     wb.group.add(spare);
+    // Jump cups tin + number plaque
+    const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.25, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    tin.position.set(px - 0.7 * s, py + 0.15, pz + 0.55);
+    tin.castShadow = true;
+    wb.group.add(tin);
+    const plaquePost = new THREE.Mesh(taperedPostGeo(1.0, 0.04, 0.055, 8), wb.mat(0xf0ebe2, 0.55));
+    plaquePost.position.set(px + 2.2 * s, py + 0.5, pz - 0.3);
+    wb.group.add(plaquePost);
+    const plaque = new THREE.Mesh(beveledBoxGeo(0.4, 0.4, 0.05, 0.02, 2), wb.mat(0xf4efe4, 0.6));
+    plaque.position.set(px + 2.2 * s, py + 1.05, pz - 0.3);
+    plaque.castShadow = true;
+    wb.group.add(plaque);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
@@ -512,6 +524,26 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const rail = new THREE.Mesh(softRailGeo(1.5, 0.04, 8), wb.mat(0xf0ebe2, 0.55));
     rail.position.set(hx, hy + 1.05, hz);
     wb.group.add(rail);
+    // Arena-edge flower pot + letter brush kit
+    const fx = mx + 1.8;
+    const fz = mz - 1.5;
+    const fy = heightAt(fx, fz);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.4, 12), wb.mat(0xa85a38, 0.75));
+    pot.position.set(fx, fy + 0.22, fz);
+    pot.castShadow = true;
+    wb.group.add(pot);
+    const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), wb.mat(0x6aaa58, 0.7));
+    bloom.scale.y = 0.55;
+    bloom.position.set(fx, fy + 0.55, fz);
+    wb.group.add(bloom);
+    const kit = new THREE.Mesh(beveledBoxGeo(0.55, 0.2, 0.4, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    kit.position.set(fx + 0.7, fy + 0.12, fz + 0.3);
+    kit.castShadow = true;
+    wb.group.add(kit);
+    const brush = new THREE.Mesh(softRailGeo(0.55, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+    brush.position.set(fx + 0.7, fy + 0.28, fz + 0.3);
+    brush.rotation.z = 0.2;
+    wb.group.add(brush);
   }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }
