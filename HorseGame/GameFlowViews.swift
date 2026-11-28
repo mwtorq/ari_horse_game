@@ -2461,7 +2461,7 @@ struct OpeningNYCView: View {
                                         startPoint: .top, endPoint: .bottom
                                     )
                                 )
-                                .frame(width: 44, height: 50)
+                                .frame(width: 46, height: 52)
                             Capsule().fill(Color(red: 0.55, green: 0.60, blue: 0.70)).frame(width: 19, height: 8).offset(y: -3)
                             Capsule().fill(Color(red: 0.75, green: 0.72, blue: 0.55)).frame(width: 22, height: 3).offset(y: 16)
                         }
