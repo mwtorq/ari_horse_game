@@ -585,6 +585,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     railPin.position.set(ax + 0.55, ay + 0.55, az + 0.65);
     railPin.rotation.z = 0.35;
     wb.group.add(railPin);
+    // Arena chalk bag + spare block wedge by the home-arena block
+    const chalkBag = new THREE.Mesh(beveledBoxGeo(0.14, 0.1, 0.12, 0.02, 2), wb.mat(0xf4efe4, 0.7));
+    chalkBag.position.set(ax + 0.85, ay + 0.1, az - 0.35);
+    chalkBag.rotation.y = 0.3;
+    wb.group.add(chalkBag);
+    const blockWedge = new THREE.Mesh(beveledBoxGeo(0.12, 0.08, 0.1, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+    blockWedge.position.set(ax - 0.55, ay + 0.1, az - 0.45);
+    blockWedge.rotation.y = 0.25;
+    wb.group.add(blockWedge);
   }
 
   // ---------- farm plots ----------
@@ -1236,6 +1245,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       priceCard.position.set(-0.85, 1.2, 0.4);
       priceCard.rotation.y = 0.25;
       g.add(priceCard);
+      // Berry scoop + spare board chalk on the farm-stand counter
+      const berryScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 8), wb.mat(0x8a6a48, 0.85));
+      berryScoop.position.set(1.25, 1.18, 0.35);
+      berryScoop.rotation.z = 0.35;
+      g.add(berryScoop);
+      const boardChalk = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      boardChalk.position.set(-1.15, 1.18, 0.55);
+      boardChalk.rotation.z = 0.4;
+      g.add(boardChalk);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
@@ -3922,6 +3940,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       blazeNail.position.set(cx + 1.15, cy + 0.55, cz + 0.35);
       blazeNail.rotation.z = 0.4;
       wb.group.add(blazeNail);
+      // Trail map scrap + spare cairn wedge by the forest fork
+      const mapScrap = new THREE.Mesh(beveledBoxGeo(0.16, 0.02, 0.12, 0.005, 2), wb.mat(0xe8dcc0, 0.7));
+      mapScrap.position.set(cx + 0.35, cy + 0.1, cz + 0.85);
+      mapScrap.rotation.y = 0.35;
+      wb.group.add(mapScrap);
+      const cairnWedge = new THREE.Mesh(beveledBoxGeo(0.1, 0.06, 0.08, 0.01, 2), wb.mat(0xa09888, 0.85));
+      cairnWedge.position.set(cx - 0.45, cy + 0.1, cz + 0.65);
+      cairnWedge.rotation.y = 0.25;
+      wb.group.add(cairnWedge);
     }
     for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
@@ -6182,6 +6209,15 @@ function buildBusyCity(wb: WorldBuilder) {
     awningRope.rotation.x = Math.PI / 2;
     awningRope.position.set(mx - 0.65, my + 1.15, mz - 0.35);
     wb.group.add(awningRope);
+    // Produce wipe cloth + spare cart axle pin by the market cart
+    const wipeCloth = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    wipeCloth.position.set(mx + 0.25, my + 1.12, mz + 0.25);
+    wipeCloth.rotation.y = 0.3;
+    wb.group.add(wipeCloth);
+    const axlePin = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    axlePin.position.set(mx - 0.45, my + 0.35, mz + 0.55);
+    axlePin.rotation.z = 0.4;
+    wb.group.add(axlePin);
   }
 }
 
@@ -6802,6 +6838,14 @@ function lampPost(wb: WorldBuilder, x: number, z: number) {
   fuseCart.position.set(x - 0.15, y + 0.1, z + 0.35);
   fuseCart.rotation.z = 0.4;
   wb.group.add(fuseCart);
+  // Globe polish rag + spare cage bolt at the lamp foot
+  const polishRag = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xf4efe4, 0.65));
+  polishRag.position.set(x - 0.35, y + 0.1, z - 0.25);
+  polishRag.rotation.y = 0.35;
+  wb.group.add(polishRag);
+  const cageBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.05, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+  cageBolt.position.set(x + 0.25, y + 0.1, z + 0.25);
+  wb.group.add(cageBolt);
   wb.collider(x, y + 1.6, z, 0.1, 1.6, 0.1);
 }
 
