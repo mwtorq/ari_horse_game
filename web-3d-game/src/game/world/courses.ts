@@ -460,6 +460,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     ductTape.rotation.x = Math.PI / 2;
     ductTape.position.set(px - 1.0 * s, py + 0.1, pz + 0.35);
     wb.group.add(ductTape);
+    // Grounding chain + spare rail sleeve by the jump warm-up crate
+    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    chain.rotation.x = Math.PI / 2;
+    chain.position.set(px + 0.35 * s, py + 0.1, pz - 0.55);
+    wb.group.add(chain);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 10), wb.mat(0xc46848, 0.65));
+    sleeve.rotation.z = Math.PI / 2;
+    sleeve.position.set(px - 0.75 * s, py + 0.12, pz - 0.45);
+    wb.group.add(sleeve);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
@@ -672,6 +681,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const sponge = new THREE.Mesh(beveledBoxGeo(0.12, 0.05, 0.1, 0.015, 2), wb.mat(0xd8c878, 0.7));
     sponge.position.set(0.55, 0.94, 0.5);
     jb.add(sponge);
+    // Paperweight stone + spare bell clapper on the dressage desk
+    const paperweight = new THREE.Mesh(new THREE.DodecahedronGeometry(0.05, 0), wb.mat(0xa09888, 0.85));
+    paperweight.position.set(0.25, 0.96, 0.4);
+    jb.add(paperweight);
+    const deskClapper = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0x6a4a32, 0.75));
+    deskClapper.position.set(-0.55, 0.96, 0.45);
+    deskClapper.rotation.z = 0.4;
+    jb.add(deskClapper);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1647,5 +1664,13 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     courseSlip.position.set(mx + 1.2, my + 0.46, mz + 0.05);
     courseSlip.rotation.y = 0.2;
     wb.group.add(courseSlip);
+    // Ice pack + spare radio battery by the XC cooler
+    const icePack = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.16, 0.015, 2), wb.mat(0x6aa8b0, 0.55));
+    icePack.position.set(mx + 0.95, my + 0.46, mz + 0.7);
+    icePack.rotation.y = 0.25;
+    wb.group.add(icePack);
+    const battery = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.06, 0.01, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+    battery.position.set(mx + 0.65, my + 0.12, mz + 1.15);
+    wb.group.add(battery);
   }
 }
