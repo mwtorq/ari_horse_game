@@ -461,6 +461,23 @@ export function buildWorld(scene: THREE.Scene): World {
       treeSpots.push({ x, z, pine: rnd() < 0.92, s: 0.9 + rnd() * 0.75 });
     }
   }
+  // Mountain foothill pines + pond-shore groves (overview northern ridge / lakes)
+  for (let i = 0; i < 800 && treeSpots.length < 2400; i++) {
+    if (rnd() < 0.55) {
+      const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
+      const z = L.mountainsZ + 10 + rnd() * 90;
+      if (blocked(x, z, 3)) continue;
+      treeSpots.push({ x, z, pine: rnd() < 0.93, s: 0.85 + rnd() * 0.8 });
+    } else {
+      const p = L.ponds[Math.floor(rnd() * L.ponds.length)]!;
+      const a = rnd() * Math.PI * 2;
+      const r = p.r * (1.05 + rnd() * 0.55);
+      const x = p.x + Math.cos(a) * r;
+      const z = p.z + Math.sin(a) * r;
+      if (blocked(x, z, 2.5)) continue;
+      treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.7 + rnd() * 0.55 });
+    }
+  }
   // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees
   const outerDensity = (x: number, z: number) => {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);

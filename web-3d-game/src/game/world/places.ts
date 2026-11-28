@@ -1193,6 +1193,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
   }
 
+  // ---------- pond reeds (shore silhouette toward overview lakes) ----------
+  {
+    const reedMat = wb.mat(0x5a7a48, 0.9);
+    for (const p of L.ponds) {
+      for (let k = 0; k < 18; k++) {
+        const a = (k / 18) * Math.PI * 2 + k * 0.07;
+        const r = p.r * (0.92 + (k % 4) * 0.06);
+        const x = p.x + Math.cos(a) * r;
+        const z = p.z + Math.sin(a) * r;
+        const y = heightAt(x, z);
+        const clump = new THREE.Group();
+        for (let s = 0; s < 5; s++) {
+          const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.04, 1.1 + (s % 3) * 0.25, 5), reedMat);
+          blade.position.set(Math.cos(s) * 0.12, 0.55, Math.sin(s) * 0.12);
+          blade.rotation.z = Math.sin(s * 1.4) * 0.2;
+          clump.add(blade);
+        }
+        clump.position.set(x, y, z);
+        wb.group.add(clump);
+      }
+    }
+  }
+
   // ---------- desert, tundra, busy city landmarks (realistic props, no floating labels) ----------
   buildDesert(wb);
   buildTundra(wb);
