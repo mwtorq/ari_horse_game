@@ -2286,7 +2286,7 @@ struct OpeningNYCView: View {
                             }
                         }
                         Text("ringtone · Mom ❤ · soft")
-                            .font(.custom("AvenirNext-Medium", size: 10))
+                            .font(.custom("AvenirNext-Medium", size: 11))
                             .foregroundStyle(.white.opacity(0.4))
                         HStack(spacing: 40) {
                             Button(action: answerCall) {
