@@ -634,6 +634,10 @@ enum RanchSCNWorld {
         addJuanGrainBinLid(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMaryHerbMortar(to: root, at: WorldCoords3D.place(.maryTreats))
         addRayScarfPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addHouseBootRack(to: root, at: WorldCoords3D.place(.house))
+        addLawnHoseCart(to: root, at: WorldCoords3D.place(.lawn))
+        addWellMossPad(to: root, at: WorldCoords3D.place(.well))
+        addBeachDriftRope(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12749,6 +12753,69 @@ enum RanchSCNWorld {
             )
             drape.position = peg.position + SCNVector3(0, -0.2, 0.05)
             root.addChildNode(drape)
+        }
+    }
+
+    /// Soft house boot rack
+    private static func addHouseBootRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let shelf = SCNNode(geometry: SCNBox(width: 0.7, height: 0.06, length: 0.35, chamferRadius: 0.02))
+        shelf.geometry?.firstMaterial = wood
+        shelf.position = p + SCNVector3(1.2, 0.2, 1.8)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<2 {
+            let boot = SCNNode(geometry: SCNBox(width: 0.14, height: 0.28, length: 0.28, chamferRadius: 0.03))
+            boot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+            boot.position = shelf.position + SCNVector3(-0.18 + Float(i) * 0.36, 0.18, 0)
+            root.addChildNode(boot)
+        }
+    }
+
+    /// Soft lawn hose cart
+    private static func addLawnHoseCart(to root: SCNNode, at p: SCNVector3) {
+        let stand = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.7))
+        stand.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        stand.position = p + SCNVector3(2.5, 0.35, -1.0)
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        let reel = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.05))
+        reel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.7)
+        reel.position = stand.position + SCNVector3(0, 0.15, 0)
+        reel.eulerAngles.y = .pi / 2
+        root.addChildNode(reel)
+        for x in [-0.2, 0.2] as [Float] {
+            let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.025))
+            wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
+            wheel.position = stand.position + SCNVector3(x, -0.3, 0)
+            wheel.eulerAngles.y = .pi / 2
+            root.addChildNode(wheel)
+        }
+    }
+
+    /// Soft well moss pad (B15)
+    private static func addWellMossPad(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        moss.roughness.contents = 0.96
+        for i in 0..<5 {
+            let clump = SCNNode(geometry: SCNSphere(radius: CGFloat(0.12 + Float(i % 2) * 0.04)))
+            clump.geometry?.firstMaterial = moss
+            clump.position = p + SCNVector3(-1.0 + Float(i) * 0.35, 0.06, 1.2)
+            clump.scale = SCNVector3(1.3, 0.4, 1.1)
+            clump.castsShadow = true
+            root.addChildNode(clump)
+        }
+    }
+
+    /// Soft beach drift rope
+    private static func addBeachDriftRope(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let coil = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(0.2 - Float(i) * 0.04), pipeRadius: 0.03))
+            coil.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+            coil.position = p + SCNVector3(-2.5, 0.1 + Float(i) * 0.05, 1.8)
+            coil.eulerAngles.x = .pi / 2
+            coil.castsShadow = true
+            root.addChildNode(coil)
         }
     }
 
