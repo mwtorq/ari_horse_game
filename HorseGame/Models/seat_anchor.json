@@ -1,0 +1,17 @@
+{
+  "seat": [
+    0.12,
+    1.8591,
+    0
+  ],
+  "hipY": 1.06,
+  "coat": "morgan_bay",
+  "tack": "western_brown",
+  "look": {
+    "shirt": "plaid_red",
+    "pants": "jeans",
+    "shoes": "western",
+    "hair": "ponytail"
+  },
+  "note": "v11 web parity — HorseModel + Avatar. Parent rider to seat at (0,-hipY,0)."
+}

@@ -411,15 +411,16 @@ export function v(x: number, y: number, z: number) {
 
 /** Satin-friendly roughness band — soft sheen, not mirror plastic / Minecraft flat */
 export const SATIN = {
-  vinylRough: 0.48,
-  vinylSheen: 0.16,
-  vinylClearRough: 0.52,
-  coatRough: 0.5,
-  coatClear: 0.14,
-  coatClearRough: 0.55,
-  hairRough: 0.52,
-  hairClear: 0.1,
-  hairClearRough: 0.62,
+  vinylRough: 0.52,
+  vinylSheen: 0.04,
+  vinylClearRough: 0.62,
+  // Horse Tales matte-satin — kill plastic specular on coat/mane
+  coatRough: 0.95,
+  coatClear: 0,
+  coatClearRough: 1,
+  hairRough: 0.92,
+  hairClear: 0,
+  hairClearRough: 1,
 } as const;
 
 /** Soft doll vinyl — fashion satin (ranch neutrals; clearcoat restrained so it is not plastic glare) */
@@ -478,17 +479,18 @@ export function coatMaterial(color: number, map?: THREE.Texture) {
   return new THREE.MeshPhysicalMaterial({
     color,
     roughness: SATIN.coatRough,
-    metalness: 0.02,
+    metalness: 0,
     clearcoat: SATIN.coatClear,
     clearcoatRoughness: SATIN.coatClearRough,
     roughnessMap: _coatRough,
-    envMapIntensity: 0.36,
+    // Near-zero env — matte ranch satin, not plastic toy glare
+    envMapIntensity: 0.06,
     vertexColors: true,
     map: map ?? null,
   });
 }
 
-/** Soft hair volume material — FrontSide + offset so shells don't z-fight */
+/** Soft hair volume — DoubleSide so ribbon locks don't read as jagged one-sided planes */
 export function hairMaterial(color: number) {
   return new THREE.MeshPhysicalMaterial({
     color,
@@ -496,8 +498,8 @@ export function hairMaterial(color: number) {
     metalness: 0,
     clearcoat: SATIN.hairClear,
     clearcoatRoughness: SATIN.hairClearRough,
-    envMapIntensity: 0.22,
-    side: THREE.FrontSide,
+    envMapIntensity: 0.04,
+    side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: 2,
     polygonOffsetUnits: 2,

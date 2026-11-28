@@ -3,6 +3,8 @@ import { Avatar, makeAvatar } from "./game/avatar.ts";
 import { HorseModel, type HorseGait } from "./game/horseModel.ts";
 import { ROUGH, Textures, cloneTex, stdMat } from "./game/materials.ts";
 import { GIRL_HAIR, MORGAN_COATS, defaultLook, type PlayerLook } from "./game/systems/appearance.ts";
+import { L } from "./game/world/layout.ts";
+import { buildWorld } from "./game/world/world.ts";
 
 /** Dev-only turntable: /model-preview.html?view=people|horses|ride&gait=walk */
 const q = new URLSearchParams(location.search);
@@ -97,6 +99,51 @@ if (view === "people") {
   eyeNode.getWorldPosition(look);
   cam.position.set(look.x + 0.28, look.y + 0.02, look.z + 0.22);
   cam.lookAt(look);
+} else if (view === "ranch" || view === "barncam" || view === "barninterior" || view === "ridefield") {
+  // Immersive ranch / barn proof frames (SceneKit port visual bar)
+  buildWorld(scene);
+  const h = new HorseModel("morgan_bay", "morgan", "english_brown");
+  const pastureX = (L.pasture.x0 + L.pasture.x1) / 2;
+  const pastureZ = (L.pasture.z0 + L.pasture.z1) / 2;
+  const hx = view === "ranch" ? pastureX : L.barn.x + (view === "barninterior" ? 1.5 : 6);
+  const hz = view === "ranch" ? pastureZ : L.barn.z + (view === "barninterior" ? 2 : 4);
+  h.root.position.set(hx, 0, hz);
+  h.root.rotation.y = view === "ranch" ? 0.4 : view === "barninterior" ? 1.1 : -0.8;
+  scene.add(h.root);
+  horses.push(h);
+  const a = makeAvatar(defaultLook("female"));
+  a.setHelmet(true);
+  a.root.position.y = -a.hipY;
+  h.seat.add(a.root);
+  avatars.push(a);
+  if (view === "barninterior") {
+    // Looking down the aisle into stalls — interior proof
+    cam.position.set(L.barn.x + 2.5, 2.4, L.barn.z + 12);
+    cam.lookAt(L.barn.x - 2, 1.4, L.barn.z - 2);
+    cam.fov = 58;
+    cam.updateProjectionMatrix();
+    scene.background = new THREE.Color(0x6a5848);
+    scene.fog = new THREE.Fog(0x6a5848, 8, 28);
+  } else if (view === "barncam") {
+    cam.position.set(L.barn.x + 22, 9.5, L.barn.z + 28);
+    cam.lookAt(L.barn.x + 2, 2.0, L.barn.z);
+    cam.fov = 42;
+    cam.updateProjectionMatrix();
+    scene.fog = new THREE.Fog(0xc4d6e4, 40, 120);
+  } else if (view === "ridefield") {
+    // Close ride proof in lush pasture (not empty turntable)
+    h.root.position.set(pastureX + 1.5, 0, pastureZ + 1);
+    h.root.rotation.y = 0.85;
+    cam.position.set(pastureX - 2.2, 2.1, pastureZ + 5.5);
+    cam.lookAt(pastureX + 1.5, 1.35, pastureZ + 1);
+    cam.fov = 40;
+    cam.updateProjectionMatrix();
+    scene.fog = new THREE.Fog(0xb8d4ea, 25, 90);
+  } else {
+    cam.position.set(pastureX + 11, 6.8, pastureZ + 16);
+    cam.lookAt(pastureX, 1.3, pastureZ);
+    scene.fog = new THREE.Fog(0xb8d4ea, 35, 110);
+  }
 } else {
   const coats = view === "ride" ? ["morgan_bay"] : [...MORGAN_COATS];
   coats.forEach((c, i) => {
@@ -119,19 +166,32 @@ if (view === "people") {
 let last = performance.now();
 let ang = Number(q.get("ang") ?? 0);
 const spin = q.get("spin") === "1";
+const rideViews = new Set(["ride", "ridefield", "ranch", "barncam", "barninterior"]);
+// Settle a few frames so ride pose / world lighting are stable for proof capture
+for (let i = 0; i < 20; i++) {
+  for (const h of horses) {
+    h.update(0.05, { gait: "halt", lead: "left", speed: 0, turn: 0, jumpT: -1, swim: false, graze: false, move: "none" });
+  }
+  for (const a of avatars) {
+    if (rideViews.has(view)) a.update(0.05, { mode: "ride", gait: "halt", gaitPhase: 0, twoPoint: 0.1, lean: 0 });
+  }
+}
+(window as unknown as { __ready: boolean }).__ready = true;
+(window as unknown as { __previewView: string }).__previewView = view;
+
 renderer.setAnimationLoop(() => {
   const now = performance.now();
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   for (const h of horses) {
-    h.update(dt, { gait, lead: "left", speed: 3, turn: 0, jumpT: -1, swim: false, graze: false, move: "none" });
+    h.update(dt, { gait, lead: "left", speed: gait === "halt" ? 0 : 3, turn: 0, jumpT: -1, swim: false, graze: false, move: "none" });
     if (spin) h.root.rotation.y += dt * 0.4;
-    else h.root.rotation.y = ang;
+    else if (!rideViews.has(view) || view === "ride") h.root.rotation.y = ang;
   }
   for (const a of avatars) {
-    if (view === "ride") {
+    if (rideViews.has(view)) {
       const h = horses[0]!;
-      a.update(dt, { mode: "ride", gait, gaitPhase: h.gaitPhase });
+      a.update(dt, { mode: "ride", gait, gaitPhase: h.gaitPhase, twoPoint: 0.1, lean: 0 });
       a.handL.getWorldPosition((h.handTarget ??= new THREE.Vector3()));
     } else a.update(dt, { mode: (q.get("mode") as never) ?? "idle", speed: 1.3 });
   }

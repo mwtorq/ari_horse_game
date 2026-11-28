@@ -513,22 +513,26 @@ export class HorseModel {
   private buildMaterials() {
     const c = this.coat;
     this.coatMat = coatMaterial(c.body);
-    // Integrator: hide plastic sheen — hide reads as toy Barbie plastic at ranch distance
-    this.coatMat.roughness = Math.max(this.coatMat.roughness, 0.62);
+    // Horse Tales matte-satin — kill plastic specular at ranch distance
+    this.coatMat.roughness = Math.max(this.coatMat.roughness, 0.95);
     this.coatMat.metalness = 0;
+    if ("clearcoat" in this.coatMat) (this.coatMat as THREE.MeshPhysicalMaterial).clearcoat = 0;
+    if ("sheen" in this.coatMat) (this.coatMat as THREE.MeshPhysicalMaterial).sheen = 0;
+    this.coatMat.envMapIntensity = 0.08;
     this.coatPlain = this.coatMat.clone();
     this.coatPlain.vertexColors = false;
     this.pointsMat = this.coatPlain.clone();
     this.pointsMat.color.set(c.points ?? c.body);
     this.sockMat = this.coatPlain.clone();
     this.sockMat.color.set(0xf6f2ea);
-    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.58, metalness: 0.02 });
+    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.72, metalness: 0 });
     this.hairMat = new THREE.MeshStandardMaterial({
       color: c.mane,
-      roughness: 0.62,
+      roughness: 0.94,
       metalness: 0,
       side: THREE.DoubleSide,
       vertexColors: true,
+      envMapIntensity: 0.04,
       // Dense overlapping mane locks — offset to kill z-fight flicker
       polygonOffset: true,
       polygonOffsetFactor: 1,
@@ -1145,20 +1149,20 @@ export class HorseModel {
     const fB = L * 0.972;
     const natural = style === "natural";
     const plaited = style === "braided" || style === "ribbons";
-    // OBVIOUS: denser mane stations — silhouette must read as flowing locks, not a ridge stick
-    const NS = natural ? 68 : style === "rosettes" ? 34 : 20;
+    // Dense flowing locks — soft volume, not jagged plane sheets
+    const NS = natural ? 84 : style === "rosettes" ? 40 : 24;
     const station = (k: number) => fA + ((fB - fA) * k) / (NS - 1);
 
-    // crest ridge: fuller hair mass at the root of the mane
+    // Soft crest mass (smaller + rounder — HARD BAN sharp jagged ridge plane)
     {
       const rings: Ring[] = [];
-      for (let k = 0; k <= 44; k++) {
-        const fc = fA + ((fB - fA) * k) / 44;
-        const p = this.neckSurf(fc, 0.0, -0.004);
-        rings.push({ c: p, rx: natural ? 0.062 : 0.036, ry: natural ? 0.04 : 0.024, n: 2.15 });
+      for (let k = 0; k <= 56; k++) {
+        const fc = fA + ((fB - fA) * k) / 56;
+        const p = this.neckSurf(fc, 0.0, -0.003);
+        rings.push({ c: p, rx: natural ? 0.048 : 0.03, ry: natural ? 0.032 : 0.02, n: 2.4 });
       }
       const ridge = mesh(
-        loft(rings, { radial: 24, side: v(0, 0, 1), subdiv: 3, shade: (i, a) => (0.72 + 0.1 * Math.sin(i * 0.5)) * (a < 0 ? 1 : 0.95 + 0.05 * Math.sin(a)) }),
+        loft(rings, { radial: 28, side: v(0, 0, 1), subdiv: 4, shade: (i, a) => (0.7 + 0.12 * Math.sin(i * 0.45)) * (a < 0 ? 1 : 0.94 + 0.06 * Math.sin(a)) }),
         this.hairMat,
         this.neck,
       );
@@ -1202,7 +1206,7 @@ export class HorseModel {
           const pts = this.maneLock(fc + (rnd() - 0.5) * 0.45, ly.p0, p1, 0.004 + 0.005 * (layers.length - li - 1) * 0.65, ly.ex * lf * (0.85 + 0.45 * rnd()), 0.006 + 0.01 * rnd(), rnd() * 6);
           const jit = 0.86 + 0.24 * rnd();
           hairParts[gi]!.push({
-            g: ribbon(pts, ly.w * (0.88 + 0.38 * rnd()), 0.0072, { side: this.neckFrame(fc).tan, radial: 12, taper: 0.08, tone: [0.66, 1.16], jitter: jit, swell: 0.34, root: 0.42 }),
+            g: ribbon(pts, ly.w * (0.72 + 0.28 * rnd()), 0.0058, { side: this.neckFrame(fc).tan, radial: 16, taper: 0.06, tone: [0.66, 1.16], jitter: jit, swell: 0.28, root: 0.38 }),
           });
         });
         if (style === "rosettes" && k % 3 === 1) {
@@ -1438,7 +1442,7 @@ export class HorseModel {
     const c = new THREE.Color(this.coat.body).lerp(new THREE.Color(0x6a5a44), dirt * 0.35);
     for (const m of [this.coatMat, this.coatPlain]) {
       m.color.copy(c);
-      m.roughness = 0.52 - shine * 0.18 + dirt * 0.28;
+      m.roughness = Math.max(0.88, 0.9 - shine * 0.06 + dirt * 0.12);
       m.metalness = 0;
     }
   }
