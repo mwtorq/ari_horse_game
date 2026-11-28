@@ -141,7 +141,7 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fog = new THREE.Fog(0xe8eef4, 95, 480);
+  const fog = new THREE.Fog(0xe8eef4, 110, 620);
   scene.fog = fog;
   scene.background = null;
 

@@ -372,22 +372,23 @@ export function buildWorld(scene: THREE.Scene): World {
     BUILD_PADS.some((p) => inPad(x, z, p, m)) || isWater(x, z) || surfaceAt(x, z) !== "grass" || heightAt(x, z) < 0.1;
   const forest = L.forest;
   const darkForest = L.darkForest;
-  for (let i = 0; i < 1400 && treeSpots.length < 620; i++) {
+  // Dense normal + dark forest groves (Steve: forests must be clearly present)
+  for (let i = 0; i < 2200 && treeSpots.length < 980; i++) {
     let x: number;
     let z: number;
     let pine: boolean;
-    if (i < 360) {
+    if (i < 620) {
       const a = rnd() * Math.PI * 2;
       const r = Math.sqrt(rnd()) * forest.r;
       x = forest.x + Math.cos(a) * r;
       z = forest.z + Math.sin(a) * r;
-      pine = rnd() < 0.8;
-    } else if (i < 700) {
+      pine = rnd() < 0.88;
+    } else if (i < 1240) {
       const a = rnd() * Math.PI * 2;
       const r = Math.sqrt(rnd()) * darkForest.r;
       x = darkForest.x + Math.cos(a) * r;
       z = darkForest.z + Math.sin(a) * r;
-      pine = rnd() < 0.55;
+      pine = rnd() < 0.82;
     } else {
       x = (rnd() * 2 - 1) * (CORE_HALF - 8);
       z = (rnd() * 2 - 1) * (CORE_HALF - 8);

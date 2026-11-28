@@ -4,7 +4,8 @@
  * Corrected corners: desert SW, tundra SE, busy city NE, underwater NW.
  * Spec: docs/world-map-guide.md — no on-map region labels in the 3D world.
  */
-export const WORLD_HALF = 480;
+/** Enlarged playable expanse (Steve: map not big enough; town size stays). */
+export const WORLD_HALF = 640;
 /** Half-size of the original core map; the wilderness ring lies beyond it */
 export const CORE_HALF = 150;
 export const WATER_LEVEL = -0.35;
@@ -44,11 +45,11 @@ export const L = {
   ranchFence: 55,
   /**
    * Hub town — east of your farm so the ranch reads as the west spoke.
-   * Large radius: all shops sit on a roomy ring with no stacking.
+   * Steve: town size is good — keep this radius (roomy shops, no stacking).
    */
   town: { x: 118, z: 12, r: 64 },
   townHomes: { x: 118, z: -70 },
-  /** Show grounds #1 — east / NE of town toward busy city (jumping + dressage) */
+  /** Show grounds #1 — east of town (not at the far busy city) */
   showGrounds: {
     jump: { x: 248, z: -40 },
     dressage: { x: 248, z: 20 },
@@ -60,46 +61,47 @@ export const L = {
   /** Silver Beach spur near the south-west coast (pier / umbrellas) */
   beach: { x: -90, z: 210 },
   oceanZ: 250,
-  /** Normal forest — NNW of town, between hub and underwater city (NW) */
-  forest: { x: 40, z: -130, r: 38 },
-  /** Dark forest — NE of town, toward busy city */
-  darkForest: { x: 210, z: -90, r: 36 },
+  /** Normal forest — between hub and underwater city (NW); larger grove */
+  forest: { x: 10, z: -175, r: 58 },
+  /** Dark forest — between hub and far busy city (NE); larger grove */
+  darkForest: { x: 280, z: -160, r: 56 },
   /** Secret cave near normal forest → underwater city (NW) */
-  caves: { x: -40, z: -195 },
+  caves: { x: -70, z: -255 },
   /** Mine — between town and dark forest (NE approach) */
-  mines: { x: 190, z: -35 },
-  /** Corner biomes (Steve correction: SW / SE / NE / NW) */
-  desert: { x: -320, z: 300, r: 95 },
-  tundra: { x: 320, z: 310, r: 90 },
-  busyCity: { x: 340, z: -280, r: 88 },
-  /** Underwater city/town — NW corner */
-  underwater: { x: -180, z: -340, r: 72 },
+  mines: { x: 230, z: -55 },
+  /** Corner biomes farther out for expanse (desert SW, tundra SE, busy city NE, underwater NW) */
+  desert: { x: -430, z: 430, r: 115 },
+  tundra: { x: 450, z: 440, r: 110 },
+  /** Busy city pushed farther NE — long ride from the hub */
+  busyCity: { x: 500, z: -450, r: 100 },
+  /** Underwater city/town — farther NW corner */
+  underwater: { x: -300, z: -480, r: 90 },
+  /** Four neighbor farm spokes (plus your ranch at origin = five farms total) */
   farms: {
-    heather: { x: 40, z: -95 },
-    arianna: { x: 175, z: -95 },
-    liz: { x: 60, z: 85 },
-    /** fourth neighbor spoke (scenic) */
-    willow: { x: 175, z: 85 },
+    heather: { x: 5, z: -145 },
+    arianna: { x: 240, z: -135 },
+    liz: { x: 30, z: 145 },
+    willow: { x: 245, z: 140 },
   },
   farShows: {
-    highland: { x: -330, z: 280, name: "Highland Classic" },
-    riverside: { x: 300, z: -300, name: "Riverside Fairgrounds" },
+    highland: { x: -440, z: 400, name: "Highland Classic" },
+    riverside: { x: 460, z: -420, name: "Riverside Fairgrounds" },
   },
   /** northern mountain range begins north of this z */
-  mountainsZ: -400,
+  mountainsZ: -560,
 } as const;
 
 /** Open wilderness areas (no gates) — named on the HUD and the map, discovery grants XP */
 export const WILDS: { id: string; name: string; rect: { x0: number; x1: number; z0: number; z1: number }; locale: "forest" | "beach" | "farm" }[] = [
-  { id: "wild_mountains", name: "Blue Ridge Mountains", rect: { x0: -480, x1: 480, z0: -480, z1: -400 }, locale: "forest" },
+  { id: "wild_mountains", name: "Blue Ridge Mountains", rect: { x0: -640, x1: 640, z0: -640, z1: -560 }, locale: "forest" },
   { id: "wild_lake", name: "Mirror Pond", rect: { x0: 165, x1: 335, z0: -285, z1: -140 }, locale: "forest" },
-  { id: "wild_river", name: "Sunrise Ridge", rect: { x0: 340, x1: 480, z0: -285, z1: 480 }, locale: "forest" },
-  { id: "wild_woods", name: "Whispering Woods", rect: { x0: -480, x1: -228, z0: -285, z1: 20 }, locale: "forest" },
-  { id: "wild_prairie", name: "Wildflower Prairie", rect: { x0: 150, x1: 340, z0: 150, z1: 480 }, locale: "farm" },
-  { id: "wild_meadows", name: "Sweetgrass Meadows", rect: { x0: 150, x1: 340, z0: -140, z1: 150 }, locale: "farm" },
-  { id: "wild_coast", name: "Sunset Coast", rect: { x0: -480, x1: -130, z0: 90, z1: 480 }, locale: "beach" },
-  { id: "wild_valley", name: "Hidden Valley", rect: { x0: -200, x1: 150, z0: 150, z1: 480 }, locale: "farm" },
-  { id: "wild_hills", name: "Lonesome Hills", rect: { x0: -200, x1: 165, z0: -285, z1: -150 }, locale: "forest" },
+  { id: "wild_river", name: "Sunrise Ridge", rect: { x0: 400, x1: 640, z0: -320, z1: 640 }, locale: "forest" },
+  { id: "wild_woods", name: "Whispering Woods", rect: { x0: -640, x1: -260, z0: -320, z1: 40 }, locale: "forest" },
+  { id: "wild_prairie", name: "Wildflower Prairie", rect: { x0: 160, x1: 420, z0: 160, z1: 640 }, locale: "farm" },
+  { id: "wild_meadows", name: "Sweetgrass Meadows", rect: { x0: 160, x1: 400, z0: -140, z1: 150 }, locale: "farm" },
+  { id: "wild_coast", name: "Sunset Coast", rect: { x0: -640, x1: -140, z0: 100, z1: 640 }, locale: "beach" },
+  { id: "wild_valley", name: "Hidden Valley", rect: { x0: -220, x1: 160, z0: 160, z1: 640 }, locale: "farm" },
+  { id: "wild_hills", name: "Lonesome Hills", rect: { x0: -220, x1: 180, z0: -320, z1: -160 }, locale: "forest" },
 ];
 
 /** Flat build pads (height forced to 0 inside, smooth falloff outside) */
@@ -223,64 +225,64 @@ export const REGIONS: RegionDef[] = [
   {
     id: "forest",
     name: "Pine Forest",
-    rect: { x0: -10, x1: 90, z0: -175, z1: -85 },
-    gate: { ax: 20, az: -80, bx: 55, bz: -80 },
+    rect: { x0: -55, x1: 75, z0: -240, z1: -110 },
+    gate: { ax: -10, az: -105, bx: 35, bz: -105 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "dark_forest",
     name: "Dark Forest",
-    rect: { x0: 160, x1: 260, z0: -135, z1: -45 },
-    gate: { ax: 175, az: -40, bx: 210, bz: -40 },
+    rect: { x0: 220, x1: 345, z0: -220, z1: -95 },
+    gate: { ax: 240, az: -90, bx: 290, bz: -90 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "caves",
     name: "Secret Cave",
-    rect: { x0: -75, x1: -5, z0: -230, z1: -160 },
-    gate: { ax: -55, az: -170, bx: -25, bz: -170 },
+    rect: { x0: -105, x1: -35, z0: -290, z1: -220 },
+    gate: { ax: -85, az: -215, bx: -50, bz: -215 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "mines",
     name: "Gem Mines",
-    rect: { x0: 155, x1: 225, z0: -65, z1: -5 },
-    gate: { ax: 165, az: -5, bx: 205, bz: -5 },
+    rect: { x0: 195, x1: 265, z0: -85, z1: -25 },
+    gate: { ax: 205, az: -20, bx: 250, bz: -20 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "desert",
     name: "Sunstone Desert",
-    rect: { x0: -420, x1: -220, z0: 200, z1: 400 },
-    gate: { ax: -200, az: 280, bx: -200, bz: 320 },
+    rect: { x0: -560, x1: -300, z0: 300, z1: 560 },
+    gate: { ax: -280, az: 400, bx: -280, bz: 450 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "tundra",
     name: "Frostpine Tundra",
-    rect: { x0: 220, x1: 420, z0: 210, z1: 410 },
-    gate: { ax: 200, az: 280, bx: 200, bz: 320 },
+    rect: { x0: 320, x1: 580, z0: 310, z1: 570 },
+    gate: { ax: 300, az: 400, bx: 300, bz: 450 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "busy_city",
     name: "Harbor City",
-    rect: { x0: 250, x1: 430, z0: -380, z1: -190 },
-    gate: { ax: 240, az: -280, bx: 240, bz: -240 },
+    rect: { x0: 390, x1: 610, z0: -560, z1: -340 },
+    gate: { ax: 370, az: -450, bx: 370, bz: -400 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
   {
     id: "underwater",
     name: "Underwater City",
-    rect: { x0: -260, x1: -100, z0: -430, z1: -270 },
-    gate: { ax: -200, az: -260, bx: -160, bz: -260 },
+    rect: { x0: -400, x1: -200, z0: -580, z1: -390 },
+    gate: { ax: -320, az: -370, bx: -270, bz: -370 },
     requirement: "Cave passage or scuba",
     level: 1,
   },

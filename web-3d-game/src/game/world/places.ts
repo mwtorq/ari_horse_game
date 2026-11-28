@@ -604,33 +604,43 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 
-  // ---------- neighbor farms (spokes — no floating world labels) ----------
-  const farmDefs: { key: keyof typeof L.farms; npc: string | null; color: number }[] = [
-    { key: "heather", npc: "heather", color: 0xc8b098 },
-    { key: "arianna", npc: "arianna", color: 0xb8d0c8 },
-    { key: "liz", npc: "liz", color: 0xd8c8a8 },
-    { key: "willow", npc: null, color: 0xb8c0b0 },
+  // ---------- neighbor farms (4 spokes + your ranch at origin = 5 farms; no floating labels) ----------
+  const farmDefs: { key: keyof typeof L.farms; npc: string | null; color: number; barn: number }[] = [
+    { key: "heather", npc: "heather", color: 0xc8b098, barn: 0xa85048 },
+    { key: "arianna", npc: "arianna", color: 0xb8d0c8, barn: 0x8a4840 },
+    { key: "liz", npc: "liz", color: 0xd8c8a8, barn: 0xb06040 },
+    { key: "willow", npc: null, color: 0xb8c0b0, barn: 0x9a5848 },
   ];
-  for (const { key, npc, color } of farmDefs) {
+  for (const { key, npc, color, barn } of farmDefs) {
     const f = L.farms[key];
-    cottage(wb, f.x - 4, f.z - 3, 0, color);
-    const bx = f.x + 6;
-    const bz = f.z - 2;
-    wb.box(wb.group, 6, 4, 5, wb.mat(0xa85048, 0.75, { map: Textures.wood }), bx, heightAt(bx, bz) + 2, bz, { collide: true });
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2, 4), wb.mat(0x5a5560, 0.8));
+    cottage(wb, f.x - 5, f.z - 4, 0, color);
+    const bx = f.x + 7;
+    const bz = f.z - 1;
+    const by = heightAt(bx, bz);
+    wb.box(wb.group, 7.2, 4.4, 5.6, wb.mat(barn, 0.78, { map: Textures.wood }), bx, by + 2.2, bz, { collide: true });
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.2, 4), wb.mat(0xa85a38, 0.78));
     roof.rotation.y = Math.PI / 4;
     roof.scale.set(1, 1, 0.85);
-    roof.position.set(bx, heightAt(bx, bz) + 5, bz);
+    roof.position.set(bx, by + 5.4, bz);
     roof.castShadow = true;
     wb.group.add(roof);
-    for (let r = 0; r < 4; r++) {
-      const rz = f.z + 6 + r * 1.4;
-      const row = new THREE.Mesh(new THREE.BoxGeometry(10, 0.35, 0.5), wb.mat(0x5aa84e, 0.85));
-      row.position.set(f.x, heightAt(f.x, rz) + 0.18, rz);
+    // Paddock ring + crop rows so each spoke reads as a full farm
+    for (let a = 0; a < 8; a++) {
+      const t0 = (a / 8) * Math.PI * 2;
+      const t1 = ((a + 1) / 8) * Math.PI * 2;
+      const r = 13;
+      wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r);
+    }
+    for (let r = 0; r < 5; r++) {
+      const rz = f.z + 5 + r * 1.35;
+      const row = new THREE.Mesh(new THREE.BoxGeometry(11, 0.32, 0.48), wb.mat(0x5aa84e, 0.85));
+      row.position.set(f.x - 1, heightAt(f.x, rz) + 0.16, rz);
       wb.group.add(row);
     }
-    wb.fence(f.x - 11, f.z - 9, f.x + 11, f.z - 9);
-    wb.fence(f.x + 11, f.z - 9, f.x + 11, f.z + 12);
+    const shed = new THREE.Mesh(beveledBoxGeo(3.2, 2.2, 2.6, 0.08, 2), wb.mat(0xb89870, 0.85, { map: Textures.wood }));
+    shed.position.set(f.x - 8, heightAt(f.x - 8, f.z + 2) + 1.1, f.z + 2);
+    shed.castShadow = true;
+    wb.group.add(shed);
     if (npc) npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
   }
 
