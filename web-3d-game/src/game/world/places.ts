@@ -1526,6 +1526,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
       coin.position.set(fx + 0.55, fy + 0.1, fz - 0.35);
       wb.group.add(coin);
+      // Wish ribbon + spare drain grate key by the fountain mop
+      const wishRibbon = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0xc86a78, 0.7));
+      wishRibbon.position.set(fx + 0.25, fy + 0.08, fz + 0.55);
+      wishRibbon.rotation.z = 0.5;
+      wb.group.add(wishRibbon);
+      const grateKey = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      grateKey.position.set(fx - 0.75, fy + 0.1, fz + 0.25);
+      grateKey.rotation.z = 0.35;
+      wb.group.add(grateKey);
     }
     // Plaza birdbath + stacked market crates
     {
@@ -1607,6 +1616,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const gritJar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.3 }));
       gritJar.position.set(bx + 0.85, by + 0.1, bz + 0.55);
       wb.group.add(gritJar);
+      // Moss scraper + spare perch dowel by the birdbath
+      const mossScraper = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      mossScraper.position.set(bx - 0.55, by + 0.12, bz - 0.35);
+      mossScraper.rotation.z = 0.4;
+      wb.group.add(mossScraper);
+      const perchDowel = new THREE.Mesh(softRailGeo(0.2, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      perchDowel.position.set(bx + 0.15, by + 0.95, bz - 0.2);
+      perchDowel.rotation.y = 0.5;
+      wb.group.add(perchDowel);
     }
   }
   // notice board (weekly shows + town requests)
@@ -1694,6 +1712,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const flyerClip = new THREE.Mesh(beveledBoxGeo(0.08, 0.03, 0.06, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
       flyerClip.position.set(x - 0.15, by + 0.08, z + 0.75);
       wb.group.add(flyerClip);
+      // Chalk stub + spare magnet strip under the notice board
+      const chalkStub = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      chalkStub.position.set(x + 0.35, by + 0.08, z + 0.65);
+      chalkStub.rotation.z = 0.45;
+      wb.group.add(chalkStub);
+      const magnetStrip = new THREE.Mesh(beveledBoxGeo(0.16, 0.02, 0.05, 0.005, 2), wb.mat(0x3a3a40, 0.55));
+      magnetStrip.position.set(x - 0.45, by + 0.1, z + 0.55);
+      magnetStrip.rotation.y = 0.25;
+      wb.group.add(magnetStrip);
     }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
