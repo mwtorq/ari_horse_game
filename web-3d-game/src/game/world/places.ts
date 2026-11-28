@@ -1093,6 +1093,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 10), wb.mat(0xd8b858, 0.95));
       feed.position.set(tx - 2.2, ty + 0.52, tz + 0.2);
       wb.group.add(feed);
+      // Salt lick + manure fork leaned on rail
+      const salt = new THREE.Mesh(beveledBoxGeo(0.35, 0.45, 0.35, 0.03, 2), wb.mat(0xe8e0d0, 0.75));
+      salt.position.set(tx + 1.6, ty + 0.25, tz + 0.9);
+      salt.castShadow = true;
+      wb.group.add(salt);
+      const fork = new THREE.Mesh(softRailGeo(1.5, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      fork.position.set(tx + 2.4, ty + 0.85, tz - 0.3);
+      fork.rotation.z = 0.35;
+      wb.group.add(fork);
+      for (let t = 0; t < 3; t++) {
+        const tine = new THREE.Mesh(softRailGeo(0.35, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.6 }));
+        tine.position.set(tx + 2.85, ty + 0.35 + t * 0.08, tz - 0.3 + (t - 1) * 0.06);
+        tine.rotation.z = 0.85;
+        wb.group.add(tine);
+      }
     }
     // Tall grain silo — reads from overview altitude as a farm marker
     {
@@ -1393,6 +1408,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       reel.position.set(fx + 0.05, fy + 0.85, fz);
       reel.rotation.y = Math.PI / 2;
       wb.group.add(reel);
+    }
+    // Pier mid: crab pots + life ring
+    {
+      const mx = px + 0.85;
+      const mz = L.oceanZ + 2;
+      const my = WATER_LEVEL + 0.72;
+      for (let k = 0; k < 2; k++) {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.4, 12), wb.mat(0x6a7a68, 0.7));
+        pot.position.set(mx, my + 0.22, mz + k * 0.75);
+        pot.castShadow = true;
+        wb.group.add(pot);
+        const lid = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 6, 14), wb.mat(0x4a5a48, 0.55));
+        lid.rotation.x = Math.PI / 2;
+        lid.position.set(mx, my + 0.42, mz + k * 0.75);
+        wb.group.add(lid);
+      }
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.08, 8, 18), wb.mat(0xc45a34, 0.55));
+      ring.position.set(px - 1.15, my + 0.95, L.oceanZ + 4);
+      ring.rotation.y = Math.PI / 2;
+      wb.group.add(ring);
+      const mount = new THREE.Mesh(beveledBoxGeo(0.12, 0.5, 0.08, 0.02, 2), wb.mat(0x6a4a32, 0.85));
+      mount.position.set(px - 1.15, my + 0.95, L.oceanZ + 4);
+      wb.group.add(mount);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
