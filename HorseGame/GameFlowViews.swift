@@ -2241,7 +2241,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
                     HStack(spacing: 6) {
-                        Text("mobile · home")
+                        Text("mobile · home · NYC")
                             .font(.custom("AvenirNext-Medium", size: 12))
                             .foregroundStyle(.white.opacity(0.45))
                         // Soft cellular bars
