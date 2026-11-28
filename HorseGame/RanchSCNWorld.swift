@@ -498,6 +498,10 @@ enum RanchSCNWorld {
         addHilaryBrushStake(to: root, at: WorldCoords3D.place(.jumpArena))
         addPastureGatePin(to: root, at: WorldCoords3D.place(.pasture))
         addTownPlanterSoil(to: root, at: WorldCoords3D.place(.townPlaza))
+        addGaryBridleOil(to: root, at: WorldCoords3D.place(.garyTack))
+        addMarkJumpFlagBag(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankColdFrameProp(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachSandBag(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10464,6 +10468,69 @@ enum RanchSCNWorld {
             bloom.position = p + SCNVector3(cos(a) * 0.5, 0.35, -3.5 + sin(a) * 0.5)
             bloom.castsShadow = true
             root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft Gary bridle oil bottle
+    private static func addGaryBridleOil(to root: SCNNode, at p: SCNVector3) {
+        let bottle = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.22))
+        bottle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.4)
+        bottle.position = p + SCNVector3(1.0, 1.15, -0.3)
+        bottle.castsShadow = true
+        root.addChildNode(bottle)
+        let cork = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.04))
+        cork.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        cork.position = bottle.position + SCNVector3(0, 0.13, 0)
+        root.addChildNode(cork)
+        let rag = SCNNode(geometry: SCNBox(width: 0.15, height: 0.04, length: 0.12, chamferRadius: 0.015))
+        rag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.85)
+        rag.position = p + SCNVector3(1.2, 1.05, -0.3)
+        root.addChildNode(rag)
+    }
+
+    /// Soft Mark jump flag bag
+    private static func addMarkJumpFlagBag(to root: SCNNode, at p: SCNVector3) {
+        let bag = SCNNode(geometry: SCNBox(width: 0.5, height: 0.4, length: 0.35, chamferRadius: 0.03))
+        bag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sage, roughness: 0.75)
+        bag.position = p + SCNVector3(1.8, 0.25, 1.2)
+        bag.castsShadow = true
+        root.addChildNode(bag)
+        for i in 0..<3 {
+            let stick = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.5))
+            stick.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            stick.position = p + SCNVector3(1.7 + Float(i) * 0.08, 0.55, 1.2)
+            root.addChildNode(stick)
+            let flag = SCNNode(geometry: SCNBox(width: 0.12, height: 0.1, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.65)
+            flag.position = stick.position + SCNVector3(0.08, 0.15, 0)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft Frank cold frame prop stick
+    private static func addFrankColdFrameProp(to root: SCNNode, at p: SCNVector3) {
+        let prop = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.7))
+        prop.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        prop.position = p + SCNVector3(2.3, 0.5, 1.5)
+        prop.eulerAngles.z = 0.4
+        prop.castsShadow = true
+        root.addChildNode(prop)
+        let notch = SCNNode(geometry: SCNBox(width: 0.12, height: 0.04, length: 0.04, chamferRadius: 0.005))
+        notch.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        notch.position = p + SCNVector3(2.5, 0.75, 1.5)
+        root.addChildNode(notch)
+    }
+
+    /// Soft beach sand bag stack (B15 dry)
+    private static func addBeachSandBag(to root: SCNNode, at p: SCNVector3) {
+        let sand = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<4 {
+            let bag = SCNNode(geometry: SCNBox(width: 0.45, height: 0.22, length: 0.3, chamferRadius: 0.05))
+            bag.geometry?.firstMaterial = sand
+            bag.position = p + SCNVector3(1.5 + Float(i % 2) * 0.4, 0.15 + Float(i / 2) * 0.22, 2.5)
+            bag.eulerAngles.y = Float(i) * 0.1
+            bag.castsShadow = true
+            root.addChildNode(bag)
         }
     }
 
