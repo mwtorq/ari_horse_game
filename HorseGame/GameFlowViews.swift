@@ -2512,7 +2512,7 @@ struct OpeningNYCView: View {
                             .foregroundStyle(Color(red: 0.86, green: 0.38, blue: 0.46))
                         Text("hatchback waiting downstairs")
                             .font(.custom("AvenirNext-Medium", size: 11))
-                            .foregroundStyle(.white.opacity(0.55))
+                            .foregroundStyle(.white.opacity(0.58))
                     }
                 }
                 .padding(.horizontal, 14)
