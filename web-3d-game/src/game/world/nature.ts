@@ -309,7 +309,7 @@ export function buildTerrain(wb: WorldBuilder) {
       }
     }
     // Busy city pavement (NE — no beach) — denser stone wash toward world-map-render
-    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.9);
+    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.94);
     // Mer-city cliff rim — rocky walls hide the basin (not an obvious turquoise lagoon)
     {
       const uck = underwaterCliffK(x, z);

@@ -8342,12 +8342,12 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 1.05, stone, 0.055, 176);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.0);
+  wb.groundDisc(c.x, c.z, c.r * 1.15, stone, 0.055, 192);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.05);
   // Extra cobble pads densify city mass toward world-map-render
-  for (let k = 0; k < 24; k++) {
-    const a = (k / 24) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.45 + (k % 3) * 0.08), c.z + Math.sin(a) * c.r * (0.45 + (k % 3) * 0.08), 8 + (k % 3) * 2, stone, 0.052, 40);
+  for (let k = 0; k < 36; k++) {
+    const a = (k / 36) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.42 + (k % 4) * 0.08), c.z + Math.sin(a) * c.r * (0.42 + (k % 4) * 0.08), 8 + (k % 3) * 2, stone, 0.052, 40);
   }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
   for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, Math.PI / 16, -Math.PI / 16, (3 * Math.PI) / 8, -(3 * Math.PI) / 8]) {
@@ -8360,12 +8360,12 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -8; row <= 8; row++)
-    for (let col = -8; col <= 8; col++) {
+  for (let row = -9; row <= 9; row++)
+    for (let col = -9; col <= 9; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 10.2;
-      const z = c.z + row * 10.2;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 5) continue;
+      const x = c.x + col * 9.6;
+      const z = c.z + row * 9.6;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 4) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
       const d = 6.4 + ((row * 2 + col) % 4) * 0.7;
