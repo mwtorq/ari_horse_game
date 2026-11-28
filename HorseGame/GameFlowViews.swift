@@ -2916,6 +2916,14 @@ struct OpeningNYCView: View {
                         // Taillights
                         Capsule().fill(Color(red: 0.85, green: 0.15, blue: 0.18)).frame(width: 12, height: 6).offset(x: -54, y: 16)
                         Capsule().fill(Color(red: 0.85, green: 0.15, blue: 0.18)).frame(width: 12, height: 6).offset(x: 54, y: 16)
+                        Ellipse()
+                            .fill(Color.red.opacity(nearFarm ? 0.18 : 0.08))
+                            .frame(width: 28, height: 10)
+                            .offset(x: -54, y: 20)
+                        Ellipse()
+                            .fill(Color.red.opacity(nearFarm ? 0.18 : 0.08))
+                            .frame(width: 28, height: 10)
+                            .offset(x: 54, y: 20)
 
                         // Side mirrors
                         Capsule().fill(Color(red: 0.72, green: 0.26, blue: 0.34)).frame(width: 10, height: 5).offset(x: -78, y: -8)
