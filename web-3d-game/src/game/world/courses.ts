@@ -302,6 +302,22 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
   const fences = plan.map(([fx, fz, yaw, h], i) =>
     buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
   );
+  // Warm-up cavaletti outside the north gate (reads from overview as practice poles)
+  for (let k = 0; k < 3; k++) {
+    const px = cx - 8 * s + k * 4 * s;
+    const pz = cz - ring * 0.55 - 4;
+    const py = heightAt(px, pz);
+    for (const sx of [-1.4, 1.4]) {
+      const block = new THREE.Mesh(beveledBoxGeo(0.55, 0.35, 0.55, 0.04, 2), wb.mat(0xf4efe4, 0.6));
+      block.position.set(px + sx, py + 0.18, pz);
+      block.castShadow = true;
+      wb.group.add(block);
+    }
+    const pole = new THREE.Mesh(softRailGeo(3.0, 0.055, 10), wb.mat(k % 2 ? 0x5a8a6a : 0x8a6a48, 0.55));
+    pole.position.set(px, py + 0.42, pz);
+    pole.castShadow = true;
+    wb.group.add(pole);
+  }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
 
@@ -435,6 +451,18 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     wb.group.add(jb);
     wb.collider(px, heightAt(px, cz) + 1.1, cz, 1.2, 1.1, 1.2);
   }
+  // Mounting block at A entry
+  {
+    const mx = cx - halfX - 3.2;
+    const mz = cz;
+    const my = heightAt(mx, mz);
+    for (let s = 0; s < 3; s++) {
+      const step = new THREE.Mesh(beveledBoxGeo(1.1 - s * 0.12, 0.18, 0.55, 0.03, 2), wb.mat(0xf4efe4, 0.6));
+      step.position.set(mx, my + 0.1 + s * 0.18, mz);
+      step.castShadow = true;
+      wb.group.add(step);
+    }
+  }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }
 
@@ -512,6 +540,22 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     stripe.rotation.x = Math.PI / 2;
     stripe.position.set(kx, heightAt(kx, kz) + 0.35, kz);
     wb.group.add(stripe);
+  }
+  // Practice barrel beside the gate (not in the pattern)
+  {
+    const px = cx + 12;
+    const pz = cz + 10;
+    const py = heightAt(px, pz);
+    const practice = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.42, 0.9, 18), wb.mat(0xa85038, 0.72, { map: Textures.wood }));
+    practice.position.set(px, py + 0.45, pz);
+    practice.castShadow = true;
+    wb.group.add(practice);
+    for (const y of [0.12, 0.45, 0.78]) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.025, 6, 18), wb.mat(0x8a9088, 0.35, { metalness: 0.55 }));
+      band.rotation.x = Math.PI / 2;
+      band.position.set(px, py + y, pz);
+      wb.group.add(band);
+    }
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 15, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }

@@ -625,15 +625,15 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     }
     for (const side of [-1, 1]) {
       const chair = new THREE.Group();
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.05, 0.45), wood);
+      const seat = new THREE.Mesh(beveledBoxGeo(0.45, 0.05, 0.45, 0.015, 2), wood);
       seat.position.y = 0.46;
       chair.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.45), wood);
+      const back = new THREE.Mesh(beveledBoxGeo(0.05, 0.55, 0.45, 0.015, 2), wood);
       back.position.set(-0.21, 0.75, 0);
       chair.add(back);
       for (const lx of [-0.19, 0.19])
         for (const lz of [-0.19, 0.19]) {
-          const l = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.46, 0.04), darkWood);
+          const l = new THREE.Mesh(taperedPostGeo(0.46, 0.015, 0.025, 6), darkWood);
           l.position.set(lx, 0.23, lz);
           chair.add(l);
         }
@@ -654,7 +654,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
     const horsePic = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.65), wb.mat(0xf2d6b8, 0.6));
     horsePic.position.set(1.6, F + 1.9, -D / 2 + T / 2 + 0.14);
     g.add(horsePic);
-    const picFrame = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.75, 0.03), darkWood);
+    const picFrame = new THREE.Mesh(beveledBoxGeo(1.0, 0.75, 0.03, 0.01, 2), darkWood);
     picFrame.position.set(1.6, F + 1.9, -D / 2 + T / 2 + 0.12);
     g.add(picFrame);
   }
