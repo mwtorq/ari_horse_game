@@ -971,6 +971,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const snapRing = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
       snapRing.position.set(hx + 1.75, hy + 0.12, hz + 3.15);
       wb.group.add(snapRing);
+      // Mineral block lid + spare trough plug by the pasture trough
+      const mineralLid = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+      mineralLid.position.set(hx + 1.25, hy + 0.3, hz + 3.65);
+      wb.group.add(mineralLid);
+      const troughPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 8), wb.mat(0x6a4a32, 0.85));
+      troughPlug.position.set(hx + 0.45, hy + 0.1, hz + 3.55);
+      wb.group.add(troughPlug);
     }
   }
 
@@ -1112,6 +1119,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const changeJar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.14, 10), wb.mat(0x6aa8b0, 0.45));
       changeJar.position.set(1.05, 1.2, 0.5);
       g.add(changeJar);
+      // Produce scale weight + spare crate label on the farm-stand counter
+      const scaleWeight = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      scaleWeight.position.set(-0.15, 1.18, 0.55);
+      g.add(scaleWeight);
+      const crateLabel = new THREE.Mesh(beveledBoxGeo(0.14, 0.08, 0.02, 0.008, 2), wb.mat(0xf4efe4, 0.7));
+      crateLabel.position.set(0.95, 1.18, 0.35);
+      crateLabel.rotation.y = 0.2;
+      g.add(crateLabel);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
@@ -1357,6 +1372,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       workGlove.position.set(sx - 0.95, sy + 0.1, sz + 0.15);
       workGlove.rotation.y = -0.3;
       wb.group.add(workGlove);
+      // Scarecrow button tin + spare sleeve cuff by the pole
+      const buttonTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa85a38, 0.65));
+      buttonTin.position.set(sx + 0.85, sy + 0.1, sz + 0.35);
+      wb.group.add(buttonTin);
+      const cuff = new THREE.Mesh(beveledBoxGeo(0.14, 0.05, 0.1, 0.015, 2), wb.mat(0xc47848, 0.75));
+      cuff.position.set(sx - 0.55, sy + 1.55, sz + 0.25);
+      cuff.rotation.y = 0.3;
+      wb.group.add(cuff);
     }
   }
 
