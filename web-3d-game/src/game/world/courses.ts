@@ -1985,6 +1985,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const postRingT = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     postRingT.position.set(wx + 1.25, wy + 0.95, wz - 0.45);
     wb.group.add(postRingT);
+    // Odds eraser pad + spare tote rivet by the winners tip board
+    const oddsPadT = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    oddsPadT.position.set(wx + 1.65, wy + 1.1, wz + 0.15);
+    oddsPadT.rotation.y = 0.25;
+    wb.group.add(oddsPadT);
+    const toteRivetT = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    toteRivetT.position.set(wx + 2.15, wy + 0.28, wz - 0.15);
+    wb.group.add(toteRivetT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
