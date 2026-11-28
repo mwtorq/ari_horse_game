@@ -248,6 +248,10 @@ enum RanchSCNWorld {
         addRaceStartingBell(to: root, at: WorldCoords3D.place(.raceTrack))
         addPlazaCobbleRing(to: root, at: WorldCoords3D.place(.townPlaza))
         addGardenWateringCans(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addHousePorchSwing(to: root, at: WorldCoords3D.place(.house))
+        addPastureWaterTank(to: root, at: WorldCoords3D.place(.pasture))
+        addJumpNumberStandards(to: root, at: WorldCoords3D.place(.jumpArena))
+        addBarrelAlleyHayWall(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5739,6 +5743,73 @@ enum RanchSCNWorld {
             spout.eulerAngles.z = 0.9
             spout.position = p + SCNVector3(2.0 + Float(i) * 0.5, 0.35, -1.5)
             root.addChildNode(spout)
+        }
+    }
+
+    /// Soft house porch swing (homestead densify)
+    private static func addHousePorchSwing(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let seat = SCNNode(geometry: SCNBox(width: 1.3, height: 0.08, length: 0.5, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = wood
+        seat.position = p + SCNVector3(-2.5, 0.55, 1.8)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let back = SCNNode(geometry: SCNBox(width: 1.3, height: 0.5, length: 0.06, chamferRadius: 0.015))
+        back.geometry?.firstMaterial = wood
+        back.position = p + SCNVector3(-2.5, 0.85, 2.0)
+        root.addChildNode(back)
+        for x in [-0.55, 0.55] as [Float] {
+            let chain = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.9))
+            chain.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            chain.position = p + SCNVector3(-2.5 + x, 1.15, 1.8)
+            root.addChildNode(chain)
+        }
+    }
+
+    /// Soft pasture water tank (turnout densify)
+    private static func addPastureWaterTank(to root: SCNNode, at p: SCNVector3) {
+        let tank = SCNNode(geometry: SCNCylinder(radius: 0.85, height: 0.7))
+        tank.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.35)
+        tank.position = p + SCNVector3(4.5, 0.35, -4.0)
+        tank.castsShadow = true
+        root.addChildNode(tank)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.75, height: 0.05))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(4.5, 0.65, -4.0)
+        root.addChildNode(water)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.86, pipeRadius: 0.03))
+        rim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.5)
+        rim.position = p + SCNVector3(4.5, 0.7, -4.0)
+        root.addChildNode(rim)
+    }
+
+    /// Soft jump number standards 1–3 (Hilary densify)
+    private static func addJumpNumberStandards(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let std = SCNNode(geometry: SCNBox(width: 0.15, height: 1.2, length: 0.15, chamferRadius: 0.02))
+            std.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            std.position = p + SCNVector3(-5.5 + Float(i) * 0.4, 0.6, -3.0)
+            std.castsShadow = true
+            root.addChildNode(std)
+            let plate = SCNNode(geometry: SCNBox(width: 0.3, height: 0.3, length: 0.04, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            plate.position = p + SCNVector3(-5.5 + Float(i) * 0.4, 1.1, -3.0)
+            root.addChildNode(plate)
+        }
+    }
+
+    /// Soft barrel alley hay wall (Olivia densify)
+    private static func addBarrelAlleyHayWall(to root: SCNNode, at p: SCNVector3) {
+        let hay = Materials3D.hay()
+        for i in 0..<4 {
+            for h in 0..<2 {
+                let bale = SCNNode(geometry: SCNBox(width: 0.85, height: 0.45, length: 0.5, chamferRadius: 0.03))
+                bale.geometry?.firstMaterial = hay
+                bale.position = p + SCNVector3(5.5, 0.25 + Float(h) * 0.48, Float(i) * 1.0 - 1.5)
+                bale.eulerAngles.y = Float(h) * 0.08
+                bale.castsShadow = true
+                root.addChildNode(bale)
+            }
         }
     }
 
