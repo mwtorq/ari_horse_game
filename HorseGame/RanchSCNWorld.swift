@@ -14,10 +14,10 @@ enum RanchSCNWorld {
         root.name = "ranch3d"
         scene.rootNode.addChildNode(root)
 
-        // Soft HT atmospheric fog — cool-green haze toward emerald valley
-        scene.fogStartDistance = 72
-        scene.fogEndDistance = 175
-        scene.fogColor = UIColor(red: 0.80, green: 0.87, blue: 0.80, alpha: 1)
+        // Soft HT atmospheric fog — warm emerald haze (world-map-render afternoon)
+        scene.fogStartDistance = 78
+        scene.fogEndDistance = 190
+        scene.fogColor = UIColor(red: 0.82, green: 0.88, blue: 0.78, alpha: 1)
         scene.background.contents = TextureFactory3D.sky
         scene.lightingEnvironment.contents = TextureFactory3D.sky
         // Low env intensity — kills plastic specular on USDZ coats
@@ -400,16 +400,16 @@ enum RanchSCNWorld {
 
         let siding = Materials3D.barnSiding()
         let trim = Materials3D.wood(RanchPalette.cream)
-        let floorMat = Materials3D.wood(RanchPalette.wood)
+        let aisleMat = Materials3D.dirt()
         let woodTint = Materials3D.wood(RanchPalette.woodLight)
         let W: Float = 11, D: Float = 16, H: Float = 4.6
 
         // Coherent grounded shell — walls meet pitched roof (no floating Kenney wedges)
-        let wallN = SCNNode(geometry: SCNBox(width: CGFloat(W), height: CGFloat(H), length: 0.32, chamferRadius: 0.04))
+        let wallN = SCNNode(geometry: SCNBox(width: CGFloat(W), height: CGFloat(H), length: 0.32, chamferRadius: 0.06))
         wallN.geometry?.firstMaterial = siding
         wallN.position = SCNVector3(0, H / 2, -D / 2)
         barn.addChildNode(wallN)
-        let wallE = SCNNode(geometry: SCNBox(width: 0.32, height: CGFloat(H), length: CGFloat(D), chamferRadius: 0.04))
+        let wallE = SCNNode(geometry: SCNBox(width: 0.32, height: CGFloat(H), length: CGFloat(D), chamferRadius: 0.06))
         wallE.geometry?.firstMaterial = siding
         wallE.position = SCNVector3(W / 2, H / 2, 0)
         barn.addChildNode(wallE)
@@ -417,25 +417,34 @@ enum RanchSCNWorld {
         wallW.position.x = -W / 2
         barn.addChildNode(wallW)
 
+        // Round corner posts (HT timber, not sharp cuboid studs)
+        for (x, z) in [(-W / 2, -D / 2), (W / 2, -D / 2), (-W / 2, D / 2), (W / 2, D / 2)] as [(Float, Float)] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.16, height: CGFloat(H + 0.2)))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = SCNVector3(x, H / 2, z)
+            post.castsShadow = true
+            barn.addChildNode(post)
+        }
+
         // Plank bands ON the walls (grounded detail, not mid-air floaters)
         for row in 0..<5 {
             let y = 0.55 + Float(row) * 0.85
-            let bandN = SCNNode(geometry: SCNBox(width: CGFloat(W - 0.4), height: 0.18, length: 0.12, chamferRadius: 0.02))
+            let bandN = SCNNode(geometry: SCNBox(width: CGFloat(W - 0.4), height: 0.18, length: 0.12, chamferRadius: 0.03))
             bandN.geometry?.firstMaterial = woodTint
             bandN.position = SCNVector3(0, y, -D / 2 + 0.2)
             barn.addChildNode(bandN)
             for x in [-W / 2 + 0.2, W / 2 - 0.2] as [Float] {
-                let band = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: CGFloat(D - 0.4), chamferRadius: 0.02))
+                let band = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: CGFloat(D - 0.4), chamferRadius: 0.03))
                 band.geometry?.firstMaterial = woodTint
                 band.position = SCNVector3(x, y, 0)
                 barn.addChildNode(band)
             }
         }
 
-        // Floor
-        let floor = SCNNode(geometry: SCNBox(width: CGFloat(W - 0.4), height: 0.14, length: CGFloat(D - 0.4), chamferRadius: 0.02))
-        floor.geometry?.firstMaterial = floorMat
-        floor.position = SCNVector3(0, 0.07, 0)
+        // Packed-earth aisle (not polished wood slab)
+        let floor = SCNNode(geometry: SCNBox(width: CGFloat(W - 0.4), height: 0.16, length: CGFloat(D - 0.4), chamferRadius: 0.04))
+        floor.geometry?.firstMaterial = aisleMat
+        floor.position = SCNVector3(0, 0.06, 0)
         barn.addChildNode(floor)
 
         // Pitched roof resting on wall tops
@@ -489,11 +498,11 @@ enum RanchSCNWorld {
             fixed.geometry?.firstMaterial = gateWood
             fixed.position = SCNVector3(-1.15, 0.78, stallZ - 0.55)
             barn.addChildNode(fixed)
-            let hingePost = SCNNode(geometry: SCNBox(width: 0.14, height: 1.7, length: 0.14, chamferRadius: 0.02))
+            let hingePost = SCNNode(geometry: SCNCylinder(radius: 0.075, height: 1.7))
             hingePost.geometry?.firstMaterial = gateWood
             hingePost.position = SCNVector3(-1.15, 0.88, stallZ - 0.05)
             barn.addChildNode(hingePost)
-            let latchPost = SCNNode(geometry: SCNBox(width: 0.12, height: 1.65, length: 0.12, chamferRadius: 0.02))
+            let latchPost = SCNNode(geometry: SCNCylinder(radius: 0.065, height: 1.65))
             latchPost.geometry?.firstMaterial = gateWood
             latchPost.position = SCNVector3(-1.15, 0.85, stallZ + 1.55)
             barn.addChildNode(latchPost)
@@ -509,8 +518,9 @@ enum RanchSCNWorld {
             stileFar.position = SCNVector3(0, 0.78, 1.48)
             leaf.addChildNode(stileFar)
             for r in 0..<5 {
-                let rail = SCNNode(geometry: SCNBox(width: 0.06, height: 0.07, length: 1.4, chamferRadius: 0.01))
+                let rail = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 1.4))
                 rail.geometry?.firstMaterial = gateWood
+                rail.eulerAngles.x = Float.pi / 2
                 rail.position = SCNVector3(0, 0.2 + Float(r) * 0.3, 0.76)
                 leaf.addChildNode(rail)
             }
@@ -648,9 +658,10 @@ enum RanchSCNWorld {
         lintel.position = SCNVector3(0, 4.6, 7)
         barn.addChildNode(lintel)
         for x in [-4.6, 4.6] as [Float] {
-            let post = SCNNode(geometry: SCNBox(width: 0.35, height: 4.6, length: 0.35, chamferRadius: 0.04))
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.17, height: 4.6))
             post.geometry?.firstMaterial = trim
             post.position = SCNVector3(x, 2.3, 7)
+            post.castsShadow = true
             barn.addChildNode(post)
         }
 
@@ -714,14 +725,15 @@ enum RanchSCNWorld {
             post.position = p0 + SCNVector3(0, 0.62, 0)
             post.castsShadow = true
             root.addChildNode(post)
+            let span = hypot(p1.x - p0.x, p1.z - p0.z)
             for y: Float in [0.45, 0.85] {
-                let rail = SCNNode(geometry: SCNBox(
-                    width: CGFloat(radius * 2 * sin(.pi / Float(posts)) * 1.08),
-                    height: 0.07, length: 0.07, chamferRadius: 0.02
-                ))
+                // Round rails (HT timber — not box stock)
+                let rail = SCNNode(geometry: SCNCylinder(radius: 0.038, height: CGFloat(span * 1.02)))
                 rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
                 rail.position = SCNVector3((p0.x + p1.x) / 2, y, (p0.z + p1.z) / 2)
+                rail.eulerAngles.x = Float.pi / 2
                 rail.eulerAngles.y = atan2(p1.x - p0.x, p1.z - p0.z)
+                rail.castsShadow = true
                 root.addChildNode(rail)
             }
         }
@@ -755,10 +767,22 @@ enum RanchSCNWorld {
         pad.position = p + SCNVector3(0, 0.03, 0)
         root.addChildNode(pad)
         for dx in [-w / 2, w / 2] {
-            let rail = SCNNode(geometry: SCNBox(width: 0.12, height: 1.0, length: l + 0.4, chamferRadius: 0.03))
-            rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
-            rail.position = p + SCNVector3(Float(dx), 0.5, 0)
-            root.addChildNode(rail)
+            // Round arena posts + rails (HT timber)
+            for z: Float in [Float(-l / 2), 0, Float(l / 2)] {
+                let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.05))
+                post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+                post.position = p + SCNVector3(Float(dx), 0.52, z)
+                post.castsShadow = true
+                root.addChildNode(post)
+            }
+            for y: Float in [0.35, 0.75] {
+                let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: l + 0.35))
+                rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+                rail.eulerAngles.x = Float.pi / 2
+                rail.position = p + SCNVector3(Float(dx), y, 0)
+                rail.castsShadow = true
+                root.addChildNode(rail)
+            }
         }
     }
 
