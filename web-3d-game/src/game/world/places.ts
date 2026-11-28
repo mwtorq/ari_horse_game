@@ -2465,6 +2465,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const loft = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), wb.mat(0x3a2818, 0.95));
     loft.position.set(bx, by + 3.6, bz + 2.95);
     wb.group.add(loft);
+    // Hay twine + spare loft latch by each farmstead barn
+    const hayTwine = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 12), wb.mat(0xc8b070, 0.75));
+    hayTwine.rotation.x = Math.PI / 2;
+    hayTwine.position.set(bx + 3.2, by + 0.12, bz + 2.4);
+    wb.group.add(hayTwine);
+    const loftLatch = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    loftLatch.position.set(bx + 0.85, by + 3.2, bz + 2.85);
+    loftLatch.rotation.z = 0.35;
+    wb.group.add(loftLatch);
     // Soft dirt apron under barn + paddock (reads grounded, not floating)
     wb.groundDisc(f.x, f.z, 16, dirtSoft, 0.046, 64);
     // Sand footing disc inside the paddock ring (overview farm corrals)
@@ -2577,6 +2586,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       dome.position.set(sx, sy + 5.4, sz);
       wb.group.add(dome);
       wb.collider(sx, sy + 2.7, sz, 1.2, 2.7, 1.2);
+      // Grain chute scoop + spare hatch pin by the farm silo
+      const chuteScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+      chuteScoop.position.set(sx + 1.45, sy + 0.12, sz + 0.35);
+      chuteScoop.rotation.z = 0.35;
+      wb.group.add(chuteScoop);
+      const hatchPin = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      hatchPin.position.set(sx - 1.35, sy + 0.55, sz + 0.55);
+      hatchPin.rotation.z = 0.4;
+      wb.group.add(hatchPin);
     }
     // Per-farm landmark so the four spokes stay distinct (no labels)
     {
