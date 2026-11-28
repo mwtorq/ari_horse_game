@@ -2263,7 +2263,7 @@ struct OpeningNYCView: View {
                                 .font(.title)
                                 .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
                             Text("picking up… · Mom")
-                                .font(.custom("AvenirNext-DemiBold", size: 33))
+                                .font(.custom("AvenirNext-DemiBold", size: 34))
                                 .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
                         }
                         .padding(.top, 4)
