@@ -828,7 +828,7 @@ struct OpeningNYCView: View {
             if beat == .ranchGate {
                 VStack(spacing: 12) {
                     Text("DAY 1 · 7:00 AM · open")
-                        .font(.custom("AvenirNext-Bold", size: 16))
+                        .font(.custom("AvenirNext-Bold", size: 17))
                         .tracking(3.1)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("golden hour · cool dew · hush")
