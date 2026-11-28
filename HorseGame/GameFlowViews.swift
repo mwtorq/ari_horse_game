@@ -1013,7 +1013,7 @@ struct OpeningNYCView: View {
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 14))
                         .foregroundStyle(.white.opacity(0.9))
-                    Text("deed · barns · pasture · house")
+                    Text("deed · barns · pasture · house · yours")
                         .font(.custom("AvenirNext-Medium", size: 10))
                         .foregroundStyle(.white.opacity(0.55))
                     Text("yours now · Day 1 waits · ready")
