@@ -1598,6 +1598,10 @@ enum RanchSCNWorld {
         addRaceWinnerRibbonPin(to: root, at: WorldCoords3D.place(.raceTrack))
         addWildMeadowYarrowStem(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarrelAlleyConeFoot(to: root, at: WorldCoords3D.place(.barrelArena))
+        addGarySaddleFlapScrew(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayHatBoxLatch(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaLampPostBaseRing(to: root, at: WorldCoords3D.place(.plaza))
+        addBeachCoolerHandlePin(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26876,6 +26880,51 @@ enum RanchSCNWorld {
             base.scale = SCNVector3(1.3, 0.3, 1.3)
             base.castsShadow = true
             root.addChildNode(base)
+        }
+    }
+
+    /// Soft Gary saddle flap screws
+    private static func addGarySaddleFlapScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-0.25 + Float(i) * 0.12, 1.05, -0.4)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Ray hat box latches (B11)
+    private static func addRayHatBoxLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let latch = SCNNode(geometry: SCNBox(width: 0.06, height: 0.025, length: 0.02, chamferRadius: 0.004))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(0, 0.55, -0.35)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+    }
+
+    /// Soft plaza lamp post base rings
+    private static func addPlazaLampPostBaseRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+        ring.geometry?.firstMaterial = metal
+        ring.position = p + SCNVector3(1.5, 0.08, 0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+    }
+
+    /// Soft beach cooler handle pins
+    private static func addBeachCoolerHandlePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for z in [-0.2, 0.2] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.04))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(2.0, 0.4, z)
+            pin.castsShadow = true
+            root.addChildNode(pin)
         }
     }
 
