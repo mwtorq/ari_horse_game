@@ -1578,6 +1578,10 @@ enum RanchSCNWorld {
         addBeachOarBladeTip(to: root, at: WorldCoords3D.place(.beach))
         addOrchardCrateLidHinge(to: root, at: WorldCoords3D.place(.orchard))
         addHouseLanternWickGuard(to: root, at: WorldCoords3D.place(.house))
+        addTownCobbleCenterStone(to: root, at: WorldCoords3D.place(.town))
+        addForestCampStoolBrace(to: root, at: WorldCoords3D.place(.forest))
+        addLawnPathEdgeChip(to: root, at: WorldCoords3D.place(.lawn))
+        addWellWinchRopeEye(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26607,6 +26611,56 @@ enum RanchSCNWorld {
         guardRing.position = p + SCNVector3(-1.2, 1.85, 1.5)
         guardRing.castsShadow = true
         root.addChildNode(guardRing)
+    }
+
+    /// Soft town cobble center stones (B14)
+    private static func addTownCobbleCenterStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<5 {
+            let cobble = SCNNode(geometry: SCNSphere(radius: 0.09))
+            cobble.geometry?.firstMaterial = stone
+            cobble.position = p + SCNVector3(-1.0 + Float(i) * 0.5, 0.04, 0.2)
+            cobble.scale = SCNVector3(1.3, 0.35, 1.1)
+            cobble.castsShadow = true
+            root.addChildNode(cobble)
+        }
+    }
+
+    /// Soft forest camp stool braces
+    private static func addForestCampStoolBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<2 {
+            let brace = SCNNode(geometry: SCNBox(width: 0.35, height: 0.025, length: 0.025, chamferRadius: 0.005))
+            brace.geometry?.firstMaterial = wood
+            brace.eulerAngles.z = i == 0 ? .pi / 6 : -.pi / 6
+            brace.position = p + SCNVector3(-1.0, 0.25, 2.0)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft lawn path edge chips (B14)
+    private static func addLawnPathEdgeChip(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<6 {
+            let chip = SCNNode(geometry: SCNSphere(radius: 0.05))
+            chip.geometry?.firstMaterial = stone
+            chip.position = p + SCNVector3(-1.4 + Float(i) * 0.55, 0.04, -0.3)
+            chip.scale = SCNVector3(1.2, 0.35, 0.9)
+            chip.castsShadow = true
+            root.addChildNode(chip)
+        }
+    }
+
+    /// Soft well winch rope eyes
+    private static func addWellWinchRopeEye(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let eye = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.01))
+        eye.geometry?.firstMaterial = metal
+        eye.eulerAngles.x = .pi / 2
+        eye.position = p + SCNVector3(0.4, 1.1, 0.2)
+        eye.castsShadow = true
+        root.addChildNode(eye)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
