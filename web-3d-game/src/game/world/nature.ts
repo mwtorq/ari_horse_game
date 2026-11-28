@@ -254,9 +254,9 @@ export function buildTerrain(wb: WorldBuilder) {
     // Hub spokes / mid meadows — richer matte emerald toward the overview look
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > 70 && cheb < 380) {
-        const mk = THREE.MathUtils.smoothstep(cheb - 70, 0, 40) * (1 - THREE.MathUtils.smoothstep(cheb, 300, 380));
-        tmp.lerp(meadowRich, mk * (0.28 + nz * 0.12));
+      if (cheb > 55 && cheb < 420) {
+        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 50) * (1 - THREE.MathUtils.smoothstep(cheb, 320, 420));
+        tmp.lerp(meadowRich, mk * (0.34 + nz * 0.14));
       }
     }
     // Named forest floors always (positions sit outside CORE_HALF after expanse bump)
@@ -280,32 +280,33 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
       if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
     }
-    // Desert (SW) — warm golden dunes
+    // Desert (SW) — warm golden dunes with a wider soft grass→sand feather
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 1.4) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.4 - dd, 0, 48);
-        tmp.lerp(sand, k);
-        tmp.lerp(sandDeep, k * (0.25 + 0.35 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
+      if (dd < L.desert.r * 1.55) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.55 - dd, 0, 70);
+        tmp.lerp(sand, k * 0.95);
+        tmp.lerp(sandDeep, k * (0.28 + 0.35 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
       }
     }
-    // Tundra (SE) — snow / ice wash
+    // Tundra (SE) — snow / ice wash with wider meadow→snow feather
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-      if (td < L.tundra.r * 1.35) {
-        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.35 - td, 0, 40);
-        tmp.lerp(snow, k * 0.92);
+      if (td < L.tundra.r * 1.5) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.5 - td, 0, 65);
+        tmp.lerp(snow, k * 0.94);
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
     }
     // Busy city pavement (NE — no beach)
     if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.72);
-    // Underwater lagoon floor — turquoise reef sand
+    // Underwater lagoon floor — turquoise reef sand (overview NW vivid shallows)
     {
       const uk = underwaterK(x, z);
-      if (uk > 0.08) {
-        tmp.lerp(wetSand, 0.45 + uk * 0.35);
-        tmp.lerp(reef, uk * 0.55);
+      if (uk > 0.05) {
+        tmp.lerp(wetSand, 0.4 + uk * 0.4);
+        tmp.lerp(reef, uk * 0.65);
+        tmp.lerp(new THREE.Color(0x5ab0a8), uk * 0.28);
       }
     }
     // Beaches on all edges except busy city
