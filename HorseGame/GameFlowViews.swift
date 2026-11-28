@@ -1034,9 +1034,18 @@ struct OpeningNYCView: View {
                     Text("Mom ❤")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
-                    Text("incoming call…")
+                    Text("mobile · incoming call…")
                         .font(.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(.white.opacity(0.75))
+                    // Ringing bars
+                    HStack(spacing: 5) {
+                        ForEach(0..<5, id: \.self) { i in
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(Color.green.opacity(0.7))
+                                .frame(width: 6, height: ringPulse ? CGFloat(10 + i * 4) : CGFloat(8 + (4 - i) * 3))
+                                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true).delay(Double(i) * 0.05), value: ringPulse)
+                        }
+                    }
                     HStack(spacing: 40) {
                         Button(action: answerCall) {
                             VStack(spacing: 8) {
@@ -1326,6 +1335,32 @@ struct OpeningNYCView: View {
                     lane.addLine(to: CGPoint(x: size.width * 0.15, y: size.height))
                     lane.closeSubpath()
                     ctx.fill(lane, with: .color(Color(red: 0.62, green: 0.56, blue: 0.44)))
+                    // Farm gate at lane entrance — hinged panels ajar (welcome home).
+                    let postH = size.height * 0.18
+                    let postY = size.height * 0.52
+                    let leftPostX = size.width * 0.34
+                    let rightPostX = size.width * 0.64
+                    ctx.fill(Path(CGRect(x: leftPostX, y: postY, width: 8, height: postH)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.28)))
+                    ctx.fill(Path(CGRect(x: rightPostX, y: postY, width: 8, height: postH)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.28)))
+                    ctx.fill(Path(CGRect(x: leftPostX, y: postY, width: rightPostX - leftPostX + 8, height: 6)), with: .color(Color(red: 0.50, green: 0.42, blue: 0.30)))
+                    // Left gate panel swung open
+                    var leftGate = Path()
+                    leftGate.move(to: CGPoint(x: leftPostX + 8, y: postY + 12))
+                    leftGate.addLine(to: CGPoint(x: leftPostX - size.width * 0.06, y: postY + 18))
+                    leftGate.addLine(to: CGPoint(x: leftPostX - size.width * 0.06, y: postY + postH - 4))
+                    leftGate.addLine(to: CGPoint(x: leftPostX + 8, y: postY + postH - 8))
+                    leftGate.closeSubpath()
+                    ctx.fill(leftGate, with: .color(Color(red: 0.52, green: 0.44, blue: 0.32).opacity(0.9)))
+                    // Right gate panel swung open
+                    var rightGate = Path()
+                    rightGate.move(to: CGPoint(x: rightPostX, y: postY + 12))
+                    rightGate.addLine(to: CGPoint(x: rightPostX + size.width * 0.06, y: postY + 18))
+                    rightGate.addLine(to: CGPoint(x: rightPostX + size.width * 0.06, y: postY + postH - 4))
+                    rightGate.addLine(to: CGPoint(x: rightPostX, y: postY + postH - 8))
+                    rightGate.closeSubpath()
+                    ctx.fill(rightGate, with: .color(Color(red: 0.52, green: 0.44, blue: 0.32).opacity(0.9)))
+                    // Hanging farm sign
+                    ctx.fill(Path(roundedRect: CGRect(x: size.width * 0.40, y: postY + 10, width: size.width * 0.18, height: 22), cornerRadius: 3), with: .color(Color(red: 0.55, green: 0.28, blue: 0.22)))
                     // Weathered barn
                     let bx = size.width * 0.18
                     let by = size.height * 0.28
