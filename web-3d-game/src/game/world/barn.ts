@@ -257,7 +257,8 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   const darkWood = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.82, map: cloneTex(Textures.wood, 2, 1) });
   const straw = wb.mat(0xe0c47a, 0.95);
   const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6a5a4a, roughness: 0.82, map: cloneTex(Textures.shingles, 6, 4), side: THREE.DoubleSide });
+  // White/cream gable — matches overview farmstead (red barn + white roof)
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.88, map: cloneTex(Textures.shingles, 6, 4), side: THREE.DoubleSide });
 
   // Floor: packed dirt, rubber-mat aisle
   const floor = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.4, 0.1, BD - 0.4), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 6, 8) }));
@@ -978,7 +979,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
 
   const aisleW = localToWorld(0, 10, frame);
   const fresh = { red: red.color.clone(), trim: trim.color.clone(), roof: roofMat.color.clone() };
-  const aged = { red: new THREE.Color(0x7a6a58), trim: new THREE.Color(0xa8a090), roof: new THREE.Color(0x4a4038) };
+  const aged = { red: new THREE.Color(0x7a6a58), trim: new THREE.Color(0xa8a090), roof: new THREE.Color(0xd0c8b8) };
   const setWeathered = (t: number) => {
     red.color.copy(fresh.red).lerp(aged.red, t);
     trim.color.copy(fresh.trim).lerp(aged.trim, t);
