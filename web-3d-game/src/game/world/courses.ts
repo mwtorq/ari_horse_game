@@ -1009,6 +1009,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     bellBootD.position.set(0.35, 0.12, 0.25);
     bellBootD.rotation.y = 0.35;
     jb.add(bellBootD);
+    // Test binder + whip keeper on the dressage desk
+    const testBinderD = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.08, 0.01, 2), wb.mat(0x4a3a30, 0.85));
+    testBinderD.position.set(0.25, 0.96, 0.25);
+    testBinderD.rotation.y = 0.3;
+    jb.add(testBinderD);
+    const whipKeeperD = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    whipKeeperD.position.set(-0.25, 0.12, -0.15);
+    jb.add(whipKeeperD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1463,6 +1471,13 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     gritMittB.position.set(px - 0.25, py + 0.1, pz + 1.25);
     gritMittB.rotation.y = 0.4;
     wb.group.add(gritMittB);
+    // Barrel plug + lane cone by the practice drum
+    const barrelPlugB = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.05, 8), wb.mat(0x6a4a32, 0.85));
+    barrelPlugB.position.set(px + 0.25, py + 0.55, pz + 0.95);
+    wb.group.add(barrelPlugB);
+    const laneConeB = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.09, 8), wb.mat(0xe87830, 0.55));
+    laneConeB.position.set(px - 0.55, py + 0.1, pz + 0.95);
+    wb.group.add(laneConeB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2519,6 +2534,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     vetScrapX.position.set(fx - 0.55, fy + 0.1, fz - 0.35);
     vetScrapX.rotation.y = 0.4;
     wb.group.add(vetScrapX);
+    // Stud kit lid + flag tape by the XC start
+    const studKitX = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 10), wb.mat(0x4a5058, 0.45, { metalness: 0.5 }));
+    studKitX.position.set(fx + 0.45, fy + 0.1, fz + 0.25);
+    wb.group.add(studKitX);
+    const flagTapeX = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xe05040, 0.55));
+    flagTapeX.position.set(fx - 0.25, fy + 0.1, fz - 0.45);
+    flagTapeX.rotation.z = 0.4;
+    wb.group.add(flagTapeX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
