@@ -1058,6 +1058,10 @@ enum RanchSCNWorld {
         addWashBrushHolder(to: root, at: WorldCoords3D.place(.washRack))
         addJumpNumberPlate(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelTimerBox(to: root, at: WorldCoords3D.place(.barrelArena))
+        addGaryReinsHook(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayDisplayShelf(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addHouseWindowBox(to: root, at: WorldCoords3D.place(.house))
+        addPlazaChessTable(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19569,6 +19573,71 @@ enum RanchSCNWorld {
         screen.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyTop, roughness: 0.25, metalness: 0.2)
         screen.position = box.position + SCNVector3(0, 0.02, 0.14)
         root.addChildNode(screen)
+    }
+
+    /// Soft Gary reins hook
+    private static func addGaryReinsHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        hook.geometry?.firstMaterial = metal
+        hook.position = p + SCNVector3(-0.9, 1.55, -0.3)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+        let rein = SCNNode(geometry: SCNBox(width: 0.04, height: 0.5, length: 0.015, chamferRadius: 0.004))
+        rein.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        rein.position = hook.position + SCNVector3(0, -0.28, 0)
+        root.addChildNode(rein)
+    }
+
+    /// Soft Ray display shelf
+    private static func addRayDisplayShelf(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let shelf = SCNNode(geometry: SCNBox(width: 1.0, height: 0.05, length: 0.3, chamferRadius: 0.015))
+        shelf.geometry?.firstMaterial = wood
+        shelf.position = p + SCNVector3(0, 1.2, 0.8)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let item = SCNNode(geometry: SCNSphere(radius: 0.06))
+            item.geometry?.firstMaterial = Materials3D.matte(
+                i % 2 == 0 ? RanchPalette.cream : RanchPalette.terracotta, roughness: 0.85)
+            item.position = shelf.position + SCNVector3(-0.3 + Float(i) * 0.3, 0.08, 0)
+            root.addChildNode(item)
+        }
+    }
+
+    /// Soft house window flower box
+    private static func addHouseWindowBox(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let box = SCNNode(geometry: SCNBox(width: 0.8, height: 0.18, length: 0.22, chamferRadius: 0.02))
+        box.geometry?.firstMaterial = wood
+        box.position = p + SCNVector3(1.2, 1.3, 1.5)
+        box.castsShadow = true
+        root.addChildNode(box)
+        let soil = SCNNode(geometry: SCNBox(width: 0.7, height: 0.04, length: 0.16, chamferRadius: 0.01))
+        soil.geometry?.firstMaterial = Materials3D.dirt()
+        soil.position = box.position + SCNVector3(0, 0.08, 0)
+        root.addChildNode(soil)
+        for i in 0..<4 {
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.04))
+            bloom.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            bloom.position = soil.position + SCNVector3(-0.25 + Float(i) * 0.16, 0.06, 0)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft plaza chess table
+    private static func addPlazaChessTable(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        let top = SCNNode(geometry: SCNBox(width: 0.7, height: 0.06, length: 0.7, chamferRadius: 0.02))
+        top.geometry?.firstMaterial = stone
+        top.position = p + SCNVector3(-2.5, 0.75, -1.5)
+        top.castsShadow = true
+        root.addChildNode(top)
+        let pedestal = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.7))
+        pedestal.geometry?.firstMaterial = stone
+        pedestal.position = top.position + SCNVector3(0, -0.38, 0)
+        root.addChildNode(pedestal)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
