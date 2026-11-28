@@ -1390,6 +1390,10 @@ enum RanchSCNWorld {
         addPastureTroughLidHinge(to: root, at: WorldCoords3D.place(.pasture))
         addWashHoseGasketWasher(to: root, at: WorldCoords3D.place(.washRack))
         addHousePorchStepNose(to: root, at: WorldCoords3D.place(.house))
+        addJuanHalterPegKnob(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaStallCatchSlot(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryTreatScoopRestEdge(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankSeedFlatLidKnob(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24162,6 +24166,48 @@ enum RanchSCNWorld {
             nose.castsShadow = true
             root.addChildNode(nose)
         }
+    }
+
+    /// Soft Juan halter peg knobs
+    private static func addJuanHalterPegKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let knob = SCNNode(geometry: SCNSphere(radius: 0.025))
+            knob.geometry?.firstMaterial = wood
+            knob.position = p + SCNVector3(-1.0 + Float(i) * 0.25, 1.55, 1.46)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft Rosa stall catch slot
+    private static func addRosaStallCatchSlot(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let slot = SCNNode(geometry: SCNBox(width: 0.035, height: 0.07, length: 0.02, chamferRadius: 0.004))
+        slot.geometry?.firstMaterial = metal
+        slot.position = p + SCNVector3(1.6, 1.2, 1.38)
+        slot.castsShadow = true
+        root.addChildNode(slot)
+    }
+
+    /// Soft Mary treat scoop rest edge
+    private static func addMaryTreatScoopRestEdge(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let edge = SCNNode(geometry: SCNBox(width: 0.22, height: 0.02, length: 0.04, chamferRadius: 0.008))
+        edge.geometry?.firstMaterial = wood
+        edge.position = p + SCNVector3(0.4, 0.98, 0.55)
+        edge.castsShadow = true
+        root.addChildNode(edge)
+    }
+
+    /// Soft Frank seed flat lid knob
+    private static func addFrankSeedFlatLidKnob(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.025))
+        knob.geometry?.firstMaterial = plastic
+        knob.position = p + SCNVector3(1.0, 0.38, -0.4)
+        knob.castsShadow = true
+        root.addChildNode(knob)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
