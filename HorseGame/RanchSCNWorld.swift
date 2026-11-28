@@ -438,6 +438,10 @@ enum RanchSCNWorld {
         addTownMarketCrate(to: root, at: WorldCoords3D.place(.townPlaza))
         addOliviaPracticePole(to: root, at: WorldCoords3D.place(.barrelArena))
         addWashSpongeRack(to: root, at: WorldCoords3D.place(.washRack))
+        addMaryCandyScoop(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRayHatPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addWellRopeCoil(to: root, at: WorldCoords3D.place(.well))
+        addBobRailReflector(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9367,6 +9371,84 @@ enum RanchSCNWorld {
             )
             sponge.position = p + SCNVector3(-1.65 + Float(i) * 0.15, 1.05, 0.55)
             root.addChildNode(sponge)
+        }
+    }
+
+    /// Soft Mary candy scoop + jar
+    private static func addMaryCandyScoop(to root: SCNNode, at p: SCNVector3) {
+        let jar = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.3))
+        jar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+        jar.position = p + SCNVector3(0.6, 1.15, -0.4)
+        jar.castsShadow = true
+        root.addChildNode(jar)
+        let scoop = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.22))
+        scoop.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        scoop.eulerAngles.z = 0.7
+        scoop.position = p + SCNVector3(0.75, 1.3, -0.4)
+        root.addChildNode(scoop)
+        for i in 0..<5 {
+            let candy = SCNNode(geometry: SCNSphere(radius: 0.035))
+            candy.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.sage, RanchPalette.ochre][i % 3],
+                roughness: 0.55
+            )
+            candy.position = p + SCNVector3(0.55 + Float(i % 3) * 0.05, 1.28, -0.4 + Float(i / 3) * 0.05)
+            root.addChildNode(candy)
+        }
+    }
+
+    /// Soft Ray hat peg rail
+    private static func addRayHatPeg(to root: SCNNode, at p: SCNVector3) {
+        let rail = SCNNode(geometry: SCNBox(width: 1.0, height: 0.1, length: 0.08, chamferRadius: 0.015))
+        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        rail.position = p + SCNVector3(-0.8, 1.6, -0.5)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for i in 0..<3 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.12))
+            peg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(-1.1 + Float(i) * 0.3, 1.55, -0.42)
+            root.addChildNode(peg)
+            let brim = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.03))
+            brim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
+            brim.position = peg.position + SCNVector3(0, -0.12, 0.05)
+            root.addChildNode(brim)
+            let crown = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.1))
+            crown.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
+            crown.position = brim.position + SCNVector3(0, 0.06, 0)
+            root.addChildNode(crown)
+        }
+    }
+
+    /// Soft well rope coil
+    private static func addWellRopeCoil(to root: SCNNode, at p: SCNVector3) {
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.05))
+        coil.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.85)
+        coil.position = p + SCNVector3(-0.9, 0.12, 0.8)
+        coil.eulerAngles.x = .pi / 2
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        let coil2 = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.04))
+        coil2.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.85)
+        coil2.position = p + SCNVector3(-0.9, 0.18, 0.8)
+        coil2.eulerAngles.x = .pi / 2
+        root.addChildNode(coil2)
+    }
+
+    /// Soft Bob rail reflectors
+    private static func addBobRailReflector(to root: SCNNode, at p: SCNVector3) {
+        for (x, z) in [(-11.0, 3.0), (11.0, 3.0), (-11.0, -3.0), (11.0, -3.0)] as [(Float, Float)] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.9))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(x, 0.45, z)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let disc = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.03))
+            disc.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+            disc.eulerAngles.x = .pi / 2
+            disc.position = post.position + SCNVector3(0, 0.35, 0.06)
+            root.addChildNode(disc)
         }
     }
 
