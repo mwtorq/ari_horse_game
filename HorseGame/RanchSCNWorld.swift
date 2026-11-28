@@ -1574,6 +1574,10 @@ enum RanchSCNWorld {
         addDressageMirrorBezel(to: root, at: WorldCoords3D.place(.dressageArena))
         addGaryBitBarWasher(to: root, at: WorldCoords3D.place(.garyTack))
         addRayBoutiqueDoorKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaBenchArmCap(to: root, at: WorldCoords3D.place(.plaza))
+        addBeachOarBladeTip(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardCrateLidHinge(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseLanternWickGuard(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26556,6 +26560,53 @@ enum RanchSCNWorld {
         knob.position = p + SCNVector3(0.7, 1.0, -0.85)
         knob.castsShadow = true
         root.addChildNode(knob)
+    }
+
+    /// Soft plaza bench arm caps
+    private static func addPlazaBenchArmCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-0.7, 0.7] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(x, 0.7, -0.15)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft beach oar blade tips
+    private static func addBeachOarBladeTip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for z in [-0.4, 0.4] as [Float] {
+            let tip = SCNNode(geometry: SCNSphere(radius: 0.05))
+            tip.geometry?.firstMaterial = wood
+            tip.position = p + SCNVector3(3.2, 0.35, z)
+            tip.scale = SCNVector3(0.6, 0.3, 1.2)
+            tip.castsShadow = true
+            root.addChildNode(tip)
+        }
+    }
+
+    /// Soft orchard crate lid hinges (B11)
+    private static func addOrchardCrateLidHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for x in [-0.2, 0.2] as [Float] {
+            let hinge = SCNNode(geometry: SCNBox(width: 0.04, height: 0.025, length: 0.02, chamferRadius: 0.004))
+            hinge.geometry?.firstMaterial = metal
+            hinge.position = p + SCNVector3(x, 0.55, -0.95)
+            hinge.castsShadow = true
+            root.addChildNode(hinge)
+        }
+    }
+
+    /// Soft house lantern wick guards
+    private static func addHouseLanternWickGuard(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let guardRing = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.01))
+        guardRing.geometry?.firstMaterial = metal
+        guardRing.position = p + SCNVector3(-1.2, 1.85, 1.5)
+        guardRing.castsShadow = true
+        root.addChildNode(guardRing)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
