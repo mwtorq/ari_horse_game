@@ -1338,6 +1338,10 @@ enum RanchSCNWorld {
         addOrchardLadderFootPad(to: root, at: WorldCoords3D.place(.orchard))
         addWellCurbEdgeCap(to: root, at: WorldCoords3D.place(.well))
         addLawnBirdBathPedestal(to: root, at: WorldCoords3D.place(.lawn))
+        addBarrelAlleyFlagBase(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageMirrorGlassClip(to: root, at: WorldCoords3D.place(.dressageArena))
+        addGaryBitGuardPadPin(to: root, at: WorldCoords3D.place(.garyTack))
+        addAbbyMountPadEdge(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23522,6 +23526,52 @@ enum RanchSCNWorld {
         ring.position = p + SCNVector3(-1.5, 0.35, -1.0)
         ring.castsShadow = true
         root.addChildNode(ring)
+    }
+
+    /// Soft barrel alley flag bases
+    private static func addBarrelAlleyFlagBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<3 {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.06))
+            base.geometry?.firstMaterial = stone
+            base.position = p + SCNVector3(-2.0 + Float(i) * 2.0, 0.04, 5.5)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft dressage mirror glass clips
+    private static func addDressageMirrorGlassClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for (x, y) in [(-0.65, 0.4), (0.65, 0.4), (-0.65, 1.4), (0.65, 1.4)] as [(Float, Float)] {
+            let clip = SCNNode(geometry: SCNBox(width: 0.04, height: 0.06, length: 0.03, chamferRadius: 0.005))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(10.5 + x, y, 0.06)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft Gary bit guard pad pins
+    private static func addGaryBitGuardPadPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<2 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.05))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-0.45 + Float(i) * 0.08, 1.33, 0.45)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft Abby mount pad edge
+    private static func addAbbyMountPadEdge(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
+        let edge = SCNNode(geometry: SCNBox(width: 0.55, height: 0.025, length: 0.08, chamferRadius: 0.01))
+        edge.geometry?.firstMaterial = rubber
+        edge.position = p + SCNVector3(8.0, 0.24, 2.55)
+        edge.castsShadow = true
+        root.addChildNode(edge)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
