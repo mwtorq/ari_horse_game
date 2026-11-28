@@ -1370,6 +1370,10 @@ enum RanchSCNWorld {
         addMeadowCloverStemBase(to: root, at: WorldCoords3D.place(.wildMeadow))
         addWellRopeCleatHorn(to: root, at: WorldCoords3D.place(.well))
         addRaceLanePostCap(to: root, at: WorldCoords3D.place(.raceTrack))
+        addFrankHoeHandleGrip(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMaryRibbonClampSpring(to: root, at: WorldCoords3D.place(.maryTreats))
+        addOliviaDrainPlugPull(to: root, at: WorldCoords3D.place(.washRack))
+        addJuanBreedingPostPin(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23913,6 +23917,49 @@ enum RanchSCNWorld {
             cap.position = p + SCNVector3(-5.0 + Float(i) * 2.0, 1.05, 1.5)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Frank hoe handle grip
+    private static func addFrankHoeHandleGrip(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let grip = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.12))
+        grip.geometry?.firstMaterial = rubber
+        grip.eulerAngles.z = 0.5
+        grip.position = p + SCNVector3(0.55, 0.85, 0.6)
+        grip.castsShadow = true
+        root.addChildNode(grip)
+    }
+
+    /// Soft Mary ribbon clamp spring
+    private static func addMaryRibbonClampSpring(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let spring = SCNNode(geometry: SCNTorus(ringRadius: 0.018, pipeRadius: 0.005))
+        spring.geometry?.firstMaterial = metal
+        spring.position = p + SCNVector3(0.55, 1.04, 0.4)
+        spring.castsShadow = true
+        root.addChildNode(spring)
+    }
+
+    /// Soft Olivia drain plug pull
+    private static func addOliviaDrainPlugPull(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let pull = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        pull.geometry?.firstMaterial = metal
+        pull.position = p + SCNVector3(0.15, 0.1, 0.75)
+        pull.castsShadow = true
+        root.addChildNode(pull)
+    }
+
+    /// Soft Juan breeding post pins
+    private static func addJuanBreedingPostPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for i in 0..<4 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.1))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-1.5 + Float(i) * 1.0, 1.45, 2.0)
+            pin.castsShadow = true
+            root.addChildNode(pin)
         }
     }
 
