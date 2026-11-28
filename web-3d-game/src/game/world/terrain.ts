@@ -114,12 +114,12 @@ export function heightAt(x: number, z: number): number {
   const pk = pondK(x, z);
   if (pk > 0) h = h * (1 - pk) + pk * -1.7;
 
-  // Underwater mer-city — compact hidden basin (mostly cave access; no giant NW crater)
+  // Underwater mer-city — tiny hidden basin (mostly cave access; no NW crater landmark)
   const uk = underwaterK(x, z);
-  if (uk > 0) h = h * (1 - uk) + uk * -3.2;
-  // Low rock lip only — Steve: NW cave/crater was too big
+  if (uk > 0) h = h * (1 - uk) + uk * -2.2;
+  // Soft rock notch only — Steve 23:26: NW cave still too big
   const uck = underwaterCliffK(x, z);
-  if (uck > 0) h += uck * (4.5 + Math.sin(x * 0.05) * 1.2);
+  if (uck > 0) h += uck * (2.0 + Math.sin(x * 0.05) * 0.5);
 
   // Beaches on all map edges except busy city — and not through the mer-city cliff rim
   const beachK = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2 + underwaterK(x, z)));
@@ -127,9 +127,9 @@ export function heightAt(x: number, z: number): number {
     h = h * (1 - beachK) + beachK * (0.12 - smooth01(beachK) * 1.85);
   }
 
-  // Cave cliff framing the secret passage
-  const cliff = smooth01((x - (L.caves.x + 8)) / 6) * smooth01(1 - Math.abs(z - L.caves.z) / 30) * smooth01((L.caves.x + 60 - x) / 25);
-  h += cliff * 7;
+  // Cave cliff framing the secret passage — soft/low so mouth stays modest
+  const cliff = smooth01((x - (L.caves.x + 8)) / 5) * smooth01(1 - Math.abs(z - L.caves.z) / 22) * smooth01((L.caves.x + 45 - x) / 20);
+  h += cliff * 4.2;
 
   // Edge of world berm — leave beach edges open
   const edge = cheb - (WORLD_HALF - 14);

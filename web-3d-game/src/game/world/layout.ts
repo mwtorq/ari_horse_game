@@ -129,10 +129,10 @@ export const L = {
   /** Busy city far NE — multi-tile ride from the hub */
   busyCity: { x: 2800, z: -2550, r: 340 },
   /**
-   * Underwater / mer-city — far NW, small cliff-ringed basin, mostly cave-access.
-   * Surface cue must stay subtle (Steve: NW crater/cave was too big).
+   * Underwater / mer-city — far NW, tiny cliff-notch basin, mostly cave-access.
+   * Surface cue must stay subtle (Steve 23:26: NW cave still too big).
    */
-  underwater: { x: -2550, z: -3000, r: 120 },
+  underwater: { x: -2550, z: -3000, r: 72 },
   /**
    * Four neighbor farm spokes (plus your ranch at origin = five farms total).
    * Each farm sits on its own interlocked tile — long rides between spokes.
@@ -415,11 +415,11 @@ export const WILD_SPOTS: { x: number; z: number; r: number }[] = [
   { x: -1100, z: 700, r: 34 },
 ];
 
-/** Mer-horse wild homes — underwater only */
+/** Mer-horse wild homes — underwater only (fit tiny NW basin) */
 export const MER_WILD_SPOTS: { x: number; z: number; r: number }[] = [
-  { x: L.underwater.x - 20, z: L.underwater.z + 10, r: 22 },
-  { x: L.underwater.x + 25, z: L.underwater.z - 15, r: 20 },
-  { x: L.underwater.x + 5, z: L.underwater.z + 30, r: 18 },
+  { x: L.underwater.x - 12, z: L.underwater.z + 6, r: 14 },
+  { x: L.underwater.x + 14, z: L.underwater.z - 8, r: 12 },
+  { x: L.underwater.x + 2, z: L.underwater.z + 16, r: 12 },
 ];
 
 /** Places you can fast-travel to after discovering them by riding/walking there */
@@ -480,19 +480,19 @@ export function beachEdgeK(x: number, z: number): number {
   return Math.min(1, Math.max(edge * edge, cove * 0.85));
 }
 
-/** Underwater city basin depth — compact bowl (no giant NW crater) */
+/** Underwater city basin depth — tiny bowl (no NW crater landmark) */
 export function underwaterK(x: number, z: number): number {
   const d = Math.hypot(x - L.underwater.x, z - L.underwater.z);
-  if (d > L.underwater.r * 1.05) return 0;
-  const t = Math.min(1, Math.max(0, (L.underwater.r * 0.9 - d) / (L.underwater.r * 0.55)));
+  if (d > L.underwater.r * 1.02) return 0;
+  const t = Math.min(1, Math.max(0, (L.underwater.r * 0.92 - d) / (L.underwater.r * 0.5)));
   return t * t * (3 - 2 * t);
 }
 
-/** Low rock lip around mer-city — subtle, not a huge sinkhole mouth */
+/** Soft rock notch around mer-city — barely readable from afar */
 export function underwaterCliffK(x: number, z: number): number {
   const d = Math.hypot(x - L.underwater.x, z - L.underwater.z);
-  const inner = L.underwater.r * 0.88;
-  const outer = L.underwater.r * 1.2;
+  const inner = L.underwater.r * 0.9;
+  const outer = L.underwater.r * 1.12;
   if (d < inner || d > outer) return 0;
   const mid = (inner + outer) / 2;
   const half = (outer - inner) / 2;

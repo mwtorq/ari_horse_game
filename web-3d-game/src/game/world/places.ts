@@ -1321,32 +1321,33 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rock = new THREE.MeshStandardMaterial({ color: 0x8a847c, roughness: 0.95, map: cloneTex(Textures.stone, 3, 2), side: THREE.DoubleSide });
     const moss = new THREE.MeshStandardMaterial({ color: 0x5a6a48, roughness: 0.98, map: cloneTex(Textures.stone, 2, 2) });
     // tunnel (east into the cliff): walls + ceiling of rock
-    const tx0 = c.x - 4;
-    const tx1 = c.x + 14;
-    const halfW = 3.2;
+    // Compact mouth — Steve: cave must not dominate (soften vs prior arch)
+    const tx0 = c.x - 3;
+    const tx1 = c.x + 10;
+    const halfW = 2.2;
     const y0 = heightAt(c.x, c.z);
     for (const s of [-1, 1]) {
-      const w = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0, 5, 1.5), rock);
-      w.position.set((tx0 + tx1) / 2, y0 + 2.5, c.z + s * (halfW + 0.75));
+      const w = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0, 3.6, 1.2), rock);
+      w.position.set((tx0 + tx1) / 2, y0 + 1.8, c.z + s * (halfW + 0.6));
       w.castShadow = true;
       w.visible = false; // structural only — clad with organic rock below
       wb.group.add(w);
-      wb.collider((tx0 + tx1) / 2, y0 + 2.5, c.z + s * (halfW + 0.75), (tx1 - tx0) / 2, 2.5, 0.75);
+      wb.collider((tx0 + tx1) / 2, y0 + 1.8, c.z + s * (halfW + 0.6), (tx1 - tx0) / 2, 1.8, 0.6);
     }
-    const ceil = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0, 1.5, halfW * 2 + 3), rock);
-    ceil.position.set((tx0 + tx1) / 2, y0 + 5.4, c.z);
+    const ceil = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0, 1.1, halfW * 2 + 2.2), rock);
+    ceil.position.set((tx0 + tx1) / 2, y0 + 3.9, c.z);
     ceil.castShadow = true;
     ceil.visible = false;
     wb.group.add(ceil);
-    wb.collider((tx0 + tx1) / 2, y0 + 5.4, c.z, (tx1 - tx0) / 2, 0.75, halfW + 1.5);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5, halfW * 2 + 3), rock);
-    back.position.set(tx1 + 0.75, y0 + 2.5, c.z);
+    wb.collider((tx0 + tx1) / 2, y0 + 3.9, c.z, (tx1 - tx0) / 2, 0.55, halfW + 1.1);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.6, halfW * 2 + 2.2), rock);
+    back.position.set(tx1 + 0.6, y0 + 1.8, c.z);
     back.visible = false;
     wb.group.add(back);
-    wb.collider(tx1 + 0.75, y0 + 2.5, c.z, 0.75, 2.5, halfW + 1.5);
+    wb.collider(tx1 + 0.6, y0 + 1.8, c.z, 0.6, 1.8, halfW + 1.1);
     // Soft dirt apron leading into the mouth (overview path → cave)
-    wb.groundDisc(c.x - 6, c.z, 10, dirtSoft, 0.05, 40);
-    wb.groundDisc(c.x - 10, c.z, 6, dirtSoft, 0.048, 32);
+    wb.groundDisc(c.x - 5, c.z, 7, dirtSoft, 0.05, 36);
+    wb.groundDisc(c.x - 8, c.z, 4.5, dirtSoft, 0.048, 28);
     // Trail lantern + supply crate + fallen log on the apron (far-north mouth detail)
     {
       const lx = c.x - 9.5;
@@ -1397,23 +1398,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       fern.castShadow = true;
       wb.group.add(fern);
     }
-    // Organic rock cladding / mouth arch (reads as natural cave in overview)
-    for (let k = 0; k < 36; k++) {
-      const t = k / 35;
-      const along = tx0 + t * (tx1 - tx0 + 2);
+    // Compact rock cladding — soft mouth, not a hillside landmark
+    for (let k = 0; k < 22; k++) {
+      const t = k / 21;
+      const along = tx0 + t * (tx1 - tx0 + 1.2);
       const side = k % 2 ? 1 : -1;
-      const s = 1.1 + (k % 5) * 0.35 + (k % 3) * 0.15;
+      const s = 0.7 + (k % 4) * 0.22 + (k % 3) * 0.1;
       const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), k % 3 === 0 ? moss : rock);
-      const oz = side * (halfW + 0.4 + (k % 3) * 0.55);
-      b.position.set(along, heightAt(along, c.z + oz) + s * 0.55, c.z + oz);
+      const oz = side * (halfW + 0.3 + (k % 3) * 0.35);
+      b.position.set(along, heightAt(along, c.z + oz) + s * 0.5, c.z + oz);
       b.rotation.set(k * 0.4, k * 0.7, k * 0.2);
       b.castShadow = true;
       wb.group.add(b);
     }
-    // Arch boulders at the mouth — denser hillside silhouette
-    for (const [ox, oz, s] of [[-5.2, -4.2, 2.6], [-5.5, 4.4, 2.5], [-3.8, -0.2, 1.9], [-2.2, -7.2, 1.7], [-2.4, 7.4, 1.85], [-6.2, 0.8, 2.1], [-7.4, -2.6, 2.0], [-7.1, 3.2, 2.2], [-4.6, -5.8, 1.6], [-4.4, 6.0, 1.7]] as [number, number, number][]) {
-      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), Math.abs(oz) > 5 ? moss : rock);
-      b.position.set(c.x + ox, heightAt(c.x + ox, c.z + oz) + s * 0.55, c.z + oz);
+    // Smaller mouth boulders — soft silhouette
+    for (const [ox, oz, s] of [[-4.0, -3.0, 1.6], [-4.2, 3.1, 1.55], [-2.8, -0.15, 1.2], [-1.8, -4.6, 1.1], [-1.9, 4.7, 1.15], [-4.8, 0.5, 1.35], [-5.4, -1.8, 1.25], [-5.2, 2.2, 1.3]] as [number, number, number][]) {
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), Math.abs(oz) > 3.5 ? moss : rock);
+      b.position.set(c.x + ox, heightAt(c.x + ox, c.z + oz) + s * 0.5, c.z + oz);
       b.rotation.set(ox * 0.1, oz * 0.15, s);
       b.castShadow = true;
       wb.group.add(b);
@@ -2313,32 +2314,32 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const stone = new THREE.MeshStandardMaterial({ color: 0x6a8890, roughness: 0.82, map: cloneTex(Textures.stone, 3, 2) });
   const kelpMat = wb.mat(0x1e6a48, 0.72);
   const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
-  // Soft seafloor apron so ruins/coral sit in lagoon sand
-  wb.groundDisc(u.x, u.z, u.r * 0.85, sand, 0.04, 96);
-  // Sand ridge rings + anemone clusters (overview lagoon texture)
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2 + 0.2;
-    const r = u.r * (0.35 + (k % 3) * 0.12);
-    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 6 + (k % 3) * 2, sand, 0.045, 32);
+  // Soft seafloor apron — sized for the compact NW basin
+  wb.groundDisc(u.x, u.z, u.r * 0.78, sand, 0.04, 64);
+  // Sand ridge rings + anemone clusters (fit tiny basin)
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2 + 0.2;
+    const r = u.r * (0.28 + (k % 3) * 0.1);
+    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.5 + (k % 3) * 1.2, sand, 0.045, 28);
   }
-  for (let k = 0; k < 18; k++) {
+  for (let k = 0; k < 12; k++) {
     const a = mulberry(200 + k)() * Math.PI * 2;
-    const r = 10 + mulberry(210 + k)() * 40;
+    const r = 4 + mulberry(210 + k)() * (u.r * 0.55);
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const stem = new THREE.Mesh(taperedPostGeo(0.7 + (k % 3) * 0.2, 0.04, 0.08, 8), coralPal[k % coralPal.length]!);
-    stem.position.set(x, y + 0.4, z);
+    const stem = new THREE.Mesh(taperedPostGeo(0.55 + (k % 3) * 0.15, 0.035, 0.07, 8), coralPal[k % coralPal.length]!);
+    stem.position.set(x, y + 0.35, z);
     wb.group.add(stem);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.06, 10, 8), coralPal[(k + 2) % coralPal.length]!);
-    head.position.set(x, y + 0.85, z);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22 + (k % 3) * 0.05, 10, 8), coralPal[(k + 2) % coralPal.length]!);
+    head.position.set(x, y + 0.7, z);
     head.scale.set(1.2, 0.7, 1.2);
     wb.group.add(head);
   }
-  // Coral fans + towers (organic, not cubes) — denser lagoon like overview
-  for (let k = 0; k < 36; k++) {
-    const a = (k / 36) * Math.PI * 2 + (k % 5) * 0.17;
-    const r = 8 + (k % 7) * 9 + (k % 3) * 2;
+  // Coral fans + towers — compact for tiny NW basin
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2 + (k % 5) * 0.17;
+    const r = 5 + (k % 5) * 5 + (k % 3) * 1.2;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -2419,10 +2420,10 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     pearl.position.set(u.x, cy + 0.45, u.z);
     wb.group.add(pearl);
   }
-  // Kelp beds (mer-horse food nodes) — denser beds toward overview lagoon
-  for (let k = 0; k < 32; k++) {
+  // Kelp beds (mer-horse food nodes) — fit compact NW basin
+  for (let k = 0; k < 18; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
-    const r = 6 + mulberry(80 + k)() * 58;
+    const r = 4 + mulberry(80 + k)() * (u.r * 0.65);
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);

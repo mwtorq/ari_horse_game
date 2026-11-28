@@ -522,16 +522,16 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
-  // A few small pines near mer-city lip (must not read as a second giant cave mouth)
+  // Sparse small pines near mer-city notch (must not read as a cave landmark)
   {
     const u = L.underwater;
-    for (let i = 0; i < 60 && treeSpots.length < 3900; i++) {
+    for (let i = 0; i < 22 && treeSpots.length < 3900; i++) {
       const a = rnd() * Math.PI * 2;
-      const r = u.r * (1.1 + rnd() * 0.25);
+      const r = u.r * (1.15 + rnd() * 0.2);
       const x = u.x + Math.cos(a) * r;
       const z = u.z + Math.sin(a) * r;
       if (blocked(x, z, 3)) continue;
-      treeSpots.push({ x, z, pine: true, s: 0.55 + rnd() * 0.35, biome: "wild" });
+      treeSpots.push({ x, z, pine: true, s: 0.45 + rnd() * 0.28, biome: "wild" });
     }
   }
   // Mountain foothill pines + pond-shore groves
