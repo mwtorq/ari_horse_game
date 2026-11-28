@@ -2476,7 +2476,7 @@ struct OpeningNYCView: View {
                                                 startPoint: .top, endPoint: .bottom
                                             )
                                         )
-                                        .frame(width: 48, height: 40)
+                                        .frame(width: 50, height: 42)
                                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black.opacity(0.22), lineWidth: 1))
                                         .overlay(alignment: .top) {
                                             Rectangle().fill(Color.black.opacity(0.12)).frame(height: 2).padding(.top, 8)
