@@ -586,6 +586,10 @@ enum RanchSCNWorld {
         addJuanBreedBoard(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMaryTinShelf(to: root, at: WorldCoords3D.place(.maryTreats))
         addRayRibbonSpool(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addWashHoseBib(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureLickHolder(to: root, at: WorldCoords3D.place(.pasture))
+        addOrchardBeeBrick(to: root, at: WorldCoords3D.place(.orchard))
+        addBeachTideMarker(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11933,6 +11937,65 @@ enum RanchSCNWorld {
             spool.eulerAngles.x = .pi / 2
             spool.castsShadow = true
             root.addChildNode(spool)
+        }
+    }
+
+    /// Soft wash hose bib
+    private static func addWashHoseBib(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let pipe = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.35))
+        pipe.geometry?.firstMaterial = metal
+        pipe.eulerAngles.z = .pi / 2
+        pipe.position = p + SCNVector3(-1.5, 0.9, -0.3)
+        pipe.castsShadow = true
+        root.addChildNode(pipe)
+        let valve = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.015))
+        valve.geometry?.firstMaterial = metal
+        valve.position = pipe.position + SCNVector3(0.1, 0.05, 0)
+        root.addChildNode(valve)
+    }
+
+    /// Soft pasture lick holder
+    private static func addPastureLickHolder(to root: SCNNode, at p: SCNVector3) {
+        let holder = SCNNode(geometry: SCNBox(width: 0.35, height: 0.15, length: 0.35, chamferRadius: 0.03))
+        holder.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        holder.position = p + SCNVector3(3.5, 0.2, 1.5)
+        holder.castsShadow = true
+        root.addChildNode(holder)
+        let block = SCNNode(geometry: SCNBox(width: 0.25, height: 0.2, length: 0.25, chamferRadius: 0.03))
+        block.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.93)
+        block.position = holder.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(block)
+    }
+
+    /// Soft orchard bee brick
+    private static func addOrchardBeeBrick(to root: SCNNode, at p: SCNVector3) {
+        let brick = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.25, chamferRadius: 0.02))
+        brick.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        brick.position = p + SCNVector3(2.0, 0.9, -1.5)
+        brick.castsShadow = true
+        root.addChildNode(brick)
+        for i in 0..<6 {
+            let hole = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+            hole.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+            hole.eulerAngles.x = .pi / 2
+            hole.position = brick.position + SCNVector3(-0.12 + Float(i % 3) * 0.12, 0.04 - Float(i / 3) * 0.08, 0.1)
+            root.addChildNode(hole)
+        }
+    }
+
+    /// Soft beach tide marker
+    private static func addBeachTideMarker(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.4))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(-4.0, 0.5, 0.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        for i in 0..<3 {
+            let mark = SCNNode(geometry: SCNBox(width: 0.18, height: 0.04, length: 0.04, chamferRadius: 0.005))
+            mark.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
+            mark.position = post.position + SCNVector3(0.08, -0.2 + Float(i) * 0.35, 0)
+            root.addChildNode(mark)
         }
     }
 
