@@ -1714,11 +1714,29 @@ struct OpeningNYCView: View {
                 )
             )
             .frame(width: w, height: h)
+            .overlay(alignment: .top) {
+                Capsule()
+                    .fill(Color.black.opacity(0.22))
+                    .frame(width: compact ? 12 : 36, height: compact ? 3 : 5)
+                    .padding(.top, compact ? 5 : 10)
+            }
+            .overlay(alignment: .bottom) {
+                Capsule()
+                    .fill(Color.white.opacity(0.35))
+                    .frame(width: compact ? 14 : 36, height: compact ? 2 : 4)
+                    .padding(.bottom, compact ? 5 : 10)
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: compact ? 6 : 14, style: .continuous)
                     .fill(Color(red: 0.08, green: 0.10, blue: 0.14))
                     .padding(compact ? 4 : 9)
             )
+            .overlay {
+                // Soft face-cam glint (B95 screen faces camera)
+                RoundedRectangle(cornerRadius: compact ? 6 : 14, style: .continuous)
+                    .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                    .padding(compact ? 4 : 9)
+            }
             .shadow(color: .black.opacity(0.3), radius: compact ? 4 : 12, y: 4)
     }
 
