@@ -2081,6 +2081,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     oddsPencilT.position.set(wx + 2.25, wy + 0.28, wz - 0.15);
     oddsPencilT.rotation.z = 0.5;
     wb.group.add(oddsPencilT);
+    // Race program fold + lens cap by the winners tip board
+    const programFoldT = new THREE.Mesh(beveledBoxGeo(0.14, 0.02, 0.1, 0.005, 2), wb.mat(0xe8e0d0, 0.7));
+    programFoldT.position.set(wx + 1.95, wy + 1.05, wz - 0.35);
+    programFoldT.rotation.y = 0.25;
+    wb.group.add(programFoldT);
+    const lensCapT = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.025, 10), wb.mat(0x3a3a40, 0.55));
+    lensCapT.position.set(wx + 2.35, wy + 0.28, wz + 0.15);
+    wb.group.add(lensCapT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
