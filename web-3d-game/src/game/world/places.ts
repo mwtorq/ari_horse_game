@@ -6601,7 +6601,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const reedMat = wb.mat(0x5a7a48, 0.9);
     const lilyMat = wb.mat(0x4a7850, 0.85);
     const bloomMat = wb.mat(0xe8dcc0, 0.55);
+    const wetSand = new THREE.MeshStandardMaterial({ color: 0xc8b090, roughness: 0.98, map: cloneTex(Textures.sand, 4, 4) });
     for (const p of L.ponds) {
+      // Wet-sand shore rings densify lake edges toward world-map-render
+      wb.groundDisc(p.x, p.z, p.r * 1.15, wetSand, 0.04, 48);
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2;
+        wb.groundDisc(p.x + Math.cos(a) * p.r * 0.95, p.z + Math.sin(a) * p.r * 0.95, 3.5 + (k % 3) * 1.2, wetSand, 0.042, 28);
+      }
       for (let k = 0; k < 40; k++) {
         const a = (k / 40) * Math.PI * 2 + k * 0.07;
         const r = p.r * (0.88 + (k % 6) * 0.05);

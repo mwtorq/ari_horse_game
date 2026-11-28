@@ -997,16 +997,18 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
     wb.group.remove(sign);
     grp.add(sign);
     wb.colliders[wb.colliders.length - 1]!.tag = `gate_${r.id}`;
-    // Trail milestones + lantern post flanking the gate (light road clutter)
+    // Trail milestones + lantern post flanking the gate — denser toward world-map-render
     {
       const gy = heightAt(mx, mz);
       for (const side of [-1, 1] as const) {
-        const sx = mx + (dx / len) * side * (len * 0.35) - nx * 0.6;
-        const sz = mz + (dz / len) * side * (len * 0.35) - nz * 0.6;
-        const stone = new THREE.Mesh(beveledBoxGeo(0.45, 0.7, 0.3, 0.04, 2), wb.mat(0xb0a898, 0.9));
-        stone.position.set(sx, gy + 0.35, sz);
-        stone.castShadow = true;
-        grp.add(stone);
+        for (let m = 0; m < 3; m++) {
+          const sx = mx + (dx / len) * side * (len * (0.22 + m * 0.12)) - nx * (0.5 + m * 0.15);
+          const sz = mz + (dz / len) * side * (len * (0.22 + m * 0.12)) - nz * (0.5 + m * 0.15);
+          const stone = new THREE.Mesh(beveledBoxGeo(0.4 + m * 0.05, 0.55 + m * 0.12, 0.28, 0.04, 2), wb.mat(0xb0a898, 0.9));
+          stone.position.set(sx, heightAt(sx, sz) + 0.3 + m * 0.05, sz);
+          stone.castShadow = true;
+          grp.add(stone);
+        }
       }
       const lx = mx - nx * 2.0;
       const lz = mz - nz * 2.0;
