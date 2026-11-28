@@ -55,6 +55,9 @@ enum RanchSCNWorld {
         addBarrelChute(to: root, at: WorldCoords3D.place(.barrelArena))
         addJumpWingCups(to: root, at: WorldCoords3D.place(.jumpArena))
         addHouseMailbox(to: root, at: WorldCoords3D.place(.house))
+        addPastureTrough(to: root, at: WorldCoords3D.place(.pasture))
+        addForestLogPile(to: root, at: WorldCoords3D.place(.forest))
+        addOrchardBaskets(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1431,6 +1434,66 @@ enum RanchSCNWorld {
         flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.5)
         flag.position = p + SCNVector3(4.0, 1.35, 5.5)
         root.addChildNode(flag)
+    }
+
+    /// Soft pasture water trough (HT paddock)
+    private static func addPastureTrough(to root: SCNNode, at p: SCNVector3) {
+        let trough = SCNNode(geometry: SCNBox(width: 2.2, height: 0.45, length: 0.7, chamferRadius: 0.06))
+        trough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        trough.position = p + SCNVector3(-4.5, 0.28, 2.0)
+        trough.castsShadow = true
+        root.addChildNode(trough)
+        let water = SCNNode(geometry: SCNBox(width: 1.9, height: 0.08, length: 0.5, chamferRadius: 0.02))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(-4.5, 0.48, 2.0)
+        root.addChildNode(water)
+        for x: Float in [-1.0, 1.0] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.35))
+            leg.geometry?.firstMaterial = Materials3D.wood()
+            leg.position = p + SCNVector3(-4.5 + x, 0.12, 2.0)
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft forest log pile (HT undergrowth)
+    private static func addForestLogPile(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<5 {
+            let log = SCNNode(geometry: SCNCylinder(
+                radius: CGFloat(0.14 + Float(i % 3) * 0.03),
+                height: CGFloat(1.4 + Float(i % 2) * 0.4)
+            ))
+            log.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            log.eulerAngles.z = Float.pi / 2
+            log.eulerAngles.y = Float(i) * 0.25
+            log.position = p + SCNVector3(3.5 + Float(i % 2) * 0.2, 0.15 + Float(i / 2) * 0.22, -2.0 + Float(i) * 0.15)
+            log.castsShadow = true
+            root.addChildNode(log)
+        }
+    }
+
+    /// Soft orchard harvest baskets (HT orchard floor)
+    private static func addOrchardBaskets(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let basket = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.28 + Float(i) * 0.04), height: 0.32))
+            basket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+            basket.position = p + SCNVector3(Float(i) * 0.9 - 0.9, 0.16, 2.2)
+            basket.castsShadow = true
+            root.addChildNode(basket)
+            let fruitMat = Materials3D.satin(
+                UIColor(red: 0.78, green: 0.22, blue: 0.18, alpha: 1),
+                roughness: 0.55
+            )
+            for f in 0..<4 {
+                let fruit = SCNNode(geometry: SCNSphere(radius: 0.06))
+                fruit.geometry?.firstMaterial = fruitMat
+                fruit.position = p + SCNVector3(
+                    Float(i) * 0.9 - 0.9 + Float(f % 2) * 0.08 - 0.04,
+                    0.28 + Float(f / 2) * 0.06,
+                    2.2 + Float(f % 2) * 0.06 - 0.03
+                )
+                root.addChildNode(fruit)
+            }
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
