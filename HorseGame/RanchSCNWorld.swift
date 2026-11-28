@@ -898,6 +898,10 @@ enum RanchSCNWorld {
         addBarnDutchBottomLatch(to: root, at: WorldCoords3D.place(.barn))
         addDressageWarmupRail(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestCampfireRing(to: root, at: WorldCoords3D.place(.forest))
+        addPastureWaterTroughLip(to: root, at: WorldCoords3D.place(.pasture))
+        addAbbyLetterShadowBoard(to: root, at: WorldCoords3D.place(.dressageArena))
+        addWashRackSpongeHook(to: root, at: WorldCoords3D.place(.washRack))
+        addRaceStartChime(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17130,6 +17134,71 @@ enum RanchSCNWorld {
         pit.geometry?.firstMaterial = ash
         pit.position = p + SCNVector3(0, 0.03, 3.0)
         root.addChildNode(pit)
+    }
+
+    /// Soft pasture water trough lip
+    private static func addPastureWaterTroughLip(to root: SCNNode, at p: SCNVector3) {
+        let trough = SCNNode(geometry: SCNBox(width: 1.4, height: 0.4, length: 0.5, chamferRadius: 0.05))
+        trough.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.55)
+        trough.position = p + SCNVector3(-5.0, 0.25, 1.0)
+        trough.castsShadow = true
+        root.addChildNode(trough)
+        let lip = SCNNode(geometry: SCNBox(width: 1.5, height: 0.06, length: 0.55, chamferRadius: 0.02))
+        lip.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        lip.position = trough.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(lip)
+        let water = SCNNode(geometry: SCNBox(width: 1.2, height: 0.05, length: 0.35, chamferRadius: 0.02))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = trough.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(water)
+    }
+
+    /// Soft Abby letter shadow boards
+    private static func addAbbyLetterShadowBoard(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for (dx, dz) in [(-10.0, 0.0), (10.0, 0.0)] as [(Float, Float)] {
+            let board = SCNNode(geometry: SCNBox(width: 0.4, height: 0.5, length: 0.05, chamferRadius: 0.015))
+            board.geometry?.firstMaterial = wood
+            board.position = p + SCNVector3(dx, 0.7, dz + 0.2)
+            board.castsShadow = true
+            root.addChildNode(board)
+        }
+    }
+
+    /// Soft wash rack sponge hooks
+    private static func addWashRackSpongeHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(-0.8 + Float(i) * 0.3, 1.3, 0.7)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+            let sponge = SCNNode(geometry: SCNBox(width: 0.1, height: 0.05, length: 0.08, chamferRadius: 0.015))
+            sponge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
+            sponge.position = hook.position + SCNVector3(0, -0.08, 0.05)
+            root.addChildNode(sponge)
+        }
+    }
+
+    /// Soft race start chime
+    private static func addRaceStartChime(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.65)
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.2))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        pole.position = p + SCNVector3(-10.0, 1.1, -13.0)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        let bell = SCNNode(geometry: SCNSphere(radius: 0.12))
+        bell.geometry?.firstMaterial = metal
+        bell.position = pole.position + SCNVector3(0.2, 0.8, 0)
+        bell.scale = SCNVector3(1.0, 0.8, 1.0)
+        root.addChildNode(bell)
+        let clapper = SCNNode(geometry: SCNSphere(radius: 0.03))
+        clapper.geometry?.firstMaterial = metal
+        clapper.position = bell.position + SCNVector3(0, -0.1, 0)
+        root.addChildNode(clapper)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
