@@ -566,7 +566,7 @@ struct OpeningNYCView: View {
             if beat == .nycIntro {
                 VStack(spacing: 7) {
                     Image(systemName: "building.2.fill")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
                     Text("NEW YORK CITY · dawn")
                         .font(.custom("AvenirNext-Bold", size: 29))
