@@ -514,10 +514,10 @@ struct OpeningNYCView: View {
 
     private var currentLine: (String, String)? {
         switch beat {
-        case .nycIntro: return ("", "New York City.")
+        case .nycIntro: return ("", "New York City. One apartment, one pink phone, and a farm I can't stop missing.")
         case .memoryVideo: return ("", "An old video on my phone: me at five, on the brown lesson horse at Great-Grandma Nina's farm.")
         case .ninaLine: return ("Great-Grandma Nina (video)", "Heels down, sweetheart! Look at you go!")
-        case .missHay: return ("", "I watch it whenever I miss the smell of hay.")
+        case .missHay: return ("", "I watch it whenever I miss the smell of hay — and Nina's laugh.")
         case .momRing: return nil
         case .callSit: return ("Mom", "Hi sweetheart — it's Mom. Are you sitting down?")
         case .callPassed: return (save.playerName, "I'm on the couch. Mom, what's wrong?")
@@ -541,7 +541,7 @@ struct OpeningNYCView: View {
 
     private var dwellMs: UInt64 {
         switch beat {
-        case .nycIntro: return 2_800
+        case .nycIntro: return 3_400
         case .memoryVideo: return 5_200
         case .ninaLine: return 3_800
         case .missHay: return 3_400
