@@ -765,7 +765,7 @@ struct OpeningNYCView: View {
                     Image(systemName: "car.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))
-                    Text("TWO WEEKS LATER")
+                    Text("TWO WEEKS LATER · road")
                         .font(.custom("AvenirNext-Bold", size: 22))
                         .tracking(3)
                         .foregroundStyle(.white)
