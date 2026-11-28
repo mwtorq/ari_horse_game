@@ -213,6 +213,10 @@ enum RanchSCNWorld {
         addBeachSandDriftPads(to: root, at: WorldCoords3D.place(.beach))
         addHouseFrontSteps(to: root, at: WorldCoords3D.place(.house))
         addGardenScarecrowPole(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWellStoneRing(to: root, at: WorldCoords3D.place(.well))
+        addMeadowFenceGapStile(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addOrchardBeeHiveRow(to: root, at: WorldCoords3D.place(.orchard))
+        addDressageCenterlineCones(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5124,6 +5128,64 @@ enum RanchSCNWorld {
         shirt.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.7)
         shirt.position = p + SCNVector3(2.5, 1.25, 0)
         root.addChildNode(shirt)
+    }
+
+    /// Soft well stone ring densify (design-42 free water)
+    private static func addWellStoneRing(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        for i in 0..<10 {
+            let a = Float(i) / 10 * (.pi * 2)
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.18 + Float(i % 3) * 0.05)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(a) * 1.15, 0.12, sin(a) * 1.15)
+            rock.scale = SCNVector3(1.2, 0.65, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft meadow fence gap stile (B11 family / free roam)
+    private static func addMeadowFenceGapStile(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.6, 0.6] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 1.3))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x + 4.0, 0.65, -5.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        for i in 0..<3 {
+            let step = SCNNode(geometry: SCNBox(width: 1.1, height: 0.07, length: 0.28, chamferRadius: 0.015))
+            step.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            step.position = p + SCNVector3(4.0, 0.25 + Float(i) * 0.3, -5.35 - Float(i) * 0.1)
+            root.addChildNode(step)
+        }
+    }
+
+    /// Soft orchard bee hive row (farm densify)
+    private static func addOrchardBeeHiveRow(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let hive = SCNNode(geometry: SCNBox(width: 0.4, height: 0.55, length: 0.4, chamferRadius: 0.03))
+            hive.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+            hive.position = p + SCNVector3(-3.5 + Float(i) * 0.7, 0.3, 2.5)
+            hive.castsShadow = true
+            root.addChildNode(hive)
+            let lid = SCNNode(geometry: SCNBox(width: 0.45, height: 0.08, length: 0.45, chamferRadius: 0.015))
+            lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            lid.position = p + SCNVector3(-3.5 + Float(i) * 0.7, 0.6, 2.5)
+            root.addChildNode(lid)
+        }
+    }
+
+    /// Soft dressage centerline cones (Abby densify)
+    private static func addDressageCenterlineCones(to root: SCNNode, at p: SCNVector3) {
+        let cream = Materials3D.satin(RanchPalette.cream, roughness: 0.65)
+        for z in stride(from: Float(-3.5), through: 3.5, by: 1.75) {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.015, bottomRadius: 0.09, height: 0.25))
+            cone.geometry?.firstMaterial = cream
+            cone.position = p + SCNVector3(0, 0.12, z)
+            root.addChildNode(cone)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
