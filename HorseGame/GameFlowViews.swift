@@ -2435,7 +2435,7 @@ struct OpeningNYCView: View {
 
             // Packing for the move (photoComing → drive).
             if beat == .photoComing {
-                VStack(spacing: 11) {
+                VStack(spacing: 12) {
                     HStack(spacing: 8) {
                         Image(systemName: "shippingbox.fill")
                             .font(.system(size: 18, weight: .semibold))
