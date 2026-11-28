@@ -562,6 +562,10 @@ enum RanchSCNWorld {
         addRaceWinnerPlaque(to: root, at: WorldCoords3D.place(.raceTrack))
         addGarySoapTin(to: root, at: WorldCoords3D.place(.garyTack))
         addPlazaShadePole(to: root, at: WorldCoords3D.place(.plaza))
+        addForestPineConeFan(to: root, at: WorldCoords3D.place(.forest))
+        addWashScrapeGrid(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureMineralTub(to: root, at: WorldCoords3D.place(.pasture))
+        addTownCurbStone(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11545,6 +11549,67 @@ enum RanchSCNWorld {
         beam.geometry?.firstMaterial = wood
         beam.position = p + SCNVector3(0, 2.3, -2.0)
         root.addChildNode(beam)
+    }
+
+    /// Soft forest pinecone fan (B14)
+    private static func addForestPineConeFan(to root: SCNNode, at p: SCNVector3) {
+        let bark = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<6 {
+            let cone = SCNNode(geometry: SCNSphere(radius: 0.08))
+            cone.geometry?.firstMaterial = bark
+            cone.position = p + SCNVector3(-4.0 + Float(i) * 0.35, 0.08, 2.0 + Float(i % 2) * 0.2)
+            cone.scale = SCNVector3(0.8, 1.2, 0.8)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.1, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(-3.2, 0.015, 2.1)
+        root.addChildNode(pad)
+    }
+
+    /// Soft wash scrape grid
+    private static func addWashScrapeGrid(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let grid = SCNNode(geometry: SCNBox(width: 0.55, height: 0.04, length: 0.4, chamferRadius: 0.01))
+        grid.geometry?.firstMaterial = metal
+        grid.position = p + SCNVector3(-0.8, 0.05, 1.2)
+        grid.castsShadow = true
+        root.addChildNode(grid)
+        for i in 0..<4 {
+            let bar = SCNNode(geometry: SCNBox(width: 0.5, height: 0.02, length: 0.03, chamferRadius: 0.005))
+            bar.geometry?.firstMaterial = metal
+            bar.position = grid.position + SCNVector3(0, 0.03, -0.12 + Float(i) * 0.08)
+            root.addChildNode(bar)
+        }
+    }
+
+    /// Soft pasture mineral tub
+    private static func addPastureMineralTub(to root: SCNNode, at p: SCNVector3) {
+        let tub = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.3))
+        tub.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.45, metalness: 0.4)
+        tub.position = p + SCNVector3(-2.8, 0.2, 2.0)
+        tub.castsShadow = true
+        root.addChildNode(tub)
+        let fill = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.08))
+        fill.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.92)
+        fill.position = tub.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(fill)
+    }
+
+    /// Soft town curb stones (B14)
+    private static func addTownCurbStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let curb = SCNNode(geometry: SCNSphere(radius: 0.14))
+            curb.geometry?.firstMaterial = stone
+            curb.position = p + SCNVector3(-3.0 + Float(i) * 0.55, 0.1, -2.2)
+            curb.scale = SCNVector3(1.5, 0.55, 1.0)
+            curb.castsShadow = true
+            root.addChildNode(curb)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
