@@ -966,6 +966,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.12, 12), wb.mat(0x6a5038, 0.8));
       hat.position.set(sx, sy + 2.55, sz);
       wb.group.add(hat);
+      // Bandana + seed tin + perched crow
+      const bandana = new THREE.Mesh(beveledBoxGeo(0.35, 0.08, 0.2, 0.02, 2), wb.mat(0xc45a34, 0.65));
+      bandana.position.set(sx, sy + 2.2, sz + 0.15);
+      wb.group.add(bandana);
+      const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.16, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      tin.position.set(sx + 0.7, sy + 0.12, sz + 0.4);
+      tin.castShadow = true;
+      wb.group.add(tin);
+      const crow = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat(0x2a2a2a, 0.55));
+      crow.scale.set(1.3, 0.7, 0.9);
+      crow.position.set(sx + 0.55, sy + 2.05, sz);
+      wb.group.add(crow);
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 6), wb.mat(0xd8b858, 0.55));
+      beak.rotation.z = -Math.PI / 2;
+      beak.position.set(sx + 0.7, sy + 2.05, sz);
+      wb.group.add(beak);
     }
   }
 
