@@ -743,6 +743,10 @@ struct OpeningNYCView: View {
             // Ranch gate welcome — prologue lands into morning care loop.
             if beat == .ranchGate {
                 VStack(spacing: 8) {
+                    Text("DAY 1 · 7:00 AM")
+                        .font(.custom("AvenirNext-Bold", size: 11))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("WELCOME HOME")
                         .font(.custom("AvenirNext-Bold", size: 22))
                         .tracking(3)
@@ -753,6 +757,18 @@ struct OpeningNYCView: View {
                     Text("\(horseName) is waiting · gate open · morning light")
                         .font(.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.75))
+                    HStack(spacing: 6) {
+                        ForEach(["house", "barn", "pasture", "well"], id: \.self) { label in
+                            Text(label)
+                                .font(.custom("AvenirNext-Medium", size: 9))
+                                .foregroundStyle(.white.opacity(0.8))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(Color.white.opacity(0.12))
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .padding(.top, 2)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
