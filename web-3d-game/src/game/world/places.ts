@@ -671,6 +671,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.group.add(loft);
     // Soft dirt apron under barn + paddock (reads grounded, not floating)
     wb.groundDisc(f.x, f.z, 16, dirtSoft, 0.046, 64);
+    // Sand footing disc inside the paddock ring (overview farm corrals)
+    {
+      const y = heightAt(f.x, f.z) + 0.05;
+      const sand = new THREE.Mesh(
+        new THREE.CircleGeometry(12.2, 48),
+        new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 5, 5) }),
+      );
+      sand.rotation.x = -Math.PI / 2;
+      sand.position.set(f.x, y, f.z);
+      sand.receiveShadow = true;
+      wb.group.add(sand);
+    }
     // White-rail paddock ring + crop mounds + hay
     for (let a = 0; a < 12; a++) {
       const t0 = (a / 12) * Math.PI * 2;
@@ -678,6 +690,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const r = 13.5;
       wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r, { color: 0xf2ebe0 });
     }
+    // Crop furrows sit on a soft earth strip south of the ring
+    wb.groundRect(f.x - 1, f.z + 7.5, 12, 8.5, dirtSoft, 0.042);
     for (let r = 0; r < 6; r++) {
       const rz = f.z + 4.5 + r * 1.25;
       const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 10.2, 4, 8), wb.mat(0x5a9850, 0.92));
@@ -686,16 +700,36 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(row);
     }
     for (let h = 0; h < 3; h++) {
-      const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 10), wb.mat(0xd8b858, 0.95));
-      hay.position.set(f.x + 2 + h * 1.2, heightAt(f.x + 2, f.z + 8) + 0.35, f.z + 8);
+      const hx = f.x + 2 + h * 1.2;
+      const hz = f.z + 8;
+      const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 12), wb.mat(0xd8b858, 0.95));
+      hay.position.set(hx, heightAt(hx, hz) + 0.35, hz);
       hay.rotation.z = Math.PI / 2;
       hay.castShadow = true;
       wb.group.add(hay);
+      // Soft end discs so bales don't read as flat Minecraft cylinders
+      for (const s of [-1, 1] as const) {
+        const end = new THREE.Mesh(new THREE.CircleGeometry(0.58, 12), wb.mat(0xc8a848, 0.9));
+        end.position.set(hx + s * 0.36, heightAt(hx, hz) + 0.35, hz);
+        end.rotation.y = Math.PI / 2;
+        wb.group.add(end);
+      }
     }
     const shed = new THREE.Mesh(beveledBoxGeo(3.2, 2.2, 2.6, 0.08, 2), wb.mat(0xb89870, 0.88, { map: Textures.wood }));
     shed.position.set(f.x - 8, heightAt(f.x - 8, f.z + 2) + 1.1, f.z + 2);
     shed.castShadow = true;
     wb.group.add(shed);
+    // Shed terracotta lean-to roof
+    {
+      const sy = heightAt(f.x - 8, f.z + 2) + 2.35;
+      for (const s of [-1, 1] as const) {
+        const roof = new THREE.Mesh(beveledBoxGeo(3.6, 0.1, 1.5, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+        roof.position.set(f.x - 8, sy, f.z + 2 + s * 0.7);
+        roof.rotation.x = s * 0.45;
+        roof.castShadow = true;
+        wb.group.add(roof);
+      }
+    }
     if (npc) npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
   }
 
