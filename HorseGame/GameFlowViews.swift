@@ -932,7 +932,7 @@ struct OpeningNYCView: View {
                         Text("Great-Grandma Nina · 98")
                             .font(.custom("AvenirNext-DemiBold", size: 12))
                             .foregroundStyle(.white.opacity(0.85))
-                        Text("VIDEO · heels down")
+                        Text("VIDEO · heels down · Nina")
                             .font(.custom("AvenirNext-Medium", size: 9))
                             .tracking(0.8)
                             .foregroundStyle(.white.opacity(0.45))
