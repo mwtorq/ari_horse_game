@@ -630,6 +630,10 @@ struct OpeningNYCView: View {
                     Text("Nina's laugh still in the clip")
                         .font(.custom("AvenirNext-Medium", size: 11))
                         .foregroundStyle(.white.opacity(0.65))
+                    Text("replay · memory")
+                        .font(.custom("AvenirNext-Medium", size: 9))
+                        .tracking(1.0)
+                        .foregroundStyle(.white.opacity(0.4))
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
