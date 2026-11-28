@@ -1374,6 +1374,10 @@ enum RanchSCNWorld {
         addMaryRibbonClampSpring(to: root, at: WorldCoords3D.place(.maryTreats))
         addOliviaDrainPlugPull(to: root, at: WorldCoords3D.place(.washRack))
         addJuanBreedingPostPin(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addBarrelAlleyRailEnd(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageCornerPegCap(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestPineStumpRing(to: root, at: WorldCoords3D.place(.forest))
+        addPlazaBenchSpindleCap(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23960,6 +23964,52 @@ enum RanchSCNWorld {
             pin.position = p + SCNVector3(-1.5 + Float(i) * 1.0, 1.45, 2.0)
             pin.castsShadow = true
             root.addChildNode(pin)
+        }
+    }
+
+    /// Soft barrel alley rail ends
+    private static func addBarrelAlleyRailEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-2.0, 2.0] as [Float] {
+            let end = SCNNode(geometry: SCNSphere(radius: 0.07))
+            end.geometry?.firstMaterial = wood
+            end.position = p + SCNVector3(x, 0.9, 5.0)
+            end.castsShadow = true
+            root.addChildNode(end)
+        }
+    }
+
+    /// Soft dressage corner peg caps
+    private static func addDressageCornerPegCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for (x, z) in [(-9.5, -9.5), (9.5, -9.5), (-9.5, 9.5), (9.5, 9.5)] as [(Float, Float)] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.04))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(x, 0.42, z)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft forest pine stump growth ring
+    private static func addForestPineStumpRing(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.18, pipeRadius: 0.015))
+        ring.geometry?.firstMaterial = wood
+        ring.position = p + SCNVector3(2.0, 0.42, -2.0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+    }
+
+    /// Soft plaza bench spindle caps
+    private static func addPlazaBenchSpindleCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.025))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-0.6 + Float(i) * 0.3, 0.95, 2.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
         }
     }
 
