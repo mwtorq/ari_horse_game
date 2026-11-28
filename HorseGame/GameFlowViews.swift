@@ -384,6 +384,44 @@ struct OpeningNYCView: View {
         }
     }
 
+    private var onCallBeats: Bool {
+        switch beat {
+        case .momRing, .callSit, .callPassed, .callOh, .callCowgirl, .callFarm, .callHorse, .callMe, .callPhotos:
+            return true
+        default: return false
+        }
+    }
+
+    private var morganCoatColor: Color {
+        switch save.activeHorse?.coat ?? .bay {
+        case .tan: return Color(red: 0.72, green: 0.55, blue: 0.38)
+        case .black: return Color(red: 0.14, green: 0.12, blue: 0.12)
+        case .brown: return Color(red: 0.45, green: 0.28, blue: 0.16)
+        case .white: return Color(red: 0.92, green: 0.90, blue: 0.86)
+        case .bay: return Color(red: 0.55, green: 0.32, blue: 0.18)
+        case .chestnut: return Color(red: 0.72, green: 0.38, blue: 0.22)
+        case .palomino: return Color(red: 0.90, green: 0.75, blue: 0.42)
+        }
+    }
+
+    private var riderSkinColor: Color {
+        switch save.look.skin {
+        case .light: return Color(uiColor: Theme.skinLight)
+        case .medium: return Color(red: 0.72, green: 0.52, blue: 0.36)
+        case .dark: return Color(red: 0.42, green: 0.28, blue: 0.18)
+        }
+    }
+
+    private var riderHairColor: Color {
+        switch save.look.hairColor {
+        case .brown: return Color(red: 0.42, green: 0.28, blue: 0.16)
+        case .black: return Color(red: 0.12, green: 0.10, blue: 0.10)
+        case .blonde: return Color(red: 0.88, green: 0.76, blue: 0.42)
+        case .auburn: return Color(red: 0.62, green: 0.28, blue: 0.18)
+        case .gray: return Color(red: 0.72, green: 0.72, blue: 0.74)
+        }
+    }
+
     var body: some View {
         ZStack {
             sceneBackground.ignoresSafeArea()
@@ -638,6 +676,7 @@ struct OpeningNYCView: View {
             let focus = phoneFocus
             let phoneX = geo.size.width * (beat == .nycIntro ? 0.52 : 0.56)
             let phoneY = geo.size.height * (beat == .nycIntro ? 0.58 : 0.48)
+            let faceCam = onCallBeats
             ZStack(alignment: .bottom) {
                 // Room walls / floor
                 VStack(spacing: 0) {
@@ -647,22 +686,50 @@ struct OpeningNYCView: View {
                             .frame(height: geo.size.height * 0.42)
                             .padding(.top, geo.size.height * 0.08)
                             .padding(.horizontal, 18)
-                            .opacity(beat == .nycIntro ? 1 : 0.55)
+                            .opacity(faceCam ? 0.35 : (beat == .nycIntro ? 1 : 0.55))
                     }
-                    .frame(height: geo.size.height * 0.55)
+                    .frame(height: geo.size.height * (faceCam ? 0.48 : 0.55))
                     Color(red: 0.68, green: 0.52, blue: 0.38)
                         .frame(maxHeight: .infinity)
                 }
 
+                // Rug + coffee table (browser apt parity)
+                Ellipse()
+                    .fill(Color(red: 0.91, green: 0.72, blue: 0.78).opacity(0.85))
+                    .frame(width: geo.size.width * 0.42, height: 70)
+                    .position(x: geo.size.width * 0.55, y: geo.size.height * 0.72)
+                RoundedRectangle(cornerRadius: 40)
+                    .fill(Color.white.opacity(0.92))
+                    .frame(width: 70, height: 12)
+                    .overlay(alignment: .topTrailing) {
+                        Capsule()
+                            .fill(Color(red: 0.95, green: 0.72, blue: 0.78))
+                            .frame(width: 14, height: 18)
+                            .offset(x: -10, y: -16)
+                    }
+                    .position(x: geo.size.width * 0.52, y: geo.size.height * 0.68)
+
+                // Floor lamp glow
+                VStack(spacing: 0) {
+                    TrapezoidLampShade()
+                        .fill(Color(red: 1.0, green: 0.94, blue: 0.82))
+                        .frame(width: 36, height: 22)
+                    Rectangle()
+                        .fill(Color(red: 0.22, green: 0.22, blue: 0.22))
+                        .frame(width: 3, height: 70)
+                }
+                .position(x: geo.size.width * 0.18, y: geo.size.height * 0.52)
+
                 // OTS couch: rider on couch holding pink phone (B25).
                 HStack(alignment: .bottom, spacing: 0) {
-                    couchBlock
-                        .frame(width: min(200, geo.size.width * 0.42), height: 110)
+                    couchBlock(faceCamera: faceCam)
+                        .frame(width: min(faceCam ? 260 : 200, geo.size.width * (faceCam ? 0.55 : 0.42)), height: faceCam ? 150 : 110)
                         .opacity(beat == .memoryVideo || beat == .ninaLine ? 0.35 : 1)
+                        .scaleEffect(faceCam ? 1.25 : 1.0, anchor: .bottomLeading)
                     Spacer(minLength: 0)
                 }
-                .padding(.leading, 16)
-                .padding(.bottom, geo.size.height * 0.16)
+                .padding(.leading, faceCam ? geo.size.width * 0.22 : 16)
+                .padding(.bottom, geo.size.height * (faceCam ? 0.22 : 0.16))
 
                 if showingPhone {
                     phoneWithMemory
@@ -672,14 +739,40 @@ struct OpeningNYCView: View {
                         .transition(.opacity.combined(with: .scale))
                 }
 
+                // Ringing pink phone on table during Mom's call (before Answer).
+                if beat == .momRing {
+                    phoneShell(compact: true)
+                        .scaleEffect(ringPulse ? 1.06 : 1.0)
+                        .position(x: geo.size.width * 0.52, y: geo.size.height * 0.64)
+                }
+
+                // On-call: phone held to ear (browser aptFrame after Answer).
+                if onCallBeats && beat != .momRing {
+                    phoneShell(compact: true)
+                        .rotationEffect(.degrees(-55))
+                        .position(x: geo.size.width * (faceCam ? 0.62 : 0.48), y: geo.size.height * 0.42)
+                }
+
                 Circle()
-                    .fill(Color(red: 1.0, green: 0.92, blue: 0.75).opacity(0.35))
-                    .frame(width: 120, height: 120)
+                    .fill(Color(red: 1.0, green: 0.92, blue: 0.75).opacity(faceCam ? 0.55 : 0.35))
+                    .frame(width: faceCam ? 180 : 120, height: faceCam ? 180 : 120)
                     .blur(radius: 30)
                     .position(x: geo.size.width * 0.22, y: geo.size.height * 0.38)
             }
         }
         .allowsHitTesting(false)
+    }
+
+    private struct TrapezoidLampShade: Shape {
+        func path(in rect: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: rect.minX + rect.width * 0.15, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.15, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.closeSubpath()
+            return p
+        }
     }
 
     private var skylineWindow: some View {
@@ -719,28 +812,55 @@ struct OpeningNYCView: View {
         }
     }
 
-    private var couchBlock: some View {
+    private func couchBlock(faceCamera: Bool) -> some View {
         ZStack(alignment: .bottomLeading) {
             RoundedRectangle(cornerRadius: 8)
                 .fill(Color(red: 0.48, green: 0.54, blue: 0.66))
-                .frame(height: 48)
+                .frame(height: faceCamera ? 58 : 48)
                 .padding(.leading, 18)
             RoundedRectangle(cornerRadius: 8)
                 .fill(Color(red: 0.42, green: 0.48, blue: 0.60))
-                .frame(width: 28, height: 90)
+                .frame(width: faceCamera ? 34 : 28, height: faceCamera ? 110 : 90)
             Capsule()
                 .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
                 .frame(width: 36, height: 28)
-                .offset(x: 40, y: -42)
-            // Rider silhouette on couch
+                .offset(x: 40, y: faceCamera ? -52 : -42)
+            // Rider on couch — faces camera during Mom's call.
             VStack(spacing: 0) {
-                Circle().fill(Color(uiColor: Theme.skinLight)).frame(width: 28, height: 28)
+                Circle().fill(riderSkinColor).frame(width: faceCamera ? 40 : 28, height: faceCamera ? 40 : 28)
+                // Hair
+                Capsule()
+                    .fill(riderHairColor)
+                    .frame(width: faceCamera ? 36 : 24, height: faceCamera ? 10 : 7)
+                    .offset(y: faceCamera ? -38 : -26)
                 RoundedRectangle(cornerRadius: 6)
                     .fill(Color(red: 0.35, green: 0.42, blue: 0.62))
-                    .frame(width: 36, height: 40)
+                    .frame(width: faceCamera ? 48 : 36, height: faceCamera ? 52 : 40)
             }
-            .offset(x: 70, y: -55)
+            .offset(x: faceCamera ? 78 : 70, y: faceCamera ? -72 : -55)
         }
+    }
+
+    private func phoneShell(compact: Bool) -> some View {
+        let w: CGFloat = compact ? 42 : 118
+        let h: CGFloat = compact ? 78 : 210
+        return RoundedRectangle(cornerRadius: compact ? 10 : 22, style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color(red: 1.0, green: 0.72, blue: 0.82),
+                        Color(red: 0.95, green: 0.55, blue: 0.70)
+                    ],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+            )
+            .frame(width: w, height: h)
+            .overlay(
+                RoundedRectangle(cornerRadius: compact ? 6 : 14, style: .continuous)
+                    .fill(Color(red: 0.08, green: 0.10, blue: 0.14))
+                    .padding(compact ? 4 : 9)
+            )
+            .shadow(color: .black.opacity(0.3), radius: compact ? 4 : 12, y: 4)
     }
 
     /// B95 / storyboard: pastel-pink phone with screen facing the camera; age-5 farm lesson video.
@@ -919,15 +1039,22 @@ struct OpeningNYCView: View {
 
     private var photoScene: some View {
         VStack(spacing: 16) {
-            Text("Mom sent 2 photos")
-                .font(.custom("AvenirNext-Bold", size: 20))
-                .foregroundStyle(.white)
-                .padding(.top, 56)
+            HStack(spacing: 8) {
+                Image(systemName: "photo.on.rectangle.angled")
+                    .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+                Text("Mom sent 2 photos")
+                    .font(.custom("AvenirNext-Bold", size: 20))
+                    .foregroundStyle(.white)
+            }
+            .padding(.top, 56)
             HStack(spacing: 12) {
                 farmPhotoCard(weathered: false, caption: "Then — the summer you were five")
+                    .rotationEffect(.degrees(-2))
                 farmPhotoCard(weathered: true, caption: "Now — \(save.farmName) today")
+                    .rotationEffect(.degrees(2))
             }
             .padding(.horizontal, 14)
+            .transition(.scale.combined(with: .opacity))
             Spacer()
         }
     }
@@ -992,10 +1119,24 @@ struct OpeningNYCView: View {
     private var driveScene: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
+            let leavingCity = (beat == .driveCity)
             let nearFarm = (beat == .driveHello || beat == .driveArrive)
             GeometryReader { geo in
                 ZStack(alignment: .bottom) {
                     Canvas { ctx, size in
+                        // City skyline shrinks in the mirror (driveCity).
+                        if leavingCity {
+                            var x: CGFloat = 0
+                            var i = 0
+                            while x < size.width {
+                                let w = 14 + CGFloat((i * 19) % 36)
+                                let h = size.height * (0.18 + CGFloat((i * 11) % 40) / 120)
+                                ctx.fill(Path(CGRect(x: x, y: size.height * 0.28 - h * 0.15, width: w, height: h)), with: .color(Color(red: 0.22, green: 0.24, blue: 0.38).opacity(0.75)))
+                                x += w + 3
+                                i += 1
+                            }
+                        }
+
                         var far = Path()
                         far.move(to: CGPoint(x: 0, y: size.height))
                         for i in 0...20 {
@@ -1005,7 +1146,7 @@ struct OpeningNYCView: View {
                         }
                         far.addLine(to: CGPoint(x: size.width, y: size.height))
                         far.closeSubpath()
-                        ctx.fill(far, with: .color(Color(red: 0.72, green: 0.48, blue: 0.28).opacity(0.7)))
+                        ctx.fill(far, with: .color(Color(red: 0.72, green: 0.48, blue: 0.28).opacity(leavingCity ? 0.35 : 0.7)))
 
                         var near = Path()
                         near.move(to: CGPoint(x: 0, y: size.height))
@@ -1049,23 +1190,32 @@ struct OpeningNYCView: View {
                         }
                     }
 
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(Color(red: 0.85, green: 0.45, blue: 0.55))
-                        .frame(width: 120, height: 42)
-                        .overlay(alignment: .top) {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color(red: 0.75, green: 0.88, blue: 0.95).opacity(0.85))
-                                .frame(width: 70, height: 28)
-                                .offset(y: -18)
+                    // Car + three moving boxes (B54 / drive beat).
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color(red: 0.78, green: 0.32, blue: 0.38))
+                            .frame(width: 148, height: 48)
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color(red: 0.70, green: 0.86, blue: 0.95).opacity(0.9))
+                            .frame(width: 78, height: 30)
+                            .offset(y: -22)
+                        // Headlights
+                        Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: -58, y: 8)
+                        Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: 58, y: 8)
+                        // Wheels
+                        Circle().fill(Color.black).frame(width: 24, height: 24).offset(x: -42, y: 22)
+                        Circle().fill(Color.black).frame(width: 24, height: 24).offset(x: 42, y: 22)
+                        // Moving boxes
+                        ForEach(0..<3, id: \.self) { i in
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(Color(red: 0.72, green: 0.55, blue: 0.32))
+                                .frame(width: 22, height: 16)
+                                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.black.opacity(0.2), lineWidth: 1))
+                                .offset(x: CGFloat(i - 1) * 26, y: -38 - CGFloat(i % 2) * 4)
                         }
-                        .overlay(alignment: .bottomLeading) {
-                            Circle().fill(Color.black).frame(width: 22, height: 22).offset(x: 12, y: 10)
-                        }
-                        .overlay(alignment: .bottomTrailing) {
-                            Circle().fill(Color.black).frame(width: 22, height: 22).offset(x: -12, y: 10)
-                        }
-                        .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2)
-                        .shadow(color: .black.opacity(0.25), radius: 6, y: 4)
+                    }
+                    .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2)
+                    .shadow(color: .black.opacity(0.28), radius: 8, y: 5)
                 }
             }
         }
@@ -1117,11 +1267,14 @@ struct OpeningNYCView: View {
                         let wx = size.width * (0.1 + CGFloat(i) * 0.07)
                         ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.62, width: 10, height: 16)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
                     }
-                    // Morgan in pasture
+                    // Player Morgan waiting in pasture (coat from creator).
                     let mx = size.width * 0.72
                     let my = size.height * 0.58
-                    ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(Color(red: 0.55, green: 0.35, blue: 0.22)))
-                    ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(Color(red: 0.50, green: 0.32, blue: 0.18)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(morganCoatColor))
+                    ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(morganCoatColor.opacity(0.92)))
+                    for i in 0..<4 {
+                        ctx.fill(Path(CGRect(x: mx + 4 + CGFloat(i) * 7, y: my + 16, width: 3, height: 12)), with: .color(morganCoatColor.opacity(0.85)))
+                    }
                 }
 
                 VStack(spacing: 6) {
@@ -1131,6 +1284,9 @@ struct OpeningNYCView: View {
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 16))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
+                    Text("\(horseName) is waiting in the barn")
+                        .font(.custom("AvenirNext-Medium", size: 13))
+                        .foregroundStyle(.white.opacity(0.85))
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
