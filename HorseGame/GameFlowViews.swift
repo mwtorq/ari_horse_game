@@ -1439,6 +1439,15 @@ struct OpeningNYCView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.black.opacity(0.2), lineWidth: 1))
                                 .offset(x: CGFloat(i - 1) * 26, y: -38 - CGFloat(i % 2) * 4)
                         }
+                        // Driver silhouette (player heading home)
+                        Circle()
+                            .fill(riderSkinColor)
+                            .frame(width: 14, height: 14)
+                            .offset(x: -8, y: -28)
+                        Capsule()
+                            .fill(riderHairColor)
+                            .frame(width: 16, height: 5)
+                            .offset(x: -8, y: -34)
                     }
                     .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2)
                     .shadow(color: .black.opacity(0.28), radius: 8, y: 5)
