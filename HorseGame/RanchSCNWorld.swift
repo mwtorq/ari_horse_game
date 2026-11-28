@@ -1714,6 +1714,10 @@ enum RanchSCNWorld {
         addLawnPathEdgeWasher(to: root, at: WorldCoords3D.place(.lawn))
         addWellBucketBailWasher(to: root, at: WorldCoords3D.place(.well))
         addMarkScubaHoseWasher(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaScoreboardScrew(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenColdFrameHingePin(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashSpongeTrayScrew(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpPoleCupScrew(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -28408,6 +28412,55 @@ enum RanchSCNWorld {
             washer.position = p + SCNVector3(-0.3, 1.0 - Float(i) * 0.12, -0.55)
             washer.castsShadow = false
             root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Olivia scoreboard screws
+    private static func addOliviaScoreboardScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(2.3, 1.1 - Float(i) * 0.15, -1.55)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft garden cold frame hinge pins (B11)
+    private static func addGardenColdFrameHingePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.4, 0.4] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.04))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(x, 0.55, 1.2)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft wash sponge tray screws
+    private static func addWashSpongeTrayScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for (x, z) in [(-0.1, -0.06), (0.1, -0.06), (-0.1, 0.06), (0.1, 0.06)] as [(Float, Float)] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.008))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-0.6 + x, 0.68, 0.5 + z)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft jump pole cup screws
+    private static func addJumpPoleCupScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-1.8, 1.8] as [Float] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.012))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(x, 0.9, 0)
+            screw.castsShadow = false
+            root.addChildNode(screw)
         }
     }
 
