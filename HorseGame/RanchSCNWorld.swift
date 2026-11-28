@@ -91,6 +91,9 @@ enum RanchSCNWorld {
         addDressageMirrors(to: root, at: WorldCoords3D.place(.dressageArena))
         addBeachUmbrella(to: root, at: WorldCoords3D.place(.beach))
         addOrchardCrateStack(to: root, at: WorldCoords3D.place(.orchard))
+        addJumpJudgeBooth(to: root, at: WorldCoords3D.place(.jumpArena))
+        addWashBuckets(to: root, at: WorldCoords3D.place(.washRack))
+        addForestPathLanterns(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2108,6 +2111,54 @@ enum RanchSCNWorld {
             crate.position = p + SCNVector3(2.4 + Float(i % 2) * 0.75, 0.2 + Float(i / 2) * 0.38, 1.5)
             crate.castsShadow = true
             root.addChildNode(crate)
+        }
+    }
+
+    /// Soft jump judge booth (HT arena apron)
+    private static func addJumpJudgeBooth(to root: SCNNode, at p: SCNVector3) {
+        let desk = SCNNode(geometry: SCNBox(width: 1.4, height: 0.9, length: 0.7, chamferRadius: 0.04))
+        desk.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        desk.position = p + SCNVector3(-5.5, 0.45, 4.5)
+        desk.castsShadow = true
+        root.addChildNode(desk)
+        let canopy = SCNNode(geometry: SCNBox(width: 1.6, height: 0.08, length: 1.0, chamferRadius: 0.02))
+        canopy.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        canopy.position = p + SCNVector3(-5.5, 1.5, 4.5)
+        root.addChildNode(canopy)
+        for x: Float in [-0.65, 0.65] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.5))
+            post.geometry?.firstMaterial = Materials3D.wood()
+            post.position = p + SCNVector3(-5.5 + x, 0.75, 4.5)
+            root.addChildNode(post)
+        }
+    }
+
+    /// Soft wash buckets (HT wash rack)
+    private static func addWashBuckets(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let bucket = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.22 + Float(i % 2) * 0.04), height: 0.35))
+            bucket.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.accent, RanchPalette.ochre][i],
+                roughness: 0.55
+            )
+            bucket.position = p + SCNVector3(Float(i) * 0.6 - 0.6, 0.2, -1.4)
+            bucket.castsShadow = true
+            root.addChildNode(bucket)
+        }
+    }
+
+    /// Soft forest path lanterns (HT trail)
+    private static func addForestPathLanterns(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.4))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(Float(i) * 2.5 - 3.5, 0.7, -5.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let lamp = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.2, chamferRadius: 0.03))
+            lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.45)
+            lamp.position = p + SCNVector3(Float(i) * 2.5 - 3.5, 1.5, -5.0)
+            root.addChildNode(lamp)
         }
     }
 
