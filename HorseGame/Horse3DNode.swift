@@ -133,6 +133,7 @@ final class Horse3DNode: SCNNode {
             // Soft eye accents + crest mane ribbons (photo maps) — keep baked coat intact
             addEyeAccents(to: bodyRoot, around: bundled)
             addCrestMane(to: bodyRoot, around: bundled)
+            softCoatAO(on: bundled)
             // Horse-shaped contact AO (body + hoof pads — not a hard circle / green blob)
             let aoImg = TextureFactory3D.horseContactAO
             let ao = SCNNode(geometry: SCNPlane(width: 1.85, height: 2.9))
@@ -344,6 +345,22 @@ final class Horse3DNode: SCNNode {
             eye.position = SCNVector3(0.58, 0.48, zSign * 0.09)
             eye.scale = SCNVector3(1.0, 0.85, 1.05)
             neck.addChildNode(eye)
+        }
+    }
+
+    /// Soft AO / normal from morgan_tex — never replaces baked diffuse (avoids grey satin).
+    private func softCoatAO(on mesh: SCNNode) {
+        let ao = Self.morganTex("HorseMain2k00AO00")
+        let nrm = Self.morganTex("HorseMain2k00Norm00")
+        guard ao != nil || nrm != nil else { return }
+        mesh.enumerateChildNodes { node, _ in
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                if let ao { mat.ambientOcclusion.contents = ao }
+                if let nrm, mat.normal.contents == nil { mat.normal.contents = nrm }
+                mat.roughness.contents = NSNumber(value: 0.92)
+                mat.metalness.contents = NSNumber(value: 0.0)
+            }
         }
     }
 }

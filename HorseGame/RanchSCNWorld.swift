@@ -277,9 +277,9 @@ enum RanchSCNWorld {
 
     /// Photo turf carpet + authored meadow_clump volume (HARD BAN: flat untextured egg mounds as primary turf).
     private static func addGrassTuft(to root: SCNNode, at p: SCNVector3, scale: Float) {
-        // Every ~7th tuft is an authored meadow_clump mesh for HT volume
-        if Int.random(in: 0...6) == 0, clumpPrototype != nil {
-            addMeadowClump(to: root, at: p, scale: scale * 0.9)
+        // Every ~4th tuft is an authored meadow_clump mesh for HT volume
+        if Int.random(in: 0...3) == 0, clumpPrototype != nil {
+            addMeadowClump(to: root, at: p, scale: scale * 0.95)
             return
         }
         let tuft = SCNNode()
@@ -315,6 +315,26 @@ enum RanchSCNWorld {
         overlay.eulerAngles.y = Float.random(in: 0...(2 * Float.pi))
         overlay.position = SCNVector3(0, 0.022, 0)
         tuft.addChildNode(overlay)
+        // Vertical photo blades — HT meadow height (not flat stamps only)
+        let bladeMat = Materials3D.foliage(tints[Int.random(in: 0..<tints.count)])
+        bladeMat.isDoubleSided = true
+        let bladeN = 3 + Int.random(in: 0...2)
+        for b in 0..<bladeN {
+            let blade = GeometryKit3D.taperedBlade(
+                width: CGFloat((0.04 + Float(b) * 0.012) * scale),
+                height: CGFloat((0.22 + Float(b % 3) * 0.08) * scale),
+                material: bladeMat,
+                curve: 0.1 + Float(b) * 0.03
+            )
+            blade.position = SCNVector3(
+                Float.random(in: -0.12...0.12) * scale,
+                0.02,
+                Float.random(in: -0.12...0.12) * scale
+            )
+            blade.eulerAngles.y = Float.random(in: 0...(2 * Float.pi))
+            blade.castsShadow = false
+            tuft.addChildNode(blade)
+        }
         root.addChildNode(tuft)
     }
 
