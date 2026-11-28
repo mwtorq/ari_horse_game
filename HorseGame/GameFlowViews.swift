@@ -1992,7 +1992,7 @@ struct OpeningNYCView: View {
                                     .font(.system(size: 7, weight: .bold, design: .rounded))
                                     .foregroundStyle(showNinaCue ? Color.yellow : .white)
                                 Text("AGE 5 · NINA'S FARM")
-                                    .font(.system(size: 7, weight: .bold, design: .rounded))
+                                    .font(.custom("AvenirNext-Bold", size: 8))
                                     .foregroundStyle(.white)
                             }
                             .padding(.horizontal, 5)
