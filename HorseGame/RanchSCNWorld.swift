@@ -346,6 +346,10 @@ enum RanchSCNWorld {
         addAbbyArenaGritPads(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaCloverleafDirt(to: root, at: WorldCoords3D.place(.barrelArena))
         addHilaryWingStandards(to: root, at: WorldCoords3D.place(.jumpArena))
+        addRosaHaltersRail(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanTeasingRail(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addBeachDuneGrassClump(to: root, at: WorldCoords3D.place(.beach))
+        addTownLampPostBase(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7670,6 +7674,94 @@ enum RanchSCNWorld {
         rail.eulerAngles.z = .pi / 2
         rail.position = p + SCNVector3(0, 0.8, 1.0)
         root.addChildNode(rail)
+    }
+
+    /// Soft Rosa halter rail (horse sales densify)
+    private static func addRosaHaltersRail(to root: SCNNode, at p: SCNVector3) {
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.6))
+        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 1.5, 2.0)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for x in [-0.7, 0.7] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.7))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(x, 0.85, 2.0)
+            root.addChildNode(post)
+        }
+        for i in 0..<4 {
+            let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.015))
+            loop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            loop.position = p + SCNVector3(-0.5 + Float(i) * 0.35, 1.45, 2.08)
+            root.addChildNode(loop)
+            let strap = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+            strap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+            strap.position = loop.position + SCNVector3(0, -0.15, 0.02)
+            root.addChildNode(strap)
+        }
+    }
+
+    /// Soft Juan teasing rail (breeding densify)
+    private static func addJuanTeasingRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-2.0, 2.0] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 1.5))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 0.75, 2.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        for y: Float in [0.5, 1.0] {
+            let rail = SCNNode(geometry: SCNBox(width: 4.1, height: 0.1, length: 0.1, chamferRadius: 0.02))
+            rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            rail.position = p + SCNVector3(0, y, 2.5)
+            root.addChildNode(rail)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 2.2, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0, 0.015, 2.5)
+        pad.scale = SCNVector3(1.3, 1, 0.7)
+        root.addChildNode(pad)
+    }
+
+    /// Soft beach dune grass clumps (non-rect / B14)
+    private static func addBeachDuneGrassClump(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<6 {
+            let base = SCNNode(geometry: SCNSphere(radius: 0.2))
+            base.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+            base.position = p + SCNVector3(1.5 + Float(i) * 0.7, 0.08, 2.0 + Float(i % 2) * 0.4)
+            base.scale = SCNVector3(1.4, 0.5, 1.2)
+            root.addChildNode(base)
+            for j in 0..<5 {
+                let blade = SCNNode(geometry: SCNCone(topRadius: 0.005, bottomRadius: 0.03, height: 0.45))
+                blade.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+                blade.position = base.position + SCNVector3(Float(j) * 0.06 - 0.12, 0.25, 0)
+                blade.eulerAngles.z = Float(j) * 0.12 - 0.24
+                root.addChildNode(blade)
+            }
+        }
+    }
+
+    /// Soft town lamp post base (plaza densify)
+    private static func addTownLampPostBase(to root: SCNNode, at p: SCNVector3) {
+        for (x, z) in [(-5.0, -5.0), (5.0, -5.0), (-5.0, 5.0), (5.0, 5.0)] as [(Float, Float)] {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.2))
+            base.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+            base.position = p + SCNVector3(x, 0.1, z)
+            base.castsShadow = true
+            root.addChildNode(base)
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 3.2))
+            post.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            post.position = p + SCNVector3(x, 1.7, z)
+            root.addChildNode(post)
+            let lamp = SCNNode(geometry: SCNSphere(radius: 0.18))
+            lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+            lamp.position = p + SCNVector3(x, 3.4, z)
+            root.addChildNode(lamp)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
