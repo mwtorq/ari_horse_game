@@ -1329,7 +1329,7 @@ struct OpeningNYCView: View {
                 Spacer(minLength: 8)
                 Text("tap ▸ next")
                     .font(.custom("AvenirNext-Medium", size: 12))
-                    .foregroundStyle(.white.opacity(0.58))
+                    .foregroundStyle(.white.opacity(0.62))
             }
             Text(text)
                 .font(.custom("AvenirNext-Medium", size: 18))
