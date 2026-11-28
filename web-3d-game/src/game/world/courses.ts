@@ -495,6 +495,16 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const desk = new THREE.Mesh(beveledBoxGeo(1.6, 0.7, 0.55, 0.04, 2), wb.mat(0x8a6a48, 0.75));
     desk.position.set(-0.2, 0.55, 0.55);
     jb.add(desk);
+    // Score sheets + bell on the judge desk
+    const sheets = new THREE.Mesh(beveledBoxGeo(0.4, 0.04, 0.5, 0.015, 2), wb.mat(0xf4efe4, 0.7));
+    sheets.position.set(-0.5, 0.95, 0.55);
+    jb.add(sheets);
+    const bell = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.65 }));
+    bell.position.set(0.35, 0.98, 0.55);
+    jb.add(bell);
+    const handle = new THREE.Mesh(softRailGeo(0.18, 0.015, 6), wb.mat(0x6a4a32, 0.75));
+    handle.position.set(0.35, 1.1, 0.55);
+    jb.add(handle);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
