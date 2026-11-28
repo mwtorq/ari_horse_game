@@ -898,7 +898,7 @@ struct OpeningNYCView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "waveform")
                         .foregroundStyle(Color(red: 0.65, green: 0.85, blue: 0.95))
-                    Text("on the couch · listening")
+                    Text("on the couch · listening · connected")
                         .font(.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.85))
                 }
