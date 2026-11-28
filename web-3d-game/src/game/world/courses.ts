@@ -103,8 +103,15 @@ const flagWhite = 0xffffff;
 
 function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: number) {
   // Flat pad (not draped) so corners stay square — draped footing looked skewed on slopes
-  const sand = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, map: cloneTex(Textures.sand, w / 6, d / 6) });
+  const sand = new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, w / 6, d / 6) });
+  const apron = new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, w / 8, d / 8) });
   const y = heightAt(x, z) + 0.06;
+  // Soft dirt apron under white rails (overview look)
+  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2.4, d + 2.4), apron);
+  apronMesh.rotation.x = -Math.PI / 2;
+  apronMesh.position.set(x, y - 0.01, z);
+  apronMesh.receiveShadow = true;
+  wb.group.add(apronMesh);
   const geo = new THREE.PlaneGeometry(w, d);
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, sand);
@@ -357,14 +364,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
   // judge's box at C
   {
     const jb = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 2.4), wb.mat(0xffffff, 0.6));
+    const body = new THREE.Mesh(beveledBoxGeo(2.4, 2.2, 2.4, 0.1, 3), wb.mat(0xf4f0e8, 0.7));
     body.position.y = 1.1;
     jb.add(body);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), wb.mat(0x6a8a5a, 0.6));
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), wb.mat(0x6a8a5a, 0.7));
     roof.rotation.y = Math.PI / 4;
     roof.position.y = 2.7;
     jb.add(roof);
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), wb.mat(0x2a3a4a, 0.2));
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), wb.mat(0x2a3a4a, 0.25));
     win.position.set(-1.21, 1.4, 0);
     win.rotation.y = -Math.PI / 2;
     jb.add(win);
@@ -387,15 +394,19 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   ];
   for (const [bx, bz, dir] of spots) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.95, 20), wb.mat(0x3a7ac8, 0.4, { metalness: 0.3 }));
-    body.position.y = 0.48;
+    // Wood/steel race barrels — overview uses warm red-brown, not toy blue
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.98, 22), wb.mat(0xa85038, 0.72, { map: Textures.wood }));
+    body.position.y = 0.5;
     g.add(body);
-    for (const y of [0.15, 0.48, 0.82]) {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.025, 6, 22), wb.mat(0xffffff, 0.4));
+    for (const y of [0.14, 0.5, 0.86]) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.028, 6, 22), wb.mat(0x8a9088, 0.35, { metalness: 0.55 }));
       band.rotation.x = Math.PI / 2;
       band.position.y = y;
       g.add(band);
     }
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 20), wb.mat(0x8a4030, 0.7));
+    lid.position.y = 1.0;
+    g.add(lid);
     const x = cx + bx;
     const z = cz + bz;
     g.position.set(x, heightAt(x, z), z);
@@ -407,10 +418,10 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   const lineA = { x: cx - 3, z: cz + 11 };
   const lineB = { x: cx + 3, z: cz + 11 };
   for (const p of [lineA, lineB]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 8), wb.mat(0xffe066, 0.4));
+    const post = new THREE.Mesh(taperedPostGeo(1.4, 0.05, 0.07, 8), wb.mat(0xe8d878, 0.5));
     post.position.set(p.x, heightAt(p.x, p.z) + 0.7, p.z);
     wb.group.add(post);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff3040, emissive: 0xff2030 }));
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0xc04040, emissive: 0x801010, emissiveIntensity: 0.6 }));
     eye.position.set(p.x, heightAt(p.x, p.z) + 1.4, p.z);
     wb.group.add(eye);
   }

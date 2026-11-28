@@ -63,20 +63,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   let isTownGateOpen: () => boolean = () => false;
   const npcSpots: NpcSpot[] = [];
   const resources: ResourceNode[] = [];
-  const dirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.dirt, 2, 14) });
-  const cobble = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: cloneTex(Textures.stone, 10, 10) });
+  const dirt = new THREE.MeshStandardMaterial({ color: 0xe8c898, roughness: 0.97, map: cloneTex(Textures.dirt, 2, 14) });
+  const dirtSoft = new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.5, 10) });
+  const cobble = new THREE.MeshStandardMaterial({ color: 0xe8e0d4, roughness: 0.94, map: cloneTex(Textures.stone, 10, 10) });
 
   // ---------- roads ----------
-  /** Continuous dirt path: draped strips + junction discs so corners don't gap */
+  /** Continuous dirt path: draped strips + soft shoulders + junction discs */
   const road = (pts: [number, number][], w = 4.5) => {
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i]!;
       const [bx, bz] = pts[i + 1]!;
+      wb.groundStrip(ax, az, bx, bz, w + 1.4, dirtSoft, 0.048);
       wb.groundStrip(ax, az, bx, bz, w, dirt, 0.055);
-      wb.surface("dirt", 3, (x, z) => distToSeg(x, z, ax, az, bx, bz) < w / 2 + 0.15);
+      wb.surface("dirt", 3, (x, z) => distToSeg(x, z, ax, az, bx, bz) < w / 2 + 0.35);
     }
     for (const [x, z] of pts) {
-      wb.groundDisc(x, z, w * 0.55, dirt, 0.052, 28);
+      wb.groundDisc(x, z, w * 0.7, dirtSoft, 0.05, 28);
+      wb.groundDisc(x, z, w * 0.5, dirt, 0.052, 28);
     }
   };
   // Ranch core — continuous ribbons (no floating gaps between house / barn / arena)
@@ -1096,10 +1099,11 @@ function buildDesert(wb: WorldBuilder) {
   const sand = new THREE.MeshStandardMaterial({ color: 0xe8b860, roughness: 0.98, map: cloneTex(Textures.sand, 10, 10) });
   const sandWarm = new THREE.MeshStandardMaterial({ color: 0xd49848, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) });
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
+  const scrub = wb.mat(0x8a7a48, 0.95);
   // Long crescent dunes (half-ellipsoids, not sphere blobs)
-  for (let k = 0; k < 11; k++) {
-    const a = (k / 11) * Math.PI * 2 + 0.4;
-    const r = 16 + (k % 5) * 11;
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2 + 0.4;
+    const r = 14 + (k % 6) * 10;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
     const y = heightAt(x, z);
@@ -1112,9 +1116,9 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + 0.2;
-    const r = 34 + (k % 3) * 10;
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2 + 0.2;
+    const r = 32 + (k % 3) * 11;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -1129,20 +1133,33 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(cap);
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
+  // Sparse desert scrub — overview has rocky tufts at sand/grass edge
+  for (let k = 0; k < 28; k++) {
+    const a = (k / 28) * Math.PI * 2 + 0.7;
+    const r = d.r * (0.55 + (k % 5) * 0.08);
+    const x = d.x + Math.cos(a) * r;
+    const z = d.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 + (k % 3) * 0.15, 0), scrub);
+    bush.scale.set(1.1, 0.55 + (k % 2) * 0.2, 1.0);
+    bush.position.set(x, y + 0.25, z);
+    bush.castShadow = true;
+    wb.group.add(bush);
+  }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
 }
 
 /** Snow pines, iced rocks, foothill peaks — SE tundra */
 function buildTundra(wb: WorldBuilder) {
   const t = L.tundra;
-  const snow = new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.82 });
-  const ice = new THREE.MeshStandardMaterial({ color: 0xc8dcec, roughness: 0.25, metalness: 0.15, transparent: true, opacity: 0.85 });
-  const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.92, map: cloneTex(Textures.stone, 2, 2) });
-  const needleMat = wb.mat(0x2e4a38, 0.9);
+  const snow = new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.92 });
+  const ice = new THREE.MeshStandardMaterial({ color: 0xc8dcec, roughness: 0.35, metalness: 0.12, transparent: true, opacity: 0.85 });
+  const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.94, map: cloneTex(Textures.stone, 2, 2) });
+  const needleMat = wb.mat(0x2e4a38, 0.92);
   // Jagged snow peaks near the outer rim
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2 + 0.5;
-    const r = t.r * 0.62;
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2 + 0.5;
+    const r = t.r * (0.58 + (k % 2) * 0.08);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
