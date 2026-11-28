@@ -5147,9 +5147,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       meshPatchC.rotation.y = 0.35;
       wb.group.add(meshPatchC);
     }
-    for (let k = 0; k < 8; k++) {
-      const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
-      const z = b.z + 4 + Math.cos(k * 1.7) * 2;
+    for (let k = 0; k < 14; k++) {
+      const x = b.x - 34 + k * 5.2 + Math.sin(k) * 2.2;
+      const z = b.z + 3 + Math.cos(k * 1.7) * 3.2 + (k % 3) * 1.2;
       const shell = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat([0xe8d8c8, 0xfff0d8, 0xe0f0ff][k % 3]!, 0.5));
       shell.scale.set(1, 0.6, 1.2);
       shell.position.set(x, heightAt(x, z) + 0.02, z);
@@ -5167,11 +5167,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rng = mulberry(7);
     // Soft moss/leaf litter pads under the canopy (reads lush, not bare dirt)
     const moss = new THREE.MeshStandardMaterial({ color: 0x4a6a40, roughness: 0.98, map: cloneTex(Textures.leaf, 4, 4) });
-    // Soft trail collar from the road approach into the grove
-    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 6, dirtSoft, 0.044, 32);
-    for (let k = 0; k < 5; k++) {
-      const tx = fr.x - 4 + k * 2;
-      const tz = fr.z + fr.r * 0.55 - k * 2.2;
+    // Soft trail collar from the road approach into the grove — denser toward world-map-render
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 9, dirtSoft, 0.044, 40);
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.55, 6, dirtSoft, 0.046, 32);
+    for (let k = 0; k < 8; k++) {
+      const tx = fr.x - 6 + k * 1.8;
+      const tz = fr.z + fr.r * 0.6 - k * 1.9;
       const ty = heightAt(tx, tz);
       const post = new THREE.Mesh(taperedPostGeo(1.4, 0.05, 0.07, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
       post.position.set(tx, ty + 0.7, tz);
