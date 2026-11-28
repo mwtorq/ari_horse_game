@@ -1248,6 +1248,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hay.rotation.y = yaw;
       hay.castShadow = true;
       wb.group.add(hay);
+      // Foaling blanket roll + medicine kit
+      const bx = ox + Math.cos(yaw + Math.PI / 2) * -1.5;
+      const bz = oz + Math.sin(yaw + Math.PI / 2) * -1.5;
+      const by = heightAt(bx, bz);
+      const blanket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.85, 12), wb.mat(0xc46848, 0.75));
+      blanket.rotation.z = Math.PI / 2;
+      blanket.rotation.y = yaw;
+      blanket.position.set(bx, by + 0.2, bz);
+      blanket.castShadow = true;
+      wb.group.add(blanket);
+      const kit = new THREE.Mesh(beveledBoxGeo(0.55, 0.28, 0.4, 0.03, 2), wb.mat(0xf4efe4, 0.65));
+      kit.position.set(bx + Math.cos(yaw) * 0.7, by + 0.16, bz + Math.sin(yaw) * 0.7);
+      kit.rotation.y = yaw;
+      kit.castShadow = true;
+      wb.group.add(kit);
+      const cross = new THREE.Mesh(beveledBoxGeo(0.2, 0.05, 0.05, 0.01, 2), wb.mat(0xc04040, 0.55));
+      cross.position.set(kit.position.x, by + 0.32, kit.position.z);
+      cross.rotation.y = yaw;
+      wb.group.add(cross);
     }
   }
   // one interior light, parked in whichever store the player is in
