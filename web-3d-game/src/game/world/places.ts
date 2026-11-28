@@ -1154,18 +1154,53 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(cap);
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
-  // Sparse desert scrub — overview has rocky tufts at sand/grass edge
-  for (let k = 0; k < 28; k++) {
-    const a = (k / 28) * Math.PI * 2 + 0.7;
-    const r = d.r * (0.55 + (k % 5) * 0.08);
+  // Sparse desert scrub + edge tufts — overview rocky grass/sand transition
+  for (let k = 0; k < 42; k++) {
+    const a = (k / 42) * Math.PI * 2 + 0.7;
+    const r = d.r * (0.48 + (k % 7) * 0.07);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 + (k % 3) * 0.15, 0), scrub);
-    bush.scale.set(1.1, 0.55 + (k % 2) * 0.2, 1.0);
-    bush.position.set(x, y + 0.25, z);
+    const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 + (k % 3) * 0.15, 1), scrub);
+    bush.scale.set(1.15, 0.5 + (k % 2) * 0.22, 1.05);
+    bush.position.set(x, y + 0.22, z);
     bush.castShadow = true;
     wb.group.add(bush);
+  }
+  // Weathered cactus pillars (sparse) — silhouette variety without Minecraft blocks
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2 + 1.1;
+    const r = 20 + (k % 4) * 9;
+    const x = d.x + Math.cos(a) * r;
+    const z = d.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const h = 2.4 + (k % 3) * 0.7;
+    const stem = new THREE.Mesh(taperedPostGeo(h, 0.18, 0.28, 10), wb.mat(0x5a7850, 0.9));
+    stem.position.set(x, y + h / 2, z);
+    stem.castShadow = true;
+    wb.group.add(stem);
+    if (k % 2 === 0) {
+      const arm = new THREE.Mesh(taperedPostGeo(1.1, 0.1, 0.14, 8), wb.mat(0x5a7850, 0.9));
+      arm.rotation.z = Math.PI / 2;
+      arm.position.set(x + 0.55, y + h * 0.65, z);
+      wb.group.add(arm);
+      const tip = new THREE.Mesh(taperedPostGeo(0.7, 0.09, 0.12, 8), wb.mat(0x5a7850, 0.9));
+      tip.position.set(x + 1.05, y + h * 0.65 + 0.35, z);
+      wb.group.add(tip);
+    }
+  }
+  // Scattered sandstone pebbles near buttes
+  for (let k = 0; k < 24; k++) {
+    const a = mulberry(90 + k)() * Math.PI * 2;
+    const r = 8 + mulberry(100 + k)() * (d.r - 16);
+    const x = d.x + Math.cos(a) * r;
+    const z = d.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + (k % 4) * 0.12, 0), stone);
+    pebble.position.set(x, y + 0.15, z);
+    pebble.rotation.set(k * 0.3, k * 0.5, 0.1);
+    pebble.castShadow = true;
+    wb.group.add(pebble);
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
 }
@@ -1177,25 +1212,40 @@ function buildTundra(wb: WorldBuilder) {
   const ice = new THREE.MeshStandardMaterial({ color: 0xc8dcec, roughness: 0.35, metalness: 0.12, transparent: true, opacity: 0.85 });
   const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.94, map: cloneTex(Textures.stone, 2, 2) });
   const needleMat = wb.mat(0x2e4a38, 0.92);
-  // Jagged snow peaks near the outer rim
+  // Soft snow drifts carpeting the floor (overview SE white field)
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2 + 0.3;
+    const r = 8 + (k % 5) * 10;
+    const x = t.x + Math.cos(a) * r;
+    const z = t.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const drift = new THREE.Mesh(new THREE.SphereGeometry(4.2 + (k % 3) * 0.8, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), snow);
+    drift.scale.set(1.6 + (k % 2) * 0.4, 0.22 + (k % 3) * 0.05, 1.3);
+    drift.position.set(x, y - 0.05, z);
+    drift.receiveShadow = true;
+    wb.group.add(drift);
+  }
+  // Jagged snow peaks near the outer rim — lumpy rock, not perfect cones
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2 + 0.5;
     const r = t.r * (0.58 + (k % 2) * 0.08);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const peak = new THREE.Mesh(new THREE.ConeGeometry(5.5 + (k % 3), 9 + (k % 2) * 3, 7), rock);
-    peak.position.set(x, y + 4.5, z);
+    const peak = new THREE.Mesh(new THREE.DodecahedronGeometry(5.2 + (k % 3) * 0.6, 1), rock);
+    peak.scale.set(1.1, 2.4 + (k % 2) * 0.5, 1.0);
+    peak.position.set(x, y + 5.5, z);
     peak.rotation.y = a;
     peak.castShadow = true;
     wb.group.add(peak);
-    const snowCap = new THREE.Mesh(new THREE.ConeGeometry(3.2, 3.5, 7), snow);
-    snowCap.position.set(x, y + 10.2, z);
+    const snowCap = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), snow);
+    snowCap.scale.set(1.15, 1.4, 1.0);
+    snowCap.position.set(x, y + 11.2, z);
     wb.group.add(snowCap);
   }
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2;
-    const r = 18 + (k % 4) * 11;
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const r = 16 + (k % 4) * 11;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -1218,24 +1268,28 @@ function buildTundra(wb: WorldBuilder) {
     sheet.rotation.x = -Math.PI / 2;
     sheet.position.set(x, y + 0.08, z);
     wb.group.add(sheet);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.22, 8, 36), snow);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(x, y + 0.1, z);
+    wb.group.add(rim);
   }
-  for (let k = 0; k < 22; k++) {
+  for (let k = 0; k < 26; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 10 + mulberry(50 + k)() * (t.r - 18);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.2, 3.6, 9), wb.mat(0x4a3a2e, 0.95));
+    const trunk = new THREE.Mesh(taperedPostGeo(3.6, 0.1, 0.2, 10), wb.mat(0x4a3a2e, 0.95, { map: Textures.bark }));
     trunk.position.set(x, y + 1.8, z);
     trunk.castShadow = true;
     wb.group.add(trunk);
     for (let tier = 0; tier < 4; tier++) {
-      const needle = new THREE.Mesh(new THREE.ConeGeometry(1.55 - tier * 0.28, 1.55, 11), needleMat);
+      const needle = new THREE.Mesh(new THREE.ConeGeometry(1.55 - tier * 0.28, 1.55, 14), needleMat);
       needle.position.set(x, y + 2.6 + tier * 1.05, z);
       needle.castShadow = true;
       wb.group.add(needle);
-      const dust = new THREE.Mesh(new THREE.ConeGeometry(1.6 - tier * 0.28, 0.28, 11), snow);
-      dust.position.set(x, y + 3.25 + tier * 1.05, z);
+      const dust = new THREE.Mesh(new THREE.ConeGeometry(1.65 - tier * 0.28, 0.32, 14), snow);
+      dust.position.set(x, y + 3.28 + tier * 1.05, z);
       wb.group.add(dust);
     }
   }
