@@ -707,6 +707,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       maskCrate.position.set(hx + 1.5, hy + 0.18, hz + 2.6);
       maskCrate.castShadow = true;
       wb.group.add(maskCrate);
+      // Lead rope + hoof pick hung near the trough
+      const lead = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 14), wb.mat(0xc8b070, 0.75));
+      lead.rotation.x = Math.PI / 2;
+      lead.position.set(hx - 0.9, hy + 0.9, hz + 2.8);
+      wb.group.add(lead);
+      const pick = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      pick.position.set(hx - 0.55, hy + 0.95, hz + 2.5);
+      pick.rotation.z = 0.9;
+      wb.group.add(pick);
+      const pickHandle = new THREE.Mesh(softRailGeo(0.22, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      pickHandle.position.set(hx - 0.4, hy + 1.05, hz + 2.5);
+      pickHandle.rotation.z = 0.9;
+      wb.group.add(pickHandle);
     }
   }
 
@@ -3456,6 +3469,20 @@ function buildTundra(wb: WorldBuilder) {
       tin.position.set(fx + 0.85, fy + 0.1, fz + 0.55);
       tin.castShadow = true;
       wb.group.add(tin);
+      // Folding stool + spare gloves by the ice hole
+      const seat = new THREE.Mesh(beveledBoxGeo(0.4, 0.05, 0.4, 0.02, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      seat.position.set(fx + 1.35, fy + 0.42, fz + 0.9);
+      seat.castShadow = true;
+      wb.group.add(seat);
+      for (const [sx, sz] of [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]] as const) {
+        const leg = new THREE.Mesh(taperedPostGeo(0.42, 0.015, 0.022, 6), wb.mat(0x6a5040, 0.7));
+        leg.position.set(fx + 1.35 + sx, fy + 0.2, fz + 0.9 + sz);
+        wb.group.add(leg);
+      }
+      const glove = new THREE.Mesh(beveledBoxGeo(0.18, 0.05, 0.12, 0.015, 2), wb.mat(0x4a4038, 0.8));
+      glove.position.set(fx + 1.55, fy + 0.5, fz + 0.75);
+      glove.rotation.y = -0.3;
+      wb.group.add(glove);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -3534,6 +3561,17 @@ function buildTundra(wb: WorldBuilder) {
       kindling.position.set(wx + 0.9, wy + 0.18, wz + 0.6);
       kindling.castShadow = true;
       wb.group.add(kindling);
+      // Mitten pair + thermos on the lodge stoop
+      for (const s of [-1, 1] as const) {
+        const mitten = new THREE.Mesh(beveledBoxGeo(0.16, 0.08, 0.22, 0.02, 2), wb.mat(0xa85a38, 0.75));
+        mitten.position.set(lx + 0.55 + s * 0.12, ly + 0.24, lz + 2.85);
+        mitten.rotation.y = s * 0.2;
+        wb.group.add(mitten);
+      }
+      const thermos = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 10), wb.mat(0x4a5a68, 0.5, { metalness: 0.35 }));
+      thermos.position.set(lx - 0.55, ly + 0.28, lz + 2.9);
+      thermos.castShadow = true;
+      wb.group.add(thermos);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
