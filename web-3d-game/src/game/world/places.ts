@@ -2413,6 +2413,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const mount = new THREE.Mesh(beveledBoxGeo(0.12, 0.5, 0.08, 0.02, 2), wb.mat(0x6a4a32, 0.85));
       mount.position.set(px - 1.15, my + 0.95, L.oceanZ + 4);
       wb.group.add(mount);
+      // Bait knife + fish basket by the crab pots
+      const knife = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      knife.position.set(mx + 0.75, my + 0.12, mz + 1.2);
+      knife.rotation.z = 0.4;
+      wb.group.add(knife);
+      const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.3, 12), wb.mat(0xc4a060, 0.85));
+      basket.position.set(mx - 0.9, my + 0.18, mz + 0.2);
+      basket.castShadow = true;
+      wb.group.add(basket);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
@@ -4337,12 +4346,23 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     pouch.position.set(ox - 0.55, oy + 0.1, oz + 0.35);
     pouch.castShadow = true;
     wb.group.add(pouch);
-    const knife = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
-    knife.position.set(ox - 0.35, oy + 0.12, oz + 0.55);
-    knife.rotation.z = 0.4;
-    wb.group.add(knife);
-  }
-  // Nereus trident stand + kelp wreath (compact basin clutter)
+      const knife = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      knife.position.set(ox - 0.35, oy + 0.12, oz + 0.55);
+      knife.rotation.z = 0.4;
+      wb.group.add(knife);
+      // Coral fragments + sea-glass jar by Marina’s offering
+      for (let k = 0; k < 3; k++) {
+        const coral = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08 + (k % 2) * 0.03, 0), coralPal[k % coralPal.length]!);
+        coral.position.set(ox + 0.35 + k * 0.12, oy + 0.1, oz + 0.55);
+        coral.castShadow = true;
+        wb.group.add(coral);
+      }
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.22, 10), wb.mat(0x6aa8b0, 0.4, { metalness: 0.15 }));
+      jar.position.set(ox + 0.95, oy + 0.14, oz + 0.25);
+      jar.castShadow = true;
+      wb.group.add(jar);
+    }
+    // Nereus trident stand + kelp wreath (compact basin clutter)
   {
     const nx = u.x + 7.2;
     const nz = u.z - 3.0;
