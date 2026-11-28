@@ -393,7 +393,20 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
 }
 
 export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, cz: number): BarrelCourse {
-  railArena(wb, cx, cz, 36, 34, "s");
+  // Roundish ring — overview barrel arena is circular, not a long rectangle
+  railArena(wb, cx, cz, 34, 34, "s");
+  // Extra circular sand disc so the footing reads round from above
+  {
+    const y = heightAt(cx, cz) + 0.07;
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(16.5, 48),
+      new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(cx, y, cz);
+    disc.receiveShadow = true;
+    wb.group.add(disc);
+  }
   const barrels: BarrelCourse["barrels"] = [];
   const spots: [number, number, 1 | -1][] = [
     [-8, -2, 1],
