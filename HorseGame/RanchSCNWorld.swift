@@ -398,6 +398,10 @@ enum RanchSCNWorld {
         addRosaBlanketBar(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanWaterYoke(to: root, at: WorldCoords3D.place(.juanBreeding))
         addAbbyCornerConePair(to: root, at: WorldCoords3D.place(.dressageArena))
+        addHilaryStandardCups(to: root, at: WorldCoords3D.place(.jumpArena))
+        addOliviaTimerCone(to: root, at: WorldCoords3D.place(.barrelArena))
+        addTownNoticePin(to: root, at: WorldCoords3D.place(.townPlaza))
+        addBarnStallNameplate(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -8649,6 +8653,73 @@ enum RanchSCNWorld {
             cone.position = p + SCNVector3(x, 0.25, z)
             cone.castsShadow = true
             root.addChildNode(cone)
+        }
+    }
+
+    /// Soft Hilary spare standard cups pile
+    private static func addHilaryStandardCups(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<6 {
+            let cup = SCNNode(geometry: SCNBox(width: 0.14, height: 0.08, length: 0.12, chamferRadius: 0.01))
+            cup.geometry?.firstMaterial = metal
+            cup.position = p + SCNVector3(4.0 + Float(i % 3) * 0.18, 0.1 + Float(i / 3) * 0.1, 3.5)
+            cup.castsShadow = true
+            root.addChildNode(cup)
+        }
+        let crate = SCNNode(geometry: SCNBox(width: 0.7, height: 0.25, length: 0.45, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        crate.position = p + SCNVector3(4.2, 0.05, 3.5)
+        root.addChildNode(crate)
+    }
+
+    /// Soft Olivia timer cone marker
+    private static func addOliviaTimerCone(to root: SCNNode, at p: SCNVector3) {
+        let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.18, height: 0.5))
+        cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+        cone.position = p + SCNVector3(5.2, 0.25, 1.5)
+        cone.castsShadow = true
+        root.addChildNode(cone)
+        let band = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+        band.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.5)
+        band.position = cone.position + SCNVector3(0, 0.05, 0)
+        root.addChildNode(band)
+    }
+
+    /// Soft town notice board pin row
+    private static func addTownNoticePin(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.7, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        board.position = p + SCNVector3(2.5, 1.4, 3.0)
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let paper = SCNNode(geometry: SCNBox(width: 0.18, height: 0.22, length: 0.015, chamferRadius: 0.005))
+            paper.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            paper.position = p + SCNVector3(2.2 + Float(i) * 0.22, 1.45, 3.05)
+            root.addChildNode(paper)
+            let pin = SCNNode(geometry: SCNSphere(radius: 0.02))
+            pin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.4)
+            pin.position = paper.position + SCNVector3(0, 0.08, 0.02)
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft barn stall nameplate (B11 stall densify)
+    private static func addBarnStallNameplate(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let plate = SCNNode(geometry: SCNBox(width: 0.45, height: 0.18, length: 0.04, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            plate.position = p + SCNVector3(-2.5, 1.6, Float(i) * 2.5 - 3.5)
+            plate.castsShadow = true
+            root.addChildNode(plate)
+            let screwL = SCNNode(geometry: SCNSphere(radius: 0.02))
+            screwL.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            screwL.position = plate.position + SCNVector3(-0.18, 0, 0.03)
+            root.addChildNode(screwL)
+            let screwR = SCNNode(geometry: SCNSphere(radius: 0.02))
+            screwR.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            screwR.position = plate.position + SCNVector3(0.18, 0, 0.03)
+            root.addChildNode(screwR)
         }
     }
 
