@@ -225,8 +225,25 @@ struct CreatorFlowView: View {
             let t = timeline.date.timeIntervalSinceReferenceDate
             ZStack(alignment: .bottomTrailing) {
                 Canvas { ctx, size in
-                    let floor = Path(ellipseIn: CGRect(x: size.width * 0.12, y: size.height * 0.72, width: size.width * 0.76, height: size.height * 0.22))
-                    ctx.fill(floor, with: .color(Color(red: 0.78, green: 0.88, blue: 0.68)))
+                    // Soft HT meadow backdrop (map bar — dry emerald, not pond-green)
+                    let sky = Gradient(colors: [
+                        Color(red: 0.58, green: 0.78, blue: 0.94),
+                        Color(red: 0.82, green: 0.90, blue: 0.72)
+                    ])
+                    ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(sky, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.7, y: size.height * 0.08, width: 36, height: 36)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.55).opacity(0.85)))
+                    var hills = Path()
+                    hills.move(to: CGPoint(x: 0, y: size.height))
+                    for i in 0...12 {
+                        let x = size.width * CGFloat(i) / 12
+                        let y = size.height * (0.58 + 0.04 * sin(CGFloat(i) * 0.7 + t * 0.2))
+                        hills.addLine(to: CGPoint(x: x, y: y))
+                    }
+                    hills.addLine(to: CGPoint(x: size.width, y: size.height))
+                    hills.closeSubpath()
+                    ctx.fill(hills, with: .color(Color(red: 0.36, green: 0.58, blue: 0.30).opacity(0.9)))
+                    let floor = Path(ellipseIn: CGRect(x: size.width * 0.10, y: size.height * 0.74, width: size.width * 0.80, height: size.height * 0.20))
+                    ctx.fill(floor, with: .color(Color(red: 0.58, green: 0.48, blue: 0.34).opacity(0.55)))
                     drawPreviewHorse(ctx: ctx, size: size, t: t)
                     drawPreviewRider(ctx: ctx, size: size, t: t)
                 }
@@ -245,6 +262,9 @@ struct CreatorFlowView: View {
                                 .fill(Color(red: 0.08, green: 0.10, blue: 0.14))
                                 .padding(4)
                         )
+                        .overlay(alignment: .top) {
+                            Capsule().fill(Color.black.opacity(0.2)).frame(width: 12, height: 3).padding(.top, 6)
+                        }
                         .rotationEffect(.degrees(-12))
                         .padding(.trailing, 28)
                         .padding(.bottom, 18)
@@ -260,41 +280,58 @@ struct CreatorFlowView: View {
     }
 
     private func drawPreviewRider(ctx: GraphicsContext, size: CGSize, t: Double) {
-        let cx = size.width * 0.62 + sin(t * 0.4) * 6
-        let cy = size.height * 0.52
+        // Ride-and-Rescue proportions — taller/slimmer, not chunky.
+        let cx = size.width * 0.64 + sin(t * 0.4) * 5
+        let cy = size.height * 0.48
         let skin = color(for: look.skin)
         let hair = color(for: look.hairColor)
         let shirt = Color(uiColor: look.shirt.color)
         let pants = Color(uiColor: look.pants.color)
-        ctx.fill(Path(ellipseIn: CGRect(x: cx - 14, y: cy - 58, width: 28, height: 30)), with: .color(skin))
-        ctx.fill(Path(roundedRect: CGRect(x: cx - 16, y: cy - 30, width: 32, height: 36), cornerRadius: 8), with: .color(shirt))
-        ctx.fill(Path(roundedRect: CGRect(x: cx - 14, y: cy + 4, width: 28, height: 34), cornerRadius: 6), with: .color(pants))
-        ctx.fill(Path(roundedRect: CGRect(x: cx - 16, y: cy + 34, width: 14, height: 10), cornerRadius: 3), with: .color(Color(red: 0.35, green: 0.22, blue: 0.14)))
-        ctx.fill(Path(roundedRect: CGRect(x: cx + 2, y: cy + 34, width: 14, height: 10), cornerRadius: 3), with: .color(Color(red: 0.35, green: 0.22, blue: 0.14)))
+        let boots = Color(red: 0.32, green: 0.20, blue: 0.12)
+        ctx.fill(Path(ellipseIn: CGRect(x: cx - 12, y: cy - 62, width: 24, height: 26)), with: .color(skin))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 14, y: cy - 38, width: 28, height: 40), cornerRadius: 7), with: .color(shirt))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 12, y: cy, width: 24, height: 38), cornerRadius: 5), with: .color(pants))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 14, y: cy + 34, width: 12, height: 14), cornerRadius: 3), with: .color(boots))
+        ctx.fill(Path(roundedRect: CGRect(x: cx + 2, y: cy + 34, width: 12, height: 14), cornerRadius: 3), with: .color(boots))
         if look.gender == .female {
-            ctx.fill(Path(ellipseIn: CGRect(x: cx - 22, y: cy - 62, width: 44, height: 28)), with: .color(hair.opacity(0.95)))
+            ctx.fill(Path(ellipseIn: CGRect(x: cx - 20, y: cy - 66, width: 40, height: 26)), with: .color(hair.opacity(0.95)))
         } else {
-            ctx.fill(Path(ellipseIn: CGRect(x: cx - 16, y: cy - 62, width: 32, height: 16)), with: .color(hair))
+            ctx.fill(Path(ellipseIn: CGRect(x: cx - 14, y: cy - 66, width: 28, height: 14)), with: .color(hair))
         }
     }
 
     private func drawPreviewHorse(ctx: GraphicsContext, size: CGSize, t: Double) {
-        let cx = size.width * 0.34 + cos(t * 0.35) * 5
-        let cy = size.height * 0.58
+        // Graceful Morgan — longer body, finer legs (R&R / HT bar).
+        let cx = size.width * 0.34 + cos(t * 0.35) * 4
+        let cy = size.height * 0.56
         let coatColors = Theme.horseCoat(coat)
         let body = Color(uiColor: coatColors.body)
         let mane = Color(uiColor: coatColors.mane)
-        ctx.fill(Path(roundedRect: CGRect(x: cx - 46, y: cy - 18, width: 78, height: 34), cornerRadius: 16), with: .color(body))
-        ctx.fill(Path(ellipseIn: CGRect(x: cx + 28, y: cy - 36, width: 32, height: 28)), with: .color(body))
-        ctx.fill(Path(roundedRect: CGRect(x: cx + 48, y: cy - 28, width: 18, height: 10), cornerRadius: 4), with: .color(body))
-        for xOff in [-36.0, -18.0, 8.0, 26.0] as [CGFloat] {
-            ctx.fill(Path(roundedRect: CGRect(x: cx + xOff, y: cy + 12, width: 8, height: 28), cornerRadius: 3), with: .color(body.opacity(0.92)))
+        // Soft ground shadow
+        ctx.fill(Path(ellipseIn: CGRect(x: cx - 40, y: cy + 38, width: 90, height: 12)), with: .color(Color.black.opacity(0.12)))
+        // Barrel + neck + head
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 50, y: cy - 16, width: 86, height: 30), cornerRadius: 14), with: .color(body))
+        ctx.fill(Path(ellipseIn: CGRect(x: cx + 26, y: cy - 40, width: 28, height: 30)), with: .color(body))
+        ctx.fill(Path(roundedRect: CGRect(x: cx + 44, y: cy - 30, width: 20, height: 12), cornerRadius: 5), with: .color(body))
+        // Ear
+        ctx.fill(Path(roundedRect: CGRect(x: cx + 48, y: cy - 46, width: 5, height: 10), cornerRadius: 2), with: .color(body))
+        // Legs (finer)
+        for xOff in [-38.0, -22.0, 6.0, 22.0] as [CGFloat] {
+            let bob = sin(t * 3 + Double(xOff)) * 1.5
+            ctx.fill(Path(roundedRect: CGRect(x: cx + xOff, y: cy + 10 + bob, width: 6, height: 32), cornerRadius: 2), with: .color(body.opacity(0.94)))
+            ctx.fill(Path(roundedRect: CGRect(x: cx + xOff - 1, y: cy + 38 + bob, width: 8, height: 5), cornerRadius: 2), with: .color(Color(red: 0.18, green: 0.14, blue: 0.12)))
         }
-        ctx.fill(Path(roundedRect: CGRect(x: cx - 52, y: cy - 10, width: 10, height: 36), cornerRadius: 4), with: .color(mane))
+        // Mane + tail
+        ctx.fill(Path(roundedRect: CGRect(x: cx + 30, y: cy - 44, width: 8, height: 22), cornerRadius: 3), with: .color(mane))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 58, y: cy - 8, width: 10, height: 40), cornerRadius: 4), with: .color(mane))
+        // Eye
+        ctx.fill(Path(ellipseIn: CGRect(x: cx + 52, y: cy - 28, width: 4, height: 4)), with: .color(Color.black.opacity(0.7)))
         let pad = Color(uiColor: tack == .western
             ? UIColor(red: 0.55, green: 0.38, blue: 0.22, alpha: 1)
             : UIColor(red: 0.22, green: 0.18, blue: 0.14, alpha: 1))
-        ctx.fill(Path(roundedRect: CGRect(x: cx - 18, y: cy - 22, width: 36, height: 14), cornerRadius: 4), with: .color(pad))
+        ctx.fill(Path(roundedRect: CGRect(x: cx - 16, y: cy - 22, width: 34, height: 12), cornerRadius: 4), with: .color(pad))
+        // Bridle hint
+        ctx.stroke(Path(ellipseIn: CGRect(x: cx + 42, y: cy - 34, width: 22, height: 18)), with: .color(pad.opacity(0.85)), lineWidth: 1.5)
     }
 
     private func color(for skin: SkinTone) -> Color {
