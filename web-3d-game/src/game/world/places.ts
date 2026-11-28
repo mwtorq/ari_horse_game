@@ -1686,10 +1686,10 @@ function horseMarketBarn(
   // Floor + loft beams
   put(W - 0.5, 0.08, D - 0.5, dirt, 0, 0.04, 0, false);
   for (let i = -2; i <= 2; i++) put(0.18, 0.18, D - 0.8, timber, i * 3.2, H - 0.35, 0, false);
-  // Gabled roof
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x5a5048, roughness: 0.85, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
+  // Gabled terracotta roof — town market barn matches overview tile roofs
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
-    const r = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 0.14, D / 2 + 0.8), roofMat);
+    const r = new THREE.Mesh(beveledBoxGeo(W + 1.2, 0.14, D / 2 + 0.8, 0.03, 2), roofMat);
     r.position.set(0, H + 1.1, s * (D / 4));
     r.rotation.x = s * 0.55;
     r.castShadow = true;
@@ -1869,7 +1869,7 @@ function shopBuilding(
     wb.collider(p.x, y + ly, p.z, w / 2, h / 2, d / 2, yaw);
   };
 
-  // shell: walls, flat roof (also stops the camera), low rooftop parapet
+  // shell: walls + pitched terracotta roof (overview town cottages) — flat collider still stops camera
   const inner = wb.mat(0xf6f2ea, 0.85, { emissive: 0x2a2824 });
   put(W, H, 0.3, stucco, 0, H / 2, -F + 0.15);
   collide(W, H, 0.3, 0, H / 2, -F + 0.15);
@@ -1879,10 +1879,27 @@ function shopBuilding(
     put(0.02, H - 0.3, D - 0.6, inner, s * (W / 2 - 0.31), (H - 0.3) / 2, 0, false);
   }
   put(W - 0.6, H - 0.3, 0.02, inner, 0, (H - 0.3) / 2, -F + 0.31, false);
+  // Invisible roof deck for camera / interior ceiling stop
   put(W + 0.3, 0.3, D + 0.3, wb.mat(0x8c8a86, 0.9), 0, H + 0.15, 0, false);
   collide(W, 0.3, D, 0, H + 0.15, 0);
-  for (const s of [-1, 1]) put(0.25, 0.6, D, stucco, s * (W / 2 - 0.12), H + 0.6, 0);
-  put(W, 0.6, 0.25, stucco, 0, H + 0.6, -F + 0.12);
+  const shopRoof = new THREE.MeshStandardMaterial({
+    color: 0xa85a38,
+    roughness: 0.84,
+    map: cloneTex(Textures.shingles, 3.5, 2.2),
+    side: THREE.DoubleSide,
+  });
+  for (const s of [-1, 1] as const) {
+    const panel = new THREE.Mesh(beveledBoxGeo(W + 1.1, 0.14, D / 2 + 0.85, 0.03, 2), shopRoof);
+    panel.position.set(0, H + 1.05, s * (D / 4 + 0.05));
+    panel.rotation.x = s * 0.52;
+    panel.castShadow = true;
+    g.add(panel);
+  }
+  // Small brick chimney for European-town silhouette
+  const shopChimney = new THREE.Mesh(beveledBoxGeo(0.7, 1.5, 0.7, 0.04, 2), wb.mat(0xb07060, 0.9, { map: Textures.brick }));
+  shopChimney.position.set(W * 0.28, H + 2.0, -D * 0.15);
+  shopChimney.castShadow = true;
+  g.add(shopChimney);
 
   // interior: polished floor, ceiling with light panels, shelving, island racks, checkout counter
   const IH = H - 0.35;

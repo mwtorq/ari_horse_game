@@ -105,9 +105,15 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   // Flat pad (not draped) so corners stay square — draped footing looked skewed on slopes
   const sand = new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, w / 6, d / 6) });
   const apron = new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, w / 8, d / 8) });
+  const collar = new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.99, map: cloneTex(Textures.dirt, w / 10, d / 10) });
   const y = heightAt(x, z) + 0.06;
-  // Soft dirt apron under white rails (overview look)
-  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2.4, d + 2.4), apron);
+  // Soft outer collar → apron → sand (overview arenas sit in meadow, not hard cutouts)
+  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 5.2, d + 5.2), collar);
+  collarMesh.rotation.x = -Math.PI / 2;
+  collarMesh.position.set(x, y - 0.02, z);
+  collarMesh.receiveShadow = true;
+  wb.group.add(collarMesh);
+  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2.8, d + 2.8), apron);
   apronMesh.rotation.x = -Math.PI / 2;
   apronMesh.position.set(x, y - 0.01, z);
   apronMesh.receiveShadow = true;
