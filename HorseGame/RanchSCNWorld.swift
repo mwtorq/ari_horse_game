@@ -782,6 +782,10 @@ enum RanchSCNWorld {
         addRosaWaterTrough(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryCandyBox(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanStallCard(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMarkWrenchTray(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaSpongeTray(to: root, at: WorldCoords3D.place(.washRack))
+        addDressageMountBlock(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestTrailCairnExtra(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15200,6 +15204,66 @@ enum RanchSCNWorld {
             clip.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
             clip.position = card.position + SCNVector3(0, 0.14, 0.02)
             root.addChildNode(clip)
+        }
+    }
+
+    /// Soft Mark wrench tray
+    private static func addMarkWrenchTray(to root: SCNNode, at p: SCNVector3) {
+        let tray = SCNNode(geometry: SCNBox(width: 0.5, height: 0.08, length: 0.3, chamferRadius: 0.02))
+        tray.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        tray.position = p + SCNVector3(1.2, 0.7, 0.8)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        for i in 0..<3 {
+            let wrench = SCNNode(geometry: SCNBox(width: 0.28, height: 0.03, length: 0.05, chamferRadius: 0.01))
+            wrench.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+            wrench.position = tray.position + SCNVector3(-0.1 + Float(i) * 0.1, 0.06, 0)
+            root.addChildNode(wrench)
+        }
+    }
+
+    /// Soft Olivia sponge tray
+    private static func addOliviaSpongeTray(to root: SCNNode, at p: SCNVector3) {
+        let tray = SCNNode(geometry: SCNBox(width: 0.4, height: 0.06, length: 0.28, chamferRadius: 0.02))
+        tray.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5)
+        tray.position = p + SCNVector3(1.5, 0.85, -0.5)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        for i in 0..<2 {
+            let sponge = SCNNode(geometry: SCNBox(width: 0.14, height: 0.06, length: 0.1, chamferRadius: 0.02))
+            sponge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
+            sponge.position = tray.position + SCNVector3(-0.08 + Float(i) * 0.16, 0.05, 0)
+            root.addChildNode(sponge)
+        }
+    }
+
+    /// Soft dressage mount block
+    private static func addDressageMountBlock(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let block = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.4, chamferRadius: 0.04))
+        block.geometry?.firstMaterial = wood
+        block.position = p + SCNVector3(8.0, 0.25, 2.0)
+        block.castsShadow = true
+        root.addChildNode(block)
+        let step = SCNNode(geometry: SCNBox(width: 0.5, height: 0.2, length: 0.35, chamferRadius: 0.03))
+        step.geometry?.firstMaterial = wood
+        step.position = block.position + SCNVector3(0, -0.12, 0.35)
+        root.addChildNode(step)
+    }
+
+    /// Soft forest trail cairn extras (B14)
+    private static func addForestTrailCairnExtra(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        var y: Float = 0.08
+        for i in 0..<4 {
+            let r = CGFloat(0.18 - Float(i) * 0.03)
+            let rock = SCNNode(geometry: SCNSphere(radius: r))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(3.5, y, -2.0)
+            rock.scale = SCNVector3(1.3, 0.55, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+            y += Float(r) * 0.9
         }
     }
 
