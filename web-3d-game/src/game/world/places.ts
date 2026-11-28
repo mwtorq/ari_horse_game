@@ -3713,6 +3713,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       pick.position.set(tx - 1.85, ty + 0.55, tz + 1.15);
       pick.rotation.z = 0.4;
       wb.group.add(pick);
+      // Hitch chalk + spare lead snap by the far-show trailer
+      const hitchChalk = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      hitchChalk.position.set(tx + 0.55, ty + 0.1, tz + 1.45);
+      hitchChalk.rotation.z = 0.4;
+      wb.group.add(hitchChalk);
+      const snap = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      snap.position.set(tx - 0.45, ty + 0.55, tz + 1.45);
+      wb.group.add(snap);
     }
   }
 
@@ -5068,6 +5076,17 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     braid.position.set(u.x - 1.25, cy + 0.12, u.z + 1.55);
     braid.rotation.z = 0.35;
     wb.group.add(braid);
+    // Offering spoon + spare pearl clasp by the lagoon nest
+    const spoon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      wb.mat(0xe8d0b0, 0.55),
+    );
+    spoon.position.set(u.x + 2.15, cy + 0.12, u.z - 1.15);
+    spoon.rotation.x = 0.4;
+    wb.group.add(spoon);
+    const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+    clasp.position.set(u.x + 1.45, cy + 0.28, u.z - 1.15);
+    wb.group.add(clasp);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
@@ -6185,6 +6204,15 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     parcel.position.set(-3.15, 0.45, 2.05);
     parcel.rotation.y = 0.25;
     g.add(parcel);
+    // Spare house key + welcome chalk stub by the cottage stoop
+    const houseKey = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    houseKey.position.set(-2.85, 0.48, 2.25);
+    houseKey.rotation.z = 0.35;
+    g.add(houseKey);
+    const welcomeStub = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    welcomeStub.position.set(-2.4, 0.08, 2.95);
+    welcomeStub.rotation.z = 0.5;
+    g.add(welcomeStub);
   }
 }
 
