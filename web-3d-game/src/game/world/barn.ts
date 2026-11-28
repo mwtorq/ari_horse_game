@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { DEFAULT_FARM_NAME } from "../systems/appearance.ts";
 import { Textures, cloneTex } from "../materials.ts";
-import { addBoardRhythm, beveledBoxGeo, localToWorld, taperedPostGeo, wallWithOpenings, type WorldBuilder } from "./builders.ts";
+import { addBoardRhythm, beveledBoxGeo, localToWorld, softRailGeo, taperedPostGeo, wallWithOpenings, type WorldBuilder } from "./builders.ts";
 import { L } from "./layout.ts";
 
 export type StallSlot = {
@@ -1091,7 +1091,8 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 3.4), wb.mat(0xc0c4c8, 0.6));
+    wb.groundDisc(x, z, 4.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.042, 32);
+    const pad = new THREE.Mesh(beveledBoxGeo(5, 0.12, 3.4, 0.04, 2), wb.mat(0xc0c4c8, 0.7, { map: Textures.stone }));
     pad.position.y = 0.08;
     pad.receiveShadow = true;
     g.add(pad);
@@ -1101,8 +1102,8 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
       post.castShadow = true;
       g.add(post);
       wb.collider(x, 1.1, z + sz, 0.1, 1.1, 0.1);
-      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 4), wb.mat(0x6a8a5a, 0.6));
-      tie.rotation.x = Math.PI / 2;
+      const tie = new THREE.Mesh(softRailGeo(1.5, 0.02, 8), wb.mat(0x6a8a5a, 0.6));
+      tie.rotation.y = Math.PI / 2;
       tie.position.set(0, 1.5, sz * 0.55);
       g.add(tie);
     }
@@ -1113,7 +1114,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.3, 12), wb.mat(0xc47848, 0.55));
     bucket.position.set(-1.8, 0.25, 1.2);
     g.add(bucket);
-    const sponge = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.12), wb.mat(0xffe060, 0.9));
+    const sponge = new THREE.Mesh(beveledBoxGeo(0.2, 0.08, 0.12, 0.02, 2), wb.mat(0xe8d060, 0.9));
     sponge.position.set(-1.8, 0.44, 1.2);
     g.add(sponge);
     wb.label("Wash & Groom", x, 2.8, z, 0.6);
@@ -1124,10 +1125,11 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     wb.interact({ id: "wash", kind: "wash", x, z, y: 1, r: 2.8, label: "Wash rack — lead your horse on, then bathe" });
     wb.surface("stone", 6, (px, pz) => Math.abs(px - x) < 2.5 && Math.abs(pz - z) < 1.7);
   }
-  // Trailer parking pad
+  // Trailer parking pad — soft gravel with dirt collar
   {
     const { x, z } = L.trailerSpot;
-    wb.groundRect(x, z, 4.5, 8.5, wb.mat(0xa8a49c, 0.9), 0.04);
+    wb.groundDisc(x, z, 6.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.04, 36);
+    wb.groundRect(x, z, 4.5, 8.5, wb.mat(0xa8a49c, 0.92, { map: Textures.stone }), 0.045);
   }
   void wood;
   return { trough: yardTrough };
