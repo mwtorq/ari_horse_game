@@ -758,6 +758,10 @@ enum RanchSCNWorld {
         addMaryTreatJar(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanBreedingGateLatch(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkToolCaddy(to: root, at: WorldCoords3D.place(.markEquipment))
+        addRayBoutiqueHanger(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addTownPlazaBenchLeg(to: root, at: WorldCoords3D.place(.townPlaza))
+        addForestCampStool(to: root, at: WorldCoords3D.place(.forest))
+        addBarrelConeBase(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14779,6 +14783,76 @@ enum RanchSCNWorld {
             tool.position = caddy.position + SCNVector3(-0.15 + Float(i) * 0.15, 0.25, 0)
             tool.castsShadow = true
             root.addChildNode(tool)
+        }
+    }
+
+    /// Soft Ray boutique hangers
+    private static func addRayBoutiqueHanger(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<4 {
+            let hook = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.12))
+            hook.geometry?.firstMaterial = metal
+            hook.eulerAngles.x = .pi / 2
+            hook.position = p + SCNVector3(-0.9 + Float(i) * 0.35, 1.5, 0.7)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+            let tip = SCNNode(geometry: SCNSphere(radius: 0.02))
+            tip.geometry?.firstMaterial = metal
+            tip.position = hook.position + SCNVector3(0, 0, 0.06)
+            root.addChildNode(tip)
+        }
+    }
+
+    /// Soft town plaza bench legs
+    private static func addTownPlazaBenchLeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let seat = SCNNode(geometry: SCNBox(width: 1.4, height: 0.08, length: 0.4, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = wood
+        seat.position = p + SCNVector3(2.5, 0.45, -1.5)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        for dx in [-0.55, 0.55] as [Float] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.42))
+            leg.geometry?.firstMaterial = wood
+            leg.position = seat.position + SCNVector3(dx, -0.25, 0)
+            leg.castsShadow = true
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft forest camp stools
+    private static func addForestCampStool(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let seat = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.05))
+            seat.geometry?.firstMaterial = wood
+            seat.position = p + SCNVector3(-1.2 + Float(i) * 0.7, 0.35, 2.0)
+            seat.castsShadow = true
+            root.addChildNode(seat)
+            for a in 0..<3 {
+                let ang = Float(a) * 2.094
+                let leg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.35))
+                leg.geometry?.firstMaterial = wood
+                leg.position = seat.position + SCNVector3(cos(ang) * 0.12, -0.18, sin(ang) * 0.12)
+                leg.eulerAngles.x = 0.25
+                root.addChildNode(leg)
+            }
+        }
+    }
+
+    /// Soft barrel cone bases
+    private static func addBarrelConeBase(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        for (dx, dz) in [(-6.0, 0.0), (6.0, 0.0), (0.0, 8.0)] as [(Float, Float)] {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.06))
+            base.geometry?.firstMaterial = rubber
+            base.position = p + SCNVector3(dx, 0.04, dz)
+            base.castsShadow = true
+            root.addChildNode(base)
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.4))
+            cone.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.75)
+            cone.position = base.position + SCNVector3(0, 0.23, 0)
+            root.addChildNode(cone)
         }
     }
 
