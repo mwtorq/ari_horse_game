@@ -1414,6 +1414,10 @@ enum RanchSCNWorld {
         addRosaLeadRopeCleat(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryTreatJarLidKnob(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankPotRimChip(to: root, at: WorldCoords3D.place(.frankGarden))
+        addTownPlazaFlagPoleBall(to: root, at: WorldCoords3D.place(.townPlaza))
+        addBeachCoolerHingePin(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardLadderRungEnd(to: root, at: WorldCoords3D.place(.orchard))
+        addHousePorchRailFinial(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24468,6 +24472,55 @@ enum RanchSCNWorld {
             chip.scale = SCNVector3(1.2, 0.4, 0.8)
             chip.castsShadow = true
             root.addChildNode(chip)
+        }
+    }
+
+    /// Soft town plaza flag pole balls
+    private static func addTownPlazaFlagPoleBall(to root: SCNNode, at p: SCNVector3) {
+        let gold = Materials3D.satin(RanchPalette.ochre, roughness: 0.3, metalness: 0.6)
+        let ball = SCNNode(geometry: SCNSphere(radius: 0.06))
+        ball.geometry?.firstMaterial = gold
+        ball.position = p + SCNVector3(0, 4.2, 0)
+        ball.castsShadow = true
+        root.addChildNode(ball)
+    }
+
+    /// Soft beach cooler hinge pins
+    private static func addBeachCoolerHingePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for z in [-0.15, 0.15] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.04))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(2.2, 0.45, z)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft orchard ladder rung ends
+    private static func addOrchardLadderRungEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<4 {
+            for x in [-0.22, 0.22] as [Float] {
+                let end = SCNNode(geometry: SCNSphere(radius: 0.02))
+                end.geometry?.firstMaterial = wood
+                end.position = p + SCNVector3(1.5 + x, 0.4 + Float(i) * 0.35, -1.2)
+                end.castsShadow = true
+                root.addChildNode(end)
+            }
+        }
+    }
+
+    /// Soft house porch rail finials
+    private static func addHousePorchRailFinial(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-1.4, 1.4] as [Float] {
+            let finial = SCNNode(geometry: SCNSphere(radius: 0.045))
+            finial.geometry?.firstMaterial = wood
+            finial.position = p + SCNVector3(x, 1.05, 1.8)
+            finial.castsShadow = true
+            root.addChildNode(finial)
         }
     }
 
