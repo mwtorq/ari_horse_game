@@ -2457,6 +2457,11 @@ struct OpeningNYCView: View {
                 } else {
                     // Overcast wash
                     ctx.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.4)), with: .color(Color.white.opacity(0.08)))
+                    // Soft grey cloud puffs
+                    for i in 0..<3 {
+                        let cx = size.width * (0.18 + CGFloat(i) * 0.26)
+                        ctx.fill(Path(ellipseIn: CGRect(x: cx, y: size.height * 0.08, width: 42, height: 14)), with: .color(Color.white.opacity(0.22)))
+                    }
                 }
                 ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(grass))
                 // Dirt drive path
