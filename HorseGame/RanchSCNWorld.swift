@@ -1066,6 +1066,10 @@ enum RanchSCNWorld {
         addFrankWheelbarrowWheel(to: root, at: WorldCoords3D.place(.frankGarden))
         addBeachUmbrellaStake(to: root, at: WorldCoords3D.place(.beach))
         addDressageMirrorFrame(to: root, at: WorldCoords3D.place(.dressageArena))
+        addGardenTrellisBloom(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addRaceFlagPoleBase(to: root, at: WorldCoords3D.place(.raceTrack))
+        addMeadowPicnicBasket(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addBarnFeedScoop(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19700,6 +19704,68 @@ enum RanchSCNWorld {
         glass.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyTop, roughness: 0.15, metalness: 0.4)
         glass.position = frame.position + SCNVector3(0, 0, 0.05)
         root.addChildNode(glass)
+    }
+
+    /// Soft garden trellis blooms
+    private static func addGardenTrellisBloom(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<6 {
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.05))
+            bloom.geometry?.firstMaterial = Materials3D.matte(
+                i % 2 == 0 ? RanchPalette.terracotta : RanchPalette.cream, roughness: 0.85)
+            bloom.position = p + SCNVector3(-0.4 + Float(i % 3) * 0.35, 1.0 + Float(i / 3) * 0.4, 1.2)
+            bloom.castsShadow = true
+            root.addChildNode(bloom)
+            let leaf = SCNNode(geometry: SCNSphere(radius: 0.04))
+            leaf.geometry?.firstMaterial = foliage
+            leaf.position = bloom.position + SCNVector3(0.05, -0.05, 0)
+            root.addChildNode(leaf)
+        }
+    }
+
+    /// Soft race flag pole base
+    private static func addRaceFlagPoleBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.12))
+        base.geometry?.firstMaterial = stone
+        base.position = p + SCNVector3(-6.0, 0.06, -10.0)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 2.2))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        pole.position = base.position + SCNVector3(0, 1.1, 0)
+        root.addChildNode(pole)
+    }
+
+    /// Soft meadow picnic basket
+    private static func addMeadowPicnicBasket(to root: SCNNode, at p: SCNVector3) {
+        let weave = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.25))
+        basket.geometry?.firstMaterial = weave
+        basket.position = p + SCNVector3(1.5, 0.15, 1.0)
+        basket.castsShadow = true
+        root.addChildNode(basket)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.15, pipeRadius: 0.02))
+        handle.geometry?.firstMaterial = weave
+        handle.eulerAngles.x = .pi / 2
+        handle.position = basket.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft barn feed scoop
+    private static func addBarnFeedScoop(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let scoop = SCNNode(geometry: SCNSphere(radius: 0.12))
+        scoop.geometry?.firstMaterial = metal
+        scoop.position = p + SCNVector3(-1.5, 0.9, 1.2)
+        scoop.scale = SCNVector3(1.0, 0.5, 1.2)
+        scoop.castsShadow = true
+        root.addChildNode(scoop)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.28))
+        handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        handle.eulerAngles.z = .pi / 2
+        handle.position = scoop.position + SCNVector3(0.2, 0.05, 0)
+        root.addChildNode(handle)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
