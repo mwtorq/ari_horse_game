@@ -146,6 +146,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     scoop.rotation.y = -0.4;
     scoop.castShadow = true;
     wb.group.add(scoop);
+    // Hay flake + water jug by the wheelbarrow
+    const flake = new THREE.Mesh(beveledBoxGeo(0.7, 0.22, 0.45, 0.03, 2), wb.mat(0xc8b070, 0.85));
+    flake.position.set(wx - 0.85, wy + 0.14, wz + 0.4);
+    flake.rotation.y = 0.4;
+    flake.castShadow = true;
+    wb.group.add(flake);
+    const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.4, 12), wb.mat(0x6aa8b0, 0.5));
+    jug.position.set(wx - 0.35, wy + 0.22, wz + 0.95);
+    jug.castShadow = true;
+    wb.group.add(jug);
   }
   // House front: mailbox + doormat + boot scraper
   {
@@ -1282,6 +1292,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       mask.position.set(cx + Math.cos(yaw) * 0.15, cy + 0.55, cz + Math.sin(yaw) * 0.15);
       mask.rotation.y = yaw;
       wb.group.add(mask);
+      // Snorkel tube + folded towel by the flipper crate
+      const snorkel = new THREE.Mesh(softRailGeo(0.55, 0.02, 6), wb.mat(0x3a7ac8, 0.55));
+      snorkel.position.set(cx + Math.cos(yaw + Math.PI / 2) * 0.55, cy + 0.55, cz + Math.sin(yaw + Math.PI / 2) * 0.55);
+      snorkel.rotation.z = 0.7;
+      snorkel.rotation.y = yaw;
+      wb.group.add(snorkel);
+      const towel = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.35, 0.02, 2), wb.mat(0xe8dcc0, 0.75));
+      towel.position.set(cx - Math.cos(yaw) * 0.55, cy + 0.08, cz - Math.sin(yaw) * 0.55);
+      towel.rotation.y = yaw + 0.3;
+      towel.castShadow = true;
+      wb.group.add(towel);
     }
     // Mary’s — outdoor treat basket stand (light plaza clutter)
     if (s.shop === "treat") {
@@ -2081,6 +2102,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       binoc.position.set(lx - 0.7, ly + 3.9, lz + 0.9);
       binoc.castShadow = true;
       wb.group.add(binoc);
+      // Whistle + clipboard on the cabin rail
+      const whistle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.12, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      whistle.position.set(lx + 0.55, ly + 3.9, lz + 0.95);
+      whistle.rotation.z = Math.PI / 2;
+      wb.group.add(whistle);
+      const clip = new THREE.Mesh(beveledBoxGeo(0.28, 0.04, 0.35, 0.015, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      clip.position.set(lx + 0.15, ly + 3.88, lz + 0.9);
+      wb.group.add(clip);
+      const sheet = new THREE.Mesh(beveledBoxGeo(0.22, 0.015, 0.28, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      sheet.position.set(lx + 0.15, ly + 3.91, lz + 0.9);
+      wb.group.add(sheet);
       for (const sx of [-0.1, 0.1]) {
         const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));
         lens.rotation.z = Math.PI / 2;
