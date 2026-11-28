@@ -118,6 +118,9 @@ enum RanchSCNWorld {
         addJumpWingFlowers(to: root, at: WorldCoords3D.place(.jumpArena))
         addRaceWaterBuckets(to: root, at: WorldCoords3D.place(.raceTrack))
         addWashBootScraper(to: root, at: WorldCoords3D.place(.washRack))
+        addBarnGrainSacks(to: root, at: WorldCoords3D.place(.barn))
+        addPlazaMarketTable(to: root, at: WorldCoords3D.place(.townPlaza))
+        addPastureWaterHydrant(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2708,6 +2711,88 @@ enum RanchSCNWorld {
         bristles.geometry?.firstMaterial = Materials3D.matte(RanchPalette.ochre, roughness: 0.95)
         bristles.position = p + SCNVector3(2.55, 0.62, 1.95)
         root.addChildNode(bristles)
+    }
+
+    /// Soft barn grain sacks (HT aisle corner)
+    private static func addBarnGrainSacks(to root: SCNNode, at p: SCNVector3) {
+        let cloth = [RanchPalette.cream, RanchPalette.ochre, RanchPalette.woodLight]
+        for i in 0..<3 {
+            let sack = SCNNode(geometry: SCNSphere(radius: 0.32))
+            sack.geometry?.firstMaterial = Materials3D.matte(cloth[i], roughness: 0.95)
+            sack.scale = SCNVector3(0.85, 1.15, 0.7)
+            let ox = Float(i) * 0.45 - 0.4
+            let oz: Float = Float(i % 2) * 0.15
+            sack.position = p + SCNVector3(-4.5 + ox, 0.35, -2.8 + oz)
+            sack.castsShadow = true
+            root.addChildNode(sack)
+            let tie = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.12))
+            tie.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.8)
+            tie.position = p + SCNVector3(-4.5 + ox, 0.68, -2.8 + oz)
+            root.addChildNode(tie)
+        }
+        let scoop = SCNNode(geometry: SCNBox(width: 0.28, height: 0.06, length: 0.18, chamferRadius: 0.02))
+        scoop.geometry?.firstMaterial = Materials3D.wood(RanchPalette.wood)
+        scoop.position = p + SCNVector3(-4.1, 0.55, -2.55)
+        scoop.eulerAngles.z = 0.35
+        root.addChildNode(scoop)
+    }
+
+    /// Soft plaza market table (HT town square)
+    private static func addPlazaMarketTable(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let top = SCNNode(geometry: SCNBox(width: 1.6, height: 0.08, length: 0.7, chamferRadius: 0.02))
+        top.geometry?.firstMaterial = wood
+        top.position = p + SCNVector3(-5.2, 0.85, 3.8)
+        top.castsShadow = true
+        root.addChildNode(top)
+        for x in [-0.65, 0.65] as [Float] {
+            for z in [-0.25, 0.25] as [Float] {
+                let leg = SCNNode(geometry: SCNCylinder(radius: 0.045, height: 0.82))
+                leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+                leg.position = p + SCNVector3(-5.2 + x, 0.41, 3.8 + z)
+                root.addChildNode(leg)
+            }
+        }
+        // Cloth runner + produce mounds
+        let cloth = SCNNode(geometry: SCNBox(width: 1.4, height: 0.02, length: 0.45, chamferRadius: 0.005))
+        cloth.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.7)
+        cloth.position = p + SCNVector3(-5.2, 0.9, 3.8)
+        root.addChildNode(cloth)
+        let produce: [UIColor] = [RanchPalette.meadow, RanchPalette.ochre, RanchPalette.terracotta]
+        for i in 0..<3 {
+            let mound = SCNNode(geometry: SCNSphere(radius: 0.14))
+            mound.geometry?.firstMaterial = Materials3D.matte(produce[i], roughness: 0.9)
+            mound.scale = SCNVector3(1.2, 0.7, 1.0)
+            mound.position = p + SCNVector3(-5.55 + Float(i) * 0.35, 1.0, 3.8)
+            root.addChildNode(mound)
+        }
+    }
+
+    /// Soft pasture water hydrant (HT paddock corner)
+    private static func addPastureWaterHydrant(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.5)
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.1))
+        post.geometry?.firstMaterial = metal
+        post.position = p + SCNVector3(8.2, 0.55, -3.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.35))
+        spout.geometry?.firstMaterial = metal
+        spout.eulerAngles.z = .pi / 2
+        spout.position = p + SCNVector3(8.35, 0.95, -3.5)
+        root.addChildNode(spout)
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+        wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.45, metalness: 0.3)
+        wheel.position = p + SCNVector3(8.2, 1.15, -3.5)
+        root.addChildNode(wheel)
+        let puddle = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.03))
+        puddle.geometry?.firstMaterial = Materials3D.water()
+        puddle.position = p + SCNVector3(8.55, 0.02, -3.5)
+        root.addChildNode(puddle)
+        let stone = SCNNode(geometry: SCNBox(width: 0.5, height: 0.12, length: 0.5, chamferRadius: 0.04))
+        stone.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        stone.position = p + SCNVector3(8.2, 0.06, -3.5)
+        root.addChildNode(stone)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
