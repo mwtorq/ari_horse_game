@@ -21,7 +21,7 @@ enum RanchSCNWorld {
         scene.background.contents = TextureFactory3D.sky
         scene.lightingEnvironment.contents = TextureFactory3D.sky
         // Low env intensity — kills plastic specular on USDZ coats
-        scene.lightingEnvironment.intensity = 0.18
+        scene.lightingEnvironment.intensity = 0.24
 
         addLighting(to: scene)
         addSkyDome(to: root)
@@ -62,49 +62,49 @@ enum RanchSCNWorld {
         sun.light = SCNLight()
         sun.light?.type = .directional
         // world-map-render afternoon — warm key, soft long shadows (HT soft sun)
-        sun.light?.color = UIColor(red: 1.0, green: 0.90, blue: 0.72, alpha: 1)
-        sun.light?.intensity = 680
+        sun.light?.color = UIColor(red: 1.0, green: 0.92, blue: 0.76, alpha: 1)
+        sun.light?.intensity = 620
         sun.light?.castsShadow = true
         sun.light?.shadowMode = .deferred
         sun.light?.shadowSampleCount = 32
         sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
-        sun.light?.shadowColor = UIColor(red: 0.2, green: 0.28, blue: 0.36, alpha: 0.26)
-        sun.light?.shadowRadius = 18
-        sun.light?.orthographicScale = 68
-        sun.eulerAngles = SCNVector3(-0.72, 0.55, 0.06)
+        sun.light?.shadowColor = UIColor(red: 0.18, green: 0.26, blue: 0.34, alpha: 0.22)
+        sun.light?.shadowRadius = 22
+        sun.light?.orthographicScale = 72
+        sun.eulerAngles = SCNVector3(-0.68, 0.52, 0.05)
         scene.rootNode.addChildNode(sun)
 
         let fill = SCNNode()
         fill.light = SCNLight()
         fill.light?.type = .ambient
-        fill.light?.color = UIColor(red: 0.82, green: 0.88, blue: 0.94, alpha: 1)
-        fill.light?.intensity = 460
+        fill.light?.color = UIColor(red: 0.84, green: 0.90, blue: 0.95, alpha: 1)
+        fill.light?.intensity = 520
         scene.rootNode.addChildNode(fill)
 
         let bounce = SCNNode()
         bounce.light = SCNLight()
         bounce.light?.type = .omni
-        bounce.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.68, alpha: 1)
-        bounce.light?.intensity = 420
-        bounce.light?.attenuationStartDistance = 10
-        bounce.light?.attenuationEndDistance = 85
+        bounce.light?.color = UIColor(red: 1.0, green: 0.90, blue: 0.72, alpha: 1)
+        bounce.light?.intensity = 480
+        bounce.light?.attenuationStartDistance = 8
+        bounce.light?.attenuationEndDistance = 90
         bounce.position = SCNVector3(4, 16, 10)
         scene.rootNode.addChildNode(bounce)
 
         let hemi = SCNNode()
         hemi.light = SCNLight()
         hemi.light?.type = .directional
-        hemi.light?.color = UIColor(red: 0.58, green: 0.74, blue: 0.48, alpha: 1)
-        hemi.light?.intensity = 340
-        hemi.eulerAngles = SCNVector3(0.45, -0.35, 0)
+        hemi.light?.color = UIColor(red: 0.55, green: 0.76, blue: 0.48, alpha: 1)
+        hemi.light?.intensity = 380
+        hemi.eulerAngles = SCNVector3(0.48, -0.32, 0)
         scene.rootNode.addChildNode(hemi)
 
         let rim = SCNNode()
         rim.light = SCNLight()
         rim.light?.type = .directional
-        rim.light?.color = UIColor(red: 0.78, green: 0.88, blue: 1.0, alpha: 1)
-        rim.light?.intensity = 280
-        rim.eulerAngles = SCNVector3(0.3, -2.35, 0)
+        rim.light?.color = UIColor(red: 0.80, green: 0.90, blue: 1.0, alpha: 1)
+        rim.light?.intensity = 300
+        rim.eulerAngles = SCNVector3(0.28, -2.35, 0)
         scene.rootNode.addChildNode(rim)
     }
 
@@ -796,44 +796,60 @@ enum RanchSCNWorld {
             (WorldCoords3D.place(.forest) + SCNVector3(6, 0, 3), 1.25, true),
             (WorldCoords3D.place(.forest) + SCNVector3(2, 0, -6), 1.45, true),
             (WorldCoords3D.place(.forest) + SCNVector3(-4, 0, 6), 1.15, true),
+            (WorldCoords3D.place(.forest) + SCNVector3(-8, 0, 4), 1.2, true),
+            (WorldCoords3D.place(.forest) + SCNVector3(8, 0, -4), 1.3, true),
+            (WorldCoords3D.place(.forest) + SCNVector3(0, 0, 0), 1.55, true),
             (WorldCoords3D.place(.orchard) + SCNVector3(-2, 0, 0), 1.0, false),
             (WorldCoords3D.place(.orchard) + SCNVector3(2, 0, 1.5), 1.05, false),
             (WorldCoords3D.place(.orchard) + SCNVector3(0, 0, -2), 0.95, false),
             (WorldCoords3D.place(.orchard) + SCNVector3(3.5, 0, -1), 0.9, false),
             (WorldCoords3D.place(.orchard) + SCNVector3(-3.2, 0, 1.2), 1.0, false),
+            (WorldCoords3D.place(.orchard) + SCNVector3(1.2, 0, 3.0), 0.98, false),
             (WorldCoords3D.place(.house) + SCNVector3(-5, 0, 4), 1.15, false),
             (WorldCoords3D.place(.house) + SCNVector3(-7, 0, 1), 1.05, false),
+            (WorldCoords3D.place(.house) + SCNVector3(-3.5, 0, 6.5), 1.1, false),
             (WorldCoords3D.place(.pasture) + SCNVector3(12, 0, 5), 1.2, true),
             (WorldCoords3D.place(.pasture) + SCNVector3(-11, 0, 3), 1.1, false),
             (WorldCoords3D.place(.pasture) + SCNVector3(14, 0, -2), 1.15, true),
             (WorldCoords3D.place(.pasture) + SCNVector3(-13, 0, -4), 1.05, true),
             (WorldCoords3D.place(.pasture) + SCNVector3(10, 0, 9), 1.0, false),
+            (WorldCoords3D.place(.pasture) + SCNVector3(-8, 0, 8), 1.08, true),
             (WorldCoords3D.place(.wildMeadow) + SCNVector3(-4, 0, 2), 1.25, true),
             (WorldCoords3D.place(.wildMeadow) + SCNVector3(3, 0, -3), 1.2, true),
             (WorldCoords3D.place(.wildMeadow) + SCNVector3(-1, 0, 5), 1.1, false),
+            (WorldCoords3D.place(.wildMeadow) + SCNVector3(5, 0, 2), 1.15, true),
             (WorldCoords3D.place(.barn) + SCNVector3(8, 0, -6), 1.0, false),
             (WorldCoords3D.place(.barn) + SCNVector3(-7, 0, -5), 1.1, true),
             (WorldCoords3D.place(.barn) + SCNVector3(5, 0, -9), 0.95, false),
             (WorldCoords3D.place(.beach) + SCNVector3(-6, 0, 2), 0.9, false),
         ]
-        // Extra ring around pasture for continuous canopy (not sparse sticks)
+        // Double ring around pasture for continuous canopy mass (HT / map-art)
         let pasture = WorldCoords3D.place(.pasture)
-        for i in 0..<14 {
-            let a = Float(i) / 14 * (.pi * 2)
-            let rad: Float = 15.5 + Float(i % 3) * 1.2
+        for i in 0..<18 {
+            let a = Float(i) / 18 * (.pi * 2)
+            let rad: Float = 15.0 + Float(i % 3) * 1.4
             spots.append((
                 pasture + SCNVector3(cos(a) * rad, 0, sin(a) * rad),
                 0.95 + Float(i % 4) * 0.12,
                 i % 2 == 0
             ))
         }
+        for i in 0..<10 {
+            let a = Float(i) / 10 * (.pi * 2) + 0.31
+            let rad: Float = 19.5 + Float(i % 2) * 1.1
+            spots.append((
+                pasture + SCNVector3(cos(a) * rad, 0, sin(a) * rad),
+                1.05 + Float(i % 3) * 0.1,
+                i % 3 != 1
+            ))
+        }
         for (p, scale, pine) in spots {
             addTree(to: root, at: p, scale: scale, pine: pine)
         }
         // Meadow clumps as shrubs
-        for i in 0..<28 {
+        for i in 0..<36 {
             let base = WorldCoords3D.place(i % 2 == 0 ? .pasture : .lawn)
-            let pos = base + SCNVector3(Float((i * 37) % 24) - 12, 0, Float((i * 19) % 20) - 10)
+            let pos = base + SCNVector3(Float((i * 37) % 28) - 14, 0, Float((i * 19) % 24) - 12)
             addShrub(to: root, at: pos, scale: 0.75 + Float(i % 4) * 0.12)
         }
         // Beach
@@ -859,9 +875,9 @@ enum RanchSCNWorld {
             tree.name = "ranchTree"
             let (bmin, bmax) = tree.boundingBox
             let h = max(Float(0.01), bmax.y - bmin.y)
-            let target: Float = pine ? 5.4 : 4.6
+            let target: Float = pine ? 5.8 : 5.0
             let s = (target / h) * scale
-            let yScale: Float = pine ? 1.2 : 1.05
+            let yScale: Float = pine ? 1.25 : 1.1
             tree.scale = SCNVector3(s, s * yScale, s)
             tree.eulerAngles.y = Float.random(in: 0...(2 * Float.pi))
             tree.position = SCNVector3(p.x, -bmin.y * s * yScale, p.z)
@@ -870,36 +886,36 @@ enum RanchSCNWorld {
             tree.enumerateChildNodes { n, _ in n.castsShadow = true }
             root.addChildNode(tree)
             // Volumetric photo canopy lobes on top of authored mesh (fills sparse kit silhouette)
-            addCanopyLobes(to: root, at: p, scale: scale, pine: pine, crownY: target * 0.62)
+            addCanopyLobes(to: root, at: p, scale: scale, pine: pine, crownY: target * 0.58)
             // Extra leaf-mesh clones slightly offset for density (same Models/tree foliage)
-            for k in 0..<3 {
+            for k in 0..<5 {
                 let lobe = proto.clone()
                 skinTreeMaterials(lobe, pine: pine)
                 let (lmin, lmax) = lobe.boundingBox
                 let lh = max(Float(0.01), lmax.y - lmin.y)
-                let ls = (target * (0.45 + Float(k) * 0.08) / lh) * scale
-                let ly: Float = pine ? 1.1 : 0.85
-                lobe.scale = SCNVector3(ls * 1.15, ls * ly, ls * 1.15)
-                lobe.eulerAngles.y = Float(k) * 1.7 + Float.random(in: Float(-0.2)...Float(0.2))
-                let a = Float(k) * 2.2
-                let r = 0.35 * scale
+                let ls = (target * (0.42 + Float(k) * 0.07) / lh) * scale
+                let ly: Float = pine ? 1.12 : 0.88
+                lobe.scale = SCNVector3(ls * 1.22, ls * ly, ls * 1.22)
+                lobe.eulerAngles.y = Float(k) * 1.35 + Float.random(in: Float(-0.2)...Float(0.2))
+                let a = Float(k) * 1.85
+                let r = (0.28 + Float(k) * 0.08) * scale
                 lobe.position = SCNVector3(
                     p.x + cos(a) * r,
-                    target * (0.35 + Float(k) * 0.08) * scale - lmin.y * ls * 0.3,
+                    target * (0.32 + Float(k) * 0.07) * scale - lmin.y * ls * 0.28,
                     p.z + sin(a) * r
                 )
                 lobe.castsShadow = true
                 root.addChildNode(lobe)
             }
-            for i in 0..<4 {
+            for i in 0..<6 {
                 addMeadowClump(
                     to: root,
                     at: p + SCNVector3(
-                        cos(Float(i) * 1.7) * (0.65 + Float(i) * 0.22) * scale,
+                        cos(Float(i) * 1.45) * (0.55 + Float(i) * 0.2) * scale,
                         0,
-                        sin(Float(i) * 1.7) * (0.65 + Float(i) * 0.22) * scale
+                        sin(Float(i) * 1.45) * (0.55 + Float(i) * 0.2) * scale
                     ),
-                    scale: 0.5 + Float(i) * 0.1
+                    scale: 0.48 + Float(i) * 0.09
                 )
             }
             return
@@ -938,62 +954,62 @@ enum RanchSCNWorld {
         }
     }
 
-    /// Soft photo-textured canopy lobes + needle ribbons — volume toward HT / world-map-render.
+    /// Soft photo-textured canopy lobes + tapered needles — volume toward HT / world-map-render.
     private static func addCanopyLobes(to root: SCNNode, at p: SCNVector3, scale: Float, pine: Bool, crownY: Float) {
         let tints = pine
             ? [RanchPalette.sageDeep, RanchPalette.sage, UIColor(red: 0.22, green: 0.38, blue: 0.20, alpha: 1)]
             : [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep]
-        let count = pine ? 10 : 8
+        let count = pine ? 14 : 12
         for i in 0..<count {
             let u = Float(i) / Float(max(1, count - 1))
             let mat = Materials3D.foliage(tints[i % tints.count])
-            let radMul: Float = pine ? (1.45 - u * 0.9) : (1.25 - u * 0.55)
+            let radMul: Float = pine ? (1.55 - u * 0.95) : (1.38 - u * 0.58)
             let rad = CGFloat(radMul * scale)
             let lobe = SCNNode(geometry: SCNSphere(radius: rad))
             lobe.geometry?.firstMaterial = mat
             lobe.name = "canopyLobe"
             let a = Float(i) * 2.399963
-            let spreadMul: Float = pine ? 0.32 : 0.48
-            let spread = spreadMul * scale * (1 - u * 0.5)
-            let yMul: Float = 0.5 + u * 0.58
+            let spreadMul: Float = pine ? 0.38 : 0.55
+            let spread = spreadMul * scale * (1 - u * 0.45)
+            let yMul: Float = 0.42 + u * 0.62
             lobe.position = SCNVector3(
                 p.x + cos(a) * spread,
                 crownY * scale * yMul,
                 p.z + sin(a) * spread
             )
-            let sx: Float = pine ? 1.08 : 1.28
-            let sy: Float = pine ? (1.4 - u * 0.45) : 0.7
-            let sz: Float = pine ? 1.08 : 1.22
+            let sx: Float = pine ? 1.15 : 1.38
+            let sy: Float = pine ? (1.48 - u * 0.48) : 0.68
+            let sz: Float = pine ? 1.15 : 1.32
             lobe.scale = SCNVector3(sx, sy, sz)
             lobe.castsShadow = true
             root.addChildNode(lobe)
         }
-        // Edge needle/leaf ribbons for fir silhouette (photo foliage mat, not empty cards)
-        let ribbonCount = pine ? 28 : 18
+        // Edge needle/leaf blades for fir silhouette (photo foliage, tapered not flat cards)
+        let ribbonCount = pine ? 36 : 24
         for i in 0..<ribbonCount {
             let u = Float(i) / Float(max(1, ribbonCount - 1))
-            let a = Float(i) * 0.9 + u
-            let rad: Float = (pine ? (1.2 - u * 0.95) : (0.95 - u * 0.5)) * scale
+            let a = Float(i) * 0.78 + u
+            let rad: Float = (pine ? (1.35 - u * 1.0) : (1.1 - u * 0.55)) * scale
             let mat = Materials3D.foliage(tints[i % tints.count])
             mat.isDoubleSided = true
-            let card = GeometryKit3D.ribbonCard(
-                width: CGFloat((0.35 + Float(i % 3) * 0.08) * scale),
-                height: CGFloat((0.55 + Float(i % 4) * 0.1) * scale),
-                material: mat
-            )
+            let w = CGFloat((0.28 + Float(i % 3) * 0.07) * scale)
+            let h = CGFloat((0.62 + Float(i % 4) * 0.12) * scale)
+            let card = (i % 2 == 0)
+                ? GeometryKit3D.taperedBlade(width: w, height: h, material: mat, curve: pine ? 0.08 : 0.16)
+                : GeometryKit3D.ribbonCard(width: w, height: h, material: mat)
             card.name = "canopyRibbon"
             card.position = SCNVector3(
-                p.x + cos(a) * rad * 0.7,
-                crownY * scale * (0.4 + u * 0.7),
-                p.z + sin(a) * rad * 0.7
+                p.x + cos(a) * rad * 0.78,
+                crownY * scale * (0.36 + u * 0.74),
+                p.z + sin(a) * rad * 0.78
             )
-            card.eulerAngles = SCNVector3(Float(0.35), a, pine ? Float(0.15) : Float(0.4))
+            card.eulerAngles = SCNVector3(Float(0.28), a, pine ? Float(0.12) : Float(0.38))
             card.castsShadow = false
             root.addChildNode(card)
         }
     }
 
-        private static func addMeadowClump(to root: SCNNode, at p: SCNVector3, scale: Float) {
+    private static func addMeadowClump(to root: SCNNode, at p: SCNVector3, scale: Float) {
         guard let proto = clumpPrototype else { return }
         let clump = proto.clone()
         clump.name = "meadowClump"
