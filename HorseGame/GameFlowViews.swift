@@ -1089,7 +1089,7 @@ struct OpeningNYCView: View {
                                 }
                             }
                             .rotationEffect(.degrees(i == 0 ? -10 : 10))
-                            .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                            .shadow(color: .black.opacity(0.30), radius: 5, y: 2)
                     }
                 }
                 .overlay(alignment: .topTrailing) {
