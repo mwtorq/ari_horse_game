@@ -380,6 +380,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     bucket.position.set(rx - 0.7, ry + 0.18, rz + 0.5);
     bucket.castShadow = true;
     wb.group.add(bucket);
+    // Jump-cup tin + spare rail at the home-arena gate
+    const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    tin.position.set(ax + 1.4, ay + 0.14, az + 0.6);
+    tin.castShadow = true;
+    wb.group.add(tin);
+    const spare = new THREE.Mesh(softRailGeo(2.2, 0.045, 8), wb.mat(0x5a8a6a, 0.55));
+    spare.position.set(ax - 1.2, ay + 0.1, az + 1.1);
+    spare.rotation.z = 0.08;
+    spare.castShadow = true;
+    wb.group.add(spare);
   }
 
   // ---------- farm plots ----------
