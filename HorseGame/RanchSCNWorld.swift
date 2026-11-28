@@ -200,6 +200,10 @@ enum RanchSCNWorld {
         addRayFittingMirror(to: root, at: WorldCoords3D.place(.rayBoutique))
         addMarkJumpStandardsStack(to: root, at: WorldCoords3D.place(.markEquipment))
         addLawnClothesline(to: root, at: WorldCoords3D.place(.lawn))
+        addPastureFenceCornerBraces(to: root, at: WorldCoords3D.place(.pasture))
+        addDressageJudgeTable(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelTimingFlags(to: root, at: WorldCoords3D.place(.barrelArena))
+        addTownPlazaLampPosts(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4845,6 +4849,91 @@ enum RanchSCNWorld {
             )
             cloth.position = p + SCNVector3(Float(i) * 1.0 - 1.0, 1.5, -2.8)
             root.addChildNode(cloth)
+        }
+    }
+
+    /// Soft pasture fence corner braces (B11 family / turnout densify)
+    private static func addPastureFenceCornerBraces(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let corners: [(Float, Float)] = [(8.5, 8.5), (-8.5, 8.5), (8.5, -8.5), (-8.5, -8.5)]
+        for (cx, cz) in corners {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 1.6))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(cx, 0.8, cz)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let brace = SCNNode(geometry: SCNBox(width: 0.08, height: 0.1, length: 1.2, chamferRadius: 0.015))
+            brace.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            brace.position = p + SCNVector3(cx * 0.92, 0.7, cz * 0.92)
+            brace.eulerAngles.y = atan2(-cx, -cz)
+            brace.eulerAngles.x = 0.45
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft dressage judge table (Abby densify)
+    private static func addDressageJudgeTable(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let table = SCNNode(geometry: SCNBox(width: 1.4, height: 0.1, length: 0.7, chamferRadius: 0.02))
+        table.geometry?.firstMaterial = wood
+        table.position = p + SCNVector3(-6.5, 0.75, -5.5)
+        table.castsShadow = true
+        root.addChildNode(table)
+        for x in [-0.55, 0.55] as [Float] {
+            for z in [-0.25, 0.25] as [Float] {
+                let leg = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.7))
+                leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+                leg.position = p + SCNVector3(-6.5 + x, 0.35, -5.5 + z)
+                root.addChildNode(leg)
+            }
+        }
+        let papers = SCNNode(geometry: SCNBox(width: 0.35, height: 0.02, length: 0.45, chamferRadius: 0.005))
+        papers.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        papers.position = p + SCNVector3(-6.5, 0.82, -5.5)
+        root.addChildNode(papers)
+        let canopy = SCNNode(geometry: SCNBox(width: 1.8, height: 0.06, length: 1.2, chamferRadius: 0.02))
+        canopy.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        canopy.position = p + SCNVector3(-6.5, 1.7, -5.5)
+        root.addChildNode(canopy)
+    }
+
+    /// Soft barrel timing flags (Olivia densify)
+    private static func addBarrelTimingFlags(to root: SCNNode, at p: SCNVector3) {
+        for x in [-3.5, 3.5] as [Float] {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.8))
+            pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            pole.position = p + SCNVector3(x, 0.9, 5.5)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.03, chamferRadius: 0.01))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            flag.position = p + SCNVector3(x + (x < 0 ? -0.25 : 0.25), 1.55, 5.5)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft town plaza lamp posts (B13 night-read densify)
+    private static func addTownPlazaLampPosts(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let a = Float(i) / 4 * (.pi * 2) + 0.4
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 2.6))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(cos(a) * 5.5, 1.3, sin(a) * 5.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let lamp = SCNNode(geometry: SCNSphere(radius: 0.16))
+            lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.35)
+            lamp.position = p + SCNVector3(cos(a) * 5.5, 2.7, sin(a) * 5.5)
+            root.addChildNode(lamp)
+            let light = SCNNode()
+            light.light = SCNLight()
+            light.light?.type = .omni
+            light.light?.color = UIColor(red: 1.0, green: 0.85, blue: 0.55, alpha: 1)
+            light.light?.intensity = 220
+            light.light?.attenuationStartDistance = 0.5
+            light.light?.attenuationEndDistance = 10
+            light.position = lamp.position
+            root.addChildNode(light)
         }
     }
 
