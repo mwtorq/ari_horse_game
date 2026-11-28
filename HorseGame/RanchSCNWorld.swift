@@ -1246,6 +1246,10 @@ enum RanchSCNWorld {
         addAbbyMountRailCap(to: root, at: WorldCoords3D.place(.dressageArena))
         addWellCurbEdge(to: root, at: WorldCoords3D.place(.well))
         addForestPineNeedleScatter(to: root, at: WorldCoords3D.place(.forest))
+        addPastureHydrantHandle(to: root, at: WorldCoords3D.place(.pasture))
+        addOliviaSoapDishRim(to: root, at: WorldCoords3D.place(.washRack))
+        addMarkDiveWeightBelt(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankTrowelRest(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22305,6 +22309,62 @@ enum RanchSCNWorld {
             pile.castsShadow = true
             root.addChildNode(pile)
         }
+    }
+
+    /// Soft pasture hydrant handle
+    private static func addPastureHydrantHandle(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let handle = SCNNode(geometry: SCNBox(width: 0.2, height: 0.03, length: 0.04, chamferRadius: 0.008))
+        handle.geometry?.firstMaterial = metal
+        handle.position = p + SCNVector3(-3.0, 0.95, 2.0)
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let grip = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.08))
+        grip.geometry?.firstMaterial = metal
+        grip.eulerAngles.z = .pi / 2
+        grip.position = handle.position + SCNVector3(0.1, 0, 0)
+        root.addChildNode(grip)
+    }
+
+    /// Soft Olivia soap dish rim
+    private static func addOliviaSoapDishRim(to root: SCNNode, at p: SCNVector3) {
+        let ceramic = Materials3D.matte(RanchPalette.cream, roughness: 0.8)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.015))
+        rim.geometry?.firstMaterial = ceramic
+        rim.position = p + SCNVector3(0.9, 0.97, 0.5)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+    }
+
+    /// Soft Mark dive weight belt
+    private static func addMarkDiveWeightBelt(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let belt = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.025))
+        belt.geometry?.firstMaterial = rubber
+        belt.position = p + SCNVector3(-0.4, 0.9, 0.6)
+        belt.eulerAngles.x = .pi / 2
+        belt.castsShadow = true
+        root.addChildNode(belt)
+        for i in 0..<3 {
+            let w = SCNNode(geometry: SCNBox(width: 0.08, height: 0.03, length: 0.05, chamferRadius: 0.008))
+            w.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.7)
+            w.position = belt.position + SCNVector3(-0.1 + Float(i) * 0.1, 0, 0.05)
+            root.addChildNode(w)
+        }
+    }
+
+    /// Soft Frank trowel rest
+    private static func addFrankTrowelRest(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rest = SCNNode(geometry: SCNBox(width: 0.25, height: 0.04, length: 0.15, chamferRadius: 0.01))
+        rest.geometry?.firstMaterial = wood
+        rest.position = p + SCNVector3(0.5, 0.15, 0.85)
+        rest.castsShadow = true
+        root.addChildNode(rest)
+        let peg = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+        peg.geometry?.firstMaterial = wood
+        peg.position = rest.position + SCNVector3(0, 0.05, 0)
+        root.addChildNode(peg)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
