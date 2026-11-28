@@ -347,6 +347,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       );
       lamp.position.set(lx, ly + 2.25, lz);
       wb.group.add(lamp);
+      // Water bucket + coiled lead at the hitch
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.32, 12), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      bucket.position.set(hx + 0.6, hy + 0.18, hz + 1.5);
+      bucket.castShadow = true;
+      wb.group.add(bucket);
+      const lead = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 8, 14), wb.mat(0xc8b070, 0.75));
+      lead.rotation.x = Math.PI / 2;
+      lead.position.set(hx + 0.35, hy + 0.08, hz - 1.35);
+      wb.group.add(lead);
     }
   }
 
