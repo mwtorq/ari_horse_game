@@ -1274,6 +1274,10 @@ enum RanchSCNWorld {
         addLawnSteppingPad(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardLadderRungCap(to: root, at: WorldCoords3D.place(.orchard))
         addWellRopeCoilPin(to: root, at: WorldCoords3D.place(.well))
+        addBarrelTimerSensor(to: root, at: WorldCoords3D.place(.barrelArena))
+        addRaceWinnerRibbonPole(to: root, at: WorldCoords3D.place(.raceTrack))
+        addJumpGroundRailStop(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPastureShadeKnot(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22686,6 +22690,58 @@ enum RanchSCNWorld {
         head.geometry?.firstMaterial = metal
         head.position = pin.position + SCNVector3(0, 0.08, 0)
         root.addChildNode(head)
+    }
+
+    /// Soft barrel timer sensors
+    private static func addBarrelTimerSensor(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.7)
+        for x in [-1.5, 1.5] as [Float] {
+            let sensor = SCNNode(geometry: SCNBox(width: 0.1, height: 0.15, length: 0.08, chamferRadius: 0.015))
+            sensor.geometry?.firstMaterial = plastic
+            sensor.position = p + SCNVector3(x, 0.9, -5.5)
+            sensor.castsShadow = true
+            root.addChildNode(sensor)
+        }
+    }
+
+    /// Soft race winner ribbon poles
+    private static func addRaceWinnerRibbonPole(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.6, 0.6] as [Float] {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.6))
+            pole.geometry?.firstMaterial = wood
+            pole.position = p + SCNVector3(x, 0.8, -8.5)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+        }
+        let ribbon = SCNNode(geometry: SCNBox(width: 1.3, height: 0.08, length: 0.02, chamferRadius: 0.005))
+        ribbon.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        ribbon.position = p + SCNVector3(0, 1.5, -8.5)
+        root.addChildNode(ribbon)
+    }
+
+    /// Soft jump ground rail stops
+    private static func addJumpGroundRailStop(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<3 {
+            let stop = SCNNode(geometry: SCNSphere(radius: 0.07))
+            stop.geometry?.firstMaterial = rubber
+            stop.position = p + SCNVector3(-1.4 + Float(i) * 1.4, 0.1, 4.0 + Float(i) * 0.8)
+            stop.castsShadow = true
+            root.addChildNode(stop)
+        }
+    }
+
+    /// Soft pasture shade rope knots
+    private static func addPastureShadeKnot(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        for x in [-2.0, 2.0] as [Float] {
+            let knot = SCNNode(geometry: SCNSphere(radius: 0.05))
+            knot.geometry?.firstMaterial = rope
+            knot.position = p + SCNVector3(x, 2.25, 4.0)
+            knot.castsShadow = true
+            root.addChildNode(knot)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
