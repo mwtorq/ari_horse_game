@@ -3856,6 +3856,15 @@ function buildDesert(wb: WorldBuilder) {
     flint.scale.set(1.2, 0.7, 0.9);
     flint.position.set(cx + 0.25, cy + 0.08, cz + 1.15);
     wb.group.add(flint);
+    // Canteen + sun hat by the desert campfire
+    const canteen = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.22, 10), wb.mat(0x6a7a68, 0.55));
+    canteen.position.set(cx - 1.35, cy + 0.14, cz + 0.25);
+    canteen.castShadow = true;
+    wb.group.add(canteen);
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.08, 12), wb.mat(0xd8c878, 0.7));
+    hat.position.set(cx + 1.25, cy + 0.12, cz - 0.35);
+    hat.castShadow = true;
+    wb.group.add(hat);
   }
   // Scattered sandstone pebbles near buttes
   for (let k = 0; k < 24; k++) {
@@ -4119,6 +4128,16 @@ function buildTundra(wb: WorldBuilder) {
         runner.rotation.z = 0.35;
         wb.group.add(runner);
       }
+      // Tow rope + folded blanket on the sled
+      const tow = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 14), wb.mat(0xc8b070, 0.75));
+      tow.rotation.x = Math.PI / 2;
+      tow.position.set(sx - 0.15, sy + 0.28, sz - 0.55);
+      wb.group.add(tow);
+      const blanket = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.55, 0.02, 2), wb.mat(0xa85a38, 0.75));
+      blanket.position.set(sx + 0.05, sy + 0.28, sz + 0.15);
+      blanket.rotation.z = 0.35;
+      blanket.castShadow = true;
+      wb.group.add(blanket);
     }
     // Ice-fishing rod + bait tin at the hole
     {
@@ -4161,6 +4180,15 @@ function buildTundra(wb: WorldBuilder) {
       spool.rotation.z = Math.PI / 2;
       spool.position.set(fx + 1.05, fy + 0.1, fz + 1.2);
       wb.group.add(spool);
+      // Thermos + lantern by the ice-fishing hut door
+      const thermos = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 10), wb.mat(0x4a5a68, 0.5, { metalness: 0.35 }));
+      thermos.position.set(hx + 1.45, hy + 0.18, hz + 1.15);
+      thermos.castShadow = true;
+      wb.group.add(thermos);
+      const lantern = new THREE.Mesh(beveledBoxGeo(0.16, 0.22, 0.16, 0.02, 2), wb.mat(0x5a5a60, 0.45, { metalness: 0.4 }));
+      lantern.position.set(hx + 1.75, hy + 0.2, hz + 0.85);
+      lantern.castShadow = true;
+      wb.group.add(lantern);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -4936,6 +4964,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     stylus.position.set(cx + 0.7, cy + 0.46, cz - 0.05);
     stylus.rotation.z = 0.45;
     wb.group.add(stylus);
+    // Measuring stick + spare pearl clasp by Coralyn’s loom
+    const stick = new THREE.Mesh(softRailGeo(0.4, 0.015, 6), wb.mat(0xc8b070, 0.7));
+    stick.position.set(cx - 0.15, cy + 0.42, cz - 0.25);
+    stick.rotation.z = 0.2;
+    wb.group.add(stick);
+    const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+    clasp.position.set(cx + 0.15, cy + 0.44, cz + 0.35);
+    wb.group.add(clasp);
   }
 }
 
