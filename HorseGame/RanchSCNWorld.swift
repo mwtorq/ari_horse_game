@@ -79,6 +79,9 @@ enum RanchSCNWorld {
         addBeachRopePosts(to: root, at: WorldCoords3D.place(.beach))
         addRaceStartBoxes(to: root, at: WorldCoords3D.place(.raceTrack))
         addLawnBirdFeeder(to: root, at: WorldCoords3D.place(.lawn))
+        addForestCampfire(to: root, at: WorldCoords3D.place(.forest))
+        addWashSoapShelf(to: root, at: WorldCoords3D.place(.washRack))
+        addPlazaLamps(to: root, at: WorldCoords3D.place(.townPlaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1874,6 +1877,66 @@ enum RanchSCNWorld {
         roof.geometry?.firstMaterial = Materials3D.shingles()
         roof.position = p + SCNVector3(-2.0, 1.85, 1.5)
         root.addChildNode(roof)
+    }
+
+    /// Soft forest campfire ring (HT clearing)
+    private static func addForestCampfire(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<6 {
+            let a = Float(i) / 6 * (.pi * 2)
+            let stone = SCNNode(geometry: SCNSphere(radius: CGFloat(0.18 + Float(i % 2) * 0.05)))
+            stone.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+            stone.scale = SCNVector3(1.2, 0.55, 1.0)
+            stone.position = p + SCNVector3(cos(a) * 0.85 + 4.5, 0.1, sin(a) * 0.85 + 3.0)
+            stone.castsShadow = true
+            root.addChildNode(stone)
+        }
+        for i in 0..<4 {
+            let log = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.7))
+            log.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            log.eulerAngles.z = Float.pi / 2
+            log.eulerAngles.y = Float(i) * 0.8
+            log.position = p + SCNVector3(4.5, 0.12, 3.0)
+            root.addChildNode(log)
+        }
+    }
+
+    /// Soft wash soap / sponge shelf (HT wash rack)
+    private static func addWashSoapShelf(to root: SCNNode, at p: SCNVector3) {
+        let shelf = SCNNode(geometry: SCNBox(width: 0.9, height: 0.08, length: 0.3, chamferRadius: 0.02))
+        shelf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+        shelf.position = p + SCNVector3(1.5, 1.2, 0.3)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let soap = SCNNode(geometry: SCNBox(width: 0.14, height: 0.1, length: 0.1, chamferRadius: 0.02))
+            soap.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.cream, RanchPalette.ochre, RanchPalette.sage][i],
+                roughness: 0.6
+            )
+            soap.position = p + SCNVector3(1.25 + Float(i) * 0.22, 1.32, 0.3)
+            root.addChildNode(soap)
+        }
+        let sponge = SCNNode(geometry: SCNSphere(radius: 0.1))
+        sponge.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.85)
+        sponge.scale = SCNVector3(1.2, 0.7, 1.0)
+        sponge.position = p + SCNVector3(1.85, 1.35, 0.3)
+        root.addChildNode(sponge)
+    }
+
+    /// Soft plaza lamp posts (HT town night-ready)
+    private static func addPlazaLamps(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let a = Float(i) / 4 * (.pi * 2) + 0.4
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 2.6))
+            post.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
+            post.position = p + SCNVector3(cos(a) * 5.8, 1.3, sin(a) * 5.8)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let lamp = SCNNode(geometry: SCNSphere(radius: 0.18))
+            lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.3)
+            lamp.position = p + SCNVector3(cos(a) * 5.8, 2.7, sin(a) * 5.8)
+            root.addChildNode(lamp)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
