@@ -1044,6 +1044,13 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     cropTipD.position.set(0.2, 0.12, -0.2);
     cropTipD.rotation.z = 0.55;
     jb.add(cropTipD);
+    // Dressage bell + rein guide on the dressage desk
+    const dressageBellD = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), wb.mat(0xc8a848, 0.35, { metalness: 0.55 }));
+    dressageBellD.position.set(0.25, 0.96, 0.15);
+    jb.add(dressageBellD);
+    const reinGuideD = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 6, 10, Math.PI * 1.3), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    reinGuideD.position.set(-0.25, 0.12, 0.15);
+    jb.add(reinGuideD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1529,6 +1536,13 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const cloverChipB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.015, 8), wb.mat(0x3a6a38, 0.7));
     cloverChipB.position.set(px - 0.35, py + 0.1, pz + 1.45);
     wb.group.add(cloverChipB);
+    // Practice hat + alley marker by the practice drum
+    const practiceHatB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.04, 10), wb.mat(0x3a3a40, 0.7));
+    practiceHatB.position.set(px + 0.35, py + 0.12, pz + 1.55);
+    wb.group.add(practiceHatB);
+    const alleyMarkerB = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 8), wb.mat(0xe87830, 0.55));
+    alleyMarkerB.position.set(px - 0.55, py + 0.12, pz + 1.25);
+    wb.group.add(alleyMarkerB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2653,6 +2667,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     studScrapX.position.set(fx - 0.45, fy + 0.1, fz + 0.15);
     studScrapX.rotation.y = -0.3;
     wb.group.add(studScrapX);
+    // XC glove + jump marker by the XC start
+    const xcGloveX = new THREE.Mesh(beveledBoxGeo(0.09, 0.03, 0.06, 0.01, 2), wb.mat(0x3a3a40, 0.7));
+    xcGloveX.position.set(fx + 0.55, fy + 0.1, fz - 0.15);
+    xcGloveX.rotation.y = 0.35;
+    wb.group.add(xcGloveX);
+    const jumpMarkerX = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc85060, 0.55));
+    jumpMarkerX.position.set(fx - 0.25, fy + 0.1, fz + 0.65);
+    jumpMarkerX.rotation.z = 0.45;
+    wb.group.add(jumpMarkerX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
