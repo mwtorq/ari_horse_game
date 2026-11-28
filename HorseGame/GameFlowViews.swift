@@ -533,13 +533,40 @@ struct OpeningNYCView: View {
 
             // NYC title card (storyboard beat 0).
             if beat == .nycIntro {
-                Text("NEW YORK CITY")
-                    .font(.custom("AvenirNext-Bold", size: 28))
-                    .tracking(4)
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
-                    .transition(.opacity)
-                    .allowsHitTesting(false)
+                VStack(spacing: 6) {
+                    Text("NEW YORK CITY")
+                        .font(.custom("AvenirNext-Bold", size: 28))
+                        .tracking(4)
+                        .foregroundStyle(.white)
+                    Text("one apartment · one pink phone · a farm I miss")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+                .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
+                .transition(.opacity)
+                .allowsHitTesting(false)
+            }
+
+            // Memory pull-back — hay scent cue (missHay).
+            if beat == .missHay {
+                VStack(spacing: 6) {
+                    Image(systemName: "leaf.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Color(red: 0.82, green: 0.72, blue: 0.35))
+                    Text("smell of hay…")
+                        .font(.custom("AvenirNext-DemiBold", size: 13))
+                        .foregroundStyle(Color(red: 0.95, green: 0.90, blue: 0.70))
+                    Text("Nina's laugh still in the clip")
+                        .font(.custom("AvenirNext-Medium", size: 11))
+                        .foregroundStyle(.white.opacity(0.65))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.35))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -90)
             }
 
             // Drive chapter card.
