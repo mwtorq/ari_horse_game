@@ -2406,6 +2406,10 @@ struct OpeningNYCView: View {
                         Text("· packed for \(save.farmName)")
                             .font(.custom("AvenirNext-Medium", size: 10))
                             .foregroundStyle(.white.opacity(0.55))
+                        Text("city → ranch · two weeks")
+                            .font(.custom("AvenirNext-Medium", size: 9))
+                            .tracking(0.6)
+                            .foregroundStyle(.white.opacity(0.38))
                     }
                     HStack(spacing: 12) {
                         // Soft suitcase with strap
