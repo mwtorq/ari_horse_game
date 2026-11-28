@@ -1081,8 +1081,8 @@ struct OpeningNYCView: View {
                     }
                 }
                 .overlay(alignment: .topTrailing) {
-                    Text("2")
-                        .font(.custom("AvenirNext-Bold", size: 11))
+                    Text("2♥")
+                        .font(.custom("AvenirNext-Bold", size: 10))
                         .foregroundStyle(.white)
                         .padding(6)
                         .background(Color(red: 0.82, green: 0.28, blue: 0.28))
