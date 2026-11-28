@@ -550,7 +550,7 @@ struct OpeningNYCView: View {
                 VStack {
                     Spacer().allowsHitTesting(false)
                     subtitleBar(speaker: line.0, text: line.1)
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, 18)
                         .padding(.bottom, 32)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .onTapGesture { advance() }
