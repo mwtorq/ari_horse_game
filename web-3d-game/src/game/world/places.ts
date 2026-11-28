@@ -824,6 +824,82 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       feed.position.set(tx - 2.2, ty + 0.52, tz + 0.2);
       wb.group.add(feed);
     }
+    // Tall grain silo — reads from overview altitude as a farm marker
+    {
+      const sx = f.x + 10.5;
+      const sz = f.z + 3.5;
+      const sy = heightAt(sx, sz);
+      const silo = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 5.4, 16), wb.mat(0xc8c0b0, 0.55, { metalness: 0.25 }));
+      silo.position.set(sx, sy + 2.7, sz);
+      silo.castShadow = true;
+      wb.group.add(silo);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(1.2, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xa85a38, 0.7));
+      dome.position.set(sx, sy + 5.4, sz);
+      wb.group.add(dome);
+      wb.collider(sx, sy + 2.7, sz, 1.2, 2.7, 1.2);
+    }
+    // Per-farm landmark so the four spokes stay distinct (no labels)
+    {
+      const lx = f.x - 10;
+      const lz = f.z - 6;
+      const ly = heightAt(lx, lz);
+      if (key === "heather") {
+        // Windmill
+        const mast = new THREE.Mesh(taperedPostGeo(7.2, 0.1, 0.16, 8), wb.mat(0xf0ebe2, 0.55));
+        mast.position.set(lx, ly + 3.6, lz);
+        wb.group.add(mast);
+        for (let k = 0; k < 4; k++) {
+          const blade = new THREE.Mesh(beveledBoxGeo(2.8, 0.12, 0.45, 0.03, 2), wb.mat(0xf4efe4, 0.6));
+          blade.position.set(lx, ly + 6.6, lz);
+          blade.rotation.z = (k / 4) * Math.PI * 2;
+          wb.group.add(blade);
+        }
+      } else if (key === "arianna") {
+        // Water tower
+        for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
+          const leg = new THREE.Mesh(taperedPostGeo(5.2, 0.06, 0.1, 8), wb.mat(0x6a4a32, 0.85, { map: Textures.wood }));
+          leg.position.set(lx + dx, ly + 2.6, lz + dz);
+          wb.group.add(leg);
+        }
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 16), wb.mat(0x8a9aa8, 0.4, { metalness: 0.45 }));
+        tank.position.set(lx, ly + 5.6, lz);
+        tank.castShadow = true;
+        wb.group.add(tank);
+      } else if (key === "liz") {
+        // Chicken coop + run
+        const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
+        coop.position.set(lx, ly + 0.85, lz);
+        coop.castShadow = true;
+        wb.group.add(coop);
+        const roof = new THREE.Mesh(beveledBoxGeo(2.7, 0.1, 2.1, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+        roof.position.set(lx, ly + 1.75, lz);
+        wb.group.add(roof);
+        for (let a = 0; a < 8; a++) {
+          const t0 = (a / 8) * Math.PI * 2;
+          const t1 = ((a + 1) / 8) * Math.PI * 2;
+          wb.fence(lx + Math.cos(t0) * 3.2, lz + Math.sin(t0) * 3.2, lx + Math.cos(t1) * 3.2, lz + Math.sin(t1) * 3.2, { color: 0xf2ebe0, spacing: 1.2 });
+        }
+      } else {
+        // Willow: well + orchard saplings
+        const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
+        well.position.set(lx, ly + 0.45, lz);
+        well.castShadow = true;
+        wb.group.add(well);
+        for (let k = 0; k < 5; k++) {
+          const ox = f.x + 12 + (k % 3) * 2.2;
+          const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
+          const oy = heightAt(ox, oz);
+          const trunk = new THREE.Mesh(taperedPostGeo(1.8, 0.05, 0.09, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+          trunk.position.set(ox, oy + 0.9, oz);
+          wb.group.add(trunk);
+          const canopy = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), wb.mat(0x5aaa4a, 0.85));
+          canopy.position.set(ox, oy + 2.0, oz);
+          wb.group.add(canopy);
+        }
+      }
+    }
+    // Approach dirt collar from spoke road
+    wb.groundDisc(f.x, f.z + 14, 6, dirtSoft, 0.044, 28);
     if (npc) npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
   }
 
