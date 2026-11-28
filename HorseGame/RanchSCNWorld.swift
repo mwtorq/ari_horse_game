@@ -106,6 +106,9 @@ enum RanchSCNWorld {
         addWashSpongeTray(to: root, at: WorldCoords3D.place(.washRack))
         addPastureHitchRail(to: root, at: WorldCoords3D.place(.pasture))
         addTownNoticeBoard(to: root, at: WorldCoords3D.place(.townPlaza))
+        addRaceWinnerCircle(to: root, at: WorldCoords3D.place(.raceTrack))
+        addMeadowFlowerCrates(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addHouseDoormat(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2431,6 +2434,61 @@ enum RanchSCNWorld {
             paper.position = p + SCNVector3(4.15 + Float(i) * 0.35, 1.35, -5.44)
             root.addChildNode(paper)
         }
+    }
+
+    /// Soft race winner's circle (HT track apron)
+    private static func addRaceWinnerCircle(to root: SCNNode, at p: SCNVector3) {
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 1.6, pipeRadius: 0.08))
+        ring.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.55)
+        ring.position = p + SCNVector3(-4.5, 0.08, 4.0)
+        root.addChildNode(ring)
+        let plantMat = Materials3D.foliage(RanchPalette.meadow)
+        for i in 0..<8 {
+            let a = Float(i) / 8 * (.pi * 2)
+            let pot = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.28))
+            pot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.9)
+            pot.position = p + SCNVector3(-4.5 + cos(a) * 1.6, 0.14, 4.0 + sin(a) * 1.6)
+            pot.castsShadow = true
+            root.addChildNode(pot)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.12))
+            bloom.geometry?.firstMaterial = plantMat
+            bloom.position = p + SCNVector3(-4.5 + cos(a) * 1.6, 0.38, 4.0 + sin(a) * 1.6)
+            root.addChildNode(bloom)
+        }
+    }
+
+    /// Soft meadow flower crates (HT wild meadow)
+    private static func addMeadowFlowerCrates(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let crate = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.4, chamferRadius: 0.02))
+            crate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            crate.position = p + SCNVector3(Float(i) * 0.7 - 0.7, 0.18, 3.2)
+            crate.castsShadow = true
+            root.addChildNode(crate)
+            let tint = [RanchPalette.ochre, RanchPalette.terracotta, RanchPalette.accent][i]
+            for b in 0..<4 {
+                let bloom = SCNNode(geometry: SCNSphere(radius: 0.08))
+                bloom.geometry?.firstMaterial = Materials3D.satin(tint, roughness: 0.7)
+                bloom.position = p + SCNVector3(
+                    Float(i) * 0.7 - 0.7 + Float(b % 2) * 0.15 - 0.08,
+                    0.42,
+                    3.2 + Float(b / 2) * 0.12 - 0.06
+                )
+                root.addChildNode(bloom)
+            }
+        }
+    }
+
+    /// Soft house porch doormat (HT homestead)
+    private static func addHouseDoormat(to root: SCNNode, at p: SCNVector3) {
+        let mat = SCNNode(geometry: SCNBox(width: 0.9, height: 0.03, length: 0.5, chamferRadius: 0.01))
+        mat.geometry?.firstMaterial = Materials3D.matte(RanchPalette.ochre, roughness: 0.95)
+        mat.position = p + SCNVector3(0, 0.02, 2.4)
+        root.addChildNode(mat)
+        let trim = SCNNode(geometry: SCNBox(width: 0.95, height: 0.015, length: 0.55, chamferRadius: 0.005))
+        trim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.8)
+        trim.position = p + SCNVector3(0, 0.01, 2.4)
+        root.addChildNode(trim)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
