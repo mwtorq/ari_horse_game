@@ -277,7 +277,20 @@ export function buildJumpFence(
 }
 
 export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz: number, scale = 1): JumpCourse {
-  railArena(wb, cx, cz, 46 * scale, 34 * scale, "n");
+  // Near-round ring (overview jump arena is circular)
+  const ring = 38 * scale;
+  railArena(wb, cx, cz, ring, ring, "n");
+  {
+    const y = heightAt(cx, cz) + 0.07;
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(ring * 0.48, 48),
+      new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(cx, y, cz);
+    disc.receiveShadow = true;
+    wb.group.add(disc);
+  }
   const s = scale;
   // Figure-eight style course; yaw = direction of travel (facing = cos, -sin)
   const plan: [number, number, number, number][] = [
@@ -298,6 +311,18 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
   const halfX = 20;
   const halfZ = 10;
   arenaFooting(wb, cx, cz, halfX * 2 + 6, halfZ * 2 + 6);
+  // Soft outer round collar so the packed pair reads circular from afar (overview)
+  {
+    const y = heightAt(cx, cz) + 0.055;
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(22, 48),
+      new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 5, 5) }),
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(cx, y, cz);
+    disc.receiveShadow = true;
+    wb.group.add(disc);
+  }
   // low white boards (dressage arena border) with entry gap at A (west end)
   const board = wb.mat(0xffffff, 0.5);
   const segs: [number, number, number, number][] = [
