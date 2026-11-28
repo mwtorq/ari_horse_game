@@ -1456,6 +1456,15 @@ struct OpeningNYCView: View {
                     }
                     .position(x: geo.size.width * 0.78, y: geo.size.height * 0.42)
                     .opacity(0.9)
+                    // Soft pigeon on the sill
+                    Ellipse()
+                        .fill(Color(red: 0.55, green: 0.55, blue: 0.58))
+                        .frame(width: 14, height: 8)
+                        .overlay(alignment: .trailing) {
+                            Circle().fill(Color(red: 0.55, green: 0.55, blue: 0.58)).frame(width: 7, height: 7).offset(x: 3)
+                        }
+                        .position(x: geo.size.width * 0.70, y: geo.size.height * 0.445)
+                        .opacity(beat == .nycIntro ? 0.9 : 0.45)
                 }
 
                 // Childhood pink helmet on the table (storyboard OTS — memory of Nina).
