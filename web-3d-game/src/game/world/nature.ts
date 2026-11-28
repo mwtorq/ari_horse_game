@@ -283,7 +283,7 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
-      if (x > -80 && x < 840 && z > -80) tmp.lerp(prairie, 0.99 + nz * 0.02);
+      if (x > -100 && x < 880 && z > -100) tmp.lerp(prairie, 0.995 + nz * 0.01);
       if (h > 12) tmp.lerp(gDry, Math.min(1, (h - 12) / 10) * 0.65);
       if (h > 22) tmp.lerp(rock, Math.min(1, (h - 22) / 10));
       if (h > 42) tmp.lerp(snow, Math.min(1, (h - 42) / 8));
@@ -325,8 +325,8 @@ export function buildTerrain(wb: WorldBuilder) {
     {
       const bk = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2));
       if (bk > 0.02) {
-        tmp.lerp(sand, Math.min(1, bk * 1.9));
-        if (h < WATER_LEVEL + 0.85) tmp.lerp(wetSand, 0.95);
+        tmp.lerp(sand, Math.min(1, bk * 1.98));
+        if (h < WATER_LEVEL + 0.9) tmp.lerp(wetSand, 0.96);
       }
     }
     // Barn / house dirt apron — denser ranch yard wash toward world-map-render
