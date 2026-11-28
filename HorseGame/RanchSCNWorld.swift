@@ -1546,6 +1546,10 @@ enum RanchSCNWorld {
         addMarkScubaHoseClamp(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaJudgeChairCaster(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenTomatoCageClip(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashSoapBracketScrew(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpNumberStakeTip(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelStartLightHood(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageLetterStakeFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26191,6 +26195,55 @@ enum RanchSCNWorld {
             clip.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 0.8, 0.5)
             clip.castsShadow = true
             root.addChildNode(clip)
+        }
+    }
+
+    /// Soft wash soap bracket screws
+    private static func addWashSoapBracketScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.9, 1.05] as [Float] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-0.5, y, 0.4)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft jump number stake tips
+    private static func addJumpNumberStakeTip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<3 {
+            let tip = SCNNode(geometry: SCNSphere(radius: 0.025))
+            tip.geometry?.firstMaterial = wood
+            tip.position = p + SCNVector3(-2.0 + Float(i) * 2.0, 0.85, 0.8)
+            tip.castsShadow = true
+            root.addChildNode(tip)
+        }
+    }
+
+    /// Soft barrel start light hoods
+    private static func addBarrelStartLightHood(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-1.2, 1.2] as [Float] {
+            let hood = SCNNode(geometry: SCNSphere(radius: 0.08))
+            hood.geometry?.firstMaterial = metal
+            hood.position = p + SCNVector3(x, 2.0, -5.0)
+            hood.scale = SCNVector3(1.2, 0.6, 1.0)
+            hood.castsShadow = true
+            root.addChildNode(hood)
+        }
+    }
+
+    /// Soft dressage letter stake feet
+    private static func addDressageLetterStakeFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-8.0, -4.0, 0.0, 4.0, 8.0] as [Float] {
+            let foot = SCNNode(geometry: SCNBox(width: 0.12, height: 0.04, length: 0.12, chamferRadius: 0.01))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(x, 0.04, -6.5)
+            foot.castsShadow = true
+            root.addChildNode(foot)
         }
     }
 
