@@ -958,7 +958,7 @@ struct OpeningNYCView: View {
                         .frame(width: 56, height: 21)
                         .offset(y: 2)
                     Text("little cowgirl · ♡ · forever")
-                        .font(.custom("AvenirNext-Bold", size: 15))
+                        .font(.custom("AvenirNext-Bold", size: 16))
                         .foregroundStyle(Color(red: 0.45, green: 0.22, blue: 0.28))
                         .offset(y: 28)
                 }
