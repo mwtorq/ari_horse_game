@@ -2558,6 +2558,10 @@ struct OpeningNYCView: View {
                     let sandFoamBubbleDotX = sandDriftwoodBarkChipX + 3
                     let sandFoamBubbleDotY = sandDriftwoodBarkChipY - 1
                     ctx.fill(Path(ellipseIn: CGRect(x: sandFoamBubbleDotX, y: sandFoamBubbleDotY, width: 1.8, height: 1.8)), with: .color(Color(red: 0.94, green: 0.96, blue: 0.97).opacity(0.55)))
+                    // Soft pebble stripe mark (map coast cue)
+                    let sandPebbleStripeMarkX = sandFoamBubbleDotX - 2
+                    let sandPebbleStripeMarkY = sandFoamBubbleDotY + 2
+                    ctx.fill(Path(CGRect(x: sandPebbleStripeMarkX, y: sandPebbleStripeMarkY, width: 2.8, height: 1)), with: .color(Color(red: 0.70, green: 0.68, blue: 0.64).opacity(0.6)))
                     // Soft pond glint near rock (map water body)
                     ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.01, y: size.height * 0.48, width: size.width * 0.10, height: 14)), with: .color(Color(red: 0.35, green: 0.58, blue: 0.72).opacity(0.4)))
                     ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.03, y: size.height * 0.485, width: size.width * 0.04, height: 5)), with: .color(Color.white.opacity(0.25)))
@@ -2823,6 +2827,10 @@ struct OpeningNYCView: View {
                     let birdhouseWireTwistEndX = bhx + 9
                     let birdhouseWireTwistEndY = bhy - 2
                     ctx.fill(Path(ellipseIn: CGRect(x: birdhouseWireTwistEndX, y: birdhouseWireTwistEndY, width: 1.7, height: 1.7)), with: .color(Color(red: 0.50, green: 0.50, blue: 0.52).opacity(0.7)))
+                    // Soft birdhouse door lint chip (map wildlife cue)
+                    let birdhouseDoorLintChipX = bhx + 6
+                    let birdhouseDoorLintChipY = bhy + 7
+                    ctx.fill(Path(ellipseIn: CGRect(x: birdhouseDoorLintChipX, y: birdhouseDoorLintChipY, width: 1.5, height: 1.5)), with: .color(Color(red: 0.72, green: 0.68, blue: 0.58).opacity(0.55)))
                     // Fence + weeds (weathered yard)
                     for i in 0..<8 {
                         let fencePostX = size.width * 0.08 + CGFloat(i) * size.width * 0.1
@@ -2986,6 +2994,10 @@ struct OpeningNYCView: View {
                     let stileHandGrooveWearX = stileX + 3
                     let stileHandGrooveWearY = stileY + 3
                     ctx.fill(Path(CGRect(x: stileHandGrooveWearX, y: stileHandGrooveWearY, width: 3.5, height: 1)), with: .color(Color(red: 0.36, green: 0.26, blue: 0.16).opacity(0.55)))
+                    // Soft stile post grain line (map path detail)
+                    let stilePostGrainLineX = stileX + 1
+                    let stilePostGrainLineY = stileY + 5
+                    ctx.fill(Path(CGRect(x: stilePostGrainLineX, y: stilePostGrainLineY, width: 1, height: 4)), with: .color(Color(red: 0.32, green: 0.24, blue: 0.14).opacity(0.5)))
                     // Soft grape vine on fence (map crop cue)
                     for i in 0..<6 {
                         let vx = size.width * (0.15 + CGFloat(i) * 0.08)
@@ -3614,6 +3626,10 @@ struct OpeningNYCView: View {
                     let porchHerbPotRimX = porchCanningLidRingX - 3
                     let porchHerbPotRimY = porchCanningLidRingY + 1
                     ctx.fill(Path(ellipseIn: CGRect(x: porchHerbPotRimX, y: porchHerbPotRimY, width: 3, height: 1.5)), with: .color(Color(red: 0.55, green: 0.42, blue: 0.30).opacity(0.65)))
+                    // Soft porch seed packet edge (map homestead cue)
+                    let porchSeedPacketEdgeX = porchHerbPotRimX + 3
+                    let porchSeedPacketEdgeY = porchHerbPotRimY - 2
+                    ctx.fill(Path(CGRect(x: porchSeedPacketEdgeX, y: porchSeedPacketEdgeY, width: 2.5, height: 2)), with: .color(Color(red: 0.85, green: 0.78, blue: 0.55).opacity(0.65)))
                     // Soft picnic table near house (map homestead cue)
                     let ptx = hx - size.width * 0.06
                     let pty = hy + size.height * 0.205
@@ -3891,6 +3907,10 @@ struct OpeningNYCView: View {
                     let hitchReinsKnotBulgeX = hitchStirrupIronGlintX + 2
                     let hitchReinsKnotBulgeY = hitchStirrupIronGlintY - 2
                     ctx.fill(Path(ellipseIn: CGRect(x: hitchReinsKnotBulgeX, y: hitchReinsKnotBulgeY, width: 2.2, height: 2)), with: .color(Color(red: 0.42, green: 0.32, blue: 0.22).opacity(0.65)))
+                    // Soft hitch curb chain link (map ranch cue)
+                    let hitchCurbChainLinkX = hitchReinsKnotBulgeX - 3
+                    let hitchCurbChainLinkY = hitchReinsKnotBulgeY + 2
+                    ctx.fill(Path(ellipseIn: CGRect(x: hitchCurbChainLinkX, y: hitchCurbChainLinkY, width: 2, height: 1.5)), with: .color(Color(red: 0.55, green: 0.56, blue: 0.58).opacity(0.7)))
                     // Soft bridle hanging on hitch (map ranch cue)
                     let bridleX = hpx - 6
                     let bridleY = hpy - 2
@@ -4079,6 +4099,10 @@ struct OpeningNYCView: View {
                     let meadowCloverStemBendX = mx + 12
                     let meadowCloverStemBendY = my + 15
                     ctx.fill(Path(CGRect(x: meadowCloverStemBendX, y: meadowCloverStemBendY, width: 1.2, height: 4)), with: .color(Color(red: 0.30, green: 0.50, blue: 0.28).opacity(0.6)))
+                    // Soft goldenrod spike (map meadow detail)
+                    let meadowGoldenrodSpikeX = mx + 4
+                    let meadowGoldenrodSpikeY = my + 8
+                    ctx.fill(Path(CGRect(x: meadowGoldenrodSpikeX, y: meadowGoldenrodSpikeY, width: 1.3, height: 5.5)), with: .color(Color(red: 0.88, green: 0.72, blue: 0.20).opacity(0.65)))
                     // Soft manure pile edge of paddock (map ranch cue)
                     let manurePileX = mx + 48
                     let manurePileY = my + 20
@@ -4251,6 +4275,10 @@ struct OpeningNYCView: View {
                     let goatCollarBucklePinX = goatX + 3
                     let goatCollarBucklePinY = goatY + 1
                     ctx.fill(Path(ellipseIn: CGRect(x: goatCollarBucklePinX, y: goatCollarBucklePinY, width: 1.8, height: 1.5)), with: .color(Color(red: 0.55, green: 0.52, blue: 0.48).opacity(0.7)))
+                    // Soft goat hoof print mark (map livestock cue)
+                    let goatHoofPrintMarkX = goatX + 7
+                    let goatHoofPrintMarkY = goatY + 12
+                    ctx.fill(Path(ellipseIn: CGRect(x: goatHoofPrintMarkX, y: goatHoofPrintMarkY, width: 2.2, height: 1.6)), with: .color(Color(red: 0.38, green: 0.30, blue: 0.22).opacity(0.55)))
                     // Soft water bucket by paddock (map ranch cue)
                     let paddockBucketX = mx + 55
                     let paddockBucketY = my + 14
@@ -4413,6 +4441,10 @@ struct OpeningNYCView: View {
                     let barnLanternBailHookX = barnMilkCanHandleX - 2
                     let barnLanternBailHookY = barnMilkCanHandleY - 4
                     ctx.fill(Path(ellipseIn: CGRect(x: barnLanternBailHookX, y: barnLanternBailHookY, width: 2, height: 2)), with: .color(Color(red: 0.48, green: 0.46, blue: 0.42).opacity(0.75)))
+                    // Soft barn hay twine knot (map ranch cue)
+                    let barnHayTwineKnotX = barnLanternBailHookX + 3
+                    let barnHayTwineKnotY = barnLanternBailHookY + 5
+                    ctx.fill(Path(ellipseIn: CGRect(x: barnHayTwineKnotX, y: barnHayTwineKnotY, width: 2.4, height: 2)), with: .color(Color(red: 0.72, green: 0.62, blue: 0.35).opacity(0.65)))
                     ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(body))
                     ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(body.opacity(0.95)))
                     ctx.fill(Path(roundedRect: CGRect(x: mx - 4, y: my - 2, width: 8, height: 22), cornerRadius: 3), with: .color(mane))
