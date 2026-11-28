@@ -1474,6 +1474,10 @@ enum RanchSCNWorld {
         addForestCampStoolFoot(to: root, at: WorldCoords3D.place(.forest))
         addMarkToolChestLatch(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaClipboardRing(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenTrellisCrossNail(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashDrainGrateBar(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpCourseNumberPlaque(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelStartGatePin(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25243,6 +25247,55 @@ enum RanchSCNWorld {
         ring.position = p + SCNVector3(2.5, 1.2, -1.5)
         ring.castsShadow = true
         root.addChildNode(ring)
+    }
+
+    /// Soft garden trellis cross nails
+    private static func addGardenTrellisCrossNail(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let nail = SCNNode(geometry: SCNSphere(radius: 0.01))
+            nail.geometry?.firstMaterial = metal
+            nail.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 1.3, 0.9)
+            nail.castsShadow = false
+            root.addChildNode(nail)
+        }
+    }
+
+    /// Soft wash drain grate bars
+    private static func addWashDrainGrateBar(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<5 {
+            let bar = SCNNode(geometry: SCNBox(width: 0.22, height: 0.01, length: 0.015, chamferRadius: 0.002))
+            bar.geometry?.firstMaterial = metal
+            bar.position = p + SCNVector3(0.8, 0.04, 0.4 + Float(i) * 0.04)
+            bar.castsShadow = false
+            root.addChildNode(bar)
+        }
+    }
+
+    /// Soft jump course number plaques
+    private static func addJumpCourseNumberPlaque(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let plaque = SCNNode(geometry: SCNBox(width: 0.12, height: 0.12, length: 0.02, chamferRadius: 0.01))
+            plaque.geometry?.firstMaterial = wood
+            plaque.position = p + SCNVector3(-2.0 + Float(i) * 2.0, 0.7, 0.8)
+            plaque.castsShadow = true
+            root.addChildNode(plaque)
+        }
+    }
+
+    /// Soft barrel start gate pins (B11)
+    private static func addBarrelStartGatePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.4, 1.0] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.05))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(0, y, -5.0)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
