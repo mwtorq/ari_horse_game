@@ -785,7 +785,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.28).opacity(0.9))
                         .padding(.bottom, 1)
                     Text("UPSTATE · fall")
-                        .font(.custom("AvenirNext-Bold", size: 23))
+                        .font(.custom("AvenirNext-Bold", size: 24))
                         .tracking(4.0)
                         .foregroundStyle(Color(red: 0.95, green: 0.78, blue: 0.42))
                     Text("hills turn gold and red · autumn")
