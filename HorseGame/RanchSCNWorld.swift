@@ -1622,6 +1622,10 @@ enum RanchSCNWorld {
         addRaceLaneChalkLine(to: root, at: WorldCoords3D.place(.raceTrack))
         addWildMeadowGoldenrod(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarrelStartGateLatch(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBeachUmbrellaCanopyRib(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardLadderStayPin(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseDoormatCornerBead(to: root, at: WorldCoords3D.place(.house))
+        addPastureShadeKnotEnd(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27191,6 +27195,58 @@ enum RanchSCNWorld {
         latch.position = p + SCNVector3(0.15, 0.85, -5.0)
         latch.castsShadow = true
         root.addChildNode(latch)
+    }
+
+    /// Soft beach umbrella canopy ribs
+    private static func addBeachUmbrellaCanopyRib(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<6 {
+            let a = Float(i) * (.pi / 3)
+            let rib = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.9))
+            rib.geometry?.firstMaterial = wood
+            rib.eulerAngles.z = .pi / 3
+            rib.eulerAngles.y = a
+            rib.position = p + SCNVector3(-1.5 + cos(a) * 0.3, 1.6, 2.0 + sin(a) * 0.3)
+            rib.castsShadow = true
+            root.addChildNode(rib)
+        }
+    }
+
+    /// Soft orchard ladder stay pins
+    private static func addOrchardLadderStayPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.2, 0.2] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.05))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(1.5 + x, 0.7, -1.2)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft house doormat corner beads
+    private static func addHouseDoormatCornerBead(to root: SCNNode, at p: SCNVector3) {
+        let bind = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for (x, z) in [(-0.35, -0.2), (0.35, -0.2), (-0.35, 0.2), (0.35, 0.2)] as [(Float, Float)] {
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.015))
+            bead.geometry?.firstMaterial = bind
+            bead.position = p + SCNVector3(x, 0.03, 2.2 + z)
+            bead.castsShadow = false
+            root.addChildNode(bead)
+        }
+    }
+
+    /// Soft pasture shade knot ends
+    private static func addPastureShadeKnotEnd(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let knot = SCNNode(geometry: SCNSphere(radius: 0.03))
+            knot.geometry?.firstMaterial = rope
+            knot.position = p + SCNVector3(-2.2, 1.5 - Float(i) * 0.08, -1.0)
+            knot.castsShadow = true
+            root.addChildNode(knot)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
