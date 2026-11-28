@@ -826,6 +826,10 @@ enum RanchSCNWorld {
         addAbbyLetterStakeRing(to: root, at: WorldCoords3D.place(.dressageArena))
         addGarySaddlePadClip(to: root, at: WorldCoords3D.place(.garyTack))
         addBarnDutchThumbLatch(to: root, at: WorldCoords3D.place(.barn))
+        addFrankSeedRowMarker(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRosaHayFork(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryLollipopJar(to: root, at: WorldCoords3D.place(.maryTreats))
+        addMarkToolPegboard(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15930,6 +15934,84 @@ enum RanchSCNWorld {
         thumb.geometry?.firstMaterial = metal
         thumb.position = knob.position + SCNVector3(0, 0.06, 0)
         root.addChildNode(thumb)
+    }
+
+    /// Soft Frank seed row markers
+    private static func addFrankSeedRowMarker(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.4))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(-1.8 + Float(i) * 0.7, 0.22, -0.5)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+            let tag = SCNNode(geometry: SCNBox(width: 0.1, height: 0.06, length: 0.012, chamferRadius: 0.003))
+            tag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+            tag.position = stake.position + SCNVector3(0.04, 0.12, 0)
+            root.addChildNode(tag)
+        }
+    }
+
+    /// Soft Rosa hay fork
+    private static func addRosaHayFork(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.3))
+        shaft.geometry?.firstMaterial = wood
+        shaft.position = p + SCNVector3(2.2, 0.75, -0.8)
+        shaft.castsShadow = true
+        root.addChildNode(shaft)
+        let head = SCNNode(geometry: SCNBox(width: 0.32, height: 0.05, length: 0.1, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        head.position = shaft.position + SCNVector3(0, -0.65, 0)
+        root.addChildNode(head)
+        for i in 0..<4 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.18))
+            tine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+            tine.position = head.position + SCNVector3(-0.12 + Float(i) * 0.08, -0.1, 0)
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft Mary lollipop jar
+    private static func addMaryLollipopJar(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.1)
+        let jar = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.28))
+        jar.geometry?.firstMaterial = glass
+        jar.position = p + SCNVector3(0.6, 0.95, 0.6)
+        jar.castsShadow = true
+        root.addChildNode(jar)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.105, height: 0.03))
+        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        lid.position = jar.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(lid)
+        for i in 0..<4 {
+            let stick = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.15))
+            stick.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            stick.position = jar.position + SCNVector3(-0.04 + Float(i % 2) * 0.08, 0.05, -0.03 + Float(i / 2) * 0.06)
+            root.addChildNode(stick)
+            let candy = SCNNode(geometry: SCNSphere(radius: 0.025))
+            candy.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.75)
+            candy.position = stick.position + SCNVector3(0, 0.08, 0)
+            root.addChildNode(candy)
+        }
+    }
+
+    /// Soft Mark tool pegboard
+    private static func addMarkToolPegboard(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.7, length: 0.05, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = wood
+        board.position = p + SCNVector3(0.5, 1.4, 0.9)
+        board.castsShadow = true
+        root.addChildNode(board)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<6 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+            peg.geometry?.firstMaterial = metal
+            peg.eulerAngles.x = .pi / 2
+            peg.position = board.position + SCNVector3(-0.35 + Float(i) * 0.14, 0.15 - Float(i % 2) * 0.25, 0.04)
+            root.addChildNode(peg)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
