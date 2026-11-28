@@ -778,6 +778,10 @@ enum RanchSCNWorld {
         addTownNoticeTack(to: root, at: WorldCoords3D.place(.town))
         addBeachPail(to: root, at: WorldCoords3D.place(.beach))
         addWildMeadowAster(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addFrankHoeRest(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRosaWaterTrough(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryCandyBox(to: root, at: WorldCoords3D.place(.maryTreats))
+        addJuanStallCard(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15135,6 +15139,67 @@ enum RanchSCNWorld {
             head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
             head.position = stem.position + SCNVector3(0, 0.25, 0)
             root.addChildNode(head)
+        }
+    }
+
+    /// Soft Frank hoe rest
+    private static func addFrankHoeRest(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let hook = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.15))
+        hook.geometry?.firstMaterial = wood
+        hook.eulerAngles.x = .pi / 2
+        hook.position = p + SCNVector3(-1.5, 1.2, 0.6)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.1))
+        shaft.geometry?.firstMaterial = wood
+        shaft.position = hook.position + SCNVector3(0, -0.4, 0.05)
+        root.addChildNode(shaft)
+        let blade = SCNNode(geometry: SCNBox(width: 0.22, height: 0.08, length: 0.02, chamferRadius: 0.005))
+        blade.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        blade.position = shaft.position + SCNVector3(0, -0.55, 0)
+        root.addChildNode(blade)
+    }
+
+    /// Soft Rosa water trough
+    private static func addRosaWaterTrough(to root: SCNNode, at p: SCNVector3) {
+        let trough = SCNNode(geometry: SCNBox(width: 1.2, height: 0.35, length: 0.45, chamferRadius: 0.05))
+        trough.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.55)
+        trough.position = p + SCNVector3(-2.0, 0.25, 1.5)
+        trough.castsShadow = true
+        root.addChildNode(trough)
+        let water = SCNNode(geometry: SCNBox(width: 1.05, height: 0.05, length: 0.32, chamferRadius: 0.02))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = trough.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(water)
+    }
+
+    /// Soft Mary candy box
+    private static func addMaryCandyBox(to root: SCNNode, at p: SCNVector3) {
+        let box = SCNNode(geometry: SCNBox(width: 0.35, height: 0.18, length: 0.25, chamferRadius: 0.02))
+        box.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        box.position = p + SCNVector3(0.9, 0.95, 0.7)
+        box.castsShadow = true
+        root.addChildNode(box)
+        let lid = SCNNode(geometry: SCNBox(width: 0.36, height: 0.03, length: 0.26, chamferRadius: 0.01))
+        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        lid.position = box.position + SCNVector3(0, 0.1, 0)
+        root.addChildNode(lid)
+    }
+
+    /// Soft Juan stall cards
+    private static func addJuanStallCard(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<3 {
+            let card = SCNNode(geometry: SCNBox(width: 0.22, height: 0.28, length: 0.02, chamferRadius: 0.005))
+            card.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+            card.position = p + SCNVector3(-1.2 + Float(i) * 0.5, 1.3, 1.8)
+            card.castsShadow = true
+            root.addChildNode(card)
+            let clip = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.03, chamferRadius: 0.005))
+            clip.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            clip.position = card.position + SCNVector3(0, 0.14, 0.02)
+            root.addChildNode(clip)
         }
     }
 
