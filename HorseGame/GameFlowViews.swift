@@ -2175,9 +2175,20 @@ struct OpeningNYCView: View {
                     Text("Mom ❤")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
-                    Text("mobile · home")
-                        .font(.custom("AvenirNext-Medium", size: 12))
-                        .foregroundStyle(.white.opacity(0.45))
+                    HStack(spacing: 6) {
+                        Text("mobile · home")
+                            .font(.custom("AvenirNext-Medium", size: 12))
+                            .foregroundStyle(.white.opacity(0.45))
+                        // Soft cellular bars
+                        HStack(alignment: .bottom, spacing: 1.5) {
+                            ForEach(0..<4, id: \.self) { i in
+                                RoundedRectangle(cornerRadius: 0.5)
+                                    .fill(Color.white.opacity(i < 3 ? 0.55 : 0.22))
+                                    .frame(width: 2.5, height: CGFloat(4 + i * 2))
+                            }
+                        }
+                        .padding(.bottom, 1)
+                    }
                     Text(callAnswered ? "connected · FaceTime audio" : "incoming call…")
                         .font(.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(callAnswered ? Color(red: 0.45, green: 0.90, blue: 0.55) : .white.opacity(0.75))
