@@ -126,10 +126,7 @@
 		A50000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A2000000000000000000001B /* CloudAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudAuthClient.swift; sourceTree = "<group>"; };
-		A2000000000000000000001C /* KeychainSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStore.swift; sourceTree = "<group>"; };
-		A2000000000000000000001D /* CloudSaveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSaveStore.swift; sourceTree = "<group>"; };
-		A30000000000000000000001 /* HorseGame.app */,
+				A30000000000000000000001 /* HorseGame.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
