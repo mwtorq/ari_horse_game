@@ -383,7 +383,7 @@ export function buildWorld(scene: THREE.Scene): World {
     beam.position.set(fs.x, y + 3.25, fs.z - 18);
     wb.group.add(beam);
     // Spectator shade tents — denser far-show host mass toward world-map-render
-    for (const [tx, tz] of [[10, -8], [-12, -6], [8, 10]] as [number, number][]) {
+    for (const [tx, tz] of [[10, -8], [-12, -6], [8, 10], [-8, 12], [14, 4], [-14, 2]] as [number, number][]) {
       const tent = new THREE.Mesh(beveledBoxGeo(5.5, 0.12, 3.2, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
       tent.position.set(fs.x + tx, heightAt(fs.x + tx, fs.z + tz) + 2.6, fs.z + tz);
       tent.castShadow = true;
@@ -571,9 +571,9 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
   // Densified toward world-map-render grove density while keeping meadow gaps
-  for (let i = 0; i < 5600 && treeSpots.length < 6800; i++) {
-    const x = L.town.x + (rnd() * 2 - 1) * 560;
-    const z = L.town.z + (rnd() * 2 - 1) * 780;
+  for (let i = 0; i < 7200 && treeSpots.length < 8200; i++) {
+    const x = L.town.x + (rnd() * 2 - 1) * 620;
+    const z = L.town.z + (rnd() * 2 - 1) * 860;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
     if (Math.hypot(x - L.farms.heather.x, z - L.farms.heather.z) < 32) continue;
     if (Math.hypot(x - L.farms.arianna.x, z - L.farms.arianna.z) < 32) continue;
@@ -586,8 +586,8 @@ export function buildWorld(scene: THREE.Scene): World {
     if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
     // Clump noise → patchy groves with meadow gaps (not continuous canopy)
     const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
-    if (clump < 0.0) continue;
-    if (rnd() > 0.74) continue;
+    if (clump < -0.08) continue;
+    if (rnd() > 0.8) continue;
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }

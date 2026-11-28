@@ -83,15 +83,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const uz = (bz - az) / len;
       const px = -uz;
       const pz = ux;
-      const n = Math.max(6, Math.floor(len / 11));
+      const n = Math.max(8, Math.floor(len / 8));
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n;
         const mx = ax + ux * len * t;
         const mz = az + uz * len * t;
         for (const side of [-1, 1] as const) {
-          for (const layer of [0, 1] as const) {
-            const gx = mx + px * side * (w * 0.55 + 0.6 + layer * 1.1 + (k % 3) * 0.3);
-            const gz = mz + pz * side * (w * 0.55 + 0.6 + layer * 1.1 + (k % 3) * 0.3);
+          for (const layer of [0, 1, 2] as const) {
+            const gx = mx + px * side * (w * 0.55 + 0.5 + layer * 0.95 + (k % 3) * 0.3);
+            const gz = mz + pz * side * (w * 0.55 + 0.5 + layer * 0.95 + (k % 3) * 0.3);
             const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.32 + (k % 3) * 0.1, 8, 6), roadside);
             tuft.scale.set(1.3, 0.4, 1.15);
             tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
