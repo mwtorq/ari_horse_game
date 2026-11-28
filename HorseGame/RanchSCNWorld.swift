@@ -1078,6 +1078,10 @@ enum RanchSCNWorld {
         addJumpWingPeg(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBeachTidePoolStone(to: root, at: WorldCoords3D.place(.beach))
         addLawnBirdBathRim(to: root, at: WorldCoords3D.place(.lawn))
+        addMarkRegulatorHose(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaBootScraper(to: root, at: WorldCoords3D.place(.washRack))
+        addAbbyMountRail(to: root, at: WorldCoords3D.place(.dressageArena))
+        addFrankCompostLid(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19886,6 +19890,68 @@ enum RanchSCNWorld {
         pedestal.geometry?.firstMaterial = stone
         pedestal.position = rim.position + SCNVector3(0, -0.35, 0)
         root.addChildNode(pedestal)
+    }
+
+    /// Soft Mark regulator hose
+    private static func addMarkRegulatorHose(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.025))
+        hose.geometry?.firstMaterial = rubber
+        hose.position = p + SCNVector3(0.5, 0.9, 0.8)
+        hose.eulerAngles.x = .pi / 2
+        hose.castsShadow = true
+        root.addChildNode(hose)
+        let fitting = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.08))
+        fitting.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        fitting.position = hose.position + SCNVector3(0.2, 0, 0)
+        root.addChildNode(fitting)
+    }
+
+    /// Soft Olivia boot scraper
+    private static func addOliviaBootScraper(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let bar = SCNNode(geometry: SCNBox(width: 0.4, height: 0.03, length: 0.08, chamferRadius: 0.01))
+        bar.geometry?.firstMaterial = metal
+        bar.position = p + SCNVector3(-0.8, 0.08, 1.2)
+        bar.castsShadow = true
+        root.addChildNode(bar)
+        for x in [-0.15, 0.15] as [Float] {
+            let leg = SCNNode(geometry: SCNBox(width: 0.04, height: 0.1, length: 0.04, chamferRadius: 0.005))
+            leg.geometry?.firstMaterial = metal
+            leg.position = bar.position + SCNVector3(x, -0.05, 0)
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft Abby mount rail
+    private static func addAbbyMountRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.2))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(8.0, 0.85, 2.0)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+        for x in [-0.5, 0.5] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.9))
+            post.geometry?.firstMaterial = wood
+            post.position = rail.position + SCNVector3(x, -0.35, 0)
+            root.addChildNode(post)
+        }
+    }
+
+    /// Soft Frank compost lid
+    private static func addFrankCompostLid(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.05))
+        lid.geometry?.firstMaterial = wood
+        lid.position = p + SCNVector3(-1.5, 0.85, -0.8)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+        let handle = SCNNode(geometry: SCNBox(width: 0.15, height: 0.04, length: 0.06, chamferRadius: 0.01))
+        handle.geometry?.firstMaterial = wood
+        handle.position = lid.position + SCNVector3(0, 0.04, 0)
+        root.addChildNode(handle)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
