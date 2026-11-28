@@ -292,11 +292,11 @@ export function buildTerrain(wb: WorldBuilder) {
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 1.85) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.85 - dd, 0, 110);
+      if (dd < L.desert.r * 2.0) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 2.0 - dd, 0, 120);
         tmp.lerp(sand, k * 0.99);
-        tmp.lerp(sandDeep, k * (0.4 + 0.4 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
-        tmp.lerp(new THREE.Color(0xe8c070), k * 0.22);
+        tmp.lerp(sandDeep, k * (0.42 + 0.42 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
+        tmp.lerp(new THREE.Color(0xe8c070), k * 0.26);
       }
     }
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather

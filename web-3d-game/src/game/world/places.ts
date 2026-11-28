@@ -6994,8 +6994,8 @@ function buildDesert(wb: WorldBuilder) {
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
   const scrub = wb.mat(0x8a7a48, 0.95);
   // Long crescent dunes (half-ellipsoids, not sphere blobs) — denser toward world-map-render ripples
-  for (let k = 0; k < 52; k++) {
-    const a = (k / 52) * Math.PI * 2 + 0.4;
+  for (let k = 0; k < 68; k++) {
+    const a = (k / 68) * Math.PI * 2 + 0.4;
     const r = 9 + (k % 9) * 6.8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
@@ -7009,8 +7009,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 26; k++) {
-    const a = (k / 26) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 34; k++) {
+    const a = (k / 34) * Math.PI * 2 + 0.2;
     const r = 24 + (k % 6) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7027,14 +7027,14 @@ function buildDesert(wb: WorldBuilder) {
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
   // Soft sand → grass feather discs on the inner rim
-  for (let k = 0; k < 28; k++) {
-    const a = (k / 28) * Math.PI * 2 + 0.2;
+  for (let k = 0; k < 40; k++) {
+    const a = (k / 40) * Math.PI * 2 + 0.2;
     const r = d.r * (0.68 + (k % 3) * 0.04);
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 14 + (k % 3) * 3, sandWarm, 0.042, 36);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
-  for (let k = 0; k < 120; k++) {
-    const a = (k / 120) * Math.PI * 2 + 0.7;
+  for (let k = 0; k < 160; k++) {
+    const a = (k / 160) * Math.PI * 2 + 0.7;
     const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7046,8 +7046,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(bush);
   }
   // Weathered cactus pillars — denser silhouette toward world-map-render desert
-  for (let k = 0; k < 32; k++) {
-    const a = (k / 32) * Math.PI * 2 + 1.1;
+  for (let k = 0; k < 44; k++) {
+    const a = (k / 44) * Math.PI * 2 + 1.1;
     const r = 14 + (k % 6) * 7.5;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
