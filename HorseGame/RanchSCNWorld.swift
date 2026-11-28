@@ -978,6 +978,10 @@ enum RanchSCNWorld {
         addGaryPadClipExtra(to: root, at: WorldCoords3D.place(.garyTack))
         addDressageRailBrace(to: root, at: WorldCoords3D.place(.dressageArena))
         addWashSoapDishExtra(to: root, at: WorldCoords3D.place(.washRack))
+        addBarrelConeStack(to: root, at: WorldCoords3D.place(.barrelArena))
+        addRayDrawerPull(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addWellBucketSpout(to: root, at: WorldCoords3D.place(.well))
+        addTownBenchFoot(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18401,6 +18405,58 @@ enum RanchSCNWorld {
         soap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
         soap.position = dish.position + SCNVector3(0, 0.03, 0)
         root.addChildNode(soap)
+    }
+
+    /// Soft barrel cone stack
+    private static func addBarrelConeStack(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
+        for i in 0..<4 {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.11, height: 0.38))
+            cone.geometry?.firstMaterial = rubber
+            cone.position = p + SCNVector3(8.0, 0.22 + Float(i) * 0.08, -2.0 + Float(i) * 0.05)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft Ray drawer pulls
+    private static func addRayDrawerPull(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<4 {
+            let pull = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+            pull.geometry?.firstMaterial = metal
+            pull.eulerAngles.z = .pi / 2
+            pull.position = p + SCNVector3(-0.6 + Float(i) * 0.3, 0.55, 0.88)
+            pull.castsShadow = true
+            root.addChildNode(pull)
+        }
+    }
+
+    /// Soft well bucket spout
+    private static func addWellBucketSpout(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.18))
+        spout.geometry?.firstMaterial = metal
+        spout.eulerAngles.z = .pi / 2
+        spout.position = p + SCNVector3(0.75, 1.0, 0.1)
+        spout.castsShadow = true
+        root.addChildNode(spout)
+        let lip = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        lip.geometry?.firstMaterial = metal
+        lip.position = spout.position + SCNVector3(0.1, 0, 0)
+        root.addChildNode(lip)
+    }
+
+    /// Soft town bench feet
+    private static func addTownBenchFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.55, 0.55] as [Float] {
+            let foot = SCNNode(geometry: SCNBox(width: 0.12, height: 0.06, length: 0.35, chamferRadius: 0.015))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(1.5 + x, 0.05, -1.2)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
