@@ -353,8 +353,52 @@ export const HAND_LOOKS: Record<string, NpcLook> = {
   caroline: { male: false, skin: skinB, hair: "pigtails", hairColor: HAIR.auburn, shirt: "plaid_red", pants: "jeans", shoes: "western" },
 };
 
+/** Merfolk residents of the underwater city (B112) — no land NPCs as residents */
+export const MERFOLK: NpcDef[] = [
+  {
+    id: "marina",
+    name: "Marina",
+    role: "Mermaid",
+    look: { male: false, skin: 0xd8c0a8, hair: "wavy_long", hairColor: HAIR.blonde, shirt: { base: 0x3a7a88, pattern: "plain", sleeves: "short" }, pants: "swim_bottom", shoes: "bare" },
+    greeting: "Welcome beneath the waves. Mer-horses trust kelp more than sugar cubes.",
+    tips: [
+      "Mer-horses live only here — feed them kelp to earn their trust.",
+      "The secret cave near the pine forest is the dry route home.",
+      "Mark sells scuba gear if you prefer the open water path.",
+    ],
+    quests: [
+      { title: "Kelp Kindness", blurb: "Feed kelp to a mer-horse underwater.", objective: { type: "count", key: "feed", target: 1 }, coins: 50, xp: 28 },
+    ],
+  },
+  {
+    id: "nereus",
+    name: "Nereus",
+    role: "Merman",
+    look: { male: true, skin: 0xb89068, hair: "short", hairColor: HAIR.dark, shirt: { base: 0x2a5a68, pattern: "plain", sleeves: "short" }, pants: "swim_bottom", shoes: "bare" },
+    greeting: "Currents shift. Ride gently — the reef remembers heavy hands.",
+    tips: [
+      "Scuba lets you explore the lagoon without the cave, but mer-horses still need kelp.",
+      "Only merfolk and mer-horses call this city home.",
+    ],
+    quests: [
+      { title: "Reef Trust", blurb: "Tame a mer-horse underwater.", objective: { type: "count", key: "tame", target: 1 }, coins: 140, xp: 70 },
+    ],
+  },
+  {
+    id: "coralyn",
+    name: "Coralyn",
+    role: "Mermaid",
+    look: { male: false, skin: 0xc8946c, hair: "braid", hairColor: HAIR.auburn, shirt: { base: 0x4a6878, pattern: "plain", sleeves: "short" }, pants: "swim_bottom", shoes: "bare" },
+    greeting: "Pearl treats sparkle once a mer-horse chooses you.",
+    tips: [
+      "Mary hides mer treats until you own a mer-horse — then kelp appears on her shelves.",
+    ],
+    quests: [],
+  },
+];
+
 export function npcById(id: string): NpcDef | undefined {
-  return NPCS.find((n) => n.id === id);
+  return NPCS.find((n) => n.id === id) ?? MERFOLK.find((n) => n.id === id);
 }
 
 export function handFocusLabel(k: ShowKind) {

@@ -1,12 +1,14 @@
 import * as THREE from "three";
+import { Textures, cloneTex } from "../materials.ts";
 import { buildBarn, buildYard, type BarnInfo } from "./barn.ts";
-import { beveledBoxGeo, taperedPostGeo, WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
+import { beveledBoxGeo, softRailGeo, taperedPostGeo, WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
 import {
   buildBarrelCourse,
   buildDressageCourse,
   buildJumpCourse,
   buildJumpFence,
   buildRaceTrack,
+  buildXcPractice,
   railArena,
   type BarrelCourse,
   type DressageCourse,
@@ -14,7 +16,7 @@ import {
   type RaceCourse,
 } from "./courses.ts";
 import { buildHouse, type HouseInfo } from "./house.ts";
-import { BUILD_PADS, CORE_HALF, L, REGIONS, WORLD_HALF, type FlatZone } from "./layout.ts";
+import { BUILD_PADS, CORE_HALF, L, WORLD_HALF, type FlatZone } from "./layout.ts";
 import { buildGates, buildGrass, buildRocks, buildSky, buildTerrain, buildTrees, buildWater, windUniform, type SkyRig } from "./nature.ts";
 import { buildPlaces, mulberry, type PlacesInfo } from "./places.ts";
 import { heightAt, isWater } from "./terrain.ts";
@@ -76,7 +78,7 @@ function buildDebris(wb: WorldBuilder) {
     g.position.set(d.x, heightAt(d.x, d.z), d.z);
     if (d.kind === "boards" || d.kind === "scrap") {
       for (let i = 0; i < 6; i++) {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(1.6 + rnd() * 0.8, 0.05, 0.18), d.kind === "scrap" && i % 2 ? rust : wood);
+        const b = new THREE.Mesh(beveledBoxGeo(1.6 + rnd() * 0.8, 0.05, 0.18, 0.02, 2), d.kind === "scrap" && i % 2 ? rust : wood);
         b.position.set((rnd() - 0.5) * 0.6, 0.05 + i * 0.05, (rnd() - 0.5) * 0.6);
         b.rotation.set((rnd() - 0.5) * 0.3, rnd() * Math.PI, (rnd() - 0.5) * 0.2);
         b.castShadow = true;
@@ -91,14 +93,21 @@ function buildDebris(wb: WorldBuilder) {
         g.add(t);
       }
     } else if (d.kind === "barrel") {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.9, 16), rust);
+      // Warm wood/steel dump barrel — not a flat rust cylinder toy
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.9, 18), wb.mat(0xa85038, 0.75, { map: Textures.wood }));
       b.rotation.z = Math.PI / 2;
       b.position.y = 0.32;
       b.castShadow = true;
       g.add(b);
+      for (const by of [-0.28, 0, 0.28]) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.025, 6, 18), rust);
+        band.rotation.y = Math.PI / 2;
+        band.position.set(by, 0.32, 0);
+        g.add(band);
+      }
     } else if (d.kind === "bales") {
       for (let i = 0; i < 3; i++) {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.5), hay);
+        const b = new THREE.Mesh(beveledBoxGeo(0.9, 0.45, 0.5, 0.04, 2), hay);
         b.position.set(i * 0.4 - 0.4, 0.22 + (i === 1 ? 0.3 : 0), (rnd() - 0.5) * 0.3);
         b.rotation.y = rnd() * 0.6;
         b.castShadow = true;
@@ -106,9 +115,9 @@ function buildDebris(wb: WorldBuilder) {
       }
     }
     for (let i = 0; i < 5; i++) {
-      const w = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.6 + rnd() * 0.5, 5), weed);
-      w.position.set((rnd() - 0.5) * 1.6, 0.3, (rnd() - 0.5) * 1.6);
-      w.rotation.z = (rnd() - 0.5) * 0.5;
+      const w = new THREE.Mesh(new THREE.SphereGeometry(0.16 + rnd() * 0.08, 8, 6), weed);
+      w.scale.set(1.1, 1.4 + rnd() * 0.4, 1.0);
+      w.position.set((rnd() - 0.5) * 1.6, 0.22, (rnd() - 0.5) * 1.6);
       g.add(w);
     }
     wb.group.add(g);
@@ -156,20 +165,22 @@ function buildTrailer(wb: WorldBuilder) {
   const { x, z } = L.trailerSpot;
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = Math.PI / 2;
-  const body = wb.mat(0xe8e4dc, 0.5, { metalness: 0.2 });
-  const trim = wb.mat(0x2a6a9a, 0.5);
-  const shell = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.3, 2.0), body);
+  // Cream shell + terracotta stripe — ranch neutral (not toy-blue)
+  const body = wb.mat(0xf0ebe2, 0.55, { metalness: 0.15 });
+  const trim = wb.mat(0xa85a38, 0.6);
+  const shell = new THREE.Mesh(beveledBoxGeo(4.6, 2.3, 2.0, 0.1, 3), body);
   shell.position.y = 1.65;
   shell.castShadow = true;
   g.add(shell);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.18, 2.02), trim);
+  const stripe = new THREE.Mesh(beveledBoxGeo(4.65, 0.2, 2.05, 0.03, 2), trim);
   stripe.position.y = 1.2;
   g.add(stripe);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 4.6, 16, 1, false, 0, Math.PI), body);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 4.6, 20, 1, false, 0, Math.PI), body);
   roof.rotation.z = Math.PI / 2;
   roof.rotation.x = Math.PI / 2;
   roof.scale.set(1, 1, 0.25);
   roof.position.y = 2.8;
+  roof.castShadow = true;
   g.add(roof);
   for (const sx of [-1, 1]) {
     const w = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.25, 18), wb.mat(0x1a1a1a, 0.9));
@@ -180,7 +191,8 @@ function buildTrailer(wb: WorldBuilder) {
     w2.position.z = -1.05;
     g.add(w2);
   }
-  const hitch = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.1), wb.mat(0x3a3a3a, 0.5, { metalness: 0.6 }));
+  const hitch = new THREE.Mesh(taperedPostGeo(1.4, 0.04, 0.05, 8), wb.mat(0x3a3a3a, 0.5, { metalness: 0.6 }));
+  hitch.rotation.z = Math.PI / 2;
   hitch.position.set(3.0, 0.6, 0);
   g.add(hitch);
   for (const zz of [-0.6, 0.6]) {
@@ -188,6 +200,12 @@ function buildTrailer(wb: WorldBuilder) {
     win.position.set(1.2, 2.2, zz > 0 ? 1.01 : -1.01);
     if (zz < 0) win.rotation.y = Math.PI;
     g.add(win);
+  }
+  // Soft wheel chocks
+  for (const sx of [-0.6, 0.6]) {
+    const chock = new THREE.Mesh(beveledBoxGeo(0.35, 0.12, 0.2, 0.03, 2), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+    chock.position.set(sx, 0.08, 1.35);
+    g.add(chock);
   }
   wb.group.add(g);
   return g;
@@ -207,6 +225,15 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // home arena + round pen (barn-corner ring)
   railArena(wb, L.arena.x, L.arena.z, 34, 26, "n");
+  // Soft outer dirt collar so the home school ring sits in the meadow
+  wb.groundDisc(
+    L.arena.x,
+    L.arena.z,
+    22,
+    new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
+    0.045,
+    48,
+  );
   // North gate gap of home arena — E teleports into the school ring
   wb.interact({
     id: "arena_gate_home",
@@ -234,24 +261,121 @@ export function buildWorld(scene: THREE.Scene): World {
       });
     }
     wb.surface("sand", 6, (px, pz) => Math.hypot(px - x, pz - z) < r);
-    // Flat disc (not draped) so the barn-corner ring isn't skewed
-    const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96 });
+    // Soft outer collar → sand disc (overview rings sit in meadow)
+    const collar = new THREE.Mesh(
+      new THREE.CircleGeometry(r + 1.8, 48),
+      new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 3, 3) }),
+    );
+    collar.rotation.x = -Math.PI / 2;
+    collar.position.set(x, y - 0.01, z);
+    collar.receiveShadow = true;
+    wb.group.add(collar);
+    const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 4, 4) });
     const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 48), sand);
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(x, y, z);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Gate-side lunge whip + mounting block (light round-pen clutter)
+    {
+      const gx = x + Math.cos(barnAng) * (r + 1.4);
+      const gz = z + Math.sin(barnAng) * (r + 1.4);
+      const gy = heightAt(gx, gz);
+      for (let s = 0; s < 3; s++) {
+        const step = new THREE.Mesh(beveledBoxGeo(0.9 - s * 0.1, 0.14, 0.45, 0.03, 2), wb.mat(0xf4efe4, 0.6));
+        step.position.set(gx, gy + 0.08 + s * 0.14, gz);
+        step.castShadow = true;
+        wb.group.add(step);
+      }
+      const whip = new THREE.Mesh(softRailGeo(1.8, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      whip.position.set(gx + 0.9, gy + 0.95, gz + 0.3);
+      whip.rotation.z = 0.55;
+      wb.group.add(whip);
+      const handle = new THREE.Mesh(beveledBoxGeo(0.12, 0.08, 0.12, 0.02, 2), wb.mat(0x8a6a48, 0.8));
+      handle.position.set(gx + 0.55, gy + 0.55, gz + 0.3);
+      wb.group.add(handle);
+      const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.4, 12), wb.mat(0x6a5040, 0.75));
+      tub.position.set(gx - 0.9, gy + 0.22, gz + 0.5);
+      tub.castShadow = true;
+      wb.group.add(tub);
+      // Gate latch posts + coiled lead rope
+      for (const s of [-1, 1] as const) {
+        const post = new THREE.Mesh(taperedPostGeo(1.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+        post.position.set(gx + s * 1.1, gy + 0.75, gz - 0.8);
+        post.castShadow = true;
+        wb.group.add(post);
+      }
+      const latch = new THREE.Mesh(softRailGeo(2.0, 0.035, 6), wb.mat(0xf0ebe2, 0.55));
+      latch.position.set(gx, gy + 1.2, gz - 0.8);
+      wb.group.add(latch);
+      const lead = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 8, 14), wb.mat(0xc8b070, 0.75));
+      lead.rotation.x = Math.PI / 2;
+      lead.position.set(gx + 1.35, gy + 0.08, gz + 0.15);
+      wb.group.add(lead);
+      // Folded saddle pad + marker cone by the round-pen gate
+      const pad = new THREE.Mesh(beveledBoxGeo(0.5, 0.08, 0.4, 0.02, 2), wb.mat(0x6a5040, 0.85));
+      pad.position.set(gx - 1.2, gy + 0.08, gz + 0.85);
+      pad.rotation.y = 0.35;
+      pad.castShadow = true;
+      wb.group.add(pad);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45, 10), wb.mat(0xc46848, 0.65));
+      cone.position.set(gx + 0.4, gy + 0.25, gz + 1.1);
+      cone.castShadow = true;
+      wb.group.add(cone);
+    }
   }
 
   const sg = L.showGrounds;
   const courses: Courses = {
-    jumping: buildJumpCourse(wb, "Show Grounds", sg.jump.x, sg.jump.z, 0.85),
+    jumping: buildJumpCourse(wb, "Show Grounds", sg.jump.x, sg.jump.z, 0.62),
     dressage: buildDressageCourse(wb, "Show Grounds", sg.dressage.x, sg.dressage.z),
     barrel: buildBarrelCourse(wb, "Show Grounds", sg.barrel.x, sg.barrel.z),
     racing: buildRaceTrack(wb, "Bob’s Racetrack", L.racetrack.x, L.racetrack.z, L.racetrack.rx, L.racetrack.rz),
-    highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.6),
-    riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.6),
+    highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.45),
+    riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.45),
   };
+  // Shared dirt apron between packed jump+dressage and between barrel+racetrack (overview continuity)
+  {
+    const apron = new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) });
+    const midX = (sg.jump.x + sg.dressage.x) / 2;
+    const midZ = (sg.jump.z + sg.dressage.z) / 2;
+    wb.groundDisc(midX, midZ, 12, apron, 0.048, 40);
+    wb.groundDisc(sg.jump.x + 4, midZ, 8, apron, 0.05, 32);
+    wb.groundDisc(sg.dressage.x - 4, midZ, 8, apron, 0.05, 32);
+    const bx = sg.barrel.x;
+    const bz = (sg.barrel.z + L.racetrack.z - L.racetrack.rz) / 2;
+    wb.groundDisc(bx, bz, 20, apron, 0.048, 48);
+    wb.groundDisc(bx, sg.barrel.z + 8, 14, apron, 0.05, 40);
+    wb.groundDisc(L.racetrack.x, L.racetrack.z - L.racetrack.rz - 4, 18, apron, 0.05, 44);
+    // Far-show venue collars so highland/riverside rings sit in meadow (overview)
+    for (const fs of [L.farShows.highland, L.farShows.riverside]) {
+      wb.groundDisc(fs.x, fs.z, 22, apron, 0.046, 44);
+      wb.groundDisc(fs.x, fs.z, 14, apron, 0.05, 36);
+    }
+  }
+  // Soft entry posts + small shade tent at each far show
+  for (const fs of [L.farShows.highland, L.farShows.riverside]) {
+    const y = heightAt(fs.x, fs.z - 18);
+    for (const sx of [-4, 4]) {
+      const post = new THREE.Mesh(taperedPostGeo(3.2, 0.07, 0.1, 10), wb.mat(0xf0ebe2, 0.55));
+      post.position.set(fs.x + sx, y + 1.6, fs.z - 18);
+      post.castShadow = true;
+      wb.group.add(post);
+    }
+    const beam = new THREE.Mesh(beveledBoxGeo(8.4, 0.18, 0.22, 0.04, 2), wb.mat(0xa85a38, 0.75, { map: Textures.shingles }));
+    beam.position.set(fs.x, y + 3.25, fs.z - 18);
+    wb.group.add(beam);
+    // Tiny spectator shade
+    const tent = new THREE.Mesh(beveledBoxGeo(5.5, 0.12, 3.2, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+    tent.position.set(fs.x + 10, heightAt(fs.x + 10, fs.z - 8) + 2.6, fs.z - 8);
+    tent.castShadow = true;
+    wb.group.add(tent);
+    for (const [dx, dz] of [[-2.2, -1.2], [2.2, -1.2], [-2.2, 1.2], [2.2, 1.2]] as [number, number][]) {
+      const leg = new THREE.Mesh(taperedPostGeo(2.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+      leg.position.set(fs.x + 10 + dx, heightAt(fs.x + 10, fs.z - 8) + 1.25, fs.z - 8 + dz);
+      wb.group.add(leg);
+    }
+  }
 
   // purchasable ranch upgrades (hidden until bought; colliders tagged)
   const upgrades: Record<string, THREE.Group> = {};
@@ -270,14 +394,24 @@ export function buildWorld(scene: THREE.Scene): World {
   {
     const g = new THREE.Group();
     const cs = wb.colliders.length;
-    const mat = wb.mat(0x3a7ac8, 0.4, { metalness: 0.3 });
+    // Warm wood/steel race barrels — match show course (not toy blue)
     for (const [dx, dz] of [[-6, 4], [6, 4], [0, -7]] as [number, number][]) {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.95, 18), mat);
       const x = L.roundPen.x + dx * 0.9;
       const z = L.roundPen.z + dz * 0.9;
-      b.position.set(x, heightAt(x, z) + 0.48, z);
-      b.castShadow = true;
-      g.add(b);
+      const y = heightAt(x, z);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.98, 22), wb.mat(0xa85038, 0.72, { map: Textures.wood }));
+      body.position.set(x, y + 0.5, z);
+      body.castShadow = true;
+      g.add(body);
+      for (const by of [0.14, 0.5, 0.86]) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.028, 6, 22), wb.mat(0x8a9088, 0.35, { metalness: 0.55 }));
+        band.rotation.x = Math.PI / 2;
+        band.position.set(x, y + by, z);
+        g.add(band);
+      }
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 20), wb.mat(0x8a4030, 0.7));
+      lid.position.set(x, y + 1.0, z);
+      g.add(lid);
       wb.collider(x, 0.5, z, 0.42, 0.5, 0.42, 0, "upgrade_barrels");
     }
     void cs;
@@ -354,6 +488,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
 
   const trailer = buildTrailer(wb);
+  buildXcPractice(wb, L.xc.x, L.xc.z);
   const debris = buildDebris(wb);
   const weeds = buildWeeds(wb);
 
@@ -367,31 +502,103 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // trees + rocks (kept off pads, roads, water and region interiors that have their own props)
   const rnd = mulberry(1234);
-  const treeSpots: { x: number; z: number; pine: boolean; s: number }[] = [];
+  type TreeSpot = { x: number; z: number; pine: boolean; s: number; biome?: "normal" | "dark" | "wild" };
+  const treeSpots: TreeSpot[] = [];
   const blocked = (x: number, z: number, m: number) =>
     BUILD_PADS.some((p) => inPad(x, z, p, m)) || isWater(x, z) || surfaceAt(x, z) !== "grass" || heightAt(x, z) < 0.1;
   const forest = L.forest;
-  for (let i = 0; i < 1100 && treeSpots.length < 520; i++) {
-    let x: number;
-    let z: number;
-    let pine: boolean;
-    if (i < 420) {
-      const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd()) * forest.r;
-      x = forest.x + Math.cos(a) * r;
-      z = forest.z + Math.sin(a) * r;
-      pine = rnd() < 0.8;
-    } else {
-      x = (rnd() * 2 - 1) * (CORE_HALF - 8);
-      z = (rnd() * 2 - 1) * (CORE_HALF - 8);
-      pine = rnd() < 0.35;
-      if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
-    }
-    if (blocked(x, z, 3)) continue;
-    if (REGIONS.some((r) => r.id !== "forest" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
-    treeSpots.push({ x, z, pine, s: 0.8 + rnd() * 0.7 });
+  const darkForest = L.darkForest;
+  // Normal forest (NW): brighter olive, mixed canopy, more open spacing
+  for (let i = 0, n = 0; i < 2200 && n < 900; i++) {
+    const a = rnd() * Math.PI * 2;
+    // Bias toward outer ring so canopy reads as a grove mass with glades
+    const r = (0.35 + Math.sqrt(rnd()) * 0.65) * (forest.r + 8);
+    const x = forest.x + Math.cos(a) * r;
+    const z = forest.z + Math.sin(a) * r;
+    if (blocked(x, z, 3.5)) continue;
+    // Skip some samples → lighter density / readable glades
+    if (rnd() < 0.28) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.55, s: 0.75 + rnd() * 0.65, biome: "normal" });
+    n++;
   }
-  // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees
+  // Dark forest (NE): denser, almost all tall black-green pines, tight packing
+  for (let i = 0, n = 0; i < 4200 && n < 1600; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = Math.sqrt(rnd()) * (darkForest.r + 6); // denser toward center
+    const x = darkForest.x + Math.cos(a) * r;
+    const z = darkForest.z + Math.sin(a) * r;
+    if (blocked(x, z, 2.2)) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.97, s: 0.95 + rnd() * 0.85, biome: "dark" });
+    n++;
+  }
+  // Cave hillside pines — far-north wooded ridge (one cave only; keeps spacing from farms)
+  for (let i = 0; i < 500 && treeSpots.length < 2800; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = 10 + Math.sqrt(rnd()) * 48;
+    const x = L.caves.x + Math.cos(a) * r;
+    const z = L.caves.z + Math.sin(a) * r;
+    if (blocked(x, z, 3)) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.85, s: 0.85 + rnd() * 0.7, biome: "wild" });
+  }
+  // Ranch-core accents (sparse)
+  for (let i = 0; i < 400 && treeSpots.length < 3000; i++) {
+    const x = (rnd() * 2 - 1) * (CORE_HALF - 8);
+    const z = (rnd() * 2 - 1) * (CORE_HALF - 8);
+    if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
+    if (blocked(x, z, 3)) continue;
+    treeSpots.push({ x, z, pine: rnd() < 0.35, s: 0.8 + rnd() * 0.7, biome: "wild" });
+  }
+  // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
+  for (let i = 0; i < 2200 && treeSpots.length < 3800; i++) {
+    const x = L.town.x + (rnd() * 2 - 1) * 520;
+    const z = L.town.z + (rnd() * 2 - 1) * 720;
+    if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
+    if (Math.hypot(x - L.farms.heather.x, z - L.farms.heather.z) < 32) continue;
+    if (Math.hypot(x - L.farms.arianna.x, z - L.farms.arianna.z) < 32) continue;
+    if (Math.hypot(x - L.farms.liz.x, z - L.farms.liz.z) < 32) continue;
+    if (Math.hypot(x - L.farms.willow.x, z - L.farms.willow.z) < 32) continue;
+    if (Math.hypot(x, z) < 58) continue;
+    if (Math.hypot(x - L.showGrounds.jump.x, z - L.showGrounds.jump.z) < 42) continue;
+    if (Math.hypot(x - L.showGrounds.dressage.x, z - L.showGrounds.dressage.z) < 38) continue;
+    if (Math.hypot(x - L.showGrounds.barrel.x, z - L.showGrounds.barrel.z) < 38) continue;
+    if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
+    // Clump noise → patchy groves with meadow gaps (not continuous canopy)
+    const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
+    if (clump < 0.25) continue;
+    if (rnd() > 0.45) continue;
+    if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
+    treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
+  }
+  // Sparse small pines near mer-city notch (must not read as a cave landmark)
+  {
+    const u = L.underwater;
+    for (let i = 0; i < 22 && treeSpots.length < 3900; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = u.r * (1.15 + rnd() * 0.2);
+      const x = u.x + Math.cos(a) * r;
+      const z = u.z + Math.sin(a) * r;
+      if (blocked(x, z, 3)) continue;
+      treeSpots.push({ x, z, pine: true, s: 0.45 + rnd() * 0.28, biome: "wild" });
+    }
+  }
+  // Mountain foothill pines + pond-shore groves
+  for (let i = 0; i < 800 && treeSpots.length < 4800; i++) {
+    if (rnd() < 0.55) {
+      const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
+      const z = L.mountainsZ + 10 + rnd() * 90;
+      if (blocked(x, z, 3)) continue;
+      treeSpots.push({ x, z, pine: rnd() < 0.93, s: 0.85 + rnd() * 0.8, biome: "wild" });
+    } else {
+      const p = L.ponds[Math.floor(rnd() * L.ponds.length)]!;
+      const a = rnd() * Math.PI * 2;
+      const r = p.r * (1.05 + rnd() * 0.55);
+      const x = p.x + Math.cos(a) * r;
+      const z = p.z + Math.sin(a) * r;
+      if (blocked(x, z, 2.5)) continue;
+      treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.7 + rnd() * 0.55, biome: "wild" });
+    }
+  }
+  // Outer wilderness
   const outerDensity = (x: number, z: number) => {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
     if (x < -228 && z > -285 && z < 20) return 0.85 * n;
@@ -407,7 +614,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (rnd() > outerDensity(x, z)) continue;
     if (blocked(x, z, 3)) continue;
     const pine = z < L.mountainsZ + 40 ? rnd() < 0.9 : x < -200 ? rnd() < 0.55 : rnd() < 0.3;
-    treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8 });
+    treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8, biome: "wild" });
     added++;
   }
   buildTrees(wb, treeSpots);
@@ -427,8 +634,36 @@ export function buildWorld(scene: THREE.Scene): World {
     if (BUILD_PADS.some((p) => inPad(x, z, p, 2)) || isWater(x, z)) continue;
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
+  // Blue Ridge crest outcrops — denser cliff flecks along the northern rim (overview)
+  for (let i = 0; i < 120 && rocks.length < 820; i++) {
+    const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
+    const z = L.mountainsZ - 20 - rnd() * 80;
+    if (isWater(x, z) || heightAt(x, z) < 8) continue;
+    rocks.push({ x, z, s: 1.4 + rnd() * 3.2 });
+  }
   buildRocks(wb, rocks);
   buildGrass(wb, (x, z) => surfaceAt(x, z) !== "grass");
+  // Soft meadow wildflower flecks between ranch and town (overview plains color)
+  {
+    const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
+    const leaf = wb.mat(0x5a8a48, 0.9);
+    for (let i = 0; i < 140; i++) {
+      const t = rnd();
+      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 28;
+      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 36;
+      if (blocked(x, z, 2) || surfaceAt(x, z) !== "grass") continue;
+      const y = heightAt(x, z);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.22 + rnd() * 0.12, 8, 6), leaf);
+      tuft.scale.set(1.2, 0.55, 1.1);
+      tuft.position.set(x, y + 0.12, z);
+      wb.group.add(tuft);
+      for (let k = 0; k < 3; k++) {
+        const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), blooms[(i + k) % blooms.length]!);
+        bloom.position.set(x + (rnd() - 0.5) * 0.25, y + 0.28 + rnd() * 0.08, z + (rnd() - 0.5) * 0.25);
+        wb.group.add(bloom);
+      }
+    }
+  }
   const gates = buildGates(wb);
 
   wb.updaters.push((t) => {
