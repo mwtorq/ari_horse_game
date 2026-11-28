@@ -465,6 +465,11 @@ enum RanchSCNWorld {
         bucket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
         bucket.position = p + SCNVector3(0.15, 0.95, 0.35)
         root.addChildNode(bucket)
+        // Soft rope hang from well beam (HT prop detail)
+        let rope = SCNNode(geometry: SCNCylinder(radius: 0.018, height: 0.7))
+        rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.85)
+        rope.position = p + SCNVector3(0.15, 1.45, 0.35)
+        root.addChildNode(rope)
     }
 
     // MARK: - Barn with interior
@@ -1135,6 +1140,20 @@ enum RanchSCNWorld {
                 root.addChildNode(plant)
             }
         }
+        // Low garden rail posts (HT plot edge)
+        for (x, z) in [(-2.3, -2.2), (2.3, -2.2), (-2.3, 2.2), (2.3, 2.2)] as [(Float, Float)] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.7))
+            post.geometry?.firstMaterial = Materials3D.wood()
+            post.position = p + SCNVector3(x, 0.35, z)
+            root.addChildNode(post)
+        }
+        for z: Float in [-2.2, 2.2] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 4.6))
+            rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            rail.eulerAngles.z = Float.pi / 2
+            rail.position = p + SCNVector3(0, 0.55, z)
+            root.addChildNode(rail)
+        }
     }
 
     /// Soft orchard fruit spheres in canopy — HT orchard read
@@ -1193,6 +1212,11 @@ enum RanchSCNWorld {
             )
             win.position = p + SCNVector3(0, 1.55, 1.92)
             root.addChildNode(win)
+            // Soft shop door under awning
+            let door = SCNNode(geometry: SCNBox(width: 0.85, height: 1.55, length: 0.07, chamferRadius: 0.02))
+            door.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            door.position = p + SCNVector3(-0.85, 0.8, 1.92)
+            root.addChildNode(door)
         }
         let plazaCenter = WorldCoords3D.place(.townPlaza)
         let plazaMat = Materials3D.matte(RanchPalette.stone, roughness: 0.9, map: TextureFactory3D.dirt)
@@ -1211,6 +1235,22 @@ enum RanchSCNWorld {
             cobble.scale = SCNVector3(1.4, 0.18, 1.2)
             cobble.position = plazaCenter + SCNVector3(cos(a) * rad, 0.05, sin(a) * rad)
             root.addChildNode(cobble)
+        }
+        // Market crates / barrels at plaza edge (HT town life)
+        let crateMat = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<6 {
+            let a = Float(i) / 6 * (.pi * 2) + 0.25
+            let crate = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.55 + Float(i % 2) * 0.15),
+                height: CGFloat(0.4 + Float(i % 3) * 0.1),
+                length: 0.5,
+                chamferRadius: 0.03
+            ))
+            crate.geometry?.firstMaterial = crateMat
+            crate.position = plazaCenter + SCNVector3(cos(a) * 5.4, 0.25, sin(a) * 5.4)
+            crate.eulerAngles.y = a
+            crate.castsShadow = true
+            root.addChildNode(crate)
         }
     }
 
