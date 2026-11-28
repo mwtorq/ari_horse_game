@@ -1352,7 +1352,7 @@ struct OpeningNYCView: View {
                             .fill(on ? speakerColor : Color.white.opacity(0.36))
                             .frame(width: on ? 28 : 13, height: 6)
                         Text(label)
-                            .font(.custom("AvenirNext-Medium", size: 12))
+                            .font(.custom("AvenirNext-Medium", size: 13))
                             .foregroundStyle(on ? speakerColor.opacity(0.9) : Color.white.opacity(0.46))
                     }
                 }
