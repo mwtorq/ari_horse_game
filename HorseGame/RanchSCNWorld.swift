@@ -755,6 +755,36 @@ enum RanchSCNWorld {
             barn.addChildNode(win)
         }
 
+        // Soft weather vane on cupola (HT barn silhouette)
+        let vanePole = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.7))
+        vanePole.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        vanePole.position = SCNVector3(0, roofY + 3.05, 0)
+        barn.addChildNode(vanePole)
+        let vaneArrow = SCNNode(geometry: SCNBox(width: 0.85, height: 0.06, length: 0.08, chamferRadius: 0.02))
+        vaneArrow.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.45, metalness: 0.3)
+        vaneArrow.position = SCNVector3(0.15, roofY + 3.35, 0)
+        barn.addChildNode(vaneArrow)
+
+        // Exterior hay stack + yard trough (HT barn apron)
+        let hayMatExt = Materials3D.hay()
+        for i in 0..<4 {
+            let bale = SCNNode(geometry: SCNBox(width: 0.9, height: 0.48, length: 0.55, chamferRadius: 0.04))
+            bale.geometry?.firstMaterial = hayMatExt
+            bale.position = SCNVector3(6.2 + Float(i % 2) * 0.95, 0.28 + Float(i / 2) * 0.5, 4.5 + Float(i % 2) * 0.15)
+            bale.eulerAngles.y = Float(i) * 0.12
+            bale.castsShadow = true
+            barn.addChildNode(bale)
+        }
+        let yardTrough = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.4))
+        yardTrough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        yardTrough.position = SCNVector3(-6.0, 0.22, 6.5)
+        yardTrough.castsShadow = true
+        barn.addChildNode(yardTrough)
+        let yardWater = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.06))
+        yardWater.geometry?.firstMaterial = Materials3D.water()
+        yardWater.position = SCNVector3(-6.0, 0.4, 6.5)
+        barn.addChildNode(yardWater)
+
         root.addChildNode(barn)
     }
 
