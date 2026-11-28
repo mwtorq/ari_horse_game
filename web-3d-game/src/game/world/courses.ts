@@ -345,6 +345,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
       flag.position.set(fx + side * 0.18, fy + 1.5, fz);
       wb.group.add(flag);
     }
+    // Sponge + scrub brush by the liverpool tray
+    const sponge = new THREE.Mesh(beveledBoxGeo(0.22, 0.08, 0.16, 0.02, 2), wb.mat(0xd8c878, 0.7));
+    sponge.position.set(lx + 1.5 * s, ly + 0.1, lz + 0.85 * s);
+    sponge.castShadow = true;
+    wb.group.add(sponge);
+    const scrub = new THREE.Mesh(softRailGeo(0.35, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    scrub.position.set(lx - 1.4 * s, ly + 0.15, lz + 0.9 * s);
+    scrub.rotation.z = 0.4;
+    wb.group.add(scrub);
   }
   // Jump-cup crate + spare rail by the warm-up poles
   {
@@ -810,6 +819,15 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     lead.rotation.x = Math.PI / 2;
     lead.position.set(px + 0.15, py + 0.08, pz + 1.65);
     wb.group.add(lead);
+    // Training cone + crop whip by the barrel gate
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 0.35, 10), wb.mat(0xc46848, 0.65));
+    cone.position.set(px - 0.55, py + 0.2, pz + 1.55);
+    cone.castShadow = true;
+    wb.group.add(cone);
+    const whip = new THREE.Mesh(softRailGeo(0.85, 0.012, 6), wb.mat(0x6a5040, 0.75));
+    whip.position.set(px + 2.0, py + 0.45, pz + 1.35);
+    whip.rotation.z = 0.55;
+    wb.group.add(whip);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }

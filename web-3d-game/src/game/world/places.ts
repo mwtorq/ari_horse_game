@@ -2295,6 +2295,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const antenna = new THREE.Mesh(softRailGeo(0.22, 0.008, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     antenna.position.set(px - 0.4, y + 1.12, pz + 0.2);
     wb.group.add(antenna);
+    // Coffee mug + ballpoint pen on the host table
+    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 10), wb.mat(0xc46848, 0.65));
+    mug.position.set(px + 0.15, y + 0.98, pz + 0.25);
+    wb.group.add(mug);
+    const pen = new THREE.Mesh(softRailGeo(0.22, 0.01, 4), wb.mat(0x3a3a40, 0.5));
+    pen.position.set(px - 0.15, y + 0.96, pz - 0.25);
+    pen.rotation.z = 0.35;
+    wb.group.add(pen);
   }
   // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
