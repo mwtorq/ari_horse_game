@@ -1499,6 +1499,35 @@ function buildTundra(wb: WorldBuilder) {
     rim.position.set(x, y + 0.1, z);
     wb.group.add(rim);
   }
+  // Snow lodge near the iced pond (overview SE cabin fleck)
+  {
+    const lx = t.x + 8;
+    const lz = t.z - 22;
+    const ly = heightAt(lx, lz);
+    wb.groundDisc(lx, lz, 6, snow, 0.045, 28);
+    const body = new THREE.Mesh(beveledBoxGeo(5.2, 2.8, 4.2, 0.1, 3), wb.mat(0x6a4a32, 0.88, { map: Textures.wood }));
+    body.position.set(lx, ly + 1.4, lz);
+    body.castShadow = true;
+    wb.group.add(body);
+    wb.collider(lx, ly + 1.4, lz, 2.5, 1.4, 2.0);
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(5.8, 0.14, 2.5, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      roof.position.set(lx, ly + 3.15, lz + s * 1.05);
+      roof.rotation.x = s * 0.48;
+      roof.castShadow = true;
+      wb.group.add(roof);
+    }
+    // Snow dust on the roof ridge
+    const dust = new THREE.Mesh(beveledBoxGeo(5.4, 0.12, 0.8, 0.03, 2), snow);
+    dust.position.set(lx, ly + 3.55, lz);
+    wb.group.add(dust);
+    const chimney = new THREE.Mesh(beveledBoxGeo(0.55, 1.4, 0.55, 0.04, 2), wb.mat(0x8a9098, 0.9, { map: Textures.stone }));
+    chimney.position.set(lx - 1.6, ly + 3.9, lz - 0.8);
+    wb.group.add(chimney);
+    const door = new THREE.Mesh(beveledBoxGeo(0.9, 1.5, 0.08, 0.03, 2), wb.mat(0x3a2818, 0.9));
+    door.position.set(lx, ly + 0.85, lz + 2.12);
+    wb.group.add(door);
+  }
   for (let k = 0; k < 26; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 10 + mulberry(50 + k)() * (t.r - 18);
