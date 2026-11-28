@@ -3543,17 +3543,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const r = 13.5;
       wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r, { color: 0xf2ebe0 });
     }
-    // Crop furrows sit on a soft earth strip south of the ring
-    wb.groundRect(f.x - 1, f.z + 7.5, 12, 8.5, dirtSoft, 0.042);
-    for (let r = 0; r < 6; r++) {
-      const rz = f.z + 4.5 + r * 1.25;
-      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 10.2, 4, 8), wb.mat(0x5a9850, 0.92));
+    // Crop furrows sit on a soft earth strip south of the ring — denser patchwork
+    wb.groundRect(f.x - 1, f.z + 8.2, 13, 11, dirtSoft, 0.042);
+    for (let r = 0; r < 10; r++) {
+      const rz = f.z + 4.2 + r * 1.05;
+      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 10.6, 4, 8), wb.mat(r % 3 === 0 ? 0xc8b050 : 0x5a9850, 0.92));
       row.rotation.z = Math.PI / 2;
       row.position.set(f.x - 1, heightAt(f.x, rz) + 0.28, rz);
       wb.group.add(row);
     }
-    for (let h = 0; h < 3; h++) {
-      const hx = f.x + 2 + h * 1.2;
+    for (let h = 0; h < 5; h++) {
+      const hx = f.x + 1.5 + h * 1.15;
       const hz = f.z + 8;
       const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 12), wb.mat(0xd8b858, 0.95));
       hay.position.set(hx, heightAt(hx, hz) + 0.35, hz);
@@ -5234,15 +5234,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cairnWedge.rotation.y = 0.25;
       wb.group.add(cairnWedge);
     }
-    for (let k = 0; k < 18; k++) {
+    for (let k = 0; k < 28; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (fr.r - 6);
       const x = fr.x + Math.cos(a) * r;
       const z = fr.z + Math.sin(a) * r;
       wb.groundDisc(x, z, 2.2 + rng() * 2.4, moss, 0.04, 24);
     }
-    // Low fern clumps for understory silhouette
-    for (let k = 0; k < 36; k++) {
+    // Low fern clumps for understory silhouette — denser toward world-map-render
+    for (let k = 0; k < 52; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -6209,12 +6209,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
     // Outer collar so the grove reads as a dark canopy island (overview)
     wb.groundDisc(df.x, df.z, df.r * 0.85, darkMoss, 0.038, 48);
-    for (let k = 0; k < 18; k++) {
+    for (let k = 0; k < 28; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (df.r - 6);
       wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.4 + rng() * 2.2, darkMoss, 0.04, 22);
     }
-    for (let k = 0; k < 36; k++) {
+    for (let k = 0; k < 52; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -6227,7 +6227,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings (dark-forest clutter)
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 14; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 8);
       const x = df.x + Math.cos(a) * r;
@@ -8237,12 +8237,13 @@ function buildBusyCity(wb: WorldBuilder) {
     const bz = c.z + Math.cos(yaw) * (len / 2);
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
-  for (let row = -4; row <= 4; row++)
-    for (let col = -4; col <= 4; col++) {
+  // Denser NE city mass toward world-map-render skyline
+  for (let row = -5; row <= 5; row++)
+    for (let col = -5; col <= 5; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 14.5;
-      const z = c.z + row * 14.5;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 12) continue;
+      const x = c.x + col * 13.2;
+      const z = c.z + row * 13.2;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 10) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
       const d = 6.4 + ((row * 2 + col) % 4) * 0.7;
