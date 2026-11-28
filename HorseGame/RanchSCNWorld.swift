@@ -1318,6 +1318,10 @@ enum RanchSCNWorld {
         addAbbyLetterStandFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaMittClipHook(to: root, at: WorldCoords3D.place(.washRack))
         addFrankCompostLidHandle(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBarrelTimerCableClamp(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageKickRailPeg(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJumpWingCupPin(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRacePhotoCamMount(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23267,6 +23271,53 @@ enum RanchSCNWorld {
         handle.position = p + SCNVector3(-1.5, 0.92, -0.8)
         handle.castsShadow = true
         root.addChildNode(handle)
+    }
+
+    /// Soft barrel timer cable clamps
+    private static func addBarrelTimerCableClamp(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-1.4, 1.4] as [Float] {
+            let clamp = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            clamp.geometry?.firstMaterial = metal
+            clamp.position = p + SCNVector3(x, 0.9, -5.5)
+            clamp.castsShadow = true
+            root.addChildNode(clamp)
+        }
+    }
+
+    /// Soft dressage kick rail pegs
+    private static func addDressageKickRailPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<5 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.18))
+            peg.geometry?.firstMaterial = wood
+            peg.position = p + SCNVector3(-4.0 + Float(i) * 2.0, 0.15, -10.2)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft jump wing cup pins
+    private static func addJumpWingCupPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.z = .pi / 2
+            pin.position = p + SCNVector3(-4.0, 0.5 + Float(i) * 0.3, 0.05)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft race photo cam mount
+    private static func addRacePhotoCamMount(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let mount = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.1, chamferRadius: 0.015))
+        mount.geometry?.firstMaterial = metal
+        mount.position = p + SCNVector3(0, 2.35, 0.12)
+        mount.castsShadow = true
+        root.addChildNode(mount)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
