@@ -3786,6 +3786,29 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     conch.castShadow = true;
     wb.group.add(conch);
   }
+  // Nereus trident stand + kelp wreath (compact basin clutter)
+  {
+    const nx = u.x + 7.2;
+    const nz = u.z - 3.0;
+    const ny = heightAt(nx, nz);
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.5, 10), stone);
+    stand.position.set(nx, ny + 0.25, nz);
+    stand.castShadow = true;
+    wb.group.add(stand);
+    const shaft = new THREE.Mesh(taperedPostGeo(2.0, 0.025, 0.04, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    shaft.position.set(nx, ny + 1.35, nz);
+    wb.group.add(shaft);
+    for (const a of [-0.35, 0, 0.35] as const) {
+      const tine = new THREE.Mesh(softRailGeo(0.45, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      tine.position.set(nx + Math.sin(a) * 0.15, ny + 2.25, nz);
+      tine.rotation.z = a;
+      wb.group.add(tine);
+    }
+    const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 8, 16), kelpMat);
+    wreath.rotation.x = Math.PI / 2;
+    wreath.position.set(nx + 0.55, ny + 0.15, nz + 0.3);
+    wb.group.add(wreath);
+  }
 }
 
 function lampPost(wb: WorldBuilder, x: number, z: number) {
