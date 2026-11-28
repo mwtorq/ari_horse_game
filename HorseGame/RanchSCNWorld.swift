@@ -1254,6 +1254,10 @@ enum RanchSCNWorld {
         addGaryCinchKeeper(to: root, at: WorldCoords3D.place(.garyTack))
         addBarrelAlleyFlag(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageLetterSpike(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJumpWingRailCup(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceLaneConeBase(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWashBucketHandle(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureGateBracePin(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22422,6 +22426,55 @@ enum RanchSCNWorld {
             spike.castsShadow = true
             root.addChildNode(spike)
         }
+    }
+
+    /// Soft jump wing rail cups
+    private static func addJumpWingRailCup(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.terracotta, roughness: 0.8)
+        for i in 0..<4 {
+            let cup = SCNNode(geometry: SCNCone(topRadius: 0.035, bottomRadius: 0.055, height: 0.09))
+            cup.geometry?.firstMaterial = plastic
+            cup.position = p + SCNVector3(4.0, 0.45 + Float(i) * 0.28, 0)
+            cup.castsShadow = true
+            root.addChildNode(cup)
+        }
+    }
+
+    /// Soft race lane cone bases
+    private static func addRaceLaneConeBase(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<5 {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.035))
+            base.geometry?.firstMaterial = rubber
+            base.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.03, 2.5)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft wash bucket handle
+    private static func addWashBucketHandle(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.75)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.14, pipeRadius: 0.015))
+        handle.geometry?.firstMaterial = plastic
+        handle.eulerAngles.x = .pi / 2
+        handle.position = p + SCNVector3(-1.0, 0.55, 0.5)
+        handle.castsShadow = true
+        root.addChildNode(handle)
+    }
+
+    /// Soft pasture gate brace pin (B11)
+    private static func addPastureGateBracePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let pin = SCNNode(geometry: SCNCylinder(radius: 0.018, height: 0.22))
+        pin.geometry?.firstMaterial = metal
+        pin.position = p + SCNVector3(3.1, 0.9, 0.05)
+        pin.castsShadow = true
+        root.addChildNode(pin)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.008))
+        washer.geometry?.firstMaterial = metal
+        washer.position = pin.position + SCNVector3(0, 0.1, 0)
+        root.addChildNode(washer)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
