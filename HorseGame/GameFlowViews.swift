@@ -929,7 +929,7 @@ struct OpeningNYCView: View {
                         .font(.system(size: 22))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Great-Grandma Nina · 98")
+                        Text("Great-Grandma Nina · 98 · video")
                             .font(.custom("AvenirNext-DemiBold", size: 12))
                             .foregroundStyle(.white.opacity(0.85))
                         Text("VIDEO · heels down · Nina")
