@@ -129,6 +129,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     board.castShadow = true;
     wb.group.add(board);
   }
+  // House front: mailbox + doormat + boot scraper
+  {
+    const hx = L.house.x + 4.5;
+    const hz = L.house.z + 5.2;
+    const hy = heightAt(hx, hz);
+    const post = new THREE.Mesh(taperedPostGeo(1.4, 0.04, 0.06, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+    post.position.set(hx, hy + 0.7, hz);
+    post.castShadow = true;
+    wb.group.add(post);
+    const box = new THREE.Mesh(beveledBoxGeo(0.45, 0.28, 0.3, 0.03, 2), wb.mat(0xa85a38, 0.7));
+    box.position.set(hx, hy + 1.35, hz);
+    box.castShadow = true;
+    wb.group.add(box);
+    const flag = new THREE.Mesh(beveledBoxGeo(0.22, 0.05, 0.04, 0.01, 2), wb.mat(0xc45a34, 0.55));
+    flag.position.set(hx + 0.28, hy + 1.4, hz);
+    wb.group.add(flag);
+    const mat = new THREE.Mesh(beveledBoxGeo(0.9, 0.04, 0.55, 0.015, 2), wb.mat(0x5a6a48, 0.9));
+    mat.position.set(L.house.x + 0.2, heightAt(L.house.x, L.house.z + 3.2) + 0.03, L.house.z + 3.2);
+    wb.group.add(mat);
+    const scraper = new THREE.Mesh(beveledBoxGeo(0.35, 0.08, 0.25, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    scraper.position.set(L.house.x + 1.1, heightAt(L.house.x + 1.1, L.house.z + 3.0) + 0.05, L.house.z + 3.0);
+    wb.group.add(scraper);
+  }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
   road([[-3, 10], [18, 16], [40, 18], [70, 14], [L.town.x - 40, L.town.z]], 5);
