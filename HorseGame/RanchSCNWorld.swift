@@ -1462,6 +1462,10 @@ enum RanchSCNWorld {
         addJuanStallLatchBar(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaFeedScoopHandle(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryJarShelfLip(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankPlanterDrainHole(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachOarLockPin(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardBirdhousePerch(to: root, at: WorldCoords3D.place(.orchard))
+        addHousePorchRiserBead(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25091,6 +25095,53 @@ enum RanchSCNWorld {
         lip.position = p + SCNVector3(0, 0.95, -0.55)
         lip.castsShadow = true
         root.addChildNode(lip)
+    }
+
+    /// Soft Frank planter drain holes
+    private static func addFrankPlanterDrainHole(to root: SCNNode, at p: SCNVector3) {
+        let dark = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for i in 0..<3 {
+            let hole = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.01))
+            hole.geometry?.firstMaterial = dark
+            hole.position = p + SCNVector3(-0.4 + Float(i) * 0.4, 0.08, 0.6)
+            hole.castsShadow = false
+            root.addChildNode(hole)
+        }
+    }
+
+    /// Soft beach oar lock pins
+    private static func addBeachOarLockPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for z in [-0.3, 0.3] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(3.0, 0.55, z)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft orchard birdhouse perches
+    private static func addOrchardBirdhousePerch(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        let perch = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.12))
+        perch.geometry?.firstMaterial = wood
+        perch.eulerAngles.z = .pi / 2
+        perch.position = p + SCNVector3(-1.2, 1.8, 0.5)
+        perch.castsShadow = true
+        root.addChildNode(perch)
+    }
+
+    /// Soft house porch riser beads
+    private static func addHousePorchRiserBead(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let bead = SCNNode(geometry: SCNSphere(radius: 0.02))
+            bead.geometry?.firstMaterial = wood
+            bead.position = p + SCNVector3(-0.8 + Float(i) * 0.4, 0.18, 1.95)
+            bead.castsShadow = true
+            root.addChildNode(bead)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
