@@ -1562,6 +1562,10 @@ enum RanchSCNWorld {
         addLawnSteppingEdgeMoss(to: root, at: WorldCoords3D.place(.lawn))
         addJuanStallHingeLeaf(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaWaterBucketBail(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryJarLidSeal(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankPotSaucerFoot(to: root, at: WorldCoords3D.place(.frankGarden))
+        addAbbyLetterStakeCap(to: root, at: WorldCoords3D.place(.dressageArena))
+        addRaceSandRakeTooth(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26404,6 +26408,56 @@ enum RanchSCNWorld {
         bail.position = p + SCNVector3(0.8, 0.55, 0.5)
         bail.castsShadow = true
         root.addChildNode(bail)
+    }
+
+    /// Soft Mary jar lid seals
+    private static func addMaryJarLidSeal(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.terracotta, roughness: 0.88)
+        for i in 0..<3 {
+            let seal = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.008))
+            seal.geometry?.firstMaterial = rubber
+            seal.position = p + SCNVector3(-0.4 + Float(i) * 0.35, 1.0, -0.3)
+            seal.castsShadow = false
+            root.addChildNode(seal)
+        }
+    }
+
+    /// Soft Frank pot saucer feet
+    private static func addFrankPotSaucerFoot(to root: SCNNode, at p: SCNVector3) {
+        let clay = Materials3D.matte(RanchPalette.terracotta, roughness: 0.9)
+        for i in 0..<3 {
+            for (x, z) in [(-0.06, -0.05), (0.06, -0.05), (0, 0.06)] as [(Float, Float)] {
+                let foot = SCNNode(geometry: SCNSphere(radius: 0.012))
+                foot.geometry?.firstMaterial = clay
+                foot.position = p + SCNVector3(-0.5 + Float(i) * 0.45 + x, 0.08, 0.5 + z)
+                foot.castsShadow = true
+                root.addChildNode(foot)
+            }
+        }
+    }
+
+    /// Soft Abby letter stake caps
+    private static func addAbbyLetterStakeCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-8.0, -4.0, 0.0, 4.0, 8.0] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.03))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(x, 0.95, -6.5)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft race sand rake teeth
+    private static func addRaceSandRakeTooth(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<6 {
+            let tooth = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+            tooth.geometry?.firstMaterial = metal
+            tooth.position = p + SCNVector3(-3.0 + Float(i) * 0.15, 0.15, 4.0)
+            tooth.castsShadow = true
+            root.addChildNode(tooth)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
