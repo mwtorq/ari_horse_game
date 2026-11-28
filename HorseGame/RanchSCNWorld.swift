@@ -930,6 +930,10 @@ enum RanchSCNWorld {
         addHouseChimneyFlue(to: root, at: WorldCoords3D.place(.house))
         addGardenPlotTrellis(to: root, at: WorldCoords3D.place(.gardenPlots))
         addBarrelRailCap(to: root, at: WorldCoords3D.place(.barrelArena))
+        addFrankCompostFork(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRosaBridleNameTag(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryTreatScoopExtra(to: root, at: WorldCoords3D.place(.maryTreats))
+        addJuanGateSpring(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17660,6 +17664,72 @@ enum RanchSCNWorld {
             cap.position = p + SCNVector3(-8.0, 1.25, z)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Frank compost fork
+    private static func addFrankCompostFork(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.2))
+        shaft.geometry?.firstMaterial = wood
+        shaft.position = p + SCNVector3(-2.2, 0.7, 0.5)
+        shaft.castsShadow = true
+        root.addChildNode(shaft)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for i in 0..<4 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.22))
+            tine.geometry?.firstMaterial = metal
+            tine.position = shaft.position + SCNVector3(-0.09 + Float(i) * 0.06, -0.65, 0)
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft Rosa bridle name tags
+    private static func addRosaBridleNameTag(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<3 {
+            let tag = SCNNode(geometry: SCNBox(width: 0.12, height: 0.06, length: 0.015, chamferRadius: 0.005))
+            tag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            tag.position = p + SCNVector3(-0.8 + Float(i) * 0.4, 1.5, 0.95)
+            tag.castsShadow = true
+            root.addChildNode(tag)
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.006))
+            ring.geometry?.firstMaterial = metal
+            ring.position = tag.position + SCNVector3(0, 0.04, 0)
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft Mary treat scoop extra
+    private static func addMaryTreatScoopExtra(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let scoop = SCNNode(geometry: SCNBox(width: 0.2, height: 0.06, length: 0.14, chamferRadius: 0.02))
+        scoop.geometry?.firstMaterial = wood
+        scoop.position = p + SCNVector3(-0.9, 0.92, 0.6)
+        scoop.castsShadow = true
+        root.addChildNode(scoop)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.22))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = .pi / 2
+        handle.position = scoop.position + SCNVector3(-0.15, 0, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft Juan gate spring (B11)
+    private static func addJuanGateSpring(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let spring = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.35))
+        spring.geometry?.firstMaterial = metal
+        spring.eulerAngles.z = .pi / 2
+        spring.position = p + SCNVector3(2.25, 0.9, 0.2)
+        spring.castsShadow = true
+        root.addChildNode(spring)
+        for i in 0..<5 {
+            let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            coil.geometry?.firstMaterial = metal
+            coil.eulerAngles.z = .pi / 2
+            coil.position = spring.position + SCNVector3(-0.12 + Float(i) * 0.06, 0, 0)
+            root.addChildNode(coil)
         }
     }
 
