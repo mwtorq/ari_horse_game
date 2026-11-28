@@ -1906,6 +1906,10 @@ enum RanchSCNWorld {
         addMaryScoopHookWasher(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankColdFrameFootWasher(to: root, at: WorldCoords3D.place(.frankGarden))
         addMarkToolChestFootWasher(to: root, at: WorldCoords3D.place(.markEquipment))
+        addAbbyLetterRailWasher(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJuanDutchHingeWasher(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addGaryBridleRingWasher(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayDisplayPegWasher(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -30848,6 +30852,54 @@ enum RanchSCNWorld {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(x, 0.1, 0.9)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Abby letter rail washers
+    private static func addAbbyLetterRailWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-8.0, 8.0] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.018, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 0.7, -6.5)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Juan Dutch hinge washers (B11)
+    private static func addJuanDutchHingeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.5, 1.3] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(1.15, y, -1.1)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Gary bridle ring washers
+    private static func addGaryBridleRingWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [1.25, 1.55] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.025, pipeRadius: 0.006))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-0.85, y, 0.3)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Ray display peg washers
+    private static func addRayDisplayPegWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [1.15, 1.45] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.014, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-0.65, y, 0.4)
             washer.castsShadow = false
             root.addChildNode(washer)
         }
