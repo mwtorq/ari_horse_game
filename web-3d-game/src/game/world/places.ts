@@ -1107,6 +1107,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         crate.castShadow = true;
         wb.group.add(crate);
       }
+      // Seed dish + sparrow at the birdbath rim
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 12), wb.mat(0xa89888, 0.75));
+      dish.position.set(bx + 0.55, by + 0.08, bz + 0.35);
+      dish.castShadow = true;
+      wb.group.add(dish);
+      for (let k = 0; k < 5; k++) {
+        const crumb = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), wb.mat(0xd8c878, 0.7));
+        crumb.position.set(bx + 0.5 + (k % 3) * 0.04, by + 0.12, bz + 0.3 + Math.floor(k / 3) * 0.04);
+        wb.group.add(crumb);
+      }
+      const sparrow = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat(0x6a5840, 0.65));
+      sparrow.scale.set(1.2, 0.7, 0.9);
+      sparrow.position.set(bx + 0.25, by + 0.95, bz + 0.15);
+      wb.group.add(sparrow);
     }
   }
   // notice board (weekly shows + town requests)
