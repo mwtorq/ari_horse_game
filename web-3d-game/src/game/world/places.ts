@@ -1591,6 +1591,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         stake.position.set(sx + Math.cos(yaw) * 0.35 + Math.cos(yaw + Math.PI / 2) * (k - 1) * 0.12, sy + 0.2, sz + Math.sin(yaw) * 0.35 + Math.sin(yaw + Math.PI / 2) * (k - 1) * 0.12);
         wb.group.add(stake);
       }
+      // Pruning shears + potting soil scoop by Frank’s nursery
+      const shears = new THREE.Mesh(softRailGeo(0.32, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      shears.position.set(sx + Math.cos(yaw) * -0.45, sy + 0.08, sz + Math.sin(yaw) * -0.45);
+      shears.rotation.z = 0.4;
+      wb.group.add(shears);
+      const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.08, 10), wb.mat(0x8a6a48, 0.85));
+      scoop.position.set(sx + Math.cos(yaw + Math.PI / 2) * -0.55, sy + 0.08, sz + Math.sin(yaw + Math.PI / 2) * -0.55);
+      scoop.rotation.z = 0.35;
+      wb.group.add(scoop);
     }
     // Ray’s — outdoor clothing rack
     if (s.shop === "clothes") {
@@ -1635,6 +1644,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       scarf.position.set(ox - Math.cos(yaw) * 0.55, oy + 0.28, oz - Math.sin(yaw) * 0.55);
       scarf.rotation.y = yaw + 0.2;
       wb.group.add(scarf);
+      // Measuring tape + pin cushion by Ray’s rack
+      const tape = new THREE.Mesh(beveledBoxGeo(0.22, 0.08, 0.18, 0.02, 2), wb.mat(0xc46848, 0.65));
+      tape.position.set(ox + Math.cos(yaw + Math.PI / 2) * 0.85, oy + 0.1, oz + Math.sin(yaw + Math.PI / 2) * 0.85);
+      tape.rotation.y = yaw;
+      tape.castShadow = true;
+      wb.group.add(tape);
+      const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.06, 10), wb.mat(0x6a8a5a, 0.7));
+      cushion.position.set(ox + Math.cos(yaw + Math.PI / 2) * -0.85, oy + 0.08, oz + Math.sin(yaw + Math.PI / 2) * -0.85);
+      wb.group.add(cushion);
     }
     // Rosa’s — outdoor hitching posts for market horses
     if (s.shop === "horse_market") {
@@ -1755,6 +1773,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cross.position.set(kit.position.x, by + 0.32, kit.position.z);
       cross.rotation.y = yaw;
       wb.group.add(cross);
+      // Trough scrub brush + salt block by Juan’s foaling trough
+      const scrub = new THREE.Mesh(softRailGeo(0.4, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      scrub.position.set(ox + Math.cos(yaw + Math.PI / 2) * 0.9, oy + 0.55, oz + Math.sin(yaw + Math.PI / 2) * 0.9);
+      scrub.rotation.z = 0.45;
+      wb.group.add(scrub);
+      const salt = new THREE.Mesh(beveledBoxGeo(0.28, 0.22, 0.28, 0.03, 2), wb.mat(0xe8dcc8, 0.7));
+      salt.position.set(ox - Math.cos(yaw + Math.PI / 2) * 1.1, oy + 0.14, oz - Math.sin(yaw + Math.PI / 2) * 1.1);
+      salt.castShadow = true;
+      wb.group.add(salt);
     }
   }
   // one interior light, parked in whichever store the player is in
@@ -3294,6 +3321,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       blanket.position.set(tx + 1.9, ty + 0.08, tz + 0.7);
       blanket.rotation.y = 0.3;
       wb.group.add(blanket);
+      // Show number pins + hoof pick by the far-show trailer
+      const pins = new THREE.Mesh(beveledBoxGeo(0.2, 0.08, 0.16, 0.02, 2), wb.mat(0x3a4a58, 0.65));
+      pins.position.set(tx - 1.2, ty + 0.52, tz + 1.35);
+      pins.castShadow = true;
+      wb.group.add(pins);
+      const pick = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      pick.position.set(tx - 1.85, ty + 0.55, tz + 1.15);
+      pick.rotation.z = 0.4;
+      wb.group.add(pick);
     }
   }
 
@@ -3407,6 +3443,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       stick.position.set(lx - 1.1, ly + 0.75, lz + 0.15);
       stick.rotation.z = 0.25;
       wb.group.add(stick);
+      // Trail biscuit tin + compass by the dark-forest pack
+      const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.12, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      tin.position.set(lx - 0.45, ly + 0.52, lz + 0.55);
+      tin.castShadow = true;
+      wb.group.add(tin);
+      const compass = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+      compass.position.set(lx - 0.95, ly + 0.5, lz + 0.2);
+      wb.group.add(compass);
     }
   }
 
@@ -3492,6 +3536,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         thermos.castShadow = true;
         wb.group.add(thermos);
         wb.group.add(bait);
+        // Spare float + string spool by the pond dock
+        const float = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 8), wb.mat(0xc46848, 0.55));
+        float.position.set(dx + 1.55, dy + 0.12, dz + 1.15);
+        float.rotation.z = Math.PI / 2;
+        wb.group.add(float);
+        const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), wb.mat(0xc8b070, 0.7));
+        spool.rotation.z = Math.PI / 2;
+        spool.position.set(dx + 0.55, dy + 0.1, dz + 1.25);
+        wb.group.add(spool);
       }
     }
   }
