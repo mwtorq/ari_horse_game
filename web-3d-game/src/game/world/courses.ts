@@ -1017,6 +1017,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const whipKeeperD = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
     whipKeeperD.position.set(-0.25, 0.12, -0.15);
     jb.add(whipKeeperD);
+    // Coat brush + letter magnet on the dressage desk
+    const coatBrushD = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0x4a3a30, 0.85));
+    coatBrushD.position.set(-0.45, 0.96, 0.15);
+    coatBrushD.rotation.z = 0.4;
+    jb.add(coatBrushD);
+    const letterMagnetD = new THREE.Mesh(beveledBoxGeo(0.08, 0.02, 0.06, 0.01, 2), wb.mat(0xc85060, 0.55));
+    letterMagnetD.position.set(0.45, 0.12, -0.15);
+    letterMagnetD.rotation.y = 0.35;
+    jb.add(letterMagnetD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1478,6 +1487,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const laneConeB = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.09, 8), wb.mat(0xe87830, 0.55));
     laneConeB.position.set(px - 0.55, py + 0.1, pz + 0.95);
     wb.group.add(laneConeB);
+    // Barrel bung + timer clip by the practice drum
+    const barrelBungB = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.04, 8), wb.mat(0x8a5a38, 0.85));
+    barrelBungB.position.set(px + 0.55, py + 0.1, pz + 0.75);
+    wb.group.add(barrelBungB);
+    const timerClipB = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    timerClipB.position.set(px - 0.35, py + 0.55, pz + 1.15);
+    timerClipB.rotation.z = 0.45;
+    wb.group.add(timerClipB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2551,6 +2568,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     flagTapeX.position.set(fx - 0.25, fy + 0.1, fz - 0.45);
     flagTapeX.rotation.z = 0.4;
     wb.group.add(flagTapeX);
+    // Water brush + XC pin by the XC start
+    const waterBrushX = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x4a7a88, 0.55));
+    waterBrushX.position.set(fx + 0.15, fy + 0.1, fz - 0.25);
+    waterBrushX.rotation.z = 0.45;
+    wb.group.add(waterBrushX);
+    const xcPinX = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.06, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    xcPinX.position.set(fx - 0.55, fy + 0.1, fz + 0.35);
+    wb.group.add(xcPinX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
