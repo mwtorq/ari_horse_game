@@ -3220,6 +3220,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const coolerPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 8), wb.mat(0x3a3a40, 0.55));
         coolerPlug.position.set(x - 0.15, y + 0.42, z - 0.75);
         wb.group.add(coolerPlug);
+        // Sun lotion cap + spare lounge peg on the odd lounges
+        const lotionCap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.05, 8), wb.mat(0xc46848, 0.65));
+        lotionCap.position.set(x + 0.25, y + 0.42, z - 0.55);
+        wb.group.add(lotionCap);
+        const loungePeg = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+        loungePeg.position.set(x - 0.75, y + 0.1, z + 0.85);
+        loungePeg.rotation.z = 0.4;
+        wb.group.add(loungePeg);
       }
     }
     // Driftwood + shore rocks for overview shoreline clutter
@@ -5272,6 +5280,14 @@ function buildDesert(wb: WorldBuilder) {
       tentPeg.position.set(bx - 0.95, by + 0.1, bz + 2.05);
       tentPeg.rotation.z = 0.45;
       wb.group.add(tentPeg);
+      // Mint sprig jar + spare rug fringe pin by the oasis camp
+      const mintJar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 10), wb.mat(0x3a9a5a, 0.55));
+      mintJar.position.set(bx + 0.35, by + 0.12, bz + 2.15);
+      wb.group.add(mintJar);
+      const fringePin = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      fringePin.position.set(bx - 1.25, by + 0.1, bz + 1.55);
+      fringePin.rotation.z = 0.4;
+      wb.group.add(fringePin);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);

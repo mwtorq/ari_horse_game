@@ -757,6 +757,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     penNib.position.set(0.45, 0.96, 0.25);
     penNib.rotation.z = 0.5;
     jb.add(penNib);
+    // Rule book stub + spare desk peg on the dressage desk
+    const ruleStub = new THREE.Mesh(beveledBoxGeo(0.18, 0.05, 0.14, 0.01, 2), wb.mat(0xc46848, 0.7));
+    ruleStub.position.set(0.15, 0.96, 0.55);
+    jb.add(ruleStub);
+    const deskPeg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    deskPeg.position.set(-0.75, 0.55, 0.85);
+    deskPeg.rotation.z = 0.35;
+    jb.add(deskPeg);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1069,6 +1077,15 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const drumBung = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0x6a4a32, 0.85));
     drumBung.position.set(px - 1.05, py + 0.55, pz + 0.35);
     wb.group.add(drumBung);
+    // Timing clipboard clip + spare pattern pin by the practice drum
+    const clipBoard = new THREE.Mesh(beveledBoxGeo(0.16, 0.03, 0.12, 0.01, 2), wb.mat(0x8a6a48, 0.85));
+    clipBoard.position.set(px + 1.55, py + 0.54, pz + 0.95);
+    clipBoard.rotation.y = 0.25;
+    wb.group.add(clipBoard);
+    const patternPin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    patternPin.position.set(px - 0.45, py + 0.1, pz - 1.05);
+    patternPin.rotation.z = 0.4;
+    wb.group.add(patternPin);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -1143,6 +1160,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     postWedge.position.set(gx - 0.35, gy + 0.08, gz + 0.35);
     postWedge.rotation.y = 0.3;
     wb.group.add(postWedge);
+    // Paint brush + spare rail bolt near the race entry gap
+    const paintBrush = new THREE.Mesh(softRailGeo(0.22, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+    paintBrush.position.set(gx + 0.75, gy + 0.12, gz - 0.15);
+    paintBrush.rotation.z = 0.45;
+    wb.group.add(paintBrush);
+    const railBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.06, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    railBolt.position.set(gx - 0.55, gy + 0.1, gz - 0.25);
+    wb.group.add(railBolt);
   }
   // start gate (finish post) at angle 0 (east)
   const sx = cx + rx;
@@ -1857,5 +1882,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     xcFlagPin.position.set(mx + 0.75, my + 0.12, mz + 1.35);
     xcFlagPin.rotation.z = 0.4;
     wb.group.add(xcFlagPin);
+    // Sweat towel + spare stirrup leather scrap by the XC cooler
+    const sweatTowel = new THREE.Mesh(beveledBoxGeo(0.2, 0.04, 0.14, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    sweatTowel.position.set(mx + 1.55, my + 0.1, mz + 0.85);
+    sweatTowel.rotation.y = 0.3;
+    wb.group.add(sweatTowel);
+    const leatherScrap = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0x6a5040, 0.85));
+    leatherScrap.position.set(mx + 0.35, my + 0.1, mz + 1.45);
+    leatherScrap.rotation.y = 0.4;
+    wb.group.add(leatherScrap);
   }
 }
