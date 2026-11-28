@@ -1133,7 +1133,7 @@ struct OpeningNYCView: View {
 
             if fadeOut {
                 ZStack {
-                    Color.black.opacity(0.88).ignoresSafeArea()
+                    Color.black.opacity(0.90).ignoresSafeArea()
                     VStack(spacing: 8) {
                         Text(save.farmName)
                             .font(.custom("AvenirNext-Bold", size: 22))
