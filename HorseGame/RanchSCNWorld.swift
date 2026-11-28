@@ -2477,6 +2477,7 @@ enum RanchSCNWorld {
         addDressageXRailWasher(to: root, at: WorldCoords3D.place(.dressageArena))
         addJumpFlowerRailWasher(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRacePaddockRailWasher(to: root, at: WorldCoords3D.place(.raceTrack))
+        addBeachUmbrellaRailWasher(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -38111,6 +38112,16 @@ enum RanchSCNWorld {
             washer.castsShadow = false
             root.addChildNode(washer)
         }
+    }
+
+    /// Soft beach umbrella rail washers
+    private static func addBeachUmbrellaRailWasher(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.034, pipeRadius: 0.008))
+        washer.geometry?.firstMaterial = rubber
+        washer.position = p + SCNVector3(-1.5, 0.18, -0.8)
+        washer.castsShadow = true
+        root.addChildNode(washer)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
