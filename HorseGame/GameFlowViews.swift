@@ -2109,6 +2109,18 @@ struct OpeningNYCView: View {
                         let mxMist = size.width * (0.25 + CGFloat(i) * 0.1)
                         ctx.fill(Path(ellipseIn: CGRect(x: mxMist, y: size.height * 0.56, width: 40, height: 12)), with: .color(Color.white.opacity(0.12)))
                     }
+                    // Soft evergreen cluster (map forest density, far right)
+                    for i in 0..<4 {
+                        let ex = size.width * (0.88 + CGFloat(i) * 0.025)
+                        let ey = size.height * (0.40 + CGFloat(i % 2) * 0.03)
+                        var cone = Path()
+                        cone.move(to: CGPoint(x: ex, y: ey))
+                        cone.addLine(to: CGPoint(x: ex + 7, y: ey + 22))
+                        cone.addLine(to: CGPoint(x: ex - 7, y: ey + 22))
+                        cone.closeSubpath()
+                        ctx.fill(cone, with: .color(Color(red: 0.18, green: 0.42, blue: 0.28).opacity(0.9)))
+                        ctx.fill(Path(CGRect(x: ex - 1.5, y: ey + 20, width: 3, height: 6)), with: .color(Color(red: 0.35, green: 0.25, blue: 0.16)))
+                    }
                     // Soft rock outcrop (map hillside cue — not vignette mountain)
                     var rock = Path()
                     rock.move(to: CGPoint(x: size.width * 0.02, y: size.height * 0.50))
@@ -2203,6 +2215,8 @@ struct OpeningNYCView: View {
                     let coats = Theme.horseCoat(save.activeHorse?.coat ?? .bay)
                     let body = Color(uiColor: coats.body)
                     let mane = Color(uiColor: coats.mane)
+                    // Soft round paddock ring (map arena cue — faint)
+                    ctx.stroke(Path(ellipseIn: CGRect(x: mx - 28, y: my - 8, width: 90, height: 48)), with: .color(Color(red: 0.50, green: 0.40, blue: 0.28).opacity(0.35)), lineWidth: 2)
                     ctx.fill(Path(ellipseIn: CGRect(x: mx + 2, y: my + 16, width: 34, height: 8)), with: .color(Color.black.opacity(0.15)))
                     // Soft clover patch under horse (map meadow detail)
                     for i in 0..<4 {
