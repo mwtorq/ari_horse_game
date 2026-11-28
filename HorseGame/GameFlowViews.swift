@@ -861,10 +861,10 @@ struct OpeningNYCView: View {
                         ForEach(["house", "barn", "pasture", "well", "orchard"], id: \.self) { label in
                             Text(label)
                                 .font(.custom("AvenirNext-Medium", size: 9))
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(.white.opacity(0.85))
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 3)
-                                .background(Color.white.opacity(0.12))
+                                .background(Color.white.opacity(0.16))
                                 .clipShape(Capsule())
                         }
                     }
