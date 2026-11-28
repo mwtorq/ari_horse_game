@@ -8331,14 +8331,14 @@ function buildBusyCity(wb: WorldBuilder) {
   wb.groundDisc(c.x, c.z, c.r * 1.05, stone, 0.055, 176);
   wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.0);
   // Extra cobble pads densify city mass toward world-map-render
-  for (let k = 0; k < 18; k++) {
-    const a = (k / 18) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * c.r * 0.55, c.z + Math.sin(a) * c.r * 0.55, 8 + (k % 3) * 2, stone, 0.052, 40);
+  for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.45 + (k % 3) * 0.08), c.z + Math.sin(a) * c.r * (0.45 + (k % 3) * 0.08), 8 + (k % 3) * 2, stone, 0.052, 40);
   }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
-  for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8]) {
-    const len = c.r * (yaw % (Math.PI / 2) === 0 ? 1.55 : 1.2);
-    const width = yaw % (Math.PI / 2) === 0 ? 7.2 : 5.5;
+  for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, Math.PI / 16, -Math.PI / 16, (3 * Math.PI) / 8, -(3 * Math.PI) / 8]) {
+    const len = c.r * (yaw % (Math.PI / 2) === 0 ? 1.65 : 1.3);
+    const width = yaw % (Math.PI / 2) === 0 ? 7.8 : 5.8;
     const ax = c.x - Math.sin(yaw) * (len / 2);
     const az = c.z - Math.cos(yaw) * (len / 2);
     const bx = c.x + Math.sin(yaw) * (len / 2);
@@ -8346,12 +8346,12 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -7; row <= 7; row++)
-    for (let col = -7; col <= 7; col++) {
+  for (let row = -8; row <= 8; row++)
+    for (let col = -8; col <= 8; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 10.8;
-      const z = c.z + row * 10.8;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 6) continue;
+      const x = c.x + col * 10.2;
+      const z = c.z + row * 10.2;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 5) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
       const d = 6.4 + ((row * 2 + col) % 4) * 0.7;
