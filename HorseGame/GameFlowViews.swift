@@ -1335,46 +1335,65 @@ struct OpeningNYCView: View {
                         ZStack(alignment: .topLeading) {
                             Canvas { ctx, size in
                                 // Right-side-up age-5 lesson at Nina's farm (B25/B88).
-                                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.55, green: 0.78, blue: 0.95)))
-                                ctx.fill(Path(CGRect(x: 0, y: size.height * 0.50, width: size.width, height: size.height * 0.50)), with: .color(Color(red: 0.42, green: 0.72, blue: 0.38)))
-                                // Red barn
-                                let barnX = size.width * 0.08
-                                let barnY = size.height * 0.30
-                                let barnW = size.width * 0.46
-                                let barnH = size.height * 0.28
-                                ctx.fill(Path(CGRect(x: barnX, y: barnY, width: barnW, height: barnH)), with: .color(Color(red: 0.72, green: 0.28, blue: 0.24)))
+                                let skyGrad = Gradient(colors: [
+                                    Color(red: 0.48, green: 0.74, blue: 0.94),
+                                    Color(red: 0.72, green: 0.86, blue: 0.95)
+                                ])
+                                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(skyGrad, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height * 0.55)))
+                                // Soft sun
+                                ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.72, y: size.height * 0.06, width: 22, height: 22)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.55).opacity(0.9)))
+                                ctx.fill(Path(CGRect(x: 0, y: size.height * 0.48, width: size.width, height: size.height * 0.52)), with: .color(Color(red: 0.38, green: 0.64, blue: 0.32)))
+                                // Dirt ring
+                                ctx.stroke(Path(ellipseIn: CGRect(x: size.width * 0.12, y: size.height * 0.58, width: size.width * 0.76, height: size.height * 0.28)), with: .color(Color(red: 0.62, green: 0.52, blue: 0.38).opacity(0.55)), lineWidth: 10)
+                                // Red barn + loft
+                                let barnX = size.width * 0.06
+                                let barnY = size.height * 0.28
+                                let barnW = size.width * 0.48
+                                let barnH = size.height * 0.30
+                                ctx.fill(Path(CGRect(x: barnX, y: barnY, width: barnW, height: barnH)), with: .color(Color(red: 0.72, green: 0.26, blue: 0.22)))
+                                for s in 0..<3 {
+                                    ctx.fill(Path(CGRect(x: barnX + barnW * (0.2 + CGFloat(s) * 0.2), y: barnY + 4, width: 1.2, height: barnH - 8)), with: .color(Color.black.opacity(0.12)))
+                                }
                                 var roof = Path()
-                                roof.move(to: CGPoint(x: barnX - 4, y: barnY))
-                                roof.addLine(to: CGPoint(x: barnX + barnW / 2, y: barnY - size.height * 0.10))
-                                roof.addLine(to: CGPoint(x: barnX + barnW + 4, y: barnY))
+                                roof.move(to: CGPoint(x: barnX - 5, y: barnY))
+                                roof.addLine(to: CGPoint(x: barnX + barnW / 2, y: barnY - size.height * 0.11))
+                                roof.addLine(to: CGPoint(x: barnX + barnW + 5, y: barnY))
                                 roof.closeSubpath()
-                                ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.38, blue: 0.42)))
+                                ctx.fill(roof, with: .color(Color(red: 0.32, green: 0.36, blue: 0.42)))
+                                ctx.fill(Path(roundedRect: CGRect(x: barnX + barnW * 0.38, y: barnY + barnH * 0.4, width: barnW * 0.24, height: barnH * 0.52), cornerRadius: 2), with: .color(Color(red: 0.22, green: 0.16, blue: 0.12)))
+                                ctx.fill(Path(CGRect(x: barnX + barnW * 0.42, y: barnY + barnH * 0.12, width: barnW * 0.16, height: barnH * 0.14)), with: .color(Color.black.opacity(0.4)))
                                 // White paddock fence
-                                for i in 0..<5 {
-                                    let fx = size.width * 0.06 + CGFloat(i) * size.width * 0.18
-                                    ctx.fill(Path(CGRect(x: fx, y: size.height * 0.62, width: 3, height: size.height * 0.12)), with: .color(.white.opacity(0.9)))
+                                for i in 0..<6 {
+                                    let fx = size.width * 0.05 + CGFloat(i) * size.width * 0.15
+                                    ctx.fill(Path(CGRect(x: fx, y: size.height * 0.60, width: 3, height: size.height * 0.14)), with: .color(.white.opacity(0.92)))
                                 }
-                                ctx.fill(Path(CGRect(x: size.width * 0.05, y: size.height * 0.66, width: size.width * 0.9, height: 2.5)), with: .color(.white.opacity(0.85)))
-                                // Lesson horse walking (brown)
-                                let hx = size.width * (0.48 + 0.16 * sin(t * 0.85))
-                                let hy = size.height * 0.58
-                                ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 26, height: 15)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
-                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 18, y: hy + 2, width: 12, height: 10)), with: .color(Color(red: 0.40, green: 0.24, blue: 0.14)))
-                                // Legs
+                                ctx.fill(Path(CGRect(x: size.width * 0.04, y: size.height * 0.64, width: size.width * 0.92, height: 2.5)), with: .color(.white.opacity(0.88)))
+                                ctx.fill(Path(CGRect(x: size.width * 0.04, y: size.height * 0.70, width: size.width * 0.92, height: 2)), with: .color(.white.opacity(0.7)))
+                                // Lesson horse walking
+                                let hx = size.width * (0.46 + 0.16 * sin(t * 0.85))
+                                let hy = size.height * 0.56
                                 for i in 0..<4 {
-                                    let lx = hx + 4 + CGFloat(i) * 5
-                                    let bob = sin(t * 4 + Double(i)) * 2
-                                    ctx.fill(Path(CGRect(x: lx, y: hy + 12 + bob, width: 2.5, height: 10)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.12)))
+                                    let lx = hx + 3 + CGFloat(i) * 5.5
+                                    let bob = sin(t * 4.2 + Double(i)) * 2.2
+                                    ctx.fill(Path(CGRect(x: lx, y: hy + 12 + bob, width: 2.6, height: 11)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.12)))
                                 }
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 28, height: 15)), with: .color(Color(red: 0.48, green: 0.30, blue: 0.16)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 20, y: hy - 2, width: 14, height: 11)), with: .color(Color(red: 0.42, green: 0.26, blue: 0.14)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 28, y: hy, width: 10, height: 7)), with: .color(Color(red: 0.42, green: 0.26, blue: 0.14)))
                                 // Child rider + pink helmet
-                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 6, y: hy - 14, width: 13, height: 13)), with: .color(Color(uiColor: Theme.skinLight)))
-                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 5, y: hy - 18, width: 15, height: 9)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
-                                ctx.fill(Path(roundedRect: CGRect(x: hx + 5, y: hy - 4, width: 14, height: 10), cornerRadius: 2), with: .color(Color(red: 0.35, green: 0.55, blue: 0.85)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 7, y: hy - 15, width: 13, height: 13)), with: .color(Color(uiColor: Theme.skinLight)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 6, y: hy - 19, width: 15, height: 9)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
+                                ctx.fill(Path(roundedRect: CGRect(x: hx + 6, y: hy - 4, width: 14, height: 10), cornerRadius: 2), with: .color(Color(red: 0.35, green: 0.55, blue: 0.85)))
                                 // Nina walking behind
-                                let nx = size.width * (0.18 + 0.06 * sin(t * 0.65))
-                                ctx.fill(Path(ellipseIn: CGRect(x: nx, y: size.height * 0.46, width: 11, height: 11)), with: .color(Color(uiColor: Theme.skinLight)))
-                                ctx.fill(Path(ellipseIn: CGRect(x: nx - 1, y: size.height * 0.44, width: 13, height: 6)), with: .color(Color(red: 0.85, green: 0.82, blue: 0.78)))
-                                ctx.fill(Path(roundedRect: CGRect(x: nx - 2, y: size.height * 0.52, width: 15, height: 20), cornerRadius: 3), with: .color(Color(red: 0.78, green: 0.60, blue: 0.66)))
+                                let nx = size.width * (0.16 + 0.06 * sin(t * 0.65))
+                                ctx.fill(Path(ellipseIn: CGRect(x: nx, y: size.height * 0.44, width: 12, height: 12)), with: .color(Color(uiColor: Theme.skinLight)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: nx - 1, y: size.height * 0.42, width: 14, height: 7)), with: .color(Color(red: 0.85, green: 0.82, blue: 0.78)))
+                                ctx.fill(Path(roundedRect: CGRect(x: nx - 2, y: size.height * 0.50, width: 16, height: 22), cornerRadius: 3), with: .color(Color(red: 0.78, green: 0.60, blue: 0.66)))
+                                // Soft flowers
+                                for i in 0..<5 {
+                                    let fx = size.width * (0.1 + CGFloat(i) * 0.16)
+                                    ctx.fill(Path(ellipseIn: CGRect(x: fx, y: size.height * 0.78, width: 5, height: 5)), with: .color(Color(red: 1.0, green: 0.55, blue: 0.70).opacity(0.85)))
+                                }
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
