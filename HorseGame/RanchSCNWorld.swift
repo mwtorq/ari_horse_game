@@ -204,6 +204,11 @@ enum RanchSCNWorld {
         addDressageJudgeTable(to: root, at: WorldCoords3D.place(.dressageArena))
         addBarrelTimingFlags(to: root, at: WorldCoords3D.place(.barrelArena))
         addTownPlazaLampPosts(to: root, at: WorldCoords3D.place(.townPlaza))
+        addTownBarnDirtSpine(to: root)
+        addBarnFeedRoomBins(to: root, at: WorldCoords3D.place(.barn))
+        addWashMirrorRail(to: root, at: WorldCoords3D.place(.washRack))
+        addForestTrailMileMarkers(to: root, at: WorldCoords3D.place(.forest))
+        addJumpOxerPair(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4934,6 +4939,104 @@ enum RanchSCNWorld {
             light.light?.attenuationEndDistance = 10
             light.position = lamp.position
             root.addChildNode(light)
+        }
+    }
+
+    /// Soft town↔barn dirt spine — dry matte stamps (B13/B15)
+    private static func addTownBarnDirtSpine(to root: SCNNode) {
+        let barn = WorldCoords3D.place(.barn)
+        let plaza = WorldCoords3D.place(.townPlaza)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        dirt.metalness.contents = 0.0
+        for i in 0..<14 {
+            let t = Float(i) / 13
+            let x = barn.x + (plaza.x - barn.x) * t
+            let z = barn.z + (plaza.z - barn.z) * t
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.6 + Float(i % 3) * 0.1), height: 0.035))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = SCNVector3(x + Float(i % 2) * 0.3 - 0.15, 0.016, z + Float((i * 3) % 4) * 0.08 - 0.12)
+            pad.scale = SCNVector3(1.4, 1, 0.8)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft barn feed-room grain/hay bins (design-42 free hay/grain)
+    private static func addBarnFeedRoomBins(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let bin = SCNNode(geometry: SCNBox(width: 0.9, height: 0.85, length: 0.7, chamferRadius: 0.04))
+            bin.geometry?.firstMaterial = wood
+            bin.position = p + SCNVector3(3.6, 0.45, Float(i) * 1.1 - 2.0)
+            bin.castsShadow = true
+            root.addChildNode(bin)
+            let fill = SCNNode(geometry: SCNBox(width: 0.75, height: 0.2, length: 0.55, chamferRadius: 0.02))
+            fill.geometry?.firstMaterial = i == 0 ? Materials3D.hay() : Materials3D.matte(RanchPalette.ochre, roughness: 0.92)
+            fill.position = p + SCNVector3(3.6, 0.85, Float(i) * 1.1 - 2.0)
+            root.addChildNode(fill)
+        }
+    }
+
+    /// Soft wash mirror / cross-tie rail (care densify)
+    private static func addWashMirrorRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.2))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 1.6, 1.7)
+        root.addChildNode(rail)
+        for x in [-1.0, 1.0] as [Float] {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+            ring.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            ring.eulerAngles.x = .pi / 2
+            ring.position = p + SCNVector3(x, 1.55, 1.7)
+            root.addChildNode(ring)
+        }
+        let mirror = SCNNode(geometry: SCNBox(width: 0.5, height: 0.7, length: 0.04, chamferRadius: 0.015))
+        mirror.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyHorizon, roughness: 0.2, metalness: 0.35)
+        mirror.position = p + SCNVector3(-1.6, 1.4, 1.5)
+        root.addChildNode(mirror)
+    }
+
+    /// Soft forest trail mile markers (design-42 trail adventures)
+    private static func addForestTrailMileMarkers(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.3))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(Float(i) * 3.5 - 3.5, 0.65, 6.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let board = SCNNode(geometry: SCNBox(width: 0.45, height: 0.25, length: 0.05, chamferRadius: 0.015))
+            board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            board.position = p + SCNVector3(Float(i) * 3.5 - 3.5, 1.2, 6.0)
+            root.addChildNode(board)
+            let text = SCNText(string: "\(i + 1)", extrusionDepth: 0.012)
+            text.font = UIFont(name: "Georgia-Bold", size: 0.16) ?? .systemFont(ofSize: 0.16, weight: .bold)
+            text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+            let label = SCNNode(geometry: text)
+            let (bmin, bmax) = label.boundingBox
+            label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            label.position = p + SCNVector3(Float(i) * 3.5 - 3.5, 1.1, 6.04)
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft jump oxer pair (Hilary densify)
+    private static func addJumpOxerPair(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for zOff: Float in [-0.35, 0.35] {
+            for x in [-1.5, 1.5] as [Float] {
+                let std = SCNNode(geometry: SCNBox(width: 0.12, height: 1.25, length: 0.12, chamferRadius: 0.015))
+                std.geometry?.firstMaterial = wood
+                std.position = p + SCNVector3(x, 0.62, 2.8 + zOff)
+                std.castsShadow = true
+                root.addChildNode(std)
+            }
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 3.0))
+            rail.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            rail.eulerAngles.z = .pi / 2
+            rail.position = p + SCNVector3(0, 0.85, 2.8 + zOff)
+            root.addChildNode(rail)
         }
     }
 
