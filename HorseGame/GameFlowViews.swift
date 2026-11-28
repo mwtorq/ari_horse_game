@@ -1203,9 +1203,27 @@ struct OpeningNYCView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.black.opacity(0.55))
+        .padding(.leading, 6)
+        .background(
+            ZStack(alignment: .leading) {
+                LinearGradient(
+                    colors: [Color.black.opacity(0.62), Color(red: 0.10, green: 0.10, blue: 0.16).opacity(0.72)],
+                    startPoint: .leading, endPoint: .trailing
+                )
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(speakerColor.opacity(0.9))
+                    .frame(width: 4)
+                    .padding(.vertical, 10)
+                    .padding(.leading, 6)
+            }
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(speakerColor.opacity(0.22), lineWidth: 1)
+        )
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
     }
 
     // MARK: Scenes
