@@ -2442,7 +2442,7 @@ struct OpeningNYCView: View {
                         Text("Moving day · packed")
                             .font(.custom("AvenirNext-Bold", size: 12))
                             .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
-                        Text("· packed for \(save.farmName)")
+                        Text("· packed for \(save.farmName) · go")
                             .font(.custom("AvenirNext-Medium", size: 10))
                             .foregroundStyle(.white.opacity(0.55))
                         Text("city → ranch · two weeks · packed")
