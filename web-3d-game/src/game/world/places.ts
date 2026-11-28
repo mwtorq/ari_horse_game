@@ -5687,8 +5687,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const plank = wb.mat(0x8a6a48, 0.85, { map: Textures.wood });
     const rock = new THREE.MeshStandardMaterial({ color: 0x7a6a5c, roughness: 0.95, map: cloneTex(Textures.stone, 3, 2) });
     // Low spoil mound behind the yard — denser toward world-map-render
-    const spoil = new THREE.Mesh(new THREE.SphereGeometry(11, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), rock);
-    spoil.scale.set(1.25, 0.5, 1.05);
+    const spoil = new THREE.Mesh(new THREE.SphereGeometry(14, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), rock);
+    spoil.scale.set(1.35, 0.55, 1.15);
     spoil.position.set(m.x, y - 0.35, m.z - 12);
     spoil.castShadow = true;
     spoil.receiveShadow = true;
@@ -5733,12 +5733,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     chute.castShadow = true;
     wb.group.add(chute);
     // Soft dirt tipple yard + rails + cart
-    wb.groundDisc(m.x, m.z, 18, dirtSoft, 0.05, 56);
-    wb.groundDisc(m.x + 5, m.z + 2, 7, dirtSoft, 0.048, 32);
+    wb.groundDisc(m.x, m.z, 24, dirtSoft, 0.05, 64);
+    wb.groundDisc(m.x + 5, m.z + 2, 10, dirtSoft, 0.048, 40);
     // Ore spoil piles beside the tipple — denser yard mass toward world-map-render
-    for (let k = 0; k < 20; k++) {
-      const ox = m.x + 4.5 + (k % 5) * 1.15;
-      const oz = m.z + 0.6 + Math.floor(k / 5) * 1.3;
+    for (let k = 0; k < 30; k++) {
+      const ox = m.x + 4.5 + (k % 6) * 1.1;
+      const oz = m.z + 0.6 + Math.floor(k / 6) * 1.2;
       const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (k % 3) * 0.18, 0), rock);
       pile.scale.set(1.2, 0.55, 1.1);
       pile.position.set(ox, heightAt(ox, oz) + 0.25, oz);
@@ -6140,8 +6140,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     // gem veins around the quarry — denser toward world-map-render mine yard
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
-    for (let k = 0; k < 22; k++) {
-      const a = Math.PI * (0.08 + (k / 21) * 0.85);
+    for (let k = 0; k < 30; k++) {
+      const a = Math.PI * (0.08 + (k / 29) * 0.85);
       const x = m.x + Math.cos(a + Math.PI) * (7.5 + (k % 4) * 1.15);
       const z = m.z - 4.5 - Math.sin(a) * 3.8 + (k % 5) * 0.55;
       const [res, colr] = gemDefs[k % 3]!;
@@ -6162,8 +6162,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res, x, z, mesh: g });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 1, r: 1.9, label: `Mine ${res}`, data: { node: id } });
     }
-    for (let k = 0; k < 8; k++) lampPost(wb, m.x - 10 + k * 3.5, m.z + 5);
-    for (let k = 0; k < 4; k++) lampPost(wb, m.x - 6 + k * 4, m.z - 8);
+    for (let k = 0; k < 12; k++) lampPost(wb, m.x - 12 + k * 3.2, m.z + 5);
+    for (let k = 0; k < 6; k++) lampPost(wb, m.x - 8 + k * 3.5, m.z - 8);
   }
 
   // ---------- far show grounds (trailer only) ----------
@@ -6173,16 +6173,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.groundDisc(
       fs.x,
       fs.z,
-      ringR * 0.95,
+      ringR * 1.05,
       new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.97, map: cloneTex(Textures.sand, 5, 5) }),
       0.045,
-      56,
+      64,
     );
     {
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 40; k++) {
-        const a = (k / 40) * Math.PI * 2;
-        const r = ringR * (0.22 + (k % 6) * 0.1);
+      for (let k = 0; k < 56; k++) {
+        const a = (k / 56) * Math.PI * 2;
+        const r = ringR * (0.2 + (k % 7) * 0.09);
         const gx = fs.x + Math.cos(a) * r;
         const gz = fs.z + Math.sin(a) * r;
         const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.35 + (k % 3) * 0.1, 8, 6), grass);
