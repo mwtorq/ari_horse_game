@@ -1322,7 +1322,7 @@ struct OpeningNYCView: View {
                                 .foregroundStyle(speakerColor)
                         }
                         Text(speaker)
-                            .font(.custom("AvenirNext-DemiBold", size: 13))
+                            .font(.custom("AvenirNext-DemiBold", size: 14))
                             .foregroundStyle(speakerColor)
                     }
                 }
