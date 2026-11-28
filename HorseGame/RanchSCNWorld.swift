@@ -594,6 +594,10 @@ enum RanchSCNWorld {
         addOliviaChuteGatePin(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnDutchLatchKnob(to: root, at: WorldCoords3D.place(.barn))
         addTownLampWick(to: root, at: WorldCoords3D.place(.town))
+        addForestRootKnoll(to: root, at: WorldCoords3D.place(.forest))
+        addWellCrankHandle(to: root, at: WorldCoords3D.place(.well))
+        addMarkFinMask(to: root, at: WorldCoords3D.place(.markEquipment))
+        addFrankTrellisTie(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -12063,6 +12067,73 @@ enum RanchSCNWorld {
             wick.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.6)
             wick.position = globe.position + SCNVector3(0, -0.02, 0)
             root.addChildNode(wick)
+        }
+    }
+
+    /// Soft forest root knoll (B14/B15)
+    private static func addForestRootKnoll(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let knoll = SCNNode(geometry: SCNSphere(radius: 0.55))
+        knoll.geometry?.firstMaterial = dirt
+        knoll.position = p + SCNVector3(-2.5, 0.15, -3.0)
+        knoll.scale = SCNVector3(1.6, 0.4, 1.3)
+        knoll.castsShadow = true
+        root.addChildNode(knoll)
+        let rootWood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let rootNode = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.7))
+            rootNode.geometry?.firstMaterial = rootWood
+            rootNode.position = knoll.position + SCNVector3(-0.4 + Float(i) * 0.25, 0.05, 0.3)
+            rootNode.eulerAngles.z = 1.1
+            rootNode.eulerAngles.y = Float(i) * 0.4
+            root.addChildNode(rootNode)
+        }
+    }
+
+    /// Soft well crank handle
+    private static func addWellCrankHandle(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let crank = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.45))
+        crank.geometry?.firstMaterial = wood
+        crank.eulerAngles.z = .pi / 2
+        crank.position = p + SCNVector3(0.7, 1.1, 0.2)
+        crank.castsShadow = true
+        root.addChildNode(crank)
+        let grip = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.2))
+        grip.geometry?.firstMaterial = wood
+        grip.position = crank.position + SCNVector3(0.2, 0.1, 0)
+        root.addChildNode(grip)
+    }
+
+    /// Soft Mark dive fin / mask rack (B108)
+    private static func addMarkFinMask(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rack = SCNNode(geometry: SCNBox(width: 0.6, height: 0.08, length: 0.15, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = wood
+        rack.position = p + SCNVector3(1.2, 1.1, 0.8)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        for i in 0..<2 {
+            let fin = SCNNode(geometry: SCNBox(width: 0.18, height: 0.45, length: 0.04, chamferRadius: 0.02))
+            fin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.65)
+            fin.position = rack.position + SCNVector3(-0.15 + Float(i) * 0.3, -0.2, 0)
+            root.addChildNode(fin)
+        }
+        let mask = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.025))
+        mask.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.3)
+        mask.position = rack.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(mask)
+    }
+
+    /// Soft Frank trellis ties
+    private static func addFrankTrellisTie(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let tie = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            tie.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+            tie.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 0.9, -1.5)
+            tie.castsShadow = true
+            root.addChildNode(tie)
         }
     }
 
