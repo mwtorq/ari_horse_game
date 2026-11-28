@@ -1218,6 +1218,10 @@ enum RanchSCNWorld {
         addGaryBitGuardPad(to: root, at: WorldCoords3D.place(.garyTack))
         addMeadowStoneKnob(to: root, at: WorldCoords3D.place(.wildMeadow))
         addAbbyLetterSpikeRing(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJumpWingBraceBar(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelAlleyConeBase(to: root, at: WorldCoords3D.place(.barrelArena))
+        addPastureTroughLid(to: root, at: WorldCoords3D.place(.pasture))
+        addForestTrailPeg(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21924,6 +21928,53 @@ enum RanchSCNWorld {
             ring.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.12, -9.0)
             ring.castsShadow = true
             root.addChildNode(ring)
+        }
+    }
+
+    /// Soft jump wing brace bars
+    private static func addJumpWingBraceBar(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<2 {
+            let bar = SCNNode(geometry: SCNBox(width: 0.08, height: 1.2, length: 0.08, chamferRadius: 0.015))
+            bar.geometry?.firstMaterial = wood
+            bar.position = p + SCNVector3(-4.2 + Float(i) * 8.4, 0.7, 0)
+            bar.castsShadow = true
+            root.addChildNode(bar)
+        }
+    }
+
+    /// Soft barrel alley cone bases
+    private static func addBarrelAlleyConeBase(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<4 {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.04))
+            base.geometry?.firstMaterial = rubber
+            base.position = p + SCNVector3(-1.5 + Float(i) * 1.0, 0.03, 4.5)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft pasture trough lid
+    private static func addPastureTroughLid(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let lid = SCNNode(geometry: SCNBox(width: 1.2, height: 0.05, length: 0.5, chamferRadius: 0.015))
+        lid.geometry?.firstMaterial = wood
+        lid.position = p + SCNVector3(-2.5, 0.7, 1.5)
+        lid.eulerAngles.x = -0.3
+        lid.castsShadow = true
+        root.addChildNode(lid)
+    }
+
+    /// Soft forest trail pegs
+    private static func addForestTrailPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<5 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.5))
+            peg.geometry?.firstMaterial = wood
+            peg.position = p + SCNVector3(-2.0 + Float(i) * 0.9, 0.25, -3.0)
+            peg.castsShadow = true
+            root.addChildNode(peg)
         }
     }
 
