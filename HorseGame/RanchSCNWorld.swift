@@ -1602,6 +1602,10 @@ enum RanchSCNWorld {
         addRayHatBoxLatch(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPlazaLampPostBaseRing(to: root, at: WorldCoords3D.place(.plaza))
         addBeachCoolerHandlePin(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardBirdhouseRoofNail(to: root, at: WorldCoords3D.place(.orchard))
+        addHousePorchRailScrew(to: root, at: WorldCoords3D.place(.house))
+        addTownPlazaFlagGuy(to: root, at: WorldCoords3D.place(.townPlaza))
+        addForestLanternFuelCap(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26926,6 +26930,55 @@ enum RanchSCNWorld {
             pin.castsShadow = true
             root.addChildNode(pin)
         }
+    }
+
+    /// Soft orchard birdhouse roof nails
+    private static func addOrchardBirdhouseRoofNail(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let nail = SCNNode(geometry: SCNSphere(radius: 0.01))
+            nail.geometry?.firstMaterial = metal
+            nail.position = p + SCNVector3(-1.35 + Float(i) * 0.1, 2.0, 0.5)
+            nail.castsShadow = false
+            root.addChildNode(nail)
+        }
+    }
+
+    /// Soft house porch rail screws
+    private static func addHousePorchRailScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<5 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-1.0 + Float(i) * 0.5, 0.95, 1.8)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft town plaza flag guys
+    private static func addTownPlazaFlagGuy(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let a = Float(i) * (.pi * 2 / 3)
+            let guy = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 2.5))
+            guy.geometry?.firstMaterial = rope
+            guy.eulerAngles.z = .pi / 8
+            guy.eulerAngles.y = a
+            guy.position = p + SCNVector3(cos(a) * 0.6, 2.0, sin(a) * 0.6)
+            guy.castsShadow = true
+            root.addChildNode(guy)
+        }
+    }
+
+    /// Soft forest lantern fuel caps
+    private static func addForestLanternFuelCap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let cap = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.025))
+        cap.geometry?.firstMaterial = metal
+        cap.position = p + SCNVector3(1.5, 1.25, -1.0)
+        cap.castsShadow = true
+        root.addChildNode(cap)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
