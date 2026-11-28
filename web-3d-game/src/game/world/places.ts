@@ -3494,6 +3494,28 @@ function buildBusyCity(wb: WorldBuilder) {
     lampPost(wb, c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8);
     if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.5, c.z + Math.sin(a + 0.35) * 6.5, a + Math.PI / 2);
   }
+  // News kiosk + stacked papers at plaza edge
+  {
+    const kx = c.x + 5.5;
+    const kz = c.z - 4.8;
+    const ky = heightAt(kx, kz);
+    const booth = new THREE.Mesh(beveledBoxGeo(1.1, 1.6, 0.8, 0.05, 2), wb.mat(0xa85a38, 0.75));
+    booth.position.set(kx, ky + 0.85, kz);
+    booth.castShadow = true;
+    wb.group.add(booth);
+    const shelf = new THREE.Mesh(beveledBoxGeo(0.95, 0.06, 0.55, 0.02, 2), wb.mat(0xf4efe4, 0.65));
+    shelf.position.set(kx, ky + 1.35, kz + 0.2);
+    wb.group.add(shelf);
+    for (let k = 0; k < 4; k++) {
+      const paper = new THREE.Mesh(beveledBoxGeo(0.28, 0.02, 0.35, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      paper.position.set(kx - 0.3 + (k % 2) * 0.35, ky + 1.42 + Math.floor(k / 2) * 0.05, kz + 0.2);
+      paper.rotation.y = (k % 2) * 0.15;
+      wb.group.add(paper);
+    }
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    coin.position.set(kx + 0.35, ky + 1.45, kz + 0.15);
+    wb.group.add(coin);
+  }
   // Street planters along the plaza ring (overview city greenery flecks)
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2 + 0.2;
