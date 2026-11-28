@@ -486,6 +486,10 @@ enum RanchSCNWorld {
         addBobInnerRailPost(to: root, at: WorldCoords3D.place(.raceTrack))
         addForestRootKnob(to: root, at: WorldCoords3D.place(.forest))
         addHousePorchMat(to: root, at: WorldCoords3D.place(.house))
+        addMaryCounterJar(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRayBootTray(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addWellBucketRest(to: root, at: WorldCoords3D.place(.well))
+        addRosaSaddlePadBar(to: root, at: WorldCoords3D.place(.rosaHorses))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10245,6 +10249,76 @@ enum RanchSCNWorld {
         border.geometry?.firstMaterial = Materials3D.matte(RanchPalette.dirt, roughness: 0.95)
         border.position = p + SCNVector3(0, 0.02, 2.8)
         root.addChildNode(border)
+    }
+
+    /// Soft Mary counter jar cluster
+    private static func addMaryCounterJar(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.08 + Float(i) * 0.02), height: CGFloat(0.2 + Float(i) * 0.05)))
+            jar.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.cream, RanchPalette.sage, RanchPalette.terracotta][i],
+                roughness: 0.4
+            )
+            jar.position = p + SCNVector3(0.3 + Float(i) * 0.22, 1.15, 0.5)
+            jar.castsShadow = true
+            root.addChildNode(jar)
+        }
+    }
+
+    /// Soft Ray boot tray
+    private static func addRayBootTray(to root: SCNNode, at p: SCNVector3) {
+        let tray = SCNNode(geometry: SCNBox(width: 0.7, height: 0.08, length: 0.45, chamferRadius: 0.02))
+        tray.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        tray.position = p + SCNVector3(-1.2, 0.08, 0.8)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        for i in 0..<2 {
+            let boot = SCNNode(geometry: SCNBox(width: 0.18, height: 0.28, length: 0.3, chamferRadius: 0.03))
+            boot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.7)
+            boot.position = p + SCNVector3(-1.35 + Float(i) * 0.3, 0.28, 0.8)
+            root.addChildNode(boot)
+        }
+    }
+
+    /// Soft well bucket rest pad — dry (B15)
+    private static func addWellBucketRest(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.04))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(1.0, 0.02, 0.5)
+        root.addChildNode(pad)
+        let block = SCNNode(geometry: SCNBox(width: 0.35, height: 0.2, length: 0.35, chamferRadius: 0.03))
+        block.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        block.position = p + SCNVector3(1.0, 0.15, 0.5)
+        block.castsShadow = true
+        root.addChildNode(block)
+    }
+
+    /// Soft Rosa saddle pad bar
+    private static func addRosaSaddlePadBar(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.6, 0.6] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.3))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x - 0.5, 0.65, -1.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let bar = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.3))
+        bar.geometry?.firstMaterial = wood
+        bar.eulerAngles.z = .pi / 2
+        bar.position = p + SCNVector3(-0.5, 1.2, -1.5)
+        root.addChildNode(bar)
+        for i in 0..<3 {
+            let pad = SCNNode(geometry: SCNBox(width: 0.35, height: 0.55, length: 0.08, chamferRadius: 0.02))
+            pad.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.sage, RanchPalette.cream, RanchPalette.ochre][i],
+                roughness: 0.75
+            )
+            pad.position = p + SCNVector3(-0.9 + Float(i) * 0.35, 0.9, -1.5)
+            root.addChildNode(pad)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
