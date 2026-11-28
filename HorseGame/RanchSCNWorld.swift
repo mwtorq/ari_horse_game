@@ -1002,6 +1002,10 @@ enum RanchSCNWorld {
         addGaryBitPolishCloth(to: root, at: WorldCoords3D.place(.garyTack))
         addDressageWarmupConeBase(to: root, at: WorldCoords3D.place(.dressageArena))
         addWashRackMatEdge(to: root, at: WorldCoords3D.place(.washRack))
+        addBarrelTimingSensor(to: root, at: WorldCoords3D.place(.barrelArena))
+        addForestCampStoolExtra(to: root, at: WorldCoords3D.place(.forest))
+        addPastureFenceInsulatorExtra(to: root, at: WorldCoords3D.place(.pasture))
+        addGaryBlanketFoldExtra(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18745,6 +18749,64 @@ enum RanchSCNWorld {
         edge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
         edge.position = mat.position + SCNVector3(0, 0.015, 0.5)
         root.addChildNode(edge)
+    }
+
+    /// Soft barrel timing sensor
+    private static func addBarrelTimingSensor(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.55)
+        let box = SCNNode(geometry: SCNBox(width: 0.15, height: 0.1, length: 0.08, chamferRadius: 0.015))
+        box.geometry?.firstMaterial = metal
+        box.position = p + SCNVector3(3.0, 1.7, -9.5)
+        box.castsShadow = true
+        root.addChildNode(box)
+        let lens = SCNNode(geometry: SCNSphere(radius: 0.03))
+        lens.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.2)
+        lens.position = box.position + SCNVector3(-0.08, 0, 0)
+        root.addChildNode(lens)
+    }
+
+    /// Soft forest camp stools extra
+    private static func addForestCampStoolExtra(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<2 {
+            let seat = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.05))
+            seat.geometry?.firstMaterial = wood
+            seat.position = p + SCNVector3(1.5 + Float(i) * 0.7, 0.35, 2.5)
+            seat.castsShadow = true
+            root.addChildNode(seat)
+            for a in 0..<3 {
+                let ang = Float(a) * 2.094
+                let leg = SCNNode(geometry: SCNCylinder(radius: 0.018, height: 0.32))
+                leg.geometry?.firstMaterial = wood
+                leg.position = seat.position + SCNVector3(cos(ang) * 0.1, -0.16, sin(ang) * 0.1)
+                root.addChildNode(leg)
+            }
+        }
+    }
+
+    /// Soft pasture fence insulator extras
+    private static func addPastureFenceInsulatorExtra(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.7)
+        for i in 0..<5 {
+            let ins = SCNNode(geometry: SCNSphere(radius: 0.035))
+            ins.geometry?.firstMaterial = plastic
+            ins.position = p + SCNVector3(-8.0 + Float(i) * 3.0, 0.5, -6.0)
+            ins.castsShadow = true
+            root.addChildNode(ins)
+        }
+    }
+
+    /// Soft Gary blanket fold extras
+    private static func addGaryBlanketFoldExtra(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
+        for i in 0..<3 {
+            let fold = SCNNode(geometry: SCNBox(width: 0.5, height: 0.05, length: 0.35, chamferRadius: 0.02))
+            fold.geometry?.firstMaterial = cloth
+            fold.position = p + SCNVector3(-0.5, 0.9 + Float(i) * 0.06, 0.3)
+            fold.eulerAngles.y = Float(i) * 0.1
+            fold.castsShadow = true
+            root.addChildNode(fold)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
