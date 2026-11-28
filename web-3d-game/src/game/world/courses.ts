@@ -125,6 +125,19 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   mesh.receiveShadow = true;
   wb.group.add(mesh);
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
+  // Edge meadow flecks densify arena collars toward world-map-render
+  const grass = wb.mat(0x5a8a48, 0.9);
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2;
+    const rx = (w / 2 + 1.8) * Math.cos(a);
+    const rz = (d / 2 + 1.8) * Math.sin(a);
+    const gx = x + rx;
+    const gz = z + rz;
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
+    tuft.scale.set(1.25, 0.4, 1.1);
+    tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+    wb.group.add(tuft);
+  }
 }
 
 /** Rectangular white-rail arena with a gate gap on the side facing gateSide */
@@ -281,7 +294,7 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(ring * 0.48, 48),
+      new THREE.CircleGeometry(ring * 0.55, 56),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -298,6 +311,8 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     [4, 10, Math.PI, 1.0],
     [-12, 8, Math.PI, 1.1],
     [-4, -1, 0.6, 1.2],
+    [10, 8, -0.4, 0.95],
+    [-16, 0, Math.PI / 2, 1.05],
   ];
   const fences = plan.map(([fx, fz, yaw, h], i) =>
     buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
@@ -1168,13 +1183,25 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(11.5, 40),
+      new THREE.CircleGeometry(13.5, 48),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(cx, y, cz);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Lane chalk flecks densify the barrel floor toward world-map-render
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      const fleck = new THREE.Mesh(
+        new THREE.CircleGeometry(1.4 + (k % 3) * 0.3, 16),
+        new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 2, 2) }),
+      );
+      fleck.rotation.x = -Math.PI / 2;
+      fleck.position.set(cx + Math.cos(a) * 6.5, y + 0.01, cz + Math.sin(a) * 6.5);
+      fleck.receiveShadow = true;
+      wb.group.add(fleck);
+    }
   }
   const barrels: BarrelCourse["barrels"] = [];
   const spots: [number, number, 1 | -1][] = [
