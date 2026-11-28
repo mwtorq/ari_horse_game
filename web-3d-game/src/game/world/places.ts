@@ -4460,6 +4460,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       claimStake.position.set(bx - 0.95, by + 0.25, bz - 0.55);
       claimStake.rotation.z = 0.2;
       wb.group.add(claimStake);
+      // Ore grade stamp + spare pick wedge on the sorting bench
+      const gradeStamp = new THREE.Mesh(beveledBoxGeo(0.12, 0.05, 0.1, 0.01, 2), wb.mat(0x6a5040, 0.75));
+      gradeStamp.position.set(bx + 0.95, by + 0.98, bz - 0.15);
+      gradeStamp.rotation.y = 0.3;
+      wb.group.add(gradeStamp);
+      const pickWedge = new THREE.Mesh(beveledBoxGeo(0.1, 0.06, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      pickWedge.position.set(bx - 1.15, by + 0.12, bz + 0.45);
+      pickWedge.rotation.y = 0.25;
+      wb.group.add(pickWedge);
     }
     // Crated ore beside the tipple chute
     for (let k = 0; k < 3; k++) {
@@ -6300,6 +6309,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     lampWick.position.set(u.x - 1.75, cy + 0.25, u.z + 1.15);
     lampWick.rotation.z = 0.4;
     wb.group.add(lampWick);
+    // Nest lining fiber + spare shell clasp by the lagoon nest
+    const liningFiber = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0xc8b070, 0.75));
+    liningFiber.position.set(u.x + 1.55, cy + 0.1, u.z + 1.45);
+    liningFiber.rotation.z = 0.45;
+    wb.group.add(liningFiber);
+    const shellClasp = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xe8d0b0, 0.55));
+    shellClasp.position.set(u.x - 1.95, cy + 0.1, u.z + 0.85);
+    wb.group.add(shellClasp);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
@@ -7386,6 +7403,13 @@ function shopBuilding(
       bagTwist.position.set(s * 2.45, 0.1, F + CD + 1.45);
       bagTwist.rotation.z = 0.4;
       g.add(bagTwist);
+      // Soap bar scrap + spare broom ferrule by the shopfront trash
+      const soapScrap = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.07, 0.01, 2), wb.mat(0xf4efe4, 0.65));
+      soapScrap.position.set(s * 2.75, 0.08, F + CD + 1.55);
+      g.add(soapScrap);
+      const broomFerrule = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.06, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      broomFerrule.position.set(s * 3.35, 0.1, F + CD + 1.15);
+      g.add(broomFerrule);
     }
     const lp = localToWorld(s * 8.6, F + CD + 1.4, frame);
     lampPost(wb, lp.x, lp.z);

@@ -1417,6 +1417,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     aisleBolt.position.set(2.55, 0.55, -0.25);
     aisleBolt.rotation.z = 0.35;
     gs.add(aisleBolt);
+    // Seat cushion patch + spare rail knob on the grandstand
+    const seatPatch = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.14, 0.01, 2), wb.mat(0xc46848, 0.7));
+    seatPatch.position.set(5.5, 0.55, 0.65);
+    seatPatch.rotation.y = 0.25;
+    gs.add(seatPatch);
+    const railKnob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    railKnob.position.set(-2.4, 0.85, -2.8);
+    gs.add(railKnob);
     gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);
@@ -1500,6 +1508,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     pedWedge.position.set(wx - 0.55, wy + 0.1, wz - 0.15);
     pedWedge.rotation.y = 0.25;
     wb.group.add(pedWedge);
+    // Winner’s rose petal dish + spare ring cushion by the circle
+    const petalDish = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.04, 10), wb.mat(0xc46848, 0.65));
+    petalDish.position.set(wx + 0.75, wy + 0.1, wz + 0.45);
+    wb.group.add(petalDish);
+    const ringCushion = new THREE.Mesh(beveledBoxGeo(0.14, 0.05, 0.12, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+    ringCushion.position.set(wx - 0.65, wy + 0.1, wz + 0.35);
+    ringCushion.rotation.y = 0.3;
+    wb.group.add(ringCushion);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
@@ -1652,6 +1668,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     chalkNub.position.set(wx + 2.05, wy + 0.1, wz + 0.15);
     chalkNub.rotation.z = 0.35;
     wb.group.add(chalkNub);
+    // Tip slate eraser + spare tote latch by the winners tip board
+    const slateEraser = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0x6a5040, 0.75));
+    slateEraser.position.set(wx + 1.25, wy + 0.1, wz - 0.95);
+    slateEraser.rotation.y = 0.25;
+    wb.group.add(slateEraser);
+    const toteLatch = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    toteLatch.position.set(wx + 2.05, wy + 0.28, wz + 0.55);
+    toteLatch.rotation.z = 0.35;
+    wb.group.add(toteLatch);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
