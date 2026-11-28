@@ -1234,7 +1234,7 @@ struct OpeningNYCView: View {
         ringPulse = false
         // Brief "connected" hold so the Answer beat reads (browser hangs up ring first).
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 2_440_000_000)
+            try? await Task.sleep(nanoseconds: 2_480_000_000)
             guard !Task.isCancelled, beat == .momRing else { return }
             advance()
         }
