@@ -128,6 +128,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     board.rotation.y = 0.35;
     board.castShadow = true;
     wb.group.add(board);
+    // Wheelbarrow + grain scoop by the mound
+    const wx = bx - 2.2;
+    const wz = bz - 0.8;
+    const wy = heightAt(wx, wz);
+    const barrow = new THREE.Mesh(beveledBoxGeo(0.85, 0.35, 1.15, 0.04, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    barrow.position.set(wx, wy + 0.42, wz);
+    barrow.rotation.set(0.12, 0.55, 0.06);
+    barrow.castShadow = true;
+    wb.group.add(barrow);
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.045, 8, 14), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
+    wheel.rotation.y = Math.PI / 2;
+    wheel.position.set(wx + 0.5, wy + 0.28, wz + 0.35);
+    wb.group.add(wheel);
+    const scoop = new THREE.Mesh(beveledBoxGeo(0.28, 0.08, 0.4, 0.02, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+    scoop.position.set(bx + 0.4, by + 0.1, bz + 1.1);
+    scoop.rotation.y = -0.4;
+    scoop.castShadow = true;
+    wb.group.add(scoop);
   }
   // House front: mailbox + doormat + boot scraper
   {
