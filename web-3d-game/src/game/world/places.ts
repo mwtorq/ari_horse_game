@@ -532,6 +532,27 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         line.position.set(1.6, 1.7 - k * 0.12, 0.38);
         g.add(line);
       }
+      // Cash tin + hanging herb baskets under the awning
+      const tin = new THREE.Mesh(beveledBoxGeo(0.35, 0.18, 0.25, 0.03, 2), wb.mat(0xc46848, 0.65));
+      tin.position.set(-0.6, 1.18, 0.55);
+      g.add(tin);
+      const lid = new THREE.Mesh(beveledBoxGeo(0.36, 0.04, 0.26, 0.015, 2), wb.mat(0xa85a38, 0.7));
+      lid.position.set(-0.6, 1.28, 0.55);
+      g.add(lid);
+      for (const sx of [-1.2, 1.2]) {
+        const hang = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x6a4a32, 0.8));
+        hang.position.set(sx, 2.55, 0.55);
+        hang.rotation.z = Math.PI / 2;
+        g.add(hang);
+        const basket = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xc4a060, 0.85));
+        basket.scale.set(1.1, 0.7, 1.1);
+        basket.position.set(sx, 2.35, 0.55);
+        g.add(basket);
+        const herb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), wb.mat(0x5aaa4a, 0.8, { map: Textures.leaf }));
+        herb.scale.y = 0.6;
+        herb.position.set(sx, 2.45, 0.55);
+        g.add(herb);
+      }
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
