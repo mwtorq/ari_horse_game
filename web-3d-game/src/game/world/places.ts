@@ -3536,24 +3536,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sand.receiveShadow = true;
       wb.group.add(sand);
     }
-    // White-rail paddock ring + crop mounds + hay
-    for (let a = 0; a < 12; a++) {
-      const t0 = (a / 12) * Math.PI * 2;
-      const t1 = ((a + 1) / 12) * Math.PI * 2;
+    // White-rail paddock ring + crop mounds + hay — denser toward world-map-render farms
+    for (let a = 0; a < 18; a++) {
+      const t0 = (a / 18) * Math.PI * 2;
+      const t1 = ((a + 1) / 18) * Math.PI * 2;
       const r = 13.5;
       wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r, { color: 0xf2ebe0 });
     }
     // Crop furrows sit on a soft earth strip south of the ring — denser patchwork
-    wb.groundRect(f.x - 1, f.z + 8.2, 13, 11, dirtSoft, 0.042);
-    for (let r = 0; r < 10; r++) {
-      const rz = f.z + 4.2 + r * 1.05;
+    wb.groundRect(f.x - 1, f.z + 8.2, 13, 13, dirtSoft, 0.042);
+    for (let r = 0; r < 14; r++) {
+      const rz = f.z + 3.8 + r * 0.95;
       const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 10.6, 4, 8), wb.mat(r % 3 === 0 ? 0xc8b050 : 0x5a9850, 0.92));
       row.rotation.z = Math.PI / 2;
       row.position.set(f.x - 1, heightAt(f.x, rz) + 0.28, rz);
       wb.group.add(row);
     }
-    for (let h = 0; h < 5; h++) {
-      const hx = f.x + 1.5 + h * 1.15;
+    for (let h = 0; h < 7; h++) {
+      const hx = f.x + 1.5 + h * 1.05;
       const hz = f.z + 8;
       const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 12), wb.mat(0xd8b858, 0.95));
       hay.position.set(hx, heightAt(hx, hz) + 0.35, hz);
@@ -5385,9 +5385,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       floor.receiveShadow = true;
       wb.group.add(floor);
     }
-    // Mouth ferns / moss tufts (overview cave-lip greenery)
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI - Math.PI / 2;
+    // Mouth ferns / moss tufts — denser cave-lip greenery toward world-map-render
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI - Math.PI / 2;
       const fx = c.x - 4.5 + Math.cos(a) * 1.2;
       const fz = c.z + Math.sin(a) * (halfW + 1.8);
       const fy = heightAt(fx, fz);
@@ -5398,7 +5398,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(fern);
     }
     // Compact rock cladding — soft mouth, not a hillside landmark
-    for (let k = 0; k < 22; k++) {
+    for (let k = 0; k < 30; k++) {
       const t = k / 21;
       const along = tx0 + t * (tx1 - tx0 + 1.2);
       const side = k % 2 ? 1 : -1;
