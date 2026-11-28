@@ -83,24 +83,26 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const uz = (bz - az) / len;
       const px = -uz;
       const pz = ux;
-      const n = Math.max(4, Math.floor(len / 18));
+      const n = Math.max(6, Math.floor(len / 11));
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n;
         const mx = ax + ux * len * t;
         const mz = az + uz * len * t;
         for (const side of [-1, 1] as const) {
-          const gx = mx + px * side * (w * 0.55 + 0.8 + (k % 3) * 0.35);
-          const gz = mz + pz * side * (w * 0.55 + 0.8 + (k % 3) * 0.35);
-          const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.32 + (k % 3) * 0.1, 8, 6), roadside);
-          tuft.scale.set(1.3, 0.4, 1.15);
-          tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
-          wb.group.add(tuft);
+          for (const layer of [0, 1] as const) {
+            const gx = mx + px * side * (w * 0.55 + 0.6 + layer * 1.1 + (k % 3) * 0.3);
+            const gz = mz + pz * side * (w * 0.55 + 0.6 + layer * 1.1 + (k % 3) * 0.3);
+            const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.32 + (k % 3) * 0.1, 8, 6), roadside);
+            tuft.scale.set(1.3, 0.4, 1.15);
+            tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+            wb.group.add(tuft);
+          }
         }
       }
     }
     for (const [x, z] of pts) {
-      wb.groundDisc(x, z, w * 0.85, dirtSoft, 0.05, 32);
-      wb.groundDisc(x, z, w * 0.55, dirt, 0.052, 32);
+      wb.groundDisc(x, z, w * 1.05, dirtSoft, 0.05, 36);
+      wb.groundDisc(x, z, w * 0.65, dirt, 0.052, 36);
     }
   };
   // Ranch core — continuous ribbons (no floating gaps between house / barn / arena)
@@ -340,7 +342,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- ranch perimeter with gaps ----------
   const F = L.ranchFence;
   const fenceWithGap = (ax: number, az: number, bx: number, bz: number, gap: [number, number], horizontal: boolean) => {
-    const spacing = 1.85;
+    const spacing = 1.55;
     if (horizontal) {
       wb.fence(ax, az, gap[0], az, { spacing });
       wb.fence(gap[1], az, bx, bz, { spacing });
@@ -4050,8 +4052,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         }
       }
     }
-    // Approach dirt collar from spoke road
-    wb.groundDisc(f.x, f.z + 14, 6, dirtSoft, 0.044, 28);
+    // Approach dirt collar from spoke road — denser toward world-map-render
+    wb.groundDisc(f.x, f.z + 14, 9, dirtSoft, 0.044, 36);
+    wb.groundDisc(f.x, f.z + 10, 5, dirtSoft, 0.046, 28);
     if (npc) npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
   }
 
@@ -4070,13 +4073,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   for (const [px, pz] of [
     [sg.jump.x - 10, sg.jump.z - 18],
     [sg.jump.x + 12, sg.jump.z - 14],
+    [sg.jump.x - 14, sg.jump.z + 8],
     [sg.dressage.x + 10, sg.dressage.z - 16],
     [sg.dressage.x - 12, sg.dressage.z - 12],
+    [sg.dressage.x + 14, sg.dressage.z + 6],
     [sg.barrel.x + 10, sg.barrel.z + 18],
     [sg.barrel.x - 12, sg.barrel.z + 14],
+    [sg.barrel.x + 14, sg.barrel.z - 8],
   ] as [number, number][]) {
     const y = heightAt(px, pz);
-    wb.groundDisc(px, pz, 5.5, dirtSoft, 0.046, 32);
+    wb.groundDisc(px, pz, 7, dirtSoft, 0.046, 36);
     // Edge grass flecks around host pads
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
