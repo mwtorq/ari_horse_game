@@ -1518,6 +1518,10 @@ enum RanchSCNWorld {
         addBeachPicnicCornerStake(to: root, at: WorldCoords3D.place(.beach))
         addOrchardCrateHandlePeg(to: root, at: WorldCoords3D.place(.orchard))
         addHouseDoormatEdgeBind(to: root, at: WorldCoords3D.place(.house))
+        addRaceWinnerStandRail(to: root, at: WorldCoords3D.place(.raceTrack))
+        addTownPlazaBenchScrew(to: root, at: WorldCoords3D.place(.townPlaza))
+        addForestCampfireRingStone(to: root, at: WorldCoords3D.place(.forest))
+        addLawnPathEdgeMoss(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25814,6 +25818,56 @@ enum RanchSCNWorld {
             edge.position = p + SCNVector3(0, 0.025, 2.2 + z)
             edge.castsShadow = false
             root.addChildNode(edge)
+        }
+    }
+
+    /// Soft race winner stand rails
+    private static func addRaceWinnerStandRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.9))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 1.0, 5.5)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+    }
+
+    /// Soft town plaza bench screws
+    private static func addTownPlazaBenchScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for (x, z) in [(-0.6, -0.15), (0.6, -0.15), (-0.6, 0.15), (0.6, 0.15)] as [(Float, Float)] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.012))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(x, 0.45, z)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft forest campfire ring stones (B14)
+    private static func addForestCampfireRingStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<8 {
+            let a = Float(i) * (.pi / 4)
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.1))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(a) * 0.6, 0.08, 2.5 + sin(a) * 0.6)
+            rock.scale = SCNVector3(1.2, 0.6, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft lawn path edge moss
+    private static func addLawnPathEdgeMoss(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<6 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: 0.04))
+            tuft.geometry?.firstMaterial = moss
+            tuft.position = p + SCNVector3(-1.2 + Float(i) * 0.5, 0.05, 0.3)
+            tuft.scale = SCNVector3(1.3, 0.35, 1.0)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
         }
     }
 
