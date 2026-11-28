@@ -926,6 +926,10 @@ enum RanchSCNWorld {
         addJumpNumberStake(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceWinnerRosette(to: root, at: WorldCoords3D.place(.raceTrack))
         addWildMeadowQueenAnne(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addWashRackDrainTrap(to: root, at: WorldCoords3D.place(.washRack))
+        addHouseChimneyFlue(to: root, at: WorldCoords3D.place(.house))
+        addGardenPlotTrellis(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addBarrelRailCap(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17592,6 +17596,70 @@ enum RanchSCNWorld {
             head.position = stem.position + SCNVector3(0, 0.28, 0)
             head.scale = SCNVector3(1.4, 0.5, 1.4)
             root.addChildNode(head)
+        }
+    }
+
+    /// Soft wash rack drain trap
+    private static func addWashRackDrainTrap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.6)
+        let trap = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.12))
+        trap.geometry?.firstMaterial = metal
+        trap.position = p + SCNVector3(0.4, 0.08, -0.6)
+        trap.castsShadow = true
+        root.addChildNode(trap)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.02))
+        lid.geometry?.firstMaterial = metal
+        lid.position = trap.position + SCNVector3(0, 0.07, 0)
+        root.addChildNode(lid)
+    }
+
+    /// Soft house chimney flue
+    private static func addHouseChimneyFlue(to root: SCNNode, at p: SCNVector3) {
+        let brick = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        let flue = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.4))
+        flue.geometry?.firstMaterial = brick
+        flue.position = p + SCNVector3(1.2, 4.7, -0.5)
+        flue.castsShadow = true
+        root.addChildNode(flue)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.14, pipeRadius: 0.025))
+        rim.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.88)
+        rim.position = flue.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(rim)
+    }
+
+    /// Soft garden plot trellis
+    private static func addGardenPlotTrellis(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.6, 0.6] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.4))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 0.7, -1.2)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        for i in 0..<4 {
+            let cross = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.3))
+            cross.geometry?.firstMaterial = wood
+            cross.eulerAngles.z = .pi / 2
+            cross.position = p + SCNVector3(0, 0.3 + Float(i) * 0.3, -1.2)
+            root.addChildNode(cross)
+        }
+        let vine = SCNNode(geometry: SCNSphere(radius: 0.15))
+        vine.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+        vine.position = p + SCNVector3(0, 1.0, -1.2)
+        vine.scale = SCNVector3(1.5, 0.8, 0.6)
+        root.addChildNode(vine)
+    }
+
+    /// Soft barrel rail caps
+    private static func addBarrelRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for z in [-8.0, 0.0, 8.0] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-8.0, 1.25, z)
+            cap.castsShadow = true
+            root.addChildNode(cap)
         }
     }
 
