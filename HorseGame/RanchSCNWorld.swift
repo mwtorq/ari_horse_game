@@ -192,6 +192,10 @@ enum RanchSCNWorld {
         addGaryBridleWallRails(to: root, at: WorldCoords3D.place(.garyTack))
         addJumpWarmupStandards(to: root, at: WorldCoords3D.place(.jumpArena))
         addMeadowStonePath(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addRosaSaleSignage(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanWaterTrough(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addBeachLifeguardPost(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardIrrigationCanal(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4682,6 +4686,85 @@ enum RanchSCNWorld {
             rock.castsShadow = true
             root.addChildNode(rock)
         }
+    }
+
+    /// Soft Rosa sale barn signage (design-42 horse seller densify)
+    private static func addRosaSaleSignage(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 2.2))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(0, 1.1, 4.2)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 1.6, height: 0.7, length: 0.08, chamferRadius: 0.03))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+        board.position = p + SCNVector3(0, 1.9, 4.2)
+        root.addChildNode(board)
+        let text = SCNText(string: "Horses", extrusionDepth: 0.02)
+        text.font = UIFont(name: "Georgia-Bold", size: 0.22) ?? .systemFont(ofSize: 0.22, weight: .bold)
+        text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+        let label = SCNNode(geometry: text)
+        let (bmin, bmax) = label.boundingBox
+        label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+        label.position = p + SCNVector3(0, 1.75, 4.25)
+        root.addChildNode(label)
+    }
+
+    /// Soft Juan breeding water trough (care densify)
+    private static func addJuanWaterTrough(to root: SCNNode, at p: SCNVector3) {
+        let trough = SCNNode(geometry: SCNBox(width: 1.8, height: 0.4, length: 0.55, chamferRadius: 0.04))
+        trough.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        trough.position = p + SCNVector3(0, 0.25, 1.5)
+        trough.castsShadow = true
+        root.addChildNode(trough)
+        let water = SCNNode(geometry: SCNBox(width: 1.55, height: 0.06, length: 0.4, chamferRadius: 0.02))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(0, 0.42, 1.5)
+        root.addChildNode(water)
+        let faucet = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.45))
+        faucet.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        faucet.position = p + SCNVector3(0.7, 0.7, 1.5)
+        root.addChildNode(faucet)
+    }
+
+    /// Soft beach lifeguard / lookout post (B13 shoreline densify)
+    private static func addBeachLifeguardPost(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let deck = SCNNode(geometry: SCNBox(width: 1.4, height: 0.12, length: 1.4, chamferRadius: 0.02))
+        deck.geometry?.firstMaterial = wood
+        deck.position = p + SCNVector3(-3.5, 1.6, 2.5)
+        deck.castsShadow = true
+        root.addChildNode(deck)
+        for (x, z) in [(-0.55, -0.55), (0.55, -0.55), (-0.55, 0.55), (0.55, 0.55)] as [(Float, Float)] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.6))
+            leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            leg.position = p + SCNVector3(-3.5 + x, 0.8, 2.5 + z)
+            root.addChildNode(leg)
+        }
+        let umbrella = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.7, height: 0.35))
+        umbrella.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.65)
+        umbrella.position = p + SCNVector3(-3.5, 2.2, 2.5)
+        root.addChildNode(umbrella)
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.7))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+        pole.position = p + SCNVector3(-3.5, 1.9, 2.5)
+        root.addChildNode(pole)
+    }
+
+    /// Soft orchard irrigation ditch — dry dirt banks, contained water (B15/B50)
+    private static func addOrchardIrrigationCanal(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        for i in 0..<6 {
+            let bank = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.08))
+            bank.geometry?.firstMaterial = dirt
+            bank.position = p + SCNVector3(Float(i) * 1.1 - 2.5, 0.04, 3.2)
+            bank.scale = SCNVector3(1.5, 1, 0.7)
+            root.addChildNode(bank)
+        }
+        let water = SCNNode(geometry: SCNBox(width: 6.0, height: 0.04, length: 0.35, chamferRadius: 0.02))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = p + SCNVector3(0.5, 0.03, 3.2)
+        root.addChildNode(water)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {

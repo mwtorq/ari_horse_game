@@ -73,6 +73,7 @@ final class Rider3DNode: SCNNode {
             addChildNode(bundled)
             // Soft hair volume accents — baked clothes untouched
             addHairAccents(to: bundled)
+            addBootCuffAccents(to: bundled)
             return
         }
 
@@ -171,5 +172,22 @@ final class Rider3DNode: SCNNode {
         brim.position = helm.position + SCNVector3(0.02, -0.05, 0)
         hairRoot.addChildNode(brim)
         if hairRoot.parent == nil { anchor.addChildNode(hairRoot) }
+    }
+
+    /// Soft boot cuff accents on authored rider — R&R long boots (B12)
+    private func addBootCuffAccents(to anchor: SCNNode) {
+        let leather = Materials3D.satin(UIColor(red: 0.22, green: 0.14, blue: 0.08, alpha: 1), roughness: 0.65)
+        let (bmin, bmax) = anchor.boundingBox
+        for zSign: Float in [-1, 1] {
+            let cuff = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.18))
+            cuff.name = "bootAccent"
+            cuff.geometry?.firstMaterial = leather
+            cuff.position = SCNVector3(
+                (bmin.x + bmax.x) * 0.5,
+                bmin.y + (bmax.y - bmin.y) * 0.12,
+                zSign * (bmax.z - bmin.z) * 0.12
+            )
+            anchor.addChildNode(cuff)
+        }
     }
 }
