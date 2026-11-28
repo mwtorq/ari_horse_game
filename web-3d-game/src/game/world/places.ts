@@ -2531,6 +2531,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const head = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.16, 0.02, 2), wb.mat(0x5a5a60, 0.4, { metalness: 0.65 }));
       head.position.set(lx + 1.2, ly + 0.35, lz + 0.2);
       wb.group.add(head);
+      // Canteen + rolled map tube by the satchel (lip only — mouth stays compact)
+      const canteen = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.22, 10), wb.mat(0x6a7a68, 0.55));
+      canteen.position.set(lx - 0.95, ly + 0.14, lz - 0.2);
+      canteen.castShadow = true;
+      wb.group.add(canteen);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.45, 8), wb.mat(0xc8b070, 0.75));
+      tube.rotation.z = Math.PI / 2;
+      tube.position.set(lx - 0.35, ly + 0.1, lz - 0.85);
+      wb.group.add(tube);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
@@ -3792,6 +3801,14 @@ function buildBusyCity(wb: WorldBuilder) {
       crate.castShadow = true;
       wb.group.add(crate);
     }
+    // Hand scale + hanging price slate on the cart
+    const scale = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.06, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    scale.position.set(mx + 0.55, my + 1.45, mz + 0.15);
+    wb.group.add(scale);
+    const slate = new THREE.Mesh(beveledBoxGeo(0.35, 0.4, 0.04, 0.015, 2), wb.mat(0x2a3a2a, 0.7));
+    slate.position.set(mx + 0.7, my + 1.55, mz - 0.35);
+    slate.castShadow = true;
+    wb.group.add(slate);
     for (const wz of [-0.4, 0.4]) {
       const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 14), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
       wheel.rotation.y = Math.PI / 2;
