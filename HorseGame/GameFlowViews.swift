@@ -1312,7 +1312,7 @@ struct OpeningNYCView: View {
             if !speaker.isEmpty { return Color(red: 0.65, green: 0.85, blue: 0.95) } // player
             return Color(red: 0.95, green: 0.82, blue: 0.55)
         }()
-        return VStack(alignment: .leading, spacing: 7) {
+        return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 if !speaker.isEmpty {
                     HStack(spacing: 5) {
