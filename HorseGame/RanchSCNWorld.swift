@@ -678,6 +678,10 @@ enum RanchSCNWorld {
         addOrchardBasket(to: root, at: WorldCoords3D.place(.orchard))
         addFrankColdFrame(to: root, at: WorldCoords3D.place(.frankGarden))
         addBeachBuoyPost(to: root, at: WorldCoords3D.place(.beach))
+        addRosaBrushCaddy(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanStallTag(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMaryScoopBag(to: root, at: WorldCoords3D.place(.maryTreats))
+        addGaryGirthHook(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13475,6 +13479,63 @@ enum RanchSCNWorld {
         rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
         rope.position = buoy.position + SCNVector3(0, -0.15, 0)
         root.addChildNode(rope)
+    }
+
+    /// Soft Rosa brush caddy
+    private static func addRosaBrushCaddy(to root: SCNNode, at p: SCNVector3) {
+        let caddy = SCNNode(geometry: SCNBox(width: 0.4, height: 0.2, length: 0.3, chamferRadius: 0.03))
+        caddy.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        caddy.position = p + SCNVector3(1.2, 0.7, 0.5)
+        caddy.castsShadow = true
+        root.addChildNode(caddy)
+        for i in 0..<3 {
+            let brush = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.25))
+            brush.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            brush.position = caddy.position + SCNVector3(-0.1 + Float(i) * 0.1, 0.18, 0)
+            root.addChildNode(brush)
+        }
+    }
+
+    /// Soft Juan stall tags
+    private static func addJuanStallTag(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let tag = SCNNode(geometry: SCNBox(width: 0.22, height: 0.14, length: 0.03, chamferRadius: 0.01))
+            tag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+            tag.position = p + SCNVector3(-1.2 + Float(i) * 1.1, 1.35, -0.85)
+            tag.castsShadow = true
+            root.addChildNode(tag)
+            let clip = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.06))
+            clip.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            clip.eulerAngles.x = .pi / 2
+            clip.position = tag.position + SCNVector3(0, 0.08, 0.02)
+            root.addChildNode(clip)
+        }
+    }
+
+    /// Soft Mary scoop bag
+    private static func addMaryScoopBag(to root: SCNNode, at p: SCNVector3) {
+        let bag = SCNNode(geometry: SCNBox(width: 0.35, height: 0.4, length: 0.25, chamferRadius: 0.04))
+        bag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+        bag.position = p + SCNVector3(-1.0, 0.3, 0.6)
+        bag.castsShadow = true
+        root.addChildNode(bag)
+        let scoop = SCNNode(geometry: SCNBox(width: 0.18, height: 0.06, length: 0.22, chamferRadius: 0.02))
+        scoop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        scoop.position = bag.position + SCNVector3(0.15, 0.15, 0)
+        scoop.eulerAngles.x = -0.3
+        root.addChildNode(scoop)
+    }
+
+    /// Soft Gary girth hooks
+    private static func addGaryGirthHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(-0.8 + Float(i) * 0.3, 1.15, 0.9)
+            hook.castsShadow = true
+            root.addChildNode(hook)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
