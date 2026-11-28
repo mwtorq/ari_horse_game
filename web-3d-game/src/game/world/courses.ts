@@ -483,7 +483,7 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   const sz = cz;
   const gate = new THREE.Group();
   for (const k of [-1, 1]) {
-    const post = new THREE.Mesh(taperedPostGeo(0.16, 3.8, 8), wb.mat(0xf4f0e8, 0.55));
+    const post = new THREE.Mesh(taperedPostGeo(3.8, 0.14, 0.18, 8), wb.mat(0xf4f0e8, 0.55));
     post.position.set(k * (width / 2 + 0.7), 1.9, 0);
     gate.add(post);
   }

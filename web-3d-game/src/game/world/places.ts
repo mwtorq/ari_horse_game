@@ -686,22 +686,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     );
   }
 
-  // ---------- beach ----------
+  // ---------- beach (ranch neutrals — no pink/lilac) ----------
   {
     const b = L.beach;
-    const umbrellaCols = [0xff8ab0, 0x6ac8d8, 0xffe066, 0xc09aff];
+    const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
     for (let k = 0; k < 6; k++) {
       const x = b.x - 25 + k * 9;
       const z = b.z - 4 + (k % 2) * 3;
       const y = heightAt(x, z);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), wb.mat(0xffffff, 0.5));
+      const pole = new THREE.Mesh(taperedPostGeo(2.4, 0.035, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
       pole.position.set(x, y + 1.2, z);
       wb.group.add(pole);
-      const top = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.6, 12, 1, true), wb.mat(umbrellaCols[k % 4]!, 0.6, { side: THREE.DoubleSide }));
+      const top = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.6, 16, 1, true), wb.mat(umbrellaCols[k % 4]!, 0.72, { side: THREE.DoubleSide }));
       top.position.set(x, y + 2.4, z);
       top.castShadow = true;
       wb.group.add(top);
-      const towel = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.8), wb.mat(umbrellaCols[(k + 1) % 4]!, 0.9));
+      const towel = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.8), wb.mat(umbrellaCols[(k + 1) % 4]!, 0.92));
       towel.rotation.x = -Math.PI / 2;
       towel.position.set(x + 1.2, y + 0.04, z + 0.5);
       wb.group.add(towel);
@@ -711,24 +711,27 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const lz = b.z + 2;
     const ly = heightAt(lx, lz);
     for (const [ox, oz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.6, 0.15), wb.mat(0xffffff, 0.6));
+      const leg = new THREE.Mesh(taperedPostGeo(2.6, 0.07, 0.1, 8), wb.mat(0xf0ebe2, 0.65));
       leg.position.set(lx + ox!, ly + 1.3, lz + oz!);
       wb.group.add(leg);
     }
-    wb.box(wb.group, 2, 1.3, 2, wb.mat(0xe85a6a, 0.6), lx, ly + 3.2, lz);
+    const cabin = new THREE.Mesh(beveledBoxGeo(2.1, 1.35, 2.1, 0.08, 2), wb.mat(0xc46848, 0.75));
+    cabin.position.set(lx, ly + 3.25, lz);
+    cabin.castShadow = true;
+    wb.group.add(cabin);
     wb.collider(lx, ly + 1.3, lz, 1, 1.3, 1);
-    // pier
+    // pier — weathered planks
     const px = b.x - 6;
-    for (let k = 0; k < 10; k++) {
-      const pz = L.oceanZ - 8 + k * 2;
-      const plank = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.15, 2), new THREE.MeshStandardMaterial({ color: 0xffffff, map: cloneTex(Textures.planks, 1, 1), roughness: 0.8 }));
+    for (let k = 0; k < 12; k++) {
+      const pz = L.oceanZ - 8 + k * 1.85;
+      const plank = new THREE.Mesh(beveledBoxGeo(2.5, 0.14, 1.9, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xd8c8a8, map: cloneTex(Textures.planks, 1, 1), roughness: 0.9 }));
       plank.position.set(px, WATER_LEVEL + 0.65, pz);
       plank.castShadow = true;
       plank.receiveShadow = true;
       wb.group.add(plank);
-      for (const sx of [-1.1, 1.1]) {
-        const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.5, 8), wb.mat(0x7a5536, 0.9));
-        pile.position.set(px + sx, WATER_LEVEL - 0.3, pz);
+      for (const sx of [-1.15, 1.15]) {
+        const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 2.6, 10), wb.mat(0x6a4a32, 0.92));
+        pile.position.set(px + sx, WATER_LEVEL - 0.25, pz);
         wb.group.add(pile);
       }
     }
