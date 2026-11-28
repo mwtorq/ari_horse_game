@@ -8181,7 +8181,7 @@ function buildTundra(wb: WorldBuilder) {
     }
   }
   // Snow pines — denser SE canopy toward world-map-render
-  for (let k = 0; k < 38; k++) {
+  for (let k = 0; k < 52; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 9 + mulberry(50 + k)() * (t.r - 16);
     const x = t.x + Math.cos(a) * r;

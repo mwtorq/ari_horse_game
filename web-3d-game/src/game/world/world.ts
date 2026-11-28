@@ -509,7 +509,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const forest = L.forest;
   const darkForest = L.darkForest;
   // Normal forest (NW): brighter olive, mixed canopy, denser grove mass with glades
-  for (let i = 0, n = 0; i < 2800 && n < 1150; i++) {
+  for (let i = 0, n = 0; i < 3400 && n < 1400; i++) {
     const a = rnd() * Math.PI * 2;
     // Bias toward outer ring so canopy reads as a grove mass with glades
     const r = (0.32 + Math.sqrt(rnd()) * 0.68) * (forest.r + 10);
@@ -517,12 +517,12 @@ export function buildWorld(scene: THREE.Scene): World {
     const z = forest.z + Math.sin(a) * r;
     if (blocked(x, z, 3.5)) continue;
     // Skip some samples → readable glades (less skip = denser toward world-map-render)
-    if (rnd() < 0.18) continue;
+    if (rnd() < 0.12) continue;
     treeSpots.push({ x, z, pine: rnd() < 0.55, s: 0.75 + rnd() * 0.65, biome: "normal" });
     n++;
   }
   // Dark forest (NE): denser, almost all tall black-green pines, tight packing
-  for (let i = 0, n = 0; i < 4800 && n < 1850; i++) {
+  for (let i = 0, n = 0; i < 5600 && n < 2200; i++) {
     const a = rnd() * Math.PI * 2;
     const r = Math.sqrt(rnd()) * (darkForest.r + 6); // denser toward center
     const x = darkForest.x + Math.cos(a) * r;
@@ -550,7 +550,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
   // Densified toward world-map-render grove density while keeping meadow gaps
-  for (let i = 0; i < 3200 && treeSpots.length < 4600; i++) {
+  for (let i = 0; i < 4000 && treeSpots.length < 5400; i++) {
     const x = L.town.x + (rnd() * 2 - 1) * 560;
     const z = L.town.z + (rnd() * 2 - 1) * 780;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
@@ -565,8 +565,8 @@ export function buildWorld(scene: THREE.Scene): World {
     if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
     // Clump noise → patchy groves with meadow gaps (not continuous canopy)
     const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
-    if (clump < 0.12) continue;
-    if (rnd() > 0.58) continue;
+    if (clump < 0.08) continue;
+    if (rnd() > 0.64) continue;
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
