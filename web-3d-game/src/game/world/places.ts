@@ -1011,6 +1011,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const troughPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 8), wb.mat(0x6a4a32, 0.85));
       troughPlug.position.set(hx + 0.45, hy + 0.1, hz + 3.55);
       wb.group.add(troughPlug);
+      // Fly wipe tin + spare rail clip by the pasture trough
+      const flyWipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xf4efe4, 0.65));
+      flyWipe.position.set(hx + 1.55, hy + 0.12, hz + 3.85);
+      wb.group.add(flyWipe);
+      const railClip = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      railClip.position.set(hx + 0.95, hy + 0.55, hz + 3.25);
+      railClip.rotation.z = 0.35;
+      wb.group.add(railClip);
     }
   }
 
@@ -1839,6 +1847,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       finStrap.rotation.x = Math.PI / 2;
       finStrap.position.set(cx + Math.cos(yaw + Math.PI / 2) * -0.95, cy + 0.08, cz + Math.sin(yaw + Math.PI / 2) * -0.95);
       wb.group.add(finStrap);
+      // Mask defog wipe + spare tank valve knob by Mark’s rack
+      const defogWipe = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      defogWipe.position.set(cx + Math.cos(yaw) * 0.65, cy + 0.08, cz + Math.sin(yaw) * 0.65);
+      defogWipe.rotation.y = yaw;
+      wb.group.add(defogWipe);
+      const valveKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      valveKnob.position.set(cx - Math.cos(yaw + Math.PI / 2) * 0.55, cy + 0.1, cz - Math.sin(yaw + Math.PI / 2) * 0.55);
+      wb.group.add(valveKnob);
     }
     // Mary’s — outdoor treat basket stand (light plaza clutter)
     if (s.shop === "treat") {
@@ -1911,6 +1927,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       jarRing.rotation.x = Math.PI / 2;
       jarRing.position.set(jx + Math.cos(yaw + Math.PI / 2) * 0.45, jy + 0.1, jz + Math.sin(yaw + Math.PI / 2) * 0.45);
       wb.group.add(jarRing);
+      // Sample tray + spare bag clip by Mary’s treat stand
+      const sampleTray = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.16, 0.015, 2), wb.mat(0x8a6a48, 0.8, { map: Textures.wood }));
+      sampleTray.position.set(ox + Math.cos(yaw) * 0.55, oy + 0.75, oz + Math.sin(yaw) * 0.55);
+      sampleTray.rotation.y = yaw;
+      wb.group.add(sampleTray);
+      const bagClip = new THREE.Mesh(beveledBoxGeo(0.08, 0.03, 0.06, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      bagClip.position.set(jx + Math.cos(yaw) * -0.55, jy + 0.1, jz + Math.sin(yaw) * -0.55);
+      bagClip.rotation.y = yaw;
+      wb.group.add(bagClip);
     }
     // Gary’s — outdoor saddle rack + bridle pegs
     if (s.shop === "tack") {
