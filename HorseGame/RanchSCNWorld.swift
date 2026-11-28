@@ -342,6 +342,10 @@ enum RanchSCNWorld {
         addLawnSteppingRing(to: root, at: WorldCoords3D.place(.lawn))
         addStallDutchBottomLeaf(to: root, at: WorldCoords3D.place(.barn))
         addOrchardFruitCrate(to: root, at: WorldCoords3D.place(.orchard))
+        addBobStartingGateLeaf(to: root, at: WorldCoords3D.place(.raceTrack))
+        addAbbyArenaGritPads(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaCloverleafDirt(to: root, at: WorldCoords3D.place(.barrelArena))
+        addHilaryWingStandards(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7583,6 +7587,89 @@ enum RanchSCNWorld {
             fruit.position = crate.position + SCNVector3(0, 0.22, 0)
             root.addChildNode(fruit)
         }
+    }
+
+    /// Soft Bob starting gate hinged leaf (B11 / race densify)
+    private static func addBobStartingGateLeaf(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for x in [-1.2, 1.2] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 1.8))
+            post.geometry?.firstMaterial = bark
+            post.position = p + SCNVector3(x, 0.9, 14.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let leaf = SCNNode()
+        let panel = SCNNode(geometry: SCNBox(width: 2.2, height: 1.1, length: 0.09, chamferRadius: 0.02))
+        panel.geometry?.firstMaterial = wood
+        panel.position = SCNVector3(1.1, 0.55, 0)
+        leaf.addChildNode(panel)
+        for hy: Float in [0.2, 0.55, 0.95] {
+            let hinge = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
+            hinge.geometry?.firstMaterial = metal
+            hinge.eulerAngles.z = .pi / 2
+            hinge.position = SCNVector3(0.05, hy, 0)
+            leaf.addChildNode(hinge)
+        }
+        leaf.position = p + SCNVector3(-1.2, 0, 14.0)
+        leaf.eulerAngles.y = -0.7
+        root.addChildNode(leaf)
+    }
+
+    /// Soft Abby dressage grit pads — dry (B15)
+    private static func addAbbyArenaGritPads(to root: SCNNode, at p: SCNVector3) {
+        let grit = Materials3D.dirt()
+        grit.roughness.contents = 0.98
+        for i in 0..<8 {
+            let t = Float(i) / 7
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.03))
+            pad.geometry?.firstMaterial = grit
+            pad.position = p + SCNVector3(-5.0 + t * 10.0, 0.015, -3.8)
+            pad.scale = SCNVector3(1.3, 1, 0.85)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Olivia cloverleaf dirt lobes (B15)
+    private static func addOliviaCloverleafDirt(to root: SCNNode, at p: SCNVector3) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for (x, z) in [(-3.5, 2.0), (3.5, 2.0), (0.0, -3.5)] as [(Float, Float)] {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 1.4, height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = p + SCNVector3(x, 0.015, z)
+            pad.scale = SCNVector3(1.2, 1, 1.0)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft Hilary jump wing standards
+    private static func addHilaryWingStandards(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for side in [-1.0, 1.0] as [Float] {
+            let upright = SCNNode(geometry: SCNBox(width: 0.12, height: 1.6, length: 0.12, chamferRadius: 0.015))
+            upright.geometry?.firstMaterial = wood
+            upright.position = p + SCNVector3(side * 2.2, 0.8, 1.0)
+            upright.castsShadow = true
+            root.addChildNode(upright)
+            let wing = SCNNode(geometry: SCNBox(width: 0.7, height: 0.9, length: 0.08, chamferRadius: 0.02))
+            wing.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            wing.position = p + SCNVector3(side * 2.6, 0.7, 1.0)
+            root.addChildNode(wing)
+            for y: Float in [0.4, 0.8, 1.2] {
+                let cup = SCNNode(geometry: SCNBox(width: 0.15, height: 0.06, length: 0.1, chamferRadius: 0.01))
+                cup.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+                cup.position = p + SCNVector3(side * 2.05, y, 1.0)
+                root.addChildNode(cup)
+            }
+        }
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 4.0))
+        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(0, 0.8, 1.0)
+        root.addChildNode(rail)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
