@@ -563,6 +563,13 @@ export function buildWorld(scene: THREE.Scene): World {
     if (BUILD_PADS.some((p) => inPad(x, z, p, 2)) || isWater(x, z)) continue;
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
+  // Blue Ridge crest outcrops — denser cliff flecks along the northern rim (overview)
+  for (let i = 0; i < 120 && rocks.length < 820; i++) {
+    const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
+    const z = L.mountainsZ - 20 - rnd() * 80;
+    if (isWater(x, z) || heightAt(x, z) < 8) continue;
+    rocks.push({ x, z, s: 1.4 + rnd() * 3.2 });
+  }
   buildRocks(wb, rocks);
   buildGrass(wb, (x, z) => surfaceAt(x, z) !== "grass");
   const gates = buildGates(wb);
