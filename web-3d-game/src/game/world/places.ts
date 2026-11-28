@@ -3481,6 +3481,36 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   npcSpots.push({ id: "marina", x: u.x - 6, z: u.z + 4, yaw: 0.4 });
   npcSpots.push({ id: "nereus", x: u.x + 8, z: u.z - 2, yaw: -0.6 });
   npcSpots.push({ id: "coralyn", x: u.x + 2, z: u.z + 10, yaw: Math.PI });
+  // Merfolk offering pedestal + conch near Marina (compact basin clutter)
+  {
+    const ox = u.x - 5.2;
+    const oz = u.z + 5.2;
+    const oy = heightAt(ox, oz);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 0.7, 12), stone);
+    pedestal.position.set(ox, oy + 0.35, oz);
+    pedestal.castShadow = true;
+    wb.group.add(pedestal);
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.32, 0.1, 12), coralPal[0]!);
+    dish.position.set(ox, oy + 0.75, oz);
+    wb.group.add(dish);
+    for (let k = 0; k < 3; k++) {
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.08, 0),
+        new THREE.MeshStandardMaterial({ color: 0x9ad8ff, emissive: 0x4a90c8, emissiveIntensity: 0.45, roughness: 0.2 }),
+      );
+      gem.position.set(ox + (k - 1) * 0.12, oy + 0.88, oz + (k % 2) * 0.08);
+      wb.group.add(gem);
+    }
+    const conch = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.7),
+      wb.mat(0xe8d0b0, 0.55),
+    );
+    conch.scale.set(1.3, 0.7, 1.0);
+    conch.position.set(ox + 0.7, oy + 0.2, oz - 0.3);
+    conch.rotation.y = 0.6;
+    conch.castShadow = true;
+    wb.group.add(conch);
+  }
 }
 
 function lampPost(wb: WorldBuilder, x: number, z: number) {
