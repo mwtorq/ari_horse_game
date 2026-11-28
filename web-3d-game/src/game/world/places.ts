@@ -375,6 +375,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       lead.rotation.x = Math.PI / 2;
       lead.position.set(hx + 0.35, hy + 0.08, hz - 1.35);
       wb.group.add(lead);
+      // Gate blanket roll + hoof brush at the town hitch
+      const blanket = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.7, 12), wb.mat(0xa85a38, 0.75));
+      blanket.rotation.z = Math.PI / 2;
+      blanket.position.set(hx - 0.35, hy + 0.16, hz + 0.2);
+      blanket.castShadow = true;
+      wb.group.add(blanket);
+      const brush = new THREE.Mesh(softRailGeo(0.32, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+      brush.position.set(hx + 0.55, hy + 0.95, hz - 0.4);
+      brush.rotation.z = 0.4;
+      wb.group.add(brush);
     }
   }
 
@@ -1351,6 +1361,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       pencil.position.set(x + 1.05, by + 0.1, z + 0.55);
       pencil.rotation.z = 0.3;
       wb.group.add(pencil);
+      // Stapler + eraser under the notice board
+      const stapler = new THREE.Mesh(beveledBoxGeo(0.18, 0.06, 0.1, 0.015, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+      stapler.position.set(x - 0.35, by + 0.08, z + 0.55);
+      stapler.castShadow = true;
+      wb.group.add(stapler);
+      const eraser = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
+      eraser.position.set(x + 0.15, by + 0.06, z + 0.6);
+      wb.group.add(eraser);
     }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
@@ -1989,6 +2007,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         broom.position.set(lx - 1.8, ly + 0.65, lz + 0.4);
         broom.rotation.z = 0.35;
         wb.group.add(broom);
+        // Flour sack tie + grain sample tin by Heather’s mill
+        const tie = new THREE.Mesh(softRailGeo(0.25, 0.015, 4), wb.mat(0xc8b070, 0.7));
+        tie.position.set(lx - 1.55, ly + 0.35, lz + 0.55);
+        tie.rotation.z = 0.5;
+        wb.group.add(tie);
+        const sample = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+        sample.position.set(lx - 0.95, ly + 0.28, lz + 1.35);
+        wb.group.add(sample);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -2024,6 +2050,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wrench.position.set(lx + 2.4, ly + 0.38, lz - 0.5);
         wrench.rotation.z = 0.4;
         wb.group.add(wrench);
+        // Valve wheel + oil can by Arianna’s tower
+        const valve = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        valve.position.set(lx + 0.55, ly + 4.6, lz + 1.35);
+        wb.group.add(valve);
+        const oil = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.16, 10), wb.mat(0x6a5040, 0.55));
+        oil.position.set(lx + 2.15, ly + 0.12, lz - 0.95);
+        oil.castShadow = true;
+        wb.group.add(oil);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -2066,6 +2100,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         bale.position.set(lx - 0.4, ly + 0.22, lz - 1.8);
         bale.castShadow = true;
         wb.group.add(bale);
+        // Egg basket + feed scoop lid by Liz’s coop
+        const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.22, 12), wb.mat(0xc4a060, 0.85));
+        basket.position.set(lx - 1.9, ly + 0.14, lz + 0.35);
+        basket.castShadow = true;
+        wb.group.add(basket);
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+        lid.position.set(lx + 2.15, ly + 0.18, lz - 0.55);
+        wb.group.add(lid);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
@@ -2098,6 +2140,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         brush.position.set(lx - 1.15, ly + 0.45, lz + 0.9);
         brush.rotation.z = 0.4;
         wb.group.add(brush);
+        // Soap dish + laundry pegs by Willow’s wash tub
+        const soap = new THREE.Mesh(beveledBoxGeo(0.14, 0.05, 0.1, 0.015, 2), wb.mat(0xf4efe4, 0.65));
+        soap.position.set(lx - 1.05, ly + 0.42, lz + 1.15);
+        wb.group.add(soap);
+        for (let p = 0; p < 3; p++) {
+          const peg = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8b070, 0.7));
+          peg.position.set(lx - 1.65 + p * 0.1, ly + 0.55, lz + 0.7);
+          peg.rotation.z = 0.3;
+          wb.group.add(peg);
+        }
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
