@@ -1337,7 +1337,7 @@ struct OpeningNYCView: View {
                 .fixedSize(horizontal: false, vertical: true)
             // Phase pips: NYC → Call → Photos → Drive → Ranch
             HStack(spacing: 5) {
-                ForEach(Array(["NYC", "Call", "Pics", "Drive", "Ranch"].enumerated()), id: \.offset) { i, label in
+                ForEach(Array(["NYC", "Call", "Pics", "Drive", "Gate"].enumerated()), id: \.offset) { i, label in
                     let on: Bool = {
                         switch i {
                         case 0: return [.nycIntro, .memoryVideo, .ninaLine, .missHay].contains(beat)
