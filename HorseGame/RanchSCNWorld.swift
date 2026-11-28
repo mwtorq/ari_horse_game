@@ -922,6 +922,10 @@ enum RanchSCNWorld {
         addBarnPitchforkTines(to: root, at: WorldCoords3D.place(.barn))
         addDressageMirrorBrace(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestLanternGlass(to: root, at: WorldCoords3D.place(.forest))
+        addPastureFenceWire(to: root, at: WorldCoords3D.place(.pasture))
+        addJumpNumberStake(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceWinnerRosette(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWildMeadowQueenAnne(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -17526,6 +17530,68 @@ enum RanchSCNWorld {
             glass.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.2, metalness: 0.1)
             glass.position = frame.position
             root.addChildNode(glass)
+        }
+    }
+
+    /// Soft pasture fence wire
+    private static func addPastureFenceWire(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for y in [0.4, 0.8] as [Float] {
+            let wire = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 14.0))
+            wire.geometry?.firstMaterial = metal
+            wire.eulerAngles.z = .pi / 2
+            wire.position = p + SCNVector3(-3.0, y, -6.0)
+            wire.castsShadow = true
+            root.addChildNode(wire)
+        }
+    }
+
+    /// Soft jump number stakes
+    private static func addJumpNumberStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (dx, _) in [(-5.0, 1), (5.0, 2)] as [(Float, Int)] {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.8))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(dx, 0.45, 1.8)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+            let plate = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.03, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            plate.position = stake.position + SCNVector3(0, 0.4, 0)
+            root.addChildNode(plate)
+        }
+    }
+
+    /// Soft race winner rosettes
+    private static func addRaceWinnerRosette(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        for i in 0..<3 {
+            let center = SCNNode(geometry: SCNSphere(radius: 0.07))
+            center.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.75)
+            center.position = p + SCNVector3(-0.3 + Float(i) * 0.3, 1.8, -11.5)
+            center.castsShadow = true
+            root.addChildNode(center)
+            let ribbon = SCNNode(geometry: SCNBox(width: 0.06, height: 0.35, length: 0.015, chamferRadius: 0.005))
+            ribbon.geometry?.firstMaterial = cloth
+            ribbon.position = center.position + SCNVector3(0, -0.25, 0)
+            root.addChildNode(ribbon)
+        }
+    }
+
+    /// Soft wild meadow Queen Anne lace
+    private static func addWildMeadowQueenAnne(to root: SCNNode, at p: SCNVector3) {
+        let stemMat = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<6 {
+            let stem = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.5))
+            stem.geometry?.firstMaterial = stemMat
+            stem.position = p + SCNVector3(-3.0 + Float(i) * 1.0, 0.28, 3.0 + Float(i % 2) * 0.4)
+            stem.castsShadow = true
+            root.addChildNode(stem)
+            let head = SCNNode(geometry: SCNSphere(radius: 0.08))
+            head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            head.position = stem.position + SCNVector3(0, 0.28, 0)
+            head.scale = SCNVector3(1.4, 0.5, 1.4)
+            root.addChildNode(head)
         }
     }
 
