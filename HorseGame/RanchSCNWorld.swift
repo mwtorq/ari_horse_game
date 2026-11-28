@@ -766,6 +766,10 @@ enum RanchSCNWorld {
         addHouseDoormatEdge(to: root, at: WorldCoords3D.place(.house))
         addOrchardLadderRung(to: root, at: WorldCoords3D.place(.orchard))
         addWellLipMoss(to: root, at: WorldCoords3D.place(.well))
+        addGardenPlotStake(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addLawnSprinklerHead(to: root, at: WorldCoords3D.place(.lawn))
+        addPastureFenceInsulator(to: root, at: WorldCoords3D.place(.pasture))
+        addRaceStartFlagBase(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14924,6 +14928,73 @@ enum RanchSCNWorld {
             clump.scale = SCNVector3(1.2, 0.4, 1.0)
             clump.castsShadow = true
             root.addChildNode(clump)
+        }
+    }
+
+    /// Soft garden plot stakes
+    private static func addGardenPlotStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<6 {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.55))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(-1.5 + Float(i) * 0.5, 0.3, 0.8)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+            let tag = SCNNode(geometry: SCNBox(width: 0.08, height: 0.05, length: 0.01, chamferRadius: 0.002))
+            tag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            tag.position = stake.position + SCNVector3(0.04, 0.15, 0)
+            root.addChildNode(tag)
+        }
+    }
+
+    /// Soft lawn sprinkler head
+    private static func addLawnSprinklerHead(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let stem = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.2))
+        stem.geometry?.firstMaterial = metal
+        stem.position = p + SCNVector3(-2.0, 0.12, 1.5)
+        stem.castsShadow = true
+        root.addChildNode(stem)
+        let head = SCNNode(geometry: SCNSphere(radius: 0.045))
+        head.geometry?.firstMaterial = metal
+        head.position = stem.position + SCNVector3(0, 0.12, 0)
+        root.addChildNode(head)
+        let nozzle = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.025, height: 0.06))
+        nozzle.geometry?.firstMaterial = metal
+        nozzle.eulerAngles.z = .pi / 2
+        nozzle.position = head.position + SCNVector3(0.05, 0, 0)
+        root.addChildNode(nozzle)
+    }
+
+    /// Soft pasture fence insulators
+    private static func addPastureFenceInsulator(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.7)
+        for i in 0..<5 {
+            let ins = SCNNode(geometry: SCNSphere(radius: 0.04))
+            ins.geometry?.firstMaterial = plastic
+            ins.position = p + SCNVector3(-8.0 + Float(i) * 3.0, 0.9, -6.0)
+            ins.castsShadow = true
+            root.addChildNode(ins)
+        }
+    }
+
+    /// Soft race start flag bases
+    private static func addRaceStartFlagBase(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-11.0, 11.0] as [Float] {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.1))
+            base.geometry?.firstMaterial = wood
+            base.position = p + SCNVector3(x, 0.06, -14.0)
+            base.castsShadow = true
+            root.addChildNode(base)
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.8))
+            pole.geometry?.firstMaterial = wood
+            pole.position = base.position + SCNVector3(0, 0.95, 0)
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.75)
+            flag.position = pole.position + SCNVector3(0.22, 0.7, 0)
+            root.addChildNode(flag)
         }
     }
 
