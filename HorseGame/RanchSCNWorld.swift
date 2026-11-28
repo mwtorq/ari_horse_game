@@ -1434,6 +1434,10 @@ enum RanchSCNWorld {
         addJumpJudgeBoothKnob(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelTimingPoleCap(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageFlagPoleFerrule(to: root, at: WorldCoords3D.place(.dressageArena))
+        addJuanBreedingRailEnd(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaWaterTroughSpigot(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryShelfBracketScrew(to: root, at: WorldCoords3D.place(.maryTreats))
+        addFrankTrellisTieKnot(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24727,6 +24731,57 @@ enum RanchSCNWorld {
             ferrule.position = p + SCNVector3(x, 2.1, -5.5)
             ferrule.castsShadow = true
             root.addChildNode(ferrule)
+        }
+    }
+
+    /// Soft Juan breeding rail ends
+    private static func addJuanBreedingRailEnd(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-1.5, 1.5] as [Float] {
+            let end = SCNNode(geometry: SCNSphere(radius: 0.04))
+            end.geometry?.firstMaterial = wood
+            end.position = p + SCNVector3(x, 1.0, -1.5)
+            end.castsShadow = true
+            root.addChildNode(end)
+        }
+    }
+
+    /// Soft Rosa water trough spigot
+    private static func addRosaWaterTroughSpigot(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.12))
+        spout.geometry?.firstMaterial = metal
+        spout.eulerAngles.z = .pi / 2
+        spout.position = p + SCNVector3(1.2, 0.55, 0.8)
+        spout.castsShadow = true
+        root.addChildNode(spout)
+        let handle = SCNNode(geometry: SCNBox(width: 0.06, height: 0.015, length: 0.015, chamferRadius: 0.003))
+        handle.geometry?.firstMaterial = metal
+        handle.position = p + SCNVector3(1.15, 0.62, 0.8)
+        root.addChildNode(handle)
+    }
+
+    /// Soft Mary shelf bracket screws
+    private static func addMaryShelfBracketScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(-0.6 + Float(i) * 0.4, 1.2, -0.7)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Frank trellis tie knots
+    private static func addFrankTrellisTieKnot(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<4 {
+            let knot = SCNNode(geometry: SCNSphere(radius: 0.025))
+            knot.geometry?.firstMaterial = rope
+            knot.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 1.4, 0.3)
+            knot.castsShadow = true
+            root.addChildNode(knot)
         }
     }
 
