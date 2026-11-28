@@ -843,7 +843,7 @@ struct OpeningNYCView: View {
                             .font(.custom("AvenirNext-Medium", size: 11))
                             .foregroundStyle(.white.opacity(0.65))
                     }
-                    Text("WELCOME HOME")
+                    Text("WELCOME HOME · ranch")
                         .font(.custom("AvenirNext-Bold", size: 22))
                         .tracking(3)
                         .foregroundStyle(Color(red: 0.95, green: 0.92, blue: 0.78))
