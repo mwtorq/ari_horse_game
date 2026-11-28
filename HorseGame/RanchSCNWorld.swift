@@ -1470,6 +1470,10 @@ enum RanchSCNWorld {
         addTownClockHandNut(to: root, at: WorldCoords3D.place(.townPlaza))
         addLawnSteppingStoneChip(to: root, at: WorldCoords3D.place(.lawn))
         addWellCurbMossTuft(to: root, at: WorldCoords3D.place(.well))
+        addWildMeadowDewDrop(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addForestCampStoolFoot(to: root, at: WorldCoords3D.place(.forest))
+        addMarkToolChestLatch(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaClipboardRing(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25195,6 +25199,50 @@ enum RanchSCNWorld {
             tuft.castsShadow = true
             root.addChildNode(tuft)
         }
+    }
+
+    /// Soft wild meadow dew drops
+    private static func addWildMeadowDewDrop(to root: SCNNode, at p: SCNVector3) {
+        let dew = Materials3D.satin(RanchPalette.cream, roughness: 0.2, metalness: 0.1)
+        for i in 0..<6 {
+            let drop = SCNNode(geometry: SCNSphere(radius: 0.015))
+            drop.geometry?.firstMaterial = dew
+            drop.position = p + SCNVector3(-1.2 + Float(i) * 0.5, 0.25, 1.5)
+            drop.castsShadow = false
+            root.addChildNode(drop)
+        }
+    }
+
+    /// Soft forest camp stool feet
+    private static func addForestCampStoolFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for (x, z) in [(-0.2, -0.2), (0.2, -0.2), (-0.2, 0.2), (0.2, 0.2)] as [(Float, Float)] {
+            let foot = SCNNode(geometry: SCNSphere(radius: 0.03))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(-1.0 + x, 0.04, 2.0 + z)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft Mark tool chest latches (B11)
+    private static func addMarkToolChestLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let latch = SCNNode(geometry: SCNBox(width: 0.08, height: 0.03, length: 0.02, chamferRadius: 0.005))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(0.5, 0.7, -0.6)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+    }
+
+    /// Soft Olivia clipboard rings
+    private static func addOliviaClipboardRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        ring.geometry?.firstMaterial = metal
+        ring.position = p + SCNVector3(2.5, 1.2, -1.5)
+        ring.castsShadow = true
+        root.addChildNode(ring)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
