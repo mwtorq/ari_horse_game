@@ -630,7 +630,7 @@ struct OpeningNYCView: View {
                     Text("smell of hay… · home")
                         .font(.custom("AvenirNext-DemiBold", size: 13))
                         .foregroundStyle(Color(red: 0.95, green: 0.90, blue: 0.70))
-                    Text("Nina's laugh still in the clip")
+                    Text("Nina's laugh still in the clip · soft")
                         .font(.custom("AvenirNext-Medium", size: 11))
                         .foregroundStyle(.white.opacity(0.65))
                     Text("replay · memory · soft")
