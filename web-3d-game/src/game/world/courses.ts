@@ -900,6 +900,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     const windowLatch = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.05, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     windowLatch.position.set(0.95, 1.35, 0.15);
     jb.add(windowLatch);
+    // Score sheet clip + spare desk foot peg on the dressage desk
+    const sheetClip = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.06, 0.01, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    sheetClip.position.set(0.55, 0.96, 0.35);
+    jb.add(sheetClip);
+    const deskFoot = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    deskFoot.position.set(-0.85, 0.12, 0.75);
+    deskFoot.rotation.z = 0.35;
+    jb.add(deskFoot);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1252,6 +1260,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     coneSpike.position.set(px - 1.35, py + 0.1, pz + 0.65);
     coneSpike.rotation.z = 0.4;
     wb.group.add(coneSpike);
+    // Barrel band clip + spare footing scoop by the practice drum
+    const bandClip = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.05, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    bandClip.position.set(px + 0.55, py + 0.55, pz + 0.85);
+    wb.group.add(bandClip);
+    const footingScoop = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+    footingScoop.position.set(px - 0.65, py + 0.1, pz + 1.25);
+    footingScoop.rotation.y = 0.3;
+    wb.group.add(footingScoop);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2091,6 +2107,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const bucketLid = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.03, 10), wb.mat(0x6a4a32, 0.85));
     bucketLid.position.set(bx + 0.45, by + 0.45, bz + 0.15);
     wb.group.add(bucketLid);
+    // Start number disc + spare pole spike by the XC start
+    const numDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 12), wb.mat(0xf4efe4, 0.65));
+    numDisc.position.set(fx - 0.25, fy + 0.1, fz - 0.45);
+    wb.group.add(numDisc);
+    const poleSpike = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    poleSpike.position.set(fx + 0.35, fy + 0.15, fz + 0.65);
+    poleSpike.rotation.z = 0.4;
+    wb.group.add(poleSpike);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
