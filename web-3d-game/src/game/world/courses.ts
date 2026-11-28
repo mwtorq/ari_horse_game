@@ -338,14 +338,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
 }
 
 export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number, cz: number): DressageCourse {
-  const halfX = 20;
-  const halfZ = 10;
-  arenaFooting(wb, cx, cz, halfX * 2 + 6, halfZ * 2 + 6);
+  // Sized under town hub (Steve: venues must not dwarf town r:64)
+  const halfX = 14;
+  const halfZ = 7;
+  arenaFooting(wb, cx, cz, halfX * 2 + 4, halfZ * 2 + 4);
   // Soft outer round collar so the packed pair reads circular from afar (overview)
   {
     const y = heightAt(cx, cz) + 0.055;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(22, 48),
+      new THREE.CircleGeometry(16, 40),
       new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 5, 5) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -371,16 +372,16 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     wb.group.add(m);
   }
   // spectator rail further out — cream ranch rail (not blush pink)
-  railArena(wb, cx, cz, halfX * 2 + 10, halfZ * 2 + 10, "w", 0xf0e6d4);
+  railArena(wb, cx, cz, halfX * 2 + 7, halfZ * 2 + 7, "w", 0xf0e6d4);
   const letters: Record<string, { x: number; z: number }> = {
     A: { x: cx - halfX - 0.8, z: cz },
     C: { x: cx + halfX + 0.8, z: cz },
-    K: { x: cx - halfX + 6, z: cz + halfZ + 0.8 },
-    F: { x: cx - halfX + 6, z: cz - halfZ - 0.8 },
+    K: { x: cx - halfX + 4, z: cz + halfZ + 0.8 },
+    F: { x: cx - halfX + 4, z: cz - halfZ - 0.8 },
     E: { x: cx, z: cz + halfZ + 0.8 },
     B: { x: cx, z: cz - halfZ - 0.8 },
-    H: { x: cx + halfX - 6, z: cz + halfZ + 0.8 },
-    M: { x: cx + halfX - 6, z: cz - halfZ - 0.8 },
+    H: { x: cx + halfX - 4, z: cz + halfZ + 0.8 },
+    M: { x: cx + halfX - 4, z: cz - halfZ - 0.8 },
     X: { x: cx, z: cz },
   };
   for (const [ch, p] of Object.entries(letters)) {
@@ -483,13 +484,13 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
 }
 
 export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, cz: number): BarrelCourse {
-  // Roundish ring — overview barrel arena is circular, not a long rectangle
-  railArena(wb, cx, cz, 34, 34, "s");
+  // Compact round ring — under town scale (Steve: venues too big vs hub)
+  railArena(wb, cx, cz, 24, 24, "s");
   // Extra circular sand disc so the footing reads round from above
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(16.5, 48),
+      new THREE.CircleGeometry(11.5, 40),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -499,9 +500,9 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   }
   const barrels: BarrelCourse["barrels"] = [];
   const spots: [number, number, 1 | -1][] = [
-    [-8, -2, 1],
-    [8, -2, -1],
-    [0, -12, -1],
+    [-5.5, -1.5, 1],
+    [5.5, -1.5, -1],
+    [0, -8, -1],
   ];
   for (const [bx, bz, dir] of spots) {
     const g = new THREE.Group();
@@ -526,8 +527,8 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     barrels.push({ x, z, mesh: g, dir });
   }
   // timer line (electric eye posts)
-  const lineA = { x: cx - 3, z: cz + 11 };
-  const lineB = { x: cx + 3, z: cz + 11 };
+  const lineA = { x: cx - 2.4, z: cz + 8 };
+  const lineB = { x: cx + 2.4, z: cz + 8 };
   for (const p of [lineA, lineB]) {
     const py = heightAt(p.x, p.z);
     const base = new THREE.Mesh(beveledBoxGeo(0.45, 0.12, 0.45, 0.03, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
@@ -540,15 +541,15 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     eye.position.set(p.x, py + 1.4, p.z);
     wb.group.add(eye);
   }
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.18), wb.mat(0xffffff, 0.6));
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 0.18), wb.mat(0xffffff, 0.6));
   line.rotation.x = -Math.PI / 2;
-  line.position.set(cx, heightAt(cx, cz + 11) + 0.09, cz + 11);
+  line.position.set(cx, heightAt(cx, cz + 8) + 0.09, cz + 8);
   wb.group.add(line);
   // Entry cones flanking the start alley
-  for (const sx of [-4.5, 4.5]) {
+  for (const sx of [-3.4, 3.4]) {
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.7, 10), wb.mat(0xc45a34, 0.55));
     const kx = cx + sx;
-    const kz = cz + 14;
+    const kz = cz + 10.5;
     cone.position.set(kx, heightAt(kx, kz) + 0.35, kz);
     cone.castShadow = true;
     wb.group.add(cone);
@@ -559,8 +560,8 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   }
   // Practice barrel beside the gate (not in the pattern)
   {
-    const px = cx + 12;
-    const pz = cz + 10;
+    const px = cx + 9;
+    const pz = cz + 7.5;
     const py = heightAt(px, pz);
     const practice = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.42, 0.9, 18), wb.mat(0xa85038, 0.72, { map: Textures.wood }));
     practice.position.set(px, py + 0.45, pz);
@@ -573,14 +574,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
       wb.group.add(band);
     }
   }
-  return { kind: "barrel", venue, start: { x: cx, z: cz + 15, yaw: Math.PI / 2 }, lineA, lineB, barrels };
+  return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
 
 export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: number, rx: number, rz: number): RaceCourse {
   const dirt = new THREE.MeshStandardMaterial({ color: 0xe8c898, roughness: 0.97, map: cloneTex(Textures.dirt, 48, 2) });
-  // Bigger smoother oval — denser segments + wider ribbon (B107)
-  const segs = 260;
-  const width = 13.5;
+  // Compact smoother oval — under town hub scale (Steve: track was larger than town)
+  const segs = 200;
+  const width = 9.5;
   const verts: number[] = [];
   const uvs: number[] = [];
   const idx: number[] = [];
@@ -694,65 +695,62 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     wb.group.add(booth);
     wb.collider(jx, jy + 0.5, jz, 1.6, 0.5, 1.2);
   }
-  // grandstand inside the oval (scaled up with the bigger track)
+  // Compact grandstand — sized for the smaller track (under town hub)
   {
     const gs = new THREE.Group();
-    for (let k = 0; k < 5; k++) {
-      const step = new THREE.Mesh(beveledBoxGeo(28, 0.5, 1.35, 0.04, 2), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.78));
-      step.position.set(0, 0.25 + k * 0.5, -k * 1.3);
+    for (let k = 0; k < 4; k++) {
+      const step = new THREE.Mesh(beveledBoxGeo(16, 0.45, 1.1, 0.04, 2), wb.mat(k % 2 ? 0xf4efe4 : 0xc4b090, 0.78));
+      step.position.set(0, 0.22 + k * 0.45, -k * 1.05);
       gs.add(step);
     }
-    // Support posts + pitched canopy (reads as a stand, not a floating slab)
-    for (const sx of [-12, -4, 4, 12]) {
-      for (const sz of [0.4, -4.2]) {
-        const post = new THREE.Mesh(taperedPostGeo(4.4, 0.08, 0.12, 8), wb.mat(0xf0ebe2, 0.55));
-        post.position.set(sx, 2.2, sz);
+    for (const sx of [-6, 0, 6]) {
+      for (const sz of [0.3, -3.2]) {
+        const post = new THREE.Mesh(taperedPostGeo(3.6, 0.07, 0.1, 8), wb.mat(0xf0ebe2, 0.55));
+        post.position.set(sx, 1.8, sz);
         gs.add(post);
       }
     }
     for (const s of [-1, 1] as const) {
-      const canopy = new THREE.Mesh(beveledBoxGeo(30, 0.16, 4.4, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
-      canopy.position.set(0, 4.55, -2.2 + s * 1.9);
+      const canopy = new THREE.Mesh(beveledBoxGeo(17.5, 0.14, 3.4, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      canopy.position.set(0, 3.7, -1.6 + s * 1.5);
       canopy.rotation.x = s * 0.28;
       gs.add(canopy);
     }
-    // Soft dirt pad under the stand
-    const pad = new THREE.Mesh(new THREE.CircleGeometry(16, 40), dirt);
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(10, 32), dirt);
     pad.rotation.x = -Math.PI / 2;
-    pad.position.set(0, 0.02, -2);
+    pad.position.set(0, 0.02, -1.5);
     gs.add(pad);
-    // Seat-back rails + aisle steps (reads as real grandstand seating)
-    for (let k = 1; k < 5; k++) {
-      const back = new THREE.Mesh(softRailGeo(26, 0.045, 8), wb.mat(0xf0ebe2, 0.55));
-      back.position.set(0, 0.55 + k * 0.5, -k * 1.3 + 0.45);
+    for (let k = 1; k < 4; k++) {
+      const back = new THREE.Mesh(softRailGeo(15, 0.04, 8), wb.mat(0xf0ebe2, 0.55));
+      back.position.set(0, 0.5 + k * 0.45, -k * 1.05 + 0.4);
       gs.add(back);
     }
-    for (const ax of [-10, 0, 10]) {
+    for (const ax of [-5, 5]) {
       for (let s = 0; s < 3; s++) {
-        const step = new THREE.Mesh(beveledBoxGeo(1.1, 0.14, 0.4, 0.02, 2), wb.mat(0xd8c8a8, 0.75));
-        step.position.set(ax, 0.08 + s * 0.14, 1.1 + s * 0.35);
+        const step = new THREE.Mesh(beveledBoxGeo(0.95, 0.12, 0.35, 0.02, 2), wb.mat(0xd8c8a8, 0.75));
+        step.position.set(ax, 0.08 + s * 0.12, 0.9 + s * 0.3);
         gs.add(step);
       }
     }
-    gs.position.set(cx, heightAt(cx, cz - 6), cz - 6);
+    gs.position.set(cx, heightAt(cx, cz - 4), cz - 4);
     gs.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(gs);
-    wb.collider(cx, 1.4, cz - 8, 14, 1.4, 3.5);
+    wb.collider(cx, 1.2, cz - 5.5, 8, 1.2, 2.8);
   }
   // Winner's circle just inside the finish
   {
-    const wx = sx - 6;
-    const wz = sz - 2;
+    const wx = sx - 4;
+    const wz = sz - 1.5;
     const wy = heightAt(wx, wz) + 0.07;
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(2.4, 3.0, 40),
+      new THREE.RingGeometry(1.6, 2.1, 32),
       new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.7, side: THREE.DoubleSide }),
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(wx, wy, wz);
     wb.group.add(ring);
     const pad = new THREE.Mesh(
-      new THREE.CircleGeometry(2.35, 36),
+      new THREE.CircleGeometry(1.55, 28),
       new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.95, map: cloneTex(Textures.dirt, 2, 2) }),
     );
     pad.rotation.x = -Math.PI / 2;

@@ -289,13 +289,14 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
       if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
     }
-    // Desert (SW) — warm golden dunes with a wider soft grass→sand feather
+    // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 1.55) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.55 - dd, 0, 70);
-        tmp.lerp(sand, k * 0.95);
-        tmp.lerp(sandDeep, k * (0.28 + 0.35 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
+      if (dd < L.desert.r * 1.65) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.65 - dd, 0, 90);
+        tmp.lerp(sand, k * 0.98);
+        tmp.lerp(sandDeep, k * (0.35 + 0.4 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
+        tmp.lerp(new THREE.Color(0xe8c070), k * 0.18);
       }
     }
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather

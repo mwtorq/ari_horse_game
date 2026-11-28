@@ -82,15 +82,15 @@ export function heightAt(x: number, z: number): number {
     h += mz * (16 + ridge * 40 + Math.sin(x * 0.031 + z * 0.02) * 6);
   }
 
-  // Desert dunes (SW) — long rolling ridges (match overview render)
+  // Desert dunes (SW) — long rolling ridges; must read clearly on the vast map
   const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-  if (dd < L.desert.r * 1.45) {
-    const dk = smooth01(1 - dd / (L.desert.r * 1.45));
+  if (dd < L.desert.r * 1.55) {
+    const dk = smooth01(1 - dd / (L.desert.r * 1.55));
     const ridge =
-      Math.sin(x * 0.028 + z * 0.012) * 4.2 +
-      Math.cos(z * 0.033 - x * 0.018) * 2.8 +
-      Math.sin((x + z) * 0.055) * 1.6;
-    h += dk * (1.4 + Math.max(0, ridge));
+      Math.sin(x * 0.028 + z * 0.012) * 5.2 +
+      Math.cos(z * 0.033 - x * 0.018) * 3.4 +
+      Math.sin((x + z) * 0.055) * 2.0;
+    h += dk * (2.0 + Math.max(0, ridge));
   }
 
   // Tundra plateau + foothills (SE)
@@ -114,12 +114,12 @@ export function heightAt(x: number, z: number): number {
   const pk = pondK(x, z);
   if (pk > 0) h = h * (1 - pk) + pk * -1.7;
 
-  // Underwater mer-city — deep hidden basin (mostly cave access)
+  // Underwater mer-city — compact hidden basin (mostly cave access; no giant NW crater)
   const uk = underwaterK(x, z);
-  if (uk > 0) h = h * (1 - uk) + uk * -4.5;
-  // Steep cliff rim hides the basin from surface approach (Steve 23:02)
+  if (uk > 0) h = h * (1 - uk) + uk * -3.2;
+  // Low rock lip only — Steve: NW cave/crater was too big
   const uck = underwaterCliffK(x, z);
-  if (uck > 0) h += uck * (14 + Math.sin(x * 0.04) * 3.5 + Math.cos(z * 0.035) * 2.5);
+  if (uck > 0) h += uck * (4.5 + Math.sin(x * 0.05) * 1.2);
 
   // Beaches on all map edges except busy city — and not through the mer-city cliff rim
   const beachK = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2 + underwaterK(x, z)));

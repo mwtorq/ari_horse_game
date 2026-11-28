@@ -87,13 +87,17 @@ export const L = {
    * Steve: jumping + dressage packed tightly side-by-side; long meadow ride from the hub.
    */
   showGrounds: {
-    jump: { x: 780, z: -40 },
-    dressage: { x: 820, z: -40 },
+    /** Packed east pair — sized under town hub (town r:64 is the scale reference) */
+    jump: { x: 720, z: -36 },
+    dressage: { x: 752, z: -36 },
     /** Barrel racing packed tightly against the racetrack north edge */
-    barrel: { x: -180, z: 560 },
+    barrel: { x: -160, z: 520 },
   },
-  /** Bigger smoother oval — west/south of ranch-town, with vast meadow between hub and track */
-  racetrack: { x: -180, z: 700, rx: 110, rz: 58 },
+  /**
+   * Racetrack — smoother oval but smaller than the town hub (Steve: track was too big).
+   * Town diameter ≈ 128; track major axis stays clearly under that.
+   */
+  racetrack: { x: -160, z: 620, rx: 52, rz: 28 },
   /** Silver Beach spur toward the vast south-west coast */
   beach: { x: -420, z: 1100 },
   oceanZ: 1180,
@@ -116,16 +120,19 @@ export const L = {
    * Gem mine — closeish to the busy city (NE), still an enormous ride from the hub.
    */
   mines: { x: 2100, z: -1950 },
-  /** Corner biomes at the vast rim (desert SW, tundra SE, busy city NE, underwater NW) */
-  desert: { x: -2600, z: 2550, r: 420 },
-  tundra: { x: 2650, z: 2580, r: 400 },
+  /**
+   * Corner biomes — desert SW must read clearly (Steve: desert was lost).
+   * Pulled inward + larger so dunes stay visible on the vast map.
+   */
+  desert: { x: -2100, z: 2000, r: 560 },
+  tundra: { x: 2500, z: 2300, r: 480 },
   /** Busy city far NE — multi-tile ride from the hub */
   busyCity: { x: 2800, z: -2550, r: 340 },
   /**
-   * Underwater / mer-city — far NW, cliff-ringed and mostly cave-access (Steve 23:02).
-   * Not an obvious surface lagoon ride-in; scuba still works once discovered.
+   * Underwater / mer-city — far NW, small cliff-ringed basin, mostly cave-access.
+   * Surface cue must stay subtle (Steve: NW crater/cave was too big).
    */
-  underwater: { x: -2450, z: -2900, r: 260 },
+  underwater: { x: -2550, z: -3000, r: 120 },
   /**
    * Four neighbor farm spokes (plus your ranch at origin = five farms total).
    * Each farm sits on its own interlocked tile — long rides between spokes.
@@ -137,8 +144,8 @@ export const L = {
     willow: { x: 980, z: 760 },
   },
   farShows: {
-    highland: { x: -2400, z: 2100, name: "Highland Classic" },
-    riverside: { x: 2300, z: -2100, name: "Riverside Fairgrounds" },
+    highland: { x: -1750, z: 1650, name: "Highland Classic" },
+    riverside: { x: 2100, z: -1900, name: "Riverside Fairgrounds" },
   },
   /** northern mountain range begins north of this z */
   mountainsZ: -3100,
@@ -151,16 +158,16 @@ export const MAP_TILES: MapTile[] = [
   { id: "farm_arianna", rect: { x0: 620, x1: 1220, z0: -920, z1: -320 } },
   { id: "farm_liz", rect: { x0: -360, x1: 220, z0: 520, z1: 1120 } },
   { id: "farm_willow", rect: { x0: 680, x1: 1280, z0: 460, z1: 1060 } },
-  { id: "shows_east", rect: { x0: 620, x1: 980, z0: -200, z1: 160 } },
-  { id: "track_west", rect: { x0: -420, x1: 120, z0: 420, z1: 920 } },
+  { id: "shows_east", rect: { x0: 580, x1: 900, z0: -160, z1: 120 } },
+  { id: "track_west", rect: { x0: -360, x1: 80, z0: 400, z1: 780 } },
   { id: "forest_nw", rect: { x0: -620, x1: 220, z0: -1900, z1: -700 } },
   { id: "dark_forest_ne", rect: { x0: 820, x1: 1580, z0: -1500, z1: -520 } },
   { id: "cave_ridge", rect: { x0: -220, x1: 300, z0: -2550, z1: -1750 } },
   { id: "mine_ne", rect: { x0: 1800, x1: 2450, z0: -2300, z1: -1650 } },
-  { id: "desert_sw", rect: { x0: -WORLD_HALF, x1: -1800, z0: 1600, z1: WORLD_HALF } },
-  { id: "tundra_se", rect: { x0: 1850, x1: WORLD_HALF, z0: 1650, z1: WORLD_HALF } },
+  { id: "desert_sw", rect: { x0: -WORLD_HALF, x1: -1200, z0: 1200, z1: WORLD_HALF } },
+  { id: "tundra_se", rect: { x0: 1600, x1: WORLD_HALF, z0: 1400, z1: WORLD_HALF } },
   { id: "city_ne", rect: { x0: 2100, x1: WORLD_HALF, z0: -WORLD_HALF, z1: -1900 } },
-  { id: "underwater_nw", rect: { x0: -WORLD_HALF, x1: -1800, z0: -WORLD_HALF, z1: -2300 } },
+  { id: "underwater_nw", rect: { x0: -WORLD_HALF, x1: -2000, z0: -WORLD_HALF, z1: -2500 } },
   { id: "mountains_n", rect: { x0: -WORLD_HALF, x1: WORLD_HALF, z0: -WORLD_HALF, z1: L.mountainsZ + 80 } },
 ];
 
@@ -217,8 +224,8 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "segment", ax: L.town.x + 40, az: L.town.z, bx: 320, bz: -20, w: 8, fall: 8 },
   { kind: "segment", ax: 320, az: -20, bx: L.showGrounds.jump.x, bz: L.showGrounds.jump.z, w: 7, fall: 7 },
   { kind: "segment", ax: 320, az: -20, bx: L.showGrounds.dressage.x, bz: L.showGrounds.dressage.z, w: 7, fall: 7 },
-  { kind: "rect", x0: L.showGrounds.jump.x - 40, x1: L.showGrounds.dressage.x + 40, z0: -70, z1: 40, fall: 14 },
-  { kind: "rect", x0: L.racetrack.x - 140, x1: L.racetrack.x + 140, z0: L.showGrounds.barrel.z - 40, z1: L.racetrack.z + L.racetrack.rz + 40, fall: 14 },
+  { kind: "rect", x0: L.showGrounds.jump.x - 28, x1: L.showGrounds.dressage.x + 28, z0: -55, z1: 30, fall: 10 },
+  { kind: "rect", x0: L.racetrack.x - 70, x1: L.racetrack.x + 70, z0: L.showGrounds.barrel.z - 28, z1: L.racetrack.z + L.racetrack.rz + 28, fall: 10 },
   { kind: "circle", x: L.farms.heather.x, z: L.farms.heather.z, r: 18, fall: 8 },
   { kind: "circle", x: L.farms.arianna.x, z: L.farms.arianna.z, r: 18, fall: 8 },
   { kind: "circle", x: L.farms.liz.x, z: L.farms.liz.z, r: 18, fall: 8 },
@@ -228,8 +235,8 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "circle", x: L.forest.x, z: L.forest.z, r: L.forest.r + 8, fall: 16 },
   { kind: "circle", x: L.darkForest.x, z: L.darkForest.z, r: L.darkForest.r + 8, fall: 16 },
   { kind: "circle", x: L.busyCity.x, z: L.busyCity.z, r: L.busyCity.r + 12, fall: 36 },
-  { kind: "circle", x: L.desert.x, z: L.desert.z, r: 80, fall: 60 },
-  { kind: "circle", x: L.tundra.x, z: L.tundra.z, r: 80, fall: 60 },
+  { kind: "circle", x: L.desert.x, z: L.desert.z, r: 120, fall: 70 },
+  { kind: "circle", x: L.tundra.x, z: L.tundra.z, r: 100, fall: 65 },
   // Small inner pad only — no wide surface apron advertising the mer-city
   { kind: "circle", x: L.underwater.x, z: L.underwater.z, r: L.underwater.r * 0.55, fall: 18 },
   { kind: "circle", x: L.farShows.highland.x, z: L.farShows.highland.z, r: 40, fall: 48 },
@@ -267,8 +274,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "show_grounds",
     name: "Show Grounds",
-    rect: { x0: L.showGrounds.jump.x - 50, x1: L.showGrounds.dressage.x + 50, z0: -80, z1: 50 },
-    gate: { ax: L.showGrounds.jump.x - 55, az: -40, bx: L.showGrounds.jump.x - 55, bz: 20 },
+    rect: { x0: L.showGrounds.jump.x - 36, x1: L.showGrounds.dressage.x + 36, z0: -60, z1: 36 },
+    gate: { ax: L.showGrounds.jump.x - 40, az: -36, bx: L.showGrounds.jump.x - 40, bz: 16 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
@@ -296,8 +303,8 @@ export const REGIONS: RegionDef[] = [
   {
     id: "racetrack",
     name: "Bob’s Racetrack",
-    rect: { x0: L.racetrack.x - 140, x1: L.racetrack.x + 140, z0: L.showGrounds.barrel.z - 40, z1: L.racetrack.z + L.racetrack.rz + 40 },
-    gate: { ax: L.racetrack.x - 40, az: L.showGrounds.barrel.z - 45, bx: L.racetrack.x + 40, bz: L.showGrounds.barrel.z - 45 },
+    rect: { x0: L.racetrack.x - 70, x1: L.racetrack.x + 70, z0: L.showGrounds.barrel.z - 28, z1: L.racetrack.z + L.racetrack.rz + 28 },
+    gate: { ax: L.racetrack.x - 28, az: L.showGrounds.barrel.z - 32, bx: L.racetrack.x + 28, bz: L.showGrounds.barrel.z - 32 },
     requirement: "Open — ride or walk in",
     level: 1,
   },
@@ -473,20 +480,19 @@ export function beachEdgeK(x: number, z: number): number {
   return Math.min(1, Math.max(edge * edge, cove * 0.85));
 }
 
-/** Underwater city basin depth weight — steep cliff rim so surface approach stays hidden */
+/** Underwater city basin depth — compact bowl (no giant NW crater) */
 export function underwaterK(x: number, z: number): number {
   const d = Math.hypot(x - L.underwater.x, z - L.underwater.z);
-  if (d > L.underwater.r * 1.15) return 0;
-  // Tight inner bowl (hidden cavern), not a wide open lagoon flare
-  const t = Math.min(1, Math.max(0, (L.underwater.r * 0.82 - d) / (L.underwater.r * 0.5)));
+  if (d > L.underwater.r * 1.05) return 0;
+  const t = Math.min(1, Math.max(0, (L.underwater.r * 0.9 - d) / (L.underwater.r * 0.55)));
   return t * t * (3 - 2 * t);
 }
 
-/** Cliff-rim weight around the mer-city — high walls hide the basin from the surface */
+/** Low rock lip around mer-city — subtle, not a huge sinkhole mouth */
 export function underwaterCliffK(x: number, z: number): number {
   const d = Math.hypot(x - L.underwater.x, z - L.underwater.z);
-  const inner = L.underwater.r * 0.78;
-  const outer = L.underwater.r * 1.35;
+  const inner = L.underwater.r * 0.88;
+  const outer = L.underwater.r * 1.2;
   if (d < inner || d > outer) return 0;
   const mid = (inner + outer) / 2;
   const half = (outer - inner) / 2;

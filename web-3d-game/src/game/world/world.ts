@@ -280,21 +280,21 @@ export function buildWorld(scene: THREE.Scene): World {
 
   const sg = L.showGrounds;
   const courses: Courses = {
-    jumping: buildJumpCourse(wb, "Show Grounds", sg.jump.x, sg.jump.z, 0.85),
+    jumping: buildJumpCourse(wb, "Show Grounds", sg.jump.x, sg.jump.z, 0.62),
     dressage: buildDressageCourse(wb, "Show Grounds", sg.dressage.x, sg.dressage.z),
     barrel: buildBarrelCourse(wb, "Show Grounds", sg.barrel.x, sg.barrel.z),
     racing: buildRaceTrack(wb, "Bob’s Racetrack", L.racetrack.x, L.racetrack.z, L.racetrack.rx, L.racetrack.rz),
-    highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.6),
-    riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.6),
+    highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.45),
+    riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.45),
   };
   // Shared dirt apron between packed jump+dressage and between barrel+racetrack (overview continuity)
   {
     const apron = new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) });
     const midX = (sg.jump.x + sg.dressage.x) / 2;
     const midZ = (sg.jump.z + sg.dressage.z) / 2;
-    wb.groundDisc(midX, midZ, 18, apron, 0.048, 48);
-    wb.groundDisc(sg.jump.x + 6, midZ, 12, apron, 0.05, 36);
-    wb.groundDisc(sg.dressage.x - 6, midZ, 12, apron, 0.05, 36);
+    wb.groundDisc(midX, midZ, 12, apron, 0.048, 40);
+    wb.groundDisc(sg.jump.x + 4, midZ, 8, apron, 0.05, 32);
+    wb.groundDisc(sg.dressage.x - 4, midZ, 8, apron, 0.05, 32);
     const bx = sg.barrel.x;
     const bz = (sg.barrel.z + L.racetrack.z - L.racetrack.rz) / 2;
     wb.groundDisc(bx, bz, 20, apron, 0.048, 48);
@@ -522,16 +522,16 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
-  // Sparse pines on the mer-city cliff rim only (no dense lagoon fringe — city stays hidden)
+  // A few small pines near mer-city lip (must not read as a second giant cave mouth)
   {
     const u = L.underwater;
-    for (let i = 0; i < 180 && treeSpots.length < 4000; i++) {
+    for (let i = 0; i < 60 && treeSpots.length < 3900; i++) {
       const a = rnd() * Math.PI * 2;
-      const r = u.r * (1.05 + rnd() * 0.28);
+      const r = u.r * (1.1 + rnd() * 0.25);
       const x = u.x + Math.cos(a) * r;
       const z = u.z + Math.sin(a) * r;
       if (blocked(x, z, 3)) continue;
-      treeSpots.push({ x, z, pine: true, s: 0.7 + rnd() * 0.45, biome: "wild" });
+      treeSpots.push({ x, z, pine: true, s: 0.55 + rnd() * 0.35, biome: "wild" });
     }
   }
   // Mountain foothill pines + pond-shore groves
