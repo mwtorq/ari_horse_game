@@ -144,13 +144,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   {
     const gz0 = RANCH_GAPS.east[0];
     const gz1 = RANCH_GAPS.east[1];
-    const wood = wb.mat(0x7a5536, 0.85);
+    const wood = wb.mat(0x7a5536, 0.85, { map: Textures.wood });
     const rail = wb.mat(0xf0ebe2, 0.55);
     const iron = wb.mat(0x3a4048, 0.4, { metalness: 0.55 });
     const mid = (gz0 + gz1) / 2;
     const opening = gz1 - gz0;
     const gateX = F;
     const y0 = heightAt(gateX, mid);
+    // Soft dirt threshold so the gate sits in the road/meadow (overview entry)
+    wb.groundDisc(gateX, mid, 5.5, dirtSoft, 0.046, 36);
+    wb.groundDisc(gateX + 3, mid, 4.2, dirtSoft, 0.048, 28);
     for (const z of [gz0, gz1]) {
       const post = new THREE.Mesh(taperedPostGeo(3.4, 0.14, 0.2, 12), wood);
       post.position.set(gateX, y0 + 1.7, z);
@@ -168,6 +171,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       beam.position.set(gateX, y0 + 3.15, mid);
       beam.castShadow = true;
       wb.group.add(beam);
+      // Soft terracotta ridge board on the lintel
+      const ridge = new THREE.Mesh(beveledBoxGeo(0.22, 0.12, opening + 0.8, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      ridge.position.set(gateX, y0 + 3.4, mid);
+      wb.group.add(ridge);
     }
     const sp = wb.label(DEFAULT_FARM_NAME, gateX, y0 + 3.85, mid, 1.0, "#b03a48");
     setFarmName = (n) => (sp.userData.setText as (t: string) => void)(n);
