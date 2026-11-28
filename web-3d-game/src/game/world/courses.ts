@@ -363,6 +363,16 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     pin.position.set(lx - 1.9 * s, ly + 0.12, lz + 0.5 * s);
     pin.rotation.z = 0.3;
     wb.group.add(pin);
+    // Folded towel + fill-hose nozzle by the liverpool tray
+    const towel = new THREE.Mesh(beveledBoxGeo(0.28, 0.06, 0.2, 0.02, 2), wb.mat(0xf4efe4, 0.7));
+    towel.position.set(lx + 1.1 * s, ly + 0.1, lz + 1.05 * s);
+    towel.rotation.y = 0.35;
+    towel.castShadow = true;
+    wb.group.add(towel);
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.12, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    nozzle.position.set(lx - 0.9 * s, ly + 0.1, lz + 1.0 * s);
+    nozzle.rotation.z = Math.PI / 2;
+    wb.group.add(nozzle);
   }
   // Jump-cup crate + spare rail by the warm-up poles
   {
@@ -441,6 +451,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     pin.position.set(px + 0.7 * s, py + 0.58, pz + 0.15);
     pin.rotation.z = 0.25;
     wb.group.add(pin);
+    // Rail end-cap + duct-tape roll by the jump warm-up crate
+    const endCap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), wb.mat(0xc46848, 0.65));
+    endCap.rotation.z = Math.PI / 2;
+    endCap.position.set(px + 1.1 * s, py + 0.14, pz + 0.55);
+    wb.group.add(endCap);
+    const ductTape = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.025, 6, 12), wb.mat(0x6a7a88, 0.55));
+    ductTape.rotation.x = Math.PI / 2;
+    ductTape.position.set(px - 1.0 * s, py + 0.1, pz + 0.35);
+    wb.group.add(ductTape);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
@@ -914,6 +933,17 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     chalkStub.position.set(px - 0.95, py + 0.35, pz + 0.75);
     chalkStub.rotation.z = 0.45;
     wb.group.add(chalkStub);
+    // Pattern pin flag + grit scoop by the practice drum
+    const pinFlag = new THREE.Mesh(taperedPostGeo(0.9, 0.015, 0.025, 6), wb.mat(0xf0ebe2, 0.55));
+    pinFlag.position.set(px - 0.35, py + 0.45, pz - 0.85);
+    wb.group.add(pinFlag);
+    const flagTip = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.14), new THREE.MeshStandardMaterial({ color: 0xc04040, side: THREE.DoubleSide }));
+    flagTip.position.set(px - 0.25, py + 0.85, pz - 0.85);
+    wb.group.add(flagTip);
+    const gritScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+    gritScoop.position.set(px + 0.95, py + 0.1, pz - 0.45);
+    gritScoop.rotation.z = 0.4;
+    wb.group.add(gritScoop);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
