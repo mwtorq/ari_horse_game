@@ -1401,6 +1401,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const sashClip = new THREE.Mesh(beveledBoxGeo(0.08, 0.04, 0.06, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
     sashClip.position.set(wx - 0.25, wy + 0.12, wz - 0.45);
     wb.group.add(sashClip);
+    // Victory ticket stub + spare pedestal wedge by the winners circle
+    const ticketStub = new THREE.Mesh(beveledBoxGeo(0.12, 0.015, 0.18, 0.008, 2), wb.mat(0xf4efe4, 0.7));
+    ticketStub.position.set(wx + 0.35, wy + 0.1, wz - 0.55);
+    ticketStub.rotation.y = 0.35;
+    wb.group.add(ticketStub);
+    const pedWedge = new THREE.Mesh(beveledBoxGeo(0.12, 0.06, 0.1, 0.015, 2), wb.mat(0xa09888, 0.85));
+    pedWedge.position.set(wx - 0.55, wy + 0.1, wz - 0.15);
+    pedWedge.rotation.y = 0.25;
+    wb.group.add(pedWedge);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {

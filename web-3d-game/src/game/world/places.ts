@@ -699,6 +699,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       tine.position.set(tx - 0.55, ty + 0.1, tz + 0.45);
       tine.rotation.z = 0.55;
       wb.group.add(tine);
+      // Sharpening stone + spare shed latch by the tool shed
+      const sharpen = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.1, 0.01, 2), wb.mat(0xa09888, 0.85));
+      sharpen.position.set(tx + 0.45, ty + 0.08, tz + 0.55);
+      sharpen.rotation.y = 0.3;
+      wb.group.add(sharpen);
+      const shedLatch = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      shedLatch.position.set(tx - 0.85, ty + 0.55, tz - 0.25);
+      shedLatch.rotation.z = 0.35;
+      wb.group.add(shedLatch);
     }
   }
 
@@ -4378,6 +4387,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hitchPin.position.set(tx - 0.15, ty + 0.55, tz + 1.65);
       hitchPin.rotation.z = 0.35;
       wb.group.add(hitchPin);
+      // Jack pad + spare trailer plug by the far-show trailer
+      const jackPad = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.18, 0.015, 2), wb.mat(0x3a3a40, 0.55));
+      jackPad.position.set(tx + 0.85, ty + 0.08, tz + 1.55);
+      jackPad.rotation.y = 0.2;
+      wb.group.add(jackPad);
+      const trailerPlug = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      trailerPlug.position.set(tx - 0.75, ty + 0.55, tz + 1.25);
+      trailerPlug.rotation.z = 0.4;
+      wb.group.add(trailerPlug);
     }
   }
 
