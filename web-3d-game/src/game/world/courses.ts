@@ -387,6 +387,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
       tine.rotation.z = 0.95;
       wb.group.add(tine);
     }
+    // Folded polo wraps + spare cup on the crate lid
+    const wrap = new THREE.Mesh(beveledBoxGeo(0.28, 0.08, 0.18, 0.02, 2), wb.mat(0xc4a878, 0.7));
+    wrap.position.set(px + 0.15 * s, py + 0.6, pz + 0.05);
+    wrap.rotation.y = 0.25;
+    wrap.castShadow = true;
+    wb.group.add(wrap);
+    const spareCup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    spareCup.position.set(px - 0.25 * s, py + 0.61, pz - 0.1);
+    wb.group.add(spareCup);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
@@ -714,6 +723,16 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.22, 10), wb.mat(0x6aa8b0, 0.45));
     bottle.position.set(px + 1.15, py + 0.52, pz + 1.4);
     wb.group.add(bottle);
+    // Folding stool beside the cooler
+    const seat = new THREE.Mesh(beveledBoxGeo(0.42, 0.05, 0.42, 0.02, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    seat.position.set(px + 1.55, py + 0.48, pz + 1.55);
+    seat.castShadow = true;
+    wb.group.add(seat);
+    for (const [sx, sz] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]] as const) {
+      const leg = new THREE.Mesh(taperedPostGeo(0.48, 0.018, 0.025, 6), wb.mat(0x6a5040, 0.7));
+      leg.position.set(px + 1.55 + sx, py + 0.24, pz + 1.55 + sz);
+      wb.group.add(leg);
+    }
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -1159,5 +1178,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     cooler.position.set(mx + 0.7, my + 0.22, mz + 0.4);
     cooler.castShadow = true;
     wb.group.add(cooler);
+    // Folded saddle pad + work gloves by the cooler
+    const pad = new THREE.Mesh(beveledBoxGeo(0.55, 0.08, 0.45, 0.02, 2), wb.mat(0x6a5040, 0.85));
+    pad.position.set(mx + 1.35, my + 0.06, mz + 0.15);
+    pad.rotation.y = 0.35;
+    pad.castShadow = true;
+    wb.group.add(pad);
+    const glove = new THREE.Mesh(beveledBoxGeo(0.18, 0.05, 0.12, 0.015, 2), wb.mat(0x4a4038, 0.8));
+    glove.position.set(mx + 1.55, my + 0.12, mz + 0.35);
+    glove.rotation.y = -0.4;
+    wb.group.add(glove);
   }
 }

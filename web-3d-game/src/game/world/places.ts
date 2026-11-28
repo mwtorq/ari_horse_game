@@ -581,6 +581,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const tie = new THREE.Mesh(softRailGeo(0.35, 0.02, 6), wb.mat(0x6a4a32, 0.8));
       tie.position.set(mx - 0.9, my + 0.5, mz + 0.3);
       wb.group.add(tie);
+      // Hand trowel + seedling flat by the compost
+      const handle = new THREE.Mesh(softRailGeo(0.35, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      handle.position.set(mx + 0.55, my + 0.08, mz - 0.35);
+      handle.rotation.z = 0.2;
+      wb.group.add(handle);
+      const blade = new THREE.Mesh(beveledBoxGeo(0.12, 0.02, 0.18, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      blade.position.set(mx + 0.75, my + 0.06, mz - 0.35);
+      blade.rotation.y = 0.3;
+      wb.group.add(blade);
+      const flat = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.3, 0.02, 2), wb.mat(0xa07a50, 0.85, { map: Textures.wood }));
+      flat.position.set(mx + 0.2, my + 0.06, mz - 0.85);
+      flat.castShadow = true;
+      wb.group.add(flat);
+      for (let i = 0; i < 3; i++) {
+        const sprout = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 5), wb.mat(0x5a8a48, 0.7));
+        sprout.position.set(mx + 0.05 + i * 0.12, my + 0.14, mz - 0.85);
+        wb.group.add(sprout);
+      }
     }
   }
 
