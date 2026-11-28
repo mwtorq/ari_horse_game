@@ -536,6 +536,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     pump.rotation.z = Math.PI / 2;
     pump.position.y = 1.5;
     g.add(pump);
+    // Crank handle + dipper hanging on the crossbeam
+    const crank = new THREE.Mesh(softRailGeo(0.45, 0.03, 6), wood);
+    crank.position.set(0.7, 1.55, 0);
+    crank.rotation.z = -0.5;
+    g.add(crank);
+    const dipper = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.18, 10), wood);
+    dipper.position.set(-0.55, 1.15, 0.15);
+    g.add(dipper);
+    const rope = new THREE.Mesh(softRailGeo(0.4, 0.015, 4), wb.mat(0xc8b070, 0.75));
+    rope.position.set(-0.55, 1.35, 0.15);
+    rope.rotation.z = Math.PI / 2;
+    g.add(rope);
     wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
     wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
     // the watering can waits on a crate by the garden opening
