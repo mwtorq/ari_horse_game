@@ -182,6 +182,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     rasp.position.set(bx + 0.35, by + 0.1, bz + 1.35);
     rasp.rotation.z = 0.35;
     wb.group.add(rasp);
+    // Wheel chock wedge + spare barrow pin by the barn barrow
+    const barrowChock = new THREE.Mesh(beveledBoxGeo(0.16, 0.08, 0.12, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+    barrowChock.position.set(wx + 0.65, wy + 0.08, wz - 0.35);
+    barrowChock.rotation.y = 0.25;
+    wb.group.add(barrowChock);
+    const barrowPin = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    barrowPin.position.set(wx - 0.25, wy + 0.55, wz + 0.45);
+    barrowPin.rotation.z = 0.35;
+    wb.group.add(barrowPin);
   }
   // House front: mailbox + doormat + boot scraper
   {
@@ -3097,6 +3106,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         rock.rotation.set(0.2, k, 0.1);
         rock.castShadow = true;
         wb.group.add(rock);
+        // Tide pool cup + spare rock lichen scrap by shore rocks
+        const tideCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x6aa8b0, 0.45));
+        tideCup.position.set(x + 0.45, y + 0.1, z + 0.25);
+        wb.group.add(tideCup);
+        const lichen = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), wb.mat(0x6a8a5a, 0.75));
+        lichen.scale.set(1.2, 0.4, 0.9);
+        lichen.position.set(x - 0.35, y + 0.35, z + 0.15);
+        wb.group.add(lichen);
+      }
+      if (k % 2 === 0) {
+        // Drift nail + spare rope scrap on driftwood logs
+        const driftNail = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        driftNail.position.set(x + 0.55, y + 0.35, z);
+        driftNail.rotation.z = 0.4;
+        wb.group.add(driftNail);
+        const ropeScrap = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 10), wb.mat(0xc8b070, 0.75));
+        ropeScrap.rotation.x = Math.PI / 2;
+        ropeScrap.position.set(x - 0.55, y + 0.2, z + 0.25);
+        wb.group.add(ropeScrap);
       }
     }
     // Sandcastle + beach ball (shoreline play clutter)
@@ -5938,6 +5966,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       const barnacle = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), coralPal[k % coralPal.length]!);
       barnacle.position.set(x - Math.cos(a) * 1.1, y + 0.12, z - Math.sin(a) * 1.1);
       wb.group.add(barnacle);
+      // Coral chip + spare column dowel at the arch base
+      const coralChip = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), coralPal[(k + 1) % coralPal.length]!);
+      coralChip.position.set(x + Math.cos(a) * 1.2, y + 0.1, z + Math.sin(a) * 1.2);
+      wb.group.add(coralChip);
+      const colDowel = new THREE.Mesh(softRailGeo(0.18, 0.015, 4), stone);
+      colDowel.position.set(x - Math.cos(a) * 0.55, y + 0.15, z - Math.sin(a) * 0.55);
+      colDowel.rotation.z = 0.4;
+      wb.group.add(colDowel);
     }
   }
   // Glowing shell ring at plaza center (overview lagoon jewel fleck)
