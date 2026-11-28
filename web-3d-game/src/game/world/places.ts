@@ -3293,6 +3293,23 @@ function buildBusyCity(wb: WorldBuilder) {
       wheel.position.set(mx - 0.55, my + 0.32, mz + wz);
       wb.group.add(wheel);
     }
+    // Counter scale + hanging herb basket under the canopy
+    const scale = new THREE.Mesh(beveledBoxGeo(0.35, 0.12, 0.35, 0.03, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    scale.position.set(mx + 0.55, my + 1.15, mz + 0.25);
+    scale.castShadow = true;
+    wb.group.add(scale);
+    const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 12), wb.mat(0xa8b0a8, 0.4, { metalness: 0.5 }));
+    pan.position.set(mx + 0.55, my + 1.25, mz + 0.25);
+    wb.group.add(pan);
+    const herb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), wb.mat(0x5aaa4a, 0.8, { map: Textures.leaf }));
+    herb.scale.y = 0.7;
+    herb.position.set(mx - 0.35, my + 1.55, mz + 0.35);
+    herb.castShadow = true;
+    wb.group.add(herb);
+    const twine = new THREE.Mesh(softRailGeo(0.35, 0.01, 4), wb.mat(0xc8b070, 0.7));
+    twine.position.set(mx - 0.35, my + 1.75, mz + 0.35);
+    twine.rotation.z = Math.PI / 2;
+    wb.group.add(twine);
   }
 }
 
