@@ -1362,6 +1362,10 @@ enum RanchSCNWorld {
         addAbbyMountBraceFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaBootTrayEdge(to: root, at: WorldCoords3D.place(.washRack))
         addWashBucketLipRing(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpWingBraceBarCap(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPastureFenceCapPin(to: root, at: WorldCoords3D.place(.pasture))
+        addBeachUmbrellaFerruleRing(to: root, at: WorldCoords3D.place(.beach))
+        addTownStreetLampGlobeClip(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23812,6 +23816,52 @@ enum RanchSCNWorld {
         ring.position = p + SCNVector3(-1.0, 0.48, 0.5)
         ring.castsShadow = true
         root.addChildNode(ring)
+    }
+
+    /// Soft jump wing brace bar caps
+    private static func addJumpWingBraceBarCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<2 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.06))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-4.2 + Float(i) * 8.4, 1.3, 0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft pasture fence cap pins
+    private static func addPastureFenceCapPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for i in 0..<5 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-4.0 + Float(i) * 2.0, 1.4, 0)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft beach umbrella ferrule ring
+    private static func addBeachUmbrellaFerruleRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        ring.geometry?.firstMaterial = metal
+        ring.position = p + SCNVector3(2.5, 0.4, 1.0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+    }
+
+    /// Soft town street lamp globe clips
+    private static func addTownStreetLampGlobeClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<2 {
+            let clip = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.012))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(-2.0 + Float(i) * 4.0, 2.85, 1.5)
+            clip.castsShadow = true
+            root.addChildNode(clip)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
