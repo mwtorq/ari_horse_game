@@ -2499,6 +2499,26 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       pile.castShadow = true;
       wb.group.add(pile);
     }
+    // Tied ore sacks + shovel at the tipple apron
+    {
+      const sx = m.x + 3.8;
+      const sz = m.z + 3.2;
+      const sy = heightAt(sx, sz);
+      for (let k = 0; k < 3; k++) {
+        const sack = new THREE.Mesh(beveledBoxGeo(0.5, 0.45, 0.4, 0.04, 2), wb.mat(0xc8b070, 0.85));
+        sack.position.set(sx + k * 0.5, sy + 0.25, sz + (k % 2) * 0.2);
+        sack.rotation.y = k * 0.25;
+        sack.castShadow = true;
+        wb.group.add(sack);
+      }
+      const shovel = new THREE.Mesh(softRailGeo(1.3, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      shovel.position.set(sx + 1.6, sy + 0.65, sz - 0.3);
+      shovel.rotation.z = 0.45;
+      wb.group.add(shovel);
+      const blade = new THREE.Mesh(beveledBoxGeo(0.22, 0.03, 0.28, 0.015, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      blade.position.set(sx + 1.95, sy + 0.2, sz - 0.3);
+      wb.group.add(blade);
+    }
     // Yard lantern on a timber post
     {
       const px = m.x - 5.5;
