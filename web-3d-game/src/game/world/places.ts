@@ -2150,6 +2150,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const potSaucer = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 12), wb.mat(0xa89888, 0.75));
       potSaucer.position.set(sx + Math.cos(yaw) * 0.85, sy + 0.06, sz + Math.sin(yaw) * 0.85);
       wb.group.add(potSaucer);
+      // Grafting tape roll + spare label stick by Frank’s nursery
+      const graftTape = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), wb.mat(0xc8b070, 0.7));
+      graftTape.position.set(sx + Math.cos(yaw + Math.PI / 2) * 0.9, sy + 0.08, sz + Math.sin(yaw + Math.PI / 2) * 0.9);
+      graftTape.rotation.z = Math.PI / 2;
+      wb.group.add(graftTape);
+      const labelStick = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0xf0ebe2, 0.55));
+      labelStick.position.set(sx + Math.cos(yaw) * -0.9, sy + 0.14, sz + Math.sin(yaw) * -0.9);
+      labelStick.rotation.z = 0.2;
+      wb.group.add(labelStick);
     }
     // Ray’s — outdoor clothing rack
     if (s.shop === "clothes") {
@@ -2228,6 +2237,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const cufflink = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
       cufflink.position.set(ox - Math.cos(yaw + Math.PI / 2) * 0.85, oy + 0.08, oz - Math.sin(yaw + Math.PI / 2) * 0.85);
       wb.group.add(cufflink);
+      // Seam ripper + spare button card by Ray’s rack
+      const seamRipper = new THREE.Mesh(softRailGeo(0.16, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      seamRipper.position.set(ox + Math.cos(yaw + Math.PI / 2) * -0.55, oy + 0.1, oz + Math.sin(yaw + Math.PI / 2) * -0.55);
+      seamRipper.rotation.z = 0.35;
+      wb.group.add(seamRipper);
+      const buttonCard = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.08, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+      buttonCard.position.set(ox + Math.cos(yaw) * -0.55, oy + 0.08, oz + Math.sin(yaw) * -0.55);
+      buttonCard.rotation.y = yaw;
+      wb.group.add(buttonCard);
     }
     // Rosa’s — outdoor hitching posts for market horses
     if (s.shop === "horse_market") {
@@ -2322,6 +2340,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       leadClip.position.set(ox + Math.cos(yaw + Math.PI / 2) * 2.1, oy + 0.1, oz + Math.sin(yaw + Math.PI / 2) * 2.1);
       leadClip.rotation.z = 0.4;
       wb.group.add(leadClip);
+      // Mane comb + spare shoe nail tin by Rosa’s hitch
+      const maneComb = new THREE.Mesh(beveledBoxGeo(0.14, 0.04, 0.06, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+      maneComb.position.set(ox + Math.cos(yaw) * -0.4, oy + 0.98, oz + Math.sin(yaw) * -0.4);
+      maneComb.rotation.y = yaw;
+      wb.group.add(maneComb);
+      const nailTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+      nailTin.position.set(ox + Math.cos(yaw + Math.PI / 2) * -1.85, oy + 0.1, oz + Math.sin(yaw + Math.PI / 2) * -1.85);
+      wb.group.add(nailTin);
     }
     // Juan’s — outdoor foaling-barn water trough
     if (s.shop === "breeder") {
@@ -2902,6 +2928,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         tensioner.position.set(lx - 1.95, ly + 0.55, lz + 0.55);
         tensioner.rotation.z = 0.35;
         wb.group.add(tensioner);
+        // Starch tin + spare washboard wedge by Willow’s tub
+        const starchTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0xf4efe4, 0.65));
+        starchTin.position.set(lx - 1.65, ly + 0.12, lz + 1.55);
+        wb.group.add(starchTin);
+        const boardWedge = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+        boardWedge.position.set(lx - 2.15, ly + 0.1, lz + 1.25);
+        wb.group.add(boardWedge);
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
@@ -6361,6 +6394,13 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wreathTie.position.set(nx + 0.45, ny + 0.2, nz + 0.45);
     wreathTie.rotation.z = 0.5;
     wb.group.add(wreathTie);
+    // Salt crystal dish + spare shaft collar by Nereus’s stand
+    const saltDish = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.05, 10), wb.mat(0xe8d0b0, 0.55));
+    saltDish.position.set(nx - 0.55, ny + 0.08, nz - 0.35);
+    wb.group.add(saltDish);
+    const shaftCollar = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    shaftCollar.position.set(nx + 0.15, ny + 0.12, nz - 0.65);
+    wb.group.add(shaftCollar);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
@@ -6463,6 +6503,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     strandPin.position.set(cx - 0.25, cy + 0.9, cz - 0.15);
     strandPin.rotation.z = 0.4;
     wb.group.add(strandPin);
+    // Knotting needle + spare clasp ring by Coralyn’s loom
+    const knotNeedle = new THREE.Mesh(softRailGeo(0.18, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    knotNeedle.position.set(cx + 0.65, cy + 0.44, cz + 0.15);
+    knotNeedle.rotation.z = 0.45;
+    wb.group.add(knotNeedle);
+    const claspRing = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    claspRing.position.set(cx - 0.45, cy + 0.44, cz - 0.25);
+    wb.group.add(claspRing);
   }
 }
 
