@@ -2530,6 +2530,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const sieve = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 12), wb.mat(0xc8b070, 0.75));
         sieve.position.set(lx - 0.55, ly + 0.28, lz + 0.85);
         wb.group.add(sieve);
+        // Bran scoop + spare mill stone wedge by Heather’s millstone
+        const branScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+        branScoop.position.set(lx - 0.75, ly + 0.28, lz + 0.45);
+        branScoop.rotation.z = 0.35;
+        wb.group.add(branScoop);
+        const stoneWedge = new THREE.Mesh(beveledBoxGeo(0.14, 0.06, 0.1, 0.015, 2), wb.mat(0xa09888, 0.85, { map: Textures.stone }));
+        stoneWedge.position.set(lx - 1.85, ly + 0.12, lz + 1.15);
+        stoneWedge.rotation.y = 0.4;
+        wb.group.add(stoneWedge);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -2716,6 +2725,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const soapScrap = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.07, 0.01, 2), wb.mat(0xf4efe4, 0.65));
         soapScrap.position.set(lx - 2.05, ly + 0.1, lz + 1.0);
         wb.group.add(soapScrap);
+        // Bluing bottle + spare line tensioner by Willow’s tub
+        const bluing = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.14, 10), wb.mat(0x4a6a88, 0.55));
+        bluing.position.set(lx - 0.65, ly + 0.12, lz + 1.55);
+        wb.group.add(bluing);
+        const tensioner = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        tensioner.position.set(lx - 1.95, ly + 0.55, lz + 0.55);
+        tensioner.rotation.z = 0.35;
+        wb.group.add(tensioner);
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
@@ -3416,6 +3433,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         roofPeg.position.set(tx + 0.12, ty + 1.7, tz);
         roofPeg.rotation.z = 0.5;
         wb.group.add(roofPeg);
+        // Suet crumb + spare entry plug under the trail birdhouse
+        const suet = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), wb.mat(0xe8dcc0, 0.7));
+        suet.position.set(tx + 0.08, ty + 1.35, tz + 0.18);
+        wb.group.add(suet);
+        const entryPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 8), wb.mat(0x6a4a32, 0.85));
+        entryPlug.position.set(tx - 0.2, ty + 1.55, tz + 0.05);
+        wb.group.add(entryPlug);
       }
     }
     // Stone cairn at the trail fork
