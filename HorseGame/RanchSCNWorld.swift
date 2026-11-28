@@ -158,6 +158,11 @@ enum RanchSCNWorld {
         addMeadowWildflowerDrift(to: root, at: WorldCoords3D.place(.wildMeadow))
         addJumpCourseBrushLine(to: root, at: WorldCoords3D.place(.jumpArena))
         addTownPlazaBenchPair(to: root, at: WorldCoords3D.place(.townPlaza))
+        addShowStewardBooth(to: root, at: WorldCoords3D.place(.dressageArena), label: "Abby")
+        addShowStewardBooth(to: root, at: WorldCoords3D.place(.jumpArena), label: "Hilary")
+        addShowStewardBooth(to: root, at: WorldCoords3D.place(.barrelArena), label: "Olivia")
+        addShowStewardBooth(to: root, at: WorldCoords3D.place(.raceTrack), label: "Bob")
+        addArenaApproachDirt(to: root)
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -3998,6 +4003,57 @@ enum RanchSCNWorld {
                 leg.geometry?.firstMaterial = bark
                 leg.position = p + SCNVector3(ox + x, 0.2, 4.5)
                 root.addChildNode(leg)
+            }
+        }
+    }
+
+    /// Soft show steward booth — townsfolk show hosts (design-42 Bob/Abby/Hilary/Olivia)
+    private static func addShowStewardBooth(to root: SCNNode, at p: SCNVector3, label: String) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let booth = SCNNode(geometry: SCNBox(width: 1.4, height: 1.1, length: 1.0, chamferRadius: 0.04))
+        booth.geometry?.firstMaterial = wood
+        booth.position = p + SCNVector3(6.8, 0.55, -5.2)
+        booth.castsShadow = true
+        root.addChildNode(booth)
+        let roof = SCNNode(geometry: SCNBox(width: 1.7, height: 0.1, length: 1.3, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.shingles()
+        roof.position = p + SCNVector3(6.8, 1.25, -5.2)
+        roof.eulerAngles.x = -0.08
+        root.addChildNode(roof)
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.5))
+        post.geometry?.firstMaterial = bark
+        post.position = p + SCNVector3(6.1, 0.75, -5.2)
+        root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 0.7, height: 0.28, length: 0.05, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+        board.position = p + SCNVector3(6.8, 1.0, -4.65)
+        root.addChildNode(board)
+        let text = SCNText(string: label, extrusionDepth: 0.015)
+        text.font = UIFont(name: "Georgia-Bold", size: 0.14) ?? .systemFont(ofSize: 0.14, weight: .bold)
+        text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+        let node = SCNNode(geometry: text)
+        let (bmin, bmax) = node.boundingBox
+        node.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+        node.position = p + SCNVector3(6.8, 0.92, -4.62)
+        root.addChildNode(node)
+    }
+
+    /// Soft dry dirt approaches to show arenas (B13/B15 path continuity)
+    private static func addArenaApproachDirt(to root: SCNNode) {
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        dirt.metalness.contents = 0.0
+        let hubs: [WorldPlace] = [.jumpArena, .dressageArena, .barrelArena, .raceTrack]
+        for place in hubs {
+            let c = WorldCoords3D.place(place)
+            for i in 0..<5 {
+                let t = Float(i) / 4
+                let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.7 + Float(i % 2) * 0.15), height: 0.04))
+                pad.geometry?.firstMaterial = dirt
+                pad.position = SCNVector3(c.x - 2.5 + t * 2.0, 0.02, c.z + 6.5 - t * 1.2)
+                pad.scale = SCNVector3(1.3, 1, 0.85)
+                root.addChildNode(pad)
             }
         }
     }
