@@ -221,6 +221,8 @@ export function buildTerrain(wb: WorldBuilder) {
   const gSage = new THREE.Color(0x6a8860);
   const gCream = new THREE.Color(0xc8c890);
   const forest = new THREE.Color(0x4a7850);
+  /** Mid-spoke meadow — soft emerald like the overview (matte, not pond-green) */
+  const meadowRich = new THREE.Color(0x6a9458);
   const dirt = new THREE.Color(0xc4a070);
   const dirtSoft = new THREE.Color(0xb89868);
   const sand = new THREE.Color(0xf0c878);
@@ -249,11 +251,26 @@ export function buildTerrain(wb: WorldBuilder) {
     tmp.lerp(gSage, Math.max(0, -goldWash) * 0.18);
     tmp.lerp(gCream, fine * 0.1);
     tmp.multiplyScalar(0.9 + fine * 0.16);
+    // Hub spokes / mid meadows — richer matte emerald toward the overview look
+    {
+      const cheb = Math.max(Math.abs(x), Math.abs(z));
+      if (cheb > 70 && cheb < 380) {
+        const mk = THREE.MathUtils.smoothstep(cheb - 70, 0, 40) * (1 - THREE.MathUtils.smoothstep(cheb, 300, 380));
+        tmp.lerp(meadowRich, mk * (0.28 + nz * 0.12));
+      }
+    }
+    // Named forest floors always (positions sit outside CORE_HALF after expanse bump)
+    {
+      const fd = Math.hypot(x - L.forest.x, z - L.forest.z);
+      if (fd < L.forest.r + 14) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 14 - fd, 0, 18) * 0.78);
+      const dd = Math.hypot(x - L.darkForest.x, z - L.darkForest.z);
+      if (dd < L.darkForest.r + 14) tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 14 - dd, 0, 18) * 0.82);
+      const cd = Math.hypot(x - L.caves.x, z - L.caves.z);
+      if (cd < 48) tmp.lerp(rock, THREE.MathUtils.smoothstep(48 - cd, 0, 22) * 0.35);
+    }
     const core = Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20;
     if (core) {
       if (h > 1.6) tmp.lerp(gDry, Math.min(1, (h - 1.6) / 3));
-      if (Math.hypot(x - L.forest.x, z - L.forest.z) < L.forest.r + 8) tmp.lerp(forest, 0.7);
-      if (Math.hypot(x - L.darkForest.x, z - L.darkForest.z) < L.darkForest.r + 8) tmp.lerp(woods, 0.75);
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
@@ -321,11 +338,11 @@ export function buildTerrain(wb: WorldBuilder) {
     geo,
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.9,
+      roughness: 0.96, // B15: dry matte turf — never pond-green gloss
       metalness: 0,
       map,
       color: 0xf2e8c8, // warm cream tint over vertex colors — kills lime flatness
-      envMapIntensity: 0.28,
+      envMapIntensity: 0.22,
     }),
   );
   m.receiveShadow = true;

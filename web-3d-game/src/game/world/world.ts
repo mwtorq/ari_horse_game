@@ -372,23 +372,30 @@ export function buildWorld(scene: THREE.Scene): World {
     BUILD_PADS.some((p) => inPad(x, z, p, m)) || isWater(x, z) || surfaceAt(x, z) !== "grass" || heightAt(x, z) < 0.1;
   const forest = L.forest;
   const darkForest = L.darkForest;
-  // Dense normal + dark forest groves (Steve: forests must be clearly present)
-  for (let i = 0; i < 2200 && treeSpots.length < 980; i++) {
+  // Dense normal + dark forest groves (match lush overview canopy mass)
+  for (let i = 0; i < 3200 && treeSpots.length < 1400; i++) {
     let x: number;
     let z: number;
     let pine: boolean;
-    if (i < 620) {
+    if (i < 900) {
       const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd()) * forest.r;
+      const r = Math.sqrt(rnd()) * (forest.r + 6);
       x = forest.x + Math.cos(a) * r;
       z = forest.z + Math.sin(a) * r;
-      pine = rnd() < 0.88;
-    } else if (i < 1240) {
+      pine = rnd() < 0.9;
+    } else if (i < 1900) {
       const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd()) * darkForest.r;
+      const r = Math.sqrt(rnd()) * (darkForest.r + 8);
       x = darkForest.x + Math.cos(a) * r;
       z = darkForest.z + Math.sin(a) * r;
-      pine = rnd() < 0.82;
+      pine = rnd() < 0.88;
+    } else if (i < 2100) {
+      // Cave hillside pines — one cave landmark reads as wooded ridge
+      const a = rnd() * Math.PI * 2;
+      const r = 8 + Math.sqrt(rnd()) * 36;
+      x = L.caves.x + Math.cos(a) * r;
+      z = L.caves.z + Math.sin(a) * r;
+      pine = rnd() < 0.85;
     } else {
       x = (rnd() * 2 - 1) * (CORE_HALF - 8);
       z = (rnd() * 2 - 1) * (CORE_HALF - 8);
@@ -396,7 +403,7 @@ export function buildWorld(scene: THREE.Scene): World {
       if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
     }
     if (blocked(x, z, 3)) continue;
-    if (REGIONS.some((r) => r.id !== "forest" && r.id !== "dark_forest" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
+    if (REGIONS.some((r) => r.id !== "forest" && r.id !== "dark_forest" && r.id !== "caves" && x > r.rect.x0 && x < r.rect.x1 && z > r.rect.z0 && z < r.rect.z1) && rnd() < 0.7) continue;
     treeSpots.push({ x, z, pine, s: 0.8 + rnd() * 0.7 });
   }
   // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees

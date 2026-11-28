@@ -792,35 +792,53 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
   }
 
-  // ---------- caves ----------
+  // ---------- caves (one mouth — organic rock shell, not Minecraft slabs) ----------
   {
     const c = L.caves;
     const rock = new THREE.MeshStandardMaterial({ color: 0x8a847c, roughness: 0.95, map: cloneTex(Textures.stone, 3, 2), side: THREE.DoubleSide });
+    const moss = new THREE.MeshStandardMaterial({ color: 0x5a6a48, roughness: 0.98, map: cloneTex(Textures.stone, 2, 2) });
     // tunnel (east into the cliff): walls + ceiling of rock
     const tx0 = c.x - 4;
     const tx1 = c.x + 14;
     const halfW = 3.2;
+    const y0 = heightAt(c.x, c.z);
     for (const s of [-1, 1]) {
       const w = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0, 5, 1.5), rock);
-      w.position.set((tx0 + tx1) / 2, heightAt(c.x, c.z) + 2.5, c.z + s * (halfW + 0.75));
+      w.position.set((tx0 + tx1) / 2, y0 + 2.5, c.z + s * (halfW + 0.75));
       w.castShadow = true;
+      w.visible = false; // structural only — clad with organic rock below
       wb.group.add(w);
-      wb.collider((tx0 + tx1) / 2, heightAt(c.x, c.z) + 2.5, c.z + s * (halfW + 0.75), (tx1 - tx0) / 2, 2.5, 0.75);
+      wb.collider((tx0 + tx1) / 2, y0 + 2.5, c.z + s * (halfW + 0.75), (tx1 - tx0) / 2, 2.5, 0.75);
     }
     const ceil = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0, 1.5, halfW * 2 + 3), rock);
-    ceil.position.set((tx0 + tx1) / 2, heightAt(c.x, c.z) + 5.4, c.z);
+    ceil.position.set((tx0 + tx1) / 2, y0 + 5.4, c.z);
     ceil.castShadow = true;
+    ceil.visible = false;
     wb.group.add(ceil);
-    wb.collider((tx0 + tx1) / 2, heightAt(c.x, c.z) + 5.4, c.z, (tx1 - tx0) / 2, 0.75, halfW + 1.5);
+    wb.collider((tx0 + tx1) / 2, y0 + 5.4, c.z, (tx1 - tx0) / 2, 0.75, halfW + 1.5);
     const back = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5, halfW * 2 + 3), rock);
-    back.position.set(tx1 + 0.75, heightAt(c.x, c.z) + 2.5, c.z);
+    back.position.set(tx1 + 0.75, y0 + 2.5, c.z);
+    back.visible = false;
     wb.group.add(back);
-    wb.collider(tx1 + 0.75, heightAt(c.x, c.z) + 2.5, c.z, 0.75, 2.5, halfW + 1.5);
-    // boulders framing the mouth
-    for (const [ox, oz, s] of [[-4, -5, 2.4], [-4.5, 5, 2.2], [-3, 0, 0], [-2, -7, 1.6], [-2, 7.5, 1.8]] as [number, number, number][]) {
-      if (!s) continue;
+    wb.collider(tx1 + 0.75, y0 + 2.5, c.z, 0.75, 2.5, halfW + 1.5);
+    // Organic rock cladding / mouth arch (reads as natural cave in overview)
+    for (let k = 0; k < 28; k++) {
+      const t = k / 27;
+      const along = tx0 + t * (tx1 - tx0 + 2);
+      const side = k % 2 ? 1 : -1;
+      const s = 1.1 + (k % 5) * 0.35 + (k % 3) * 0.15;
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), k % 4 === 0 ? moss : rock);
+      const oz = side * (halfW + 0.4 + (k % 3) * 0.55);
+      b.position.set(along, heightAt(along, c.z + oz) + s * 0.55, c.z + oz);
+      b.rotation.set(k * 0.4, k * 0.7, k * 0.2);
+      b.castShadow = true;
+      wb.group.add(b);
+    }
+    // Arch boulders at the mouth
+    for (const [ox, oz, s] of [[-5.2, -4.2, 2.6], [-5.5, 4.4, 2.5], [-3.8, -0.2, 1.9], [-2.2, -7.2, 1.7], [-2.4, 7.4, 1.85], [-6.2, 0.8, 2.1]] as [number, number, number][]) {
       const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), rock);
-      b.position.set(c.x + ox, heightAt(c.x + ox, c.z + oz) + s * 0.6, c.z + oz);
+      b.position.set(c.x + ox, heightAt(c.x + ox, c.z + oz) + s * 0.55, c.z + oz);
+      b.rotation.set(ox * 0.1, oz * 0.15, s);
       b.castShadow = true;
       wb.group.add(b);
     }
@@ -1165,58 +1183,67 @@ function buildTundra(wb: WorldBuilder) {
 /** Dense terracotta-roof city — NE busy city (no beach along this stretch) */
 function buildBusyCity(wb: WorldBuilder) {
   const c = L.busyCity;
-  const stone = new THREE.MeshStandardMaterial({ color: 0xb0a898, roughness: 0.9, map: cloneTex(Textures.stone, 5, 5) });
+  const stone = new THREE.MeshStandardMaterial({ color: 0xb0a898, roughness: 0.92, map: cloneTex(Textures.stone, 5, 5) });
   const plaster = [
-    wb.mat(0xd8cfc4, 0.88),
-    wb.mat(0xc8b8a8, 0.88),
-    wb.mat(0xb8a090, 0.88),
-    wb.mat(0x9a7a68, 0.86),
+    wb.mat(0xd8cfc4, 0.9),
+    wb.mat(0xc8b8a8, 0.9),
+    wb.mat(0xb8a090, 0.9),
+    wb.mat(0x9a7a68, 0.88),
+    wb.mat(0xe0d4c4, 0.9),
   ];
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.78, map: cloneTex(Textures.wood, 3, 2) });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.12, metalness: 0.4, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 0.9, stone, 0.055, 120);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.9);
-  // Street ribbons
-  for (const yaw of [0, Math.PI / 2]) {
-    const street = new THREE.Mesh(new THREE.BoxGeometry(c.r * 1.5, 0.06, 7.5), stone);
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.82, map: cloneTex(Textures.wood, 3, 2) });
+  const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.84, map: cloneTex(Textures.wood, 2, 2) });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
+  wb.groundDisc(c.x, c.z, c.r * 0.92, stone, 0.055, 140);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.92);
+  // Street ribbons + diagonal alleys
+  for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
+    const street = new THREE.Mesh(new THREE.BoxGeometry(c.r * (yaw % (Math.PI / 2) === 0 ? 1.55 : 1.1), 0.06, yaw % (Math.PI / 2) === 0 ? 7.2 : 5.2), stone);
     street.position.set(c.x, heightAt(c.x, c.z) + 0.04, c.z);
     street.rotation.y = yaw;
     street.receiveShadow = true;
     wb.group.add(street);
   }
-  for (let row = -3; row <= 3; row++)
-    for (let col = -3; col <= 3; col++) {
+  for (let row = -4; row <= 4; row++)
+    for (let col = -4; col <= 4; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 16;
-      const z = c.z + row * 16;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 14) continue;
-      const h = 6.5 + ((row * 3 + col * 5 + 11) % 5) * 2.4;
-      const w = 8 + ((row + col) % 3);
-      const d = 7 + ((row * 2 + col) % 3);
+      const x = c.x + col * 14.5;
+      const z = c.z + row * 14.5;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 12) continue;
+      const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
+      const w = 7.2 + ((row + col) % 4) * 0.8;
+      const d = 6.4 + ((row * 2 + col) % 4) * 0.7;
       const y = heightAt(x, z);
-      const facade = plaster[(row + col + 8) % plaster.length]!;
-      const b = new THREE.Mesh(beveledBoxGeo(w, h, d, 0.12, 3), facade);
+      const facade = plaster[(row + col + 10) % plaster.length]!;
+      const b = new THREE.Mesh(beveledBoxGeo(w, h, d, 0.14, 3), facade);
       b.position.set(x, y + h / 2, z);
       b.castShadow = true;
       b.receiveShadow = true;
       wb.group.add(b);
       wb.collider(x, y + h / 2, z, w / 2 - 0.2, h / 2, d / 2 - 0.2);
-      // Terracotta hip roof
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.2 + (h > 12 ? 0.8 : 0), 4), roofMat);
-      roof.position.set(x, y + h + 1.0, z);
+      const rm = (row + col) % 3 === 0 ? roofDark : roofMat;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.2 + (h > 12 ? 0.9 : 0), 4), rm);
+      roof.position.set(x, y + h + 1.05, z);
       roof.rotation.y = Math.PI / 4;
       roof.castShadow = true;
       wb.group.add(roof);
+      // Chimney — silhouette density like the overview city
+      if ((row + col) % 2 === 0) {
+        const ch = new THREE.Mesh(beveledBoxGeo(0.7, 1.6, 0.7, 0.05, 2), plaster[2]!);
+        ch.position.set(x + w * 0.28, y + h + 1.9, z - d * 0.2);
+        ch.castShadow = true;
+        wb.group.add(ch);
+      }
       for (let fy = 0; fy < Math.floor(h / 2.5); fy++)
         for (const side of [-1, 1] as const) {
-          const win = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.25), glass);
-          win.position.set(x + side * (w / 2 + 0.02), y + 1.6 + fy * 2.45, z);
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.15), glass);
+          win.position.set(x + side * (w / 2 + 0.02), y + 1.6 + fy * 2.4, z);
           win.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
           wb.group.add(win);
         }
     }
   const fy = heightAt(c.x, c.z);
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), wb.mat(0xd8d0c4, 0.5, { side: THREE.DoubleSide }));
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), wb.mat(0xd8d0c4, 0.55, { side: THREE.DoubleSide }));
   basin.position.set(c.x, fy + 0.28, c.z);
   wb.group.add(basin);
   wb.collider(c.x, fy + 0.28, c.z, 3.8, 0.28, 3.8);
