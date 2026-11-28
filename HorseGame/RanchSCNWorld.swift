@@ -1526,6 +1526,10 @@ enum RanchSCNWorld {
         addWildMeadowDaisyStem(to: root, at: WorldCoords3D.place(.wildMeadow))
         addMarkScubaFinStrap(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaScoreboardKnob(to: root, at: WorldCoords3D.place(.jumpArena))
+        addGardenTrellisFootSpike(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addWashRackHoseCoil(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpWingGuyWireClamp(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelAlleyChalkBag(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25925,6 +25929,56 @@ enum RanchSCNWorld {
             knob.position = p + SCNVector3(2.3, 1.1 - Float(i) * 0.15, -1.6)
             knob.castsShadow = true
             root.addChildNode(knob)
+        }
+    }
+
+    /// Soft garden trellis foot spikes
+    private static func addGardenTrellisFootSpike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.8, 0.8] as [Float] {
+            let spike = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.12))
+            spike.geometry?.firstMaterial = metal
+            spike.position = p + SCNVector3(x, 0.08, 0.9)
+            spike.castsShadow = true
+            root.addChildNode(spike)
+        }
+    }
+
+    /// Soft wash rack hose coils
+    private static func addWashRackHoseCoil(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.terracotta, roughness: 0.88)
+        for i in 0..<3 {
+            let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.12 - Float(i) * 0.02, pipeRadius: 0.015))
+            coil.geometry?.firstMaterial = rubber
+            coil.eulerAngles.x = .pi / 2
+            coil.position = p + SCNVector3(-0.9, 0.25 + Float(i) * 0.04, 0.3)
+            coil.castsShadow = true
+            root.addChildNode(coil)
+        }
+    }
+
+    /// Soft jump wing guy wire clamps
+    private static func addJumpWingGuyWireClamp(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for x in [-1.8, 1.8] as [Float] {
+            let clamp = SCNNode(geometry: SCNBox(width: 0.04, height: 0.04, length: 0.03, chamferRadius: 0.005))
+            clamp.geometry?.firstMaterial = metal
+            clamp.position = p + SCNVector3(x, 0.35, 0.4)
+            clamp.castsShadow = true
+            root.addChildNode(clamp)
+        }
+    }
+
+    /// Soft barrel alley chalk bags
+    private static func addBarrelAlleyChalkBag(to root: SCNNode, at p: SCNVector3) {
+        let chalk = Materials3D.matte(RanchPalette.cream, roughness: 0.95)
+        for i in 0..<3 {
+            let bag = SCNNode(geometry: SCNSphere(radius: 0.06))
+            bag.geometry?.firstMaterial = chalk
+            bag.position = p + SCNVector3(-1.5 + Float(i) * 0.8, 0.08, 4.0)
+            bag.scale = SCNVector3(1.2, 0.7, 1.0)
+            bag.castsShadow = true
+            root.addChildNode(bag)
         }
     }
 
