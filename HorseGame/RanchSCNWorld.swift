@@ -1502,6 +1502,10 @@ enum RanchSCNWorld {
         addOliviaJumpFlagFerrule(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenRowStakeTip(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashSpongeTrayFoot(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpPoleCupWasher(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBarrelTimerBoxHinge(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageXMarkerSpike(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureShadePoleFerrule(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25607,6 +25611,52 @@ enum RanchSCNWorld {
             foot.position = p + SCNVector3(-0.6 + x, 0.65, 0.5 + z)
             foot.castsShadow = true
             root.addChildNode(foot)
+        }
+    }
+
+    /// Soft jump pole cup washers
+    private static func addJumpPoleCupWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-1.8, 1.8] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.008))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 0.9, 0)
+            washer.castsShadow = true
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft barrel timer box hinges (B11)
+    private static func addBarrelTimerBoxHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for z in [-0.1, 0.1] as [Float] {
+            let hinge = SCNNode(geometry: SCNBox(width: 0.04, height: 0.025, length: 0.015, chamferRadius: 0.003))
+            hinge.geometry?.firstMaterial = metal
+            hinge.position = p + SCNVector3(-2.5, 1.35, -4.0 + z)
+            hinge.castsShadow = true
+            root.addChildNode(hinge)
+        }
+    }
+
+    /// Soft dressage X marker spikes
+    private static func addDressageXMarkerSpike(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let spike = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.12))
+        spike.geometry?.firstMaterial = metal
+        spike.position = p + SCNVector3(0, 0.1, 6.5)
+        spike.castsShadow = true
+        root.addChildNode(spike)
+    }
+
+    /// Soft pasture shade pole ferrules
+    private static func addPastureShadePoleFerrule(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-2.5, 2.5] as [Float] {
+            let ferrule = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.06))
+            ferrule.geometry?.firstMaterial = metal
+            ferrule.position = p + SCNVector3(x, 2.1, -1.0)
+            ferrule.castsShadow = true
+            root.addChildNode(ferrule)
         }
     }
 
