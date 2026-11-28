@@ -2224,7 +2224,7 @@ struct OpeningNYCView: View {
                                     startPoint: .top, endPoint: .bottom
                                 )
                             )
-                            .frame(width: 80, height: 80)
+                            .frame(width: 82, height: 82)
                             .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 2))
                             .scaleEffect(ringPulse && !callAnswered ? 1.08 : 1.0)
                             .animation(.easeInOut(duration: 0.60).repeatForever(autoreverses: true), value: ringPulse)
