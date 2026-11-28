@@ -2653,7 +2653,7 @@ struct OpeningNYCView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Text(weathered ? "Mom · last week" : "Nina · age 5 summer")
-                .font(.custom("AvenirNext-Medium", size: 11))
+                .font(.custom("AvenirNext-Medium", size: 12))
                 .foregroundStyle(Color(red: 0.45, green: 0.40, blue: 0.35).opacity(0.75))
                 .italic()
         }
