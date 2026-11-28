@@ -1111,7 +1111,7 @@ struct OpeningNYCView: View {
                 HStack {
                     Spacer()
                     Button("Skip  ››") { finish() }
-                        .font(.custom("AvenirNext-DemiBold", size: 14))
+                        .font(.custom("AvenirNext-DemiBold", size: 15))
                         .tracking(0.9)
                         .foregroundStyle(.white.opacity(0.95))
                         .padding(.horizontal, 16).padding(.vertical, 9)
