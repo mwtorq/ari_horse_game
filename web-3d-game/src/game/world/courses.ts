@@ -935,6 +935,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     railClipD.position.set(0.65, 0.12, 0.55);
     railClipD.rotation.z = 0.4;
     jb.add(railClipD);
+    // Judge pencil stub + spare desk washer on the dressage desk
+    const judgePencilD = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0x3a3a40, 0.55));
+    judgePencilD.position.set(0.35, 0.96, 0.25);
+    judgePencilD.rotation.z = 0.4;
+    jb.add(judgePencilD);
+    const deskWasherD = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    deskWasherD.position.set(-0.75, 0.12, -0.35);
+    jb.add(deskWasherD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1320,6 +1328,13 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     drumPegB.position.set(px - 0.25, py + 0.1, pz + 1.35);
     drumPegB.rotation.z = 0.35;
     wb.group.add(drumPegB);
+    // Barrel grease dab + spare cone washer by the practice drum
+    const greaseDabB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.05, 8), wb.mat(0x3a3a40, 0.55));
+    greaseDabB.position.set(px + 0.35, py + 0.55, pz + 0.95);
+    wb.group.add(greaseDabB);
+    const coneWasherB = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    coneWasherB.position.set(px - 0.75, py + 0.1, pz + 0.75);
+    wb.group.add(coneWasherB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2226,6 +2241,13 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     mapBoltX.position.set(fx + 0.25, fy + 0.1, fz + 0.75);
     mapBoltX.rotation.z = 0.35;
     wb.group.add(mapBoltX);
+    // Start whistle cork + spare pole washer by the XC start
+    const whistleCorkX = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.05, 8), wb.mat(0xc8b070, 0.75));
+    whistleCorkX.position.set(fx - 0.35, fy + 0.1, fz + 0.45);
+    wb.group.add(whistleCorkX);
+    const poleWasherX = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    poleWasherX.position.set(fx + 0.55, fy + 0.15, fz + 0.25);
+    wb.group.add(poleWasherX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
