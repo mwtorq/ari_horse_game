@@ -2011,6 +2011,20 @@ function buildDesert(wb: WorldBuilder) {
         wb.group.add(reed);
       }
     }
+    // Wooden water bucket + ladle at the oasis rim
+    {
+      const bx = ox + 3.4;
+      const bz = oz + 0.6;
+      const by = heightAt(bx, bz);
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.45, 12), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+      bucket.position.set(bx, by + 0.25, bz);
+      bucket.castShadow = true;
+      wb.group.add(bucket);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 6, 14, Math.PI), wb.mat(0x6a4a32, 0.7));
+      handle.position.set(bx, by + 0.5, bz);
+      handle.rotation.x = Math.PI / 2;
+      wb.group.add(handle);
+    }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
 }
@@ -2113,6 +2127,23 @@ function buildTundra(wb: WorldBuilder) {
     hole.rotation.x = -Math.PI / 2;
     hole.position.set(x - 3.5, y + 0.11, z + 1.2);
     wb.group.add(hole);
+    // Small sled propped by the fishing hut
+    {
+      const sx = hx - 2.2;
+      const sz = hz + 1.4;
+      const sy = heightAt(sx, sz);
+      const deck = new THREE.Mesh(beveledBoxGeo(0.7, 0.08, 1.5, 0.02, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      deck.position.set(sx, sy + 0.18, sz);
+      deck.rotation.z = 0.35;
+      deck.castShadow = true;
+      wb.group.add(deck);
+      for (const side of [-0.28, 0.28] as const) {
+        const runner = new THREE.Mesh(softRailGeo(1.55, 0.03, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+        runner.position.set(sx + side, sy + 0.08, sz);
+        runner.rotation.z = 0.35;
+        wb.group.add(runner);
+      }
+    }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
   {

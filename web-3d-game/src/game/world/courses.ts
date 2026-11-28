@@ -334,6 +334,21 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     water.position.set(lx, ly + 0.14, lz);
     wb.group.add(water);
   }
+  // Jump-cup crate + spare rail by the warm-up poles
+  {
+    const px = cx - 14 * s;
+    const pz = cz - ring * 0.55 - 2.5;
+    const py = heightAt(px, pz);
+    const crate = new THREE.Mesh(beveledBoxGeo(0.9, 0.55, 0.7, 0.04, 2), wb.mat(0x8a6a48, 0.8, { map: Textures.wood }));
+    crate.position.set(px, py + 0.28, pz);
+    crate.castShadow = true;
+    wb.group.add(crate);
+    const spare = new THREE.Mesh(softRailGeo(2.6 * s, 0.05, 10), wb.mat(0x5a8a6a, 0.55));
+    spare.position.set(px + 1.4 * s, py + 0.12, pz + 0.5);
+    spare.rotation.z = 0.08;
+    spare.castShadow = true;
+    wb.group.add(spare);
+  }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
 
