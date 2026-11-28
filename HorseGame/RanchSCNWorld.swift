@@ -1114,6 +1114,10 @@ enum RanchSCNWorld {
         addJuanBreedingFencePin(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaStallHook(to: root, at: WorldCoords3D.place(.rosaHorses))
         addDressageKickboard(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBeachUmbrellaBase(to: root, at: WorldCoords3D.place(.beach))
+        addLawnSteppingMoss(to: root, at: WorldCoords3D.place(.lawn))
+        addMarkFinClip(to: root, at: WorldCoords3D.place(.markEquipment))
+        addBarrelTimerPole(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20443,6 +20447,62 @@ enum RanchSCNWorld {
             board.castsShadow = true
             root.addChildNode(board)
         }
+    }
+
+    /// Soft beach umbrella base
+    private static func addBeachUmbrellaBase(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.8)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.12))
+        base.geometry?.firstMaterial = plastic
+        base.position = p + SCNVector3(2.5, 0.08, 1.0)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let sand = SCNNode(geometry: SCNSphere(radius: 0.2))
+        sand.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sand, roughness: 0.95)
+        sand.position = base.position + SCNVector3(0, -0.05, 0)
+        sand.scale = SCNVector3(1.3, 0.4, 1.3)
+        root.addChildNode(sand)
+    }
+
+    /// Soft lawn stepping moss patches
+    private static func addLawnSteppingMoss(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<5 {
+            let patch = SCNNode(geometry: SCNSphere(radius: 0.12))
+            patch.geometry?.firstMaterial = moss
+            patch.position = p + SCNVector3(-0.8 + Float(i) * 0.5, 0.03, 1.2)
+            patch.scale = SCNVector3(1.4, 0.3, 1.2)
+            patch.castsShadow = true
+            root.addChildNode(patch)
+        }
+    }
+
+    /// Soft Mark fin clip
+    private static func addMarkFinClip(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.7)
+        let clip = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.06, chamferRadius: 0.01))
+        clip.geometry?.firstMaterial = plastic
+        clip.position = p + SCNVector3(0.7, 0.95, 0.6)
+        clip.castsShadow = true
+        root.addChildNode(clip)
+        let strap = SCNNode(geometry: SCNBox(width: 0.04, height: 0.15, length: 0.02, chamferRadius: 0.005))
+        strap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        strap.position = clip.position + SCNVector3(0, -0.08, 0)
+        root.addChildNode(strap)
+    }
+
+    /// Soft barrel timer pole
+    private static func addBarrelTimerPole(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.8))
+        pole.geometry?.firstMaterial = metal
+        pole.position = p + SCNVector3(0, 0.9, -5.5)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        let head = SCNNode(geometry: SCNBox(width: 0.2, height: 0.15, length: 0.1, chamferRadius: 0.02))
+        head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.7)
+        head.position = pole.position + SCNVector3(0, 0.95, 0)
+        root.addChildNode(head)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
