@@ -1010,5 +1010,19 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     bucket.position.set(bx, by + 0.22, bz);
     bucket.castShadow = true;
     wb.group.add(bucket);
+    // Spare brush pile + fence number disc
+    const px = fx - 1.8;
+    const pz = fz + 1.2;
+    const py = heightAt(px, pz);
+    for (let k = 0; k < 5; k++) {
+      const stick = new THREE.Mesh(softRailGeo(0.9 + (k % 2) * 0.2, 0.03, 6), wood);
+      stick.position.set(px + (k % 3) * 0.15, py + 0.12 + Math.floor(k / 3) * 0.12, pz + (k % 2) * 0.2);
+      stick.rotation.set(0.2, k * 0.4, 0.9);
+      stick.castShadow = true;
+      wb.group.add(stick);
+    }
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 14), wb.mat(0xf4efe4, 0.6));
+    disc.position.set(fx + 0.05, fy + 1.35, fz + 0.04);
+    wb.group.add(disc);
   }
 }
