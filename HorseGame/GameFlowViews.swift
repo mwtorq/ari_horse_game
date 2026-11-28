@@ -797,18 +797,20 @@ struct OpeningNYCView: View {
                     startPoint: .top, endPoint: .bottom
                 )
             case .driveHills:
+                // world-map-render: soft sky → warm autumn hills (no cartoon orange wash)
                 LinearGradient(
-                    colors: [Color(red: 0.55, green: 0.70, blue: 0.88), Color(red: 0.82, green: 0.42, blue: 0.28), Color(red: 0.72, green: 0.55, blue: 0.22)],
+                    colors: [Color(red: 0.52, green: 0.72, blue: 0.90), Color(red: 0.70, green: 0.78, blue: 0.55), Color(red: 0.42, green: 0.58, blue: 0.32)],
                     startPoint: .top, endPoint: .bottom
                 )
             case .driveHello, .driveArrive:
                 LinearGradient(
-                    colors: [Color(red: 0.55, green: 0.72, blue: 0.92), Color(red: 0.85, green: 0.62, blue: 0.38)],
+                    colors: [Color(red: 0.55, green: 0.75, blue: 0.92), Color(red: 0.78, green: 0.86, blue: 0.55), Color(red: 0.38, green: 0.58, blue: 0.30)],
                     startPoint: .top, endPoint: .bottom
                 )
             case .ranchGate:
+                // Emerald meadow sky + dry matte turf (map art bar)
                 LinearGradient(
-                    colors: [Color(red: 0.62, green: 0.78, blue: 0.92), Color(red: 0.48, green: 0.68, blue: 0.36)],
+                    colors: [Color(red: 0.58, green: 0.78, blue: 0.94), Color(red: 0.72, green: 0.88, blue: 0.58), Color(red: 0.32, green: 0.55, blue: 0.28)],
                     startPoint: .top, endPoint: .bottom
                 )
             case .photoShow, .photoMess, .photoBringBack, .photoComing:
@@ -1585,11 +1587,11 @@ struct OpeningNYCView: View {
         VStack(spacing: 8) {
             Canvas { ctx, size in
                 let sky = weathered
-                    ? Color(red: 0.72, green: 0.75, blue: 0.78)
-                    : Color(red: 0.60, green: 0.82, blue: 0.94)
+                    ? Color(red: 0.70, green: 0.76, blue: 0.80)
+                    : Color(red: 0.55, green: 0.78, blue: 0.94)
                 let grass = weathered
-                    ? Color(red: 0.54, green: 0.60, blue: 0.35)
-                    : Color(red: 0.42, green: 0.75, blue: 0.35)
+                    ? Color(red: 0.48, green: 0.55, blue: 0.32) // dry dull turf
+                    : Color(red: 0.34, green: 0.62, blue: 0.30) // map-bar emerald
                 let barn = weathered
                     ? Color(red: 0.54, green: 0.48, blue: 0.44)
                     : Color(red: 0.72, green: 0.20, blue: 0.22)
@@ -1710,8 +1712,8 @@ struct OpeningNYCView: View {
                         near.closeSubpath()
                         ctx.fill(near, with: .color(
                             autumn
-                                ? Color(red: 0.72, green: 0.52, blue: 0.18).opacity(0.9)
-                                : Color(red: 0.45, green: 0.62, blue: 0.32)
+                                ? Color(red: 0.62, green: 0.55, blue: 0.28).opacity(0.9)
+                                : Color(red: 0.34, green: 0.58, blue: 0.28) // map-bar emerald
                         ))
                         // Soft drifting clouds (drive hills / upstate).
                         if autumn || nearFarm {
@@ -1802,14 +1804,19 @@ struct OpeningNYCView: View {
                     }
 
                     if beat == .driveHello || beat == .driveArrive {
-                        Text("→ \(save.farmName)")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color(red: 0.22, green: 0.48, blue: 0.32))
-                            .clipShape(RoundedRectangle(cornerRadius: 3))
-                            .position(x: geo.size.width * 0.78, y: geo.size.height * 0.40)
+                        VStack(spacing: 2) {
+                            Image(systemName: "mappin.circle.fill")
+                                .font(.system(size: 14))
+                                .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
+                            Text("→ \(save.farmName)")
+                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Color(red: 0.22, green: 0.48, blue: 0.32))
+                                .clipShape(RoundedRectangle(cornerRadius: 3))
+                        }
+                        .position(x: geo.size.width * 0.78, y: geo.size.height * 0.38)
                     }
 
                     // Rear-view: city shrinking (driveCity).
@@ -1906,27 +1913,34 @@ struct OpeningNYCView: View {
     private var ranchArrivalScene: some View {
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
-                // Morning sun wash
+                // Warm map-bar sun from upper-left (world-map-render lighting)
                 RadialGradient(
-                    colors: [Color(red: 1.0, green: 0.92, blue: 0.65).opacity(0.55), Color.clear],
-                    center: .topTrailing,
-                    startRadius: 10,
-                    endRadius: geo.size.width * 0.7
+                    colors: [Color(red: 1.0, green: 0.94, blue: 0.72).opacity(0.62), Color(red: 0.85, green: 0.92, blue: 0.55).opacity(0.18), Color.clear],
+                    center: UnitPoint(x: 0.18, y: 0.08),
+                    startRadius: 8,
+                    endRadius: geo.size.width * 0.85
                 )
                 .ignoresSafeArea()
 
-                // Soft sun disc
+                // Soft sun disc (upper-left)
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [Color(red: 1.0, green: 0.95, blue: 0.70), Color(red: 1.0, green: 0.78, blue: 0.35).opacity(0.0)],
+                            colors: [Color(red: 1.0, green: 0.96, blue: 0.78), Color(red: 1.0, green: 0.82, blue: 0.42).opacity(0.0)],
                             center: .center,
                             startRadius: 2,
-                            endRadius: 36
+                            endRadius: 40
                         )
                     )
-                    .frame(width: 72, height: 72)
-                    .position(x: geo.size.width * 0.86, y: geo.size.height * 0.12)
+                    .frame(width: 78, height: 78)
+                    .position(x: geo.size.width * 0.16, y: geo.size.height * 0.10)
+                // Soft long shadow wash toward lower-right
+                LinearGradient(
+                    colors: [Color.clear, Color.black.opacity(0.08)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
 
                 // Soft grass sway + morning dew sparkles.
                 TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
@@ -1939,7 +1953,7 @@ struct OpeningNYCView: View {
                             var blade = Path()
                             blade.move(to: CGPoint(x: x, y: base))
                             blade.addQuadCurve(to: CGPoint(x: x + lean, y: base - 18), control: CGPoint(x: x + lean * 0.5, y: base - 10))
-                            ctx.stroke(blade, with: .color(Color(red: 0.35, green: 0.55, blue: 0.28).opacity(0.55)), lineWidth: 1.5)
+                            ctx.stroke(blade, with: .color(Color(red: 0.28, green: 0.58, blue: 0.26).opacity(0.65)), lineWidth: 1.5)
                         }
                         for i in 0..<12 {
                             let dx = size.width * (0.1 + CGFloat(i) * 0.07)
@@ -1952,15 +1966,23 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
 
                 Canvas { ctx, size in
-                    ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.48, green: 0.62, blue: 0.34)))
-                    // Gravel lane
+                    // Dry matte emerald turf (world-map-render / HT bar — not pond-green)
+                    ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.34, green: 0.56, blue: 0.28)))
+                    // Soft dirt patches (map path blend)
+                    for i in 0..<6 {
+                        let dx = size.width * (0.15 + CGFloat(i) * 0.12)
+                        ctx.fill(Path(ellipseIn: CGRect(x: dx, y: size.height * 0.64, width: 36, height: 14)), with: .color(Color(red: 0.52, green: 0.42, blue: 0.28).opacity(0.22)))
+                    }
+                    // Warm earth dirt lane (soft edges)
                     var lane = Path()
                     lane.move(to: CGPoint(x: size.width * 0.38, y: size.height * 0.55))
                     lane.addLine(to: CGPoint(x: size.width * 0.62, y: size.height * 0.55))
                     lane.addLine(to: CGPoint(x: size.width * 0.85, y: size.height))
                     lane.addLine(to: CGPoint(x: size.width * 0.15, y: size.height))
                     lane.closeSubpath()
-                    ctx.fill(lane, with: .color(Color(red: 0.62, green: 0.56, blue: 0.44)))
+                    ctx.fill(lane, with: .color(Color(red: 0.58, green: 0.46, blue: 0.32)))
+                    // Soft lane edge blend
+                    ctx.stroke(lane, with: .color(Color(red: 0.42, green: 0.55, blue: 0.30).opacity(0.35)), lineWidth: 8)
                     // Soft tire tracks down the gravel lane.
                     for side in [-1.0, 1.0] {
                         var track = Path()
@@ -2009,13 +2031,17 @@ struct OpeningNYCView: View {
                     let by = size.height * 0.28
                     let bw = size.width * 0.38
                     let bh = size.height * 0.32
-                    ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(Color(red: 0.54, green: 0.48, blue: 0.44)))
+                    // Weathered barn — map-bar timber + faded red wash (lost its red, still warm)
+                    ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(Color(red: 0.58, green: 0.42, blue: 0.34)))
+                    ctx.fill(Path(CGRect(x: bx + 4, y: by + 4, width: bw - 8, height: bh * 0.35)), with: .color(Color(red: 0.62, green: 0.38, blue: 0.30).opacity(0.35)))
                     var roof = Path()
                     roof.move(to: CGPoint(x: bx - 10, y: by))
                     roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - size.height * 0.12))
                     roof.addLine(to: CGPoint(x: bx + bw + 10, y: by))
                     roof.closeSubpath()
-                    ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.34, blue: 0.32)))
+                    ctx.fill(roof, with: .color(Color(red: 0.32, green: 0.30, blue: 0.28)))
+                    // Soft upper-left light edge on barn
+                    ctx.fill(Path(CGRect(x: bx, y: by, width: 6, height: bh)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.7).opacity(0.18)))
                     // Weather vane on the barn peak.
                     let vx = bx + bw / 2
                     let vy = by - size.height * 0.12
@@ -2044,7 +2070,9 @@ struct OpeningNYCView: View {
                     // House
                     let hx = size.width * 0.62
                     let hy = size.height * 0.36
-                    ctx.fill(Path(CGRect(x: hx, y: hy, width: size.width * 0.22, height: size.height * 0.22)), with: .color(Color(red: 0.82, green: 0.76, blue: 0.68)))
+                    ctx.fill(Path(CGRect(x: hx, y: hy, width: size.width * 0.22, height: size.height * 0.22)), with: .color(Color(red: 0.88, green: 0.82, blue: 0.72)))
+                    // Soft map-bar shadow under house
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx - 4, y: hy + size.height * 0.20, width: size.width * 0.26, height: 10)), with: .color(Color.black.opacity(0.12)))
                     // Lit morning window + porch door
                     ctx.fill(Path(CGRect(x: hx + size.width * 0.05, y: hy + size.height * 0.06, width: size.width * 0.06, height: size.height * 0.05)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.55).opacity(0.9)))
                     ctx.fill(Path(roundedRect: CGRect(x: hx + size.width * 0.12, y: hy + size.height * 0.10, width: size.width * 0.045, height: size.height * 0.10), cornerRadius: 2), with: .color(Color(red: 0.42, green: 0.28, blue: 0.22)))
@@ -2069,6 +2097,11 @@ struct OpeningNYCView: View {
                         wing.addQuadCurve(to: CGPoint(x: bxBird + 5, y: byBird), control: CGPoint(x: bxBird, y: byBird - 5))
                         ctx.stroke(wing, with: .color(Color.black.opacity(0.28)), lineWidth: 1.2)
                     }
+                    // Soft crow on the gate crossbeam
+                    let crowX = size.width * 0.49
+                    let crowY = postY - 4
+                    ctx.fill(Path(ellipseIn: CGRect(x: crowX, y: crowY, width: 8, height: 5)), with: .color(Color.black.opacity(0.55)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: crowX + 6, y: crowY - 1, width: 4, height: 3.5)), with: .color(Color.black.opacity(0.55)))
                     // Fence + weeds (weathered yard)
                     for i in 0..<8 {
                         let fx = size.width * 0.08 + CGFloat(i) * size.width * 0.1
@@ -2076,14 +2109,14 @@ struct OpeningNYCView: View {
                     }
                     for i in 0..<12 {
                         let wx = size.width * (0.1 + CGFloat(i) * 0.07)
-                        ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.62, width: 10, height: 16)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.62, width: 10, height: 16)), with: .color(Color(red: 0.40, green: 0.48, blue: 0.26).opacity(0.85)))
                     }
                     // Orchard trees along the far fence (unlocked on arrival).
                     for i in 0..<4 {
                         let ox = size.width * (0.08 + CGFloat(i) * 0.08)
                         let oy = size.height * 0.48
                         ctx.fill(Path(CGRect(x: ox + 6, y: oy, width: 4, height: 18)), with: .color(Color(red: 0.40, green: 0.28, blue: 0.18)))
-                        ctx.fill(Path(ellipseIn: CGRect(x: ox, y: oy - 14, width: 18, height: 16)), with: .color(Color(red: 0.42, green: 0.58, blue: 0.28).opacity(0.9)))
+                        ctx.fill(Path(ellipseIn: CGRect(x: ox, y: oy - 14, width: 18, height: 16)), with: .color(Color(red: 0.30, green: 0.58, blue: 0.26).opacity(0.95)))
                         ctx.fill(Path(ellipseIn: CGRect(x: ox + 4, y: oy - 6, width: 4, height: 4)), with: .color(Color(red: 0.78, green: 0.22, blue: 0.22).opacity(0.85)))
                     }
                     // Garden plots + well near the house.
