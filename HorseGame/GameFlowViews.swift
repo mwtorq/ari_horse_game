@@ -564,7 +564,7 @@ struct OpeningNYCView: View {
 
             // NYC title card (storyboard beat 0).
             if beat == .nycIntro {
-                VStack(spacing: 6) {
+                VStack(spacing: 7) {
                     Image(systemName: "building.2.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
