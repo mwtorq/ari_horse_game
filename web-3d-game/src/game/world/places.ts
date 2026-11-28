@@ -6998,8 +6998,8 @@ function buildDesert(wb: WorldBuilder) {
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
   const scrub = wb.mat(0x8a7a48, 0.95);
   // Long crescent dunes (half-ellipsoids, not sphere blobs) — denser toward world-map-render ripples
-  for (let k = 0; k < 100; k++) {
-    const a = (k / 100) * Math.PI * 2 + 0.4;
+  for (let k = 0; k < 120; k++) {
+    const a = (k / 120) * Math.PI * 2 + 0.4;
     const r = 9 + (k % 9) * 6.8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
@@ -7037,8 +7037,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 16 + (k % 3) * 3.4, sandWarm, 0.042, 44);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
-  for (let k = 0; k < 240; k++) {
-    const a = (k / 240) * Math.PI * 2 + 0.7;
+  for (let k = 0; k < 280; k++) {
+    const a = (k / 280) * Math.PI * 2 + 0.7;
     const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7548,8 +7548,8 @@ function buildTundra(wb: WorldBuilder) {
   const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.94, map: cloneTex(Textures.stone, 2, 2) });
   const needleMat = wb.mat(0x2e4a38, 0.92);
   // Soft snow drifts carpeting the floor — denser toward world-map-render
-  for (let k = 0; k < 92; k++) {
-    const a = (k / 92) * Math.PI * 2 + 0.3;
+  for (let k = 0; k < 110; k++) {
+    const a = (k / 110) * Math.PI * 2 + 0.3;
     const r = 5 + (k % 8) * 7;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
@@ -8301,7 +8301,7 @@ function buildTundra(wb: WorldBuilder) {
     }
   }
   // Snow pines — denser SE canopy toward world-map-render
-  for (let k = 0; k < 200; k++) {
+  for (let k = 0; k < 240; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 7 + mulberry(50 + k)() * (t.r - 12);
     const x = t.x + Math.cos(a) * r;

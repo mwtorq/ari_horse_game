@@ -472,7 +472,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
          diffuseColor.rgb *= mix(0.6, 1.14, smoothstep(0.0, 0.5, vBladeY));`,
       );
   };
-  const count = 132000;
+  const count = 148000;
   // Ranch yard gets a thick carpet: ~65% of blades land within the inner ranch square
   const sampleXZ = (extent: number): [number, number] => {
     const e = Math.random() < 0.65 ? 0.38 : 1;
@@ -483,7 +483,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   const color = new THREE.Color();
   let n = 0;
   for (let tries = 0; tries < count * 3 && n < count; tries++) {
-    const [x, z] = sampleXZ(460);
+    const [x, z] = sampleXZ(500);
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.15) continue;
@@ -503,11 +503,11 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(mesh);
 
   // Crossed second layer for denser coverage without hard silhouettes
-  const cross = new THREE.InstancedMesh(blade, mat, Math.floor(count * 0.82));
+  const cross = new THREE.InstancedMesh(blade, mat, Math.floor(count * 0.85));
   let cn = 0;
   const crossCap = cross.count;
   for (let tries = 0; tries < crossCap * 3 && cn < crossCap; tries++) {
-    const [x, z] = sampleXZ(440);
+    const [x, z] = sampleXZ(480);
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.15) continue;
@@ -526,7 +526,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(cross);
 
   // Wildflowers: denser meadow accents toward world-map-render plains (no pink)
-  const FLOWERS = 24000;
+  const FLOWERS = 28000;
   const fGeo = new THREE.SphereGeometry(0.075, 16, 12);
   fGeo.scale(1, 0.62, 1);
   const stemGeo = new THREE.CylinderGeometry(0.008, 0.012, 1, 6, 1);
@@ -595,7 +595,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 30000;
+  const count = 34000;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
@@ -605,7 +605,7 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
     const roll = Math.random();
     const near = roll < 0.52;
     const mid = roll < 0.8;
-    const extent = near ? 100 : mid ? 310 : 480;
+    const extent = near ? 110 : mid ? 340 : 520;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -629,11 +629,11 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 
   // Second denser clump layer (smaller) — carpet the yard
   const micro = lumpyCrown(14, 10, 4.1);
-  const microCount = 22000;
+  const microCount = 26000;
   const microMesh = new THREE.InstancedMesh(micro, mat, microCount);
   let mn = 0;
   for (let tries = 0; tries < microCount * 5 && mn < microCount; tries++) {
-    const extent = Math.random() < 0.68 ? 100 : Math.random() < 0.9 ? 290 : 440;
+    const extent = Math.random() < 0.68 ? 110 : Math.random() < 0.9 ? 320 : 480;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -657,7 +657,7 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 function buildBushes(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const lump = lumpyCrown(28, 20, 5.1);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, map: Textures.leaf, envMapIntensity: 0.3 });
-  const count = 1800;
+  const count = 2200;
   const mesh = new THREE.InstancedMesh(lump, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
