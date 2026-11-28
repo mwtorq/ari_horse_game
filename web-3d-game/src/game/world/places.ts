@@ -3110,6 +3110,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       goggles.rotation.x = Math.PI / 2;
       goggles.position.set(lx + 1.45, ly + 0.1, lz + 1.15);
       wb.group.add(goggles);
+      // First-aid tin + spare umbrella peg at lifeguard tower base
+      const aidTin = new THREE.Mesh(beveledBoxGeo(0.22, 0.1, 0.16, 0.02, 2), wb.mat(0xc46848, 0.65));
+      aidTin.position.set(lx + 1.65, ly + 0.1, lz + 1.35);
+      aidTin.rotation.y = 0.25;
+      aidTin.castShadow = true;
+      wb.group.add(aidTin);
+      const umbPeg = new THREE.Mesh(softRailGeo(0.2, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      umbPeg.position.set(lx + 2.55, ly + 0.12, lz + 0.15);
+      umbPeg.rotation.z = 0.4;
+      wb.group.add(umbPeg);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
@@ -3236,6 +3246,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const sinker = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), wb.mat(0x5a5a60, 0.4, { metalness: 0.55 }));
       sinker.position.set(fx + 1.15, fy + 0.1, fz - 0.35);
       wb.group.add(sinker);
+      // Leader spool + spare bobber by the pier bait bucket
+      const leaderSpool = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+      leaderSpool.rotation.z = Math.PI / 2;
+      leaderSpool.position.set(fx + 0.7, fy + 0.1, fz + 0.15);
+      wb.group.add(leaderSpool);
+      const bobber = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), wb.mat(0xc46848, 0.55));
+      bobber.position.set(fx + 1.05, fy + 0.12, fz - 0.15);
+      wb.group.add(bobber);
     }
     // Pier mid: crab pots + life ring
     {
@@ -3300,6 +3318,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       dockWhistle.position.set(mx + 0.85, my + 0.1, mz + 0.55);
       dockWhistle.rotation.z = Math.PI / 2;
       wb.group.add(dockWhistle);
+      // Pot buoy + spare net needle by the crab pots
+      const potBuoy = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), wb.mat(0xc8a848, 0.55));
+      potBuoy.scale.set(1.0, 0.75, 1.0);
+      potBuoy.position.set(mx - 0.25, my + 0.14, mz + 1.55);
+      wb.group.add(potBuoy);
+      const netNeedle = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      netNeedle.position.set(mx + 0.95, my + 0.1, mz - 0.15);
+      netNeedle.rotation.z = 0.45;
+      wb.group.add(netNeedle);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
