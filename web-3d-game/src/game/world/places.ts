@@ -1735,6 +1735,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       perchDowel.position.set(bx + 0.15, by + 0.95, bz - 0.2);
       perchDowel.rotation.y = 0.5;
       wb.group.add(perchDowel);
+      // Basin rinse cup + spare feeder peg by the birdbath
+      const rinseCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa89888, 0.75));
+      rinseCup.position.set(bx + 0.65, by + 0.1, bz - 0.45);
+      wb.group.add(rinseCup);
+      const feederPeg = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      feederPeg.position.set(bx - 0.75, by + 0.55, bz + 0.15);
+      feederPeg.rotation.z = 0.35;
+      wb.group.add(feederPeg);
     }
   }
   // notice board (weekly shows + town requests)
@@ -4690,6 +4698,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       trailerPlug.position.set(tx - 0.75, ty + 0.55, tz + 1.25);
       trailerPlug.rotation.z = 0.4;
       wb.group.add(trailerPlug);
+      // Tire pressure gauge + spare door prop by the far-show trailer
+      const tireGauge = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.12, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      tireGauge.position.set(tx + 1.15, ty + 0.12, tz + 1.15);
+      tireGauge.rotation.z = 0.4;
+      wb.group.add(tireGauge);
+      const doorProp = new THREE.Mesh(softRailGeo(0.28, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+      doorProp.position.set(tx - 1.05, ty + 0.2, tz + 0.85);
+      doorProp.rotation.z = 0.25;
+      wb.group.add(doorProp);
     }
   }
 
@@ -5937,6 +5954,14 @@ function buildBusyCity(wb: WorldBuilder) {
     basinScrub.position.set(c.x - 4.0, fy + 0.12, c.z + 0.85);
     basinScrub.rotation.z = 0.4;
     wb.group.add(basinScrub);
+    // Fountain tile brush + spare drain grate by the city fountain
+    const tileBrush = new THREE.Mesh(softRailGeo(0.22, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+    tileBrush.position.set(c.x + 3.6, fy + 0.12, c.z - 1.25);
+    tileBrush.rotation.z = 0.45;
+    wb.group.add(tileBrush);
+    const drainGrate = new THREE.Mesh(beveledBoxGeo(0.16, 0.03, 0.16, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    drainGrate.position.set(c.x - 3.4, fy + 0.08, c.z - 1.05);
+    wb.group.add(drainGrate);
   }
   // News kiosk + stacked papers at plaza edge
   {
@@ -5983,6 +6008,14 @@ function buildBusyCity(wb: WorldBuilder) {
     const changeDish = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.03, 12), wb.mat(0xa89888, 0.75));
     changeDish.position.set(kx - 0.45, ky + 1.42, kz + 0.5);
     wb.group.add(changeDish);
+    // Headline clip board + spare coin slot shim on the news kiosk
+    const headClip = new THREE.Mesh(beveledBoxGeo(0.16, 0.03, 0.12, 0.01, 2), wb.mat(0x8a6a48, 0.85));
+    headClip.position.set(kx + 0.35, ky + 1.45, kz - 0.05);
+    headClip.rotation.y = 0.2;
+    wb.group.add(headClip);
+    const coinShim = new THREE.Mesh(beveledBoxGeo(0.08, 0.02, 0.04, 0.005, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    coinShim.position.set(kx - 0.25, ky + 1.42, kz - 0.05);
+    wb.group.add(coinShim);
   }
   // Street planters along the plaza ring (overview city greenery flecks)
   for (let k = 0; k < 8; k++) {
@@ -7709,6 +7742,15 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     latchHook.position.set(-2.7, 0.55, 2.15);
     latchHook.rotation.z = 0.4;
     g.add(latchHook);
+    // Boot scrape grit + spare stoop peg by the cottage crate
+    const scrapeGrit = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.12, 0.01, 2), wb.mat(0xc8b070, 0.75));
+    scrapeGrit.position.set(-3.15, 0.08, 3.25);
+    scrapeGrit.rotation.y = 0.25;
+    g.add(scrapeGrit);
+    const stoopPeg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    stoopPeg.position.set(-2.45, 0.35, 2.55);
+    stoopPeg.rotation.z = 0.4;
+    g.add(stoopPeg);
   }
 }
 

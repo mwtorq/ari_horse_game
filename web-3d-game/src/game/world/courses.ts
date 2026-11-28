@@ -1254,6 +1254,13 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     hingePin.position.set(-(width / 2 + 0.7), 1.9, 0.18);
     hingePin.rotation.z = 0.4;
     gate.add(hingePin);
+    // Starter clipboard clip + spare flag grommet on the finish gate
+    const starterClip = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    starterClip.position.set(width / 2 + 0.8, 2.45, 0.18);
+    gate.add(starterClip);
+    const flagGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    flagGrommet.position.set(-(width / 2 + 0.8), 2.55, 0.15);
+    gate.add(flagGrommet);
   }
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
