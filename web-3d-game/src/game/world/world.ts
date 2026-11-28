@@ -208,6 +208,15 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // home arena + round pen (barn-corner ring)
   railArena(wb, L.arena.x, L.arena.z, 34, 26, "n");
+  // Soft outer dirt collar so the home school ring sits in the meadow
+  wb.groundDisc(
+    L.arena.x,
+    L.arena.z,
+    22,
+    new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
+    0.045,
+    48,
+  );
   // North gate gap of home arena — E teleports into the school ring
   wb.interact({
     id: "arena_gate_home",

@@ -274,16 +274,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.8 });
     wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.8 });
     wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.8 });
-    // compost + tool shed
+    // Soft dirt apron under the garden plots
+    wb.groundDisc(L.plots.x, L.plots.z, 10, dirtSoft, 0.044, 40);
+    // compost + tool shed — ranch-neutral wash (no mint carnival)
     const shed = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 1.8), wb.mat(0x9ad0c0, 0.7));
+    const body = new THREE.Mesh(beveledBoxGeo(2.2, 2.2, 1.8, 0.08, 2), wb.mat(0xc8b898, 0.82, { map: Textures.wood }));
     body.position.y = 1.1;
     shed.add(body);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 2.2), wb.mat(0x6a5560, 0.8));
-    roof.position.y = 2.3;
-    roof.rotation.x = 0.2;
-    shed.add(roof);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.05), wb.mat(0xffffff, 0.6));
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(2.6, 0.12, 1.2, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      roof.position.set(0, 2.35, s * 0.55);
+      roof.rotation.x = s * 0.35;
+      shed.add(roof);
+    }
+    const door = new THREE.Mesh(beveledBoxGeo(0.9, 1.7, 0.08, 0.02, 2), wb.mat(0x6a4a32, 0.7, { map: Textures.wood }));
     door.position.set(0, 0.85, 0.92);
     shed.add(door);
     const sx = gx0 - 2;
@@ -304,23 +308,26 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     wb.group.add(g);
+    wb.groundDisc(x, z, 2.8, dirtSoft, 0.045, 28);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.8, 16, 1, true), stone);
     ring.position.y = 0.4;
     ring.castShadow = true;
     g.add(ring);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(0.65, 16), wb.mat(0x2a6a8a, 0.1, { metalness: 0.3 }));
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.65, 16), wb.mat(0x2a6a8a, 0.18, { metalness: 0.2 }));
     water.rotation.x = -Math.PI / 2;
     water.position.y = 0.3;
     g.add(water);
     for (const sx of [-0.7, 0.7]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, 0.12), wood);
+      const post = new THREE.Mesh(taperedPostGeo(1.9, 0.05, 0.07, 8), wood);
       post.position.set(sx, 0.95, 0);
       g.add(post);
     }
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.7, 4, 1, true), wb.mat(0x6a5560, 0.8, { side: THREE.DoubleSide }));
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = 2.2;
-    g.add(roof);
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(1.7, 0.1, 0.95, 0.02, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      roof.position.set(0, 2.05, s * 0.4);
+      roof.rotation.x = s * 0.4;
+      g.add(roof);
+    }
     const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 8), wood);
     pump.rotation.z = Math.PI / 2;
     pump.position.y = 1.5;
@@ -331,7 +338,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const cx = L.plots.x + 5.2;
     const cz = L.plots.z + 6;
     const cy = heightAt(cx, cz);
-    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.7), wb.mat(0xa07a50, 0.85));
+    const crate = new THREE.Mesh(beveledBoxGeo(0.7, 0.5, 0.7, 0.04, 2), wb.mat(0xa07a50, 0.85, { map: Textures.wood }));
     crate.position.set(cx, cy + 0.25, cz);
     wb.group.add(crate);
     wb.collider(cx, cy + 0.25, cz, 0.35, 0.25, 0.35);
@@ -1504,6 +1511,20 @@ function buildBusyCity(wb: WorldBuilder) {
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), wb.mat(0xd8d0c4, 0.55, { side: THREE.DoubleSide }));
   basin.position.set(c.x, fy + 0.28, c.z);
   wb.group.add(basin);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.16, 8, 36), wb.mat(0xf0ebe2, 0.55));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(c.x, fy + 0.55, c.z);
+  wb.group.add(rim);
+  const water = new THREE.Mesh(
+    new THREE.CircleGeometry(3.5, 32),
+    new THREE.MeshStandardMaterial({ color: 0x5ac8e0, roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.85 }),
+  );
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(c.x, fy + 0.42, c.z);
+  wb.group.add(water);
+  const spout = new THREE.Mesh(taperedPostGeo(1.6, 0.08, 0.14, 8), wb.mat(0xd8d0c4, 0.55));
+  spout.position.set(c.x, fy + 1.1, c.z);
+  wb.group.add(spout);
   wb.collider(c.x, fy + 0.28, c.z, 3.8, 0.28, 3.8);
   // Plaza rim + lamps around city fountain
   for (let k = 0; k < 6; k++) {
