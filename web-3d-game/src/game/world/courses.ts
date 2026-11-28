@@ -732,6 +732,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       postShim.position.set(p.x - 0.35, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
       postShim.rotation.y = 0.25;
       wb.group.add(postShim);
+      // Corner letter M: spare letter scrub + post washer
+      const letterScrub = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.08, 0.01, 2), wb.mat(0xf4efe4, 0.65));
+      letterScrub.position.set(p.x + 0.25, y + 0.1, p.z + (p.z > cz ? 1.25 : -1.25));
+      letterScrub.rotation.y = 0.2;
+      wb.group.add(letterScrub);
+      const postWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      postWasher.position.set(p.x - 0.55, y + 0.55, p.z + (p.z > cz ? 0.85 : -0.85));
+      wb.group.add(postWasher);
     }
   }
   // judge's box at C
@@ -1601,6 +1609,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     ringCushion.position.set(wx - 0.65, wy + 0.1, wz + 0.35);
     ringCushion.rotation.y = 0.3;
     wb.group.add(ringCushion);
+    // Winner’s cue card + spare rope eye by the circle
+    const cueCard = new THREE.Mesh(beveledBoxGeo(0.12, 0.02, 0.16, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+    cueCard.position.set(wx + 0.45, wy + 0.1, wz - 0.55);
+    cueCard.rotation.y = 0.25;
+    wb.group.add(cueCard);
+    const ropeEye = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    ropeEye.position.set(wx - 0.35, wy + 0.12, wz + 0.65);
+    wb.group.add(ropeEye);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
@@ -1953,6 +1969,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     bucketBail.position.set(bx + 0.35, by + 0.45, bz);
     bucketBail.rotation.z = Math.PI / 2;
     wb.group.add(bucketBail);
+    // Start box chalk + spare flag grommet by the XC start
+    const startChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    startChalk.position.set(fx - 0.45, fy + 0.1, fz + 0.55);
+    startChalk.rotation.z = 0.35;
+    wb.group.add(startChalk);
+    const flagGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    flagGrommet.position.set(fx + 0.15, fy + 1.9, fz + 0.08);
+    wb.group.add(flagGrommet);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
