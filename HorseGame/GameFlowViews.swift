@@ -1186,7 +1186,7 @@ struct OpeningNYCView: View {
         switch beat {
         case .nycIntro: return 4_680
         case .memoryVideo: return 6_480
-        case .ninaLine: return 5_000
+        case .ninaLine: return 5_080
         case .missHay: return 4_600
         case .momRing: return 8_720
         case .callSit, .callPassed: return 3_720
