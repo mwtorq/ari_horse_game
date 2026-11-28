@@ -2242,7 +2242,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(.white)
                     HStack(spacing: 6) {
                         Text("mobile · home · NYC")
-                            .font(.custom("AvenirNext-Medium", size: 21))
+                            .font(.custom("AvenirNext-Medium", size: 22))
                             .foregroundStyle(.white.opacity(0.45))
                         // Soft cellular bars
                         HStack(alignment: .bottom, spacing: 1.5) {
