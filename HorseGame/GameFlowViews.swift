@@ -862,7 +862,7 @@ struct OpeningNYCView: View {
                             Text(label)
                                 .font(.custom("AvenirNext-Medium", size: 10))
                                 .foregroundStyle(.white.opacity(0.85))
-                                .padding(.horizontal, 7)
+                                .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
                                 .background(Color.white.opacity(0.16))
                                 .clipShape(Capsule())
