@@ -2008,6 +2008,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const toteRivetT = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     toteRivetT.position.set(wx + 2.15, wy + 0.28, wz - 0.15);
     wb.group.add(toteRivetT);
+    // Tip chalk nub + spare board washer by the winners tip board
+    const tipChalkT = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    tipChalkT.position.set(wx + 1.85, wy + 0.1, wz - 0.55);
+    tipChalkT.rotation.z = 0.4;
+    wb.group.add(tipChalkT);
+    const boardWasherT = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    boardWasherT.position.set(wx + 1.35, wy + 0.55, wz + 0.45);
+    wb.group.add(boardWasherT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
