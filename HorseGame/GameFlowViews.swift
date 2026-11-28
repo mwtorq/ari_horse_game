@@ -934,7 +934,7 @@ struct OpeningNYCView: View {
                             .foregroundStyle(.white.opacity(0.85))
                         Text("VIDEO · heels down · Nina")
                             .font(.custom("AvenirNext-Medium", size: 10))
-                            .tracking(0.8)
+                            .tracking(0.9)
                             .foregroundStyle(.white.opacity(0.45))
                     }
                 }
