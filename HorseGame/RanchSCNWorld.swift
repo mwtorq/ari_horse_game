@@ -31,6 +31,9 @@ enum RanchSCNWorld {
         addHouse(to: root, at: WorldCoords3D.place(.house), farmName: farmName)
         addYardPath(to: root, from: WorldCoords3D.place(.house), to: WorldCoords3D.place(.barn))
         addFenceRing(to: root, center: WorldCoords3D.place(.pasture), radius: 9.5)
+        addPastureGate(to: root, at: WorldCoords3D.place(.pasture) + SCNVector3(0, 0, 9.5))
+        addTrailSignposts(to: root)
+        addOrchardLadder(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -884,6 +887,8 @@ enum RanchSCNWorld {
     private static func addFenceRing(to root: SCNNode, center: SCNVector3, radius: Float) {
         let posts = 28
         for i in 0..<posts {
+            // Skip south arc for pasture gate opening
+            if i == 0 || i == posts - 1 { continue }
             let a0 = Float(i) / Float(posts) * (.pi * 2)
             let a1 = Float(i + 1) / Float(posts) * (.pi * 2)
             let p0 = SCNVector3(center.x + cos(a0) * radius, 0, center.z + sin(a0) * radius)
@@ -904,6 +909,79 @@ enum RanchSCNWorld {
                 rail.castsShadow = true
                 root.addChildNode(rail)
             }
+        }
+    }
+
+    /// Soft pasture gate — HT entry into the ring
+    private static func addPastureGate(to root: SCNNode, at p: SCNVector3) {
+        for x: Float in [-1.4, 1.4] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.11, height: 1.55))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(x, 0.78, 0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let leaf = SCNNode(geometry: SCNBox(width: 2.5, height: 1.15, length: 0.1, chamferRadius: 0.02))
+        leaf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        leaf.position = p + SCNVector3(0.15, 0.7, 0.15)
+        leaf.eulerAngles.y = -0.55
+        leaf.castsShadow = true
+        root.addChildNode(leaf)
+        for y: Float in [0.35, 0.7, 1.05] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 2.4))
+            rail.geometry?.firstMaterial = Materials3D.wood()
+            rail.eulerAngles.z = Float.pi / 2
+            rail.position = p + SCNVector3(0.15, y, 0.15)
+            rail.eulerAngles.y = -0.55
+            root.addChildNode(rail)
+        }
+    }
+
+    /// Soft trail signposts toward hubs (HT wayfinding wood, not neon)
+    private static func addTrailSignposts(to root: SCNNode) {
+        let spots: [(WorldPlace, String)] = [
+            (.barn, "Barn"), (.pasture, "Pasture"), (.townPlaza, "Town"), (.forest, "Forest")
+        ]
+        for (place, title) in spots {
+            let base = WorldCoords3D.place(place)
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.7))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = base + SCNVector3(2.4, 0.85, 2.1)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let board = SCNNode(geometry: SCNBox(width: 1.1, height: 0.35, length: 0.06, chamferRadius: 0.02))
+            board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            board.position = base + SCNVector3(2.4, 1.45, 2.1)
+            root.addChildNode(board)
+            let text = SCNText(string: title, extrusionDepth: 0.02)
+            text.font = UIFont(name: "Georgia-Bold", size: 0.18) ?? .systemFont(ofSize: 0.18, weight: .bold)
+            text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+            let label = SCNNode(geometry: text)
+            let (bmin, bmax) = label.boundingBox
+            label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            label.position = base + SCNVector3(2.4, 1.32, 2.14)
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft orchard ladder leaned on trunk (HT prop)
+    private static func addOrchardLadder(to root: SCNNode, at p: SCNVector3) {
+        let railMat = Materials3D.wood(RanchPalette.woodLight)
+        for x: Float in [-0.28, 0.28] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.8))
+            rail.geometry?.firstMaterial = railMat
+            rail.position = p + SCNVector3(x + 1.6, 1.2, 0.8)
+            rail.eulerAngles.x = -0.45
+            rail.castsShadow = true
+            root.addChildNode(rail)
+        }
+        for i in 0..<6 {
+            let rung = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.6))
+            rung.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            rung.eulerAngles.z = Float.pi / 2
+            let t = Float(i) / 5
+            rung.position = p + SCNVector3(1.6, 0.35 + t * 2.1, 0.8 - t * 0.9)
+            root.addChildNode(rung)
         }
     }
 
