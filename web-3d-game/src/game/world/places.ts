@@ -4788,6 +4788,15 @@ function buildBusyCity(wb: WorldBuilder) {
     pencil.position.set(kx + 0.1, ky + 1.42, kz + 0.4);
     pencil.rotation.z = 0.4;
     wb.group.add(pencil);
+    // Tip jar + paper scissors on the news kiosk shelf
+    const tipJar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.14, 10), wb.mat(0xe8dcc0, 0.45, { metalness: 0.1 }));
+    tipJar.position.set(kx + 0.45, ky + 1.48, kz + 0.35);
+    tipJar.castShadow = true;
+    wb.group.add(tipJar);
+    const scissors = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    scissors.position.set(kx - 0.1, ky + 1.42, kz + 0.45);
+    scissors.rotation.z = 0.45;
+    wb.group.add(scissors);
   }
   // Street planters along the plaza ring (overview city greenery flecks)
   for (let k = 0; k < 8; k++) {
@@ -4829,6 +4838,15 @@ function buildBusyCity(wb: WorldBuilder) {
       mulch.position.set(px - 0.55, py + 0.08, pz - 0.25);
       mulch.rotation.z = 0.35;
       wb.group.add(mulch);
+    } else {
+      // Spare bloom stake + leaf rake on the odd city planters
+      const stake = new THREE.Mesh(taperedPostGeo(0.45, 0.012, 0.02, 4), wb.mat(0xf0ebe2, 0.65));
+      stake.position.set(px + 0.45, py + 0.25, pz - 0.4);
+      wb.group.add(stake);
+      const rake = new THREE.Mesh(softRailGeo(0.55, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+      rake.position.set(px - 0.5, py + 0.3, pz + 0.4);
+      rake.rotation.z = 0.4;
+      wb.group.add(rake);
     }
   }
   // Compact market cart on plaza edge

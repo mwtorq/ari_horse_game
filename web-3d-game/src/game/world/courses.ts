@@ -565,6 +565,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       const tag = new THREE.Mesh(beveledBoxGeo(0.1, 0.14, 0.03, 0.01, 2), wb.mat(0xf4efe4, 0.7));
       tag.position.set(p.x - 0.45, y + 0.18, p.z + (p.z > cz ? 0.75 : -0.75));
       wb.group.add(tag);
+      // Spare bloom pot + soil scoop by letter A
+      const sparePot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 10), wb.mat(0xa85a38, 0.75));
+      sparePot.position.set(p.x + 0.35, y + 0.1, p.z + (p.z > cz ? 1.15 : -1.15));
+      sparePot.castShadow = true;
+      wb.group.add(sparePot);
+      const soilScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.06, 8), wb.mat(0x8a6a48, 0.85));
+      soilScoop.position.set(p.x - 0.25, y + 0.08, p.z + (p.z > cz ? 1.05 : -1.05));
+      soilScoop.rotation.z = 0.35;
+      wb.group.add(soilScoop);
     }
   }
   // judge's box at C
@@ -1461,5 +1470,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     lanyard.rotation.x = Math.PI / 2;
     lanyard.position.set(mx + 0.2, my + 0.46, mz + 0.35);
     wb.group.add(lanyard);
+    // Spare hoof pick + sweat scraper by the XC cooler
+    const xcPick = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    xcPick.position.set(mx + 1.05, my + 0.12, mz + 0.85);
+    xcPick.rotation.z = 0.45;
+    wb.group.add(xcPick);
+    const scraper = new THREE.Mesh(softRailGeo(0.4, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+    scraper.position.set(mx + 1.45, my + 0.2, mz + 0.55);
+    scraper.rotation.z = 0.3;
+    wb.group.add(scraper);
   }
 }
