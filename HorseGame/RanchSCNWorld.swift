@@ -269,6 +269,11 @@ enum RanchSCNWorld {
         addPastureGateLatchPost(to: root, at: WorldCoords3D.place(.pasture))
         addForestFernClumps(to: root, at: WorldCoords3D.place(.forest))
         addLawnSteppingDirtPads(to: root, at: WorldCoords3D.place(.lawn))
+        addRosaFeedBuckets(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanSaltBlockStand(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addFrankSeedSackStack(to: root, at: WorldCoords3D.place(.frankGarden))
+        addRayBootRack(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addMarkTrailerHitchBlock(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6130,6 +6135,88 @@ enum RanchSCNWorld {
             pad.scale = SCNVector3(1.2, 1, 0.9)
             root.addChildNode(pad)
         }
+    }
+
+    /// Soft Rosa feed buckets for sale horses (design-42)
+    private static func addRosaFeedBuckets(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.4)
+        for i in 0..<3 {
+            let bucket = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.3))
+            bucket.geometry?.firstMaterial = metal
+            bucket.position = p + SCNVector3(Float(i) * 2.0 - 2.0, 0.2, 0.5)
+            bucket.castsShadow = true
+            root.addChildNode(bucket)
+            let feed = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.06))
+            feed.geometry?.firstMaterial = Materials3D.hay()
+            feed.position = p + SCNVector3(Float(i) * 2.0 - 2.0, 0.35, 0.5)
+            root.addChildNode(feed)
+        }
+    }
+
+    /// Soft Juan salt block stand (breeding densify)
+    private static func addJuanSaltBlockStand(to root: SCNNode, at p: SCNVector3) {
+        let stand = SCNNode(geometry: SCNBox(width: 0.55, height: 0.45, length: 0.55, chamferRadius: 0.03))
+        stand.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        stand.position = p + SCNVector3(2.0, 0.25, 1.8)
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        let block = SCNNode(geometry: SCNBox(width: 0.35, height: 0.25, length: 0.35, chamferRadius: 0.02))
+        block.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        block.position = p + SCNVector3(2.0, 0.55, 1.8)
+        root.addChildNode(block)
+    }
+
+    /// Soft Frank seed sack stack (plant shop densify)
+    private static func addFrankSeedSackStack(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let sack = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.45 + Float(i % 2) * 0.08),
+                height: 0.35,
+                length: 0.35,
+                chamferRadius: 0.04
+            ))
+            sack.geometry?.firstMaterial = Materials3D.matte(
+                [RanchPalette.ochre, RanchPalette.dirt, RanchPalette.cream, RanchPalette.sand][i],
+                roughness: 0.92
+            )
+            sack.position = p + SCNVector3(Float(i % 2) * 0.5 - 0.25, 0.2 + Float(i / 2) * 0.38, -1.2)
+            sack.castsShadow = true
+            root.addChildNode(sack)
+        }
+    }
+
+    /// Soft Ray boot rack (clothes densify)
+    private static func addRayBootRack(to root: SCNNode, at p: SCNVector3) {
+        let rack = SCNNode(geometry: SCNBox(width: 1.2, height: 0.08, length: 0.4, chamferRadius: 0.02))
+        rack.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        rack.position = p + SCNVector3(0, 0.35, 1.8)
+        rack.castsShadow = true
+        root.addChildNode(rack)
+        let leather = Materials3D.satin(UIColor(red: 0.25, green: 0.15, blue: 0.08, alpha: 1), roughness: 0.65)
+        for i in 0..<4 {
+            let boot = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.35))
+            boot.geometry?.firstMaterial = leather
+            boot.position = p + SCNVector3(Float(i) * 0.28 - 0.42, 0.55, 1.8)
+            root.addChildNode(boot)
+        }
+    }
+
+    /// Soft Mark trailer hitch block (equipment densify)
+    private static func addMarkTrailerHitchBlock(to root: SCNNode, at p: SCNVector3) {
+        let block = SCNNode(geometry: SCNBox(width: 0.5, height: 0.35, length: 0.4, chamferRadius: 0.03))
+        block.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        block.position = p + SCNVector3(1.2, 0.2, 1.2)
+        block.castsShadow = true
+        root.addChildNode(block)
+        let hitch = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.5))
+        hitch.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        hitch.eulerAngles.z = .pi / 2
+        hitch.position = p + SCNVector3(0.85, 0.4, 1.2)
+        root.addChildNode(hitch)
+        let ball = SCNNode(geometry: SCNSphere(radius: 0.06))
+        ball.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.6)
+        ball.position = p + SCNVector3(0.6, 0.4, 1.2)
+        root.addChildNode(ball)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
