@@ -711,6 +711,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- beach (ranch neutrals — no pink/lilac) ----------
   {
     const b = L.beach;
+    const sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d4a8, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
+    // Soft sand apron so beach props sit on shore, not floating turf
+    wb.groundDisc(b.x, b.z, 38, sandMat, 0.045, 72);
+    wb.groundDisc(b.x, b.z + 6, 28, sandMat, 0.048, 56);
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
     for (let k = 0; k < 6; k++) {
       const x = b.x - 25 + k * 9;
@@ -728,6 +732,26 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       towel.position.set(x + 1.2, y + 0.04, z + 0.5);
       wb.group.add(towel);
     }
+    // Driftwood + shore rocks for overview shoreline clutter
+    for (let k = 0; k < 8; k++) {
+      const x = b.x - 28 + k * 7.5 + Math.sin(k * 1.3) * 2;
+      const z = b.z + 8 + Math.cos(k * 0.9) * 3;
+      const y = heightAt(x, z);
+      if (k % 2 === 0) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.8 + (k % 3) * 0.3, 9), wb.mat(0x6a4a32, 0.95, { map: Textures.wood }));
+        log.rotation.z = Math.PI / 2;
+        log.rotation.y = k * 0.4;
+        log.position.set(x, y + 0.18, z);
+        log.castShadow = true;
+        wb.group.add(log);
+      } else {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45 + (k % 3) * 0.12, 0), wb.mat(0xa09888, 0.92, { map: Textures.stone }));
+        rock.position.set(x, y + 0.2, z);
+        rock.rotation.set(0.2, k, 0.1);
+        rock.castShadow = true;
+        wb.group.add(rock);
+      }
+    }
     // lifeguard tower
     const lx = b.x + 12;
     const lz = b.z + 2;
@@ -737,10 +761,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       leg.position.set(lx + ox!, ly + 1.3, lz + oz!);
       wb.group.add(leg);
     }
-    const cabin = new THREE.Mesh(beveledBoxGeo(2.1, 1.35, 2.1, 0.08, 2), wb.mat(0xc46848, 0.75));
+    const cabin = new THREE.Mesh(beveledBoxGeo(2.1, 1.35, 2.1, 0.08, 2), wb.mat(0xc46848, 0.78, { map: Textures.wood }));
     cabin.position.set(lx, ly + 3.25, lz);
     cabin.castShadow = true;
     wb.group.add(cabin);
+    const cabinRoof = new THREE.Mesh(beveledBoxGeo(2.4, 0.12, 2.4, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+    cabinRoof.position.set(lx, ly + 4.05, lz);
+    cabinRoof.rotation.x = 0.15;
+    cabinRoof.castShadow = true;
+    wb.group.add(cabinRoof);
     wb.collider(lx, ly + 1.3, lz, 1, 1.3, 1);
     // pier — weathered planks
     const px = b.x - 6;
