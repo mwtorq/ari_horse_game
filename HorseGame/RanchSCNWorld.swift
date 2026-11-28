@@ -1554,6 +1554,10 @@ enum RanchSCNWorld {
         addGaryBridleBarEnd(to: root, at: WorldCoords3D.place(.garyTack))
         addRayMirrorStandFoot(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPlazaPlanterDrainHole(to: root, at: WorldCoords3D.place(.plaza))
+        addBeachCoolerLidGrip(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardLadderRungPeg(to: root, at: WorldCoords3D.place(.orchard))
+        addHousePorchLatticePeg(to: root, at: WorldCoords3D.place(.house))
+        addTownNoticeFrameBead(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -26296,6 +26300,55 @@ enum RanchSCNWorld {
             hole.position = p + SCNVector3(-0.15 + Float(i) * 0.15, 0.08, 0)
             hole.castsShadow = false
             root.addChildNode(hole)
+        }
+    }
+
+    /// Soft beach cooler lid grips
+    private static func addBeachCoolerLidGrip(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        let grip = SCNNode(geometry: SCNBox(width: 0.15, height: 0.03, length: 0.04, chamferRadius: 0.008))
+        grip.geometry?.firstMaterial = plastic
+        grip.position = p + SCNVector3(2.2, 0.55, 0)
+        grip.castsShadow = true
+        root.addChildNode(grip)
+    }
+
+    /// Soft orchard ladder rung pegs
+    private static func addOrchardLadderRungPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for i in 0..<4 {
+            for x in [-0.22, 0.22] as [Float] {
+                let peg = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.04))
+                peg.geometry?.firstMaterial = wood
+                peg.eulerAngles.z = .pi / 2
+                peg.position = p + SCNVector3(1.5 + x, 0.4 + Float(i) * 0.35, -1.2)
+                peg.castsShadow = true
+                root.addChildNode(peg)
+            }
+        }
+    }
+
+    /// Soft house porch lattice pegs
+    private static func addHousePorchLatticePeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<5 {
+            let peg = SCNNode(geometry: SCNSphere(radius: 0.015))
+            peg.geometry?.firstMaterial = wood
+            peg.position = p + SCNVector3(-0.8 + Float(i) * 0.4, 0.7, 1.9)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft town notice frame beads
+    private static func addTownNoticeFrameBead(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for y in [1.15, 1.55] as [Float] {
+            let rail = SCNNode(geometry: SCNBox(width: 0.7, height: 0.03, length: 0.03, chamferRadius: 0.005))
+            rail.geometry?.firstMaterial = wood
+            rail.position = p + SCNVector3(0, y, -0.95)
+            rail.castsShadow = true
+            root.addChildNode(rail)
         }
     }
 
