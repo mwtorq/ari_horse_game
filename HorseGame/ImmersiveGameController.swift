@@ -463,8 +463,9 @@ final class ImmersiveGameController: NSObject, ObservableObject {
     }
 
     private func updateCamera(dt: Float) {
-        let follow: Float = session.mounted ? 4.8 : 3.6
-        let height: Float = session.mounted ? 2.4 : 1.9
+        // HT soft follow — slightly back/high for lush canopy read
+        let follow: Float = session.mounted ? 5.2 : 3.9
+        let height: Float = session.mounted ? 2.55 : 2.05
         let yaw = session.mounted ? horse.headingYaw + lookYaw * 0.15 : lookYaw
         let target = horse.position
         let desired = SCNVector3(
