@@ -2644,6 +2644,33 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rings.position.set(x, y + 0.56, z);
       wb.group.add(rings);
     }
+    // Trail lantern stump + owl nest box on the south approach
+    {
+      const lx = df.x;
+      const lz = df.z + df.r * 0.72;
+      const ly = heightAt(lx, lz);
+      const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 0.7, 12), wb.mat(0x4a3a2a, 0.95, { map: Textures.wood }));
+      stump.position.set(lx, ly + 0.35, lz);
+      stump.castShadow = true;
+      wb.group.add(stump);
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.55 }),
+      );
+      lamp.position.set(lx, ly + 0.85, lz);
+      wb.group.add(lamp);
+      const nestPost = new THREE.Mesh(taperedPostGeo(2.2, 0.05, 0.08, 8), wb.mat(0x4a3a2a, 0.9, { map: Textures.wood }));
+      nestPost.position.set(lx + 1.4, ly + 1.1, lz - 0.4);
+      nestPost.castShadow = true;
+      wb.group.add(nestPost);
+      const nest = new THREE.Mesh(beveledBoxGeo(0.35, 0.35, 0.35, 0.03, 2), wb.mat(0x6a4a32, 0.85, { map: Textures.wood }));
+      nest.position.set(lx + 1.4, ly + 2.15, lz - 0.4);
+      nest.castShadow = true;
+      wb.group.add(nest);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.07, 10), wb.mat(0x1a1410, 0.9));
+      hole.position.set(lx + 1.4, ly + 2.15, lz - 0.22);
+      wb.group.add(hole);
+    }
   }
 
   // ---------- pond reeds (shore silhouette toward overview lakes) ----------
