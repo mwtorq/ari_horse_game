@@ -625,7 +625,7 @@ struct OpeningNYCView: View {
             if beat == .missHay {
                 VStack(spacing: 7) {
                     Image(systemName: "leaf.fill")
-                        .font(.system(size: 20))
+                        .font(.system(size: 21))
                         .foregroundStyle(Color(red: 0.82, green: 0.72, blue: 0.35))
                     Text("smell of hay… · home")
                         .font(.custom("AvenirNext-DemiBold", size: 14))
