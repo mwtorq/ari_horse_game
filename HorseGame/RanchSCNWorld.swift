@@ -163,6 +163,10 @@ enum RanchSCNWorld {
         addShowStewardBooth(to: root, at: WorldCoords3D.place(.barrelArena), label: "Olivia")
         addShowStewardBooth(to: root, at: WorldCoords3D.place(.raceTrack), label: "Bob")
         addArenaApproachDirt(to: root)
+        addLawnDryTurfPatches(to: root, at: WorldCoords3D.place(.lawn))
+        addForestResourceStumps(to: root, at: WorldCoords3D.place(.forest))
+        addBarnTackShelfJars(to: root, at: WorldCoords3D.place(.barn))
+        addDressageLetterCones(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -4055,6 +4059,80 @@ enum RanchSCNWorld {
                 pad.scale = SCNVector3(1.3, 1, 0.85)
                 root.addChildNode(pad)
             }
+        }
+    }
+
+    /// Soft lawn dry turf patches — photo grass, roughness 0.98 (B14/B15)
+    private static func addLawnDryTurfPatches(to root: SCNNode, at p: SCNVector3) {
+        let turf = Materials3D.grass()
+        turf.roughness.contents = 0.98
+        turf.metalness.contents = 0.0
+        for i in 0..<8 {
+            let ox = Float((i * 3) % 7) * 0.9 - 2.8
+            let oz = Float((i * 5) % 6) * 0.85 - 2.0
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.65 + Float(i % 3) * 0.12), height: 0.035))
+            pad.geometry?.firstMaterial = turf
+            pad.position = p + SCNVector3(ox, 0.015, oz)
+            pad.scale = SCNVector3(1.35 + Float(i % 2) * 0.2, 1, 0.8)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft forest resource stumps + axe (design-42 forest resources)
+    private static func addForestResourceStumps(to root: SCNNode, at p: SCNVector3) {
+        let bark = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let stump = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.28 + Float(i % 2) * 0.08), height: 0.35))
+            stump.geometry?.firstMaterial = bark
+            stump.position = p + SCNVector3(Float(i) * 1.4 - 2.0, 0.18, 3.5 + Float(i % 2) * 0.4)
+            stump.castsShadow = true
+            root.addChildNode(stump)
+            let rings = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.26 + Float(i % 2) * 0.08), height: 0.02))
+            rings.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            rings.position = p + SCNVector3(Float(i) * 1.4 - 2.0, 0.37, 3.5 + Float(i % 2) * 0.4)
+            root.addChildNode(rings)
+        }
+        let axe = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.9))
+        axe.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        axe.position = p + SCNVector3(1.2, 0.5, 3.3)
+        axe.eulerAngles.x = -0.5
+        root.addChildNode(axe)
+        let head = SCNNode(geometry: SCNBox(width: 0.22, height: 0.08, length: 0.12, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        head.position = p + SCNVector3(1.2, 0.2, 3.55)
+        root.addChildNode(head)
+    }
+
+    /// Soft barn tack shelf jars / oil cans (care densify)
+    private static func addBarnTackShelfJars(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<5 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.08 + Float(i % 2) * 0.02), height: 0.2))
+            jar.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.ochre, RanchPalette.cream, RanchPalette.bark, RanchPalette.accent, RanchPalette.stone][i],
+                roughness: 0.55
+            )
+            jar.position = p + SCNVector3(4.35, 1.85, Float(i) * 0.55 - 1.1)
+            root.addChildNode(jar)
+        }
+        let oil = SCNNode(geometry: SCNBox(width: 0.15, height: 0.25, length: 0.1, chamferRadius: 0.02))
+        oil.geometry?.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.4, metalness: 0.3)
+        oil.position = p + SCNVector3(4.35, 1.9, 1.8)
+        root.addChildNode(oil)
+    }
+
+    /// Soft dressage letter cones at A/C — HT arena markers densify
+    private static func addDressageLetterCones(to root: SCNNode, at p: SCNVector3) {
+        let cream = Materials3D.satin(RanchPalette.cream, roughness: 0.65)
+        for (x, z) in [(0, 5.0), (0, -5.0), (-5.6, 0), (5.6, 0)] as [(Float, Float)] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.18, height: 0.4))
+            cone.geometry?.firstMaterial = cream
+            cone.position = p + SCNVector3(x, 0.2, z)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+            let band = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+            band.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            band.position = p + SCNVector3(x, 0.12, z)
+            root.addChildNode(band)
         }
     }
 
