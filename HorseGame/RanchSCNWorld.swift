@@ -754,6 +754,10 @@ enum RanchSCNWorld {
         addOliviaAlleyMirrorRim(to: root, at: WorldCoords3D.place(.washRack))
         addDressageLetterPad(to: root, at: WorldCoords3D.place(.dressageArena))
         addBeachTidePole(to: root, at: WorldCoords3D.place(.beach))
+        addRosaGrainBinLid(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryTreatJar(to: root, at: WorldCoords3D.place(.maryTreats))
+        addJuanBreedingGateLatch(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addMarkToolCaddy(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -14700,6 +14704,82 @@ enum RanchSCNWorld {
         flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.75)
         flag.position = post.position + SCNVector3(0.15, 0.45, 0)
         root.addChildNode(flag)
+    }
+
+    /// Soft Rosa grain bin lid
+    private static func addRosaGrainBinLid(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let bin = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.7))
+        bin.geometry?.firstMaterial = wood
+        bin.position = p + SCNVector3(1.8, 0.4, -1.2)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.38, height: 0.06))
+        lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        lid.position = bin.position + SCNVector3(0, 0.38, 0)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.012))
+        handle.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        handle.position = lid.position + SCNVector3(0, 0.05, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft Mary treat jars
+    private static func addMaryTreatJar(to root: SCNNode, at p: SCNVector3) {
+        let glass = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.15)
+        for i in 0..<3 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.22))
+            jar.geometry?.firstMaterial = glass
+            jar.position = p + SCNVector3(-0.6 + Float(i) * 0.25, 0.85, 0.9)
+            jar.castsShadow = true
+            root.addChildNode(jar)
+            let lid = SCNNode(geometry: SCNCylinder(radius: 0.085, height: 0.03))
+            lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+            lid.position = jar.position + SCNVector3(0, 0.12, 0)
+            root.addChildNode(lid)
+        }
+    }
+
+    /// Soft Juan breeding gate latch (B11)
+    private static func addJuanBreedingGateLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let plate = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: 0.04, chamferRadius: 0.01))
+        plate.geometry?.firstMaterial = metal
+        plate.position = p + SCNVector3(2.4, 1.0, 0.2)
+        plate.castsShadow = true
+        root.addChildNode(plate)
+        let latch = SCNNode(geometry: SCNBox(width: 0.22, height: 0.05, length: 0.03, chamferRadius: 0.008))
+        latch.geometry?.firstMaterial = metal
+        latch.position = plate.position + SCNVector3(0.1, 0, 0.03)
+        root.addChildNode(latch)
+        let pivot = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.05))
+        pivot.geometry?.firstMaterial = metal
+        pivot.eulerAngles.x = .pi / 2
+        pivot.position = plate.position + SCNVector3(-0.02, 0, 0.03)
+        root.addChildNode(pivot)
+    }
+
+    /// Soft Mark tool caddy
+    private static func addMarkToolCaddy(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let caddy = SCNNode(geometry: SCNBox(width: 0.55, height: 0.25, length: 0.35, chamferRadius: 0.03))
+        caddy.geometry?.firstMaterial = wood
+        caddy.position = p + SCNVector3(-1.5, 0.2, 1.0)
+        caddy.castsShadow = true
+        root.addChildNode(caddy)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.4))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = .pi / 2
+        handle.position = caddy.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(handle)
+        for i in 0..<3 {
+            let tool = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.35))
+            tool.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+            tool.position = caddy.position + SCNVector3(-0.15 + Float(i) * 0.15, 0.25, 0)
+            tool.castsShadow = true
+            root.addChildNode(tool)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
