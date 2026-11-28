@@ -1640,6 +1640,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const troughPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0x3a3a40, 0.55));
     troughPlug.position.set(tx - 0.55, ty + 0.1, tz + 0.45);
     wb.group.add(troughPlug);
+    // Algae skim net + spare trough brace by the infield water
+    const skimNet = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.015, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    skimNet.position.set(tx + 0.95, ty + 0.35, tz + 0.45);
+    skimNet.rotation.x = Math.PI / 2;
+    wb.group.add(skimNet);
+    const troughBrace = new THREE.Mesh(softRailGeo(0.28, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+    troughBrace.position.set(tx - 1.15, ty + 0.2, tz - 0.25);
+    troughBrace.rotation.z = 0.25;
+    wb.group.add(troughBrace);
     // Winner’s circle chalk bucket + ribbon spool by the tip board
     const chalk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 10), wb.mat(0xf0ebe2, 0.7));
     chalk.position.set(wx + 1.9, wy + 0.14, wz - 0.1);

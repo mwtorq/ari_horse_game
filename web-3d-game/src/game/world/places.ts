@@ -815,6 +815,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     ropeSplice.position.set(-0.35, 0.9, 0.45);
     ropeSplice.rotation.z = 0.4;
     g.add(ropeSplice);
+    // Well lid prop + spare crank pin by the garden well
+    const lidProp = new THREE.Mesh(softRailGeo(0.28, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+    lidProp.position.set(0.45, 0.2, -0.45);
+    lidProp.rotation.z = 0.25;
+    g.add(lidProp);
+    const crankPin = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    crankPin.position.set(-0.55, 1.05, -0.15);
+    crankPin.rotation.z = 0.4;
+    g.add(crankPin);
     wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
     wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
     // the watering can waits on a crate by the garden opening
@@ -3680,6 +3689,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       painter.rotation.x = Math.PI / 2;
       painter.position.set(bx - 0.85, WATER_LEVEL + 0.55, bz + 0.85);
       wb.group.add(painter);
+      // Hull caulk tin + spare thwart wedge by the skiff
+      const caulkTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa85a38, 0.65));
+      caulkTin.position.set(bx + 0.55, WATER_LEVEL + 0.55, bz + 0.65);
+      wb.group.add(caulkTin);
+      const thwartWedge = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+      thwartWedge.position.set(bx - 0.45, WATER_LEVEL + 0.55, bz - 0.55);
+      thwartWedge.rotation.y = 0.3;
+      wb.group.add(thwartWedge);
     }
     // Pier-end fishing rod + bait bucket
     {
@@ -3726,6 +3743,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const bobber = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), wb.mat(0xc46848, 0.55));
       bobber.position.set(fx + 1.05, fy + 0.12, fz - 0.15);
       wb.group.add(bobber);
+      // Line clippers + spare rod tip by the pier bait bucket
+      const lineClip = new THREE.Mesh(softRailGeo(0.16, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      lineClip.position.set(fx + 0.35, fy + 0.1, fz + 0.35);
+      lineClip.rotation.z = 0.4;
+      wb.group.add(lineClip);
+      const rodTip = new THREE.Mesh(softRailGeo(0.22, 0.01, 4), wb.mat(0x6a4a32, 0.85));
+      rodTip.position.set(fx + 0.95, fy + 0.15, fz + 0.25);
+      rodTip.rotation.z = 0.5;
+      wb.group.add(rodTip);
     }
     // Pier mid: crab pots + life ring
     {
@@ -4610,6 +4636,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       chalk.position.set(sx - 0.2, sy + 0.1, sz + 0.35);
       chalk.rotation.z = 0.5;
       wb.group.add(chalk);
+      // Scale weight + spare lamp wick by the tipple assay
+      const scaleWeight = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.05, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      scaleWeight.position.set(sx + 0.25, sy + 0.1, sz + 0.35);
+      wb.group.add(scaleWeight);
+      const lampWick = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0xf4efe4, 0.7));
+      lampWick.position.set(sx + 0.55, sy + 0.35, sz - 0.15);
+      lampWick.rotation.z = 0.4;
+      wb.group.add(lampWick);
     }
     // gem veins around the quarry
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
@@ -5657,6 +5691,14 @@ function buildTundra(wb: WorldBuilder) {
       stoolPeg.position.set(fx + 1.55, fy + 0.45, fz + 1.05);
       stoolPeg.rotation.z = 0.3;
       wb.group.add(stoolPeg);
+      // Ice chip brush + spare tip-up spring by the ice hole
+      const chipBrush = new THREE.Mesh(softRailGeo(0.22, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+      chipBrush.position.set(fx + 0.55, fy + 0.12, fz + 1.35);
+      chipBrush.rotation.z = 0.4;
+      wb.group.add(chipBrush);
+      const tipSpring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      tipSpring.position.set(fx + 1.35, fy + 0.12, fz + 1.55);
+      wb.group.add(tipSpring);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
