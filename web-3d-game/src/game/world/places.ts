@@ -366,9 +366,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const opening = gz1 - gz0;
     const gateX = F;
     const y0 = heightAt(gateX, mid);
-    // Soft dirt threshold so the gate sits in the road/meadow (overview entry)
-    wb.groundDisc(gateX, mid, 5.5, dirtSoft, 0.046, 36);
-    wb.groundDisc(gateX + 3, mid, 4.2, dirtSoft, 0.048, 28);
+    // Soft dirt threshold so the gate sits in the road/meadow — denser toward world-map-render
+    wb.groundDisc(gateX, mid, 7.5, dirtSoft, 0.046, 44);
+    wb.groundDisc(gateX + 4, mid, 5.5, dirtSoft, 0.048, 36);
+    wb.groundDisc(gateX - 2, mid, 4, dirtSoft, 0.046, 28);
     for (const z of [gz0, gz1]) {
       const post = new THREE.Mesh(taperedPostGeo(3.4, 0.14, 0.2, 12), wood);
       post.position.set(gateX, y0 + 1.7, z);
@@ -5305,7 +5306,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cairnWedge.rotation.y = 0.25;
       wb.group.add(cairnWedge);
     }
-    for (let k = 0; k < 40; k++) {
+    for (let k = 0; k < 56; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (fr.r - 6);
       const x = fr.x + Math.cos(a) * r;
@@ -5313,7 +5314,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.groundDisc(x, z, 2.2 + rng() * 2.4, moss, 0.04, 24);
     }
     // Low fern clumps for understory silhouette — denser toward world-map-render
-    for (let k = 0; k < 72; k++) {
+    for (let k = 0; k < 100; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -5325,7 +5326,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       fern.castShadow = true;
       wb.group.add(fern);
     }
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < 20; k++) {
       const a = rng() * Math.PI * 2;
       const r = 6 + rng() * (fr.r - 8);
       const x = fr.x + Math.cos(a) * r;
@@ -5340,7 +5341,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res: "wood", x, z, mesh: log });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.6, r: 1.8, label: "Gather firewood", data: { node: id } });
     }
-    for (let k = 0; k < 12; k++) {
+    for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (fr.r - 6);
       const x = fr.x + Math.cos(a) * r;
@@ -5363,7 +5364,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res: "herb", x, z, mesh: herb });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.4, r: 1.4, label: "Pick wild herbs", data: { node: id } });
     }
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 10; k++) {
       const a = rng() * Math.PI * 2;
       const r = 3 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -5415,9 +5416,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     back.visible = false;
     wb.group.add(back);
     wb.collider(tx1 + 0.6, y0 + 1.8, c.z, 0.6, 1.8, halfW + 1.1);
-    // Soft dirt apron leading into the mouth (overview path → cave)
-    wb.groundDisc(c.x - 5, c.z, 7, dirtSoft, 0.05, 36);
-    wb.groundDisc(c.x - 8, c.z, 4.5, dirtSoft, 0.048, 28);
+    // Soft dirt apron leading into the mouth — denser toward world-map-render
+    wb.groundDisc(c.x - 5, c.z, 10, dirtSoft, 0.05, 44);
+    wb.groundDisc(c.x - 9, c.z, 6.5, dirtSoft, 0.048, 36);
+    wb.groundDisc(c.x - 12, c.z, 4, dirtSoft, 0.046, 28);
     // Trail lantern + supply crate + fallen log on the apron (far-north mouth detail)
     {
       const lx = c.x - 9.5;
