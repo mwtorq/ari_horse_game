@@ -4,7 +4,9 @@ name: Build iOS (App Store IPA)
 # Includes App Store (signed) + SideStore (unsigned) IPA. No Android/Gradle.
 #
 # - push to main or ongoing → App Store IPA + SideStore IPA
+# - pull_request targeting main → same
 # - workflow_dispatch → same
+# - assert-pbxproj-sane runs before xcodebuild (guards #32-style merge damage)
 on:
   push:
     branches: [main, ongoing]
@@ -22,6 +24,11 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
+
+      - name: Assert pbxproj is merge-sane
+        run: |
+          chmod +x scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-pbxproj-sane.sh
 
       - name: Use Xcode 26 (iOS 26 SDK)
         run: |
@@ -58,6 +65,11 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
+
+      - name: Assert pbxproj is merge-sane
+        run: |
+          chmod +x scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-pbxproj-sane.sh
 
       - name: Use Xcode 26 (iOS 26 SDK)
         run: |
