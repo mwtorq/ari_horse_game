@@ -430,6 +430,10 @@ enum RanchSCNWorld {
         addMarkStandardBase(to: root, at: WorldCoords3D.place(.markEquipment))
         addFrankMulchPile(to: root, at: WorldCoords3D.place(.frankGarden))
         addMeadowWildRose(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addDressageBootsMat(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestFernFrond(to: root, at: WorldCoords3D.place(.forest))
+        addBeachSandToyBin(to: root, at: WorldCoords3D.place(.beach))
+        addHilaryNumberBlock(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9236,6 +9240,63 @@ enum RanchSCNWorld {
             leaf.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
             leaf.position = p + SCNVector3(1.6 + Float(i) * 0.2, 0.25, -2.5)
             root.addChildNode(leaf)
+        }
+    }
+
+    /// Soft Abby dressage boots mat — dry (B15)
+    private static func addDressageBootsMat(to root: SCNNode, at p: SCNVector3) {
+        let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.97)
+        let pad = SCNNode(geometry: SCNBox(width: 0.9, height: 0.04, length: 0.6, chamferRadius: 0.02))
+        pad.geometry?.firstMaterial = mat
+        pad.position = p + SCNVector3(5.5, 0.03, 5.2)
+        root.addChildNode(pad)
+        for i in 0..<2 {
+            let boot = SCNNode(geometry: SCNBox(width: 0.14, height: 0.3, length: 0.25, chamferRadius: 0.03))
+            boot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.7)
+            boot.position = p + SCNVector3(5.35 + Float(i) * 0.3, 0.2, 5.2)
+            boot.castsShadow = true
+            root.addChildNode(boot)
+        }
+    }
+
+    /// Soft forest fern fronds (B13)
+    private static func addForestFernFrond(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<7 {
+            let frond = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.12, height: 0.55))
+            frond.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sageDeep)
+            frond.position = p + SCNVector3(-3.0 + Float(i) * 0.35, 0.3, 0.5 + Float(i % 2) * 0.3)
+            frond.eulerAngles.z = Float(i) * 0.15 - 0.45
+            frond.castsShadow = true
+            root.addChildNode(frond)
+        }
+    }
+
+    /// Soft beach sand toy bin
+    private static func addBeachSandToyBin(to root: SCNNode, at p: SCNVector3) {
+        let bin = SCNNode(geometry: SCNBox(width: 0.6, height: 0.35, length: 0.45, chamferRadius: 0.03))
+        bin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.7)
+        bin.position = p + SCNVector3(0.5, 0.2, -2.5)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let shovel = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.4))
+        shovel.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        shovel.position = p + SCNVector3(0.5, 0.45, -2.5)
+        shovel.eulerAngles.z = 0.4
+        root.addChildNode(shovel)
+    }
+
+    /// Soft Hilary jump number block
+    private static func addHilaryNumberBlock(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let block = SCNNode(geometry: SCNBox(width: 0.35, height: 0.45, length: 0.2, chamferRadius: 0.03))
+            block.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            block.position = p + SCNVector3(Float(i) * 3.5 - 3.5, 0.25, 2.0)
+            block.castsShadow = true
+            root.addChildNode(block)
+            let plate = SCNNode(geometry: SCNBox(width: 0.22, height: 0.22, length: 0.03, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+            plate.position = block.position + SCNVector3(0, 0.05, 0.12)
+            root.addChildNode(plate)
         }
     }
 
