@@ -345,17 +345,25 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     pole.castShadow = true;
     wb.group.add(pole);
   }
-  // Liverpool / water tray near course center (shallow blue tray, not a pond)
+  // Liverpool / water tray near course center — denser footing collar toward world-map-render
   {
     const lx = cx + 2 * s;
     const lz = cz - 2 * s;
     const ly = heightAt(lx, lz);
-    const tray = new THREE.Mesh(beveledBoxGeo(3.6 * s, 0.12, 1.4 * s, 0.03, 2), wb.mat(0xf4efe4, 0.55));
+    wb.groundDisc(
+      lx,
+      lz,
+      4.5 * s,
+      new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }),
+      0.05,
+      28,
+    );
+    const tray = new THREE.Mesh(beveledBoxGeo(4.2 * s, 0.12, 1.7 * s, 0.03, 2), wb.mat(0xf4efe4, 0.55));
     tray.position.set(lx, ly + 0.08, lz);
     tray.castShadow = true;
     wb.group.add(tray);
     const water = new THREE.Mesh(
-      beveledBoxGeo(3.2 * s, 0.04, 1.05 * s, 0.02, 2),
+      beveledBoxGeo(3.8 * s, 0.04, 1.3 * s, 0.02, 2),
       new THREE.MeshStandardMaterial({ color: 0x5a9ab8, roughness: 0.25, metalness: 0.15 }),
     );
     water.position.set(lx, ly + 0.14, lz);

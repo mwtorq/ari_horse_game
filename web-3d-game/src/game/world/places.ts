@@ -4083,12 +4083,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     [sg.barrel.x + 14, sg.barrel.z - 8],
   ] as [number, number][]) {
     const y = heightAt(px, pz);
-    wb.groundDisc(px, pz, 7, dirtSoft, 0.046, 36);
-    // Edge grass flecks around host pads
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2;
-      const gx = px + Math.cos(a) * 4.2;
-      const gz = pz + Math.sin(a) * 4.2;
+    wb.groundDisc(px, pz, 9, dirtSoft, 0.046, 44);
+    // Edge grass flecks around host pads — denser toward world-map-render
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      const gx = px + Math.cos(a) * (3.8 + (k % 3) * 0.7);
+      const gz = pz + Math.sin(a) * (3.8 + (k % 3) * 0.7);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), wb.mat(0x5a8a48, 0.9));
       tuft.scale.set(1.2, 0.4, 1.1);
       tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
