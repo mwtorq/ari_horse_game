@@ -2871,12 +2871,12 @@ struct OpeningNYCView: View {
                         Capsule().fill(Color(red: 1.0, green: 0.95, blue: 0.75)).frame(width: 16, height: 7).offset(x: -62, y: 6)
                         Capsule().fill(Color(red: 1.0, green: 0.95, blue: 0.75)).frame(width: 16, height: 7).offset(x: 62, y: 6)
                         Ellipse()
-                            .fill(Color.yellow.opacity(leavingCity ? 0.20 : 0.12))
-                            .frame(width: 56, height: 20)
+                            .fill(Color.yellow.opacity(beat == .driveArrive ? 0.28 : (leavingCity ? 0.20 : 0.12)))
+                            .frame(width: beat == .driveArrive ? 64 : 56, height: beat == .driveArrive ? 24 : 20)
                             .offset(x: -74, y: 2)
                         Ellipse()
-                            .fill(Color.yellow.opacity(leavingCity ? 0.20 : 0.12))
-                            .frame(width: 56, height: 20)
+                            .fill(Color.yellow.opacity(beat == .driveArrive ? 0.28 : (leavingCity ? 0.20 : 0.12)))
+                            .frame(width: beat == .driveArrive ? 64 : 56, height: beat == .driveArrive ? 24 : 20)
                             .offset(x: 74, y: 2)
 
                         // Taillights
