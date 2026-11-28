@@ -1006,7 +1006,7 @@ struct OpeningNYCView: View {
                     Image(systemName: "house.and.flag.fill")
                         .font(.system(size: 18))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
-                    Text("THE FARM")
+                    Text("THE FARM · yours")
                         .font(.custom("AvenirNext-Bold", size: 20))
                         .tracking(4)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
