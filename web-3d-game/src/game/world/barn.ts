@@ -798,11 +798,12 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
   {
     const hl = { x: L.hay.x - frame.x, z: L.hay.z - frame.z };
     const baleGeo = beveledBoxGeo(1.1, 0.5, 0.55, 0.04, 2);
-    for (let lvl = 0; lvl < 3; lvl++)
-      for (let i = 0; i < 4 - lvl; i++)
+    // Denser hay pyramid toward world-map-render barn yard
+    for (let lvl = 0; lvl < 4; lvl++)
+      for (let i = 0; i < 5 - lvl; i++)
         for (let j = 0; j < 2; j++) {
           const b = new THREE.Mesh(baleGeo, straw);
-          b.position.set(hl.x - 1.6 + i * 1.12 + lvl * 0.56, 0.3 + lvl * 0.5, hl.z - 0.9 + j * 0.58);
+          b.position.set(hl.x - 2.0 + i * 1.05 + lvl * 0.5, 0.3 + lvl * 0.5, hl.z - 0.9 + j * 0.58);
           b.castShadow = true;
           b.receiveShadow = true;
           g.add(b);

@@ -183,9 +183,9 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       wallGroup.add(boxM);
       // Ranch meadow blooms — cream / gold / rust (no pink / purple)
       const flowerCols = [0xffd84a, 0xffffff, 0xe8dcc4, 0xc45a34, 0xf2b030];
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < 10; k++) {
         const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), wb.mat(flowerCols[k % flowerCols.length]!, 0.6));
-        fl.position.copy(boxM.position).addScaledVector(along, -o.width / 2 + 0.12 + k * (o.width / 5.5));
+        fl.position.copy(boxM.position).addScaledVector(along, -o.width / 2 + 0.1 + k * (o.width / 9.5));
         fl.position.y += 0.17 + (k % 2) * 0.05;
         wallGroup.add(fl);
         const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat(0x6a9a4e, 0.8));
@@ -449,9 +449,9 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 1), wb.mat(0x5aa84e, 0.85));
       bush.position.set(postX - 0.35, F + 0.58, pz);
       g.add(bush);
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < 8; k++) {
         const f = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat(k % 2 ? 0xffd84a : 0xc45a34, 0.6));
-        const a = (k / 5) * Math.PI * 2;
+        const a = (k / 8) * Math.PI * 2;
         f.position.set(postX - 0.35 + Math.cos(a) * 0.26, F + 0.66 + (k % 2) * 0.08, pz + Math.sin(a) * 0.26);
         g.add(f);
       }
@@ -691,9 +691,9 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
       const path = localToWorld(W / 2 + porchD + 3.2, -0.1, frame);
       wb.groundDisc(path.x, path.z, 3.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.5, 1.5) }), 0.042, 24);
     }
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 11; k++) {
       const s = new THREE.Mesh(beveledBoxGeo(0.72, 0.06, 0.55, 0.03, 2), stone);
-      s.position.set(W / 2 + porchD + 1.2 + k * 1.05, 0.04, (k % 2) * 0.25 - 0.1);
+      s.position.set(W / 2 + porchD + 1.0 + k * 0.85, 0.04, (k % 2) * 0.25 - 0.1);
       s.receiveShadow = true;
       g.add(s);
     }
