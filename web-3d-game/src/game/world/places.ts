@@ -380,21 +380,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     g.position.set(x, y, z);
     g.rotation.y = Math.PI; // faces north, toward the road
     wb.group.add(g);
+    wb.groundDisc(x, z, 5.5, dirtSoft, 0.046, 36);
     const wood = wb.mat(0xa8784a, 0.8, { map: Textures.wood });
     const white = wb.mat(0xfbfaf6, 0.6);
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.0, 1.1), wood);
+    const counter = new THREE.Mesh(beveledBoxGeo(4.2, 1.0, 1.1, 0.06, 2), wood);
     counter.position.set(0, 0.5, 0.4);
     counter.castShadow = true;
     g.add(counter);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 1.3), white);
+    const top = new THREE.Mesh(beveledBoxGeo(4.4, 0.1, 1.3, 0.03, 2), white);
     top.position.set(0, 1.04, 0.4);
     g.add(top);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 0.12), wood);
+    const back = new THREE.Mesh(beveledBoxGeo(4.2, 2.6, 0.14, 0.04, 2), wood);
     back.position.set(0, 1.3, -0.9);
     g.add(back);
     for (const sx of [-2.05, 2.05])
       for (const sz of [0.9, -0.9]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 0.14), white);
+        const post = new THREE.Mesh(taperedPostGeo(2.9, 0.055, 0.08, 8), white);
         post.position.set(sx, 1.45, sz);
         g.add(post);
       }
@@ -471,19 +472,23 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   }
 
   // ---------- orchard (free apples) ----------
+  wb.groundDisc(L.orchard.x, L.orchard.z, 14, dirtSoft, 0.045, 48);
   for (let row = 0; row < 3; row++)
     for (let col = 0; col < 4; col++) {
       const x = L.orchard.x - 7.5 + col * 5;
       const z = L.orchard.z - 5 + row * 5;
       const y = heightAt(x, z);
       const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.6, 8), wb.mat(0x6a4a32, 0.95));
-      trunk.position.y = 0.8;
+      const trunk = new THREE.Mesh(taperedPostGeo(1.7, 0.12, 0.2, 10), wb.mat(0x6a4a32, 0.95, { map: Textures.bark }));
+      trunk.position.y = 0.85;
       tree.add(trunk);
-      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 2), wb.mat(0x5aaa4a, 0.85));
-      crown.position.y = 2.1;
-      crown.scale.set(1.1, 0.9, 1.1);
-      tree.add(crown);
+      // Multi-lump crown — less Minecraft than a single icosahedron
+      for (const [ox, oy, oz, sc] of [[0, 2.15, 0, 1.0], [0.55, 1.95, 0.35, 0.72], [-0.5, 2.0, -0.3, 0.7], [0.15, 2.45, -0.4, 0.55]] as [number, number, number, number][]) {
+        const lump = new THREE.Mesh(new THREE.SphereGeometry(1.05 * sc, 14, 12), wb.mat(0x5aaa4a, 0.88, { map: Textures.leaf }));
+        lump.position.set(ox, oy, oz);
+        lump.scale.set(1.15, 0.85, 1.1);
+        tree.add(lump);
+      }
       const apples = new THREE.Group();
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
