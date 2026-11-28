@@ -982,6 +982,10 @@ enum RanchSCNWorld {
         addRayDrawerPull(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellBucketSpout(to: root, at: WorldCoords3D.place(.well))
         addTownBenchFoot(to: root, at: WorldCoords3D.place(.town))
+        addJumpWingFlagHolder(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceFinishPostCap(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPastureHitchRope(to: root, at: WorldCoords3D.place(.pasture))
+        addFrankHoeBlade(to: root, at: WorldCoords3D.place(.frankGarden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18457,6 +18461,62 @@ enum RanchSCNWorld {
             foot.castsShadow = true
             root.addChildNode(foot)
         }
+    }
+
+    /// Soft jump wing flag holders
+    private static func addJumpWingFlagHolder(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for x in [-4.5, 4.5] as [Float] {
+            let tube = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.2))
+            tube.geometry?.firstMaterial = metal
+            tube.position = p + SCNVector3(x, 1.1, 1.0)
+            tube.castsShadow = true
+            root.addChildNode(tube)
+            let flag = SCNNode(geometry: SCNBox(width: 0.25, height: 0.18, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+            flag.position = tube.position + SCNVector3(0.15, 0.15, 0)
+            root.addChildNode(flag)
+        }
+    }
+
+    /// Soft race finish post caps
+    private static func addRaceFinishPostCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-11.5, 11.5] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(x, 3.3, 14.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft pasture hitch rope
+    private static func addPastureHitchRope(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.woodLight, roughness: 0.9)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.15, pipeRadius: 0.025))
+        coil.geometry?.firstMaterial = rope
+        coil.position = p + SCNVector3(5.0, 0.9, -2.0)
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        let hang = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.4))
+        hang.geometry?.firstMaterial = rope
+        hang.position = coil.position + SCNVector3(0, -0.25, 0)
+        root.addChildNode(hang)
+    }
+
+    /// Soft Frank hoe blade
+    private static func addFrankHoeBlade(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let blade = SCNNode(geometry: SCNBox(width: 0.25, height: 0.08, length: 0.03, chamferRadius: 0.008))
+        blade.geometry?.firstMaterial = metal
+        blade.position = p + SCNVector3(-1.5, 0.35, 0.6)
+        blade.castsShadow = true
+        root.addChildNode(blade)
+        let shaft = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.9))
+        shaft.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        shaft.position = blade.position + SCNVector3(0, 0.5, 0)
+        root.addChildNode(shaft)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
