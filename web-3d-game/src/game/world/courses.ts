@@ -107,13 +107,13 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   const apron = new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, w / 8, d / 8) });
   const collar = new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.99, map: cloneTex(Textures.dirt, w / 10, d / 10) });
   const y = heightAt(x, z) + 0.06;
-  // Soft outer collar → apron → sand (overview arenas sit in meadow, not hard cutouts)
-  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 5.2, d + 5.2), collar);
+  // Soft outer collar → apron → sand — denser toward world-map-render
+  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 7.2, d + 7.2), collar);
   collarMesh.rotation.x = -Math.PI / 2;
   collarMesh.position.set(x, y - 0.02, z);
   collarMesh.receiveShadow = true;
   wb.group.add(collarMesh);
-  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2.8, d + 2.8), apron);
+  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 4.0, d + 4.0), apron);
   apronMesh.rotation.x = -Math.PI / 2;
   apronMesh.position.set(x, y - 0.01, z);
   apronMesh.receiveShadow = true;
@@ -127,10 +127,10 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
   // Edge meadow flecks densify arena collars toward world-map-render
   const grass = wb.mat(0x5a8a48, 0.9);
-  for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * Math.PI * 2;
-    const rx = (w / 2 + 1.8) * Math.cos(a);
-    const rz = (d / 2 + 1.8) * Math.sin(a);
+  for (let k = 0; k < 28; k++) {
+    const a = (k / 28) * Math.PI * 2;
+    const rx = (w / 2 + 1.5 + (k % 3) * 0.6) * Math.cos(a);
+    const rz = (d / 2 + 1.5 + (k % 3) * 0.6) * Math.sin(a);
     const gx = x + rx;
     const gz = z + rz;
     const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
