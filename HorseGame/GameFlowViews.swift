@@ -588,7 +588,7 @@ struct OpeningNYCView: View {
                         .fill(Color.red)
                         .frame(width: 10, height: 10)
                     Text("PLAYING · AGE 5 LESSON · Nina")
-                        .font(.custom("AvenirNext-Bold", size: 12))
+                        .font(.custom("AvenirNext-Bold", size: 13))
                         .tracking(1.3)
                         .foregroundStyle(.white)
                 }
