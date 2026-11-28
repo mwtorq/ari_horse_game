@@ -1618,6 +1618,10 @@ enum RanchSCNWorld {
         addRosaFeedBinLid(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryTreatScoopHook(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankWaterCanHandle(to: root, at: WorldCoords3D.place(.frankGarden))
+        addAbbyLetterFrameScrew(to: root, at: WorldCoords3D.place(.dressageArena))
+        addRaceLaneChalkLine(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWildMeadowGoldenrod(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addBarrelStartGateLatch(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27134,6 +27138,59 @@ enum RanchSCNWorld {
         handle.position = p + SCNVector3(0.55, 0.55, 0.4)
         handle.castsShadow = true
         root.addChildNode(handle)
+    }
+
+    /// Soft Abby letter frame screws
+    private static func addAbbyLetterFrameScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-8.0, -4.0, 0.0, 4.0, 8.0] as [Float] {
+            for dy in [-0.08, 0.08] as [Float] {
+                let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+                screw.geometry?.firstMaterial = metal
+                screw.position = p + SCNVector3(x, 0.85 + dy, -6.5)
+                screw.castsShadow = false
+                root.addChildNode(screw)
+            }
+        }
+    }
+
+    /// Soft race lane chalk lines (B15)
+    private static func addRaceLaneChalkLine(to root: SCNNode, at p: SCNVector3) {
+        let chalk = Materials3D.matte(RanchPalette.cream, roughness: 0.95)
+        for i in 0..<4 {
+            let line = SCNNode(geometry: SCNBox(width: 8.0, height: 0.01, length: 0.04, chamferRadius: 0.002))
+            line.geometry?.firstMaterial = chalk
+            line.position = p + SCNVector3(0, 0.02, 2.0 + Float(i) * 0.8)
+            line.castsShadow = false
+            root.addChildNode(line)
+        }
+    }
+
+    /// Soft wild meadow goldenrod
+    private static func addWildMeadowGoldenrod(to root: SCNNode, at p: SCNVector3) {
+        let stem = Materials3D.foliage(RanchPalette.sage)
+        let bloom = Materials3D.matte(RanchPalette.ochre, roughness: 0.85)
+        for i in 0..<5 {
+            let s = SCNNode(geometry: SCNCylinder(radius: 0.007, height: 0.3))
+            s.geometry?.firstMaterial = stem
+            s.position = p + SCNVector3(1.0 + Float(i) * 0.45, 0.2, 0.8)
+            root.addChildNode(s)
+            let b = SCNNode(geometry: SCNSphere(radius: 0.035))
+            b.geometry?.firstMaterial = bloom
+            b.position = p + SCNVector3(1.0 + Float(i) * 0.45, 0.38, 0.8)
+            b.scale = SCNVector3(0.7, 1.4, 0.7)
+            root.addChildNode(b)
+        }
+    }
+
+    /// Soft barrel start gate latches (B11)
+    private static func addBarrelStartGateLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let latch = SCNNode(geometry: SCNBox(width: 0.1, height: 0.03, length: 0.02, chamferRadius: 0.004))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(0.15, 0.85, -5.0)
+        latch.castsShadow = true
+        root.addChildNode(latch)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
