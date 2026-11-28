@@ -7037,8 +7037,8 @@ function buildDesert(wb: WorldBuilder) {
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 16 + (k % 3) * 3.4, sandWarm, 0.042, 44);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
-  for (let k = 0; k < 280; k++) {
-    const a = (k / 280) * Math.PI * 2 + 0.7;
+  for (let k = 0; k < 320; k++) {
+    const a = (k / 320) * Math.PI * 2 + 0.7;
     const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -8301,7 +8301,7 @@ function buildTundra(wb: WorldBuilder) {
     }
   }
   // Snow pines — denser SE canopy toward world-map-render
-  for (let k = 0; k < 240; k++) {
+  for (let k = 0; k < 280; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
     const r = 7 + mulberry(50 + k)() * (t.r - 12);
     const x = t.x + Math.cos(a) * r;
@@ -9107,8 +9107,8 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(head);
   }
   // Coral fans + towers — denser reef mass toward world-map-render lagoon
-  for (let k = 0; k < 160; k++) {
-    const a = (k / 160) * Math.PI * 2 + (k % 5) * 0.17;
+  for (let k = 0; k < 185; k++) {
+    const a = (k / 185) * Math.PI * 2 + (k % 5) * 0.17;
     const r = 4.0 + (k % 6) * 4.0 + (k % 3) * 1.1;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
@@ -9452,7 +9452,7 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(beltWeightL);
   }
   // Kelp beds (mer-horse food nodes) — denser NW basin toward world-map-render lagoon fill
-  for (let k = 0; k < 152; k++) {
+  for (let k = 0; k < 175; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
     const r = 3.2 + mulberry(80 + k)() * (u.r * 0.78);
     const x = u.x + Math.cos(a) * r;
