@@ -121,6 +121,9 @@ enum RanchSCNWorld {
         addBarnGrainSacks(to: root, at: WorldCoords3D.place(.barn))
         addPlazaMarketTable(to: root, at: WorldCoords3D.place(.townPlaza))
         addPastureWaterHydrant(to: root, at: WorldCoords3D.place(.pasture))
+        addHousePorchLantern(to: root, at: WorldCoords3D.place(.house))
+        addOrchardBeeSkep(to: root, at: WorldCoords3D.place(.orchard))
+        addGardenColdFrame(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2793,6 +2796,83 @@ enum RanchSCNWorld {
         stone.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
         stone.position = p + SCNVector3(8.2, 0.06, -3.5)
         root.addChildNode(stone)
+    }
+
+    /// Soft house porch lantern (HT homestead entry)
+    private static func addHousePorchLantern(to root: SCNNode, at p: SCNVector3) {
+        let bracket = SCNNode(geometry: SCNBox(width: 0.08, height: 0.06, length: 0.35, chamferRadius: 0.01))
+        bracket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.45)
+        bracket.position = p + SCNVector3(1.6, 2.2, 2.05)
+        root.addChildNode(bracket)
+        let body = SCNNode(geometry: SCNBox(width: 0.22, height: 0.32, length: 0.22, chamferRadius: 0.02))
+        body.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.5)
+        body.position = p + SCNVector3(1.6, 2.0, 2.25)
+        body.castsShadow = true
+        root.addChildNode(body)
+        let glass = SCNNode(geometry: SCNBox(width: 0.16, height: 0.2, length: 0.16, chamferRadius: 0.01))
+        glass.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+        glass.position = p + SCNVector3(1.6, 2.0, 2.25)
+        root.addChildNode(glass)
+        let cap = SCNNode(geometry: SCNBox(width: 0.28, height: 0.05, length: 0.28, chamferRadius: 0.01))
+        cap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.55)
+        cap.position = p + SCNVector3(1.6, 2.2, 2.25)
+        root.addChildNode(cap)
+    }
+
+    /// Soft orchard bee skep (HT grove edge)
+    private static func addOrchardBeeSkep(to root: SCNNode, at p: SCNVector3) {
+        let stand = SCNNode(geometry: SCNBox(width: 0.7, height: 0.12, length: 0.55, chamferRadius: 0.02))
+        stand.geometry?.firstMaterial = Materials3D.wood(RanchPalette.wood)
+        stand.position = p + SCNVector3(-3.2, 0.06, 2.4)
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        let skep = SCNNode(geometry: SCNSphere(radius: 0.35))
+        skep.geometry?.firstMaterial = Materials3D.matte(RanchPalette.ochre, roughness: 0.95)
+        skep.scale = SCNVector3(0.9, 1.15, 0.9)
+        skep.position = p + SCNVector3(-3.2, 0.45, 2.4)
+        root.addChildNode(skep)
+        // Woven band rings
+        for i in 0..<3 {
+            let band = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(0.28 - Float(i) * 0.02), pipeRadius: 0.02))
+            band.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.85)
+            band.position = p + SCNVector3(-3.2, 0.28 + Float(i) * 0.14, 2.4)
+            root.addChildNode(band)
+        }
+        let entrance = SCNNode(geometry: SCNBox(width: 0.08, height: 0.05, length: 0.06, chamferRadius: 0.01))
+        entrance.geometry?.firstMaterial = Materials3D.matte(RanchPalette.hudInk, roughness: 0.9)
+        entrance.position = p + SCNVector3(-3.2, 0.22, 2.72)
+        root.addChildNode(entrance)
+    }
+
+    /// Soft garden cold frame (HT plots)
+    private static func addGardenColdFrame(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let box = SCNNode(geometry: SCNBox(width: 1.4, height: 0.35, length: 0.9, chamferRadius: 0.02))
+        box.geometry?.firstMaterial = wood
+        box.position = p + SCNVector3(2.5, 0.18, -1.5)
+        box.castsShadow = true
+        root.addChildNode(box)
+        // Angled glass lid
+        let lid = SCNNode(geometry: SCNBox(width: 1.35, height: 0.04, length: 0.95, chamferRadius: 0.01))
+        lid.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyHorizon, roughness: 0.25)
+        lid.eulerAngles.x = -0.28
+        lid.position = p + SCNVector3(2.5, 0.48, -1.5)
+        root.addChildNode(lid)
+        let hinge = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.35))
+        hinge.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        hinge.eulerAngles.z = .pi / 2
+        hinge.position = p + SCNVector3(2.5, 0.38, -1.95)
+        root.addChildNode(hinge)
+        let plantMat = Materials3D.foliage(RanchPalette.meadow)
+        for i in 0..<4 {
+            let blade = GeometryKit3D.taperedBlade(
+                width: 0.05, height: CGFloat(0.2 + Float(i % 3) * 0.05),
+                material: plantMat, curve: 0.1
+            )
+            blade.position = p + SCNVector3(2.2 + Float(i) * 0.2, 0.35, -1.5)
+            blade.eulerAngles.y = Float(i) * 0.5
+            root.addChildNode(blade)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
