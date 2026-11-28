@@ -8,6 +8,7 @@ import {
   buildJumpCourse,
   buildJumpFence,
   buildRaceTrack,
+  buildXcPractice,
   railArena,
   type BarrelCourse,
   type DressageCourse,
@@ -395,6 +396,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
 
   const trailer = buildTrailer(wb);
+  buildXcPractice(wb, L.xc.x, L.xc.z);
   const debris = buildDebris(wb);
   const weeds = buildWeeds(wb);
 

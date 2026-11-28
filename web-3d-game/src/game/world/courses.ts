@@ -595,3 +595,62 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
+
+/** Soft XC practice loop at L.xc — natural logs + brush, not show rails */
+export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
+  // Meadow dirt collar so the pad reads from above (overview XC clearing)
+  wb.groundDisc(
+    cx,
+    cz,
+    14,
+    new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
+    0.04,
+    40,
+  );
+  const wood = wb.mat(0x6a4a32, 0.88, { map: Textures.wood });
+  const bark = wb.mat(0x5a4030, 0.92, { map: Textures.wood });
+  const leaf = wb.mat(0x4a6a3a, 0.85);
+  // Three natural obstacles around the clearing
+  const logs: [number, number, number, number][] = [
+    [-6, -3, 0.35, 3.2],
+    [5, -5, -0.8, 2.8],
+    [2, 6, 1.1, 3.0],
+  ];
+  for (const [dx, dz, yaw, len] of logs) {
+    const x = cx + dx;
+    const z = cz + dz;
+    const y = heightAt(x, z);
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, len, 12), bark);
+    log.rotation.z = Math.PI / 2;
+    log.rotation.y = yaw;
+    log.position.set(x, y + 0.3, z);
+    log.castShadow = true;
+    wb.group.add(log);
+    // Soft brush on the takeoff side
+    for (let k = 0; k < 5; k++) {
+      const bx = x + Math.cos(yaw) * (k - 2) * 0.35 + Math.sin(yaw) * 0.55;
+      const bz = z - Math.sin(yaw) * (k - 2) * 0.35 + Math.cos(yaw) * 0.55;
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55 + (k % 2) * 0.15, 7), leaf);
+      tuft.position.set(bx, heightAt(bx, bz) + 0.28, bz);
+      tuft.castShadow = true;
+      wb.group.add(tuft);
+    }
+    // End discs (cut faces)
+    for (const s of [-1, 1] as const) {
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.3, 12), wood);
+      face.position.set(x + Math.cos(yaw) * (len / 2) * s, y + 0.3, z - Math.sin(yaw) * (len / 2) * s);
+      face.rotation.y = yaw + Math.PI / 2;
+      wb.group.add(face);
+    }
+  }
+  // Small bank / dirt mound at the north edge
+  {
+    const bx = cx - 1;
+    const bz = cz + 9;
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(1.8, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xb89058, 0.95, { map: Textures.dirt }));
+    mound.position.set(bx, heightAt(bx, bz) - 0.15, bz);
+    mound.scale.set(1.4, 0.55, 1.1);
+    mound.receiveShadow = true;
+    wb.group.add(mound);
+  }
+}

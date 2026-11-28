@@ -340,12 +340,12 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   // ---------- porch (+X) ----------
   const porchD = 2.8;
   const porchX0 = W / 2;
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(porchD, 0.12, D - 0.6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, map: cloneTex(Textures.planks, 1.5, 4) }));
+  const deck = new THREE.Mesh(beveledBoxGeo(porchD, 0.12, D - 0.6, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, map: cloneTex(Textures.planks, 1.5, 4) }));
   deck.position.set(porchX0 + porchD / 2, F - 0.06, 0);
   deck.receiveShadow = true;
   deck.castShadow = true;
   g.add(deck);
-  const deckBase = new THREE.Mesh(new THREE.BoxGeometry(porchD, F - 0.12, D - 0.6), stone);
+  const deckBase = new THREE.Mesh(beveledBoxGeo(porchD, F - 0.12, D - 0.6, 0.04, 2), stone);
   deckBase.position.set(porchX0 + porchD / 2, (F - 0.12) / 2, 0);
   g.add(deckBase);
   pushLocal(wb, frame, porchX0 + porchD / 2, F / 2, 0, porchD / 2, F / 2, (D - 0.6) / 2);
@@ -362,7 +362,7 @@ export function buildHouse(wb: WorldBuilder): HouseInfo {
   for (let i = 0; i < 2; i++) {
     const stepTop = F - 0.15 * (i + 1);
     const sx = porchX0 + porchD + 0.2 + i * 0.36;
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.36, stepTop, 2.0), wood);
+    const st = new THREE.Mesh(beveledBoxGeo(0.36, stepTop, 2.0, 0.03, 2), wood);
     st.position.set(sx, stepTop / 2, 0);
     st.castShadow = true;
     st.receiveShadow = true;
