@@ -241,6 +241,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     stamps.rotation.z = Math.PI / 2;
     stamps.position.set(hx - 0.2, hy + 0.95, hz + 0.15);
     wb.group.add(stamps);
+    // Door wedge + mat brush by the house stoop
+    const wedge = new THREE.Mesh(beveledBoxGeo(0.16, 0.06, 0.1, 0.015, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    wedge.position.set(L.house.x - 0.35, heightAt(L.house.x - 0.35, L.house.z + 3.25) + 0.05, L.house.z + 3.25);
+    wedge.rotation.y = 0.2;
+    wb.group.add(wedge);
+    const matBrush = new THREE.Mesh(softRailGeo(0.28, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+    matBrush.position.set(L.house.x + 0.55, heightAt(L.house.x + 0.55, L.house.z + 3.35) + 0.08, L.house.z + 3.35);
+    matBrush.rotation.z = 0.35;
+    wb.group.add(matBrush);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)

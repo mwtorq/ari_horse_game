@@ -768,6 +768,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0xc04040, emissive: 0x801010, emissiveIntensity: 0.6 }));
     eye.position.set(p.x, py + 1.4, p.z);
     wb.group.add(eye);
+    // Lens wipe cloth + spare battery pack at each electric-eye base
+    const wipe = new THREE.Mesh(beveledBoxGeo(0.14, 0.04, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    wipe.position.set(p.x + 0.25, py + 0.16, p.z + 0.2);
+    wipe.rotation.y = 0.3;
+    wb.group.add(wipe);
+    const battery = new THREE.Mesh(beveledBoxGeo(0.16, 0.08, 0.1, 0.015, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
+    battery.position.set(p.x - 0.25, py + 0.14, p.z + 0.2);
+    wb.group.add(battery);
   }
   const line = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 0.18), wb.mat(0xffffff, 0.6));
   line.rotation.x = -Math.PI / 2;
@@ -778,13 +786,22 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.7, 10), wb.mat(0xc45a34, 0.55));
     const kx = cx + sx;
     const kz = cz + 10.5;
-    cone.position.set(kx, heightAt(kx, kz) + 0.35, kz);
+    const ky = heightAt(kx, kz);
+    cone.position.set(kx, ky + 0.35, kz);
     cone.castShadow = true;
     wb.group.add(cone);
     const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 6, 14), wb.mat(0xf4efe4, 0.5));
     stripe.rotation.x = Math.PI / 2;
-    stripe.position.set(kx, heightAt(kx, kz) + 0.35, kz);
+    stripe.position.set(kx, ky + 0.35, kz);
     wb.group.add(stripe);
+    // Cone base weight + spare stripe ring at each entry cone
+    const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.08, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+    weight.position.set(kx + (sx > 0 ? 0.35 : -0.35), ky + 0.06, kz + 0.25);
+    wb.group.add(weight);
+    const spareRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 6, 12), wb.mat(0xf4efe4, 0.5));
+    spareRing.rotation.x = Math.PI / 2;
+    spareRing.position.set(kx + (sx > 0 ? -0.3 : 0.3), ky + 0.06, kz - 0.2);
+    wb.group.add(spareRing);
   }
   // Practice barrel beside the gate (not in the pattern)
   {
