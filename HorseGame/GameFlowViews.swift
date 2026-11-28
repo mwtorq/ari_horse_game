@@ -2691,10 +2691,10 @@ struct OpeningNYCView: View {
                     let birdhouseDripStainStreakX = bhx + 6
                     let birdhouseDripStainStreakY = bhy + 7
                     ctx.fill(Path(CGRect(x: birdhouseDripStainStreakX, y: birdhouseDripStainStreakY, width: 1.1, height: 3.5)), with: .color(Color(red: 0.42, green: 0.36, blue: 0.28).opacity(0.45)))
-                    // Soft birdhouse perch twig (map wildlife cue)
-                    let birdhousePerchTwigX = bhx + 2
-                    let birdhousePerchTwigY = bhy + 9
-                    ctx.fill(Path(CGRect(x: birdhousePerchTwigX, y: birdhousePerchTwigY, width: 5, height: 1)), with: .color(Color(red: 0.48, green: 0.36, blue: 0.22).opacity(0.75)))
+                    // Soft birdhouse dowel perch tip (map wildlife cue)
+                    let birdhouseDowelPerchTipX = bhx + 2
+                    let birdhouseDowelPerchTipY = bhy + 9
+                    ctx.fill(Path(CGRect(x: birdhouseDowelPerchTipX, y: birdhouseDowelPerchTipY, width: 5, height: 1)), with: .color(Color(red: 0.48, green: 0.36, blue: 0.22).opacity(0.75)))
                     // Fence + weeds (weathered yard)
                     for i in 0..<8 {
                         let fencePostX = size.width * 0.08 + CGFloat(i) * size.width * 0.1
