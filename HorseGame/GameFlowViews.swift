@@ -2004,6 +2004,11 @@ struct OpeningNYCView: View {
                         track.addLine(to: CGPoint(x: size.width * (0.5 + side * 0.12), y: size.height * 0.98))
                         ctx.stroke(track, with: .color(Color(red: 0.48, green: 0.42, blue: 0.34).opacity(0.55)), lineWidth: 2.5)
                     }
+                    // Soft branch path toward house (map radial dirt)
+                    var spur = Path()
+                    spur.move(to: CGPoint(x: size.width * 0.55, y: size.height * 0.70))
+                    spur.addQuadCurve(to: CGPoint(x: size.width * 0.68, y: size.height * 0.58), control: CGPoint(x: size.width * 0.62, y: size.height * 0.66))
+                    ctx.stroke(spur, with: .color(Color(red: 0.55, green: 0.44, blue: 0.30).opacity(0.55)), lineWidth: 7)
                     // Weathered mailbox by the lane.
                     let mbx = size.width * 0.12
                     let mby = size.height * 0.58
@@ -2104,6 +2109,18 @@ struct OpeningNYCView: View {
                         let mxMist = size.width * (0.25 + CGFloat(i) * 0.1)
                         ctx.fill(Path(ellipseIn: CGRect(x: mxMist, y: size.height * 0.56, width: 40, height: 12)), with: .color(Color.white.opacity(0.12)))
                     }
+                    // Soft rock outcrop (map hillside cue — not vignette mountain)
+                    var rock = Path()
+                    rock.move(to: CGPoint(x: size.width * 0.02, y: size.height * 0.50))
+                    rock.addLine(to: CGPoint(x: size.width * 0.08, y: size.height * 0.42))
+                    rock.addLine(to: CGPoint(x: size.width * 0.14, y: size.height * 0.48))
+                    rock.addLine(to: CGPoint(x: size.width * 0.12, y: size.height * 0.52))
+                    rock.closeSubpath()
+                    ctx.fill(rock, with: .color(Color(red: 0.55, green: 0.52, blue: 0.48).opacity(0.85)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.05, y: size.height * 0.44, width: 10, height: 6)), with: .color(Color(red: 0.35, green: 0.32, blue: 0.30).opacity(0.5))) // soft cave notch
+                    // Soft water trough near wash rack
+                    ctx.fill(Path(roundedRect: CGRect(x: bx + bw + 6, y: by + bh * 0.75, width: 22, height: 8), cornerRadius: 2), with: .color(Color(red: 0.45, green: 0.42, blue: 0.38)))
+                    ctx.fill(Path(roundedRect: CGRect(x: bx + bw + 8, y: by + bh * 0.76, width: 18, height: 5), cornerRadius: 1), with: .color(Color(red: 0.40, green: 0.62, blue: 0.72).opacity(0.65)))
                     // Soft morning birds over the pasture
                     for i in 0..<5 {
                         let bxBird = size.width * (0.2 + CGFloat(i) * 0.12)
@@ -2160,6 +2177,12 @@ struct OpeningNYCView: View {
                         ctx.stroke(Path(roundedRect: CGRect(x: hbX, y: hbY, width: 16, height: 10), cornerRadius: 2), with: .color(Color(red: 0.62, green: 0.50, blue: 0.18).opacity(0.6)), lineWidth: 1)
                     }
                     ctx.fill(Path(roundedRect: CGRect(x: bx + 18, y: by + bh - 22, width: 16, height: 10), cornerRadius: 2), with: .color(Color(red: 0.78, green: 0.64, blue: 0.26)))
+                    // Soft silo (map homestead cue)
+                    let siloX = bx + bw + 14
+                    let siloY = by + bh * 0.15
+                    ctx.fill(Path(roundedRect: CGRect(x: siloX, y: siloY, width: 16, height: bh * 0.7), cornerRadius: 3), with: .color(Color(red: 0.62, green: 0.58, blue: 0.52)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: siloX - 1, y: siloY - 6, width: 18, height: 10)), with: .color(Color(red: 0.55, green: 0.28, blue: 0.22)))
+                    ctx.fill(Path(CGRect(x: siloX, y: siloY, width: 3, height: bh * 0.7)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.7).opacity(0.2)))
                     // Soft chickens pecking near the barn.
                     for i in 0..<3 {
                         let cxHen = bx + bw * 0.55 + CGFloat(i) * 14
