@@ -2285,7 +2285,7 @@ struct OpeningNYCView: View {
                                     .animation(.easeInOut(duration: 0.40).repeatForever(autoreverses: true).delay(Double(i) * 0.05), value: ringPulse)
                             }
                         }
-                        Text("ringtone · Mom ❤")
+                        Text("ringtone · Mom ❤ · soft")
                             .font(.custom("AvenirNext-Medium", size: 10))
                             .foregroundStyle(.white.opacity(0.4))
                         HStack(spacing: 40) {
