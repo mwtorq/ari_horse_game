@@ -1182,61 +1182,68 @@ struct OpeningNYCView: View {
                     Text(callAnswered ? "connected" : "mobile · incoming call…")
                         .font(.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(callAnswered ? Color(red: 0.45, green: 0.90, blue: 0.55) : .white.opacity(0.75))
-                    // Ringing bars
-                    HStack(spacing: 5) {
-                        ForEach(0..<5, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(Color.green.opacity(0.7))
-                                .frame(width: 6, height: ringPulse ? CGFloat(10 + i * 4) : CGFloat(8 + (4 - i) * 3))
-                                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true).delay(Double(i) * 0.05), value: ringPulse)
-                        }
-                    }
-                    HStack(spacing: 40) {
-                        Button(action: answerCall) {
-                            VStack(spacing: 8) {
-                                Circle()
-                                    .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
-                                    .frame(width: 72, height: 72)
-                                    .scaleEffect(ringPulse ? 1.1 : 1.0)
-                                    .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
-                                    .overlay(
-                                        Image(systemName: "phone.fill")
-                                            .font(.title)
-                                            .foregroundStyle(.white)
-                                    )
-                                    .shadow(color: Color(red: 0.22, green: 0.72, blue: 0.42).opacity(0.55), radius: 10)
-                                Text("Answer")
-                                    .font(.custom("AvenirNext-DemiBold", size: 14))
-                                    .foregroundStyle(.white)
+                    if callAnswered {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.title)
+                            .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
+                            .padding(.top, 4)
+                    } else {
+                        // Ringing bars
+                        HStack(spacing: 5) {
+                            ForEach(0..<5, id: \.self) { i in
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(Color.green.opacity(0.7))
+                                    .frame(width: 6, height: ringPulse ? CGFloat(10 + i * 4) : CGFloat(8 + (4 - i) * 3))
+                                    .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true).delay(Double(i) * 0.05), value: ringPulse)
                             }
-                            .frame(minWidth: 96, minHeight: 110)
-                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Answer Mom's call")
+                        HStack(spacing: 40) {
+                            Button(action: answerCall) {
+                                VStack(spacing: 8) {
+                                    Circle()
+                                        .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
+                                        .frame(width: 72, height: 72)
+                                        .scaleEffect(ringPulse ? 1.1 : 1.0)
+                                        .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
+                                        .overlay(
+                                            Image(systemName: "phone.fill")
+                                                .font(.title)
+                                                .foregroundStyle(.white)
+                                        )
+                                        .shadow(color: Color(red: 0.22, green: 0.72, blue: 0.42).opacity(0.55), radius: 10)
+                                    Text("Answer")
+                                        .font(.custom("AvenirNext-DemiBold", size: 14))
+                                        .foregroundStyle(.white)
+                                }
+                                .frame(minWidth: 96, minHeight: 110)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Answer Mom's call")
 
-                        // Decline is secondary — browser only offers Answer; keep for realism.
-                        Button(action: answerCall) {
-                            VStack(spacing: 8) {
-                                Circle()
-                                    .fill(Color(red: 0.82, green: 0.28, blue: 0.28).opacity(0.85))
-                                    .frame(width: 56, height: 56)
-                                    .overlay(
-                                        Image(systemName: "phone.down.fill")
-                                            .font(.title3)
-                                            .foregroundStyle(.white)
-                                    )
-                                Text("Decline")
-                                    .font(.custom("AvenirNext-DemiBold", size: 12))
-                                    .foregroundStyle(.white.opacity(0.65))
+                            // Decline is secondary — browser only offers Answer; keep for realism.
+                            Button(action: answerCall) {
+                                VStack(spacing: 8) {
+                                    Circle()
+                                        .fill(Color(red: 0.82, green: 0.28, blue: 0.28).opacity(0.85))
+                                        .frame(width: 56, height: 56)
+                                        .overlay(
+                                            Image(systemName: "phone.down.fill")
+                                                .font(.title3)
+                                                .foregroundStyle(.white)
+                                        )
+                                    Text("Decline")
+                                        .font(.custom("AvenirNext-DemiBold", size: 12))
+                                        .foregroundStyle(.white.opacity(0.65))
+                                }
+                                .frame(minWidth: 80, minHeight: 96)
+                                .contentShape(Rectangle())
                             }
-                            .frame(minWidth: 80, minHeight: 96)
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Decline call")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Decline call")
+                        .padding(.top, 6)
                     }
-                    .padding(.top, 6)
                 }
                 .padding(28)
                 .frame(maxWidth: 360)
@@ -1488,6 +1495,13 @@ struct OpeningNYCView: View {
                             let w = 4 + p * 10
                             ctx.fill(Path(CGRect(x: size.width * 0.5 - w / 2, y: y, width: w, height: 10 + p * 12)), with: .color(Color.yellow.opacity(0.85)))
                         }
+                        // Upstate directional sign near the farm.
+                        if beat == .driveHello || beat == .driveArrive {
+                            let sx = size.width * 0.78
+                            let sy = size.height * 0.42
+                            ctx.fill(Path(CGRect(x: sx, y: sy, width: 4, height: size.height * 0.14)), with: .color(Color(red: 0.35, green: 0.32, blue: 0.28)))
+                            ctx.fill(Path(roundedRect: CGRect(x: sx - 36, y: sy - 6, width: 76, height: 22), cornerRadius: 3), with: .color(Color(red: 0.22, green: 0.48, blue: 0.32)))
+                        }
                         // Roadside fence posts rushing past.
                         for i in 0..<6 {
                             let p = (CGFloat(i) + CGFloat((t * 1.4).truncatingRemainder(dividingBy: 1))) / 6
@@ -1639,6 +1653,8 @@ struct OpeningNYCView: View {
                     let hx = size.width * 0.62
                     let hy = size.height * 0.36
                     ctx.fill(Path(CGRect(x: hx, y: hy, width: size.width * 0.22, height: size.height * 0.22)), with: .color(Color(red: 0.82, green: 0.76, blue: 0.68)))
+                    // Lit morning window
+                    ctx.fill(Path(CGRect(x: hx + size.width * 0.05, y: hy + size.height * 0.06, width: size.width * 0.06, height: size.height * 0.05)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.55).opacity(0.9)))
                     var hRoof = Path()
                     hRoof.move(to: CGPoint(x: hx - 6, y: hy))
                     hRoof.addLine(to: CGPoint(x: hx + size.width * 0.11, y: hy - size.height * 0.08))
