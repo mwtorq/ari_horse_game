@@ -1728,6 +1728,7 @@ struct OpeningNYCView: View {
                         // Soft turquoise shoreline glint (map-bar coast cue) when nearing farm.
                         if nearFarm {
                             ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.02, y: size.height * 0.36, width: size.width * 0.2, height: 18)), with: .color(Color(red: 0.35, green: 0.72, blue: 0.78).opacity(0.28)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.04, y: size.height * 0.40, width: size.width * 0.14, height: 10)), with: .color(Color(red: 0.86, green: 0.74, blue: 0.48).opacity(0.35))) // soft sand shelf
                         }
 
                         // Autumn tree crowns + falling leaves along the hills.
@@ -2013,7 +2014,8 @@ struct OpeningNYCView: View {
                     let mbx = size.width * 0.12
                     let mby = size.height * 0.58
                     ctx.fill(Path(CGRect(x: mbx + 10, y: mby, width: 4, height: size.height * 0.12)), with: .color(Color(red: 0.45, green: 0.40, blue: 0.34)))
-                    ctx.fill(Path(roundedRect: CGRect(x: mbx, y: mby - 8, width: 28, height: 16), cornerRadius: 3), with: .color(Color(red: 0.55, green: 0.22, blue: 0.22)))
+                    ctx.fill(Path(roundedRect: CGRect(x: mbx, y: mby - 8, width: 28, height: 16), cornerRadius: 3), with: .color(Color(red: 0.62, green: 0.24, blue: 0.22)))
+                    ctx.fill(Path(CGRect(x: mbx, y: mby - 8, width: 3, height: 16)), with: .color(Color(red: 1.0, green: 0.9, blue: 0.7).opacity(0.2)))
                     ctx.fill(Path(CGRect(x: mbx + 22, y: mby - 2, width: 8, height: 3)), with: .color(Color(red: 0.75, green: 0.70, blue: 0.55)))
 
                     // Farm gate at lane entrance — hinged panels ajar (welcome home).
