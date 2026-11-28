@@ -535,6 +535,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     stirrup.position.set(ax + 0.85, ay + 0.12, az + 0.2);
     stirrup.rotation.y = 0.3;
     wb.group.add(stirrup);
+    // Sweat scraper + spare jump cup by the home-arena block
+    const scraper2 = new THREE.Mesh(softRailGeo(0.4, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+    scraper2.position.set(ax - 0.35, ay + 0.15, az + 0.85);
+    scraper2.rotation.z = 0.3;
+    wb.group.add(scraper2);
+    const jumpCup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    jumpCup.position.set(ax + 1.15, ay + 0.1, az + 0.55);
+    wb.group.add(jumpCup);
   }
 
   // ---------- farm plots ----------
@@ -808,6 +816,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       twine.rotation.z = Math.PI / 2;
       twine.position.set(mx - 1.15, my + 0.12, mz + 0.55);
       wb.group.add(twine);
+      // Compost fork tine scrap + lime scoop by the mound
+      const tineScrap = new THREE.Mesh(softRailGeo(0.28, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      tineScrap.position.set(mx + 0.65, my + 0.1, mz + 0.85);
+      tineScrap.rotation.z = 0.55;
+      wb.group.add(tineScrap);
+      const limeScoop = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 10), wb.mat(0xf4efe4, 0.65));
+      limeScoop.position.set(mx - 0.55, my + 0.1, mz + 0.75);
+      limeScoop.rotation.z = 0.35;
+      wb.group.add(limeScoop);
     }
   }
 
@@ -2069,6 +2086,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       knife.position.set(ox - Math.cos(yaw) * 1.1, oy + 0.1, oz - Math.sin(yaw) * 1.1);
       knife.rotation.z = 0.35;
       wb.group.add(knife);
+      // Sales pencil + spare hitch ring by Rosa’s hitch
+      const salePencil = new THREE.Mesh(softRailGeo(0.22, 0.012, 6), wb.mat(0xd8b858, 0.55));
+      salePencil.position.set(ox + Math.cos(yaw + Math.PI / 2) * 1.75, oy + 0.98, oz + Math.sin(yaw + Math.PI / 2) * 1.75);
+      salePencil.rotation.z = 0.4;
+      wb.group.add(salePencil);
+      const spareRing = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 10), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));
+      spareRing.position.set(ox + Math.cos(yaw + Math.PI / 2) * -2.3, oy + 0.1, oz + Math.sin(yaw + Math.PI / 2) * -2.3);
+      wb.group.add(spareRing);
     }
     // Juan’s — outdoor foaling-barn water trough
     if (s.shop === "breeder") {
