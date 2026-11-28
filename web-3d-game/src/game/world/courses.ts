@@ -882,6 +882,21 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     pad.position.set(wx, wy - 0.01, wz);
     pad.receiveShadow = true;
     wb.group.add(pad);
+    // Winner’s pedestal + floral garland
+    const pedestal = new THREE.Mesh(beveledBoxGeo(0.7, 0.35, 0.7, 0.04, 2), wb.mat(0xf4efe4, 0.65));
+    pedestal.position.set(wx, wy + 0.2, wz);
+    pedestal.castShadow = true;
+    wb.group.add(pedestal);
+    const garland = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 8, 20), wb.mat(0x5aaa4a, 0.7));
+    garland.rotation.x = Math.PI / 2;
+    garland.position.set(wx, wy + 0.42, wz);
+    wb.group.add(garland);
+    for (let k = 0; k < 6; k++) {
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), wb.mat([0xc46848, 0xd8c878, 0xf4efe4][k % 3]!, 0.55));
+      const a = (k / 6) * Math.PI * 2;
+      bloom.position.set(wx + Math.cos(a) * 0.55, wy + 0.42, wz + Math.sin(a) * 0.55);
+      wb.group.add(bloom);
+    }
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
