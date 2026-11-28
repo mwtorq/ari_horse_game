@@ -2252,6 +2252,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     finishFlagT.position.set(wx + 2.35, wy + 0.28, wz + 0.35);
     finishFlagT.rotation.z = 0.45;
     wb.group.add(finishFlagT);
+    // Betting stub + rail spike by the winners tip board
+    const bettingStubT = new THREE.Mesh(beveledBoxGeo(0.1, 0.015, 0.07, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+    bettingStubT.position.set(wx + 1.95, wy + 0.28, wz - 0.15);
+    bettingStubT.rotation.y = 0.4;
+    wb.group.add(bettingStubT);
+    const railSpikeT = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    railSpikeT.position.set(wx + 2.45, wy + 1.05, wz + 0.25);
+    railSpikeT.rotation.z = 0.5;
+    wb.group.add(railSpikeT);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
