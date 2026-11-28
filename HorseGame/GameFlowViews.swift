@@ -1037,6 +1037,12 @@ struct OpeningNYCView: View {
                 .fill(Color(red: 0.95, green: 0.66, blue: 0.75))
                 .frame(width: 36, height: 28)
                 .offset(x: 40, y: faceCamera ? -52 : -42)
+            // Soft throw pillow (farm-memory coral)
+            RoundedRectangle(cornerRadius: 6)
+                .fill(Color(red: 0.92, green: 0.55, blue: 0.48))
+                .frame(width: faceCamera ? 28 : 22, height: faceCamera ? 22 : 18)
+                .rotationEffect(.degrees(-18))
+                .offset(x: faceCamera ? 52 : 46, y: faceCamera ? -38 : -30)
             // Rider on couch — creator shirt/skin/hair; faces camera during Mom's call.
             ZStack {
                 VStack(spacing: 0) {
@@ -1375,16 +1381,29 @@ struct OpeningNYCView: View {
 
             // Packing for the move (photoComing → drive).
             if beat == .photoComing {
-                HStack(spacing: 10) {
-                    ForEach(0..<3, id: \.self) { i in
-                        VStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(Color(red: 0.72, green: 0.55, blue: 0.32))
-                                .frame(width: 36, height: 28)
-                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black.opacity(0.2), lineWidth: 1))
-                            Text(["clothes", "photos", "tack"][i])
-                                .font(.system(size: 9, weight: .medium, design: .rounded))
-                                .foregroundStyle(.white.opacity(0.75))
+                VStack(spacing: 8) {
+                    Text("Moving day")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
+                    HStack(spacing: 10) {
+                        // Soft suitcase
+                        RoundedRectangle(cornerRadius: 5)
+                            .fill(Color(red: 0.35, green: 0.42, blue: 0.55))
+                            .frame(width: 28, height: 34)
+                            .overlay(alignment: .top) {
+                                Capsule().fill(Color(red: 0.55, green: 0.60, blue: 0.70)).frame(width: 14, height: 4).offset(y: -2)
+                            }
+                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.white.opacity(0.25), lineWidth: 1))
+                        ForEach(0..<3, id: \.self) { i in
+                            VStack(spacing: 4) {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(Color(red: 0.72, green: 0.55, blue: 0.32))
+                                    .frame(width: 36, height: 28)
+                                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black.opacity(0.2), lineWidth: 1))
+                                Text(["clothes", "photos", "tack"][i])
+                                    .font(.system(size: 9, weight: .medium, design: .rounded))
+                                    .foregroundStyle(.white.opacity(0.75))
+                            }
                         }
                     }
                 }
@@ -1710,6 +1729,19 @@ struct OpeningNYCView: View {
                 )
                 .ignoresSafeArea()
 
+                // Soft sun disc
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [Color(red: 1.0, green: 0.95, blue: 0.70), Color(red: 1.0, green: 0.78, blue: 0.35).opacity(0.0)],
+                            center: .center,
+                            startRadius: 2,
+                            endRadius: 36
+                        )
+                    )
+                    .frame(width: 72, height: 72)
+                    .position(x: geo.size.width * 0.86, y: geo.size.height * 0.12)
+
                 // Soft grass sway in the morning breeze.
                 TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
                     let t = timeline.date.timeIntervalSinceReferenceDate
@@ -1843,6 +1875,14 @@ struct OpeningNYCView: View {
                         let wx = bx + bw + 8 + CGFloat(i) * 10
                         ctx.fill(Path(CGRect(x: wx, y: by + bh * 0.55, width: 3, height: bh * 0.4)), with: .color(Color(red: 0.70, green: 0.68, blue: 0.62)))
                     }
+                    // Hay bales stacked by the barn door.
+                    for i in 0..<2 {
+                        let hbX = bx + 10 + CGFloat(i) * 18
+                        let hbY = by + bh - 14
+                        ctx.fill(Path(roundedRect: CGRect(x: hbX, y: hbY, width: 16, height: 10), cornerRadius: 2), with: .color(Color(red: 0.82, green: 0.68, blue: 0.28)))
+                        ctx.stroke(Path(roundedRect: CGRect(x: hbX, y: hbY, width: 16, height: 10), cornerRadius: 2), with: .color(Color(red: 0.62, green: 0.50, blue: 0.18).opacity(0.6)), lineWidth: 1)
+                    }
+                    ctx.fill(Path(roundedRect: CGRect(x: bx + 18, y: by + bh - 22, width: 16, height: 10), cornerRadius: 2), with: .color(Color(red: 0.78, green: 0.64, blue: 0.26)))
                     // Player Morgan waiting in pasture (Theme coat from creator).
                     let mx = size.width * 0.72
                     let my = size.height * 0.58
