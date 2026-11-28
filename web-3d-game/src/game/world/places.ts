@@ -2275,11 +2275,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   wb.groundDisc(T.x, T.z, 42, cobble, 0.05, 120);
   wb.groundDisc(T.x, T.z, 18, cobble, 0.052, 80);
   wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 42);
-  // Plaza lamps + benches around the fountain ring
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
+  // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
     lampPost(wb, T.x + Math.cos(a) * 14, T.z + Math.sin(a) * 14);
-    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.35) * 10, T.z + Math.sin(a + 0.35) * 10, a + Math.PI / 2);
+    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 10, T.z + Math.sin(a + 0.28) * 10, a + Math.PI / 2);
   }
   // fountain — soft stone basin + dirt collar (overview plaza centerpiece)
   {
@@ -2323,8 +2323,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       });
     });
     // Flower urns around the fountain rim (plaza greenery flecks)
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2 + 0.15;
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2 + 0.15;
       const ux = T.x + Math.cos(a) * 4.6;
       const uz = T.z + Math.sin(a) * 4.6;
       const uy = heightAt(ux, uz);
@@ -3460,9 +3460,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   });
   // residential street north-west of the plaza: cottages only (no apartments)
   const NB = L.townHomes;
-  // Ranch-neutral cottage washes — no pink / lilac (Ride-and-Rescue bar)
-  for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z - 9, 0, [0xe8e0d0, 0xd8e4c8, 0xd0dce8, 0xf0e8d0, 0xd8d0c4][k]!);
-  for (let k = 0; k < 4; k++) cottage(wb, NB.x - 20 + k * 14, NB.z + 10, Math.PI, [0xe4dcc8, 0xd0dce8, 0xe8e0c8, 0xd4cfc4][k]!);
+  // Ranch-neutral cottage washes — denser street toward world-map-render (no pink/lilac)
+  for (let k = 0; k < 6; k++) cottage(wb, NB.x - 28 + k * 11, NB.z - 9, 0, [0xe8e0d0, 0xd8e4c8, 0xd0dce8, 0xf0e8d0, 0xd8d0c4, 0xe0d8c8][k]!);
+  for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z + 10, Math.PI, [0xe4dcc8, 0xd0dce8, 0xe8e0c8, 0xd4cfc4, 0xd8e0d0][k]!);
   road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 

@@ -259,9 +259,9 @@ export function buildTerrain(wb: WorldBuilder) {
       if (cheb > 55 && cheb < 1100) {
         const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 60) * (1 - THREE.MathUtils.smoothstep(cheb, 880, 1100));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -0.22) {
-          tmp.lerp(meadowRich, mk * (0.28 + nz * 0.12));
-          tmp.lerp(forest, mk * (0.24 + Math.max(0, clump) * 0.22));
+        if (clump > -0.35) {
+          tmp.lerp(meadowRich, mk * (0.35 + nz * 0.14));
+          tmp.lerp(forest, mk * (0.3 + Math.max(0, clump) * 0.26));
         }
       }
     }
