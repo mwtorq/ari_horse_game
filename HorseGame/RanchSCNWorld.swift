@@ -88,6 +88,9 @@ enum RanchSCNWorld {
         addBarnStrawCart(to: root, at: WorldCoords3D.place(.barn))
         addHousePorchChair(to: root, at: WorldCoords3D.place(.house))
         addHouseRainBarrel(to: root, at: WorldCoords3D.place(.house))
+        addDressageMirrors(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBeachUmbrella(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardCrateStack(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2059,6 +2062,53 @@ enum RanchSCNWorld {
         water.geometry?.firstMaterial = Materials3D.water()
         water.position = p + SCNVector3(3.2, 0.88, -2.5)
         root.addChildNode(water)
+    }
+
+    /// Soft dressage long-side mirrors (HT arena)
+    private static func addDressageMirrors(to root: SCNNode, at p: SCNVector3) {
+        for z: Float in [-3.5, 0, 3.5] {
+            let frame = SCNNode(geometry: SCNBox(width: 0.12, height: 1.6, length: 1.8, chamferRadius: 0.03))
+            frame.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            frame.position = p + SCNVector3(-5.6, 0.9, z)
+            frame.castsShadow = true
+            root.addChildNode(frame)
+            let glass = SCNNode(geometry: SCNBox(width: 0.04, height: 1.4, length: 1.55, chamferRadius: 0.01))
+            glass.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.7, green: 0.82, blue: 0.92, alpha: 0.55),
+                roughness: 0.15, metalness: 0.2
+            )
+            glass.position = p + SCNVector3(-5.52, 0.9, z)
+            root.addChildNode(glass)
+        }
+    }
+
+    /// Soft beach umbrella (HT shore)
+    private static func addBeachUmbrella(to root: SCNNode, at p: SCNVector3) {
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.2))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        pole.position = p + SCNVector3(-2.5, 1.1, 2.0)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        let canopy = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 1.1, height: 0.45))
+        canopy.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.65)
+        canopy.position = p + SCNVector3(-2.5, 2.25, 2.0)
+        root.addChildNode(canopy)
+    }
+
+    /// Soft orchard crate stack (HT harvest)
+    private static func addOrchardCrateStack(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let crate = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.7 - Float(i / 2) * 0.05),
+                height: 0.35,
+                length: 0.55,
+                chamferRadius: 0.03
+            ))
+            crate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            crate.position = p + SCNVector3(2.4 + Float(i % 2) * 0.75, 0.2 + Float(i / 2) * 0.38, 1.5)
+            crate.castsShadow = true
+            root.addChildNode(crate)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
