@@ -1290,6 +1290,10 @@ enum RanchSCNWorld {
         addDressageMirrorBracePin(to: root, at: WorldCoords3D.place(.dressageArena))
         addRaceLaneRailCap(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureTroughBrace(to: root, at: WorldCoords3D.place(.pasture))
+        addForestTrailBlazePeg(to: root, at: WorldCoords3D.place(.forest))
+        addGarySaddleRackPad(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayShoeBoxLid(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addAbbyMountBlockRail(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22901,6 +22905,54 @@ enum RanchSCNWorld {
             brace.castsShadow = true
             root.addChildNode(brace)
         }
+    }
+
+    /// Soft forest trail blaze pegs
+    private static func addForestTrailBlazePeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.7))
+            peg.geometry?.firstMaterial = wood
+            peg.position = p + SCNVector3(-2.5 + Float(i) * 1.2, 0.35, -3.2)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+            let blaze = SCNNode(geometry: SCNBox(width: 0.08, height: 0.1, length: 0.02, chamferRadius: 0.005))
+            blaze.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            blaze.position = peg.position + SCNVector3(0, 0.2, 0.04)
+            root.addChildNode(blaze)
+        }
+    }
+
+    /// Soft Gary saddle rack pad
+    private static func addGarySaddleRackPad(to root: SCNNode, at p: SCNVector3) {
+        let cloth = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.45))
+        pad.geometry?.firstMaterial = cloth
+        pad.eulerAngles.z = .pi / 2
+        pad.position = p + SCNVector3(0.9, 1.05, -0.4)
+        pad.castsShadow = true
+        root.addChildNode(pad)
+    }
+
+    /// Soft Ray shoe box lid
+    private static func addRayShoeBoxLid(to root: SCNNode, at p: SCNVector3) {
+        let cardboard = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        let lid = SCNNode(geometry: SCNBox(width: 0.38, height: 0.035, length: 0.28, chamferRadius: 0.01))
+        lid.geometry?.firstMaterial = cardboard
+        lid.position = p + SCNVector3(0.8, 0.28, 0.6)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+    }
+
+    /// Soft Abby mount block rail
+    private static func addAbbyMountBlockRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.7))
+        rail.geometry?.firstMaterial = wood
+        rail.eulerAngles.z = .pi / 2
+        rail.position = p + SCNVector3(8.0, 0.55, 2.5)
+        rail.castsShadow = true
+        root.addChildNode(rail)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
