@@ -924,7 +924,7 @@ struct OpeningNYCView: View {
             }
 
             if beat == .callOh {
-                VStack(spacing: 6) {
+                VStack(spacing: 7) {
                     Image(systemName: "heart.fill")
                         .font(.system(size: 23))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
