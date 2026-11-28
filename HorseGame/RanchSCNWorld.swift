@@ -1122,6 +1122,10 @@ enum RanchSCNWorld {
         addGardenMulchPile(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPlazaBenchFoot(to: root, at: WorldCoords3D.place(.townPlaza))
         addRaceLaneCone(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWashBucketLip(to: root, at: WorldCoords3D.place(.washRack))
+        addGaryCinchBuckle(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayHatHook(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addAbbyLetterBase(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20558,6 +20562,61 @@ enum RanchSCNWorld {
             cone.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.15, 2.5)
             cone.castsShadow = true
             root.addChildNode(cone)
+        }
+    }
+
+    /// Soft wash bucket lip ring
+    private static func addWashBucketLip(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skyTop, roughness: 0.75)
+        let lip = SCNNode(geometry: SCNTorus(ringRadius: 0.16, pipeRadius: 0.02))
+        lip.geometry?.firstMaterial = plastic
+        lip.position = p + SCNVector3(-1.0, 0.45, 0.5)
+        lip.castsShadow = true
+        root.addChildNode(lip)
+        let body = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.35))
+        body.geometry?.firstMaterial = plastic
+        body.position = lip.position + SCNVector3(0, -0.15, 0)
+        root.addChildNode(body)
+    }
+
+    /// Soft Gary cinch buckle
+    private static func addGaryCinchBuckle(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let buckle = SCNNode(geometry: SCNBox(width: 0.08, height: 0.06, length: 0.02, chamferRadius: 0.005))
+        buckle.geometry?.firstMaterial = metal
+        buckle.position = p + SCNVector3(0.4, 1.2, 0.5)
+        buckle.castsShadow = true
+        root.addChildNode(buckle)
+        let tongue = SCNNode(geometry: SCNBox(width: 0.015, height: 0.05, length: 0.015, chamferRadius: 0.003))
+        tongue.geometry?.firstMaterial = metal
+        tongue.position = buckle.position + SCNVector3(0, -0.01, 0.015)
+        root.addChildNode(tongue)
+    }
+
+    /// Soft Ray hat hook
+    private static func addRayHatHook(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let peg = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.12))
+        peg.geometry?.firstMaterial = wood
+        peg.eulerAngles.z = .pi / 2
+        peg.position = p + SCNVector3(-0.8, 1.6, 0.7)
+        peg.castsShadow = true
+        root.addChildNode(peg)
+        let brim = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.02))
+        brim.geometry?.firstMaterial = Materials3D.matte(RanchPalette.ochre, roughness: 0.88)
+        brim.position = peg.position + SCNVector3(0.05, -0.08, 0)
+        root.addChildNode(brim)
+    }
+
+    /// Soft Abby letter bases
+    private static func addAbbyLetterBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<4 {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.06))
+            base.geometry?.firstMaterial = stone
+            base.position = p + SCNVector3(-8.0 + Float(i) * 5.3, 0.04, -9.0)
+            base.castsShadow = true
+            root.addChildNode(base)
         }
     }
 
