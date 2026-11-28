@@ -2282,7 +2282,7 @@ struct OpeningNYCView: View {
                                 RoundedRectangle(cornerRadius: 2)
                                     .fill(Color.green.opacity(0.7))
                                     .frame(width: 6, height: ringPulse ? CGFloat(10 + i * 4) : CGFloat(8 + (4 - i) * 3))
-                                    .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true).delay(Double(i) * 0.05), value: ringPulse)
+                                    .animation(.easeInOut(duration: 0.40).repeatForever(autoreverses: true).delay(Double(i) * 0.05), value: ringPulse)
                             }
                         }
                         Text("ringtone · Mom ❤")
