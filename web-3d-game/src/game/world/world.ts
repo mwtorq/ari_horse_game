@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { Textures, cloneTex } from "../materials.ts";
 import { buildBarn, buildYard, type BarnInfo } from "./barn.ts";
 import { beveledBoxGeo, taperedPostGeo, WorldBuilder, type Collider, type Interactable, type Surface } from "./builders.ts";
 import {
@@ -252,6 +253,13 @@ export function buildWorld(scene: THREE.Scene): World {
     highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.6),
     riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.6),
   };
+  // Shared dirt apron between packed jump+dressage and between barrel+racetrack (overview continuity)
+  {
+    const midX = (sg.jump.x + sg.dressage.x) / 2;
+    const midZ = (sg.jump.z + sg.dressage.z) / 2;
+    wb.groundDisc(midX, midZ, 14, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) }), 0.05, 36);
+    wb.groundDisc(sg.barrel.x, (sg.barrel.z + L.racetrack.z - L.racetrack.rz) / 2, 16, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) }), 0.05, 40);
+  }
 
   // purchasable ranch upgrades (hidden until bought; colliders tagged)
   const upgrades: Record<string, THREE.Group> = {};

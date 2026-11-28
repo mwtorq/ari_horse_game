@@ -1295,10 +1295,10 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const coralPal = [0xd46878, 0xe89060, 0x78b898, 0x6890c8, 0xc878a8].map((c) => wb.mat(c, 0.55));
   const stone = new THREE.MeshStandardMaterial({ color: 0x6a8890, roughness: 0.82, map: cloneTex(Textures.stone, 3, 2) });
   const kelpMat = wb.mat(0x1e6a48, 0.72);
-  // Coral fans + towers (organic, not cubes)
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2;
-    const r = 14 + (k % 4) * 9;
+  // Coral fans + towers (organic, not cubes) — denser lagoon like overview
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2;
+    const r = 12 + (k % 5) * 8;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -1338,9 +1338,9 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(arch);
   }
   // Kelp beds (mer-horse food nodes)
-  for (let k = 0; k < 14; k++) {
+  for (let k = 0; k < 20; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
-    const r = 6 + mulberry(80 + k)() * 42;
+    const r = 6 + mulberry(80 + k)() * 48;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
