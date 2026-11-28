@@ -2046,10 +2046,10 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     infield.position.set(cx, y, cz);
     infield.receiveShadow = true;
     wb.group.add(infield);
-    // Infield flower urns + water trough (light race-day clutter)
-    for (const a of [0.4, 2.2, 3.9] as const) {
-      const ux = cx + Math.cos(a) * (Math.min(rx, rz) * 0.28);
-      const uz = cz + Math.sin(a) * (Math.min(rx, rz) * 0.28);
+    // Infield flower urns + water trough — denser meadow flecks toward world-map-render
+    for (const a of [0.3, 1.1, 2.0, 2.9, 3.8, 4.8, 5.6] as const) {
+      const ux = cx + Math.cos(a) * (Math.min(rx, rz) * (0.22 + (a % 1) * 0.08));
+      const uz = cz + Math.sin(a) * (Math.min(rx, rz) * (0.22 + (a % 1) * 0.08));
       const uy = heightAt(ux, uz);
       const pot = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.55, 0.04, 2), wb.mat(0xa85a38, 0.75));
       pot.position.set(ux, uy + 0.22, uz);

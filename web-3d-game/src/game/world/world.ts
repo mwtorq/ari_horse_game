@@ -524,22 +524,22 @@ export function buildWorld(scene: THREE.Scene): World {
   const forest = L.forest;
   const darkForest = L.darkForest;
   // Normal forest (NW): brighter olive, mixed canopy, denser grove mass with glades
-  for (let i = 0, n = 0; i < 3400 && n < 1400; i++) {
+  for (let i = 0, n = 0; i < 4200 && n < 1700; i++) {
     const a = rnd() * Math.PI * 2;
     // Bias toward outer ring so canopy reads as a grove mass with glades
-    const r = (0.32 + Math.sqrt(rnd()) * 0.68) * (forest.r + 10);
+    const r = (0.28 + Math.sqrt(rnd()) * 0.72) * (forest.r + 12);
     const x = forest.x + Math.cos(a) * r;
     const z = forest.z + Math.sin(a) * r;
     if (blocked(x, z, 3.5)) continue;
     // Skip some samples → readable glades (less skip = denser toward world-map-render)
-    if (rnd() < 0.12) continue;
+    if (rnd() < 0.08) continue;
     treeSpots.push({ x, z, pine: rnd() < 0.55, s: 0.75 + rnd() * 0.65, biome: "normal" });
     n++;
   }
   // Dark forest (NE): denser, almost all tall black-green pines, tight packing
-  for (let i = 0, n = 0; i < 5600 && n < 2200; i++) {
+  for (let i = 0, n = 0; i < 6400 && n < 2600; i++) {
     const a = rnd() * Math.PI * 2;
-    const r = Math.sqrt(rnd()) * (darkForest.r + 6); // denser toward center
+    const r = Math.sqrt(rnd()) * (darkForest.r + 8); // denser toward center
     const x = darkForest.x + Math.cos(a) * r;
     const z = darkForest.z + Math.sin(a) * r;
     if (blocked(x, z, 2.2)) continue;
@@ -565,7 +565,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
   // Densified toward world-map-render grove density while keeping meadow gaps
-  for (let i = 0; i < 4000 && treeSpots.length < 5400; i++) {
+  for (let i = 0; i < 4800 && treeSpots.length < 6000; i++) {
     const x = L.town.x + (rnd() * 2 - 1) * 560;
     const z = L.town.z + (rnd() * 2 - 1) * 780;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
@@ -580,8 +580,8 @@ export function buildWorld(scene: THREE.Scene): World {
     if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
     // Clump noise → patchy groves with meadow gaps (not continuous canopy)
     const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
-    if (clump < 0.08) continue;
-    if (rnd() > 0.64) continue;
+    if (clump < 0.04) continue;
+    if (rnd() > 0.7) continue;
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
@@ -598,10 +598,10 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
   // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
-  for (let i = 0; i < 1600 && treeSpots.length < 6200; i++) {
+  for (let i = 0; i < 2200 && treeSpots.length < 7200; i++) {
     if (rnd() < 0.55) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
-      const z = L.mountainsZ + 10 + rnd() * 90;
+      const z = L.mountainsZ + 8 + rnd() * 110;
       if (blocked(x, z, 3)) continue;
       treeSpots.push({ x, z, pine: rnd() < 0.93, s: 0.85 + rnd() * 0.8, biome: "wild" });
     } else {
@@ -651,14 +651,14 @@ export function buildWorld(scene: THREE.Scene): World {
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
   // Blue Ridge crest outcrops — denser cliff flecks along the northern rim
-  for (let i = 0; i < 240 && rocks.length < 1280; i++) {
+  for (let i = 0; i < 340 && rocks.length < 1480; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
-    const z = L.mountainsZ - 20 - rnd() * 80;
+    const z = L.mountainsZ - 15 - rnd() * 95;
     if (isWater(x, z) || heightAt(x, z) < 8) continue;
     rocks.push({ x, z, s: 1.4 + rnd() * 3.2 });
   }
   // Coastal rock flecks (world-map-render beach outcrops) — beaches except busy city
-  for (let i = 0; i < 280 && rocks.length < 1450; i++) {
+  for (let i = 0; i < 380 && rocks.length < 1650; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     if (inBusyCity(x, z)) continue;
@@ -672,7 +672,7 @@ export function buildWorld(scene: THREE.Scene): World {
   {
     const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
     const leaf = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 340; i++) {
+    for (let i = 0; i < 480; i++) {
       const t = rnd();
       const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 36;
       const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 48;

@@ -2077,20 +2077,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   }
 
   // ---------- orchard (free apples) ----------
-  wb.groundDisc(L.orchard.x, L.orchard.z, 16, dirtSoft, 0.045, 56);
+  wb.groundDisc(L.orchard.x, L.orchard.z, 20, dirtSoft, 0.045, 64);
   // Soft grass understory so trees sit in a clearing — denser toward world-map-render
   wb.groundDisc(
     L.orchard.x,
     L.orchard.z,
-    13,
+    16,
     new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
     0.042,
-    48,
+    56,
   );
-  for (let row = 0; row < 4; row++)
-    for (let col = 0; col < 5; col++) {
-      const x = L.orchard.x - 9 + col * 4.5;
-      const z = L.orchard.z - 6.5 + row * 4.5;
+  for (let row = 0; row < 5; row++)
+    for (let col = 0; col < 6; col++) {
+      const x = L.orchard.x - 11 + col * 4.2;
+      const z = L.orchard.z - 8 + row * 4.0;
       const y = heightAt(x, z);
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(taperedPostGeo(1.7, 0.12, 0.2, 10), wb.mat(0x6a4a32, 0.95, { map: Textures.bark }));
