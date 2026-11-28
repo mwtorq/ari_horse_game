@@ -734,6 +734,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       shedLatch.position.set(tx - 0.85, ty + 0.55, tz - 0.25);
       shedLatch.rotation.z = 0.35;
       wb.group.add(shedLatch);
+      // Twine scissors + spare hose washer by the tool shed
+      const twineSnips = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      twineSnips.position.set(tx + 0.75, ty + 0.1, tz - 0.55);
+      twineSnips.rotation.z = 0.4;
+      wb.group.add(twineSnips);
+      const hoseWasher = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x3a3a40, 0.55));
+      hoseWasher.position.set(tx - 1.05, ty + 0.1, tz + 0.55);
+      wb.group.add(hoseWasher);
     }
   }
 
@@ -2599,6 +2607,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     loftLatch.position.set(bx + 0.85, by + 3.2, bz + 2.85);
     loftLatch.rotation.z = 0.35;
     wb.group.add(loftLatch);
+    // Bale hook + spare loft hinge pin by each farmstead barn
+    const baleHook = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 10, Math.PI * 1.4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    baleHook.position.set(bx + 2.85, by + 0.55, bz + 2.55);
+    baleHook.rotation.z = 0.4;
+    wb.group.add(baleHook);
+    const loftHinge = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    loftHinge.position.set(bx - 0.65, by + 3.15, bz + 2.85);
+    loftHinge.rotation.z = 0.35;
+    wb.group.add(loftHinge);
     // Soft dirt apron under barn + paddock (reads grounded, not floating)
     wb.groundDisc(f.x, f.z, 16, dirtSoft, 0.046, 64);
     // Sand footing disc inside the paddock ring (overview farm corrals)
@@ -6897,6 +6914,15 @@ function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
   seatShim.position.set(-0.75, 0.18, 0.05);
   seatShim.rotation.y = 0.3;
   g.add(seatShim);
+  // Newspaper fold + spare armrest peg under the bench
+  const newsFold = new THREE.Mesh(beveledBoxGeo(0.2, 0.02, 0.14, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+  newsFold.position.set(0.75, 0.12, 0.12);
+  newsFold.rotation.y = -0.25;
+  g.add(newsFold);
+  const armPeg = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+  armPeg.position.set(-0.95, 0.55, -0.15);
+  armPeg.rotation.z = 0.4;
+  g.add(armPeg);
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = yaw;
   g.traverse((o) => ((o as THREE.Mesh).castShadow = true));

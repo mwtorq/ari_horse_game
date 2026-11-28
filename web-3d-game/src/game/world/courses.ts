@@ -681,6 +681,17 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       rimChalk.rotation.z = 0.4;
       wb.group.add(rimChalk);
     }
+    // Entry letter E: spare path broom + letter foot peg
+    if (ch === "E") {
+      const pathBroom = new THREE.Mesh(softRailGeo(0.35, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+      pathBroom.position.set(p.x + 0.55, y + 0.15, p.z + (p.z > cz ? 1.05 : -1.05));
+      pathBroom.rotation.z = 0.5;
+      wb.group.add(pathBroom);
+      const footPeg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      footPeg.position.set(p.x - 0.35, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
+      footPeg.rotation.z = 0.35;
+      wb.group.add(footPeg);
+    }
   }
   // judge's box at C
   {
