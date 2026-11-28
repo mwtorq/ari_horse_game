@@ -710,6 +710,10 @@ enum RanchSCNWorld {
         addWellCopingRing(to: root, at: WorldCoords3D.place(.well))
         addWildMeadowDaisy(to: root, at: WorldCoords3D.place(.wildMeadow))
         addGaryPadRail(to: root, at: WorldCoords3D.place(.garyTack))
+        addJumpStandardPin(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceRailTie(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPastureHayCradle(to: root, at: WorldCoords3D.place(.pasture))
+        addHouseBootTray(to: root, at: WorldCoords3D.place(.house))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13987,6 +13991,62 @@ enum RanchSCNWorld {
             )
             pad.position = rail.position + SCNVector3(-0.25 + Float(i) * 0.5, -0.2, 0.05)
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft jump standard pins
+    private static func addJumpStandardPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-2.5, 2.5] as [Float] {
+            for y in [0.6, 0.9, 1.2] as [Float] {
+                let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+                pin.geometry?.firstMaterial = metal
+                pin.eulerAngles.x = .pi / 2
+                pin.position = p + SCNVector3(x, y, 0)
+                pin.castsShadow = true
+                root.addChildNode(pin)
+            }
+        }
+    }
+
+    /// Soft race rail ties
+    private static func addRaceRailTie(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for z in [-15.0, -5.0, 5.0, 15.0] as [Float] {
+            let tie = SCNNode(geometry: SCNBox(width: 0.15, height: 0.12, length: 0.8, chamferRadius: 0.02))
+            tie.geometry?.firstMaterial = wood
+            tie.position = p + SCNVector3(11.8, 0.5, z)
+            tie.castsShadow = true
+            root.addChildNode(tie)
+        }
+    }
+
+    /// Soft pasture hay cradle
+    private static func addPastureHayCradle(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let cradle = SCNNode(geometry: SCNBox(width: 1.2, height: 0.5, length: 0.8, chamferRadius: 0.04))
+        cradle.geometry?.firstMaterial = wood
+        cradle.position = p + SCNVector3(3.0, 0.3, -2.0)
+        cradle.castsShadow = true
+        root.addChildNode(cradle)
+        let hay = SCNNode(geometry: SCNBox(width: 1.0, height: 0.4, length: 0.6, chamferRadius: 0.05))
+        hay.geometry?.firstMaterial = Materials3D.hay()
+        hay.position = cradle.position + SCNVector3(0, 0.35, 0)
+        root.addChildNode(hay)
+    }
+
+    /// Soft house boot tray
+    private static func addHouseBootTray(to root: SCNNode, at p: SCNVector3) {
+        let tray = SCNNode(geometry: SCNBox(width: 0.7, height: 0.05, length: 0.4, chamferRadius: 0.02))
+        tray.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.55)
+        tray.position = p + SCNVector3(-1.2, 0.04, 1.9)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        for i in 0..<2 {
+            let boot = SCNNode(geometry: SCNBox(width: 0.14, height: 0.25, length: 0.28, chamferRadius: 0.03))
+            boot.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+            boot.position = tray.position + SCNVector3(-0.18 + Float(i) * 0.36, 0.15, 0)
+            root.addChildNode(boot)
         }
     }
 
