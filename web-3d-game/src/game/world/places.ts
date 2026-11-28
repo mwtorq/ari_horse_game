@@ -5182,8 +5182,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     // Soft moss/leaf litter pads under the canopy (reads lush, not bare dirt)
     const moss = new THREE.MeshStandardMaterial({ color: 0x4a6a40, roughness: 0.98, map: cloneTex(Textures.leaf, 4, 4) });
     // Soft trail collar from the road approach into the grove — denser toward world-map-render
-    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 9, dirtSoft, 0.044, 40);
-    wb.groundDisc(fr.x, fr.z + fr.r * 0.55, 6, dirtSoft, 0.046, 32);
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 12, dirtSoft, 0.044, 48);
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.55, 8, dirtSoft, 0.046, 40);
+    wb.groundDisc(fr.x + 4, fr.z + fr.r * 0.42, 7, dirtSoft, 0.045, 36);
     for (let k = 0; k < 8; k++) {
       const tx = fr.x - 6 + k * 1.8;
       const tz = fr.z + fr.r * 0.6 - k * 1.9;
@@ -5321,15 +5322,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cairnWedge.rotation.y = 0.25;
       wb.group.add(cairnWedge);
     }
-    for (let k = 0; k < 72; k++) {
+    for (let k = 0; k < 96; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 4 + rng() * (fr.r - 6);
+      const r = 3.5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
       const z = fr.z + Math.sin(a) * r;
-      wb.groundDisc(x, z, 2.2 + rng() * 2.4, moss, 0.04, 24);
+      wb.groundDisc(x, z, 2.4 + rng() * 2.6, moss, 0.04, 28);
     }
     // Low fern clumps for understory silhouette — denser toward world-map-render
-    for (let k = 0; k < 140; k++) {
+    for (let k = 0; k < 180; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -6320,13 +6321,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
     // Outer collar so the grove reads as a dark canopy island
-    wb.groundDisc(df.x, df.z, df.r * 1.05, darkMoss, 0.038, 64);
-    for (let k = 0; k < 80; k++) {
+    wb.groundDisc(df.x, df.z, df.r * 1.12, darkMoss, 0.038, 72);
+    for (let k = 0; k < 110; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 4 + rng() * (df.r - 6);
-      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.4 + rng() * 2.2, darkMoss, 0.04, 22);
+      const r = 3.5 + rng() * (df.r - 5);
+      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.6 + rng() * 2.4, darkMoss, 0.04, 26);
     }
-    for (let k = 0; k < 140; k++) {
+    for (let k = 0; k < 180; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -6339,7 +6340,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
-    for (let k = 0; k < 44; k++) {
+    for (let k = 0; k < 60; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 8);
       const x = df.x + Math.cos(a) * r;

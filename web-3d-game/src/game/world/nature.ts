@@ -595,7 +595,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 18000;
+  const count = 22000;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
@@ -605,7 +605,7 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
     const roll = Math.random();
     const near = roll < 0.52;
     const mid = roll < 0.8;
-    const extent = near ? 70 : mid ? 220 : 360;
+    const extent = near ? 80 : mid ? 250 : 400;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -629,11 +629,11 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 
   // Second denser clump layer (smaller) — carpet the yard
   const micro = lumpyCrown(14, 10, 4.1);
-  const microCount = 12000;
+  const microCount = 15000;
   const microMesh = new THREE.InstancedMesh(micro, mat, microCount);
   let mn = 0;
   for (let tries = 0; tries < microCount * 5 && mn < microCount; tries++) {
-    const extent = Math.random() < 0.68 ? 70 : Math.random() < 0.9 ? 200 : 320;
+    const extent = Math.random() < 0.68 ? 80 : Math.random() < 0.9 ? 230 : 360;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
