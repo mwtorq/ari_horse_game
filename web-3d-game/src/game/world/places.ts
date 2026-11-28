@@ -1231,6 +1231,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           blade.rotation.z = (k / 4) * Math.PI * 2;
           wb.group.add(blade);
         }
+        // Grain sacks at windmill base
+        for (let k = 0; k < 2; k++) {
+          const sack = new THREE.Mesh(beveledBoxGeo(0.55, 0.5, 0.4, 0.04, 2), wb.mat(0xc8b070, 0.85));
+          sack.position.set(lx + 1.2 + k * 0.55, ly + 0.28, lz + 0.6);
+          sack.rotation.y = k * 0.3;
+          sack.castShadow = true;
+          wb.group.add(sack);
+        }
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -1242,6 +1250,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         tank.position.set(lx, ly + 5.6, lz);
         tank.castShadow = true;
         wb.group.add(tank);
+        // Ladder + fill bucket
+        for (let r = 0; r < 8; r++) {
+          const rung = new THREE.Mesh(softRailGeo(0.7, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+          rung.position.set(lx + 1.35, ly + 0.4 + r * 0.55, lz);
+          wb.group.add(rung);
+        }
+        const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.35, 10), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+        fill.position.set(lx + 2.0, ly + 0.2, lz + 0.4);
+        fill.castShadow = true;
+        wb.group.add(fill);
       } else if (key === "liz") {
         // Chicken coop + run
         const coop = new THREE.Mesh(beveledBoxGeo(2.4, 1.6, 1.8, 0.06, 2), wb.mat(0xc8a878, 0.85, { map: Textures.wood }));
@@ -1256,12 +1274,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           const t1 = ((a + 1) / 8) * Math.PI * 2;
           wb.fence(lx + Math.cos(t0) * 3.2, lz + Math.sin(t0) * 3.2, lx + Math.cos(t1) * 3.2, lz + Math.sin(t1) * 3.2, { color: 0xf2ebe0, spacing: 1.2 });
         }
+        // Feed pan + nest box outside coop
+        const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.18, 12), wb.mat(0x8a9088, 0.5, { metalness: 0.3 }));
+        pan.position.set(lx + 1.6, ly + 0.12, lz + 0.8);
+        pan.castShadow = true;
+        wb.group.add(pan);
+        const nest = new THREE.Mesh(beveledBoxGeo(0.7, 0.45, 0.55, 0.04, 2), wb.mat(0xa87848, 0.85, { map: Textures.wood }));
+        nest.position.set(lx - 1.5, ly + 0.25, lz + 1.0);
+        nest.castShadow = true;
+        wb.group.add(nest);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
         well.position.set(lx, ly + 0.45, lz);
         well.castShadow = true;
         wb.group.add(well);
+        const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.35, 10), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+        bucket.position.set(lx + 1.1, ly + 0.2, lz + 0.3);
+        bucket.castShadow = true;
+        wb.group.add(bucket);
+        const rope = new THREE.Mesh(softRailGeo(0.9, 0.02, 6), wb.mat(0xc8b070, 0.75));
+        rope.position.set(lx + 0.55, ly + 0.85, lz);
+        rope.rotation.z = 0.6;
+        wb.group.add(rope);
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
