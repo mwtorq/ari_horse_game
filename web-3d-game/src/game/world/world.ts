@@ -604,7 +604,7 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
   // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
-  for (let i = 0; i < 2800 && treeSpots.length < 7800; i++) {
+  for (let i = 0; i < 3400 && treeSpots.length < 8600; i++) {
     if (rnd() < 0.58) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
       const z = L.mountainsZ + 8 + rnd() * 130;
@@ -629,7 +629,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (x > 150 && z > 150) return 0.06;
     return 0.22 * n;
   };
-  for (let i = 0, added = 0; i < 36000 && added < 5400; i++) {
+  for (let i = 0, added = 0; i < 42000 && added < 6200; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
@@ -647,7 +647,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 2)) continue;
     rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
   }
-  for (let i = 0; i < 6800 && rocks.length < 1680; i++) {
+  for (let i = 0; i < 7800 && rocks.length < 1920; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
@@ -657,7 +657,7 @@ export function buildWorld(scene: THREE.Scene): World {
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
   // Blue Ridge crest outcrops — denser cliff flecks along the northern rim
-  for (let i = 0; i < 440 && rocks.length < 1800; i++) {
+  for (let i = 0; i < 520 && rocks.length < 2100; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
     const z = L.mountainsZ - 15 - rnd() * 110;
     if (isWater(x, z) || heightAt(x, z) < 8) continue;
@@ -678,10 +678,10 @@ export function buildWorld(scene: THREE.Scene): World {
   {
     const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
     const leaf = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 960; i++) {
+    for (let i = 0; i < 1200; i++) {
       const t = rnd();
-      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 56;
-      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 72;
+      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 68;
+      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 88;
       if (blocked(x, z, 2) || surfaceAt(x, z) !== "grass") continue;
       const y = heightAt(x, z);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.22 + rnd() * 0.12, 8, 6), leaf);

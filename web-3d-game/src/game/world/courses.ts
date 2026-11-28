@@ -1663,12 +1663,12 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
       wb.fence(ax, az, bx, bz, { spacing: 2.2 });
     }
   }
-  // Infield grass flecks (world-map-render double-ring fill)
+  // Infield grass flecks (world-map-render double-ring fill) — denser toward overview
   {
     const grass = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 128; i++) {
-      const a = (i / 128) * Math.PI * 2;
-      const r = 0.2 + (i % 8) * 0.09;
+    for (let i = 0; i < 168; i++) {
+      const a = (i / 168) * Math.PI * 2;
+      const r = 0.15 + (i % 10) * 0.08;
       const x = cx + Math.cos(a) * rx * r;
       const z = cz + Math.sin(a) * rz * r;
       const y = heightAt(x, z);
