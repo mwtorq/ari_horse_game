@@ -108,12 +108,12 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   const collar = new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.99, map: cloneTex(Textures.dirt, w / 10, d / 10) });
   const y = heightAt(x, z) + 0.06;
   // Soft outer collar → apron → sand — denser toward world-map-render
-  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 7.2, d + 7.2), collar);
+  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 9.0, d + 9.0), collar);
   collarMesh.rotation.x = -Math.PI / 2;
   collarMesh.position.set(x, y - 0.02, z);
   collarMesh.receiveShadow = true;
   wb.group.add(collarMesh);
-  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 4.0, d + 4.0), apron);
+  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 5.2, d + 5.2), apron);
   apronMesh.rotation.x = -Math.PI / 2;
   apronMesh.position.set(x, y - 0.01, z);
   apronMesh.receiveShadow = true;
@@ -127,10 +127,10 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
   // Edge meadow flecks densify arena collars toward world-map-render
   const grass = wb.mat(0x5a8a48, 0.9);
-  for (let k = 0; k < 28; k++) {
-    const a = (k / 28) * Math.PI * 2;
-    const rx = (w / 2 + 1.5 + (k % 3) * 0.6) * Math.cos(a);
-    const rz = (d / 2 + 1.5 + (k % 3) * 0.6) * Math.sin(a);
+  for (let k = 0; k < 48; k++) {
+    const a = (k / 48) * Math.PI * 2;
+    const rx = (w / 2 + 1.5 + (k % 4) * 0.7) * Math.cos(a);
+    const rz = (d / 2 + 1.5 + (k % 4) * 0.7) * Math.sin(a);
     const gx = x + rx;
     const gz = z + rz;
     const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
@@ -302,14 +302,14 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Inner sand flecks densify jump footing toward world-map-render
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2;
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2;
       const fleck = new THREE.Mesh(
         new THREE.CircleGeometry(2.4 + (k % 3) * 0.5, 20),
         new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 3, 3) }),
       );
       fleck.rotation.x = -Math.PI / 2;
-      fleck.position.set(cx + Math.cos(a) * ring * 0.32, y + 0.01, cz + Math.sin(a) * ring * 0.32);
+      fleck.position.set(cx + Math.cos(a) * ring * (0.22 + (k % 3) * 0.08), y + 0.01, cz + Math.sin(a) * ring * (0.22 + (k % 3) * 0.08));
       fleck.receiveShadow = true;
       wb.group.add(fleck);
     }
@@ -353,10 +353,10 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     wb.groundDisc(
       lx,
       lz,
-      4.5 * s,
+      6.0 * s,
       new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }),
       0.05,
-      28,
+      36,
     );
     const tray = new THREE.Mesh(beveledBoxGeo(4.2 * s, 0.12, 1.7 * s, 0.03, 2), wb.mat(0xf4efe4, 0.55));
     tray.position.set(lx, ly + 0.08, lz);
@@ -1666,9 +1666,9 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   // Infield grass flecks (world-map-render double-ring fill)
   {
     const grass = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 96; i++) {
-      const a = (i / 96) * Math.PI * 2;
-      const r = 0.22 + (i % 7) * 0.09;
+    for (let i = 0; i < 128; i++) {
+      const a = (i / 128) * Math.PI * 2;
+      const r = 0.2 + (i % 8) * 0.09;
       const x = cx + Math.cos(a) * rx * r;
       const z = cz + Math.sin(a) * rz * r;
       const y = heightAt(x, z);
