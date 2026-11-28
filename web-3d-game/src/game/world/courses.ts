@@ -1098,5 +1098,20 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 14), wb.mat(0xf4efe4, 0.6));
     disc.position.set(fx + 0.05, fy + 1.35, fz + 0.04);
     wb.group.add(disc);
+    // Course map board + cooler at the start
+    const mx = fx + 2.8;
+    const mz = fz - 0.6;
+    const my = heightAt(mx, mz);
+    const mapPost = new THREE.Mesh(taperedPostGeo(1.5, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
+    mapPost.position.set(mx, my + 0.75, mz);
+    wb.group.add(mapPost);
+    const board = new THREE.Mesh(beveledBoxGeo(0.7, 0.55, 0.06, 0.02, 2), wb.mat(0x3a4a58, 0.65));
+    board.position.set(mx, my + 1.45, mz);
+    board.castShadow = true;
+    wb.group.add(board);
+    const cooler = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.45, 0.04, 2), wb.mat(0x4a7a88, 0.55));
+    cooler.position.set(mx + 0.7, my + 0.22, mz + 0.4);
+    cooler.castShadow = true;
+    wb.group.add(cooler);
   }
 }
