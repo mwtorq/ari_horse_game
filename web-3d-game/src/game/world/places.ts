@@ -3809,6 +3809,34 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wreath.position.set(nx + 0.55, ny + 0.15, nz + 0.3);
     wb.group.add(wreath);
   }
+  // Coralyn pearl loom bench (compact basin clutter)
+  {
+    const cx = u.x + 1.5;
+    const cz = u.z + 8.5;
+    const cy = heightAt(cx, cz);
+    const bench = new THREE.Mesh(beveledBoxGeo(1.4, 0.35, 0.6, 0.04, 2), stone);
+    bench.position.set(cx, cy + 0.2, cz);
+    bench.castShadow = true;
+    wb.group.add(bench);
+    const loom = new THREE.Mesh(beveledBoxGeo(0.9, 0.7, 0.08, 0.02, 2), coralPal[1]!);
+    loom.position.set(cx, cy + 0.75, cz - 0.15);
+    loom.castShadow = true;
+    wb.group.add(loom);
+    for (let k = 0; k < 4; k++) {
+      const strand = new THREE.Mesh(softRailGeo(0.55, 0.01, 4), wb.mat(0xf4efe4, 0.55));
+      strand.position.set(cx - 0.3 + k * 0.2, cy + 0.55, cz - 0.1);
+      strand.rotation.z = Math.PI / 2;
+      wb.group.add(strand);
+    }
+    for (let k = 0; k < 5; k++) {
+      const pearl = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf4efe4, emissive: 0xffe8c0, emissiveIntensity: 0.35, roughness: 0.3 }),
+      );
+      pearl.position.set(cx - 0.35 + k * 0.18, cy + 0.42, cz + 0.15);
+      wb.group.add(pearl);
+    }
+  }
 }
 
 function lampPost(wb: WorldBuilder, x: number, z: number) {
