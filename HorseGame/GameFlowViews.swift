@@ -2378,7 +2378,7 @@ struct OpeningNYCView: View {
                     .font(.custom("AvenirNext-Bold", size: 43))
                     .foregroundStyle(.white)
                 Text("camera roll · then & now · Mom")
-                    .font(.custom("AvenirNext-Medium", size: 35))
+                    .font(.custom("AvenirNext-Medium", size: 36))
                     .tracking(1.2)
                     .foregroundStyle(.white.opacity(0.5))
                 if beat == .photoShow {
