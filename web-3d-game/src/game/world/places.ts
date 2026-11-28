@@ -2676,6 +2676,30 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   const chimney = new THREE.Mesh(beveledBoxGeo(0.6, 1.6, 0.6, 0.04, 2), wb.mat(0xb07060, 0.9, { map: Textures.brick }));
   chimney.position.set(1.8, 4.4, -0.8);
   g.add(chimney);
+  // Chimney crown + soft smoke puff (overview cottage flecks)
+  const crown = new THREE.Mesh(beveledBoxGeo(0.78, 0.12, 0.78, 0.03, 2), wb.mat(0x9a6050, 0.9, { map: Textures.brick }));
+  crown.position.set(1.8, 5.25, -0.8);
+  g.add(crown);
+  const smoke = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 8, 6),
+    new THREE.MeshStandardMaterial({ color: 0xf0f0f0, transparent: true, opacity: 0.35, depthWrite: false }),
+  );
+  smoke.position.set(1.8, 5.7, -0.8);
+  smoke.scale.set(1.2, 0.7, 1.1);
+  g.add(smoke);
+  // Soft porch overhang over the stoop
+  {
+    const porch = new THREE.Mesh(beveledBoxGeo(2.2, 0.1, 1.1, 0.03, 2), roofMat);
+    porch.position.set(0, 2.85, 3.1);
+    porch.rotation.x = -0.12;
+    porch.castShadow = true;
+    g.add(porch);
+    for (const sx of [-0.85, 0.85]) {
+      const post = new THREE.Mesh(taperedPostGeo(2.4, 0.045, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
+      post.position.set(sx, 1.4, 3.35);
+      g.add(post);
+    }
+  }
   // Side planters
   for (const s of [-1, 1] as const) {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.4, 10), wb.mat(0xa87858, 0.85));
