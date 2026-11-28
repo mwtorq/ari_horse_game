@@ -848,6 +848,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     ladder.rotation.z = -0.35;
     ladder.castShadow = true;
     wb.group.add(ladder);
+    // Picking basket + pruning shears by the ladder
+    const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.35, 12), wb.mat(0xc4a060, 0.85));
+    basket.position.set(ox - 0.5, oy + 0.2, oz - 1.1);
+    basket.castShadow = true;
+    wb.group.add(basket);
+    for (let a = 0; a < 3; a++) {
+      const ap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), wb.mat(0xd83a3a, 0.45));
+      ap.position.set(ox - 0.55 + (a % 2) * 0.12, oy + 0.4, oz - 1.15 + Math.floor(a / 2) * 0.1);
+      wb.group.add(ap);
+    }
+    const shears = new THREE.Mesh(softRailGeo(0.45, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    shears.position.set(ox - 1.0, oy + 0.08, oz - 1.3);
+    shears.rotation.z = 0.5;
+    shears.rotation.y = 0.3;
+    wb.group.add(shears);
     // Wheelbarrow by the crates
     {
       const wx = ox + 2.6;
