@@ -2549,6 +2549,7 @@ enum RanchSCNWorld {
         addWellBucketRailWasher(to: root, at: WorldCoords3D.place(.well))
         addWashSpongeRailWasher(to: root, at: WorldCoords3D.place(.washRack))
         addForestCampRailWasher(to: root, at: WorldCoords3D.place(.forest))
+        addDressageMirrorRailWasher(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -39014,6 +39015,18 @@ enum RanchSCNWorld {
             washer.geometry?.firstMaterial = rubber
             washer.position = p + SCNVector3(cos(ang) * 0.8, 0.25, sin(ang) * 0.8)
             washer.castsShadow = true
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft dressage mirror rail washers
+    private static func addDressageMirrorRailWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-3.0, 3.0] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.016, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 1.1, -4.0)
+            washer.castsShadow = false
             root.addChildNode(washer)
         }
     }
