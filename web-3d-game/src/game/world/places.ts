@@ -5831,6 +5831,13 @@ function lampPost(wb: WorldBuilder, x: number, z: number) {
   wrench.position.set(x - 0.3, y + 0.1, z + 0.25);
   wrench.rotation.z = 0.4;
   wb.group.add(wrench);
+  // Fuse box padlock + spare bulb base at the lamp foot
+  const padlock = new THREE.Mesh(beveledBoxGeo(0.08, 0.1, 0.06, 0.01, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+  padlock.position.set(x + 0.2, y + 0.12, z - 0.3);
+  wb.group.add(padlock);
+  const bulbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+  bulbBase.position.set(x - 0.25, y + 0.1, z - 0.25);
+  wb.group.add(bulbBase);
   wb.collider(x, y + 1.6, z, 0.1, 1.6, 0.1);
 }
 

@@ -1071,6 +1071,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const radio = new THREE.Mesh(beveledBoxGeo(0.18, 0.22, 0.1, 0.02, 2), wb.mat(0x3a3a40, 0.5, { metalness: 0.35 }));
     radio.position.set(-(width / 2 + 0.9), 2.2, 0.12);
     gate.add(radio);
+    // Flag string coil + spare beam bolt on the finish gate
+    const flagCoil = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0xc8b070, 0.75));
+    flagCoil.rotation.x = Math.PI / 2;
+    flagCoil.position.set(width / 2 + 0.75, 3.2, 0.15);
+    gate.add(flagCoil);
+    const beamBolt = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    beamBolt.position.set(-(width / 2 + 0.75), 3.55, 0.12);
+    beamBolt.rotation.z = 0.35;
+    gate.add(beamBolt);
   }
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
@@ -1427,6 +1436,16 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     stem.position.set(wx + 1.75, wy + 0.14, wz - 0.2);
     stem.rotation.z = 0.55;
     wb.group.add(stem);
+    // Tip tote + spare betting stub by the winners tip board
+    const tote = new THREE.Mesh(beveledBoxGeo(0.28, 0.22, 0.18, 0.02, 2), wb.mat(0x6a5040, 0.75));
+    tote.position.set(wx + 1.85, wy + 0.14, wz + 0.55);
+    tote.rotation.y = 0.25;
+    tote.castShadow = true;
+    wb.group.add(tote);
+    const stub = new THREE.Mesh(beveledBoxGeo(0.12, 0.015, 0.2, 0.008, 2), wb.mat(0xf4efe4, 0.7));
+    stub.position.set(wx + 1.35, wy + 0.1, wz + 0.75);
+    stub.rotation.y = 0.4;
+    wb.group.add(stub);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
