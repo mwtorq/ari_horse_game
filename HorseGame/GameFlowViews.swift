@@ -670,6 +670,7 @@ struct OpeningNYCView: View {
             s.discover(.pasture)
             s.discover(.lawn)
             s.discover(.washRack)
+            s.discover(.well) // free well water (game-design-42 §13)
             // Arrive morning of day 1 at the ranch (prologue ends → wake-and-care loop).
             s.clock.hour = 7
             s.clock.realAccum = 0
@@ -861,6 +862,19 @@ struct OpeningNYCView: View {
                     .frame(width: faceCam ? 180 : 120, height: faceCam ? 180 : 120)
                     .blur(radius: 30)
                     .position(x: geo.size.width * 0.22, y: geo.size.height * 0.38)
+
+                // Dust motes in the lamp cone.
+                TimelineView(.animation(minimumInterval: 1 / 15)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate
+                    Canvas { ctx, size in
+                        for i in 0..<10 {
+                            let x = size.width * (0.12 + 0.08 * sin(t * 0.4 + Double(i)))
+                            let y = size.height * (0.28 + 0.2 * CGFloat((t * 0.08 + Double(i) * 0.17).truncatingRemainder(dividingBy: 1)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 2.5, height: 2.5)), with: .color(Color.white.opacity(0.35)))
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
 
                 // Warmer lamp wash during Mom's call (serious beat).
                 if faceCam {
@@ -1308,6 +1322,18 @@ struct OpeningNYCView: View {
                 .padding(.top, 8)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+
+            if beat == .photoBringBack {
+                Text("Nina: “you'd be the one to bring it back.”")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.18))
+                    .padding(10)
+                    .background(Color(red: 1.0, green: 0.94, blue: 0.72))
+                    .rotationEffect(.degrees(-2))
+                    .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
+                    .padding(.top, 6)
+                    .transition(.scale.combined(with: .opacity))
+            }
             Spacer()
         }
     }
@@ -1560,9 +1586,11 @@ struct OpeningNYCView: View {
                             .fill(Color(red: 0.70, green: 0.86, blue: 0.95).opacity(0.9))
                             .frame(width: 78, height: 30)
                             .offset(y: -22)
-                        // Headlights
+                        // Headlights + taillights
                         Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: -58, y: 8)
                         Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: 58, y: 8)
+                        Capsule().fill(Color.red.opacity(0.75)).frame(width: 10, height: 5).offset(x: -52, y: 14)
+                        Capsule().fill(Color.red.opacity(0.75)).frame(width: 10, height: 5).offset(x: 52, y: 14)
                         // Wheels
                         Circle().fill(Color.black).frame(width: 24, height: 24).offset(x: -42, y: 22)
                         Circle().fill(Color.black).frame(width: 24, height: 24).offset(x: 42, y: 22)
