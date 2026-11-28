@@ -2327,7 +2327,7 @@ struct OpeningNYCView: View {
                                 VStack(spacing: 8) {
                                     Circle()
                                         .fill(Color(red: 0.82, green: 0.28, blue: 0.28).opacity(0.85))
-                                        .frame(width: 60, height: 60)
+                                        .frame(width: 62, height: 62)
                                         .overlay(
                                             Image(systemName: "phone.down.fill")
                                                 .font(.title3)
