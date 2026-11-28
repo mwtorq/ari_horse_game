@@ -83,7 +83,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const uz = (bz - az) / len;
       const px = -uz;
       const pz = ux;
-      const n = Math.max(8, Math.floor(len / 8));
+      const n = Math.max(10, Math.floor(len / 6));
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n;
         const mx = ax + ux * len * t;
@@ -5433,9 +5433,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.group.add(back);
     wb.collider(tx1 + 0.6, y0 + 1.8, c.z, 0.6, 1.8, halfW + 1.1);
     // Soft dirt apron leading into the mouth — denser toward world-map-render
-    wb.groundDisc(c.x - 5, c.z, 13, dirtSoft, 0.05, 52);
-    wb.groundDisc(c.x - 9, c.z, 8.5, dirtSoft, 0.048, 44);
-    wb.groundDisc(c.x - 12, c.z, 5.5, dirtSoft, 0.046, 36);
+    wb.groundDisc(c.x - 5, c.z, 16, dirtSoft, 0.05, 60);
+    wb.groundDisc(c.x - 9, c.z, 10.5, dirtSoft, 0.048, 52);
+    wb.groundDisc(c.x - 12, c.z, 7.0, dirtSoft, 0.046, 44);
+    wb.groundDisc(c.x - 15, c.z, 5.0, dirtSoft, 0.045, 36);
     // Trail lantern + supply crate + fallen log on the apron (far-north mouth detail)
     {
       const lx = c.x - 9.5;
@@ -5475,8 +5476,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(floor);
     }
     // Mouth ferns / moss tufts — denser cave-lip greenery toward world-map-render
-    for (let k = 0; k < 26; k++) {
-      const a = (k / 26) * Math.PI - Math.PI / 2;
+    for (let k = 0; k < 36; k++) {
+      const a = (k / 36) * Math.PI - Math.PI / 2;
       const fx = c.x - 4.5 + Math.cos(a) * 1.2;
       const fz = c.z + Math.sin(a) * (halfW + 1.8);
       const fy = heightAt(fx, fz);
@@ -5487,8 +5488,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(fern);
     }
     // Compact rock cladding — soft mouth, not a hillside landmark
-    for (let k = 0; k < 40; k++) {
-      const t = k / 28;
+    for (let k = 0; k < 52; k++) {
+      const t = k / 40;
       const along = tx0 + t * (tx1 - tx0 + 1.2);
       const side = k % 2 ? 1 : -1;
       const s = 0.7 + (k % 4) * 0.22 + (k % 3) * 0.1;
@@ -5624,8 +5625,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     }
     // Crystal hues — teal / ice / mint (no lilac) — denser cave fill toward world-map-render
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
-    for (let k = 0; k < 20; k++) {
-      const x = tx0 + 2.0 + k * 0.95;
+    for (let k = 0; k < 28; k++) {
+      const x = tx0 + 1.8 + k * 0.85;
       const z = c.z + (k % 2 ? -2.5 : 2.5);
       const g = new THREE.Group();
       for (let j = 0; j < 4; j++) {
