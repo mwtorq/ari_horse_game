@@ -324,9 +324,9 @@ export function buildTerrain(wb: WorldBuilder) {
     // Beaches on all edges except busy city / mer-city cliff — denser shore wash toward world-map-render
     {
       const bk = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2));
-      if (bk > 0.03) {
-        tmp.lerp(sand, Math.min(1, bk * 1.15));
-        if (h < WATER_LEVEL + 0.35) tmp.lerp(wetSand, 0.65);
+      if (bk > 0.02) {
+        tmp.lerp(sand, Math.min(1, bk * 1.28));
+        if (h < WATER_LEVEL + 0.4) tmp.lerp(wetSand, 0.72);
       }
     }
     // Barn / house dirt apron — denser ranch yard wash toward world-map-render

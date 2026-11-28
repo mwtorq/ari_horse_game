@@ -4215,18 +4215,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const b = L.beach;
     const sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d4a8, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
     // Soft sand apron so beach props sit on shore — denser toward world-map-render
-    wb.groundDisc(b.x, b.z, 52, sandMat, 0.045, 96);
-    wb.groundDisc(b.x, b.z + 6, 40, sandMat, 0.048, 72);
-    wb.groundDisc(b.x - 12, b.z + 4, 22, sandMat, 0.046, 48);
-    wb.groundDisc(b.x + 14, b.z + 2, 20, sandMat, 0.046, 44);
-    for (let k = 0; k < 20; k++) {
-      const a = (k / 20) * Math.PI * 2;
-      wb.groundDisc(b.x + Math.cos(a) * 26, b.z + Math.sin(a) * 16, 5 + (k % 3) * 1.5, sandMat, 0.045, 28);
+    wb.groundDisc(b.x, b.z, 64, sandMat, 0.045, 112);
+    wb.groundDisc(b.x, b.z + 6, 48, sandMat, 0.048, 84);
+    wb.groundDisc(b.x - 12, b.z + 4, 28, sandMat, 0.046, 56);
+    wb.groundDisc(b.x + 14, b.z + 2, 26, sandMat, 0.046, 52);
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2;
+      wb.groundDisc(b.x + Math.cos(a) * 28, b.z + Math.sin(a) * 18, 5 + (k % 3) * 1.5, sandMat, 0.045, 28);
     }
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
-    for (let k = 0; k < 16; k++) {
-      const x = b.x - 36 + k * 4.8;
-      const z = b.z - 5 + (k % 3) * 2.8;
+    for (let k = 0; k < 22; k++) {
+      const x = b.x - 42 + k * 4.2;
+      const z = b.z - 5 + (k % 4) * 2.4;
       const y = heightAt(x, z);
       const pole = new THREE.Mesh(taperedPostGeo(2.4, 0.035, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
       pole.position.set(x, y + 1.2, z);
@@ -4439,9 +4439,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(turretMold);
     }
     // Scattered beach shells (shoreline densify toward world-map-render)
-    for (let k = 0; k < 48; k++) {
-      const x = b.x - 30 + (k % 10) * 5.5 + Math.sin(k * 2.1) * 1.4;
-      const z = b.z + 1 + Math.floor(k / 10) * 3.6 + Math.cos(k * 1.7) * 1.2;
+    for (let k = 0; k < 72; k++) {
+      const x = b.x - 36 + (k % 12) * 5.2 + Math.sin(k * 2.1) * 1.4;
+      const z = b.z + 1 + Math.floor(k / 12) * 3.4 + Math.cos(k * 1.7) * 1.2;
       const y = heightAt(x, z);
       const shell = new THREE.Mesh(
         new THREE.SphereGeometry(0.12 + (k % 3) * 0.04, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
