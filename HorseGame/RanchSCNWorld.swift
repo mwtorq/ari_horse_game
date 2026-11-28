@@ -966,6 +966,10 @@ enum RanchSCNWorld {
         addOliviaTowelHook(to: root, at: WorldCoords3D.place(.washRack))
         addJumpGroundPoleCup(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRacePaddockPostCap(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPastureSaltHolder(to: root, at: WorldCoords3D.place(.pasture))
+        addBeachShellScatter(to: root, at: WorldCoords3D.place(.beach))
+        addHouseWindowLatchBar(to: root, at: WorldCoords3D.place(.house))
+        addGardenPlotHoseGuide(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18225,6 +18229,62 @@ enum RanchSCNWorld {
             cap.position = p + SCNVector3(-10.5, 1.3, z)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft pasture salt holder
+    private static func addPastureSaltHolder(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let holder = SCNNode(geometry: SCNBox(width: 0.45, height: 0.15, length: 0.35, chamferRadius: 0.03))
+        holder.geometry?.firstMaterial = wood
+        holder.position = p + SCNVector3(3.5, 0.12, 2.0)
+        holder.castsShadow = true
+        root.addChildNode(holder)
+        let salt = SCNNode(geometry: SCNBox(width: 0.3, height: 0.18, length: 0.22, chamferRadius: 0.03))
+        salt.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.93)
+        salt.position = holder.position + SCNVector3(0, 0.15, 0)
+        root.addChildNode(salt)
+    }
+
+    /// Soft beach shell scatter (B14)
+    private static func addBeachShellScatter(to root: SCNNode, at p: SCNVector3) {
+        let shell = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+        for i in 0..<12 {
+            let s = SCNNode(geometry: SCNSphere(radius: CGFloat(0.035 + Float(i % 4) * 0.012)))
+            s.geometry?.firstMaterial = shell
+            s.position = p + SCNVector3(-5.0 + Float(i) * 0.6, 0.03, 0.5 + Float(i % 3) * 0.25)
+            s.scale = SCNVector3(1.4, 0.35, 1.0)
+            s.castsShadow = true
+            root.addChildNode(s)
+        }
+    }
+
+    /// Soft house window latch bar
+    private static func addHouseWindowLatchBar(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-1.8, 1.8] as [Float] {
+            let bar = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.2))
+            bar.geometry?.firstMaterial = metal
+            bar.eulerAngles.z = .pi / 2
+            bar.position = p + SCNVector3(x, 1.6, 2.08)
+            bar.castsShadow = true
+            root.addChildNode(bar)
+        }
+    }
+
+    /// Soft garden plot hose guide
+    private static func addGardenPlotHoseGuide(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for i in 0..<4 {
+            let guide = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.35))
+            guide.geometry?.firstMaterial = metal
+            guide.position = p + SCNVector3(-2.0 + Float(i) * 1.0, 0.2, 1.5)
+            guide.castsShadow = true
+            root.addChildNode(guide)
+            let eye = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            eye.geometry?.firstMaterial = metal
+            eye.position = guide.position + SCNVector3(0, 0.15, 0)
+            root.addChildNode(eye)
         }
     }
 
