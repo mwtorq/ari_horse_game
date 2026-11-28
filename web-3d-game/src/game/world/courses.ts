@@ -1026,6 +1026,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     letterMagnetD.position.set(0.45, 0.12, -0.15);
     letterMagnetD.rotation.y = 0.35;
     jb.add(letterMagnetD);
+    // Spur guard + test clip on the dressage desk
+    const spurGuardD = new THREE.Mesh(beveledBoxGeo(0.08, 0.03, 0.05, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    spurGuardD.position.set(0.15, 0.96, -0.25);
+    spurGuardD.rotation.y = 0.3;
+    jb.add(spurGuardD);
+    const testClipD = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+    testClipD.position.set(-0.15, 0.12, 0.25);
+    testClipD.rotation.z = 0.45;
+    jb.add(testClipD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1495,6 +1504,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     timerClipB.position.set(px - 0.35, py + 0.55, pz + 1.15);
     timerClipB.rotation.z = 0.45;
     wb.group.add(timerClipB);
+    // Barrel hoop scrap + sand rake by the practice drum
+    const barrelHoopB = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.01, 6, 12), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    barrelHoopB.position.set(px + 0.15, py + 0.1, pz + 1.35);
+    wb.group.add(barrelHoopB);
+    const sandRakeB = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    sandRakeB.position.set(px - 0.65, py + 0.1, pz + 1.05);
+    sandRakeB.rotation.z = 0.5;
+    wb.group.add(sandRakeB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2585,6 +2602,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     const xcPinX = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.06, 8), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
     xcPinX.position.set(fx - 0.55, fy + 0.1, fz + 0.35);
     wb.group.add(xcPinX);
+    // XC ribbon + brush box by the XC start
+    const xcRibbonX = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc85060, 0.55));
+    xcRibbonX.position.set(fx + 0.65, fy + 0.1, fz + 0.15);
+    xcRibbonX.rotation.z = 0.4;
+    wb.group.add(xcRibbonX);
+    const brushBoxX = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.08, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+    brushBoxX.position.set(fx - 0.15, fy + 0.1, fz + 0.55);
+    brushBoxX.rotation.y = 0.35;
+    wb.group.add(brushBoxX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
