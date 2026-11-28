@@ -8343,12 +8343,12 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 1.15, stone, 0.055, 192);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.05);
+  wb.groundDisc(c.x, c.z, c.r * 1.22, stone, 0.055, 216);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.12);
   // Extra cobble pads densify city mass toward world-map-render
-  for (let k = 0; k < 36; k++) {
-    const a = (k / 36) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.42 + (k % 4) * 0.08), c.z + Math.sin(a) * c.r * (0.42 + (k % 4) * 0.08), 8 + (k % 3) * 2, stone, 0.052, 40);
+  for (let k = 0; k < 48; k++) {
+    const a = (k / 48) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.4 + (k % 5) * 0.08), c.z + Math.sin(a) * c.r * (0.4 + (k % 5) * 0.08), 8.5 + (k % 3) * 2.2, stone, 0.052, 44);
   }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
   for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, Math.PI / 16, -Math.PI / 16, (3 * Math.PI) / 8, -(3 * Math.PI) / 8]) {
@@ -8361,11 +8361,11 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -9; row <= 9; row++)
-    for (let col = -9; col <= 9; col++) {
+  for (let row = -11; row <= 11; row++)
+    for (let col = -11; col <= 11; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 9.6;
-      const z = c.z + row * 9.6;
+      const x = c.x + col * 8.4;
+      const z = c.z + row * 8.4;
       if (Math.hypot(x - c.x, z - c.z) > c.r - 4) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
@@ -8421,10 +8421,10 @@ function buildBusyCity(wb: WorldBuilder) {
     }
   const fy = heightAt(c.x, c.z);
   // Soft cobble collar so the plaza fountain sits in the street — denser toward world-map-render
-  wb.groundDisc(c.x, c.z, 12.5, stone, 0.048, 56);
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
-    wb.groundDisc(c.x + Math.cos(a) * 7, c.z + Math.sin(a) * 7, 3.5 + (k % 2), stone, 0.05, 28);
+  wb.groundDisc(c.x, c.z, 15.5, stone, 0.048, 64);
+  for (let k = 0; k < 18; k++) {
+    const a = (k / 18) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8, 3.8 + (k % 3), stone, 0.05, 32);
   }
   const stoneF = wb.mat(0xd8d0c4, 0.72, { map: Textures.stone });
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), stoneF.clone());
