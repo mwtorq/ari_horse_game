@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Textures } from "../materials.ts";
 import { heightAt } from "./terrain.ts";
 import { beveledBoxGeo, softRailGeo, taperedPostGeo } from "./worldGeo.ts";
 
@@ -53,7 +54,9 @@ export type Interactable = {
     | "ranch_gate"
     | "region_gate"
     | "arena_gate"
-    | "adopt_board";
+    | "adopt_board"
+    | "cave_passage"
+    | "kelp";
   x: number;
   z: number;
   /** World Y of the item (for prompts / particles) */
@@ -372,10 +375,10 @@ export class WorldBuilder {
   /** Painted wooden sign board with text, standing on two posts */
   signBoard(text: string, x: number, z: number, rotY: number, sub = "") {
     const g = new THREE.Group();
-    const wood = this.mat(0x7a5536, 0.85);
+    const wood = this.mat(0x7a5536, 0.85, { map: Textures.wood });
     for (const sx of [-0.7, 0.7]) {
-      const p = new THREE.Mesh(taperedPostGeo(1.8, 0.04, 0.055, 8), wood);
-      p.position.set(sx, 0.9, 0);
+      const p = new THREE.Mesh(taperedPostGeo(2.0, 0.04, 0.055, 8), wood);
+      p.position.set(sx, 1.0, 0);
       p.castShadow = true;
       g.add(p);
     }
@@ -399,12 +402,19 @@ export class WorldBuilder {
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     const board = new THREE.Mesh(
-      new THREE.BoxGeometry(1.8, 0.9, 0.06),
+      beveledBoxGeo(1.85, 0.95, 0.1, 0.04, 2),
       [wood, wood, wood, wood, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), wood],
     );
-    board.position.set(0, 1.5, 0.06);
+    board.position.set(0, 1.55, 0.06);
     board.castShadow = true;
     g.add(board);
+    // Soft pitched terracotta canopy over venue signs
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(2.1, 0.08, 0.35, 0.03, 2), this.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      roof.position.set(0, 2.15, s * 0.14);
+      roof.rotation.x = s * 0.4;
+      g.add(roof);
+    }
     g.position.set(x, heightAt(x, z), z);
     g.rotation.y = rotY;
     this.group.add(g);

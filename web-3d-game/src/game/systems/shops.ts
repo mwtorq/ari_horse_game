@@ -14,6 +14,10 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "lemonade", name: "Pink Lemonade (for you)", price: 9, shop: "treat", kind: "consumable", desc: "Full stamina refill.", effect: "player_stamina" },
   { id: "gallop_elixir", name: "Gallop Elixir", price: 40, shop: "treat", kind: "boost", desc: "Horse runs 15% faster for 2 game hours.", effect: "horse_speed", level: 5 },
   { id: "jump_elixir", name: "Spring-Step Elixir", price: 40, shop: "treat", kind: "boost", desc: "Higher jumps for 2 game hours.", effect: "horse_jump", level: 6 },
+  /** Mer-horse treats — hidden in Mary’s shop until the player owns a mer-horse (B110) */
+  { id: "kelp", name: "Fresh Kelp", price: 12, shop: "treat", kind: "horse_food", desc: "Mer-horse favorite. Builds trust underwater and keeps them healthy.", effect: "kelp" },
+  { id: "mermaid_treat", name: "Sea Pearl Treat", price: 22, shop: "treat", kind: "horse_food", desc: "Special mer-horse treat. Big trust + happiness boost.", effect: "mermaid_treat" },
+  { id: "coral_crunch", name: "Coral Crunch", price: 18, shop: "treat", kind: "horse_food", desc: "Crunchy reef snack for mer-horses only.", effect: "coral_crunch" },
 
   // ---------- Gary — tack ----------
   { id: "english_brown", name: "English — brown", price: 0, shop: null, kind: "tack", desc: "Brown English saddle, navy quilted pad, bridle + martingale.", color: 0x1e2a4a },
@@ -67,6 +71,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "pickaxe", name: "Pickaxe", price: 60, shop: "equipment", kind: "tool", desc: "Needed to mine gems and chip crystals." },
   { id: "axe", name: "Hatchet", price: 40, shop: "equipment", kind: "tool", desc: "Gather twice the firewood." },
   { id: "lawn_mower", name: "Push Mower", price: 10, shop: "equipment", kind: "tool", desc: "Cut tall ranch grass (E while on foot). Yields Cut Grass for hay. Grass grows back overnight." },
+  { id: "scuba_gear", name: "Scuba Gear", price: 280, shop: "equipment", kind: "tool", desc: "Dive deep to the underwater city. Wear it to swim beyond the reef.", level: 2 },
 
   // ---------- Frank — plants ----------
   { id: "seed_clover", name: "Clover Seeds", price: 8, shop: "plant", kind: "seed", desc: "Fast crop (2 game hrs). Sells for 18.", sell: 18 },
@@ -158,8 +163,20 @@ export const SHOP_LABELS: Record<ShopId, string> = {
   breeder: "Juan’s Breeding Barn",
 };
 
-export function itemsForShop(shop: ShopId): ShopItem[] {
-  return SHOP_ITEMS.filter((i) => i.shop === shop);
+const MER_TREAT_IDS = new Set(["kelp", "mermaid_treat", "coral_crunch"]);
+
+/** True when the player owns at least one mer-horse (not merely unlocked by quest). */
+export function ownsMerHorse(horses: { owned?: boolean; merHorse?: boolean }[]): boolean {
+  return horses.some((h) => h.owned && h.merHorse);
+}
+
+export function itemsForShop(shop: ShopId, opts?: { ownsMerHorse?: boolean }): ShopItem[] {
+  return SHOP_ITEMS.filter((i) => {
+    if (i.shop !== shop) return false;
+    // B110: Mary’s mer treats appear only after owning a mer-horse
+    if (shop === "treat" && MER_TREAT_IDS.has(i.id) && !opts?.ownsMerHorse) return false;
+    return true;
+  });
 }
 
 export function itemById(id: string): ShopItem | undefined {

@@ -6,6 +6,7 @@ import {
   createBeginnerMarketHorse,
   createMarketHorse,
   createStarterHorse,
+  createMerHorse,
   createWildHorse,
   createXpHorse,
   firstEmptyStall,
@@ -17,7 +18,7 @@ import {
 import { STABLEHANDS } from "./npcs.ts";
 import { issueTrailTasks, questTarget } from "./quests.ts";
 import { BREED_TIERS, SEED_GROW_MIN, itemById } from "./shops.ts";
-import { WILD_SPOTS } from "../world/layout.ts";
+import { MER_WILD_SPOTS, WILD_SPOTS } from "../world/layout.ts";
 import type { CounterKey, CropPlot, HorseRecord, InventoryItem, PersonStats, QuestState, ShowKind, Stablehand } from "./types.ts";
 
 export const MAX_LEVEL = 50;
@@ -246,6 +247,17 @@ export function refreshWild(p: PlayerState) {
       p.horses.push(
         createWildHorse(spawned, rng, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }),
       );
+      spawned++;
+    }
+  }
+  // Mer-horses — underwater herds only (B109)
+  for (let h = 0; h < MER_WILD_SPOTS.length; h++) {
+    const s = MER_WILD_SPOTS[h]!;
+    const size = 2 + Math.floor(rng() * 3);
+    for (let k = 0; k < size; k++) {
+      const ang = rng() * Math.PI * 2;
+      const r = 2 + rng() * Math.min(12, s.r * 0.5);
+      p.horses.push(createMerHorse(spawned, rng, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }));
       spawned++;
     }
   }
