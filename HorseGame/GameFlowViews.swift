@@ -840,7 +840,7 @@ struct OpeningNYCView: View {
                             .font(.system(size: 22))
                             .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
                         Text("gate open · welcome")
-                            .font(.custom("AvenirNext-Medium", size: 17))
+                            .font(.custom("AvenirNext-Medium", size: 18))
                             .foregroundStyle(.white.opacity(0.75))
                     }
                     Text("WELCOME HOME · ranch")
