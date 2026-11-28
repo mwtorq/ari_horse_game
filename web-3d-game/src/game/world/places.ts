@@ -4880,6 +4880,14 @@ function buildDesert(wb: WorldBuilder) {
       sandal.position.set(bx + 0.65, by + 0.08, bz + 1.95);
       sandal.rotation.y = 0.35;
       wb.group.add(sandal);
+      // Date pit tin + spare tent peg by the oasis camp
+      const pitTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), wb.mat(0xa85a38, 0.65));
+      pitTin.position.set(bx + 1.25, by + 0.1, bz + 1.15);
+      wb.group.add(pitTin);
+      const tentPeg = new THREE.Mesh(softRailGeo(0.18, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      tentPeg.position.set(bx - 0.95, by + 0.1, bz + 2.05);
+      tentPeg.rotation.z = 0.45;
+      wb.group.add(tentPeg);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -5233,6 +5241,15 @@ function buildTundra(wb: WorldBuilder) {
       doorLatch.position.set(lx - 0.85, ly + 0.22, lz + 2.95);
       doorLatch.rotation.y = 0.25;
       wb.group.add(doorLatch);
+      // Icicle pick + spare stoop broom by the lodge
+      const icePick = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      icePick.position.set(lx + 1.45, ly + 0.2, lz + 2.75);
+      icePick.rotation.z = 0.4;
+      wb.group.add(icePick);
+      const stoopBroom = new THREE.Mesh(softRailGeo(0.55, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      stoopBroom.position.set(lx - 1.15, ly + 0.35, lz + 3.15);
+      stoopBroom.rotation.z = 0.5;
+      wb.group.add(stoopBroom);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {

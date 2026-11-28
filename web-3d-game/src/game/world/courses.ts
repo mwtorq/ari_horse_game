@@ -469,6 +469,14 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     sleeve.rotation.z = Math.PI / 2;
     sleeve.position.set(px - 0.75 * s, py + 0.12, pz - 0.45);
     wb.group.add(sleeve);
+    // Jump cup + spare wing pin by the jump warm-up crate
+    const jumpCup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    jumpCup.position.set(px + 0.85 * s, py + 0.1, pz + 0.55);
+    wb.group.add(jumpCup);
+    const wingPin = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    wingPin.position.set(px - 0.45 * s, py + 0.55, pz - 0.25);
+    wingPin.rotation.z = 0.35;
+    wb.group.add(wingPin);
   }
   return { kind: "jumping", venue, start: { x: cx - 18 * s, z: cz - 12 * s, yaw: 0 }, fences, center: { x: cx, z: cz } };
 }
