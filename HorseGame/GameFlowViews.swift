@@ -2010,6 +2010,13 @@ struct OpeningNYCView: View {
                     spur.move(to: CGPoint(x: size.width * 0.55, y: size.height * 0.70))
                     spur.addQuadCurve(to: CGPoint(x: size.width * 0.68, y: size.height * 0.58), control: CGPoint(x: size.width * 0.62, y: size.height * 0.66))
                     ctx.stroke(spur, with: .color(Color(red: 0.55, green: 0.44, blue: 0.30).opacity(0.55)), lineWidth: 7)
+                    // Soft stepping stones on spur (map path detail)
+                    for i in 0..<4 {
+                        let t = CGFloat(i) / 3.0
+                        let sx = size.width * (0.55 + t * 0.12)
+                        let sy = size.height * (0.70 - t * 0.11)
+                        ctx.fill(Path(ellipseIn: CGRect(x: sx - 4, y: sy - 2, width: 9, height: 6)), with: .color(Color(red: 0.58, green: 0.54, blue: 0.48).opacity(0.7)))
+                    }
                     // Weathered mailbox by the lane.
                     let mbx = size.width * 0.12
                     let mby = size.height * 0.58
@@ -2056,6 +2063,9 @@ struct OpeningNYCView: View {
                     // Soft gate latch on right post
                     ctx.fill(Path(ellipseIn: CGRect(x: rightPostX - 4, y: postY + postH * 0.45, width: 10, height: 8)), with: .color(Color(red: 0.55, green: 0.52, blue: 0.48)))
                     ctx.fill(Path(CGRect(x: rightPostX + 4, y: postY + postH * 0.48, width: 8, height: 2.5)), with: .color(Color(red: 0.45, green: 0.42, blue: 0.38)))
+                    // Soft lantern on left gate post (map homestead cue)
+                    ctx.fill(Path(CGRect(x: leftPostX - 2, y: postY - 10, width: 12, height: 10)), with: .color(Color(red: 0.35, green: 0.32, blue: 0.28).opacity(0.85)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: leftPostX, y: postY - 8, width: 8, height: 6)), with: .color(Color(red: 1.0, green: 0.85, blue: 0.45).opacity(0.7)))
                     // Weathered barn
                     let bx = size.width * 0.18
                     let by = size.height * 0.28
@@ -2219,6 +2229,12 @@ struct OpeningNYCView: View {
                     for i in 0..<3 {
                         ctx.fill(Path(CGRect(x: size.width * 0.53 + CGFloat(i) * 8, y: size.height * 0.585, width: 6, height: 8)), with: .color(Color(red: 0.32, green: 0.55, blue: 0.28)))
                     }
+                    // Soft scarecrow in garden (map homestead cue)
+                    let scx = size.width * 0.585
+                    let scy = size.height * 0.555
+                    ctx.fill(Path(CGRect(x: scx, y: scy, width: 2.5, height: 18)), with: .color(Color(red: 0.45, green: 0.35, blue: 0.22)))
+                    ctx.fill(Path(CGRect(x: scx - 8, y: scy + 4, width: 18, height: 2.5)), with: .color(Color(red: 0.55, green: 0.28, blue: 0.22).opacity(0.85)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: scx - 3, y: scy - 6, width: 8, height: 7)), with: .color(Color(red: 0.72, green: 0.58, blue: 0.35).opacity(0.9)))
                     let wellX = size.width * 0.48
                     let wellY = size.height * 0.54
                     ctx.fill(Path(ellipseIn: CGRect(x: wellX, y: wellY, width: 16, height: 10)), with: .color(Color(red: 0.55, green: 0.52, blue: 0.48)))
@@ -2264,6 +2280,12 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(ellipseIn: CGRect(x: cartX + 2, y: cartY + 8, width: 10, height: 10)), with: .color(Color(red: 0.30, green: 0.28, blue: 0.26).opacity(0.8)))
                     ctx.fill(Path(ellipseIn: CGRect(x: cartX + 16, y: cartY + 8, width: 10, height: 10)), with: .color(Color(red: 0.30, green: 0.28, blue: 0.26).opacity(0.8)))
                     ctx.fill(Path(CGRect(x: cartX - 8, y: cartY + 4, width: 10, height: 2.5)), with: .color(Color(red: 0.40, green: 0.30, blue: 0.20).opacity(0.75)))
+                    // Soft woodpile by barn (map ranch cue)
+                    for i in 0..<4 {
+                        let lx = bx - 4 + CGFloat(i) * 5
+                        ctx.fill(Path(roundedRect: CGRect(x: lx, y: by + bh - 8, width: 12, height: 4), cornerRadius: 1), with: .color(Color(red: 0.42, green: 0.30, blue: 0.18).opacity(0.8 - Double(i) * 0.05)))
+                    }
+                    ctx.fill(Path(roundedRect: CGRect(x: bx, y: by + bh - 12, width: 14, height: 4), cornerRadius: 1), with: .color(Color(red: 0.40, green: 0.28, blue: 0.16).opacity(0.75)))
                     // Soft porch swing under the house eaves.
                     let swingX = hx - size.width * 0.04
                     let swingY = hy + size.height * 0.12
