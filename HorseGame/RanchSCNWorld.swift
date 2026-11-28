@@ -1178,6 +1178,10 @@ enum RanchSCNWorld {
         addLawnEdgeStone(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropWedge(to: root, at: WorldCoords3D.place(.orchard))
         addWashBrushTray(to: root, at: WorldCoords3D.place(.washRack))
+        addGaryReinsKeeper(to: root, at: WorldCoords3D.place(.garyTack))
+        addBeachUmbrellaRib(to: root, at: WorldCoords3D.place(.beach))
+        addBarrelStartLatch(to: root, at: WorldCoords3D.place(.barrelArena))
+        addJumpWingPegHole(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -21347,6 +21351,62 @@ enum RanchSCNWorld {
         tray.position = p + SCNVector3(1.1, 0.95, 0.45)
         tray.castsShadow = true
         root.addChildNode(tray)
+    }
+
+    /// Soft Gary reins keeper
+    private static func addGaryReinsKeeper(to root: SCNNode, at p: SCNVector3) {
+        let leather = Materials3D.matte(RanchPalette.bark, roughness: 0.88)
+        let keeper = SCNNode(geometry: SCNBox(width: 0.05, height: 0.12, length: 0.03, chamferRadius: 0.008))
+        keeper.geometry?.firstMaterial = leather
+        keeper.position = p + SCNVector3(-0.7, 1.4, -0.2)
+        keeper.castsShadow = true
+        root.addChildNode(keeper)
+        let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        loop.geometry?.firstMaterial = leather
+        loop.position = keeper.position + SCNVector3(0, -0.08, 0)
+        root.addChildNode(loop)
+    }
+
+    /// Soft beach umbrella ribs
+    private static func addBeachUmbrellaRib(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<6 {
+            let angle = Float(i) * (.pi * 2 / 6)
+            let rib = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 1.0))
+            rib.geometry?.firstMaterial = wood
+            rib.eulerAngles.z = 0.7
+            rib.eulerAngles.y = angle
+            rib.position = p + SCNVector3(2.5 + cos(angle) * 0.3, 1.8, 1.0 + sin(angle) * 0.3)
+            rib.castsShadow = true
+            root.addChildNode(rib)
+        }
+    }
+
+    /// Soft barrel start latch (B11)
+    private static func addBarrelStartLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let latch = SCNNode(geometry: SCNBox(width: 0.2, height: 0.05, length: 0.04, chamferRadius: 0.01))
+        latch.geometry?.firstMaterial = metal
+        latch.position = p + SCNVector3(0, 1.0, -6.5)
+        latch.castsShadow = true
+        root.addChildNode(latch)
+        let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
+        pin.geometry?.firstMaterial = metal
+        pin.position = latch.position + SCNVector3(0.08, 0, 0)
+        root.addChildNode(pin)
+    }
+
+    /// Soft jump wing peg holes
+    private static func addJumpWingPegHole(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<5 {
+            let hole = SCNNode(geometry: SCNCylinder(radius: 0.018, height: 0.06))
+            hole.geometry?.firstMaterial = wood
+            hole.eulerAngles.z = .pi / 2
+            hole.position = p + SCNVector3(-4.05, 0.35 + Float(i) * 0.25, 0)
+            hole.castsShadow = false
+            root.addChildNode(hole)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
