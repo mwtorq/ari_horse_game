@@ -411,6 +411,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     shed.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     wb.group.add(shed);
     wb.collider(sx, 1.1, sz, 0.9, 1.1, 1.1);
+    // Tool rack + gloves crate beside the shed
+    {
+      const tx = sx + 1.6;
+      const tz = sz + 1.4;
+      const ty = heightAt(tx, tz);
+      const rack = new THREE.Mesh(softRailGeo(1.4, 0.04, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+      rack.position.set(tx, ty + 1.1, tz);
+      rack.rotation.z = Math.PI / 2;
+      wb.group.add(rack);
+      for (let k = 0; k < 3; k++) {
+        const handle = new THREE.Mesh(softRailGeo(1.1, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+        handle.position.set(tx + 0.05, ty + 0.55 + k * 0.28, tz);
+        handle.rotation.z = 0.55;
+        wb.group.add(handle);
+        const head = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.18, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        head.position.set(tx + 0.45, ty + 0.35 + k * 0.28, tz);
+        wb.group.add(head);
+      }
+      const gloves = new THREE.Mesh(beveledBoxGeo(0.5, 0.22, 0.4, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      gloves.position.set(tx - 0.7, ty + 0.14, tz + 0.5);
+      gloves.castShadow = true;
+      wb.group.add(gloves);
+    }
   }
 
   // ---------- garden well + watering can ----------
