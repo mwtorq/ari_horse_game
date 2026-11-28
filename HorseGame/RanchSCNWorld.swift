@@ -682,6 +682,10 @@ enum RanchSCNWorld {
         addJuanStallTag(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMaryScoopBag(to: root, at: WorldCoords3D.place(.maryTreats))
         addGaryGirthHook(to: root, at: WorldCoords3D.place(.garyTack))
+        addAbbyRailCap(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaBarrelTag(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBarnGrainBin(to: root, at: WorldCoords3D.place(.barn))
+        addWashHoseHook(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13536,6 +13540,66 @@ enum RanchSCNWorld {
             hook.castsShadow = true
             root.addChildNode(hook)
         }
+    }
+
+    /// Soft Abby dressage rail caps
+    private static func addAbbyRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for (x, z) in [(-7.0, -3.5), (7.0, -3.5), (-7.0, 3.5), (7.0, 3.5)] as [(Float, Float)] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(x, 0.9, z)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Olivia barrel number tags
+    private static func addOliviaBarrelTag(to root: SCNNode, at p: SCNVector3) {
+        for (i, offset) in [(-2.0, 0.0), (0.0, 2.5), (2.0, 0.0)].enumerated() {
+            let tag = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.03, chamferRadius: 0.01))
+            tag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.65)
+            tag.position = p + SCNVector3(Float(offset.0), 1.0, Float(offset.1))
+            tag.castsShadow = true
+            root.addChildNode(tag)
+            let rivet = SCNNode(geometry: SCNSphere(radius: 0.02))
+            rivet.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+            rivet.position = tag.position + SCNVector3(0, 0.1, 0.02)
+            root.addChildNode(rivet)
+        }
+    }
+
+    /// Soft barn grain bin
+    private static func addBarnGrainBin(to root: SCNNode, at p: SCNVector3) {
+        let bin = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.9))
+        bin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
+        bin.position = p + SCNVector3(2.5, 0.5, 1.0)
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.42, height: 0.06))
+        lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        lid.position = bin.position + SCNVector3(0, 0.48, 0)
+        root.addChildNode(lid)
+        let scoop = SCNNode(geometry: SCNBox(width: 0.2, height: 0.06, length: 0.25, chamferRadius: 0.02))
+        scoop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        scoop.position = bin.position + SCNVector3(0.45, 0.3, 0)
+        scoop.eulerAngles.x = -0.3
+        root.addChildNode(scoop)
+    }
+
+    /// Soft wash hose hook
+    private static func addWashHoseHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+        hook.geometry?.firstMaterial = metal
+        hook.position = p + SCNVector3(-1.3, 1.2, -0.4)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.03))
+        hose.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.7)
+        hose.position = hook.position + SCNVector3(0, -0.25, 0)
+        hose.eulerAngles.x = .pi / 2
+        root.addChildNode(hose)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
