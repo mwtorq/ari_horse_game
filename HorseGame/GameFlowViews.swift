@@ -565,6 +565,9 @@ struct OpeningNYCView: View {
             // NYC title card (storyboard beat 0).
             if beat == .nycIntro {
                 VStack(spacing: 6) {
+                    Image(systemName: "building.2.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
                     Text("NEW YORK CITY")
                         .font(.custom("AvenirNext-Bold", size: 28))
                         .tracking(4)
