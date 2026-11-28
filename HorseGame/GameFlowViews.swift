@@ -1360,7 +1360,7 @@ struct OpeningNYCView: View {
             .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(19)
         .padding(.leading, 7)
         .background(
             ZStack(alignment: .leading) {
