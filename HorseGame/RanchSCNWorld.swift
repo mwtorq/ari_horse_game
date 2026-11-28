@@ -67,6 +67,9 @@ enum RanchSCNWorld {
         addGardenCompost(to: root, at: WorldCoords3D.place(.gardenPlots))
         addHouseWindowBoxes(to: root, at: WorldCoords3D.place(.house))
         addJumpBrushBoxes(to: root, at: WorldCoords3D.place(.jumpArena))
+        addForestMushrooms(to: root, at: WorldCoords3D.place(.forest))
+        addBarnExteriorLadder(to: root, at: WorldCoords3D.place(.barn))
+        addMeadowStoneRing(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1661,6 +1664,57 @@ enum RanchSCNWorld {
                 blade.eulerAngles.y = Float(i) * 0.6
                 root.addChildNode(blade)
             }
+        }
+    }
+
+    /// Soft forest mushrooms (HT undergrowth)
+    private static func addForestMushrooms(to root: SCNNode, at p: SCNVector3) {
+        let capMat = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
+        let stemMat = Materials3D.satin(RanchPalette.cream, roughness: 0.8)
+        for i in 0..<8 {
+            let a = Float(i) * 0.85
+            let stem = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.04 + Float(i % 3) * 0.015), height: CGFloat(0.18 + Float(i % 4) * 0.06)))
+            stem.geometry?.firstMaterial = stemMat
+            stem.position = p + SCNVector3(cos(a) * 2.2, 0.12, sin(a) * 1.8 - 1.5)
+            root.addChildNode(stem)
+            let cap = SCNNode(geometry: SCNSphere(radius: CGFloat(0.1 + Float(i % 3) * 0.04)))
+            cap.geometry?.firstMaterial = capMat
+            cap.scale = SCNVector3(1.3, 0.45, 1.3)
+            cap.position = p + SCNVector3(cos(a) * 2.2, 0.22 + Float(i % 4) * 0.04, sin(a) * 1.8 - 1.5)
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft barn exterior loft ladder (HT apron)
+    private static func addBarnExteriorLadder(to root: SCNNode, at p: SCNVector3) {
+        for x: Float in [-0.25, 0.25] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 3.2))
+            rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            rail.position = p + SCNVector3(x + 5.8, 1.6, 6.8)
+            rail.eulerAngles.x = -0.25
+            rail.castsShadow = true
+            root.addChildNode(rail)
+        }
+        for i in 0..<7 {
+            let rung = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.55))
+            rung.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            rung.eulerAngles.z = Float.pi / 2
+            let t = Float(i) / 6
+            rung.position = p + SCNVector3(5.8, 0.35 + t * 2.6, 6.8 - t * 0.7)
+            root.addChildNode(rung)
+        }
+    }
+
+    /// Soft meadow stone sitting ring (HT picnic circle)
+    private static func addMeadowStoneRing(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<7 {
+            let a = Float(i) / 7 * (.pi * 2)
+            let stone = SCNNode(geometry: SCNSphere(radius: CGFloat(0.28 + Float(i % 3) * 0.06)))
+            stone.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+            stone.scale = SCNVector3(1.2, 0.55, 1.0)
+            stone.position = p + SCNVector3(cos(a) * 1.8, 0.12, sin(a) * 1.8 - 0.5)
+            stone.castsShadow = true
+            root.addChildNode(stone)
         }
     }
 
