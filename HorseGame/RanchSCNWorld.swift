@@ -1242,6 +1242,10 @@ enum RanchSCNWorld {
         addPlazaBenchFootPad(to: root, at: WorldCoords3D.place(.townPlaza))
         addMeadowCloverStem(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarnDutchCatch(to: root, at: WorldCoords3D.place(.barn))
+        addJumpNumberStakeBase(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addAbbyMountRailCap(to: root, at: WorldCoords3D.place(.dressageArena))
+        addWellCurbEdge(to: root, at: WorldCoords3D.place(.well))
+        addForestPineNeedleScatter(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22250,6 +22254,57 @@ enum RanchSCNWorld {
         slot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
         slot.position = catchPlate.position + SCNVector3(0, 0, 0.02)
         root.addChildNode(slot)
+    }
+
+    /// Soft jump number stake bases
+    private static func addJumpNumberStakeBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<3 {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.06))
+            base.geometry?.firstMaterial = stone
+            base.position = p + SCNVector3(-5.0 + Float(i) * 4.0, 0.04, 1.5)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft Abby mount rail caps
+    private static func addAbbyMountRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.5, 0.5] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.06))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(8.0 + x, 1.0, 2.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft well curb edge stones (B14)
+    private static func addWellCurbEdge(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let angle = Float(i) * (.pi * 2 / 6)
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.1 + Float(i % 2) * 0.03)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 1.05, 0.08, sin(angle) * 1.05)
+            rock.scale = SCNVector3(1.3, 0.45, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft forest pine needle scatter
+    private static func addForestPineNeedleScatter(to root: SCNNode, at p: SCNVector3) {
+        let needles = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+        for i in 0..<10 {
+            let pile = SCNNode(geometry: SCNSphere(radius: 0.08))
+            pile.geometry?.firstMaterial = needles
+            pile.position = p + SCNVector3(-1.8 + Float(i % 5) * 0.5, 0.03, -0.5 + Float(i / 5) * 0.4)
+            pile.scale = SCNVector3(1.4, 0.25, 1.1)
+            pile.castsShadow = true
+            root.addChildNode(pile)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
