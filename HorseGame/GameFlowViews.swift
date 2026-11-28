@@ -2294,7 +2294,7 @@ struct OpeningNYCView: View {
                                     ZStack {
                                         Circle()
                                             .stroke(Color(red: 0.22, green: 0.72, blue: 0.42).opacity(ringPulse ? 0.45 : 0.2), lineWidth: 3)
-                                            .frame(width: 84, height: 84)
+                                            .frame(width: 86, height: 86)
                                             .scaleEffect(ringPulse ? 1.12 : 1.0)
                                         Circle()
                                             .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
