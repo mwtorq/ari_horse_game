@@ -1336,7 +1336,7 @@ struct OpeningNYCView: View {
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
             // Phase pips: NYC → Call → Photos → Drive → Ranch
-            HStack(spacing: 7) {
+            HStack(spacing: 8) {
                 ForEach(Array(["NYC", "Call", "Pics", "Drive", "Gate"].enumerated()), id: \.offset) { i, label in
                     let on: Bool = {
                         switch i {
