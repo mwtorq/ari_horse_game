@@ -793,7 +793,7 @@ struct OpeningNYCView: View {
             switch beat {
             case .driveCity:
                 LinearGradient(
-                    colors: [Color(red: 0.45, green: 0.58, blue: 0.88), Color(red: 0.92, green: 0.55, blue: 0.42)],
+                    colors: [Color(red: 0.48, green: 0.66, blue: 0.90), Color(red: 0.72, green: 0.78, blue: 0.62), Color(red: 0.55, green: 0.48, blue: 0.38)],
                     startPoint: .top, endPoint: .bottom
                 )
             case .driveHills:
@@ -2003,9 +2003,11 @@ struct OpeningNYCView: View {
                     let postY = size.height * 0.52
                     let leftPostX = size.width * 0.34
                     let rightPostX = size.width * 0.64
-                    ctx.fill(Path(CGRect(x: leftPostX, y: postY, width: 8, height: postH)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.28)))
-                    ctx.fill(Path(CGRect(x: rightPostX, y: postY, width: 8, height: postH)), with: .color(Color(red: 0.45, green: 0.38, blue: 0.28)))
-                    ctx.fill(Path(CGRect(x: leftPostX, y: postY, width: rightPostX - leftPostX + 8, height: 6)), with: .color(Color(red: 0.50, green: 0.42, blue: 0.30)))
+                    ctx.fill(Path(CGRect(x: leftPostX, y: postY, width: 8, height: postH)), with: .color(Color(red: 0.48, green: 0.36, blue: 0.24)))
+                    ctx.fill(Path(CGRect(x: rightPostX, y: postY, width: 8, height: postH)), with: .color(Color(red: 0.48, green: 0.36, blue: 0.24)))
+                    ctx.fill(Path(CGRect(x: leftPostX, y: postY, width: rightPostX - leftPostX + 8, height: 6)), with: .color(Color(red: 0.52, green: 0.40, blue: 0.26)))
+                    // Soft UL light edge on crossbeam
+                    ctx.fill(Path(CGRect(x: leftPostX, y: postY, width: rightPostX - leftPostX + 8, height: 2)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.7).opacity(0.25)))
                     // Left gate panel swung open
                     var leftGate = Path()
                     leftGate.move(to: CGPoint(x: leftPostX + 8, y: postY + 12))
@@ -2106,7 +2108,7 @@ struct OpeningNYCView: View {
                     // Fence + weeds (weathered yard)
                     for i in 0..<8 {
                         let fx = size.width * 0.08 + CGFloat(i) * size.width * 0.1
-                        ctx.fill(Path(CGRect(x: fx, y: size.height * 0.58, width: 4, height: size.height * 0.08)), with: .color(Color(red: 0.55, green: 0.5, blue: 0.42)))
+                        ctx.fill(Path(CGRect(x: fx, y: size.height * 0.58, width: 4, height: size.height * 0.08)), with: .color(Color(red: 0.52, green: 0.40, blue: 0.28))) // map timber posts
                     }
                     for i in 0..<12 {
                         let wx = size.width * (0.1 + CGFloat(i) * 0.07)
@@ -2166,6 +2168,10 @@ struct OpeningNYCView: View {
                     let body = Color(uiColor: coats.body)
                     let mane = Color(uiColor: coats.mane)
                     ctx.fill(Path(ellipseIn: CGRect(x: mx + 2, y: my + 16, width: 34, height: 8)), with: .color(Color.black.opacity(0.15)))
+                    // Soft clover patch under horse (map meadow detail)
+                    for i in 0..<4 {
+                        ctx.fill(Path(ellipseIn: CGRect(x: mx - 6 + CGFloat(i) * 12, y: my + 18, width: 7, height: 5)), with: .color(Color(red: 0.30, green: 0.52, blue: 0.26).opacity(0.55)))
+                    }
                     ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(body))
                     ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(body.opacity(0.95)))
                     ctx.fill(Path(roundedRect: CGRect(x: mx - 4, y: my - 2, width: 8, height: 22), cornerRadius: 3), with: .color(mane))
