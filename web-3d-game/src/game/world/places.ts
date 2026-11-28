@@ -2828,6 +2828,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         latchPin.position.set(lx - 0.85, ly + 0.55, lz + 1.15);
         latchPin.rotation.z = 0.4;
         wb.group.add(latchPin);
+        // Chick crumb dish + spare run wire by Liz’s coop
+        const crumbDish = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.04, 12), wb.mat(0xa89888, 0.75));
+        crumbDish.position.set(lx + 0.85, ly + 0.08, lz + 1.55);
+        wb.group.add(crumbDish);
+        const runWire = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+        runWire.rotation.x = Math.PI / 2;
+        runWire.position.set(lx - 2.15, ly + 0.1, lz - 0.55);
+        wb.group.add(runWire);
       } else {
         // Willow: well + orchard saplings
         const well = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.9, 14), wb.mat(0xb0a898, 0.9, { map: Textures.stone }));
@@ -6095,6 +6103,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     nestTwine.rotation.x = Math.PI / 2;
     nestTwine.position.set(u.x + 2.05, cy + 0.1, u.z - 1.05);
     wb.group.add(nestTwine);
+    // Pearl polish cloth + spare lamp wick by the lagoon nest
+    const polishCloth = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+    polishCloth.position.set(u.x - 1.35, cy + 0.1, u.z + 1.75);
+    polishCloth.rotation.y = 0.3;
+    wb.group.add(polishCloth);
+    const lampWick = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0xf4efe4, 0.7));
+    lampWick.position.set(u.x - 1.75, cy + 0.25, u.z + 1.15);
+    lampWick.rotation.z = 0.4;
+    wb.group.add(lampWick);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
@@ -6122,6 +6139,17 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       label: "Gather kelp",
       data: { node: `kelp_bed_${k}` },
     });
+    // Harvest knife + spare holdfast peg at every other kelp bed
+    if (k % 2 === 0) {
+      const harvestKnife = new THREE.Mesh(softRailGeo(0.22, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      harvestKnife.position.set(x + 0.45, y + 0.12, z + 0.25);
+      harvestKnife.rotation.z = 0.4;
+      wb.group.add(harvestKnife);
+      const holdfast = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+      holdfast.position.set(x - 0.35, y + 0.1, z + 0.35);
+      holdfast.rotation.z = 0.35;
+      wb.group.add(holdfast);
+    }
   }
   wb.interact({
     id: "cave_passage_return",
