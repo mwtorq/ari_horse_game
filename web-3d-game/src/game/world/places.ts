@@ -4792,6 +4792,15 @@ function buildDesert(wb: WorldBuilder) {
       const tip = new THREE.Mesh(taperedPostGeo(0.7, 0.09, 0.12, 8), wb.mat(0x5a7850, 0.9));
       tip.position.set(x + 1.05, y + h * 0.65 + 0.35, z);
       wb.group.add(tip);
+      // Needle pouch + spare water skin by a few desert cacti
+      const needlePouch = new THREE.Mesh(beveledBoxGeo(0.14, 0.1, 0.1, 0.015, 2), wb.mat(0xc8b070, 0.75));
+      needlePouch.position.set(x - 0.45, y + 0.1, z + 0.35);
+      needlePouch.rotation.y = 0.3;
+      wb.group.add(needlePouch);
+      const waterSkin = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), wb.mat(0x6a5040, 0.75));
+      waterSkin.scale.set(0.85, 1.15, 0.85);
+      waterSkin.position.set(x + 0.55, y + 0.14, z - 0.25);
+      wb.group.add(waterSkin);
     }
   }
   // Trail campfire ring + kettle (light desert travel clutter)
@@ -4849,6 +4858,14 @@ function buildDesert(wb: WorldBuilder) {
     hat.position.set(cx + 1.25, cy + 0.12, cz - 0.35);
     hat.castShadow = true;
     wb.group.add(hat);
+    // Ember poker + spare cook pan by the desert campfire
+    const emberPoker = new THREE.Mesh(softRailGeo(0.55, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    emberPoker.position.set(cx + 0.85, cy + 0.15, cz + 0.75);
+    emberPoker.rotation.z = 0.45;
+    wb.group.add(emberPoker);
+    const cookPan = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.05, 12), wb.mat(0x3a3a40, 0.55));
+    cookPan.position.set(cx - 0.75, cy + 0.08, cz + 0.95);
+    wb.group.add(cookPan);
   }
   // Scattered sandstone pebbles near buttes
   for (let k = 0; k < 24; k++) {
@@ -6607,6 +6624,16 @@ function horseMarketBarn(
   put(0.9, 0.7, 0.08, timber, 3.4, 1.15, F + 1.8);
   put(0.7, 0.5, 0.04, trim, 3.4, 1.2, F + 1.86, false);
   put(0.55, 0.35, 0.45, straw, -3.2, 0.2, F + 2.8);
+  // Sales chalk stub + spare hitch ring by Rosa’s front hitch
+  {
+    const chalkStub = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+    chalkStub.position.set(3.55, 1.25, F + 1.95);
+    chalkStub.rotation.z = 0.4;
+    g.add(chalkStub);
+    const hitchRing = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    hitchRing.position.set(-2.2, 1.05, F + 3.55);
+    g.add(hitchRing);
+  }
   wb.surface("dirt", 7, (px, pz) => {
     const dx = px - x;
     const dz = pz - z;
