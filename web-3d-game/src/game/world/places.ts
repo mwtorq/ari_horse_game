@@ -1108,6 +1108,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         saddle.castShadow = true;
         wb.group.add(saddle);
       }
+      // Grooming kit crate under the saddle rail
+      const kx = ox + Math.cos(yaw) * 0.85;
+      const kz = oz + Math.sin(yaw) * 0.85;
+      const ky = heightAt(kx, kz);
+      const kit = new THREE.Mesh(beveledBoxGeo(0.7, 0.28, 0.45, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      kit.position.set(kx, ky + 0.16, kz);
+      kit.rotation.y = yaw;
+      kit.castShadow = true;
+      wb.group.add(kit);
+      const brush = new THREE.Mesh(softRailGeo(0.35, 0.04, 6), wb.mat(0x6a4a32, 0.85));
+      brush.position.set(kx, ky + 0.38, kz);
+      brush.rotation.y = yaw;
+      wb.group.add(brush);
     }
     // Frank’s — outdoor nursery pots
     if (s.shop === "plant") {
