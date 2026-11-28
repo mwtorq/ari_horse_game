@@ -651,7 +651,7 @@ struct OpeningNYCView: View {
             if beat == .photoComing {
                 VStack(spacing: 6) {
                     Text("I'M MOVING · today")
-                        .font(.custom("AvenirNext-Bold", size: 18))
+                        .font(.custom("AvenirNext-Bold", size: 19))
                         .tracking(2.8)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("boxes packed · hatchback downstairs · go")
