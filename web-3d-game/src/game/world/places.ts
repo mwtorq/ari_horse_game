@@ -942,10 +942,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
     const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
-    for (let row = 0; row < 2; row++)
-      for (let col = 0; col < 4; col++) {
-        const x = L.plots.x - 5.1 + col * 3.4;
-        const z = L.plots.z - 1.7 + row * 3.4;
+    // Denser kitchen-garden beds toward world-map-render ranch plots
+    for (let row = 0; row < 3; row++)
+      for (let col = 0; col < 5; col++) {
+        const x = L.plots.x - 6.8 + col * 3.4;
+        const z = L.plots.z - 3.4 + row * 3.4;
         const y = heightAt(x, z);
         const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
@@ -957,9 +958,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           b.castShadow = true;
           wb.group.add(b);
         }
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < 5; k++) {
           const furrow = new THREE.Mesh(beveledBoxGeo(2.3, 0.05, 0.12, 0.02, 2), wb.mat(0x4a3220, 1));
-          furrow.position.set(x, y + 0.26, z - 0.8 + k * 0.8);
+          furrow.position.set(x, y + 0.26, z - 1.0 + k * 0.5);
           wb.group.add(furrow);
         }
         const idx = plotSpots.length;
@@ -967,16 +968,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.interact({ id: `plot_${idx}`, kind: "plot", x, z, y: y + 0.4, r: 1.7, label: `Garden plot ${idx + 1}`, data: { index: idx } });
       }
     // garden fence around plots with opening facing the house
-    const gx0 = L.plots.x - 7.4;
-    const gx1 = L.plots.x + 7.4;
-    const gz0 = L.plots.z - 4;
-    const gz1 = L.plots.z + 4;
-    wb.fence(gx0, gz0, gx1, gz0, { height: 0.9, spacing: 1.8 });
-    wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.8 });
-    wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.8 });
-    wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.8 });
+    const gx0 = L.plots.x - 9.2;
+    const gx1 = L.plots.x + 9.2;
+    const gz0 = L.plots.z - 5.8;
+    const gz1 = L.plots.z + 5.8;
+    wb.fence(gx0, gz0, gx1, gz0, { height: 0.9, spacing: 1.55 });
+    wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.55 });
+    wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.55 });
+    wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.55 });
     // Soft dirt apron under the garden plots
-    wb.groundDisc(L.plots.x, L.plots.z, 10, dirtSoft, 0.044, 40);
+    wb.groundDisc(L.plots.x, L.plots.z, 13, dirtSoft, 0.044, 48);
     // compost + tool shed — ranch-neutral wash (no mint carnival)
     const shed = new THREE.Group();
     const body = new THREE.Mesh(beveledBoxGeo(2.2, 2.2, 1.8, 0.08, 2), wb.mat(0xc8b898, 0.82, { map: Textures.wood }));
@@ -1487,7 +1488,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const cz = (P.z0 + P.z1) / 2;
     // Soft dirt/grass apron so the paddock sits in the meadow
     wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.55 + 2, dirtSoft, 0.044, 48);
-    // Inner sand footing disc (overview pasture rings)
+    // Inner sand footing disc (pasture rings)
     {
       const y = heightAt(cx, cz) + 0.05;
       const sand = new THREE.Mesh(
@@ -1498,12 +1499,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sand.position.set(cx, y, cz);
       sand.receiveShadow = true;
       wb.group.add(sand);
+      // Edge grass flecks densify the pasture ring toward world-map-render
+      const grass = wb.mat(0x5a8a48, 0.9);
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.38 + (k % 4) * 0.03);
+        const gx = cx + Math.cos(a) * r;
+        const gz = cz + Math.sin(a) * r;
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), grass);
+        tuft.scale.set(1.2, 0.4, 1.1);
+        tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+        wb.group.add(tuft);
+      }
     }
-    wb.fence(P.x0, P.z0, P.x1, P.z0);
-    wb.fence(P.x0, P.z1, P.x1, P.z1);
-    wb.fence(P.x0, P.z0, P.x0, P.z1);
-    wb.fence(P.x1, P.z0, P.x1, gate0);
-    wb.fence(P.x1, gate1, P.x1, P.z1);
+    wb.fence(P.x0, P.z0, P.x1, P.z0, { spacing: 1.9 });
+    wb.fence(P.x0, P.z1, P.x1, P.z1, { spacing: 1.9 });
+    wb.fence(P.x0, P.z0, P.x0, P.z1, { spacing: 1.9 });
+    wb.fence(P.x1, P.z0, P.x1, gate0, { spacing: 1.9 });
+    wb.fence(P.x1, gate1, P.x1, P.z1, { spacing: 1.9 });
     // Fat gate posts flanking the opening
     const white = wb.mat(0xf4efe6, 0.55);
     for (const gz of [gate0, gate1]) {
