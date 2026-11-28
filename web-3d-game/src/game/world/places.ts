@@ -2737,6 +2737,18 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       hitch.position.set(tx - 2.6, ty + 0.95, tz);
       hitch.rotation.y = Math.PI / 2;
       wb.group.add(hitch);
+      // Tack trunk + water bucket at the trailer hitch
+      const trunk = new THREE.Mesh(beveledBoxGeo(0.7, 0.45, 0.5, 0.04, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      trunk.position.set(tx - 1.6, ty + 0.25, tz + 1.3);
+      trunk.castShadow = true;
+      wb.group.add(trunk);
+      const latch = new THREE.Mesh(beveledBoxGeo(0.12, 0.06, 0.04, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      latch.position.set(tx - 1.6, ty + 0.48, tz + 1.55);
+      wb.group.add(latch);
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.32, 12), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      bucket.position.set(tx - 2.0, ty + 0.18, tz - 1.4);
+      bucket.castShadow = true;
+      wb.group.add(bucket);
     }
   }
 
