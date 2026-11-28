@@ -256,12 +256,12 @@ export function buildTerrain(wb: WorldBuilder) {
     // Hub spokes — denser woodland/meadow wash toward world-map-render (not bare, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > -20 && cheb < 2600) {
-        const mk = THREE.MathUtils.smoothstep(cheb + 20, 0, 125) * (1 - THREE.MathUtils.smoothstep(cheb, 2000, 2600));
+      if (cheb > -25 && cheb < 2700) {
+        const mk = THREE.MathUtils.smoothstep(cheb + 25, 0, 130) * (1 - THREE.MathUtils.smoothstep(cheb, 2080, 2700));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -0.8) {
-          tmp.lerp(meadowRich, mk * (1.02 + nz * 0.44));
-          tmp.lerp(forest, mk * (0.85 + Math.max(0, clump) * 0.62));
+        if (clump > -0.82) {
+          tmp.lerp(meadowRich, mk * (1.04 + nz * 0.46));
+          tmp.lerp(forest, mk * (0.88 + Math.max(0, clump) * 0.64));
         }
       }
     }
@@ -283,7 +283,7 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
-      if (x > -60 && x < 800 && z > -60) tmp.lerp(prairie, 0.98 + nz * 0.04);
+      if (x > -80 && x < 840 && z > -80) tmp.lerp(prairie, 0.99 + nz * 0.02);
       if (h > 12) tmp.lerp(gDry, Math.min(1, (h - 12) / 10) * 0.65);
       if (h > 22) tmp.lerp(rock, Math.min(1, (h - 22) / 10));
       if (h > 42) tmp.lerp(snow, Math.min(1, (h - 42) / 8));
@@ -292,18 +292,18 @@ export function buildTerrain(wb: WorldBuilder) {
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 4.0) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 4.0 - dd, 0, 320);
+      if (dd < L.desert.r * 4.15) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 4.15 - dd, 0, 335);
         tmp.lerp(sand, k * 0.999);
-        tmp.lerp(sandDeep, k * (0.7 + 0.18 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
-        tmp.lerp(new THREE.Color(0xe8c070), k * 0.54);
+        tmp.lerp(sandDeep, k * (0.72 + 0.16 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
+        tmp.lerp(new THREE.Color(0xe8c070), k * 0.56);
       }
     }
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-      if (td < L.tundra.r * 3.85) {
-        const k = THREE.MathUtils.smoothstep(L.tundra.r * 3.85 - td, 0, 290);
+      if (td < L.tundra.r * 4.0) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 4.0 - td, 0, 305);
         tmp.lerp(snow, k * 0.999);
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
