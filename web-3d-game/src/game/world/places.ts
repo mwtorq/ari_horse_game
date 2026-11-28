@@ -739,6 +739,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     dipperHook.position.set(-0.95, 1.15, 0.2);
     dipperHook.rotation.z = 0.6;
     g.add(dipperHook);
+    // Well crank grease tin + spare rope splice by the garden well
+    const greaseTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+    greaseTin.position.set(0.65, 0.12, 0.35);
+    g.add(greaseTin);
+    const ropeSplice = new THREE.Mesh(softRailGeo(0.18, 0.015, 4), wb.mat(0xc8b070, 0.75));
+    ropeSplice.position.set(-0.35, 0.9, 0.45);
+    ropeSplice.rotation.z = 0.4;
+    g.add(ropeSplice);
     wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
     wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
     // the watering can waits on a crate by the garden opening
@@ -825,6 +833,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       limeScoop.position.set(mx - 0.55, my + 0.1, mz + 0.75);
       limeScoop.rotation.z = 0.35;
       wb.group.add(limeScoop);
+      // Compost thermometer sleeve + spare sack clip by the mound
+      const thermoSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.12, 8), wb.mat(0x8a9088, 0.45, { metalness: 0.3 }));
+      thermoSleeve.position.set(mx + 0.15, my + 0.35, mz - 0.35);
+      wb.group.add(thermoSleeve);
+      const sackClip = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.08, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      sackClip.position.set(mx - 1.05, my + 0.52, mz + 0.25);
+      sackClip.rotation.y = 0.3;
+      wb.group.add(sackClip);
     }
   }
 
@@ -1301,6 +1317,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bag.rotation.y = 0.2;
       bag.castShadow = true;
       wb.group.add(bag);
+      // Apple corer + spare ladder rung by the orchard barrow
+      const corer = new THREE.Mesh(softRailGeo(0.22, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      corer.position.set(wx + 0.65, wy + 0.12, wz + 0.45);
+      corer.rotation.z = 0.35;
+      wb.group.add(corer);
+      const rung = new THREE.Mesh(softRailGeo(0.45, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      rung.position.set(wx - 0.15, wy + 0.1, wz - 0.65);
+      rung.rotation.y = 0.4;
+      wb.group.add(rung);
     }
     // Scarecrow at orchard edge
     {
