@@ -121,8 +121,11 @@ export const L = {
   tundra: { x: 2650, z: 2580, r: 400 },
   /** Busy city far NE — multi-tile ride from the hub */
   busyCity: { x: 2800, z: -2550, r: 340 },
-  /** Underwater city/town — far NW corner lagoon tile */
-  underwater: { x: -2300, z: -2750, r: 320 },
+  /**
+   * Underwater / mer-city — far NW, cliff-ringed and mostly cave-access (Steve 23:02).
+   * Not an obvious surface lagoon ride-in; scuba still works once discovered.
+   */
+  underwater: { x: -2450, z: -2900, r: 260 },
   /**
    * Four neighbor farm spokes (plus your ranch at origin = five farms total).
    * Each farm sits on its own interlocked tile — long rides between spokes.
@@ -157,7 +160,7 @@ export const MAP_TILES: MapTile[] = [
   { id: "desert_sw", rect: { x0: -WORLD_HALF, x1: -1800, z0: 1600, z1: WORLD_HALF } },
   { id: "tundra_se", rect: { x0: 1850, x1: WORLD_HALF, z0: 1650, z1: WORLD_HALF } },
   { id: "city_ne", rect: { x0: 2100, x1: WORLD_HALF, z0: -WORLD_HALF, z1: -1900 } },
-  { id: "underwater_nw", rect: { x0: -WORLD_HALF, x1: -1650, z0: -WORLD_HALF, z1: -2100 } },
+  { id: "underwater_nw", rect: { x0: -WORLD_HALF, x1: -1800, z0: -WORLD_HALF, z1: -2300 } },
   { id: "mountains_n", rect: { x0: -WORLD_HALF, x1: WORLD_HALF, z0: -WORLD_HALF, z1: L.mountainsZ + 80 } },
 ];
 
@@ -227,7 +230,8 @@ export const BUILD_PADS: FlatZone[] = [
   { kind: "circle", x: L.busyCity.x, z: L.busyCity.z, r: L.busyCity.r + 12, fall: 36 },
   { kind: "circle", x: L.desert.x, z: L.desert.z, r: 80, fall: 60 },
   { kind: "circle", x: L.tundra.x, z: L.tundra.z, r: 80, fall: 60 },
-  { kind: "circle", x: L.underwater.x, z: L.underwater.z, r: L.underwater.r + 16, fall: 40 },
+  // Small inner pad only — no wide surface apron advertising the mer-city
+  { kind: "circle", x: L.underwater.x, z: L.underwater.z, r: L.underwater.r * 0.55, fall: 18 },
   { kind: "circle", x: L.farShows.highland.x, z: L.farShows.highland.z, r: 40, fall: 48 },
   { kind: "circle", x: L.farShows.riverside.x, z: L.farShows.riverside.z, r: 40, fall: 40 },
 ];
@@ -358,7 +362,7 @@ export const REGIONS: RegionDef[] = [
     name: "Underwater City",
     rect: { x0: L.underwater.x - L.underwater.r - 20, x1: L.underwater.x + L.underwater.r + 20, z0: L.underwater.z - L.underwater.r - 20, z1: L.underwater.z + L.underwater.r + 20 },
     gate: { ax: L.underwater.x - 30, az: L.underwater.z + L.underwater.r + 30, bx: L.underwater.x + 30, bz: L.underwater.z + L.underwater.r + 30 },
-    requirement: "Cave passage or scuba",
+    requirement: "Secret cave passage (scuba after discovery)",
     level: 1,
   },
 ];
@@ -469,10 +473,23 @@ export function beachEdgeK(x: number, z: number): number {
   return Math.min(1, Math.max(edge * edge, cove * 0.85));
 }
 
-/** Underwater city lagoon depth weight */
+/** Underwater city basin depth weight — steep cliff rim so surface approach stays hidden */
 export function underwaterK(x: number, z: number): number {
   const d = Math.hypot(x - L.underwater.x, z - L.underwater.z);
-  if (d > L.underwater.r * 1.35) return 0;
-  const t = Math.min(1, Math.max(0, (L.underwater.r - d) / (L.underwater.r * 0.55)));
+  if (d > L.underwater.r * 1.15) return 0;
+  // Tight inner bowl (hidden cavern), not a wide open lagoon flare
+  const t = Math.min(1, Math.max(0, (L.underwater.r * 0.82 - d) / (L.underwater.r * 0.5)));
   return t * t * (3 - 2 * t);
+}
+
+/** Cliff-rim weight around the mer-city — high walls hide the basin from the surface */
+export function underwaterCliffK(x: number, z: number): number {
+  const d = Math.hypot(x - L.underwater.x, z - L.underwater.z);
+  const inner = L.underwater.r * 0.78;
+  const outer = L.underwater.r * 1.35;
+  if (d < inner || d > outer) return 0;
+  const mid = (inner + outer) / 2;
+  const half = (outer - inner) / 2;
+  const t = 1 - Math.abs(d - mid) / half;
+  return Math.max(0, t * t * (3 - 2 * t));
 }

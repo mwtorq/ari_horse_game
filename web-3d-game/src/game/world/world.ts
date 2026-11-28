@@ -522,16 +522,16 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
-  // NW lagoon pine fringe
+  // Sparse pines on the mer-city cliff rim only (no dense lagoon fringe — city stays hidden)
   {
     const u = L.underwater;
-    for (let i = 0; i < 700 && treeSpots.length < 4300; i++) {
+    for (let i = 0; i < 180 && treeSpots.length < 4000; i++) {
       const a = rnd() * Math.PI * 2;
-      const r = u.r * (0.85 + rnd() * 0.55);
+      const r = u.r * (1.05 + rnd() * 0.28);
       const x = u.x + Math.cos(a) * r;
       const z = u.z + Math.sin(a) * r;
       if (blocked(x, z, 3)) continue;
-      treeSpots.push({ x, z, pine: rnd() < 0.92, s: 0.9 + rnd() * 0.75, biome: "wild" });
+      treeSpots.push({ x, z, pine: true, s: 0.7 + rnd() * 0.45, biome: "wild" });
     }
   }
   // Mountain foothill pines + pond-shore groves

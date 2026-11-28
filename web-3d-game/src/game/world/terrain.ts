@@ -7,6 +7,7 @@ import {
   beachEdgeK,
   inBusyCity,
   pondK,
+  underwaterCliffK,
   underwaterK,
   type FlatZone,
 } from "./layout.ts";
@@ -113,12 +114,15 @@ export function heightAt(x: number, z: number): number {
   const pk = pondK(x, z);
   if (pk > 0) h = h * (1 - pk) + pk * -1.7;
 
-  // Underwater city lagoon (NW)
+  // Underwater mer-city — deep hidden basin (mostly cave access)
   const uk = underwaterK(x, z);
-  if (uk > 0) h = h * (1 - uk) + uk * -3.2;
+  if (uk > 0) h = h * (1 - uk) + uk * -4.5;
+  // Steep cliff rim hides the basin from surface approach (Steve 23:02)
+  const uck = underwaterCliffK(x, z);
+  if (uck > 0) h += uck * (14 + Math.sin(x * 0.04) * 3.5 + Math.cos(z * 0.035) * 2.5);
 
-  // Beaches on all map edges except busy city
-  const beachK = beachEdgeK(x, z);
+  // Beaches on all map edges except busy city — and not through the mer-city cliff rim
+  const beachK = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2 + underwaterK(x, z)));
   if (beachK > 0) {
     h = h * (1 - beachK) + beachK * (0.12 - smooth01(beachK) * 1.85);
   }

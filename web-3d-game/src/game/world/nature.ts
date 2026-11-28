@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Textures } from "../materials.ts";
 import type { WorldBuilder } from "./builders.ts";
-import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, beachEdgeK, inBusyCity, pondK, underwaterK } from "./layout.ts";
+import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, beachEdgeK, inBusyCity, pondK, underwaterCliffK, underwaterK } from "./layout.ts";
 import { TERRAIN_SEGS, TERRAIN_SIZE, heightAt } from "./terrain.ts";
 
 /** Shared wind uniform for grass/foliage sway */
@@ -309,18 +309,20 @@ export function buildTerrain(wb: WorldBuilder) {
     }
     // Busy city pavement (NE — no beach)
     if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.72);
-    // Underwater lagoon floor — turquoise reef sand (overview NW vivid shallows)
+    // Mer-city cliff rim — rocky walls hide the basin (not an obvious turquoise lagoon)
     {
+      const uck = underwaterCliffK(x, z);
+      if (uck > 0.05) tmp.lerp(rock, uck * 0.85);
       const uk = underwaterK(x, z);
-      if (uk > 0.05) {
-        tmp.lerp(wetSand, 0.4 + uk * 0.4);
-        tmp.lerp(reef, uk * 0.65);
-        tmp.lerp(new THREE.Color(0x5ab0a8), uk * 0.28);
+      // Reef colors only deep inside the hidden bowl (cave/scuba), not as a surface landmark
+      if (uk > 0.35) {
+        tmp.lerp(wetSand, 0.35 + uk * 0.3);
+        tmp.lerp(reef, uk * 0.45);
       }
     }
-    // Beaches on all edges except busy city
+    // Beaches on all edges except busy city / mer-city cliff
     {
-      const bk = beachEdgeK(x, z);
+      const bk = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2));
       if (bk > 0.05) {
         tmp.lerp(sand, bk);
         if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.55);
