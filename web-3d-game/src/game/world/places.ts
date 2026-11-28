@@ -527,13 +527,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     lampPost(wb, T.x + Math.cos(a) * 14, T.z + Math.sin(a) * 14);
     if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.35) * 10, T.z + Math.sin(a + 0.35) * 10, a + Math.PI / 2);
   }
-  // fountain
+  // fountain — soft stone basin + dirt collar (overview plaza centerpiece)
   {
     const g = new THREE.Group();
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.7, 32, 1, true), wb.mat(0xf0ece4, 0.55, { side: THREE.DoubleSide }));
+    wb.groundDisc(T.x, T.z, 5.5, dirtSoft, 0.04, 36);
+    const stoneF = wb.mat(0xe8e0d4, 0.72, { map: Textures.stone });
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.7, 32, 1, true), stoneF.clone());
+    (basin.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
     basin.position.y = 0.35;
     g.add(basin);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.18, 8, 40), wb.mat(0xf8f4ee, 0.5));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.18, 8, 40), wb.mat(0xf8f4ee, 0.55));
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.72;
     g.add(rim);
@@ -541,10 +544,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     water.rotation.x = -Math.PI / 2;
     water.position.y = 0.55;
     g.add(water);
-    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 2.2, 16), wb.mat(0xf0ece4, 0.5));
+    const column = new THREE.Mesh(taperedPostGeo(2.2, 0.22, 0.38, 14), stoneF);
     column.position.y = 1.1;
     g.add(column);
-    const bowl = new THREE.Mesh(new THREE.SphereGeometry(1.0, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), wb.mat(0xf0ece4, 0.5, { side: THREE.DoubleSide }));
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(1.0, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), stoneF.clone());
+    (bowl.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
     bowl.position.y = 2.3;
     g.add(bowl);
     const jets: THREE.Mesh[] = [];
@@ -570,13 +574,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const x = T.x + 6;
     const z = T.z + 4;
     const g = new THREE.Group();
-    const wood = wb.mat(0x7a5536, 0.85);
+    const wood = wb.mat(0x7a5536, 0.85, { map: Textures.wood });
     for (const sx of [-1.1, 1.1]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.14), wood);
+      const p = new THREE.Mesh(taperedPostGeo(2.6, 0.05, 0.08, 10), wood);
       p.position.set(sx, 1.3, 0);
       g.add(p);
     }
-    const board = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 0.08), wb.mat(0xc8a070, 0.9));
+    const board = new THREE.Mesh(beveledBoxGeo(2.2, 1.4, 0.1, 0.04, 2), wb.mat(0xc8a070, 0.9, { map: Textures.wood }));
     board.position.y = 1.7;
     g.add(board);
     for (let k = 0; k < 5; k++) {
@@ -585,9 +589,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       paper.rotation.z = (k - 2) * 0.05;
       g.add(paper);
     }
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.6), wb.mat(0x8a6670, 0.8));
-    roof.position.set(0, 2.65, 0);
-    g.add(roof);
+    // Soft pitched terracotta canopy (not a mauve flat slab)
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(2.7, 0.1, 0.4, 0.03, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      roof.position.set(0, 2.7, s * 0.18);
+      roof.rotation.x = s * 0.35;
+      g.add(roof);
+    }
     g.position.set(x, heightAt(x, z), z);
     g.rotation.y = Math.atan2(T.x - x, T.z - z) + Math.PI;
     g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
