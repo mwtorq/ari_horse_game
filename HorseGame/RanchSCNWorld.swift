@@ -1870,6 +1870,10 @@ enum RanchSCNWorld {
         addTownClockFaceWasher(to: root, at: WorldCoords3D.place(.town))
         addBeachCoolerHandleWasher(to: root, at: WorldCoords3D.place(.beach))
         addPlazaBenchFootWasher(to: root, at: WorldCoords3D.place(.townPlaza))
+        addGardenColdFrameLatchWasher(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addOliviaScorePadWasher(to: root, at: WorldCoords3D.place(.jumpArena))
+        addWashSoapDishWasher(to: root, at: WorldCoords3D.place(.washRack))
+        addForestCampfireRingWasher(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -30393,6 +30397,51 @@ enum RanchSCNWorld {
             washer.position = p + SCNVector3(x, 0.08, -1.2)
             washer.castsShadow = false
             root.addChildNode(washer)
+        }
+    }
+
+    /// Soft garden cold frame latch washers (B11)
+    private static func addGardenColdFrameLatchWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.016, pipeRadius: 0.004))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(0.45, 0.6, -0.7)
+        washer.castsShadow = false
+        root.addChildNode(washer)
+    }
+
+    /// Soft Olivia score pad washers
+    private static func addOliviaScorePadWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.3, 0.3] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.014, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(2.5 + x, 1.05, -1.5)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft wash soap dish washers
+    private static func addWashSoapDishWasher(to root: SCNNode, at p: SCNVector3) {
+        let cream = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        washer.geometry?.firstMaterial = cream
+        washer.position = p + SCNVector3(0.5, 0.9, -0.4)
+        washer.castsShadow = true
+        root.addChildNode(washer)
+    }
+
+    /// Soft forest campfire ring washers (B14)
+    private static func addForestCampfireRingWasher(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.96)
+        for i in 0..<7 {
+            let ang = Float(i) * (2 * .pi / 7)
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.1 + Float(i % 2) * 0.05))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(0.5 + cos(ang) * 0.7, 0.08, -0.5 + sin(ang) * 0.7)
+            rock.castsShadow = true
+            root.addChildNode(rock)
         }
     }
 
