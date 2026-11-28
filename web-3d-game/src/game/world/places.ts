@@ -1868,6 +1868,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       bit.position.set(kx + Math.cos(yaw + Math.PI / 2) * 0.6, ky + 0.35, kz + Math.sin(yaw + Math.PI / 2) * 0.6);
       bit.rotation.y = yaw;
       wb.group.add(bit);
+      // Saddle soap tin + spare girth buckle by Gary’s kit
+      const soapTin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.08, 10), wb.mat(0xf4efe4, 0.65));
+      soapTin.position.set(kx + Math.cos(yaw) * -0.35, ky + 0.12, kz + Math.sin(yaw) * -0.35);
+      wb.group.add(soapTin);
+      const buckle = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.08, 0.01, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      buckle.position.set(kx + Math.cos(yaw + Math.PI / 2) * -0.35, ky + 0.35, kz + Math.sin(yaw + Math.PI / 2) * -0.35);
+      buckle.rotation.y = yaw;
+      wb.group.add(buckle);
     }
     // Frank’s — outdoor nursery pots
     if (s.shop === "plant") {
@@ -4273,6 +4281,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wipe.position.set(dx + 0.35, dy + 0.08, dz + 1.35);
         wipe.rotation.y = 0.3;
         wb.group.add(wipe);
+        // Spare bobber + stool cushion by the pond dock
+        const bobber = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), wb.mat(0xc04040, 0.55));
+        bobber.position.set(dx + 1.65, dy + 0.1, dz + 0.95);
+        wb.group.add(bobber);
+        const stoolPad = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 10), wb.mat(0xa85a38, 0.75));
+        stoolPad.position.set(dx + 0.9, dy + 0.5, dz + 0.55);
+        wb.group.add(stoolPad);
       }
     }
   }

@@ -1340,6 +1340,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     );
     water.position.set(tx, ty + 0.42, tz);
     wb.group.add(water);
+    // Trough scrub sponge + spare bloom stake by the infield trough
+    const troughSponge = new THREE.Mesh(beveledBoxGeo(0.16, 0.05, 0.12, 0.015, 2), wb.mat(0xd8c878, 0.7));
+    troughSponge.position.set(tx + 0.95, ty + 0.1, tz + 0.45);
+    troughSponge.rotation.y = 0.3;
+    wb.group.add(troughSponge);
+    const bloomStake = new THREE.Mesh(softRailGeo(0.35, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    bloomStake.position.set(tx - 1.05, ty + 0.2, tz + 0.4);
+    bloomStake.rotation.z = 0.2;
+    wb.group.add(bloomStake);
     // Winner's circle rope + tip board
     const wx = cx - 3.2;
     const wz = cz + 2.8;
