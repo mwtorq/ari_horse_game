@@ -671,6 +671,16 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       bloomSnips.rotation.z = 0.35;
       wb.group.add(bloomSnips);
     }
+    // Corner letter B: spare bloom tie + rim chalk
+    if (ch === "B") {
+      const bloomTie = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 10), wb.mat(0xc8b070, 0.75));
+      bloomTie.position.set(p.x + 0.45, y + 0.1, p.z + (p.z > cz ? 1.05 : -1.05));
+      wb.group.add(bloomTie);
+      const rimChalk = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+      rimChalk.position.set(p.x - 0.45, y + 0.1, p.z + (p.z > cz ? 0.95 : -0.95));
+      rimChalk.rotation.z = 0.4;
+      wb.group.add(rimChalk);
+    }
   }
   // judge's box at C
   {

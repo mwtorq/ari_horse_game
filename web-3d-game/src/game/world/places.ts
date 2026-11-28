@@ -285,6 +285,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     addrTag.position.set(hx + 0.15, hy + 0.1, hz + 0.3);
     addrTag.rotation.y = 0.3;
     wb.group.add(addrTag);
+    // Postage ink pad + spare mail slot shim by the house mailbox
+    const inkPad = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.08, 0.01, 2), wb.mat(0x3a3a40, 0.55));
+    inkPad.position.set(hx - 0.15, hy + 0.1, hz - 0.3);
+    inkPad.rotation.y = 0.25;
+    wb.group.add(inkPad);
+    const slotShim = new THREE.Mesh(beveledBoxGeo(0.12, 0.02, 0.04, 0.005, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    slotShim.position.set(hx + 0.25, hy + 0.95, hz + 0.15);
+    wb.group.add(slotShim);
   }
   road([[L.house.x + 6, L.house.z + 4], [-12.6, -20.6]], 3.2); // short spur to barn wash-room side door
   // Ranch → hub town (east)
@@ -1062,6 +1070,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       railClip.position.set(hx + 0.95, hy + 0.55, hz + 3.25);
       railClip.rotation.z = 0.35;
       wb.group.add(railClip);
+      // Hoof oil bottle + spare lead snap by the pasture trough
+      const hoofOil = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 10), wb.mat(0x3a3a40, 0.55));
+      hoofOil.position.set(hx + 1.85, hy + 0.12, hz + 3.45);
+      wb.group.add(hoofOil);
+      const leadSnap = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      leadSnap.position.set(hx - 0.75, hy + 0.95, hz + 2.65);
+      leadSnap.rotation.z = 0.4;
+      wb.group.add(leadSnap);
     }
   }
 
@@ -1815,6 +1831,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       magnetStrip.position.set(x - 0.45, by + 0.1, z + 0.55);
       magnetStrip.rotation.y = 0.25;
       wb.group.add(magnetStrip);
+      // Flyer corner weight + spare tack pin under the notice board
+      const cornerWeight = new THREE.Mesh(beveledBoxGeo(0.1, 0.05, 0.08, 0.01, 2), wb.mat(0xa09888, 0.85));
+      cornerWeight.position.set(x + 0.55, by + 0.1, z + 0.45);
+      cornerWeight.rotation.y = 0.3;
+      wb.group.add(cornerWeight);
+      const tackPin = new THREE.Mesh(softRailGeo(0.1, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      tackPin.position.set(x - 0.55, by + 0.1, z + 0.75);
+      tackPin.rotation.z = 0.4;
+      wb.group.add(tackPin);
     }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
@@ -3506,6 +3531,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       umbPeg.position.set(lx + 2.55, ly + 0.12, lz + 0.15);
       umbPeg.rotation.z = 0.4;
       wb.group.add(umbPeg);
+      // Rescue whistle lanyard + spare shade clip at lifeguard tower base
+      const whistleLan = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 6, 10), wb.mat(0xc8b070, 0.75));
+      whistleLan.rotation.x = Math.PI / 2;
+      whistleLan.position.set(lx + 2.15, ly + 0.1, lz + 1.05);
+      wb.group.add(whistleLan);
+      const shadeClip = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      shadeClip.position.set(lx + 1.35, ly + 0.1, lz + 1.65);
+      shadeClip.rotation.z = 0.35;
+      wb.group.add(shadeClip);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
@@ -3722,6 +3756,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       netNeedle.position.set(mx + 0.95, my + 0.1, mz - 0.15);
       netNeedle.rotation.z = 0.45;
       wb.group.add(netNeedle);
+      // Bait salt tin + spare pot latch by the crab pots
+      const baitSalt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa85a38, 0.65));
+      baitSalt.position.set(mx + 0.45, my + 0.1, mz + 1.35);
+      wb.group.add(baitSalt);
+      const potLatch = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      potLatch.position.set(mx - 0.75, my + 0.35, mz + 0.85);
+      potLatch.rotation.z = 0.4;
+      wb.group.add(potLatch);
     }
     for (let k = 0; k < 8; k++) {
       const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
@@ -6354,6 +6396,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       holdfast.position.set(x - 0.35, y + 0.1, z + 0.35);
       holdfast.rotation.z = 0.35;
       wb.group.add(holdfast);
+      // Gather mesh bag + spare blade sheath at those kelp beds
+      const meshBag = new THREE.Mesh(beveledBoxGeo(0.16, 0.12, 0.12, 0.02, 2), wb.mat(0x1e6a48, 0.65));
+      meshBag.position.set(x + 0.25, y + 0.1, z - 0.35);
+      meshBag.rotation.y = 0.3;
+      wb.group.add(meshBag);
+      const bladeSheath = new THREE.Mesh(softRailGeo(0.16, 0.015, 4), wb.mat(0x6a5040, 0.75));
+      bladeSheath.position.set(x - 0.45, y + 0.1, z - 0.25);
+      bladeSheath.rotation.z = 0.35;
+      wb.group.add(bladeSheath);
     }
   }
   wb.interact({
