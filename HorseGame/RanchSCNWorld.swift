@@ -1654,6 +1654,10 @@ enum RanchSCNWorld {
         addPastureGateHingePin(to: root, at: WorldCoords3D.place(.pasture))
         addBarnGrainSackKnot(to: root, at: WorldCoords3D.place(.barn))
         addGarySaddleTreeWasher(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayHatStandBasePad(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaLampGlobeWasher(to: root, at: WorldCoords3D.place(.plaza))
+        addTownNoticeCornerScrew(to: root, at: WorldCoords3D.place(.town))
+        addForestCampfireAshPile(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27620,6 +27624,52 @@ enum RanchSCNWorld {
             washer.position = p + SCNVector3(-0.3 + Float(i) * 0.15, 1.15, -0.4)
             washer.castsShadow = false
             root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Ray hat stand base pads (B15)
+    private static func addRayHatStandBasePad(to root: SCNNode, at p: SCNVector3) {
+        let pad = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        let base = SCNNode(geometry: SCNSphere(radius: 0.1))
+        base.geometry?.firstMaterial = pad
+        base.position = p + SCNVector3(0.5, 0.04, -0.55)
+        base.scale = SCNVector3(1.3, 0.3, 1.3)
+        base.castsShadow = true
+        root.addChildNode(base)
+    }
+
+    /// Soft plaza lamp globe washers
+    private static func addPlazaLampGlobeWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.012))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(1.5, 2.35, 0)
+        washer.castsShadow = true
+        root.addChildNode(washer)
+    }
+
+    /// Soft town notice corner screws
+    private static func addTownNoticeCornerScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for (x, y) in [(-0.3, 1.5), (0.3, 1.5), (-0.3, 1.2), (0.3, 1.2)] as [(Float, Float)] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(x, y, -0.9)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft forest campfire ash piles (B15)
+    private static func addForestCampfireAshPile(to root: SCNNode, at p: SCNVector3) {
+        let ash = Materials3D.matte(RanchPalette.stone, roughness: 0.96)
+        for i in 0..<4 {
+            let pile = SCNNode(geometry: SCNSphere(radius: 0.08))
+            pile.geometry?.firstMaterial = ash
+            pile.position = p + SCNVector3(-0.2 + Float(i) * 0.15, 0.04, 2.5)
+            pile.scale = SCNVector3(1.2, 0.3, 1.0)
+            pile.castsShadow = true
+            root.addChildNode(pile)
         }
     }
 
