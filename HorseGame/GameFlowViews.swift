@@ -889,7 +889,7 @@ struct OpeningNYCView: View {
                     Text("Mom is calling… · sit")
                         .font(.custom("AvenirNext-DemiBold", size: 13))
                         .foregroundStyle(.white)
-                    Text("sit down, sweetheart")
+                    Text("sit down, sweetheart · soft")
                         .font(.custom("AvenirNext-Medium", size: 11))
                         .foregroundStyle(.white.opacity(0.65))
                     Text("FaceTime audio · couch · soft")
