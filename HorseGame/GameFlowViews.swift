@@ -1196,10 +1196,10 @@ struct OpeningNYCView: View {
         case .callHorse: return 4_200
         case .callMe: return 4_400
         case .callPhotos: return 3_200
-        case .photoShow: return 3_800
-        case .photoMess: return 4_200
-        case .photoBringBack: return 4_400
-        case .photoComing: return 4_000
+        case .photoShow: return 4_000
+        case .photoMess: return 4_400
+        case .photoBringBack: return 4_600
+        case .photoComing: return 4_200
         case .driveCity: return 5_000
         case .driveHills: return 4_600
         case .driveHello, .driveArrive: return 3_800
