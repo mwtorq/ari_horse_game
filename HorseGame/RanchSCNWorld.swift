@@ -310,6 +310,10 @@ enum RanchSCNWorld {
         addGaryBitBoard(to: root, at: WorldCoords3D.place(.garyTack))
         addMarkTrailerChock(to: root, at: WorldCoords3D.place(.markEquipment))
         addJumpWarmupPoleRack(to: root, at: WorldCoords3D.place(.jumpArena))
+        addDressageSandEdge(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBeachDriftwoodLog(to: root, at: WorldCoords3D.place(.beach))
+        addLawnBootScraperStone(to: root, at: WorldCoords3D.place(.lawn))
+        addCaveMouthTorch(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6949,6 +6953,77 @@ enum RanchSCNWorld {
             pole.position = p + SCNVector3(-4.0, 0.85 + Float(i) * 0.12, -5.0)
             root.addChildNode(pole)
         }
+    }
+
+    /// Soft dressage sand edge — dry grit ribbon (B15)
+    private static func addDressageSandEdge(to root: SCNNode, at p: SCNVector3) {
+        let grit = Materials3D.dirt()
+        grit.roughness.contents = 0.98
+        for i in 0..<12 {
+            let a = Float(i) / 12 * .pi * 2
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.03))
+            pad.geometry?.firstMaterial = grit
+            pad.position = p + SCNVector3(cos(a) * 6.2, 0.015, sin(a) * 4.2)
+            pad.scale = SCNVector3(1.2, 1, 0.8)
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft beach driftwood log (coast densify)
+    private static func addBeachDriftwoodLog(to root: SCNNode, at p: SCNVector3) {
+        let log = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 2.4))
+        log.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        log.eulerAngles.z = .pi / 2
+        log.eulerAngles.y = 0.35
+        log.position = p + SCNVector3(3.0, 0.2, -1.5)
+        log.castsShadow = true
+        root.addChildNode(log)
+        for i in 0..<3 {
+            let knot = SCNNode(geometry: SCNSphere(radius: 0.08))
+            knot.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            knot.position = p + SCNVector3(2.3 + Float(i) * 0.5, 0.28, -1.5)
+            root.addChildNode(knot)
+        }
+    }
+
+    /// Soft lawn boot scraper stone (house approach / B14 soft stone)
+    private static func addLawnBootScraperStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        let slab = SCNNode(geometry: SCNBox(width: 0.7, height: 0.12, length: 0.45, chamferRadius: 0.04))
+        slab.geometry?.firstMaterial = stone
+        slab.position = p + SCNVector3(0.8, 0.08, 1.5)
+        slab.castsShadow = true
+        root.addChildNode(slab)
+        let blade = SCNNode(geometry: SCNBox(width: 0.5, height: 0.08, length: 0.04, chamferRadius: 0.005))
+        blade.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        blade.position = p + SCNVector3(0.8, 0.18, 1.5)
+        root.addChildNode(blade)
+    }
+
+    /// Soft cave mouth torch (B111 approach densify)
+    private static func addCaveMouthTorch(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.6))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(4.5, 0.8, -3.2)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let bowl = SCNNode(geometry: SCNCone(topRadius: 0.12, bottomRadius: 0.05, height: 0.2))
+        bowl.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.4)
+        bowl.position = p + SCNVector3(4.5, 1.7, -3.2)
+        root.addChildNode(bowl)
+        let flame = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.08, height: 0.25))
+        flame.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.4)
+        flame.position = p + SCNVector3(4.5, 1.9, -3.2)
+        root.addChildNode(flame)
+        let light = SCNNode()
+        light.light = SCNLight()
+        light.light?.type = .omni
+        light.light?.color = UIColor(red: 1.0, green: 0.7, blue: 0.35, alpha: 1)
+        light.light?.intensity = 220
+        light.light?.attenuationStartDistance = 0.4
+        light.light?.attenuationEndDistance = 6
+        light.position = flame.position
+        root.addChildNode(light)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
