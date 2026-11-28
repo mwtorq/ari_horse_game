@@ -831,7 +831,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Bold", size: 11))
                         .tracking(2)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
-                    Text("golden hour · cool dew")
+                    Text("golden hour · cool dew · hush")
                         .font(.custom("AvenirNext-Medium", size: 9))
                         .tracking(1.2)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.7))
