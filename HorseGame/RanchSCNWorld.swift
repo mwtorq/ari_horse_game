@@ -406,6 +406,10 @@ enum RanchSCNWorld {
         addMarkJumpPoleCart(to: root, at: WorldCoords3D.place(.markEquipment))
         addFrankWheelHoe(to: root, at: WorldCoords3D.place(.frankGarden))
         addBeachUmbrellaPole(to: root, at: WorldCoords3D.place(.beach))
+        addMeadowFenceZigzag(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addDressageSandRake(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestMossPatch(to: root, at: WorldCoords3D.place(.forest))
+        addPastureGateBrace(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -8803,6 +8807,79 @@ enum RanchSCNWorld {
         base.geometry?.firstMaterial = sand
         base.position = p + SCNVector3(-1.5, 0.06, 0.5)
         root.addChildNode(base)
+    }
+
+    /// Soft meadow zigzag fence section (B13/B14 — posts not blocks)
+    private static func addMeadowFenceZigzag(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<5 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 1.2))
+            post.geometry?.firstMaterial = wood
+            let x = Float(i) * 1.4 - 2.5
+            let z = Float(i % 2) * 0.6 - 0.3
+            post.position = p + SCNVector3(x, 0.6, z + 3.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+            if i < 4 {
+                let rail = SCNNode(geometry: SCNBox(width: 1.5, height: 0.08, length: 0.07, chamferRadius: 0.01))
+                rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+                rail.position = p + SCNVector3(x + 0.7, 0.85, z + 3.0 + (Float((i + 1) % 2) * 0.6 - 0.3 - z) * 0.5)
+                rail.eulerAngles.y = (Float((i + 1) % 2) - 0.5) * 0.4
+                root.addChildNode(rail)
+            }
+        }
+    }
+
+    /// Soft Abby dressage sand rake
+    private static func addDressageSandRake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.5))
+        handle.geometry?.firstMaterial = wood
+        handle.position = p + SCNVector3(6.5, 0.75, -5.0)
+        handle.eulerAngles.z = 0.35
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.7, height: 0.06, length: 0.12, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = wood
+        head.position = p + SCNVector3(6.8, 0.12, -5.0)
+        head.eulerAngles.z = 0.35
+        root.addChildNode(head)
+        let grit = Materials3D.dirt()
+        grit.roughness.contents = 0.98
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.8, height: 0.03))
+        pad.geometry?.firstMaterial = grit
+        pad.position = p + SCNVector3(6.5, 0.015, -5.0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft forest moss patches — dry matte green not pond (B15)
+    private static func addForestMossPatch(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.matte(RanchPalette.sageDeep, roughness: 0.96)
+        for i in 0..<6 {
+            let patch = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.4 + Float(i % 3) * 0.1), height: 0.04))
+            patch.geometry?.firstMaterial = moss
+            patch.position = p + SCNVector3(Float(i) * 0.9 - 2.0, 0.02, 3.5 + Float(i % 2) * 0.5)
+            patch.scale = SCNVector3(1.3, 1, 0.9)
+            root.addChildNode(patch)
+        }
+    }
+
+    /// Soft pasture gate diagonal brace (B11)
+    private static func addPastureGateBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let brace = SCNNode(geometry: SCNBox(width: 1.8, height: 0.08, length: 0.08, chamferRadius: 0.015))
+        brace.geometry?.firstMaterial = wood
+        brace.position = p + SCNVector3(-3.5, 0.7, 3.6)
+        brace.eulerAngles.z = 0.55
+        brace.castsShadow = true
+        root.addChildNode(brace)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for t in [0.0, 1.0] as [Float] {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.035))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(-4.2 + t * 1.4, 0.4 + t * 0.6, 3.6)
+            root.addChildNode(bolt)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
