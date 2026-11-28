@@ -2442,6 +2442,7 @@ enum RanchSCNWorld {
         addLawnSpigotFootWasher(to: root, at: WorldCoords3D.place(.lawn))
         addBarrelFlagFootWasher(to: root, at: WorldCoords3D.place(.barrelArena))
         addWildMeadowCairnFootWasher(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addPastureBaleFootWasher(to: root, at: WorldCoords3D.place(.pasture))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -37659,6 +37660,18 @@ enum RanchSCNWorld {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
             washer.geometry?.firstMaterial = rubber
             washer.position = p + SCNVector3(cos(ang) * 0.5, 0.05, 1.5 + sin(ang) * 0.5)
+            washer.castsShadow = true
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft pasture bale foot washers
+    private static func addPastureBaleFootWasher(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+        for x in [-0.4, 0.4] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = rubber
+            washer.position = p + SCNVector3(2.2 + x, 0.05, 0.8)
             washer.castsShadow = true
             root.addChildNode(washer)
         }
