@@ -848,7 +848,7 @@ struct OpeningNYCView: View {
                         .tracking(3.7)
                         .foregroundStyle(Color(red: 0.95, green: 0.92, blue: 0.78))
                     Text(save.farmName)
-                        .font(.custom("AvenirNext-DemiBold", size: 18))
+                        .font(.custom("AvenirNext-DemiBold", size: 19))
                         .foregroundStyle(.white)
                     Text("\(horseName) is waiting · gate open · morning light · home")
                         .font(.custom("AvenirNext-Medium", size: 13))
