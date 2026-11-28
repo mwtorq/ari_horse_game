@@ -1405,6 +1405,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const eraser = new THREE.Mesh(beveledBoxGeo(0.12, 0.04, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
       eraser.position.set(x + 0.15, by + 0.06, z + 0.6);
       wb.group.add(eraser);
+      // Push pins tin + spare tape roll under the notice board
+      const pins = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), wb.mat(0xa85a38, 0.65));
+      pins.position.set(x + 0.5, by + 0.08, z + 0.7);
+      pins.castShadow = true;
+      wb.group.add(pins);
+      const tape = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 10), wb.mat(0xf4efe4, 0.7));
+      tape.rotation.z = Math.PI / 2;
+      tape.position.set(x - 0.6, by + 0.08, z + 0.7);
+      wb.group.add(tape);
     }
     wb.interact({ id: "notice_board", kind: "notice_board", x, z, y: 1.8, r: 2.2, label: "Read the town notice board" });
   }
@@ -2114,6 +2123,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const sample = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
         sample.position.set(lx - 0.95, ly + 0.28, lz + 1.35);
         wb.group.add(sample);
+        // Mill dust cloth + spare grind pin by Heather’s millstone
+        const cloth = new THREE.Mesh(beveledBoxGeo(0.2, 0.04, 0.14, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+        cloth.position.set(lx - 1.1, ly + 0.28, lz + 0.55);
+        cloth.rotation.y = 0.35;
+        wb.group.add(cloth);
+        const grindPin = new THREE.Mesh(softRailGeo(0.22, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        grindPin.position.set(lx - 1.65, ly + 0.28, lz + 1.0);
+        grindPin.rotation.z = 0.4;
+        wb.group.add(grindPin);
       } else if (key === "arianna") {
         // Water tower
         for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]] as const) {
@@ -2249,6 +2267,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           peg.rotation.z = 0.3;
           wb.group.add(peg);
         }
+        // Laundry basket + rinse pitcher by Willow’s wash tub
+        const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.28, 12), wb.mat(0xc8b070, 0.8));
+        basket.position.set(lx - 1.85, ly + 0.16, lz + 1.25);
+        basket.castShadow = true;
+        wb.group.add(basket);
+        const pitcher = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.22, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.3 }));
+        pitcher.position.set(lx - 0.85, ly + 0.14, lz + 1.35);
+        pitcher.castShadow = true;
+        wb.group.add(pitcher);
         for (let k = 0; k < 5; k++) {
           const ox = f.x + 12 + (k % 3) * 2.2;
           const oz = f.z - 8 + Math.floor(k / 3) * 2.4;
@@ -2625,6 +2652,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       radio.position.set(lx + 1.15, ly + 0.1, lz + 0.95);
       radio.castShadow = true;
       wb.group.add(radio);
+      // Rescue fins + water bottle at lifeguard tower base
+      const fins = new THREE.Mesh(beveledBoxGeo(0.35, 0.06, 0.55, 0.02, 2), wb.mat(0xc46848, 0.65));
+      fins.position.set(lx + 2.15, ly + 0.06, lz + 0.55);
+      fins.rotation.y = 0.35;
+      fins.castShadow = true;
+      wb.group.add(fins);
+      const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.2, 10), wb.mat(0x6aa8b0, 0.45));
+      bottle.position.set(lx + 1.75, ly + 0.14, lz - 0.85);
+      bottle.castShadow = true;
+      wb.group.add(bottle);
     }
     // pier — weathered planks + soft railings
     const px = b.x - 6;
@@ -4216,6 +4253,14 @@ function buildTundra(wb: WorldBuilder) {
       blanket.rotation.z = 0.35;
       blanket.castShadow = true;
       wb.group.add(blanket);
+      // Spare runner wax tin + mitten on the sled
+      const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.06, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.35 }));
+      wax.position.set(sx + 0.2, sy + 0.32, sz - 0.25);
+      wb.group.add(wax);
+      const mitten = new THREE.Mesh(beveledBoxGeo(0.14, 0.06, 0.18, 0.02, 2), wb.mat(0xa85a38, 0.75));
+      mitten.position.set(sx - 0.2, sy + 0.3, sz + 0.4);
+      mitten.rotation.z = 0.35;
+      wb.group.add(mitten);
     }
     // Ice-fishing rod + bait tin at the hole
     {
