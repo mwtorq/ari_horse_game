@@ -981,7 +981,7 @@ struct OpeningNYCView: View {
                     Text("for \(save.playerName)")
                         .font(.custom("AvenirNext-Medium", size: 11))
                         .foregroundStyle(.white.opacity(0.8))
-                    Text("Nina left the deed")
+                    Text("Nina left the deed · you")
                         .font(.custom("AvenirNext-Medium", size: 9))
                         .tracking(0.8)
                         .foregroundStyle(.white.opacity(0.45))
