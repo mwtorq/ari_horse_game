@@ -1490,6 +1490,10 @@ enum RanchSCNWorld {
         addRosaLeadSnapRing(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryTreatScoopLip(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankWaterCanSpout(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachCoolerDrainGasket(to: root, at: WorldCoords3D.place(.beach))
+        addOrchardLadderStayBrace(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseLanternBailHook(to: root, at: WorldCoords3D.place(.house))
+        addTownNoticePinHead(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -25452,6 +25456,52 @@ enum RanchSCNWorld {
         spout.position = p + SCNVector3(0.7, 0.45, 0.4)
         spout.castsShadow = true
         root.addChildNode(spout)
+    }
+
+    /// Soft beach cooler drain gaskets
+    private static func addBeachCoolerDrainGasket(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.dirt, roughness: 0.92)
+        let gasket = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        gasket.geometry?.firstMaterial = rubber
+        gasket.position = p + SCNVector3(2.2, 0.12, 0)
+        gasket.castsShadow = false
+        root.addChildNode(gasket)
+    }
+
+    /// Soft orchard ladder stay braces
+    private static func addOrchardLadderStayBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        for x in [-0.2, 0.2] as [Float] {
+            let brace = SCNNode(geometry: SCNBox(width: 0.03, height: 0.5, length: 0.03, chamferRadius: 0.005))
+            brace.geometry?.firstMaterial = wood
+            brace.eulerAngles.z = x > 0 ? -.pi / 8 : .pi / 8
+            brace.position = p + SCNVector3(1.5 + x, 0.9, -1.2)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft house lantern bail hooks
+    private static func addHouseLanternBailHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.035, pipeRadius: 0.01))
+        hook.geometry?.firstMaterial = metal
+        hook.eulerAngles.x = .pi / 2
+        hook.position = p + SCNVector3(-1.2, 2.0, 1.5)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+    }
+
+    /// Soft town notice pin heads
+    private static func addTownNoticePinHead(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.ochre, roughness: 0.35, metalness: 0.55)
+        for i in 0..<4 {
+            let pin = SCNNode(geometry: SCNSphere(radius: 0.015))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-0.25 + Float(i % 2) * 0.5, 1.4 - Float(i / 2) * 0.3, -0.9)
+            pin.castsShadow = false
+            root.addChildNode(pin)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
