@@ -581,5 +581,17 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     wb.group.add(gs);
     wb.collider(cx, 1.4, cz - 8, 14, 1.4, 3.5);
   }
+  // Infield meadow disc — overview oval has a green center, not empty dirt
+  {
+    const y = heightAt(cx, cz) + 0.045;
+    const infield = new THREE.Mesh(
+      new THREE.CircleGeometry(Math.min(rx, rz) - width / 2 - 2.5, 56),
+      new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 8, 8) }),
+    );
+    infield.rotation.x = -Math.PI / 2;
+    infield.position.set(cx, y, cz);
+    infield.receiveShadow = true;
+    wb.group.add(infield);
+  }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }

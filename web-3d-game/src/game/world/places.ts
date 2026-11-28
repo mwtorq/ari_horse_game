@@ -2257,18 +2257,24 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   g.rotation.y = yaw;
   wb.group.add(g);
   const walls = new THREE.MeshStandardMaterial({ color, roughness: 0.82, map: cloneTex(Textures.siding, 2, 1.2) });
+  // Stone plinth so cottages read grounded like overview town homes
+  const plinth = new THREE.Mesh(beveledBoxGeo(6.2, 0.45, 5.2, 0.06, 2), wb.mat(0xb0a898, 0.92, { map: Textures.stone }));
+  plinth.position.y = 0.22;
+  plinth.castShadow = true;
+  plinth.receiveShadow = true;
+  g.add(plinth);
   const body = new THREE.Mesh(beveledBoxGeo(6, 3, 5, 0.1, 3), walls);
-  body.position.y = 1.5;
+  body.position.y = 1.7;
   body.castShadow = true;
   body.receiveShadow = true;
   g.add(body);
-  wb.collider(x, y + 1.5, z, 3, 1.5, 2.5, yaw);
+  wb.collider(x, y + 1.7, z, 3, 1.7, 2.5, yaw);
   // Soft yard collar so cottages sit in meadow, not a hard cutout
   wb.groundDisc(x, z, 5.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 36);
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.82, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const r = new THREE.Mesh(beveledBoxGeo(6.6, 0.14, 3.3, 0.03, 2), roofMat);
-    r.position.set(0, 3.75, s * 1.35);
+    r.position.set(0, 3.95, s * 1.35);
     r.rotation.x = s * 0.6;
     r.castShadow = true;
     g.add(r);
@@ -2282,26 +2288,52 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   for (const s of [-1, 1]) {
     const gm = new THREE.Mesh(gg, walls);
     gm.rotation.y = Math.PI / 2;
-    gm.position.set(s * 3 - 0.05, 3, 0);
+    gm.position.set(s * 3 - 0.05, 3.2, 0);
     g.add(gm);
   }
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.0), wb.mat(0xffffff, 0.5));
-  door.position.set(0, 1.0, 2.51);
+  // Front stoop
+  const stoop = new THREE.Mesh(beveledBoxGeo(1.6, 0.18, 0.9, 0.03, 2), wb.mat(0xc8c0b0, 0.9, { map: Textures.stone }));
+  stoop.position.set(0, 0.35, 2.95);
+  stoop.castShadow = true;
+  g.add(stoop);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.0), wb.mat(0x6a4a32, 0.7, { map: Textures.wood }));
+  door.position.set(0, 1.2, 2.51);
   g.add(door);
   for (const sx of [-1.8, 1.8]) {
     const w = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), wb.mat(0xbfe0f0, 0.15, { metalness: 0.3 }));
-    w.position.set(sx, 1.7, 2.51);
+    w.position.set(sx, 1.9, 2.51);
     g.add(w);
-    const shutterL = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 1.0), wb.mat(0x6aa9ad, 0.6));
-    shutterL.position.set(sx - 0.7, 1.7, 2.52);
+    // Sage shutters — ranch neutral
+    const shutterL = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 1.0), wb.mat(0x6a8a68, 0.7));
+    shutterL.position.set(sx - 0.7, 1.9, 2.52);
     g.add(shutterL);
     const shutterR = shutterL.clone();
     shutterR.position.x = sx + 0.7;
     g.add(shutterR);
+    // Window box + cream/gold blooms
+    const box = new THREE.Mesh(beveledBoxGeo(1.15, 0.22, 0.35, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    box.position.set(sx, 1.25, 2.72);
+    g.add(box);
+    for (let k = 0; k < 3; k++) {
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), wb.mat([0xe8dcc0, 0xd8b858, 0xc46848][k]!, 0.55));
+      bloom.position.set(sx - 0.3 + k * 0.3, 1.42, 2.72);
+      g.add(bloom);
+    }
   }
   const chimney = new THREE.Mesh(beveledBoxGeo(0.6, 1.6, 0.6, 0.04, 2), wb.mat(0xb07060, 0.9, { map: Textures.brick }));
-  chimney.position.set(1.8, 4.2, -0.8);
+  chimney.position.set(1.8, 4.4, -0.8);
   g.add(chimney);
+  // Side planters
+  for (const s of [-1, 1] as const) {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.4, 10), wb.mat(0xa87858, 0.85));
+    pot.position.set(s * 3.4, 0.35, 1.2);
+    g.add(pot);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), wb.mat(0x5aaa4a, 0.88, { map: Textures.leaf }));
+    bush.scale.y = 0.7;
+    bush.position.set(s * 3.4, 0.75, 1.2);
+    bush.castShadow = true;
+    g.add(bush);
+  }
 }
 
 /** Little green watering can (also held in the hand while watering) */
