@@ -2508,7 +2508,7 @@ struct OpeningNYCView: View {
                     // Soft car silhouette cue → drive beat
                     HStack(spacing: 5) {
                         Image(systemName: "car.fill")
-                            .font(.system(size: 12))
+                            .font(.system(size: 13))
                             .foregroundStyle(Color(red: 0.86, green: 0.38, blue: 0.46))
                         Text("hatchback waiting downstairs")
                             .font(.custom("AvenirNext-Medium", size: 11))
