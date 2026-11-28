@@ -239,6 +239,10 @@ enum RanchSCNWorld {
         addJumpBrushWingBoxes(to: root, at: WorldCoords3D.place(.jumpArena))
         addPastureShadeTreeRing(to: root, at: WorldCoords3D.place(.pasture))
         addMeadowDryTurfIslands(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addBarnDutchLatchHardware(to: root, at: WorldCoords3D.place(.barn))
+        addOrchardFruitLadder(to: root, at: WorldCoords3D.place(.orchard))
+        addBeachRopeCoil(to: root, at: WorldCoords3D.place(.beach))
+        addCaveMouthMossLedge(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5584,6 +5588,70 @@ enum RanchSCNWorld {
             pad.position = p + SCNVector3(ox, 0.012, oz)
             pad.scale = SCNVector3(1.4, 1, 0.8)
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft barn exterior Dutch latch hardware densify (B11)
+    private static func addBarnDutchLatchHardware(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for side: Float in [-1, 1] {
+            let latch = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.25, chamferRadius: 0.01))
+            latch.geometry?.firstMaterial = metal
+            latch.position = p + SCNVector3(side * 0.35, 1.0, 8.25)
+            root.addChildNode(latch)
+            let plate = SCNNode(geometry: SCNBox(width: 0.18, height: 0.25, length: 0.04, chamferRadius: 0.008))
+            plate.geometry?.firstMaterial = metal
+            plate.position = p + SCNVector3(side * 0.55, 1.0, 8.2)
+            root.addChildNode(plate)
+        }
+    }
+
+    /// Soft orchard picking ladder lean (farm densify)
+    private static func addOrchardFruitLadder(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-0.2, 0.2] as [Float] {
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 3.0))
+            rail.geometry?.firstMaterial = wood
+            rail.position = p + SCNVector3(-2.5 + x, 1.4, -1.0)
+            rail.eulerAngles.x = -0.45
+            rail.castsShadow = true
+            root.addChildNode(rail)
+        }
+        for i in 0..<7 {
+            let rung = SCNNode(geometry: SCNBox(width: 0.45, height: 0.04, length: 0.06, chamferRadius: 0.008))
+            rung.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            rung.position = p + SCNVector3(-2.5, 0.35 + Float(i) * 0.35, -1.0 - Float(i) * 0.12)
+            root.addChildNode(rung)
+        }
+    }
+
+    /// Soft beach rope coil (shore densify)
+    private static func addBeachRopeCoil(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.35, pipeRadius: 0.06))
+        coil.geometry?.firstMaterial = rope
+        coil.position = p + SCNVector3(-1.5, 0.08, 1.5)
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        let coil2 = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.05))
+        coil2.geometry?.firstMaterial = rope
+        coil2.position = p + SCNVector3(-1.5, 0.14, 1.5)
+        root.addChildNode(coil2)
+    }
+
+    /// Soft cave mouth moss ledge (B111 densify)
+    private static func addCaveMouthMossLedge(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        let ledge = SCNNode(geometry: SCNBox(width: 2.2, height: 0.25, length: 0.6, chamferRadius: 0.08))
+        ledge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        ledge.position = p + SCNVector3(5.2, 1.7, -4.9)
+        ledge.castsShadow = true
+        root.addChildNode(ledge)
+        for i in 0..<6 {
+            let blade = GeometryKit3D.taperedBlade(width: 0.05, height: 0.3, material: moss, curve: 0.14)
+            blade.position = p + SCNVector3(5.2 + Float(i) * 0.3 - 0.75, 1.85, -4.9)
+            blade.eulerAngles.y = Float(i) * 0.7
+            root.addChildNode(blade)
         }
     }
 
