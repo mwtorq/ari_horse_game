@@ -2130,6 +2130,14 @@ struct OpeningNYCView: View {
                                 .foregroundStyle(Color(red: 0.45, green: 0.90, blue: 0.55))
                         }
                         .padding(.top, 4)
+                        HStack(spacing: 28) {
+                            Image(systemName: "mic.fill")
+                            Image(systemName: "speaker.wave.2.fill")
+                            Image(systemName: "phone.down.fill")
+                        }
+                        .font(.title3)
+                        .foregroundStyle(.white.opacity(0.55))
+                        .padding(.top, 10)
                     } else {
                         // Ringing bars
                         HStack(spacing: 5) {
