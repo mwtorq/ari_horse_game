@@ -1074,6 +1074,10 @@ enum RanchSCNWorld {
         addPastureHayTwine(to: root, at: WorldCoords3D.place(.pasture))
         addGaryStirrupIron(to: root, at: WorldCoords3D.place(.garyTack))
         addRosaCurryComb(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanBreedingChart(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addJumpWingPeg(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addBeachTidePoolStone(to: root, at: WorldCoords3D.place(.beach))
+        addLawnBirdBathRim(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19824,6 +19828,64 @@ enum RanchSCNWorld {
         handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
         handle.position = comb.position + SCNVector3(0, 0.05, 0)
         root.addChildNode(handle)
+    }
+
+    /// Soft Juan breeding chart board
+    private static func addJuanBreedingChart(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let board = SCNNode(geometry: SCNBox(width: 0.7, height: 0.5, length: 0.04, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = wood
+        board.position = p + SCNVector3(-1.5, 1.5, 1.2)
+        board.castsShadow = true
+        root.addChildNode(board)
+        let paper = SCNNode(geometry: SCNBox(width: 0.55, height: 0.38, length: 0.015, chamferRadius: 0.005))
+        paper.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        paper.position = board.position + SCNVector3(0, 0, 0.03)
+        root.addChildNode(paper)
+    }
+
+    /// Soft jump wing pegs
+    private static func addJumpWingPeg(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.12))
+            peg.geometry?.firstMaterial = wood
+            peg.eulerAngles.z = .pi / 2
+            peg.position = p + SCNVector3(-4.0, 0.4 + Float(i) * 0.25, 0)
+            peg.castsShadow = true
+            root.addChildNode(peg)
+        }
+    }
+
+    /// Soft beach tide pool stones (B14)
+    private static func addBeachTidePoolStone(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.15 + Float(i % 3) * 0.05)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(-2.0 + Float(i) * 0.6, 0.08, 2.5 + Float(i % 2) * 0.3)
+            rock.scale = SCNVector3(1.4, 0.4, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft lawn bird bath rim
+    private static func addLawnBirdBathRim(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.3, pipeRadius: 0.04))
+        rim.geometry?.firstMaterial = stone
+        rim.position = p + SCNVector3(-1.5, 0.7, -1.0)
+        rim.castsShadow = true
+        root.addChildNode(rim)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.26, height: 0.03))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position = rim.position + SCNVector3(0, -0.02, 0)
+        root.addChildNode(water)
+        let pedestal = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.6))
+        pedestal.geometry?.firstMaterial = stone
+        pedestal.position = rim.position + SCNVector3(0, -0.35, 0)
+        root.addChildNode(pedestal)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
