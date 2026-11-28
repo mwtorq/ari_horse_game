@@ -6080,14 +6080,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- far show grounds (trailer only) ----------
   for (const fs of Object.values(L.farShows)) {
     const ringR = 26;
-    for (let k = 0; k < 24; k++) {
-      const a0 = (k / 24) * Math.PI * 2;
-      const a1 = ((k + 1) / 24) * Math.PI * 2;
+    // Denser rail segments toward world-map-render far-show ovals
+    for (let k = 0; k < 36; k++) {
+      const a0 = (k / 36) * Math.PI * 2;
+      const a1 = ((k + 1) / 36) * Math.PI * 2;
       wb.fence(fs.x + Math.cos(a0) * ringR, fs.z + Math.sin(a0) * ringR, fs.x + Math.cos(a1) * ringR, fs.z + Math.sin(a1) * ringR, { color: 0xf2ebe0 });
     }
     // bunting poles (venue identity without floating map labels)
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2;
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
       const x = fs.x + Math.cos(a) * 23;
       const z = fs.z + Math.sin(a) * 23;
       const pole = new THREE.Mesh(taperedPostGeo(4, 0.045, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
@@ -6207,14 +6208,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const df = L.darkForest;
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
-    // Outer collar so the grove reads as a dark canopy island (overview)
+    // Outer collar so the grove reads as a dark canopy island
     wb.groundDisc(df.x, df.z, df.r * 0.85, darkMoss, 0.038, 48);
-    for (let k = 0; k < 28; k++) {
+    for (let k = 0; k < 42; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (df.r - 6);
       wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.4 + rng() * 2.2, darkMoss, 0.04, 22);
     }
-    for (let k = 0; k < 52; k++) {
+    for (let k = 0; k < 72; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -6226,8 +6227,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       shrub.castShadow = true;
       wb.group.add(shrub);
     }
-    // Shelf mushrooms on logs + stump rings (dark-forest clutter)
-    for (let k = 0; k < 14; k++) {
+    // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
+    for (let k = 0; k < 22; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 8);
       const x = df.x + Math.cos(a) * r;
