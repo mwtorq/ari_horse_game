@@ -794,6 +794,10 @@ enum RanchSCNWorld {
         addHouseStoopRug(to: root, at: WorldCoords3D.place(.house))
         addLawnHoseCoupler(to: root, at: WorldCoords3D.place(.lawn))
         addJumpWingBracePlate(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addPlazaLampGlow(to: root, at: WorldCoords3D.place(.plaza))
+        addTownClockHand(to: root, at: WorldCoords3D.place(.town))
+        addAbbyLetterBaseRing(to: root, at: WorldCoords3D.place(.dressageArena))
+        addWellBucketRopeKnot(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15382,6 +15386,67 @@ enum RanchSCNWorld {
             plate.castsShadow = true
             root.addChildNode(plate)
         }
+    }
+
+    /// Soft plaza lamp glow glass
+    private static func addPlazaLampGlow(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for (dx, dz) in [(-3.5, -3.5), (3.5, -3.5), (-3.5, 3.5), (3.5, 3.5)] as [(Float, Float)] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 2.2))
+            post.geometry?.firstMaterial = metal
+            post.position = p + SCNVector3(dx, 1.1, dz)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let glass = SCNNode(geometry: SCNSphere(radius: 0.14))
+            glass.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.25, metalness: 0.1)
+            glass.position = post.position + SCNVector3(0, 1.15, 0)
+            root.addChildNode(glass)
+        }
+    }
+
+    /// Soft town clock hands
+    private static func addTownClockHand(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.65)
+        let face = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.06))
+        face.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+        face.eulerAngles.x = .pi / 2
+        face.position = p + SCNVector3(0, 4.2, 1.2)
+        face.castsShadow = true
+        root.addChildNode(face)
+        let hour = SCNNode(geometry: SCNBox(width: 0.06, height: 0.22, length: 0.02, chamferRadius: 0.005))
+        hour.geometry?.firstMaterial = metal
+        hour.position = face.position + SCNVector3(0.05, 0.08, 0.04)
+        root.addChildNode(hour)
+        let minute = SCNNode(geometry: SCNBox(width: 0.04, height: 0.32, length: 0.015, chamferRadius: 0.004))
+        minute.geometry?.firstMaterial = metal
+        minute.position = face.position + SCNVector3(-0.08, 0.12, 0.04)
+        root.addChildNode(minute)
+    }
+
+    /// Soft Abby letter base rings
+    private static func addAbbyLetterBaseRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for (dx, dz) in [(-10.0, 0.0), (10.0, 0.0), (0.0, -18.0), (0.0, 18.0)] as [(Float, Float)] {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.16, pipeRadius: 0.02))
+            ring.geometry?.firstMaterial = metal
+            ring.position = p + SCNVector3(dx, 0.12, dz)
+            ring.castsShadow = true
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft well bucket rope knot
+    private static func addWellBucketRopeKnot(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.woodLight, roughness: 0.9)
+        let knot = SCNNode(geometry: SCNSphere(radius: 0.06))
+        knot.geometry?.firstMaterial = rope
+        knot.position = p + SCNVector3(0.55, 1.4, 0)
+        knot.castsShadow = true
+        root.addChildNode(knot)
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.02))
+        coil.geometry?.firstMaterial = rope
+        coil.position = knot.position + SCNVector3(0, -0.15, 0)
+        root.addChildNode(coil)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
