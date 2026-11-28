@@ -570,6 +570,10 @@ enum RanchSCNWorld {
         addOliviaChuteRail(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnHayTwine(to: root, at: WorldCoords3D.place(.barn))
         addMarkScubaCrate(to: root, at: WorldCoords3D.place(.markEquipment))
+        addAbbySandDrag(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelHayBale(to: root, at: WorldCoords3D.place(.barrelArena))
+        addStallWaterCup(to: root, at: WorldCoords3D.place(.barn))
+        addWildMeadowFern(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11671,6 +11675,70 @@ enum RanchSCNWorld {
         tank.position = crate.position + SCNVector3(0, 0.4, 0)
         tank.eulerAngles.z = 0.4
         root.addChildNode(tank)
+    }
+
+    /// Soft Abby dressage sand drag
+    private static func addAbbySandDrag(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let beam = SCNNode(geometry: SCNBox(width: 1.6, height: 0.08, length: 0.12, chamferRadius: 0.02))
+        beam.geometry?.firstMaterial = wood
+        beam.position = p + SCNVector3(3.5, 0.12, 3.0)
+        beam.castsShadow = true
+        root.addChildNode(beam)
+        for i in 0..<5 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.2))
+            tine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+            tine.position = beam.position + SCNVector3(-0.6 + Float(i) * 0.3, -0.12, 0)
+            root.addChildNode(tine)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.0, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(3.5, 0.015, 3.0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft barrel alley hay bale
+    private static func addBarrelHayBale(to root: SCNNode, at p: SCNVector3) {
+        let bale = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.5, chamferRadius: 0.06))
+        bale.geometry?.firstMaterial = Materials3D.hay()
+        bale.position = p + SCNVector3(3.2, 0.25, -2.5)
+        bale.castsShadow = true
+        root.addChildNode(bale)
+        let twine = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.015))
+        twine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+        twine.position = bale.position
+        twine.eulerAngles.y = .pi / 2
+        root.addChildNode(twine)
+    }
+
+    /// Soft stall water cup (B11 adjacent)
+    private static func addStallWaterCup(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let cup = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.22))
+        cup.geometry?.firstMaterial = metal
+        cup.position = p + SCNVector3(-1.3, 0.85, -0.6)
+        cup.castsShadow = true
+        root.addChildNode(cup)
+        let bracket = SCNNode(geometry: SCNBox(width: 0.08, height: 0.18, length: 0.12, chamferRadius: 0.01))
+        bracket.geometry?.firstMaterial = metal
+        bracket.position = cup.position + SCNVector3(0.12, 0, 0)
+        root.addChildNode(bracket)
+    }
+
+    /// Soft wild meadow ferns (B15)
+    private static func addWildMeadowFern(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.sageDeep)
+        foliage.roughness.contents = 0.96
+        for i in 0..<5 {
+            let fern = SCNNode(geometry: SCNSphere(radius: CGFloat(0.2 + Float(i % 2) * 0.06)))
+            fern.geometry?.firstMaterial = foliage
+            fern.position = p + SCNVector3(1.5 + Float(i) * 0.45, 0.2, -2.5)
+            fern.scale = SCNVector3(1.1, 1.4, 0.7)
+            fern.castsShadow = true
+            root.addChildNode(fern)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
