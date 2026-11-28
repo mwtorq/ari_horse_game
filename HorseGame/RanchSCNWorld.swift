@@ -314,6 +314,10 @@ enum RanchSCNWorld {
         addBeachDriftwoodLog(to: root, at: WorldCoords3D.place(.beach))
         addLawnBootScraperStone(to: root, at: WorldCoords3D.place(.lawn))
         addCaveMouthTorch(to: root, at: WorldCoords3D.place(.forest))
+        addPastureShadePost(to: root, at: WorldCoords3D.place(.pasture))
+        addOliviaTimingStand(to: root, at: WorldCoords3D.place(.barrelArena))
+        addAbbyJudgeChair(to: root, at: WorldCoords3D.place(.dressageArena))
+        addHilaryNumberPegs(to: root, at: WorldCoords3D.place(.jumpArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -7024,6 +7028,93 @@ enum RanchSCNWorld {
         light.light?.attenuationEndDistance = 6
         light.position = flame.position
         root.addChildNode(light)
+    }
+
+    /// Soft pasture shade post with canopy (turnout densify / design-42)
+    private static func addPastureShadePost(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 3.2))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(3.5, 1.6, -2.0)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let beam = SCNNode(geometry: SCNBox(width: 3.0, height: 0.12, length: 0.12, chamferRadius: 0.02))
+        beam.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        beam.position = p + SCNVector3(3.5, 3.15, -2.0)
+        root.addChildNode(beam)
+        for i in 0..<5 {
+            let slat = SCNNode(geometry: SCNBox(width: 0.12, height: 0.05, length: 2.2, chamferRadius: 0.01))
+            slat.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            slat.position = p + SCNVector3(2.3 + Float(i) * 0.6, 3.05, -2.0)
+            root.addChildNode(slat)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.8, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(3.5, 0.015, -2.0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft Olivia barrel timing stand
+    private static func addOliviaTimingStand(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let deck = SCNNode(geometry: SCNBox(width: 1.2, height: 0.12, length: 0.9, chamferRadius: 0.02))
+        deck.geometry?.firstMaterial = wood
+        deck.position = p + SCNVector3(5.0, 1.1, 0)
+        deck.castsShadow = true
+        root.addChildNode(deck)
+        for x in [-0.45, 0.45] as [Float] {
+            for z in [-0.3, 0.3] as [Float] {
+                let leg = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.05))
+                leg.geometry?.firstMaterial = wood
+                leg.position = p + SCNVector3(5.0 + x, 0.55, z)
+                root.addChildNode(leg)
+            }
+        }
+        let clock = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.08))
+        clock.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.5)
+        clock.eulerAngles.x = .pi / 2
+        clock.position = p + SCNVector3(5.0, 1.35, 0)
+        root.addChildNode(clock)
+    }
+
+    /// Soft Abby dressage judge chair
+    private static func addAbbyJudgeChair(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let seat = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.5, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = wood
+        seat.position = p + SCNVector3(0, 0.5, 6.5)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let back = SCNNode(geometry: SCNBox(width: 0.55, height: 0.6, length: 0.08, chamferRadius: 0.02))
+        back.geometry?.firstMaterial = wood
+        back.position = p + SCNVector3(0, 0.85, 6.72)
+        root.addChildNode(back)
+        for x in [-0.2, 0.2] as [Float] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.48))
+            leg.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            leg.position = p + SCNVector3(x, 0.24, 6.5)
+            root.addChildNode(leg)
+        }
+        let pad = SCNNode(geometry: SCNBox(width: 0.5, height: 0.05, length: 0.45, chamferRadius: 0.02))
+        pad.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sage, roughness: 0.75)
+        pad.position = p + SCNVector3(0, 0.56, 6.5)
+        root.addChildNode(pad)
+    }
+
+    /// Soft Hilary jump number pegs
+    private static func addHilaryNumberPegs(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.0))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(Float(i) * 3.5 - 5.0, 0.5, -1.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+            let plate = SCNNode(geometry: SCNBox(width: 0.3, height: 0.35, length: 0.05, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.55)
+            plate.position = post.position + SCNVector3(0, 0.35, 0.05)
+            root.addChildNode(plate)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
