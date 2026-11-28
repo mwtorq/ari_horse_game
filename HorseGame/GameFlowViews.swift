@@ -887,7 +887,7 @@ struct OpeningNYCView: View {
                         .font(.system(size: 22))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
                     Text("Mom is calling… · sit")
-                        .font(.custom("AvenirNext-DemiBold", size: 14))
+                        .font(.custom("AvenirNext-DemiBold", size: 15))
                         .foregroundStyle(.white)
                     Text("sit down, sweetheart · soft")
                         .font(.custom("AvenirNext-Medium", size: 12))
