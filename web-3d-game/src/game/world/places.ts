@@ -818,6 +818,97 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       awning.rotation.y = yaw;
       wb.group.add(awning);
     }
+    // Gary’s — outdoor saddle rack + bridle pegs
+    if (s.shop === "tack") {
+      const ox = x + Math.cos(yaw) * 4.0;
+      const oz = z + Math.sin(yaw) * 4.0;
+      const oy = heightAt(ox, oz);
+      const rail = new THREE.Mesh(softRailGeo(1.8, 0.05, 10), wb.mat(0x6a4a32, 0.85, { map: Textures.wood }));
+      rail.position.set(ox, oy + 1.05, oz);
+      rail.rotation.y = yaw + Math.PI / 2;
+      wb.group.add(rail);
+      for (const side of [-0.75, 0.75] as const) {
+        const post = new THREE.Mesh(taperedPostGeo(1.5, 0.05, 0.08, 8), wb.mat(0x6a4a32, 0.85, { map: Textures.wood }));
+        const px = ox + Math.cos(yaw + Math.PI / 2) * side;
+        const pz = oz + Math.sin(yaw + Math.PI / 2) * side;
+        post.position.set(px, oy + 0.75, pz);
+        wb.group.add(post);
+      }
+      for (let k = 0; k < 2; k++) {
+        const sx = (k - 0.5) * 0.7;
+        const saddle = new THREE.Mesh(beveledBoxGeo(0.55, 0.28, 0.7, 0.05, 2), wb.mat(0x6a3a24, 0.75));
+        const px = ox + Math.cos(yaw + Math.PI / 2) * sx;
+        const pz = oz + Math.sin(yaw + Math.PI / 2) * sx;
+        saddle.position.set(px, oy + 1.2, pz);
+        saddle.rotation.y = yaw;
+        saddle.castShadow = true;
+        wb.group.add(saddle);
+      }
+    }
+    // Frank’s — outdoor nursery pots
+    if (s.shop === "plant") {
+      const ox = x + Math.cos(yaw) * 3.9;
+      const oz = z + Math.sin(yaw) * 3.9;
+      const oy = heightAt(ox, oz);
+      for (let k = 0; k < 5; k++) {
+        const side = (k - 2) * 0.45;
+        const px = ox + Math.cos(yaw + Math.PI / 2) * side;
+        const pz = oz + Math.sin(yaw + Math.PI / 2) * side;
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.28, 10), wb.mat(0xa85038, 0.8));
+        pot.position.set(px, oy + 0.16, pz);
+        pot.castShadow = true;
+        wb.group.add(pot);
+        const plant = new THREE.Mesh(new THREE.IcosahedronGeometry(0.18 + (k % 3) * 0.04, 1), wb.mat([0x5aaa4a, 0x7ac85a, 0x4a8a3a][k % 3]!, 0.8));
+        plant.scale.y = 0.85;
+        plant.position.set(px, oy + 0.42, pz);
+        wb.group.add(plant);
+      }
+    }
+    // Ray’s — outdoor clothing rack
+    if (s.shop === "clothes") {
+      const ox = x + Math.cos(yaw) * 3.9;
+      const oz = z + Math.sin(yaw) * 3.9;
+      const oy = heightAt(ox, oz);
+      const bar = new THREE.Mesh(softRailGeo(1.6, 0.035, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.4 }));
+      bar.position.set(ox, oy + 1.35, oz);
+      bar.rotation.y = yaw + Math.PI / 2;
+      wb.group.add(bar);
+      for (const side of [-0.7, 0.7] as const) {
+        const post = new THREE.Mesh(taperedPostGeo(1.5, 0.04, 0.06, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.35 }));
+        post.position.set(ox + Math.cos(yaw + Math.PI / 2) * side, oy + 0.75, oz + Math.sin(yaw + Math.PI / 2) * side);
+        wb.group.add(post);
+      }
+      for (let k = 0; k < 4; k++) {
+        const side = (k - 1.5) * 0.35;
+        const garment = new THREE.Mesh(beveledBoxGeo(0.28, 0.55, 0.08, 0.02, 2), wb.mat([0xc46848, 0x6ac8d8, 0xffffff, 0x8a9a78][k]!, 0.75));
+        garment.position.set(ox + Math.cos(yaw + Math.PI / 2) * side, oy + 1.0, oz + Math.sin(yaw + Math.PI / 2) * side);
+        garment.rotation.y = yaw;
+        wb.group.add(garment);
+      }
+    }
+    // Rosa’s — outdoor hitching posts for market horses
+    if (s.shop === "horse_market") {
+      const ox = x + Math.cos(yaw) * 5.2;
+      const oz = z + Math.sin(yaw) * 5.2;
+      const oy = heightAt(ox, oz);
+      for (let k = 0; k < 3; k++) {
+        const side = (k - 1) * 1.4;
+        const px = ox + Math.cos(yaw + Math.PI / 2) * side;
+        const pz = oz + Math.sin(yaw + Math.PI / 2) * side;
+        const post = new THREE.Mesh(taperedPostGeo(1.6, 0.07, 0.1, 8), wb.mat(0x6a4a32, 0.88, { map: Textures.wood }));
+        post.position.set(px, oy + 0.8, pz);
+        post.castShadow = true;
+        wb.group.add(post);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12), wb.mat(0x8a9088, 0.35, { metalness: 0.5 }));
+        ring.position.set(px, oy + 1.35, pz);
+        ring.rotation.y = yaw;
+        wb.group.add(ring);
+      }
+      const rail = new THREE.Mesh(softRailGeo(3.0, 0.045, 10), wb.mat(0x6a4a32, 0.85, { map: Textures.wood }));
+      rail.position.set(ox, oy + 1.15, oz);
+      rail.rotation.y = yaw + Math.PI / 2;
+      wb.group.add(rail);
+    }
   }
   // one interior light, parked in whichever store the player is in
   const shopLight = new THREE.PointLight(0xfff2dc, 0, 16, 1.2);

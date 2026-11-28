@@ -500,6 +500,18 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       step.castShadow = true;
       wb.group.add(step);
     }
+    // Hitching rail beside the mounting block
+    const hx = mx - 1.4;
+    const hz = mz + 1.6;
+    const hy = heightAt(hx, hz);
+    for (const side of [-0.7, 0.7] as const) {
+      const post = new THREE.Mesh(taperedPostGeo(1.3, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+      post.position.set(hx + side, hy + 0.65, hz);
+      wb.group.add(post);
+    }
+    const rail = new THREE.Mesh(softRailGeo(1.5, 0.04, 8), wb.mat(0xf0ebe2, 0.55));
+    rail.position.set(hx, hy + 1.05, hz);
+    wb.group.add(rail);
   }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }
