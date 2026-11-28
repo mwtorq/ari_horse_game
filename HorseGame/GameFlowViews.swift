@@ -1327,7 +1327,7 @@ struct OpeningNYCView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Text("tap ▸")
+                Text("tap ▸ next")
                     .font(.custom("AvenirNext-Medium", size: 11))
                     .foregroundStyle(.white.opacity(0.45))
             }
