@@ -235,8 +235,16 @@ export function buildWorld(scene: THREE.Scene): World {
       });
     }
     wb.surface("sand", 6, (px, pz) => Math.hypot(px - x, pz - z) < r);
-    // Flat disc (not draped) so the barn-corner ring isn't skewed
-    const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96 });
+    // Soft outer collar → sand disc (overview rings sit in meadow)
+    const collar = new THREE.Mesh(
+      new THREE.CircleGeometry(r + 1.8, 48),
+      new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 3, 3) }),
+    );
+    collar.rotation.x = -Math.PI / 2;
+    collar.position.set(x, y - 0.01, z);
+    collar.receiveShadow = true;
+    wb.group.add(collar);
+    const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 4, 4) });
     const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 48), sand);
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(x, y, z);

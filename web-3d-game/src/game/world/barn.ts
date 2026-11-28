@@ -1000,7 +1000,7 @@ export function buildBarn(wb: WorldBuilder): BarnInfo {
 export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
   const stone = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: cloneTex(Textures.stone, 3, 1) });
   const wood = new THREE.MeshStandardMaterial({ color: 0x9a6e48, roughness: 0.8, map: cloneTex(Textures.wood, 1, 1) });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6a655c, roughness: 0.8, map: cloneTex(Textures.shingles, 1, 1), side: THREE.DoubleSide });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 1.5, 1.2), side: THREE.DoubleSide });
   const metal = wb.mat(0x3a4048, 0.4, { metalness: 0.7 });
 
   // Stone well with crank and bucket
@@ -1009,6 +1009,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
+    wb.groundDisc(x, z, 3.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.045, 28);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.9, 20, 1, true), stone);
     ring.position.y = 0.45;
     ring.material.side = THREE.DoubleSide;
@@ -1018,7 +1019,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     lip.rotation.x = Math.PI / 2;
     lip.position.y = 0.9;
     g.add(lip);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(0.88, 20), new THREE.MeshStandardMaterial({ color: 0x2a6a8a, roughness: 0.1, metalness: 0.3 }));
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.88, 20), new THREE.MeshStandardMaterial({ color: 0x2a6a8a, roughness: 0.18, metalness: 0.2 }));
     water.rotation.x = -Math.PI / 2;
     water.position.y = 0.35;
     g.add(water);
@@ -1033,7 +1034,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     axle.position.y = 1.65;
     g.add(axle);
     const crank = new THREE.Group();
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), metal);
+    const arm = new THREE.Mesh(beveledBoxGeo(0.05, 0.35, 0.05, 0.01, 2), metal);
     arm.position.y = -0.17;
     crank.add(arm);
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6), wood);
@@ -1048,11 +1049,14 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.26, 12), wood);
     bucket.position.set(0, 0.92, 0);
     g.add(bucket);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.9, 4, 1, true), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = 2.6;
-    roof.castShadow = true;
-    g.add(roof);
+    // Pitched shingle roof (not pyramid cone)
+    for (const s of [-1, 1] as const) {
+      const roof = new THREE.Mesh(beveledBoxGeo(2.2, 0.1, 1.15, 0.02, 2), roofMat);
+      roof.position.set(0, 2.45, s * 0.5);
+      roof.rotation.x = s * 0.45;
+      roof.castShadow = true;
+      g.add(roof);
+    }
     wb.collider(x, 0.6, z, 1.05, 0.6, 1.05);
     wb.interact({ id: "well", kind: "well", x: x + 1.6, z, y: 1.0, r: 1.7, label: "Draw water from the well (free)" });
     let spin = 0;
