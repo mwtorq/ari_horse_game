@@ -70,16 +70,37 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- roads ----------
   /** Continuous dirt path: draped strips + soft shoulders + junction discs */
   const road = (pts: [number, number][], w = 4.5) => {
+    const roadside = wb.mat(0x5a8a48, 0.9);
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i]!;
       const [bx, bz] = pts[i + 1]!;
       wb.groundStrip(ax, az, bx, bz, w + 1.4, dirtSoft, 0.048);
       wb.groundStrip(ax, az, bx, bz, w, dirt, 0.055);
       wb.surface("dirt", 3, (x, z) => distToSeg(x, z, ax, az, bx, bz) < w / 2 + 0.35);
+      // Roadside grass flecks densify spoke ribbons toward world-map-render
+      const len = Math.hypot(bx - ax, bz - az);
+      const ux = (bx - ax) / len;
+      const uz = (bz - az) / len;
+      const px = -uz;
+      const pz = ux;
+      const n = Math.max(4, Math.floor(len / 18));
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n;
+        const mx = ax + ux * len * t;
+        const mz = az + uz * len * t;
+        for (const side of [-1, 1] as const) {
+          const gx = mx + px * side * (w * 0.55 + 0.8 + (k % 3) * 0.35);
+          const gz = mz + pz * side * (w * 0.55 + 0.8 + (k % 3) * 0.35);
+          const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.32 + (k % 3) * 0.1, 8, 6), roadside);
+          tuft.scale.set(1.3, 0.4, 1.15);
+          tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+          wb.group.add(tuft);
+        }
+      }
     }
     for (const [x, z] of pts) {
-      wb.groundDisc(x, z, w * 0.7, dirtSoft, 0.05, 28);
-      wb.groundDisc(x, z, w * 0.5, dirt, 0.052, 28);
+      wb.groundDisc(x, z, w * 0.85, dirtSoft, 0.05, 32);
+      wb.groundDisc(x, z, w * 0.55, dirt, 0.052, 32);
     }
   };
   // Ranch core — continuous ribbons (no floating gaps between house / barn / arena)
@@ -319,12 +340,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- ranch perimeter with gaps ----------
   const F = L.ranchFence;
   const fenceWithGap = (ax: number, az: number, bx: number, bz: number, gap: [number, number], horizontal: boolean) => {
+    const spacing = 1.85;
     if (horizontal) {
-      wb.fence(ax, az, gap[0], az);
-      wb.fence(gap[1], az, bx, bz);
+      wb.fence(ax, az, gap[0], az, { spacing });
+      wb.fence(gap[1], az, bx, bz, { spacing });
     } else {
-      wb.fence(ax, az, ax, gap[0]);
-      wb.fence(ax, gap[1], bx, bz);
+      wb.fence(ax, az, ax, gap[0], { spacing });
+      wb.fence(ax, gap[1], bx, bz, { spacing });
     }
   };
   fenceWithGap(-F, -F, F, -F, RANCH_GAPS.north, true);
