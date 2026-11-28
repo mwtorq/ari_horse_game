@@ -1523,9 +1523,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(sand);
       // Edge grass flecks densify the pasture ring toward world-map-render
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 24; k++) {
-        const a = (k / 24) * Math.PI * 2;
-        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.38 + (k % 4) * 0.03);
+      for (let k = 0; k < 36; k++) {
+        const a = (k / 36) * Math.PI * 2;
+        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.36 + (k % 5) * 0.03);
         const gx = cx + Math.cos(a) * r;
         const gz = cz + Math.sin(a) * r;
         const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), grass);
@@ -6644,9 +6644,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const a = (k / 10) * Math.PI * 2;
         wb.groundDisc(p.x + Math.cos(a) * p.r * 0.95, p.z + Math.sin(a) * p.r * 0.95, 3.5 + (k % 3) * 1.2, wetSand, 0.042, 28);
       }
-      for (let k = 0; k < 40; k++) {
-        const a = (k / 40) * Math.PI * 2 + k * 0.07;
-        const r = p.r * (0.88 + (k % 6) * 0.05);
+      for (let k = 0; k < 56; k++) {
+        const a = (k / 56) * Math.PI * 2 + k * 0.07;
+        const r = p.r * (0.86 + (k % 6) * 0.05);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const y = heightAt(x, z);
@@ -6661,9 +6661,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(clump);
       }
       // Soft lily pads floating toward the pond center
-      for (let k = 0; k < 22; k++) {
-        const a = (k / 22) * Math.PI * 2 + 0.4;
-        const r = p.r * (0.2 + (k % 6) * 0.1);
+      for (let k = 0; k < 32; k++) {
+        const a = (k / 32) * Math.PI * 2 + 0.4;
+        const r = p.r * (0.18 + (k % 7) * 0.09);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const pad = new THREE.Mesh(new THREE.CircleGeometry(0.55 + (k % 3) * 0.12, 12), lilyMat);
@@ -6966,9 +6966,9 @@ function buildDesert(wb: WorldBuilder) {
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
   const scrub = wb.mat(0x8a7a48, 0.95);
   // Long crescent dunes (half-ellipsoids, not sphere blobs) — denser toward world-map-render ripples
-  for (let k = 0; k < 30; k++) {
-    const a = (k / 30) * Math.PI * 2 + 0.4;
-    const r = 10 + (k % 8) * 8;
+  for (let k = 0; k < 42; k++) {
+    const a = (k / 42) * Math.PI * 2 + 0.4;
+    const r = 10 + (k % 8) * 7.2;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
     const y = heightAt(x, z);
@@ -6981,9 +6981,9 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + 0.2;
-    const r = 28 + (k % 4) * 10;
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * Math.PI * 2 + 0.2;
+    const r = 26 + (k % 5) * 9;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -6999,14 +6999,14 @@ function buildDesert(wb: WorldBuilder) {
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
   // Soft sand → grass feather discs on the inner rim
-  for (let k = 0; k < 20; k++) {
-    const a = (k / 20) * Math.PI * 2 + 0.2;
-    const r = d.r * 0.72;
+  for (let k = 0; k < 28; k++) {
+    const a = (k / 28) * Math.PI * 2 + 0.2;
+    const r = d.r * (0.68 + (k % 3) * 0.04);
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 14 + (k % 3) * 3, sandWarm, 0.042, 36);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
-  for (let k = 0; k < 88; k++) {
-    const a = (k / 88) * Math.PI * 2 + 0.7;
+  for (let k = 0; k < 120; k++) {
+    const a = (k / 120) * Math.PI * 2 + 0.7;
     const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
@@ -7018,9 +7018,9 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(bush);
   }
   // Weathered cactus pillars — denser silhouette toward world-map-render desert
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2 + 1.1;
-    const r = 16 + (k % 5) * 8;
+  for (let k = 0; k < 32; k++) {
+    const a = (k / 32) * Math.PI * 2 + 1.1;
+    const r = 14 + (k % 6) * 7.5;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -9055,14 +9055,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const kelpMat = wb.mat(0x1e6a48, 0.72);
   const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
   // Soft seafloor apron — denser NW basin toward world-map-render lagoon
-  wb.groundDisc(u.x, u.z, u.r * 0.85, sand, 0.04, 72);
+  wb.groundDisc(u.x, u.z, u.r * 0.95, sand, 0.04, 80);
   // Sand ridge rings + anemone clusters (fit tiny basin)
-  for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * Math.PI * 2 + 0.2;
-    const r = u.r * (0.22 + (k % 5) * 0.09);
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2 + 0.2;
+    const r = u.r * (0.2 + (k % 5) * 0.09);
     wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.2 + (k % 3) * 1.2, sand, 0.045, 28);
   }
-  for (let k = 0; k < 28; k++) {
+  for (let k = 0; k < 36; k++) {
     const a = mulberry(200 + k)() * Math.PI * 2;
     const r = 3.5 + mulberry(210 + k)() * (u.r * 0.6);
     const x = u.x + Math.cos(a) * r;
@@ -9077,9 +9077,9 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(head);
   }
   // Coral fans + towers — denser reef mass toward world-map-render lagoon
-  for (let k = 0; k < 40; k++) {
-    const a = (k / 40) * Math.PI * 2 + (k % 5) * 0.17;
-    const r = 4.5 + (k % 6) * 4.5 + (k % 3) * 1.1;
+  for (let k = 0; k < 52; k++) {
+    const a = (k / 52) * Math.PI * 2 + (k % 5) * 0.17;
+    const r = 4.2 + (k % 6) * 4.2 + (k % 3) * 1.1;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
