@@ -1029,6 +1029,25 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.box(wb.group, 0.28, 5.2, 0.28, timber, m.x + 2.6, y + 2.6, m.z - 3.2, { collide: true });
     wb.box(wb.group, 5.6, 0.3, 0.3, timber, m.x, y + 5.3, m.z - 3.2);
     wb.box(wb.group, 1.4, 0.9, 1.4, plank, m.x, y + 5.9, m.z - 3.2);
+    // Pyramidal A-frame headframe (overview timber mine silhouette)
+    for (const s of [-1, 1] as const) {
+      const leg = new THREE.Mesh(taperedPostGeo(7.2, 0.12, 0.2, 8), timber);
+      leg.position.set(m.x + s * 3.4, y + 3.4, m.z - 3.2);
+      leg.rotation.z = s * 0.38;
+      leg.castShadow = true;
+      wb.group.add(leg);
+    }
+    const peak = new THREE.Mesh(beveledBoxGeo(1.8, 0.35, 1.8, 0.05, 2), plank);
+    peak.position.set(m.x, y + 7.1, m.z - 3.2);
+    peak.castShadow = true;
+    wb.group.add(peak);
+    // Diagonal cross braces
+    for (const s of [-1, 1] as const) {
+      const brace = new THREE.Mesh(softRailGeo(5.2, 0.06, 8), timber);
+      brace.position.set(m.x, y + 3.4, m.z - 3.2);
+      brace.rotation.set(0, 0, s * 0.55);
+      wb.group.add(brace);
+    }
     // Planked door panels instead of a bare black cave hole
     for (const sx of [-0.85, 0.85]) {
       wb.box(wb.group, 1.5, 2.8, 0.12, plank, m.x + sx, y + 1.5, m.z - 5.05, { cast: false });
@@ -1302,6 +1321,12 @@ function buildTundra(wb: WorldBuilder) {
     drift.position.set(x, y - 0.05, z);
     drift.receiveShadow = true;
     wb.group.add(drift);
+  }
+  // Snow → meadow feather on the inner rim
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2 + 0.15;
+    const r = t.r * 0.7;
+    wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 15 + (k % 3) * 3, snow, 0.04, 36);
   }
   // Jagged snow peaks near the outer rim — lumpy rock, not perfect cones
   for (let k = 0; k < 6; k++) {
