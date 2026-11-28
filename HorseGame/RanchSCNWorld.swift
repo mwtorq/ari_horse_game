@@ -124,6 +124,9 @@ enum RanchSCNWorld {
         addHousePorchLantern(to: root, at: WorldCoords3D.place(.house))
         addOrchardBeeSkep(to: root, at: WorldCoords3D.place(.orchard))
         addGardenColdFrame(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addForestTrailCairn(to: root, at: WorldCoords3D.place(.forest))
+        addBeachPicnicBlanket(to: root, at: WorldCoords3D.place(.beach))
+        addBarrelHayBales(to: root, at: WorldCoords3D.place(.barrelArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -2872,6 +2875,71 @@ enum RanchSCNWorld {
             blade.position = p + SCNVector3(2.2 + Float(i) * 0.2, 0.35, -1.5)
             blade.eulerAngles.y = Float(i) * 0.5
             root.addChildNode(blade)
+        }
+    }
+
+    /// Soft forest trail cairn (HT path marker)
+    private static func addForestTrailCairn(to root: SCNNode, at p: SCNVector3) {
+        let stoneMat = Materials3D.matte(RanchPalette.stone, roughness: 0.92)
+        let sizes: [(CGFloat, Float)] = [(0.28, 0.12), (0.22, 0.28), (0.18, 0.42), (0.12, 0.55)]
+        for (i, s) in sizes.enumerated() {
+            let rock = SCNNode(geometry: SCNSphere(radius: s.0))
+            rock.geometry?.firstMaterial = stoneMat
+            rock.scale = SCNVector3(1.2 + Float(i % 2) * 0.15, 0.55, 1.0)
+            let jitter: Float = Float(i % 2) * 0.04 - 0.02
+            rock.position = p + SCNVector3(-2.8 + jitter, s.1, 3.5)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+        // Small trail blaze stick
+        let stick = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.7))
+        stick.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        stick.position = p + SCNVector3(-2.55, 0.35, 3.7)
+        stick.eulerAngles.z = 0.2
+        root.addChildNode(stick)
+    }
+
+    /// Soft beach picnic blanket (HT shore)
+    private static func addBeachPicnicBlanket(to root: SCNNode, at p: SCNVector3) {
+        let blanket = SCNNode(geometry: SCNBox(width: 1.4, height: 0.02, length: 1.1, chamferRadius: 0.01))
+        blanket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.75)
+        blanket.position = p + SCNVector3(1.2, 0.02, -2.2)
+        root.addChildNode(blanket)
+        let stripe = SCNNode(geometry: SCNBox(width: 1.4, height: 0.015, length: 0.18, chamferRadius: 0.005))
+        stripe.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.8)
+        stripe.position = p + SCNVector3(1.2, 0.03, -2.2)
+        root.addChildNode(stripe)
+        let basket = SCNNode(geometry: SCNBox(width: 0.4, height: 0.28, length: 0.3, chamferRadius: 0.03))
+        basket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.ochre)
+        basket.position = p + SCNVector3(0.7, 0.16, -2.5)
+        basket.castsShadow = true
+        root.addChildNode(basket)
+        let lid = SCNNode(geometry: SCNBox(width: 0.42, height: 0.04, length: 0.32, chamferRadius: 0.01))
+        lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        lid.position = p + SCNVector3(0.7, 0.32, -2.5)
+        root.addChildNode(lid)
+    }
+
+    /// Soft barrel arena hay bales (HT apron)
+    private static func addBarrelHayBales(to root: SCNNode, at p: SCNVector3) {
+        let hay = Materials3D.hay()
+        for i in 0..<3 {
+            let bale = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.45, chamferRadius: 0.04))
+            bale.geometry?.firstMaterial = hay
+            let ox = Float(i) * 0.55 - 0.55
+            let oz: Float = Float(i % 2) * 0.2
+            bale.position = p + SCNVector3(5.8 + ox, 0.22, -4.2 + oz)
+            bale.eulerAngles.y = Float(i) * 0.15 - 0.15
+            bale.castsShadow = true
+            root.addChildNode(bale)
+        }
+        // Twine wraps
+        for i in 0..<3 {
+            let twine = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.015))
+            twine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.85)
+            twine.eulerAngles.z = .pi / 2
+            twine.position = p + SCNVector3(5.8 + Float(i) * 0.55 - 0.55, 0.22, -4.2 + Float(i % 2) * 0.2)
+            root.addChildNode(twine)
         }
     }
 
