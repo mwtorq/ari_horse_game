@@ -716,7 +716,7 @@ struct OpeningNYCView: View {
             if beat == .photoBringBack {
                 VStack(spacing: 5) {
                     Text("NINA KNEW · always")
-                        .font(.custom("AvenirNext-Bold", size: 16))
+                        .font(.custom("AvenirNext-Bold", size: 17))
                         .tracking(2.6)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("you'd be the one to bring it back · yes")
