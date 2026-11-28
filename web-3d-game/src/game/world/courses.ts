@@ -791,6 +791,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     chalkStub.position.set(mx + 0.15, my + 0.58, mz + 0.55);
     chalkStub.rotation.z = 0.4;
     wb.group.add(chalkStub);
+    // Boot polish tin + spare rein snap by the dressage mounting block
+    const polishTin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.06, 10), wb.mat(0x3a3a40, 0.55));
+    polishTin.position.set(mx - 0.55, my + 0.1, mz + 0.85);
+    wb.group.add(polishTin);
+    const reinSnap = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    reinSnap.position.set(mx + 0.55, my + 0.58, mz + 0.25);
+    reinSnap.rotation.z = 0.35;
+    wb.group.add(reinSnap);
   }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }

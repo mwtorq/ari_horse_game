@@ -6083,6 +6083,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     loomPeg.position.set(cx + 0.55, cy + 0.85, cz - 0.15);
     loomPeg.rotation.z = 0.25;
     wb.group.add(loomPeg);
+    // Shell gauge + spare strand pin by Coralyn’s loom
+    const shellGauge = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 10), wb.mat(0xe8d0b0, 0.55));
+    shellGauge.position.set(cx + 0.25, cy + 0.44, cz - 0.35);
+    wb.group.add(shellGauge);
+    const strandPin = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    strandPin.position.set(cx - 0.25, cy + 0.9, cz - 0.15);
+    strandPin.rotation.z = 0.4;
+    wb.group.add(strandPin);
   }
 }
 
@@ -6775,6 +6783,15 @@ function shopBuilding(
       const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), wb.mat(0x3a3f44, 0.5, { metalness: 0.4 }));
       lid.position.set(s * 2.25, 0.08, F + CD + 1.2);
       g.add(lid);
+      // Sweep dustpan + spare bag twist by the shopfront trash
+      const dustpan = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.18, 0.015, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.35 }));
+      dustpan.position.set(s * 3.15, 0.08, F + CD + 1.25);
+      dustpan.rotation.y = 0.3 * s;
+      g.add(dustpan);
+      const bagTwist = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8b070, 0.75));
+      bagTwist.position.set(s * 2.45, 0.1, F + CD + 1.45);
+      bagTwist.rotation.z = 0.4;
+      g.add(bagTwist);
     }
     const lp = localToWorld(s * 8.6, F + CD + 1.4, frame);
     lampPost(wb, lp.x, lp.z);
