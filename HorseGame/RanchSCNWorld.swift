@@ -830,6 +830,10 @@ enum RanchSCNWorld {
         addRosaHayFork(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryLollipopJar(to: root, at: WorldCoords3D.place(.maryTreats))
         addMarkToolPegboard(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaBrushCup(to: root, at: WorldCoords3D.place(.washRack))
+        addRaceFinishBanner(to: root, at: WorldCoords3D.place(.raceTrack))
+        addJumpNumberPlaque(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addJuanStallClip(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16011,6 +16015,70 @@ enum RanchSCNWorld {
             peg.eulerAngles.x = .pi / 2
             peg.position = board.position + SCNVector3(-0.35 + Float(i) * 0.14, 0.15 - Float(i % 2) * 0.25, 0.04)
             root.addChildNode(peg)
+        }
+    }
+
+    /// Soft Olivia brush cup
+    private static func addOliviaBrushCup(to root: SCNNode, at p: SCNVector3) {
+        let cup = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.18))
+        cup.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5)
+        cup.position = p + SCNVector3(-1.4, 0.9, 0.5)
+        cup.castsShadow = true
+        root.addChildNode(cup)
+        for i in 0..<3 {
+            let brush = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.25))
+            brush.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            brush.position = cup.position + SCNVector3(-0.04 + Float(i) * 0.04, 0.15, 0)
+            brush.castsShadow = true
+            root.addChildNode(brush)
+            let bristle = SCNNode(geometry: SCNSphere(radius: 0.03))
+            bristle.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            bristle.position = brush.position + SCNVector3(0, 0.12, 0)
+            root.addChildNode(bristle)
+        }
+    }
+
+    /// Soft race finish banner
+    private static func addRaceFinishBanner(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-11.5, 11.5] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 3.2))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(x, 1.6, 14.0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let banner = SCNNode(geometry: SCNBox(width: 22.0, height: 0.5, length: 0.04, chamferRadius: 0.01))
+        banner.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+        banner.position = p + SCNVector3(0, 3.0, 14.0)
+        root.addChildNode(banner)
+    }
+
+    /// Soft jump number plaques
+    private static func addJumpNumberPlaque(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for (dx, num) in [(-4.0, 0), (4.0, 1)] as [(Float, Int)] {
+            let plaque = SCNNode(geometry: SCNBox(width: 0.35, height: 0.35, length: 0.04, chamferRadius: 0.015))
+            plaque.geometry?.firstMaterial = wood
+            plaque.position = p + SCNVector3(dx, 0.9, 1.2)
+            plaque.castsShadow = true
+            root.addChildNode(plaque)
+            let face = SCNNode(geometry: SCNBox(width: 0.25, height: 0.25, length: 0.02, chamferRadius: 0.008))
+            face.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
+            face.position = plaque.position + SCNVector3(0, 0, 0.03)
+            root.addChildNode(face)
+        }
+    }
+
+    /// Soft Juan stall clips
+    private static func addJuanStallClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let clip = SCNNode(geometry: SCNBox(width: 0.06, height: 0.1, length: 0.03, chamferRadius: 0.008))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(-1.0 + Float(i) * 0.5, 1.45, 1.85)
+            clip.castsShadow = true
+            root.addChildNode(clip)
         }
     }
 
