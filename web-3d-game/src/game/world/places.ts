@@ -1978,6 +1978,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       buckle.position.set(kx + Math.cos(yaw + Math.PI / 2) * -0.35, ky + 0.35, kz + Math.sin(yaw + Math.PI / 2) * -0.35);
       buckle.rotation.y = yaw;
       wb.group.add(buckle);
+      // Stitch awl + spare keepers by Gary’s kit
+      const stitchAwl = new THREE.Mesh(softRailGeo(0.18, 0.01, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      stitchAwl.position.set(kx + Math.cos(yaw) * 0.45, ky + 0.12, kz + Math.sin(yaw) * 0.45);
+      stitchAwl.rotation.z = 0.4;
+      wb.group.add(stitchAwl);
+      const keepers = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0xc8b070, 0.75));
+      keepers.rotation.x = Math.PI / 2;
+      keepers.position.set(kx + Math.cos(yaw + Math.PI / 2) * 0.35, ky + 0.12, kz + Math.sin(yaw + Math.PI / 2) * 0.35);
+      wb.group.add(keepers);
     }
     // Frank’s — outdoor nursery pots
     if (s.shop === "plant") {
@@ -3817,6 +3826,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       lace.position.set(lx - 0.75, ly + 0.1, lz - 0.55);
       lace.rotation.z = 0.55;
       wb.group.add(lace);
+      // Glow chalk + spare pack strap by the cave lip
+      const glowChalk = new THREE.Mesh(softRailGeo(0.1, 0.015, 4), wb.mat(0x8affd8, 0.55));
+      glowChalk.position.set(lx - 0.35, ly + 0.1, lz - 0.95);
+      glowChalk.rotation.z = 0.4;
+      wb.group.add(glowChalk);
+      const packStrap = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 6, 10), wb.mat(0x6a5040, 0.75));
+      packStrap.rotation.x = Math.PI / 2;
+      packStrap.position.set(lx + 0.55, ly + 0.1, lz - 0.75);
+      wb.group.add(packStrap);
     }
     // Crystal hues — teal / ice / mint (no lilac)
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];

@@ -626,6 +626,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
       const dripTray = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 10), wb.mat(0x8a9088, 0.45, { metalness: 0.3 }));
       dripTray.position.set(p.x + 0.55, y + 0.06, p.z + (p.z > cz ? 1.25 : -1.25));
       wb.group.add(dripTray);
+      // Letter polish cloth + spare marker peg by letter A
+      const letterCloth = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      letterCloth.position.set(p.x - 0.45, y + 0.08, p.z + (p.z > cz ? 1.35 : -1.35));
+      letterCloth.rotation.y = 0.3;
+      wb.group.add(letterCloth);
+      const markerPeg = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      markerPeg.position.set(p.x + 0.35, y + 0.1, p.z + (p.z > cz ? 1.45 : -1.45));
+      markerPeg.rotation.z = 0.4;
+      wb.group.add(markerPeg);
     }
   }
   // judge's box at C
