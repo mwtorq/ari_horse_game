@@ -765,6 +765,10 @@ struct OpeningNYCView: View {
 
             if beat == .driveHills {
                 VStack(spacing: 4) {
+                    Image(systemName: "leaf.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.28).opacity(0.9))
+                        .padding(.bottom, 1)
                     Text("UPSTATE")
                         .font(.custom("AvenirNext-Bold", size: 18))
                         .tracking(3)
