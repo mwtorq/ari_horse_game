@@ -3309,6 +3309,19 @@ function buildTundra(wb: WorldBuilder) {
         strap.position.set(lx - 2.8 + s * 0.25, ly + 0.98, lz + 2.4);
         wb.group.add(strap);
       }
+      // Splitting axe + kindling crate by the woodpile
+      const axe = new THREE.Mesh(softRailGeo(0.9, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      axe.position.set(wx - 0.7, wy + 0.55, wz + 0.9);
+      axe.rotation.z = 0.85;
+      wb.group.add(axe);
+      const blade = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.28, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      blade.position.set(wx - 0.95, wy + 0.25, wz + 1.05);
+      blade.rotation.y = 0.3;
+      wb.group.add(blade);
+      const kindling = new THREE.Mesh(beveledBoxGeo(0.55, 0.3, 0.4, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      kindling.position.set(wx + 0.9, wy + 0.18, wz + 0.6);
+      kindling.castShadow = true;
+      wb.group.add(kindling);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {
