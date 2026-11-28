@@ -6876,9 +6876,9 @@ function buildDesert(wb: WorldBuilder) {
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
   const scrub = wb.mat(0x8a7a48, 0.95);
   // Long crescent dunes (half-ellipsoids, not sphere blobs) — denser toward world-map-render ripples
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2 + 0.4;
-    const r = 12 + (k % 7) * 9;
+  for (let k = 0; k < 30; k++) {
+    const a = (k / 30) * Math.PI * 2 + 0.4;
+    const r = 10 + (k % 8) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
     const y = heightAt(x, z);
@@ -6891,9 +6891,9 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 7) * Math.PI * 2 + 0.2;
-    const r = 32 + (k % 3) * 11;
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2 + 0.2;
+    const r = 28 + (k % 4) * 10;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -6908,16 +6908,16 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(cap);
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
-  // Soft sand → grass feather discs on the inner rim (overview biome blend)
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + 0.2;
+  // Soft sand → grass feather discs on the inner rim
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * Math.PI * 2 + 0.2;
     const r = d.r * 0.72;
     wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 14 + (k % 3) * 3, sandWarm, 0.042, 36);
   }
   // Desert scrub + edge tufts — denser transition toward world-map-render
-  for (let k = 0; k < 64; k++) {
-    const a = (k / 64) * Math.PI * 2 + 0.7;
-    const r = d.r * (0.42 + (k % 9) * 0.06);
+  for (let k = 0; k < 88; k++) {
+    const a = (k / 88) * Math.PI * 2 + 0.7;
+    const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -8239,12 +8239,12 @@ function buildBusyCity(wb: WorldBuilder) {
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
   // Denser NE city mass toward world-map-render skyline
-  for (let row = -5; row <= 5; row++)
-    for (let col = -5; col <= 5; col++) {
+  for (let row = -6; row <= 6; row++)
+    for (let col = -6; col <= 6; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 13.2;
-      const z = c.z + row * 13.2;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 10) continue;
+      const x = c.x + col * 11.8;
+      const z = c.z + row * 11.8;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 8) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
       const d = 6.4 + ((row * 2 + col) % 4) * 0.7;
