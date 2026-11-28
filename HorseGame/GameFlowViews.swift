@@ -588,20 +588,20 @@ struct OpeningNYCView: View {
                         .frame(maxHeight: .infinity)
                 }
 
-                // Couch + rider
+                // OTS couch: rider shoulder + phone held so screen faces camera (B25/B95).
                 HStack(alignment: .bottom, spacing: 0) {
                     couchBlock
-                        .frame(width: min(220, geo.size.width * 0.48), height: 110)
-                        .overlay(alignment: .topTrailing) {
-                            if showingPhone {
-                                phoneWithMemory
-                                    .offset(x: 8, y: -70)
-                            }
-                        }
+                        .frame(width: min(200, geo.size.width * 0.42), height: 110)
                     Spacer(minLength: 0)
                 }
-                .padding(.leading, 20)
-                .padding(.bottom, geo.size.height * 0.18)
+                .padding(.leading, 16)
+                .padding(.bottom, geo.size.height * 0.16)
+
+                if showingPhone {
+                    phoneWithMemory
+                        .position(x: geo.size.width * 0.58, y: geo.size.height * 0.52)
+                        .transition(.opacity.combined(with: .scale))
+                }
 
                 Circle()
                     .fill(Color(red: 1.0, green: 0.92, blue: 0.75).opacity(0.35))
@@ -674,35 +674,59 @@ struct OpeningNYCView: View {
         }
     }
 
+    /// B95 / storyboard beat 1: pastel-pink phone turned so the screen faces the camera.
     private var phoneWithMemory: some View {
         TimelineView(.animation(minimumInterval: 1 / 24)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(red: 0.12, green: 0.12, blue: 0.14))
-                    .frame(width: 78, height: 148)
-                    .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color(red: 0.45, green: 0.72, blue: 0.92))
-                    .frame(width: 66, height: 128)
+                // Soft rubbery pink shell — screen plane toward viewer (OTS).
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 1.0, green: 0.72, blue: 0.82),
+                                Color(red: 0.95, green: 0.55, blue: 0.70)
+                            ],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 118, height: 210)
+                    .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+                    .overlay(
+                        Capsule()
+                            .fill(Color.black.opacity(0.18))
+                            .frame(width: 36, height: 5)
+                            .padding(.top, 10),
+                        alignment: .top
+                    )
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color(red: 0.08, green: 0.10, blue: 0.14))
+                    .frame(width: 100, height: 178)
                     .overlay {
                         Canvas { ctx, size in
-                            // Mini memory farm video
+                            // Memory lesson video (right-side-up, screen facing camera).
                             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.55, green: 0.78, blue: 0.95)))
-                            ctx.fill(Path(CGRect(x: 0, y: size.height * 0.55, width: size.width, height: size.height * 0.45)), with: .color(Color(red: 0.42, green: 0.72, blue: 0.38)))
-                            let barnX = size.width * 0.15
-                            ctx.fill(Path(CGRect(x: barnX, y: size.height * 0.38, width: size.width * 0.4, height: size.height * 0.28)), with: .color(Color(red: 0.72, green: 0.28, blue: 0.24)))
-                            let hx = size.width * (0.55 + 0.12 * sin(t * 0.9))
-                            let hy = size.height * 0.62
-                            ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 18, height: 12)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
-                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 4, y: hy - 10, width: 10, height: 10)), with: .color(Color(uiColor: Theme.skinLight)))
-                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 3, y: hy - 14, width: 12, height: 6)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
+                            ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.42, green: 0.72, blue: 0.38)))
+                            let barnX = size.width * 0.12
+                            ctx.fill(Path(CGRect(x: barnX, y: size.height * 0.34, width: size.width * 0.42, height: size.height * 0.28)), with: .color(Color(red: 0.72, green: 0.28, blue: 0.24)))
+                            let hx = size.width * (0.52 + 0.14 * sin(t * 0.9))
+                            let hy = size.height * 0.58
+                            ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 22, height: 14)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 5, y: hy - 12, width: 12, height: 12)), with: .color(Color(uiColor: Theme.skinLight)))
+                            // Pink helmet (storyboard)
+                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 4, y: hy - 16, width: 14, height: 8)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
+                            // Nina walking behind
+                            let nx = size.width * (0.22 + 0.05 * sin(t * 0.7))
+                            ctx.fill(Path(ellipseIn: CGRect(x: nx, y: size.height * 0.48, width: 10, height: 10)), with: .color(Color(uiColor: Theme.skinLight)))
+                            ctx.fill(Path(roundedRect: CGRect(x: nx - 2, y: size.height * 0.54, width: 14, height: 18), cornerRadius: 3), with: .color(Color(red: 0.78, green: 0.60, blue: 0.66)))
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
-                        .padding(4)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .padding(6)
                     }
             }
-            .rotationEffect(.degrees(-8))
+            // Slight tilt only — screen still faces the camera (B95).
+            .rotation3DEffect(.degrees(6), axis: (x: 0.15, y: 1, z: 0), perspective: 0.55)
+            .rotationEffect(.degrees(-4))
         }
     }
 
