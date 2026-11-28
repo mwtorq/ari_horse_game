@@ -1187,7 +1187,7 @@ struct OpeningNYCView: View {
         case .nycIntro: return 4_680
         case .memoryVideo: return 6_480
         case .ninaLine: return 5_080
-        case .missHay: return 4_600
+        case .missHay: return 4_680
         case .momRing: return 8_720
         case .callSit, .callPassed: return 3_720
         case .callOh: return 5_120
