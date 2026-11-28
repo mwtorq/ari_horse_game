@@ -2420,6 +2420,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           wb.group.add(bloom);
         }
       }
+      // Short fishing dock + stool on the shore (light pond clutter)
+      {
+        const dx = p.x + p.r * 0.85;
+        const dz = p.z;
+        const dy = heightAt(dx, dz);
+        const plank = new THREE.Mesh(beveledBoxGeo(1.8, 0.1, 0.7, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+        plank.position.set(dx - 0.4, Math.max(dy, WATER_LEVEL) + 0.12, dz);
+        plank.castShadow = true;
+        wb.group.add(plank);
+        for (const sx of [-0.6, 0.5]) {
+          const pile = new THREE.Mesh(taperedPostGeo(0.9, 0.05, 0.07, 8), wb.mat(0x6a4a32, 0.9));
+          pile.position.set(dx + sx, WATER_LEVEL - 0.1, dz);
+          wb.group.add(pile);
+        }
+        const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.45, 10), wb.mat(0x6a4a32, 0.85, { map: Textures.wood }));
+        stool.position.set(dx + 0.9, dy + 0.25, dz + 0.55);
+        stool.castShadow = true;
+        wb.group.add(stool);
+        const rod = new THREE.Mesh(softRailGeo(1.6, 0.015, 6), wb.mat(0x6a4a32, 0.85));
+        rod.position.set(dx + 0.7, dy + 0.85, dz + 0.55);
+        rod.rotation.z = -0.55;
+        wb.group.add(rod);
+      }
     }
   }
 
