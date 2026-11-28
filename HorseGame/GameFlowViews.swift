@@ -2309,7 +2309,7 @@ struct OpeningNYCView: View {
                                             .shadow(color: Color(red: 0.22, green: 0.72, blue: 0.42).opacity(0.55), radius: 10)
                                     }
                                     .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
-                                    Text("Answer")
+                                    Text("Answer · pick up")
                                         .font(.custom("AvenirNext-DemiBold", size: 14))
                                         .foregroundStyle(.white)
                                     Text("slide to pick up")
