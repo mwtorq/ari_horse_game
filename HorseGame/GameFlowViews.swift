@@ -717,7 +717,7 @@ struct OpeningNYCView: View {
                 VStack(spacing: 4) {
                     Text("NINA KNEW · always")
                         .font(.custom("AvenirNext-Bold", size: 14))
-                        .tracking(2)
+                        .tracking(2.5)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("you'd be the one to bring it back · yes")
                         .font(.custom("AvenirNext-DemiBold", size: 13))
