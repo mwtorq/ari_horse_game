@@ -547,6 +547,46 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
             }
 
+            // Phone memory — recording badge (memoryVideo).
+            if beat == .memoryVideo {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(Color.red)
+                        .frame(width: 8, height: 8)
+                    Text("PLAYING · AGE 5 LESSON")
+                        .font(.custom("AvenirNext-Bold", size: 11))
+                        .tracking(1)
+                        .foregroundStyle(.white)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Color.black.opacity(0.5))
+                .clipShape(Capsule())
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -110)
+            }
+
+            // Nina's line freeze-frame cue.
+            if beat == .ninaLine {
+                VStack(spacing: 4) {
+                    Text("GREAT-GRANDMA NINA")
+                        .font(.custom("AvenirNext-Bold", size: 12))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
+                    Text("“Heels down, sweetheart!”")
+                        .font(.custom("AvenirNext-DemiBold", size: 15))
+                        .foregroundStyle(.white)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.42))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .offset(y: -100)
+            }
+
             // Memory pull-back — hay scent cue (missHay).
             if beat == .missHay {
                 VStack(spacing: 6) {
@@ -567,6 +607,45 @@ struct OpeningNYCView: View {
                 .transition(.opacity)
                 .allowsHitTesting(false)
                 .offset(y: -90)
+            }
+
+            // Mom photos chapter.
+            if beat == .photoShow {
+                VStack(spacing: 4) {
+                    Text("MOM SENT 2 PHOTOS")
+                        .font(.custom("AvenirNext-Bold", size: 14))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
+                    Text("Then vs Now — \(save.farmName)")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.4))
+                .clipShape(Capsule())
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -120)
+            }
+
+            if beat == .driveArrive {
+                VStack(spacing: 4) {
+                    Text("ARRIVING")
+                        .font(.custom("AvenirNext-Bold", size: 16))
+                        .tracking(3)
+                        .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
+                    Text("weathered barn ahead · \(save.farmName)")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.36))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -100)
             }
 
             // Drive chapter card.
@@ -648,6 +727,44 @@ struct OpeningNYCView: View {
             }
 
             // Mom call beat fidelity — storyboard cues over the face-cam apt.
+            if beat == .callSit {
+                VStack(spacing: 6) {
+                    Image(systemName: "sofa.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
+                    Text("Mom is calling…")
+                        .font(.custom("AvenirNext-DemiBold", size: 13))
+                        .foregroundStyle(.white)
+                    Text("sit down, sweetheart")
+                        .font(.custom("AvenirNext-Medium", size: 11))
+                        .foregroundStyle(.white.opacity(0.65))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.4))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -70)
+            }
+
+            if beat == .callPassed {
+                HStack(spacing: 8) {
+                    Image(systemName: "waveform")
+                        .foregroundStyle(Color(red: 0.65, green: 0.85, blue: 0.95))
+                    Text("on the couch · listening")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.38))
+                .clipShape(Capsule())
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -70)
+            }
+
             if beat == .callOh {
                 VStack(spacing: 6) {
                     Image(systemName: "heart.fill")
