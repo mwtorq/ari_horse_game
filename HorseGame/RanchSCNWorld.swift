@@ -1302,6 +1302,10 @@ enum RanchSCNWorld {
         addPlazaBenchBackRail(to: root, at: WorldCoords3D.place(.townPlaza))
         addWashSpongeTrayRim(to: root, at: WorldCoords3D.place(.washRack))
         addJumpNumberDiscFace(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceSandRakeHead(to: root, at: WorldCoords3D.place(.raceTrack))
+        addWellWinchCrank(to: root, at: WorldCoords3D.place(.well))
+        addLawnHoseBibCap(to: root, at: WorldCoords3D.place(.lawn))
+        addOrchardPropWedgePin(to: root, at: WorldCoords3D.place(.orchard))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23060,6 +23064,59 @@ enum RanchSCNWorld {
             disc.position = p + SCNVector3(-5.0 + Float(i) * 4.0, 0.7, 1.55)
             disc.castsShadow = true
             root.addChildNode(disc)
+        }
+    }
+
+    /// Soft race sand rake head teeth
+    private static func addRaceSandRakeHead(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<6 {
+            let tooth = SCNNode(geometry: SCNCone(topRadius: 0.005, bottomRadius: 0.015, height: 0.08))
+            tooth.geometry?.firstMaterial = metal
+            tooth.position = p + SCNVector3(-4.3 + Float(i) * 0.08, 0.08, -4.0)
+            tooth.castsShadow = true
+            root.addChildNode(tooth)
+        }
+    }
+
+    /// Soft well winch crank
+    private static func addWellWinchCrank(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let arm = SCNNode(geometry: SCNBox(width: 0.35, height: 0.04, length: 0.04, chamferRadius: 0.008))
+        arm.geometry?.firstMaterial = wood
+        arm.position = p + SCNVector3(0.3, 1.4, 0.3)
+        arm.castsShadow = true
+        root.addChildNode(arm)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.12))
+        handle.geometry?.firstMaterial = wood
+        handle.position = arm.position + SCNVector3(0.18, 0, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft lawn hose bib cap
+    private static func addLawnHoseBibCap(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let cap = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.04))
+        cap.geometry?.firstMaterial = metal
+        cap.position = p + SCNVector3(1.5, 0.35, -0.8)
+        cap.castsShadow = true
+        root.addChildNode(cap)
+        let knob = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        knob.geometry?.firstMaterial = metal
+        knob.eulerAngles.x = .pi / 2
+        knob.position = cap.position + SCNVector3(0, 0.03, 0)
+        root.addChildNode(knob)
+    }
+
+    /// Soft orchard prop wedge pins
+    private static func addOrchardPropWedgePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<3 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.15))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-1.5 + Float(i) * 1.2, 0.1, 0.9)
+            pin.castsShadow = true
+            root.addChildNode(pin)
         }
     }
 
