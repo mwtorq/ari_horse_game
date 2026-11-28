@@ -1142,6 +1142,10 @@ enum RanchSCNWorld {
         addPastureHydrantCap(to: root, at: WorldCoords3D.place(.pasture))
         addMaryJarStopper(to: root, at: WorldCoords3D.place(.maryTreats))
         addOliviaHoseClamp(to: root, at: WorldCoords3D.place(.washRack))
+        addAbbyMountPad(to: root, at: WorldCoords3D.place(.dressageArena))
+        addGardenTrellisWire(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addForestMossKnob(to: root, at: WorldCoords3D.place(.forest))
+        addBarnDutchHinge(to: root, at: WorldCoords3D.place(.barn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20849,6 +20853,58 @@ enum RanchSCNWorld {
         screw.geometry?.firstMaterial = metal
         screw.position = clamp.position + SCNVector3(0.04, 0, 0)
         root.addChildNode(screw)
+    }
+
+    /// Soft Abby mount pad
+    private static func addAbbyMountPad(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
+        let pad = SCNNode(geometry: SCNBox(width: 0.5, height: 0.04, length: 0.35, chamferRadius: 0.015))
+        pad.geometry?.firstMaterial = rubber
+        pad.position = p + SCNVector3(8.0, 0.22, 2.4)
+        pad.castsShadow = true
+        root.addChildNode(pad)
+    }
+
+    /// Soft garden trellis wire
+    private static func addGardenTrellisWire(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for i in 0..<4 {
+            let wire = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 1.4))
+            wire.geometry?.firstMaterial = metal
+            wire.eulerAngles.z = .pi / 2
+            wire.position = p + SCNVector3(0, 0.5 + Float(i) * 0.3, 1.2)
+            wire.castsShadow = true
+            root.addChildNode(wire)
+        }
+    }
+
+    /// Soft forest moss knobs
+    private static func addForestMossKnob(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<6 {
+            let knob = SCNNode(geometry: SCNSphere(radius: CGFloat(0.08 + Float(i % 3) * 0.03)))
+            knob.geometry?.firstMaterial = moss
+            knob.position = p + SCNVector3(-1.5 + Float(i) * 0.5, 0.1, -1.8)
+            knob.scale = SCNVector3(1.2, 0.5, 1.1)
+            knob.castsShadow = true
+            root.addChildNode(knob)
+        }
+    }
+
+    /// Soft barn Dutch hinge (B11)
+    private static func addBarnDutchHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let hinge = SCNNode(geometry: SCNBox(width: 0.08, height: 0.12, length: 0.04, chamferRadius: 0.008))
+            hinge.geometry?.firstMaterial = metal
+            hinge.position = p + SCNVector3(1.6, 0.8 + Float(i) * 0.5, 2.05)
+            hinge.castsShadow = true
+            root.addChildNode(hinge)
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.14))
+            pin.geometry?.firstMaterial = metal
+            pin.position = hinge.position
+            root.addChildNode(pin)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
