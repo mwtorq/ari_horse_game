@@ -2085,17 +2085,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   wb.groundDisc(
     L.orchard.x,
     L.orchard.z,
-    20,
+    26,
     new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
     0.042,
-    64,
+    72,
   );
-  // Orchard meadow flecks between tree rows
+  // Orchard meadow flecks between tree rows — denser toward world-map-render
   {
     const fleck = wb.mat(0x5a8a48, 0.92);
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2 + (i % 5) * 0.11;
-      const r = 3 + (i % 7) * 1.6;
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2 + (i % 5) * 0.11;
+      const r = 2.5 + (i % 9) * 1.5;
       const fx = L.orchard.x + Math.cos(a) * r;
       const fz = L.orchard.z + Math.sin(a) * r;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.35, 5), fleck);
@@ -4097,12 +4097,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     [sg.barrel.x + 14, sg.barrel.z - 8],
   ] as [number, number][]) {
     const y = heightAt(px, pz);
-    wb.groundDisc(px, pz, 9, dirtSoft, 0.046, 44);
+    wb.groundDisc(px, pz, 12, dirtSoft, 0.046, 52);
     // Edge grass flecks around host pads — denser toward world-map-render
-    for (let k = 0; k < 14; k++) {
-      const a = (k / 14) * Math.PI * 2;
-      const gx = px + Math.cos(a) * (3.8 + (k % 3) * 0.7);
-      const gz = pz + Math.sin(a) * (3.8 + (k % 3) * 0.7);
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * Math.PI * 2;
+      const gx = px + Math.cos(a) * (4.2 + (k % 4) * 0.75);
+      const gz = pz + Math.sin(a) * (4.2 + (k % 4) * 0.75);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), wb.mat(0x5a8a48, 0.9));
       tuft.scale.set(1.2, 0.4, 1.1);
       tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
@@ -11140,8 +11140,21 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   body.receiveShadow = true;
   g.add(body);
   wb.collider(x, y + 1.7, z, 3, 1.7, 2.5, yaw);
-  // Soft yard collar so cottages sit in meadow, not a hard cutout
-  wb.groundDisc(x, z, 7.2, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 44);
+  // Soft yard collar so cottages sit in meadow, not a hard cutout — denser toward world-map-render
+  wb.groundDisc(x, z, 9.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 52);
+  // Edge grass flecks around cottage yards
+  {
+    const fleck = wb.mat(0x5a8a48, 0.9);
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2;
+      const gx = x + Math.cos(a) * (5.2 + (k % 3) * 0.8);
+      const gz = z + Math.sin(a) * (5.2 + (k % 3) * 0.8);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.26 + (k % 3) * 0.07, 8, 6), fleck);
+      tuft.scale.set(1.2, 0.4, 1.1);
+      tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+      wb.group.add(tuft);
+    }
+  }
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.82, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const r = new THREE.Mesh(beveledBoxGeo(6.6, 0.14, 3.3, 0.03, 2), roofMat);
