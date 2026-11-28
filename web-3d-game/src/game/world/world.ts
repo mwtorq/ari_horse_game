@@ -678,19 +678,19 @@ export function buildWorld(scene: THREE.Scene): World {
   {
     const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
     const leaf = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 720; i++) {
+    for (let i = 0; i < 960; i++) {
       const t = rnd();
-      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 48;
-      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 64;
+      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 56;
+      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 72;
       if (blocked(x, z, 2) || surfaceAt(x, z) !== "grass") continue;
       const y = heightAt(x, z);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.22 + rnd() * 0.12, 8, 6), leaf);
       tuft.scale.set(1.2, 0.55, 1.1);
       tuft.position.set(x, y + 0.12, z);
       wb.group.add(tuft);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 4; k++) {
         const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), blooms[(i + k) % blooms.length]!);
-        bloom.position.set(x + (rnd() - 0.5) * 0.25, y + 0.28 + rnd() * 0.08, z + (rnd() - 0.5) * 0.25);
+        bloom.position.set(x + (rnd() - 0.5) * 0.28, y + 0.28 + rnd() * 0.1, z + (rnd() - 0.5) * 0.28);
         wb.group.add(bloom);
       }
     }

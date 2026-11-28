@@ -259,9 +259,9 @@ export function buildTerrain(wb: WorldBuilder) {
       if (cheb > 50 && cheb < 1200) {
         const mk = THREE.MathUtils.smoothstep(cheb - 50, 0, 55) * (1 - THREE.MathUtils.smoothstep(cheb, 920, 1200));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -0.42) {
-          tmp.lerp(meadowRich, mk * (0.42 + nz * 0.16));
-          tmp.lerp(forest, mk * (0.36 + Math.max(0, clump) * 0.3));
+        if (clump > -0.48) {
+          tmp.lerp(meadowRich, mk * (0.48 + nz * 0.18));
+          tmp.lerp(forest, mk * (0.4 + Math.max(0, clump) * 0.34));
         }
       }
     }
@@ -283,7 +283,7 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
-      if (x > 140 && x < 360 && z > 140) tmp.lerp(prairie, 0.68 + nz * 0.22);
+      if (x > 120 && x < 400 && z > 120) tmp.lerp(prairie, 0.74 + nz * 0.24);
       if (h > 12) tmp.lerp(gDry, Math.min(1, (h - 12) / 10) * 0.65);
       if (h > 22) tmp.lerp(rock, Math.min(1, (h - 22) / 10));
       if (h > 42) tmp.lerp(snow, Math.min(1, (h - 42) / 8));
