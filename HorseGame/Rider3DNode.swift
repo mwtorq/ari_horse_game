@@ -71,6 +71,8 @@ final class Rider3DNode: SCNNode {
             position = SCNVector3(0, -hipY, 0)
             eulerAngles = SCNVector3(0, 0, 0)
             addChildNode(bundled)
+            // Soft hair volume accents — baked clothes untouched
+            addHairAccents(to: bundled)
             return
         }
 
@@ -86,6 +88,11 @@ final class Rider3DNode: SCNNode {
             thigh.position = SCNVector3(0.04, -0.16, zSign * 0.2)
             thigh.eulerAngles.x = zSign * 0.85
             thigh.eulerAngles.z = 0.55
+            // Lower leg tucked astride
+            let shin = GeometryKit3D.softCapsule(radius: 0.038, height: 0.28, material: pantsMat)
+            shin.position = SCNVector3(0.02, -0.28, zSign * 0.02)
+            shin.eulerAngles.x = zSign * -0.35
+            thigh.addChildNode(shin)
             hip.addChildNode(thigh)
         }
         let shirt = GeometryKit3D.softCapsule(radius: 0.11, height: 0.34, material: shirtMat)
@@ -98,7 +105,47 @@ final class Rider3DNode: SCNNode {
         head.geometry?.firstMaterial = skin
         head.position = SCNVector3(0.06, 0.44, 0)
         torso.addChildNode(head)
+        addHairAccents(to: head, local: true)
         position = SCNVector3(0, 0.02, 0)
         addChildNode(hip)
+    }
+
+    /// Ponytail / fringe ribbons — HT character read without rebinding bake.
+    private func addHairAccents(to anchor: SCNNode, local: Bool = false) {
+        let hairCol = RanchPalette.hair(look.hairColor)
+        let mat = Materials3D.matte(hairCol, roughness: 0.7)
+        mat.isDoubleSided = true
+        hairRoot.name = "hairRoot"
+        hairRoot.childNodes.forEach { $0.removeFromParentNode() }
+        let (bmin, bmax) = anchor.boundingBox
+        let topY: Float = local ? 0.08 : (bmin.y + (bmax.y - bmin.y) * 0.92)
+        let backX: Float = local ? -0.04 : (bmin.x + (bmax.x - bmin.x) * 0.35)
+        for i in 0..<14 {
+            let t = Float(i) / 13
+            let blade = GeometryKit3D.taperedBlade(
+                width: CGFloat(0.028 + (1 - t) * 0.02),
+                height: CGFloat(0.14 + t * 0.22),
+                material: mat,
+                curve: 0.16
+            )
+            blade.position = SCNVector3(backX - t * 0.06, topY - t * 0.04, (t - 0.5) * 0.08)
+            blade.eulerAngles = SCNVector3(Float(0.2), (t - 0.5) * 0.5, Float(0.85 + t * 0.4))
+            blade.castsShadow = false
+            hairRoot.addChildNode(blade)
+        }
+        // Soft fringe over brow
+        for i in 0..<6 {
+            let fringe = GeometryKit3D.taperedBlade(
+                width: 0.022, height: 0.08, material: mat, curve: 0.08
+            )
+            fringe.position = SCNVector3(
+                local ? 0.04 : (bmin.x + (bmax.x - bmin.x) * 0.72),
+                topY - 0.02,
+                (Float(i) - 2.5) * 0.028
+            )
+            fringe.eulerAngles.z = Float(-0.35)
+            hairRoot.addChildNode(fringe)
+        }
+        if hairRoot.parent == nil { anchor.addChildNode(hairRoot) }
     }
 }
