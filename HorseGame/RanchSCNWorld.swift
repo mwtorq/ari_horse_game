@@ -674,6 +674,10 @@ enum RanchSCNWorld {
         addRaceStartingGatePin(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureWaterTrough(to: root, at: WorldCoords3D.place(.pasture))
         addCaveMossShelf(to: root, at: WorldCoords3D.place(.forest))
+        addPlazaStoneCircle(to: root, at: WorldCoords3D.place(.plaza))
+        addOrchardBasket(to: root, at: WorldCoords3D.place(.orchard))
+        addFrankColdFrame(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBeachBuoyPost(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -13410,6 +13414,67 @@ enum RanchSCNWorld {
             clump.scale = SCNVector3(1.2, 0.5, 1.0)
             root.addChildNode(clump)
         }
+    }
+
+    /// Soft plaza stone circle (B14)
+    private static func addPlazaStoneCircle(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<10 {
+            let angle = Float(i) / 10.0 * Float.pi * 2
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.14))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 1.8, 0.08, sin(angle) * 1.8)
+            rock.scale = SCNVector3(1.3, 0.45, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+    }
+
+    /// Soft orchard harvest basket
+    private static func addOrchardBasket(to root: SCNNode, at p: SCNVector3) {
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.3))
+        basket.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        basket.position = p + SCNVector3(1.5, 0.2, 1.0)
+        basket.castsShadow = true
+        root.addChildNode(basket)
+        for i in 0..<5 {
+            let fruit = SCNNode(geometry: SCNSphere(radius: 0.07))
+            fruit.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.7)
+            fruit.position = basket.position + SCNVector3(-0.1 + Float(i % 3) * 0.1, 0.2, -0.08 + Float(i / 3) * 0.12)
+            root.addChildNode(fruit)
+        }
+    }
+
+    /// Soft Frank cold frame
+    private static func addFrankColdFrame(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let frame = SCNNode(geometry: SCNBox(width: 1.2, height: 0.35, length: 0.8, chamferRadius: 0.03))
+        frame.geometry?.firstMaterial = wood
+        frame.position = p + SCNVector3(-2.0, 0.2, 1.5)
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        let lid = SCNNode(geometry: SCNBox(width: 1.15, height: 0.04, length: 0.75, chamferRadius: 0.015))
+        lid.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.25, metalness: 0.2)
+        lid.position = frame.position + SCNVector3(0, 0.22, 0)
+        lid.eulerAngles.x = -0.3
+        root.addChildNode(lid)
+    }
+
+    /// Soft beach buoy post
+    private static func addBeachBuoyPost(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.3))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(4.0, 0.5, 0.5)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let buoy = SCNNode(geometry: SCNSphere(radius: 0.18))
+        buoy.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.65)
+        buoy.position = post.position + SCNVector3(0, 0.75, 0)
+        root.addChildNode(buoy)
+        let rope = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.015))
+        rope.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+        rope.position = buoy.position + SCNVector3(0, -0.15, 0)
+        root.addChildNode(rope)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
