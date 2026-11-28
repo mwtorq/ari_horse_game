@@ -4013,6 +4013,17 @@ function buildBusyCity(wb: WorldBuilder) {
       bloom.position.set(px + Math.cos(ba) * 0.25, py + 1.05, pz + Math.sin(ba) * 0.25);
       wb.group.add(bloom);
     }
+    // Hand watering can + pruning shears at every other planter
+    if (k % 2 === 0) {
+      const can = wateringCanMesh();
+      can.scale.setScalar(0.85);
+      can.position.set(px + 0.55, py + 0.05, pz + 0.45);
+      wb.group.add(can);
+      const shears = new THREE.Mesh(softRailGeo(0.35, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      shears.position.set(px - 0.45, py + 0.08, pz + 0.5);
+      shears.rotation.z = 0.5;
+      wb.group.add(shears);
+    }
   }
   // Compact market cart on plaza edge
   {
