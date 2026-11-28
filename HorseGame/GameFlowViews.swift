@@ -3316,8 +3316,10 @@ struct OpeningNYCView: View {
                         ctx.fill(Path(CGRect(x: barnStrawX + CGFloat(i) * 4, y: barnStrawY + CGFloat(i % 2), width: 3, height: 1.5)), with: .color(Color(red: 0.78, green: 0.68, blue: 0.38).opacity(0.55)))
                     }
                     // Soft barn door latch bar (map ranch cue)
-                    let barnLatchBarX = bx + bw * 0.36 + bwW - 2
-                    let barnLatchBarY = by + bh - doorH * 0.45
+                    let barnLatchDoorW = bw * 0.28
+                    let barnLatchDoorH = bh * 0.55
+                    let barnLatchBarX = bx + bw * 0.36 + barnLatchDoorW - 2
+                    let barnLatchBarY = by + bh - barnLatchDoorH * 0.45
                     ctx.fill(Path(roundedRect: CGRect(x: barnLatchBarX, y: barnLatchBarY, width: 10, height: 2.5), cornerRadius: 0.5), with: .color(Color(red: 0.40, green: 0.38, blue: 0.35).opacity(0.85)))
                     ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(body))
                     ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(body.opacity(0.95)))
