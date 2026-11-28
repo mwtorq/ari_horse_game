@@ -442,6 +442,10 @@ enum RanchSCNWorld {
         addRayHatPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellRopeCoil(to: root, at: WorldCoords3D.place(.well))
         addBobRailReflector(to: root, at: WorldCoords3D.place(.raceTrack))
+        addRosaHaltersPeg(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanFoalBlanket(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addLawnWheelbarrow(to: root, at: WorldCoords3D.place(.lawn))
+        addCaveGlowFungus(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9449,6 +9453,84 @@ enum RanchSCNWorld {
             disc.eulerAngles.x = .pi / 2
             disc.position = post.position + SCNVector3(0, 0.35, 0.06)
             root.addChildNode(disc)
+        }
+    }
+
+    /// Soft Rosa halter peg board
+    private static func addRosaHaltersPeg(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 0.9, height: 0.5, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        board.position = p + SCNVector3(-2.0, 1.4, 0.8)
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let peg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.1))
+            peg.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+            peg.eulerAngles.x = .pi / 2
+            peg.position = p + SCNVector3(-2.25 + Float(i) * 0.2, 1.45, 0.88)
+            root.addChildNode(peg)
+            let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+            loop.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.75)
+            loop.position = peg.position + SCNVector3(0, -0.15, 0.02)
+            root.addChildNode(loop)
+        }
+    }
+
+    /// Soft Juan foal blanket fold
+    private static func addJuanFoalBlanket(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<3 {
+            let fold = SCNNode(geometry: SCNBox(width: 0.7, height: 0.08, length: 0.5, chamferRadius: 0.03))
+            fold.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.cream, RanchPalette.sage, RanchPalette.ochre][i],
+                roughness: 0.8
+            )
+            fold.position = p + SCNVector3(0.8, 0.15 + Float(i) * 0.1, -2.0)
+            fold.eulerAngles.y = Float(i) * 0.08
+            fold.castsShadow = true
+            root.addChildNode(fold)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.9, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(0.8, 0.015, -2.0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft lawn wheelbarrow
+    private static func addLawnWheelbarrow(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let tub = SCNNode(geometry: SCNBox(width: 0.85, height: 0.32, length: 0.5, chamferRadius: 0.04))
+        tub.geometry?.firstMaterial = wood
+        tub.position = p + SCNVector3(-1.0, 0.35, -0.5)
+        tub.eulerAngles.x = -0.12
+        tub.castsShadow = true
+        root.addChildNode(tub)
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.035))
+        wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        wheel.eulerAngles.y = .pi / 2
+        wheel.position = p + SCNVector3(-1.5, 0.22, -0.5)
+        root.addChildNode(wheel)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.85))
+        handle.geometry?.firstMaterial = wood
+        handle.eulerAngles.z = .pi / 2
+        handle.position = p + SCNVector3(-0.45, 0.5, -0.5)
+        root.addChildNode(handle)
+    }
+
+    /// Soft cave glow fungus (B111 densify)
+    private static func addCaveGlowFungus(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<6 {
+            let stem = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
+            stem.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+            stem.position = p + SCNVector3(4.8 + Float(i) * 0.25, 0.08, -2.8 + Float(i % 2) * 0.3)
+            root.addChildNode(stem)
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.09))
+            cap.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sage, roughness: 0.45)
+            cap.position = stem.position + SCNVector3(0, 0.1, 0)
+            cap.scale = SCNVector3(1.4, 0.55, 1.4)
+            cap.castsShadow = true
+            root.addChildNode(cap)
         }
     }
 
