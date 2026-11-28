@@ -1718,6 +1718,10 @@ enum RanchSCNWorld {
         addGardenColdFrameHingePin(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashSpongeTrayScrew(to: root, at: WorldCoords3D.place(.washRack))
         addJumpPoleCupScrew(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addDressageXMarkerWasher(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureHydrantPacking(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnDutchLatchScrew(to: root, at: WorldCoords3D.place(.barn))
+        addJuanStallNameWasher(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -28461,6 +28465,50 @@ enum RanchSCNWorld {
             screw.position = p + SCNVector3(x, 0.9, 0)
             screw.castsShadow = false
             root.addChildNode(screw)
+        }
+    }
+
+    /// Soft dressage X marker washers
+    private static func addDressageXMarkerWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.025, pipeRadius: 0.006))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(0, 0.15, 6.5)
+        washer.castsShadow = false
+        root.addChildNode(washer)
+    }
+
+    /// Soft pasture hydrant packing
+    private static func addPastureHydrantPacking(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        let packing = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        packing.geometry?.firstMaterial = rubber
+        packing.position = p + SCNVector3(-2.5, 0.6, 1.0)
+        packing.castsShadow = false
+        root.addChildNode(packing)
+    }
+
+    /// Soft barn Dutch latch screws (B11)
+    private static func addBarnDutchLatchScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.55, 1.35] as [Float] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(1.9, y, -2.1)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Juan stall name washers
+    private static func addJuanStallNameWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for x in [-0.08, 0.08] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.015, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 1.35, -1.2)
+            washer.castsShadow = false
+            root.addChildNode(washer)
         }
     }
 
