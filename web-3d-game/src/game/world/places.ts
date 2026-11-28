@@ -1925,6 +1925,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const cooler = new THREE.Mesh(beveledBoxGeo(0.45, 0.35, 0.55, 0.04, 2), wb.mat(0x6aa8b0, 0.55));
       cooler.position.set(x + 0.5, y + 0.2, z - 0.8);
       wb.group.add(cooler);
+      // Flip-flops + sunscreen by each lounge cooler
+      for (const s of [-1, 1] as const) {
+        const flop = new THREE.Mesh(beveledBoxGeo(0.22, 0.04, 0.1, 0.015, 2), wb.mat(0xc46848, 0.7));
+        flop.position.set(x + 0.85 + s * 0.08, y + 0.04, z - 0.35 + s * 0.12);
+        flop.rotation.y = s * 0.25;
+        wb.group.add(flop);
+      }
+      const lotion = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.18, 10), wb.mat(0xf0ebe2, 0.65));
+      lotion.position.set(x + 0.75, y + 0.45, z - 0.8);
+      wb.group.add(lotion);
     }
     // Driftwood + shore rocks for overview shoreline clutter
     for (let k = 0; k < 8; k++) {
@@ -2735,6 +2745,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         head.position.set(bx + 1.95, by + 0.55 + k * 0.25, bz + 0.05);
         wb.group.add(head);
       }
+      // Sample tin + work gloves on the sorting bench
+      const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      tin.position.set(bx + 0.55, by + 0.98, bz - 0.2);
+      wb.group.add(tin);
+      const glove = new THREE.Mesh(beveledBoxGeo(0.22, 0.06, 0.14, 0.02, 2), wb.mat(0x4a4038, 0.8));
+      glove.position.set(bx - 0.15, by + 0.95, bz - 0.25);
+      glove.rotation.y = 0.4;
+      wb.group.add(glove);
       // Yard wheelbarrow + danger board
       const wx = bx - 1.8;
       const wz = bz + 1.4;
