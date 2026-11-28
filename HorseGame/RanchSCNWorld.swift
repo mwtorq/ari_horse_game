@@ -1326,6 +1326,10 @@ enum RanchSCNWorld {
         addWashHoseReelBracket(to: root, at: WorldCoords3D.place(.washRack))
         addHouseWindowSillEdge(to: root, at: WorldCoords3D.place(.house))
         addTownCobbleInsetRing(to: root, at: WorldCoords3D.place(.town))
+        addJuanBreedingRailCap(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaGrainPailHandle(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addMaryJarLabelPin(to: root, at: WorldCoords3D.place(.maryTreats))
+        addMarkFinStrapBuckle(to: root, at: WorldCoords3D.place(.markEquipment))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23368,6 +23372,51 @@ enum RanchSCNWorld {
             rock.castsShadow = true
             root.addChildNode(rock)
         }
+    }
+
+    /// Soft Juan breeding rail caps
+    private static func addJuanBreedingRailCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-1.2, 1.2] as [Float] {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.06))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(x, 1.05, 2.0)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Rosa grain pail handle
+    private static func addRosaGrainPailHandle(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.13, pipeRadius: 0.015))
+        handle.geometry?.firstMaterial = metal
+        handle.eulerAngles.x = .pi / 2
+        handle.position = p + SCNVector3(0.8, 0.35, 0.6)
+        handle.castsShadow = true
+        root.addChildNode(handle)
+    }
+
+    /// Soft Mary jar label pins
+    private static func addMaryJarLabelPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for i in 0..<3 {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.04))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-0.3 + Float(i) * 0.2, 0.98, 0.66)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+        }
+    }
+
+    /// Soft Mark fin strap buckle
+    private static func addMarkFinStrapBuckle(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let buckle = SCNNode(geometry: SCNBox(width: 0.05, height: 0.04, length: 0.025, chamferRadius: 0.005))
+        buckle.geometry?.firstMaterial = metal
+        buckle.position = p + SCNVector3(0.6, 0.98, 0.55)
+        buckle.castsShadow = true
+        root.addChildNode(buckle)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
