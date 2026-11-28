@@ -2310,7 +2310,7 @@ struct OpeningNYCView: View {
                                     }
                                     .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
                                     Text("Answer · pick up")
-                                        .font(.custom("AvenirNext-DemiBold", size: 16))
+                                        .font(.custom("AvenirNext-DemiBold", size: 17))
                                         .foregroundStyle(.white)
                                     Text("slide to pick up · Mom")
                                         .font(.custom("AvenirNext-Medium", size: 12))
