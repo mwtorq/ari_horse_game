@@ -2071,6 +2071,11 @@ struct OpeningNYCView: View {
                     let ply = size.height * 0.62
                     ctx.fill(Path(CGRect(x: plx, y: ply, width: 2.5, height: 18)), with: .color(Color(red: 0.40, green: 0.38, blue: 0.35).opacity(0.85)))
                     ctx.fill(Path(ellipseIn: CGRect(x: plx - 3, y: ply - 6, width: 9, height: 8)), with: .color(Color(red: 1.0, green: 0.88, blue: 0.55).opacity(0.65)))
+                    // Soft second path lamp farther down lane (map homestead cue)
+                    let plx2 = size.width * 0.58
+                    let ply2 = size.height * 0.72
+                    ctx.fill(Path(CGRect(x: plx2, y: ply2, width: 2.5, height: 16)), with: .color(Color(red: 0.40, green: 0.38, blue: 0.35).opacity(0.8)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: plx2 - 3, y: ply2 - 5, width: 8, height: 7)), with: .color(Color(red: 1.0, green: 0.88, blue: 0.55).opacity(0.55)))
                     // Weathered barn
                     let bx = size.width * 0.18
                     let by = size.height * 0.28
@@ -2130,6 +2135,12 @@ struct OpeningNYCView: View {
                     ctx.fill(Path(ellipseIn: CGRect(x: hx + size.width * 0.145, y: hy + size.height * 0.145, width: 3, height: 3)), with: .color(Color(red: 0.85, green: 0.75, blue: 0.35)))
                     // Soft welcome mat at door (map homestead cue)
                     ctx.fill(Path(roundedRect: CGRect(x: hx + size.width * 0.115, y: hy + size.height * 0.195, width: size.width * 0.055, height: 4), cornerRadius: 1), with: .color(Color(red: 0.45, green: 0.28, blue: 0.22).opacity(0.85)))
+                    // Soft kettle on porch step (map homestead cue)
+                    let kettleX = hx + size.width * 0.09
+                    let kettleY = hy + size.height * 0.188
+                    ctx.fill(Path(ellipseIn: CGRect(x: kettleX, y: kettleY, width: 8, height: 6)), with: .color(Color(red: 0.35, green: 0.38, blue: 0.42).opacity(0.85)))
+                    ctx.fill(Path(CGRect(x: kettleX + 7, y: kettleY + 1, width: 5, height: 2)), with: .color(Color(red: 0.35, green: 0.38, blue: 0.42).opacity(0.8)))
+                    ctx.fill(Path(CGRect(x: kettleX + 2, y: kettleY - 3, width: 2, height: 3)), with: .color(Color(red: 0.30, green: 0.32, blue: 0.36).opacity(0.8)))
                     // Soft window box under lit window (map homestead cue)
                     ctx.fill(Path(CGRect(x: hx + size.width * 0.045, y: hy + size.height * 0.11, width: size.width * 0.07, height: 4)), with: .color(Color(red: 0.45, green: 0.32, blue: 0.22).opacity(0.85)))
                     for i in 0..<4 {
