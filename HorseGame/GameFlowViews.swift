@@ -191,13 +191,17 @@ struct CreatorFlowView: View {
                             Text("You can buy more tack sets at Gary's later.")
                                 .font(.custom("AvenirNext-Medium", size: 12))
                                 .foregroundStyle(.secondary)
+                            Text("Story opens in your NYC apartment — Mom's call, Nina's farm photos, then the drive to \(farmName.isEmpty ? "Emerald Pasture" : farmName).")
+                                .font(.custom("AvenirNext-Medium", size: 12))
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 10) {
                                 Button("← Back") { withAnimation { tab = .you } }
                                     .buttonStyle(RanchButtonStyle(primary: false))
                                 Button("Begin the story") { finish(skipStory: false) }
                                     .buttonStyle(RanchButtonStyle(primary: true))
                             }
-                            Button("Skip story") { finish(skipStory: true) }
+                            Button("Skip story — start at the ranch") { finish(skipStory: true) }
                                 .buttonStyle(RanchButtonStyle(primary: false))
                         }
                         Button("Cancel") { onCancel() }
