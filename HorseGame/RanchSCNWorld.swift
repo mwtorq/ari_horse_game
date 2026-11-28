@@ -252,6 +252,10 @@ enum RanchSCNWorld {
         addPastureWaterTank(to: root, at: WorldCoords3D.place(.pasture))
         addJumpNumberStandards(to: root, at: WorldCoords3D.place(.jumpArena))
         addBarrelAlleyHayWall(to: root, at: WorldCoords3D.place(.barrelArena))
+        addDressageLetterFlags(to: root, at: WorldCoords3D.place(.dressageArena))
+        addForestBerryBushes(to: root, at: WorldCoords3D.place(.forest))
+        addBeachDriftwoodBench(to: root, at: WorldCoords3D.place(.beach))
+        addTownPathDryShoulder(to: root)
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5810,6 +5814,85 @@ enum RanchSCNWorld {
                 bale.castsShadow = true
                 root.addChildNode(bale)
             }
+        }
+    }
+
+    /// Soft dressage corner letter flags (Abby densify)
+    private static func addDressageLetterFlags(to root: SCNNode, at p: SCNVector3) {
+        let letters = ["A", "C", "E", "B"]
+        let spots: [(Float, Float)] = [(0, 5.8), (0, -5.8), (-6.2, 0), (6.2, 0)]
+        for (i, spot) in spots.enumerated() {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 1.4))
+            pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            pole.position = p + SCNVector3(spot.0, 0.7, spot.1)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.35, height: 0.28, length: 0.03, chamferRadius: 0.01))
+            flag.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.6)
+            flag.position = p + SCNVector3(spot.0 + 0.2, 1.25, spot.1)
+            root.addChildNode(flag)
+            let text = SCNText(string: letters[i], extrusionDepth: 0.01)
+            text.font = UIFont(name: "Georgia-Bold", size: 0.14) ?? .systemFont(ofSize: 0.14, weight: .bold)
+            text.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.5)
+            let label = SCNNode(geometry: text)
+            let (bmin, bmax) = label.boundingBox
+            label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            label.position = p + SCNVector3(spot.0 + 0.2, 1.15, spot.1 + 0.03)
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft forest berry bushes — foliage clumps (B14 no voxel)
+    private static func addForestBerryBushes(to root: SCNNode, at p: SCNVector3) {
+        let leaf = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<6 {
+            let ox = Float((i * 4) % 9) * 0.9 - 3.5
+            let oz = Float((i * 7) % 8) * 0.85 - 2.5
+            let bush = SCNNode(geometry: SCNSphere(radius: CGFloat(0.35 + Float(i % 3) * 0.08)))
+            bush.geometry?.firstMaterial = leaf
+            bush.position = p + SCNVector3(ox, 0.3, oz)
+            bush.scale = SCNVector3(1.2, 0.7, 1.1)
+            bush.castsShadow = true
+            root.addChildNode(bush)
+            let berry = SCNNode(geometry: SCNSphere(radius: 0.04))
+            berry.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            berry.position = p + SCNVector3(ox, 0.45, oz)
+            root.addChildNode(berry)
+        }
+    }
+
+    /// Soft beach driftwood bench (shore densify)
+    private static func addBeachDriftwoodBench(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let seat = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 1.6))
+        seat.geometry?.firstMaterial = wood
+        seat.eulerAngles.z = .pi / 2
+        seat.position = p + SCNVector3(1.5, 0.35, 2.8)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        for x in [-0.6, 0.6] as [Float] {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.35))
+            leg.geometry?.firstMaterial = wood
+            leg.position = p + SCNVector3(1.5 + x, 0.15, 2.8)
+            root.addChildNode(leg)
+        }
+    }
+
+    /// Soft town-path dry shoulder stamps (B13/B15)
+    private static func addTownPathDryShoulder(to root: SCNNode) {
+        let barn = WorldCoords3D.place(.barn)
+        let plaza = WorldCoords3D.place(.townPlaza)
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        for i in 0..<10 {
+            let t = Float(i) / 9
+            let x = barn.x + (plaza.x - barn.x) * t
+            let z = barn.z + (plaza.z - barn.z) * t
+            let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.45 + Float(i % 2) * 0.1), height: 0.03))
+            pad.geometry?.firstMaterial = dirt
+            pad.position = SCNVector3(x + 1.8, 0.014, z + Float(i % 3) * 0.15 - 0.15)
+            pad.scale = SCNVector3(1.25, 1, 0.8)
+            root.addChildNode(pad)
         }
     }
 
