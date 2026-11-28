@@ -2254,7 +2254,7 @@ struct OpeningNYCView: View {
                         }
                         .padding(.bottom, 1)
                     }
-                    Text(callAnswered ? "connected · FaceTime audio" : "incoming call…")
+                    Text(callAnswered ? "connected · FaceTime audio · Mom" : "incoming call… · ring")
                         .font(.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(callAnswered ? Color(red: 0.45, green: 0.90, blue: 0.55) : .white.opacity(0.75))
                     if callAnswered {
