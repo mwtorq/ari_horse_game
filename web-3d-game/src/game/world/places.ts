@@ -477,6 +477,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       gloves.position.set(tx - 0.7, ty + 0.14, tz + 0.5);
       gloves.castShadow = true;
       wb.group.add(gloves);
+      // Seed tray + coiled hose by the shed
+      const tray = new THREE.Mesh(beveledBoxGeo(0.7, 0.08, 0.45, 0.02, 2), wb.mat(0xf4efe4, 0.65));
+      tray.position.set(tx + 0.6, ty + 0.08, tz + 0.9);
+      tray.castShadow = true;
+      wb.group.add(tray);
+      for (let k = 0; k < 6; k++) {
+        const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 8), wb.mat(0x5aaa4a, 0.8));
+        plug.position.set(tx + 0.4 + (k % 3) * 0.15, ty + 0.14, tz + 0.75 + Math.floor(k / 3) * 0.15);
+        wb.group.add(plug);
+      }
+      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.045, 8, 16), wb.mat(0x3a6a48, 0.7));
+      hose.rotation.x = Math.PI / 2;
+      hose.position.set(tx - 1.1, ty + 0.08, tz + 0.2);
+      wb.group.add(hose);
     }
   }
 
