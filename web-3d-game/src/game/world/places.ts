@@ -3982,6 +3982,14 @@ function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
     leg.position.set(sx, 0.22, 0);
     g.add(leg);
   }
+  // Folded paper + tin cup on the seat
+  const paper = new THREE.Mesh(beveledBoxGeo(0.28, 0.02, 0.35, 0.01, 2), wb.mat(0xf4efe4, 0.7));
+  paper.position.set(-0.35, 0.52, 0.05);
+  paper.rotation.y = 0.2;
+  g.add(paper);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+  cup.position.set(0.45, 0.55, 0.05);
+  g.add(cup);
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = yaw;
   g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
