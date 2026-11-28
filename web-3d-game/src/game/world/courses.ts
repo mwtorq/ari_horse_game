@@ -782,6 +782,17 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     digit.position.set(plate.position.x, 3.35, 0.16);
     gate.add(digit);
   }
+  // Finish-line timer board on the outer post
+  {
+    const timer = new THREE.Mesh(beveledBoxGeo(0.7, 0.4, 0.08, 0.02, 2), wb.mat(0x2a3a4a, 0.55));
+    timer.position.set(width / 2 + 0.95, 2.6, 0.1);
+    gate.add(timer);
+    for (let k = 0; k < 3; k++) {
+      const digit = new THREE.Mesh(beveledBoxGeo(0.12, 0.2, 0.03, 0.01, 2), wb.mat(0xd8c878, 0.45));
+      digit.position.set(width / 2 + 0.7 + k * 0.18, 2.6, 0.16);
+      gate.add(digit);
+    }
+  }
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
   // Dirt apron at the finish line
