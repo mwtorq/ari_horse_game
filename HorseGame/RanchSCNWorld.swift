@@ -1346,6 +1346,10 @@ enum RanchSCNWorld {
         addWashDrainLipSlot(to: root, at: WorldCoords3D.place(.washRack))
         addJumpGroundRailEnd(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceWinnerStepRail(to: root, at: WorldCoords3D.place(.raceTrack))
+        addFrankSeedBagTie(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMaryCandyJarLid(to: root, at: WorldCoords3D.place(.maryTreats))
+        addOliviaSoapBracketScrew(to: root, at: WorldCoords3D.place(.washRack))
+        addJuanStallLatchPin(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23623,6 +23627,47 @@ enum RanchSCNWorld {
         rail.position = p + SCNVector3(0, 0.55, -8.2)
         rail.castsShadow = true
         root.addChildNode(rail)
+    }
+
+    /// Soft Frank seed bag ties
+    private static func addFrankSeedBagTie(to root: SCNNode, at p: SCNVector3) {
+        let twine = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        let tie = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.012))
+        tie.geometry?.firstMaterial = twine
+        tie.position = p + SCNVector3(1.5, 0.5, 0.5)
+        tie.castsShadow = true
+        root.addChildNode(tie)
+    }
+
+    /// Soft Mary candy jar lid
+    private static func addMaryCandyJarLid(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.terracotta, roughness: 0.8)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.11, height: 0.03))
+        lid.geometry?.firstMaterial = plastic
+        lid.position = p + SCNVector3(-0.4, 1.12, 0.6)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+    }
+
+    /// Soft Olivia soap bracket screw
+    private static func addOliviaSoapBracketScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let screw = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.03))
+        screw.geometry?.firstMaterial = metal
+        screw.eulerAngles.z = .pi / 2
+        screw.position = p + SCNVector3(0.85, 1.05, 0.5)
+        screw.castsShadow = true
+        root.addChildNode(screw)
+    }
+
+    /// Soft Juan stall latch pin (B11)
+    private static func addJuanStallLatchPin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let pin = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.12))
+        pin.geometry?.firstMaterial = metal
+        pin.position = p + SCNVector3(1.95, 1.15, 1.45)
+        pin.castsShadow = true
+        root.addChildNode(pin)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
