@@ -446,6 +446,10 @@ enum RanchSCNWorld {
         addJuanFoalBlanket(to: root, at: WorldCoords3D.place(.juanBreeding))
         addLawnWheelbarrow(to: root, at: WorldCoords3D.place(.lawn))
         addCaveGlowFungus(to: root, at: WorldCoords3D.place(.forest))
+        addAbbyCenterMarker(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaAlleyRail(to: root, at: WorldCoords3D.place(.barrelArena))
+        addPastureDutchStop(to: root, at: WorldCoords3D.place(.pasture))
+        addGaryBitHookExtra(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -9531,6 +9535,81 @@ enum RanchSCNWorld {
             cap.scale = SCNVector3(1.4, 0.55, 1.4)
             cap.castsShadow = true
             root.addChildNode(cap)
+        }
+    }
+
+    /// Soft Abby dressage center X marker
+    private static func addAbbyCenterMarker(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for ang in [0.0, Float.pi / 2] as [Float] {
+            let bar = SCNNode(geometry: SCNBox(width: 1.2, height: 0.06, length: 0.12, chamferRadius: 0.02))
+            bar.geometry?.firstMaterial = wood
+            bar.position = p + SCNVector3(0, 0.05, 0)
+            bar.eulerAngles.y = ang
+            bar.castsShadow = true
+            root.addChildNode(bar)
+        }
+        let grit = Materials3D.dirt()
+        grit.roughness.contents = 0.98
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.0, height: 0.03))
+        pad.geometry?.firstMaterial = grit
+        pad.position = p + SCNVector3(0, 0.015, 0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft Olivia alley guide rail
+    private static func addOliviaAlleyRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-2.8, 2.8] as [Float] {
+            for i in 0..<4 {
+                let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.9))
+                post.geometry?.firstMaterial = wood
+                post.position = p + SCNVector3(x, 0.45, 3.0 - Float(i) * 1.8)
+                post.castsShadow = true
+                root.addChildNode(post)
+            }
+            let rail = SCNNode(geometry: SCNBox(width: 0.08, height: 0.08, length: 5.5, chamferRadius: 0.015))
+            rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+            rail.position = p + SCNVector3(x, 0.75, 0.3)
+            root.addChildNode(rail)
+        }
+    }
+
+    /// Soft pasture Dutch gate stop pin (B11)
+    private static func addPastureDutchStop(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let block = SCNNode(geometry: SCNBox(width: 0.22, height: 0.3, length: 0.22, chamferRadius: 0.03))
+        block.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        block.position = p + SCNVector3(-4.0, 0.18, 3.4)
+        block.castsShadow = true
+        root.addChildNode(block)
+        let pin = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.55))
+        pin.geometry?.firstMaterial = metal
+        pin.position = p + SCNVector3(-4.0, 0.5, 3.4)
+        root.addChildNode(pin)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.015))
+        ring.geometry?.firstMaterial = metal
+        ring.position = p + SCNVector3(-4.0, 0.75, 3.4)
+        root.addChildNode(ring)
+    }
+
+    /// Soft Gary extra bit hooks
+    private static func addGaryBitHookExtra(to root: SCNNode, at p: SCNVector3) {
+        let board = SCNNode(geometry: SCNBox(width: 0.6, height: 0.35, length: 0.05, chamferRadius: 0.01))
+        board.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        board.position = p + SCNVector3(0.5, 1.5, 1.2)
+        board.castsShadow = true
+        root.addChildNode(board)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.045, pipeRadius: 0.012))
+            hook.geometry?.firstMaterial = metal
+            hook.position = p + SCNVector3(0.35 + Float(i) * 0.15, 1.45, 1.28)
+            root.addChildNode(hook)
+            let bit = SCNNode(geometry: SCNTorus(ringRadius: 0.07, pipeRadius: 0.012))
+            bit.geometry?.firstMaterial = metal
+            bit.position = hook.position + SCNVector3(0, -0.12, 0.02)
+            root.addChildNode(bit)
         }
     }
 
