@@ -311,23 +311,39 @@ final class Horse3DNode: SCNNode {
         let sz = mesh.scale.z
         let crestY = (bmin.y + (bmax.y - bmin.y) * 0.78) * sy
         maneRoot.name = "crestManeRoot"
-        for i in 0..<28 {
-            let t = Float(i) / 27
+        // Denser crest ribbons (B12 storyboard mane volume)
+        for i in 0..<42 {
+            let t = Float(i) / 41
             let blade = GeometryKit3D.taperedBlade(
-                width: CGFloat(0.04 + (1 - t) * 0.03),
-                height: CGFloat(0.18 + t * 0.28),
+                width: CGFloat(0.035 + (1 - t) * 0.035),
+                height: CGFloat(0.16 + t * 0.32),
                 material: mat,
-                curve: 0.12
+                curve: 0.13 + (t * 0.04)
             )
             blade.name = "crestMane"
+            let zJitter = ((Float(i % 5) - 2) * 0.012) * sz
             blade.position = SCNVector3(
-                (bmin.x + (bmax.x - bmin.x) * (0.55 + t * 0.28)) * sx,
-                crestY - t * 0.08 * sy,
-                (t - 0.5) * 0.06 * sz
+                (bmin.x + (bmax.x - bmin.x) * (0.52 + t * 0.32)) * sx,
+                crestY - t * 0.09 * sy,
+                (t - 0.5) * 0.07 * sz + zJitter
             )
-            blade.eulerAngles = SCNVector3(Float(0.15), (t - 0.5) * 0.4, Float(-0.55 - t * 0.35))
+            blade.eulerAngles = SCNVector3(Float(0.12 + t * 0.08), (t - 0.5) * 0.45, Float(-0.5 - t * 0.4))
             blade.castsShadow = false
             maneRoot.addChildNode(blade)
+        }
+        // Soft ear tips — HT head read without rebinding bake
+        let earMat = Materials3D.coatSatin(RanchPalette.coat(coat).body)
+        for zSign: Float in [-1, 1] {
+            let ear = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.045, height: 0.12))
+            ear.name = "earAccent"
+            ear.geometry?.firstMaterial = earMat
+            ear.position = SCNVector3(
+                (bmin.x + (bmax.x - bmin.x) * 0.78) * sx,
+                crestY + 0.08 * sy,
+                zSign * 0.08 * sz
+            )
+            ear.eulerAngles = SCNVector3(zSign * 0.15, 0, Float(-0.35))
+            root.addChildNode(ear)
         }
         if maneRoot.parent == nil { root.addChildNode(maneRoot) }
     }

@@ -138,6 +138,11 @@ enum RanchSCNWorld {
         addJumpWarmupWing(to: root, at: WorldCoords3D.place(.jumpArena))
         addForestUndergrowthClumps(to: root, at: WorldCoords3D.place(.forest))
         addBarnAisleFeedCart(to: root, at: WorldCoords3D.place(.barn))
+        addMarkScubaRack(to: root, at: WorldCoords3D.place(.markEquipment))
+        addMarkShowTrailer(to: root, at: WorldCoords3D.place(.markEquipment))
+        addForestCaveMouth(to: root, at: WorldCoords3D.place(.forest))
+        addRaceInnerRail(to: root, at: WorldCoords3D.place(.raceTrack))
+        addRosaStallFronts(to: root, at: WorldCoords3D.place(.rosaHorses))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -3344,6 +3349,208 @@ enum RanchSCNWorld {
         handle.eulerAngles.z = 0.4
         handle.position = p + SCNVector3(1.1, 0.85, -1.2)
         root.addChildNode(handle)
+    }
+
+    /// Soft Mark scuba rack — tanks + fins (B108 / design-42 equipment)
+    private static func addMarkScubaRack(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let frame = SCNNode(geometry: SCNBox(width: 1.4, height: 0.08, length: 0.45, chamferRadius: 0.02))
+        frame.geometry?.firstMaterial = wood
+        frame.position = p + SCNVector3(-1.8, 0.9, 2.35)
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        for x in [-0.45, 0.45] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.5))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(-1.8 + x, 0.75, 2.35)
+            root.addChildNode(post)
+        }
+        // Twin tanks
+        for i in 0..<2 {
+            let ox = Float(i) * 0.55 - 0.28
+            let tank = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.85))
+            tank.geometry?.firstMaterial = Materials3D.satin(RanchPalette.accent, roughness: 0.4, metalness: 0.35)
+            tank.position = p + SCNVector3(-1.8 + ox, 1.15, 2.35)
+            tank.castsShadow = true
+            root.addChildNode(tank)
+            let valve = SCNNode(geometry: SCNSphere(radius: 0.06))
+            valve.geometry?.firstMaterial = metal
+            valve.position = p + SCNVector3(-1.8 + ox, 1.62, 2.35)
+            root.addChildNode(valve)
+        }
+        // Soft fins hung on rail
+        for i in 0..<2 {
+            let fin = SCNNode(geometry: SCNBox(width: 0.18, height: 0.55, length: 0.04, chamferRadius: 0.015))
+            fin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.65)
+            fin.position = p + SCNVector3(-1.8 + Float(i) * 0.7 - 0.35, 0.55, 2.5)
+            fin.eulerAngles.x = 0.25
+            root.addChildNode(fin)
+        }
+        let mask = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.025))
+        mask.geometry?.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.4, metalness: 0.3)
+        mask.eulerAngles.x = .pi / 2
+        mask.position = p + SCNVector3(-1.8, 1.35, 2.55)
+        root.addChildNode(mask)
+    }
+
+    /// Soft show trailer at Mark’s apron (design-42 trailer to shows)
+    private static func addMarkShowTrailer(to root: SCNNode, at p: SCNVector3) {
+        let bodyMat = Materials3D.satin(RanchPalette.cream, roughness: 0.7)
+        let trim = Materials3D.wood(RanchPalette.bark)
+        let body = SCNNode(geometry: SCNBox(width: 3.2, height: 1.7, length: 1.5, chamferRadius: 0.06))
+        body.geometry?.firstMaterial = bodyMat
+        body.position = p + SCNVector3(3.6, 1.05, 1.2)
+        body.castsShadow = true
+        root.addChildNode(body)
+        let roof = SCNNode(geometry: SCNBox(width: 3.35, height: 0.12, length: 1.6, chamferRadius: 0.03))
+        roof.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.85)
+        roof.position = p + SCNVector3(3.6, 1.95, 1.2)
+        root.addChildNode(roof)
+        // Hitch tongue
+        let tongue = SCNNode(geometry: SCNBox(width: 1.1, height: 0.1, length: 0.18, chamferRadius: 0.02))
+        tongue.geometry?.firstMaterial = trim
+        tongue.position = p + SCNVector3(1.55, 0.45, 1.2)
+        root.addChildNode(tongue)
+        for z in [-0.55, 0.55] as [Float] {
+            for x in [2.6, 4.4] as [Float] {
+                let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.06))
+                wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.55)
+                wheel.eulerAngles.y = .pi / 2
+                wheel.position = p + SCNVector3(x, 0.32, 1.2 + z)
+                root.addChildNode(wheel)
+            }
+        }
+        // Soft vent window
+        let vent = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.06, chamferRadius: 0.015))
+        vent.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyHorizon, roughness: 0.3, metalness: 0.2)
+        vent.position = p + SCNVector3(3.6, 1.35, 1.95)
+        root.addChildNode(vent)
+        let stripe = SCNNode(geometry: SCNBox(width: 3.15, height: 0.12, length: 0.04, chamferRadius: 0.01))
+        stripe.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.6)
+        stripe.position = p + SCNVector3(3.6, 0.85, 1.96)
+        root.addChildNode(stripe)
+    }
+
+    /// Soft forest cave mouth — rock arch toward NW underwater path (B111 visual)
+    private static func addForestCaveMouth(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.94)
+        let dark = Materials3D.matte(RanchPalette.hudInk, roughness: 0.98)
+        // Irregular boulder ring (HARD BAN: perfect sphere cave)
+        let offsets: [(Float, Float, Float)] = [
+            (-1.4, 0.55, 0.2), (1.35, 0.6, -0.15), (-0.9, 1.4, 0.35),
+            (0.95, 1.45, 0.25), (-0.2, 2.0, 0.1), (0.3, 1.85, -0.2),
+            (-1.6, 1.1, -0.4), (1.55, 1.05, -0.35)
+        ]
+        for (i, o) in offsets.enumerated() {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.45 + Float(i % 3) * 0.12)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(5.2 + o.0, o.1, -4.8 + o.2)
+            rock.scale = SCNVector3(1.2 + Float(i % 2) * 0.3, 0.7 + Float(i % 3) * 0.15, 1.0)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+        let mouth = SCNNode(geometry: SCNCylinder(radius: 0.85, height: 0.2))
+        mouth.geometry?.firstMaterial = dark
+        mouth.eulerAngles.x = .pi / 2
+        mouth.position = p + SCNVector3(5.2, 0.95, -4.55)
+        root.addChildNode(mouth)
+        // Soft moss on lip
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<6 {
+            let blade = GeometryKit3D.taperedBlade(width: 0.05, height: 0.28, material: moss, curve: 0.12)
+            blade.position = p + SCNVector3(5.2 + Float(i % 3) * 0.25 - 0.25, 1.55, -4.7)
+            blade.eulerAngles.y = Float(i) * 0.8
+            root.addChildNode(blade)
+        }
+    }
+
+    /// Soft race inner rail posts — denser oval read (B107 / HT track)
+    private static func addRaceInnerRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.cream)
+        let accent = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+        for i in 0..<14 {
+            let a = Float(i) / 14 * (.pi * 2)
+            let rx: Float = 5.2
+            let rz: Float = 3.4
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.055, height: 1.05))
+            post.geometry?.firstMaterial = wood
+            post.position = p + SCNVector3(cos(a) * rx, 0.52, sin(a) * rz)
+            post.castsShadow = true
+            root.addChildNode(post)
+            if i % 2 == 0 {
+                let cap = SCNNode(geometry: SCNSphere(radius: 0.07))
+                cap.geometry?.firstMaterial = accent
+                cap.position = p + SCNVector3(cos(a) * rx, 1.08, sin(a) * rz)
+                root.addChildNode(cap)
+            }
+        }
+        // Soft continuous top rail segments
+        for i in 0..<14 {
+            let a0 = Float(i) / 14 * (.pi * 2)
+            let a1 = Float(i + 1) / 14 * (.pi * 2)
+            let rx: Float = 5.2
+            let rz: Float = 3.4
+            let x0 = cos(a0) * rx
+            let z0 = sin(a0) * rz
+            let x1 = cos(a1) * rx
+            let z1 = sin(a1) * rz
+            let dx = x1 - x0
+            let dz = z1 - z0
+            let len = sqrt(dx * dx + dz * dz)
+            let rail = SCNNode(geometry: SCNCylinder(radius: 0.035, height: CGFloat(len)))
+            rail.geometry?.firstMaterial = wood
+            rail.position = p + SCNVector3((x0 + x1) / 2, 0.95, (z0 + z1) / 2)
+            rail.eulerAngles.x = .pi / 2
+            rail.eulerAngles.y = atan2(dx, dz)
+            root.addChildNode(rail)
+        }
+    }
+
+    /// Soft Rosa sale-barn stall fronts — hinged connected panels (B11 family)
+    private static func addRosaStallFronts(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for i in 0..<3 {
+            let ox = Float(i) * 2.2 - 2.2
+            let hingePost = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.5))
+            hingePost.geometry?.firstMaterial = bark
+            hingePost.position = p + SCNVector3(ox - 0.7, 0.75, 3.1)
+            hingePost.castsShadow = true
+            root.addChildNode(hingePost)
+            let latchPost = SCNNode(geometry: SCNCylinder(radius: 0.065, height: 1.45))
+            latchPost.geometry?.firstMaterial = bark
+            latchPost.position = p + SCNVector3(ox + 0.7, 0.72, 3.1)
+            root.addChildNode(latchPost)
+            let leaf = SCNNode()
+            let kick = SCNNode(geometry: SCNBox(width: 1.35, height: 0.55, length: 0.08, chamferRadius: 0.015))
+            kick.geometry?.firstMaterial = bark
+            kick.position = SCNVector3(0.65, 0.3, 0)
+            leaf.addChildNode(kick)
+            for (y, h) in [(0.75, 0.09), (1.15, 0.09)] as [(Float, Float)] {
+                let rail = SCNNode(geometry: SCNBox(width: 1.3, height: CGFloat(h), length: 0.07, chamferRadius: 0.01))
+                rail.geometry?.firstMaterial = wood
+                rail.position = SCNVector3(0.65, y, 0)
+                leaf.addChildNode(rail)
+            }
+            for b in 0..<4 {
+                let bar = SCNNode(geometry: SCNBox(width: 0.05, height: 0.5, length: 0.05, chamferRadius: 0.008))
+                bar.geometry?.firstMaterial = wood
+                bar.position = SCNVector3(0.25 + Float(b) * 0.28, 0.95, 0)
+                leaf.addChildNode(bar)
+            }
+            for hy: Float in [0.25, 0.7, 1.15] {
+                let hinge = SCNNode(geometry: SCNCylinder(radius: 0.032, height: 0.12))
+                hinge.geometry?.firstMaterial = metal
+                hinge.eulerAngles.z = .pi / 2
+                hinge.position = SCNVector3(0.02, hy, 0)
+                leaf.addChildNode(hinge)
+            }
+            leaf.position = p + SCNVector3(ox - 0.7, 0, 3.1)
+            leaf.eulerAngles.y = i == 1 ? -0.85 : 0.08
+            root.addChildNode(leaf)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {

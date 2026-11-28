@@ -120,32 +120,56 @@ final class Rider3DNode: SCNNode {
         let (bmin, bmax) = anchor.boundingBox
         let topY: Float = local ? 0.08 : (bmin.y + (bmax.y - bmin.y) * 0.92)
         let backX: Float = local ? -0.04 : (bmin.x + (bmax.x - bmin.x) * 0.35)
-        for i in 0..<14 {
-            let t = Float(i) / 13
+        // Denser ponytail volume (B12 storyboard hair)
+        for i in 0..<22 {
+            let t = Float(i) / 21
             let blade = GeometryKit3D.taperedBlade(
-                width: CGFloat(0.028 + (1 - t) * 0.02),
-                height: CGFloat(0.14 + t * 0.22),
+                width: CGFloat(0.026 + (1 - t) * 0.024),
+                height: CGFloat(0.13 + t * 0.26),
                 material: mat,
-                curve: 0.16
+                curve: 0.15 + t * 0.05
             )
-            blade.position = SCNVector3(backX - t * 0.06, topY - t * 0.04, (t - 0.5) * 0.08)
-            blade.eulerAngles = SCNVector3(Float(0.2), (t - 0.5) * 0.5, Float(0.85 + t * 0.4))
+            blade.position = SCNVector3(
+                backX - t * 0.07,
+                topY - t * 0.045,
+                (t - 0.5) * 0.09 + Float(i % 3) * 0.008
+            )
+            blade.eulerAngles = SCNVector3(Float(0.18), (t - 0.5) * 0.55, Float(0.8 + t * 0.45))
             blade.castsShadow = false
             hairRoot.addChildNode(blade)
         }
         // Soft fringe over brow
-        for i in 0..<6 {
+        for i in 0..<8 {
             let fringe = GeometryKit3D.taperedBlade(
-                width: 0.022, height: 0.08, material: mat, curve: 0.08
+                width: 0.02, height: 0.085, material: mat, curve: 0.09
             )
             fringe.position = SCNVector3(
                 local ? 0.04 : (bmin.x + (bmax.x - bmin.x) * 0.72),
-                topY - 0.02,
-                (Float(i) - 2.5) * 0.028
+                topY - 0.015,
+                (Float(i) - 3.5) * 0.026
             )
-            fringe.eulerAngles.z = Float(-0.35)
+            fringe.eulerAngles.z = Float(-0.38)
             hairRoot.addChildNode(fringe)
         }
+        // Soft riding helmet shell accent — R&R / storyboard read (does not rebind bake)
+        let helm = SCNNode(geometry: SCNSphere(radius: 0.11))
+        helm.name = "helmetAccent"
+        helm.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.14, green: 0.18, blue: 0.16, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.08
+        )
+        helm.scale = SCNVector3(1.05, 0.72, 1.1)
+        helm.position = SCNVector3(
+            local ? 0.02 : (bmin.x + (bmax.x - bmin.x) * 0.62),
+            topY + 0.04,
+            0
+        )
+        hairRoot.addChildNode(helm)
+        let brim = SCNNode(geometry: SCNCylinder(radius: 0.13, height: 0.025))
+        brim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+        brim.position = helm.position + SCNVector3(0.02, -0.05, 0)
+        hairRoot.addChildNode(brim)
         if hairRoot.parent == nil { anchor.addChildNode(hairRoot) }
     }
 }
