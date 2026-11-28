@@ -1406,6 +1406,10 @@ enum RanchSCNWorld {
         addAbbyMountRailEnd(to: root, at: WorldCoords3D.place(.dressageArena))
         addBarrelAlleyConeStripe(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageMirrorStandFoot(to: root, at: WorldCoords3D.place(.dressageArena))
+        addPastureShadeKnotCoil(to: root, at: WorldCoords3D.place(.pasture))
+        addWashDrainScreenMesh(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpWingCupLip(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addWellWinchCrankKnob(to: root, at: WorldCoords3D.place(.well))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -24365,6 +24369,51 @@ enum RanchSCNWorld {
             foot.castsShadow = true
             root.addChildNode(foot)
         }
+    }
+
+    /// Soft pasture shade knot coils
+    private static func addPastureShadeKnotCoil(to root: SCNNode, at p: SCNVector3) {
+        let rope = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.015))
+            coil.geometry?.firstMaterial = rope
+            coil.eulerAngles.x = .pi / 2
+            coil.position = p + SCNVector3(-2.2, 1.55 - Float(i) * 0.08, -1.0)
+            coil.castsShadow = true
+            root.addChildNode(coil)
+        }
+    }
+
+    /// Soft wash drain screen mesh
+    private static func addWashDrainScreenMesh(to root: SCNNode, at p: SCNVector3) {
+        let mesh = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        let screen = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.02))
+        screen.geometry?.firstMaterial = mesh
+        screen.position = p + SCNVector3(0.8, 0.03, 0.6)
+        screen.castsShadow = false
+        root.addChildNode(screen)
+    }
+
+    /// Soft jump wing cup lips
+    private static func addJumpWingCupLip(to root: SCNNode, at p: SCNVector3) {
+        let lip = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for x in [-1.8, 1.8] as [Float] {
+            let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.01))
+            rim.geometry?.firstMaterial = lip
+            rim.position = p + SCNVector3(x, 0.95, 0)
+            rim.castsShadow = true
+            root.addChildNode(rim)
+        }
+    }
+
+    /// Soft well winch crank knobs
+    private static func addWellWinchCrankKnob(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.wood)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.035))
+        knob.geometry?.firstMaterial = wood
+        knob.position = p + SCNVector3(0.55, 1.15, 0.2)
+        knob.castsShadow = true
+        root.addChildNode(knob)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
