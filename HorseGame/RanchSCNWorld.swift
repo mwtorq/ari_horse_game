@@ -1034,6 +1034,10 @@ enum RanchSCNWorld {
         addRosaStallBrush(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryRibbonCutter(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankSeedBag(to: root, at: WorldCoords3D.place(.frankGarden))
+        addMarkScubaTankValve(to: root, at: WorldCoords3D.place(.markEquipment))
+        addOliviaWashMittHook(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpGroundFlagBase(to: root, at: WorldCoords3D.place(.jumpCourse))
+        addRaceWinnerPodiumStep(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19205,6 +19209,64 @@ enum RanchSCNWorld {
         tie.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.85)
         tie.position = bag.position + SCNVector3(0, 0.25, 0)
         root.addChildNode(tie)
+    }
+
+    /// Soft Mark scuba tank valve
+    private static func addMarkScubaTankValve(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let valve = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.08))
+        valve.geometry?.firstMaterial = metal
+        valve.position = p + SCNVector3(0.9, 1.1, -0.4)
+        valve.castsShadow = true
+        root.addChildNode(valve)
+        let knob = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        knob.geometry?.firstMaterial = metal
+        knob.eulerAngles.x = .pi / 2
+        knob.position = valve.position + SCNVector3(0, 0.05, 0)
+        root.addChildNode(knob)
+    }
+
+    /// Soft Olivia wash mitt hook
+    private static func addOliviaWashMittHook(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        hook.geometry?.firstMaterial = metal
+        hook.position = p + SCNVector3(-1.4, 1.4, 0.6)
+        hook.castsShadow = true
+        root.addChildNode(hook)
+        let mitt = SCNNode(geometry: SCNSphere(radius: 0.08))
+        mitt.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.92)
+        mitt.position = hook.position + SCNVector3(0, -0.1, 0)
+        mitt.scale = SCNVector3(1.1, 0.7, 0.9)
+        root.addChildNode(mitt)
+    }
+
+    /// Soft jump ground flag base
+    private static func addJumpGroundFlagBase(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.08))
+        base.geometry?.firstMaterial = stone
+        base.position = p + SCNVector3(-5.5, 0.04, 3.0)
+        base.castsShadow = true
+        root.addChildNode(base)
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 1.2))
+        pole.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        pole.position = base.position + SCNVector3(0, 0.6, 0)
+        root.addChildNode(pole)
+    }
+
+    /// Soft race winner podium step
+    private static func addRaceWinnerPodiumStep(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let step = SCNNode(geometry: SCNBox(width: 0.9, height: 0.2, length: 0.7, chamferRadius: 0.03))
+        step.geometry?.firstMaterial = wood
+        step.position = p + SCNVector3(0, 0.12, -8.5)
+        step.castsShadow = true
+        root.addChildNode(step)
+        let top = SCNNode(geometry: SCNBox(width: 0.55, height: 0.2, length: 0.55, chamferRadius: 0.03))
+        top.geometry?.firstMaterial = wood
+        top.position = step.position + SCNVector3(0, 0.2, 0)
+        root.addChildNode(top)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
