@@ -208,9 +208,8 @@ export function buildJumpFence(
   const nRails = height > 1.0 ? 3 : 2;
   for (let k = 0; k < nRails; k++) {
     const y = height * ((k + 1) / nRails);
-    // Soft tapered rail poles
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 3.7, 14), wb.mat(k % 2 ? colors[1] : colors[0], 0.5));
-    rail.rotation.z = Math.PI / 2;
+    // Soft rounded rail poles
+    const rail = new THREE.Mesh(softRailGeo(3.7, 0.06, 10), wb.mat(k % 2 ? colors[1] : colors[0], 0.5));
     rail.position.set(0, y, 0);
     rail.castShadow = true;
     g.add(rail);
@@ -218,8 +217,7 @@ export function buildJumpFence(
     railBaseY.push(y);
   }
   // ground line pole + flower boxes
-  const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 3.7, 12), wb.mat(colors[1], 0.55));
-  gl.rotation.z = Math.PI / 2;
+  const gl = new THREE.Mesh(softRailGeo(3.7, 0.055, 10), wb.mat(colors[1], 0.55));
   gl.position.set(0, 0.1, 0.45);
   g.add(gl);
   for (const sx of [-1, 1]) {

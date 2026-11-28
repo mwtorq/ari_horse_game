@@ -1719,6 +1719,24 @@ function buildDesert(wb: WorldBuilder) {
         wb.group.add(leaf);
       }
     }
+    // Oasis rim stones + reed tufts
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + 0.2;
+      const rx = ox + Math.cos(a) * 2.9;
+      const rz = oz + Math.sin(a) * 2.9;
+      const ry = heightAt(rx, rz);
+      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + (k % 3) * 0.08, 0), wb.mat(0xc4a878, 0.95, { map: Textures.stone }));
+      stone.position.set(rx, ry + 0.18, rz);
+      stone.rotation.y = a;
+      stone.castShadow = true;
+      wb.group.add(stone);
+      if (k % 2 === 0) {
+        const reed = new THREE.Mesh(taperedPostGeo(0.9 + (k % 3) * 0.15, 0.015, 0.03, 6), wb.mat(0x5a7850, 0.85));
+        reed.position.set(rx + 0.15, ry + 0.5, rz + 0.1);
+        reed.rotation.z = 0.12;
+        wb.group.add(reed);
+      }
+    }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
 }
@@ -1825,6 +1843,30 @@ function buildTundra(wb: WorldBuilder) {
     const door = new THREE.Mesh(beveledBoxGeo(0.9, 1.5, 0.08, 0.03, 2), wb.mat(0x3a2818, 0.9));
     door.position.set(lx, ly + 0.85, lz + 2.12);
     wb.group.add(door);
+    // Front stoop + wood-rail porch posts
+    const stoop = new THREE.Mesh(beveledBoxGeo(2.2, 0.18, 1.2, 0.03, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+    stoop.position.set(lx, ly + 0.1, lz + 2.7);
+    stoop.castShadow = true;
+    wb.group.add(stoop);
+    for (const sx of [-0.85, 0.85]) {
+      const post = new THREE.Mesh(taperedPostGeo(2.0, 0.05, 0.08, 8), wb.mat(0x6a4a32, 0.88, { map: Textures.wood }));
+      post.position.set(lx + sx, ly + 1.1, lz + 3.15);
+      wb.group.add(post);
+    }
+    const rail = new THREE.Mesh(softRailGeo(1.8, 0.04, 8), wb.mat(0x6a4a32, 0.85));
+    rail.position.set(lx, ly + 1.05, lz + 3.15);
+    wb.group.add(rail);
+    // Window shutters
+    for (const sx of [-1.6, 1.6]) {
+      const win = new THREE.Mesh(beveledBoxGeo(0.7, 0.85, 0.06, 0.02, 2), wb.mat(0xc8d8e8, 0.35, { metalness: 0.15 }));
+      win.position.set(lx + sx, ly + 1.7, lz + 2.12);
+      wb.group.add(win);
+      for (const side of [-1, 1] as const) {
+        const shutter = new THREE.Mesh(beveledBoxGeo(0.22, 0.9, 0.05, 0.015, 2), wb.mat(0x4a6a58, 0.7));
+        shutter.position.set(lx + sx + side * 0.4, ly + 1.7, lz + 2.14);
+        wb.group.add(shutter);
+      }
+    }
   }
   for (let k = 0; k < 26; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
