@@ -664,6 +664,9 @@ struct OpeningNYCView: View {
             s.discover(.pasture)
             s.discover(.lawn)
             s.discover(.washRack)
+            // Arrive morning of day 1 at the ranch (prologue ends → wake-and-care loop).
+            s.clock.hour = 7
+            s.clock.realAccum = 0
             s.touchPlayed()
             s.save()
             onFinished(s)
@@ -857,6 +860,24 @@ struct OpeningNYCView: View {
                 if faceCam {
                     Color(red: 0.55, green: 0.28, blue: 0.22).opacity(0.12)
                         .ignoresSafeArea()
+                }
+
+                // Soft farm-memory flash on the wall when Mom names the inheritance.
+                if beat == .callFarm || beat == .callHorse {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color(red: 0.42, green: 0.72, blue: 0.38).opacity(0.35))
+                        .overlay {
+                            VStack(spacing: 2) {
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(Color(red: 0.72, green: 0.28, blue: 0.24).opacity(0.85))
+                                    .frame(width: 48, height: 28)
+                                Capsule().fill(Color.white.opacity(0.5)).frame(width: 40, height: 3)
+                            }
+                        }
+                        .frame(width: 90, height: 70)
+                        .rotationEffect(.degrees(-6))
+                        .position(x: geo.size.width * 0.78, y: geo.size.height * 0.28)
+                        .transition(.opacity)
                 }
             }
         }
@@ -1171,21 +1192,22 @@ struct OpeningNYCView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Answer Mom's call")
 
+                        // Decline is secondary — browser only offers Answer; keep for realism.
                         Button(action: answerCall) {
                             VStack(spacing: 8) {
                                 Circle()
-                                    .fill(Color(red: 0.82, green: 0.28, blue: 0.28))
-                                    .frame(width: 72, height: 72)
+                                    .fill(Color(red: 0.82, green: 0.28, blue: 0.28).opacity(0.85))
+                                    .frame(width: 56, height: 56)
                                     .overlay(
                                         Image(systemName: "phone.down.fill")
-                                            .font(.title)
+                                            .font(.title3)
                                             .foregroundStyle(.white)
                                     )
                                 Text("Decline")
-                                    .font(.custom("AvenirNext-DemiBold", size: 14))
-                                    .foregroundStyle(.white.opacity(0.85))
+                                    .font(.custom("AvenirNext-DemiBold", size: 12))
+                                    .foregroundStyle(.white.opacity(0.65))
                             }
-                            .frame(minWidth: 96, minHeight: 110)
+                            .frame(minWidth: 80, minHeight: 96)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -1322,13 +1344,23 @@ struct OpeningNYCView: View {
 
             Text(caption)
                 .font(.custom("AvenirNext-Medium", size: 11))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(Color(red: 0.25, green: 0.22, blue: 0.20).opacity(0.9))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(10)
-        .background(Color.white.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.top, 6)
+        .background(Color(red: 0.96, green: 0.94, blue: 0.90))
+        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .overlay(alignment: .topLeading) {
+            // Polaroid tape
+            RoundedRectangle(cornerRadius: 1)
+                .fill(Color.white.opacity(0.75))
+                .frame(width: 28, height: 10)
+                .rotationEffect(.degrees(-8))
+                .offset(x: 12, y: -3)
+        }
+        .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
     }
 
     private var driveScene: some View {
