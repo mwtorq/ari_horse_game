@@ -724,7 +724,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(.white)
                     Text("heels down · heart open · go")
                         .font(.custom("AvenirNext-Medium", size: 10))
-                        .tracking(0.8)
+                        .tracking(0.9)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55).opacity(0.7))
                 }
                 .padding(.horizontal, 14)
