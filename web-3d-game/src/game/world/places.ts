@@ -1526,8 +1526,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(sand);
       // Edge grass flecks densify the pasture ring toward world-map-render
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 220; k++) {
-        const a = (k / 220) * Math.PI * 2;
+      for (let k = 0; k < 250; k++) {
+        const a = (k / 250) * Math.PI * 2;
         const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.26 + (k % 9) * 0.03);
         const gx = cx + Math.cos(a) * r;
         const gz = cz + Math.sin(a) * r;
@@ -2093,8 +2093,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // Orchard meadow flecks between tree rows — denser toward world-map-render
   {
     const fleck = wb.mat(0x5a8a48, 0.92);
-    for (let i = 0; i < 260; i++) {
-      const a = (i / 260) * Math.PI * 2 + (i % 5) * 0.11;
+    for (let i = 0; i < 290; i++) {
+      const a = (i / 290) * Math.PI * 2 + (i % 5) * 0.11;
       const r = 1.6 + (i % 14) * 1.25;
       const fx = L.orchard.x + Math.cos(a) * r;
       const fz = L.orchard.z + Math.sin(a) * r;
@@ -6184,8 +6184,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     );
     {
       const grass = wb.mat(0x5a8a48, 0.9);
-      for (let k = 0; k < 80; k++) {
-        const a = (k / 80) * Math.PI * 2;
+      for (let k = 0; k < 92; k++) {
+        const a = (k / 92) * Math.PI * 2;
         const r = ringR * (0.2 + (k % 7) * 0.09);
         const gx = fs.x + Math.cos(a) * r;
         const gz = fs.z + Math.sin(a) * r;
@@ -6343,7 +6343,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
-    for (let k = 0; k < 175; k++) {
+    for (let k = 0; k < 200; k++) {
       const a = rng() * Math.PI * 2;
       const r = 3.5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;

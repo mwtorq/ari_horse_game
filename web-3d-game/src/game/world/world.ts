@@ -553,7 +553,7 @@ export function buildWorld(scene: THREE.Scene): World {
     n++;
   }
   // Cave hillside pines — denser far-north ridge toward world-map-render
-  for (let i = 0; i < 2700 && treeSpots.length < 7200; i++) {
+  for (let i = 0; i < 2900 && treeSpots.length < 7600; i++) {
     const a = rnd() * Math.PI * 2;
     const r = 10 + Math.sqrt(rnd()) * 68;
     const x = L.caves.x + Math.cos(a) * r;
@@ -571,7 +571,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
   // Densified toward world-map-render grove density while keeping meadow gaps
-  for (let i = 0; i < 17500 && treeSpots.length < 18500; i++) {
+  for (let i = 0; i < 18500 && treeSpots.length < 19500; i++) {
     const x = L.town.x + (rnd() * 2 - 1) * 620;
     const z = L.town.z + (rnd() * 2 - 1) * 860;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
@@ -604,7 +604,7 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
   // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
-  for (let i = 0; i < 7000 && treeSpots.length < 16400; i++) {
+  for (let i = 0; i < 7400 && treeSpots.length < 17200; i++) {
     if (rnd() < 0.58) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
       const z = L.mountainsZ + 8 + rnd() * 130;
@@ -657,14 +657,14 @@ export function buildWorld(scene: THREE.Scene): World {
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
   // Blue Ridge crest outcrops — denser cliff flecks along the northern rim
-  for (let i = 0; i < 1100 && rocks.length < 3600; i++) {
+  for (let i = 0; i < 1200 && rocks.length < 3800; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
     const z = L.mountainsZ - 15 - rnd() * 110;
     if (isWater(x, z) || heightAt(x, z) < 8) continue;
     rocks.push({ x, z, s: 1.4 + rnd() * 3.2 });
   }
   // Coastal rock flecks (world-map-render beach outcrops) — beaches except busy city
-  for (let i = 0; i < 1080 && rocks.length < 3500; i++) {
+  for (let i = 0; i < 1180 && rocks.length < 3700; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 40);
     if (inBusyCity(x, z)) continue;
