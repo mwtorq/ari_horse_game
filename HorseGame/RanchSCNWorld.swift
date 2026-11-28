@@ -1258,6 +1258,10 @@ enum RanchSCNWorld {
         addRaceLaneConeBase(to: root, at: WorldCoords3D.place(.raceTrack))
         addWashBucketHandle(to: root, at: WorldCoords3D.place(.washRack))
         addPastureGateBracePin(to: root, at: WorldCoords3D.place(.pasture))
+        addForestMossTuft(to: root, at: WorldCoords3D.place(.forest))
+        addOliviaBootTray(to: root, at: WorldCoords3D.place(.washRack))
+        addJuanStallRail(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addRosaWaterPailLid(to: root, at: WorldCoords3D.place(.rosaHorses))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22475,6 +22479,53 @@ enum RanchSCNWorld {
         washer.geometry?.firstMaterial = metal
         washer.position = pin.position + SCNVector3(0, 0.1, 0)
         root.addChildNode(washer)
+    }
+
+    /// Soft forest moss tufts
+    private static func addForestMossTuft(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<7 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: CGFloat(0.09 + Float(i % 3) * 0.02)))
+            tuft.geometry?.firstMaterial = moss
+            tuft.position = p + SCNVector3(-1.2 + Float(i) * 0.4, 0.08, -2.0)
+            tuft.scale = SCNVector3(1.3, 0.4, 1.1)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
+        }
+    }
+
+    /// Soft Olivia boot tray
+    private static func addOliviaBootTray(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.stone, roughness: 0.8)
+        let tray = SCNNode(geometry: SCNBox(width: 0.45, height: 0.05, length: 0.3, chamferRadius: 0.015))
+        tray.geometry?.firstMaterial = plastic
+        tray.position = p + SCNVector3(-0.8, 0.05, 1.15)
+        tray.castsShadow = true
+        root.addChildNode(tray)
+    }
+
+    /// Soft Juan stall rail
+    private static func addJuanStallRail(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rail = SCNNode(geometry: SCNBox(width: 2.2, height: 0.07, length: 0.07, chamferRadius: 0.015))
+        rail.geometry?.firstMaterial = wood
+        rail.position = p + SCNVector3(0, 0.85, 1.9)
+        rail.castsShadow = true
+        root.addChildNode(rail)
+    }
+
+    /// Soft Rosa water pail lid
+    private static func addRosaWaterPailLid(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.025))
+        lid.geometry?.firstMaterial = metal
+        lid.position = p + SCNVector3(1.2, 0.35, 0.8)
+        lid.castsShadow = true
+        root.addChildNode(lid)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.025))
+        knob.geometry?.firstMaterial = metal
+        knob.position = lid.position + SCNVector3(0, 0.025, 0)
+        root.addChildNode(knob)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
