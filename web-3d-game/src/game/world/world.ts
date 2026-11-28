@@ -530,7 +530,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const forest = L.forest;
   const darkForest = L.darkForest;
   // Normal forest (NW): brighter olive, mixed canopy, denser grove mass with glades
-  for (let i = 0, n = 0; i < 10800 && n < 4000; i++) {
+  for (let i = 0, n = 0; i < 12000 && n < 4400; i++) {
     const a = rnd() * Math.PI * 2;
     // Bias toward outer ring so canopy reads as a grove mass with glades
     const r = (0.25 + Math.sqrt(rnd()) * 0.75) * (forest.r + 16);
@@ -543,7 +543,7 @@ export function buildWorld(scene: THREE.Scene): World {
     n++;
   }
   // Dark forest (NE): denser, almost all tall black-green pines, tight packing
-  for (let i = 0, n = 0; i < 14000 && n < 6000; i++) {
+  for (let i = 0, n = 0; i < 15500 && n < 6600; i++) {
     const a = rnd() * Math.PI * 2;
     const r = Math.sqrt(rnd()) * (darkForest.r + 12); // denser toward center
     const x = darkForest.x + Math.cos(a) * r;
@@ -571,7 +571,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
   // Densified toward world-map-render grove density while keeping meadow gaps
-  for (let i = 0; i < 13000 && treeSpots.length < 14000; i++) {
+  for (let i = 0; i < 14500 && treeSpots.length < 15500; i++) {
     const x = L.town.x + (rnd() * 2 - 1) * 620;
     const z = L.town.z + (rnd() * 2 - 1) * 860;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
@@ -586,8 +586,8 @@ export function buildWorld(scene: THREE.Scene): World {
     if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
     // Clump noise → patchy groves with meadow gaps (not continuous canopy)
     const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
-    if (clump < -0.24) continue;
-    if (rnd() > 0.9) continue;
+    if (clump < -0.28) continue;
+    if (rnd() > 0.92) continue;
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
@@ -604,7 +604,7 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
   // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
-  for (let i = 0; i < 5200 && treeSpots.length < 12500; i++) {
+  for (let i = 0; i < 5800 && treeSpots.length < 14000; i++) {
     if (rnd() < 0.58) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
       const z = L.mountainsZ + 8 + rnd() * 130;
@@ -629,7 +629,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (x > 150 && z > 150) return 0.06;
     return 0.22 * n;
   };
-  for (let i = 0, added = 0; i < 60000 && added < 9200; i++) {
+  for (let i = 0, added = 0; i < 66000 && added < 10200; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
@@ -647,7 +647,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 2)) continue;
     rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
   }
-  for (let i = 0; i < 10500 && rocks.length < 2500; i++) {
+  for (let i = 0; i < 12000 && rocks.length < 2800; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
@@ -678,10 +678,10 @@ export function buildWorld(scene: THREE.Scene): World {
   {
     const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
     const leaf = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 2400; i++) {
+    for (let i = 0; i < 2700; i++) {
       const t = rnd();
-      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 118;
-      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 145;
+      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 130;
+      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 160;
       if (blocked(x, z, 2) || surfaceAt(x, z) !== "grass") continue;
       const y = heightAt(x, z);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.22 + rnd() * 0.12, 8, 6), leaf);

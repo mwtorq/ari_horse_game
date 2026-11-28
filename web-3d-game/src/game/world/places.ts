@@ -1512,7 +1512,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const cx = (P.x0 + P.x1) / 2;
     const cz = (P.z0 + P.z1) / 2;
     // Soft dirt/grass apron so the paddock sits in the meadow
-    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.94 + 10, dirtSoft, 0.044, 88);
+    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 1.0 + 12, dirtSoft, 0.044, 96);
     // Inner sand footing disc (pasture rings)
     {
       const y = heightAt(cx, cz) + 0.05;
@@ -2080,22 +2080,22 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   }
 
   // ---------- orchard (free apples) ----------
-  wb.groundDisc(L.orchard.x, L.orchard.z, 44, dirtSoft, 0.045, 108);
+  wb.groundDisc(L.orchard.x, L.orchard.z, 50, dirtSoft, 0.045, 120);
   // Soft grass understory so trees sit in a clearing — denser toward world-map-render
   wb.groundDisc(
     L.orchard.x,
     L.orchard.z,
-    44,
+    50,
     new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
     0.042,
-    108,
+    120,
   );
   // Orchard meadow flecks between tree rows — denser toward world-map-render
   {
     const fleck = wb.mat(0x5a8a48, 0.92);
-    for (let i = 0; i < 145; i++) {
-      const a = (i / 145) * Math.PI * 2 + (i % 5) * 0.11;
-      const r = 1.8 + (i % 13) * 1.3;
+    for (let i = 0; i < 170; i++) {
+      const a = (i / 170) * Math.PI * 2 + (i % 5) * 0.11;
+      const r = 1.6 + (i % 14) * 1.25;
       const fx = L.orchard.x + Math.cos(a) * r;
       const fz = L.orchard.z + Math.sin(a) * r;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.35, 5), fleck);
@@ -5434,11 +5434,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     wb.group.add(back);
     wb.collider(tx1 + 0.6, y0 + 1.8, c.z, 0.6, 1.8, halfW + 1.1);
     // Soft dirt apron leading into the mouth — denser toward world-map-render
-    wb.groundDisc(c.x - 5, c.z, 22, dirtSoft, 0.05, 76);
-    wb.groundDisc(c.x - 9, c.z, 14.5, dirtSoft, 0.048, 68);
-    wb.groundDisc(c.x - 12, c.z, 10.0, dirtSoft, 0.046, 60);
-    wb.groundDisc(c.x - 15, c.z, 7.0, dirtSoft, 0.045, 52);
-    wb.groundDisc(c.x - 18, c.z, 5.5, dirtSoft, 0.044, 44);
+    wb.groundDisc(c.x - 5, c.z, 25, dirtSoft, 0.05, 84);
+    wb.groundDisc(c.x - 9, c.z, 16.5, dirtSoft, 0.048, 76);
+    wb.groundDisc(c.x - 12, c.z, 11.5, dirtSoft, 0.046, 68);
+    wb.groundDisc(c.x - 15, c.z, 8.0, dirtSoft, 0.045, 60);
+    wb.groundDisc(c.x - 18, c.z, 6.5, dirtSoft, 0.044, 52);
     // Trail lantern + supply crate + fallen log on the apron (far-north mouth detail)
     {
       const lx = c.x - 9.5;
@@ -5737,10 +5737,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     chute.castShadow = true;
     wb.group.add(chute);
     // Soft dirt tipple yard + rails + cart
-    wb.groundDisc(m.x, m.z, 42, dirtSoft, 0.05, 96);
-    wb.groundDisc(m.x + 5, m.z + 2, 19, dirtSoft, 0.048, 64);
+    wb.groundDisc(m.x, m.z, 48, dirtSoft, 0.05, 108);
+    wb.groundDisc(m.x + 5, m.z + 2, 22, dirtSoft, 0.048, 72);
     // Ore spoil piles beside the tipple — denser yard mass toward world-map-render
-    for (let k = 0; k < 66; k++) {
+    for (let k = 0; k < 78; k++) {
       const ox = m.x + 4.5 + (k % 6) * 1.1;
       const oz = m.z + 0.6 + Math.floor(k / 6) * 1.2;
       const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (k % 3) * 0.18, 0), rock);

@@ -108,7 +108,7 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   const collar = new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.99, map: cloneTex(Textures.dirt, w / 10, d / 10) });
   const y = heightAt(x, z) + 0.06;
   // Soft outer collar → apron → sand — denser toward world-map-render
-  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 15.0, d + 15.0), collar);
+  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 17.0, d + 17.0), collar);
   collarMesh.rotation.x = -Math.PI / 2;
   collarMesh.position.set(x, y - 0.02, z);
   collarMesh.receiveShadow = true;
@@ -127,10 +127,10 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
   // Edge meadow flecks densify arena collars toward world-map-render
   const grass = wb.mat(0x5a8a48, 0.9);
-  for (let k = 0; k < 96; k++) {
-    const a = (k / 96) * Math.PI * 2;
-    const rx = (w / 2 + 1.8 + (k % 5) * 0.85) * Math.cos(a);
-    const rz = (d / 2 + 1.8 + (k % 5) * 0.85) * Math.sin(a);
+  for (let k = 0; k < 112; k++) {
+    const a = (k / 112) * Math.PI * 2;
+    const rx = (w / 2 + 1.9 + (k % 5) * 0.9) * Math.cos(a);
+    const rz = (d / 2 + 1.9 + (k % 5) * 0.9) * Math.sin(a);
     const gx = x + rx;
     const gz = z + rz;
     const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
@@ -557,7 +557,7 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
   {
     const y = heightAt(cx, cz) + 0.055;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(38, 88),
+      new THREE.CircleGeometry(42, 96),
       new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 5, 5) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -1203,7 +1203,7 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(24.5, 88),
+      new THREE.CircleGeometry(27.0, 96),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
@@ -1666,9 +1666,9 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   // Infield grass flecks (world-map-render double-ring fill) — denser toward overview
   {
     const grass = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 250; i++) {
-      const a = (i / 250) * Math.PI * 2;
-      const r = 0.1 + (i % 14) * 0.065;
+    for (let i = 0; i < 290; i++) {
+      const a = (i / 290) * Math.PI * 2;
+      const r = 0.09 + (i % 15) * 0.06;
       const x = cx + Math.cos(a) * rx * r;
       const z = cz + Math.sin(a) * rz * r;
       const y = heightAt(x, z);
@@ -2419,10 +2419,10 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
   wb.groundDisc(
     cx,
     cz,
-    46,
+    52,
     new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
     0.04,
-    88,
+    96,
   );
   const wood = wb.mat(0x6a4a32, 0.88, { map: Textures.wood });
   const bark = wb.mat(0x5a4030, 0.92, { map: Textures.wood });
