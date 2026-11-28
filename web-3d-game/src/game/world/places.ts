@@ -1339,6 +1339,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       scoop.position.set(jx + Math.cos(yaw) * 0.35, jy + 0.08, jz + Math.sin(yaw) * 0.35);
       scoop.rotation.y = yaw;
       wb.group.add(scoop);
+      // Price chalk board + paper treat bag by Mary’s jar
+      const chalk = new THREE.Mesh(beveledBoxGeo(0.4, 0.35, 0.05, 0.015, 2), wb.mat(0x2a3a2a, 0.7));
+      chalk.position.set(jx - Math.cos(yaw + Math.PI / 2) * 0.55, jy + 0.55, jz - Math.sin(yaw + Math.PI / 2) * 0.55);
+      chalk.rotation.y = yaw;
+      chalk.castShadow = true;
+      wb.group.add(chalk);
+      const bag = new THREE.Mesh(beveledBoxGeo(0.18, 0.28, 0.12, 0.02, 2), wb.mat(0xd8c8a8, 0.8));
+      bag.position.set(jx + Math.cos(yaw) * 0.55, jy + 0.16, jz + Math.sin(yaw) * 0.55);
+      bag.rotation.y = yaw;
+      wb.group.add(bag);
     }
     // Gary’s — outdoor saddle rack + bridle pegs
     if (s.shop === "tack") {
@@ -1379,6 +1389,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       brush.position.set(kx, ky + 0.38, kz);
       brush.rotation.y = yaw;
       wb.group.add(brush);
+      // Bridle coil + hoof-oil tin by the grooming kit
+      const bridle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 8, 14), wb.mat(0x4a3a28, 0.7));
+      bridle.rotation.x = Math.PI / 2;
+      bridle.position.set(kx + Math.cos(yaw + Math.PI / 2) * 0.45, ky + 0.08, kz + Math.sin(yaw + Math.PI / 2) * 0.45);
+      wb.group.add(bridle);
+      const oil = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.16, 10), wb.mat(0x6a5040, 0.55));
+      oil.position.set(kx - Math.cos(yaw + Math.PI / 2) * 0.4, ky + 0.12, kz - Math.sin(yaw + Math.PI / 2) * 0.4);
+      oil.castShadow = true;
+      wb.group.add(oil);
     }
     // Frank’s — outdoor nursery pots
     if (s.shop === "plant") {
