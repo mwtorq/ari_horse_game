@@ -211,7 +211,10 @@ struct CreatorFlowView: View {
                                     .buttonStyle(RanchButtonStyle(primary: false))
                             Button("Begin the story") { finish(skipStory: false) }
                                 .buttonStyle(RanchButtonStyle(primary: true))
-                                .shadow(color: Color(red: 0.18, green: 0.48, blue: 0.38).opacity(0.35), radius: 8, y: 3)
+                            Text("NYC apartment → Mom's call → drive to \(farmName.isEmpty ? "Emerald Pasture" : farmName)")
+                                .font(.custom("AvenirNext-Medium", size: 11))
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                             }
                             Button("Skip story — start at the ranch") { finish(skipStory: true) }
                                 .buttonStyle(RanchButtonStyle(primary: false))
