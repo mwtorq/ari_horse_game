@@ -4176,9 +4176,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   {
     const b = L.beach;
     const sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d4a8, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
-    // Soft sand apron so beach props sit on shore, not floating turf
-    wb.groundDisc(b.x, b.z, 38, sandMat, 0.045, 72);
-    wb.groundDisc(b.x, b.z + 6, 28, sandMat, 0.048, 56);
+    // Soft sand apron so beach props sit on shore — denser toward world-map-render
+    wb.groundDisc(b.x, b.z, 44, sandMat, 0.045, 84);
+    wb.groundDisc(b.x, b.z + 6, 34, sandMat, 0.048, 64);
+    wb.groundDisc(b.x - 12, b.z + 4, 18, sandMat, 0.046, 40);
+    wb.groundDisc(b.x + 14, b.z + 2, 16, sandMat, 0.046, 36);
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      wb.groundDisc(b.x + Math.cos(a) * 22, b.z + Math.sin(a) * 14, 5 + (k % 3) * 1.5, sandMat, 0.045, 28);
+    }
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
     for (let k = 0; k < 12; k++) {
       const x = b.x - 30 + k * 5.5;
@@ -4395,9 +4401,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(turretMold);
     }
     // Scattered beach shells (shoreline densify toward world-map-render)
-    for (let k = 0; k < 36; k++) {
-      const x = b.x - 28 + (k % 9) * 5.8 + Math.sin(k * 2.1) * 1.4;
-      const z = b.z + 1 + Math.floor(k / 9) * 4.0 + Math.cos(k * 1.7) * 1.2;
+    for (let k = 0; k < 48; k++) {
+      const x = b.x - 30 + (k % 10) * 5.5 + Math.sin(k * 2.1) * 1.4;
+      const z = b.z + 1 + Math.floor(k / 10) * 3.6 + Math.cos(k * 1.7) * 1.2;
       const y = heightAt(x, z);
       const shell = new THREE.Mesh(
         new THREE.SphereGeometry(0.12 + (k % 3) * 0.04, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
