@@ -1678,6 +1678,10 @@ enum RanchSCNWorld {
         addBarrelTimerBoxLatch(to: root, at: WorldCoords3D.place(.barrelArena))
         addBeachPicnicCornerGrommet(to: root, at: WorldCoords3D.place(.beach))
         addOrchardBeeSkepRim(to: root, at: WorldCoords3D.place(.orchard))
+        addHousePorchStepRiser(to: root, at: WorldCoords3D.place(.house))
+        addPlazaFountainDrainHole(to: root, at: WorldCoords3D.place(.plaza))
+        addGaryBitRingScrew(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayBoutiqueDoorHinge(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27932,6 +27936,55 @@ enum RanchSCNWorld {
         rim.position = p + SCNVector3(2.0, 0.55, 0.8)
         rim.castsShadow = true
         root.addChildNode(rim)
+    }
+
+    /// Soft house porch step risers
+    private static func addHousePorchStepRiser(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<2 {
+            let riser = SCNNode(geometry: SCNBox(width: 1.6, height: 0.15, length: 0.04, chamferRadius: 0.01))
+            riser.geometry?.firstMaterial = wood
+            riser.position = p + SCNVector3(0, 0.1 + Float(i) * 0.18, 2.0 - Float(i) * 0.25)
+            riser.castsShadow = true
+            root.addChildNode(riser)
+        }
+    }
+
+    /// Soft plaza fountain drain holes
+    private static func addPlazaFountainDrainHole(to root: SCNNode, at p: SCNVector3) {
+        let dark = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for i in 0..<3 {
+            let a = Float(i) * (.pi * 2 / 3)
+            let hole = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.01))
+            hole.geometry?.firstMaterial = dark
+            hole.position = p + SCNVector3(cos(a) * 0.3, 0.08, sin(a) * 0.3)
+            hole.castsShadow = false
+            root.addChildNode(hole)
+        }
+    }
+
+    /// Soft Gary bit ring screws
+    private static func addGaryBitRingScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(0.65, 1.4 - Float(i) * 0.12, -0.28)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Ray boutique door hinges (B11)
+    private static func addRayBoutiqueDoorHinge(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for y in [0.7, 1.2] as [Float] {
+            let hinge = SCNNode(geometry: SCNBox(width: 0.04, height: 0.08, length: 0.02, chamferRadius: 0.004))
+            hinge.geometry?.firstMaterial = metal
+            hinge.position = p + SCNVector3(0.85, y, -0.85)
+            hinge.castsShadow = true
+            root.addChildNode(hinge)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
