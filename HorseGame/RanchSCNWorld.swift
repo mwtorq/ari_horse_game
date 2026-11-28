@@ -1022,6 +1022,10 @@ enum RanchSCNWorld {
         addRayBoutiqueShelfPin(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPlazaFountainBasin(to: root, at: WorldCoords3D.place(.plaza))
         addBeachOarBlade(to: root, at: WorldCoords3D.place(.beach))
+        addBarnDutchDoorPull(to: root, at: WorldCoords3D.place(.barn))
+        addGaryStirrupPad(to: root, at: WorldCoords3D.place(.garyTack))
+        addDressageLetterBraceExtra(to: root, at: WorldCoords3D.place(.dressageArena))
+        addWashRackHoseClip(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19035,6 +19039,57 @@ enum RanchSCNWorld {
             blade.eulerAngles.z = 0.2
             blade.castsShadow = true
             root.addChildNode(blade)
+        }
+    }
+
+    /// Soft barn Dutch door pull (B11)
+    private static func addBarnDutchDoorPull(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let pull = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.015))
+        pull.geometry?.firstMaterial = metal
+        pull.position = p + SCNVector3(1.5, 1.2, 2.1)
+        pull.castsShadow = true
+        root.addChildNode(pull)
+        let plate = SCNNode(geometry: SCNBox(width: 0.1, height: 0.14, length: 0.03, chamferRadius: 0.008))
+        plate.geometry?.firstMaterial = metal
+        plate.position = pull.position + SCNVector3(-0.05, 0, -0.02)
+        root.addChildNode(plate)
+    }
+
+    /// Soft Gary stirrup pads
+    private static func addGaryStirrupPad(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        for i in 0..<2 {
+            let pad = SCNNode(geometry: SCNBox(width: 0.12, height: 0.03, length: 0.08, chamferRadius: 0.01))
+            pad.geometry?.firstMaterial = rubber
+            pad.position = p + SCNVector3(0.6 + Float(i) * 0.3, 0.95, 0.6)
+            pad.castsShadow = true
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft dressage letter brace extras
+    private static func addDressageLetterBraceExtra(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for (dx, dz) in [(-10.0, 0.0), (10.0, 0.0)] as [(Float, Float)] {
+            let brace = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.4))
+            brace.geometry?.firstMaterial = wood
+            brace.eulerAngles.z = -0.45
+            brace.position = p + SCNVector3(dx - 0.15, 0.25, dz)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+    }
+
+    /// Soft wash rack hose clips
+    private static func addWashRackHoseClip(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        for i in 0..<3 {
+            let clip = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(1.7, 0.6 + Float(i) * 0.3, -0.3)
+            clip.castsShadow = true
+            root.addChildNode(clip)
         }
     }
 
