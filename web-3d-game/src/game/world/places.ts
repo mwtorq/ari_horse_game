@@ -1389,6 +1389,39 @@ function buildDesert(wb: WorldBuilder) {
     pebble.castShadow = true;
     wb.group.add(pebble);
   }
+  // Small oasis pocket — overview desert has a green/water fleck near center
+  {
+    const ox = d.x + 6;
+    const oz = d.z - 4;
+    const oy = heightAt(ox, oz);
+    wb.groundDisc(ox, oz, 7.5, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 36);
+    const pool = new THREE.Mesh(
+      new THREE.CircleGeometry(2.4, 28),
+      new THREE.MeshStandardMaterial({ color: 0x4aa8c0, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88 }),
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(ox, oy + 0.08, oz);
+    wb.group.add(pool);
+    const palmGreen = wb.mat(0x4a7850, 0.75);
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 + 0.3;
+      const px = ox + Math.cos(a) * 4.2;
+      const pz = oz + Math.sin(a) * 4.2;
+      const py = heightAt(px, pz);
+      const trunk = new THREE.Mesh(taperedPostGeo(4.2 + (k % 2) * 0.6, 0.1, 0.18, 10), wb.mat(0x8a6a40, 0.9, { map: Textures.wood }));
+      trunk.position.set(px, py + 2.2, pz);
+      trunk.castShadow = true;
+      wb.group.add(trunk);
+      for (let f = 0; f < 6; f++) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.6, 6), palmGreen);
+        leaf.position.set(px, py + 4.3, pz);
+        leaf.rotation.z = Math.PI / 2.4;
+        leaf.rotation.y = (f / 6) * Math.PI * 2;
+        leaf.castShadow = true;
+        wb.group.add(leaf);
+      }
+    }
+  }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
 }
 
