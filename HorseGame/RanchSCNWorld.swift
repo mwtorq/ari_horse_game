@@ -514,6 +514,10 @@ enum RanchSCNWorld {
         addRayScarfHook(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellStoneLip(to: root, at: WorldCoords3D.place(.well))
         addBobRailTie(to: root, at: WorldCoords3D.place(.raceTrack))
+        addRosaHayNet(to: root, at: WorldCoords3D.place(.rosaHorses))
+        addJuanWaterBucket(to: root, at: WorldCoords3D.place(.juanBreeding))
+        addLawnHoseCoil(to: root, at: WorldCoords3D.place(.lawn))
+        addCaveRubbleFan(to: root, at: WorldCoords3D.place(.forest))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -10743,6 +10747,76 @@ enum RanchSCNWorld {
             wrap.castsShadow = true
             root.addChildNode(wrap)
         }
+    }
+
+    /// Soft Rosa hanging hay net
+    private static func addRosaHayNet(to root: SCNNode, at p: SCNVector3) {
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.35, pipeRadius: 0.03))
+        ring.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+        ring.position = p + SCNVector3(2.2, 1.4, 1.0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
+        let hay = SCNNode(geometry: SCNSphere(radius: 0.3))
+        hay.geometry?.firstMaterial = Materials3D.hay()
+        hay.position = p + SCNVector3(2.2, 1.2, 1.0)
+        hay.scale = SCNVector3(1.0, 1.2, 1.0)
+        root.addChildNode(hay)
+        let hook = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.3))
+        hook.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        hook.position = p + SCNVector3(2.2, 1.7, 1.0)
+        root.addChildNode(hook)
+    }
+
+    /// Soft Juan water bucket pair
+    private static func addJuanWaterBucket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        for i in 0..<2 {
+            let bucket = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.32))
+            bucket.geometry?.firstMaterial = metal
+            bucket.position = p + SCNVector3(-0.5 + Float(i) * 0.5, 0.2, 1.2)
+            bucket.castsShadow = true
+            root.addChildNode(bucket)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.97
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.8, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(-0.25, 0.015, 1.2)
+        root.addChildNode(pad)
+    }
+
+    /// Soft lawn hose coil
+    private static func addLawnHoseCoil(to root: SCNNode, at p: SCNVector3) {
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.3, pipeRadius: 0.04))
+        coil.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.7)
+        coil.position = p + SCNVector3(-2.0, 0.12, 1.0)
+        coil.eulerAngles.x = .pi / 2
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        let coil2 = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.035))
+        coil2.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.7)
+        coil2.position = p + SCNVector3(-2.0, 0.18, 1.0)
+        coil2.eulerAngles.x = .pi / 2
+        root.addChildNode(coil2)
+    }
+
+    /// Soft cave rubble fan — dry dirt (B15/B111)
+    private static func addCaveRubbleFan(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.12 + Float(i % 3) * 0.05)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(5.5 + Float(i) * 0.3, 0.1, -2.5 - Float(i) * 0.15)
+            rock.scale = SCNVector3(1.3, 0.6, 1.1)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
+        let dirt = Materials3D.dirt()
+        dirt.roughness.contents = 0.98
+        let pad = SCNNode(geometry: SCNCylinder(radius: 1.2, height: 0.03))
+        pad.geometry?.firstMaterial = dirt
+        pad.position = p + SCNVector3(6.2, 0.015, -2.8)
+        root.addChildNode(pad)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
