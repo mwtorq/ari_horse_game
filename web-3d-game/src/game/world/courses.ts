@@ -595,6 +595,18 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     brush.position.set(fx + 0.7, fy + 0.28, fz + 0.3);
     brush.rotation.z = 0.2;
     wb.group.add(brush);
+    // Lead rope coil + boot scraper by the mounting block
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 14), wb.mat(0xc8b070, 0.75));
+    coil.rotation.x = Math.PI / 2;
+    coil.position.set(mx - 0.6, my + 0.08, mz + 0.85);
+    wb.group.add(coil);
+    const scraper = new THREE.Mesh(beveledBoxGeo(0.45, 0.06, 0.28, 0.02, 2), wb.mat(0x6a5040, 0.8));
+    scraper.position.set(mx + 0.55, my + 0.05, mz + 0.7);
+    scraper.castShadow = true;
+    wb.group.add(scraper);
+    const grate = new THREE.Mesh(softRailGeo(0.4, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    grate.position.set(mx + 0.55, my + 0.1, mz + 0.7);
+    wb.group.add(grate);
   }
   return { kind: "dressage", venue, center: { x: cx, z: cz }, halfX, halfZ, letters, start: { x: cx - halfX - 6, z: cz, yaw: 0 } };
 }

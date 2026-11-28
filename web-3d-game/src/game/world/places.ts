@@ -806,6 +806,21 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const hinge = new THREE.Mesh(softRailGeo(0.7, 0.02, 6), wb.mat(0x6a4a32, 0.85));
       hinge.position.set(2.4, 1.0, 0.6);
       g.add(hinge);
+      // Paper produce bags + yard broom by the sandwich board
+      for (let k = 0; k < 3; k++) {
+        const bag = new THREE.Mesh(beveledBoxGeo(0.18, 0.28, 0.12, 0.02, 2), wb.mat(0xd8c8a8, 0.8));
+        bag.position.set(2.0 + k * 0.12, 0.18, 1.15);
+        bag.rotation.y = 0.15 * k;
+        bag.castShadow = true;
+        g.add(bag);
+      }
+      const broom = new THREE.Mesh(softRailGeo(1.35, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      broom.position.set(1.55, 0.7, 1.35);
+      broom.rotation.z = 0.35;
+      g.add(broom);
+      const bristles = new THREE.Mesh(beveledBoxGeo(0.2, 0.28, 0.12, 0.02, 2), wb.mat(0xc4a878, 0.75));
+      bristles.position.set(1.35, 0.2, 1.35);
+      g.add(bristles);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
@@ -3272,6 +3287,19 @@ function buildDesert(wb: WorldBuilder) {
         cup.position.set(bx - 0.1 + s * 0.25, by + 0.16, bz + 1.25);
         wb.group.add(cup);
       }
+      // Clay water jug + folded scarf by the oasis bucket
+      const jug = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), wb.mat(0xa85a38, 0.75));
+      jug.scale.y = 1.25;
+      jug.position.set(bx + 0.55, by + 0.22, bz + 0.55);
+      jug.castShadow = true;
+      wb.group.add(jug);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.12, 10), wb.mat(0xa85a38, 0.75));
+      neck.position.set(bx + 0.55, by + 0.42, bz + 0.55);
+      wb.group.add(neck);
+      const scarf = new THREE.Mesh(beveledBoxGeo(0.55, 0.04, 0.35, 0.015, 2), wb.mat(0xc46848, 0.7));
+      scarf.position.set(bx + 1.15, by + 0.06, bz + 0.35);
+      scarf.rotation.y = -0.35;
+      wb.group.add(scarf);
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
