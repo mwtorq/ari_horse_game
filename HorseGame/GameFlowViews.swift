@@ -970,7 +970,7 @@ struct OpeningNYCView: View {
 
             // Soft will/deed cue when Mom talks about Nina leaving the farm.
             if beat == .callFarm {
-                VStack(spacing: 8) {
+                VStack(spacing: 9) {
                     Image(systemName: "envelope.fill")
                         .font(.system(size: 26))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
@@ -1002,7 +1002,7 @@ struct OpeningNYCView: View {
 
             // Inheritance beat — soft gold title card (storyboard 03).
             if beat == .callHorse {
-                VStack(spacing: 6) {
+                VStack(spacing: 7) {
                     Image(systemName: "house.and.flag.fill")
                         .font(.system(size: 18))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
@@ -1033,7 +1033,7 @@ struct OpeningNYCView: View {
 
             // Morgan waiting in the barn.
             if beat == .callMe {
-                VStack(spacing: 8) {
+                VStack(spacing: 9) {
                     ZStack {
                         // Soft Morgan silhouette
                         Capsule()
