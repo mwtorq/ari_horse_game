@@ -790,6 +790,10 @@ enum RanchSCNWorld {
         addBarrelTimerPad(to: root, at: WorldCoords3D.place(.barrelArena))
         addRaceRailBrace(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureHayNetRing(to: root, at: WorldCoords3D.place(.pasture))
+        addOrchardPropCrateLid(to: root, at: WorldCoords3D.place(.orchard))
+        addHouseStoopRug(to: root, at: WorldCoords3D.place(.house))
+        addLawnHoseCoupler(to: root, at: WorldCoords3D.place(.lawn))
+        addJumpWingBracePlate(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15325,6 +15329,59 @@ enum RanchSCNWorld {
         hay.position = ring.position
         hay.scale = SCNVector3(1.0, 0.7, 1.0)
         root.addChildNode(hay)
+    }
+
+    /// Soft orchard crate lids
+    private static func addOrchardPropCrateLid(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for i in 0..<3 {
+            let crate = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.4, chamferRadius: 0.02))
+            crate.geometry?.firstMaterial = wood
+            crate.position = p + SCNVector3(1.5 + Float(i) * 0.55, 0.2, -1.0)
+            crate.castsShadow = true
+            root.addChildNode(crate)
+            let lid = SCNNode(geometry: SCNBox(width: 0.48, height: 0.04, length: 0.42, chamferRadius: 0.015))
+            lid.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            lid.position = crate.position + SCNVector3(0, 0.18, 0)
+            lid.eulerAngles.z = Float(i) * 0.08
+            root.addChildNode(lid)
+        }
+    }
+
+    /// Soft house stoop rug
+    private static func addHouseStoopRug(to root: SCNNode, at p: SCNVector3) {
+        let mat = SCNNode(geometry: SCNBox(width: 1.1, height: 0.025, length: 0.65, chamferRadius: 0.02))
+        mat.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.93)
+        mat.position = p + SCNVector3(0.2, 0.02, 2.55)
+        mat.castsShadow = true
+        root.addChildNode(mat)
+    }
+
+    /// Soft lawn hose coupler
+    private static func addLawnHoseCoupler(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let coupler = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.1))
+        coupler.geometry?.firstMaterial = metal
+        coupler.eulerAngles.z = .pi / 2
+        coupler.position = p + SCNVector3(2.0, 0.15, -0.8)
+        coupler.castsShadow = true
+        root.addChildNode(coupler)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.25, pipeRadius: 0.025))
+        hose.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        hose.position = coupler.position + SCNVector3(0.2, 0, 0)
+        root.addChildNode(hose)
+    }
+
+    /// Soft jump wing brace plates
+    private static func addJumpWingBracePlate(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for x in [-3.2, 3.2] as [Float] {
+            let plate = SCNNode(geometry: SCNBox(width: 0.15, height: 0.2, length: 0.04, chamferRadius: 0.01))
+            plate.geometry?.firstMaterial = metal
+            plate.position = p + SCNVector3(x, 0.55, 0.35)
+            plate.castsShadow = true
+            root.addChildNode(plate)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
