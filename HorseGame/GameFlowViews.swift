@@ -696,7 +696,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Bold", size: 16))
                         .tracking(3)
                         .foregroundStyle(Color(red: 0.90, green: 0.55, blue: 0.40))
-                    Text("barn lost its red · yard's a mess")
+                    Text("barn lost its red · yard's a mess · fix")
                         .font(.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.8))
                     Text("restore · paint · love · begin")
