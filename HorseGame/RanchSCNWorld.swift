@@ -1322,6 +1322,10 @@ enum RanchSCNWorld {
         addDressageKickRailPeg(to: root, at: WorldCoords3D.place(.dressageArena))
         addJumpWingCupPin(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRacePhotoCamMount(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPastureShadeGuyStake(to: root, at: WorldCoords3D.place(.pasture))
+        addWashHoseReelBracket(to: root, at: WorldCoords3D.place(.washRack))
+        addHouseWindowSillEdge(to: root, at: WorldCoords3D.place(.house))
+        addTownCobbleInsetRing(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23318,6 +23322,52 @@ enum RanchSCNWorld {
         mount.position = p + SCNVector3(0, 2.35, 0.12)
         mount.castsShadow = true
         root.addChildNode(mount)
+    }
+
+    /// Soft pasture shade guy stakes
+    private static func addPastureShadeGuyStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-2.5, 2.5] as [Float] {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.5))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(x, 0.25, 4.5)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+        }
+    }
+
+    /// Soft wash hose reel bracket
+    private static func addWashHoseReelBracket(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let bracket = SCNNode(geometry: SCNBox(width: 0.08, height: 0.25, length: 0.1, chamferRadius: 0.01))
+        bracket.geometry?.firstMaterial = metal
+        bracket.position = p + SCNVector3(1.55, 0.7, 0.25)
+        bracket.castsShadow = true
+        root.addChildNode(bracket)
+    }
+
+    /// Soft house window sill edge
+    private static func addHouseWindowSillEdge(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let edge = SCNNode(geometry: SCNBox(width: 0.95, height: 0.03, length: 0.06, chamferRadius: 0.01))
+        edge.geometry?.firstMaterial = wood
+        edge.position = p + SCNVector3(1.2, 1.1, 1.62)
+        edge.castsShadow = true
+        root.addChildNode(edge)
+    }
+
+    /// Soft town cobble inset ring (B14)
+    private static func addTownCobbleInsetRing(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<8 {
+            let angle = Float(i) * (.pi * 2 / 8)
+            let rock = SCNNode(geometry: SCNSphere(radius: CGFloat(0.08 + Float(i % 3) * 0.02)))
+            rock.geometry?.firstMaterial = stone
+            rock.position = p + SCNVector3(cos(angle) * 0.7, 0.04, sin(angle) * 0.7)
+            rock.scale = SCNVector3(1.3, 0.35, 1.2)
+            rock.castsShadow = true
+            root.addChildNode(rock)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
