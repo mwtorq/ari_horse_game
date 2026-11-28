@@ -1626,6 +1626,10 @@ enum RanchSCNWorld {
         addOrchardLadderStayPin(to: root, at: WorldCoords3D.place(.orchard))
         addHouseDoormatCornerBead(to: root, at: WorldCoords3D.place(.house))
         addPastureShadeKnotEnd(to: root, at: WorldCoords3D.place(.pasture))
+        addBarnDutchLatchWasher(to: root, at: WorldCoords3D.place(.barn))
+        addGaryBridleCheekScrew(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayBoutiqueShelfLip(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addPlazaBenchSeatBolt(to: root, at: WorldCoords3D.place(.plaza))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -27246,6 +27250,52 @@ enum RanchSCNWorld {
             knot.position = p + SCNVector3(-2.2, 1.5 - Float(i) * 0.08, -1.0)
             knot.castsShadow = true
             root.addChildNode(knot)
+        }
+    }
+
+    /// Soft barn Dutch latch washers (B11)
+    private static func addBarnDutchLatchWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.55, 1.35] as [Float] {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.02, pipeRadius: 0.005))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(1.85, y, -2.1)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Gary bridle cheek screws
+    private static func addGaryBridleCheekScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<3 {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(0.5, 1.35 - Float(i) * 0.08, -0.35)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft Ray boutique shelf lips
+    private static func addRayBoutiqueShelfLip(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let lip = SCNNode(geometry: SCNBox(width: 0.9, height: 0.025, length: 0.03, chamferRadius: 0.006))
+        lip.geometry?.firstMaterial = wood
+        lip.position = p + SCNVector3(0, 1.05, -0.6)
+        lip.castsShadow = true
+        root.addChildNode(lip)
+    }
+
+    /// Soft plaza bench seat bolts
+    private static func addPlazaBenchSeatBolt(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for (x, z) in [(-0.55, -0.1), (0.55, -0.1), (-0.55, 0.1), (0.55, 0.1)] as [(Float, Float)] {
+            let bolt = SCNNode(geometry: SCNSphere(radius: 0.012))
+            bolt.geometry?.firstMaterial = metal
+            bolt.position = p + SCNVector3(x, 0.48, z)
+            bolt.castsShadow = false
+            root.addChildNode(bolt)
         }
     }
 
