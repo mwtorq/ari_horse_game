@@ -4009,6 +4009,21 @@ function buildDesert(wb: WorldBuilder) {
       cushion.rotation.y = 0.35;
       cushion.castShadow = true;
       wb.group.add(cushion);
+      // Palm fan + date bowl at the oasis camp
+      const fan = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.55), wb.mat(0x5a7850, 0.75, { side: THREE.DoubleSide }));
+      fan.position.set(bx + 1.35, by + 0.35, bz + 0.85);
+      fan.rotation.y = -0.5;
+      fan.rotation.z = 0.25;
+      wb.group.add(fan);
+      const dates = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.12, 12), wb.mat(0xc4a060, 0.85));
+      dates.position.set(bx - 0.35, by + 0.1, bz + 1.55);
+      dates.castShadow = true;
+      wb.group.add(dates);
+      for (let k = 0; k < 3; k++) {
+        const date = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0x6a3a28, 0.55));
+        date.position.set(bx - 0.4 + (k % 2) * 0.08, by + 0.2, bz + 1.5 + Math.floor(k / 2) * 0.06);
+        wb.group.add(date);
+      }
     }
   }
   wb.surface("sand", 5, (x, z) => Math.hypot(x - d.x, z - d.z) < d.r);
@@ -4296,6 +4311,18 @@ function buildTundra(wb: WorldBuilder) {
       trailMap.position.set(lx + 0.2, ly + 0.2, lz + 2.95);
       trailMap.rotation.y = -0.2;
       wb.group.add(trailMap);
+      // Snow brush + boot scraper on the lodge stoop
+      const snowBrush = new THREE.Mesh(softRailGeo(0.55, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      snowBrush.position.set(lx - 1.15, ly + 0.35, lz + 2.7);
+      snowBrush.rotation.z = 0.45;
+      wb.group.add(snowBrush);
+      const bristles = new THREE.Mesh(beveledBoxGeo(0.16, 0.12, 0.14, 0.02, 2), wb.mat(0xc4a878, 0.75));
+      bristles.position.set(lx - 1.35, ly + 0.18, lz + 2.7);
+      wb.group.add(bristles);
+      const scraper = new THREE.Mesh(beveledBoxGeo(0.4, 0.05, 0.25, 0.02, 2), wb.mat(0x6a5040, 0.8));
+      scraper.position.set(lx + 0.55, ly + 0.06, lz + 3.15);
+      scraper.castShadow = true;
+      wb.group.add(scraper);
     }
     // Window shutters
     for (const sx of [-1.6, 1.6]) {

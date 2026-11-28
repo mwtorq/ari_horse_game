@@ -1094,6 +1094,15 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
       bloom.position.set(wx + Math.cos(a) * 0.55, wy + 0.42, wz + Math.sin(a) * 0.55);
       wb.group.add(bloom);
     }
+    // Name plaque + ribbon shears by the winners pedestal
+    const plaque = new THREE.Mesh(beveledBoxGeo(0.35, 0.22, 0.04, 0.015, 2), wb.mat(0xc8a848, 0.4, { metalness: 0.55 }));
+    plaque.position.set(wx + 0.85, wy + 0.25, wz + 0.15);
+    plaque.castShadow = true;
+    wb.group.add(plaque);
+    const shears = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    shears.position.set(wx - 0.75, wy + 0.12, wz + 0.35);
+    shears.rotation.z = 0.4;
+    wb.group.add(shears);
   }
   // Infield meadow disc — overview oval has a green center, not empty dirt
   {
