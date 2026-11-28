@@ -540,6 +540,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const postCollarH = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
       postCollarH.position.set(hx - 0.35, hy + 0.95, hz - 0.55);
       wb.group.add(postCollarH);
+      // Lead snap cover + spare rail staple at the town hitch
+      const snapCoverH = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.04, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      snapCoverH.position.set(hx + 0.55, hy + 0.1, hz - 0.55);
+      wb.group.add(snapCoverH);
+      const railStapleH = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      railStapleH.position.set(hx - 0.45, hy + 0.95, hz + 0.45);
+      railStapleH.rotation.z = 0.5;
+      wb.group.add(railStapleH);
     }
   }
 
@@ -685,6 +693,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const wingNutA = new THREE.Mesh(beveledBoxGeo(0.06, 0.03, 0.05, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     wingNutA.position.set(ax - 0.25, ay + 0.52, az - 0.35);
     wb.group.add(wingNutA);
+    // Standard tape scrap + spare block peg by the home-arena block
+    const stdTapeA = new THREE.Mesh(softRailGeo(0.12, 0.01, 4), wb.mat(0xc46848, 0.65));
+    stdTapeA.position.set(ax + 0.45, ay + 0.1, az - 0.55);
+    stdTapeA.rotation.z = 0.4;
+    wb.group.add(stdTapeA);
+    const blockPegA = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    blockPegA.position.set(ax - 0.65, ay + 0.52, az + 0.25);
+    blockPegA.rotation.z = 0.35;
+    wb.group.add(blockPegA);
   }
 
   // ---------- farm plots ----------
@@ -958,6 +975,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     handleBoltW.position.set(-0.35, 1.2, 0.55);
     handleBoltW.rotation.z = 0.4;
     g.add(handleBoltW);
+    // Bucket bail wrap + spare curb peg by the garden well
+    const bailWrapW = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 10), wb.mat(0xc8b070, 0.75));
+    bailWrapW.rotation.x = Math.PI / 2;
+    bailWrapW.position.set(0.35, 0.18, 0.65);
+    g.add(bailWrapW);
+    const curbPegW = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    curbPegW.position.set(-0.55, 0.2, -0.45);
+    curbPegW.rotation.z = 0.4;
+    g.add(curbPegW);
     wb.collider(x, y + 0.5, z, 0.8, 0.5, 0.8);
     wb.interact({ id: "garden_well", kind: "well", x: x - 1.3, z, y: y + 1, r: 1.6, label: "Fill your watering can at the well" });
     // the watering can waits on a crate by the garden opening
@@ -2831,6 +2857,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const kitWasherJ = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
       kitWasherJ.position.set(bx - Math.cos(yaw + Math.PI / 2) * 0.35, by + 0.12, bz - Math.sin(yaw + Math.PI / 2) * 0.35);
       wb.group.add(kitWasherJ);
+      // Cotton roll stub + spare kit rivet by Juan’s kit
+      const cottonStubJ = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 10), wb.mat(0xf4efe4, 0.7));
+      cottonStubJ.rotation.z = Math.PI / 2;
+      cottonStubJ.position.set(bx + Math.cos(yaw) * -0.55, by + 0.38, bz + Math.sin(yaw) * -0.55);
+      wb.group.add(cottonStubJ);
+      const kitRivetJ = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      kitRivetJ.position.set(bx - Math.cos(yaw) * 0.55, by + 0.12, bz - Math.sin(yaw) * 0.55);
+      wb.group.add(kitRivetJ);
     }
   }
   // one interior light, parked in whichever store the player is in
@@ -5068,6 +5102,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       trayPinA.position.set(sx - 0.35, sy + 0.15, sz + 0.55);
       trayPinA.rotation.z = 0.35;
       wb.group.add(trayPinA);
+      // Magnifier cloth + spare lamp peg by the tipple assay
+      const magClothA = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0xe8dcc0, 0.7));
+      magClothA.position.set(sx + 0.25, sy + 0.35, sz - 0.45);
+      magClothA.rotation.y = 0.3;
+      wb.group.add(magClothA);
+      const lampPegA = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+      lampPegA.position.set(sx - 0.65, sy + 0.35, sz + 0.25);
+      lampPegA.rotation.z = 0.4;
+      wb.group.add(lampPegA);
     }
     // gem veins around the quarry
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
@@ -6808,6 +6851,14 @@ function buildBusyCity(wb: WorldBuilder) {
     basinBolt.position.set(c.x - 2.15, fy + 0.1, c.z + 1.15);
     basinBolt.rotation.z = 0.4;
     wb.group.add(basinBolt);
+    // Fountain chalk stub + spare grate washer by the city fountain
+    const fountChalk = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    fountChalk.position.set(c.x + 2.75, fy + 0.1, c.z - 0.55);
+    fountChalk.rotation.z = 0.4;
+    wb.group.add(fountChalk);
+    const grateWasherF = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    grateWasherF.position.set(c.x - 2.65, fy + 0.1, c.z - 0.35);
+    wb.group.add(grateWasherF);
   }
   // News kiosk + stacked papers at plaza edge
   {
@@ -7653,6 +7704,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const tridentCollar = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
     tridentCollar.position.set(nx - 0.55, ny + 0.15, nz - 0.15);
     wb.group.add(tridentCollar);
+    // Tide prayer bead + spare stand peg by Nereus’s stand
+    const prayerBeadN = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), wb.mat(0xe8d0b0, 0.55));
+    prayerBeadN.position.set(nx + 0.45, ny + 0.1, nz + 0.45);
+    wb.group.add(prayerBeadN);
+    const standPegN = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    standPegN.position.set(nx - 0.15, ny + 0.1, nz - 0.55);
+    standPegN.rotation.z = 0.4;
+    wb.group.add(standPegN);
   }
   // Coralyn pearl loom bench (compact basin clutter)
   {
@@ -7805,6 +7864,15 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const benchWasherC = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
     benchWasherC.position.set(cx - 0.65, cy + 0.2, cz - 0.15);
     wb.group.add(benchWasherC);
+    // Loom thread spool + spare frame pin by Coralyn’s loom
+    const threadSpoolC = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 10), wb.mat(0xc86a78, 0.65));
+    threadSpoolC.rotation.z = Math.PI / 2;
+    threadSpoolC.position.set(cx - 0.25, cy + 0.44, cz + 0.35);
+    wb.group.add(threadSpoolC);
+    const framePinC = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    framePinC.position.set(cx + 0.35, cy + 0.75, cz - 0.25);
+    framePinC.rotation.z = 0.4;
+    wb.group.add(framePinC);
   }
 }
 
@@ -8200,6 +8268,15 @@ function horseMarketBarn(
     railSpikeR.position.set(-2.05, 1.05, F + 3.45);
     railSpikeR.rotation.z = 0.4;
     g.add(railSpikeR);
+    // Market tag chalk + spare board peg by Rosa’s hitch
+    const tagChalkR = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xf4efe4, 0.7));
+    tagChalkR.position.set(3.25, 1.15, F + 2.35);
+    tagChalkR.rotation.z = 0.4;
+    g.add(tagChalkR);
+    const boardPegR = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    boardPegR.position.set(-1.65, 1.05, F + 3.05);
+    boardPegR.rotation.z = 0.35;
+    g.add(boardPegR);
   }
   wb.surface("dirt", 7, (px, pz) => {
     const dx = px - x;

@@ -926,6 +926,15 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     deskHingeD.position.set(-0.65, 0.55, 0.45);
     deskHingeD.rotation.z = 0.35;
     jb.add(deskHingeD);
+    // Score eraser stub + spare rail clip on the dressage desk
+    const scoreEraser = new THREE.Mesh(beveledBoxGeo(0.1, 0.04, 0.06, 0.01, 2), wb.mat(0xc8b070, 0.75));
+    scoreEraser.position.set(-0.55, 0.96, -0.25);
+    scoreEraser.rotation.y = 0.25;
+    jb.add(scoreEraser);
+    const railClipD = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    railClipD.position.set(0.65, 0.12, 0.55);
+    railClipD.rotation.z = 0.4;
+    jb.add(railClipD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1302,6 +1311,15 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const bandRivet = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
     bandRivet.position.set(px - 0.55, py + 0.55, pz + 0.65);
     wb.group.add(bandRivet);
+    // Pattern flag scrap + spare drum peg by the practice drum
+    const patternFlag = new THREE.Mesh(beveledBoxGeo(0.1, 0.03, 0.08, 0.01, 2), wb.mat(0xc46848, 0.65));
+    patternFlag.position.set(px + 0.75, py + 0.1, pz + 0.85);
+    patternFlag.rotation.y = 0.3;
+    wb.group.add(patternFlag);
+    const drumPegB = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+    drumPegB.position.set(px - 0.25, py + 0.1, pz + 1.35);
+    drumPegB.rotation.z = 0.35;
+    wb.group.add(drumPegB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2191,6 +2209,15 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     startPegX.position.set(fx + 0.45, fy + 0.1, fz - 0.55);
     startPegX.rotation.z = 0.35;
     wb.group.add(startPegX);
+    // Course ribbon scrap + spare map bolt by the XC start
+    const ribbonScrapX = new THREE.Mesh(softRailGeo(0.14, 0.01, 4), wb.mat(0xc86a78, 0.65));
+    ribbonScrapX.position.set(fx - 0.45, fy + 0.1, fz - 0.25);
+    ribbonScrapX.rotation.z = 0.4;
+    wb.group.add(ribbonScrapX);
+    const mapBoltX = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+    mapBoltX.position.set(fx + 0.25, fy + 0.1, fz + 0.75);
+    mapBoltX.rotation.z = 0.35;
+    wb.group.add(mapBoltX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
