@@ -860,7 +860,7 @@ struct OpeningNYCView: View {
                     HStack(spacing: 8) {
                         ForEach(["house", "barn", "pasture", "well", "orchard"], id: \.self) { label in
                             Text(label)
-                                .font(.custom("AvenirNext-Medium", size: 10))
+                                .font(.custom("AvenirNext-Medium", size: 11))
                                 .foregroundStyle(.white.opacity(0.85))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
