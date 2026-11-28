@@ -576,7 +576,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.75))
                 }
-                .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
+                .shadow(color: .black.opacity(0.50), radius: 9, y: 2)
                 .transition(.opacity)
                 .allowsHitTesting(false)
             }
