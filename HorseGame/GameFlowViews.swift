@@ -522,9 +522,9 @@ struct OpeningNYCView: View {
         case .photoComing: return (save.playerName, "Then I'm coming home, Mom. I'm moving to the farm.")
         case .driveCity: return ("", "Two weeks later. One car, three boxes, and a whole new life.")
         case .driveHills: return ("", "The city shrinks in the mirror. The hills turn gold and red.")
-        case .driveHello: return ("", "Goodbye, city. Hello, upstate.")
-        case .driveArrive: return ("", "Next stop: \(save.farmName).")
-        case .ranchGate: return ("", "The lane turns to gravel. \(save.farmName) is waiting — barn, pasture, and home.")
+        case .driveHello: return ("", "Goodbye, city. Hello, upstate — the road turns toward Nina's hills.")
+        case .driveArrive: return ("", "Next stop: \(save.farmName). There's the weathered barn.")
+        case .ranchGate: return ("", "The lane turns to gravel. The gate swings open — \(save.farmName) is waiting.")
         }
     }
 
