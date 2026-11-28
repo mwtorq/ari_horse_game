@@ -1268,15 +1268,40 @@ struct OpeningNYCView: View {
                             .opacity(faceCam ? 0.35 : (beat == .nycIntro ? 1 : 0.55))
                     }
                     .frame(height: geo.size.height * (faceCam ? 0.48 : 0.55))
-                    Color(red: 0.58, green: 0.46, blue: 0.32) // earth floor like map dirt paths
-                        .frame(maxHeight: .infinity)
+                    ZStack {
+                        Color(red: 0.58, green: 0.46, blue: 0.32) // earth floor like map dirt paths
+                        // Soft floorboard seams
+                        VStack(spacing: geo.size.height * 0.035) {
+                            ForEach(0..<8, id: \.self) { _ in
+                                Rectangle()
+                                    .fill(Color.black.opacity(0.06))
+                                    .frame(height: 1)
+                            }
+                        }
+                        .padding(.horizontal, 8)
+                    }
+                    .frame(maxHeight: .infinity)
                 }
 
                 // Rug + coffee table (browser apt parity)
-                Ellipse()
-                    .fill(Color(red: 0.72, green: 0.48, blue: 0.38).opacity(0.75)) // ranch-neutral rug
-                    .frame(width: geo.size.width * 0.42, height: 70)
-                    .position(x: geo.size.width * 0.55, y: geo.size.height * 0.72)
+                ZStack {
+                    Ellipse()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(red: 0.78, green: 0.52, blue: 0.40), Color(red: 0.62, green: 0.40, blue: 0.32)],
+                                center: .center, startRadius: 4, endRadius: 90
+                            )
+                        )
+                        .frame(width: geo.size.width * 0.44, height: 74)
+                    // Soft fringe ticks
+                    HStack(spacing: 5) {
+                        ForEach(0..<12, id: \.self) { _ in
+                            Capsule().fill(Color(red: 0.72, green: 0.48, blue: 0.38).opacity(0.7)).frame(width: 2, height: 8)
+                        }
+                    }
+                    .offset(y: 38)
+                }
+                .position(x: geo.size.width * 0.55, y: geo.size.height * 0.72)
                 RoundedRectangle(cornerRadius: 40)
                     .fill(Color(red: 0.78, green: 0.68, blue: 0.52).opacity(0.95)) // warm wood (map neutrals)
                     .frame(width: 70, height: 12)
