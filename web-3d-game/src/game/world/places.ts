@@ -717,6 +717,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         herb.position.set(sx, 2.45, 0.55);
         g.add(herb);
       }
+      // A-frame sandwich board by the counter
+      for (const s of [-1, 1] as const) {
+        const panel = new THREE.Mesh(beveledBoxGeo(0.7, 0.9, 0.05, 0.02, 2), wb.mat(0x2a3a2a, 0.7));
+        panel.position.set(2.4, 0.55, 0.6 + s * 0.15);
+        panel.rotation.x = s * 0.35;
+        panel.castShadow = true;
+        g.add(panel);
+      }
+      const hinge = new THREE.Mesh(softRailGeo(0.7, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      hinge.position.set(2.4, 1.0, 0.6);
+      g.add(hinge);
     }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
