@@ -2489,7 +2489,7 @@ struct OpeningNYCView: View {
                                                 path.move(to: CGPoint(x: 34, y: 8))
                                                 path.addLine(to: CGPoint(x: 8, y: 26))
                                             }
-                                            .stroke(Color(red: 0.85, green: 0.75, blue: 0.35).opacity(0.65), lineWidth: 1.5)
+                                            .stroke(Color(red: 0.85, green: 0.75, blue: 0.35).opacity(0.70), lineWidth: 1.5)
                                         }
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.system(size: 13))
