@@ -1359,6 +1359,28 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rail.position.set(ox, oy + 1.15, oz);
       rail.rotation.y = yaw + Math.PI / 2;
       wb.group.add(rail);
+      // Feed tub + manure fork at the hitch line
+      const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.4, 12), wb.mat(0x6a5040, 0.75));
+      tub.position.set(ox + Math.cos(yaw) * 1.2, oy + 0.22, oz + Math.sin(yaw) * 1.2);
+      tub.castShadow = true;
+      wb.group.add(tub);
+      const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.1, 10), wb.mat(0xd8b858, 0.95));
+      feed.position.set(tub.position.x, oy + 0.45, tub.position.z);
+      wb.group.add(feed);
+      const fork = new THREE.Mesh(softRailGeo(1.4, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      fork.position.set(ox + Math.cos(yaw + Math.PI / 2) * 2.2, oy + 0.7, oz + Math.sin(yaw + Math.PI / 2) * 2.2);
+      fork.rotation.z = 0.4;
+      wb.group.add(fork);
+      for (let t = 0; t < 3; t++) {
+        const tine = new THREE.Mesh(softRailGeo(0.3, 0.012, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+        tine.position.set(
+          ox + Math.cos(yaw + Math.PI / 2) * 2.55,
+          oy + 0.28 + t * 0.07,
+          oz + Math.sin(yaw + Math.PI / 2) * 2.55 + (t - 1) * 0.05,
+        );
+        tine.rotation.z = 0.9;
+        wb.group.add(tine);
+      }
     }
     // Juan’s — outdoor foaling-barn water trough
     if (s.shop === "breeder") {
