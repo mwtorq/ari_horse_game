@@ -1455,6 +1455,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cuff.position.set(sx - 0.55, sy + 1.55, sz + 0.25);
       cuff.rotation.y = 0.3;
       wb.group.add(cuff);
+      // Patch scrap + spare pole wedge by the scarecrow
+      const patchScrap = new THREE.Mesh(beveledBoxGeo(0.14, 0.03, 0.12, 0.01, 2), wb.mat(0xc8b070, 0.75));
+      patchScrap.position.set(sx + 0.65, sy + 1.35, sz + 0.15);
+      patchScrap.rotation.y = 0.4;
+      wb.group.add(patchScrap);
+      const poleWedge = new THREE.Mesh(beveledBoxGeo(0.1, 0.08, 0.12, 0.015, 2), wb.mat(0x6a4a32, 0.85));
+      poleWedge.position.set(sx - 0.15, sy + 0.1, sz + 0.55);
+      poleWedge.rotation.y = 0.25;
+      wb.group.add(poleWedge);
     }
   }
 
@@ -3350,6 +3359,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const oarlock = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
       oarlock.position.set(bx + 0.75, WATER_LEVEL + 0.5, bz - 0.55);
       wb.group.add(oarlock);
+      // Thwart peg + spare painter line by the skiff
+      const thwartPeg = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+      thwartPeg.position.set(bx + 0.15, WATER_LEVEL + 0.55, bz - 0.25);
+      thwartPeg.rotation.z = 0.35;
+      wb.group.add(thwartPeg);
+      const painter = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 12), wb.mat(0xc8b070, 0.75));
+      painter.rotation.x = Math.PI / 2;
+      painter.position.set(bx - 0.85, WATER_LEVEL + 0.55, bz + 0.85);
+      wb.group.add(painter);
     }
     // Pier-end fishing rod + bait bucket
     {
@@ -5197,6 +5215,15 @@ function buildTundra(wb: WorldBuilder) {
       const flagTip = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.1), new THREE.MeshStandardMaterial({ color: 0xc04040, side: THREE.DoubleSide }));
       flagTip.position.set(fx + 0.92, fy + 0.55, fz + 1.45);
       wb.group.add(flagTip);
+      // Auger bit tip + spare stool peg by the ice hole
+      const augerTip = new THREE.Mesh(softRailGeo(0.18, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      augerTip.position.set(fx + 1.15, fy + 0.12, fz + 0.75);
+      augerTip.rotation.z = 0.45;
+      wb.group.add(augerTip);
+      const stoolPeg = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+      stoolPeg.position.set(fx + 1.55, fy + 0.45, fz + 1.05);
+      stoolPeg.rotation.z = 0.3;
+      wb.group.add(stoolPeg);
     }
   }
   // Snow lodge near the iced pond (overview SE cabin fleck)
@@ -6270,6 +6297,14 @@ function bench(wb: WorldBuilder, x: number, z: number, yaw: number) {
   bolt.position.set(-0.15, 0.18, 0.2);
   bolt.rotation.z = 0.5;
   g.add(bolt);
+  // Lost button + spare seat shim under the bench
+  const lostButton = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.015, 10), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+  lostButton.position.set(0.25, 0.12, 0.18);
+  g.add(lostButton);
+  const seatShim = new THREE.Mesh(beveledBoxGeo(0.12, 0.03, 0.1, 0.01, 2), wb.mat(0x6a4a32, 0.85));
+  seatShim.position.set(-0.75, 0.18, 0.05);
+  seatShim.rotation.y = 0.3;
+  g.add(seatShim);
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = yaw;
   g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
