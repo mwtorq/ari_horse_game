@@ -2314,7 +2314,7 @@ struct OpeningNYCView: View {
                                         .foregroundStyle(.white)
                                     Text("slide to pick up · Mom")
                                         .font(.custom("AvenirNext-Medium", size: 11))
-                                        .foregroundStyle(.white.opacity(0.45))
+                                        .foregroundStyle(.white.opacity(0.50))
                                 }
                                 .frame(minWidth: 100, minHeight: 120)
                                 .contentShape(Rectangle())
