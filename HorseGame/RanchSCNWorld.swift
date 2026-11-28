@@ -1706,6 +1706,10 @@ enum RanchSCNWorld {
         addBeachUmbrellaSpikeWasher(to: root, at: WorldCoords3D.place(.beach))
         addOrchardLadderRungWasher(to: root, at: WorldCoords3D.place(.orchard))
         addHouseDoormatEdgeScrew(to: root, at: WorldCoords3D.place(.house))
+        addPlazaLampArmWasher(to: root, at: WorldCoords3D.place(.plaza))
+        addGarySaddleFlapWasher(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayHatBoxCornerScrew(to: root, at: WorldCoords3D.place(.rayBoutique))
+        addTownCobbleMossTuft(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -28303,6 +28307,54 @@ enum RanchSCNWorld {
             screw.position = p + SCNVector3(x, 0.03, 2.2 + z)
             screw.castsShadow = false
             root.addChildNode(screw)
+        }
+    }
+
+    /// Soft plaza lamp arm washers
+    private static func addPlazaLampArmWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+        washer.geometry?.firstMaterial = metal
+        washer.eulerAngles.z = .pi / 2
+        washer.position = p + SCNVector3(1.2, 2.2, 0)
+        washer.castsShadow = true
+        root.addChildNode(washer)
+    }
+
+    /// Soft Gary saddle flap washers
+    private static func addGarySaddleFlapWasher(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for i in 0..<4 {
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.012, pipeRadius: 0.004))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(-0.25 + Float(i) * 0.12, 1.05, -0.4)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft Ray hat box corner screws
+    private static func addRayHatBoxCornerScrew(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for (x, z) in [(-0.2, -0.15), (0.2, -0.15), (-0.2, 0.15), (0.2, 0.15)] as [(Float, Float)] {
+            let screw = SCNNode(geometry: SCNSphere(radius: 0.01))
+            screw.geometry?.firstMaterial = metal
+            screw.position = p + SCNVector3(x, 0.55, -0.5 + z)
+            screw.castsShadow = false
+            root.addChildNode(screw)
+        }
+    }
+
+    /// Soft town cobble moss tufts
+    private static func addTownCobbleMossTuft(to root: SCNNode, at p: SCNVector3) {
+        let moss = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<5 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: 0.04))
+            tuft.geometry?.firstMaterial = moss
+            tuft.position = p + SCNVector3(-1.0 + Float(i) * 0.5, 0.05, 0.3)
+            tuft.scale = SCNVector3(1.2, 0.35, 1.0)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
         }
     }
 
