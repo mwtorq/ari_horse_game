@@ -590,6 +590,10 @@ enum RanchSCNWorld {
         addPastureLickHolder(to: root, at: WorldCoords3D.place(.pasture))
         addOrchardBeeBrick(to: root, at: WorldCoords3D.place(.orchard))
         addBeachTideMarker(to: root, at: WorldCoords3D.place(.beach))
+        addAbbyJudgeStool(to: root, at: WorldCoords3D.place(.dressageArena))
+        addOliviaChuteGatePin(to: root, at: WorldCoords3D.place(.barrelArena))
+        addBarnDutchLatchKnob(to: root, at: WorldCoords3D.place(.barn))
+        addTownLampWick(to: root, at: WorldCoords3D.place(.town))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -11996,6 +12000,69 @@ enum RanchSCNWorld {
             mark.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.7)
             mark.position = post.position + SCNVector3(0.08, -0.2 + Float(i) * 0.35, 0)
             root.addChildNode(mark)
+        }
+    }
+
+    /// Soft Abby judge stool
+    private static func addAbbyJudgeStool(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let seat = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.06))
+        seat.geometry?.firstMaterial = wood
+        seat.position = p + SCNVector3(5.5, 0.7, -3.5)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let leg = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.7))
+        leg.geometry?.firstMaterial = wood
+        leg.position = seat.position + SCNVector3(0, -0.35, 0)
+        root.addChildNode(leg)
+        let foot = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.04))
+        foot.geometry?.firstMaterial = wood
+        foot.position = seat.position + SCNVector3(0, -0.68, 0)
+        root.addChildNode(foot)
+    }
+
+    /// Soft Olivia chute gate pin (B11)
+    private static func addOliviaChuteGatePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        for y in [0.4, 0.9] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.14))
+            pin.geometry?.firstMaterial = metal
+            pin.position = p + SCNVector3(-1.55, y, -4.8)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+            ring.geometry?.firstMaterial = metal
+            ring.position = pin.position + SCNVector3(0.05, 0, 0)
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft barn Dutch latch knob (B11)
+    private static func addBarnDutchLatchKnob(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        let plate = SCNNode(geometry: SCNBox(width: 0.1, height: 0.18, length: 0.04, chamferRadius: 0.01))
+        plate.geometry?.firstMaterial = metal
+        plate.position = p + SCNVector3(-1.6, 1.0, -1.35)
+        plate.castsShadow = true
+        root.addChildNode(plate)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.04))
+        knob.geometry?.firstMaterial = metal
+        knob.position = plate.position + SCNVector3(0, 0, 0.05)
+        root.addChildNode(knob)
+    }
+
+    /// Soft town lamp wick glow
+    private static func addTownLampWick(to root: SCNNode, at p: SCNVector3) {
+        for x in [-3.5, 3.5] as [Float] {
+            let globe = SCNNode(geometry: SCNSphere(radius: 0.12))
+            globe.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.35)
+            globe.position = p + SCNVector3(x, 2.4, 1.5)
+            globe.castsShadow = true
+            root.addChildNode(globe)
+            let wick = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.08))
+            wick.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.6)
+            wick.position = globe.position + SCNVector3(0, -0.02, 0)
+            root.addChildNode(wick)
         }
     }
 
