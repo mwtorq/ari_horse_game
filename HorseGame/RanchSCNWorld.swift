@@ -1334,6 +1334,10 @@ enum RanchSCNWorld {
         addGardenMulchEdgeStone(to: root, at: WorldCoords3D.place(.gardenPlots))
         addBarnAisleBrushRest(to: root, at: WorldCoords3D.place(.barn))
         addForestFernStemBase(to: root, at: WorldCoords3D.place(.forest))
+        addPlazaTrashBinFoot(to: root, at: WorldCoords3D.place(.townPlaza))
+        addOrchardLadderFootPad(to: root, at: WorldCoords3D.place(.orchard))
+        addWellCurbEdgeCap(to: root, at: WorldCoords3D.place(.well))
+        addLawnBirdBathPedestal(to: root, at: WorldCoords3D.place(.lawn))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -23469,6 +23473,55 @@ enum RanchSCNWorld {
             base.castsShadow = true
             root.addChildNode(base)
         }
+    }
+
+    /// Soft plaza trash bin feet
+    private static func addPlazaTrashBinFoot(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
+        for i in 0..<3 {
+            let angle = Float(i) * (.pi * 2 / 3)
+            let foot = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.03))
+            foot.geometry?.firstMaterial = rubber
+            foot.position = p + SCNVector3(3.0 + cos(angle) * 0.18, 0.02, -2.0 + sin(angle) * 0.18)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft orchard ladder foot pads
+    private static func addOrchardLadderFootPad(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
+        for x in [-0.3, 0.3] as [Float] {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.025))
+            pad.geometry?.firstMaterial = rubber
+            pad.position = p + SCNVector3(x, 0.02, 1.2)
+            pad.castsShadow = true
+            root.addChildNode(pad)
+        }
+    }
+
+    /// Soft well curb edge caps
+    private static func addWellCurbEdgeCap(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<4 {
+            let angle = Float(i) * (.pi * 2 / 4) + 0.3
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.09))
+            cap.geometry?.firstMaterial = stone
+            cap.position = p + SCNVector3(cos(angle) * 1.1, 0.12, sin(angle) * 1.1)
+            cap.scale = SCNVector3(1.2, 0.45, 1.1)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft lawn bird bath pedestal ring
+    private static func addLawnBirdBathPedestal(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.03))
+        ring.geometry?.firstMaterial = stone
+        ring.position = p + SCNVector3(-1.5, 0.35, -1.0)
+        ring.castsShadow = true
+        root.addChildNode(ring)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
