@@ -642,6 +642,29 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(wheel);
       }
     }
+    // Scarecrow at orchard edge
+    {
+      const sx = L.orchard.x - 8;
+      const sz = L.orchard.z + 7;
+      const sy = heightAt(sx, sz);
+      const pole = new THREE.Mesh(taperedPostGeo(2.4, 0.05, 0.08, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+      pole.position.set(sx, sy + 1.2, sz);
+      pole.castShadow = true;
+      wb.group.add(pole);
+      const arms = new THREE.Mesh(softRailGeo(1.6, 0.04, 8), wb.mat(0x6a4a32, 0.9));
+      arms.position.set(sx, sy + 1.9, sz);
+      wb.group.add(arms);
+      const shirt = new THREE.Mesh(beveledBoxGeo(0.7, 0.7, 0.35, 0.04, 2), wb.mat(0xc47848, 0.75));
+      shirt.position.set(sx, sy + 1.75, sz);
+      shirt.castShadow = true;
+      wb.group.add(shirt);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), wb.mat(0xe8dcc0, 0.7));
+      head.position.set(sx, sy + 2.35, sz);
+      wb.group.add(head);
+      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.12, 12), wb.mat(0x6a5038, 0.8));
+      hat.position.set(sx, sy + 2.55, sz);
+      wb.group.add(hat);
+    }
   }
 
   // ---------- town (hub — roomy plaza for full shop ring) ----------
@@ -2571,6 +2594,37 @@ function buildBusyCity(wb: WorldBuilder) {
       wb.group.add(bloom);
     }
   }
+  // Compact market cart on plaza edge
+  {
+    const mx = c.x + 9.5;
+    const mz = c.z - 4.5;
+    const my = heightAt(mx, mz);
+    const bed = new THREE.Mesh(beveledBoxGeo(1.6, 0.7, 1.1, 0.05, 2), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+    bed.position.set(mx, my + 0.7, mz);
+    bed.castShadow = true;
+    wb.group.add(bed);
+    const canopy = new THREE.Mesh(beveledBoxGeo(1.8, 0.08, 1.3, 0.02, 2), wb.mat(0xc45a34, 0.7));
+    canopy.position.set(mx, my + 1.85, mz);
+    canopy.castShadow = true;
+    wb.group.add(canopy);
+    for (const sx of [-0.7, 0.7]) {
+      const post = new THREE.Mesh(taperedPostGeo(1.1, 0.04, 0.05, 6), wb.mat(0x6a4a32, 0.85));
+      post.position.set(mx + sx, my + 1.25, mz);
+      wb.group.add(post);
+    }
+    for (let k = 0; k < 5; k++) {
+      const crate = new THREE.Mesh(beveledBoxGeo(0.35, 0.28, 0.35, 0.03, 2), wb.mat(0xa88858, 0.85, { map: Textures.wood }));
+      crate.position.set(mx - 0.5 + (k % 3) * 0.4, my + 1.15, mz - 0.25 + Math.floor(k / 3) * 0.4);
+      crate.castShadow = true;
+      wb.group.add(crate);
+    }
+    for (const wz of [-0.4, 0.4]) {
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 14), wb.mat(0x3a3a40, 0.4, { metalness: 0.55 }));
+      wheel.rotation.y = Math.PI / 2;
+      wheel.position.set(mx - 0.55, my + 0.32, mz + wz);
+      wb.group.add(wheel);
+    }
+  }
 }
 
 /** Underwater city — vivid coral, kelp, soft ruins (B112); mer-horses spawn via systems */
@@ -3514,6 +3568,24 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     bush.position.set(s * 3.4, 0.75, 1.2);
     bush.castShadow = true;
     g.add(bush);
+  }
+  // Side-yard clothesline
+  {
+    const y0 = 1.55;
+    for (const sx of [-2.2, 2.2]) {
+      const post = new THREE.Mesh(taperedPostGeo(1.8, 0.04, 0.06, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+      post.position.set(sx, y0, -2.6);
+      g.add(post);
+    }
+    const line = new THREE.Mesh(softRailGeo(4.4, 0.015, 6), wb.mat(0xd8d0c4, 0.5));
+    line.position.set(0, y0 + 0.85, -2.6);
+    g.add(line);
+    for (let k = 0; k < 3; k++) {
+      const sheet = new THREE.Mesh(beveledBoxGeo(0.55, 0.7, 0.04, 0.01, 2), wb.mat([0xf0ebe2, 0xe8dcc0, 0xd0dce8][k]!, 0.7));
+      sheet.position.set(-1.2 + k * 1.1, y0 + 0.45, -2.6);
+      sheet.rotation.x = 0.08;
+      g.add(sheet);
+    }
   }
 }
 
