@@ -40,6 +40,9 @@ enum RanchSCNWorld {
         addLawnBirdbath(to: root, at: WorldCoords3D.place(.lawn))
         addPlazaBench(to: root, at: WorldCoords3D.place(.townPlaza))
         addForestStump(to: root, at: WorldCoords3D.place(.forest))
+        addGardenWheelbarrow(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addGardenScarecrow(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addTackRail(to: root, at: WorldCoords3D.place(.garyTack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1087,6 +1090,73 @@ enum RanchSCNWorld {
         moss.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
         moss.position = p + SCNVector3(-2.5, 0.58, 1.8)
         root.addChildNode(moss)
+    }
+
+    /// Soft garden wheelbarrow (HT plot prop)
+    private static func addGardenWheelbarrow(to root: SCNNode, at p: SCNVector3) {
+        let tub = SCNNode(geometry: SCNBox(width: 1.1, height: 0.35, length: 0.65, chamferRadius: 0.04))
+        tub.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        tub.position = p + SCNVector3(3.2, 0.45, 0.2)
+        tub.eulerAngles.z = -0.12
+        tub.castsShadow = true
+        root.addChildNode(tub)
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.04))
+        wheel.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.6)
+        wheel.eulerAngles.y = Float.pi / 2
+        wheel.position = p + SCNVector3(3.85, 0.28, 0.2)
+        root.addChildNode(wheel)
+        let handles = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.9))
+        handles.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        handles.eulerAngles.z = Float.pi / 2
+        handles.position = p + SCNVector3(2.55, 0.55, 0.2)
+        root.addChildNode(handles)
+    }
+
+    /// Soft garden scarecrow (HT plot character prop)
+    private static func addGardenScarecrow(to root: SCNNode, at p: SCNVector3) {
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 2.0))
+        pole.geometry?.firstMaterial = Materials3D.wood()
+        pole.position = p + SCNVector3(-3.0, 1.0, -2.6)
+        pole.castsShadow = true
+        root.addChildNode(pole)
+        let arms = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.4))
+        arms.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        arms.eulerAngles.z = Float.pi / 2
+        arms.position = p + SCNVector3(-3.0, 1.55, -2.6)
+        root.addChildNode(arms)
+        let torso = SCNNode(geometry: SCNBox(width: 0.55, height: 0.7, length: 0.25, chamferRadius: 0.04))
+        torso.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.8)
+        torso.position = p + SCNVector3(-3.0, 1.35, -2.6)
+        root.addChildNode(torso)
+        let head = SCNNode(geometry: SCNSphere(radius: 0.22))
+        head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.sand, roughness: 0.9)
+        head.position = p + SCNVector3(-3.0, 1.95, -2.6)
+        root.addChildNode(head)
+        let hat = SCNNode(geometry: SCNCylinder(radius: 0.32, height: 0.08))
+        hat.geometry?.firstMaterial = Materials3D.satin(RanchPalette.bark, roughness: 0.75)
+        hat.position = p + SCNVector3(-3.0, 2.15, -2.6)
+        root.addChildNode(hat)
+    }
+
+    /// Soft outdoor tack rail at Gary’s (HT town shop apron)
+    private static func addTackRail(to root: SCNNode, at p: SCNVector3) {
+        for x: Float in [-0.9, 0.9] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.3))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(x, 0.65, 2.6)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let rail = SCNNode(geometry: SCNCylinder(radius: 0.045, height: 1.9))
+        rail.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        rail.eulerAngles.z = Float.pi / 2
+        rail.position = p + SCNVector3(0, 1.05, 2.6)
+        root.addChildNode(rail)
+        // Soft saddle blanket draped on rail
+        let blanket = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.7, chamferRadius: 0.02))
+        blanket.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.7)
+        blanket.position = p + SCNVector3(0.2, 1.12, 2.6)
+        root.addChildNode(blanket)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
