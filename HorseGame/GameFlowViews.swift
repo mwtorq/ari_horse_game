@@ -2738,12 +2738,29 @@ struct OpeningNYCView: View {
                             )
                             .frame(width: 86, height: 32)
                             .offset(y: -24)
+                            .overlay(alignment: .leading) {
+                                // Soft windshield reflection streak
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.35), Color.clear],
+                                    startPoint: .topLeading, endPoint: .bottomTrailing
+                                )
+                                .frame(width: 28, height: 28)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                .padding(4)
+                            }
                             .overlay(alignment: .trailing) {
                                 // Rear hatch pillar
                                 Rectangle()
                                     .fill(Color(red: 0.72, green: 0.26, blue: 0.34).opacity(0.7))
                                     .frame(width: 8, height: 28)
                                     .offset(x: 4)
+                            }
+                            .overlay(alignment: .top) {
+                                // Roof drip rail
+                                Capsule()
+                                    .fill(Color(red: 0.55, green: 0.55, blue: 0.58).opacity(0.7))
+                                    .frame(width: 70, height: 2)
+                                    .offset(y: -2)
                             }
 
                         // Bumper
