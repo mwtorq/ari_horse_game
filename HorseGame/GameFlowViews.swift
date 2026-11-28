@@ -1198,7 +1198,7 @@ struct OpeningNYCView: View {
         case .callPhotos: return 3_840
         case .photoShow: return 4_520
         case .photoMess: return 4_840
-        case .photoBringBack: return 4_960
+        case .photoBringBack: return 5_040
         case .photoComing: return 4_640
         case .driveCity: return 5_440
         case .driveHills: return 5_040
