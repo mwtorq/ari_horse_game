@@ -1851,6 +1851,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const ribbon = new THREE.Mesh(beveledBoxGeo(0.25, 0.35, 0.04, 0.01, 2), wb.mat(0xc46848, 0.55));
     ribbon.position.set(px + 1.8, y + 1.35, pz - 0.8);
     wb.group.add(ribbon);
+    // Thermos + lunch tin beside the host cooler
+    const thermos = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.32, 10), wb.mat(0x6a5040, 0.55));
+    thermos.position.set(px - 1.15, y + 0.2, pz + 0.55);
+    thermos.castShadow = true;
+    wb.group.add(thermos);
+    const tin = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.22, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    tin.position.set(px - 1.35, y + 0.08, pz + 0.9);
+    tin.rotation.y = 0.3;
+    wb.group.add(tin);
   }
   // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
@@ -2123,6 +2132,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       reel.position.set(fx + 0.05, fy + 0.85, fz);
       reel.rotation.y = Math.PI / 2;
       wb.group.add(reel);
+      // Tackle tray + spare float by the bait bucket
+      const tray = new THREE.Mesh(beveledBoxGeo(0.4, 0.08, 0.28, 0.02, 2), wb.mat(0x8a6a48, 0.85, { map: Textures.wood }));
+      tray.position.set(fx + 0.9, fy + 0.08, fz - 0.55);
+      tray.castShadow = true;
+      wb.group.add(tray);
+      const float = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 8), wb.mat(0xc46848, 0.55));
+      float.position.set(fx + 0.9, fy + 0.18, fz - 0.55);
+      float.rotation.z = Math.PI / 2;
+      wb.group.add(float);
     }
     // Pier mid: crab pots + life ring
     {

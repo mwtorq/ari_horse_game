@@ -1045,6 +1045,18 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const clapper = new THREE.Mesh(softRailGeo(0.16, 0.015, 4), wb.mat(0x6a4a32, 0.75));
     clapper.position.set(wx - 1.6, wy + 1.7, wz - 0.5);
     wb.group.add(clapper);
+    // Trough brush + feed scoop by the infield water
+    const brush = new THREE.Mesh(softRailGeo(0.55, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+    brush.position.set(tx + 1.0, ty + 0.55, tz + 0.15);
+    brush.rotation.z = 0.55;
+    wb.group.add(brush);
+    const bristles = new THREE.Mesh(beveledBoxGeo(0.14, 0.08, 0.18, 0.02, 2), wb.mat(0xc4a878, 0.75));
+    bristles.position.set(tx + 1.2, ty + 0.35, tz + 0.15);
+    wb.group.add(bristles);
+    const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.12, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+    scoop.position.set(tx - 0.95, ty + 0.52, tz + 0.2);
+    scoop.rotation.z = 0.4;
+    wb.group.add(scoop);
   }
   return { kind: "racing", venue, center: { x: cx, z: cz }, rx, rz, start: { x: sx, z: sz + 3.2, yaw: -Math.PI / 2 }, laps: 2 };
 }
