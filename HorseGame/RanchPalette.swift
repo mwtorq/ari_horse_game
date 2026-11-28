@@ -8,7 +8,7 @@ enum RanchPalette {
     static let meadow = UIColor(red: 0.55, green: 0.68, blue: 0.32, alpha: 1)
     static let ochre = UIColor(red: 0.77, green: 0.65, blue: 0.45, alpha: 1)
     static let cream = UIColor(red: 0.94, green: 0.90, blue: 0.83, alpha: 1)
-    static let terracotta = UIColor(red: 0.63, green: 0.35, blue: 0.22, alpha: 1)
+    static let terracotta = UIColor(red: 0.72, green: 0.22, blue: 0.16, alpha: 1) // classic HT barn red (world-map-render)
     static let wood = UIColor(red: 0.50, green: 0.38, blue: 0.25, alpha: 1)
     static let woodLight = UIColor(red: 0.69, green: 0.52, blue: 0.35, alpha: 1)
     static let dirt = UIColor(red: 0.73, green: 0.58, blue: 0.41, alpha: 1)
@@ -125,7 +125,13 @@ enum Materials3D {
     }
 
     static func foliage(_ color: UIColor = RanchPalette.sage) -> SCNMaterial {
-        satin(color, roughness: 0.88, metalness: 0.0)
+        // Photo turf tint — never flat untextured capsule green
+        let m = satin(color, roughness: 0.92, metalness: 0.0, map: TextureFactory3D.grass)
+        m.lightingModel = .lambert
+        m.diffuse.wrapS = .repeat
+        m.diffuse.wrapT = .repeat
+        m.diffuse.contentsTransform = SCNMatrix4MakeScale(4, 4, 1)
+        return m
     }
 
     /// Storyboard soft matte-satin coat — muscle form, never plastic toy glare.
