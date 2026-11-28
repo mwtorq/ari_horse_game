@@ -629,6 +629,44 @@ struct OpeningNYCView: View {
                 .offset(y: -120)
             }
 
+            if beat == .photoMess {
+                VStack(spacing: 4) {
+                    Text("NOW")
+                        .font(.custom("AvenirNext-Bold", size: 16))
+                        .tracking(3)
+                        .foregroundStyle(Color(red: 0.90, green: 0.55, blue: 0.40))
+                    Text("barn lost its red · yard's a mess")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.42))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -120)
+            }
+
+            if beat == .photoBringBack {
+                VStack(spacing: 4) {
+                    Text("NINA KNEW")
+                        .font(.custom("AvenirNext-Bold", size: 14))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
+                    Text("you'd be the one to bring it back")
+                        .font(.custom("AvenirNext-DemiBold", size: 13))
+                        .foregroundStyle(.white)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color(red: 0.35, green: 0.28, blue: 0.18).opacity(0.85))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .offset(y: -120)
+            }
+
             if beat == .driveArrive {
                 VStack(spacing: 4) {
                     Text("ARRIVING")
