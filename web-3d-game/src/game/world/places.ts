@@ -409,6 +409,32 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     leaf.position.set(P.x1 + 0.05, heightAt(P.x1, gate0), gate0);
     leaf.rotation.y = -Math.PI / 2 + 0.25;
     wb.group.add(leaf);
+    // Hitching rail + mounting block outside the east gate
+    {
+      const hx = P.x1 + 3.2;
+      const hz = (gate0 + gate1) / 2;
+      const hy = heightAt(hx, hz);
+      for (const sz of [-1.4, 1.4]) {
+        const post = new THREE.Mesh(taperedPostGeo(1.35, 0.05, 0.08, 8), white);
+        post.position.set(hx, hy + 0.7, hz + sz);
+        post.castShadow = true;
+        wb.group.add(post);
+      }
+      const rail = new THREE.Mesh(softRailGeo(2.9, 0.045, 8), white);
+      rail.position.set(hx, hy + 1.05, hz);
+      rail.rotation.y = Math.PI / 2;
+      wb.group.add(rail);
+      for (let s = 0; s < 3; s++) {
+        const step = new THREE.Mesh(beveledBoxGeo(0.9 - s * 0.12, 0.16, 0.5, 0.03, 2), wb.mat(0xf4efe4, 0.6));
+        step.position.set(hx + 1.6, hy + 0.1 + s * 0.16, hz - 2.2);
+        step.castShadow = true;
+        wb.group.add(step);
+      }
+      // Salt lick / mineral block by the rail
+      const lick = new THREE.Mesh(beveledBoxGeo(0.35, 0.35, 0.35, 0.04, 2), wb.mat(0xe8dcc8, 0.7));
+      lick.position.set(hx - 0.5, hy + 0.2, hz + 1.9);
+      wb.group.add(lick);
+    }
   }
 
   // ---------- your own farm stand (opens at level 3) ----------
@@ -455,6 +481,27 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     awning.rotation.x = 0.22;
     awning.castShadow = true;
     g.add(awning);
+    // Counter scale + chalk price board
+    {
+      const scaleBase = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.35, 0.02, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      scaleBase.position.set(-1.7, 1.14, 0.55);
+      g.add(scaleBase);
+      const scalePost = new THREE.Mesh(taperedPostGeo(0.45, 0.02, 0.03, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      scalePost.position.set(-1.7, 1.35, 0.55);
+      g.add(scalePost);
+      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.04, 12), wb.mat(0xc8d0d4, 0.35, { metalness: 0.5 }));
+      pan.position.set(-1.7, 1.55, 0.55);
+      g.add(pan);
+      const chalk = new THREE.Mesh(beveledBoxGeo(0.9, 0.55, 0.05, 0.015, 2), wb.mat(0x2a3a2a, 0.7));
+      chalk.position.set(1.6, 1.55, 0.35);
+      chalk.rotation.x = -0.15;
+      g.add(chalk);
+      for (let k = 0; k < 3; k++) {
+        const line = new THREE.Mesh(softRailGeo(0.55, 0.008, 4), wb.mat(0xe8e0d0, 0.5));
+        line.position.set(1.6, 1.7 - k * 0.12, 0.38);
+        g.add(line);
+      }
+    }
     // produce crates (hidden while the stand is closed)
     const produceGroup = new THREE.Group();
     g.add(produceGroup);
