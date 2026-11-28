@@ -530,7 +530,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const forest = L.forest;
   const darkForest = L.darkForest;
   // Normal forest (NW): brighter olive, mixed canopy, denser grove mass with glades
-  for (let i = 0, n = 0; i < 6000 && n < 2400; i++) {
+  for (let i = 0, n = 0; i < 7200 && n < 2800; i++) {
     const a = rnd() * Math.PI * 2;
     // Bias toward outer ring so canopy reads as a grove mass with glades
     const r = (0.25 + Math.sqrt(rnd()) * 0.75) * (forest.r + 16);
@@ -543,7 +543,7 @@ export function buildWorld(scene: THREE.Scene): World {
     n++;
   }
   // Dark forest (NE): denser, almost all tall black-green pines, tight packing
-  for (let i = 0, n = 0; i < 8400 && n < 3600; i++) {
+  for (let i = 0, n = 0; i < 9600 && n < 4200; i++) {
     const a = rnd() * Math.PI * 2;
     const r = Math.sqrt(rnd()) * (darkForest.r + 12); // denser toward center
     const x = darkForest.x + Math.cos(a) * r;
@@ -553,7 +553,7 @@ export function buildWorld(scene: THREE.Scene): World {
     n++;
   }
   // Cave hillside pines — denser far-north ridge toward world-map-render
-  for (let i = 0; i < 1200 && treeSpots.length < 4200; i++) {
+  for (let i = 0; i < 1500 && treeSpots.length < 4800; i++) {
     const a = rnd() * Math.PI * 2;
     const r = 10 + Math.sqrt(rnd()) * 68;
     const x = L.caves.x + Math.cos(a) * r;
@@ -571,7 +571,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
   // Densified toward world-map-render grove density while keeping meadow gaps
-  for (let i = 0; i < 7200 && treeSpots.length < 8200; i++) {
+  for (let i = 0; i < 8600 && treeSpots.length < 9600; i++) {
     const x = L.town.x + (rnd() * 2 - 1) * 620;
     const z = L.town.z + (rnd() * 2 - 1) * 860;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
@@ -586,8 +586,8 @@ export function buildWorld(scene: THREE.Scene): World {
     if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
     // Clump noise → patchy groves with meadow gaps (not continuous canopy)
     const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
-    if (clump < -0.08) continue;
-    if (rnd() > 0.8) continue;
+    if (clump < -0.12) continue;
+    if (rnd() > 0.84) continue;
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
