@@ -82,6 +82,9 @@ enum RanchSCNWorld {
         addForestCampfire(to: root, at: WorldCoords3D.place(.forest))
         addWashSoapShelf(to: root, at: WorldCoords3D.place(.washRack))
         addPlazaLamps(to: root, at: WorldCoords3D.place(.townPlaza))
+        addPastureShadeAwning(to: root, at: WorldCoords3D.place(.pasture))
+        addJumpNumberPlaques(to: root, at: WorldCoords3D.place(.jumpArena))
+        addMeadowButterflyBush(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -1936,6 +1939,65 @@ enum RanchSCNWorld {
             lamp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.3)
             lamp.position = p + SCNVector3(cos(a) * 5.8, 2.7, sin(a) * 5.8)
             root.addChildNode(lamp)
+        }
+    }
+
+    /// Soft pasture shade awning (HT paddock shelter)
+    private static func addPastureShadeAwning(to root: SCNNode, at p: SCNVector3) {
+        for x: Float in [-1.8, 1.8] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 2.2))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+            post.position = p + SCNVector3(x - 6.0, 1.1, -3.5)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let roof = SCNNode(geometry: SCNBox(width: 4.2, height: 0.1, length: 2.8, chamferRadius: 0.03))
+        roof.geometry?.firstMaterial = Materials3D.satin(RanchPalette.cream, roughness: 0.75)
+        roof.position = p + SCNVector3(-6.0, 2.25, -3.5)
+        roof.eulerAngles.x = -0.12
+        root.addChildNode(roof)
+    }
+
+    /// Soft jump number plaques (HT course markers)
+    private static func addJumpNumberPlaques(to root: SCNNode, at p: SCNVector3) {
+        let nums = ["1", "2", "3"]
+        let spots: [(Float, Float)] = [(-2.5, -1.5), (0.5, 0.8), (2.8, -0.6)]
+        for (i, spot) in spots.enumerated() {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.9))
+            post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            post.position = p + SCNVector3(spot.0 - 1.6, 0.45, spot.1)
+            root.addChildNode(post)
+            let text = SCNText(string: nums[i], extrusionDepth: 0.02)
+            text.font = UIFont(name: "Georgia-Bold", size: 0.28) ?? .systemFont(ofSize: 0.28, weight: .bold)
+            text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+            let label = SCNNode(geometry: text)
+            let (bmin, bmax) = label.boundingBox
+            label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            label.position = p + SCNVector3(spot.0 - 1.6, 0.85, spot.1)
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft meadow butterfly bush (HT wild meadow color)
+    private static func addMeadowButterflyBush(to root: SCNNode, at p: SCNVector3) {
+        let plantMat = Materials3D.foliage(RanchPalette.sage)
+        let flowerMat = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.35, blue: 0.72, alpha: 1),
+            roughness: 0.55
+        )
+        for i in 0..<12 {
+            let a = Float(i) * 0.55
+            let blade = GeometryKit3D.taperedBlade(
+                width: 0.08, height: CGFloat(0.55 + Float(i % 4) * 0.1),
+                material: plantMat, curve: 0.14
+            )
+            blade.position = p + SCNVector3(cos(a) * 0.6 - 3.0, 0.05, sin(a) * 0.6 + 2.5)
+            blade.eulerAngles.y = a
+            root.addChildNode(blade)
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.06))
+            bloom.geometry?.firstMaterial = flowerMat
+            bloom.position = p + SCNVector3(cos(a) * 0.55 - 3.0, 0.5 + Float(i % 3) * 0.1, sin(a) * 0.55 + 2.5)
+            root.addChildNode(bloom)
         }
     }
 
