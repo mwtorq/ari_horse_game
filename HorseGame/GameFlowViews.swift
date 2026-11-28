@@ -692,7 +692,7 @@ struct OpeningNYCView: View {
 
             if beat == .photoMess {
                 VStack(spacing: 4) {
-                    Text("NOW")
+                    Text("NOW · ranch")
                         .font(.custom("AvenirNext-Bold", size: 16))
                         .tracking(3)
                         .foregroundStyle(Color(red: 0.90, green: 0.55, blue: 0.40))
