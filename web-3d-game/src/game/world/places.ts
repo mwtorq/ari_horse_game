@@ -9074,9 +9074,9 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     const r = u.r * (0.2 + (k % 5) * 0.09);
     wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.2 + (k % 3) * 1.2, sand, 0.045, 28);
   }
-  for (let k = 0; k < 36; k++) {
+  for (let k = 0; k < 48; k++) {
     const a = mulberry(200 + k)() * Math.PI * 2;
-    const r = 3.5 + mulberry(210 + k)() * (u.r * 0.6);
+    const r = 3.2 + mulberry(210 + k)() * (u.r * 0.68);
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -9089,9 +9089,9 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     wb.group.add(head);
   }
   // Coral fans + towers — denser reef mass toward world-map-render lagoon
-  for (let k = 0; k < 52; k++) {
-    const a = (k / 52) * Math.PI * 2 + (k % 5) * 0.17;
-    const r = 4.2 + (k % 6) * 4.2 + (k % 3) * 1.1;
+  for (let k = 0; k < 64; k++) {
+    const a = (k / 64) * Math.PI * 2 + (k % 5) * 0.17;
+    const r = 4.0 + (k % 6) * 4.0 + (k % 3) * 1.1;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
