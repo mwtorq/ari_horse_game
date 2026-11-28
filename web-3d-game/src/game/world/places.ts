@@ -354,16 +354,41 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const P = L.pasture;
     const gate0 = 4.5;
     const gate1 = 8.5;
+    const cx = (P.x0 + P.x1) / 2;
+    const cz = (P.z0 + P.z1) / 2;
     // Soft dirt/grass apron so the paddock sits in the meadow
-    wb.groundDisc((P.x0 + P.x1) / 2, (P.z0 + P.z1) / 2, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.55 + 2, dirtSoft, 0.044, 48);
+    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.55 + 2, dirtSoft, 0.044, 48);
+    // Inner sand footing disc (overview pasture rings)
+    {
+      const y = heightAt(cx, cz) + 0.05;
+      const sand = new THREE.Mesh(
+        new THREE.CircleGeometry(Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.42, 48),
+        new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 5, 5) }),
+      );
+      sand.rotation.x = -Math.PI / 2;
+      sand.position.set(cx, y, cz);
+      sand.receiveShadow = true;
+      wb.group.add(sand);
+    }
     wb.fence(P.x0, P.z0, P.x1, P.z0);
     wb.fence(P.x0, P.z1, P.x1, P.z1);
     wb.fence(P.x0, P.z0, P.x0, P.z1);
     wb.fence(P.x1, P.z0, P.x1, gate0);
     wb.fence(P.x1, gate1, P.x1, P.z1);
+    // Fat gate posts flanking the opening
+    const white = wb.mat(0xf4efe6, 0.55);
+    for (const gz of [gate0, gate1]) {
+      const post = new THREE.Mesh(taperedPostGeo(1.55, 0.07, 0.1, 10), white);
+      post.position.set(P.x1, heightAt(P.x1, gz) + 0.78, gz);
+      post.castShadow = true;
+      wb.group.add(post);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), white);
+      cap.position.set(P.x1, heightAt(P.x1, gz) + 1.55, gz);
+      cap.scale.set(1, 0.45, 1);
+      wb.group.add(cap);
+    }
     // gate leaf swung open against the fence
     const leaf = new THREE.Group();
-    const white = wb.mat(0xf4efe6, 0.55);
     for (const yy of [0.35, 0.75, 1.15]) {
       const r = new THREE.Mesh(softRailGeo(gate1 - gate0 - 0.2, 0.04, 8), white);
       r.rotation.y = Math.PI / 2;
