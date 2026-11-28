@@ -432,6 +432,18 @@ export function buildWorld(scene: THREE.Scene): World {
     if (REGIONS.some((reg) => x > reg.rect.x0 && x < reg.rect.x1 && z > reg.rect.z0 && z < reg.rect.z1) && rnd() < 0.55) continue;
     treeSpots.push({ x, z, pine: rnd() < 0.4, s: 0.75 + rnd() * 0.65 });
   }
+  // NW lagoon pine fringe (overview: dense evergreens along the turquoise coast)
+  {
+    const u = L.underwater;
+    for (let i = 0; i < 700 && treeSpots.length < 2100; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = u.r * (0.85 + rnd() * 0.55);
+      const x = u.x + Math.cos(a) * r;
+      const z = u.z + Math.sin(a) * r;
+      if (blocked(x, z, 3)) continue;
+      treeSpots.push({ x, z, pine: rnd() < 0.92, s: 0.9 + rnd() * 0.75 });
+    }
+  }
   // wilderness beyond the original map: woods, foothill pines, lakeside and riverside groves, lone prairie trees
   const outerDensity = (x: number, z: number) => {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
