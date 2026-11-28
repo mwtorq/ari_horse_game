@@ -243,6 +243,11 @@ enum RanchSCNWorld {
         addOrchardFruitLadder(to: root, at: WorldCoords3D.place(.orchard))
         addBeachRopeCoil(to: root, at: WorldCoords3D.place(.beach))
         addCaveMouthMossLedge(to: root, at: WorldCoords3D.place(.forest))
+        addBarnStallNamePlates(to: root, at: WorldCoords3D.place(.barn))
+        addWashBucketShelf(to: root, at: WorldCoords3D.place(.washRack))
+        addRaceStartingBell(to: root, at: WorldCoords3D.place(.raceTrack))
+        addPlazaCobbleRing(to: root, at: WorldCoords3D.place(.townPlaza))
+        addGardenWateringCans(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5652,6 +5657,88 @@ enum RanchSCNWorld {
             blade.position = p + SCNVector3(5.2 + Float(i) * 0.3 - 0.75, 1.85, -4.9)
             blade.eulerAngles.y = Float(i) * 0.7
             root.addChildNode(blade)
+        }
+    }
+
+    /// Soft barn stall name plates (B11 stall densify)
+    private static func addBarnStallNamePlates(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<5 {
+            let plate = SCNNode(geometry: SCNBox(width: 0.55, height: 0.2, length: 0.04, chamferRadius: 0.015))
+            plate.geometry?.firstMaterial = Materials3D.wood(RanchPalette.cream)
+            plate.position = p + SCNVector3(-1.0, 1.55, Float(i) * 2.4 - 4.8)
+            root.addChildNode(plate)
+            let text = SCNText(string: "\(i + 1)", extrusionDepth: 0.012)
+            text.font = UIFont(name: "Georgia-Bold", size: 0.14) ?? .systemFont(ofSize: 0.14, weight: .bold)
+            text.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
+            let label = SCNNode(geometry: text)
+            let (bmin, bmax) = label.boundingBox
+            label.pivot = SCNMatrix4MakeTranslation((bmin.x + bmax.x) / 2, bmin.y, 0)
+            label.position = p + SCNVector3(-1.0, 1.48, Float(i) * 2.4 - 4.76)
+            root.addChildNode(label)
+        }
+    }
+
+    /// Soft wash bucket shelf (care densify)
+    private static func addWashBucketShelf(to root: SCNNode, at p: SCNVector3) {
+        let shelf = SCNNode(geometry: SCNBox(width: 1.5, height: 0.08, length: 0.45, chamferRadius: 0.02))
+        shelf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        shelf.position = p + SCNVector3(1.8, 0.9, 1.2)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.4)
+        for i in 0..<3 {
+            let bucket = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.32))
+            bucket.geometry?.firstMaterial = metal
+            bucket.position = p + SCNVector3(1.4 + Float(i) * 0.4, 1.15, 1.2)
+            root.addChildNode(bucket)
+        }
+    }
+
+    /// Soft race starting bell post (Bob densify)
+    private static func addRaceStartingBell(to root: SCNNode, at p: SCNVector3) {
+        let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 2.2))
+        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        post.position = p + SCNVector3(-6.5, 1.1, -4.0)
+        post.castsShadow = true
+        root.addChildNode(post)
+        let bell = SCNNode(geometry: SCNSphere(radius: 0.18))
+        bell.geometry?.firstMaterial = Materials3D.satin(RanchPalette.ochre, roughness: 0.3, metalness: 0.55)
+        bell.position = p + SCNVector3(-6.5, 2.2, -4.0)
+        root.addChildNode(bell)
+        let clapper = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.2))
+        clapper.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        clapper.position = p + SCNVector3(-6.5, 2.0, -4.0)
+        root.addChildNode(clapper)
+    }
+
+    /// Soft plaza cobble ring — dry matte stone (B14/B15)
+    private static func addPlazaCobbleRing(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.95)
+        for i in 0..<12 {
+            let a = Float(i) / 12 * (.pi * 2)
+            let cobble = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.35 + Float(i % 3) * 0.06), height: 0.05))
+            cobble.geometry?.firstMaterial = stone
+            cobble.position = p + SCNVector3(cos(a) * 3.8, 0.025, sin(a) * 3.8)
+            cobble.scale = SCNVector3(1.3, 1, 0.9)
+            root.addChildNode(cobble)
+        }
+    }
+
+    /// Soft garden watering cans (design-42 farm densify)
+    private static func addGardenWateringCans(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<2 {
+            let can = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.35))
+            can.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.accent, RanchPalette.ochre][i], roughness: 0.5, metalness: 0.25
+            )
+            can.position = p + SCNVector3(1.8 + Float(i) * 0.5, 0.22, -1.5)
+            can.castsShadow = true
+            root.addChildNode(can)
+            let spout = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.35))
+            spout.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.4)
+            spout.eulerAngles.z = 0.9
+            spout.position = p + SCNVector3(2.0 + Float(i) * 0.5, 0.35, -1.5)
+            root.addChildNode(spout)
         }
     }
 
