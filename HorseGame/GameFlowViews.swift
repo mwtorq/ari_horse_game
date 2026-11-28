@@ -419,18 +419,18 @@ struct OpeningNYCView: View {
     private var riderSkinColor: Color {
         switch save.look.skin {
         case .light: return Color(uiColor: Theme.skinLight)
-        case .medium: return Color(red: 0.72, green: 0.52, blue: 0.36)
-        case .dark: return Color(red: 0.42, green: 0.28, blue: 0.18)
+        case .medium: return Color(uiColor: Theme.skinMedium)
+        case .dark: return Color(uiColor: Theme.skinDark)
         }
     }
 
     private var riderHairColor: Color {
         switch save.look.hairColor {
-        case .brown: return Color(red: 0.42, green: 0.28, blue: 0.16)
-        case .black: return Color(red: 0.12, green: 0.10, blue: 0.10)
-        case .blonde: return Color(red: 0.88, green: 0.76, blue: 0.42)
-        case .auburn: return Color(red: 0.62, green: 0.28, blue: 0.18)
-        case .gray: return Color(red: 0.72, green: 0.72, blue: 0.74)
+        case .brown: return Color(uiColor: Theme.hairBrown)
+        case .black: return Color(uiColor: Theme.hairBlack)
+        case .blonde: return Color(uiColor: Theme.hairBlonde)
+        case .auburn: return Color(uiColor: Theme.hairAuburn)
+        case .gray: return Color(uiColor: Theme.hairGray)
         }
     }
 
@@ -469,6 +469,17 @@ struct OpeningNYCView: View {
             // Mom call above scenes so Answer always receives touches.
             if beat == .momRing {
                 callOverlay
+            }
+
+            // NYC title card (storyboard beat 0).
+            if beat == .nycIntro {
+                Text("NEW YORK CITY")
+                    .font(.custom("AvenirNext-Bold", size: 28))
+                    .tracking(4)
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
             }
 
             // Skip always on top and tappable (browser parity).
@@ -838,6 +849,15 @@ struct OpeningNYCView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.white, lineWidth: 3))
+            .overlay(alignment: .leading) {
+                // Curtain panel
+                LinearGradient(colors: [Color(red: 0.55, green: 0.22, blue: 0.32), Color(red: 0.72, green: 0.35, blue: 0.42)], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 18)
+            }
+            .overlay(alignment: .trailing) {
+                LinearGradient(colors: [Color(red: 0.72, green: 0.35, blue: 0.42), Color(red: 0.55, green: 0.22, blue: 0.32)], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 18)
+            }
         }
     }
 
@@ -1102,7 +1122,10 @@ struct OpeningNYCView: View {
     }
 
     private var photoScene: some View {
-        VStack(spacing: 16) {
+        let focusNow = (beat == .photoMess)
+        let focusThen = (beat == .photoBringBack || beat == .photoShow)
+        let focusBoth = (beat == .photoComing || beat == .photoShow)
+        return VStack(spacing: 16) {
             HStack(spacing: 8) {
                 Image(systemName: "photo.on.rectangle.angled")
                     .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
@@ -1114,9 +1137,16 @@ struct OpeningNYCView: View {
             HStack(spacing: 12) {
                 farmPhotoCard(weathered: false, caption: "Then — the summer you were five")
                     .rotationEffect(.degrees(-2))
+                    .scaleEffect(focusThen || focusBoth ? 1.04 : (focusNow ? 0.92 : 1.0))
+                    .opacity(focusNow ? 0.55 : 1.0)
+                    .shadow(color: focusThen ? Color(red: 0.95, green: 0.82, blue: 0.55).opacity(0.55) : .clear, radius: 10)
                 farmPhotoCard(weathered: true, caption: "Now — \(save.farmName) today")
                     .rotationEffect(.degrees(2))
+                    .scaleEffect(focusNow || focusBoth ? 1.04 : (focusThen && !focusBoth ? 0.92 : 1.0))
+                    .opacity(focusThen && !focusBoth && !focusNow ? 0.55 : 1.0)
+                    .shadow(color: focusNow ? Color.orange.opacity(0.45) : .clear, radius: 10)
             }
+            .animation(.easeInOut(duration: 0.35), value: beat)
             .padding(.horizontal, 14)
             .transition(.scale.combined(with: .opacity))
             Spacer()
@@ -1287,6 +1317,32 @@ struct OpeningNYCView: View {
                             let w = 4 + p * 10
                             ctx.fill(Path(CGRect(x: size.width * 0.5 - w / 2, y: y, width: w, height: 10 + p * 12)), with: .color(Color.yellow.opacity(0.85)))
                         }
+                    }
+
+                    // Rear-view: city shrinking (driveCity).
+                    if leavingCity {
+                        VStack(spacing: 4) {
+                            Text("CITY")
+                                .font(.system(size: 8, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.7))
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(Color.white.opacity(0.5), lineWidth: 2)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(Color(red: 0.15, green: 0.16, blue: 0.28).opacity(0.55))
+                                )
+                                .frame(width: 72, height: 40)
+                                .overlay {
+                                    HStack(spacing: 3) {
+                                        ForEach(0..<4, id: \.self) { i in
+                                            RoundedRectangle(cornerRadius: 1)
+                                                .fill(Color.white.opacity(0.35))
+                                                .frame(width: 8, height: 12 + CGFloat(i % 3) * 6)
+                                        }
+                                    }
+                                }
+                        }
+                        .position(x: geo.size.width * 0.5, y: geo.size.height * 0.18)
                     }
 
                     // Car + three moving boxes (B54 / drive beat).
