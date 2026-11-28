@@ -256,6 +256,11 @@ enum RanchSCNWorld {
         addForestBerryBushes(to: root, at: WorldCoords3D.place(.forest))
         addBeachDriftwoodBench(to: root, at: WorldCoords3D.place(.beach))
         addTownPathDryShoulder(to: root)
+        addBarnPitchforkLean(to: root, at: WorldCoords3D.place(.barn))
+        addGaryBlanketShelf(to: root, at: WorldCoords3D.place(.garyTack))
+        addMaryCandyJars(to: root, at: WorldCoords3D.place(.maryTreats))
+        addWellHandPump(to: root, at: WorldCoords3D.place(.well))
+        addMeadowButterflyPatch(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -5893,6 +5898,101 @@ enum RanchSCNWorld {
             pad.position = SCNVector3(x + 1.8, 0.014, z + Float(i % 3) * 0.15 - 0.15)
             pad.scale = SCNVector3(1.25, 1, 0.8)
             root.addChildNode(pad)
+        }
+    }
+
+    /// Soft barn pitchfork lean (care densify)
+    private static func addBarnPitchforkLean(to root: SCNNode, at p: SCNVector3) {
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.6))
+        handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
+        handle.position = p + SCNVector3(-3.5, 0.9, 6.0)
+        handle.eulerAngles.x = -0.35
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.35, height: 0.05, length: 0.2, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        head.position = p + SCNVector3(-3.5, 0.2, 6.35)
+        root.addChildNode(head)
+        for i in 0..<4 {
+            let tine = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.25))
+            tine.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+            tine.position = p + SCNVector3(-3.65 + Float(i) * 0.1, 0.12, 6.4)
+            root.addChildNode(tine)
+        }
+    }
+
+    /// Soft Gary blanket shelf (tack densify)
+    private static func addGaryBlanketShelf(to root: SCNNode, at p: SCNVector3) {
+        let shelf = SCNNode(geometry: SCNBox(width: 1.4, height: 0.08, length: 0.5, chamferRadius: 0.02))
+        shelf.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        shelf.position = p + SCNVector3(0, 1.5, 1.8)
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<3 {
+            let blanket = SCNNode(geometry: SCNBox(width: 0.35, height: 0.12, length: 0.4, chamferRadius: 0.02))
+            blanket.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.accent, RanchPalette.ochre][i], roughness: 0.7
+            )
+            blanket.position = p + SCNVector3(Float(i) * 0.4 - 0.4, 1.65, 1.8)
+            root.addChildNode(blanket)
+        }
+    }
+
+    /// Soft Mary candy / treat jars (treat shop densify)
+    private static func addMaryCandyJars(to root: SCNNode, at p: SCNVector3) {
+        for i in 0..<4 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.35))
+            jar.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skyHorizon, roughness: 0.25, metalness: 0.15)
+            jar.position = p + SCNVector3(-1.2 + Float(i) * 0.4, 1.2, 2.1)
+            jar.castsShadow = true
+            root.addChildNode(jar)
+            let candy = SCNNode(geometry: SCNSphere(radius: 0.08))
+            candy.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.terracotta, RanchPalette.ochre, RanchPalette.accent, RanchPalette.cream][i], roughness: 0.55
+            )
+            candy.position = p + SCNVector3(-1.2 + Float(i) * 0.4, 1.25, 2.1)
+            root.addChildNode(candy)
+        }
+    }
+
+    /// Soft well hand pump (design-42 free water densify)
+    private static func addWellHandPump(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
+        let body = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.9))
+        body.geometry?.firstMaterial = metal
+        body.position = p + SCNVector3(1.2, 0.55, 0.8)
+        body.castsShadow = true
+        root.addChildNode(body)
+        let handle = SCNNode(geometry: SCNBox(width: 0.45, height: 0.05, length: 0.05, chamferRadius: 0.01))
+        handle.geometry?.firstMaterial = metal
+        handle.position = p + SCNVector3(1.4, 1.05, 0.8)
+        handle.eulerAngles.z = -0.4
+        root.addChildNode(handle)
+        let spout = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.25))
+        spout.geometry?.firstMaterial = metal
+        spout.eulerAngles.z = .pi / 2
+        spout.position = p + SCNVector3(1.0, 0.7, 0.8)
+        root.addChildNode(spout)
+    }
+
+    /// Soft meadow butterfly flower patch (B14 foliage densify)
+    private static func addMeadowButterflyPatch(to root: SCNNode, at p: SCNVector3) {
+        let leaf = Materials3D.foliage(RanchPalette.meadow)
+        for i in 0..<8 {
+            let ox = Float((i * 3) % 7) * 0.55 - 1.8
+            let oz = Float((i * 5) % 6) * 0.5 - 1.2
+            for b in 0..<3 {
+                let blade = GeometryKit3D.taperedBlade(width: 0.04, height: 0.35, material: leaf, curve: 0.14)
+                blade.position = p + SCNVector3(ox + 3.5, 0.05, oz + 1.5)
+                blade.eulerAngles.y = Float(b + i) * 0.8
+                root.addChildNode(blade)
+            }
+            let bloom = SCNNode(geometry: SCNSphere(radius: 0.05))
+            bloom.geometry?.firstMaterial = Materials3D.satin(
+                [RanchPalette.ochre, RanchPalette.terracotta, RanchPalette.cream][i % 3], roughness: 0.6
+            )
+            bloom.position = p + SCNVector3(ox + 3.5, 0.32, oz + 1.5)
+            root.addChildNode(bloom)
         }
     }
 
