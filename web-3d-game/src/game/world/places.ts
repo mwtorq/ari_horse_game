@@ -1119,14 +1119,38 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     for (const sx of [-0.85, 0.85]) {
       wb.box(wb.group, 1.5, 2.8, 0.12, plank, m.x + sx, y + 1.5, m.z - 5.05, { cast: false });
     }
-    // Ore tipple chute
-    const chute = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 4.2), plank);
+    // Ore tipple chute — beveled plank trough
+    const chute = new THREE.Mesh(beveledBoxGeo(1.6, 0.22, 4.2, 0.04, 2), plank);
     chute.position.set(m.x + 4.2, y + 2.2, m.z - 2);
     chute.rotation.z = -0.35;
     chute.castShadow = true;
     wb.group.add(chute);
     // Soft dirt tipple yard + rails + cart
     wb.groundDisc(m.x, m.z, 14, dirtSoft, 0.05, 48);
+    wb.groundDisc(m.x + 5, m.z + 2, 5, dirtSoft, 0.048, 28);
+    // Ore spoil piles beside the tipple
+    for (let k = 0; k < 4; k++) {
+      const ox = m.x + 5.5 + (k % 2) * 1.4;
+      const oz = m.z + 1.5 + Math.floor(k / 2) * 1.6;
+      const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + (k % 2) * 0.2, 0), rock);
+      pile.scale.set(1.2, 0.55, 1.1);
+      pile.position.set(ox, heightAt(ox, oz) + 0.25, oz);
+      pile.rotation.y = k;
+      pile.castShadow = true;
+      wb.group.add(pile);
+    }
+    // Yard lantern on a timber post
+    {
+      const px = m.x - 5.5;
+      const pz = m.z + 3;
+      const py = heightAt(px, pz);
+      const post = new THREE.Mesh(taperedPostGeo(2.8, 0.06, 0.09, 8), timber);
+      post.position.set(px, py + 1.4, pz);
+      wb.group.add(post);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.7 }));
+      lamp.position.set(px, py + 2.9, pz);
+      wb.group.add(lamp);
+    }
     for (const sx of [-0.5, 0.5]) {
       const rail = new THREE.Mesh(softRailGeo(10, 0.035, 8), wb.mat(0x5a5a60, 0.4, { metalness: 0.75 }));
       rail.position.set(m.x + sx, y + 0.08, m.z);
