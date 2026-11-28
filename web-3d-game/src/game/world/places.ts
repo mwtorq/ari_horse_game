@@ -413,6 +413,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       brush.position.set(hx + 0.55, hy + 0.95, hz - 0.4);
       brush.rotation.z = 0.4;
       wb.group.add(brush);
+      // Gate latch key + spare hinge pin at the town hitch
+      const latchKey = new THREE.Mesh(softRailGeo(0.14, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+      latchKey.position.set(hx + 0.15, hy + 1.15, hz + 0.55);
+      latchKey.rotation.z = 0.35;
+      wb.group.add(latchKey);
+      const hingePin = new THREE.Mesh(softRailGeo(0.16, 0.015, 4), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      hingePin.position.set(hx - 0.55, hy + 0.1, hz - 0.55);
+      hingePin.rotation.z = 0.5;
+      wb.group.add(hingePin);
     }
   }
 
@@ -3014,6 +3023,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         const hole = new THREE.Mesh(new THREE.CircleGeometry(0.05, 10), wb.mat(0x2a2018, 0.9));
         hole.position.set(tx, ty + 1.55, tz + 0.15);
         wb.group.add(hole);
+        // Nest scrap + perch peg under the trail birdhouse
+        const scrap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), wb.mat(0xd8c878, 0.9));
+        scrap.scale.set(1.2, 0.4, 0.9);
+        scrap.position.set(tx + 0.2, ty + 1.35, tz + 0.1);
+        wb.group.add(scrap);
+        const peg = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0x6a4a32, 0.85));
+        peg.position.set(tx, ty + 1.42, tz + 0.2);
+        peg.rotation.z = Math.PI / 2;
+        wb.group.add(peg);
       }
     }
     // Stone cairn at the trail fork
