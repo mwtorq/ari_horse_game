@@ -1621,6 +1621,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const paper = new THREE.Mesh(beveledBoxGeo(0.3, 0.02, 0.4, 0.01, 2), wb.mat(0xf4efe4, 0.7));
     paper.position.set(px, y + 1.04, pz);
     wb.group.add(paper);
+    // Cooler + ribbon stake beside the tent
+    const cooler = new THREE.Mesh(beveledBoxGeo(0.7, 0.45, 0.5, 0.04, 2), wb.mat(0x4a7a88, 0.55));
+    cooler.position.set(px - 1.6, y + 0.25, pz + 0.4);
+    cooler.castShadow = true;
+    wb.group.add(cooler);
+    const lid = new THREE.Mesh(beveledBoxGeo(0.72, 0.06, 0.52, 0.02, 2), wb.mat(0xf0ebe2, 0.65));
+    lid.position.set(px - 1.6, y + 0.5, pz + 0.4);
+    wb.group.add(lid);
+    const stake = new THREE.Mesh(taperedPostGeo(1.4, 0.025, 0.04, 6), wb.mat(0xf0ebe2, 0.55));
+    stake.position.set(px + 1.8, y + 0.7, pz - 0.8);
+    wb.group.add(stake);
+    const ribbon = new THREE.Mesh(beveledBoxGeo(0.25, 0.35, 0.04, 0.01, 2), wb.mat(0xc46848, 0.55));
+    ribbon.position.set(px + 1.8, y + 1.35, pz - 0.8);
+    wb.group.add(ribbon);
   }
   // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
