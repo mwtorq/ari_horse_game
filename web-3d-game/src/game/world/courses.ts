@@ -993,6 +993,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     gloveFoldD.position.set(0.25, 0.12, 0.15);
     gloveFoldD.rotation.y = 0.4;
     jb.add(gloveFoldD);
+    // Top-hat brim scrap + test-sheet corner on the dressage desk
+    const hatBrimD = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 12), wb.mat(0x3a3a40, 0.7));
+    hatBrimD.position.set(0.45, 0.96, -0.15);
+    jb.add(hatBrimD);
+    const testSheetD = new THREE.Mesh(beveledBoxGeo(0.1, 0.015, 0.08, 0.005, 2), wb.mat(0xf4efe4, 0.7));
+    testSheetD.position.set(-0.15, 0.12, -0.25);
+    testSheetD.rotation.y = 0.3;
+    jb.add(testSheetD);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -1431,6 +1439,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const sandScoopB = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat(0xc8a848, 0.4, { metalness: 0.4 }));
     sandScoopB.position.set(px - 0.25, py + 0.1, pz + 1.05);
     wb.group.add(sandScoopB);
+    // Pattern pin + timing lens by the practice drum
+    const patternPinB = new THREE.Mesh(softRailGeo(0.1, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.45 }));
+    patternPinB.position.set(px + 0.45, py + 0.1, pz + 1.15);
+    patternPinB.rotation.z = 0.5;
+    wb.group.add(patternPinB);
+    const timingLensB = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 12), wb.mat(0x6890c8, 0.35, { metalness: 0.3 }));
+    timingLensB.position.set(px - 0.45, py + 0.55, pz + 0.75);
+    wb.group.add(timingLensB);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -2453,6 +2469,14 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     bibScrapX.position.set(fx - 0.15, fy + 0.1, fz - 0.25);
     bibScrapX.rotation.y = 0.4;
     wb.group.add(bibScrapX);
+    // Medical armband + fence panel bolt by the XC start
+    const armBandX = new THREE.Mesh(softRailGeo(0.12, 0.015, 5), wb.mat(0xe05040, 0.55));
+    armBandX.position.set(fx + 0.55, fy + 0.1, fz - 0.15);
+    armBandX.rotation.z = 0.4;
+    wb.group.add(armBandX);
+    const panelBoltX = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.05, 8), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+    panelBoltX.position.set(fx - 0.45, fy + 0.1, fz + 0.45);
+    wb.group.add(panelBoltX);
     // Course map board + cooler at the start
     const mx = fx + 2.8;
     const mz = fz - 0.6;
