@@ -2249,7 +2249,7 @@ struct OpeningNYCView: View {
                             ForEach(0..<4, id: \.self) { i in
                                 RoundedRectangle(cornerRadius: 0.5)
                                     .fill(Color.white.opacity(i < 3 ? 0.65 : 0.28))
-                                    .frame(width: 2.5, height: CGFloat(4 + i * 2))
+                                    .frame(width: 2.5, height: CGFloat(5 + i * 2))
                             }
                         }
                         .padding(.bottom, 1)
