@@ -274,6 +274,10 @@ enum RanchSCNWorld {
         addFrankSeedSackStack(to: root, at: WorldCoords3D.place(.frankGarden))
         addRayBootRack(to: root, at: WorldCoords3D.place(.rayBoutique))
         addMarkTrailerHitchBlock(to: root, at: WorldCoords3D.place(.markEquipment))
+        addDressageCornerRails(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarrelStartCones(to: root, at: WorldCoords3D.place(.barrelArena))
+        addRacePaddockGate(to: root, at: WorldCoords3D.place(.raceTrack))
+        addBeachSandbagSeam(to: root, at: WorldCoords3D.place(.beach))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -6217,6 +6221,85 @@ enum RanchSCNWorld {
         ball.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.6)
         ball.position = p + SCNVector3(0.6, 0.4, 1.2)
         root.addChildNode(ball)
+    }
+
+    /// Soft dressage short-side corner rails (Abby densify)
+    private static func addDressageCornerRails(to root: SCNNode, at p: SCNVector3) {
+        let cream = Materials3D.wood(RanchPalette.cream)
+        for zSign: Float in [-1, 1] {
+            for i in 0..<4 {
+                let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.9))
+                post.geometry?.firstMaterial = cream
+                post.position = p + SCNVector3(Float(i) * 2.5 - 3.75, 0.45, zSign * 5.4)
+                post.castsShadow = true
+                root.addChildNode(post)
+            }
+            for y: Float in [0.3, 0.65] {
+                let rail = SCNNode(geometry: SCNBox(width: 7.6, height: 0.07, length: 0.07, chamferRadius: 0.01))
+                rail.geometry?.firstMaterial = cream
+                rail.position = p + SCNVector3(0, y, zSign * 5.4)
+                root.addChildNode(rail)
+            }
+        }
+    }
+
+    /// Soft barrel start cones (Olivia densify)
+    private static func addBarrelStartCones(to root: SCNNode, at p: SCNVector3) {
+        for x in [-1.5, 1.5] as [Float] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.16, height: 0.4))
+            cone.geometry?.firstMaterial = Materials3D.satin(RanchPalette.terracotta, roughness: 0.55)
+            cone.position = p + SCNVector3(x, 0.2, 5.8)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft race paddock hinged gate (B11 family)
+    private static func addRacePaddockGate(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let bark = Materials3D.wood(RanchPalette.bark)
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for x in [-1.2, 1.2] as [Float] {
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.09, height: 1.4))
+            post.geometry?.firstMaterial = bark
+            post.position = p + SCNVector3(-8.2 + x, 0.7, 0)
+            post.castsShadow = true
+            root.addChildNode(post)
+        }
+        let leaf = SCNNode()
+        let kick = SCNNode(geometry: SCNBox(width: 2.1, height: 0.5, length: 0.08, chamferRadius: 0.015))
+        kick.geometry?.firstMaterial = bark
+        kick.position = SCNVector3(1.05, 0.28, 0)
+        leaf.addChildNode(kick)
+        for y: Float in [0.7, 1.05] {
+            let rail = SCNNode(geometry: SCNBox(width: 2.05, height: 0.08, length: 0.07, chamferRadius: 0.01))
+            rail.geometry?.firstMaterial = wood
+            rail.position = SCNVector3(1.05, y, 0)
+            leaf.addChildNode(rail)
+        }
+        for hy: Float in [0.25, 0.7, 1.15] {
+            let hinge = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.12))
+            hinge.geometry?.firstMaterial = metal
+            hinge.eulerAngles.z = .pi / 2
+            hinge.position = SCNVector3(0.05, hy, 0)
+            leaf.addChildNode(hinge)
+        }
+        leaf.position = p + SCNVector3(-9.4, 0, 0)
+        leaf.eulerAngles.y = -0.65
+        root.addChildNode(leaf)
+    }
+
+    /// Soft beach sandbag seam — dry sand, contained (B15)
+    private static func addBeachSandbagSeam(to root: SCNNode, at p: SCNVector3) {
+        let sand = Materials3D.matte(RanchPalette.sand, roughness: 0.96)
+        for i in 0..<8 {
+            let bag = SCNNode(geometry: SCNBox(width: 0.55, height: 0.25, length: 0.35, chamferRadius: 0.06))
+            bag.geometry?.firstMaterial = sand
+            bag.position = p + SCNVector3(Float(i) * 0.5 - 1.8, 0.15, -4.0)
+            bag.eulerAngles.y = Float(i % 2) * 0.1 - 0.05
+            bag.castsShadow = true
+            root.addChildNode(bag)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
