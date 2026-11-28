@@ -1070,6 +1070,10 @@ enum RanchSCNWorld {
         addRaceFlagPoleBase(to: root, at: WorldCoords3D.place(.raceTrack))
         addMeadowPicnicBasket(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarnFeedScoop(to: root, at: WorldCoords3D.place(.barn))
+        addWashDrainCover(to: root, at: WorldCoords3D.place(.washRack))
+        addPastureHayTwine(to: root, at: WorldCoords3D.place(.pasture))
+        addGaryStirrupIron(to: root, at: WorldCoords3D.place(.garyTack))
+        addRosaCurryComb(to: root, at: WorldCoords3D.place(.rosaHorses))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19765,6 +19769,60 @@ enum RanchSCNWorld {
         handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
         handle.eulerAngles.z = .pi / 2
         handle.position = scoop.position + SCNVector3(0.2, 0.05, 0)
+        root.addChildNode(handle)
+    }
+
+    /// Soft wash drain cover
+    private static func addWashDrainCover(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.55)
+        let cover = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.025))
+        cover.geometry?.firstMaterial = metal
+        cover.position = p + SCNVector3(0, 0.02, 0.8)
+        cover.castsShadow = true
+        root.addChildNode(cover)
+        let slot = SCNNode(geometry: SCNBox(width: 0.2, height: 0.01, length: 0.02, chamferRadius: 0.002))
+        slot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
+        slot.position = cover.position + SCNVector3(0, 0.015, 0)
+        root.addChildNode(slot)
+    }
+
+    /// Soft pasture hay twine
+    private static func addPastureHayTwine(to root: SCNNode, at p: SCNVector3) {
+        let twine = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        for i in 0..<3 {
+            let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.35, pipeRadius: 0.015))
+            loop.geometry?.firstMaterial = twine
+            loop.position = p + SCNVector3(-2.0, 0.4 + Float(i) * 0.25, 3.0)
+            loop.castsShadow = true
+            root.addChildNode(loop)
+        }
+    }
+
+    /// Soft Gary stirrup iron
+    private static func addGaryStirrupIron(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let iron = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+        iron.geometry?.firstMaterial = metal
+        iron.position = p + SCNVector3(0.6, 1.0, 0.4)
+        iron.castsShadow = true
+        root.addChildNode(iron)
+        let tread = SCNNode(geometry: SCNBox(width: 0.12, height: 0.02, length: 0.06, chamferRadius: 0.005))
+        tread.geometry?.firstMaterial = metal
+        tread.position = iron.position + SCNVector3(0, -0.08, 0)
+        root.addChildNode(tread)
+    }
+
+    /// Soft Rosa curry comb
+    private static func addRosaCurryComb(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.terracotta, roughness: 0.88)
+        let comb = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.04))
+        comb.geometry?.firstMaterial = rubber
+        comb.position = p + SCNVector3(1.0, 1.1, 0.7)
+        comb.castsShadow = true
+        root.addChildNode(comb)
+        let handle = SCNNode(geometry: SCNBox(width: 0.06, height: 0.08, length: 0.04, chamferRadius: 0.01))
+        handle.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
+        handle.position = comb.position + SCNVector3(0, 0.05, 0)
         root.addChildNode(handle)
     }
 
