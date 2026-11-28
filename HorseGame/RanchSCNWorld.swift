@@ -870,6 +870,10 @@ enum RanchSCNWorld {
         addRayHatBox(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPlazaLampBracket(to: root, at: WorldCoords3D.place(.plaza))
         addBeachOarRest(to: root, at: WorldCoords3D.place(.beach))
+        addGarySaddleSoapBrush(to: root, at: WorldCoords3D.place(.garyTack))
+        addBarnDutchTopLatch(to: root, at: WorldCoords3D.place(.barn))
+        addWashBucketStack(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpGroundFlag(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -16687,6 +16691,62 @@ enum RanchSCNWorld {
             blade.geometry?.firstMaterial = wood
             blade.position = oar.position + SCNVector3(0, -0.7, 0)
             root.addChildNode(blade)
+        }
+    }
+
+    /// Soft Gary saddle soap brush
+    private static func addGarySaddleSoapBrush(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.2))
+        handle.geometry?.firstMaterial = wood
+        handle.position = p + SCNVector3(-0.7, 0.95, 0.5)
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.05, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        head.position = handle.position + SCNVector3(0, -0.1, 0)
+        root.addChildNode(head)
+    }
+
+    /// Soft barn Dutch top latch (B11)
+    private static func addBarnDutchTopLatch(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        let bar = SCNNode(geometry: SCNBox(width: 0.25, height: 0.04, length: 0.04, chamferRadius: 0.008))
+        bar.geometry?.firstMaterial = metal
+        bar.position = p + SCNVector3(1.55, 1.55, 2.05)
+        bar.castsShadow = true
+        root.addChildNode(bar)
+        let catchPlate = SCNNode(geometry: SCNBox(width: 0.08, height: 0.1, length: 0.03, chamferRadius: 0.005))
+        catchPlate.geometry?.firstMaterial = metal
+        catchPlate.position = bar.position + SCNVector3(0.14, 0, 0)
+        root.addChildNode(catchPlate)
+    }
+
+    /// Soft wash bucket stack
+    private static func addWashBucketStack(to root: SCNNode, at p: SCNVector3) {
+        let plastic = Materials3D.matte(RanchPalette.skySoft, roughness: 0.75)
+        for i in 0..<3 {
+            let bucket = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.18 - Float(i) * 0.02), height: 0.25))
+            bucket.geometry?.firstMaterial = plastic
+            bucket.position = p + SCNVector3(-1.8, 0.15 + Float(i) * 0.12, 0.8)
+            bucket.castsShadow = true
+            root.addChildNode(bucket)
+        }
+    }
+
+    /// Soft jump ground flags
+    private static func addJumpGroundFlag(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for x in [-5.0, 5.0] as [Float] {
+            let pole = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.0))
+            pole.geometry?.firstMaterial = wood
+            pole.position = p + SCNVector3(x, 0.5, 2.0)
+            pole.castsShadow = true
+            root.addChildNode(pole)
+            let flag = SCNNode(geometry: SCNBox(width: 0.3, height: 0.2, length: 0.02, chamferRadius: 0.005))
+            flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
+            flag.position = pole.position + SCNVector3(0.15, 0.35, 0)
+            root.addChildNode(flag)
         }
     }
 
