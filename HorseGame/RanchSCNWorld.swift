@@ -994,6 +994,10 @@ enum RanchSCNWorld {
         addHouseStoopBootScraper(to: root, at: WorldCoords3D.place(.house))
         addLawnHoseBibGuard(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropCrateLabel(to: root, at: WorldCoords3D.place(.orchard))
+        addBeachTideStaffRing(to: root, at: WorldCoords3D.place(.beach))
+        addPlazaCobbleCenter(to: root, at: WorldCoords3D.place(.plaza))
+        addWildMeadowThistleExtra(to: root, at: WorldCoords3D.place(.wildMeadow))
+        addAbbyLetterClipExtra(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18630,6 +18634,60 @@ enum RanchSCNWorld {
             label.position = p + SCNVector3(-2.5, 0.35 + Float(i) * 0.32, 0.95)
             label.castsShadow = true
             root.addChildNode(label)
+        }
+    }
+
+    /// Soft beach tide staff rings
+    private static func addBeachTideStaffRing(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        for i in 0..<4 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.012))
+            ring.geometry?.firstMaterial = metal
+            ring.position = p + SCNVector3(4.5, 0.3 + Float(i) * 0.25, -2.0)
+            ring.castsShadow = true
+            root.addChildNode(ring)
+        }
+    }
+
+    /// Soft plaza cobble center (B14)
+    private static func addPlazaCobbleCenter(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
+        for i in 0..<6 {
+            let ang = Float(i) * 1.047
+            let cobble = SCNNode(geometry: SCNSphere(radius: 0.1))
+            cobble.geometry?.firstMaterial = stone
+            cobble.position = p + SCNVector3(cos(ang) * 0.8, 0.04, sin(ang) * 0.8)
+            cobble.scale = SCNVector3(1.3, 0.4, 1.1)
+            cobble.castsShadow = true
+            root.addChildNode(cobble)
+        }
+    }
+
+    /// Soft wild meadow thistle extra
+    private static func addWildMeadowThistleExtra(to root: SCNNode, at p: SCNVector3) {
+        let stemMat = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<5 {
+            let stem = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.4))
+            stem.geometry?.firstMaterial = stemMat
+            stem.position = p + SCNVector3(1.0 + Float(i) * 0.7, 0.22, -3.0 + Float(i % 2) * 0.3)
+            stem.castsShadow = true
+            root.addChildNode(stem)
+            let head = SCNNode(geometry: SCNSphere(radius: 0.05))
+            head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
+            head.position = stem.position + SCNVector3(0, 0.22, 0)
+            root.addChildNode(head)
+        }
+    }
+
+    /// Soft Abby letter clips extra
+    private static func addAbbyLetterClipExtra(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
+        for (dx, dz) in [(0.0, -18.0), (0.0, 18.0)] as [(Float, Float)] {
+            let clip = SCNNode(geometry: SCNBox(width: 0.05, height: 0.07, length: 0.025, chamferRadius: 0.006))
+            clip.geometry?.firstMaterial = metal
+            clip.position = p + SCNVector3(dx, 0.55, dz)
+            clip.castsShadow = true
+            root.addChildNode(clip)
         }
     }
 
