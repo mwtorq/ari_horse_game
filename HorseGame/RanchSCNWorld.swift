@@ -1118,6 +1118,10 @@ enum RanchSCNWorld {
         addLawnSteppingMoss(to: root, at: WorldCoords3D.place(.lawn))
         addMarkFinClip(to: root, at: WorldCoords3D.place(.markEquipment))
         addBarrelTimerPole(to: root, at: WorldCoords3D.place(.barrelArena))
+        addOrchardLadderBrace(to: root, at: WorldCoords3D.place(.orchard))
+        addGardenMulchPile(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addPlazaBenchFoot(to: root, at: WorldCoords3D.place(.townPlaza))
+        addRaceLaneCone(to: root, at: WorldCoords3D.place(.raceTrack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -20503,6 +20507,58 @@ enum RanchSCNWorld {
         head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.7)
         head.position = pole.position + SCNVector3(0, 0.95, 0)
         root.addChildNode(head)
+    }
+
+    /// Soft orchard ladder braces
+    private static func addOrchardLadderBrace(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<2 {
+            let brace = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.6))
+            brace.geometry?.firstMaterial = wood
+            brace.eulerAngles.z = 0.25 * (i == 0 ? 1 : -1)
+            brace.position = p + SCNVector3(-1.0 + Float(i) * 2.0, 0.8, 1.2)
+            brace.castsShadow = true
+            root.addChildNode(brace)
+        }
+        let rung = SCNNode(geometry: SCNBox(width: 0.7, height: 0.04, length: 0.05, chamferRadius: 0.01))
+        rung.geometry?.firstMaterial = wood
+        rung.position = p + SCNVector3(0, 0.9, 1.2)
+        root.addChildNode(rung)
+    }
+
+    /// Soft garden mulch pile (B15 dry)
+    private static func addGardenMulchPile(to root: SCNNode, at p: SCNVector3) {
+        let mulch = Materials3D.matte(RanchPalette.bark, roughness: 0.96)
+        let pile = SCNNode(geometry: SCNSphere(radius: 0.4))
+        pile.geometry?.firstMaterial = mulch
+        pile.position = p + SCNVector3(1.8, 0.15, -0.6)
+        pile.scale = SCNVector3(1.3, 0.45, 1.1)
+        pile.castsShadow = true
+        root.addChildNode(pile)
+    }
+
+    /// Soft plaza bench feet
+    private static func addPlazaBenchFoot(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        for x in [-0.7, 0.7] as [Float] {
+            let foot = SCNNode(geometry: SCNBox(width: 0.12, height: 0.12, length: 0.4, chamferRadius: 0.02))
+            foot.geometry?.firstMaterial = wood
+            foot.position = p + SCNVector3(x, 0.08, 2.2)
+            foot.castsShadow = true
+            root.addChildNode(foot)
+        }
+    }
+
+    /// Soft race lane cones
+    private static func addRaceLaneCone(to root: SCNNode, at p: SCNVector3) {
+        let coneMat = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for i in 0..<5 {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.1, height: 0.3))
+            cone.geometry?.firstMaterial = coneMat
+            cone.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.15, 2.5)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
