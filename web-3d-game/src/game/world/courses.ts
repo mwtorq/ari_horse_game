@@ -880,6 +880,15 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     tape.rotation.z = Math.PI / 2;
     tape.position.set(px + 0.7, py + 0.1, pz + 1.7);
     wb.group.add(tape);
+    // Spare barrel band + chalk stub by the practice drum
+    const spareBand = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.02, 6, 14), wb.mat(0x8a9088, 0.35, { metalness: 0.55 }));
+    spareBand.rotation.x = Math.PI / 2;
+    spareBand.position.set(px + 0.55, py + 0.08, pz - 0.65);
+    wb.group.add(spareBand);
+    const chalkStub = new THREE.Mesh(softRailGeo(0.12, 0.015, 4), wb.mat(0xf4efe4, 0.7));
+    chalkStub.position.set(px - 0.95, py + 0.35, pz + 0.75);
+    chalkStub.rotation.z = 0.45;
+    wb.group.add(chalkStub);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }

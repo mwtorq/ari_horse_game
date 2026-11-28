@@ -5456,6 +5456,14 @@ function lampPost(wb: WorldBuilder, x: number, z: number) {
   const cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 10), wb.mat(0x3a4248, 0.5, { metalness: 0.4 }));
   cap.position.set(x, y + 3.45, z);
   wb.group.add(cap);
+  // Spare globe glass + service wrench at the lamp base
+  const globeSpare = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), wb.mat(0xe8f0f4, 0.35, { metalness: 0.1 }));
+  globeSpare.position.set(x + 0.35, y + 0.12, z + 0.2);
+  wb.group.add(globeSpare);
+  const wrench = new THREE.Mesh(softRailGeo(0.28, 0.015, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+  wrench.position.set(x - 0.3, y + 0.1, z + 0.25);
+  wrench.rotation.z = 0.4;
+  wb.group.add(wrench);
   wb.collider(x, y + 1.6, z, 0.1, 1.6, 0.1);
 }
 
