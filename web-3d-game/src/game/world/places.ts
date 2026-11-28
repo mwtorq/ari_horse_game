@@ -2483,6 +2483,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     pen.position.set(px - 0.15, y + 0.96, pz - 0.25);
     pen.rotation.z = 0.35;
     wb.group.add(pen);
+    // Spare ribbon coil + entry bracelet by the host tent
+    const spareRibbon = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 10), wb.mat(0xd8c878, 0.65));
+    spareRibbon.rotation.z = Math.PI / 2;
+    spareRibbon.position.set(px + 1.5, y + 0.1, pz - 0.55);
+    wb.group.add(spareRibbon);
+    const bracelet = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), wb.mat(0xc46848, 0.55));
+    bracelet.rotation.x = Math.PI / 2;
+    bracelet.position.set(px + 0.65, y + 0.96, pz + 0.15);
+    wb.group.add(bracelet);
   }
   // Course entry posts only — no region name plates floating over the map
   for (const [k, p] of Object.entries({ jump: sg.jump, dressage: sg.dressage, barrel: sg.barrel })) {
@@ -2553,6 +2562,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         hat.position.set(x - 0.55, y + 0.28, z + 0.85);
         hat.castShadow = true;
         wb.group.add(hat);
+      } else {
+        // Beach tote + collected shell on the odd lounges
+        const tote = new THREE.Mesh(beveledBoxGeo(0.35, 0.28, 0.22, 0.03, 2), wb.mat(0xa85a38, 0.75));
+        tote.position.set(x - 0.65, y + 0.16, z + 0.75);
+        tote.rotation.y = 0.35;
+        tote.castShadow = true;
+        wb.group.add(tote);
+        const shell = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+          wb.mat(0xe8d0b0, 0.55),
+        );
+        shell.position.set(x - 0.35, y + 0.08, z + 0.95);
+        shell.rotation.x = 0.4;
+        wb.group.add(shell);
       }
     }
     // Driftwood + shore rocks for overview shoreline clutter
@@ -3905,6 +3928,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         spool.rotation.z = Math.PI / 2;
         spool.position.set(dx + 0.55, dy + 0.1, dz + 1.25);
         wb.group.add(spool);
+        // Fish knife + wipe cloth by the pond dock
+        const knife = new THREE.Mesh(softRailGeo(0.28, 0.012, 6), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+        knife.position.set(dx + 1.45, dy + 0.1, dz + 1.35);
+        knife.rotation.z = 0.35;
+        wb.group.add(knife);
+        const wipe = new THREE.Mesh(beveledBoxGeo(0.16, 0.04, 0.12, 0.015, 2), wb.mat(0xe8dcc0, 0.7));
+        wipe.position.set(dx + 0.35, dy + 0.08, dz + 1.35);
+        wipe.rotation.y = 0.3;
+        wb.group.add(wipe);
       }
     }
   }
@@ -4429,6 +4461,15 @@ function buildTundra(wb: WorldBuilder) {
       spool.rotation.z = Math.PI / 2;
       spool.position.set(fx + 1.05, fy + 0.1, fz + 1.2);
       wb.group.add(spool);
+      // Ice scoop + spare bait bucket by the hole
+      const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 10), wb.mat(0x8a9088, 0.4, { metalness: 0.45 }));
+      scoop.position.set(fx + 0.25, fy + 0.1, fz + 0.85);
+      scoop.rotation.z = 0.4;
+      wb.group.add(scoop);
+      const baitBucket = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 12), wb.mat(0x4a7a88, 0.55));
+      baitBucket.position.set(fx + 1.55, fy + 0.14, fz + 0.35);
+      baitBucket.castShadow = true;
+      wb.group.add(baitBucket);
       // Thermos + lantern by the ice-fishing hut door
       const thermos = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 10), wb.mat(0x4a5a68, 0.5, { metalness: 0.35 }));
       thermos.position.set(hx + 1.45, hy + 0.18, hz + 1.15);
