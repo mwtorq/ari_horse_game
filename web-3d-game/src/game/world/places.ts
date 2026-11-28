@@ -5322,15 +5322,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cairnWedge.rotation.y = 0.25;
       wb.group.add(cairnWedge);
     }
-    for (let k = 0; k < 96; k++) {
+    for (let k = 0; k < 120; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 3.5 + rng() * (fr.r - 5);
+      const r = 3.0 + rng() * (fr.r - 4);
       const x = fr.x + Math.cos(a) * r;
       const z = fr.z + Math.sin(a) * r;
-      wb.groundDisc(x, z, 2.4 + rng() * 2.6, moss, 0.04, 28);
+      wb.groundDisc(x, z, 2.6 + rng() * 2.8, moss, 0.04, 30);
     }
     // Low fern clumps for understory silhouette — denser toward world-map-render
-    for (let k = 0; k < 180; k++) {
+    for (let k = 0; k < 220; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -6322,13 +6322,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
     // Outer collar so the grove reads as a dark canopy island
-    wb.groundDisc(df.x, df.z, df.r * 1.12, darkMoss, 0.038, 72);
-    for (let k = 0; k < 110; k++) {
+    wb.groundDisc(df.x, df.z, df.r * 1.18, darkMoss, 0.038, 80);
+    for (let k = 0; k < 140; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 3.5 + rng() * (df.r - 5);
-      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.6 + rng() * 2.4, darkMoss, 0.04, 26);
+      const r = 3.0 + rng() * (df.r - 4);
+      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.8 + rng() * 2.6, darkMoss, 0.04, 28);
     }
-    for (let k = 0; k < 180; k++) {
+    for (let k = 0; k < 220; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -6341,9 +6341,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(shrub);
     }
     // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
-    for (let k = 0; k < 60; k++) {
+    for (let k = 0; k < 76; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 5 + rng() * (df.r - 8);
+      const r = 4.5 + rng() * (df.r - 7);
       const x = df.x + Math.cos(a) * r;
       const z = df.z + Math.sin(a) * r;
       const y = heightAt(x, z);
