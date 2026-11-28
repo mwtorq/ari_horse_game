@@ -1430,6 +1430,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       can.position.set(sx + Math.cos(yaw + Math.PI / 2) * 0.55, sy + 0.05, sz + Math.sin(yaw + Math.PI / 2) * 0.55);
       can.rotation.y = yaw;
       wb.group.add(can);
+      // Hand trowel + plant-tag stakes by Frank’s sack
+      const handle = new THREE.Mesh(softRailGeo(0.32, 0.02, 6), wb.mat(0x6a4a32, 0.85));
+      handle.position.set(sx - Math.cos(yaw + Math.PI / 2) * 0.5, sy + 0.1, sz - Math.sin(yaw + Math.PI / 2) * 0.5);
+      handle.rotation.z = 0.25;
+      wb.group.add(handle);
+      const blade = new THREE.Mesh(beveledBoxGeo(0.1, 0.02, 0.16, 0.01, 2), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
+      blade.position.set(sx - Math.cos(yaw + Math.PI / 2) * 0.65, sy + 0.06, sz - Math.sin(yaw + Math.PI / 2) * 0.65);
+      wb.group.add(blade);
+      for (let k = 0; k < 3; k++) {
+        const stake = new THREE.Mesh(taperedPostGeo(0.35, 0.01, 0.015, 4), wb.mat(0xf0ebe2, 0.65));
+        stake.position.set(sx + Math.cos(yaw) * 0.35 + Math.cos(yaw + Math.PI / 2) * (k - 1) * 0.12, sy + 0.2, sz + Math.sin(yaw) * 0.35 + Math.sin(yaw + Math.PI / 2) * (k - 1) * 0.12);
+        wb.group.add(stake);
+      }
     }
     // Ray’s — outdoor clothing rack
     if (s.shop === "clothes") {
@@ -1464,6 +1477,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         boot.castShadow = true;
         wb.group.add(boot);
       }
+      // Hat box + folded scarf under Ray’s rack
+      const box = new THREE.Mesh(beveledBoxGeo(0.4, 0.22, 0.4, 0.03, 2), wb.mat(0xa85a38, 0.75));
+      box.position.set(ox - Math.cos(yaw) * 0.55, oy + 0.14, oz - Math.sin(yaw) * 0.55);
+      box.rotation.y = yaw;
+      box.castShadow = true;
+      wb.group.add(box);
+      const scarf = new THREE.Mesh(beveledBoxGeo(0.45, 0.05, 0.28, 0.015, 2), wb.mat(0xc46848, 0.7));
+      scarf.position.set(ox - Math.cos(yaw) * 0.55, oy + 0.28, oz - Math.sin(yaw) * 0.55);
+      scarf.rotation.y = yaw + 0.2;
+      wb.group.add(scarf);
     }
     // Rosa’s — outdoor hitching posts for market horses
     if (s.shop === "horse_market") {
@@ -1547,6 +1570,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       kit.rotation.y = yaw;
       kit.castShadow = true;
       wb.group.add(kit);
+      // Grain scoop + spare lead by Juan’s trough
+      const scoop = new THREE.Mesh(beveledBoxGeo(0.28, 0.1, 0.35, 0.03, 2), wb.mat(0x8a9088, 0.45, { metalness: 0.4 }));
+      scoop.position.set(ox + Math.cos(yaw) * 0.9, oy + 0.12, oz + Math.sin(yaw) * 0.9);
+      scoop.rotation.y = yaw;
+      scoop.castShadow = true;
+      wb.group.add(scoop);
+      const lead = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 14), wb.mat(0xc8b070, 0.75));
+      lead.rotation.x = Math.PI / 2;
+      lead.position.set(ox - Math.cos(yaw) * 0.85, oy + 0.08, oz - Math.sin(yaw) * 0.85);
+      wb.group.add(lead);
       const cross = new THREE.Mesh(beveledBoxGeo(0.2, 0.05, 0.05, 0.01, 2), wb.mat(0xc04040, 0.55));
       cross.position.set(kit.position.x, by + 0.32, kit.position.z);
       cross.rotation.y = yaw;
@@ -4994,6 +5027,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
     const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.22, 10), wb.mat(0xf4efe4, 0.45));
     bottle.position.set(-3.5, 0.5, 2.2);
     g.add(bottle);
+    // Yard broom propped by the milk crate
+    const broom = new THREE.Mesh(softRailGeo(1.2, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+    broom.position.set(-3.05, 0.65, 2.45);
+    broom.rotation.z = 0.35;
+    g.add(broom);
+    const bristles = new THREE.Mesh(beveledBoxGeo(0.18, 0.25, 0.12, 0.02, 2), wb.mat(0xc4a878, 0.75));
+    bristles.position.set(-3.2, 0.2, 2.45);
+    g.add(bristles);
   }
 }
 
