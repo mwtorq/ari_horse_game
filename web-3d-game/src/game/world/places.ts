@@ -1709,7 +1709,11 @@ function buildBusyCity(wb: WorldBuilder) {
       if ((row + col) % 4 === 0) lampPost(wb, x + w * 0.55, z + d * 0.55);
     }
   const fy = heightAt(c.x, c.z);
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), wb.mat(0xd8d0c4, 0.55, { side: THREE.DoubleSide }));
+  // Soft cobble collar so the plaza fountain sits in the street (overview)
+  wb.groundDisc(c.x, c.z, 7.5, stone, 0.048, 40);
+  const stoneF = wb.mat(0xd8d0c4, 0.72, { map: Textures.stone });
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), stoneF.clone());
+  (basin.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
   basin.position.set(c.x, fy + 0.28, c.z);
   wb.group.add(basin);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.16, 8, 36), wb.mat(0xf0ebe2, 0.55));
@@ -1723,14 +1727,19 @@ function buildBusyCity(wb: WorldBuilder) {
   water.rotation.x = -Math.PI / 2;
   water.position.set(c.x, fy + 0.42, c.z);
   wb.group.add(water);
-  const spout = new THREE.Mesh(taperedPostGeo(1.6, 0.08, 0.14, 8), wb.mat(0xd8d0c4, 0.55));
+  const spout = new THREE.Mesh(taperedPostGeo(1.6, 0.08, 0.14, 8), stoneF);
   spout.position.set(c.x, fy + 1.1, c.z);
   wb.group.add(spout);
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), stoneF.clone());
+  (bowl.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  bowl.position.set(c.x, fy + 1.95, c.z);
+  wb.group.add(bowl);
   wb.collider(c.x, fy + 0.28, c.z, 3.8, 0.28, 3.8);
-  // Plaza rim + lamps around city fountain
+  // Plaza rim + lamps + benches around city fountain
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
     lampPost(wb, c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8);
+    if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.5, c.z + Math.sin(a + 0.35) * 6.5, a + Math.PI / 2);
   }
 }
 
@@ -1744,6 +1753,26 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
   // Soft seafloor apron so ruins/coral sit in lagoon sand
   wb.groundDisc(u.x, u.z, u.r * 0.85, sand, 0.04, 96);
+  // Sand ridge rings + anemone clusters (overview lagoon texture)
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + 0.2;
+    const r = u.r * (0.35 + (k % 3) * 0.12);
+    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 6 + (k % 3) * 2, sand, 0.045, 32);
+  }
+  for (let k = 0; k < 18; k++) {
+    const a = mulberry(200 + k)() * Math.PI * 2;
+    const r = 10 + mulberry(210 + k)() * 40;
+    const x = u.x + Math.cos(a) * r;
+    const z = u.z + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const stem = new THREE.Mesh(taperedPostGeo(0.7 + (k % 3) * 0.2, 0.04, 0.08, 8), coralPal[k % coralPal.length]!);
+    stem.position.set(x, y + 0.4, z);
+    wb.group.add(stem);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.06, 10, 8), coralPal[(k + 2) % coralPal.length]!);
+    head.position.set(x, y + 0.85, z);
+    head.scale.set(1.2, 0.7, 1.2);
+    wb.group.add(head);
+  }
   // Coral fans + towers (organic, not cubes) — denser lagoon like overview
   for (let k = 0; k < 36; k++) {
     const a = (k / 36) * Math.PI * 2 + (k % 5) * 0.17;
