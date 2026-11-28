@@ -4535,6 +4535,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       mapScrap.position.set(lx - 1.15, ly + 0.08, lz + 0.55);
       mapScrap.rotation.y = 0.4;
       wb.group.add(mapScrap);
+      // Owl pellet tin + spare stump peg by the dark-forest lantern
+      const pelletTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), wb.mat(0x6a5040, 0.75));
+      pelletTin.position.set(lx + 0.95, ly + 0.1, lz - 0.35);
+      wb.group.add(pelletTin);
+      const stumpPeg = new THREE.Mesh(softRailGeo(0.14, 0.015, 4), wb.mat(0x6a4a32, 0.85));
+      stumpPeg.position.set(lx + 0.25, ly + 0.55, lz + 0.65);
+      stumpPeg.rotation.z = 0.35;
+      wb.group.add(stumpPeg);
     }
   }
 
@@ -5586,6 +5594,13 @@ function buildBusyCity(wb: WorldBuilder) {
     scissors.position.set(kx - 0.1, ky + 1.42, kz + 0.45);
     scissors.rotation.z = 0.45;
     wb.group.add(scissors);
+    // Ink stamp + spare change dish on the news kiosk shelf
+    const inkStamp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 10), wb.mat(0x3a3a40, 0.55));
+    inkStamp.position.set(kx + 0.2, ky + 1.45, kz + 0.5);
+    wb.group.add(inkStamp);
+    const changeDish = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.03, 12), wb.mat(0xa89888, 0.75));
+    changeDish.position.set(kx - 0.45, ky + 1.42, kz + 0.5);
+    wb.group.add(changeDish);
   }
   // Street planters along the plaza ring (overview city greenery flecks)
   for (let k = 0; k < 8; k++) {
@@ -5905,6 +5920,14 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     shellCup.position.set(u.x + 2.35, cy + 0.1, u.z - 0.55);
     shellCup.rotation.x = 0.5;
     wb.group.add(shellCup);
+    // Tide ink pot + spare nest twine by the lagoon nest
+    const inkPot = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+    inkPot.position.set(u.x + 1.55, cy + 0.1, u.z - 0.45);
+    wb.group.add(inkPot);
+    const nestTwine = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 6, 10), wb.mat(0xc8b070, 0.75));
+    nestTwine.rotation.x = Math.PI / 2;
+    nestTwine.position.set(u.x + 2.05, cy + 0.1, u.z - 1.05);
+    wb.group.add(nestTwine);
   }
   // Kelp beds (mer-horse food nodes) — fit compact NW basin
   for (let k = 0; k < 18; k++) {
