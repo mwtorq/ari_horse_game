@@ -851,7 +851,7 @@ struct OpeningNYCView: View {
                         .font(.custom("AvenirNext-DemiBold", size: 17))
                         .foregroundStyle(.white)
                     Text("\(horseName) is waiting · gate open · morning light · home")
-                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .font(.custom("AvenirNext-Medium", size: 13))
                         .foregroundStyle(.white.opacity(0.75))
                     Text("Day 1 care starts now · go")
                         .font(.custom("AvenirNext-Medium", size: 11))
