@@ -1162,7 +1162,7 @@ struct OpeningNYCView: View {
         case .ninaLine: return ("Great-Grandma Nina (video)", "Heels down, sweetheart! Look at you go!")
         case .missHay: return ("", "I watch it whenever I miss the smell of hay — and Nina's laugh in the clip.")
         case .momRing: return nil
-        case .callSit: return ("Mom", "Hi sweetheart — it's Mom. Are you sitting down?")
+        case .callSit: return ("Mom", "Hi sweetheart — it's Mom. Are you sitting down? Take a breath.")
         case .callPassed: return (save.playerName, "I'm on the couch. Mom, what's wrong?")
         case .callOh: return ("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.")
         case .callCowgirl: return (save.playerName, "Oh, Mom…")
