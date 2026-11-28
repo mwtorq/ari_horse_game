@@ -687,6 +687,8 @@ struct OpeningNYCView: View {
             s.discover(.lawn)
             s.discover(.washRack)
             s.discover(.well) // free well water (game-design-42 §13)
+            s.discover(.gardenPlots) // on-property plot visible from the gate
+            s.discover(.orchard) // apple trees along the lane
             // Arrive morning of day 1 at the ranch (prologue ends → wake-and-care loop).
             s.clock.hour = 7
             s.clock.realAccum = 0
@@ -862,9 +864,14 @@ struct OpeningNYCView: View {
                 if showingPhone {
                     phoneWithMemory
                         .scaleEffect(focus)
+                        .scaleEffect(beat == .missHay ? (ringPulse ? 1.03 : 1.0) : 1.0)
                         .position(x: phoneX, y: phoneY)
                         .animation(.easeInOut(duration: 0.55), value: focus)
+                        .animation(.easeInOut(duration: 0.4).repeatForever(autoreverses: true), value: ringPulse)
                         .transition(.opacity.combined(with: .scale))
+                        .onAppear {
+                            if beat == .missHay { ringPulse = true }
+                        }
                 }
 
                 // Ringing pink phone on table during Mom's call (before Answer).
@@ -906,23 +913,24 @@ struct OpeningNYCView: View {
                         .ignoresSafeArea()
                 }
 
-                // Soft farm-memory flash on the wall when Mom names the inheritance.
-                if beat == .callFarm || beat == .callHorse {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color(red: 0.42, green: 0.72, blue: 0.38).opacity(0.35))
-                        .overlay {
-                            VStack(spacing: 2) {
-                                RoundedRectangle(cornerRadius: 2)
-                                    .fill(Color(red: 0.72, green: 0.28, blue: 0.24).opacity(0.85))
-                                    .frame(width: 48, height: 28)
-                                Capsule().fill(Color.white.opacity(0.5)).frame(width: 40, height: 3)
-                            }
+                // Framed farm memory on the wall (brightens when Mom names the inheritance).
+                let wallGlow = (beat == .callFarm || beat == .callHorse)
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color(red: 0.42, green: 0.72, blue: 0.38).opacity(wallGlow ? 0.55 : 0.28))
+                    .overlay {
+                        VStack(spacing: 2) {
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(Color(red: 0.72, green: 0.28, blue: 0.24).opacity(wallGlow ? 0.95 : 0.7))
+                                .frame(width: 48, height: 28)
+                            Capsule().fill(Color.white.opacity(0.5)).frame(width: 40, height: 3)
                         }
-                        .frame(width: 90, height: 70)
-                        .rotationEffect(.degrees(-6))
-                        .position(x: geo.size.width * 0.78, y: geo.size.height * 0.28)
-                        .transition(.opacity)
-                }
+                    }
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.5), lineWidth: 2))
+                    .frame(width: 90, height: 70)
+                    .rotationEffect(.degrees(-6))
+                    .shadow(color: wallGlow ? Color(red: 1.0, green: 0.9, blue: 0.5).opacity(0.5) : .clear, radius: 10)
+                    .position(x: geo.size.width * 0.78, y: geo.size.height * 0.28)
+                    .animation(.easeInOut(duration: 0.4), value: wallGlow)
             }
         }
         .allowsHitTesting(false)
@@ -1318,11 +1326,35 @@ struct OpeningNYCView: View {
                     .scaleEffect(focusThen || focusBoth ? 1.04 : (focusNow ? 0.92 : 1.0))
                     .opacity(focusNow ? 0.55 : 1.0)
                     .shadow(color: focusThen ? Color(red: 0.95, green: 0.82, blue: 0.55).opacity(0.55) : .clear, radius: 10)
+                    .overlay(alignment: .topLeading) {
+                        if focusThen {
+                            Text("bring it back")
+                                .font(.system(size: 8, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.18))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 3)
+                                .background(Color(red: 0.95, green: 0.88, blue: 0.55))
+                                .clipShape(Capsule())
+                                .offset(x: 6, y: 8)
+                        }
+                    }
                 farmPhotoCard(weathered: true, caption: "Now — \(save.farmName) today")
                     .rotationEffect(.degrees(2))
                     .scaleEffect(focusNow || focusBoth ? 1.04 : (focusThen && !focusBoth ? 0.92 : 1.0))
                     .opacity(focusThen && !focusBoth && !focusNow ? 0.55 : 1.0)
                     .shadow(color: focusNow ? Color.orange.opacity(0.45) : .clear, radius: 10)
+                    .overlay(alignment: .topTrailing) {
+                        if focusNow {
+                            Text("lost its red")
+                                .font(.system(size: 8, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 3)
+                                .background(Color(red: 0.72, green: 0.28, blue: 0.24))
+                                .clipShape(Capsule())
+                                .offset(x: -6, y: 8)
+                        }
+                    }
             }
             .animation(.easeInOut(duration: 0.35), value: beat)
             .padding(.horizontal, 14)
@@ -1610,9 +1642,17 @@ struct OpeningNYCView: View {
                             .fill(Color(red: 0.70, green: 0.86, blue: 0.95).opacity(0.9))
                             .frame(width: 78, height: 30)
                             .offset(y: -22)
-                        // Headlights + taillights
+                        // Headlights + soft beam cones + taillights
                         Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: -58, y: 8)
                         Capsule().fill(Color.yellow.opacity(0.85)).frame(width: 14, height: 6).offset(x: 58, y: 8)
+                        Ellipse()
+                            .fill(Color.yellow.opacity(leavingCity ? 0.18 : 0.10))
+                            .frame(width: 48, height: 18)
+                            .offset(x: -70, y: 4)
+                        Ellipse()
+                            .fill(Color.yellow.opacity(leavingCity ? 0.18 : 0.10))
+                            .frame(width: 48, height: 18)
+                            .offset(x: 70, y: 4)
                         Capsule().fill(Color.red.opacity(0.75)).frame(width: 10, height: 5).offset(x: -52, y: 14)
                         Capsule().fill(Color.red.opacity(0.75)).frame(width: 10, height: 5).offset(x: 52, y: 14)
                         // Wheels
@@ -1684,6 +1724,13 @@ struct OpeningNYCView: View {
                     lane.addLine(to: CGPoint(x: size.width * 0.15, y: size.height))
                     lane.closeSubpath()
                     ctx.fill(lane, with: .color(Color(red: 0.62, green: 0.56, blue: 0.44)))
+                    // Weathered mailbox by the lane.
+                    let mbx = size.width * 0.12
+                    let mby = size.height * 0.58
+                    ctx.fill(Path(CGRect(x: mbx + 10, y: mby, width: 4, height: size.height * 0.12)), with: .color(Color(red: 0.45, green: 0.40, blue: 0.34)))
+                    ctx.fill(Path(roundedRect: CGRect(x: mbx, y: mby - 8, width: 28, height: 16), cornerRadius: 3), with: .color(Color(red: 0.55, green: 0.22, blue: 0.22)))
+                    ctx.fill(Path(CGRect(x: mbx + 22, y: mby - 2, width: 8, height: 3)), with: .color(Color(red: 0.75, green: 0.70, blue: 0.55)))
+
                     // Farm gate at lane entrance — hinged panels ajar (welcome home).
                     let postH = size.height * 0.18
                     let postY = size.height * 0.52
@@ -1733,14 +1780,25 @@ struct OpeningNYCView: View {
                     let hx = size.width * 0.62
                     let hy = size.height * 0.36
                     ctx.fill(Path(CGRect(x: hx, y: hy, width: size.width * 0.22, height: size.height * 0.22)), with: .color(Color(red: 0.82, green: 0.76, blue: 0.68)))
-                    // Lit morning window
+                    // Lit morning window + porch door
                     ctx.fill(Path(CGRect(x: hx + size.width * 0.05, y: hy + size.height * 0.06, width: size.width * 0.06, height: size.height * 0.05)), with: .color(Color(red: 1.0, green: 0.92, blue: 0.55).opacity(0.9)))
+                    ctx.fill(Path(roundedRect: CGRect(x: hx + size.width * 0.12, y: hy + size.height * 0.10, width: size.width * 0.045, height: size.height * 0.10), cornerRadius: 2), with: .color(Color(red: 0.42, green: 0.28, blue: 0.22)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: hx + size.width * 0.145, y: hy + size.height * 0.145, width: 3, height: 3)), with: .color(Color(red: 0.85, green: 0.75, blue: 0.35)))
                     var hRoof = Path()
                     hRoof.move(to: CGPoint(x: hx - 6, y: hy))
                     hRoof.addLine(to: CGPoint(x: hx + size.width * 0.11, y: hy - size.height * 0.08))
                     hRoof.addLine(to: CGPoint(x: hx + size.width * 0.22 + 6, y: hy))
                     hRoof.closeSubpath()
                     ctx.fill(hRoof, with: .color(Color(red: 0.45, green: 0.32, blue: 0.28)))
+                    // Soft morning birds over the pasture
+                    for i in 0..<5 {
+                        let bxBird = size.width * (0.2 + CGFloat(i) * 0.12)
+                        let byBird = size.height * (0.18 + 0.02 * sin(CGFloat(i) * 1.7))
+                        var wing = Path()
+                        wing.move(to: CGPoint(x: bxBird - 5, y: byBird))
+                        wing.addQuadCurve(to: CGPoint(x: bxBird + 5, y: byBird), control: CGPoint(x: bxBird, y: byBird - 5))
+                        ctx.stroke(wing, with: .color(Color.black.opacity(0.28)), lineWidth: 1.2)
+                    }
                     // Fence + weeds (weathered yard)
                     for i in 0..<8 {
                         let fx = size.width * 0.08 + CGFloat(i) * size.width * 0.1
