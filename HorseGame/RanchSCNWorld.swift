@@ -798,6 +798,10 @@ enum RanchSCNWorld {
         addTownClockHand(to: root, at: WorldCoords3D.place(.town))
         addAbbyLetterBaseRing(to: root, at: WorldCoords3D.place(.dressageArena))
         addWellBucketRopeKnot(to: root, at: WorldCoords3D.place(.well))
+        addGaryOilBrush(to: root, at: WorldCoords3D.place(.garyTack))
+        addBarnDutchHingePin(to: root, at: WorldCoords3D.place(.barn))
+        addBeachKelpStake(to: root, at: WorldCoords3D.place(.beach))
+        addWildMeadowDandelion(to: root, at: WorldCoords3D.place(.wildMeadow))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -15447,6 +15451,70 @@ enum RanchSCNWorld {
         coil.geometry?.firstMaterial = rope
         coil.position = knot.position + SCNVector3(0, -0.15, 0)
         root.addChildNode(coil)
+    }
+
+    /// Soft Gary oil brush
+    private static func addGaryOilBrush(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.18))
+        handle.geometry?.firstMaterial = wood
+        handle.position = p + SCNVector3(1.1, 0.95, 0.4)
+        handle.castsShadow = true
+        root.addChildNode(handle)
+        let bristles = SCNNode(geometry: SCNBox(width: 0.06, height: 0.04, length: 0.03, chamferRadius: 0.008))
+        bristles.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
+        bristles.position = handle.position + SCNVector3(0, -0.1, 0)
+        root.addChildNode(bristles)
+    }
+
+    /// Soft barn Dutch hinge pins (B11)
+    private static func addBarnDutchHingePin(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
+        for y in [0.7, 1.35] as [Float] {
+            let pin = SCNNode(geometry: SCNCylinder(radius: 0.018, height: 0.1))
+            pin.geometry?.firstMaterial = metal
+            pin.eulerAngles.x = .pi / 2
+            pin.position = p + SCNVector3(1.4, y, 2.0)
+            pin.castsShadow = true
+            root.addChildNode(pin)
+            let leaf = SCNNode(geometry: SCNBox(width: 0.08, height: 0.12, length: 0.02, chamferRadius: 0.005))
+            leaf.geometry?.firstMaterial = metal
+            leaf.position = pin.position + SCNVector3(0.05, 0, 0)
+            root.addChildNode(leaf)
+        }
+    }
+
+    /// Soft beach kelp stakes
+    private static func addBeachKelpStake(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let stake = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.7))
+            stake.geometry?.firstMaterial = wood
+            stake.position = p + SCNVector3(-4.0 + Float(i) * 0.9, 0.35, 2.5)
+            stake.castsShadow = true
+            root.addChildNode(stake)
+            let kelp = SCNNode(geometry: SCNSphere(radius: 0.08))
+            kelp.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
+            kelp.position = stake.position + SCNVector3(0, 0.3, 0)
+            kelp.scale = SCNVector3(0.6, 1.4, 0.6)
+            root.addChildNode(kelp)
+        }
+    }
+
+    /// Soft wild meadow dandelions
+    private static func addWildMeadowDandelion(to root: SCNNode, at p: SCNVector3) {
+        let stemMat = Materials3D.foliage(RanchPalette.sage)
+        for i in 0..<7 {
+            let stem = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.25))
+            stem.geometry?.firstMaterial = stemMat
+            stem.position = p + SCNVector3(-3.5 + Float(i) * 0.9, 0.15, 0.5 + Float(i % 3) * 0.3)
+            stem.castsShadow = true
+            root.addChildNode(stem)
+            let puff = SCNNode(geometry: SCNSphere(radius: 0.05))
+            puff.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.92)
+            puff.position = stem.position + SCNVector3(0, 0.15, 0)
+            root.addChildNode(puff)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
