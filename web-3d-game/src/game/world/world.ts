@@ -553,7 +553,7 @@ export function buildWorld(scene: THREE.Scene): World {
     n++;
   }
   // Cave hillside pines — denser far-north ridge toward world-map-render
-  for (let i = 0; i < 11100 && treeSpots.length < 24000; i++) {
+  for (let i = 0; i < 11300 && treeSpots.length < 24400; i++) {
     const a = rnd() * Math.PI * 2;
     const r = 10 + Math.sqrt(rnd()) * 68;
     const x = L.caves.x + Math.cos(a) * r;
@@ -571,7 +571,7 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
   // Densified toward world-map-render grove density while keeping meadow gaps
-  for (let i = 0; i < 59500 && treeSpots.length < 60500; i++) {
+  for (let i = 0; i < 60500 && treeSpots.length < 61500; i++) {
     const x = L.town.x + (rnd() * 2 - 1) * 620;
     const z = L.town.z + (rnd() * 2 - 1) * 860;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
@@ -604,7 +604,7 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
   // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
-  for (let i = 0; i < 23800 && treeSpots.length < 50000; i++) {
+  for (let i = 0; i < 24200 && treeSpots.length < 50800; i++) {
     if (rnd() < 0.58) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
       const z = L.mountainsZ + 8 + rnd() * 130;
