@@ -5987,7 +5987,7 @@ struct OpeningNYCView: View {
                         .background(Color(red: 1.0, green: 0.94, blue: 0.72).opacity(0.92))
                         .clipShape(Capsule())
                     Text("Welcome home")
-                        .font(.custom("AvenirNext-Bold", size: 27))
+                        .font(.custom("AvenirNext-Bold", size: 28))
                         .foregroundStyle(.white)
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 16))
