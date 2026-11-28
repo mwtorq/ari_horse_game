@@ -1054,7 +1054,7 @@ struct OpeningNYCView: View {
                     Text("\(horseColor) Morgan \(horseSex) · barn stall")
                         .font(.custom("AvenirNext-Medium", size: 11))
                         .foregroundStyle(.white.opacity(0.7))
-                    Text("waiting for you")
+                    Text("waiting for you · stall")
                         .font(.custom("AvenirNext-Medium", size: 9))
                         .tracking(0.8)
                         .foregroundStyle(.white.opacity(0.45))
