@@ -1266,6 +1266,10 @@ enum RanchSCNWorld {
         addFrankSeedFlatLid(to: root, at: WorldCoords3D.place(.frankGarden))
         addTownPlanterSoilEdge(to: root, at: WorldCoords3D.place(.town))
         addGardenHoseNozzle(to: root, at: WorldCoords3D.place(.gardenPlots))
+        addBeachUmbrellaFerrule(to: root, at: WorldCoords3D.place(.beach))
+        addPlazaFountainRimCap(to: root, at: WorldCoords3D.place(.townPlaza))
+        addBarnAisleMatEdge(to: root, at: WorldCoords3D.place(.barn))
+        addDressageKickboardCap(to: root, at: WorldCoords3D.place(.dressageArena))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -22580,6 +22584,53 @@ enum RanchSCNWorld {
         tip.eulerAngles.z = .pi / 2
         tip.position = nozzle.position + SCNVector3(0.08, 0, 0)
         root.addChildNode(tip)
+    }
+
+    /// Soft beach umbrella ferrule
+    private static func addBeachUmbrellaFerrule(to root: SCNNode, at p: SCNVector3) {
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
+        let ferrule = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.08))
+        ferrule.geometry?.firstMaterial = metal
+        ferrule.position = p + SCNVector3(2.5, 0.35, 1.0)
+        ferrule.castsShadow = true
+        root.addChildNode(ferrule)
+    }
+
+    /// Soft plaza fountain rim caps
+    private static func addPlazaFountainRimCap(to root: SCNNode, at p: SCNVector3) {
+        let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.9)
+        for i in 0..<6 {
+            let angle = Float(i) * (.pi * 2 / 6)
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.08))
+            cap.geometry?.firstMaterial = stone
+            cap.position = p + SCNVector3(cos(angle) * 0.9, 0.85, sin(angle) * 0.9)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+    }
+
+    /// Soft barn aisle mat edge (B15)
+    private static func addBarnAisleMatEdge(to root: SCNNode, at p: SCNVector3) {
+        let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
+        for z in [-1.8, 1.8] as [Float] {
+            let edge = SCNNode(geometry: SCNBox(width: 1.9, height: 0.02, length: 0.08, chamferRadius: 0.005))
+            edge.geometry?.firstMaterial = mat
+            edge.position = p + SCNVector3(0, 0.025, z)
+            edge.castsShadow = false
+            root.addChildNode(edge)
+        }
+    }
+
+    /// Soft dressage kickboard caps
+    private static func addDressageKickboardCap(to root: SCNNode, at p: SCNVector3) {
+        let wood = Materials3D.wood(RanchPalette.bark)
+        for i in 0..<4 {
+            let cap = SCNNode(geometry: SCNSphere(radius: 0.06))
+            cap.geometry?.firstMaterial = wood
+            cap.position = p + SCNVector3(-6.0 + Float(i) * 4.0, 0.45, -10.2)
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
