@@ -678,10 +678,10 @@ export function buildWorld(scene: THREE.Scene): World {
   {
     const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
     const leaf = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 480; i++) {
+    for (let i = 0; i < 720; i++) {
       const t = rnd();
-      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 36;
-      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 48;
+      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 48;
+      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 64;
       if (blocked(x, z, 2) || surfaceAt(x, z) !== "grass") continue;
       const y = heightAt(x, z);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.22 + rnd() * 0.12, 8, 6), leaf);
