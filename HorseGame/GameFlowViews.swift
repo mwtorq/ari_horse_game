@@ -356,6 +356,7 @@ private enum OpeningBeat: Int, CaseIterable {
     case driveHills
     case driveHello
     case driveArrive
+    case ranchGate
 }
 
 struct OpeningNYCView: View {
@@ -366,30 +367,61 @@ struct OpeningNYCView: View {
     @State private var callAnswered = false
     @State private var ringPulse = false
     @State private var fadeOut = false
+    @State private var finishing = false
     @State private var autoTask: Task<Void, Never>?
 
     private var horseName: String { save.activeHorse?.name ?? "Clover" }
     private var horseColor: String { (save.activeHorse?.coat ?? .bay).rawValue }
     private var horseSex: String { save.activeHorse?.sex ?? "mare" }
 
+    /// Dolly: couch wide → phone faces camera → farm memory fills the screen (B25/B95).
+    private var phoneFocus: CGFloat {
+        switch beat {
+        case .nycIntro: return 0.72
+        case .memoryVideo, .ninaLine: return 1.18
+        case .missHay: return 1.05
+        default: return 1.0
+        }
+    }
+
     var body: some View {
         ZStack {
             sceneBackground.ignoresSafeArea()
 
-            switch beat {
-            case .nycIntro, .memoryVideo, .ninaLine, .missHay:
-                nycApartmentScene(showingPhone: true)
-            case .momRing:
-                nycApartmentScene(showingPhone: false)
-                callOverlay
-            case .callSit, .callPassed, .callOh, .callCowgirl, .callFarm, .callHorse, .callMe, .callPhotos:
-                nycApartmentScene(showingPhone: false)
-            case .photoShow, .photoMess, .photoBringBack, .photoComing:
-                photoScene
-            case .driveCity, .driveHills, .driveHello, .driveArrive:
-                driveScene
+            Group {
+                switch beat {
+                case .nycIntro, .memoryVideo, .ninaLine, .missHay:
+                    nycApartmentScene(showingPhone: true)
+                case .momRing, .callSit, .callPassed, .callOh, .callCowgirl, .callFarm, .callHorse, .callMe, .callPhotos:
+                    nycApartmentScene(showingPhone: false)
+                case .photoShow, .photoMess, .photoBringBack, .photoComing:
+                    photoScene
+                case .driveCity, .driveHills, .driveHello, .driveArrive:
+                    driveScene
+                case .ranchGate:
+                    ranchArrivalScene
+                }
+            }
+            .allowsHitTesting(false)
+
+            // Subtitles only — spacer never steals Answer taps.
+            if beat != .momRing, let line = currentLine {
+                VStack {
+                    Spacer().allowsHitTesting(false)
+                    subtitleBar(speaker: line.0, text: line.1)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 28)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .onTapGesture { advance() }
+                }
             }
 
+            // Mom call above scenes so Answer always receives touches.
+            if beat == .momRing {
+                callOverlay
+            }
+
+            // Skip always on top and tappable (browser parity).
             VStack {
                 HStack {
                     Spacer()
@@ -399,24 +431,19 @@ struct OpeningNYCView: View {
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(Color.black.opacity(0.35))
                         .clipShape(Capsule())
+                        .buttonStyle(.plain)
                 }
                 .padding(.top, 12)
                 .padding(.trailing, 16)
-                Spacer()
-                if let line = currentLine {
-                    subtitleBar(speaker: line.0, text: line.1)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, beat == .momRing ? 120 : 28)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .onTapGesture { advance() }
-                }
+                Spacer().allowsHitTesting(false)
             }
 
             if fadeOut {
                 Color.black.opacity(0.85).ignoresSafeArea().transition(.opacity)
+                    .allowsHitTesting(false)
             }
         }
-        .animation(.easeInOut(duration: 0.35), value: beat)
+        .animation(.easeInOut(duration: 0.45), value: beat)
         .onAppear { scheduleAdvance() }
         .onDisappear { autoTask?.cancel() }
         .onChange(of: beat) { _, _ in scheduleAdvance() }
@@ -447,16 +474,17 @@ struct OpeningNYCView: View {
         case .driveHills: return ("", "The city shrinks in the mirror. The hills turn gold and red.")
         case .driveHello: return ("", "Goodbye, city. Hello, upstate.")
         case .driveArrive: return ("", "Next stop: \(save.farmName).")
+        case .ranchGate: return ("", "The lane turns to gravel. \(save.farmName) is waiting — barn, pasture, and home.")
         }
     }
 
     private var dwellMs: UInt64 {
         switch beat {
         case .nycIntro: return 2_800
-        case .memoryVideo: return 4_600
-        case .ninaLine: return 3_400
+        case .memoryVideo: return 5_200
+        case .ninaLine: return 3_800
         case .missHay: return 3_400
-        case .momRing: return 7_000
+        case .momRing: return 8_000
         case .callSit, .callPassed: return 3_000
         case .callOh: return 4_400
         case .callCowgirl: return 2_400
@@ -470,6 +498,7 @@ struct OpeningNYCView: View {
         case .driveCity: return 4_400
         case .driveHills: return 4_000
         case .driveHello, .driveArrive: return 3_600
+        case .ranchGate: return 4_200
         }
     }
 
@@ -480,15 +509,25 @@ struct OpeningNYCView: View {
         autoTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: wait * 1_000_000)
             guard !Task.isCancelled, beat == current else { return }
-            if beat == .momRing, !callAnswered {
+            if beat == .momRing {
+                // Auto-pick up if Steve doesn't tap — never leave the ring stuck.
+                if !callAnswered { callAnswered = true }
                 advance()
-            } else if beat != .momRing {
+            } else {
                 advance()
             }
         }
         if beat == .momRing {
             ringPulse = true
         }
+    }
+
+    private func answerCall() {
+        guard beat == .momRing else { return }
+        autoTask?.cancel()
+        callAnswered = true
+        ringPulse = false
+        advance()
     }
 
     private func advance() {
@@ -506,9 +545,7 @@ struct OpeningNYCView: View {
             return
         }
         if beat == .photoComing {
-            withAnimation {
-                fadeOut = true
-            }
+            withAnimation { fadeOut = true }
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 fadeOut = false
@@ -516,17 +553,37 @@ struct OpeningNYCView: View {
             }
             return
         }
+        if beat == .driveArrive {
+            withAnimation { fadeOut = true }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                fadeOut = false
+                withAnimation { beat = .ranchGate }
+            }
+            return
+        }
         withAnimation { beat = OpeningBeat.allCases[idx + 1] }
     }
 
     private func finish() {
+        guard !finishing else { return }
+        finishing = true
         autoTask?.cancel()
-        var s = save
-        s.introDone = true
-        s.discover(.house)
-        s.touchPlayed()
-        s.save()
-        onFinished(s)
+        withAnimation { fadeOut = true }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            var s = save
+            s.introDone = true
+            // Farm arrives weathered (Mom's photos) until the player restores it.
+            s.weathered = max(s.weathered, 0.85)
+            s.discover(.house)
+            s.discover(.barn)
+            s.discover(.pasture)
+            s.discover(.lawn)
+            s.touchPlayed()
+            s.save()
+            onFinished(s)
+        }
     }
 
     private func subtitleBar(speaker: String, text: String) -> some View {
@@ -557,6 +614,11 @@ struct OpeningNYCView: View {
                     colors: [Color(red: 0.55, green: 0.72, blue: 0.92), Color(red: 0.85, green: 0.62, blue: 0.38)],
                     startPoint: .top, endPoint: .bottom
                 )
+            case .ranchGate:
+                LinearGradient(
+                    colors: [Color(red: 0.62, green: 0.78, blue: 0.92), Color(red: 0.48, green: 0.68, blue: 0.36)],
+                    startPoint: .top, endPoint: .bottom
+                )
             case .photoShow, .photoMess, .photoBringBack, .photoComing:
                 LinearGradient(
                     colors: [Color(red: 0.16, green: 0.18, blue: 0.28), Color(red: 0.28, green: 0.26, blue: 0.34)],
@@ -573,6 +635,9 @@ struct OpeningNYCView: View {
 
     private func nycApartmentScene(showingPhone: Bool) -> some View {
         GeometryReader { geo in
+            let focus = phoneFocus
+            let phoneX = geo.size.width * (beat == .nycIntro ? 0.52 : 0.56)
+            let phoneY = geo.size.height * (beat == .nycIntro ? 0.58 : 0.48)
             ZStack(alignment: .bottom) {
                 // Room walls / floor
                 VStack(spacing: 0) {
@@ -582,16 +647,18 @@ struct OpeningNYCView: View {
                             .frame(height: geo.size.height * 0.42)
                             .padding(.top, geo.size.height * 0.08)
                             .padding(.horizontal, 18)
+                            .opacity(beat == .nycIntro ? 1 : 0.55)
                     }
                     .frame(height: geo.size.height * 0.55)
                     Color(red: 0.68, green: 0.52, blue: 0.38)
                         .frame(maxHeight: .infinity)
                 }
 
-                // OTS couch: rider shoulder + phone held so screen faces camera (B25/B95).
+                // OTS couch: rider on couch holding pink phone (B25).
                 HStack(alignment: .bottom, spacing: 0) {
                     couchBlock
                         .frame(width: min(200, geo.size.width * 0.42), height: 110)
+                        .opacity(beat == .memoryVideo || beat == .ninaLine ? 0.35 : 1)
                     Spacer(minLength: 0)
                 }
                 .padding(.leading, 16)
@@ -599,7 +666,9 @@ struct OpeningNYCView: View {
 
                 if showingPhone {
                     phoneWithMemory
-                        .position(x: geo.size.width * 0.58, y: geo.size.height * 0.52)
+                        .scaleEffect(focus)
+                        .position(x: phoneX, y: phoneY)
+                        .animation(.easeInOut(duration: 0.55), value: focus)
                         .transition(.opacity.combined(with: .scale))
                 }
 
@@ -674,12 +743,12 @@ struct OpeningNYCView: View {
         }
     }
 
-    /// B95 / storyboard beat 1: pastel-pink phone turned so the screen faces the camera.
+    /// B95 / storyboard: pastel-pink phone with screen facing the camera; age-5 farm lesson video.
     private var phoneWithMemory: some View {
         TimelineView(.animation(minimumInterval: 1 / 24)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
+            let showNinaCue = (beat == .ninaLine)
             ZStack {
-                // Soft rubbery pink shell — screen plane toward viewer (OTS).
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -703,86 +772,148 @@ struct OpeningNYCView: View {
                     .fill(Color(red: 0.08, green: 0.10, blue: 0.14))
                     .frame(width: 100, height: 178)
                     .overlay {
-                        Canvas { ctx, size in
-                            // Memory lesson video (right-side-up, screen facing camera).
-                            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.55, green: 0.78, blue: 0.95)))
-                            ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.42, green: 0.72, blue: 0.38)))
-                            let barnX = size.width * 0.12
-                            ctx.fill(Path(CGRect(x: barnX, y: size.height * 0.34, width: size.width * 0.42, height: size.height * 0.28)), with: .color(Color(red: 0.72, green: 0.28, blue: 0.24)))
-                            let hx = size.width * (0.52 + 0.14 * sin(t * 0.9))
-                            let hy = size.height * 0.58
-                            ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 22, height: 14)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
-                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 5, y: hy - 12, width: 12, height: 12)), with: .color(Color(uiColor: Theme.skinLight)))
-                            // Pink helmet (storyboard)
-                            ctx.fill(Path(ellipseIn: CGRect(x: hx + 4, y: hy - 16, width: 14, height: 8)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
-                            // Nina walking behind
-                            let nx = size.width * (0.22 + 0.05 * sin(t * 0.7))
-                            ctx.fill(Path(ellipseIn: CGRect(x: nx, y: size.height * 0.48, width: 10, height: 10)), with: .color(Color(uiColor: Theme.skinLight)))
-                            ctx.fill(Path(roundedRect: CGRect(x: nx - 2, y: size.height * 0.54, width: 14, height: 18), cornerRadius: 3), with: .color(Color(red: 0.78, green: 0.60, blue: 0.66)))
+                        ZStack(alignment: .topLeading) {
+                            Canvas { ctx, size in
+                                // Right-side-up age-5 lesson at Nina's farm (B25/B88).
+                                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.55, green: 0.78, blue: 0.95)))
+                                ctx.fill(Path(CGRect(x: 0, y: size.height * 0.50, width: size.width, height: size.height * 0.50)), with: .color(Color(red: 0.42, green: 0.72, blue: 0.38)))
+                                // Red barn
+                                let barnX = size.width * 0.08
+                                let barnY = size.height * 0.30
+                                let barnW = size.width * 0.46
+                                let barnH = size.height * 0.28
+                                ctx.fill(Path(CGRect(x: barnX, y: barnY, width: barnW, height: barnH)), with: .color(Color(red: 0.72, green: 0.28, blue: 0.24)))
+                                var roof = Path()
+                                roof.move(to: CGPoint(x: barnX - 4, y: barnY))
+                                roof.addLine(to: CGPoint(x: barnX + barnW / 2, y: barnY - size.height * 0.10))
+                                roof.addLine(to: CGPoint(x: barnX + barnW + 4, y: barnY))
+                                roof.closeSubpath()
+                                ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.38, blue: 0.42)))
+                                // White paddock fence
+                                for i in 0..<5 {
+                                    let fx = size.width * 0.06 + CGFloat(i) * size.width * 0.18
+                                    ctx.fill(Path(CGRect(x: fx, y: size.height * 0.62, width: 3, height: size.height * 0.12)), with: .color(.white.opacity(0.9)))
+                                }
+                                ctx.fill(Path(CGRect(x: size.width * 0.05, y: size.height * 0.66, width: size.width * 0.9, height: 2.5)), with: .color(.white.opacity(0.85)))
+                                // Lesson horse walking (brown)
+                                let hx = size.width * (0.48 + 0.16 * sin(t * 0.85))
+                                let hy = size.height * 0.58
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx, y: hy, width: 26, height: 15)), with: .color(Color(red: 0.45, green: 0.28, blue: 0.16)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 18, y: hy + 2, width: 12, height: 10)), with: .color(Color(red: 0.40, green: 0.24, blue: 0.14)))
+                                // Legs
+                                for i in 0..<4 {
+                                    let lx = hx + 4 + CGFloat(i) * 5
+                                    let bob = sin(t * 4 + Double(i)) * 2
+                                    ctx.fill(Path(CGRect(x: lx, y: hy + 12 + bob, width: 2.5, height: 10)), with: .color(Color(red: 0.35, green: 0.22, blue: 0.12)))
+                                }
+                                // Child rider + pink helmet
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 6, y: hy - 14, width: 13, height: 13)), with: .color(Color(uiColor: Theme.skinLight)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: hx + 5, y: hy - 18, width: 15, height: 9)), with: .color(Color(red: 0.95, green: 0.66, blue: 0.75)))
+                                ctx.fill(Path(roundedRect: CGRect(x: hx + 5, y: hy - 4, width: 14, height: 10), cornerRadius: 2), with: .color(Color(red: 0.35, green: 0.55, blue: 0.85)))
+                                // Nina walking behind
+                                let nx = size.width * (0.18 + 0.06 * sin(t * 0.65))
+                                ctx.fill(Path(ellipseIn: CGRect(x: nx, y: size.height * 0.46, width: 11, height: 11)), with: .color(Color(uiColor: Theme.skinLight)))
+                                ctx.fill(Path(ellipseIn: CGRect(x: nx - 1, y: size.height * 0.44, width: 13, height: 6)), with: .color(Color(red: 0.85, green: 0.82, blue: 0.78)))
+                                ctx.fill(Path(roundedRect: CGRect(x: nx - 2, y: size.height * 0.52, width: 15, height: 20), cornerRadius: 3), with: .color(Color(red: 0.78, green: 0.60, blue: 0.66)))
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                            // Age-5 clarity badge
+                            Text("AGE 5 · NINA'S FARM")
+                                .font(.system(size: 7, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 3)
+                                .background(Color.black.opacity(0.55))
+                                .clipShape(Capsule())
+                                .padding(10)
+
+                            if showNinaCue {
+                                Text("“Heels down!”")
+                                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 4)
+                                    .background(Color(red: 0.72, green: 0.28, blue: 0.24).opacity(0.9))
+                                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                                    .padding(10)
+                            }
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .padding(6)
                     }
             }
             // Slight tilt only — screen still faces the camera (B95).
-            .rotation3DEffect(.degrees(6), axis: (x: 0.15, y: 1, z: 0), perspective: 0.55)
-            .rotationEffect(.degrees(-4))
+            .rotation3DEffect(.degrees(beat == .nycIntro ? 10 : 4), axis: (x: 0.12, y: 1, z: 0), perspective: 0.55)
+            .rotationEffect(.degrees(beat == .nycIntro ? -8 : -3))
         }
     }
 
     private var callOverlay: some View {
-        VStack {
-            Spacer()
-            VStack(spacing: 14) {
-                Text("Mom ❤")
-                    .font(.custom("AvenirNext-Bold", size: 28))
-                    .foregroundStyle(.white)
-                Text("incoming call…")
-                    .font(.custom("AvenirNext-Medium", size: 15))
-                    .foregroundStyle(.white.opacity(0.75))
-                HStack(spacing: 36) {
-                    Button {
-                        callAnswered = true
-                        advance()
-                    } label: {
-                        VStack(spacing: 6) {
-                            Circle()
-                                .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
-                                .frame(width: 64, height: 64)
-                                .scaleEffect(ringPulse ? 1.08 : 1.0)
-                                .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
-                                .overlay(
-                                    Image(systemName: "phone.fill")
-                                        .font(.title2)
-                                        .foregroundStyle(.white)
-                                )
-                            Text("Answer").font(.custom("AvenirNext-DemiBold", size: 13)).foregroundStyle(.white)
+        ZStack {
+            Color.black.opacity(0.25).ignoresSafeArea()
+                .allowsHitTesting(false)
+            VStack {
+                Spacer()
+                VStack(spacing: 16) {
+                    Text("Mom ❤")
+                        .font(.custom("AvenirNext-Bold", size: 28))
+                        .foregroundStyle(.white)
+                    Text("incoming call…")
+                        .font(.custom("AvenirNext-Medium", size: 15))
+                        .foregroundStyle(.white.opacity(0.75))
+                    HStack(spacing: 40) {
+                        Button(action: answerCall) {
+                            VStack(spacing: 8) {
+                                Circle()
+                                    .fill(Color(red: 0.22, green: 0.72, blue: 0.42))
+                                    .frame(width: 72, height: 72)
+                                    .scaleEffect(ringPulse ? 1.1 : 1.0)
+                                    .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: ringPulse)
+                                    .overlay(
+                                        Image(systemName: "phone.fill")
+                                            .font(.title)
+                                            .foregroundStyle(.white)
+                                    )
+                                    .shadow(color: Color(red: 0.22, green: 0.72, blue: 0.42).opacity(0.55), radius: 10)
+                                Text("Answer")
+                                    .font(.custom("AvenirNext-DemiBold", size: 14))
+                                    .foregroundStyle(.white)
+                            }
+                            .frame(minWidth: 96, minHeight: 110)
+                            .contentShape(Rectangle())
                         }
-                    }
-                    Button {
-                        callAnswered = true
-                        advance()
-                    } label: {
-                        VStack(spacing: 6) {
-                            Circle()
-                                .fill(Color(red: 0.82, green: 0.28, blue: 0.28))
-                                .frame(width: 64, height: 64)
-                                .overlay(
-                                    Image(systemName: "phone.down.fill")
-                                        .font(.title2)
-                                        .foregroundStyle(.white)
-                                )
-                            Text("Decline").font(.custom("AvenirNext-DemiBold", size: 13)).foregroundStyle(.white.opacity(0.8))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Answer Mom's call")
+
+                        Button(action: answerCall) {
+                            VStack(spacing: 8) {
+                                Circle()
+                                    .fill(Color(red: 0.82, green: 0.28, blue: 0.28))
+                                    .frame(width: 72, height: 72)
+                                    .overlay(
+                                        Image(systemName: "phone.down.fill")
+                                            .font(.title)
+                                            .foregroundStyle(.white)
+                                    )
+                                Text("Decline")
+                                    .font(.custom("AvenirNext-DemiBold", size: 14))
+                                    .foregroundStyle(.white.opacity(0.85))
+                            }
+                            .frame(minWidth: 96, minHeight: 110)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Decline call")
                     }
+                    .padding(.top, 6)
                 }
-                .padding(.top, 8)
+                .padding(28)
+                .frame(maxWidth: 360)
+                .background(Color.black.opacity(0.62))
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(.bottom, 56)
             }
-            .padding(28)
-            .frame(maxWidth: 340)
-            .background(Color.black.opacity(0.55))
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .padding(.bottom, 48)
         }
     }
 
@@ -861,9 +992,9 @@ struct OpeningNYCView: View {
     private var driveScene: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
+            let nearFarm = (beat == .driveHello || beat == .driveArrive)
             GeometryReader { geo in
                 ZStack(alignment: .bottom) {
-                    // Hills
                     Canvas { ctx, size in
                         var far = Path()
                         far.move(to: CGPoint(x: 0, y: size.height))
@@ -887,7 +1018,22 @@ struct OpeningNYCView: View {
                         near.closeSubpath()
                         ctx.fill(near, with: .color(Color(red: 0.45, green: 0.62, blue: 0.32)))
 
-                        // Road
+                        // Approaching weathered barn (drive → ranch beat).
+                        if nearFarm {
+                            let scale = beat == .driveArrive ? 1.35 : 0.85
+                            let bx = size.width * 0.58
+                            let by = size.height * (0.38 - (beat == .driveArrive ? 0.04 : 0))
+                            let bw = size.width * 0.22 * scale
+                            let bh = size.height * 0.16 * scale
+                            ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(Color(red: 0.54, green: 0.48, blue: 0.44)))
+                            var roof = Path()
+                            roof.move(to: CGPoint(x: bx - 6, y: by))
+                            roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - bh * 0.45))
+                            roof.addLine(to: CGPoint(x: bx + bw + 6, y: by))
+                            roof.closeSubpath()
+                            ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.34, blue: 0.32)))
+                        }
+
                         var road = Path()
                         road.move(to: CGPoint(x: size.width * 0.35, y: size.height * 0.58))
                         road.addLine(to: CGPoint(x: size.width * 0.65, y: size.height * 0.58))
@@ -903,7 +1049,6 @@ struct OpeningNYCView: View {
                         }
                     }
 
-                    // Car
                     RoundedRectangle(cornerRadius: 10)
                         .fill(Color(red: 0.85, green: 0.45, blue: 0.55))
                         .frame(width: 120, height: 42)
@@ -922,6 +1067,76 @@ struct OpeningNYCView: View {
                         .offset(y: -geo.size.height * 0.18 + sin(t * 6) * 2)
                         .shadow(color: .black.opacity(0.25), radius: 6, y: 4)
                 }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Fade from drive into the weathered ranch — house, barn, pasture ready to play.
+    private var ranchArrivalScene: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                Canvas { ctx, size in
+                    ctx.fill(Path(CGRect(x: 0, y: size.height * 0.52, width: size.width, height: size.height * 0.48)), with: .color(Color(red: 0.48, green: 0.62, blue: 0.34)))
+                    // Gravel lane
+                    var lane = Path()
+                    lane.move(to: CGPoint(x: size.width * 0.38, y: size.height * 0.55))
+                    lane.addLine(to: CGPoint(x: size.width * 0.62, y: size.height * 0.55))
+                    lane.addLine(to: CGPoint(x: size.width * 0.85, y: size.height))
+                    lane.addLine(to: CGPoint(x: size.width * 0.15, y: size.height))
+                    lane.closeSubpath()
+                    ctx.fill(lane, with: .color(Color(red: 0.62, green: 0.56, blue: 0.44)))
+                    // Weathered barn
+                    let bx = size.width * 0.18
+                    let by = size.height * 0.28
+                    let bw = size.width * 0.38
+                    let bh = size.height * 0.32
+                    ctx.fill(Path(CGRect(x: bx, y: by, width: bw, height: bh)), with: .color(Color(red: 0.54, green: 0.48, blue: 0.44)))
+                    var roof = Path()
+                    roof.move(to: CGPoint(x: bx - 10, y: by))
+                    roof.addLine(to: CGPoint(x: bx + bw / 2, y: by - size.height * 0.12))
+                    roof.addLine(to: CGPoint(x: bx + bw + 10, y: by))
+                    roof.closeSubpath()
+                    ctx.fill(roof, with: .color(Color(red: 0.35, green: 0.34, blue: 0.32)))
+                    // House
+                    let hx = size.width * 0.62
+                    let hy = size.height * 0.36
+                    ctx.fill(Path(CGRect(x: hx, y: hy, width: size.width * 0.22, height: size.height * 0.22)), with: .color(Color(red: 0.82, green: 0.76, blue: 0.68)))
+                    var hRoof = Path()
+                    hRoof.move(to: CGPoint(x: hx - 6, y: hy))
+                    hRoof.addLine(to: CGPoint(x: hx + size.width * 0.11, y: hy - size.height * 0.08))
+                    hRoof.addLine(to: CGPoint(x: hx + size.width * 0.22 + 6, y: hy))
+                    hRoof.closeSubpath()
+                    ctx.fill(hRoof, with: .color(Color(red: 0.45, green: 0.32, blue: 0.28)))
+                    // Fence + weeds (weathered yard)
+                    for i in 0..<8 {
+                        let fx = size.width * 0.08 + CGFloat(i) * size.width * 0.1
+                        ctx.fill(Path(CGRect(x: fx, y: size.height * 0.58, width: 4, height: size.height * 0.08)), with: .color(Color(red: 0.55, green: 0.5, blue: 0.42)))
+                    }
+                    for i in 0..<12 {
+                        let wx = size.width * (0.1 + CGFloat(i) * 0.07)
+                        ctx.fill(Path(ellipseIn: CGRect(x: wx, y: size.height * 0.62, width: 10, height: 16)), with: .color(Color(red: 0.42, green: 0.48, blue: 0.22)))
+                    }
+                    // Morgan in pasture
+                    let mx = size.width * 0.72
+                    let my = size.height * 0.58
+                    ctx.fill(Path(ellipseIn: CGRect(x: mx, y: my, width: 36, height: 20)), with: .color(Color(red: 0.55, green: 0.35, blue: 0.22)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: mx + 24, y: my + 2, width: 16, height: 14)), with: .color(Color(red: 0.50, green: 0.32, blue: 0.18)))
+                }
+
+                VStack(spacing: 6) {
+                    Text("Welcome home")
+                        .font(.custom("AvenirNext-Bold", size: 22))
+                        .foregroundStyle(.white)
+                    Text(save.farmName)
+                        .font(.custom("AvenirNext-DemiBold", size: 16))
+                        .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.65))
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                .background(Color.black.opacity(0.45))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.bottom, geo.size.height * 0.22)
             }
         }
         .allowsHitTesting(false)
