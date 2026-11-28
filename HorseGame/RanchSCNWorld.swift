@@ -998,6 +998,10 @@ enum RanchSCNWorld {
         addPlazaCobbleCenter(to: root, at: WorldCoords3D.place(.plaza))
         addWildMeadowThistleExtra(to: root, at: WorldCoords3D.place(.wildMeadow))
         addAbbyLetterClipExtra(to: root, at: WorldCoords3D.place(.dressageArena))
+        addBarnStrawScatter(to: root, at: WorldCoords3D.place(.barn))
+        addGaryBitPolishCloth(to: root, at: WorldCoords3D.place(.garyTack))
+        addDressageWarmupConeBase(to: root, at: WorldCoords3D.place(.dressageArena))
+        addWashRackMatEdge(to: root, at: WorldCoords3D.place(.washRack))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -18689,6 +18693,58 @@ enum RanchSCNWorld {
             clip.castsShadow = true
             root.addChildNode(clip)
         }
+    }
+
+    /// Soft barn straw scatter
+    private static func addBarnStrawScatter(to root: SCNNode, at p: SCNVector3) {
+        let hay = Materials3D.hay()
+        for i in 0..<8 {
+            let tuft = SCNNode(geometry: SCNSphere(radius: 0.08))
+            tuft.geometry?.firstMaterial = hay
+            tuft.position = p + SCNVector3(-1.5 + Float(i % 4) * 0.6, 0.04, -0.5 + Float(i / 4) * 0.5)
+            tuft.scale = SCNVector3(1.4, 0.3, 1.0)
+            tuft.castsShadow = true
+            root.addChildNode(tuft)
+        }
+    }
+
+    /// Soft Gary bit polish cloth
+    private static func addGaryBitPolishCloth(to root: SCNNode, at p: SCNVector3) {
+        let cloth = SCNNode(geometry: SCNBox(width: 0.18, height: 0.025, length: 0.12, chamferRadius: 0.01))
+        cloth.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
+        cloth.position = p + SCNVector3(0.3, 0.93, 0.5)
+        cloth.castsShadow = true
+        root.addChildNode(cloth)
+        let fold = SCNNode(geometry: SCNBox(width: 0.1, height: 0.02, length: 0.08, chamferRadius: 0.008))
+        fold.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+        fold.position = cloth.position + SCNVector3(0.04, 0.02, 0)
+        root.addChildNode(fold)
+    }
+
+    /// Soft dressage warmup cone bases
+    private static func addDressageWarmupConeBase(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        for i in 0..<4 {
+            let base = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.04))
+            base.geometry?.firstMaterial = rubber
+            base.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.03, -22.0)
+            base.castsShadow = true
+            root.addChildNode(base)
+        }
+    }
+
+    /// Soft wash rack mat edge
+    private static func addWashRackMatEdge(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
+        let mat = SCNNode(geometry: SCNBox(width: 1.5, height: 0.03, length: 1.0, chamferRadius: 0.02))
+        mat.geometry?.firstMaterial = rubber
+        mat.position = p + SCNVector3(0, 0.02, 0)
+        mat.castsShadow = true
+        root.addChildNode(mat)
+        let edge = SCNNode(geometry: SCNBox(width: 1.55, height: 0.02, length: 0.05, chamferRadius: 0.01))
+        edge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
+        edge.position = mat.position + SCNVector3(0, 0.015, 0.5)
+        root.addChildNode(edge)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
