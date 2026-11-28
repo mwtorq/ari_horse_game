@@ -689,6 +689,14 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     deskClapper.position.set(-0.55, 0.96, 0.45);
     deskClapper.rotation.z = 0.4;
     jb.add(deskClapper);
+    // Score blotter pad + spare pen nib on the dressage desk
+    const scorePad = new THREE.Mesh(beveledBoxGeo(0.28, 0.02, 0.2, 0.005, 2), wb.mat(0x6a4a32, 0.75));
+    scorePad.position.set(-0.15, 0.93, 0.55);
+    jb.add(scorePad);
+    const penNib = new THREE.Mesh(softRailGeo(0.08, 0.01, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    penNib.position.set(0.45, 0.96, 0.25);
+    penNib.rotation.z = 0.5;
+    jb.add(penNib);
     const px = cx + halfX + 7;
     jb.position.set(px, heightAt(px, cz), cz);
     jb.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -985,6 +993,14 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     const coneTip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.1, 8), wb.mat(0xc46848, 0.65));
     coneTip.position.set(px - 0.75, py + 0.1, pz + 1.25);
     wb.group.add(coneTip);
+    // Lane chalk bag + spare drum bung by the practice drum
+    const chalkBag = new THREE.Mesh(beveledBoxGeo(0.16, 0.12, 0.12, 0.02, 2), wb.mat(0xc8b070, 0.8));
+    chalkBag.position.set(px + 0.55, py + 0.1, pz + 1.15);
+    chalkBag.rotation.y = 0.3;
+    wb.group.add(chalkBag);
+    const drumBung = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), wb.mat(0x6a4a32, 0.85));
+    drumBung.position.set(px - 1.05, py + 0.55, pz + 0.35);
+    wb.group.add(drumBung);
   }
   return { kind: "barrel", venue, start: { x: cx, z: cz + 11, yaw: Math.PI / 2 }, lineA, lineB, barrels };
 }
@@ -1105,6 +1121,14 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     beamBolt.position.set(-(width / 2 + 0.75), 3.55, 0.12);
     beamBolt.rotation.z = 0.35;
     gate.add(beamBolt);
+    // Photo finish film tin + spare hinge pin on the finish gate
+    const filmTin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), wb.mat(0x3a3a40, 0.55));
+    filmTin.position.set(width / 2 + 0.7, 1.85, 0.2);
+    gate.add(filmTin);
+    const hingePin = new THREE.Mesh(softRailGeo(0.12, 0.012, 4), wb.mat(0xc8a848, 0.4, { metalness: 0.5 }));
+    hingePin.position.set(-(width / 2 + 0.7), 1.9, 0.18);
+    hingePin.rotation.z = 0.4;
+    gate.add(hingePin);
   }
   gate.position.set(sx, heightAt(sx, sz), sz);
   wb.group.add(gate);
