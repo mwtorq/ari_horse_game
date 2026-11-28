@@ -585,6 +585,44 @@ struct OpeningNYCView: View {
                 .allowsHitTesting(false)
             }
 
+            if beat == .driveHills {
+                VStack(spacing: 4) {
+                    Text("UPSTATE")
+                        .font(.custom("AvenirNext-Bold", size: 18))
+                        .tracking(3)
+                        .foregroundStyle(Color(red: 0.95, green: 0.78, blue: 0.42))
+                    Text("hills turn gold and red")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.32))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -100)
+            }
+
+            if beat == .driveHello {
+                VStack(spacing: 4) {
+                    Text("NINA'S HILLS")
+                        .font(.custom("AvenirNext-Bold", size: 16))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
+                    Text("road turns toward \(save.farmName)")
+                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.32))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .offset(y: -100)
+            }
+
             // Ranch gate welcome — prologue lands into morning care loop.
             if beat == .ranchGate {
                 VStack(spacing: 8) {
