@@ -5581,10 +5581,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       lipPiton.rotation.z = 0.45;
       wb.group.add(lipPiton);
     }
-    // Crystal hues — teal / ice / mint (no lilac)
+    // Crystal hues — teal / ice / mint (no lilac) — denser cave fill toward world-map-render
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
-    for (let k = 0; k < 6; k++) {
-      const x = tx0 + 4 + k * 2;
+    for (let k = 0; k < 10; k++) {
+      const x = tx0 + 3 + k * 1.5;
       const z = c.z + (k % 2 ? -2.3 : 2.3);
       const g = new THREE.Group();
       for (let j = 0; j < 4; j++) {
@@ -6098,12 +6098,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       fluxBagA.rotation.y = 0.35;
       wb.group.add(fluxBagA);
     }
-    // gem veins around the quarry
+    // gem veins around the quarry — denser toward world-map-render mine yard
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
-    for (let k = 0; k < 9; k++) {
-      const a = Math.PI * (0.15 + (k / 8) * 0.7);
-      const x = m.x + Math.cos(a + Math.PI) * 9;
-      const z = m.z - 6 - Math.sin(a) * 3 + 2;
+    for (let k = 0; k < 15; k++) {
+      const a = Math.PI * (0.1 + (k / 14) * 0.8);
+      const x = m.x + Math.cos(a + Math.PI) * (8 + (k % 3) * 1.2);
+      const z = m.z - 5 - Math.sin(a) * 3.5 + (k % 4) * 0.6;
       const [res, colr] = gemDefs[k % 3]!;
       const g = new THREE.Group();
       const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 0), rock);
@@ -6122,7 +6122,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res, x, z, mesh: g });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 1, r: 1.9, label: `Mine ${res}`, data: { node: id } });
     }
-    for (let k = 0; k < 3; k++) lampPost(wb, m.x - 6 + k * 6, m.z + 5);
+    for (let k = 0; k < 5; k++) lampPost(wb, m.x - 8 + k * 4.5, m.z + 5);
   }
 
   // ---------- far show grounds (trailer only) ----------
