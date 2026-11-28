@@ -1082,6 +1082,10 @@ enum RanchSCNWorld {
         addOliviaBootScraper(to: root, at: WorldCoords3D.place(.washRack))
         addAbbyMountRail(to: root, at: WorldCoords3D.place(.dressageArena))
         addFrankCompostLid(to: root, at: WorldCoords3D.place(.frankGarden))
+        addBarrelAlleyCone(to: root, at: WorldCoords3D.place(.barrelArena))
+        addForestFernClump(to: root, at: WorldCoords3D.place(.forest))
+        addGaryBitGuard(to: root, at: WorldCoords3D.place(.garyTack))
+        addRayShoeBox(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -19952,6 +19956,59 @@ enum RanchSCNWorld {
         handle.geometry?.firstMaterial = wood
         handle.position = lid.position + SCNVector3(0, 0.04, 0)
         root.addChildNode(handle)
+    }
+
+    /// Soft barrel alley cones
+    private static func addBarrelAlleyCone(to root: SCNNode, at p: SCNVector3) {
+        let coneMat = Materials3D.matte(RanchPalette.terracotta, roughness: 0.85)
+        for i in 0..<4 {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.35))
+            cone.geometry?.firstMaterial = coneMat
+            cone.position = p + SCNVector3(-1.5 + Float(i) * 1.0, 0.18, 4.5)
+            cone.castsShadow = true
+            root.addChildNode(cone)
+        }
+    }
+
+    /// Soft forest fern clumps
+    private static func addForestFernClump(to root: SCNNode, at p: SCNVector3) {
+        let foliage = Materials3D.foliage(RanchPalette.sageDeep)
+        for i in 0..<7 {
+            let frond = SCNNode(geometry: SCNSphere(radius: 0.18))
+            frond.geometry?.firstMaterial = foliage
+            frond.position = p + SCNVector3(-2.0 + Float(i) * 0.55, 0.2, -2.5 + Float(i % 3) * 0.3)
+            frond.scale = SCNVector3(1.2, 0.45, 0.9)
+            frond.castsShadow = true
+            root.addChildNode(frond)
+        }
+    }
+
+    /// Soft Gary bit guard
+    private static func addGaryBitGuard(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
+        let guard = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.02))
+        guard.geometry?.firstMaterial = rubber
+        guard.position = p + SCNVector3(-0.5, 1.35, 0.5)
+        guard.castsShadow = true
+        root.addChildNode(guard)
+        let pad = SCNNode(geometry: SCNBox(width: 0.08, height: 0.05, length: 0.04, chamferRadius: 0.01))
+        pad.geometry?.firstMaterial = rubber
+        pad.position = guard.position + SCNVector3(0, -0.04, 0)
+        root.addChildNode(pad)
+    }
+
+    /// Soft Ray shoe box
+    private static func addRayShoeBox(to root: SCNNode, at p: SCNVector3) {
+        let cardboard = Materials3D.matte(RanchPalette.ochre, roughness: 0.9)
+        let box = SCNNode(geometry: SCNBox(width: 0.35, height: 0.18, length: 0.25, chamferRadius: 0.015))
+        box.geometry?.firstMaterial = cardboard
+        box.position = p + SCNVector3(0.8, 0.15, 0.6)
+        box.castsShadow = true
+        root.addChildNode(box)
+        let lid = SCNNode(geometry: SCNBox(width: 0.36, height: 0.03, length: 0.26, chamferRadius: 0.01))
+        lid.geometry?.firstMaterial = cardboard
+        lid.position = box.position + SCNVector3(0, 0.1, 0)
+        root.addChildNode(lid)
     }
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
