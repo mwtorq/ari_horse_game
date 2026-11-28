@@ -157,20 +157,22 @@ function buildTrailer(wb: WorldBuilder) {
   const { x, z } = L.trailerSpot;
   g.position.set(x, heightAt(x, z), z);
   g.rotation.y = Math.PI / 2;
-  const body = wb.mat(0xe8e4dc, 0.5, { metalness: 0.2 });
-  const trim = wb.mat(0x2a6a9a, 0.5);
-  const shell = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.3, 2.0), body);
+  // Cream shell + terracotta stripe — ranch neutral (not toy-blue)
+  const body = wb.mat(0xf0ebe2, 0.55, { metalness: 0.15 });
+  const trim = wb.mat(0xa85a38, 0.6);
+  const shell = new THREE.Mesh(beveledBoxGeo(4.6, 2.3, 2.0, 0.1, 3), body);
   shell.position.y = 1.65;
   shell.castShadow = true;
   g.add(shell);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.18, 2.02), trim);
+  const stripe = new THREE.Mesh(beveledBoxGeo(4.65, 0.2, 2.05, 0.03, 2), trim);
   stripe.position.y = 1.2;
   g.add(stripe);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 4.6, 16, 1, false, 0, Math.PI), body);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 4.6, 20, 1, false, 0, Math.PI), body);
   roof.rotation.z = Math.PI / 2;
   roof.rotation.x = Math.PI / 2;
   roof.scale.set(1, 1, 0.25);
   roof.position.y = 2.8;
+  roof.castShadow = true;
   g.add(roof);
   for (const sx of [-1, 1]) {
     const w = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.25, 18), wb.mat(0x1a1a1a, 0.9));
@@ -181,7 +183,8 @@ function buildTrailer(wb: WorldBuilder) {
     w2.position.z = -1.05;
     g.add(w2);
   }
-  const hitch = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.1), wb.mat(0x3a3a3a, 0.5, { metalness: 0.6 }));
+  const hitch = new THREE.Mesh(taperedPostGeo(1.4, 0.04, 0.05, 8), wb.mat(0x3a3a3a, 0.5, { metalness: 0.6 }));
+  hitch.rotation.z = Math.PI / 2;
   hitch.position.set(3.0, 0.6, 0);
   g.add(hitch);
   for (const zz of [-0.6, 0.6]) {
@@ -189,6 +192,12 @@ function buildTrailer(wb: WorldBuilder) {
     win.position.set(1.2, 2.2, zz > 0 ? 1.01 : -1.01);
     if (zz < 0) win.rotation.y = Math.PI;
     g.add(win);
+  }
+  // Soft wheel chocks
+  for (const sx of [-0.6, 0.6]) {
+    const chock = new THREE.Mesh(beveledBoxGeo(0.35, 0.12, 0.2, 0.03, 2), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
+    chock.position.set(sx, 0.08, 1.35);
+    g.add(chock);
   }
   wb.group.add(g);
   return g;
