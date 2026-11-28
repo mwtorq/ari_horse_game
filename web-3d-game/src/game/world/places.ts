@@ -1011,6 +1011,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.group.add(bloom);
       }
     }
+    // Fountain scrub bucket + mop (plaza keep)
+    {
+      const fx = T.x + 5.8;
+      const fz = T.z - 1.2;
+      const fy = heightAt(fx, fz);
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.35, 12), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      bucket.position.set(fx, fy + 0.2, fz);
+      bucket.castShadow = true;
+      wb.group.add(bucket);
+      const mop = new THREE.Mesh(softRailGeo(1.5, 0.025, 6), wb.mat(0x6a4a32, 0.85));
+      mop.position.set(fx + 0.45, fy + 0.8, fz + 0.15);
+      mop.rotation.z = 0.4;
+      wb.group.add(mop);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), wb.mat(0xc8b070, 0.85));
+      head.scale.set(1.2, 0.5, 1.0);
+      head.position.set(fx + 0.85, fy + 0.2, fz + 0.15);
+      wb.group.add(head);
+    }
     // Plaza birdbath + stacked market crates
     {
       const bx = T.x - 5.2;
