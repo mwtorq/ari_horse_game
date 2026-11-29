@@ -12711,4 +12711,334 @@ enum GeometryKit3D {
         b.position.y = 0.1; b.castsShadow = true; root.addChildNode(b); return root
     }
 
+
+    // MARK: - HT RaceStartingGate / FinishPost / PaddockShelter / RoundPen densify helpers
+
+    static func raceGateFrame(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceGateFrameGeo"
+        for x: Float in [-2.0, 2.0] {
+            let post = softCapsule(radius: 0.08, height: 2.2, material: material)
+            post.position = SCNVector3(x, 1.1, 0); post.castsShadow = true; root.addChildNode(post)
+        }
+        let beam = SCNNode(geometry: SCNBox(width: 4.2, height: 0.12, length: 0.2, chamferRadius: 0.02))
+        beam.geometry?.firstMaterial = material; beam.position.y = 2.2; beam.castsShadow = true; root.addChildNode(beam)
+        return root
+    }
+    static func raceGateStall(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceStall-\(index)"
+        let panel = SCNNode(geometry: SCNBox(width: 0.08, height: 1.4, length: 1.0, chamferRadius: 0.015))
+        panel.geometry?.firstMaterial = material; panel.position.y = 0.7; panel.castsShadow = true; root.addChildNode(panel)
+        return root
+    }
+    static func raceGateDoor(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceDoor-\(index)"
+        let door = SCNNode(geometry: SCNBox(width: 0.9, height: 1.2, length: 0.06, chamferRadius: 0.015))
+        door.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.5, metalness: 0.25)
+        door.position.y = 0.6; door.castsShadow = true; root.addChildNode(door)
+        return root
+    }
+    static func raceGateNumber(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceNum-\(index)"
+        let disc = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.03))
+        disc.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.9, blue: 0.85, alpha: 1), roughness: 0.85)
+        disc.eulerAngles.x = .pi / 2; root.addChildNode(disc); return root
+    }
+    static func raceGateBell() -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceBellGeo"
+        let bell = SCNNode(geometry: SCNSphere(radius: 0.1))
+        bell.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.75, green: 0.6, blue: 0.25, alpha: 1), roughness: 0.35, metalness: 0.45)
+        bell.scale = SCNVector3(1, 1.2, 1); root.addChildNode(bell); return root
+    }
+    static func raceGateFlag(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceFlag-\(index)"
+        let pole = softCapsule(radius: 0.015, height: 1.0, material: Materials3D.wood())
+        pole.position.y = 0.5; root.addChildNode(pole)
+        let flag = SCNNode(geometry: SCNBox(width: 0.3, height: 0.2, length: 0.02, chamferRadius: 0.005))
+        flag.geometry?.firstMaterial = Materials3D.matte(
+            index % 2 == 0 ? UIColor(red: 0.85, green: 0.3, blue: 0.25, alpha: 1) : UIColor(red: 0.95, green: 0.9, blue: 0.3, alpha: 1),
+            roughness: 0.9)
+        flag.position = SCNVector3(0.15, 0.9, 0); root.addChildNode(flag)
+        return root
+    }
+    static func raceGateLight(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceLight-\(index)"
+        let light = SCNNode(geometry: SCNSphere(radius: 0.06))
+        light.geometry?.firstMaterial = Materials3D.matte(
+            index % 2 == 0 ? UIColor(red: 0.3, green: 0.85, blue: 0.3, alpha: 1) : UIColor(red: 0.85, green: 0.3, blue: 0.25, alpha: 1),
+            roughness: 0.4)
+        light.castsShadow = false; root.addChildNode(light); return root
+    }
+    static func raceGatePlatform(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htRacePlatGeo"
+        let deck = SCNNode(geometry: SCNBox(width: 4.5, height: 0.1, length: 1.5, chamferRadius: 0.02))
+        deck.geometry?.firstMaterial = material; deck.position.y = 0.05; deck.castsShadow = true; root.addChildNode(deck)
+        return root
+    }
+    static func raceGateLever() -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceLeverGeo"
+        let lever = softCapsule(radius: 0.02, height: 0.5, material: Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.5, metalness: 0.35))
+        lever.eulerAngles.z = 0.5; lever.position.y = 0.3; root.addChildNode(lever)
+        return root
+    }
+    static func raceGateCone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceCone-\(index)"
+        let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.1, height: 0.35))
+        cone.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.45, blue: 0.15, alpha: 1), roughness: 0.85)
+        cone.position.y = 0.18; root.addChildNode(cone); return root
+    }
+    static func raceGatePath(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRacePath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.5, height: 0.03, length: 0.4, chamferRadius: 0.01))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.5, blue: 0.4, alpha: 1), roughness: 0.95)
+        root.addChildNode(s); return root
+    }
+    static func raceGateShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htRaceGateShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.8, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.28), roughness: 0.98)
+        d.scale = SCNVector3(3.0, 1, 1.2); d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func finishPostPole(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishPoleGeo"
+        let pole = softCapsule(radius: 0.07, height: 3.5, material: material)
+        pole.position.y = 1.75; pole.castsShadow = true; root.addChildNode(pole)
+        return root
+    }
+    static func finishPostBanner() -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishBannerGeo"
+        let banner = SCNNode(geometry: SCNBox(width: 2.5, height: 0.5, length: 0.04, chamferRadius: 0.015))
+        banner.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.2, blue: 0.2, alpha: 1), roughness: 0.9)
+        banner.castsShadow = true; root.addChildNode(banner)
+        return root
+    }
+    static func finishPostStripe(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishStripe-\(index)"
+        let stripe = SCNNode(geometry: SCNBox(width: 0.16, height: 0.25, length: 0.02, chamferRadius: 0.005))
+        stripe.geometry?.firstMaterial = Materials3D.matte(
+            index % 2 == 0 ? UIColor(red: 0.95, green: 0.95, blue: 0.9, alpha: 1) : UIColor(red: 0.15, green: 0.15, blue: 0.18, alpha: 1),
+            roughness: 0.9)
+        root.addChildNode(stripe); return root
+    }
+    static func finishPostBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishBaseGeo"
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.15))
+        base.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1), roughness: 0.9, map: TextureFactory3D.stonePavers)
+        base.position.y = 0.075; root.addChildNode(base); return root
+    }
+    static func finishPostFlag(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishFlag-\(index)"
+        let pole = softCapsule(radius: 0.015, height: 0.8, material: Materials3D.wood())
+        pole.position.y = 0.4; root.addChildNode(pole)
+        let flag = SCNNode(geometry: SCNBox(width: 0.28, height: 0.18, length: 0.02, chamferRadius: 0.005))
+        flag.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.25, green: 0.45, blue: 0.75, alpha: 1), roughness: 0.9)
+        flag.position = SCNVector3(0.14, 0.7, 0); root.addChildNode(flag)
+        return root
+    }
+    static func finishPostClock() -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishClockGeo"
+        let face = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.05))
+        face.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1), roughness: 0.7)
+        face.eulerAngles.x = .pi / 2; root.addChildNode(face)
+        return root
+    }
+    static func finishPostRibbon(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishRibbon-\(index)"
+        let colors: [UIColor] = [
+            UIColor(red: 0.85, green: 0.75, blue: 0.3, alpha: 1),
+            UIColor(red: 0.7, green: 0.7, blue: 0.75, alpha: 1),
+            UIColor(red: 0.7, green: 0.45, blue: 0.3, alpha: 1)
+        ]
+        let ribbon = SCNNode(geometry: SCNBox(width: 0.08, height: 0.35, length: 0.02, chamferRadius: 0.005))
+        ribbon.geometry?.firstMaterial = Materials3D.matte(colors[index % colors.count], roughness: 0.9)
+        root.addChildNode(ribbon); return root
+    }
+    static func finishPostCone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishCone-\(index)"
+        let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.1, height: 0.35))
+        cone.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.45, blue: 0.15, alpha: 1), roughness: 0.85)
+        cone.position.y = 0.18; root.addChildNode(cone); return root
+    }
+    static func finishPostPath(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishPath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.5, height: 0.03, length: 0.4, chamferRadius: 0.01))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.5, blue: 0.4, alpha: 1), roughness: 0.95)
+        root.addChildNode(s); return root
+    }
+    static func finishPostCamera() -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishCamGeo"
+        let cam = SCNNode(geometry: SCNBox(width: 0.15, height: 0.1, length: 0.2, chamferRadius: 0.02))
+        cam.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.2, green: 0.22, blue: 0.25, alpha: 1), roughness: 0.6)
+        cam.castsShadow = true; root.addChildNode(cam)
+        return root
+    }
+    static func finishPostShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.28), roughness: 0.98)
+        d.scale = SCNVector3(2.0, 1, 0.8); d.castsShadow = false; root.addChildNode(d); return root
+    }
+    static func finishPostBall() -> SCNNode {
+        let root = SCNNode(); root.name = "htFinishBallGeo"
+        let ball = SCNNode(geometry: SCNSphere(radius: 0.1))
+        ball.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.8, green: 0.7, blue: 0.35, alpha: 1), roughness: 0.35, metalness: 0.45)
+        root.addChildNode(ball); return root
+    }
+
+    static func paddockShelterRoof(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockRoofGeo"
+        let roof = SCNNode(geometry: SCNBox(width: 3.5, height: 0.1, length: 2.5, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.4, blue: 0.3, alpha: 1), roughness: 0.85)
+        roof.position.y = 2.0; roof.castsShadow = true; root.addChildNode(roof)
+        return root
+    }
+    static func paddockShelterPosts(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockPostsGeo"
+        for x: Float in [-1.5, 1.5] {
+            for z: Float in [-1.0, 1.0] {
+                let post = softCapsule(radius: 0.07, height: 2.0, material: material)
+                post.position = SCNVector3(x, 1.0, z); post.castsShadow = true; root.addChildNode(post)
+            }
+        }
+        return root
+    }
+    static func paddockShelterBack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockBackGeo"
+        let wall = SCNNode(geometry: SCNBox(width: 3.4, height: 1.6, length: 0.08, chamferRadius: 0.02))
+        wall.geometry?.firstMaterial = material; wall.position = SCNVector3(0, 0.8, -1.1); wall.castsShadow = true; root.addChildNode(wall)
+        return root
+    }
+    static func paddockShelterHay() -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockHayGeo"
+        let bale = SCNNode(geometry: SCNBox(width: 0.8, height: 0.45, length: 0.5, chamferRadius: 0.04))
+        bale.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.65, blue: 0.35, alpha: 1), roughness: 0.95)
+        bale.position.y = 0.22; bale.castsShadow = true; root.addChildNode(bale)
+        return root
+    }
+    static func paddockShelterTrough() -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockTroughGeo"
+        let trough = SCNNode(geometry: SCNBox(width: 1.2, height: 0.35, length: 0.45, chamferRadius: 0.04))
+        trough.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.55, metalness: 0.2)
+        trough.position.y = 0.25; trough.castsShadow = true; root.addChildNode(trough)
+        return root
+    }
+    static func paddockShelterBucket(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockBucket-\(index)"
+        let b = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.22))
+        b.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.55, metalness: 0.25)
+        b.position.y = 0.11; b.castsShadow = true; root.addChildNode(b); return root
+    }
+    static func paddockShelterSalt() -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockSaltGeo"
+        let cube = SCNNode(geometry: SCNBox(width: 0.25, height: 0.25, length: 0.25, chamferRadius: 0.025))
+        cube.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.92, blue: 0.88, alpha: 1), roughness: 0.85)
+        cube.position.y = 0.12; root.addChildNode(cube); return root
+    }
+    static func paddockShelterFence(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockFenceGeo"
+        return picketRun(count: 5, spacing: 0.4, material: material)
+    }
+    static func paddockShelterLantern() -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockLanternGeo"
+        let body = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: 0.12, chamferRadius: 0.015))
+        body.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.8)
+        body.position.y = 0.12; body.castsShadow = true; root.addChildNode(body)
+        return root
+    }
+    static func paddockShelterPath(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockPath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.4, height: 0.04, length: 0.35, chamferRadius: 0.015))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.52, blue: 0.45, alpha: 1), roughness: 0.9, map: TextureFactory3D.stonePavers)
+        root.addChildNode(s); return root
+    }
+    static func paddockShelterMat() -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockMatGeo"
+        let mat = SCNNode(geometry: SCNBox(width: 3.0, height: 0.03, length: 2.0, chamferRadius: 0.01))
+        mat.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.4, blue: 0.32, alpha: 1), roughness: 0.96)
+        mat.position.y = 0.015; root.addChildNode(mat); return root
+    }
+    static func paddockShelterShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htPaddockShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.8, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.28), roughness: 0.98)
+        d.scale = SCNVector3(2.5, 1, 1.8); d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func roundPenRail(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundRail-\(index)"
+        let rail = softRailBar(length: 2.0, radius: 0.04, material: material)
+        rail.position.y = 0.7; rail.castsShadow = true; root.addChildNode(rail)
+        return root
+    }
+    static func roundPenPost(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundPost-\(index)"
+        let post = softCapsule(radius: 0.06, height: 1.4, material: material)
+        post.position.y = 0.7; post.castsShadow = true; root.addChildNode(post)
+        return root
+    }
+    static func roundPenGate(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundGateGeo"
+        let gate = SCNNode(geometry: SCNBox(width: 1.5, height: 1.2, length: 0.08, chamferRadius: 0.02))
+        gate.geometry?.firstMaterial = material; gate.position.y = 0.6; gate.castsShadow = true; root.addChildNode(gate)
+        return root
+    }
+    static func roundPenCenter() -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundCenterGeo"
+        let disc = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.03))
+        disc.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.6, green: 0.52, blue: 0.4, alpha: 1), roughness: 0.95)
+        disc.position.y = 0.015; root.addChildNode(disc); return root
+    }
+    static func roundPenCone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundCone-\(index)"
+        let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.1, height: 0.35))
+        cone.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.45, blue: 0.15, alpha: 1), roughness: 0.85)
+        cone.position.y = 0.18; root.addChildNode(cone); return root
+    }
+    static func roundPenDust(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundDust-\(index)"
+        let dust = SCNNode(geometry: SCNSphere(radius: 0.2))
+        dust.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.62, blue: 0.48, alpha: 0.35), roughness: 0.98)
+        dust.scale = SCNVector3(1.5, 0.25, 1.5); dust.castsShadow = false; root.addChildNode(dust)
+        return root
+    }
+    static func roundPenBucket() -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundBucketGeo"
+        let b = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.22))
+        b.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.55, metalness: 0.25)
+        b.position.y = 0.11; b.castsShadow = true; root.addChildNode(b); return root
+    }
+    static func roundPenMount() -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundMountGeo"
+        let block = SCNNode(geometry: SCNBox(width: 0.6, height: 0.4, length: 0.4, chamferRadius: 0.03))
+        block.geometry?.firstMaterial = Materials3D.wood(); block.position.y = 0.2; block.castsShadow = true; root.addChildNode(block)
+        return root
+    }
+    static func roundPenFlag(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundFlag-\(index)"
+        let pole = softCapsule(radius: 0.012, height: 0.7, material: Materials3D.wood())
+        pole.position.y = 0.35; root.addChildNode(pole)
+        let flag = SCNNode(geometry: SCNBox(width: 0.2, height: 0.12, length: 0.015, chamferRadius: 0.005))
+        flag.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.25, green: 0.45, blue: 0.75, alpha: 1), roughness: 0.9)
+        flag.position = SCNVector3(0.1, 0.6, 0); root.addChildNode(flag)
+        return root
+    }
+    static func roundPenPath(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundPath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.4, height: 0.03, length: 0.35, chamferRadius: 0.01))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.5, blue: 0.4, alpha: 1), roughness: 0.95)
+        root.addChildNode(s); return root
+    }
+    static func roundPenShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 1.0, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.25), roughness: 0.98)
+        d.scale = SCNVector3(4.0, 1, 4.0); d.castsShadow = false; root.addChildNode(d); return root
+    }
+    static func roundPenLatch() -> SCNNode {
+        let root = SCNNode(); root.name = "htRoundLatchGeo"
+        let latch = SCNNode(geometry: SCNBox(width: 0.15, height: 0.05, length: 0.04, chamferRadius: 0.008))
+        latch.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.55, blue: 0.3, alpha: 1), roughness: 0.45, metalness: 0.35)
+        root.addChildNode(latch); return root
+    }
+
 }
