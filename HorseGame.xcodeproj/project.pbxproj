@@ -1216,6 +1216,8 @@
 		A100000000000000002405 /* HorseTalesSoftJasperMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002405 /* HorseTalesSoftJasperMossCrestLook3D.swift */; };
 		A100000000000000002421 /* HorseTalesSoftAmazoniteMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002421 /* HorseTalesSoftAmazoniteMossCrestLook3D.swift */; };
 		A100000000000000002437 /* HorseTalesSoftPyrrhotiteMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002437 /* HorseTalesSoftPyrrhotiteMossCrestLook3D.swift */; };
+		A100000000000000002453 /* HorseTalesSoftSideriteMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002453 /* HorseTalesSoftSideriteMossCrestLook3D.swift */; };
+		A100000000000000002452 /* HorseTalesSoftGoethiteMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002452 /* HorseTalesSoftGoethiteMossCrestLook3D.swift */; };
 		A100000000000000002451 /* HorseTalesSoftLimoniteMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002451 /* HorseTalesSoftLimoniteMossCrestLook3D.swift */; };
 		A100000000000000002450 /* HorseTalesSoftBauxiteMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002450 /* HorseTalesSoftBauxiteMossCrestLook3D.swift */; };
 		A100000000000000002449 /* HorseTalesSoftChromiteMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000002449 /* HorseTalesSoftChromiteMossCrestLook3D.swift */; };
@@ -3687,6 +3689,8 @@
 		A200000000000000002405 /* HorseTalesSoftJasperMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftJasperMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000002421 /* HorseTalesSoftAmazoniteMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftAmazoniteMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000002437 /* HorseTalesSoftPyrrhotiteMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftPyrrhotiteMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000002453 /* HorseTalesSoftSideriteMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftSideriteMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000002452 /* HorseTalesSoftGoethiteMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftGoethiteMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000002451 /* HorseTalesSoftLimoniteMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftLimoniteMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000002450 /* HorseTalesSoftBauxiteMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftBauxiteMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000002449 /* HorseTalesSoftChromiteMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftChromiteMossCrestLook3D.swift; sourceTree = "<group>"; };
@@ -6174,6 +6178,8 @@
 				A200000000000000002405 /* HorseTalesSoftJasperMossCrestLook3D.swift */,
 				A200000000000000002421 /* HorseTalesSoftAmazoniteMossCrestLook3D.swift */,
 				A200000000000000002437 /* HorseTalesSoftPyrrhotiteMossCrestLook3D.swift */,
+				A200000000000000002453 /* HorseTalesSoftSideriteMossCrestLook3D.swift */,
+				A200000000000000002452 /* HorseTalesSoftGoethiteMossCrestLook3D.swift */,
 				A200000000000000002451 /* HorseTalesSoftLimoniteMossCrestLook3D.swift */,
 				A200000000000000002450 /* HorseTalesSoftBauxiteMossCrestLook3D.swift */,
 				A200000000000000002449 /* HorseTalesSoftChromiteMossCrestLook3D.swift */,
@@ -8736,6 +8742,8 @@
 				A100000000000000002405 /* HorseTalesSoftJasperMossCrestLook3D.swift in Sources */,
 				A100000000000000002421 /* HorseTalesSoftAmazoniteMossCrestLook3D.swift in Sources */,
 				A100000000000000002437 /* HorseTalesSoftPyrrhotiteMossCrestLook3D.swift in Sources */,
+				A100000000000000002453 /* HorseTalesSoftSideriteMossCrestLook3D.swift in Sources */,
+				A100000000000000002452 /* HorseTalesSoftGoethiteMossCrestLook3D.swift in Sources */,
 				A100000000000000002451 /* HorseTalesSoftLimoniteMossCrestLook3D.swift in Sources */,
 				A100000000000000002450 /* HorseTalesSoftBauxiteMossCrestLook3D.swift in Sources */,
 				A100000000000000002449 /* HorseTalesSoftChromiteMossCrestLook3D.swift in Sources */,
