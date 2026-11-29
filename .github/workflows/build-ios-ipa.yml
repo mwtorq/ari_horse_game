@@ -170,6 +170,7 @@ jobs:
             releases/sim-preview/ranch-densifyoff.png
             releases/sim-preview/worldmap-densifyoff.png
             releases/sim-preview/ranch-densify-100.txt
+            releases/sim-preview/ranch-densify-progress.log
             releases/sim-preview/*-densify-100.ulog.txt
           if-no-files-found: warn
 

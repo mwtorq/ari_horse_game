@@ -453,7 +453,8 @@ capture() {
   fi
 
   case "$scene" in
-    ranch) sleep 2 ;;
+    # After ranch stream 100%, give overlay forceIdle + deferred grass a beat to settle.
+    ranch) sleep 4 ;;
     worldmap) sleep 1 ;;
     *) sleep 2 ;;
   esac

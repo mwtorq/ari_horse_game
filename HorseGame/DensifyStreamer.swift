@@ -178,6 +178,7 @@ final class DensifyStreamer {
             self.ranchCompleteLock.lock()
             self.ranchWashersCount = placed.count
             self.ranchWashersFinished = false
+            self.ranchWasherAttachFrac = 0
             if self.ranchStreamStarted == nil {
                 self.ranchStreamStarted = CFAbsoluteTimeGetCurrent()
             }
@@ -246,6 +247,7 @@ final class DensifyStreamer {
             self.ranchCompleteLock.lock()
             self.ranchTipsCount = tips.count
             self.ranchSoftFinished = false
+            self.ranchSoftAttachFrac = 0
             if self.ranchStreamStarted == nil {
                 self.ranchStreamStarted = CFAbsoluteTimeGetCurrent()
             }
@@ -421,21 +423,33 @@ final class DensifyStreamer {
 
         func finishOne() {
             done += 1
-            let base: Double = kind == .washers ? 0.0 : 0.45
-            let span: Double = kind == .washers ? 0.45 : 0.55
             let frac = Double(done) / Double(total)
+            // Combined bar — Soft must NOT jump to a 45% baseline (looked like a stall
+            // at Soft tips ~45% even while washers were already done).
+            ranchCompleteLock.lock()
+            if kind == .washers {
+                ranchWasherAttachFrac = frac
+            } else {
+                ranchSoftAttachFrac = frac
+            }
+            let overall = 0.45 * ranchWasherAttachFrac + 0.55 * ranchSoftAttachFrac
+            let softFrac = ranchSoftAttachFrac
+            let washFrac = ranchWasherAttachFrac
+            ranchCompleteLock.unlock()
             DensifyLoadingState.shared.setProgress(
-                base + span * frac,
-                label: kind == .washers ? "Ranch washers…" : "Soft tips…"
+                overall,
+                label: kind == .washers
+                    ? String(format: "Washers %.0f%%", washFrac * 100)
+                    : String(format: "Soft tips %.0f%%", softFrac * 100)
             )
-            // Progress-rate breadcrumb every ~25 chunks (CI Soft tips stall RCA).
+            // Progress-rate breadcrumb every ~10 chunks (CI Soft tips stall RCA).
             if done == 1 || done == total || done % 10 == 0 {
                 let dt = max(0.001, CFAbsoluteTimeGetCurrent() - streamStarted)
                 let rate = Double(done) / dt
                 SimReadyMarker.densifyLog(String(
-                    format: "%@ progress %d/%d (%.0f%% of phase) rate=%.2f chunks/s",
+                    format: "%@ progress %d/%d (%.0f%% of phase) rate=%.2f chunks/s overall=%.0f%%",
                     kind == .washers ? "washers" : "soft",
-                    done, total, frac * 100, rate
+                    done, total, frac * 100, rate, overall * 100
                 ))
             }
         }
@@ -460,6 +474,9 @@ final class DensifyStreamer {
     }
 
     private var ranchStream100Handlers: [() -> Void] = []
+    /// Attach fractions for combined overlay (0…1 each). Soft must not own a 0.45 baseline alone.
+    private var ranchWasherAttachFrac = 0.0
+    private var ranchSoftAttachFrac = 0.0
 
     /// Runs after ranch soft+washer streams both finish (or immediately if already done / DensifyOff).
     func onRanchStream100(_ handler: @escaping () -> Void) {
@@ -505,6 +522,10 @@ final class DensifyStreamer {
         guard softDone && washDone else { return }
         let dt = CFAbsoluteTimeGetCurrent() - (started ?? CFAbsoluteTimeGetCurrent())
         SimReadyMarker.markRanchStream100(tips: tips, washers: washers, seconds: dt)
+        // Belt-and-suspenders: dismiss overlay even if per-stream end() pending races.
+        DispatchQueue.main.async {
+            DensifyLoadingState.shared.forceIdle()
+        }
         for h in handlers {
             DispatchQueue.main.async { h() }
         }
