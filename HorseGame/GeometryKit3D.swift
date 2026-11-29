@@ -409,6 +409,129 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft sawbuck X-frame.
+    static func sawbuck(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSawbuckGeo"
+        for xSign: Float in [-1, 1] {
+            let legA = softCapsule(radius: 0.04, height: 1.2, material: material)
+            legA.eulerAngles.z = xSign * 0.5
+            legA.position = SCNVector3(xSign * 0.2, 0.5, 0.2)
+            root.addChildNode(legA)
+            let legB = softCapsule(radius: 0.04, height: 1.2, material: material)
+            legB.eulerAngles.z = -xSign * 0.5
+            legB.position = SCNVector3(xSign * 0.2, 0.5, -0.2)
+            root.addChildNode(legB)
+        }
+        let log = mossyLog(length: 1.8)
+        log.position.y = 0.85
+        root.addChildNode(log)
+        return root
+    }
+
+    /// Soft stacked plank pile.
+    static func plankStack(count: Int = 5, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPlankStack"
+        for i in 0..<max(1, count) {
+            let plank = SCNNode(geometry: SCNBox(width: 1.6, height: 0.06, length: 0.25, chamferRadius: 0.01))
+            plank.geometry?.firstMaterial = material
+            plank.position.y = Float(i) * 0.08
+            plank.eulerAngles.y = Float(i % 2) * 0.05
+            plank.castsShadow = true
+            plank.name = "htPlank-\(i)"
+            root.addChildNode(plank)
+        }
+        return root
+    }
+
+    /// Soft axe / maul rack.
+    static func axeRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htAxeRackGeo"
+        let post = fencePost(height: 1.3, material: material)
+        root.addChildNode(post)
+        for i in 0..<3 {
+            let handle = softCapsule(radius: 0.025, height: 0.8, material: material)
+            handle.position = SCNVector3(0.15 + Float(i) * 0.1, 0.9, 0)
+            handle.eulerAngles.z = 0.35
+            root.addChildNode(handle)
+            let head = SCNNode(geometry: SCNBox(width: 0.18, height: 0.1, length: 0.04, chamferRadius: 0.01))
+            head.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+                roughness: 0.4,
+                metalness: 0.55
+            )
+            head.position = SCNVector3(0.35 + Float(i) * 0.1, 1.2, 0)
+            head.name = "htAxeBlade-\(i)"
+            root.addChildNode(head)
+        }
+        return root
+    }
+
+    /// Soft log cart with wheels.
+    static func logCart(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLogCartGeo"
+        let bed = SCNNode(geometry: SCNBox(width: 2.0, height: 0.2, length: 1.0, chamferRadius: 0.03))
+        bed.geometry?.firstMaterial = material
+        bed.position.y = 0.55
+        bed.castsShadow = true
+        root.addChildNode(bed)
+        for xSign: Float in [-1, 1] {
+            for zSign: Float in [-1, 1] {
+                let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.04))
+                wheel.geometry?.firstMaterial = Materials3D.wood()
+                wheel.eulerAngles.y = .pi / 2
+                wheel.position = SCNVector3(xSign * 0.7, 0.28, zSign * 0.55)
+                wheel.name = "htCartWheel"
+                root.addChildNode(wheel)
+            }
+        }
+        let log = mossyLog(length: 1.6)
+        log.position.y = 0.85
+        root.addChildNode(log)
+        return root
+    }
+
+    /// Soft lumber measuring stick.
+    static func measuringStick(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMeasuringStick"
+        let stick = softCapsule(radius: 0.03, height: 2.0, material: material)
+        stick.eulerAngles.z = .pi / 2
+        stick.position.y = 0.1
+        root.addChildNode(stick)
+        for i in 0..<5 {
+            let mark = SCNNode(geometry: SCNBox(width: 0.02, height: 0.08, length: 0.02, chamferRadius: 0.002))
+            mark.geometry?.firstMaterial = Materials3D.matte(
+                UIColor(red: 0.25, green: 0.2, blue: 0.15, alpha: 1),
+                roughness: 0.9
+            )
+            mark.position = SCNVector3(Float(i) * 0.4 - 0.8, 0.15, 0)
+            root.addChildNode(mark)
+        }
+        return root
+    }
+
+    /// Soft timber cradle for round logs.
+    static func timberCradle(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTimberCradle"
+        for xSign: Float in [-1, 1] {
+            let rail = softRailBar(length: 2.5, radius: 0.06, material: material)
+            rail.eulerAngles.z = xSign * 0.35
+            rail.position = SCNVector3(0, 0.35, xSign * 0.4)
+            root.addChildNode(rail)
+        }
+        for i in 0..<3 {
+            let log = mossyLog(length: 2.0)
+            log.position = SCNVector3(0, 0.45 + Float(i) * 0.35, 0)
+            root.addChildNode(log)
+        }
+        return root
+    }
+
     /// Soft ash / ember pit ring.
     static func ashPit() -> SCNNode {
         let root = SCNNode()
