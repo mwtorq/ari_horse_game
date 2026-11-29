@@ -409,6 +409,118 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft windmill tower.
+    static func windmillTower(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWindmillTower"
+        let body = SCNNode(geometry: SCNCylinder(radius: 1.3, height: 5.5))
+        (body.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        body.geometry?.firstMaterial = material
+        body.position.y = 2.75
+        body.castsShadow = true
+        body.name = "htMillBody"
+        root.addChildNode(body)
+        let cap = SCNNode(geometry: SCNCone(topRadius: 0.15, bottomRadius: 1.5, height: 1.2))
+        cap.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.38, blue: 0.3, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.shingles
+        )
+        cap.position.y = 6.0
+        cap.castsShadow = true
+        root.addChildNode(cap)
+        return root
+    }
+
+    /// Soft windmill sail cross.
+    static func windmillSails(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWindmillSails"
+        let hub = SCNNode(geometry: SCNSphere(radius: 0.2))
+        hub.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.4
+        )
+        hub.name = "htSailHub"
+        root.addChildNode(hub)
+        for i in 0..<4 {
+            let arm = softCapsule(radius: 0.05, height: 3.6, material: material)
+            arm.eulerAngles.z = Float(i) / 4 * .pi * 2
+            root.addChildNode(arm)
+            let sail = ribbonCard(
+                width: 0.9,
+                height: 2.4,
+                material: Materials3D.fabric(UIColor(red: 0.88, green: 0.85, blue: 0.75, alpha: 1))
+            )
+            sail.eulerAngles.z = Float(i) / 4 * .pi * 2
+            sail.position = SCNVector3(
+                cos(Float(i) / 4 * .pi * 2) * 1.4,
+                sin(Float(i) / 4 * .pi * 2) * 1.4,
+                0.1
+            )
+            sail.name = "htSailCanvas-\(i)"
+            root.addChildNode(sail)
+        }
+        return root
+    }
+
+    /// Soft mill gear-house annex.
+    static func millGearHouse(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMillGearHouse"
+        let box = SCNNode(geometry: SCNBox(width: 2.0, height: 1.8, length: 1.6, chamferRadius: 0.04))
+        box.geometry?.firstMaterial = material
+        box.position.y = 0.9
+        box.castsShadow = true
+        root.addChildNode(box)
+        let roof = SCNNode(geometry: SCNBox(width: 2.2, height: 0.1, length: 1.8, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.38, blue: 0.3, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.shingles
+        )
+        roof.position.y = 1.9
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        return root
+    }
+
+    /// Soft millstone disc.
+    static func millstone() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMillstoneGeo"
+        let stone = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.25))
+        (stone.geometry as? SCNCylinder)?.radialSegmentCount = 20
+        stone.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1),
+            roughness: 0.95,
+            map: TextureFactory3D.stonePavers
+        )
+        stone.position.y = 0.15
+        stone.name = "htMillstoneDisc"
+        stone.castsShadow = true
+        root.addChildNode(stone)
+        return root
+    }
+
+    /// Soft mill tail vane.
+    static func millTailVane(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMillTailVane"
+        let boom = softRailBar(length: 2.2, radius: 0.04, material: material)
+        root.addChildNode(boom)
+        let vane = ribbonCard(
+            width: 0.8,
+            height: 0.5,
+            material: Materials3D.fabric(UIColor(red: 0.55, green: 0.35, blue: 0.28, alpha: 1))
+        )
+        vane.position = SCNVector3(1.0, 0, 0)
+        vane.name = "htVaneFabric"
+        root.addChildNode(vane)
+        return root
+    }
+
     /// Soft grain silo tower cylinder.
     static func grainSiloTower() -> SCNNode {
         let root = SCNNode()
