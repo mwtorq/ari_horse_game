@@ -59,7 +59,7 @@ enum DensifyRanchRuntime {
         guard !DensifyGate.isOff else { return }
         let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.nycStream }
         if shards.isEmpty {
-            assertionFailure("no DensifyData ranch_washers.<stream>.bin shards in bundle")
+            NSLog("[densify] no ranch washer shards in bundle (non-fatal)")
             return
         }
         let host = SCNNode()
@@ -169,14 +169,14 @@ enum DensifyRanchRuntime {
         guard let data = try? Data(contentsOf: url), data.count >= headerSize else { return }
         let magic = String(data: data.prefix(4), encoding: .ascii) ?? ""
         guard magic == "HTDW" else {
-            assertionFailure("\(url.lastPathComponent) bad magic \(magic)")
+            DensifyGate.disableForError("\(url.lastPathComponent) bad magic \(magic)")
             return
         }
         let version: UInt16 = data.subdata(in: 4..<6).withUnsafeBytes {
             UInt16(littleEndian: $0.load(as: UInt16.self))
         }
         guard version == 1 else {
-            assertionFailure("\(url.lastPathComponent) unsupported version \(version)")
+            DensifyGate.disableForError("\(url.lastPathComponent) unsupported version \(version)")
             return
         }
         let count: UInt32 = data.subdata(in: 6..<10).withUnsafeBytes {

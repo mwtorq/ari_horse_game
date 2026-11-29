@@ -18,13 +18,21 @@ enum DensifySoftRuntime {
         }
 
         struct Layout: Decodable {
-            var count: Int
-            var y: Float
-            var ox0: Float
-            var oxStep: Float
-            var oz0: Float
-            var ozStep: Float
-            var cols: Int
+            var count: Int?
+            var y: Float?
+            var ox0: Float?
+            var oxStep: Float?
+            var oz0: Float?
+            var ozStep: Float?
+            var cols: Int?
+
+            var resolvedCount: Int { max(0, count ?? 0) }
+            var resolvedCols: Int { let c = cols ?? 1; return c > 0 ? c : 1 }
+            var resolvedY: Float { y ?? 0 }
+            var resolvedOx0: Float { ox0 ?? 0 }
+            var resolvedOxStep: Float { oxStep ?? 0 }
+            var resolvedOz0: Float { oz0 ?? 0 }
+            var resolvedOzStep: Float { ozStep ?? 0 }
         }
 
         var id: String
@@ -91,7 +99,7 @@ enum DensifySoftRuntime {
                 cacheLock.lock()
                 cachedTipsByShard[key] = []
                 cacheLock.unlock()
-                assertionFailure("soft tips shard \(key) failed: \(error)")
+                DensifyGate.disableForError("soft tips shard \(key) failed: \(error)")
             }
         }
         return tips
@@ -175,8 +183,14 @@ enum DensifySoftRuntime {
             if skip(groupName) { continue }
             let group = SCNNode()
             group.name = groupName
-            let col = layout.cols > 0 ? layout.cols : 1
-            let count = max(0, maxCount.map { min(layout.count, $0) } ?? layout.count)
+            let col = layout.resolvedCols
+            let layoutCount = layout.resolvedCount
+            let count = max(0, maxCount.map { min(layoutCount, $0) } ?? layoutCount)
+            let ox0 = layout.resolvedOx0
+            let oxStep = layout.resolvedOxStep
+            let oz0 = layout.resolvedOz0
+            let ozStep = layout.resolvedOzStep
+            let y = layout.resolvedY
             for i in 0..<count {
                 let node = GeometryKit3D.densifySoftPart(
                     name: part.name,
@@ -189,17 +203,17 @@ enum DensifySoftRuntime {
                 )
                 let ox: Float
                 let oz: Float
-                if col == 4 && (layout.oxStep != 0 || layout.ozStep != 0) && layout.count > 1 {
-                    ox = layout.ox0 + Float(i % 4) * layout.oxStep
-                    oz = layout.oz0 + Float(i / 4) * layout.ozStep
-                } else if layout.oxStep != 0 || layout.ozStep != 0 {
-                    ox = layout.ox0 + Float(i) * layout.oxStep
-                    oz = layout.oz0 + Float(i) * layout.ozStep
+                if col == 4 && (oxStep != 0 || ozStep != 0) && layoutCount > 1 {
+                    ox = ox0 + Float(i % 4) * oxStep
+                    oz = oz0 + Float(i / 4) * ozStep
+                } else if oxStep != 0 || ozStep != 0 {
+                    ox = ox0 + Float(i) * oxStep
+                    oz = oz0 + Float(i) * ozStep
                 } else {
-                    ox = layout.ox0
-                    oz = layout.oz0
+                    ox = ox0
+                    oz = oz0
                 }
-                node.position = SCNVector3(origin.x + ox, origin.y + layout.y, origin.z + oz)
+                node.position = SCNVector3(origin.x + ox, origin.y + y, origin.z + oz)
                 group.addChildNode(node)
             }
             out.append(group)

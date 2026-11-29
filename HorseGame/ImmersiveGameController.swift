@@ -47,15 +47,16 @@ final class ImmersiveGameController: NSObject, ObservableObject {
     func attach(to view: SCNView) {
         view.scene = scnScene
         view.backgroundColor = RanchPalette.skyMid
-        view.antialiasingMode = .multisampling4X
+        // Prefer 2x MSAA — 4x has crashed first present on some GPUs.
+        view.antialiasingMode = .multisampling2X
         view.preferredFramesPerSecond = 60
         view.isPlaying = true
         view.allowsCameraControl = false
         view.autoenablesDefaultLighting = false
-        // Soft HT tone mapping on the view
         if #available(iOS 13.0, *) {
             view.rendersContinuously = true
         }
+        DensifyStreamer.shared.armForScene()
         if displayLink == nil {
             let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
             link.add(to: .main, forMode: .common)

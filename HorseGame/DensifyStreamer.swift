@@ -4,11 +4,32 @@ import SceneKit
 import SwiftUI
 
 /// Launch flag `-DensifyOff` skips Soft + washer densify (ranch and NYC) for isolation.
+/// Runtime failures also flip densify off so launch/scene entry never traps.
 enum DensifyGate {
+    private static let lock = NSLock()
+    private static var runtimeDisabled = false
+
     static var isOff: Bool {
+        if launchFlagOff { return true }
+        lock.lock(); defer { lock.unlock() }
+        return runtimeDisabled
+    }
+
+    private static var launchFlagOff: Bool {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-DensifyOff") { return true }
         return args.contains(where: { $0.hasPrefix("-DensifyOff=") && $0 != "-DensifyOff=0" && !$0.hasSuffix("=false") })
+    }
+
+    /// Call from densify error paths — logs and disables densify for the rest of the process.
+    static func disableForError(_ message: String) {
+        lock.lock()
+        runtimeDisabled = true
+        lock.unlock()
+        NSLog("[densify] disabled: %@", message)
+        DispatchQueue.main.async {
+            DensifyLoadingState.shared.forceIdle()
+        }
     }
 }
 
@@ -56,6 +77,14 @@ final class DensifyLoadingState: ObservableObject {
             }
         }
     }
+
+    func forceIdle() {
+        lock.lock()
+        pending = 0
+        lock.unlock()
+        isActive = false
+        progress = 0
+    }
 }
 
 /// Background parse + chunked SceneKit attach for Soft tips and ranch washers.
@@ -72,6 +101,10 @@ final class DensifyStreamer {
     private var softChunks: [ChunkKey: ChunkNode] = [:]
     private var focus = SCNVector3Zero
     private var lodTick = 0
+    /// Densify jobs wait until a scene arms the streamer (never at cold app launch).
+    private var armed = false
+    private var pendingStarts: [() -> Void] = []
+    private let armLock = NSLock()
 
     private struct ChunkKey: Hashable {
         var x: Int
@@ -93,19 +126,45 @@ final class DensifyStreamer {
 
     private init() {}
 
+    /// Call from ranch / opening / worldmap scene appear — not from `@main` / title.
+    func armForScene() {
+        armLock.lock()
+        armed = true
+        let jobs = pendingStarts
+        pendingStarts.removeAll()
+        armLock.unlock()
+        for job in jobs { job() }
+    }
+
+    private func enqueueStart(_ job: @escaping () -> Void) {
+        guard !DensifyGate.isOff else { return }
+        armLock.lock()
+        if armed {
+            armLock.unlock()
+            job()
+        } else {
+            pendingStarts.append(job)
+            armLock.unlock()
+        }
+    }
+
     // MARK: - Public entry
 
     func startRanchWashers(into host: SCNNode, focus: SCNVector3) {
+        enqueueStart { [weak self] in self?.runRanchWashers(into: host, focus: focus) }
+    }
+
+    private func runRanchWashers(into host: SCNNode, focus: SCNVector3) {
         guard !DensifyGate.isOff else { return }
         self.focus = focus
         DensifyLoadingState.shared.begin(label: "Loading ranch washers…")
         bg.async { [weak self] in
             guard let self else { return }
-            let placed = DensifyRanchRuntime.loadPlacedRanchRecords()
+            let placed = autoreleasepool { DensifyRanchRuntime.loadPlacedRanchRecords() }
             var buckets: [ChunkKey: [(DensifyRanchRuntime.WasherRecord, SCNVector3)]] = [:]
             for item in placed {
                 let key = self.chunkKey(for: item.world)
-                buckets[key, default: []].append(item)
+                buckets[key, default: []].append((item.0, item.world))
             }
             var chunks: [ChunkNode] = []
             let maxPerChunk = 350
@@ -156,12 +215,16 @@ final class DensifyStreamer {
     }
 
     func startRanchSoft(into host: SCNNode, focus: SCNVector3) {
+        enqueueStart { [weak self] in self?.runRanchSoft(into: host, focus: focus) }
+    }
+
+    private func runRanchSoft(into host: SCNNode, focus: SCNVector3) {
         guard !DensifyGate.isOff else { return }
         self.focus = focus
         DensifyLoadingState.shared.begin(label: "Loading soft tips…")
         bg.async { [weak self] in
             guard let self else { return }
-            let tips = DensifySoftRuntime.loadRanchTips()
+            let tips = autoreleasepool { DensifySoftRuntime.loadRanchTips() }
             struct SoftItem {
                 var tip: DensifySoftRuntime.Tip
                 var origin: SCNVector3
@@ -256,6 +319,15 @@ final class DensifyStreamer {
         anchors: [OpeningAnchor: SCNNode],
         completion: @escaping (OpeningDensify3D.Summary) -> Void
     ) {
+        enqueueStart { [weak self] in
+            self?.runOpeningDensify(anchors: anchors, completion: completion)
+        }
+    }
+
+    private func runOpeningDensify(
+        anchors: [OpeningAnchor: SCNNode],
+        completion: @escaping (OpeningDensify3D.Summary) -> Void
+    ) {
         if DensifyGate.isOff {
             DispatchQueue.main.async { completion(.init()) }
             return
@@ -263,9 +335,14 @@ final class DensifyStreamer {
         DensifyLoadingState.shared.begin(label: "Loading apartment detail…")
         bg.async {
             let stream = DensifySoftRuntime.nycStream
-            let tips = DensifySoftRuntime.tips(stream: stream)
-            let records = DensifyRanchRuntime.records(stream: stream)
+            let tips = autoreleasepool { DensifySoftRuntime.tips(stream: stream) }
+            let records = autoreleasepool { DensifyRanchRuntime.records(stream: stream) }
             DispatchQueue.main.async {
+                guard !DensifyGate.isOff else {
+                    DensifyLoadingState.shared.end()
+                    completion(.init())
+                    return
+                }
                 let summary = OpeningDensify3D.applyPrepared(
                     tips: tips,
                     records: records,
@@ -343,9 +420,18 @@ final class DensifyStreamer {
         for i in index..<end {
             let chunk = chunks[i]
             if let build = chunk.pendingBuild {
-                let node = build()
-                chunk.node = node
                 chunk.pendingBuild = nil
+                if DensifyGate.isOff {
+                    onEach()
+                    continue
+                }
+                let node: SCNNode? = autoreleasepool { build() }
+                guard let node else {
+                    DensifyGate.disableForError("chunk bake returned nil")
+                    onEach()
+                    continue
+                }
+                chunk.node = node
                 chunk.attached = true
                 let d2 = dist2(chunk.center, focus)
                 node.isHidden = d2 > liveRadius * liveRadius

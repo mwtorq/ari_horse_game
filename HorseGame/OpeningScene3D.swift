@@ -303,12 +303,22 @@ final class OpeningApartment3D: ObservableObject {
         buildAnchors()
         buildCamera()
         densifySummary = OpeningDensify3D.Summary()
+        // Densify starts from the SCNView appear path — never during App.init / StateObject init.
+        setStage(.cityIntro, animated: false)
+    }
+
+    private var densifyStarted = false
+
+    /// Arm densify after the apartment SCNView is on screen.
+    func startDensifyIfNeeded() {
+        guard !densifyStarted else { return }
+        densifyStarted = true
+        DensifyStreamer.shared.armForScene()
         OpeningDensify3D.applyAsync(anchors: anchors) { [weak self] summary in
             guard let self else { return }
             self.densifySummary = summary
             self.objectWillChange.send()
         }
-        setStage(.cityIntro, animated: false)
     }
 
     // MARK: Stage
@@ -893,14 +903,14 @@ final class OpeningApartment3D: ObservableObject {
         HorseTalesLook3D.tuneCamera(cameraNode)
         if let cam = cameraNode.camera {
             cam.fieldOfView = 50
-            cam.zNear = 0.02
+            cam.zNear = 0.05
             cam.zFar = 600
+            cam.wantsHDR = false
             cam.wantsExposureAdaptation = false
             cam.exposureOffset = 0.1
-            cam.wantsDepthOfField = true
-            cam.focusDistance = 1
-            cam.fStop = 4
-            cam.vignettingIntensity = 0.18
+            cam.wantsDepthOfField = false
+            cam.bloomIntensity = 0
+            cam.vignettingIntensity = 0.12
         }
         cameraRig.name = "openingCameraRig"
         cameraRig.addChildNode(cameraNode)
@@ -969,9 +979,11 @@ struct OpeningApartment3DView: UIViewRepresentable {
         view.scene = apartment.scene
         view.pointOfView = apartment.cameraNode
         view.backgroundColor = UIColor(red: 0.10, green: 0.10, blue: 0.18, alpha: 1)
-        view.antialiasingMode = .multisampling4X
+        // 4x MSAA has crashed older GPUs at first present; prefer 2x.
+        view.antialiasingMode = .multisampling2X
         view.preferredFramesPerSecond = 60
         view.rendersContinuously = true
+        apartment.startDensifyIfNeeded()
         view.isPlaying = true
         view.allowsCameraControl = false
         view.autoenablesDefaultLighting = false

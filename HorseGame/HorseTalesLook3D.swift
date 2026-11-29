@@ -84,20 +84,19 @@ enum HorseTalesLook3D {
         cam.fieldOfView = 48
         cam.zFar = 240
         cam.zNear = 0.06
-        cam.wantsHDR = true
-        cam.wantsExposureAdaptation = true
-        cam.exposureOffset = 0.12
-        cam.minimumExposure = -1.2
-        cam.maximumExposure = 2.0
-        cam.bloomIntensity = 0.22
-        cam.bloomThreshold = 0.78
-        cam.bloomBlurRadius = 10
+        // HDR + bloom + DOF has crashed SceneKit/Metal on some devices at first frame.
+        // Keep a stable LDR path so launch / first scene never depends on advanced post.
+        cam.wantsHDR = false
+        cam.wantsExposureAdaptation = false
+        cam.exposureOffset = 0.08
+        cam.bloomIntensity = 0
         cam.contrast = 1.02
-        cam.saturation = 1.16
-        cam.colorFringeIntensity = 0.015
-        cam.vignettingIntensity = 0.10
+        cam.saturation = 1.12
+        cam.colorFringeIntensity = 0
+        cam.vignettingIntensity = 0.08
         cam.vignettingPower = 0.65
         cam.motionBlurIntensity = 0
+        cam.wantsDepthOfField = false
     }
 
     /// Walk horse/rider trees: matte coat sheen, no plastic metal, soft fabric.
