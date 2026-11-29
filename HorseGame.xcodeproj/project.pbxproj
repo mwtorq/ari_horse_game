@@ -280,6 +280,8 @@
 		A100000000000000000257 /* HorseTalesTrellisExpandLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000257 /* HorseTalesTrellisExpandLook3D.swift */; };
 		A100000000000000000258 /* HorseTalesFlowerCartLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000258 /* HorseTalesFlowerCartLook3D.swift */; };
 		A100000000000000000259 /* HorseTalesToolCaddyLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000259 /* HorseTalesToolCaddyLook3D.swift */; };
+		A100000000000000000260 /* HorseTalesLadderLeanLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000260 /* HorseTalesLadderLeanLook3D.swift */; };
+		A100000000000000000261 /* HorseTalesWheelbarrowDirtLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000261 /* HorseTalesWheelbarrowDirtLook3D.swift */; };
 		A10000000000000000000031 /* ModelIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* ModelIO.framework */; };
 /* End PBXBuildFile section */
 
@@ -559,6 +561,8 @@
 		A200000000000000000257 /* HorseTalesTrellisExpandLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesTrellisExpandLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000258 /* HorseTalesFlowerCartLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesFlowerCartLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000259 /* HorseTalesToolCaddyLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesToolCaddyLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000000260 /* HorseTalesLadderLeanLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesLadderLeanLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000000261 /* HorseTalesWheelbarrowDirtLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesWheelbarrowDirtLook3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000031 /* ModelIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ModelIO.framework; path = System/Library/Frameworks/ModelIO.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -854,6 +858,8 @@
 				A200000000000000000257 /* HorseTalesTrellisExpandLook3D.swift */,
 				A200000000000000000258 /* HorseTalesFlowerCartLook3D.swift */,
 				A200000000000000000259 /* HorseTalesToolCaddyLook3D.swift */,
+				A200000000000000000260 /* HorseTalesLadderLeanLook3D.swift */,
+				A200000000000000000261 /* HorseTalesWheelbarrowDirtLook3D.swift */,
 				A20000000000000000000028 /* Models */,
 				A50000000000000000000004 /* Cloud */,
 				A20000000000000000000003 /* Assets.xcassets */,
@@ -1224,6 +1230,8 @@
 				A100000000000000000257 /* HorseTalesTrellisExpandLook3D.swift in Sources */,
 				A100000000000000000258 /* HorseTalesFlowerCartLook3D.swift in Sources */,
 				A100000000000000000259 /* HorseTalesToolCaddyLook3D.swift in Sources */,
+				A100000000000000000260 /* HorseTalesLadderLeanLook3D.swift in Sources */,
+				A100000000000000000261 /* HorseTalesWheelbarrowDirtLook3D.swift in Sources */,
 				A10000000000000000000020 /* Horse3DNode.swift in Sources */,
 				A10000000000000000000021 /* Rider3DNode.swift in Sources */,
 				A10000000000000000000022 /* RanchSCNWorld.swift in Sources */,
