@@ -6438,6 +6438,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftLugWrenchMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftSocketRailMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftImpactSocketMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftSparkPlugSocketMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftPistonRingCompressorMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
