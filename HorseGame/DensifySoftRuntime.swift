@@ -6,7 +6,7 @@ import UIKit
 /// (`soft_tips.<stream>.json` or multi-part `soft_tips.<stream>.pNN.json`, each ≤40MB).
 enum DensifySoftRuntime {
     /// Densify stream ids — workers write soft_tips.<stream>.pNN.json parts (≤40MB each).
-    static let streamIds = ["ht", "worldmap", "opening", "htart"]
+    static let streamIds = ["ht", "worldmap", "opening", "htart", "nyc"]
 
     struct Tip: Decodable {
         struct Part: Decodable {
@@ -34,14 +34,14 @@ enum DensifySoftRuntime {
         var layout: [String: Layout]
     }
 
-    /// Opening / prologue stream — rendered by `OpeningScene3D` on apartment anchors, never on the ranch.
-    static let openingStream = "opening"
+    /// NYC apartment stream — rendered only by `OpeningScene3D` on apartment anchors, never on the ranch.
+    static let nycStream = "nyc"
 
     private static var cachedTipsByShard: [String: [Tip]] = [:]
 
-    /// Ranch: every stream shard (and legacy `soft_tips.json`) except `opening`.
+    /// Ranch: every stream shard (and legacy `soft_tips.json`) except `nyc`.
     static func applyAll(on root: SCNNode) {
-        for tip in loadTips(where: { $0 != openingStream }) {
+        for tip in loadTips(where: { $0 != nycStream }) {
             apply(tip: tip, on: root)
         }
     }

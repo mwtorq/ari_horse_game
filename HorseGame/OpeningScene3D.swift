@@ -20,7 +20,7 @@ enum OpeningStage3D: Equatable {
 
 // MARK: - Densify anchors
 
-/// Apartment anchors the `opening` densify stream renders on (tip `place` / washer `place_id`).
+/// Apartment anchors the `nyc` densify stream renders on (tip `place` / washer `place_id`).
 /// Record offsets / layouts are multiplied by `scale`, then clamped to the anchor's half extents (meters).
 enum OpeningAnchor: String, CaseIterable {
     case windowSill
@@ -34,7 +34,7 @@ enum OpeningAnchor: String, CaseIterable {
     case avenue
     case skylineTerrace
 
-    /// Washer `place_id` in `ranch_washers.opening.bin` (32+, outside the ranch v1 table).
+    /// Washer `place_id` in `ranch_washers.nyc.bin` (32+, outside the ranch v1 table).
     static let firstWasherPlaceId = 32
 
     var washerPlaceId: Int {
@@ -100,57 +100,17 @@ enum OpeningAnchor: String, CaseIterable {
         }
     }
 
-    /// Ranch `WorldPlace` names (and v1 washer aliases) remapped for opening records.
-    static let worldPlaceAlias: [String: OpeningAnchor] = [
-        "house": .coffeeTable,
-        "barn": .wallShelf,
-        "pasture": .skylineTerrace,
-        "washRack": .kitchenCounter,
-        "lawn": .rooftopGarden,
-        "townPlaza": .avenue,
-        "maryTreats": .kitchenCounter,
-        "garyTack": .sideTable,
-        "rayBoutique": .sideTable,
-        "markEquipment": .fireEscape,
-        "frankGarden": .windowSill,
-        "rosaHorses": .skylineTerrace,
-        "juanBreeding": .skylineTerrace,
-        "jumpArena": .skylineTerrace,
-        "dressageArena": .skylineTerrace,
-        "barrelArena": .skylineTerrace,
-        "raceTrack": .skylineTerrace,
-        "wildMeadow": .rooftopGarden,
-        "beach": .rooftopGarden,
-        "forest": .avenue,
-        "orchard": .avenue,
-        "gardenPlots": .windowSill,
-        "well": .fireEscape,
-        "town": .avenue,
-        "plaza": .avenue,
-        "garden": .windowSill,
-        "jumpCourse": .skylineTerrace,
-        "oliviaStable": .skylineTerrace,
-        "rosaStable": .skylineTerrace,
-        "juanStable": .skylineTerrace,
-        "frankStable": .windowSill,
-        "cave": .floorCorner,
-    ]
-
     static func resolve(place: String) -> OpeningAnchor? {
-        OpeningAnchor(rawValue: place) ?? worldPlaceAlias[place]
+        OpeningAnchor(rawValue: place)
     }
 
     static func resolve(placeId: Int) -> OpeningAnchor? {
-        if placeId >= firstWasherPlaceId {
-            let i = placeId - firstWasherPlaceId
-            return i < allCases.count ? allCases[i] : nil
-        }
-        guard placeId >= 0, placeId < DensifyRanchRuntime.places.count else { return nil }
-        return worldPlaceAlias[DensifyRanchRuntime.places[placeId]]
+        let i = placeId - firstWasherPlaceId
+        return (i >= 0 && i < allCases.count) ? allCases[i] : nil
     }
 }
 
-/// Loads only the `opening` stream shards and bakes them onto apartment anchors.
+/// Loads only the `nyc` stream shards and bakes them onto apartment anchors.
 enum OpeningDensify3D {
     struct Summary {
         var tips = 0
@@ -160,7 +120,7 @@ enum OpeningDensify3D {
 
     @discardableResult
     static func apply(anchors: [OpeningAnchor: SCNNode]) -> Summary {
-        let stream = DensifySoftRuntime.openingStream
+        let stream = DensifySoftRuntime.nycStream
         var summary = Summary()
         var content: [OpeningAnchor: SCNNode] = [:]
         func bucket(_ anchor: OpeningAnchor) -> SCNNode {

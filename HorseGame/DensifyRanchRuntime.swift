@@ -5,7 +5,7 @@ import UIKit
 /// Loads Ranch washer densify props from every `DensifyData/ranch_washers.<stream>.bin`
 /// shard (and legacy `ranch_washers.bin`) and rebuilds former add*Washer accents.
 enum DensifyRanchRuntime {
-    static let streamIds = ["ht", "worldmap", "opening", "htart"]
+    static let streamIds = ["ht", "worldmap", "opening", "htart", "nyc"]
 
     private static let recordSize = 32
     private static let headerSize = 10 // magic(4)+version(u16)+count(u32)
@@ -53,9 +53,9 @@ enum DensifyRanchRuntime {
         var castsShadow: Bool { (flags & 1) != 0 }
     }
 
-    /// Ranch: every stream shard except `opening` (opening records target apartment anchors).
+    /// Ranch: every stream shard except `nyc` (nyc records target apartment anchors).
     static func applyWashers(to root: SCNNode) {
-        let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.openingStream }
+        let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.nycStream }
         if shards.isEmpty {
             assertionFailure("no DensifyData ranch_washers.<stream>.bin shards in bundle")
             return

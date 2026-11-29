@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Seed the `opening` densify stream shards for the NYC apartment opening.
+"""Seed the `nyc` densify stream shards for the NYC apartment opening.
 
 Writes (overwrites) only this stream's files:
-  HorseGame/DensifyData/soft_tips.opening.p00.json
-  HorseGame/DensifyData/ranch_washers.opening.bin
+  HorseGame/DensifyData/soft_tips.nyc.p00.json
+  HorseGame/DensifyData/ranch_washers.nyc.bin
 
 Places / place_ids target OpeningAnchor (HorseGame/OpeningScene3D.swift).
 Units are anchor units: meters / anchor.scale.
@@ -230,7 +230,7 @@ for i in range(40):
                u("skylineTerrace", rng.uniform(-7.5, 7.5)), r * 0.6, u("skylineTerrace", rng.uniform(-2.3, 2.3)), shadow=True)
 
 OUT.mkdir(parents=True, exist_ok=True)
-(OUT / "soft_tips.opening.p00.json").write_text(json.dumps(tips, separators=(",", ":")), encoding="utf-8")
+(OUT / "soft_tips.nyc.p00.json").write_text(json.dumps(tips, separators=(",", ":")), encoding="utf-8")
 blob = b"HTDW" + struct.pack("<HI", 1, len(washers)) + b"".join(washers)
-(OUT / "ranch_washers.opening.bin").write_bytes(blob)
-print(f"opening seed: {len(tips)} tips, {len(washers)} washers")
+(OUT / "ranch_washers.nyc.bin").write_bytes(blob)
+print(f"nyc seed: {len(tips)} tips, {len(washers)} washers")
