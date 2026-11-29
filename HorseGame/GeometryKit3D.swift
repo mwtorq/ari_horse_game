@@ -410,6 +410,332 @@ enum GeometryKit3D {
     }
 
 
+
+    /// Soft bermed root-cellar door.
+    static func rootCellarDoor(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRootCellarDoorGeo"
+        let berm = SCNNode(geometry: SCNSphere(radius: 1.4))
+        (berm.geometry as? SCNSphere)?.segmentCount = 16
+        berm.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.42, green: 0.38, blue: 0.3, alpha: 1),
+            roughness: 0.97,
+            map: TextureFactory3D.stonePavers
+        )
+        berm.scale = SCNVector3(1.4, 0.7, 1.0)
+        berm.position.y = 0.5
+        berm.name = "htEarthBerm"
+        berm.castsShadow = true
+        root.addChildNode(berm)
+        let door = SCNNode(geometry: SCNBox(width: 0.9, height: 1.3, length: 0.1, chamferRadius: 0.02))
+        door.geometry?.firstMaterial = material
+        door.position = SCNVector3(0, 0.7, 1.0)
+        door.name = "htCellarDoorPlank"
+        door.castsShadow = true
+        root.addChildNode(door)
+        let latch = SCNNode(geometry: SCNBox(width: 0.12, height: 0.06, length: 0.08, chamferRadius: 0.01))
+        latch.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.42, blue: 0.38, alpha: 1),
+            roughness: 0.7
+        )
+        latch.position = SCNVector3(0.35, 0.7, 1.08)
+        root.addChildNode(latch)
+        return root
+    }
+
+    /// Soft root vegetable shelves.
+    static func rootCellarShelves(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRootShelvesGeo"
+        for tier in 0..<3 {
+            let shelf = SCNNode(geometry: SCNBox(width: 1.6, height: 0.07, length: 0.4, chamferRadius: 0.012))
+            shelf.geometry?.firstMaterial = material
+            shelf.position.y = Float(tier) * 0.55 + 0.45
+            shelf.castsShadow = true
+            root.addChildNode(shelf)
+            for i in 0..<3 {
+                let veg = SCNNode(geometry: SCNSphere(radius: 0.08))
+                veg.geometry?.firstMaterial = Materials3D.matte(
+                    [
+                        UIColor(red: 0.85, green: 0.55, blue: 0.25, alpha: 1),
+                        UIColor(red: 0.55, green: 0.35, blue: 0.25, alpha: 1),
+                        UIColor(red: 0.7, green: 0.45, blue: 0.2, alpha: 1),
+                    ][(tier + i) % 3],
+                    roughness: 0.95
+                )
+                veg.position = SCNVector3(Float(i) * 0.4 - 0.4, Float(tier) * 0.55 + 0.58, 0)
+                veg.name = "htRootVeg-\(tier)-\(i)"
+                root.addChildNode(veg)
+            }
+        }
+        for xSign: Float in [-0.75, 0.75] {
+            let post = softCapsule(radius: 0.04, height: 1.8, material: material)
+            post.position = SCNVector3(xSign, 0.9, 0)
+            root.addChildNode(post)
+        }
+        return root
+    }
+
+    /// Soft potato bin.
+    static func potatoBin(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPotatoBin-\(index)"
+        let bin = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.55, chamferRadius: 0.025))
+        bin.geometry?.firstMaterial = material
+        bin.position.y = 0.23
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let potatoes = SCNNode(geometry: SCNBox(width: 0.55, height: 0.2, length: 0.4, chamferRadius: 0.03))
+        potatoes.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.75, green: 0.65, blue: 0.4, alpha: 1),
+            roughness: 0.96
+        )
+        potatoes.position.y = 0.5
+        potatoes.name = "htPotatoFill"
+        root.addChildNode(potatoes)
+        return root
+    }
+
+    /// Soft preserve jar shelf.
+    static func preserveJarShelf(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPreserveJarShelf"
+        let shelf = SCNNode(geometry: SCNBox(width: 1.1, height: 0.07, length: 0.28, chamferRadius: 0.012))
+        shelf.geometry?.firstMaterial = material
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        let colors: [UIColor] = [
+            UIColor(red: 0.55, green: 0.25, blue: 0.25, alpha: 0.85),
+            UIColor(red: 0.45, green: 0.4, blue: 0.2, alpha: 0.85),
+            UIColor(red: 0.35, green: 0.45, blue: 0.3, alpha: 0.85),
+            UIColor(red: 0.6, green: 0.4, blue: 0.25, alpha: 0.85),
+            UIColor(red: 0.5, green: 0.3, blue: 0.35, alpha: 0.85),
+        ]
+        for i in 0..<5 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: 0.055, height: 0.16))
+            let m = Materials3D.satin(colors[i], roughness: 0.2, metalness: 0.05)
+            m.transparency = 0.75
+            jar.geometry?.firstMaterial = m
+            jar.position = SCNVector3(Float(i) * 0.2 - 0.4, 0.12, 0)
+            jar.name = "htPreserveJar-\(i)"
+            jar.castsShadow = true
+            root.addChildNode(jar)
+            let lid = SCNNode(geometry: SCNCylinder(radius: 0.058, height: 0.025))
+            lid.geometry?.firstMaterial = Materials3D.matte(
+                UIColor(red: 0.5, green: 0.48, blue: 0.4, alpha: 1),
+                roughness: 0.7
+            )
+            lid.position = SCNVector3(Float(i) * 0.2 - 0.4, 0.22, 0)
+            root.addChildNode(lid)
+        }
+        return root
+    }
+
+    /// Soft carrot crate.
+    static func carrotCrate(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCarrotCrate-\(index)"
+        let crate = SCNNode(geometry: SCNBox(width: 0.55, height: 0.3, length: 0.4, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = material
+        crate.position.y = 0.15
+        crate.castsShadow = true
+        root.addChildNode(crate)
+        for i in 0..<4 {
+            let carrot = softCapsule(
+                radius: 0.025,
+                height: 0.28,
+                material: Materials3D.matte(
+                    UIColor(red: 0.9, green: 0.5, blue: 0.2, alpha: 1),
+                    roughness: 0.9
+                )
+            )
+            carrot.eulerAngles.z = .pi / 2
+            carrot.position = SCNVector3(Float(i) * 0.1 - 0.15, 0.35, 0)
+            carrot.name = "htCarrot-\(i)"
+            root.addChildNode(carrot)
+        }
+        return root
+    }
+
+    /// Soft hanging onion braid.
+    static func onionBraid(index: Int = 0) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htOnionBraid-\(index)"
+        let rope = softCapsule(
+            radius: 0.015,
+            height: 0.7,
+            material: Materials3D.matte(
+                UIColor(red: 0.55, green: 0.45, blue: 0.3, alpha: 1),
+                roughness: 0.9
+            )
+        )
+        rope.position.y = -0.35
+        root.addChildNode(rope)
+        for i in 0..<4 {
+            let onion = SCNNode(geometry: SCNSphere(radius: 0.06))
+            onion.geometry?.firstMaterial = Materials3D.matte(
+                UIColor(red: 0.75, green: 0.6, blue: 0.35, alpha: 1),
+                roughness: 0.92
+            )
+            onion.position = SCNVector3(Float((i % 2) * 2 - 1) * 0.04, -0.15 - Float(i) * 0.14, 0)
+            onion.name = "htOnion-\(i)"
+            onion.castsShadow = true
+            root.addChildNode(onion)
+        }
+        return root
+    }
+
+    /// Soft earth cooling vent.
+    static func cellarCoolingVent(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCoolingVentGeo"
+        let pipe = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.5))
+        pipe.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.42, blue: 0.38, alpha: 1),
+            roughness: 0.8
+        )
+        pipe.position.y = 0.25
+        pipe.castsShadow = true
+        root.addChildNode(pipe)
+        let cap = SCNNode(geometry: SCNBox(width: 0.35, height: 0.06, length: 0.35, chamferRadius: 0.01))
+        cap.geometry?.firstMaterial = material
+        cap.position.y = 0.55
+        root.addChildNode(cap)
+        return root
+    }
+
+    /// Soft stone steps into cellar.
+    static func cellarStoneSteps() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCellarStepsGeo"
+        for i in 0..<4 {
+            let step = SCNNode(geometry: SCNBox(
+                width: CGFloat(1.0 - Double(i) * 0.05),
+                height: 0.15,
+                length: 0.35,
+                chamferRadius: 0.02
+            ))
+            step.geometry?.firstMaterial = Materials3D.matte(
+                UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1),
+                roughness: 0.92,
+                map: TextureFactory3D.stonePavers
+            )
+            step.position = SCNVector3(0, Float(i) * 0.15 + 0.08, Float(i) * -0.3)
+            step.name = "htCellarStep-\(i)"
+            step.castsShadow = true
+            root.addChildNode(step)
+        }
+        return root
+    }
+
+    /// Soft apple barrel.
+    static func appleBarrel(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htAppleBarrel-\(index)"
+        let barrel = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.7))
+        (barrel.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        barrel.geometry?.firstMaterial = material
+        barrel.position.y = 0.35
+        barrel.castsShadow = true
+        root.addChildNode(barrel)
+        let band = SCNNode(geometry: SCNTorus(ringRadius: 0.36, pipeRadius: 0.02))
+        band.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+            roughness: 0.7
+        )
+        band.position.y = 0.5
+        root.addChildNode(band)
+        let apples = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.15))
+        apples.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.7, green: 0.25, blue: 0.2, alpha: 1),
+            roughness: 0.85
+        )
+        apples.position.y = 0.75
+        apples.name = "htAppleFill"
+        root.addChildNode(apples)
+        return root
+    }
+
+    /// Soft burlap turnip sack.
+    static func turnipSack(index: Int = 0) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTurnipSack-\(index)"
+        let sack = SCNNode(geometry: SCNSphere(radius: 0.22))
+        (sack.geometry as? SCNSphere)?.segmentCount = 12
+        sack.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.65, green: 0.58, blue: 0.4, alpha: 1),
+            roughness: 0.95
+        )
+        sack.scale = SCNVector3(1.0, 1.2, 0.9)
+        sack.position.y = 0.25
+        sack.name = "htSackBody"
+        sack.castsShadow = true
+        root.addChildNode(sack)
+        let cinch = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+        cinch.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.35, blue: 0.25, alpha: 1),
+            roughness: 0.9
+        )
+        cinch.position.y = 0.48
+        cinch.eulerAngles.x = .pi / 2
+        root.addChildNode(cinch)
+        return root
+    }
+
+    /// Soft hanging cellar lantern.
+    static func cellarLantern() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCellarLanternGeo"
+        let body = SCNNode(geometry: SCNBox(width: 0.18, height: 0.28, length: 0.18, chamferRadius: 0.02))
+        body.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.35, blue: 0.28, alpha: 1),
+            roughness: 0.75
+        )
+        body.position.y = -0.2
+        body.castsShadow = true
+        root.addChildNode(body)
+        let glow = SCNNode(geometry: SCNSphere(radius: 0.06))
+        let g = SCNMaterial()
+        g.lightingModel = .constant
+        g.diffuse.contents = UIColor(red: 1.0, green: 0.85, blue: 0.5, alpha: 0.7)
+        g.transparency = 0.45
+        g.blendMode = .add
+        glow.geometry?.firstMaterial = g
+        glow.position.y = -0.2
+        glow.name = "htLanternGlow"
+        glow.castsShadow = false
+        root.addChildNode(glow)
+        let hook = softCapsule(
+            radius: 0.012,
+            height: 0.25,
+            material: Materials3D.matte(
+                UIColor(red: 0.45, green: 0.45, blue: 0.42, alpha: 1),
+                roughness: 0.7
+            )
+        )
+        hook.position.y = 0.05
+        root.addChildNode(hook)
+        return root
+    }
+
+    /// Soft damp moss patch.
+    static func cellarMossPatch(index: Int = 0) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMoss-\(index)"
+        let moss = SCNNode(geometry: SCNSphere(radius: CGFloat(0.12 + Double(index % 3) * 0.03)))
+        (moss.geometry as? SCNSphere)?.segmentCount = 10
+        moss.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.3, green: 0.45, blue: 0.28, alpha: 1),
+            roughness: 0.98
+        )
+        moss.scale = SCNVector3(1.4, 0.25, 1.2)
+        moss.position.y = 0.03
+        moss.name = "htMossBody"
+        moss.castsShadow = false
+        root.addChildNode(moss)
+        return root
+    }
+
     /// Soft raised slatted corncrib.
     static func slattedCorncrib(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
