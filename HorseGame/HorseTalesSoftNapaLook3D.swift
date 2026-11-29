@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftNapa accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftNapaLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addSnpBlooms(on: root)
         addSnpStems(on: root)
         addSnpLeaves(on: root)

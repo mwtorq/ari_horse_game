@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftBrussels accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftBrusselsLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addBrsBlooms(on: root)
         addBrsStems(on: root)
         addBrsLeaves(on: root)

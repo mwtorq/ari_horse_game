@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftKale accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftKaleLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addKalBlooms(on: root)
         addKalStems(on: root)
         addKalLeaves(on: root)

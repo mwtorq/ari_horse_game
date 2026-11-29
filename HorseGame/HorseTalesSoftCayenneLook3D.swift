@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftCayenne accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftCayenneLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addCayBlooms(on: root)
         addCayStems(on: root)
         addCayLeaves(on: root)

@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftDelicata accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftDelicataLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
 
         addSdlBlooms(on: root)
         addSdlStems(on: root)

@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftTurban accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftTurbanLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
 
         addTrbBlooms(on: root)
         addTrbStems(on: root)

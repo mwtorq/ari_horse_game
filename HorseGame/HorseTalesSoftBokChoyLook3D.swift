@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftBokChoy accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftBokChoyLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addBokBlooms(on: root)
         addBokStems(on: root)
         addBokLeaves(on: root)

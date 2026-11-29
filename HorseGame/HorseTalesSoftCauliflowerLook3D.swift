@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftCauliflower accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftCauliflowerLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addScfBlooms(on: root)
         addScfStems(on: root)
         addScfLeaves(on: root)

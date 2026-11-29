@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftAnaheim accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftAnaheimLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addAnhBlooms(on: root)
         addAnhStems(on: root)
         addAnhLeaves(on: root)

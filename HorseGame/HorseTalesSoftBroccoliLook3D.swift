@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftBroccoli accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftBroccoliLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addBrcBlooms(on: root)
         addBrcStems(on: root)
         addBrcLeaves(on: root)

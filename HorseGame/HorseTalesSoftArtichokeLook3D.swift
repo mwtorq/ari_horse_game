@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftArtichoke accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftArtichokeLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addArtBlooms(on: root)
         addArtStems(on: root)
         addArtLeaves(on: root)

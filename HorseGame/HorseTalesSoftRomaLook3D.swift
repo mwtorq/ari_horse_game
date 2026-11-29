@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftRoma accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftRomaLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addRomBlooms(on: root)
         addRomStems(on: root)
         addRomLeaves(on: root)

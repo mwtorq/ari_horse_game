@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftOkra accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftOkraLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addOkrBlooms(on: root)
         addOkrStems(on: root)
         addOkrLeaves(on: root)

@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftTomato accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftTomatoLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addTmtBlooms(on: root)
         addTmtStems(on: root)
         addTmtLeaves(on: root)

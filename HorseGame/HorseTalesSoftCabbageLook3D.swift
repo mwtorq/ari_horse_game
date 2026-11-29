@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftCabbage accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftCabbageLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addCbgBlooms(on: root)
         addCbgStems(on: root)
         addCbgLeaves(on: root)

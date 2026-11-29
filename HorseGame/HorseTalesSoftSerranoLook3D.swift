@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftSerrano accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftSerranoLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addSerBlooms(on: root)
         addSerStems(on: root)
         addSerLeaves(on: root)

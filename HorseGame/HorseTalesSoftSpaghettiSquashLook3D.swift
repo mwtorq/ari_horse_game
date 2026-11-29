@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftSpaghettiSquash accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftSpaghettiSquashLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
 
         addSgsBlooms(on: root)
         addSgsStems(on: root)

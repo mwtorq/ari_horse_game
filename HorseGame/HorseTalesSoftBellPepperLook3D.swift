@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftBellPepper accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftBellPepperLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addBlpBlooms(on: root)
         addBlpStems(on: root)
         addBlpLeaves(on: root)

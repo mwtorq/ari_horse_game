@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftAsparagus accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftAsparagusLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addAsgBlooms(on: root)
         addAsgStems(on: root)
         addAsgLeaves(on: root)

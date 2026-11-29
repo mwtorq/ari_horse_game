@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftHeirloom accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftHeirloomLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addHrlBlooms(on: root)
         addHrlStems(on: root)
         addHrlLeaves(on: root)

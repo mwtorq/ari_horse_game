@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftEggplant accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftEggplantLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
         addEgpBlooms(on: root)
         addEgpStems(on: root)
         addEgpLeaves(on: root)

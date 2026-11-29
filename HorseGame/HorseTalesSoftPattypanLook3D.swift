@@ -4,7 +4,7 @@ import UIKit
 /// Soft HT SoftPattypan accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
 enum HorseTalesSoftPattypanLook3D {
 
-    static func applyAll(on root: SCNNode) {{
+    static func applyAll(on root: SCNNode) {
 
         addPtpBlooms(on: root)
         addPtpStems(on: root)
