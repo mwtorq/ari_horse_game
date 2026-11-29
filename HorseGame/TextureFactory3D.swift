@@ -245,19 +245,102 @@ enum TextureFactory3D {
         }
     }
 
-    static let sky: UIImage = image(size: 512) { c, s in
+    static let sky: UIImage = image(size: 768) { c, s in
         let space = CGColorSpaceCreateDeviceRGB()
-        // HT Emerald Valley sky — vibrant blue aloft, soft cool horizon (v15)
-        let top = UIColor(red: 0.29, green: 0.56, blue: 0.83, alpha: 1).cgColor
-        let mid = UIColor(red: 0.55, green: 0.74, blue: 0.90, alpha: 1).cgColor
-        let bot = UIColor(red: 0.85, green: 0.91, blue: 0.95, alpha: 1).cgColor
-        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.45, 1]) {
+        // HT Emerald Valley sky — saturated zenith blue, soft cool horizon haze
+        let top = UIColor(red: 0.26, green: 0.54, blue: 0.88, alpha: 1).cgColor
+        let mid = UIColor(red: 0.48, green: 0.72, blue: 0.94, alpha: 1).cgColor
+        let bot = UIColor(red: 0.86, green: 0.93, blue: 0.98, alpha: 1).cgColor
+        if let g = CGGradient(colorsSpace: space, colors: [top, mid, bot] as CFArray, locations: [0, 0.42, 1]) {
             c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
         }
-        for _ in 0..<16 {
-            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.06...s * 0.4),
-                     rx: CGFloat.random(in: 45...110), ry: CGFloat.random(in: 18...40),
-                     color: UIColor(red: 0.95, green: 0.97, blue: 0.99, alpha: 0.42))
+        // Soft painterly cloud bands (no hard edges)
+        for _ in 0..<22 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.05...s * 0.42),
+                     rx: CGFloat.random(in: 50...140), ry: CGFloat.random(in: 16...42),
+                     color: UIColor(red: 0.96, green: 0.98, blue: 1.0, alpha: 0.38))
+        }
+        for _ in 0..<10 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.08...s * 0.28),
+                     rx: CGFloat.random(in: 70...160), ry: CGFloat.random(in: 22...48),
+                     color: UIColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.22))
+        }
+    }
+
+    /// Soft cool HT contact AO (purple-blue tint) — never green blob / hard circle.
+    static let htSoftContactAO: UIImage = {
+        let size = 256
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            let cx = s * 0.5
+            let cy = s * 0.52
+            softBlob(c, x: cx, y: cy, rx: s * 0.18, ry: s * 0.30,
+                     color: UIColor(red: 0.10, green: 0.14, blue: 0.22, alpha: 0.55))
+            softBlob(c, x: cx, y: cy - s * 0.26, rx: s * 0.11, ry: s * 0.14,
+                     color: UIColor(red: 0.12, green: 0.16, blue: 0.24, alpha: 0.38))
+            softBlob(c, x: cx, y: cy + s * 0.24, rx: s * 0.15, ry: s * 0.12,
+                     color: UIColor(red: 0.10, green: 0.14, blue: 0.22, alpha: 0.34))
+            for (fx, fz0, fz1) in [(-0.2, -0.12, -0.34), (0.2, -0.12, -0.34), (-0.18, 0.14, 0.36), (0.18, 0.14, 0.36)] as [(CGFloat, CGFloat, CGFloat)] {
+                for k in 0..<5 {
+                    let t = CGFloat(k) / 4
+                    softBlob(c, x: cx + fx * s, y: cy + (fz0 + (fz1 - fz0) * t) * s,
+                             rx: s * 0.04, ry: s * 0.045,
+                             color: UIColor(red: 0.10, green: 0.13, blue: 0.20, alpha: 0.32))
+                }
+            }
+            for (fx, fz) in [(-0.32, -0.4), (0.32, -0.4), (-0.30, 0.42), (0.30, 0.42)] as [(CGFloat, CGFloat)] {
+                softBlob(c, x: cx + fx * s, y: cy + fz * s, rx: s * 0.09, ry: s * 0.07,
+                         color: UIColor(red: 0.08, green: 0.12, blue: 0.20, alpha: 0.62))
+            }
+        }
+    }()
+
+    /// Soft grey rock albedo — chunky charming HT boulders.
+    static let rock: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.56, green: 0.56, blue: 0.54, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 18...55), ry: CGFloat.random(in: 14...40),
+                     color: UIColor(red: CGFloat.random(in: 0.45...0.62),
+                                    green: CGFloat.random(in: 0.46...0.62),
+                                    blue: CGFloat.random(in: 0.48...0.64), alpha: 0.4))
+        }
+        for _ in 0..<25 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 8...24), ry: CGFloat.random(in: 6...18),
+                     color: UIColor(white: CGFloat.random(in: 0.15...0.35), alpha: 0.18))
+        }
+        // Cool moss kiss — subtle, not pond-green
+        for _ in 0..<12 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 10...28), ry: CGFloat.random(in: 8...20),
+                     color: UIColor(red: 0.35, green: 0.48, blue: 0.30, alpha: 0.12))
+        }
+    }
+
+    /// Emerald meadow wash overlay for multiply tints.
+    static let meadowWash: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.42, green: 0.68, blue: 0.28, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<90 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 14...48), ry: CGFloat.random(in: 12...40),
+                     color: UIColor(red: CGFloat.random(in: 0.35...0.58),
+                                    green: CGFloat.random(in: 0.58...0.82),
+                                    blue: CGFloat.random(in: 0.18...0.36), alpha: 0.35))
+        }
+        // Soft cool shadow pockets
+        for _ in 0..<20 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 20...60), ry: CGFloat.random(in: 16...44),
+                     color: UIColor(red: 0.22, green: 0.36, blue: 0.42, alpha: 0.12))
         }
     }
 
@@ -278,20 +361,71 @@ enum TextureFactory3D {
     }
 
     static func coatNoise(base: UIColor) -> UIImage {
+        image(size: 384) { c, s in
+            c.setFillColor(base.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            base.getRed(&r, green: &g, blue: &b, alpha: &a)
+            // Soft muscle shade pockets (painterly, not noisy film grain)
+            for _ in 0..<70 {
+                softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                         rx: CGFloat.random(in: 10...36), ry: CGFloat.random(in: 8...28),
+                         color: UIColor(red: max(0, r - 0.10), green: max(0, g - 0.08), blue: max(0, b - 0.05), alpha: 0.28))
+            }
+            for _ in 0..<45 {
+                softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                         rx: CGFloat.random(in: 8...24), ry: CGFloat.random(in: 6...18),
+                         color: UIColor(red: min(1, r + 0.12), green: min(1, g + 0.10), blue: min(1, b + 0.06), alpha: 0.22))
+            }
+            // Cool underside wash — HT soft cool shadow cue
+            for _ in 0..<18 {
+                softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.55...s),
+                         rx: CGFloat.random(in: 16...40), ry: CGFloat.random(in: 10...24),
+                         color: UIColor(red: max(0, r * 0.85), green: max(0, g * 0.88), blue: min(1, b * 1.05 + 0.04), alpha: 0.18))
+            }
+        }
+    }
+
+    /// Clean leather albedo for tack — ranch neutrals, no pink.
+    static let leather: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.36, green: 0.24, blue: 0.14, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<28 {
+            let y = CGFloat(i) * (s / 28) + CGFloat.random(in: -3...3)
+            c.setStrokeColor(UIColor(red: 0.22, green: 0.14, blue: 0.08, alpha: 0.35).cgColor)
+            c.setLineWidth(CGFloat.random(in: 1.0...2.8))
+            c.move(to: CGPoint(x: 0, y: y))
+            c.addCurve(to: CGPoint(x: s, y: y + CGFloat.random(in: -5...5)),
+                       control1: CGPoint(x: s * 0.3, y: y + CGFloat.random(in: -6...6)),
+                       control2: CGPoint(x: s * 0.7, y: y + CGFloat.random(in: -6...6)))
+            c.strokePath()
+        }
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 8...26), ry: CGFloat.random(in: 6...18),
+                     color: UIColor(red: 0.48, green: 0.32, blue: 0.18, alpha: 0.2))
+        }
+    }
+
+    /// Soft fabric weave for rider clothes (ranch neutrals).
+    static func fabricNoise(base: UIColor) -> UIImage {
         image(size: 256) { c, s in
             c.setFillColor(base.cgColor)
             c.fill(CGRect(x: 0, y: 0, width: s, height: s))
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             base.getRed(&r, green: &g, blue: &b, alpha: &a)
-            for _ in 0..<80 {
-                softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
-                         rx: CGFloat.random(in: 8...28), ry: CGFloat.random(in: 6...20),
-                         color: UIColor(red: max(0, r - 0.08), green: max(0, g - 0.06), blue: max(0, b - 0.04), alpha: 0.25))
+            for i in 0..<32 {
+                let y = CGFloat(i) * (s / 32)
+                c.setStrokeColor(UIColor(red: r * 0.9, green: g * 0.9, blue: b * 0.9, alpha: 0.18).cgColor)
+                c.setLineWidth(1)
+                c.move(to: CGPoint(x: 0, y: y))
+                c.addLine(to: CGPoint(x: s, y: y))
+                c.strokePath()
             }
-            for _ in 0..<40 {
+            for _ in 0..<30 {
                 softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
                          rx: CGFloat.random(in: 6...18), ry: CGFloat.random(in: 5...14),
-                         color: UIColor(red: min(1, r + 0.1), green: min(1, g + 0.08), blue: min(1, b + 0.05), alpha: 0.2))
+                         color: UIColor(red: min(1, r + 0.06), green: min(1, g + 0.05), blue: min(1, b + 0.04), alpha: 0.16))
             }
         }
     }

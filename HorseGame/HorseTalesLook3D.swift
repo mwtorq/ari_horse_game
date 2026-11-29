@@ -1,0 +1,269 @@
+import SceneKit
+import UIKit
+
+/// Horse Tales Emerald Valley Ranch look pass — materials, lighting, camera.
+/// Applied after RanchSCNWorld.build so densify can own world geometry without fighting this track.
+enum HorseTalesLook3D {
+
+    /// Soft warm key + cool fill — matches HT box-art midday (no harsh black shadows).
+    static func retuneLighting(in scene: SCNScene) {
+        scene.lightingEnvironment.contents = TextureFactory3D.sky
+        scene.lightingEnvironment.intensity = 0.32
+        scene.fogStartDistance = 85
+        scene.fogEndDistance = 210
+        scene.fogColor = RanchPalette.htHaze
+        scene.background.contents = TextureFactory3D.sky
+
+        if let sun = scene.rootNode.childNode(withName: "sunKey", recursively: true) {
+            sun.light?.color = RanchPalette.htSunKey
+            sun.light?.intensity = 780
+            sun.light?.shadowColor = RanchPalette.htCoolShadow
+            sun.light?.shadowRadius = 28
+            sun.light?.shadowSampleCount = 32
+            sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
+            sun.light?.orthographicScale = 78
+            sun.eulerAngles = SCNVector3(-0.72, 0.58, 0.04)
+        } else {
+            let sun = SCNNode()
+            sun.name = "sunKey"
+            sun.light = SCNLight()
+            sun.light?.type = .directional
+            sun.light?.color = RanchPalette.htSunKey
+            sun.light?.intensity = 780
+            sun.light?.castsShadow = true
+            sun.light?.shadowMode = .deferred
+            sun.light?.shadowSampleCount = 32
+            sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
+            sun.light?.shadowColor = RanchPalette.htCoolShadow
+            sun.light?.shadowRadius = 28
+            sun.light?.orthographicScale = 78
+            sun.eulerAngles = SCNVector3(-0.72, 0.58, 0.04)
+            scene.rootNode.addChildNode(sun)
+        }
+
+        ensureNamedLight(
+            in: scene,
+            name: "htAmbientFill",
+            type: .ambient,
+            color: RanchPalette.htSkyFill,
+            intensity: 560
+        )
+        ensureNamedLight(
+            in: scene,
+            name: "htSkyRim",
+            type: .directional,
+            color: RanchPalette.htRim,
+            intensity: 340,
+            euler: SCNVector3(0.22, -2.4, 0)
+        )
+        ensureNamedLight(
+            in: scene,
+            name: "htMeadowBounce",
+            type: .directional,
+            color: RanchPalette.htMeadowBounce,
+            intensity: 420,
+            euler: SCNVector3(0.55, -0.28, 0)
+        )
+        if scene.rootNode.childNode(withName: "htWarmBounce", recursively: true) == nil {
+            let bounce = SCNNode()
+            bounce.name = "htWarmBounce"
+            bounce.light = SCNLight()
+            bounce.light?.type = .omni
+            bounce.light?.color = RanchPalette.htWarmBounce
+            bounce.light?.intensity = 520
+            bounce.light?.attenuationStartDistance = 6
+            bounce.light?.attenuationEndDistance = 110
+            bounce.position = SCNVector3(6, 18, 12)
+            scene.rootNode.addChildNode(bounce)
+        }
+    }
+
+    /// Soft cinematic ranch cam — painterly bloom, gentle saturation (not plastic HDR).
+    static func tuneCamera(_ cameraNode: SCNNode) {
+        guard let cam = cameraNode.camera else { return }
+        cam.fieldOfView = 48
+        cam.zFar = 240
+        cam.zNear = 0.06
+        cam.wantsHDR = true
+        cam.wantsExposureAdaptation = true
+        cam.exposureOffset = 0.12
+        cam.minimumExposure = -1.2
+        cam.maximumExposure = 2.0
+        cam.bloomIntensity = 0.22
+        cam.bloomThreshold = 0.78
+        cam.bloomBlurRadius = 10
+        cam.contrast = 1.02
+        cam.saturation = 1.16
+        cam.colorFringeIntensity = 0.015
+        cam.vignettingIntensity = 0.10
+        cam.vignettingPower = 0.65
+        cam.motionBlurIntensity = 0
+    }
+
+    /// Walk horse/rider trees: matte coat sheen, no plastic metal, soft fabric.
+    static func polishCharacterMaterials(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let geo = node.geometry else { return }
+            let name = (node.name ?? "").lowercased()
+            for mat in geo.materials {
+                // Keep photo albedo; kill toy specular
+                mat.lightingModel = .physicallyBased
+                if mat.metalness.contents == nil {
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                } else if let n = mat.metalness.contents as? NSNumber, n.doubleValue > 0.15 {
+                    mat.metalness.contents = NSNumber(value: 0.04)
+                }
+                let rough: Double
+                if name.contains("eye") {
+                    rough = 0.22
+                } else if name.contains("mane") || name.contains("hair") || name.contains("tail") || name.contains("crest") {
+                    rough = 0.82
+                } else if name.contains("hoof") || name.contains("boot") {
+                    rough = 0.55
+                } else if name.contains("leather") || name.contains("saddle") || name.contains("bridle") {
+                    rough = 0.72
+                } else {
+                    rough = 0.88
+                }
+                if mat.roughness.contents == nil {
+                    mat.roughness.contents = NSNumber(value: rough)
+                } else if let n = mat.roughness.contents as? NSNumber, n.doubleValue < 0.55, !name.contains("eye") {
+                    mat.roughness.contents = NSNumber(value: max(0.72, rough))
+                }
+                mat.fresnelExponent = name.contains("eye") ? 1.1 : 0.45
+                // Soft cool multiply for coat read under HT sun (never pink)
+                if name.contains("coat") || name.contains("morgan") || name.contains("body") {
+                    if mat.multiply.contents == nil {
+                        mat.multiply.contents = UIColor(red: 0.96, green: 0.97, blue: 0.94, alpha: 1)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Emerald meadow multiply + dry matte turf — ban pond-green wet gloss.
+    static func polishEnvironmentMaterials(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let geo = node.geometry else { return }
+            let name = (node.name ?? "").lowercased()
+            for mat in geo.materials {
+                if name.contains("lawn") || name.contains("ground") || name.contains("meadow") || name.contains("turf") || name.contains("hill") {
+                    mat.lightingModel = .lambert
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                    mat.roughness.contents = NSNumber(value: 0.98)
+                    if mat.multiply.contents == nil {
+                        mat.multiply.contents = RanchPalette.htGrassMultiply
+                    }
+                }
+                if name.contains("foliage") || name.contains("canopy") || name.contains("leaf") || name.contains("bush") || name.contains("tree") {
+                    mat.lightingModel = .lambert
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                    mat.roughness.contents = NSNumber(value: 0.94)
+                    if mat.multiply.contents == nil {
+                        mat.multiply.contents = RanchPalette.htFoliageMultiply
+                    }
+                }
+                if name.contains("water") || name.contains("pond") {
+                    // Contained water only — bright HT stream blue, not green ground
+                    mat.diffuse.contents = RanchPalette.water
+                    mat.roughness.contents = NSNumber(value: 0.18)
+                    mat.metalness.contents = NSNumber(value: 0.35)
+                    mat.transparency = 0.72
+                }
+                if name.contains("wood") || name.contains("fence") || name.contains("rail") || name.contains("post") {
+                    mat.roughness.contents = NSNumber(value: 0.78)
+                    mat.metalness.contents = NSNumber(value: 0.02)
+                }
+                if name.contains("barn") || name.contains("siding") {
+                    mat.roughness.contents = NSNumber(value: 0.74)
+                }
+            }
+        }
+        // Floor / unnamed ground plane
+        if let floor = root.childNodes.first(where: { $0.geometry is SCNFloor }) {
+            let m = Materials3D.grass()
+            m.diffuse.contentsTransform = SCNMatrix4MakeScale(56, 56, 1)
+            m.multiply.contents = RanchPalette.htGrassMultiply
+            floor.geometry?.firstMaterial = m
+            if let f = floor.geometry as? SCNFloor { f.reflectivity = 0.008 }
+        }
+    }
+
+    /// Soft contact AO disk under characters — cool HT shadow, not green blob.
+    static func ensureContactAO(under character: SCNNode, width: CGFloat = 1.9, length: CGFloat = 2.8) {
+        if character.childNode(withName: "htContactAO", recursively: false) != nil { return }
+        let aoImg = TextureFactory3D.htSoftContactAO
+        let plane = SCNNode(geometry: SCNPlane(width: width, height: length))
+        let mat = SCNMaterial()
+        mat.lightingModel = .constant
+        mat.diffuse.contents = aoImg
+        mat.transparent.contents = aoImg
+        mat.transparencyMode = .aOne
+        mat.writesToDepthBuffer = false
+        plane.geometry?.firstMaterial = mat
+        plane.eulerAngles.x = -.pi / 2
+        plane.position = SCNVector3(0, 0.012, 0.04)
+        plane.name = "htContactAO"
+        plane.renderingOrder = -2
+        character.addChildNode(plane)
+    }
+
+    static func applyFullLook(
+        scene: SCNScene,
+        ranchRoot: SCNNode,
+        camera: SCNNode,
+        horse: SCNNode,
+        rider: SCNNode?,
+        wilds: [SCNNode] = []
+    ) {
+        retuneLighting(in: scene)
+        tuneCamera(camera)
+        polishEnvironmentMaterials(on: ranchRoot)
+        polishCharacterMaterials(on: horse)
+        ensureContactAO(under: horse)
+        if let rider {
+            polishCharacterMaterials(on: rider)
+        }
+        for w in wilds {
+            polishCharacterMaterials(on: w)
+            ensureContactAO(under: w, width: 1.6, length: 2.4)
+        }
+        refreshSkyDome(in: ranchRoot)
+    }
+
+    private static func refreshSkyDome(in root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let sphere = node.geometry as? SCNSphere, sphere.radius > 100 else { return }
+            let mat = SCNMaterial()
+            mat.diffuse.contents = TextureFactory3D.sky
+            mat.lightingModel = .constant
+            mat.isDoubleSided = true
+            mat.cullMode = .front
+            node.geometry?.firstMaterial = mat
+        }
+    }
+
+    private static func ensureNamedLight(
+        in scene: SCNScene,
+        name: String,
+        type: SCNLight.LightType,
+        color: UIColor,
+        intensity: CGFloat,
+        euler: SCNVector3? = nil
+    ) {
+        if let existing = scene.rootNode.childNode(withName: name, recursively: true) {
+            existing.light?.color = color
+            existing.light?.intensity = intensity
+            if let euler { existing.eulerAngles = euler }
+            return
+        }
+        let node = SCNNode()
+        node.name = name
+        node.light = SCNLight()
+        node.light?.type = type
+        node.light?.color = color
+        node.light?.intensity = intensity
+        if let euler { node.eulerAngles = euler }
+        scene.rootNode.addChildNode(node)
+    }
+}

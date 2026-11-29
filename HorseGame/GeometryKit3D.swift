@@ -159,6 +159,69 @@ enum GeometryKit3D {
         return n
     }
 
+    /// Chunky charming HT rock — rounded ellipsoid, never cuboid Minecraft block.
+    static func chunkyRock(
+        radius: CGFloat = 0.45,
+        squashY: Float = 0.62,
+        stretchZ: Float = 1.15,
+        material: SCNMaterial = Materials3D.rock
+    ) -> SCNNode {
+        let sphere = SCNSphere(radius: radius)
+        sphere.segmentCount = 28
+        let n = SCNNode(geometry: sphere)
+        n.geometry?.firstMaterial = material
+        n.scale = SCNVector3(1.05, squashY, stretchZ)
+        n.castsShadow = true
+        n.name = "htRock"
+        return n
+    }
+
+    /// Soft foliage puff cluster — charming HT bush volume (not egg-capsule prototype).
+    static func foliagePuff(
+        radius: CGFloat = 0.55,
+        material: SCNMaterial = Materials3D.foliage()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFoliagePuff"
+        let offsets: [(Float, Float, Float, Float)] = [
+            (0, 0, 0, 1.0),
+            (0.35, 0.08, 0.12, 0.72),
+            (-0.28, 0.05, -0.18, 0.68),
+            (0.1, 0.22, -0.22, 0.55),
+            (-0.12, 0.18, 0.26, 0.58),
+        ]
+        for (ox, oy, oz, s) in offsets {
+            let ball = SCNNode(geometry: SCNSphere(radius: radius * CGFloat(s)))
+            (ball.geometry as? SCNSphere)?.segmentCount = 24
+            ball.geometry?.firstMaterial = material
+            ball.position = SCNVector3(ox * Float(radius), oy * Float(radius), oz * Float(radius))
+            ball.castsShadow = true
+            root.addChildNode(ball)
+        }
+        return root
+    }
+
+    /// Graceful Ride-and-Rescue limb segment — tapered loft, not chunky doll capsule.
+    static func gracefulLimb(
+        length: Float,
+        radiusTop: Float,
+        radiusBot: Float,
+        material: SCNMaterial
+    ) -> SCNNode {
+        let stations: [Station] = [
+            .init(x: 0, cy: 0, rx: radiusTop, ry: radiusTop),
+            .init(x: length * 0.35, cy: 0, rx: (radiusTop + radiusBot) * 0.55, ry: (radiusTop + radiusBot) * 0.55),
+            .init(x: length * 0.7, cy: 0, rx: (radiusTop + radiusBot) * 0.45, ry: (radiusTop + radiusBot) * 0.45),
+            .init(x: length, cy: 0, rx: radiusBot, ry: radiusBot),
+        ]
+        let dense = densify(stations, count: 16)
+        let geo = loft(dense, radial: 20, material: material, capEnds: true)
+        let n = SCNNode(geometry: geo)
+        n.name = "gracefulLimb"
+        n.castsShadow = true
+        return n
+    }
+
     /// Grass / mane / leaf ribbon card (double-sided plane).
     static func ribbonCard(width: CGFloat, height: CGFloat, material: SCNMaterial) -> SCNNode {
         let plane = SCNPlane(width: width, height: height)

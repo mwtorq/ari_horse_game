@@ -3,18 +3,18 @@ import UIKit
 
 /// Emerald Valley–inspired palette (bright soft lighting, saturated greens / sky blues).
 enum Theme {
-    static let skyTop = SKColor(red: 0.45, green: 0.72, blue: 0.95, alpha: 1)
-    static let skyBottom = SKColor(red: 0.72, green: 0.88, blue: 0.98, alpha: 1)
-    static let grassLight = SKColor(red: 0.42, green: 0.72, blue: 0.38, alpha: 1)
-    static let grassDark = SKColor(red: 0.30, green: 0.58, blue: 0.30, alpha: 1)
+    static let skyTop = SKColor(red: 0.32, green: 0.62, blue: 0.92, alpha: 1)
+    static let skyBottom = SKColor(red: 0.82, green: 0.92, blue: 0.98, alpha: 1)
+    static let grassLight = SKColor(red: 0.48, green: 0.74, blue: 0.32, alpha: 1)
+    static let grassDark = SKColor(red: 0.28, green: 0.52, blue: 0.26, alpha: 1)
     static let path = SKColor(red: 0.78, green: 0.68, blue: 0.48, alpha: 1)
-    static let barnRed = SKColor(red: 0.72, green: 0.28, blue: 0.24, alpha: 1)
-    static let barnTrim = SKColor(red: 0.93, green: 0.90, blue: 0.82, alpha: 1)
-    static let fence = SKColor(red: 0.62, green: 0.46, blue: 0.30, alpha: 1)
-    static let water = SKColor(red: 0.28, green: 0.58, blue: 0.78, alpha: 0.85)
+    static let barnRed = SKColor(red: 0.72, green: 0.22, blue: 0.16, alpha: 1)
+    static let barnTrim = SKColor(red: 0.95, green: 0.92, blue: 0.86, alpha: 1)
+    static let fence = SKColor(red: 0.58, green: 0.42, blue: 0.28, alpha: 1)
+    static let water = SKColor(red: 0.26, green: 0.62, blue: 0.88, alpha: 0.85)
     static let hudInk = SKColor(red: 0.12, green: 0.18, blue: 0.16, alpha: 1)
     static let hudPanel = SKColor(red: 0.96, green: 0.95, blue: 0.90, alpha: 0.88)
-    static let accent = SKColor(red: 0.18, green: 0.48, blue: 0.38, alpha: 1)
+    static let accent = SKColor(red: 0.16, green: 0.52, blue: 0.40, alpha: 1)
 
     static let skinLight = SKColor(red: 0.95, green: 0.82, blue: 0.72, alpha: 1)
     static let skinMedium = SKColor(red: 0.72, green: 0.52, blue: 0.38, alpha: 1)

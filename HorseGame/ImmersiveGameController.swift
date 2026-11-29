@@ -46,12 +46,16 @@ final class ImmersiveGameController: NSObject, ObservableObject {
 
     func attach(to view: SCNView) {
         view.scene = scnScene
-        view.backgroundColor = RanchPalette.skyHorizon
+        view.backgroundColor = RanchPalette.skyMid
         view.antialiasingMode = .multisampling4X
         view.preferredFramesPerSecond = 60
         view.isPlaying = true
         view.allowsCameraControl = false
         view.autoenablesDefaultLighting = false
+        // Soft HT tone mapping on the view
+        if #available(iOS 13.0, *) {
+            view.rendersContinuously = true
+        }
         if displayLink == nil {
             let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
             link.add(to: .main, forMode: .common)
@@ -242,21 +246,17 @@ final class ImmersiveGameController: NSObject, ObservableObject {
 
         cameraNode = SCNNode()
         cameraNode.camera = SCNCamera()
-        // HT soft cinematic ranch cam — warm, gentle bloom (not plastic HDR punch)
-        cameraNode.camera?.fieldOfView = 50
-        cameraNode.camera?.zFar = 200
-        cameraNode.camera?.zNear = 0.08
-        cameraNode.camera?.wantsHDR = true
-        cameraNode.camera?.wantsExposureAdaptation = true
-        cameraNode.camera?.bloomIntensity = 0.16
-        cameraNode.camera?.bloomThreshold = 0.85
-        cameraNode.camera?.bloomBlurRadius = 8
-        cameraNode.camera?.contrast = 1.04
-        cameraNode.camera?.saturation = 1.08
-        cameraNode.camera?.colorFringeIntensity = 0.02
-        cameraNode.camera?.vignettingIntensity = 0.12
-        cameraNode.camera?.vignettingPower = 0.7
         scnScene.rootNode.addChildNode(cameraNode)
+
+        // HT Emerald Valley look — lighting/materials/camera (owns look; densify owns world densify)
+        HorseTalesLook3D.applyFullLook(
+            scene: scnScene,
+            ranchRoot: ranchRoot,
+            camera: cameraNode,
+            horse: horse,
+            rider: rider,
+            wilds: Array(wildNodes.values)
+        )
 
         lastPos2D = WorldCoords3D.to2D(horse.position)
         refreshHUD()
