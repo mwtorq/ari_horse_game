@@ -562,6 +562,8 @@ enum HorseTalesLook3D {
         HorseTalesFireflyNestLook3D.applyAll(on: ranchRoot)
         HorseTalesCattailGroveLook3D.applyAll(on: ranchRoot)
         HorseTalesLilyPadClusterLook3D.applyAll(on: ranchRoot)
+        HorseTalesDragonflyDartLook3D.applyAll(on: ranchRoot)
+        HorseTalesReedWhisperLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
