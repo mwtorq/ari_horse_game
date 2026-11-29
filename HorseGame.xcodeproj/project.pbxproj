@@ -1316,6 +1316,8 @@
 		A100000000000000004517 /* HorseTalesSoftHomingPigeonMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004517 /* HorseTalesSoftHomingPigeonMossCrestLook3D.swift */; };
 		A100000000000000004549 /* HorseTalesSoftViennaPigeonMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004549 /* HorseTalesSoftViennaPigeonMossCrestLook3D.swift */; };
 		A100000000000000004581 /* HorseTalesSoftSerbianTumblerMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004581 /* HorseTalesSoftSerbianTumblerMossCrestLook3D.swift */; };
+		A100000000000000004587 /* HorseTalesSoftIraqiTumblerMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004587 /* HorseTalesSoftIraqiTumblerMossCrestLook3D.swift */; };
+		A100000000000000004586 /* HorseTalesSoftIranianTumblerMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004586 /* HorseTalesSoftIranianTumblerMossCrestLook3D.swift */; };
 		A100000000000000004585 /* HorseTalesSoftTurkishTumblerMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004585 /* HorseTalesSoftTurkishTumblerMossCrestLook3D.swift */; };
 		A100000000000000004584 /* HorseTalesSoftGreekTumblerMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004584 /* HorseTalesSoftGreekTumblerMossCrestLook3D.swift */; };
 		A100000000000000004583 /* HorseTalesSoftRomanianTumblerMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000004583 /* HorseTalesSoftRomanianTumblerMossCrestLook3D.swift */; };
@@ -5921,6 +5923,8 @@
 		A200000000000000004517 /* HorseTalesSoftHomingPigeonMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftHomingPigeonMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000004549 /* HorseTalesSoftViennaPigeonMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftViennaPigeonMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000004581 /* HorseTalesSoftSerbianTumblerMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftSerbianTumblerMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000004587 /* HorseTalesSoftIraqiTumblerMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftIraqiTumblerMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000004586 /* HorseTalesSoftIranianTumblerMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftIranianTumblerMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000004585 /* HorseTalesSoftTurkishTumblerMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftTurkishTumblerMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000004584 /* HorseTalesSoftGreekTumblerMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftGreekTumblerMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000004583 /* HorseTalesSoftRomanianTumblerMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftRomanianTumblerMossCrestLook3D.swift; sourceTree = "<group>"; };
@@ -10542,6 +10546,8 @@
 				A200000000000000004517 /* HorseTalesSoftHomingPigeonMossCrestLook3D.swift */,
 				A200000000000000004549 /* HorseTalesSoftViennaPigeonMossCrestLook3D.swift */,
 				A200000000000000004581 /* HorseTalesSoftSerbianTumblerMossCrestLook3D.swift */,
+				A200000000000000004587 /* HorseTalesSoftIraqiTumblerMossCrestLook3D.swift */,
+				A200000000000000004586 /* HorseTalesSoftIranianTumblerMossCrestLook3D.swift */,
 				A200000000000000004585 /* HorseTalesSoftTurkishTumblerMossCrestLook3D.swift */,
 				A200000000000000004584 /* HorseTalesSoftGreekTumblerMossCrestLook3D.swift */,
 				A200000000000000004583 /* HorseTalesSoftRomanianTumblerMossCrestLook3D.swift */,
@@ -15238,6 +15244,8 @@
 				A100000000000000004517 /* HorseTalesSoftHomingPigeonMossCrestLook3D.swift in Sources */,
 				A100000000000000004549 /* HorseTalesSoftViennaPigeonMossCrestLook3D.swift in Sources */,
 				A100000000000000004581 /* HorseTalesSoftSerbianTumblerMossCrestLook3D.swift in Sources */,
+				A100000000000000004587 /* HorseTalesSoftIraqiTumblerMossCrestLook3D.swift in Sources */,
+				A100000000000000004586 /* HorseTalesSoftIranianTumblerMossCrestLook3D.swift in Sources */,
 				A100000000000000004585 /* HorseTalesSoftTurkishTumblerMossCrestLook3D.swift in Sources */,
 				A100000000000000004584 /* HorseTalesSoftGreekTumblerMossCrestLook3D.swift in Sources */,
 				A100000000000000004583 /* HorseTalesSoftRomanianTumblerMossCrestLook3D.swift in Sources */,
