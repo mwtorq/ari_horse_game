@@ -1318,7 +1318,7 @@ struct OpeningNYCView: View {
                     HStack(spacing: 5) {
                         if isMom {
                             Image(systemName: "phone.fill")
-                                .font(.system(size: 59))
+                                .font(.system(size: 60))
                                 .foregroundStyle(speakerColor)
                         }
                         Text(speaker)
