@@ -569,7 +569,7 @@ struct OpeningNYCView: View {
                         .font(.system(size: 35, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
                     Text("NEW YORK CITY · dawn")
-                        .font(.custom("AvenirNext-Bold", size: 63))
+                        .font(.custom("AvenirNext-Bold", size: 64))
                         .tracking(8.2)
                         .foregroundStyle(.white)
                     Text("one apartment · one pink phone · a farm I miss · tonight")
