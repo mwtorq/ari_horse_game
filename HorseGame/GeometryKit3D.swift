@@ -409,6 +409,128 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft parked ranch wagon.
+    static func ranchWagon(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRanchWagon"
+        let bed = SCNNode(geometry: SCNBox(width: 2.4, height: 0.5, length: 1.3, chamferRadius: 0.03))
+        bed.geometry?.firstMaterial = material
+        bed.position.y = 0.85
+        bed.castsShadow = true
+        root.addChildNode(bed)
+        let seat = SCNNode(geometry: SCNBox(width: 0.9, height: 0.35, length: 1.2, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = material
+        seat.position = SCNVector3(-0.9, 1.25, 0)
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        for xSign: Float in [-1, 1] {
+            for zSign: Float in [-1, 1] {
+                let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.4, pipeRadius: 0.05))
+                wheel.geometry?.firstMaterial = Materials3D.satin(
+                    UIColor(red: 0.35, green: 0.3, blue: 0.25, alpha: 1),
+                    roughness: 0.7,
+                    metalness: 0.15
+                )
+                wheel.eulerAngles.y = .pi / 2
+                wheel.position = SCNVector3(xSign * 0.85, 0.4, zSign * 0.75)
+                wheel.name = "htWagonWheel"
+                wheel.castsShadow = true
+                root.addChildNode(wheel)
+                let hub = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.1))
+                hub.geometry?.firstMaterial = Materials3D.satin(
+                    UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+                    roughness: 0.45,
+                    metalness: 0.5
+                )
+                hub.eulerAngles.z = .pi / 2
+                hub.position = SCNVector3(xSign * 0.85, 0.4, zSign * 0.75)
+                hub.name = "htWagonHub"
+                root.addChildNode(hub)
+            }
+        }
+        return root
+    }
+
+    /// Soft spare wheel rack.
+    static func wheelRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWheelRackGeo"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: 1.6, material: material)
+            post.position = SCNVector3(xSign * 0.5, 0.8, 0)
+            root.addChildNode(post)
+        }
+        let bar = softRailBar(length: 1.2, radius: 0.04, material: material)
+        bar.position.y = 1.4
+        root.addChildNode(bar)
+        for i in 0..<2 {
+            let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.35, pipeRadius: 0.045))
+            wheel.geometry?.firstMaterial = Materials3D.wood()
+            wheel.position = SCNVector3(Float(i) * 0.55 - 0.27, 0.7, 0.15)
+            wheel.name = "htSpareWheel-\(i)"
+            wheel.castsShadow = true
+            root.addChildNode(wheel)
+        }
+        return root
+    }
+
+    /// Soft carriage shaft stand.
+    static func shaftStand(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htShaftStandGeo"
+        let cradle = SCNNode(geometry: SCNBox(width: 0.8, height: 0.15, length: 0.4, chamferRadius: 0.02))
+        cradle.geometry?.firstMaterial = material
+        cradle.position.y = 0.9
+        cradle.castsShadow = true
+        root.addChildNode(cradle)
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.04, height: 0.9, material: material)
+            leg.position = SCNVector3(xSign * 0.3, 0.45, 0)
+            root.addChildNode(leg)
+            let shaft = softCapsule(radius: 0.035, height: 2.4, material: material)
+            shaft.eulerAngles.z = .pi / 2
+            shaft.position = SCNVector3(0, 1.05, xSign * 0.1)
+            shaft.name = "htShaft-\(xSign > 0 ? 1 : 0)"
+            root.addChildNode(shaft)
+        }
+        return root
+    }
+
+    /// Soft harness peg rail with leather straps.
+    static func harnessPegRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHarnessPegRail"
+        let board = SCNNode(geometry: SCNBox(width: 1.4, height: 0.2, length: 0.08, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let strap = leatherStrap()
+            strap.position = SCNVector3(Float(i) * 0.32 - 0.48, -0.2, 0.05)
+            strap.name = "htHarnessLeather-\(i)"
+            root.addChildNode(strap)
+        }
+        return root
+    }
+
+    /// Soft driving-whip rack.
+    static func whipRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWhipRackGeo"
+        let board = SCNNode(geometry: SCNBox(width: 0.6, height: 0.5, length: 0.06, chamferRadius: 0.012))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<3 {
+            let whip = softCapsule(radius: 0.012, height: 1.0, material: Materials3D.leather())
+            whip.position = SCNVector3(Float(i) * 0.15 - 0.15, -0.35, 0.05)
+            whip.eulerAngles.z = 0.1
+            whip.name = "htWhip-\(i)"
+            root.addChildNode(whip)
+        }
+        return root
+    }
+
     /// Soft canvas A-frame tent.
     static func canvasTent(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
