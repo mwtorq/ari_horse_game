@@ -195,4 +195,36 @@ enum Materials3D {
     static func fabric(_ color: UIColor) -> SCNMaterial {
         satin(color, roughness: 0.78, metalness: 0.0, map: TextureFactory3D.fabricNoise(base: color))
     }
+
+    static func redPlaid() -> SCNMaterial {
+        fabric(UIColor(red: 0.62, green: 0.22, blue: 0.20, alpha: 1)).with {
+            $0.diffuse.contents = TextureFactory3D.plaid(
+                base: UIColor(red: 0.62, green: 0.22, blue: 0.20, alpha: 1),
+                stripe: UIColor(red: 0.85, green: 0.78, blue: 0.70, alpha: 1)
+            )
+        }
+    }
+
+    static func bluePlaid() -> SCNMaterial {
+        fabric(UIColor(red: 0.22, green: 0.38, blue: 0.58, alpha: 1)).with {
+            $0.diffuse.contents = TextureFactory3D.plaid(
+                base: UIColor(red: 0.22, green: 0.38, blue: 0.58, alpha: 1),
+                stripe: UIColor(red: 0.82, green: 0.86, blue: 0.92, alpha: 1)
+            )
+        }
+    }
+
+    static func maneHair(_ color: UIColor) -> SCNMaterial {
+        let m = matte(color, roughness: 0.82, map: TextureFactory3D.maneStrand)
+        m.isDoubleSided = true
+        m.lightingModel = .lambert
+        return m
+    }
+}
+
+private extension SCNMaterial {
+    func with(_ block: (SCNMaterial) -> Void) -> SCNMaterial {
+        block(self)
+        return self
+    }
 }

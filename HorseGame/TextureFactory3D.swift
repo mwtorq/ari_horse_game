@@ -495,4 +495,111 @@ enum TextureFactory3D {
                      color: UIColor(white: CGFloat.random(in: 0.05...0.25), alpha: 0.16))
         }
     }
+
+    /// Western saddle blanket — ranch diamond neutrals (tan/navy/terracotta, never pink).
+    static let westernBlanket: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.78, green: 0.66, blue: 0.42, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        let bands: [(UIColor, CGFloat)] = [
+            (UIColor(red: 0.16, green: 0.28, blue: 0.48, alpha: 1), 0.18),
+            (UIColor(red: 0.62, green: 0.22, blue: 0.16, alpha: 1), 0.12),
+            (UIColor(red: 0.92, green: 0.88, blue: 0.78, alpha: 1), 0.08),
+        ]
+        var y: CGFloat = s * 0.12
+        for (color, hFrac) in bands {
+            let h = s * hFrac
+            c.setFillColor(color.cgColor)
+            c.fill(CGRect(x: 0, y: y, width: s, height: h))
+            y += h + s * 0.04
+        }
+        // Soft diamond stamps
+        c.setStrokeColor(UIColor(red: 0.16, green: 0.28, blue: 0.48, alpha: 0.55).cgColor)
+        c.setLineWidth(2)
+        let step = s / 6
+        for row in 0..<8 {
+            for col in 0..<8 {
+                let cx = CGFloat(col) * step + step * 0.5
+                let cy = CGFloat(row) * step * 0.55 + s * 0.35
+                c.move(to: CGPoint(x: cx, y: cy - 10))
+                c.addLine(to: CGPoint(x: cx + 10, y: cy))
+                c.addLine(to: CGPoint(x: cx, y: cy + 10))
+                c.addLine(to: CGPoint(x: cx - 10, y: cy))
+                c.closePath()
+                c.strokePath()
+            }
+        }
+    }
+
+    /// Soft red/blue ranch plaid for shirts — HT storyboard neutrals.
+    static func plaid(base: UIColor, stripe: UIColor) -> UIImage {
+        image(size: 256) { c, s in
+            c.setFillColor(base.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+            let step = s / 10
+            c.setStrokeColor(stripe.withAlphaComponent(0.55).cgColor)
+            c.setLineWidth(step * 0.35)
+            for i in 0..<12 {
+                let o = CGFloat(i) * step
+                c.move(to: CGPoint(x: o, y: 0)); c.addLine(to: CGPoint(x: o, y: s)); c.strokePath()
+                c.move(to: CGPoint(x: 0, y: o)); c.addLine(to: CGPoint(x: s, y: o)); c.strokePath()
+            }
+            c.setStrokeColor(UIColor.white.withAlphaComponent(0.12).cgColor)
+            c.setLineWidth(1.2)
+            for i in 0..<12 {
+                let o = CGFloat(i) * step + step * 0.5
+                c.move(to: CGPoint(x: o, y: 0)); c.addLine(to: CGPoint(x: o, y: s)); c.strokePath()
+                c.move(to: CGPoint(x: 0, y: o)); c.addLine(to: CGPoint(x: s, y: o)); c.strokePath()
+            }
+        }
+    }
+
+    /// Soft mane strand atlas — painterly hair ribbons.
+    static let maneStrand: UIImage = {
+        let size = 256
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            c.setLineCap(.round)
+            for i in 0..<16 {
+                let x = s * (0.15 + CGFloat(i) / 16 * 0.7)
+                let dark = UIColor(red: 0.08, green: 0.06, blue: 0.05, alpha: CGFloat.random(in: 0.35...0.75))
+                c.setStrokeColor(dark.cgColor)
+                c.setLineWidth(CGFloat.random(in: 3...7))
+                c.move(to: CGPoint(x: x, y: s * 0.05))
+                c.addQuadCurve(
+                    to: CGPoint(x: x + CGFloat.random(in: -12...12), y: s * 0.95),
+                    control: CGPoint(x: x + CGFloat.random(in: -18...18), y: s * 0.5)
+                )
+                c.strokePath()
+            }
+        }
+    }()
+
+    /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
+    static let pathRibbon: UIImage = {
+        let size = 512
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.42, ry: s * 0.28,
+                     color: UIColor(red: 0.72, green: 0.56, blue: 0.38, alpha: 0.85))
+            for _ in 0..<30 {
+                softBlob(c, x: CGFloat.random(in: s * 0.2...s * 0.8), y: CGFloat.random(in: s * 0.25...s * 0.75),
+                         rx: CGFloat.random(in: 12...40), ry: CGFloat.random(in: 8...24),
+                         color: UIColor(red: CGFloat.random(in: 0.55...0.78),
+                                        green: CGFloat.random(in: 0.40...0.58),
+                                        blue: CGFloat.random(in: 0.24...0.38), alpha: 0.35))
+            }
+        }
+    }()
 }

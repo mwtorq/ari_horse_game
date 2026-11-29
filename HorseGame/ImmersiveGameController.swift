@@ -257,6 +257,8 @@ final class ImmersiveGameController: NSObject, ObservableObject {
             rider: rider,
             wilds: Array(wildNodes.values)
         )
+        let tackId = session.save.activeHorse?.tackId ?? "english_brown"
+        HorseTalesLook3D.ensureTackMaterials(on: horse, english: !tackId.contains("western"))
 
         lastPos2D = WorldCoords3D.to2D(horse.position)
         refreshHUD()

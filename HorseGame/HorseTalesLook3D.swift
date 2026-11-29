@@ -221,7 +221,10 @@ enum HorseTalesLook3D {
         polishEnvironmentMaterials(on: ranchRoot)
         polishFenceAndWood(on: ranchRoot)
         polishBarnAndRoof(on: ranchRoot)
+        polishTreesAndBark(on: ranchRoot)
+        polishWaterBodies(on: ranchRoot)
         scatterMeadowAccents(on: ranchRoot)
+        attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
         if let rider {
@@ -230,6 +233,7 @@ enum HorseTalesLook3D {
         for w in wilds {
             polishCharacterMaterials(on: w)
             ensureContactAO(under: w, width: 1.6, length: 2.4)
+            attachCharacterRim(to: w)
         }
         refreshSkyDome(in: ranchRoot)
     }
@@ -341,6 +345,121 @@ enum HorseTalesLook3D {
             }
         }
         root.addChildNode(group)
+    }
+
+    /// Tree trunks → bark albedo; canopy → saturated HT foliage multiply.
+    static func polishTreesAndBark(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            let name = (node.name ?? "").lowercased()
+            guard name.contains("tree") || name.contains("trunk") || name.contains("canopy")
+                || name.contains("orchard") || name.contains("pine") || name.contains("forest") else { return }
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                if name.contains("trunk") || name.contains("bark") || name.contains("log") {
+                    mat.diffuse.contents = TextureFactory3D.bark
+                    mat.multiply.contents = RanchPalette.bark
+                    mat.roughness.contents = NSNumber(value: 0.92)
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                    mat.lightingModel = .lambert
+                } else {
+                    mat.lightingModel = .lambert
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                    mat.roughness.contents = NSNumber(value: 0.95)
+                    if mat.multiply.contents == nil {
+                        mat.multiply.contents = RanchPalette.htFoliageMultiply
+                    }
+                }
+            }
+        }
+    }
+
+    /// Contained water only — bright HT stream blue + soft foam cards (never green ground).
+    static func polishWaterBodies(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            let name = (node.name ?? "").lowercased()
+            guard name.contains("water") || name.contains("pond") || name.contains("stream")
+                || name.contains("fountain") || name.contains("trough") else { return }
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                if name.contains("trough") {
+                    // Trough water stays contained — slight blue, matte bowl elsewhere
+                    if name.contains("fill") || name.contains("liquid") {
+                        mat.diffuse.contents = RanchPalette.water
+                        mat.roughness.contents = NSNumber(value: 0.2)
+                        mat.metalness.contents = NSNumber(value: 0.3)
+                        mat.transparency = 0.65
+                    }
+                } else {
+                    mat.diffuse.contents = RanchPalette.water
+                    mat.roughness.contents = NSNumber(value: 0.16)
+                    mat.metalness.contents = NSNumber(value: 0.38)
+                    mat.transparency = 0.70
+                    mat.lightingModel = .physicallyBased
+                }
+            }
+        }
+        if root.childNode(withName: "htWaterFoam", recursively: false) == nil {
+            let foamGroup = SCNNode()
+            foamGroup.name = "htWaterFoam"
+            let well = WorldCoords3D.place(.well)
+            let foamMat = SCNMaterial()
+            foamMat.lightingModel = .constant
+            foamMat.diffuse.contents = TextureFactory3D.waterFoam
+            foamMat.transparent.contents = TextureFactory3D.waterFoam
+            foamMat.transparencyMode = .aOne
+            foamMat.writesToDepthBuffer = false
+            for i in 0..<8 {
+                let card = SCNNode(geometry: SCNPlane(width: 0.55, height: 0.35))
+                card.geometry?.firstMaterial = foamMat
+                card.eulerAngles.x = -.pi / 2
+                let a = Float(i) / 8 * .pi * 2
+                card.position = SCNVector3(well.x + 3.2 + cos(a) * 1.1, 0.04, well.z - 1.8 + sin(a) * 0.7)
+                card.renderingOrder = 2
+                foamGroup.addChildNode(card)
+            }
+            root.addChildNode(foamGroup)
+        }
+    }
+
+    /// Soft cool rim under characters — separates silhouette without black outlines.
+    static func attachCharacterRim(to character: SCNNode) {
+        if character.childNode(withName: "htCharRim", recursively: false) != nil { return }
+        let rim = SCNNode()
+        rim.name = "htCharRim"
+        rim.light = SCNLight()
+        rim.light?.type = .directional
+        rim.light?.color = RanchPalette.htRim
+        rim.light?.intensity = 220
+        rim.light?.castsShadow = false
+        rim.eulerAngles = SCNVector3(0.15, .pi * 0.85, 0)
+        character.addChildNode(rim)
+    }
+
+    /// Optional western/english tack overlay materials when densify leaves seat bare.
+    static func ensureTackMaterials(on horse: SCNNode, english: Bool = true) {
+        horse.enumerateChildNodes { node, _ in
+            let name = (node.name ?? "").lowercased()
+            guard let geo = node.geometry else { return }
+            if name.contains("saddle") || name.contains("seat") || name.contains("leather") {
+                for mat in geo.materials {
+                    mat.diffuse.contents = TextureFactory3D.leather
+                    mat.multiply.contents = UIColor(red: 0.36, green: 0.24, blue: 0.14, alpha: 1)
+                    mat.roughness.contents = NSNumber(value: 0.74)
+                    mat.metalness.contents = NSNumber(value: 0.03)
+                }
+            }
+            if name.contains("pad") || name.contains("blanket") {
+                for mat in geo.materials {
+                    if english {
+                        mat.diffuse.contents = TextureFactory3D.saddlePadQuilt
+                    } else {
+                        mat.diffuse.contents = TextureFactory3D.westernBlanket
+                    }
+                    mat.roughness.contents = NSNumber(value: 0.88)
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                }
+            }
+        }
     }
 
     private static func blend(_ a: UIColor, _ b: UIColor, t: CGFloat) -> UIColor {
