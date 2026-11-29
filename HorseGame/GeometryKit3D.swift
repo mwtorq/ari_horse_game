@@ -295,6 +295,54 @@ enum GeometryKit3D {
         return n
     }
 
+    /// Soft trough bowl — contained water vessel (never green ground).
+    static func waterTrough(
+        width: CGFloat = 1.4,
+        material: SCNMaterial = Materials3D.wood(),
+        water: SCNMaterial = Materials3D.water()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWaterTrough"
+        let bowl = SCNNode(geometry: SCNBox(width: width, height: 0.35, length: 0.55, chamferRadius: 0.06))
+        bowl.geometry?.firstMaterial = material
+        bowl.position.y = 0.18
+        bowl.castsShadow = true
+        root.addChildNode(bowl)
+        let fill = SCNNode(geometry: SCNBox(width: width - 0.12, height: 0.08, length: 0.42, chamferRadius: 0.02))
+        fill.geometry?.firstMaterial = water
+        fill.position.y = 0.28
+        fill.name = "htTroughFill"
+        root.addChildNode(fill)
+        return root
+    }
+
+    /// Soft hitch rail segment — two posts + crossbar.
+    static func hitchRail(width: Float = 2.0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHitchRail"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.055, height: 1.2, material: material)
+            post.position = SCNVector3(xSign * width * 0.5, 0.6, 0)
+            root.addChildNode(post)
+        }
+        let bar = SCNNode(geometry: SCNCapsule(capRadius: 0.04, height: CGFloat(width)))
+        bar.geometry?.firstMaterial = material
+        bar.eulerAngles.z = .pi / 2
+        bar.position = SCNVector3(0, 0.95, 0)
+        bar.castsShadow = true
+        root.addChildNode(bar)
+        return root
+    }
+
+    /// Soft hay bale — rounded box with hay material.
+    static func hayBale(material: SCNMaterial = Materials3D.hay()) -> SCNNode {
+        let bale = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.5, chamferRadius: 0.08))
+        bale.geometry?.firstMaterial = material
+        bale.name = "htHayBale"
+        bale.castsShadow = true
+        return bale
+    }
+
     /// Organic tapered grass blade (wide base → tip) — not a rectangular card.
     static func taperedBlade(width: CGFloat, height: CGFloat, material: SCNMaterial, curve: Float = 0.12) -> SCNNode {
         let hw = Float(width) * 0.5

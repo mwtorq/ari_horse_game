@@ -20,6 +20,42 @@ enum HorseTalesEnvAccents3D {
         addTreatShopBarrels(on: root)
         addMeadowLanternGlow(on: root)
         addLawnSteppingPads(on: root)
+        addPastureTroughAndHitch(on: root)
+        addBarnHayStack(on: root)
+    }
+
+    /// Soft pasture trough + hitch — contained water, ranch wood.
+    private static func addPastureTroughAndHitch(on root: SCNNode) {
+        if root.childNode(withName: "htPastureTroughHitch", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htPastureTroughHitch"
+        let p = WorldCoords3D.place(.pasture)
+        let trough = GeometryKit3D.waterTrough()
+        trough.position = SCNVector3(p.x - 3.5, 0, p.z + 2.0)
+        group.addChildNode(trough)
+        let hitch = GeometryKit3D.hitchRail(width: 2.4)
+        hitch.position = SCNVector3(p.x + 4.0, 0, p.z + 3.5)
+        group.addChildNode(hitch)
+        root.addChildNode(group)
+    }
+
+    /// Soft hay bale stack near barn — HT charm prop.
+    private static func addBarnHayStack(on root: SCNNode) {
+        if root.childNode(withName: "htBarnHay", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htBarnHay"
+        let p = WorldCoords3D.place(.barn)
+        for i in 0..<5 {
+            let bale = GeometryKit3D.hayBale()
+            bale.position = SCNVector3(
+                p.x + 4.5 + Float(i % 2) * 0.75,
+                0.22 + Float(i / 2) * 0.45,
+                p.z + Float(i % 3) * 0.55 - 0.55
+            )
+            bale.eulerAngles.y = Float(i) * 0.3
+            group.addChildNode(bale)
+        }
+        root.addChildNode(group)
     }
 
     /// Soft dirt rings at show arenas — dry ochre, never green water.
