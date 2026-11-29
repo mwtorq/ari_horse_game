@@ -1140,6 +1140,8 @@
 		A100000000000000001189 /* HorseTalesSoftDenseSpikeCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001189 /* HorseTalesSoftDenseSpikeCrestLook3D.swift */; };
 		A100000000000000001205 /* HorseTalesSoftSouthernBlazingCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001205 /* HorseTalesSoftSouthernBlazingCrestLook3D.swift */; };
 		A100000000000000001221 /* HorseTalesSoftValleyBlazingCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001221 /* HorseTalesSoftValleyBlazingCrestLook3D.swift */; };
+		A100000000000000001225 /* HorseTalesSoftSavannaBlazingCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001225 /* HorseTalesSoftSavannaBlazingCrestLook3D.swift */; };
+		A100000000000000001224 /* HorseTalesSoftGladeBlazingCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001224 /* HorseTalesSoftGladeBlazingCrestLook3D.swift */; };
 		A100000000000000001223 /* HorseTalesSoftCreekBlazingCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001223 /* HorseTalesSoftCreekBlazingCrestLook3D.swift */; };
 		A100000000000000001222 /* HorseTalesSoftRidgeBlazingCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001222 /* HorseTalesSoftRidgeBlazingCrestLook3D.swift */; };
 		A100000000000000001220 /* HorseTalesSoftHillBlazingCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001220 /* HorseTalesSoftHillBlazingCrestLook3D.swift */; };
@@ -2383,6 +2385,8 @@
 		A200000000000000001189 /* HorseTalesSoftDenseSpikeCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftDenseSpikeCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001205 /* HorseTalesSoftSouthernBlazingCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftSouthernBlazingCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001221 /* HorseTalesSoftValleyBlazingCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftValleyBlazingCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000001225 /* HorseTalesSoftSavannaBlazingCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftSavannaBlazingCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000001224 /* HorseTalesSoftGladeBlazingCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftGladeBlazingCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001223 /* HorseTalesSoftCreekBlazingCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftCreekBlazingCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001222 /* HorseTalesSoftRidgeBlazingCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftRidgeBlazingCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001220 /* HorseTalesSoftHillBlazingCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftHillBlazingCrestLook3D.swift; sourceTree = "<group>"; };
@@ -3642,6 +3646,8 @@
 				A200000000000000001189 /* HorseTalesSoftDenseSpikeCrestLook3D.swift */,
 				A200000000000000001205 /* HorseTalesSoftSouthernBlazingCrestLook3D.swift */,
 				A200000000000000001221 /* HorseTalesSoftValleyBlazingCrestLook3D.swift */,
+				A200000000000000001225 /* HorseTalesSoftSavannaBlazingCrestLook3D.swift */,
+				A200000000000000001224 /* HorseTalesSoftGladeBlazingCrestLook3D.swift */,
 				A200000000000000001223 /* HorseTalesSoftCreekBlazingCrestLook3D.swift */,
 				A200000000000000001222 /* HorseTalesSoftRidgeBlazingCrestLook3D.swift */,
 				A200000000000000001220 /* HorseTalesSoftHillBlazingCrestLook3D.swift */,
@@ -4976,6 +4982,8 @@
 				A100000000000000001189 /* HorseTalesSoftDenseSpikeCrestLook3D.swift in Sources */,
 				A100000000000000001205 /* HorseTalesSoftSouthernBlazingCrestLook3D.swift in Sources */,
 				A100000000000000001221 /* HorseTalesSoftValleyBlazingCrestLook3D.swift in Sources */,
+				A100000000000000001225 /* HorseTalesSoftSavannaBlazingCrestLook3D.swift in Sources */,
+				A100000000000000001224 /* HorseTalesSoftGladeBlazingCrestLook3D.swift in Sources */,
 				A100000000000000001223 /* HorseTalesSoftCreekBlazingCrestLook3D.swift in Sources */,
 				A100000000000000001222 /* HorseTalesSoftRidgeBlazingCrestLook3D.swift in Sources */,
 				A100000000000000001220 /* HorseTalesSoftHillBlazingCrestLook3D.swift in Sources */,
