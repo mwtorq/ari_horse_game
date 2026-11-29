@@ -6,6 +6,8 @@ enum AppPhase: Equatable {
     case creator
     case opening
     case playing
+    /// CI / `-StartScene worldmap` — 2D ranch SpriteKit world (stand-in until 3D map lands).
+    case worldMap
 }
 
 struct TitleView: View {

@@ -116,6 +116,50 @@ jobs:
           path: releases/ios-build-note.txt
           if-no-files-found: error
 
+  # Simulator screenshots for the combined densify tip (opening / ranch / worldmap).
+  # Parallel with SideStore; App Store stays skipped on this branch.
+  ios-sim-preview:
+    name: iOS (Simulator screenshots)
+    if: ${{ github.ref_name == 'cursor/combined-densify-ipa-now' && github.event_name == 'push' }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Assert pbxproj is merge-sane
+        run: |
+          chmod +x scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-pbxproj-sane.sh
+
+      - name: Use Xcode 26 (iOS 26 SDK)
+        run: |
+          XCODE_APP=""
+          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
+            if [ -d "$c" ]; then XCODE_APP="$c"; break; fi
+          done
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 26 is not installed on this runner." >&2
+            ls /Applications | grep -i xcode || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+          xcodebuild -version
+
+      - name: Build simulator app and capture opening/ranch/worldmap PNGs
+        run: |
+          chmod +x scripts/sim-screenshots.sh
+          ./scripts/sim-screenshots.sh "$PWD/releases/sim-preview"
+
+      - name: Upload simulator preview screenshots
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-sim-preview
+          path: |
+            releases/sim-preview/opening.png
+            releases/sim-preview/ranch.png
+            releases/sim-preview/worldmap.png
+          if-no-files-found: error
+
   ios-appstore:
     name: iOS (App Store IPA)
     # SideStore-only on combined packaging tip for EVERY event type. #1260 showed

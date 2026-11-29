@@ -6414,7 +6414,7 @@ enum RanchSCNWorld {
     private static func addHouseFrontSteps(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for i in 0..<3 {
-            let step = SCNNode(geometry: SCNBox(width: 1.8 - Float(i) * 0.15, height: 0.12, length: 0.4, chamferRadius: 0.02))
+            let step = SCNNode(geometry: SCNBox(width: 1.8 - CGFloat(i) * 0.15, height: 0.12, length: 0.4, chamferRadius: 0.02))
             step.geometry?.firstMaterial = wood
             step.position = p + SCNVector3(0, 0.08 + Float(i) * 0.14, 2.4 - Float(i) * 0.35)
             step.castsShadow = true
@@ -7789,7 +7789,7 @@ enum RanchSCNWorld {
         crate.castsShadow = true
         root.addChildNode(crate)
         for i in 0..<5 {
-            let kelp = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.35 + Float(i % 2) * 0.1))
+            let kelp = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.35 + CGFloat(i % 2) * 0.1))
             kelp.geometry?.firstMaterial = Materials3D.satin(RanchPalette.sageDeep, roughness: 0.85)
             kelp.position = p + SCNVector3(-2.7 + Float(i) * 0.1, 0.45, -2.0)
             kelp.eulerAngles.z = Float(i) * 0.15 - 0.3
@@ -7946,7 +7946,7 @@ enum RanchSCNWorld {
             rock.scale = SCNVector3(1.2, 0.7, 1.0)
             rock.castsShadow = true
             root.addChildNode(rock)
-            y += r * 0.9
+            y += Float(r) * 0.9
         }
     }
 
@@ -8512,7 +8512,7 @@ enum RanchSCNWorld {
     /// Soft beach tide marker posts
     private static func addBeachTidePost(to root: SCNNode, at p: SCNVector3) {
         for i in 0..<4 {
-            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.1 + Float(i % 2) * 0.2))
+            let post = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 1.1 + CGFloat(i % 2) * 0.2))
             post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
             post.position = p + SCNVector3(-3.0 + Float(i) * 1.4, 0.55, 3.5)
             post.eulerAngles.z = Float(i % 2) * 0.08 - 0.04
@@ -21023,7 +21023,7 @@ enum RanchSCNWorld {
     private static func addRaceWinnerStep(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for i in 0..<3 {
-            let step = SCNNode(geometry: SCNBox(width: 0.8 - Float(i) * 0.15, height: 0.12, length: 0.5, chamferRadius: 0.02))
+            let step = SCNNode(geometry: SCNBox(width: 0.8 - CGFloat(i) * 0.15, height: 0.12, length: 0.5, chamferRadius: 0.02))
             step.geometry?.firstMaterial = wood
             step.position = p + SCNVector3(0, 0.08 + Float(i) * 0.12, -8.5)
             step.castsShadow = true
@@ -25052,7 +25052,7 @@ enum RanchSCNWorld {
     private static func addWashRackHoseCoil(to root: SCNNode, at p: SCNVector3) {
         let rubber = Materials3D.matte(RanchPalette.terracotta, roughness: 0.88)
         for i in 0..<3 {
-            let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.12 - Float(i) * 0.02, pipeRadius: 0.015))
+            let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.12 - CGFloat(i) * 0.02, pipeRadius: 0.015))
             coil.geometry?.firstMaterial = rubber
             coil.eulerAngles.x = .pi / 2
             coil.position = p + SCNVector3(-0.9, 0.25 + Float(i) * 0.04, 0.3)
@@ -27146,7 +27146,7 @@ enum RanchSCNWorld {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.96)
         for i in 0..<8 {
             let ang = Float(i) * (.pi / 4)
-            let rock = SCNNode(geometry: SCNSphere(radius: 0.14 + Float(i % 3) * 0.03))
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.14 + CGFloat(i % 3) * 0.03))
             rock.geometry?.firstMaterial = stone
             rock.position = p + SCNVector3(cos(ang) * 0.95, 0.1, sin(ang) * 0.95)
             rock.castsShadow = true
@@ -27178,7 +27178,7 @@ enum RanchSCNWorld {
     private static func addWildMeadowStoneCap(to root: SCNNode, at p: SCNVector3) {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.96)
         for i in 0..<4 {
-            let rock = SCNNode(geometry: SCNSphere(radius: 0.1 + Float(i % 2) * 0.04))
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.1 + CGFloat(i % 2) * 0.04))
             rock.geometry?.firstMaterial = stone
             rock.position = p + SCNVector3(Float(i) * 0.45 - 0.7, 0.1, -2.2)
             rock.castsShadow = true
@@ -27210,7 +27210,7 @@ enum RanchSCNWorld {
     private static func addWildMeadowRockPad(to root: SCNNode, at p: SCNVector3) {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.96)
         for i in 0..<5 {
-            let rock = SCNNode(geometry: SCNSphere(radius: 0.09 + Float(i % 3) * 0.03))
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.09 + CGFloat(i % 3) * 0.03))
             rock.geometry?.firstMaterial = stone
             rock.position = p + SCNVector3(Float(i) * 0.4 - 0.8, 0.08, 2.0)
             rock.castsShadow = true
@@ -27243,7 +27243,7 @@ enum RanchSCNWorld {
     private static func addWildMeadowMossPad(to root: SCNNode, at p: SCNVector3) {
         let moss = Materials3D.matte(RanchPalette.meadow, roughness: 0.96)
         for i in 0..<5 {
-            let pad = SCNNode(geometry: SCNSphere(radius: 0.12 + Float(i % 2) * 0.04))
+            let pad = SCNNode(geometry: SCNSphere(radius: 0.12 + CGFloat(i % 2) * 0.04))
             pad.geometry?.firstMaterial = moss
             pad.scale = SCNVector3(1.5, 0.25, 1.2)
             pad.position = p + SCNVector3(Float(i) * 0.5 - 1.0, 0.04, 0.5)
@@ -27276,7 +27276,7 @@ enum RanchSCNWorld {
     private static func addWildMeadowStoneCollar(to root: SCNNode, at p: SCNVector3) {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.96)
         for i in 0..<5 {
-            let rock = SCNNode(geometry: SCNSphere(radius: 0.1 + Float(i % 2) * 0.05))
+            let rock = SCNNode(geometry: SCNSphere(radius: 0.1 + CGFloat(i % 2) * 0.05))
             rock.geometry?.firstMaterial = stone
             rock.position = p + SCNVector3(Float(i) * 0.4 - 0.8, 0.09, 1.8)
             rock.castsShadow = true
@@ -27288,7 +27288,7 @@ enum RanchSCNWorld {
     private static func addWildMeadowGrassTuft(to root: SCNNode, at p: SCNVector3) {
         let grass = Materials3D.foliage(RanchPalette.meadow)
         for i in 0..<6 {
-            let blade = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.22 + Float(i % 3) * 0.04))
+            let blade = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.22 + CGFloat(i % 3) * 0.04))
             blade.geometry?.firstMaterial = grass
             let bx = Float(i % 3) * 0.25 - 0.25
             let bz = Float(i / 3) * 0.3
@@ -27315,7 +27315,7 @@ enum RanchSCNWorld {
     private static func addWildMeadowMossCollar(to root: SCNNode, at p: SCNVector3) {
         let moss = Materials3D.matte(RanchPalette.meadow, roughness: 0.96)
         for i in 0..<5 {
-            let pad = SCNNode(geometry: SCNSphere(radius: 0.11 + Float(i % 2) * 0.03))
+            let pad = SCNNode(geometry: SCNSphere(radius: 0.11 + CGFloat(i % 2) * 0.03))
             pad.geometry?.firstMaterial = moss
             pad.scale = SCNVector3(1.4, 0.22, 1.1)
             pad.position = p + SCNVector3(Float(i) * 0.45 - 0.9, 0.04, 1.2)

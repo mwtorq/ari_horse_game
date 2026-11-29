@@ -2,10 +2,10 @@ import Foundation
 import SceneKit
 import UIKit
 
-/// Loads Soft densify tips from every `DensifyData/soft_tips.<stream>.json(.gz)`
-/// shard (and legacy `soft_tips.json`) and rebuilds the former Soft Look3D accents.
+/// Loads Soft densify tips from every `DensifyData/soft_tips.*.json` shard
+/// (`soft_tips.<stream>.json` or multi-part `soft_tips.<stream>.pNN.json`, each ≤40MB).
 enum DensifySoftRuntime {
-    /// Densify stream ids — workers write soft_tips.<stream>.json.gz only.
+    /// Densify stream ids — workers write soft_tips.<stream>.pNN.json parts (≤40MB each).
     static let streamIds = ["ht", "worldmap", "opening", "htart"]
 
     struct Tip: Decodable {
@@ -64,18 +64,38 @@ enum DensifySoftRuntime {
     private static func softTipShardURLs() -> [URL] {
         var urls: [URL] = []
         let bundle = Bundle.main
+        // Multi-part + single-file: every DensifyData/soft_tips.*.json
+        // (soft_tips.<stream>.json or soft_tips.<stream>.p00.json, …).
+        if let all = bundle.urls(forResourcesWithExtension: "json", subdirectory: "DensifyData") {
+            urls.append(contentsOf: all.filter { $0.lastPathComponent.hasPrefix("soft_tips.") })
+        }
+        if urls.isEmpty, let all = bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) {
+            urls.append(contentsOf: all.filter { $0.lastPathComponent.hasPrefix("soft_tips.") })
+        }
+        // Contiguous p00… parts + unpartitioned name (Bundle lookup when folder enum misses).
         for stream in streamIds {
-            let base = "soft_tips.\(stream)"
-            if let json = bundle.url(forResource: base, withExtension: "json", subdirectory: "DensifyData")
-                ?? bundle.url(forResource: base, withExtension: "json") {
-                urls.append(json)
+            let unpart = "soft_tips.\(stream)"
+            if let u = bundle.url(forResource: unpart, withExtension: "json", subdirectory: "DensifyData")
+                ?? bundle.url(forResource: unpart, withExtension: "json"),
+               !urls.contains(u) {
+                urls.append(u)
+            }
+            for part in 0..<100 {
+                let base = "soft_tips.\(stream).p" + String(format: "%02d", part)
+                if let u = bundle.url(forResource: base, withExtension: "json", subdirectory: "DensifyData")
+                    ?? bundle.url(forResource: base, withExtension: "json") {
+                    if !urls.contains(u) { urls.append(u) }
+                } else if part > 0 {
+                    break
+                }
             }
         }
         if let legacy = bundle.url(forResource: "soft_tips", withExtension: "json", subdirectory: "DensifyData")
-            ?? bundle.url(forResource: "soft_tips", withExtension: "json") {
+            ?? bundle.url(forResource: "soft_tips", withExtension: "json"),
+           !urls.contains(legacy) {
             urls.append(legacy)
         }
-        return urls
+        return urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
     private static func decodeSoftPayload(_ data: Data, url: URL) throws -> Data {

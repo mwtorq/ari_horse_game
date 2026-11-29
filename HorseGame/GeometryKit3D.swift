@@ -9493,6 +9493,12 @@ enum GeometryKit3D {
     }
 
     /// Soft feed sack — rounded bag volume.
+    static func feedSack(index: Int = 0) -> SCNNode {
+        let node = feedSack(material: nil)
+        node.name = "htFeedSack-\(index)"
+        return node
+    }
+
     static func feedSack(material: SCNMaterial? = nil) -> SCNNode {
         let mat = material ?? Materials3D.fabric(UIColor(red: 0.72, green: 0.62, blue: 0.42, alpha: 1))
         mat.diffuse.contents = TextureFactory3D.sackCloth
