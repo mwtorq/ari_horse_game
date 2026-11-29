@@ -1119,6 +1119,26 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft grooming aisle mat — dry rubber ranch neutral.
+    static let groomingMat: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.28, green: 0.28, blue: 0.3, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<12 {
+            for j in 0..<12 {
+                if (i + j) % 2 == 0 {
+                    softBlob(
+                        c,
+                        x: (CGFloat(i) + 0.5) / 12 * s,
+                        y: (CGFloat(j) + 0.5) / 12 * s,
+                        rx: s * 0.03,
+                        ry: s * 0.03,
+                        color: UIColor(red: 0.22, green: 0.22, blue: 0.24, alpha: 0.7)
+                    )
+                }
+            }
+        }
+    }
+
     /// Soft ration chalkboard — dark slate with chalk lines.
     static let rationChalk: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.18, green: 0.2, blue: 0.18, alpha: 1).cgColor)
