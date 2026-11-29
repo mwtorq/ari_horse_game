@@ -4,43 +4,43 @@
   "streams": {
     "ht": {
       "file": "soft_tips.ht.bin",
-      "bytes": 2536379,
-      "tips_total_source": 49250,
+      "bytes": 2541185,
+      "tips_total_source": 50000,
       "tips_bundled": 2800,
       "capped": true,
       "cap": 2800,
-      "source_mtime_note": "store shards after HT material rewrite"
+      "source_mtime_note": "store shards"
     },
     "opening": {
       "file": "soft_tips.opening.bin",
-      "bytes": 1975206,
-      "tips_total_source": 64680,
+      "bytes": 1979547,
+      "tips_total_source": 65472,
       "tips_bundled": 2200,
       "capped": true,
       "cap": 2200,
-      "source_mtime_note": "store/repo"
+      "source_mtime_note": "store shards"
     },
     "htart": {
       "file": "soft_tips.htart.bin",
-      "bytes": 2030164,
-      "tips_total_source": 88260,
+      "bytes": 2006497,
+      "tips_total_source": 90052,
       "tips_bundled": 2200,
       "capped": true,
       "cap": 2200,
-      "source_mtime_note": "store/repo"
+      "source_mtime_note": "store shards"
     },
     "worldmap": {
       "file": "soft_tips.worldmap.bin",
-      "bytes": 3132513,
+      "bytes": 40275010,
       "tips_total_source": 72750,
-      "tips_bundled": 3500,
+      "tips_bundled": 45000,
       "capped": true,
-      "cap": 3500,
-      "source_mtime_note": "store/repo"
+      "cap": 45000,
+      "source_mtime_note": "store shards"
     },
     "nyc": {
       "file": "soft_tips.nyc.bin",
-      "bytes": 217637,
+      "bytes": 239715,
       "tips_total_source": 260,
       "tips_bundled": 260,
       "capped": false,
@@ -51,28 +51,77 @@
   "caps": {
     "ht": {
       "cap": 2800,
-      "source": 49250,
+      "source": 50000,
       "bundled": 2800,
       "policy": "hub-priority"
     },
     "opening": {
       "cap": 2200,
-      "source": 64680,
+      "source": 65472,
       "bundled": 2200,
       "policy": "hub-priority"
     },
     "htart": {
       "cap": 2200,
-      "source": 88260,
+      "source": 90052,
       "bundled": 2200,
       "policy": "hub-priority"
     },
     "worldmap": {
-      "cap": 3500,
+      "cap": 45000,
       "source": 72750,
-      "bundled": 3500,
+      "bundled": 45000,
       "policy": "round-robin-places"
     }
   },
-  "notes": "ht rebundled after realism worker material rewrite on store p01-p03; ranch excludes worldmap+nyc"
+  "washers": {
+    "ht": {
+      "file": "ranch_washers.ht.bin",
+      "bytes": 19345258,
+      "washers_total_source": 604539,
+      "washers_bundled": 604539,
+      "capped": false,
+      "cap": null,
+      "policy": "full-store"
+    },
+    "opening": {
+      "file": "ranch_washers.opening.bin",
+      "bytes": 2095114,
+      "washers_total_source": 65472,
+      "washers_bundled": 65472,
+      "capped": false,
+      "cap": null,
+      "policy": "full-store"
+    },
+    "worldmap": {
+      "file": "ranch_washers.worldmap.bin",
+      "bytes": 4672010,
+      "washers_total_source": 146000,
+      "washers_bundled": 146000,
+      "capped": false,
+      "cap": null,
+      "policy": "full-store"
+    },
+    "htart": {
+      "file": null,
+      "bytes": 0,
+      "washers_total_source": 0,
+      "washers_bundled": 0,
+      "capped": false,
+      "cap": null,
+      "policy": "absent",
+      "note": "no washer shard in store or DensifyData"
+    },
+    "nyc": {
+      "file": "ranch_washers.nyc.bin",
+      "bytes": 10218,
+      "washers_total_source": 319,
+      "washers_bundled": 319,
+      "capped": false,
+      "cap": null,
+      "policy": "bundled-no-store-shard",
+      "note": "no store washer shard; keep existing DensifyData file"
+    }
+  },
+  "notes": "worldmap tip cap raised for judgeable IPA (>=18000); full ranch_washers.worldmap.bin shipped; ht/opening washers refreshed from store (ht was under-bundled without washer cap); htart has no washer shard; nyc washers kept from DensifyData"
 }
