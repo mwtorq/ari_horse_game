@@ -12,8 +12,9 @@ BUNDLE_ID="com.timberwilde.horse_game"
 CONFIG="Debug"
 DERIVED="$ROOT/build/sim-preview-DerivedData"
 OUT="${1:-$ROOT/releases/sim-preview}"
+# Prefer an existing preinstalled device name; discovery still falls back via simctl list -j.
 DEVICE_NAME="${SIM_DEVICE_NAME:-iPhone 16}"
-OS_FILTER="${SIM_OS_FILTER:-iOS26}"
+BOOTSTATUS_TIMEOUT_SEC="${SIM_BOOTSTATUS_TIMEOUT_SEC:-300}"
 
 mkdir -p "$DERIVED" "$OUT"
 
@@ -26,45 +27,52 @@ for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications
 done
 xcodebuild -version
 
-echo "==> Resolving simulator"
-# Prefer booted; else find iPhone 16 on latest iOS 26 runtime
-UDID="$(xcrun simctl list devices booted -j | python3 -c '
-import json,sys
-d=json.load(sys.stdin)
-for runtime,devs in d.get("devices",{}).items():
-  for dev in devs:
-    if dev.get("state")=="Booted" and "iPhone" in dev.get("name",""):
-      print(dev["udid"]); raise SystemExit
-')"
-if [ -z "${UDID:-}" ]; then
-  UDID="$(xcrun simctl list devices available -j | python3 -c '
-import json,sys,os
-want=os.environ.get("DEVICE_NAME","iPhone 16")
-d=json.load(sys.stdin)
-# Prefer iOS 26 runtimes
-cands=[]
-for runtime,devs in d.get("devices",{}).items():
-  for dev in devs:
-    if not dev.get("isAvailable", True): continue
-    if dev.get("name")==want or (want in dev.get("name","") and "iPhone" in dev.get("name","")):
-      cands.append((runtime, dev["udid"], dev["name"]))
-# sort: iOS26 first
-cands.sort(key=lambda x: (0 if "26" in x[0] else 1, x[2]))
-if not cands:
-  # any iPhone
-  for runtime,devs in d.get("devices",{}).items():
+echo "==> Resetting simulators (shutdown all)"
+xcrun simctl shutdown all 2>/dev/null || true
+
+echo "==> Picking an existing preinstalled iPhone from simctl list -j (never create)"
+UDID="$(xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c '
+import json, os, sys
+want = os.environ.get("DEVICE_NAME", "iPhone 16")
+d = json.load(sys.stdin)
+cands = []
+for runtime, devs in d.get("devices", {}).items():
     for dev in devs:
-      if dev.get("isAvailable", True) and "iPhone" in dev.get("name",""):
-        print(dev["udid"]); raise SystemExit
-  raise SystemExit("no iPhone simulator available")
-print(cands[0][1])
+        if not dev.get("isAvailable", True):
+            continue
+        name = dev.get("name", "")
+        if "iPhone" not in name:
+            continue
+        # Prefer exact name, then name contains want, then any iPhone.
+        rank = 2
+        if name == want:
+            rank = 0
+        elif want in name:
+            rank = 1
+        # Prefer iOS 26 runtimes, then newer-looking runtime strings.
+        ios26 = 0 if "26" in runtime or "iOS-26" in runtime else 1
+        cands.append((rank, ios26, runtime, name, dev["udid"]))
+if not cands:
+    raise SystemExit("no available preinstalled iPhone simulator in simctl list -j")
+cands.sort()
+rank, ios26, runtime, name, udid = cands[0]
+print(udid, file=sys.stdout)
+print(f"selected name={name!r} runtime={runtime} udid={udid}", file=sys.stderr)
 ')"
-  echo "Booting $UDID ($DEVICE_NAME)"
-  xcrun simctl boot "$UDID" || true
-  xcrun simctl bootstatus "$UDID" -b
+
+echo "==> Erase + boot $UDID"
+xcrun simctl erase "$UDID" 2>/dev/null || true
+xcrun simctl boot "$UDID"
+
+echo "==> Waiting for boot (timeout ${BOOTSTATUS_TIMEOUT_SEC}s)"
+# Avoid indefinite "Waiting on BackBoard" hangs (#1262).
+if command -v timeout >/dev/null 2>&1; then
+  timeout "$BOOTSTATUS_TIMEOUT_SEC" xcrun simctl bootstatus "$UDID" -b
+else
+  # macOS often lacks GNU timeout; use perl alarm.
+  perl -e 'alarm shift; exec @ARGV' "$BOOTSTATUS_TIMEOUT_SEC" xcrun simctl bootstatus "$UDID" -b
 fi
 echo "Using simulator $UDID"
-export SIMCTL_CHILD_DYLD_ROOT_PATH="${SIMCTL_CHILD_DYLD_ROOT_PATH:-}"
 
 echo "==> Building for iphonesimulator"
 xcodebuild \
@@ -98,7 +106,6 @@ capture() {
   echo "==> Launch -StartScene $scene"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene"
-  # Ranch / densify needs longer to settle; opening/map shorter.
   case "$scene" in
     ranch) sleep 25 ;;
     worldmap) sleep 12 ;;
@@ -106,7 +113,6 @@ capture() {
   esac
   echo "==> Screenshot $png"
   xcrun simctl io "$UDID" screenshot "$png"
-  # Map CI name worldmap.png (already)
   if [ ! -s "$png" ]; then
     echo "empty screenshot $png" >&2
     exit 1
@@ -116,9 +122,7 @@ capture() {
 
 capture opening
 capture ranch
-# Launch arg is worldmap; file worldmap.png
 capture worldmap
 
-# Normalize ranch filename already ranch.png; opening.png; worldmap.png
 ls -la "$OUT"
 echo "SIM_SCREENSHOTS_OK out=$OUT"

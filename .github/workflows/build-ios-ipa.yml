@@ -146,6 +146,8 @@ jobs:
           xcodebuild -version
 
       - name: Build simulator app and capture opening/ranch/worldmap PNGs
+        # Cap hung bootstatus/BackBoard waits (#1262); script also uses timeout 300 on bootstatus.
+        timeout-minutes: 25
         run: |
           chmod +x scripts/sim-screenshots.sh
           ./scripts/sim-screenshots.sh "$PWD/releases/sim-preview"

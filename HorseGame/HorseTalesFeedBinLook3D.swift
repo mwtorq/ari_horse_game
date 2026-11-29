@@ -65,7 +65,8 @@ enum HorseTalesFeedBinLook3D {
         group.name = "htFeedSacks"
         let p = WorldCoords3D.place(.barn)
         for i in 0..<3 {
-            let s = GeometryKit3D.feedSack(index: i)
+            let s = GeometryKit3D.feedSack(material: nil)
+            s.name = "htFeedSack-\(i)"
             s.position = SCNVector3(p.x + 2.3 + Float(i) * 0.15, 0, p.z - 1.8 - Float(i) * 0.05)
             group.addChildNode(s)
         }
