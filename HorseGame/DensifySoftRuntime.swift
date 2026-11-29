@@ -34,30 +34,50 @@ enum DensifySoftRuntime {
         var layout: [String: Layout]
     }
 
-    private static var cachedTips: [Tip]?
+    /// Opening / prologue stream — rendered by `OpeningScene3D` on apartment anchors, never on the ranch.
+    static let openingStream = "opening"
 
+    private static var cachedTipsByShard: [String: [Tip]] = [:]
+
+    /// Ranch: every stream shard (and legacy `soft_tips.json`) except `opening`.
     static func applyAll(on root: SCNNode) {
-        for tip in loadTips() {
+        for tip in loadTips(where: { $0 != openingStream }) {
             apply(tip: tip, on: root)
         }
     }
 
-    private static func loadTips() -> [Tip] {
-        if let cachedTips { return cachedTips }
+    /// Tips from one stream's shards only (`soft_tips.<stream>.json` + `soft_tips.<stream>.pNN.json`).
+    static func tips(stream: String) -> [Tip] {
+        loadTips(where: { $0 == stream })
+    }
+
+    /// `soft_tips.ht.p00.json` → `ht`; legacy `soft_tips.json` → "".
+    static func streamId(ofShard url: URL) -> String {
+        let parts = url.deletingPathExtension().lastPathComponent.split(separator: ".")
+        return parts.count >= 2 ? String(parts[1]) : ""
+    }
+
+    private static func loadTips(where includeStream: (String) -> Bool) -> [Tip] {
         var tips: [Tip] = []
-        for url in softTipShardURLs() {
+        var seen = Set<String>()
+        for url in softTipShardURLs() where includeStream(streamId(ofShard: url)) {
+            let key = url.lastPathComponent
+            guard seen.insert(key).inserted else { continue }
+            if let cached = cachedTipsByShard[key] {
+                tips.append(contentsOf: cached)
+                continue
+            }
             do {
                 let raw = try Data(contentsOf: url)
                 let json = try decodeSoftPayload(raw, url: url)
-                tips.append(contentsOf: try JSONDecoder().decode([Tip].self, from: json))
+                let decoded = try JSONDecoder().decode([Tip].self, from: json)
+                cachedTipsByShard[key] = decoded
+                tips.append(contentsOf: decoded)
             } catch {
-                assertionFailure("soft tips shard \(url.lastPathComponent) failed: \(error)")
+                cachedTipsByShard[key] = []
+                assertionFailure("soft tips shard \(key) failed: \(error)")
             }
         }
-        if tips.isEmpty {
-            assertionFailure("no DensifyData soft_tips.<stream> shards in bundle")
-        }
-        cachedTips = tips
         return tips
     }
 
@@ -105,30 +125,37 @@ enum DensifySoftRuntime {
     }
 
     
-    private static func apply(tip: Tip, on root: SCNNode) {
-        guard let place = WorldPlace(rawValue: tip.place) else { return }
-        let origin = WorldCoords3D.place(place)
-        let groups: [(layoutKey: String, partKey: String, groupName: String)] = [
-            ("blooms", "bloom", "ht\(tip.prefix)Blooms"),
-            ("stems", "stem", "ht\(tip.prefix)Stems"),
-            ("leaves", "leaf", "ht\(tip.prefix)Leaves"),
-            ("bees", "bee", "ht\(tip.prefix)Bees"),
-            ("dew", "dew", "ht\(tip.prefix)Dew"),
-            ("grass", "grass", "ht\(tip.prefix)Grass"),
-            ("butterfly", "butterfly", "ht\(tip.prefix)Butterfly"),
-            ("stone", "stone", "ht\(tip.prefix)Stone"),
-            ("soil", "soil", "ht\(tip.prefix)Soil"),
-            ("cloth", "cloth", "ht\(tip.prefix)Cloth"),
-            ("base", "base", "ht\(tip.prefix)Base"),
-            ("shadow", "shadow", "ht\(tip.prefix)Shadow"),
-        ]
-        for g in groups {
+    private static let groupKeys: [(layoutKey: String, partKey: String, suffix: String)] = [
+        ("blooms", "bloom", "Blooms"),
+        ("stems", "stem", "Stems"),
+        ("leaves", "leaf", "Leaves"),
+        ("bees", "bee", "Bees"),
+        ("dew", "dew", "Dew"),
+        ("grass", "grass", "Grass"),
+        ("butterfly", "butterfly", "Butterfly"),
+        ("stone", "stone", "Stone"),
+        ("soil", "soil", "Soil"),
+        ("cloth", "cloth", "Cloth"),
+        ("base", "base", "Base"),
+        ("shadow", "shadow", "Shadow"),
+    ]
+
+    /// Builds a tip's `ht<prefix><Group>` nodes; part positions are `origin + (ox, y, oz)`.
+    /// `skip` is asked per group name before building (ranch de-dupes by prefix).
+    static func buildGroups(
+        for tip: Tip,
+        origin: SCNVector3,
+        skip: (String) -> Bool = { _ in false }
+    ) -> [SCNNode] {
+        var out: [SCNNode] = []
+        for g in groupKeys {
             guard let layout = tip.layout[g.layoutKey], let part = tip.parts[g.partKey] else { continue }
-            if root.childNode(withName: g.groupName, recursively: false) != nil { continue }
+            let groupName = "ht\(tip.prefix)\(g.suffix)"
+            if skip(groupName) { continue }
             let group = SCNNode()
-            group.name = g.groupName
+            group.name = groupName
             let col = layout.cols > 0 ? layout.cols : 1
-            for i in 0..<layout.count {
+            for i in 0..<max(0, layout.count) {
                 let node = GeometryKit3D.densifySoftPart(
                     name: part.name,
                     rgba: part.rgba,
@@ -149,9 +176,23 @@ enum DensifySoftRuntime {
                     ox = layout.ox0
                     oz = layout.oz0
                 }
-                node.position = SCNVector3(origin.x + ox, layout.y, origin.z + oz)
+                node.position = SCNVector3(origin.x + ox, origin.y + layout.y, origin.z + oz)
                 group.addChildNode(node)
             }
+            out.append(group)
+        }
+        return out
+    }
+
+    private static func apply(tip: Tip, on root: SCNNode) {
+        guard let place = WorldPlace(rawValue: tip.place) else { return }
+        let origin = WorldCoords3D.place(place)
+        let groups = buildGroups(
+            for: tip,
+            origin: SCNVector3(origin.x, 0, origin.z),
+            skip: { root.childNode(withName: $0, recursively: false) != nil }
+        )
+        for group in groups {
             root.addChildNode(group)
         }
         root.enumerateChildNodes { node, _ in

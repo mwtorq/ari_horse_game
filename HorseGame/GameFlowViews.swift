@@ -466,6 +466,35 @@ struct OpeningNYCView: View {
     @State private var fadeOut = false
     @State private var finishing = false
     @State private var autoTask: Task<Void, Never>?
+    @StateObject private var apartment3D: OpeningApartment3D
+
+    init(save: GameSave, onFinished: @escaping (GameSave) -> Void) {
+        self.save = save
+        self.onFinished = onFinished
+        _apartment3D = StateObject(wrappedValue: OpeningApartment3D(look: save.look, farmName: save.farmName))
+    }
+
+    /// 3D apartment stage for NYC / call / photo beats; nil once the drive starts.
+    private var stage3D: OpeningStage3D? {
+        switch beat {
+        case .nycIntro: return .cityIntro
+        case .memoryVideo: return .memoryVideo
+        case .ninaLine: return .ninaCue
+        case .missHay: return .hayMood
+        case .momRing: return callAnswered ? .connected : .ringing
+        case .callSit, .callPassed, .callOh, .callCowgirl, .callFarm, .callHorse, .callMe, .callPhotos: return .onCall
+        case .photoShow: return .photosBoth
+        case .photoMess: return .photosNow
+        case .photoBringBack: return .photosThen
+        case .photoComing: return .packing
+        case .driveCity, .driveHills, .driveHello, .driveArrive, .ranchGate: return nil
+        }
+    }
+
+    private func syncApartment3D(animated: Bool) {
+        guard let stage = stage3D else { return }
+        apartment3D.setStage(stage, animated: animated)
+    }
 
     private var horseName: String { save.activeHorse?.name ?? "Clover" }
     private var horseColor: String { (save.activeHorse?.coat ?? .bay).rawValue }
@@ -531,14 +560,23 @@ struct OpeningNYCView: View {
         ZStack {
             sceneBackground.ignoresSafeArea()
 
+            if stage3D != nil {
+                OpeningApartment3DView(apartment: apartment3D)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+            }
+
             Group {
                 switch beat {
                 case .nycIntro, .memoryVideo, .ninaLine, .missHay:
-                    nycApartmentScene(showingPhone: true)
+                    Color.clear
                 case .momRing, .callSit, .callPassed, .callOh, .callCowgirl, .callFarm, .callHorse, .callMe, .callPhotos:
-                    nycApartmentScene(showingPhone: false)
+                    Color.clear
                 case .photoShow, .photoMess, .photoBringBack, .photoComing:
-                    photoScene
+                    ZStack {
+                        Color.black.opacity(0.38).ignoresSafeArea()
+                        photoScene
+                    }
                 case .driveCity, .driveHills, .driveHello, .driveArrive:
                     driveScene
                 case .ranchGate:
@@ -1150,9 +1188,16 @@ struct OpeningNYCView: View {
             }
         }
         .animation(.easeInOut(duration: 0.45), value: beat)
-        .onAppear { scheduleAdvance() }
+        .onAppear {
+            syncApartment3D(animated: false)
+            scheduleAdvance()
+        }
         .onDisappear { autoTask?.cancel() }
-        .onChange(of: beat) { _, _ in scheduleAdvance() }
+        .onChange(of: beat) { _, _ in
+            syncApartment3D(animated: true)
+            scheduleAdvance()
+        }
+        .onChange(of: callAnswered) { _, _ in syncApartment3D(animated: true) }
     }
 
     // MARK: Dialogue

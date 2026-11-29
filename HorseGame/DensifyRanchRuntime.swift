@@ -10,7 +10,8 @@ enum DensifyRanchRuntime {
     private static let recordSize = 32
     private static let headerSize = 10 // magic(4)+version(u16)+count(u32)
 
-    private static let places: [String] = [
+    /// place_id → name (format v1 table, ids 0–31).
+    static let places: [String] = [
         "house", "barn", "pasture", "washRack", "lawn", "townPlaza",
         "maryTreats", "garyTack", "rayBoutique", "markEquipment", "frankGarden",
         "rosaHorses", "juanBreeding", "jumpArena", "dressageArena", "barrelArena",
@@ -37,8 +38,24 @@ enum DensifyRanchRuntime {
         "woodLight", "sage", "meadow", "wood", "sand", "rock",
     ]
 
+    /// One decoded 32-byte washer record (format v1).
+    struct WasherRecord {
+        var placeId: Int
+        var matKind: Int
+        var paletteId: Int
+        var flags: Int
+        var roughness: Float
+        var metalness: Float
+        var ringRadius: Float
+        var pipeRadius: Float
+        var offset: SCNVector3
+
+        var castsShadow: Bool { (flags & 1) != 0 }
+    }
+
+    /// Ranch: every stream shard except `opening` (opening records target apartment anchors).
     static func applyWashers(to root: SCNNode) {
-        let shards = washerShardURLs()
+        let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.openingStream }
         if shards.isEmpty {
             assertionFailure("no DensifyData ranch_washers.<stream>.bin shards in bundle")
             return
@@ -46,6 +63,56 @@ enum DensifyRanchRuntime {
         for url in shards {
             applyWasherFile(url, to: root)
         }
+    }
+
+    /// Decoded records from one stream's `ranch_washers.<stream>.bin` (empty when absent or invalid).
+    static func records(stream: String) -> [WasherRecord] {
+        var out: [WasherRecord] = []
+        for url in washerShardURLs() where streamId(ofShard: url) == stream {
+            forEachRecord(in: url) { out.append($0) }
+        }
+        return out
+    }
+
+    /// `ranch_washers.ht.bin` → `ht`; legacy `ranch_washers.bin` → "".
+    static func streamId(ofShard url: URL) -> String {
+        let parts = url.deletingPathExtension().lastPathComponent.split(separator: ".")
+        return parts.count >= 2 ? String(parts[1]) : ""
+    }
+
+    /// Sphere (pipe ≤ 0) or torus with the record's material; `sizeScale` scales ring/pipe radii. Unpositioned.
+    static func makeWasherNode(_ r: WasherRecord, sizeScale: Float = 1) -> SCNNode {
+        let paletteName = (r.paletteId >= 0 && r.paletteId < palettes.count) ? palettes[r.paletteId] : "stone"
+        let color = paletteColor(paletteName)
+        let material: SCNMaterial
+        switch r.matKind {
+        case 2:
+            material = Materials3D.matte(color, roughness: CGFloat(r.roughness))
+        case 3:
+            material = Materials3D.wood(color)
+        case 4:
+            material = Materials3D.foliage(color)
+        case 5:
+            material = Materials3D.hay()
+        default:
+            material = Materials3D.satin(
+                color,
+                roughness: CGFloat(r.roughness),
+                metalness: CGFloat(r.metalness)
+            )
+        }
+        let ring = CGFloat(r.ringRadius * sizeScale)
+        let pipe = CGFloat(r.pipeRadius * sizeScale)
+        let node: SCNNode
+        if r.pipeRadius <= 0 {
+            node = SCNNode(geometry: SCNSphere(radius: ring))
+        } else {
+            node = SCNNode(geometry: SCNTorus(ringRadius: ring, pipeRadius: pipe))
+        }
+        node.geometry?.firstMaterial = material
+        node.castsShadow = r.castsShadow
+        node.name = "htDensifyWasher"
+        return node
     }
 
     private static func washerShardURLs() -> [URL] {
@@ -67,7 +134,7 @@ enum DensifyRanchRuntime {
         return urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
-    private static func applyWasherFile(_ url: URL, to root: SCNNode) {
+    private static func forEachRecord(in url: URL, _ body: (WasherRecord) -> Void) {
         guard let data = try? Data(contentsOf: url), data.count >= headerSize else { return }
         let magic = String(data: data.prefix(4), encoding: .ascii) ?? ""
         guard magic == "HTDW" else {
@@ -89,25 +156,31 @@ enum DensifyRanchRuntime {
 
         for i in 0..<Int(count) {
             let o = headerSize + i * recordSize
-            applyRecord(data.subdata(in: o..<(o + recordSize)), to: root)
+            body(parseRecord(data.subdata(in: o..<(o + recordSize))))
         }
     }
 
-    private static func applyRecord(_ rec: Data, to root: SCNNode) {
-        let placeId = Int(rec[0])
-        let matKind = Int(rec[1])
-        let paletteId = Int(rec[2])
-        let flags = Int(rec[3])
-        let roughness = rec.readF32(4)
-        let metalness = rec.readF32(8)
-        let ring = rec.readF32(12)
-        let pipe = rec.readF32(16)
-        let ox = rec.readF32(20)
-        let oy = rec.readF32(24)
-        let oz = rec.readF32(28)
+    private static func parseRecord(_ rec: Data) -> WasherRecord {
+        WasherRecord(
+            placeId: Int(rec[0]),
+            matKind: Int(rec[1]),
+            paletteId: Int(rec[2]),
+            flags: Int(rec[3]),
+            roughness: rec.readF32(4),
+            metalness: rec.readF32(8),
+            ringRadius: rec.readF32(12),
+            pipeRadius: rec.readF32(16),
+            offset: SCNVector3(rec.readF32(20), rec.readF32(24), rec.readF32(28))
+        )
+    }
 
-        guard placeId >= 0, placeId < places.count else { return }
-        let placeName = places[placeId]
+    private static func applyWasherFile(_ url: URL, to root: SCNNode) {
+        forEachRecord(in: url) { applyRecord($0, to: root) }
+    }
+
+    private static func applyRecord(_ r: WasherRecord, to root: SCNNode) {
+        guard r.placeId >= 0, r.placeId < places.count else { return }
+        let placeName = places[r.placeId]
         let worldPlace: WorldPlace
         if let p = WorldPlace(rawValue: placeName) {
             worldPlace = p
@@ -117,36 +190,8 @@ enum DensifyRanchRuntime {
             return
         }
         let origin = WorldCoords3D.place(worldPlace)
-        let paletteName = (paletteId >= 0 && paletteId < palettes.count) ? palettes[paletteId] : "stone"
-        let color = paletteColor(paletteName)
-        let material: SCNMaterial
-        switch matKind {
-        case 2:
-            material = Materials3D.matte(color, roughness: CGFloat(roughness))
-        case 3:
-            material = Materials3D.wood(color)
-        case 4:
-            material = Materials3D.foliage(color)
-        case 5:
-            material = Materials3D.hay()
-        default:
-            material = Materials3D.satin(
-                color,
-                roughness: CGFloat(roughness),
-                metalness: CGFloat(metalness)
-            )
-        }
-
-        let node: SCNNode
-        if pipe <= 0 {
-            node = SCNNode(geometry: SCNSphere(radius: CGFloat(ring)))
-        } else {
-            node = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(ring), pipeRadius: CGFloat(pipe)))
-        }
-        node.geometry?.firstMaterial = material
-        node.position = SCNVector3(origin.x + ox, origin.y + oy, origin.z + oz)
-        node.castsShadow = (flags & 1) != 0
-        node.name = "htDensifyWasher"
+        let node = makeWasherNode(r)
+        node.position = SCNVector3(origin.x + r.offset.x, origin.y + r.offset.y, origin.z + r.offset.z)
         root.addChildNode(node)
     }
 
