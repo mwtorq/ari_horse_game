@@ -39357,4 +39357,318 @@ enum GeometryKit3D {
         d.castsShadow = false; root.addChildNode(d); return root
     }
 
+    // MARK: - TurtleSpike / SwampMilkweed / CardinalMint / JoePyeSpire (batch263–264)
+
+    // MARK: - TurtleSpike
+    static func turtleSpikeBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.85, blue: 0.95, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func turtleSpikeStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspStem-\(index)"
+        let c = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.85)
+        root.addChildNode(c); return root
+    }
+    static func turtleSpikeLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.35, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func turtleSpikeBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspBee-\(index)"
+        let b = SCNNode(geometry: SCNSphere(radius: 0.02))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.8, blue: 0.9, alpha: 1), roughness: 0.45)
+        root.addChildNode(b); return root
+    }
+    static func turtleSpikeDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.95, blue: 0.98, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func turtleSpikeGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspGrass-\(index)"
+        let g = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        g.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.9)
+        root.addChildNode(g); return root
+    }
+    static func turtleSpikeButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.5, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.85, blue: 0.95, alpha: 1), roughness: 0.5)
+        root.addChildNode(wing); return root
+    }
+    static func turtleSpikeStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTspStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.045))
+        s.scale = SCNVector3(1.3, 0.6, 1.0)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.48, green: 0.48, blue: 0.45, alpha: 1), roughness: 0.85)
+        root.addChildNode(s); return root
+    }
+    static func turtleSpikeSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htTspSoilGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.03))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.3, blue: 0.25, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func turtleSpikeCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htTspClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.35, height: 0.02, length: 0.25, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.88, green: 0.85, blue: 0.92, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func turtleSpikeBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htTspBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.5, blue: 0.45, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func turtleSpikeShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htTspShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.25, green: 0.3, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    // MARK: - SwampMilkweed
+    static func swampMilkweedBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.35, blue: 0.5, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func swampMilkweedStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwStem-\(index)"
+        let c = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.85)
+        root.addChildNode(c); return root
+    }
+    static func swampMilkweedLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.35, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func swampMilkweedBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwBee-\(index)"
+        let b = SCNNode(geometry: SCNSphere(radius: 0.02))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.4, blue: 0.5, alpha: 1), roughness: 0.45)
+        root.addChildNode(b); return root
+    }
+    static func swampMilkweedDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.95, blue: 0.95, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func swampMilkweedGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwGrass-\(index)"
+        let g = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        g.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.9)
+        root.addChildNode(g); return root
+    }
+    static func swampMilkweedButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.5, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.4, blue: 0.55, alpha: 1), roughness: 0.5)
+        root.addChildNode(wing); return root
+    }
+    static func swampMilkweedStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.045))
+        s.scale = SCNVector3(1.3, 0.6, 1.0)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.48, green: 0.45, blue: 0.45, alpha: 1), roughness: 0.85)
+        root.addChildNode(s); return root
+    }
+    static func swampMilkweedSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwSoilGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.03))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.3, blue: 0.25, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func swampMilkweedCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.35, height: 0.02, length: 0.25, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.4, blue: 0.5, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func swampMilkweedBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.5, blue: 0.4, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func swampMilkweedShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htSmwShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.28, blue: 0.3, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    // MARK: - CardinalMint
+    static func cardinalMintBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.2, blue: 0.3, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func cardinalMintStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtStem-\(index)"
+        let c = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.85)
+        root.addChildNode(c); return root
+    }
+    static func cardinalMintLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.35, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func cardinalMintBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtBee-\(index)"
+        let b = SCNNode(geometry: SCNSphere(radius: 0.02))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.8, green: 0.25, blue: 0.35, alpha: 1), roughness: 0.45)
+        root.addChildNode(b); return root
+    }
+    static func cardinalMintDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.95, blue: 0.95, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func cardinalMintGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtGrass-\(index)"
+        let g = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        g.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.9)
+        root.addChildNode(g); return root
+    }
+    static func cardinalMintButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.5, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.25, blue: 0.35, alpha: 1), roughness: 0.5)
+        root.addChildNode(wing); return root
+    }
+    static func cardinalMintStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.045))
+        s.scale = SCNVector3(1.3, 0.6, 1.0)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.48, green: 0.45, blue: 0.45, alpha: 1), roughness: 0.85)
+        root.addChildNode(s); return root
+    }
+    static func cardinalMintSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtSoilGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.03))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.3, blue: 0.25, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func cardinalMintCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.35, height: 0.02, length: 0.25, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.8, green: 0.25, blue: 0.35, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func cardinalMintBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.5, blue: 0.4, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func cardinalMintShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htCmtShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.25, blue: 0.25, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    // MARK: - JoePyeSpire
+    static func joePyeSpireBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.8, green: 0.55, blue: 0.75, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func joePyeSpireStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsStem-\(index)"
+        let c = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.85)
+        root.addChildNode(c); return root
+    }
+    static func joePyeSpireLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.35, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func joePyeSpireBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsBee-\(index)"
+        let b = SCNNode(geometry: SCNSphere(radius: 0.02))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.55, blue: 0.7, alpha: 1), roughness: 0.45)
+        root.addChildNode(b); return root
+    }
+    static func joePyeSpireDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.95, blue: 0.95, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func joePyeSpireGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsGrass-\(index)"
+        let g = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        g.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.9)
+        root.addChildNode(g); return root
+    }
+    static func joePyeSpireButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.5, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.8, green: 0.55, blue: 0.75, alpha: 1), roughness: 0.5)
+        root.addChildNode(wing); return root
+    }
+    static func joePyeSpireStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.045))
+        s.scale = SCNVector3(1.3, 0.6, 1.0)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.48, green: 0.45, blue: 0.45, alpha: 1), roughness: 0.85)
+        root.addChildNode(s); return root
+    }
+    static func joePyeSpireSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsSoilGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.03))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.3, blue: 0.25, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func joePyeSpireCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.35, height: 0.02, length: 0.25, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.55, blue: 0.7, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func joePyeSpireBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.5, blue: 0.4, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func joePyeSpireShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htJpsShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.28, blue: 0.3, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
 }
