@@ -744,7 +744,7 @@ struct OpeningNYCView: View {
                         .padding(.bottom, 2)
                     Text("ARRIVING · barn")
                         .font(.custom("AvenirNext-Bold", size: 71))
-                        .tracking(8.8)
+                        .tracking(8.9)
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
                     Text("weathered barn ahead · \(save.farmName) · next")
                         .font(.custom("AvenirNext-Medium", size: 27))
