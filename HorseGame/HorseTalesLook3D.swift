@@ -6442,6 +6442,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftPistonRingCompressorMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftValveSpringCompressorMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftTimingLightMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftCompressionTesterMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftVacuumGaugeAutoMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
