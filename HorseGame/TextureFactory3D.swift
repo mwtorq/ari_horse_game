@@ -1119,6 +1119,55 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft window glow — warm rectangle.
+    static let windowGlow: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.4, ry: s * 0.42,
+                 color: UIColor(red: 1.0, green: 0.85, blue: 0.5, alpha: 0.7))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.2, ry: s * 0.22,
+                 color: UIColor(red: 1.0, green: 0.95, blue: 0.75, alpha: 0.85))
+    }
+
+    /// Soft star field — sparse white dots on black.
+    static let starField: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 1...3), ry: CGFloat.random(in: 1...3),
+                     color: UIColor(white: 1, alpha: CGFloat.random(in: 0.4...0.9)))
+        }
+    }
+
+    /// Soft moon disc.
+    static let moonDisc: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.4, ry: s * 0.4,
+                 color: UIColor(red: 0.92, green: 0.94, blue: 0.98, alpha: 0.75))
+        softBlob(c, x: s * 0.4, y: s * 0.4, rx: s * 0.1, ry: s * 0.1,
+                 color: UIColor(white: 0.8, alpha: 0.25))
+    }
+
+    /// Soft firefly mote.
+    static let firefly: UIImage = image(size: 32) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.35, ry: s * 0.35,
+                 color: UIColor(red: 0.85, green: 1.0, blue: 0.4, alpha: 0.8))
+    }
+
+    /// Soft campfire flame glow.
+    static let flameGlow: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.55, rx: s * 0.22, ry: s * 0.35,
+                 color: UIColor(red: 1.0, green: 0.55, blue: 0.15, alpha: 0.75))
+        softBlob(c, x: s * 0.5, y: s * 0.4, rx: s * 0.12, ry: s * 0.2,
+                 color: UIColor(red: 1.0, green: 0.9, blue: 0.4, alpha: 0.7))
+    }
+
     /// Soft bit / hardware metal wash.
     static let bitMetal: UIImage = image(size: 64) { c, s in
         c.setFillColor(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1).cgColor)

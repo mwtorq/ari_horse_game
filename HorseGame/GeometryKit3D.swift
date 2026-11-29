@@ -409,6 +409,46 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft campfire — log ring + warm glow omni + flame card.
+    static func campfire() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCampfire"
+        for i in 0..<5 {
+            let a = Float(i) / 5 * .pi * 2
+            let log = softCapsule(
+                radius: 0.06,
+                height: 0.7,
+                material: Materials3D.bark()
+            )
+            log.eulerAngles.z = .pi / 2
+            log.eulerAngles.y = a
+            log.position = SCNVector3(cos(a) * 0.25, 0.08, sin(a) * 0.25)
+            root.addChildNode(log)
+        }
+        let flame = SCNNode(geometry: SCNPlane(width: 0.5, height: 0.7))
+        let fMat = SCNMaterial()
+        fMat.lightingModel = .constant
+        fMat.diffuse.contents = TextureFactory3D.flameGlow
+        fMat.transparency = 0.7
+        fMat.blendMode = .add
+        fMat.isDoubleSided = true
+        fMat.writesToDepthBuffer = false
+        flame.geometry?.firstMaterial = fMat
+        flame.position.y = 0.45
+        flame.castsShadow = false
+        root.addChildNode(flame)
+        let light = SCNNode()
+        light.light = SCNLight()
+        light.light?.type = .omni
+        light.light?.color = UIColor(red: 1.0, green: 0.7, blue: 0.35, alpha: 1)
+        light.light?.intensity = 350
+        light.light?.attenuationStartDistance = 0.5
+        light.light?.attenuationEndDistance = 12
+        light.position.y = 0.4
+        root.addChildNode(light)
+        return root
+    }
+
     /// Soft bridle loop hanging card — leather oval.
     static func bridleLoop() -> SCNNode {
         let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
