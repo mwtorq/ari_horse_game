@@ -204,7 +204,11 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         if kind == .racing { horse.setGait(.canter) }
     }
 
-    func refreshRiderLook() { rider.apply(look: session.save.look) }
+    func refreshRiderLook() {
+        rider.apply(look: session.save.look)
+        HorseTalesLook3D.polishRiderFabric(on: rider)
+        HorseTalesRiderLook3D.apply(on: rider, look: session.save.look)
+    }
 
     func refreshActiveHorse() {
         if let coat = session.save.activeHorse?.coat {
@@ -267,6 +271,7 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         if let coat = session.save.activeHorse?.coat {
             HorseTalesCoatMaps3D.polishCoat(on: horse, coat: coat)
         }
+        HorseTalesRiderLook3D.apply(on: rider, look: session.save.look)
         for (id, node) in wildNodes {
             if let rec = session.save.horses.first(where: { $0.id == id }) {
                 HorseTalesCoatMaps3D.polishCoat(on: node, coat: rec.coat)

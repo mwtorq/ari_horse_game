@@ -14,6 +14,12 @@ enum HorseTalesEnvAccents3D {
         addGardenSoilBeds(on: root)
         addRaceRailSoftAO(on: root)
         addHousePorchShade(on: root)
+        addWellCobbles(on: root)
+        addPlazaStoneRing(on: root)
+        addTackShopDisplay(on: root)
+        addTreatShopBarrels(on: root)
+        addMeadowLanternGlow(on: root)
+        addLawnSteppingPads(on: root)
     }
 
     /// Soft dirt rings at show arenas — dry ochre, never green water.
@@ -200,5 +206,141 @@ enum HorseTalesEnvAccents3D {
         shade.name = "htPorchShade"
         shade.renderingOrder = -1
         root.addChildNode(shade)
+    }
+
+    /// Dry stone cobbles around well — ranch neutrals, not green water.
+    private static func addWellCobbles(on root: SCNNode) {
+        if root.childNode(withName: "htWellCobbles", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htWellCobbles"
+        let p = WorldCoords3D.place(.well)
+        let mat = Materials3D.stonePaver()
+        for i in 0..<10 {
+            let a = Float(i) / 10 * .pi * 2
+            let stone = GeometryKit3D.chunkyRock(radius: 0.22, squashY: 0.35, stretchZ: 1.1, material: mat)
+            stone.position = SCNVector3(p.x + cos(a) * 1.6, 0.04, p.z + sin(a) * 1.6)
+            stone.eulerAngles.y = a
+            group.addChildNode(stone)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Plaza stone ring under town planters — dry pavers.
+    private static func addPlazaStoneRing(on root: SCNNode) {
+        if root.childNode(withName: "htPlazaStone", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htPlazaStone"
+        let p = WorldCoords3D.place(.townPlaza)
+        let mat = Materials3D.stonePaver()
+        for i in 0..<12 {
+            let a = Float(i) / 12 * .pi * 2
+            let tile = SCNNode(geometry: SCNBox(width: 0.85, height: 0.05, length: 0.55, chamferRadius: 0.02))
+            tile.geometry?.firstMaterial = mat
+            tile.position = SCNVector3(p.x + cos(a) * 4.2, 0.03, p.z + sin(a) * 4.2)
+            tile.eulerAngles.y = a
+            tile.castsShadow = false
+            group.addChildNode(tile)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Soft tack rail blankets at Gary's — ranch neutrals (navy/tan, never pink).
+    private static func addTackShopDisplay(on root: SCNNode) {
+        if root.childNode(withName: "htTackDisplay", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htTackDisplay"
+        let p = WorldCoords3D.place(.garyTack)
+        let pad = Materials3D.saddlePad()
+        let leather = Materials3D.leather()
+        for i in 0..<3 {
+            let blanket = SCNNode(geometry: SCNBox(width: 0.55, height: 0.04, length: 0.7, chamferRadius: 0.015))
+            blanket.geometry?.firstMaterial = i == 1 ? leather : pad
+            blanket.position = SCNVector3(p.x + Float(i) * 0.7 - 0.7, 0.9, p.z + 0.8)
+            blanket.eulerAngles.x = -0.15
+            blanket.castsShadow = true
+            group.addChildNode(blanket)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Treat shop barrels — wood + rope, charming HT props.
+    private static func addTreatShopBarrels(on root: SCNNode) {
+        if root.childNode(withName: "htTreatBarrels", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htTreatBarrels"
+        let p = WorldCoords3D.place(.maryTreats)
+        let wood = Materials3D.wood(RanchPalette.woodLight)
+        let rope = Materials3D.rope()
+        for i in 0..<4 {
+            let barrel = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.55))
+            barrel.geometry?.firstMaterial = wood
+            barrel.position = SCNVector3(p.x + Float(i % 2) * 0.7 - 0.35, 0.28, p.z + Float(i / 2) * 0.7 - 0.35)
+            barrel.castsShadow = true
+            let band = SCNNode(geometry: SCNTorus(ringRadius: 0.29, pipeRadius: 0.025))
+            band.geometry?.firstMaterial = rope
+            band.position.y = 0.05
+            barrel.addChildNode(band)
+            group.addChildNode(barrel)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Soft warm lantern cards at wild meadow — HT evening cue without plastic HDR.
+    private static func addMeadowLanternGlow(on root: SCNNode) {
+        if root.childNode(withName: "htMeadowGlow", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htMeadowGlow"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let glowMat = SCNMaterial()
+        glowMat.lightingModel = .constant
+        glowMat.diffuse.contents = UIColor(red: 1.0, green: 0.82, blue: 0.45, alpha: 0.35)
+        glowMat.transparent.contents = UIColor(white: 0, alpha: 0.35)
+        glowMat.transparencyMode = .aOne
+        glowMat.writesToDepthBuffer = false
+        for i in 0..<5 {
+            let a = Float(i) / 5 * .pi * 2
+            let post = GeometryKit3D.softCapsule(radius: 0.04, height: 1.4, material: Materials3D.wood())
+            post.position = SCNVector3(p.x + cos(a) * 5.5, 0.7, p.z + sin(a) * 5.5)
+            let glow = SCNNode(geometry: SCNPlane(width: 0.8, height: 0.8))
+            glow.geometry?.firstMaterial = glowMat
+            glow.position = SCNVector3(0, 0.75, 0)
+            glow.constraints = [SCNBillboardConstraint()]
+            glow.renderingOrder = 4
+            post.addChildNode(glow)
+            // Soft omni warmth
+            let lamp = SCNNode()
+            lamp.light = SCNLight()
+            lamp.light?.type = .omni
+            lamp.light?.color = UIColor(red: 1.0, green: 0.78, blue: 0.48, alpha: 1)
+            lamp.light?.intensity = 180
+            lamp.light?.attenuationStartDistance = 0.3
+            lamp.light?.attenuationEndDistance = 8
+            lamp.position = SCNVector3(0, 0.7, 0)
+            post.addChildNode(lamp)
+            group.addChildNode(post)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Soft lawn stepping pads — stone pavers, dry.
+    private static func addLawnSteppingPads(on root: SCNNode) {
+        if root.childNode(withName: "htLawnPads", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htLawnPads"
+        let lawn = WorldCoords3D.place(.lawn)
+        let house = WorldCoords3D.place(.house)
+        let mat = Materials3D.stonePaver()
+        for t in stride(from: Float(0.15), through: 0.9, by: 0.12) {
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.32, height: 0.06))
+            pad.geometry?.firstMaterial = mat
+            pad.position = SCNVector3(
+                house.x + (lawn.x - house.x) * t,
+                0.03,
+                house.z + (lawn.z - house.z) * t
+            )
+            pad.castsShadow = false
+            group.addChildNode(pad)
+        }
+        root.addChildNode(group)
     }
 }
