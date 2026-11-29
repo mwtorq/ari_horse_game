@@ -54,7 +54,7 @@ enum DensifySoftRuntime {
     private static var cachedTipsByShard: [String: [Tip]] = [:]
     private static let cacheLock = NSLock()
 
-    /// Ranch: every stream shard except `nyc` and `worldmap`.
+    /// Ranch: every stream shard except `nyc` / `worldmap` / `opening`.
     /// Parses and attaches asynchronously via `DensifyStreamer` (never blocks the main thread).
     static func applyAll(on root: SCNNode) {
         guard !DensifyGate.isOff else { return }
@@ -64,7 +64,7 @@ enum DensifySoftRuntime {
         DensifyStreamer.shared.startRanchSoft(into: host, focus: WorldCoords3D.place(.pasture))
     }
 
-    /// Background-safe ranch tip catalog (excludes `nyc` + `worldmap`).
+    /// Background-safe ranch tip catalog (excludes `nyc` / `worldmap` / `opening`).
     static func loadRanchTips() -> [Tip] {
         loadTips(where: { !ranchExcludedStreams.contains($0) })
     }
