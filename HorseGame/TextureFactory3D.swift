@@ -1119,6 +1119,22 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft barrel stripe paint — terracotta with cream bands.
+    static let barrelStripe: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.55, green: 0.28, blue: 0.18, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<3 {
+            let y = s * (0.2 + CGFloat(i) * 0.25)
+            c.setFillColor(UIColor(red: 0.9, green: 0.85, blue: 0.7, alpha: 0.7).cgColor)
+            c.fill(CGRect(x: 0, y: y, width: s, height: s * 0.08))
+        }
+        for _ in 0..<15 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...18), ry: CGFloat.random(in: 4...12),
+                     color: UIColor(white: 0, alpha: 0.1))
+        }
+    }
+
     /// Soft jump rail — painted ranch wood with soft bands.
     static let jumpRail: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.85, green: 0.82, blue: 0.72, alpha: 1).cgColor)

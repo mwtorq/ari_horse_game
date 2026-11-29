@@ -409,6 +409,38 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft barrel prop — cylinder with painted stripe bands.
+    static func barrelProp(stripeIndex: Int = 0) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBarrelProp"
+        let body = SCNNode(geometry: SCNCylinder(radius: 0.38, height: 0.95))
+        (body.geometry as? SCNCylinder)?.radialSegmentCount = 20
+        let mat = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.28, blue: 0.18, alpha: 1),
+            roughness: 0.75,
+            metalness: 0.05,
+            map: TextureFactory3D.barrelStripe
+        )
+        body.geometry?.firstMaterial = mat
+        body.position.y = 0.475
+        body.castsShadow = true
+        root.addChildNode(body)
+        // Soft rim rings
+        for y: Float in [0.08, 0.87] {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.39, pipeRadius: 0.025))
+            ring.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.35
+            )
+            ring.position.y = y
+            ring.name = "htBarrelRim"
+            root.addChildNode(ring)
+        }
+        _ = stripeIndex // reserved for future color variants
+        return root
+    }
+
     /// Soft jump standard (wing upright).
     static func jumpStandard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
