@@ -611421,6 +611421,319 @@ enum GeometryKit3D {
         d.castsShadow = false; root.addChildNode(d); return root
     }
 
+
+// MARK: - SoftStableHumidMossCrest
+    static func softStableHumidMossCrestBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.66, green: 0.52, blue: 0.48, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func softStableHumidMossCrestStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQStem-\(index)"
+        let cyl = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        cyl.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.40, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.85)
+        root.addChildNode(cyl); return root
+    }
+    static func softStableHumidMossCrestLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.36, green: 0.52, blue: 0.28, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func softStableHumidMossCrestBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQBee-\(index)"
+        let bee = SCNNode(geometry: SCNSphere(radius: 0.02))
+        bee.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.55, blue: 0.2, alpha: 1), roughness: 0.45)
+        root.addChildNode(bee); return root
+    }
+    static func softStableHumidMossCrestDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.9, blue: 0.9, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func softStableHumidMossCrestGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQGrass-\(index)"
+        let gr = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        gr.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.36, green: 0.5, blue: 0.28, alpha: 1), roughness: 0.9)
+        root.addChildNode(gr); return root
+    }
+    static func softStableHumidMossCrestButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.6, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.58, green: 0.66, blue: 0.52, alpha: 1), roughness: 0.55)
+        root.addChildNode(wing); return root
+    }
+    static func softStableHumidMossCrestStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.04))
+        s.scale = SCNVector3(1.3, 0.6, 1.1)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func softStableHumidMossCrestSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQSoilGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.02))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.28, blue: 0.22, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStableHumidMossCrestCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQClothGeo"
+        let cloth = SCNNode(geometry: SCNBox(width: 0.3, height: 0.01, length: 0.3, chamferRadius: 0))
+        cloth.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.65, blue: 0.55, alpha: 1), roughness: 0.88)
+        root.addChildNode(cloth); return root
+    }
+    static func softStableHumidMossCrestBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.45, blue: 0.32, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStableHumidMossCrestShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSQShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.24, blue: 0.24, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+// MARK: - SoftStablePurifMossCrest
+    static func softStablePurifMossCrestBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.50, green: 0.52, blue: 0.46, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func softStablePurifMossCrestStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRStem-\(index)"
+        let cyl = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        cyl.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.40, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.85)
+        root.addChildNode(cyl); return root
+    }
+    static func softStablePurifMossCrestLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.40, green: 0.55, blue: 0.30, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func softStablePurifMossCrestBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRBee-\(index)"
+        let bee = SCNNode(geometry: SCNSphere(radius: 0.02))
+        bee.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.55, blue: 0.2, alpha: 1), roughness: 0.45)
+        root.addChildNode(bee); return root
+    }
+    static func softStablePurifMossCrestDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.9, blue: 0.9, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func softStablePurifMossCrestGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRGrass-\(index)"
+        let gr = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        gr.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.36, green: 0.5, blue: 0.28, alpha: 1), roughness: 0.9)
+        root.addChildNode(gr); return root
+    }
+    static func softStablePurifMossCrestButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.6, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.70, green: 0.58, blue: 0.46, alpha: 1), roughness: 0.55)
+        root.addChildNode(wing); return root
+    }
+    static func softStablePurifMossCrestStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.04))
+        s.scale = SCNVector3(1.3, 0.6, 1.1)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func softStablePurifMossCrestSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRSoilGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.02))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.28, blue: 0.22, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStablePurifMossCrestCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRClothGeo"
+        let cloth = SCNNode(geometry: SCNBox(width: 0.3, height: 0.01, length: 0.3, chamferRadius: 0))
+        cloth.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.65, blue: 0.55, alpha: 1), roughness: 0.88)
+        root.addChildNode(cloth); return root
+    }
+    static func softStablePurifMossCrestBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.45, blue: 0.32, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStablePurifMossCrestShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSRShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.24, blue: 0.24, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+// MARK: - SoftStableOzoneMossCrest
+    static func softStableOzoneMossCrestBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.54, green: 0.44, blue: 0.50, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func softStableOzoneMossCrestStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSStem-\(index)"
+        let cyl = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        cyl.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.40, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.85)
+        root.addChildNode(cyl); return root
+    }
+    static func softStableOzoneMossCrestLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.38, green: 0.50, blue: 0.28, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func softStableOzoneMossCrestBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSBee-\(index)"
+        let bee = SCNNode(geometry: SCNSphere(radius: 0.02))
+        bee.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.55, blue: 0.2, alpha: 1), roughness: 0.45)
+        root.addChildNode(bee); return root
+    }
+    static func softStableOzoneMossCrestDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.9, blue: 0.9, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func softStableOzoneMossCrestGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSGrass-\(index)"
+        let gr = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        gr.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.36, green: 0.5, blue: 0.28, alpha: 1), roughness: 0.9)
+        root.addChildNode(gr); return root
+    }
+    static func softStableOzoneMossCrestButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.6, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.48, green: 0.62, blue: 0.70, alpha: 1), roughness: 0.55)
+        root.addChildNode(wing); return root
+    }
+    static func softStableOzoneMossCrestStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.04))
+        s.scale = SCNVector3(1.3, 0.6, 1.1)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func softStableOzoneMossCrestSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSSoilGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.02))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.28, blue: 0.22, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStableOzoneMossCrestCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSClothGeo"
+        let cloth = SCNNode(geometry: SCNBox(width: 0.3, height: 0.01, length: 0.3, chamferRadius: 0))
+        cloth.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.65, blue: 0.55, alpha: 1), roughness: 0.88)
+        root.addChildNode(cloth); return root
+    }
+    static func softStableOzoneMossCrestBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.45, blue: 0.32, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStableOzoneMossCrestShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSSShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.24, blue: 0.24, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+// MARK: - SoftStableVentMossCrest
+    static func softStableVentMossCrestBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTBloom-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.05))
+        s.scale = SCNVector3(1.2, 0.55, 1.2)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.42, green: 0.56, blue: 0.52, alpha: 1), roughness: 0.72)
+        root.addChildNode(s); return root
+    }
+    static func softStableVentMossCrestStem(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTStem-\(index)"
+        let cyl = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.08))
+        cyl.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.40, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.85)
+        root.addChildNode(cyl); return root
+    }
+    static func softStableVentMossCrestLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.04))
+        l.scale = SCNVector3(1.4, 0.2, 1.0)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.42, green: 0.55, blue: 0.32, alpha: 1), roughness: 0.8)
+        root.addChildNode(l); return root
+    }
+    static func softStableVentMossCrestBee(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTBee-\(index)"
+        let bee = SCNNode(geometry: SCNSphere(radius: 0.02))
+        bee.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.55, blue: 0.2, alpha: 1), roughness: 0.45)
+        root.addChildNode(bee); return root
+    }
+    static func softStableVentMossCrestDew(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTDew-\(index)"
+        let d = SCNNode(geometry: SCNSphere(radius: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.9, blue: 0.9, alpha: 1), roughness: 0.25)
+        root.addChildNode(d); return root
+    }
+    static func softStableVentMossCrestGrass(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTGrass-\(index)"
+        let gr = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.1))
+        gr.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.36, green: 0.5, blue: 0.28, alpha: 1), roughness: 0.9)
+        root.addChildNode(gr); return root
+    }
+    static func softStableVentMossCrestButterfly(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTFly-\(index)"
+        let wing = SCNNode(geometry: SCNSphere(radius: 0.035))
+        wing.scale = SCNVector3(1.6, 0.15, 1.0)
+        wing.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.64, green: 0.52, blue: 0.50, alpha: 1), roughness: 0.55)
+        root.addChildNode(wing); return root
+    }
+    static func softStableVentMossCrestStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTStone-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.04))
+        s.scale = SCNVector3(1.3, 0.6, 1.1)
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1), roughness: 0.92)
+        root.addChildNode(s); return root
+    }
+    static func softStableVentMossCrestSoil() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTSoilGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.02))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.28, blue: 0.22, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStableVentMossCrestCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTClothGeo"
+        let cloth = SCNNode(geometry: SCNBox(width: 0.3, height: 0.01, length: 0.3, chamferRadius: 0))
+        cloth.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.65, blue: 0.55, alpha: 1), roughness: 0.88)
+        root.addChildNode(cloth); return root
+    }
+    static func softStableVentMossCrestBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.45, blue: 0.32, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func softStableVentMossCrestShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htGSTShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.24, blue: 0.24, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
 // MARK: - SoftCatnipTuft
     static func softCatnipTuftBloom(index: Int = 0) -> SCNNode {
         let root = SCNNode(); root.name = "htCntBloom-\(index)"
