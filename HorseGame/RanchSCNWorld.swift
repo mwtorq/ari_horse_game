@@ -3006,6 +3006,7 @@ enum RanchSCNWorld {
         addTownShimRailWasher(to: root, at: WorldCoords3D.place(.town))
         addPlazaShimRailWasher(to: root, at: WorldCoords3D.place(.plaza))
         addWashShimRailWasher(to: root, at: WorldCoords3D.place(.washRack))
+        addJumpShimRailWasher(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -45017,6 +45018,19 @@ enum RanchSCNWorld {
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(x, 0.72, 0.15)
             washer.castsShadow = false
+            root.addChildNode(washer)
+        }}
+    }}
+
+    /// Soft jump rail shim washers
+    private static func addJumpShimRailWasher(to root: SCNNode, at p: SCNVector3) {{
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+        for j in 0..<3 {{
+            let ang = Float(j) * (.pi * 2 / 3) + 0.71
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.011, pipeRadius: 0.003))
+            washer.geometry?.firstMaterial = rubber
+            washer.position = p + SCNVector3(cos(ang) * 0.99, 0.14, sin(ang) * 0.99)
+            washer.castsShadow = true
             root.addChildNode(washer)
         }}
     }}
