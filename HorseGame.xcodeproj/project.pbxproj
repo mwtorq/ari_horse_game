@@ -10,7 +10,11 @@
 		A10000000000000000000001 /* HorseGameApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* HorseGameApp.swift */; };
 		A100000000000000000000E2 /* DensifyRanchRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000E2 /* DensifyRanchRuntime.swift */; };
 		A100000000000000000000E1 /* DensifySoftRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000E1 /* DensifySoftRuntime.swift */; };
-		A10000000000000000000002 /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* GameScene.swift */; };
+		A1000000000000000000F001 /* WorldMapLayout3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000F001 /* WorldMapLayout3D.swift */; };
+		A1000000000000000000F002 /* WorldMapMesh3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000F002 /* WorldMapMesh3D.swift */; };
+		A1000000000000000000F003 /* WorldMapSCNWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000F003 /* WorldMapSCNWorld.swift */; };
+		A1000000000000000000F004 /* WorldMap3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000F004 /* WorldMap3DView.swift */; };
+		A1000000000000000000F005 /* DensifyWorldMapRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000F005 /* DensifyWorldMapRuntime.swift */; };
 		A10000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Assets.xcassets */; };
 		A10000000000000000000004 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* Theme.swift */; };
 		A10000000000000000000005 /* Gait.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* Gait.swift */; };
@@ -521,7 +525,11 @@
 		A20000000000000000000001 /* HorseGameApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseGameApp.swift; sourceTree = "<group>"; };
 		A200000000000000000000E2 /* DensifyRanchRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DensifyRanchRuntime.swift; sourceTree = "<group>"; };
 		A200000000000000000000E1 /* DensifySoftRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DensifySoftRuntime.swift; sourceTree = "<group>"; };
-		A20000000000000000000002 /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
+		A2000000000000000000F001 /* WorldMapLayout3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldMapLayout3D.swift; sourceTree = "<group>"; };
+		A2000000000000000000F002 /* WorldMapMesh3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldMapMesh3D.swift; sourceTree = "<group>"; };
+		A2000000000000000000F003 /* WorldMapSCNWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldMapSCNWorld.swift; sourceTree = "<group>"; };
+		A2000000000000000000F004 /* WorldMap3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldMap3DView.swift; sourceTree = "<group>"; };
+		A2000000000000000000F005 /* DensifyWorldMapRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DensifyWorldMapRuntime.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000005 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -1058,6 +1066,11 @@
 				A20000000000000000000001 /* HorseGameApp.swift */,
 				A200000000000000000000E2 /* DensifyRanchRuntime.swift */,
 				A200000000000000000000E1 /* DensifySoftRuntime.swift */,
+				A2000000000000000000F001 /* WorldMapLayout3D.swift */,
+				A2000000000000000000F002 /* WorldMapMesh3D.swift */,
+				A2000000000000000000F003 /* WorldMapSCNWorld.swift */,
+				A2000000000000000000F004 /* WorldMap3DView.swift */,
+				A2000000000000000000F005 /* DensifyWorldMapRuntime.swift */,
 				A2000000000000000000000F /* GameRootView.swift */,
 				A20000000000000000000016 /* GameFlowViews.swift */,
 				A20000000000000000000015 /* GameSession.swift */,
@@ -1066,7 +1079,6 @@
 				A20000000000000000000019 /* LocaleAudio.swift */,
 				A2000000000000000000001A /* ShowRuntime.swift */,
 				A2000000000000000000000E /* OnboardingView.swift */,
-				A20000000000000000000002 /* GameScene.swift */,
 				A20000000000000000000017 /* RanchWorld.swift */,
 				A2000000000000000000000B /* PastureWorld.swift */,
 				A20000000000000000000005 /* Theme.swift */,
@@ -1665,6 +1677,11 @@
 				A10000000000000000000001 /* HorseGameApp.swift in Sources */,
 				A100000000000000000000E2 /* DensifyRanchRuntime.swift in Sources */,
 				A100000000000000000000E1 /* DensifySoftRuntime.swift in Sources */,
+				A1000000000000000000F001 /* WorldMapLayout3D.swift in Sources */,
+				A1000000000000000000F002 /* WorldMapMesh3D.swift in Sources */,
+				A1000000000000000000F003 /* WorldMapSCNWorld.swift in Sources */,
+				A1000000000000000000F004 /* WorldMap3DView.swift in Sources */,
+				A1000000000000000000F005 /* DensifyWorldMapRuntime.swift in Sources */,
 				A1000000000000000000000E /* GameRootView.swift in Sources */,
 				A10000000000000000000015 /* GameFlowViews.swift in Sources */,
 				A10000000000000000000014 /* GameSession.swift in Sources */,
@@ -1673,7 +1690,6 @@
 				A10000000000000000000018 /* LocaleAudio.swift in Sources */,
 				A10000000000000000000019 /* ShowRuntime.swift in Sources */,
 				A1000000000000000000000D /* OnboardingView.swift in Sources */,
-				A10000000000000000000002 /* GameScene.swift in Sources */,
 				A10000000000000000000016 /* RanchWorld.swift in Sources */,
 				A1000000000000000000000A /* PastureWorld.swift in Sources */,
 				A10000000000000000000004 /* Theme.swift in Sources */,

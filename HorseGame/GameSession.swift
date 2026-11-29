@@ -10,6 +10,8 @@ final class GameSession: ObservableObject {
     @Published var leading: Bool = false
     @Published var panel: Panel = .none
     @Published var showRun: ShowRuntime?
+    /// Hub chosen on the world map before the ranch scene exists; consumed when play starts.
+    @Published var pendingTravel: WorldPlace?
 
     enum Panel: Equatable {
         case none
