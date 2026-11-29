@@ -141,6 +141,7 @@ xcrun simctl install "$UDID" "$APP"
 CRASH_DIR="$OUT/crash"
 mkdir -p "$CRASH_DIR"
 READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-90}"
+DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-180}"
 LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-45}"
 
 # True if HorseGame is still a live process on this simulator.
@@ -268,16 +269,59 @@ wait_for_ready() {
   return 1
 }
 
+wait_for_densify_done() {
+  local scene="$1"
+  local densify_off="$2"
+  local marker="sim-densify-done-any"
+  local deadline=$((SECONDS + DENSIFY_TIMEOUT_SEC))
+  local caches=""
+  if [ "$densify_off" = "1" ]; then
+    echo "==> DensifyOff — densify idle marker expected immediately"
+  else
+    echo "==> Waiting for densify complete ($marker, timeout ${DENSIFY_TIMEOUT_SEC}s)"
+  fi
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    if ! app_is_running; then
+      echo "HorseGame exited while waiting for densify ($scene)" >&2
+      return 1
+    fi
+    if [ -z "$caches" ]; then
+      caches="$(app_caches_dir || true)"
+    fi
+    if [ -n "$caches" ] && [ -f "$caches/$marker" ]; then
+      echo "densify done marker found: $caches/$marker"
+      return 0
+    fi
+    # Worldmap densify is synchronous — ready frame is enough.
+    if [ "$scene" = "worldmap" ]; then
+      echo "worldmap: skip densify-stream wait (sync apply)"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "timeout waiting for densify done ($scene) — screenshotting anyway" >&2
+  return 0
+}
+
+# densify_off=0|1  out_stem=opening|ranch|...
 capture() {
   local scene="$1"
-  local png="$OUT/${scene}.png"
-  echo "==> Launch -StartScene $scene"
+  local densify_off="${2:-0}"
+  local out_stem="${3:-$scene}"
+  local png="$OUT/${out_stem}.png"
+  local extra_args=()
+  if [ "$densify_off" = "1" ]; then
+    extra_args+=(-DensifyOff)
+    echo "==> Launch -StartScene $scene -DensifyOff → $png"
+  else
+    echo "==> Launch -StartScene $scene → $png"
+  fi
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   # Clear prior ready markers in the data container if present.
   local caches
   caches="$(app_caches_dir || true)"
   if [ -n "$caches" ]; then
-    rm -f "$caches"/sim-ready-* 2>/dev/null || true
+    rm -f "$caches"/sim-ready-* "$caches"/sim-densify-done-* 2>/dev/null || true
   fi
 
   # simctl launch can block until UIApplication finishes launching. Heavy/frozen
@@ -285,10 +329,10 @@ capture() {
   local launch_out launch_rc
   set +e
   if command -v timeout >/dev/null 2>&1; then
-    launch_out="$(timeout "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
+    launch_out="$(timeout "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" "${extra_args[@]}" 2>&1)"
     launch_rc=$?
   else
-    launch_out="$(perl -e 'alarm shift; exec @ARGV' "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
+    launch_out="$(perl -e 'alarm shift; exec @ARGV' "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" "${extra_args[@]}" 2>&1)"
     launch_rc=$?
   fi
   set -e
@@ -300,21 +344,21 @@ capture() {
     echo "simctl launch timed out after ${LAUNCH_TIMEOUT_SEC}s (rc=$launch_rc)"
   elif [ "$launch_rc" -ne 0 ]; then
     echo "simctl launch failed rc=$launch_rc" >&2
-    collect_crash_artifacts "$scene" "launch-failed-rc-$launch_rc"
+    collect_crash_artifacts "$out_stem" "launch-failed-rc-$launch_rc"
     exit 1
   fi
 
   sleep 2
   if ! app_is_running; then
-    echo "HorseGame exited immediately after launch ($scene)" >&2
-    collect_crash_artifacts "$scene" "exited-immediately"
+    echo "HorseGame exited immediately after launch ($out_stem)" >&2
+    collect_crash_artifacts "$out_stem" "exited-immediately"
     exit 1
   fi
 
   if [ "$launch_timed_out" -eq 1 ]; then
     # App is alive but launch handshake hung — likely main-thread freeze.
     # Dump hang evidence now; still require a real rendered-frame ready marker.
-    collect_crash_artifacts "$scene" "launch-hang-app-alive"
+    collect_crash_artifacts "$out_stem" "launch-hang-app-alive"
   fi
 
   if ! wait_for_ready "$scene"; then
@@ -325,20 +369,25 @@ capture() {
   fi
 
   if ! app_is_running; then
-    echo "HorseGame died after ready marker ($scene)" >&2
-    collect_crash_artifacts "$scene" "died-after-ready"
+    echo "HorseGame died after ready marker ($out_stem)" >&2
+    collect_crash_artifacts "$out_stem" "died-after-ready"
     exit 1
   fi
 
+  # Ranch/opening: wait until Soft/washer densify finishes before the "normal" shot.
+  if [ "$scene" = "ranch" ] || [ "$scene" = "opening" ]; then
+    wait_for_densify_done "$scene" "$densify_off" || true
+  fi
+
   case "$scene" in
-    ranch) sleep 3 ;;
+    ranch) sleep 2 ;;
     worldmap) sleep 1 ;;
     *) sleep 2 ;;
   esac
 
   if ! app_is_running; then
-    echo "HorseGame not running before screenshot ($scene)" >&2
-    collect_crash_artifacts "$scene" "died-before-screenshot"
+    echo "HorseGame not running before screenshot ($out_stem)" >&2
+    collect_crash_artifacts "$out_stem" "died-before-screenshot"
     exit 1
   fi
 
@@ -346,21 +395,26 @@ capture() {
   xcrun simctl io "$UDID" screenshot "$png"
   if [ ! -s "$png" ]; then
     echo "empty screenshot $png" >&2
-    collect_crash_artifacts "$scene" "empty-screenshot"
+    collect_crash_artifacts "$out_stem" "empty-screenshot"
     exit 1
   fi
   ls -la "$png"
 
   if ! app_is_running; then
-    echo "HorseGame died right after screenshot ($scene)" >&2
-    collect_crash_artifacts "$scene" "died-after-screenshot"
+    echo "HorseGame died right after screenshot ($out_stem)" >&2
+    collect_crash_artifacts "$out_stem" "died-after-screenshot"
     exit 1
   fi
 }
 
-capture opening
-capture ranch
-capture worldmap
+# Normal (densify on) — ranch waits for densify complete.
+capture opening 0 opening
+capture ranch 0 ranch
+capture worldmap 0 worldmap
+# Isolation (densify off) — same scenes for A/B.
+capture opening 1 opening-densifyoff
+capture ranch 1 ranch-densifyoff
+capture worldmap 1 worldmap-densifyoff
 
 ls -la "$OUT"
 echo "SIM_SCREENSHOTS_OK out=$OUT"

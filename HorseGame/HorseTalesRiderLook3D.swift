@@ -5,6 +5,14 @@ import UIKit
 enum HorseTalesRiderLook3D {
 
     static func apply(on rider: SCNNode, look: PlayerLook) {
+        // Authored USDZ/OBJ already carries albedo — fabricNoise/leather polish
+        // turned the Avatar bake into a bark-textured skeleton in sim ranch shots.
+        if rider.childNode(withName: "authoredRider", recursively: false) != nil
+            || rider.childNode(withName: "rider", recursively: false) != nil {
+            ensureHelmetAccent(on: rider, look: look)
+            ensureSeatGapFill(on: rider)
+            return
+        }
         polishSkin(on: rider, tone: look.skin)
         polishClothes(on: rider, look: look)
         polishHair(on: rider, look: look)

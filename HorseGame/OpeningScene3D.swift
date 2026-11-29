@@ -380,9 +380,10 @@ final class OpeningApartment3D: ObservableObject {
 
         switch stage {
         case .cityIntro:
-            let cam = SCNVector3(s.x + 1.15, h + 0.45, s.z + 1.85)
-            return Pose(camera: cam, target: SCNVector3(-0.25, 1.15, -2.6), phone: hand,
-                        phoneFacing: cam, focus: hand, fStop: 8, lampIntensity: 240)
+            // Bias into the room so the frame isn't mostly the window/sky plate.
+            let cam = SCNVector3(s.x + 0.85, h + 0.28, s.z + 1.55)
+            return Pose(camera: cam, target: SCNVector3(0.05, 0.95, -1.2), phone: hand,
+                        phoneFacing: cam, focus: hand, fStop: 8, lampIntensity: 160)
         case .memoryVideo, .photosBoth, .photosNow, .photosThen:
             let cam = close(0.34)
             return Pose(camera: cam, target: hand, phone: hand, phoneFacing: cam,
@@ -451,21 +452,21 @@ final class OpeningApartment3D: ObservableObject {
     // MARK: Build
 
     private func buildAtmosphere() {
-        let sky = OpeningTextures3D.dawnSky
-        scene.background.contents = sky
-        // Do not drive IBL from the bright dawn plate — that blew the apartment to white.
+        // Solid muted dawn — never the bright dawnSky plate as background.
+        // cityIntro looks out the window; a bright plate fills the frame and reads as blowout.
+        scene.background.contents = UIColor(red: 0.42, green: 0.48, blue: 0.62, alpha: 1)
         scene.lightingEnvironment.contents = nil
-        scene.lightingEnvironment.intensity = 0.05
-        scene.fogStartDistance = 60
-        scene.fogEndDistance = 420
-        scene.fogColor = UIColor(red: 0.86, green: 0.76, blue: 0.74, alpha: 1)
+        scene.lightingEnvironment.intensity = 0.02
+        scene.fogStartDistance = 80
+        scene.fogEndDistance = 380
+        scene.fogColor = UIColor(red: 0.55, green: 0.58, blue: 0.68, alpha: 1)
 
         let sun = SCNNode()
         sun.name = "openingSun"
         sun.light = SCNLight()
         sun.light?.type = .directional
-        sun.light?.color = UIColor(red: 1.0, green: 0.84, blue: 0.64, alpha: 1)
-        sun.light?.intensity = 260
+        sun.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.72, alpha: 1)
+        sun.light?.intensity = 140
         // Simulators advertise Apple2 Metal limits (max 2D texture 8192). Deferred
         // shadows over the city AABB have aborted launch with MTLTextureDescriptor
         // sizes like 9145×45059. Keep soft contact shadows off; fill lights carry the room.
@@ -477,15 +478,15 @@ final class OpeningApartment3D: ObservableObject {
         let ambient = SCNNode()
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
-        ambient.light?.color = RanchPalette.htSkyFill
-        ambient.light?.intensity = 70
+        ambient.light?.color = UIColor(red: 0.55, green: 0.58, blue: 0.68, alpha: 1)
+        ambient.light?.intensity = 35
         scene.rootNode.addChildNode(ambient)
 
         let windowFill = SCNNode()
         windowFill.light = SCNLight()
         windowFill.light?.type = .omni
         windowFill.light?.color = UIColor(red: 0.78, green: 0.86, blue: 1.0, alpha: 1)
-        windowFill.light?.intensity = 90
+        windowFill.light?.intensity = 45
         windowFill.light?.attenuationStartDistance = 0.5
         windowFill.light?.attenuationEndDistance = 6.5
         windowFill.position = SCNVector3(0, 1.7, -2.1)
@@ -495,7 +496,7 @@ final class OpeningApartment3D: ObservableObject {
         bounce.light = SCNLight()
         bounce.light?.type = .omni
         bounce.light?.color = RanchPalette.htWarmBounce
-        bounce.light?.intensity = 40
+        bounce.light?.intensity = 22
         bounce.light?.attenuationStartDistance = 0.5
         bounce.light?.attenuationEndDistance = 5
         bounce.position = SCNVector3(0.5, 0.25, -0.6)
@@ -505,11 +506,11 @@ final class OpeningApartment3D: ObservableObject {
     private func buildRoom() {
         let root = scene.rootNode
         let plaster = Materials3D.matte(
-            UIColor(red: 0.90, green: 0.86, blue: 0.79, alpha: 1),
+            UIColor(red: 0.78, green: 0.74, blue: 0.68, alpha: 1),
             roughness: 0.94,
-            map: TextureFactory3D.fabricNoise(base: UIColor(red: 0.90, green: 0.86, blue: 0.79, alpha: 1))
+            map: TextureFactory3D.fabricNoise(base: UIColor(red: 0.78, green: 0.74, blue: 0.68, alpha: 1))
         )
-        let trim = Materials3D.satin(UIColor(red: 0.96, green: 0.95, blue: 0.92, alpha: 1), roughness: 0.55)
+        let trim = Materials3D.satin(UIColor(red: 0.82, green: 0.80, blue: 0.76, alpha: 1), roughness: 0.55)
         let floorMat = Materials3D.wood(RanchPalette.woodLight)
         floorMat.diffuse.wrapS = .repeat
         floorMat.diffuse.wrapT = .repeat
@@ -911,10 +912,12 @@ final class OpeningApartment3D: ObservableObject {
             cam.zFar = 600
             cam.wantsHDR = false
             cam.wantsExposureAdaptation = false
-            cam.exposureOffset = -1.1
+            cam.exposureOffset = -1.6
             cam.wantsDepthOfField = false
             cam.bloomIntensity = 0
-            cam.vignettingIntensity = 0.12
+            cam.vignettingIntensity = 0.18
+            cam.saturation = 0.95
+            cam.contrast = 1.05
         }
         cameraRig.name = "openingCameraRig"
         cameraRig.addChildNode(cameraNode)
@@ -1053,7 +1056,7 @@ enum OpeningTextures3D {
         m.lightingModel = .physicallyBased
         m.diffuse.contents = albedo
         m.emission.contents = glow
-        m.emission.intensity = 0.12
+        m.emission.intensity = 0.02
         m.roughness.contents = NSNumber(value: kind == .glass ? 0.3 : 0.9)
         m.metalness.contents = NSNumber(value: kind == .glass ? 0.25 : 0.0)
         // One texture tile = 4 × 4 windows ≈ 12 m × 12 m. Cap UV scale so SceneKit

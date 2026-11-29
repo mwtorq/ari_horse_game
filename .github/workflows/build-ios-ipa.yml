@@ -149,7 +149,8 @@ jobs:
 
       - name: Build simulator app and capture opening/ranch/worldmap PNGs
         # Cap hung bootstatus/BackBoard waits (#1262); script also uses timeout 300 on bootstatus.
-        timeout-minutes: 25
+        # Six captures (normal + DensifyOff ×3) + densify-complete wait on ranch/opening.
+        timeout-minutes: 40
         run: |
           chmod +x scripts/sim-screenshots.sh
           ./scripts/sim-screenshots.sh "$PWD/releases/sim-preview"
@@ -163,6 +164,9 @@ jobs:
             releases/sim-preview/opening.png
             releases/sim-preview/ranch.png
             releases/sim-preview/worldmap.png
+            releases/sim-preview/opening-densifyoff.png
+            releases/sim-preview/ranch-densifyoff.png
+            releases/sim-preview/worldmap-densifyoff.png
           if-no-files-found: warn
 
       - name: Upload simulator crash diagnostics

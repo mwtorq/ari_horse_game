@@ -7,6 +7,11 @@ struct HorseGameApp: App {
 
     init() {
         SimReadyMarker.clearAll()
+        // Isolation launches skip Soft/washer streaming — mark densify idle immediately
+        // so CI can screenshot without waiting for a densify overlay that never starts.
+        if DensifyGate.isOff {
+            SimReadyMarker.markDensifyDone("any")
+        }
         let start = Self.startSceneFromLaunchArgs()
         switch start {
         case .opening:

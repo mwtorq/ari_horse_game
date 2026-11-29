@@ -74,6 +74,7 @@ final class DensifyLoadingState: ObservableObject {
             if done {
                 self.progress = 1
                 self.isActive = false
+                SimReadyMarker.markDensifyDone("any")
             }
         }
     }
@@ -84,6 +85,7 @@ final class DensifyLoadingState: ObservableObject {
         lock.unlock()
         isActive = false
         progress = 0
+        SimReadyMarker.markDensifyDone("any")
     }
 }
 

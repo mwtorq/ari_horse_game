@@ -9,7 +9,10 @@ import UIKit
 enum BundledModel3D {
     /// Root node for a baked/imported model (`morgan`, `rider`, `meadow_clump`, `tree`, `cloud_puff`).
     static func node(named name: String, subdirectory: String? = nil) -> SCNNode? {
-        for ext in ["obj", "usdz", "scn"] {  // prefer OBJ: stable metric bounds (USDz BB distorted mane/rider)
+        // Prefer OBJ for stable metric bounds — except `rider.obj` is a degenerate
+        // bake (all verts collapsed); use USDZ so the Avatar ride pose keeps volume.
+        let exts = name == "rider" ? ["usdz", "obj", "scn"] : ["obj", "usdz", "scn"]
+        for ext in exts {
             guard let url = bundleURL(name: name, ext: ext, subdirectory: subdirectory) else { continue }
             if let loaded = loadModelIO(url: url) {
                 loaded.name = name

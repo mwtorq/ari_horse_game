@@ -77,6 +77,26 @@ final class Rider3DNode: SCNNode {
             position = SCNVector3(0, -hipY, 0)
             eulerAngles = SCNVector3(0, 0, 0)
             addChildNode(bundled)
+            // Prefer authored albedo when present — OBJ fallback looked bark/skeletal.
+            if let albedo = BundledModel3D.riderAlbedo {
+                bundled.enumerateChildNodes { node, _ in
+                    guard let geo = node.geometry else { return }
+                    for mat in geo.materials {
+                        mat.lightingModel = .physicallyBased
+                        mat.diffuse.contents = albedo
+                        mat.roughness.contents = NSNumber(value: 0.72)
+                        mat.metalness.contents = NSNumber(value: 0.0)
+                    }
+                }
+                if let geo = bundled.geometry {
+                    for mat in geo.materials {
+                        mat.lightingModel = .physicallyBased
+                        mat.diffuse.contents = albedo
+                        mat.roughness.contents = NSNumber(value: 0.72)
+                        mat.metalness.contents = NSNumber(value: 0.0)
+                    }
+                }
+            }
             // Soft hair volume accents — baked clothes untouched
             addHairAccents(to: bundled)
             addBootCuffAccents(to: bundled)

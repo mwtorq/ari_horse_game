@@ -9742,10 +9742,11 @@ enum GeometryKit3D {
             SCNVector3(hw * 0.55, h * 0.45, bend * 0.4),
         ]
         let normals = [SCNVector3](repeating: SCNVector3(0, 0, 1), count: verts.count)
-        let uvs: [CGPoint] = [
-            CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0),
-            CGPoint(x: 0.85, y: 1), CGPoint(x: 0.15, y: 1),
-            CGPoint(x: 0.2, y: 0.45), CGPoint(x: 0.8, y: 0.45),
+        // SceneKit texcoords must be Float — CGPoint/CGFloat (8-byte) UVs sample garbage → white blades.
+        let uvs: [Float] = [
+            0, 0, 1, 0,
+            0.85, 1, 0.15, 1,
+            0.2, 0.45, 0.8, 0.45,
         ]
         let indices: [Int32] = [
             0, 1, 5, 0, 5, 4,
@@ -9757,12 +9758,12 @@ enum GeometryKit3D {
         let uvSrc = SCNGeometrySource(
             data: uvData,
             semantic: .texcoord,
-            vectorCount: uvs.count,
+            vectorCount: uvs.count / 2,
             usesFloatComponents: true,
             componentsPerVector: 2,
-            bytesPerComponent: MemoryLayout<CGFloat>.size,
+            bytesPerComponent: MemoryLayout<Float>.size,
             dataOffset: 0,
-            dataStride: MemoryLayout<CGPoint>.stride
+            dataStride: MemoryLayout<Float>.size * 2
         )
         let elem = SCNGeometryElement(indices: indices, primitiveType: .triangles)
         let geo = SCNGeometry(sources: [src, nrm, uvSrc], elements: [elem])
