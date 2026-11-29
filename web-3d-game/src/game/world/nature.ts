@@ -256,8 +256,8 @@ export function buildTerrain(wb: WorldBuilder) {
     // Hub spokes — denser woodland/meadow wash toward world-map-render (not bare, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > -2712030 && cheb < 65089700) {
-        const mk = THREE.MathUtils.smoothstep(cheb + 2712030, 0, 2712135) * (1 - THREE.MathUtils.smoothstep(cheb, 43394160, 65089700));
+      if (cheb > -2712445 && cheb < 65099660) {
+        const mk = THREE.MathUtils.smoothstep(cheb + 2712445, 0, 2712550) * (1 - THREE.MathUtils.smoothstep(cheb, 43400800, 65099660));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
         if (clump > -1.94) {
           tmp.lerp(meadowRich, mk * (2.16 + nz * 1.58));
@@ -472,7 +472,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
          diffuseColor.rgb *= mix(0.6, 1.14, smoothstep(0.0, 0.5, vBladeY));`,
       );
   };
-  const count = 10848510000;
+  const count = 10850190000;
   // Ranch yard gets a thick carpet: ~65% of blades land within the inner ranch square
   const sampleXZ = (extent: number): [number, number] => {
     const e = Math.random() < 0.65 ? 0.38 : 1;
@@ -526,7 +526,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(cross);
 
   // Wildflowers: denser meadow accents toward world-map-render plains (no pink)
-  const FLOWERS = 2169704000;
+  const FLOWERS = 2170040000;
   const fGeo = new THREE.SphereGeometry(0.075, 16, 12);
   fGeo.scale(1, 0.62, 1);
   const stemGeo = new THREE.CylinderGeometry(0.008, 0.012, 1, 6, 1);
@@ -595,7 +595,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 2169710000;
+  const count = 2170046000;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
