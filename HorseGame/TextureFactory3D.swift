@@ -1119,6 +1119,24 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft cobblestone plaza stamp.
+    static let cobbleStone: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for row in 0..<6 {
+            for col in 0..<6 {
+                let x = CGFloat(col) * (s / 6) + CGFloat(row % 2) * (s / 12)
+                let y = CGFloat(row) * (s / 6)
+                softBlob(c, x: x + s / 12, y: y + s / 12, rx: s / 14, ry: s / 16,
+                         color: UIColor(red: CGFloat.random(in: 0.45...0.65),
+                                        green: CGFloat.random(in: 0.42...0.6),
+                                        blue: CGFloat.random(in: 0.38...0.55), alpha: 0.55))
+            }
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.4, ry: s * 0.3,
+                 color: UIColor(red: 0.5, green: 0.55, blue: 0.6, alpha: 0.12))
+    }
+
     /// Soft tall grass blade atlas wash.
     static let tallGrass: UIImage = image(size: 128) { c, s in
         c.setFillColor(UIColor.black.cgColor)

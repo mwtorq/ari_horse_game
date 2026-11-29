@@ -409,6 +409,77 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft plaza fountain — stone rim + bright water disc + spout.
+    static func plazaFountain() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPlazaFountain"
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 1.2, pipeRadius: 0.18))
+        rim.geometry?.firstMaterial = Materials3D.rock
+        rim.position.y = 0.25
+        rim.castsShadow = true
+        root.addChildNode(rim)
+        let water = SCNNode(geometry: SCNCylinder(radius: 1.05, height: 0.08))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position.y = 0.22
+        water.name = "htFountainFill"
+        water.castsShadow = false
+        root.addChildNode(water)
+        let spout = softCapsule(
+            radius: 0.08,
+            height: 0.9,
+            material: Materials3D.satin(
+                UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+                roughness: 0.45,
+                metalness: 0.4
+            )
+        )
+        spout.position.y = 0.7
+        root.addChildNode(spout)
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.12))
+        bowl.geometry?.firstMaterial = Materials3D.rock
+        bowl.position.y = 1.15
+        root.addChildNode(bowl)
+        return root
+    }
+
+    /// Soft market stall — posts + counter + awning.
+    static func marketStall(
+        awningColor: UIColor = UIColor(red: 0.22, green: 0.38, blue: 0.52, alpha: 1),
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMarketStall"
+        for x in [-0.9, 0.9] as [Float] {
+            for z in [-0.5, 0.5] as [Float] {
+                let post = fencePost(height: 2.0, radius: 0.05, material: material)
+                post.position = SCNVector3(x, 0, z)
+                root.addChildNode(post)
+            }
+        }
+        let counter = SCNNode(geometry: SCNBox(width: 1.9, height: 0.12, length: 0.7, chamferRadius: 0.02))
+        counter.geometry?.firstMaterial = material
+        counter.position.y = 0.9
+        counter.castsShadow = true
+        root.addChildNode(counter)
+        let awning = awningCard(width: 2.0, depth: 1.2, color: awningColor)
+        awning.position.y = 1.9
+        root.addChildNode(awning)
+        return root
+    }
+
+    /// Soft town lamp post — pole + warm lantern head.
+    static func townLampPost(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTownLamp"
+        let pole = softCapsule(radius: 0.05, height: 2.6, material: material)
+        pole.position.y = 1.3
+        root.addChildNode(pole)
+        let lantern = ranchLantern()
+        lantern.position.y = 2.55
+        root.addChildNode(lantern)
+        return root
+    }
+
     /// Soft haycock mound — dry gold cone of hay.
     static func haycock(material: SCNMaterial = Materials3D.hay()) -> SCNNode {
         let cock = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.55, height: 0.9))
