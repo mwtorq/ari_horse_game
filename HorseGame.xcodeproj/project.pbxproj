@@ -1026,6 +1026,8 @@
 		A100000000000000001015 /* HorseTalesSoftYarrowBloomLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001015 /* HorseTalesSoftYarrowBloomLook3D.swift */; };
 		A100000000000000001016 /* HorseTalesSoftEchinaceaBloomLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001016 /* HorseTalesSoftEchinaceaBloomLook3D.swift */; };
 		A100000000000000001017 /* HorseTalesSoftGoldenrodBloomLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001017 /* HorseTalesSoftGoldenrodBloomLook3D.swift */; };
+		A100000000000000001018 /* HorseTalesSoftCalendulaBloomLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001018 /* HorseTalesSoftCalendulaBloomLook3D.swift */; };
+		A100000000000000001019 /* HorseTalesSoftChamomileBloomLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001019 /* HorseTalesSoftChamomileBloomLook3D.swift */; };
 		A100000000000000001010 /* HorseTalesSoftWildMintStemLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001010 /* HorseTalesSoftWildMintStemLook3D.swift */; };
 		A100000000000000001011 /* HorseTalesSoftLobeliaStemLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001011 /* HorseTalesSoftLobeliaStemLook3D.swift */; };
 		A100000000000000001008 /* HorseTalesSoftOswegoStemLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001008 /* HorseTalesSoftOswegoStemLook3D.swift */; };
@@ -2063,6 +2065,8 @@
 		A200000000000000001015 /* HorseTalesSoftYarrowBloomLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftYarrowBloomLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001016 /* HorseTalesSoftEchinaceaBloomLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftEchinaceaBloomLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001017 /* HorseTalesSoftGoldenrodBloomLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftGoldenrodBloomLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000001018 /* HorseTalesSoftCalendulaBloomLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftCalendulaBloomLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000001019 /* HorseTalesSoftChamomileBloomLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftChamomileBloomLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001010 /* HorseTalesSoftWildMintStemLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftWildMintStemLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001011 /* HorseTalesSoftLobeliaStemLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftLobeliaStemLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001008 /* HorseTalesSoftOswegoStemLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftOswegoStemLook3D.swift; sourceTree = "<group>"; };
@@ -3116,6 +3120,8 @@
 				A200000000000000001015 /* HorseTalesSoftYarrowBloomLook3D.swift */,
 				A200000000000000001016 /* HorseTalesSoftEchinaceaBloomLook3D.swift */,
 				A200000000000000001017 /* HorseTalesSoftGoldenrodBloomLook3D.swift */,
+				A200000000000000001018 /* HorseTalesSoftCalendulaBloomLook3D.swift */,
+				A200000000000000001019 /* HorseTalesSoftChamomileBloomLook3D.swift */,
 				A200000000000000001010 /* HorseTalesSoftWildMintStemLook3D.swift */,
 				A200000000000000001011 /* HorseTalesSoftLobeliaStemLook3D.swift */,
 				A200000000000000001008 /* HorseTalesSoftOswegoStemLook3D.swift */,
@@ -4244,6 +4250,8 @@
 				A100000000000000001015 /* HorseTalesSoftYarrowBloomLook3D.swift in Sources */,
 				A100000000000000001016 /* HorseTalesSoftEchinaceaBloomLook3D.swift in Sources */,
 				A100000000000000001017 /* HorseTalesSoftGoldenrodBloomLook3D.swift in Sources */,
+				A100000000000000001018 /* HorseTalesSoftCalendulaBloomLook3D.swift in Sources */,
+				A100000000000000001019 /* HorseTalesSoftChamomileBloomLook3D.swift in Sources */,
 				A100000000000000001010 /* HorseTalesSoftWildMintStemLook3D.swift in Sources */,
 				A100000000000000001011 /* HorseTalesSoftLobeliaStemLook3D.swift in Sources */,
 				A100000000000000001008 /* HorseTalesSoftOswegoStemLook3D.swift in Sources */,
