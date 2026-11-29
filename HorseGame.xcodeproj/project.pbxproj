@@ -736,6 +736,8 @@
 		A100000000000000000713 /* HorseTalesSoftCelerySeedLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000713 /* HorseTalesSoftCelerySeedLook3D.swift */; };
 		A100000000000000000714 /* HorseTalesSoftFenugreekLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000714 /* HorseTalesSoftFenugreekLook3D.swift */; };
 		A100000000000000000715 /* HorseTalesSoftCardamomLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000715 /* HorseTalesSoftCardamomLook3D.swift */; };
+		A100000000000000000716 /* HorseTalesSoftSaffronLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000716 /* HorseTalesSoftSaffronLook3D.swift */; };
+		A100000000000000000717 /* HorseTalesSoftTurmericLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000717 /* HorseTalesSoftTurmericLook3D.swift */; };
 		A10000000000000000000031 /* ModelIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* ModelIO.framework */; };
 /* End PBXBuildFile section */
 
@@ -1471,6 +1473,8 @@
 		A200000000000000000713 /* HorseTalesSoftCelerySeedLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftCelerySeedLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000714 /* HorseTalesSoftFenugreekLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftFenugreekLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000715 /* HorseTalesSoftCardamomLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftCardamomLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000000716 /* HorseTalesSoftSaffronLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftSaffronLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000000717 /* HorseTalesSoftTurmericLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftTurmericLook3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000031 /* ModelIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ModelIO.framework; path = System/Library/Frameworks/ModelIO.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -2222,6 +2226,8 @@
 				A200000000000000000713 /* HorseTalesSoftCelerySeedLook3D.swift */,
 				A200000000000000000714 /* HorseTalesSoftFenugreekLook3D.swift */,
 				A200000000000000000715 /* HorseTalesSoftCardamomLook3D.swift */,
+				A200000000000000000716 /* HorseTalesSoftSaffronLook3D.swift */,
+				A200000000000000000717 /* HorseTalesSoftTurmericLook3D.swift */,
 				A20000000000000000000028 /* Models */,
 				A50000000000000000000004 /* Cloud */,
 				A20000000000000000000003 /* Assets.xcassets */,
@@ -3048,6 +3054,8 @@
 				A100000000000000000713 /* HorseTalesSoftCelerySeedLook3D.swift in Sources */,
 				A100000000000000000714 /* HorseTalesSoftFenugreekLook3D.swift in Sources */,
 				A100000000000000000715 /* HorseTalesSoftCardamomLook3D.swift in Sources */,
+				A100000000000000000716 /* HorseTalesSoftSaffronLook3D.swift in Sources */,
+				A100000000000000000717 /* HorseTalesSoftTurmericLook3D.swift in Sources */,
 				A10000000000000000000020 /* Horse3DNode.swift in Sources */,
 				A10000000000000000000021 /* Rider3DNode.swift in Sources */,
 				A10000000000000000000022 /* RanchSCNWorld.swift in Sources */,
