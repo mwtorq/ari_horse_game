@@ -172,10 +172,8 @@ final class DensifyStreamer {
             guard let self else { return }
             let loaded = autoreleasepool { DensifyRanchRuntime.loadPlacedRanchRecords() }
             let placed = DensifyRanchRuntime.budgetPlacedRecords(loaded)
-            NSLog(
-                "[densify] ranch washers budgeted %d / %d (blobs, not tori)",
-                placed.count,
-                loaded.count
+            SimReadyMarker.densifyLog(
+                String(format: "ranch washers budgeted %d / %d (blobs, not tori)", placed.count, loaded.count)
             )
             self.ranchCompleteLock.lock()
             self.ranchWashersCount = placed.count
@@ -295,17 +293,19 @@ final class DensifyStreamer {
                 chunk.pendingBuild = {
                     let tmp = SCNNode()
                     for item in snapshot {
-                        let maxCount = item.near ? 8 : 2
-                        let omit: Set<String> = item.near
-                            ? []
-                            : ["bees", "dew", "butterfly", "shadow", "cloth"]
+                        let maxCount = item.near ? 5 : 2
+                        // Always omit glitter/ring-prone layouts — first-look soft discs
+                        // read as giant multicolored washers (46321458338).
+                        let omit: Set<String> = [
+                            "bees", "dew", "butterfly", "shadow", "cloth", "base",
+                        ]
                         let groups = DensifySoftRuntime.buildGroups(
                             for: item.tip,
                             origin: SCNVector3(item.origin.x, 0, item.origin.z),
                             skip: { _ in false },
                             maxCount: maxCount,
                             omitLayoutKeys: omit,
-                            sphereSegments: item.near ? 12 : 8
+                            sphereSegments: item.near ? 8 : 6
                         )
                         for g in groups {
                             tmp.addChildNode(g)
@@ -429,38 +429,53 @@ final class DensifyStreamer {
                 label: kind == .washers ? "Ranch washers…" : "Soft tips…"
             )
             // Progress-rate breadcrumb every ~25 chunks (CI Soft tips stall RCA).
-            if done == 1 || done == total || done % 25 == 0 {
+            if done == 1 || done == total || done % 10 == 0 {
                 let dt = max(0.001, CFAbsoluteTimeGetCurrent() - streamStarted)
                 let rate = Double(done) / dt
-                NSLog(
-                    "[densify] %@ progress %d/%d (%.0f%% of phase) rate=%.2f chunks/s",
+                SimReadyMarker.densifyLog(String(
+                    format: "%@ progress %d/%d (%.0f%% of phase) rate=%.2f chunks/s",
                     kind == .washers ? "washers" : "soft",
-                    done,
-                    total,
-                    frac * 100,
-                    rate
-                )
+                    done, total, frac * 100, rate
+                ))
             }
         }
 
         // Washers are cheap clones now — higher perFrame. Soft tips stay modest.
-        let firstPerFrame = kind == .washers ? 4 : 2
-        let restPerFrame = kind == .washers ? 3 : 2
+        let firstPerFrame = kind == .washers ? 6 : 4
+        let restPerFrame = kind == .washers ? 4 : 3
         // First-look then far stream. Overlay + densify-done only after FULL stream
         // (verification requires ranch soft 100% with tip/washer counts — not first-look).
         attachBatch(firstBatch, host: host, index: 0, perFrame: firstPerFrame, onEach: finishOne) {
             self.streamBatch(rest, host: host, perFrame: restPerFrame, onEach: finishOne) {
                 let dt = max(0.001, CFAbsoluteTimeGetCurrent() - streamStarted)
-                NSLog(
-                    "[densify] %@ stream attach done in %.1fs (%.2f chunks/s)",
+                SimReadyMarker.densifyLog(String(
+                    format: "%@ stream attach done in %.1fs (%.2f chunks/s)",
                     kind == .washers ? "washers" : "soft",
-                    dt,
-                    Double(total) / dt
-                )
+                    dt, Double(total) / dt
+                ))
                 DensifyLoadingState.shared.end()
                 self.noteRanchKindFullyStreamed(kind)
             }
         }
+    }
+
+    private var ranchStream100Handlers: [() -> Void] = []
+
+    /// Runs after ranch soft+washer streams both finish (or immediately if already done / DensifyOff).
+    func onRanchStream100(_ handler: @escaping () -> Void) {
+        if DensifyGate.isOff {
+            DispatchQueue.main.async { handler() }
+            return
+        }
+        ranchCompleteLock.lock()
+        let done = ranchSoftFinished && ranchWashersFinished
+        if done {
+            ranchCompleteLock.unlock()
+            DispatchQueue.main.async { handler() }
+            return
+        }
+        ranchStream100Handlers.append(handler)
+        ranchCompleteLock.unlock()
     }
 
     private func noteRanchKindFullyStreamed(_ kind: Kind) {
@@ -474,13 +489,25 @@ final class DensifyStreamer {
         let tips = ranchTipsCount
         let washers = ranchWashersCount
         let started = ranchStreamStarted
+        let handlers: [() -> Void]
+        if softDone && washDone {
+            handlers = ranchStream100Handlers
+            ranchStream100Handlers.removeAll()
+        } else {
+            handlers = []
+        }
         ranchCompleteLock.unlock()
 
         let label = kind == .soft ? "soft tips" : "washers"
-        NSLog("[densify] ranch %@ stream finished (tips=%d washers=%d)", label, tips, washers)
+        SimReadyMarker.densifyLog(String(
+            format: "ranch %@ stream finished (tips=%d washers=%d)", label, tips, washers
+        ))
         guard softDone && washDone else { return }
         let dt = CFAbsoluteTimeGetCurrent() - (started ?? CFAbsoluteTimeGetCurrent())
         SimReadyMarker.markRanchStream100(tips: tips, washers: washers, seconds: dt)
+        for h in handlers {
+            DispatchQueue.main.async { h() }
+        }
     }
 
     private func attachBatch(

@@ -46,8 +46,10 @@ enum DensifySoftRuntime {
     static let nycStream = "nyc"
     /// World-map stream — rendered only by `DensifyWorldMapRuntime`, never on the ranch.
     static let worldmapStream = "worldmap"
+    /// Opening stream — apartment Soft tips; never scatter on the immersive ranch.
+    static let openingStream = "opening"
 
-    static let ranchExcludedStreams: Set<String> = [nycStream, worldmapStream]
+    static let ranchExcludedStreams: Set<String> = [nycStream, worldmapStream, openingStream]
 
     private static var cachedTipsByShard: [String: [Tip]] = [:]
     private static let cacheLock = NSLock()
@@ -307,14 +309,16 @@ enum DensifySoftRuntime {
             if skip(groupName) { continue }
             let group = SCNNode()
             group.name = groupName
-            let col = layout.resolvedCols
             let layoutCount = layout.resolvedCount
             let count = max(0, maxCount.map { min(layoutCount, $0) } ?? layoutCount)
             let ox0 = layout.resolvedOx0
             let oxStep = layout.resolvedOxStep
             let oz0 = layout.resolvedOz0
             let ozStep = layout.resolvedOzStep
-            let y = layout.resolvedY
+            let y = min(0.35, max(0.0, layout.resolvedY))
+            // Authored grids with large steps + flat discs looked like giant rings; keep a
+            // tight jittered clump around the tip origin instead of long ring arcs.
+            let spread: Float = 0.22
             for i in 0..<count {
                 let node = GeometryKit3D.densifySoftPart(
                     name: part.name,
@@ -327,17 +331,21 @@ enum DensifySoftRuntime {
                 )
                 let ox: Float
                 let oz: Float
-                if col == 4 && (oxStep != 0 || ozStep != 0) && layoutCount > 1 {
-                    ox = ox0 + Float(i % 4) * oxStep
-                    oz = oz0 + Float(i / 4) * ozStep
-                } else if oxStep != 0 || ozStep != 0 {
-                    ox = ox0 + Float(i) * oxStep
-                    oz = oz0 + Float(i) * ozStep
+                if count <= 1 {
+                    ox = ox0 * 0.15
+                    oz = oz0 * 0.15
                 } else {
-                    ox = ox0
-                    oz = oz0
+                    let ang = Float(i) * 2.399963  // golden-angle clump, not a hollow ring
+                    let rad = spread * sqrt(Float(i + 1) / Float(count))
+                    ox = rad * cos(ang)
+                    oz = rad * sin(ang)
                 }
-                node.position = SCNVector3(origin.x + ox, origin.y + y, origin.z + oz)
+                // Keep a whisper of authored offset so hubs don't stack on one point.
+                node.position = SCNVector3(
+                    origin.x + ox + ox0 * 0.05 + oxStep * 0.02,
+                    origin.y + y,
+                    origin.z + oz + oz0 * 0.05 + ozStep * 0.02
+                )
                 group.addChildNode(node)
             }
             out.append(group)
@@ -359,19 +367,24 @@ extension GeometryKit3D {
     ) -> SCNNode {
         let root = SCNNode()
         root.name = "\(name)-\(index)"
-        let safeRadius = min(2, max(0.001, radius))
+        // Cap radius — authored 0.5+ with flat Y-scale read as giant translucent rings
+        // on ranch first-look (46321458338 Soft tips ~45% shot).
+        let safeRadius = min(0.08, max(0.004, radius))
         let geo = SCNSphere(radius: CGFloat(safeRadius))
-        geo.segmentCount = max(6, sphereSegments)
+        geo.segmentCount = max(6, min(10, sphereSegments))
         let sphere = SCNNode(geometry: geo)
-        let sx = min(8, max(0.01, scale.count > 0 ? Float(scale[0]) : 1.2))
-        let sy = min(8, max(0.01, scale.count > 1 ? Float(scale[1]) : 0.55))
-        let sz = min(8, max(0.01, scale.count > 2 ? Float(scale[2]) : 1.2))
+        var sx = min(1.35, max(0.15, scale.count > 0 ? Float(scale[0]) : 1.0))
+        var sy = min(1.35, max(0.15, scale.count > 1 ? Float(scale[1]) : 1.0))
+        var sz = min(1.35, max(0.15, scale.count > 2 ? Float(scale[2]) : 1.0))
+        // Half of HTDS scales are pancakes (sy ≪ sx) → ring/torus silhouettes. Keep clumps plump.
+        let minXZ = min(sx, sz)
+        if sy < minXZ * 0.75 { sy = minXZ * 0.85 }
         sphere.scale = SCNVector3(sx, sy, sz)
         var r = min(1, max(0, rgba.count > 0 ? rgba[0] : 0.5))
         var g = min(1, max(0, rgba.count > 1 ? rgba[1] : 0.45))
         var b = min(1, max(0, rgba.count > 2 ? rgba[2] : 0.35))
-        let a = min(1, max(0, rgba.count > 3 ? rgba[3] : 1))
-        // Materialless / washed tips landed as white spikes in sim ranch.png.
+        // Opaque only — translucent soft discs stacked into fake washer rings.
+        let a: Double = 1
         if r >= 0.85 && g >= 0.85 && b >= 0.85 {
             r = 0.32; g = 0.48; b = 0.26
         }

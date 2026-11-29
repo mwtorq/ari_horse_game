@@ -1900,14 +1900,20 @@ enum RanchSCNWorld {
     /// Immediate solid blades around the pasture camera so densify-off shots are not white.
     private static func installNearFieldGrassPreview(into root: SCNNode) {
         let pasture = WorldCoords3D.place(.pasture)
-        for i in 0..<160 {
-            let ang = Float(i) * 0.39
-            let rad = 0.35 + Float(i % 20) * 0.22
+        for i in 0..<280 {
+            let ang = Float(i) * 0.31
+            let rad = 0.25 + Float(i % 28) * 0.18
             addGrassTuft(
                 to: root,
                 at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
                 scale: 0.55 + Float(i % 5) * 0.06
             )
+        }
+        let lawn = WorldCoords3D.place(.lawn)
+        for i in 0..<80 {
+            let ox = Float((i * 7) % 17) * 0.35 - 2.8
+            let oz = Float((i * 5) % 15) * 0.35 - 2.4
+            addGrassTuft(to: root, at: SCNVector3(lawn.x + ox, 0, lawn.z + oz), scale: 0.5 + Float(i % 4) * 0.05)
         }
     }
 
