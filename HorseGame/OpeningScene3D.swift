@@ -464,14 +464,11 @@ final class OpeningApartment3D: ObservableObject {
         sun.light = SCNLight()
         sun.light?.type = .directional
         sun.light?.color = UIColor(red: 1.0, green: 0.84, blue: 0.64, alpha: 1)
-        sun.light?.intensity = 950
-        sun.light?.castsShadow = true
-        sun.light?.shadowMode = .deferred
-        sun.light?.shadowSampleCount = 16
-        sun.light?.shadowRadius = 6
-        sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
-        sun.light?.shadowColor = RanchPalette.htCoolShadow
-        sun.light?.orthographicScale = 9
+        sun.light?.intensity = 900
+        // Simulators advertise Apple2 Metal limits (max 2D texture 8192). Deferred
+        // shadows over the city AABB have aborted launch with MTLTextureDescriptor
+        // sizes like 9145×45059. Keep soft contact shadows off; fill lights carry the room.
+        sun.light?.castsShadow = false
         sun.position = SCNVector3(-4, 7, -14)
         scene.rootNode.addChildNode(sun)
         sun.look(at: SCNVector3(0, 0.4, 0))
@@ -727,23 +724,24 @@ final class OpeningApartment3D: ObservableObject {
         let street = OpeningCityLayout.streetY
 
         let asphalt = Materials3D.matte(UIColor(red: 0.30, green: 0.30, blue: 0.32, alpha: 1), roughness: 0.95)
-        root.addChildNode(box(600, 0.1, 600, at: SCNVector3(0, street - 0.05, -150), asphalt, name: "cityStreet"))
+        // Keep the city AABB modest — oversized ground planes inflate SceneKit/Metal buffers on sim.
+        root.addChildNode(box(180, 0.1, 220, at: SCNVector3(0, street - 0.05, -90), asphalt, name: "cityStreet"))
         let sidewalk = Materials3D.stonePaver()
-        root.addChildNode(box(200, 0.2, 4, at: SCNVector3(0, street + 0.1, -28), sidewalk, name: "citySidewalk"))
+        root.addChildNode(box(120, 0.2, 4, at: SCNVector3(0, street + 0.1, -28), sidewalk, name: "citySidewalk"))
         // Our own building's facade below the window.
         let brick = OpeningTextures3D.facadeMaterial(kind: .brownstone, width: 30, height: 12)
         root.addChildNode(box(30, 12, 0.3, at: SCNVector3(0, street / 2, -2.95), brick, name: "cityOwnFacade"))
 
         // Brownstone row across the avenue (roof garden on the one in front of the window).
-        var x: Float = -54
-        while x < 54 {
+        var x: Float = -40
+        while x < 40 {
             let w: Float = 6 + rng.next() * 4
             let cx = x + w / 2
             let isGarden = abs(cx - OpeningAnchor.rooftopGarden.origin.x) < w / 2
             let roof: Float = isGarden ? OpeningCityLayout.gardenRoofY : (-2.5 + rng.next() * 5.5)
             let h = roof - street
             let kind: OpeningTextures3D.FacadeKind = rng.next() < 0.55 ? .brownstone : .limestone
-            let bldg = cityBlock(width: w - 0.15, height: h, depth: 12, kind: kind)
+            let bldg = cityBlock(width: w - 0.15, height: h, depth: 12, kind: kind, detailed: true)
             bldg.position = SCNVector3(cx, street + h / 2, -36)
             root.addChildNode(bldg)
             let cornice = box(w - 0.1, 0.35, 0.5, at: SCNVector3(cx, roof - 0.18, -29.85),
@@ -756,45 +754,50 @@ final class OpeningApartment3D: ObservableObject {
         }
 
         // Mid-rise row; the terrace building's podium roof hosts `skylineTerrace`.
-        x = -70
-        while x < 70 {
+        x = -48
+        while x < 48 {
             let w: Float = 12 + rng.next() * 8
             let cx = x + w / 2
             let isTerrace = abs(cx - OpeningAnchor.skylineTerrace.origin.x) < w / 2
             if isTerrace {
                 let podiumH = OpeningCityLayout.terraceRoofY - street
-                let podium = cityBlock(width: w, height: podiumH, depth: 22, kind: .limestone)
+                let podium = cityBlock(width: w, height: podiumH, depth: 22, kind: .limestone, detailed: true)
                 podium.position = SCNVector3(cx, street + podiumH / 2, -72)
                 root.addChildNode(podium)
-                let towerH: Float = 64
-                let tower = cityBlock(width: w * 0.7, height: towerH, depth: 12, kind: .glass)
+                let towerH: Float = 48
+                let tower = cityBlock(width: w * 0.7, height: towerH, depth: 12, kind: .glass, detailed: true)
                 tower.position = SCNVector3(cx, street + towerH / 2, -78)
                 root.addChildNode(tower)
             } else {
-                let h: Float = 24 + rng.next() * 36
-                let bldg = cityBlock(width: w - 0.3, height: h, depth: 18, kind: rng.next() < 0.5 ? .limestone : .glass)
-                bldg.position = SCNVector3(cx, street + h / 2, -70 - rng.next() * 8)
+                let h: Float = 20 + rng.next() * 28
+                let bldg = cityBlock(width: w - 0.3, height: h, depth: 18, kind: rng.next() < 0.5 ? .limestone : .glass, detailed: true)
+                bldg.position = SCNVector3(cx, street + h / 2, -70 - rng.next() * 6)
                 root.addChildNode(bldg)
             }
             x += w
         }
 
-        // Far Manhattan skyline.
-        for _ in 0..<34 {
-            let w: Float = 14 + rng.next() * 18
-            let h: Float = 60 + rng.next() * 150
-            let bldg = cityBlock(width: w, height: h, depth: w, kind: rng.next() < 0.6 ? .glass : .limestone)
-            bldg.position = SCNVector3(-180 + rng.next() * 360, street + h / 2, -130 - rng.next() * 140)
+        // Far Manhattan skyline — solid colors only (no tiled facade UV bake).
+        for _ in 0..<18 {
+            let w: Float = 12 + rng.next() * 14
+            let h: Float = 40 + rng.next() * 70
+            let bldg = cityBlock(width: w, height: h, depth: w, kind: rng.next() < 0.6 ? .glass : .limestone, detailed: false)
+            bldg.position = SCNVector3(-120 + rng.next() * 240, street + h / 2, -110 - rng.next() * 80)
             root.addChildNode(bldg)
         }
     }
 
-    private func cityBlock(width: Float, height: Float, depth: Float, kind: OpeningTextures3D.FacadeKind) -> SCNNode {
+    private func cityBlock(width: Float, height: Float, depth: Float, kind: OpeningTextures3D.FacadeKind, detailed: Bool) -> SCNNode {
         let geo = SCNBox(width: CGFloat(width), height: CGFloat(height), length: CGFloat(depth), chamferRadius: 0)
-        let front = OpeningTextures3D.facadeMaterial(kind: kind, width: width, height: height)
-        let side = OpeningTextures3D.facadeMaterial(kind: kind, width: depth, height: height)
         let roof = Materials3D.matte(UIColor(red: 0.36, green: 0.35, blue: 0.36, alpha: 1), roughness: 0.95)
-        geo.materials = [front, side, front, side, roof, roof]
+        if detailed {
+            let front = OpeningTextures3D.facadeMaterial(kind: kind, width: width, height: height)
+            let side = OpeningTextures3D.facadeMaterial(kind: kind, width: depth, height: height)
+            geo.materials = [front, side, front, side, roof, roof]
+        } else {
+            let flat = OpeningTextures3D.facadeFlat(kind: kind)
+            geo.materials = [flat, flat, flat, flat, roof, roof]
+        }
         let node = SCNNode(geometry: geo)
         node.name = "cityBuilding"
         node.castsShadow = false
@@ -992,9 +995,9 @@ struct OpeningApartment3DView: UIViewRepresentable {
         view.pointOfView = apartment.cameraNode
         view.delegate = context.coordinator
         view.backgroundColor = UIColor(red: 0.10, green: 0.10, blue: 0.18, alpha: 1)
-        // 4x MSAA has crashed older GPUs at first present; prefer 2x.
-        view.antialiasingMode = .multisampling2X
-        view.preferredFramesPerSecond = 60
+        // Avoid MSAA on first present — simulator Metal has aborted opening launch.
+        view.antialiasingMode = .none
+        view.preferredFramesPerSecond = 30
         view.rendersContinuously = true
         // Defer densify one runloop so the first apartment frame can present.
         DispatchQueue.main.async {
@@ -1047,13 +1050,32 @@ enum OpeningTextures3D {
         m.emission.intensity = 0.55
         m.roughness.contents = NSNumber(value: kind == .glass ? 0.3 : 0.9)
         m.metalness.contents = NSNumber(value: kind == .glass ? 0.25 : 0.0)
-        // One texture tile = 4 × 4 windows ≈ 12 m × 12 m.
-        let t = SCNMatrix4MakeScale(max(1, width / 12), max(1, height / 12), 1)
+        // One texture tile = 4 × 4 windows ≈ 12 m × 12 m. Cap UV scale so SceneKit
+        // never expands a unique unwrap past Metal's simulator 8192 limit.
+        let sx = min(6, max(1, width / 12))
+        let sy = min(6, max(1, height / 12))
+        let t = SCNMatrix4MakeScale(sx, sy, 1)
         for prop in [m.diffuse, m.emission] {
             prop.wrapS = .repeat
             prop.wrapT = .repeat
             prop.contentsTransform = t
         }
+        return m
+    }
+
+    /// Distant skyline fill — no tiled albedo (avoids large UV unwraps).
+    static func facadeFlat(kind: FacadeKind) -> SCNMaterial {
+        let color: UIColor
+        switch kind {
+        case .brownstone: color = UIColor(red: 0.50, green: 0.33, blue: 0.26, alpha: 1)
+        case .limestone: color = UIColor(red: 0.78, green: 0.73, blue: 0.64, alpha: 1)
+        case .glass: color = UIColor(red: 0.42, green: 0.52, blue: 0.62, alpha: 1)
+        }
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = color
+        m.roughness.contents = NSNumber(value: kind == .glass ? 0.3 : 0.9)
+        m.metalness.contents = NSNumber(value: kind == .glass ? 0.25 : 0.0)
         return m
     }
 
@@ -1342,10 +1364,14 @@ enum OpeningTextures3D {
     }
 
     private static func render(_ size: CGSize, _ draw: (CGContext) -> Void) -> UIImage {
+        // Simulator Metal (Apple2) rejects 2D textures above 8192 on a side.
+        let maxSide: CGFloat = 2048
+        let w = max(1, min(size.width, maxSide))
+        let h = max(1, min(size.height, maxSide))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
-        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: format).image { ctx in
             draw(ctx.cgContext)
         }
     }
