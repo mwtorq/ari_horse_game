@@ -404,9 +404,16 @@ final class DensifyStreamer {
         }
 
         // First-look: build immediately (capped work per runloop via chunking).
+        // End loading overlay after first-look — far stream can take minutes and left
+        // Soft tips stuck ~45% for CI (46314583257 timed out densify wait).
         attachBatch(firstBatch, host: host, index: 0, perFrame: 2, onEach: finishOne) {
-            self.streamBatch(rest, host: host, perFrame: 1, onEach: finishOne) {
-                DensifyLoadingState.shared.end()
+            DensifyLoadingState.shared.setProgress(
+                kind == .washers ? 0.45 : 1.0,
+                label: kind == .washers ? "Ranch washers ready" : "Soft tips ready"
+            )
+            DensifyLoadingState.shared.end()
+            self.streamBatch(rest, host: host, perFrame: 1, onEach: { /* far stream quiet */ }) {
+                // Far chunks done — no overlay.
             }
         }
     }

@@ -112,25 +112,21 @@ final class Rider3DNode: SCNNode {
         }
         addChildNode(bundled)
         // Prefer authored albedo when present — OBJ fallback looked bark/skeletal.
-        if let albedo = BundledModel3D.riderAlbedo {
-            bundled.enumerateChildNodes { node, _ in
-                guard let geo = node.geometry else { return }
-                for mat in geo.materials {
-                    mat.lightingModel = .physicallyBased
+        // Strip USDZ metalness/reflective maps even when albedo is absent — chrome under sky IBL.
+        let dechrome: (SCNNode) -> Void = { node in
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                mat.lightingModel = .physicallyBased
+                mat.metalness.contents = NSNumber(value: 0.0)
+                mat.reflective.contents = nil
+                mat.roughness.contents = NSNumber(value: 0.78)
+                if let albedo = BundledModel3D.riderAlbedo {
                     mat.diffuse.contents = albedo
-                    mat.roughness.contents = NSNumber(value: 0.72)
-                    mat.metalness.contents = NSNumber(value: 0.0)
-                }
-            }
-            if let geo = bundled.geometry {
-                for mat in geo.materials {
-                    mat.lightingModel = .physicallyBased
-                    mat.diffuse.contents = albedo
-                    mat.roughness.contents = NSNumber(value: 0.72)
-                    mat.metalness.contents = NSNumber(value: 0.0)
                 }
             }
         }
+        dechrome(bundled)
+        bundled.enumerateChildNodes { node, _ in dechrome(node) }
         addHairAccents(to: bundled)
         addBootCuffAccents(to: bundled)
         // Re-apply after deferred attach — callers often polish before USDZ lands.

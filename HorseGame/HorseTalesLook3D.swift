@@ -108,13 +108,12 @@ enum HorseTalesLook3D {
             guard let geo = node.geometry else { return }
             let name = (node.name ?? "").lowercased()
             for mat in geo.materials {
-                // Keep photo albedo; kill toy specular
+                // Keep photo albedo; kill toy specular.
+                // USDZ metalness *textures* were left intact here → chrome rider under IBL
+                // (46316575701: RiderCapsule cleared chrome; RiderBlinn raced before attach).
                 mat.lightingModel = .physicallyBased
-                if mat.metalness.contents == nil {
-                    mat.metalness.contents = NSNumber(value: 0.0)
-                } else if let n = mat.metalness.contents as? NSNumber, n.doubleValue > 0.15 {
-                    mat.metalness.contents = NSNumber(value: 0.04)
-                }
+                mat.metalness.contents = NSNumber(value: 0.0)
+                mat.reflective.contents = nil
                 let rough: Double
                 if name.contains("eye") {
                     rough = 0.22

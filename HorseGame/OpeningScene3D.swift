@@ -392,32 +392,32 @@ final class OpeningApartment3D: ObservableObject {
             // Bias into the room so the frame isn't mostly the window/sky plate.
             let cam = SCNVector3(s.x + 0.85, h + 0.28, s.z + 1.55)
             return Pose(camera: cam, target: SCNVector3(0.05, 0.95, -1.2), phone: hand,
-                        phoneFacing: cam, focus: hand, fStop: 8, lampIntensity: 160)
+                        phoneFacing: cam, focus: hand, fStop: 8, lampIntensity: 24)
         case .memoryVideo, .photosBoth, .photosNow, .photosThen:
             let cam = close(0.34)
             return Pose(camera: cam, target: hand, phone: hand, phoneFacing: cam,
-                        focus: hand, fStop: 2.4, lampIntensity: 240)
+                        focus: hand, fStop: 2.4, lampIntensity: 36)
         case .ninaCue:
             let cam = close(0.29)
             return Pose(camera: cam, target: hand, phone: hand, phoneFacing: cam,
-                        focus: hand, fStop: 2.0, lampIntensity: 240)
+                        focus: hand, fStop: 2.0, lampIntensity: 36)
         case .hayMood:
             let cam = close(0.72)
             return Pose(camera: cam, target: Self.mix(hand, window, 0.3), phone: hand, phoneFacing: cam,
-                        focus: hand, fStop: 3.2, lampIntensity: 260)
+                        focus: hand, fStop: 3.2, lampIntensity: 39)
         case .ringing:
             let cam = SCNVector3(s.x + 0.72, h + 0.32, s.z + 0.95)
             return Pose(camera: cam, target: table, phone: table,
                         phoneFacing: SCNVector3(table.x + 0.25, table.y + 1.0, table.z + 0.55),
-                        focus: table, fStop: 3.0, lampIntensity: 300)
+                        focus: table, fStop: 3.0, lampIntensity: 45)
         case .connected, .onCall:
             let cam = SCNVector3(s.x + 0.62, h + 0.16, s.z + 1.05)
             return Pose(camera: cam, target: SCNVector3(0.0, h - 0.12, -2.0), phone: ear, phoneFacing: cam,
-                        focus: ear, fStop: 3.6, lampIntensity: 330)
+                        focus: ear, fStop: 3.6, lampIntensity: 50)
         case .packing:
             let cam = SCNVector3(s.x + 0.95, h + 0.35, s.z + 1.6)
             return Pose(camera: cam, target: SCNVector3(0.4, 1.3, -2.6), phone: hand, phoneFacing: cam,
-                        focus: window, fStop: 6, lampIntensity: 220)
+                        focus: window, fStop: 6, lampIntensity: 33)
         }
     }
 
@@ -475,7 +475,8 @@ final class OpeningApartment3D: ObservableObject {
         sun.light = SCNLight()
         sun.light?.type = .directional
         sun.light?.color = UIColor(red: 1.0, green: 0.88, blue: 0.72, alpha: 1)
-        sun.light?.intensity = 140
+        // 46316575701: OpeningDimLights (×0.1) cleared blowout; ship ~0.15× prior intensities.
+        sun.light?.intensity = 21
         // Simulators advertise Apple2 Metal limits (max 2D texture 8192). Deferred
         // shadows over the city AABB have aborted launch with MTLTextureDescriptor
         // sizes like 9145×45059. Keep soft contact shadows off; fill lights carry the room.
@@ -488,14 +489,14 @@ final class OpeningApartment3D: ObservableObject {
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
         ambient.light?.color = UIColor(red: 0.55, green: 0.58, blue: 0.68, alpha: 1)
-        ambient.light?.intensity = 35
+        ambient.light?.intensity = 5
         scene.rootNode.addChildNode(ambient)
 
         let windowFill = SCNNode()
         windowFill.light = SCNLight()
         windowFill.light?.type = .omni
         windowFill.light?.color = UIColor(red: 0.78, green: 0.86, blue: 1.0, alpha: 1)
-        windowFill.light?.intensity = 45
+        windowFill.light?.intensity = 7
         windowFill.light?.attenuationStartDistance = 0.5
         windowFill.light?.attenuationEndDistance = 6.5
         windowFill.position = SCNVector3(0, 1.7, -2.1)
@@ -505,7 +506,7 @@ final class OpeningApartment3D: ObservableObject {
         bounce.light = SCNLight()
         bounce.light?.type = .omni
         bounce.light?.color = RanchPalette.htWarmBounce
-        bounce.light?.intensity = 22
+        bounce.light?.intensity = 3
         bounce.light?.attenuationStartDistance = 0.5
         bounce.light?.attenuationEndDistance = 5
         bounce.position = SCNVector3(0.5, 0.25, -0.6)
@@ -679,7 +680,7 @@ final class OpeningApartment3D: ObservableObject {
         lampLight.light = SCNLight()
         lampLight.light?.type = .omni
         lampLight.light?.color = UIColor(red: 1.0, green: 0.80, blue: 0.56, alpha: 1)
-        lampLight.light?.intensity = 240
+        lampLight.light?.intensity = 36
         lampLight.light?.attenuationStartDistance = 0.3
         lampLight.light?.attenuationEndDistance = 5.5
         lampLight.position = SCNVector3(-1.6, 1.55, 0.95)
@@ -846,6 +847,10 @@ final class OpeningApartment3D: ObservableObject {
         seat.addChildNode(rider)
         scene.rootNode.addChildNode(seat)
         HorseTalesLook3D.attachCharacterRim(to: seat)
+        // DimLights matrix left htCharRim at 220 (attached after diag) — keep rim mild indoors.
+        if let rim = seat.childNode(withName: "htCharRim", recursively: false) {
+            rim.light?.intensity = 33
+        }
 
         // Rider USDZ attaches on the next main turn — polish/hide after that.
         DispatchQueue.main.async { [weak self] in
@@ -897,7 +902,7 @@ final class OpeningApartment3D: ObservableObject {
         phoneGlow.light = SCNLight()
         phoneGlow.light?.type = .omni
         phoneGlow.light?.color = UIColor(red: 0.92, green: 0.92, blue: 1.0, alpha: 1)
-        phoneGlow.light?.intensity = 30
+        phoneGlow.light?.intensity = 5
         phoneGlow.light?.attenuationStartDistance = 0
         phoneGlow.light?.attenuationEndDistance = 0.8
         phoneGlow.position = SCNVector3(0, 0, -0.08)

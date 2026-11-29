@@ -1841,6 +1841,9 @@ enum RanchSCNWorld {
         // Vertical photo blades — HT meadow height (not flat stamps only)
         let bladeMat = Materials3D.foliage(tints[Int.random(in: 0..<tints.count)])
         bladeMat.isDoubleSided = true
+        // Solid meadow diffuse — texture+bad UV sampled white in sim (matrix BaseGrassOff).
+        bladeMat.diffuse.contents = tints[Int.random(in: 0..<tints.count)]
+        bladeMat.multiply.contents = nil
         let bladeN = 3 + Int.random(in: 0...2)
         for b in 0..<bladeN {
             let blade = GeometryKit3D.taperedBlade(
