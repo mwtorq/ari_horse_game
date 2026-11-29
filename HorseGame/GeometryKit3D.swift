@@ -409,6 +409,60 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft orchard fruit sphere.
+    static func orchardFruit(color: UIColor = UIColor(red: 0.85, green: 0.25, blue: 0.22, alpha: 1)) -> SCNNode {
+        let fruit = SCNNode(geometry: SCNSphere(radius: 0.08))
+        (fruit.geometry as? SCNSphere)?.segmentCount = 10
+        fruit.geometry?.firstMaterial = Materials3D.satin(color, roughness: 0.55, metalness: 0.05)
+        fruit.name = "htOrchardFruit"
+        fruit.castsShadow = true
+        return fruit
+    }
+
+    /// Soft picking ladder — two rails + rungs.
+    static func pickingLadder(height: CGFloat = 2.4, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPickingLadder"
+        let half: Float = 0.22
+        for xSign: Float in [-1, 1] {
+            let rail = softCapsule(radius: 0.035, height: height, material: material)
+            rail.position = SCNVector3(xSign * half, Float(height) * 0.5, 0)
+            root.addChildNode(rail)
+        }
+        let steps = Int(height / 0.35)
+        for i in 0..<steps {
+            let rung = softRailBar(length: 0.5, radius: 0.025, material: material)
+            rung.position.y = Float(i) * 0.35 + 0.2
+            root.addChildNode(rung)
+        }
+        return root
+    }
+
+    /// Soft harvest basket — woven bowl.
+    static func harvestBasket() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHarvestBasket"
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.28))
+        (bowl.geometry as? SCNCylinder)?.radialSegmentCount = 14
+        let mat = Materials3D.matte(
+            UIColor(red: 0.72, green: 0.55, blue: 0.32, alpha: 1),
+            roughness: 0.9,
+            map: TextureFactory3D.basketWeave
+        )
+        bowl.geometry?.firstMaterial = mat
+        bowl.position.y = 0.14
+        bowl.castsShadow = true
+        root.addChildNode(bowl)
+        // Soft fruit fill
+        for i in 0..<3 {
+            let f = orchardFruit()
+            f.position = SCNVector3(Float(i - 1) * 0.08, 0.28, 0)
+            f.scale = SCNVector3(0.7, 0.7, 0.7)
+            root.addChildNode(f)
+        }
+        return root
+    }
+
     /// Soft mossy fallen log — bark cylinder with moss multiply.
     static func mossyLog(length: CGFloat = 1.6, material: SCNMaterial = Materials3D.bark()) -> SCNNode {
         let root = SCNNode()

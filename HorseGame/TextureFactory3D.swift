@@ -1119,6 +1119,29 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft blossom petal — cream/pink wash (subtle, not pink ranch).
+    static let blossomPetal: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.45, rx: s * 0.28, ry: s * 0.35,
+                 color: UIColor(red: 0.96, green: 0.88, blue: 0.90, alpha: 0.8))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.12, ry: s * 0.12,
+                 color: UIColor(red: 0.95, green: 0.85, blue: 0.55, alpha: 0.5))
+    }
+
+    /// Soft basket weave — ranch wicker.
+    static let basketWeave: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.72, green: 0.55, blue: 0.32, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<10 {
+            let o = CGFloat(i) * (s / 10)
+            c.setStrokeColor(UIColor(red: 0.55, green: 0.4, blue: 0.22, alpha: 0.4).cgColor)
+            c.setLineWidth(2)
+            c.move(to: CGPoint(x: o, y: 0)); c.addLine(to: CGPoint(x: o, y: s)); c.strokePath()
+            c.move(to: CGPoint(x: 0, y: o)); c.addLine(to: CGPoint(x: s, y: o)); c.strokePath()
+        }
+    }
+
     /// Soft fern frond — cool sage leaf wash.
     static let fernFrond: UIImage = image(size: 128) { c, s in
         c.setFillColor(UIColor.black.cgColor)
