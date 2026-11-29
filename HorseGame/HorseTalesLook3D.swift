@@ -2010,6 +2010,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftInterruptedClubCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftTreeLycopodCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftCreepingPineCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftTrailingClubCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftDeerhornCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
