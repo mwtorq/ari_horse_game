@@ -7892,6 +7892,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftXRayThyroidCollarMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftXRayMarkerBarnMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftPortableXRayMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftUltrasoundStandMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftEchoProbeBarnMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
