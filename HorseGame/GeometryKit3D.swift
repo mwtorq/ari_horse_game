@@ -10648,4 +10648,366 @@ enum GeometryKit3D {
         root.addChildNode(s); return root
     }
 
+
+    // MARK: - HT MountingBlock / TackTrunk / FeedBin / SaltBlock densify helpers
+
+    static func mountingBlockSteps(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htMountBlockGeo"
+        for i in 0..<3 {
+            let step = SCNNode(geometry: SCNBox(
+                width: CGFloat(0.9 - Double(i) * 0.15),
+                height: 0.22, length: CGFloat(0.55 - Double(i) * 0.05), chamferRadius: 0.03))
+            step.geometry?.firstMaterial = material
+            step.position = SCNVector3(0, Float(i) * 0.22 + 0.11, Float(i) * -0.08)
+            step.castsShadow = true; step.name = "htMountStep-\(i)"; root.addChildNode(step)
+        }
+        return root
+    }
+    static func mountingBlockRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htMountRailGeo"
+        let rail = softCapsule(radius: 0.03, height: 0.85, material: material)
+        rail.position.y = 0.55; rail.castsShadow = true; root.addChildNode(rail)
+        let grip = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        grip.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.5, metalness: 0.3)
+        grip.position.y = 0.95; root.addChildNode(grip)
+        return root
+    }
+    static func mountingBlockPad(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htMountPad-\(index)"
+        let pad = SCNNode(geometry: SCNBox(width: 0.35, height: 0.04, length: 0.25, chamferRadius: 0.015))
+        pad.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.4, blue: 0.32, alpha: 1), roughness: 0.95)
+        pad.position.y = 0.02; root.addChildNode(pad); return root
+    }
+    static func mountingBlockBootScraper() -> SCNNode {
+        let root = SCNNode(); root.name = "htBootScraperGeo"
+        let bar = SCNNode(geometry: SCNBox(width: 0.4, height: 0.04, length: 0.06, chamferRadius: 0.01))
+        bar.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1), roughness: 0.5, metalness: 0.35)
+        bar.position.y = 0.08; root.addChildNode(bar)
+        for x: Float in [-0.15, 0.15] {
+            let leg = softCapsule(radius: 0.015, height: 0.12, material: Materials3D.wood())
+            leg.position = SCNVector3(x, 0.04, 0); root.addChildNode(leg)
+        }
+        return root
+    }
+    static func mountingBlockLantern() -> SCNNode {
+        let root = SCNNode(); root.name = "htMountLanternGeo"
+        let body = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: 0.12, chamferRadius: 0.015))
+        body.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.8)
+        body.position.y = 0.12; body.castsShadow = true; root.addChildNode(body)
+        let glow = SCNNode(geometry: SCNSphere(radius: 0.04))
+        glow.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 1.0, green: 0.85, blue: 0.5, alpha: 1), roughness: 0.5)
+        glow.position.y = 0.12; glow.castsShadow = false; root.addChildNode(glow)
+        return root
+    }
+    static func mountingBlockHook(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htMountHook-\(index)"
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.01))
+        hook.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.45, metalness: 0.4)
+        hook.eulerAngles.x = .pi / 2; root.addChildNode(hook); return root
+    }
+    static func mountingBlockLeadRope() -> SCNNode {
+        let root = SCNNode(); root.name = "htMountLeadGeo"
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.025))
+        coil.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.65, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.92)
+        coil.eulerAngles.x = .pi / 2; root.addChildNode(coil); return root
+    }
+    static func mountingBlockMat() -> SCNNode {
+        let root = SCNNode(); root.name = "htMountMatGeo"
+        let mat = SCNNode(geometry: SCNBox(width: 1.0, height: 0.03, length: 0.7, chamferRadius: 0.01))
+        mat.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 1), roughness: 0.97)
+        mat.position.y = 0.015; root.addChildNode(mat); return root
+    }
+    static func mountingBlockFlowerPot(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htMountPot-\(index)"
+        let pot = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.18))
+        pot.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.4, blue: 0.3, alpha: 1), roughness: 0.9)
+        pot.position.y = 0.09; root.addChildNode(pot)
+        let bloom = SCNNode(geometry: SCNSphere(radius: 0.06))
+        bloom.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.35, blue: 0.45, alpha: 1), roughness: 0.85)
+        bloom.position.y = 0.2; root.addChildNode(bloom)
+        return root
+    }
+    static func mountingBlockPathStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htMountPath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.4, height: 0.04, length: 0.35, chamferRadius: 0.015))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.52, blue: 0.45, alpha: 1), roughness: 0.9, map: TextureFactory3D.stonePavers)
+        root.addChildNode(s); return root
+    }
+    static func mountingBlockShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htMountShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.3), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+    static func mountingBlockNamePlate(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htMountPlateGeo"
+        let plate = SCNNode(geometry: SCNBox(width: 0.35, height: 0.12, length: 0.03, chamferRadius: 0.01))
+        plate.geometry?.firstMaterial = material; plate.castsShadow = true; root.addChildNode(plate)
+        return root
+    }
+
+    static func tackTrunkBody(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackTrunkGeo"
+        let body = SCNNode(geometry: SCNBox(width: 1.1, height: 0.55, length: 0.6, chamferRadius: 0.04))
+        body.geometry?.firstMaterial = material; body.position.y = 0.28; body.castsShadow = true; root.addChildNode(body)
+        let lid = SCNNode(geometry: SCNBox(width: 1.14, height: 0.08, length: 0.64, chamferRadius: 0.02))
+        lid.geometry?.firstMaterial = material; lid.position.y = 0.58; root.addChildNode(lid)
+        return root
+    }
+    static func tackTrunkLatch() -> SCNNode {
+        let root = SCNNode(); root.name = "htTackLatchGeo"
+        let latch = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.04, chamferRadius: 0.008))
+        latch.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.55, blue: 0.3, alpha: 1), roughness: 0.45, metalness: 0.35)
+        root.addChildNode(latch); return root
+    }
+    static func tackTrunkHandle(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackHandle-\(index)"
+        let h = softCapsule(radius: 0.02, height: 0.25, material: material)
+        h.eulerAngles.z = .pi / 2; root.addChildNode(h); return root
+    }
+    static func tackBlanketRoll(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackBlanket-\(index)"
+        let roll = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.45))
+        roll.geometry?.firstMaterial = Materials3D.matte(
+            index % 2 == 0 ? UIColor(red: 0.4, green: 0.55, blue: 0.45, alpha: 1) : UIColor(red: 0.7, green: 0.35, blue: 0.3, alpha: 1),
+            roughness: 0.92)
+        roll.eulerAngles.z = .pi / 2; roll.castsShadow = true; root.addChildNode(roll)
+        return root
+    }
+    static func tackBridleHook(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackBridle-\(index)"
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+        hook.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.45, metalness: 0.4)
+        hook.eulerAngles.x = .pi / 2; root.addChildNode(hook)
+        let strap = softCapsule(radius: 0.015, height: 0.35, material: Materials3D.matte(UIColor(red: 0.4, green: 0.28, blue: 0.18, alpha: 1), roughness: 0.9))
+        strap.position.y = -0.2; root.addChildNode(strap)
+        return root
+    }
+    static func tackBootPair(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackBoot-\(index)"
+        for x: Float in [-0.08, 0.08] {
+            let boot = SCNNode(geometry: SCNBox(width: 0.1, height: 0.28, length: 0.22, chamferRadius: 0.02))
+            boot.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.22, blue: 0.18, alpha: 1), roughness: 0.88)
+            boot.position = SCNVector3(x, 0.14, 0); boot.castsShadow = true; root.addChildNode(boot)
+        }
+        return root
+    }
+    static func tackHelmet() -> SCNNode {
+        let root = SCNNode(); root.name = "htTackHelmetGeo"
+        let helm = SCNNode(geometry: SCNSphere(radius: 0.12))
+        helm.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.2, green: 0.22, blue: 0.25, alpha: 1), roughness: 0.4, metalness: 0.15)
+        helm.scale = SCNVector3(1.1, 0.85, 1.15); helm.position.y = 0.1; helm.castsShadow = true; root.addChildNode(helm)
+        return root
+    }
+    static func tackGroomingBox(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackGroomGeo"
+        let box = SCNNode(geometry: SCNBox(width: 0.4, height: 0.22, length: 0.28, chamferRadius: 0.025))
+        box.geometry?.firstMaterial = material; box.position.y = 0.11; box.castsShadow = true; root.addChildNode(box)
+        return root
+    }
+    static func tackSaddleSoap() -> SCNNode {
+        let root = SCNNode(); root.name = "htTackSoapGeo"
+        let tin = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.05))
+        tin.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.5, metalness: 0.3)
+        tin.position.y = 0.025; root.addChildNode(tin); return root
+    }
+    static func tackNameTag(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackTagGeo"
+        let tag = SCNNode(geometry: SCNBox(width: 0.28, height: 0.1, length: 0.02, chamferRadius: 0.008))
+        tag.geometry?.firstMaterial = material; root.addChildNode(tag); return root
+    }
+    static func tackRugFold(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTackRug-\(index)"
+        let rug = SCNNode(geometry: SCNBox(width: 0.5, height: 0.08, length: 0.35, chamferRadius: 0.02))
+        rug.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.35, blue: 0.25, alpha: 1), roughness: 0.93)
+        rug.position.y = 0.04; root.addChildNode(rug); return root
+    }
+    static func tackTrunkShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htTackShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.28), roughness: 0.98)
+        d.scale = SCNVector3(1.3, 1, 0.8); d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func feedBinBody(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedBinGeo"
+        let bin = SCNNode(geometry: SCNBox(width: 0.9, height: 1.0, length: 0.7, chamferRadius: 0.04))
+        bin.geometry?.firstMaterial = material; bin.position.y = 0.5; bin.castsShadow = true; root.addChildNode(bin)
+        let lid = SCNNode(geometry: SCNBox(width: 0.95, height: 0.06, length: 0.75, chamferRadius: 0.02))
+        lid.geometry?.firstMaterial = material; lid.position.y = 1.03; root.addChildNode(lid)
+        return root
+    }
+    static func feedBinScoop() -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedScoopGeo"
+        let scoop = SCNNode(geometry: SCNBox(width: 0.2, height: 0.08, length: 0.28, chamferRadius: 0.02))
+        scoop.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.5, metalness: 0.3)
+        scoop.position.y = 0.04; root.addChildNode(scoop)
+        let handle = softCapsule(radius: 0.015, height: 0.25, material: Materials3D.wood())
+        handle.eulerAngles.z = .pi / 2; handle.position = SCNVector3(-0.15, 0.04, 0); root.addChildNode(handle)
+        return root
+    }
+    static func feedGrainSpill(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedSpill-\(index)"
+        let pile = SCNNode(geometry: SCNSphere(radius: CGFloat(0.08 + Double(index % 2) * 0.03)))
+        pile.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.65, blue: 0.4, alpha: 1), roughness: 0.95)
+        pile.scale = SCNVector3(1.4, 0.35, 1.1); pile.position.y = 0.02; root.addChildNode(pile); return root
+    }
+    static func feedSack(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedSack-\(index)"
+        let sack = SCNNode(geometry: SCNBox(width: 0.35, height: 0.45, length: 0.25, chamferRadius: 0.04))
+        sack.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.62, blue: 0.45, alpha: 1), roughness: 0.94)
+        sack.position.y = 0.22; sack.castsShadow = true; root.addChildNode(sack)
+        return root
+    }
+    static func feedBinLabel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedLabelGeo"
+        let label = SCNNode(geometry: SCNBox(width: 0.35, height: 0.15, length: 0.03, chamferRadius: 0.01))
+        label.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.85, blue: 0.7, alpha: 1), roughness: 0.9)
+        root.addChildNode(label); return root
+    }
+    static func feedBucket(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedBucket-\(index)"
+        let b = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.22))
+        b.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.55, metalness: 0.25)
+        b.position.y = 0.11; b.castsShadow = true; root.addChildNode(b)
+        return root
+    }
+    static func feedBinHinge(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedHinge-\(index)"
+        let h = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.05, chamferRadius: 0.008))
+        h.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1), roughness: 0.5, metalness: 0.35)
+        root.addChildNode(h); return root
+    }
+    static func feedMeasureCup() -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedCupGeo"
+        let cup = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.12))
+        cup.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.8, blue: 0.7, alpha: 1), roughness: 0.85)
+        cup.position.y = 0.06; root.addChildNode(cup); return root
+    }
+    static func feedBinPallet(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedPalletGeo"
+        let pallet = SCNNode(geometry: SCNBox(width: 1.1, height: 0.1, length: 0.85, chamferRadius: 0.015))
+        pallet.geometry?.firstMaterial = material; pallet.position.y = 0.05; pallet.castsShadow = true; root.addChildNode(pallet)
+        return root
+    }
+    static func feedCatBowl() -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedCatBowlGeo"
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.05))
+        bowl.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.7, blue: 0.72, alpha: 1), roughness: 0.7)
+        bowl.position.y = 0.025; root.addChildNode(bowl); return root
+    }
+    static func feedBinBroom(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedBroomGeo"
+        let handle = softCapsule(radius: 0.02, height: 1.1, material: material)
+        handle.position.y = 0.55; root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.3, height: 0.08, length: 0.1, chamferRadius: 0.02))
+        head.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.45, blue: 0.3, alpha: 1), roughness: 0.95)
+        head.position.y = 0.05; root.addChildNode(head)
+        return root
+    }
+    static func feedBinShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htFeedShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.6, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.3), roughness: 0.98)
+        d.scale = SCNVector3(1.2, 1, 0.9); d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func saltBlockCube(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltCube-\(index)"
+        let colors: [UIColor] = [
+            UIColor(red: 0.95, green: 0.92, blue: 0.88, alpha: 1),
+            UIColor(red: 0.85, green: 0.75, blue: 0.55, alpha: 1),
+            UIColor(red: 0.7, green: 0.55, blue: 0.4, alpha: 1)
+        ]
+        let cube = SCNNode(geometry: SCNBox(width: 0.35, height: 0.35, length: 0.35, chamferRadius: 0.03))
+        cube.geometry?.firstMaterial = Materials3D.matte(colors[index % colors.count], roughness: 0.85)
+        cube.position.y = 0.18; cube.castsShadow = true; root.addChildNode(cube)
+        return root
+    }
+    static func saltBlockHolder(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltHolderGeo"
+        let tray = SCNNode(geometry: SCNBox(width: 0.5, height: 0.08, length: 0.5, chamferRadius: 0.02))
+        tray.geometry?.firstMaterial = material; tray.position.y = 0.04; tray.castsShadow = true; root.addChildNode(tray)
+        for x: Float in [-0.2, 0.2] {
+            for z: Float in [-0.2, 0.2] {
+                let peg = softCapsule(radius: 0.02, height: 0.25, material: material)
+                peg.position = SCNVector3(x, 0.15, z); root.addChildNode(peg)
+            }
+        }
+        return root
+    }
+    static func saltLickWear(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltWear-\(index)"
+        let dent = SCNNode(geometry: SCNSphere(radius: 0.06))
+        dent.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.88, blue: 0.82, alpha: 1), roughness: 0.8)
+        dent.scale = SCNVector3(1.2, 0.4, 1.0); root.addChildNode(dent); return root
+    }
+    static func saltMineralBag(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htMineral-\(index)"
+        let bag = SCNNode(geometry: SCNBox(width: 0.3, height: 0.4, length: 0.2, chamferRadius: 0.03))
+        bag.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.5, blue: 0.65, alpha: 1), roughness: 0.92)
+        bag.position.y = 0.2; bag.castsShadow = true; root.addChildNode(bag)
+        return root
+    }
+    static func saltBlockPost(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltPostGeo"
+        let post = softCapsule(radius: 0.05, height: 0.9, material: material)
+        post.position.y = 0.45; post.castsShadow = true; root.addChildNode(post)
+        return root
+    }
+    static func saltBlockChain() -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltChainGeo"
+        for i in 0..<4 {
+            let link = SCNNode(geometry: SCNTorus(ringRadius: 0.03, pipeRadius: 0.008))
+            link.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.45, metalness: 0.4)
+            link.position.y = Float(i) * -0.06; link.eulerAngles.y = Float(i) * 0.4; root.addChildNode(link)
+        }
+        return root
+    }
+    static func saltBlockStand(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltStandGeo"
+        let top = SCNNode(geometry: SCNBox(width: 0.45, height: 0.06, length: 0.45, chamferRadius: 0.015))
+        top.geometry?.firstMaterial = material; top.position.y = 0.55; top.castsShadow = true; root.addChildNode(top)
+        for x: Float in [-0.15, 0.15] {
+            let leg = softCapsule(radius: 0.025, height: 0.55, material: material)
+            leg.position = SCNVector3(x, 0.27, 0); root.addChildNode(leg)
+        }
+        return root
+    }
+    static func saltCrumbTrail(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltCrumb-\(index)"
+        let c = SCNNode(geometry: SCNSphere(radius: 0.03))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.92, green: 0.9, blue: 0.85, alpha: 1), roughness: 0.9)
+        c.scale = SCNVector3(1.5, 0.3, 1.2); root.addChildNode(c); return root
+    }
+    static func saltWaterBucket() -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltWaterGeo"
+        let b = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.25))
+        b.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.5, green: 0.55, blue: 0.6, alpha: 1), roughness: 0.5, metalness: 0.25)
+        b.position.y = 0.12; b.castsShadow = true; root.addChildNode(b)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.04))
+        water.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.4, green: 0.55, blue: 0.7, alpha: 0.5), roughness: 0.2, metalness: 0.05)
+        water.position.y = 0.2; root.addChildNode(water)
+        return root
+    }
+    static func saltFenceRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltRailGeo"
+        let rail = softRailBar(length: 1.2, radius: 0.03, material: material)
+        rail.position.y = 0.5; root.addChildNode(rail); return root
+    }
+    static func saltBlockSign(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltSignGeo"
+        let post = softCapsule(radius: 0.025, height: 0.7, material: material)
+        post.position.y = 0.35; root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 0.4, height: 0.2, length: 0.03, chamferRadius: 0.01))
+        board.geometry?.firstMaterial = material; board.position.y = 0.65; root.addChildNode(board)
+        return root
+    }
+    static func saltBlockShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htSaltShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.32, alpha: 0.28), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
 }
