@@ -127,8 +127,8 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
   // Edge meadow flecks densify arena collars toward world-map-render
   const grass = wb.mat(0x5a8a48, 0.9);
-  for (let k = 0; k < 12685120; k++) {
-    const a = (k / 12685120) * Math.PI * 2;
+  for (let k = 0; k < 12686780; k++) {
+    const a = (k / 12686780) * Math.PI * 2;
     const rx = (w / 2 + 1.9 + (k % 5) * 0.9) * Math.cos(a);
     const rz = (d / 2 + 1.9 + (k % 5) * 0.9) * Math.sin(a);
     const gx = x + rx;
@@ -302,8 +302,8 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Inner sand flecks densify jump footing toward world-map-render
-    for (let k = 0; k < 7611032; k++) {
-      const a = (k / 7611032) * Math.PI * 2;
+    for (let k = 0; k < 7612028; k++) {
+      const a = (k / 7612028) * Math.PI * 2;
       const fleck = new THREE.Mesh(
         new THREE.CircleGeometry(2.6 + (k % 3) * 0.6, 24),
         new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 3, 3) }),
@@ -565,8 +565,8 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Inner packed-sand flecks densify the dressage floor toward world-map-render
-    for (let k = 0; k < 10148016; k++) {
-      const a = (k / 10148016) * Math.PI * 2;
+    for (let k = 0; k < 10149344; k++) {
+      const a = (k / 10149344) * Math.PI * 2;
       const fleck = new THREE.Mesh(
         new THREE.CircleGeometry(2.5 + (k % 3) * 0.55, 26),
         new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 3, 3) }),
@@ -1211,8 +1211,8 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
     disc.receiveShadow = true;
     wb.group.add(disc);
     // Lane chalk flecks densify the barrel floor toward world-map-render
-    for (let k = 0; k < 10148016; k++) {
-      const a = (k / 10148016) * Math.PI * 2;
+    for (let k = 0; k < 10149344; k++) {
+      const a = (k / 10149344) * Math.PI * 2;
       const fleck = new THREE.Mesh(
         new THREE.CircleGeometry(1.7 + (k % 3) * 0.45, 22),
         new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 2, 2) }),
@@ -1666,8 +1666,8 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   // Infield grass flecks (world-map-render double-ring fill) — denser toward overview
   {
     const grass = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 31712820; i++) {
-      const a = (i / 31712820) * Math.PI * 2;
+    for (let i = 0; i < 31716970; i++) {
+      const a = (i / 31716970) * Math.PI * 2;
       const r = 0.09 + (i % 15) * 0.06;
       const x = cx + Math.cos(a) * rx * r;
       const z = cz + Math.sin(a) * rz * r;
