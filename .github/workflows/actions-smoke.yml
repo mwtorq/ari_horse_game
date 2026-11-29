@@ -1,0 +1,12 @@
+name: Actions smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [cursor/combined-densify-ipa-now]
+    paths:
+      - '.github/workflows/actions-smoke.yml'
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok && uname -a

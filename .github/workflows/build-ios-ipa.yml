@@ -13,7 +13,7 @@ name: Build iOS (App Store IPA)
 #   Override with repo var SIDESTORE_SKIP_IPA_PACKAGE=0|1 or workflow_dispatch input.
 on:
   push:
-    branches: [main, ongoing]
+    branches: [main, ongoing, cursor/combined-densify-ipa-now]
   pull_request:
     # Include immersive base so stacked #37 (opening-on-3d) still gets SideStore CI
     branches: [main, ongoing, cursor/ios-immersive-3d-74b3]
