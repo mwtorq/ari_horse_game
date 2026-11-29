@@ -111,39 +111,69 @@ enum DensifyRanchRuntime {
         return parts.count >= 2 ? String(parts[1]) : ""
     }
 
-    /// Sphere (pipe ≤ 0) or torus with the record's material; `sizeScale` scales ring/pipe radii. Unpositioned.
+    /// Immersive ranch density cap — HTDW `ht` alone is 604k records; literal SCNTorus
+    /// per record covered the pasture in giant multicolored rings (46319241319).
+    /// Worldmap already treats washers as ground-cover blobs (`washerBudget` / octahedra).
+    static let ranchWasherBudget = 14_000
+
+    /// Shared flat pebble prototypes (one per palette) — HTDW ring/pipe describe splat size,
+    /// not literal torus geometry (see DensifyWorldMapRuntime washer blobs).
+    private enum SharedWasherKit {
+        static let unitRadius: Float = 0.02
+        static let materials: [SCNMaterial] = {
+            palettes.map { name in
+                let m = SCNMaterial()
+                m.lightingModel = .lambert
+                m.diffuse.contents = paletteColor(name)
+                m.metalness.contents = NSNumber(value: 0.0)
+                m.roughness.contents = NSNumber(value: 0.92)
+                m.isDoubleSided = false
+                return m
+            }
+        }()
+        static let prototypes: [SCNNode] = {
+            materials.enumerated().map { idx, mat in
+                let geo = SCNSphere(radius: CGFloat(unitRadius))
+                geo.segmentCount = 6
+                geo.firstMaterial = mat
+                let n = SCNNode(geometry: geo)
+                n.name = "htDensifyWasher"
+                n.castsShadow = false
+                // Flatten into a ground speck (washer → cover blob, not a donut).
+                n.scale = SCNVector3(1, 0.28, 1)
+                return n
+            }
+        }()
+    }
+
+    /// Ground-cover blob cloned from a shared palette prototype. Unpositioned.
     static func makeWasherNode(_ r: WasherRecord, sizeScale: Float = 1) -> SCNNode {
-        let paletteName = (r.paletteId >= 0 && r.paletteId < palettes.count) ? palettes[r.paletteId] : "stone"
-        let color = paletteColor(paletteName)
-        let material: SCNMaterial
-        switch r.matKind {
-        case 2:
-            material = Materials3D.matte(color, roughness: CGFloat(r.roughness))
-        case 3:
-            material = Materials3D.wood(color)
-        case 4:
-            material = Materials3D.foliage(color)
-        case 5:
-            material = Materials3D.hay()
-        default:
-            material = Materials3D.satin(
-                color,
-                roughness: CGFloat(r.roughness),
-                metalness: CGFloat(r.metalness)
-            )
-        }
-        let ring = CGFloat(min(2.5, max(0.001, r.ringRadius * sizeScale)))
-        let pipe = CGFloat(min(1.0, max(0.0, r.pipeRadius * sizeScale)))
-        let node: SCNNode
-        if r.pipeRadius <= 0 {
-            node = SCNNode(geometry: SCNSphere(radius: ring))
-        } else {
-            node = SCNNode(geometry: SCNTorus(ringRadius: ring, pipeRadius: pipe))
-        }
-        node.geometry?.firstMaterial = material
-        node.castsShadow = r.castsShadow
+        let idx = (r.paletteId >= 0 && r.paletteId < SharedWasherKit.prototypes.count) ? r.paletteId : 0
+        let node = SharedWasherKit.prototypes[idx].clone()
+        // Authored ring radii are ~0.01–0.03 (ht) or ~0.04–0.18 (opening) — keep as speckles.
+        let ring = max(0.006, min(0.06, r.ringRadius * sizeScale))
+        let s = ring / SharedWasherKit.unitRadius
+        node.scale = SCNVector3(s, s * 0.28, s)
+        node.castsShadow = false
         node.name = "htDensifyWasher"
         return node
+    }
+
+    /// Subsample placed washers to `ranchWasherBudget` with stable stride.
+    static func budgetPlacedRecords(
+        _ placed: [(WasherRecord, world: SCNVector3)],
+        budget: Int = ranchWasherBudget
+    ) -> [(WasherRecord, world: SCNVector3)] {
+        guard placed.count > budget, budget > 0 else { return placed }
+        let stride = max(1, (placed.count + budget - 1) / budget)
+        var out: [(WasherRecord, world: SCNVector3)] = []
+        out.reserveCapacity(min(placed.count, budget + 8))
+        var i = 0
+        while i < placed.count && out.count < budget {
+            out.append(placed[i])
+            i += stride
+        }
+        return out
     }
 
     private static func washerShardURLs() -> [URL] {
@@ -205,7 +235,7 @@ enum DensifyRanchRuntime {
         )
     }
 
-    private static func paletteColor(_ name: String) -> UIColor {
+    static func paletteColor(_ name: String) -> UIColor {
         switch name {
         case "bark": return RanchPalette.bark
         case "ochre": return RanchPalette.ochre

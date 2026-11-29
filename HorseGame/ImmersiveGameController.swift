@@ -79,13 +79,15 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
             renderer.pointOfView = cameraNode
         }
         SimReadyMarker.mark("ranch")
-        // Pasture grass was deferred out of sync buildWorld so this first frame (and ready
-        // marker) can land inside the 40s watchdog — see RanchSCNWorld.scheduleDeferredPastureGrass.
-        RanchSCNWorld.scheduleDeferredPastureGrass(into: ranchRoot)
+        // Pasture grass + HT accent encyclopedia deferred so ready is not a 27s main-thread
+        // freeze (46319241319). Arm densify, then soft tips, then grass/accents.
         if !densifyArmed {
             densifyArmed = true
             DensifyStreamer.shared.armForScene()
+            DensifySoftRuntime.applyAll(on: ranchRoot)
         }
+        RanchSCNWorld.scheduleDeferredPastureGrass(into: ranchRoot)
+        HorseTalesLook3D.scheduleDeferredAccents(on: ranchRoot)
     }
 
     func detach() {
