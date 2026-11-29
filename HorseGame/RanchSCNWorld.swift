@@ -3127,6 +3127,7 @@ enum RanchSCNWorld {
         addMarkRailWedgePadWasher(to: root, at: WorldCoords3D.place(.markEquipment))
         addGaryRailWedgePadWasher(to: root, at: WorldCoords3D.place(.garyTack))
         addMaryRailWedgePadWasher(to: root, at: WorldCoords3D.place(.maryTreats))
+        addRayRailWedgePadWasher(to: root, at: WorldCoords3D.place(.rayBoutique))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -46615,6 +46616,18 @@ enum RanchSCNWorld {
         washer.position = p + SCNVector3(0.09, 0.74, 0.12)
         washer.castsShadow = false
         root.addChildNode(washer)
+    }}
+
+    /// Soft ray rail wedge washers
+    private static func addRayRailWedgePadWasher(to root: SCNNode, at p: SCNVector3) {{
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.39, metalness: 0.47)
+        for x in [-0.60, 0.60] as [Float] {{
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.014, pipeRadius: 0.003))
+            washer.geometry?.firstMaterial = metal
+            washer.position = p + SCNVector3(x, 0.56, 0.22)
+            washer.castsShadow = false
+            root.addChildNode(washer)
+        }}
     }}
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
