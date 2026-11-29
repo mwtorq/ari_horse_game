@@ -964,6 +964,8 @@
 		A100000000000000000941 /* HorseTalesSoftPlantainWeedLeafLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000941 /* HorseTalesSoftPlantainWeedLeafLook3D.swift */; };
 		A100000000000000000942 /* HorseTalesSoftBindweedLeafLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000942 /* HorseTalesSoftBindweedLeafLook3D.swift */; };
 		A100000000000000000943 /* HorseTalesSoftMorningGloryLeafLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000943 /* HorseTalesSoftMorningGloryLeafLook3D.swift */; };
+		A100000000000000000944 /* HorseTalesSoftKnotweedLeafLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000944 /* HorseTalesSoftKnotweedLeafLook3D.swift */; };
+		A100000000000000000945 /* HorseTalesSoftMustardWeedLeafLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000945 /* HorseTalesSoftMustardWeedLeafLook3D.swift */; };
 		A10000000000000000000031 /* ModelIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* ModelIO.framework */; };
 /* End PBXBuildFile section */
 
@@ -1927,6 +1929,8 @@
 		A200000000000000000941 /* HorseTalesSoftPlantainWeedLeafLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftPlantainWeedLeafLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000942 /* HorseTalesSoftBindweedLeafLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftBindweedLeafLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000943 /* HorseTalesSoftMorningGloryLeafLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftMorningGloryLeafLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000000944 /* HorseTalesSoftKnotweedLeafLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftKnotweedLeafLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000000945 /* HorseTalesSoftMustardWeedLeafLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftMustardWeedLeafLook3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000031 /* ModelIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ModelIO.framework; path = System/Library/Frameworks/ModelIO.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -2906,6 +2910,8 @@
 				A200000000000000000941 /* HorseTalesSoftPlantainWeedLeafLook3D.swift */,
 				A200000000000000000942 /* HorseTalesSoftBindweedLeafLook3D.swift */,
 				A200000000000000000943 /* HorseTalesSoftMorningGloryLeafLook3D.swift */,
+				A200000000000000000944 /* HorseTalesSoftKnotweedLeafLook3D.swift */,
+				A200000000000000000945 /* HorseTalesSoftMustardWeedLeafLook3D.swift */,
 				A20000000000000000000028 /* Models */,
 				A50000000000000000000004 /* Cloud */,
 				A20000000000000000000003 /* Assets.xcassets */,
@@ -3960,6 +3966,8 @@
 				A100000000000000000941 /* HorseTalesSoftPlantainWeedLeafLook3D.swift in Sources */,
 				A100000000000000000942 /* HorseTalesSoftBindweedLeafLook3D.swift in Sources */,
 				A100000000000000000943 /* HorseTalesSoftMorningGloryLeafLook3D.swift in Sources */,
+				A100000000000000000944 /* HorseTalesSoftKnotweedLeafLook3D.swift in Sources */,
+				A100000000000000000945 /* HorseTalesSoftMustardWeedLeafLook3D.swift in Sources */,
 				A10000000000000000000020 /* Horse3DNode.swift in Sources */,
 				A10000000000000000000021 /* Rider3DNode.swift in Sources */,
 				A10000000000000000000022 /* RanchSCNWorld.swift in Sources */,
