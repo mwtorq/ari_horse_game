@@ -17,6 +17,8 @@ THRESH = {
     "frame": 10000,
     "padding": 10000,
     "scale": 100,
+    "scn_scale": 50,
+    "scn_position": 50000,
 }
 
 rules = [
@@ -35,7 +37,16 @@ rules = [
     )),
     ("padding", re.compile(r"\.padding\(\s*(?:\.[a-zA-Z]+,\s*)?(-?[0-9]+(?:\.[0-9]+)?)\s*\)")),
     ("scale", re.compile(r"\.scaleEffect\(\s*(-?[0-9]+(?:\.[0-9]+)?)")),
+    # SceneKit literal scale / position (densify runaway / wing-stretch guards)
+    ("scn_scale", re.compile(
+        r"SCNVector3\(\s*(-?[0-9]+(?:\.[0-9]+)?)\s*,\s*(-?[0-9]+(?:\.[0-9]+)?)\s*,\s*(-?[0-9]+(?:\.[0-9]+)?)\s*\)"
+        r".*scale|\.scale\s*=\s*SCNVector3\(\s*(-?[0-9]+(?:\.[0-9]+)?)\s*,\s*(-?[0-9]+(?:\.[0-9]+)?)\s*,\s*(-?[0-9]+(?:\.[0-9]+)?)"
+    )),
+    ("scn_position", re.compile(
+        r"\.position\s*=\s*SCNVector3\(\s*(-?[0-9]+(?:\.[0-9]+)?)\s*,\s*(-?[0-9]+(?:\.[0-9]+)?)\s*,\s*(-?[0-9]+(?:\.[0-9]+)?)"
+    )),
 ]
+
 
 # Densify-touched UI hosts + general SwiftUI/SpriteKit surfaces.
 globs = [
@@ -54,7 +65,15 @@ globs = [
     "HorseGame/PastureWorld.swift",
     "HorseGame/TouchControlsNode.swift",
     "HorseGame/Densify*.swift",
+    "HorseGame/WorldMap*.swift",
+    "HorseGame/Horse3DNode.swift",
+    "HorseGame/Rider3DNode.swift",
+    "HorseGame/HorseTalesLook3D.swift",
+    "HorseGame/HorseTalesRiderLook3D.swift",
+    "HorseGame/RanchSCNWorld.swift",
+    "HorseGame/GeometryKit3D.swift",
 ]
+
 
 files = []
 seen = set()
@@ -72,9 +91,17 @@ for path in sorted(files):
             continue
         for kind, rx in rules:
             for m in rx.finditer(line):
-                val = float(m.group(1))
-                if abs(val) > THRESH[kind]:
-                    hits.append(f"{path}:{lineno}: {kind}={val}  {stripped[:160]}")
+                nums = [float(g) for g in m.groups() if g is not None]
+                if not nums:
+                    continue
+                if kind.startswith("scn_"):
+                    bad = [v for v in nums if abs(v) > THRESH[kind]]
+                    if bad:
+                        hits.append(f"{path}:{lineno}: {kind}={bad}  {stripped[:160]}")
+                else:
+                    val = nums[0]
+                    if abs(val) > THRESH[kind]:
+                        hits.append(f"{path}:{lineno}: {kind}={val}  {stripped[:160]}")
 
 if hits:
     print("assert-ui-literals-sane: FAIL — runaway UI literals:", file=sys.stderr)

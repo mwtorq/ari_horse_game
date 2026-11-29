@@ -454,7 +454,7 @@ final class OpeningApartment3D: ObservableObject {
         let sky = OpeningTextures3D.dawnSky
         scene.background.contents = sky
         scene.lightingEnvironment.contents = sky
-        scene.lightingEnvironment.intensity = 0.55
+        scene.lightingEnvironment.intensity = 0.16
         scene.fogStartDistance = 60
         scene.fogEndDistance = 420
         scene.fogColor = UIColor(red: 0.86, green: 0.76, blue: 0.74, alpha: 1)
@@ -464,7 +464,7 @@ final class OpeningApartment3D: ObservableObject {
         sun.light = SCNLight()
         sun.light?.type = .directional
         sun.light?.color = UIColor(red: 1.0, green: 0.84, blue: 0.64, alpha: 1)
-        sun.light?.intensity = 900
+        sun.light?.intensity = 420
         // Simulators advertise Apple2 Metal limits (max 2D texture 8192). Deferred
         // shadows over the city AABB have aborted launch with MTLTextureDescriptor
         // sizes like 9145×45059. Keep soft contact shadows off; fill lights carry the room.
@@ -477,14 +477,14 @@ final class OpeningApartment3D: ObservableObject {
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
         ambient.light?.color = RanchPalette.htSkyFill
-        ambient.light?.intensity = 240
+        ambient.light?.intensity = 110
         scene.rootNode.addChildNode(ambient)
 
         let windowFill = SCNNode()
         windowFill.light = SCNLight()
         windowFill.light?.type = .omni
         windowFill.light?.color = UIColor(red: 0.78, green: 0.86, blue: 1.0, alpha: 1)
-        windowFill.light?.intensity = 320
+        windowFill.light?.intensity = 160
         windowFill.light?.attenuationStartDistance = 0.5
         windowFill.light?.attenuationEndDistance = 6.5
         windowFill.position = SCNVector3(0, 1.7, -2.1)
@@ -494,7 +494,7 @@ final class OpeningApartment3D: ObservableObject {
         bounce.light = SCNLight()
         bounce.light?.type = .omni
         bounce.light?.color = RanchPalette.htWarmBounce
-        bounce.light?.intensity = 140
+        bounce.light?.intensity = 70
         bounce.light?.attenuationStartDistance = 0.5
         bounce.light?.attenuationEndDistance = 5
         bounce.position = SCNVector3(0.5, 0.25, -0.6)
@@ -910,7 +910,7 @@ final class OpeningApartment3D: ObservableObject {
             cam.zFar = 600
             cam.wantsHDR = false
             cam.wantsExposureAdaptation = false
-            cam.exposureOffset = 0.1
+            cam.exposureOffset = -0.55
             cam.wantsDepthOfField = false
             cam.bloomIntensity = 0
             cam.vignettingIntensity = 0.12

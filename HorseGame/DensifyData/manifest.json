@@ -1,0 +1,73 @@
+{
+  "format": "HTDS",
+  "version": 1,
+  "streams": {
+    "ht": {
+      "file": "soft_tips.ht.bin",
+      "bytes": 2536252,
+      "tips_total_source": 48000,
+      "tips_bundled": 2800,
+      "capped": true,
+      "cap": 2800
+    },
+    "opening": {
+      "file": "soft_tips.opening.bin",
+      "bytes": 1975206,
+      "tips_total_source": 63096,
+      "tips_bundled": 2200,
+      "capped": true,
+      "cap": 2200
+    },
+    "htart": {
+      "file": "soft_tips.htart.bin",
+      "bytes": 2030065,
+      "tips_total_source": 85188,
+      "tips_bundled": 2200,
+      "capped": true,
+      "cap": 2200
+    },
+    "worldmap": {
+      "file": "soft_tips.worldmap.bin",
+      "bytes": 3132513,
+      "tips_total_source": 66750,
+      "tips_bundled": 3500,
+      "capped": true,
+      "cap": 3500
+    },
+    "nyc": {
+      "file": "soft_tips.nyc.bin",
+      "bytes": 217637,
+      "tips_total_source": 260,
+      "tips_bundled": 260,
+      "capped": false,
+      "cap": null
+    }
+  },
+  "caps": {
+    "ht": {
+      "cap": 2800,
+      "source": 48000,
+      "bundled": 2800,
+      "policy": "hub-priority"
+    },
+    "opening": {
+      "cap": 2200,
+      "source": 63096,
+      "bundled": 2200,
+      "policy": "hub-priority"
+    },
+    "htart": {
+      "cap": 2200,
+      "source": 85188,
+      "bundled": 2200,
+      "policy": "hub-priority"
+    },
+    "worldmap": {
+      "cap": 3500,
+      "source": 66750,
+      "bundled": 3500,
+      "policy": "round-robin-places"
+    }
+  },
+  "notes": "packaged from store shards; ranch loaders exclude worldmap+nyc"
+}

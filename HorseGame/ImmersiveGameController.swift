@@ -212,6 +212,14 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
         session.persist()
     }
 
+    /// Hub nearest the horse (world-map "you are here" pin).
+    func closestHub() -> WorldPlace {
+        let p = WorldCoords3D.to2D(horse.position)
+        return WorldPlace.allCases.min {
+            hypot($0.point.x - p.x, $0.point.y - p.y) < hypot($1.point.x - p.x, $1.point.y - p.y)
+        } ?? .pasture
+    }
+
     func beginShow(_ kind: ShowKind) {
         clearShowMarkers()
         session.mounted = true

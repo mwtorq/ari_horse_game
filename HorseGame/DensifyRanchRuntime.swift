@@ -53,11 +53,11 @@ enum DensifyRanchRuntime {
         var castsShadow: Bool { (flags & 1) != 0 }
     }
 
-    /// Ranch: every stream shard except `nyc` (nyc records target apartment anchors).
+    /// Ranch: every stream shard except `nyc` + `worldmap`.
     /// Parses and attaches asynchronously via `DensifyStreamer` (never blocks the main thread).
     static func applyWashers(to root: SCNNode) {
         guard !DensifyGate.isOff else { return }
-        let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.nycStream }
+        let shards = washerShardURLs().filter { !DensifySoftRuntime.ranchExcludedStreams.contains(streamId(ofShard: $0)) }
         if shards.isEmpty {
             NSLog("[densify] no ranch washer shards in bundle (non-fatal)")
             return
@@ -77,10 +77,10 @@ enum DensifyRanchRuntime {
         return out
     }
 
-    /// Ranch washers with resolved world positions (excludes `nyc`). Safe to call off the main thread.
+    /// Ranch washers with resolved world positions (excludes `nyc` + `worldmap`). Safe to call off the main thread.
     static func loadPlacedRanchRecords() -> [(WasherRecord, world: SCNVector3)] {
         var out: [(WasherRecord, world: SCNVector3)] = []
-        let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.nycStream }
+        let shards = washerShardURLs().filter { !DensifySoftRuntime.ranchExcludedStreams.contains(streamId(ofShard: $0)) }
         for url in shards {
             forEachRecord(in: url) { r in
                 guard let world = worldPosition(for: r) else { return }
@@ -132,8 +132,8 @@ enum DensifyRanchRuntime {
                 metalness: CGFloat(r.metalness)
             )
         }
-        let ring = CGFloat(r.ringRadius * sizeScale)
-        let pipe = CGFloat(r.pipeRadius * sizeScale)
+        let ring = CGFloat(min(2.5, max(0.001, r.ringRadius * sizeScale)))
+        let pipe = CGFloat(min(1.0, max(0.0, r.pipeRadius * sizeScale)))
         let node: SCNNode
         if r.pipeRadius <= 0 {
             node = SCNNode(geometry: SCNSphere(radius: ring))

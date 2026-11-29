@@ -1,4 +1,3 @@
-import SpriteKit
 import SwiftUI
 
 @main
@@ -67,8 +66,15 @@ struct HorseGameApp: App {
                     }
                 case .worldMap:
                     if let session {
-                        WorldMapScreenshotHost(session: session)
-                            .statusBarHidden(true)
+                        WorldMap3DView(
+                            session: session,
+                            onTravel: { place in
+                                session.pendingTravel = place
+                                phase = .playing
+                            },
+                            onClose: { phase = .playing }
+                        )
+                        .statusBarHidden(true)
                     }
                 }
             }
@@ -105,24 +111,5 @@ struct HorseGameApp: App {
             tack: .english,
             skipStory: skipStory
         )
-    }
-}
-
-/// 2D SpriteKit ranch host for `-StartScene worldmap` screenshots (until densify 3D map ships).
-private struct WorldMapScreenshotHost: View {
-    @ObservedObject var session: GameSession
-
-    var body: some View {
-        GeometryReader { geo in
-            SpriteView(scene: makeScene(size: geo.size))
-                .ignoresSafeArea()
-            // Ready marker comes from GameScene.update after a real SpriteKit frame.
-        }
-    }
-
-    private func makeScene(size: CGSize) -> SKScene {
-        let scene = GameScene(size: size, session: session)
-        scene.scaleMode = .resizeFill
-        return scene
     }
 }
