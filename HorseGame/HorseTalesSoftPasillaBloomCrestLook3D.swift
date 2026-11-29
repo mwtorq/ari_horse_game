@@ -1,0 +1,155 @@
+import SceneKit
+import UIKit
+
+/// Soft HT SoftPasillaBloomCrest accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
+enum HorseTalesSoftPasillaBloomCrestLook3D {
+
+    static func applyAll(on root: SCNNode) {
+        addSssBlooms(on: root)
+        addSssStems(on: root)
+        addSssLeaves(on: root)
+        addSssBees(on: root)
+        addSssDew(on: root)
+        addSssGrass(on: root)
+        addSssButterfly(on: root)
+        addSssStone(on: root)
+        addSssSoil(on: root)
+        addSssCloth(on: root)
+        addSssBase(on: root)
+        addSssShadow(on: root)
+        polishSoftPasillaBloomCrestMaterials(on: root)
+    }
+
+    private static func addSssBlooms(on root: SCNNode) {
+        if root.childNode(withName: "htSssBlooms", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssBlooms"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<8 {
+            let b = GeometryKit3D.softPasillaBloomCrestBloom(index: i)
+            b.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.38, p.z + 0.62 + Float(i / 4) * 0.12)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssStems(on root: SCNNode) {
+        if root.childNode(withName: "htSssStems", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssStems"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<8 {
+            let st = GeometryKit3D.softPasillaBloomCrestStem(index: i)
+            st.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.19, p.z + 0.62 + Float(i / 4) * 0.12)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssLeaves(on root: SCNNode) {
+        if root.childNode(withName: "htSssLeaves", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssLeaves"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<5 {
+            let l = GeometryKit3D.softPasillaBloomCrestLeaf(index: i)
+            l.position = SCNVector3(p.x + -0.4 + Float(i) * 0.12, 0.41, p.z + 0.57)
+            group.addChildNode(l)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssBees(on root: SCNNode) {
+        if root.childNode(withName: "htSssBees", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssBees"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<3 {
+            let b = GeometryKit3D.softPasillaBloomCrestBee(index: i)
+            b.position = SCNVector3(p.x + -0.25 + Float(i) * 0.12, 0.48, p.z + 0.72)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssDew(on root: SCNNode) {
+        if root.childNode(withName: "htSssDew", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssDew"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<4 {
+            let d = GeometryKit3D.softPasillaBloomCrestDew(index: i)
+            d.position = SCNVector3(p.x + -0.3 + Float(i) * 0.08, 0.2, p.z + 0.67)
+            group.addChildNode(d)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssGrass(on root: SCNNode) {
+        if root.childNode(withName: "htSssGrass", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssGrass"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<5 {
+            let g = GeometryKit3D.softPasillaBloomCrestGrass(index: i)
+            g.position = SCNVector3(p.x + -0.45 + Float(i) * 0.1, 0.4, p.z + 0.52)
+            group.addChildNode(g)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssButterfly(on root: SCNNode) {
+        if root.childNode(withName: "htSssButterfly", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssButterfly"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<2 {
+            let b = GeometryKit3D.softPasillaBloomCrestButterfly(index: i)
+            b.position = SCNVector3(p.x + -0.2 + Float(i) * 0.2, 0.54, p.z + 0.77)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssStone(on root: SCNNode) {
+        if root.childNode(withName: "htSssStone", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssStone"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<3 {
+            let st = GeometryKit3D.softPasillaBloomCrestStone(index: i)
+            st.position = SCNVector3(p.x + -0.5 + Float(i) * 0.18, 0.05, p.z + 0.77)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addSssSoil(on root: SCNNode) {
+        if root.childNode(withName: "htSssSoil", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssSoil"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softPasillaBloomCrestSoil()
+        n.position = SCNVector3(p.x + -0.2, 0.03, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addSssCloth(on root: SCNNode) {
+        if root.childNode(withName: "htSssCloth", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssCloth"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softPasillaBloomCrestCloth()
+        n.position = SCNVector3(p.x + -0.2, 0.04, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addSssBase(on root: SCNNode) {
+        if root.childNode(withName: "htSssBase", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssBase"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softPasillaBloomCrestBase()
+        n.position = SCNVector3(p.x + -0.2, 0.01, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addSssShadow(on root: SCNNode) {
+        if root.childNode(withName: "htSssShadow", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htSssShadow"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softPasillaBloomCrestShadow()
+        n.position = SCNVector3(p.x + -0.2, 0.005, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func polishSoftPasillaBloomCrestMaterials(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let name = node.name, name.hasPrefix("ht") else { return }
+            node.geometry?.firstMaterial?.lightingModel = .physicallyBased
+            node.geometry?.firstMaterial?.roughness.contents = 0.78
+            node.geometry?.firstMaterial?.metalness.contents = 0.05
+        }
+    }
+}
