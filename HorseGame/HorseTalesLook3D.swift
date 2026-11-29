@@ -8740,6 +8740,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftFarrierFileMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftFarrierBufferMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftFarrierLevelMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftFarrierGaugeMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftFarrierLightMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
