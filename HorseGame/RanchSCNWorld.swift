@@ -2782,6 +2782,7 @@ enum RanchSCNWorld {
         addHouseRailBossWasher(to: root, at: WorldCoords3D.place(.house))
         addOliviaRailBossWasher(to: root, at: WorldCoords3D.place(.oliviaStable))
         addOrchardRailBossWasher(to: root, at: WorldCoords3D.place(.orchard))
+        addGardenRailBossWasher(to: root, at: WorldCoords3D.place(.garden))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -42059,6 +42060,19 @@ enum RanchSCNWorld {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.015, pipeRadius: 0.004))
             washer.geometry?.firstMaterial = rubber
             washer.position = p + SCNVector3(cos(ang) * 1.3, 0.25, sin(ang) * 1.3)
+            washer.castsShadow = true
+            root.addChildNode(washer)
+        }
+    }
+
+    /// Soft garden rail boss washers
+    private static func addGardenRailBossWasher(to root: SCNNode, at p: SCNVector3) {
+        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.95)
+        for i in 0..<4 {
+            let ang = Float(i) * (.pi / 2) + 0.45
+            let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.012, pipeRadius: 0.003))
+            washer.geometry?.firstMaterial = rubber
+            washer.position = p + SCNVector3(cos(ang) * 0.85, 0.14, sin(ang) * 0.85)
             washer.castsShadow = true
             root.addChildNode(washer)
         }
