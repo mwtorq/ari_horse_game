@@ -3592,6 +3592,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftJackInPulpitMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftTrilliumBedMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftMayappleMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftBloodrootBedMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftSpringBeautyBedMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
