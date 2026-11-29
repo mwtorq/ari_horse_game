@@ -227,11 +227,13 @@ enum PainterlySprites {
     }
 
     static func barn(size: CGSize = CGSize(width: 280, height: 200)) -> SKTexture {
-        texture(key: "painterly-barn-v3", size: size) { cg, sz in
+        texture(key: "painterly-barn-ht-v4", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            cg.setFillColor(UIColor(red: 0.2, green: 0.28, blue: 0.18, alpha: 0.2).cgColor)
+            // Soft cool contact shadow
+            cg.setFillColor(UIColor(red: 0.14, green: 0.20, blue: 0.30, alpha: 0.18).cgColor)
             cg.fillEllipse(in: CGRect(x: w * 0.1, y: h * 0.82, width: w * 0.8, height: h * 0.12))
-            cg.setFillColor(UIColor(red: 0.62, green: 0.26, blue: 0.22, alpha: 1).cgColor)
+            // HT classic barn red (world-map-render)
+            cg.setFillColor(UIColor(red: 0.72, green: 0.22, blue: 0.16, alpha: 1).cgColor)
             cg.fill(CGRect(x: w * 0.08, y: h * 0.28, width: w * 0.84, height: h * 0.58))
             cg.setFillColor(UIColor.black.withAlphaComponent(0.06).cgColor)
             for i in 0..<6 {

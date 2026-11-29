@@ -224,11 +224,16 @@ enum HorseTalesLook3D {
         polishTreesAndBark(on: ranchRoot)
         polishWaterBodies(on: ranchRoot)
         scatterMeadowAccents(on: ranchRoot)
+        scatterTrailAccents(on: ranchRoot)
+        scatterTownPlanters(on: ranchRoot)
+        tintDistantHills(on: ranchRoot)
+        scatterSoftClouds(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
         if let rider {
             polishCharacterMaterials(on: rider)
+            polishRiderFabric(on: rider)
         }
         for w in wilds {
             polishCharacterMaterials(on: w)
@@ -264,10 +269,7 @@ enum HorseTalesLook3D {
         scene.fogColor = blend(dayFog, nightFog, t: t * 0.85)
         scene.fogStartDistance = CGFloat(85 - t * 25)
         scene.fogEndDistance = CGFloat(210 - t * 60)
-        if let env = scene.lightingEnvironment.contents {
-            _ = env
-            scene.lightingEnvironment.intensity = 0.32 * (1.0 - t * 0.55) + 0.08
-        }
+        scene.lightingEnvironment.intensity = 0.32 * (1.0 - t * 0.55) + 0.08
     }
 
     /// Weathered wood rails — ranch neutrals, hand-hewn read (not plastic beige).
@@ -433,6 +435,141 @@ enum HorseTalesLook3D {
         rim.light?.castsShadow = false
         rim.eulerAngles = SCNVector3(0.15, .pi * 0.85, 0)
         character.addChildNode(rim)
+    }
+
+    /// Soft dirt path stamps house→barn / trail hubs — dry ranch path, never green water.
+    static func scatterTrailAccents(on root: SCNNode) {
+        if root.childNode(withName: "htTrailAccents", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htTrailAccents"
+        let mat = SCNMaterial()
+        mat.lightingModel = .constant
+        mat.diffuse.contents = TextureFactory3D.pathRibbon
+        mat.transparent.contents = TextureFactory3D.pathRibbon
+        mat.transparencyMode = .aOne
+        mat.writesToDepthBuffer = false
+        let hubs: [WorldPlace] = [.house, .barn, .pasture, .townPlaza, .well, .washRack, .gardenPlots]
+        for place in hubs {
+            let p = WorldCoords3D.place(place)
+            for i in 0..<4 {
+                let stamp = SCNNode(geometry: SCNPlane(width: 2.4, height: 1.4))
+                stamp.geometry?.firstMaterial = mat
+                stamp.eulerAngles.x = -.pi / 2
+                stamp.eulerAngles.y = Float(i) * 0.4
+                stamp.position = SCNVector3(p.x + Float(i) * 0.9 - 1.2, 0.018, p.z + Float(i % 2) * 0.35)
+                stamp.renderingOrder = -1
+                group.addChildNode(stamp)
+            }
+        }
+        // Soft path links house → barn
+        let a = WorldCoords3D.place(.house)
+        let b = WorldCoords3D.place(.barn)
+        for t in stride(from: Float(0.1), through: 0.9, by: 0.12) {
+            let stamp = SCNNode(geometry: SCNPlane(width: 2.2, height: 1.2))
+            stamp.geometry?.firstMaterial = mat
+            stamp.eulerAngles.x = -.pi / 2
+            stamp.position = SCNVector3(a.x + (b.x - a.x) * t, 0.016, a.z + (b.z - a.z) * t)
+            stamp.renderingOrder = -1
+            group.addChildNode(stamp)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Town plaza planters — chunky charming HT bushes, ranch neutrals pots.
+    static func scatterTownPlanters(on root: SCNNode) {
+        if root.childNode(withName: "htTownPlanters", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htTownPlanters"
+        let plaza = WorldCoords3D.place(.townPlaza)
+        let potMat = Materials3D.matte(UIColor(red: 0.55, green: 0.38, blue: 0.28, alpha: 1), roughness: 0.9)
+        let offsets: [(Float, Float)] = [
+            (3.2, 2.4), (-3.4, 2.1), (3.0, -2.6), (-2.8, -2.8),
+            (5.0, 0.2), (-5.1, -0.4), (0.4, 4.6), (-0.6, -4.8),
+        ]
+        for (dx, dz) in offsets {
+            let pot = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.42))
+            pot.geometry?.firstMaterial = potMat
+            pot.position = SCNVector3(plaza.x + dx, 0.21, plaza.z + dz)
+            pot.castsShadow = true
+            let bush = GeometryKit3D.foliagePuff(radius: 0.38, material: Materials3D.foliage(RanchPalette.meadowLit))
+            bush.position = SCNVector3(0, 0.32, 0)
+            pot.addChildNode(bush)
+            group.addChildNode(pot)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Distant hill soft cool-blue atmospheric multiply — world-map-render haze cue.
+    static func tintDistantHills(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            let name = (node.name ?? "").lowercased()
+            guard name.contains("hill") || name.contains("distant") || name.contains("ridge") else { return }
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                mat.lightingModel = .lambert
+                mat.multiply.contents = UIColor(red: 0.72, green: 0.86, blue: 0.78, alpha: 1)
+                mat.roughness.contents = NSNumber(value: 0.98)
+                mat.metalness.contents = NSNumber(value: 0.0)
+            }
+        }
+    }
+
+    /// Soft painterly cloud cards aloft — HT sky read without hard mesh spheres.
+    static func scatterSoftClouds(on root: SCNNode) {
+        if root.childNode(withName: "htSoftClouds", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htSoftClouds"
+        let mat = Materials3D.cloudBillboard()
+        let slots: [(Float, Float, Float, Float)] = [
+            (18, 42, -12, 14), (-22, 38, 16, 12), (8, 48, 28, 16),
+            (-10, 44, -30, 13), (32, 40, 8, 11), (-34, 46, -6, 15),
+            (4, 52, 4, 18), (24, 36, -28, 10), (-18, 50, 22, 14),
+        ]
+        for (x, y, z, w) in slots {
+            let card = SCNNode(geometry: SCNPlane(width: CGFloat(w), height: CGFloat(w * 0.45)))
+            card.geometry?.firstMaterial = mat
+            card.position = SCNVector3(x, y, z)
+            card.constraints = [SCNBillboardConstraint()]
+            card.castsShadow = false
+            card.renderingOrder = -5
+            group.addChildNode(card)
+        }
+        root.addChildNode(group)
+    }
+
+    /// Rider clothes → soft fabric / plaid maps (ranch neutrals — never pink).
+    static func polishRiderFabric(on rider: SCNNode) {
+        rider.enumerateChildNodes { node, _ in
+            let name = (node.name ?? "").lowercased()
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                if name.contains("shirt") || name.contains("plaid") || name.contains("jacket") || name.contains("torso") {
+                    mat.roughness.contents = NSNumber(value: 0.78)
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                    if mat.diffuse.contents is UIColor {
+                        // Prefer soft fabric noise when no authored map
+                        if let color = mat.diffuse.contents as? UIColor {
+                            mat.diffuse.contents = TextureFactory3D.fabricNoise(base: color)
+                            mat.multiply.contents = color
+                        }
+                    }
+                }
+                if name.contains("pants") || name.contains("jean") || name.contains("jod") || name.contains("breech") {
+                    mat.roughness.contents = NSNumber(value: 0.82)
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                }
+                if name.contains("boot") || name.contains("shoe") {
+                    mat.diffuse.contents = TextureFactory3D.leather
+                    mat.multiply.contents = UIColor(red: 0.32, green: 0.20, blue: 0.12, alpha: 1)
+                    mat.roughness.contents = NSNumber(value: 0.7)
+                }
+                if name.contains("hair") || name.contains("fringe") || name.contains("pony") {
+                    mat.roughness.contents = NSNumber(value: 0.8)
+                    mat.lightingModel = .lambert
+                    mat.isDoubleSided = true
+                }
+            }
+        }
     }
 
     /// Optional western/english tack overlay materials when densify leaves seat bare.

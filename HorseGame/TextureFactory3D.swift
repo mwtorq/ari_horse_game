@@ -580,6 +580,79 @@ enum TextureFactory3D {
         }
     }()
 
+    /// Soft cumulus cloud atlas for sky dome accents.
+    static let softCloud: UIImage = {
+        let size = 512
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            let cx = s * 0.5
+            let cy = s * 0.55
+            for (ox, oy, rx, ry, a) in [
+                (0.0, 0.0, 0.28, 0.16, 0.55),
+                (-0.18, 0.02, 0.2, 0.12, 0.45),
+                (0.2, -0.02, 0.22, 0.13, 0.48),
+                (0.0, -0.1, 0.16, 0.1, 0.4),
+                (-0.08, 0.08, 0.14, 0.09, 0.35),
+            ] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] {
+                softBlob(c, x: cx + ox * s, y: cy + oy * s, rx: rx * s, ry: ry * s,
+                         color: UIColor(red: 0.97, green: 0.98, blue: 1.0, alpha: a))
+            }
+        }
+    }()
+
+    /// Dry turf tint overlay — kills pond-green wet read when multiplied on grass.
+    static let dryTurfTint: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.52, green: 0.62, blue: 0.34, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<50 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 10...36), ry: CGFloat.random(in: 8...28),
+                     color: UIColor(red: CGFloat.random(in: 0.45...0.62),
+                                    green: CGFloat.random(in: 0.55...0.72),
+                                    blue: CGFloat.random(in: 0.22...0.36), alpha: 0.3))
+        }
+        // Warm dry patches — matte ochre kiss
+        for _ in 0..<18 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 12...32), ry: CGFloat.random(in: 10...24),
+                     color: UIColor(red: 0.72, green: 0.64, blue: 0.38, alpha: 0.14))
+        }
+    }
+
+    /// Soft stone path pavers — town/plaza HT neutrals.
+    static let stonePavers: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.62, green: 0.60, blue: 0.56, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        let cols = 6
+        let rows = 8
+        let cw = s / CGFloat(cols)
+        let rh = s / CGFloat(rows)
+        for r in 0..<rows {
+            for col in 0..<cols {
+                let ox = (r % 2 == 0) ? 0 : cw * 0.35
+                let x = CGFloat(col) * cw + ox + CGFloat.random(in: -2...2)
+                let y = CGFloat(r) * rh + CGFloat.random(in: -2...2)
+                c.setFillColor(UIColor(
+                    red: CGFloat.random(in: 0.52...0.68),
+                    green: CGFloat.random(in: 0.50...0.64),
+                    blue: CGFloat.random(in: 0.48...0.60),
+                    alpha: 1
+                ).cgColor)
+                let path = CGMutablePath()
+                path.addRoundedRect(in: CGRect(x: x + 3, y: y + 3, width: cw - 8, height: rh - 8),
+                                    cornerWidth: 6, cornerHeight: 6)
+                c.addPath(path)
+                c.fillPath()
+            }
+        }
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512

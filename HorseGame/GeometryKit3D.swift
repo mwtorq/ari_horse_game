@@ -222,6 +222,69 @@ enum GeometryKit3D {
         return n
     }
 
+    /// Soft rolling hill mound — organic ellipsoid, never Minecraft block.
+    static func hillMound(
+        radius: CGFloat = 4.5,
+        heightScale: Float = 0.38,
+        material: SCNMaterial = Materials3D.foliage(RanchPalette.sage)
+    ) -> SCNNode {
+        let sphere = SCNSphere(radius: radius)
+        sphere.segmentCount = 36
+        let n = SCNNode(geometry: sphere)
+        n.geometry?.firstMaterial = material
+        n.scale = SCNVector3(1.35, heightScale, 1.15)
+        n.name = "htHillMound"
+        n.castsShadow = true
+        return n
+    }
+
+    /// Soft white meadow flower tuft — HT charm accent.
+    static func flowerTuft(scale: Float = 1) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFlowerTuft"
+        let petalMat = Materials3D.matte(UIColor(red: 0.96, green: 0.96, blue: 0.94, alpha: 1), roughness: 0.95)
+        let centerMat = Materials3D.matte(UIColor(red: 0.92, green: 0.78, blue: 0.28, alpha: 1), roughness: 0.9)
+        let center = SCNNode(geometry: SCNSphere(radius: 0.028 * CGFloat(scale)))
+        (center.geometry as? SCNSphere)?.segmentCount = 10
+        center.geometry?.firstMaterial = centerMat
+        center.position.y = 0.04 * scale
+        root.addChildNode(center)
+        for k in 0..<6 {
+            let petal = SCNNode(geometry: SCNSphere(radius: 0.032 * CGFloat(scale)))
+            (petal.geometry as? SCNSphere)?.segmentCount = 8
+            petal.geometry?.firstMaterial = petalMat
+            let a = Float(k) / 6 * .pi * 2
+            petal.position = SCNVector3(cos(a) * 0.045 * scale, 0.035 * scale, sin(a) * 0.045 * scale)
+            petal.scale = SCNVector3(1, 0.4, 1)
+            root.addChildNode(petal)
+        }
+        return root
+    }
+
+    /// Hand-hewn three-rail fence bay — charming HT posts, not cuboid kit.
+    static func fenceBay(
+        width: Float = 2.4,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFenceBay"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.06, height: 1.15, material: material)
+            post.position = SCNVector3(xSign * width * 0.5, 0.55, 0)
+            root.addChildNode(post)
+        }
+        for (i, y) in [0.35, 0.62, 0.88].enumerated() {
+            let rail = SCNNode(geometry: SCNCapsule(capRadius: 0.045, height: CGFloat(width)))
+            rail.geometry?.firstMaterial = material
+            rail.eulerAngles.z = .pi / 2
+            rail.position = SCNVector3(0, Float(y), 0)
+            rail.castsShadow = true
+            rail.name = "htFenceRail-\(i)"
+            root.addChildNode(rail)
+        }
+        return root
+    }
+
     /// Grass / mane / leaf ribbon card (double-sided plane).
     static func ribbonCard(width: CGFloat, height: CGFloat, material: SCNMaterial) -> SCNNode {
         let plane = SCNPlane(width: width, height: height)

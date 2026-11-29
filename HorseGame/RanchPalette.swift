@@ -106,11 +106,31 @@ enum Materials3D {
         let m = matte(RanchPalette.meadow, roughness: 1.0, map: TextureFactory3D.grass)
         m.lightingModel = .lambert
         m.metalness.contents = NSNumber(value: 0.0)
-        m.multiply.contents = RanchPalette.htGrassMultiply
+        // Dry emerald multiply — ban pond-green wet gloss (B15)
+        m.multiply.contents = TextureFactory3D.dryTurfTint
         m.diffuse.wrapS = .repeat
         m.diffuse.wrapT = .repeat
         // Tighter tiling so high-res meadow detail reads at ranch distance
         m.diffuse.contentsTransform = SCNMatrix4MakeScale(52, 52, 1)
+        return m
+    }
+
+    static func stonePaver() -> SCNMaterial {
+        let m = matte(RanchPalette.stone, roughness: 0.92, map: TextureFactory3D.stonePavers)
+        m.diffuse.wrapS = .repeat
+        m.diffuse.wrapT = .repeat
+        m.diffuse.contentsTransform = SCNMatrix4MakeScale(4, 4, 1)
+        return m
+    }
+
+    static func cloudBillboard() -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .constant
+        m.diffuse.contents = TextureFactory3D.softCloud
+        m.transparent.contents = TextureFactory3D.softCloud
+        m.transparencyMode = .aOne
+        m.writesToDepthBuffer = false
+        m.isDoubleSided = true
         return m
     }
 
