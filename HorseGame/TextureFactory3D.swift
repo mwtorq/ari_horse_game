@@ -1119,6 +1119,24 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft greenhouse glass — pale cool tint with soft muntins.
+    static let greenhouseGlass: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.75, green: 0.88, blue: 0.92, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setStrokeColor(UIColor(red: 0.55, green: 0.5, blue: 0.4, alpha: 0.55).cgColor)
+        c.setLineWidth(4)
+        c.move(to: CGPoint(x: s * 0.5, y: 0)); c.addLine(to: CGPoint(x: s * 0.5, y: s)); c.strokePath()
+        c.move(to: CGPoint(x: 0, y: s * 0.5)); c.addLine(to: CGPoint(x: s, y: s * 0.5)); c.strokePath()
+        softBlob(
+            c,
+            x: s * 0.3,
+            y: s * 0.3,
+            rx: s * 0.15,
+            ry: s * 0.1,
+            color: UIColor(red: 1, green: 1, blue: 1, alpha: 0.25)
+        )
+    }
+
     /// Soft bridge water reflection — cool blue shimmer, no black.
     static let bridgeReflect: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.05, green: 0.08, blue: 0.1, alpha: 1).cgColor)

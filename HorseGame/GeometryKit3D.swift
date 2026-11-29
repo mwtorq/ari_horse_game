@@ -409,6 +409,189 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft greenhouse glass bay frame.
+    static func greenhouseBay(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGreenhouseBay"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.06, height: 2.4, material: material)
+            post.position = SCNVector3(xSign * 1.6, 1.2, -1.0)
+            root.addChildNode(post)
+            let postF = softCapsule(radius: 0.06, height: 2.4, material: material)
+            postF.position = SCNVector3(xSign * 1.6, 1.2, 1.0)
+            root.addChildNode(postF)
+        }
+        let roof = SCNNode(geometry: SCNBox(width: 3.4, height: 0.08, length: 2.2, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = material
+        roof.position.y = 2.5
+        roof.eulerAngles.x = -0.1
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        for i in 0..<3 {
+            let pane = SCNNode(geometry: SCNBox(width: 1.0, height: 1.6, length: 0.04, chamferRadius: 0.01))
+            let glass = SCNMaterial()
+            glass.lightingModel = .physicallyBased
+            glass.diffuse.contents = TextureFactory3D.greenhouseGlass
+            glass.transparency = 0.5
+            glass.roughness.contents = NSNumber(value: 0.12)
+            glass.metalness.contents = NSNumber(value: 0.05)
+            glass.isDoubleSided = true
+            pane.geometry?.firstMaterial = glass
+            pane.position = SCNVector3(Float(i) * 1.05 - 1.05, 1.2, 1.05)
+            pane.name = "htGlassPane-\(i)"
+            root.addChildNode(pane)
+        }
+        return root
+    }
+
+    /// Soft potting bench.
+    static func pottingBench(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPottingBench"
+        let top = SCNNode(geometry: SCNBox(width: 1.8, height: 0.08, length: 0.7, chamferRadius: 0.02))
+        top.geometry?.firstMaterial = material
+        top.position.y = 0.9
+        top.castsShadow = true
+        root.addChildNode(top)
+        for xSign: Float in [-1, 1] {
+            for zSign: Float in [-1, 1] {
+                let leg = softCapsule(radius: 0.04, height: 0.9, material: material)
+                leg.position = SCNVector3(xSign * 0.75, 0.45, zSign * 0.28)
+                root.addChildNode(leg)
+            }
+        }
+        return root
+    }
+
+    /// Soft seedling tray with green sprouts.
+    static func seedlingTray() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSeedlingTray"
+        let tray = SCNNode(geometry: SCNBox(width: 0.55, height: 0.06, length: 0.35, chamferRadius: 0.01))
+        tray.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.45, blue: 0.42, alpha: 1),
+            roughness: 0.9
+        )
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        for i in 0..<6 {
+            let sprout = foliagePuff(
+                radius: 0.06,
+                material: Materials3D.foliage(RanchPalette.meadowLit)
+            )
+            sprout.position = SCNVector3(Float(i % 3) * 0.15 - 0.15, 0.08, Float(i / 3) * 0.12 - 0.06)
+            sprout.name = "htSeedling-\(i)"
+            root.addChildNode(sprout)
+        }
+        return root
+    }
+
+    /// Soft mister post with haze card.
+    static func misterPost(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMisterPost"
+        let post = softCapsule(radius: 0.04, height: 2.0, material: material)
+        post.position.y = 1.0
+        root.addChildNode(post)
+        let haze = SCNNode(geometry: SCNPlane(width: 0.8, height: 0.6))
+        let h = SCNMaterial()
+        h.lightingModel = .constant
+        h.diffuse.contents = TextureFactory3D.hazeRibbon
+        h.transparency = 0.4
+        h.blendMode = .add
+        h.isDoubleSided = true
+        haze.geometry?.firstMaterial = h
+        haze.position = SCNVector3(0.3, 1.7, 0)
+        haze.castsShadow = false
+        haze.name = "htMisterHaze"
+        root.addChildNode(haze)
+        return root
+    }
+
+    /// Soft hose bib fixture.
+    static func hoseBib() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHoseBibGeo"
+        let mount = SCNNode(geometry: SCNBox(width: 0.12, height: 0.12, length: 0.08, chamferRadius: 0.01))
+        mount.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.55
+        )
+        mount.name = "htBibMetal"
+        root.addChildNode(mount)
+        let spout = softCapsule(
+            radius: 0.02,
+            height: 0.18,
+            material: Materials3D.satin(
+                UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+                roughness: 0.45,
+                metalness: 0.55
+            )
+        )
+        spout.eulerAngles.z = .pi / 2
+        spout.position = SCNVector3(0.12, -0.02, 0)
+        root.addChildNode(spout)
+        return root
+    }
+
+    /// Soft shade-cloth panel.
+    static func shadeCloth() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htShadeClothGeo"
+        let cloth = ribbonCard(
+            width: 3.2,
+            height: 1.4,
+            material: Materials3D.fabric(UIColor(red: 0.55, green: 0.6, blue: 0.45, alpha: 1))
+        )
+        cloth.eulerAngles.x = 0.15
+        cloth.name = "htShadeFabric"
+        root.addChildNode(cloth)
+        return root
+    }
+
+    /// Soft garden tool peg rail.
+    static func gardenToolPegs(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGardenToolPegs"
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.2, length: 0.06, chamferRadius: 0.012))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<3 {
+            let tool = softCapsule(radius: 0.02, height: 0.55, material: material)
+            tool.position = SCNVector3(Float(i) * 0.28 - 0.28, -0.25, 0.05)
+            tool.eulerAngles.z = 0.15
+            root.addChildNode(tool)
+        }
+        let fork = pitchfork()
+        fork.position = SCNVector3(0.35, -0.4, 0.05)
+        fork.eulerAngles.z = 0.2
+        root.addChildNode(fork)
+        return root
+    }
+
+    /// Soft rain barrel / water butt.
+    static func waterButt() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWaterButtGeo"
+        let barrel = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.9))
+        (barrel.geometry as? SCNCylinder)?.radialSegmentCount = 18
+        barrel.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.45, blue: 0.42, alpha: 1),
+            roughness: 0.85
+        )
+        barrel.position.y = 0.45
+        barrel.castsShadow = true
+        barrel.name = "htButtBody"
+        root.addChildNode(barrel)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.36, height: 0.05))
+        lid.geometry?.firstMaterial = Materials3D.wood()
+        lid.position.y = 0.92
+        root.addChildNode(lid)
+        return root
+    }
+
     /// Soft arched footbridge deck.
     static func footbridgeDeck(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()

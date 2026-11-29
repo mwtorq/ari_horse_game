@@ -85,6 +85,7 @@
 		A10000000000000000000062 /* HorseTalesGroomingLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000062 /* HorseTalesGroomingLook3D.swift */; };
 		A10000000000000000000063 /* HorseTalesCrossCountryLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000063 /* HorseTalesCrossCountryLook3D.swift */; };
 		A10000000000000000000064 /* HorseTalesBridgeLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000064 /* HorseTalesBridgeLook3D.swift */; };
+		A10000000000000000000065 /* HorseTalesGreenhouseLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000065 /* HorseTalesGreenhouseLook3D.swift */; };
 		A10000000000000000000031 /* ModelIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* ModelIO.framework */; };
 /* End PBXBuildFile section */
 
@@ -169,6 +170,7 @@
 		A20000000000000000000062 /* HorseTalesGroomingLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesGroomingLook3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000063 /* HorseTalesCrossCountryLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesCrossCountryLook3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000064 /* HorseTalesBridgeLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesBridgeLook3D.swift; sourceTree = "<group>"; };
+		A20000000000000000000065 /* HorseTalesGreenhouseLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesGreenhouseLook3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000031 /* ModelIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ModelIO.framework; path = System/Library/Frameworks/ModelIO.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -269,6 +271,7 @@
 				A20000000000000000000062 /* HorseTalesGroomingLook3D.swift */,
 				A20000000000000000000063 /* HorseTalesCrossCountryLook3D.swift */,
 				A20000000000000000000064 /* HorseTalesBridgeLook3D.swift */,
+				A20000000000000000000065 /* HorseTalesGreenhouseLook3D.swift */,
 				A20000000000000000000028 /* Models */,
 				A50000000000000000000004 /* Cloud */,
 				A20000000000000000000003 /* Assets.xcassets */,
@@ -444,6 +447,7 @@
 				A10000000000000000000062 /* HorseTalesGroomingLook3D.swift in Sources */,
 				A10000000000000000000063 /* HorseTalesCrossCountryLook3D.swift in Sources */,
 				A10000000000000000000064 /* HorseTalesBridgeLook3D.swift in Sources */,
+				A10000000000000000000065 /* HorseTalesGreenhouseLook3D.swift in Sources */,
 				A10000000000000000000020 /* Horse3DNode.swift in Sources */,
 				A10000000000000000000021 /* Rider3DNode.swift in Sources */,
 				A10000000000000000000022 /* RanchSCNWorld.swift in Sources */,
