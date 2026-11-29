@@ -1119,6 +1119,33 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft salt / mineral block — pale pink-white with soft pits.
+    static let saltBlock: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.92, green: 0.82, blue: 0.78, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<22 {
+            let x = CGFloat.random(in: 0.1...0.9) * s
+            let y = CGFloat.random(in: 0.1...0.9) * s
+            let r = CGFloat.random(in: 0.02...0.06) * s
+            softBlob(
+                c,
+                x: x,
+                y: y,
+                rx: r,
+                ry: r * 0.85,
+                color: UIColor(red: 0.75, green: 0.65, blue: 0.62, alpha: 0.45)
+            )
+        }
+        softBlob(
+            c,
+            x: s * 0.5,
+            y: s * 0.5,
+            rx: s * 0.35,
+            ry: s * 0.3,
+            color: UIColor(red: 1.0, green: 0.92, blue: 0.9, alpha: 0.25)
+        )
+    }
+
     /// Soft shoe-rack board — warm wood with peg hints.
     static let shoeRackBoard: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.55, green: 0.4, blue: 0.28, alpha: 1).cgColor)

@@ -409,6 +409,169 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft salt lick block on stand.
+    static func saltLick() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSaltLickGeo"
+        let stand = SCNNode(geometry: SCNBox(width: 0.4, height: 0.12, length: 0.4, chamferRadius: 0.02))
+        stand.geometry?.firstMaterial = Materials3D.wood()
+        stand.position.y = 0.06
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        let block = SCNNode(geometry: SCNBox(width: 0.28, height: 0.22, length: 0.28, chamferRadius: 0.025))
+        let salt = SCNMaterial()
+        salt.lightingModel = .lambert
+        salt.diffuse.contents = TextureFactory3D.saltBlock
+        salt.roughness.contents = NSNumber(value: 0.97)
+        block.geometry?.firstMaterial = salt
+        block.position.y = 0.23
+        block.name = "htSaltBlock"
+        block.castsShadow = true
+        root.addChildNode(block)
+        return root
+    }
+
+    /// Soft three-sided run-in shade shelter.
+    static func shadeShelter(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htShadeShelterGeo"
+        let roof = SCNNode(geometry: SCNBox(width: 3.6, height: 0.1, length: 2.8, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.38, blue: 0.3, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.shingles
+        )
+        roof.position.y = 2.4
+        roof.eulerAngles.x = -0.08
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.08, height: 2.3, material: material)
+            post.position = SCNVector3(xSign * 1.5, 1.15, -1.1)
+            root.addChildNode(post)
+        }
+        let back = SCNNode(geometry: SCNBox(width: 3.4, height: 1.8, length: 0.08, chamferRadius: 0.015))
+        back.geometry?.firstMaterial = material
+        back.position = SCNVector3(0, 1.0, -1.3)
+        back.castsShadow = true
+        root.addChildNode(back)
+        let side = SCNNode(geometry: SCNBox(width: 0.08, height: 1.6, length: 2.2, chamferRadius: 0.015))
+        side.geometry?.firstMaterial = material
+        side.position = SCNVector3(-1.6, 0.9, -0.2)
+        side.castsShadow = true
+        root.addChildNode(side)
+        return root
+    }
+
+    /// Soft covered mineral feeder.
+    static func mineralFeeder(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMineralFeederGeo"
+        let tub = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.45, chamferRadius: 0.03))
+        tub.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1),
+            roughness: 0.88
+        )
+        tub.position.y = 0.55
+        tub.name = "htMineralTub"
+        tub.castsShadow = true
+        root.addChildNode(tub)
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.04, height: 0.5, material: material)
+            leg.position = SCNVector3(xSign * 0.28, 0.25, 0)
+            root.addChildNode(leg)
+        }
+        let lid = SCNNode(geometry: SCNBox(width: 0.75, height: 0.05, length: 0.5, chamferRadius: 0.015))
+        lid.geometry?.firstMaterial = material
+        lid.position = SCNVector3(0, 0.85, -0.05)
+        lid.eulerAngles.x = -0.35
+        lid.castsShadow = true
+        root.addChildNode(lid)
+        return root
+    }
+
+    /// Soft painted grazing rotation marker.
+    static func grazingMarker(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGrazingMarker-\(index)"
+        let post = fencePost(material: material)
+        root.addChildNode(post)
+        let colors: [UIColor] = [
+            UIColor(red: 0.85, green: 0.55, blue: 0.2, alpha: 1),
+            UIColor(red: 0.25, green: 0.45, blue: 0.55, alpha: 1),
+            UIColor(red: 0.35, green: 0.55, blue: 0.3, alpha: 1),
+            UIColor(red: 0.6, green: 0.3, blue: 0.28, alpha: 1),
+        ]
+        let flag = ribbonCard(
+            width: 0.35,
+            height: 0.28,
+            material: Materials3D.fabric(colors[index % colors.count])
+        )
+        flag.position = SCNVector3(0.2, 1.5, 0)
+        flag.name = "htGrazingFlag"
+        root.addChildNode(flag)
+        return root
+    }
+
+    /// Soft manure rake leaning on post.
+    static func manureRake(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htManureRakeGeo"
+        let post = fencePost(material: material)
+        root.addChildNode(post)
+        let handle = softCapsule(radius: 0.025, height: 1.4, material: material)
+        handle.eulerAngles.z = 0.25
+        handle.position = SCNVector3(0.15, 0.9, 0.05)
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.45, height: 0.04, length: 0.12, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.45
+        )
+        head.position = SCNVector3(0.35, 0.25, 0.05)
+        head.name = "htRakeHead"
+        head.castsShadow = true
+        root.addChildNode(head)
+        for i in 0..<5 {
+            let tine = softCapsule(
+                radius: 0.008,
+                height: 0.18,
+                material: Materials3D.satin(
+                    UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+                    roughness: 0.45,
+                    metalness: 0.5
+                )
+            )
+            tine.position = SCNVector3(0.2 + Float(i) * 0.07, 0.12, 0.05)
+            root.addChildNode(tine)
+        }
+        return root
+    }
+
+    /// Soft fly-sheet drying rail with hanging sheet card.
+    static func flySheetRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFlySheetRailGeo"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.06, height: 1.8, material: material)
+            post.position = SCNVector3(xSign * 1.1, 0.9, 0)
+            root.addChildNode(post)
+        }
+        let bar = softRailBar(length: 2.3, radius: 0.04, material: material)
+        bar.position.y = 1.7
+        root.addChildNode(bar)
+        let sheet = ribbonCard(
+            width: 1.4,
+            height: 1.0,
+            material: Materials3D.fabric(UIColor(red: 0.55, green: 0.62, blue: 0.48, alpha: 1))
+        )
+        sheet.position = SCNVector3(0, 1.1, 0.05)
+        sheet.name = "htFlySheetFabric"
+        root.addChildNode(sheet)
+        return root
+    }
+
     /// Soft farrier anvil on stump.
     static func farrierAnvil() -> SCNNode {
         let root = SCNNode()
