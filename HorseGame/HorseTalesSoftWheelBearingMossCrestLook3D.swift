@@ -1,0 +1,155 @@
+import SceneKit
+import UIKit
+
+/// Soft HT SoftWheelBearingMossCrest accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
+enum HorseTalesSoftWheelBearingMossCrestLook3D {
+
+    static func applyAll(on root: SCNNode) {
+        addCTABlooms(on: root)
+        addCTAStems(on: root)
+        addCTALeaves(on: root)
+        addCTABees(on: root)
+        addCTADew(on: root)
+        addCTAGrass(on: root)
+        addCTAButterfly(on: root)
+        addCTAStone(on: root)
+        addCTASoil(on: root)
+        addCTACloth(on: root)
+        addCTABase(on: root)
+        addCTAShadow(on: root)
+        polishSoftWheelBearingMossCrestMaterials(on: root)
+    }
+
+    private static func addCTABlooms(on root: SCNNode) {
+        if root.childNode(withName: "htCTABlooms", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTABlooms"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<8 {
+            let b = GeometryKit3D.softWheelBearingMossCrestBloom(index: i)
+            b.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.38, p.z + 0.62 + Float(i / 4) * 0.12)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTAStems(on root: SCNNode) {
+        if root.childNode(withName: "htCTAStems", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTAStems"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<8 {
+            let st = GeometryKit3D.softWheelBearingMossCrestStem(index: i)
+            st.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.19, p.z + 0.62 + Float(i / 4) * 0.12)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTALeaves(on root: SCNNode) {
+        if root.childNode(withName: "htCTALeaves", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTALeaves"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<5 {
+            let l = GeometryKit3D.softWheelBearingMossCrestLeaf(index: i)
+            l.position = SCNVector3(p.x + -0.4 + Float(i) * 0.12, 0.41, p.z + 0.57)
+            group.addChildNode(l)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTABees(on root: SCNNode) {
+        if root.childNode(withName: "htCTABees", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTABees"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<3 {
+            let b = GeometryKit3D.softWheelBearingMossCrestBee(index: i)
+            b.position = SCNVector3(p.x + -0.25 + Float(i) * 0.12, 0.48, p.z + 0.72)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTADew(on root: SCNNode) {
+        if root.childNode(withName: "htCTADew", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTADew"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<4 {
+            let d = GeometryKit3D.softWheelBearingMossCrestDew(index: i)
+            d.position = SCNVector3(p.x + -0.3 + Float(i) * 0.08, 0.2, p.z + 0.67)
+            group.addChildNode(d)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTAGrass(on root: SCNNode) {
+        if root.childNode(withName: "htCTAGrass", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTAGrass"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<5 {
+            let g = GeometryKit3D.softWheelBearingMossCrestGrass(index: i)
+            g.position = SCNVector3(p.x + -0.45 + Float(i) * 0.1, 0.4, p.z + 0.52)
+            group.addChildNode(g)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTAButterfly(on root: SCNNode) {
+        if root.childNode(withName: "htCTAButterfly", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTAButterfly"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<2 {
+            let b = GeometryKit3D.softWheelBearingMossCrestButterfly(index: i)
+            b.position = SCNVector3(p.x + -0.2 + Float(i) * 0.2, 0.54, p.z + 0.77)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTAStone(on root: SCNNode) {
+        if root.childNode(withName: "htCTAStone", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTAStone"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<3 {
+            let st = GeometryKit3D.softWheelBearingMossCrestStone(index: i)
+            st.position = SCNVector3(p.x + -0.5 + Float(i) * 0.18, 0.05, p.z + 0.77)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addCTASoil(on root: SCNNode) {
+        if root.childNode(withName: "htCTASoil", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTASoil"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softWheelBearingMossCrestSoil()
+        n.position = SCNVector3(p.x + -0.2, 0.03, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addCTACloth(on root: SCNNode) {
+        if root.childNode(withName: "htCTACloth", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTACloth"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softWheelBearingMossCrestCloth()
+        n.position = SCNVector3(p.x + -0.2, 0.04, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addCTABase(on root: SCNNode) {
+        if root.childNode(withName: "htCTABase", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTABase"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softWheelBearingMossCrestBase()
+        n.position = SCNVector3(p.x + -0.2, 0.01, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addCTAShadow(on root: SCNNode) {
+        if root.childNode(withName: "htCTAShadow", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htCTAShadow"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softWheelBearingMossCrestShadow()
+        n.position = SCNVector3(p.x + -0.2, 0.005, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func polishSoftWheelBearingMossCrestMaterials(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let name = node.name, name.hasPrefix("ht") else { return }
+            node.geometry?.firstMaterial?.lightingModel = .physicallyBased
+            node.geometry?.firstMaterial?.roughness.contents = 0.78
+            node.geometry?.firstMaterial?.metalness.contents = 0.05
+        }
+    }
+}

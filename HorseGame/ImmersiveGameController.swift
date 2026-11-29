@@ -46,12 +46,16 @@ final class ImmersiveGameController: NSObject, ObservableObject {
 
     func attach(to view: SCNView) {
         view.scene = scnScene
-        view.backgroundColor = RanchPalette.skyHorizon
+        view.backgroundColor = RanchPalette.skyMid
         view.antialiasingMode = .multisampling4X
         view.preferredFramesPerSecond = 60
         view.isPlaying = true
         view.allowsCameraControl = false
         view.autoenablesDefaultLighting = false
+        // Soft HT tone mapping on the view
+        if #available(iOS 13.0, *) {
+            view.rendersContinuously = true
+        }
         if displayLink == nil {
             let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
             link.add(to: .main, forMode: .common)
@@ -200,10 +204,19 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         if kind == .racing { horse.setGait(.canter) }
     }
 
-    func refreshRiderLook() { rider.apply(look: session.save.look) }
+    func refreshRiderLook() {
+        rider.apply(look: session.save.look)
+        HorseTalesLook3D.polishRiderFabric(on: rider)
+        HorseTalesRiderLook3D.apply(on: rider, look: session.save.look)
+    }
 
     func refreshActiveHorse() {
-        if let coat = session.save.activeHorse?.coat { horse.apply(coat: coat) }
+        if let coat = session.save.activeHorse?.coat {
+            horse.apply(coat: coat)
+            HorseTalesCoatMaps3D.polishCoatFull(on: horse, coat: coat)
+        }
+        let tackId = session.save.activeHorse?.tackId ?? "english_brown"
+        HorseTalesLook3D.ensureTackMaterials(on: horse, english: !tackId.contains("western"))
         refreshRiderLook()
         refreshHUD()
     }
@@ -242,21 +255,28 @@ final class ImmersiveGameController: NSObject, ObservableObject {
 
         cameraNode = SCNNode()
         cameraNode.camera = SCNCamera()
-        // HT soft cinematic ranch cam — warm, gentle bloom (not plastic HDR punch)
-        cameraNode.camera?.fieldOfView = 50
-        cameraNode.camera?.zFar = 200
-        cameraNode.camera?.zNear = 0.08
-        cameraNode.camera?.wantsHDR = true
-        cameraNode.camera?.wantsExposureAdaptation = true
-        cameraNode.camera?.bloomIntensity = 0.16
-        cameraNode.camera?.bloomThreshold = 0.85
-        cameraNode.camera?.bloomBlurRadius = 8
-        cameraNode.camera?.contrast = 1.04
-        cameraNode.camera?.saturation = 1.08
-        cameraNode.camera?.colorFringeIntensity = 0.02
-        cameraNode.camera?.vignettingIntensity = 0.12
-        cameraNode.camera?.vignettingPower = 0.7
         scnScene.rootNode.addChildNode(cameraNode)
+
+        // HT Emerald Valley look — lighting/materials/camera (owns look; densify owns world densify)
+        HorseTalesLook3D.applyFullLook(
+            scene: scnScene,
+            ranchRoot: ranchRoot,
+            camera: cameraNode,
+            horse: horse,
+            rider: rider,
+            wilds: Array(wildNodes.values)
+        )
+        let tackId = session.save.activeHorse?.tackId ?? "english_brown"
+        HorseTalesLook3D.ensureTackMaterials(on: horse, english: !tackId.contains("western"))
+        if let coat = session.save.activeHorse?.coat {
+            HorseTalesCoatMaps3D.polishCoatFull(on: horse, coat: coat)
+        }
+        HorseTalesRiderLook3D.apply(on: rider, look: session.save.look)
+        for (id, node) in wildNodes {
+            if let rec = session.save.horses.first(where: { $0.id == id }) {
+                HorseTalesCoatMaps3D.polishCoatFull(on: node, coat: rec.coat)
+            }
+        }
 
         lastPos2D = WorldCoords3D.to2D(horse.position)
         refreshHUD()
@@ -441,23 +461,23 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         updatePrompt()
         if Int(now * 2) % 2 == 0 { refreshHUD() }
 
-        // Day/night ambient
+        // Day/night ambient — HT cool-shadow day / soft indigo night
         let night = CGFloat(session.save.clock.skyBlend)
         scnScene.background.contents = blendSky(night: night)
-        scnScene.fogColor = blendSky(night: night)
+        HorseTalesLook3D.syncDayNight(scene: scnScene, nightBlend: night)
     }
 
     private func blendSky(night: CGFloat) -> UIColor {
-        let day = RanchPalette.skyHorizon
-        let dark = UIColor(red: 0.08, green: 0.10, blue: 0.22, alpha: 1)
+        let day = RanchPalette.skyMid
+        let dark = UIColor(red: 0.07, green: 0.09, blue: 0.20, alpha: 1)
         var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
         var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
         day.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
         dark.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
         return UIColor(
-            red: r1 + (r2 - r1) * night * 0.7,
-            green: g1 + (g2 - g1) * night * 0.7,
-            blue: b1 + (b2 - b1) * night * 0.7,
+            red: r1 + (r2 - r1) * night * 0.75,
+            green: g1 + (g2 - g1) * night * 0.75,
+            blue: b1 + (b2 - b1) * night * 0.75,
             alpha: 1
         )
     }

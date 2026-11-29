@@ -36,7 +36,17 @@ struct ImmersiveGameView: View {
                         .font(.system(size: 12, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color(RanchPalette.hudInk))
                         .padding(10)
-                        .background(Color(RanchPalette.cream).opacity(0.88), in: RoundedRectangle(cornerRadius: 10))
+                        .background(
+                            LinearGradient(
+                                colors: [
+                                    Color(RanchPalette.cream).opacity(0.94),
+                                    Color(red: 0.88, green: 0.94, blue: 0.86).opacity(0.88)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            in: RoundedRectangle(cornerRadius: 12)
+                        )
                     Spacer()
                 }
                 .padding(.horizontal, 12)
@@ -49,7 +59,10 @@ struct ImmersiveGameView: View {
                     .foregroundStyle(Color(RanchPalette.hudInk))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(Color(RanchPalette.cream).opacity(0.9), in: Capsule())
+                    .background(
+                        Color(RanchPalette.cream).opacity(0.92),
+                        in: RoundedRectangle(cornerRadius: 12)
+                    )
                     .padding(.bottom, 8)
 
                 HStack(spacing: 10) {

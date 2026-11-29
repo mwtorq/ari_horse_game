@@ -1,0 +1,155 @@
+import SceneKit
+import UIKit
+
+/// Soft HT SoftSteviaBloom accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
+enum HorseTalesSoftSteviaBloomLook3D {
+
+    static func applyAll(on root: SCNNode) {
+        addStbBlooms(on: root)
+        addStbStems(on: root)
+        addStbLeaves(on: root)
+        addStbBees(on: root)
+        addStbDew(on: root)
+        addStbGrass(on: root)
+        addStbButterfly(on: root)
+        addStbStone(on: root)
+        addStbSoil(on: root)
+        addStbCloth(on: root)
+        addStbBase(on: root)
+        addStbShadow(on: root)
+        polishSoftSteviaBloomMaterials(on: root)
+    }
+
+    private static func addStbBlooms(on root: SCNNode) {
+        if root.childNode(withName: "htStbBlooms", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbBlooms"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<8 {
+            let b = GeometryKit3D.softSteviaBloomBloom(index: i)
+            b.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.38, p.z + 0.53 + Float(i / 4) * 0.12)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbStems(on root: SCNNode) {
+        if root.childNode(withName: "htStbStems", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbStems"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<8 {
+            let st = GeometryKit3D.softSteviaBloomStem(index: i)
+            st.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.19, p.z + 0.53 + Float(i / 4) * 0.12)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbLeaves(on root: SCNNode) {
+        if root.childNode(withName: "htStbLeaves", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbLeaves"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<5 {
+            let l = GeometryKit3D.softSteviaBloomLeaf(index: i)
+            l.position = SCNVector3(p.x + -0.4 + Float(i) * 0.12, 0.41, p.z + 0.48)
+            group.addChildNode(l)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbBees(on root: SCNNode) {
+        if root.childNode(withName: "htStbBees", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbBees"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<3 {
+            let b = GeometryKit3D.softSteviaBloomBee(index: i)
+            b.position = SCNVector3(p.x + -0.25 + Float(i) * 0.12, 0.48, p.z + 0.63)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbDew(on root: SCNNode) {
+        if root.childNode(withName: "htStbDew", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbDew"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<4 {
+            let d = GeometryKit3D.softSteviaBloomDew(index: i)
+            d.position = SCNVector3(p.x + -0.3 + Float(i) * 0.08, 0.2, p.z + 0.58)
+            group.addChildNode(d)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbGrass(on root: SCNNode) {
+        if root.childNode(withName: "htStbGrass", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbGrass"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<5 {
+            let g = GeometryKit3D.softSteviaBloomGrass(index: i)
+            g.position = SCNVector3(p.x + -0.45 + Float(i) * 0.1, 0.4, p.z + 0.43)
+            group.addChildNode(g)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbButterfly(on root: SCNNode) {
+        if root.childNode(withName: "htStbButterfly", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbButterfly"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<2 {
+            let b = GeometryKit3D.softSteviaBloomButterfly(index: i)
+            b.position = SCNVector3(p.x + -0.2 + Float(i) * 0.2, 0.54, p.z + 0.68)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbStone(on root: SCNNode) {
+        if root.childNode(withName: "htStbStone", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbStone"
+        let p = WorldCoords3D.place(.gardenPlots)
+        for i in 0..<3 {
+            let st = GeometryKit3D.softSteviaBloomStone(index: i)
+            st.position = SCNVector3(p.x + -0.5 + Float(i) * 0.18, 0.05, p.z + 0.68)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addStbSoil(on root: SCNNode) {
+        if root.childNode(withName: "htStbSoil", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbSoil"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softSteviaBloomSoil()
+        n.position = SCNVector3(p.x + -0.2, 0.03, p.z + 0.58)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addStbCloth(on root: SCNNode) {
+        if root.childNode(withName: "htStbCloth", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbCloth"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softSteviaBloomCloth()
+        n.position = SCNVector3(p.x + -0.2, 0.04, p.z + 0.58)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addStbBase(on root: SCNNode) {
+        if root.childNode(withName: "htStbBase", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbBase"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softSteviaBloomBase()
+        n.position = SCNVector3(p.x + -0.2, 0.01, p.z + 0.58)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addStbShadow(on root: SCNNode) {
+        if root.childNode(withName: "htStbShadow", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htStbShadow"
+        let p = WorldCoords3D.place(.gardenPlots)
+        let n = GeometryKit3D.softSteviaBloomShadow()
+        n.position = SCNVector3(p.x + -0.2, 0.005, p.z + 0.58)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func polishSoftSteviaBloomMaterials(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let name = node.name, name.hasPrefix("ht") else { return }
+            node.geometry?.firstMaterial?.lightingModel = .physicallyBased
+            node.geometry?.firstMaterial?.roughness.contents = 0.78
+            node.geometry?.firstMaterial?.metalness.contents = 0.05
+        }
+    }
+}
