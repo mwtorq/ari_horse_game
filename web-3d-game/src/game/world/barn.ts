@@ -1013,7 +1013,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
-    wb.groundDisc(x, z, 2279262.0, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.045, 12156076);
+    wb.groundDisc(x, z, 2279388.0, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.045, 12156748);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.9, 20, 1, true), stone);
     ring.position.y = 0.45;
     ring.material.side = THREE.DoubleSide;
@@ -1077,7 +1077,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     g.position.set(x, 0, z);
     wb.group.add(g);
     // Soft dirt apron under yard trough — denser toward world-map-render
-    wb.groundDisc(x, z, 2279261.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.044, 12156068);
+    wb.groundDisc(x, z, 2279387.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.044, 12156740);
     const tubMat = wb.mat(0xa8b2ba, 0.35, { metalness: 0.6 });
     const waterMat = new THREE.MeshStandardMaterial({ color: 0x4a9ac0, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.85 });
     const rig = openTrough(g, tubMat, waterMat, 0, 0.05, 0, 2.4, 0.9, 0.55);
@@ -1097,7 +1097,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     wb.group.add(g);
-    wb.groundDisc(x, z, 2279262.0, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.042, 12156072);
+    wb.groundDisc(x, z, 2279388.0, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.042, 12156744);
     const pad = new THREE.Mesh(beveledBoxGeo(5, 0.12, 3.4, 0.04, 2), wb.mat(0xc0c4c8, 0.7, { map: Textures.stone }));
     pad.position.y = 0.08;
     pad.receiveShadow = true;
@@ -1134,7 +1134,7 @@ export function buildYard(wb: WorldBuilder): { trough: WaterTrough } {
   // Trailer parking pad — soft gravel with dirt collar
   {
     const { x, z } = L.trailerSpot;
-    wb.groundDisc(x, z, 3039017.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.04, 12156080);
+    wb.groundDisc(x, z, 3039185.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }), 0.04, 12156752);
     wb.groundRect(x, z, 5.2, 9.5, wb.mat(0xa8a49c, 0.92, { map: Textures.stone }), 0.045);
   }
   void wood;
