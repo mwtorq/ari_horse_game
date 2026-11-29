@@ -1,0 +1,155 @@
+import SceneKit
+import UIKit
+
+/// Soft HT SoftElderberryMossCrest accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
+enum HorseTalesSoftElderberryMossCrestLook3D {
+
+    static func applyAll(on root: SCNNode) {
+        addOlwBlooms(on: root)
+        addOlwStems(on: root)
+        addOlwLeaves(on: root)
+        addOlwBees(on: root)
+        addOlwDew(on: root)
+        addOlwGrass(on: root)
+        addOlwButterfly(on: root)
+        addOlwStone(on: root)
+        addOlwSoil(on: root)
+        addOlwCloth(on: root)
+        addOlwBase(on: root)
+        addOlwShadow(on: root)
+        polishSoftElderberryMossCrestMaterials(on: root)
+    }
+
+    private static func addOlwBlooms(on root: SCNNode) {
+        if root.childNode(withName: "htOlwBlooms", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwBlooms"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<8 {
+            let b = GeometryKit3D.softElderberryMossCrestBloom(index: i)
+            b.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.38, p.z + 0.62 + Float(i / 4) * 0.12)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwStems(on root: SCNNode) {
+        if root.childNode(withName: "htOlwStems", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwStems"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<8 {
+            let st = GeometryKit3D.softElderberryMossCrestStem(index: i)
+            st.position = SCNVector3(p.x + -0.35 + Float(i % 4) * 0.12, 0.19, p.z + 0.62 + Float(i / 4) * 0.12)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwLeaves(on root: SCNNode) {
+        if root.childNode(withName: "htOlwLeaves", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwLeaves"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<5 {
+            let l = GeometryKit3D.softElderberryMossCrestLeaf(index: i)
+            l.position = SCNVector3(p.x + -0.4 + Float(i) * 0.12, 0.41, p.z + 0.57)
+            group.addChildNode(l)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwBees(on root: SCNNode) {
+        if root.childNode(withName: "htOlwBees", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwBees"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<3 {
+            let b = GeometryKit3D.softElderberryMossCrestBee(index: i)
+            b.position = SCNVector3(p.x + -0.25 + Float(i) * 0.12, 0.48, p.z + 0.72)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwDew(on root: SCNNode) {
+        if root.childNode(withName: "htOlwDew", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwDew"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<4 {
+            let d = GeometryKit3D.softElderberryMossCrestDew(index: i)
+            d.position = SCNVector3(p.x + -0.3 + Float(i) * 0.08, 0.2, p.z + 0.67)
+            group.addChildNode(d)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwGrass(on root: SCNNode) {
+        if root.childNode(withName: "htOlwGrass", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwGrass"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<5 {
+            let g = GeometryKit3D.softElderberryMossCrestGrass(index: i)
+            g.position = SCNVector3(p.x + -0.45 + Float(i) * 0.1, 0.4, p.z + 0.52)
+            group.addChildNode(g)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwButterfly(on root: SCNNode) {
+        if root.childNode(withName: "htOlwButterfly", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwButterfly"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<2 {
+            let b = GeometryKit3D.softElderberryMossCrestButterfly(index: i)
+            b.position = SCNVector3(p.x + -0.2 + Float(i) * 0.2, 0.54, p.z + 0.77)
+            group.addChildNode(b)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwStone(on root: SCNNode) {
+        if root.childNode(withName: "htOlwStone", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwStone"
+        let p = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<3 {
+            let st = GeometryKit3D.softElderberryMossCrestStone(index: i)
+            st.position = SCNVector3(p.x + -0.5 + Float(i) * 0.18, 0.05, p.z + 0.77)
+            group.addChildNode(st)
+        }
+        root.addChildNode(group)
+    }
+    private static func addOlwSoil(on root: SCNNode) {
+        if root.childNode(withName: "htOlwSoil", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwSoil"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softElderberryMossCrestSoil()
+        n.position = SCNVector3(p.x + -0.2, 0.03, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addOlwCloth(on root: SCNNode) {
+        if root.childNode(withName: "htOlwCloth", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwCloth"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softElderberryMossCrestCloth()
+        n.position = SCNVector3(p.x + -0.2, 0.04, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addOlwBase(on root: SCNNode) {
+        if root.childNode(withName: "htOlwBase", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwBase"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softElderberryMossCrestBase()
+        n.position = SCNVector3(p.x + -0.2, 0.01, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func addOlwShadow(on root: SCNNode) {
+        if root.childNode(withName: "htOlwShadow", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htOlwShadow"
+        let p = WorldCoords3D.place(.wildMeadow)
+        let n = GeometryKit3D.softElderberryMossCrestShadow()
+        n.position = SCNVector3(p.x + -0.2, 0.005, p.z + 0.67)
+        group.addChildNode(n)
+        root.addChildNode(group)
+    }
+    private static func polishSoftElderberryMossCrestMaterials(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            guard let name = node.name, name.hasPrefix("ht") else { return }
+            node.geometry?.firstMaterial?.lightingModel = .physicallyBased
+            node.geometry?.firstMaterial?.roughness.contents = 0.78
+            node.geometry?.firstMaterial?.metalness.contents = 0.05
+        }
+    }
+}
