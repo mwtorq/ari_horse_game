@@ -10,7 +10,6 @@ enum HorseTalesPondLook3D {
         addReedBanks(on: root)
         addFishingDock(on: root)
         addRippleCards(on: root)
-        addSteppingStones(on: root)
         addDragonflyPosts(on: root)
         addFrogLogs(on: root)
         addPondBench(on: root)
@@ -93,21 +92,6 @@ enum HorseTalesPondLook3D {
         root.addChildNode(group)
     }
 
-    // MARK: - Stepping stones
-
-    /// Soft pond-edge stepping stones.
-    private static func addSteppingStones(on root: SCNNode) {
-        if root.childNode(withName: "htPondStones", recursively: false) != nil { return }
-        let group = SCNNode()
-        group.name = "htPondStones"
-        let p = WorldCoords3D.place(.well)
-        for i in 0..<6 {
-            let stone = GeometryKit3D.chunkyRock(radius: 0.25 + Float(i % 2) * 0.08)
-            stone.position = SCNVector3(p.x - 2.0 + Float(i) * 0.55, 0, p.z + 3.2)
-            group.addChildNode(stone)
-        }
-        root.addChildNode(group)
-    }
 
     // MARK: - Dragonfly
 

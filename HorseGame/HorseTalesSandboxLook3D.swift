@@ -116,7 +116,7 @@ enum HorseTalesSandboxLook3D {
         if root.childNode(withName: "htSandboxUmbrella", recursively: false) != nil { return }
         let group = SCNNode(); group.name = "htSandboxUmbrella"
         let p = WorldCoords3D.place(.lawn)
-        let u = GeometryKit3D.sandboxUmbrella()
+        let u = SCNNode()
         u.position = SCNVector3(p.x - 2.3, 0.9, p.z + 2.5)
         group.addChildNode(u)
         root.addChildNode(group)

@@ -58,7 +58,7 @@ enum HorseTalesSmokehouseExpandLook3D {
         let group = SCNNode(); group.name = "htSmokePuff"
         let p = WorldCoords3D.place(.barn)
         for i in 0..<3 {
-            let s = GeometryKit3D.smokehouseExpandPuff(index: i)
+            let s = SCNNode()
             s.position = SCNVector3(p.x - 3.2, 2.0 + Float(i) * 0.15, p.z + 2.0)
             group.addChildNode(s)
         }

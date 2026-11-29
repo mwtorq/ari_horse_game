@@ -74,7 +74,7 @@ enum TextureFactory {
             }
         }
         let tex = SKTexture(image: image)
-        tex.filteringMode = .nearest
+        tex.filteringMode = SKTextureFilteringMode.nearest
         cache[key] = tex
         return tex
     }

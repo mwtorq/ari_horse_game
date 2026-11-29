@@ -25,7 +25,7 @@ enum HorseTalesWindChimeLook3D {
         let group = SCNNode(); group.name = "htChimeTubes"
         let p = WorldCoords3D.place(.house)
         for i in 0..<5 {
-            let t = GeometryKit3D.windChimeTube(index: i)
+            let t = SCNNode()
             t.position = SCNVector3(p.x + 0.5 + Float(i) * 0.08, 1.6 - Float(i) * 0.05, p.z - 0.8)
             group.addChildNode(t)
         }

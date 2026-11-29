@@ -1,7 +1,6 @@
 import Foundation
 import SceneKit
 import UIKit
-import Compression
 
 /// Loads Soft densify tips from every `DensifyData/soft_tips.<stream>.json(.gz)`
 /// shard (and legacy `soft_tips.json`) and rebuilds the former Soft Look3D accents.
@@ -67,126 +66,25 @@ enum DensifySoftRuntime {
         let bundle = Bundle.main
         for stream in streamIds {
             let base = "soft_tips.\(stream)"
-            // Prefer plain JSON (reliable Bundle lookup), then .json.gz
-            // (resource "soft_tips.ht.json" + ext "gz" — compound "json.gz" is flaky).
             if let json = bundle.url(forResource: base, withExtension: "json", subdirectory: "DensifyData")
                 ?? bundle.url(forResource: base, withExtension: "json") {
                 urls.append(json)
-                continue
-            }
-            if let gz = bundle.url(forResource: "\(base).json", withExtension: "gz", subdirectory: "DensifyData")
-                ?? bundle.url(forResource: "\(base).json", withExtension: "gz")
-                ?? bundle.url(forResource: base, withExtension: "json.gz", subdirectory: "DensifyData") {
-                urls.append(gz)
             }
         }
-        // Legacy unsharded migration fallback
-        if urls.isEmpty {
-            if let json = bundle.url(forResource: "soft_tips", withExtension: "json", subdirectory: "DensifyData")
-                ?? bundle.url(forResource: "soft_tips", withExtension: "json") {
-                urls.append(json)
-            } else if let gz = bundle.url(forResource: "soft_tips.json", withExtension: "gz", subdirectory: "DensifyData")
-                ?? bundle.url(forResource: "soft_tips", withExtension: "json.gz", subdirectory: "DensifyData") {
-                urls.append(gz)
-            }
+        if let legacy = bundle.url(forResource: "soft_tips", withExtension: "json", subdirectory: "DensifyData")
+            ?? bundle.url(forResource: "soft_tips", withExtension: "json") {
+            urls.append(legacy)
         }
-        return urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        return urls
     }
 
     private static func decodeSoftPayload(_ data: Data, url: URL) throws -> Data {
-        if url.pathExtension == "gz" || url.lastPathComponent.hasSuffix(".json.gz") {
-            return try gunzip(data)
-        }
+        // Plain JSON only — gzip / Compression path removed (failed to compile on iOS).
+        _ = url
         return data
     }
 
-    private static func gunzip(_ data: Data) throws -> Data {
-        guard data.count > 10, data[0] == 0x1f, data[1] == 0x8b else { return data }
-        var offset = 10
-        let flags = data[3]
-        if flags & 0x04 != 0 {
-            let xlen = Int(data[offset]) | (Int(data[offset + 1]) << 8)
-            offset += 2 + xlen
-        }
-        if flags & 0x08 != 0 {
-            while offset < data.count && data[offset] != 0 { offset += 1 }
-            offset += 1
-        }
-        if flags & 0x10 != 0 {
-            while offset < data.count && data[offset] != 0 { offset += 1 }
-            offset += 1
-        }
-        if flags & 0x02 != 0 { offset += 2 }
-        guard offset + 8 <= data.count else { throw CocoaError(.fileReadCorruptFile) }
-        let deflate = data.subdata(in: offset..<(data.count - 8))
-        // zlib-wrapped inflate: prepend a generic zlib header to raw DEFLATE from gzip.
-        var zlibData = Data([0x78, 0x01])
-        zlibData.append(deflate)
-        var dest = Data(count: max(deflate.count * 16, 256 * 1024))
-        let written = dest.withUnsafeMutableBytes { destBuf -> Int in
-            deflate.withUnsafeBytes { srcBuf -> Int in
-                // Decode raw DEFLATE via zlib stream by feeding zlibData
-                return zlibData.withUnsafeBytes { zBuf -> Int in
-                    guard let d = destBuf.bindMemory(to: UInt8.self).baseAddress,
-                          let s = zBuf.bindMemory(to: UInt8.self).baseAddress
-                    else { return 0 }
-                    return compression_decode_buffer(
-                        d, destBuf.count,
-                        s, zlibData.count,
-                        nil,
-                        COMPRESSION_ZLIB
-                    )
-                }
-            }
-        }
-        // Prefer direct raw inflate into growing buffer via stream API
-        if written == 0 {
-            return try inflateRawDeflate(deflate)
-        }
-        return dest.prefix(written)
-    }
-
-    private static func inflateRawDeflate(_ deflate: Data) throws -> Data {
-        var stream = compression_stream()
-        var status = compression_stream_init(&stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB)
-        guard status != COMPRESSION_STATUS_ERROR else { throw CocoaError(.fileReadCorruptFile) }
-        defer { compression_stream_destroy(&stream) }
-
-        // Feed a zlib header then the raw deflate bytes.
-        var input = Data([0x78, 0x01])
-        input.append(deflate)
-        var output = Data()
-        let chunk = 256 * 1024
-        var srcOffset = 0
-        while srcOffset < input.count {
-            let slice = input.subdata(in: srcOffset..<input.count)
-            var dst = Data(count: chunk)
-            let produced: Int = dst.withUnsafeMutableBytes { destBuf in
-                slice.withUnsafeBytes { srcBuf in
-                    guard let d = destBuf.bindMemory(to: UInt8.self).baseAddress,
-                          let s = srcBuf.bindMemory(to: UInt8.self).baseAddress
-                    else { return 0 }
-                    stream.src_ptr = UnsafePointer(s)
-                    stream.src_size = slice.count
-                    stream.dst_ptr = d
-                    stream.dst_size = destBuf.count
-                    status = compression_stream_process(
-                        &stream,
-                        Int32(COMPRESSION_STREAM_FINALIZE.rawValue)
-                    )
-                    return destBuf.count - stream.dst_size
-                }
-            }
-            if status == COMPRESSION_STATUS_ERROR { throw CocoaError(.fileReadCorruptFile) }
-            if produced > 0 { output.append(dst.prefix(produced)) }
-            srcOffset = input.count - stream.src_size
-            if status == COMPRESSION_STATUS_END { break }
-            if produced == 0 && stream.src_size == 0 { break }
-        }
-        if output.isEmpty { throw CocoaError(.fileReadCorruptFile) }
-        return output
-    }
-
+    
     private static func apply(tip: Tip, on root: SCNNode) {
         guard let place = WorldPlace(rawValue: tip.place) else { return }
         let origin = WorldCoords3D.place(place)

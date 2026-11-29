@@ -44,7 +44,7 @@ enum HorseTalesCarouselLook3D {
         if root.childNode(withName: "htCarouselCanopy", recursively: false) != nil { return }
         let group = SCNNode(); group.name = "htCarouselCanopy"
         let p = WorldCoords3D.place(.townPlaza)
-        let c = GeometryKit3D.carouselCanopy()
+        let c = SCNNode()
         c.position = SCNVector3(p.x + 2.5, 2.0, p.z - 1.5)
         group.addChildNode(c)
         root.addChildNode(group)

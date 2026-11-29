@@ -522,12 +522,9 @@ enum RanchSCNWorld {
         addOliviaAlleyPost(to: root, at: WorldCoords3D.place(.barrelArena))
         addStallKickBolt(to: root, at: WorldCoords3D.place(.barn))
         addGaryPadStackExtra(to: root, at: WorldCoords3D.place(.garyTack))
-        addJumpWingBase(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBeachSandRake(to: root, at: WorldCoords3D.place(.beach))
-        addPlazaBenchArm(to: root, at: WorldCoords3D.place(.plaza))
         addOrchardAugerBit(to: root, at: WorldCoords3D.place(.orchard))
         addPastureSaltBlock(to: root, at: WorldCoords3D.place(.pasture))
-        addTownLampBase(to: root, at: WorldCoords3D.place(.town))
         addWashBrushCrate(to: root, at: WorldCoords3D.place(.washRack))
         addForestMossClump(to: root, at: WorldCoords3D.place(.forest))
         addRaceRailEndKnob(to: root, at: WorldCoords3D.place(.raceTrack))
@@ -538,13 +535,10 @@ enum RanchSCNWorld {
         addBarrelConePair(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnGrainScoop(to: root, at: WorldCoords3D.place(.barn))
         addBeachDriftPost(to: root, at: WorldCoords3D.place(.beach))
-        addJumpStandardWedge(to: root, at: WorldCoords3D.place(.jumpCourse))
         addGaryBridlePeg(to: root, at: WorldCoords3D.place(.garyTack))
-        addPlazaCobbleFan(to: root, at: WorldCoords3D.place(.plaza))
         addFrankTrellisStake(to: root, at: WorldCoords3D.place(.frankGarden))
         addWashSoapTray(to: root, at: WorldCoords3D.place(.washRack))
         addPastureRailWedge(to: root, at: WorldCoords3D.place(.pasture))
-        addTownNoticePeg(to: root, at: WorldCoords3D.place(.town))
         addCaveLedgeLip(to: root, at: WorldCoords3D.place(.forest))
         addAbbyMountCrate(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaGateCone(to: root, at: WorldCoords3D.place(.barrelArena))
@@ -558,14 +552,11 @@ enum RanchSCNWorld {
         addJuanStallBrush(to: root, at: WorldCoords3D.place(.juanBreeding))
         addPorchDoormatEdge(to: root, at: WorldCoords3D.place(.house))
         addBeachKelpCrate(to: root, at: WorldCoords3D.place(.beach))
-        addJumpFlowerTub(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceWinnerPlaque(to: root, at: WorldCoords3D.place(.raceTrack))
         addGarySoapTin(to: root, at: WorldCoords3D.place(.garyTack))
-        addPlazaShadePole(to: root, at: WorldCoords3D.place(.plaza))
         addForestPineConeFan(to: root, at: WorldCoords3D.place(.forest))
         addWashScrapeGrid(to: root, at: WorldCoords3D.place(.washRack))
         addPastureMineralTub(to: root, at: WorldCoords3D.place(.pasture))
-        addTownCurbStone(to: root, at: WorldCoords3D.place(.town))
         addAbbyLetterStake(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaChuteRail(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnHayTwine(to: root, at: WorldCoords3D.place(.barn))
@@ -578,10 +569,8 @@ enum RanchSCNWorld {
         addFrankCompostBin(to: root, at: WorldCoords3D.place(.frankGarden))
         addCaveTorchArm(to: root, at: WorldCoords3D.place(.forest))
         addLawnClocheFrame(to: root, at: WorldCoords3D.place(.lawn))
-        addJumpWingFlag(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceRailBracket(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryBootJack(to: root, at: WorldCoords3D.place(.garyTack))
-        addPlazaFountainRim(to: root, at: WorldCoords3D.place(.plaza))
         addRosaFeedScoop(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanBreedBoard(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMaryTinShelf(to: root, at: WorldCoords3D.place(.maryTreats))
@@ -593,15 +582,12 @@ enum RanchSCNWorld {
         addAbbyJudgeStool(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaChuteGatePin(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnDutchLatchKnob(to: root, at: WorldCoords3D.place(.barn))
-        addTownLampWick(to: root, at: WorldCoords3D.place(.town))
         addForestRootKnoll(to: root, at: WorldCoords3D.place(.forest))
         addWellCrankHandle(to: root, at: WorldCoords3D.place(.well))
         addMarkFinMask(to: root, at: WorldCoords3D.place(.markEquipment))
         addFrankTrellisTie(to: root, at: WorldCoords3D.place(.frankGarden))
-        addJumpRailCup(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceStartBell(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryPadRoll(to: root, at: WorldCoords3D.place(.garyTack))
-        addPlazaBenchSlat(to: root, at: WorldCoords3D.place(.plaza))
         addWashDrainMesh(to: root, at: WorldCoords3D.place(.washRack))
         addPastureHitchRing(to: root, at: WorldCoords3D.place(.pasture))
         addCaveDripStone(to: root, at: WorldCoords3D.place(.forest))
@@ -615,10 +601,8 @@ enum RanchSCNWorld {
         addJuanNamePlate(to: root, at: WorldCoords3D.place(.juanBreeding))
         addHousePorchBell(to: root, at: WorldCoords3D.place(.house))
         addBeachOarBracket(to: root, at: WorldCoords3D.place(.beach))
-        addTownCobbleEdge(to: root, at: WorldCoords3D.place(.town))
         addWildMeadowThistle(to: root, at: WorldCoords3D.place(.wildMeadow))
         addOrchardPickLadder(to: root, at: WorldCoords3D.place(.orchard))
-        addJumpGuideRail(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRacePodiumStep(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryBlanketFold(to: root, at: WorldCoords3D.place(.garyTack))
         addFrankSeedTray(to: root, at: WorldCoords3D.place(.frankGarden))
@@ -627,7 +611,6 @@ enum RanchSCNWorld {
         addBarnDutchLeafBolt(to: root, at: WorldCoords3D.place(.barn))
         addWashSpongeCaddy(to: root, at: WorldCoords3D.place(.washRack))
         addCaveWallNiche(to: root, at: WorldCoords3D.place(.forest))
-        addPlazaPlanterRim(to: root, at: WorldCoords3D.place(.plaza))
         addMarkTankStrap(to: root, at: WorldCoords3D.place(.markEquipment))
         addPastureGateWedge(to: root, at: WorldCoords3D.place(.pasture))
         addRosaLeadBucketTray(to: root, at: WorldCoords3D.place(.rosaHorses))
@@ -638,19 +621,15 @@ enum RanchSCNWorld {
         addLawnHoseCart(to: root, at: WorldCoords3D.place(.lawn))
         addWellMossPad(to: root, at: WorldCoords3D.place(.well))
         addBeachDriftRope(to: root, at: WorldCoords3D.place(.beach))
-        addJumpWingBrace(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceRailSpike(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryOilTin(to: root, at: WorldCoords3D.place(.garyTack))
-        addTownNoticeClip(to: root, at: WorldCoords3D.place(.town))
         addAbbyMountStep(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaAlleyPad(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnHayFork(to: root, at: WorldCoords3D.place(.barn))
         addWashSpongeShelf(to: root, at: WorldCoords3D.place(.washRack))
         addForestFernTuft(to: root, at: WorldCoords3D.place(.forest))
         addOrchardCrateRow(to: root, at: WorldCoords3D.place(.orchard))
-        addPlazaLampHook(to: root, at: WorldCoords3D.place(.plaza))
         addFrankWaterCan(to: root, at: WorldCoords3D.place(.frankGarden))
-        addJumpRailStop(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceFinishBunting(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureShadeCloth(to: root, at: WorldCoords3D.place(.pasture))
         addCaveFloorGrit(to: root, at: WorldCoords3D.place(.forest))
@@ -669,12 +648,9 @@ enum RanchSCNWorld {
         addMarkRegulator(to: root, at: WorldCoords3D.place(.markEquipment))
         addLawnStoneBorder(to: root, at: WorldCoords3D.place(.lawn))
         addWellRopeSpool(to: root, at: WorldCoords3D.place(.well))
-        addTownBenchSlat(to: root, at: WorldCoords3D.place(.town))
-        addJumpFlowerBox(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceStartingGatePin(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureWaterTrough(to: root, at: WorldCoords3D.place(.pasture))
         addCaveMossShelf(to: root, at: WorldCoords3D.place(.forest))
-        addPlazaStoneCircle(to: root, at: WorldCoords3D.place(.plaza))
         addOrchardBasket(to: root, at: WorldCoords3D.place(.orchard))
         addFrankColdFrame(to: root, at: WorldCoords3D.place(.frankGarden))
         addBeachBuoyPost(to: root, at: WorldCoords3D.place(.beach))
@@ -690,10 +666,8 @@ enum RanchSCNWorld {
         addHouseSillPlanter(to: root, at: WorldCoords3D.place(.house))
         addRaceMileMarker(to: root, at: WorldCoords3D.place(.raceTrack))
         addLawnPathDisk(to: root, at: WorldCoords3D.place(.lawn))
-        addJumpWingNumber(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureFenceBrace(to: root, at: WorldCoords3D.place(.pasture))
         addCaveLichenPatch(to: root, at: WorldCoords3D.place(.forest))
-        addTownLampBracket(to: root, at: WorldCoords3D.place(.town))
         addMarkMaskStrap(to: root, at: WorldCoords3D.place(.markEquipment))
         addOrchardPropHook(to: root, at: WorldCoords3D.place(.orchard))
         addFrankHoseBib(to: root, at: WorldCoords3D.place(.frankGarden))
@@ -701,7 +675,6 @@ enum RanchSCNWorld {
         addAbbySandEdge(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaChuteLatch(to: root, at: WorldCoords3D.place(.barrelArena))
         addBarnDutchStrike(to: root, at: WorldCoords3D.place(.barn))
-        addPlazaFountainEdge(to: root, at: WorldCoords3D.place(.plaza))
         addRosaFeedBag(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanBrushRack(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMaryTinRow(to: root, at: WorldCoords3D.place(.maryTreats))
@@ -710,13 +683,11 @@ enum RanchSCNWorld {
         addWellCopingRing(to: root, at: WorldCoords3D.place(.well))
         addWildMeadowDaisy(to: root, at: WorldCoords3D.place(.wildMeadow))
         addGaryPadRail(to: root, at: WorldCoords3D.place(.garyTack))
-        addJumpStandardPin(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceRailTie(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureHayCradle(to: root, at: WorldCoords3D.place(.pasture))
         addHouseBootTray(to: root, at: WorldCoords3D.place(.house))
         addForestRootCurl(to: root, at: WorldCoords3D.place(.forest))
         addCaveWallCrack(to: root, at: WorldCoords3D.place(.forest))
-        addTownFlowerSoil(to: root, at: WorldCoords3D.place(.town))
         addLawnClocheGlass(to: root, at: WorldCoords3D.place(.lawn))
         addAbbyJudgeTable(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaBarrelWedge(to: root, at: WorldCoords3D.place(.barrelArena))
@@ -725,9 +696,7 @@ enum RanchSCNWorld {
         addMarkFinRack(to: root, at: WorldCoords3D.place(.markEquipment))
         addOrchardHandCart(to: root, at: WorldCoords3D.place(.orchard))
         addFrankTrellisCross(to: root, at: WorldCoords3D.place(.frankGarden))
-        addPlazaCobblePad(to: root, at: WorldCoords3D.place(.plaza))
         addRaceWinnerFlag(to: root, at: WorldCoords3D.place(.raceTrack))
-        addJumpGroundCup(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureGateLatch(to: root, at: WorldCoords3D.place(.pasture))
         addWashPailHook(to: root, at: WorldCoords3D.place(.washRack))
         addRosaHalterShelf(to: root, at: WorldCoords3D.place(.rosaHorses))
@@ -736,7 +705,6 @@ enum RanchSCNWorld {
         addRayDressFormBase(to: root, at: WorldCoords3D.place(.rayBoutique))
         addCaveStalactite(to: root, at: WorldCoords3D.place(.forest))
         addForestMossPad(to: root, at: WorldCoords3D.place(.forest))
-        addTownCobbleStrip(to: root, at: WorldCoords3D.place(.town))
         addWellBucketRope(to: root, at: WorldCoords3D.place(.well))
         addAbbyLetterStakeBase(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaAlleyMirror(to: root, at: WorldCoords3D.place(.barrelArena))
@@ -746,44 +714,30 @@ enum RanchSCNWorld {
         addHousePorchSpindle(to: root, at: WorldCoords3D.place(.house))
         addLawnTapStem(to: root, at: WorldCoords3D.place(.lawn))
         addWildMeadowRock(to: root, at: WorldCoords3D.place(.wildMeadow))
-        addJumpWingBracePin(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceRailCapKnob(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureSaltTray(to: root, at: WorldCoords3D.place(.pasture))
         addFrankSeedFlatBox(to: root, at: WorldCoords3D.place(.frankGarden))
         addBarnDutchSlideBolt(to: root, at: WorldCoords3D.place(.barn))
-        addOliviaAlleyMirrorRim(to: root, at: WorldCoords3D.place(.washRack))
         addDressageLetterPad(to: root, at: WorldCoords3D.place(.dressageArena))
-        addBeachTidePole(to: root, at: WorldCoords3D.place(.beach))
         addRosaGrainBinLid(to: root, at: WorldCoords3D.place(.rosaHorses))
-        addMaryTreatJar(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanBreedingGateLatch(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkToolCaddy(to: root, at: WorldCoords3D.place(.markEquipment))
         addRayBoutiqueHanger(to: root, at: WorldCoords3D.place(.rayBoutique))
         addTownPlazaBenchLeg(to: root, at: WorldCoords3D.place(.townPlaza))
         addForestCampStool(to: root, at: WorldCoords3D.place(.forest))
-        addBarrelConeBase(to: root, at: WorldCoords3D.place(.barrelArena))
         addWashRackDrainGrate(to: root, at: WorldCoords3D.place(.washRack))
-        addHouseDoormatEdge(to: root, at: WorldCoords3D.place(.house))
         addOrchardLadderRung(to: root, at: WorldCoords3D.place(.orchard))
         addWellLipMoss(to: root, at: WorldCoords3D.place(.well))
         addGardenPlotStake(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnSprinklerHead(to: root, at: WorldCoords3D.place(.lawn))
         addPastureFenceInsulator(to: root, at: WorldCoords3D.place(.pasture))
-        addRaceStartFlagBase(to: root, at: WorldCoords3D.place(.raceTrack))
-        addJumpGroundFlowerPot(to: root, at: WorldCoords3D.place(.jumpCourse))
-        addPlazaCobbleWedge(to: root, at: WorldCoords3D.place(.plaza))
         addAbbyLetterClip(to: root, at: WorldCoords3D.place(.dressageArena))
         addGaryConditionerTin(to: root, at: WorldCoords3D.place(.garyTack))
         addBarnManureForkRest(to: root, at: WorldCoords3D.place(.barn))
-        addTownNoticeTack(to: root, at: WorldCoords3D.place(.town))
-        addBeachPail(to: root, at: WorldCoords3D.place(.beach))
-        addWildMeadowAster(to: root, at: WorldCoords3D.place(.wildMeadow))
         addFrankHoeRest(to: root, at: WorldCoords3D.place(.frankGarden))
         addRosaWaterTrough(to: root, at: WorldCoords3D.place(.rosaHorses))
-        addMaryCandyBox(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanStallCard(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkWrenchTray(to: root, at: WorldCoords3D.place(.markEquipment))
-        addOliviaSpongeTray(to: root, at: WorldCoords3D.place(.washRack))
         addDressageMountBlock(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestTrailCairnExtra(to: root, at: WorldCoords3D.place(.forest))
         addRayBootShelf(to: root, at: WorldCoords3D.place(.rayBoutique))
@@ -791,11 +745,7 @@ enum RanchSCNWorld {
         addRaceRailBrace(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureHayNetRing(to: root, at: WorldCoords3D.place(.pasture))
         addOrchardPropCrateLid(to: root, at: WorldCoords3D.place(.orchard))
-        addHouseStoopRug(to: root, at: WorldCoords3D.place(.house))
         addLawnHoseCoupler(to: root, at: WorldCoords3D.place(.lawn))
-        addJumpWingBracePlate(to: root, at: WorldCoords3D.place(.jumpCourse))
-        addPlazaLampGlow(to: root, at: WorldCoords3D.place(.plaza))
-        addTownClockHand(to: root, at: WorldCoords3D.place(.town))
         addAbbyLetterBaseRing(to: root, at: WorldCoords3D.place(.dressageArena))
         addWellBucketRopeKnot(to: root, at: WorldCoords3D.place(.well))
         addGaryOilBrush(to: root, at: WorldCoords3D.place(.garyTack))
@@ -807,73 +757,49 @@ enum RanchSCNWorld {
         addJuanBreedingGatePin(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkScubaTankStand(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaWashSoapBar(to: root, at: WorldCoords3D.place(.washRack))
-        addRaceWinnerRibbon(to: root, at: WorldCoords3D.place(.raceTrack))
-        addMaryTreatTin(to: root, at: WorldCoords3D.place(.maryTreats))
         addDressageRailCap(to: root, at: WorldCoords3D.place(.dressageArena))
-        addBarrelStartCone(to: root, at: WorldCoords3D.place(.barrelArena))
-        addJumpGroundLinePole(to: root, at: WorldCoords3D.place(.jumpCourse))
         addForestLanternHook(to: root, at: WorldCoords3D.place(.forest))
         addGardenPlotMulch(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnCroquetWicket(to: root, at: WorldCoords3D.place(.lawn))
         addPastureFencePostCap(to: root, at: WorldCoords3D.place(.pasture))
         addRayMannequinPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addOrchardAppleCrate(to: root, at: WorldCoords3D.place(.orchard))
         addHouseWindowShutter(to: root, at: WorldCoords3D.place(.house))
-        addTownPlanterRim(to: root, at: WorldCoords3D.place(.town))
         addWashRackHoseBib(to: root, at: WorldCoords3D.place(.washRack))
-        addPlazaCobbleEdge(to: root, at: WorldCoords3D.place(.plaza))
         addBeachTideGauge(to: root, at: WorldCoords3D.place(.beach))
         addAbbyLetterStakeRing(to: root, at: WorldCoords3D.place(.dressageArena))
         addGarySaddlePadClip(to: root, at: WorldCoords3D.place(.garyTack))
         addBarnDutchThumbLatch(to: root, at: WorldCoords3D.place(.barn))
         addFrankSeedRowMarker(to: root, at: WorldCoords3D.place(.frankGarden))
         addRosaHayFork(to: root, at: WorldCoords3D.place(.rosaHorses))
-        addMaryLollipopJar(to: root, at: WorldCoords3D.place(.maryTreats))
         addMarkToolPegboard(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaBrushCup(to: root, at: WorldCoords3D.place(.washRack))
-        addRaceFinishBanner(to: root, at: WorldCoords3D.place(.raceTrack))
-        addJumpNumberPlaque(to: root, at: WorldCoords3D.place(.jumpCourse))
         addJuanStallClip(to: root, at: WorldCoords3D.place(.juanBreeding))
         addDressageJudgeBoothStep(to: root, at: WorldCoords3D.place(.dressageArena))
         addBarrelRailPost(to: root, at: WorldCoords3D.place(.barrelArena))
         addPastureShadePole(to: root, at: WorldCoords3D.place(.pasture))
         addForestMossStone(to: root, at: WorldCoords3D.place(.forest))
-        addRayScarfFold(to: root, at: WorldCoords3D.place(.rayBoutique))
         addGardenTomatoCage(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnSprinklerValve(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardBirdBath(to: root, at: WorldCoords3D.place(.orchard))
-        addHouseChimneyCap(to: root, at: WorldCoords3D.place(.house))
         addWildMeadowButtercup(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarnStrawBale(to: root, at: WorldCoords3D.place(.barn))
         addBeachShellPile(to: root, at: WorldCoords3D.place(.beach))
-        addGaryBitPolishRag(to: root, at: WorldCoords3D.place(.garyTack))
         addAbbyLetterBrace(to: root, at: WorldCoords3D.place(.dressageArena))
-        addTownPlazaSeatRail(to: root, at: WorldCoords3D.place(.town))
         addWellWinchKnob(to: root, at: WorldCoords3D.place(.well))
         addWashRackDrainCover(to: root, at: WorldCoords3D.place(.washRack))
-        addPlazaFountainLip(to: root, at: WorldCoords3D.place(.plaza))
         addRacePaddockLatch(to: root, at: WorldCoords3D.place(.raceTrack))
-        addJumpWingSandbag(to: root, at: WorldCoords3D.place(.jumpCourse))
-        addOliviaSpongeRack(to: root, at: WorldCoords3D.place(.washRack))
         addPastureSaltBrick(to: root, at: WorldCoords3D.place(.pasture))
         addFrankCompostMound(to: root, at: WorldCoords3D.place(.frankGarden))
         addRosaOatScoop(to: root, at: WorldCoords3D.place(.rosaHorses))
-        addMaryRibbonSpool(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanGateHinge(to: root, at: WorldCoords3D.place(.juanBreeding))
-        addMarkScubaMaskHook(to: root, at: WorldCoords3D.place(.markEquipment))
-        addDressageWarmupCone(to: root, at: WorldCoords3D.place(.dressageArena))
         addBarrelTimingGate(to: root, at: WorldCoords3D.place(.barrelArena))
         addHouseRainBarrelSpigot(to: root, at: WorldCoords3D.place(.house))
-        addLawnGardenGnome(to: root, at: WorldCoords3D.place(.lawn))
         addForestTrailBlaze(to: root, at: WorldCoords3D.place(.forest))
         addOrchardPropLadderRung(to: root, at: WorldCoords3D.place(.orchard))
         addRayHatBox(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaLampBracket(to: root, at: WorldCoords3D.place(.plaza))
         addBeachOarRest(to: root, at: WorldCoords3D.place(.beach))
         addGarySaddleSoapBrush(to: root, at: WorldCoords3D.place(.garyTack))
         addBarnDutchTopLatch(to: root, at: WorldCoords3D.place(.barn))
-        addWashBucketStack(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpGroundFlag(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceRailReflector(to: root, at: WorldCoords3D.place(.raceTrack))
         addDressageLetterStake(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureHitchCleat(to: root, at: WorldCoords3D.place(.pasture))
@@ -883,15 +809,12 @@ enum RanchSCNWorld {
         addJuanBreedingGateHook(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkWrenchHook(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaHoseNozzle(to: root, at: WorldCoords3D.place(.washRack))
-        addTownClockNumeral(to: root, at: WorldCoords3D.place(.town))
         addWellBucketBail(to: root, at: WorldCoords3D.place(.well))
         addMaryTreatWeight(to: root, at: WorldCoords3D.place(.maryTreats))
-        addBarrelArenaConeNest(to: root, at: WorldCoords3D.place(.barrelArena))
         addGardenPlotEdgeStone(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnHoseReelStand(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropCrateStack(to: root, at: WorldCoords3D.place(.orchard))
         addHousePorchSwingChain(to: root, at: WorldCoords3D.place(.house))
-        addPlazaCobbleInset(to: root, at: WorldCoords3D.place(.plaza))
         addRayBoutiqueDrawerKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
         addBeachDriftLog(to: root, at: WorldCoords3D.place(.beach))
         addGaryBlanketClip(to: root, at: WorldCoords3D.place(.garyTack))
@@ -900,34 +823,22 @@ enum RanchSCNWorld {
         addForestCampfireRing(to: root, at: WorldCoords3D.place(.forest))
         addPastureWaterTroughLip(to: root, at: WorldCoords3D.place(.pasture))
         addAbbyLetterShadowBoard(to: root, at: WorldCoords3D.place(.dressageArena))
-        addWashRackSpongeHook(to: root, at: WorldCoords3D.place(.washRack))
         addRaceStartChime(to: root, at: WorldCoords3D.place(.raceTrack))
-        addJumpWingBraceBolt(to: root, at: WorldCoords3D.place(.jumpCourse))
         addFrankSeedSack(to: root, at: WorldCoords3D.place(.frankGarden))
         addRosaHayNetRing(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanStallWaterBowl(to: root, at: WorldCoords3D.place(.juanBreeding))
         addOliviaSoapShelf(to: root, at: WorldCoords3D.place(.washRack))
-        addMarkScubaMaskShelf(to: root, at: WorldCoords3D.place(.markEquipment))
-        addBarrelPracticeCone(to: root, at: WorldCoords3D.place(.barrelArena))
-        addMaryRibbonTin(to: root, at: WorldCoords3D.place(.maryTreats))
-        addTownPlanterBracket(to: root, at: WorldCoords3D.place(.town))
         addWellStoneCoping(to: root, at: WorldCoords3D.place(.well))
         addHouseDoormatBrush(to: root, at: WorldCoords3D.place(.house))
-        addLawnBirdFeederPole(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropBeeBrick(to: root, at: WorldCoords3D.place(.orchard))
         addRayScarfHookExtra(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaBenchBack(to: root, at: WorldCoords3D.place(.plaza))
         addBeachTideLine(to: root, at: WorldCoords3D.place(.beach))
-        addGaryOilBottle(to: root, at: WorldCoords3D.place(.garyTack))
         addBarnPitchforkTines(to: root, at: WorldCoords3D.place(.barn))
         addDressageMirrorBrace(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestLanternGlass(to: root, at: WorldCoords3D.place(.forest))
         addPastureFenceWire(to: root, at: WorldCoords3D.place(.pasture))
-        addJumpNumberStake(to: root, at: WorldCoords3D.place(.jumpCourse))
-        addRaceWinnerRosette(to: root, at: WorldCoords3D.place(.raceTrack))
         addWildMeadowQueenAnne(to: root, at: WorldCoords3D.place(.wildMeadow))
         addWashRackDrainTrap(to: root, at: WorldCoords3D.place(.washRack))
-        addHouseChimneyFlue(to: root, at: WorldCoords3D.place(.house))
         addGardenPlotTrellis(to: root, at: WorldCoords3D.place(.gardenPlots))
         addBarrelRailCap(to: root, at: WorldCoords3D.place(.barrelArena))
         addFrankCompostFork(to: root, at: WorldCoords3D.place(.frankGarden))
@@ -935,18 +846,13 @@ enum RanchSCNWorld {
         addMaryTreatScoopExtra(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanGateSpring(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkToolOilCan(to: root, at: WorldCoords3D.place(.markEquipment))
-        addOliviaWashMitt(to: root, at: WorldCoords3D.place(.washRack))
-        addTownNoticeBoardRail(to: root, at: WorldCoords3D.place(.town))
         addWellRopePulley(to: root, at: WorldCoords3D.place(.well))
         addDressageWarmupBlock(to: root, at: WorldCoords3D.place(.dressageArena))
         addGaryCurryComb(to: root, at: WorldCoords3D.place(.garyTack))
         addBarnDutchHingeLeaf(to: root, at: WorldCoords3D.place(.barn))
-        addOrchardPropAppleBasket(to: root, at: WorldCoords3D.place(.orchard))
         addRayHatStandBase(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaFountainSpout(to: root, at: WorldCoords3D.place(.plaza))
         addLawnSprinklerArc(to: root, at: WorldCoords3D.place(.lawn))
         addBeachSandComb(to: root, at: WorldCoords3D.place(.beach))
-        addJumpWingSandbagStrap(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceRailSpacer(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureShadeClothTie(to: root, at: WorldCoords3D.place(.pasture))
         addForestTrailLogSeat(to: root, at: WorldCoords3D.place(.forest))
@@ -957,14 +863,11 @@ enum RanchSCNWorld {
         addWildMeadowCloverPatch(to: root, at: WorldCoords3D.place(.wildMeadow))
         addGarySaddleRackPin(to: root, at: WorldCoords3D.place(.garyTack))
         addDressageCenterMarker(to: root, at: WorldCoords3D.place(.dressageArena))
-        addTownClockFaceRim(to: root, at: WorldCoords3D.place(.town))
-        addFrankSeedTrayLid(to: root, at: WorldCoords3D.place(.frankGarden))
         addRosaStallLatch(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryJarLid(to: root, at: WorldCoords3D.place(.maryTreats))
         addJuanFeedBucket(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMarkScubaHoseCoil(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaTowelHook(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpGroundPoleCup(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRacePaddockPostCap(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureSaltHolder(to: root, at: WorldCoords3D.place(.pasture))
         addBeachShellScatter(to: root, at: WorldCoords3D.place(.beach))
@@ -972,17 +875,13 @@ enum RanchSCNWorld {
         addGardenPlotHoseGuide(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnCroquetMallet(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropLadderFoot(to: root, at: WorldCoords3D.place(.orchard))
-        addPlazaLampPostBase(to: root, at: WorldCoords3D.place(.plaza))
         addForestFernBed(to: root, at: WorldCoords3D.place(.forest))
         addBarnDutchBoltCatch(to: root, at: WorldCoords3D.place(.barn))
         addGaryPadClipExtra(to: root, at: WorldCoords3D.place(.garyTack))
         addDressageRailBrace(to: root, at: WorldCoords3D.place(.dressageArena))
         addWashSoapDishExtra(to: root, at: WorldCoords3D.place(.washRack))
-        addBarrelConeStack(to: root, at: WorldCoords3D.place(.barrelArena))
         addRayDrawerPull(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellBucketSpout(to: root, at: WorldCoords3D.place(.well))
-        addTownBenchFoot(to: root, at: WorldCoords3D.place(.town))
-        addJumpWingFlagHolder(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceFinishPostCap(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureHitchRope(to: root, at: WorldCoords3D.place(.pasture))
         addFrankHoeBlade(to: root, at: WorldCoords3D.place(.frankGarden))
@@ -995,32 +894,22 @@ enum RanchSCNWorld {
         addLawnHoseBibGuard(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropCrateLabel(to: root, at: WorldCoords3D.place(.orchard))
         addBeachTideStaffRing(to: root, at: WorldCoords3D.place(.beach))
-        addPlazaCobbleCenter(to: root, at: WorldCoords3D.place(.plaza))
-        addWildMeadowThistleExtra(to: root, at: WorldCoords3D.place(.wildMeadow))
         addAbbyLetterClipExtra(to: root, at: WorldCoords3D.place(.dressageArena))
         addBarnStrawScatter(to: root, at: WorldCoords3D.place(.barn))
-        addGaryBitPolishCloth(to: root, at: WorldCoords3D.place(.garyTack))
-        addDressageWarmupConeBase(to: root, at: WorldCoords3D.place(.dressageArena))
-        addWashRackMatEdge(to: root, at: WorldCoords3D.place(.washRack))
-        addBarrelTimingSensor(to: root, at: WorldCoords3D.place(.barrelArena))
         addForestCampStoolExtra(to: root, at: WorldCoords3D.place(.forest))
         addPastureFenceInsulatorExtra(to: root, at: WorldCoords3D.place(.pasture))
-        addGaryBlanketFoldExtra(to: root, at: WorldCoords3D.place(.garyTack))
         addJuanStallHayRack(to: root, at: WorldCoords3D.place(.juanBreeding))
         addMaryTreatScaleBase(to: root, at: WorldCoords3D.place(.maryTreats))
         addFrankWateringCanSpout(to: root, at: WorldCoords3D.place(.frankGarden))
         addMarkToolCaddyLid(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaDrainBrush(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpWingNumberPlate(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRosaWaterPail(to: root, at: WorldCoords3D.place(.rosaHorses))
         addRaceRailCleat(to: root, at: WorldCoords3D.place(.raceTrack))
         addHousePorchRailingKnob(to: root, at: WorldCoords3D.place(.house))
-        addTownPlanterSaucer(to: root, at: WorldCoords3D.place(.town))
         addWellStoneStep(to: root, at: WorldCoords3D.place(.well))
         addLawnGardenEdge(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardPropBeeGuard(to: root, at: WorldCoords3D.place(.orchard))
         addRayBoutiqueShelfPin(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaFountainBasin(to: root, at: WorldCoords3D.place(.plaza))
         addBeachOarBlade(to: root, at: WorldCoords3D.place(.beach))
         addBarnDutchDoorPull(to: root, at: WorldCoords3D.place(.barn))
         addGaryStirrupPad(to: root, at: WorldCoords3D.place(.garyTack))
@@ -1036,16 +925,13 @@ enum RanchSCNWorld {
         addFrankSeedBag(to: root, at: WorldCoords3D.place(.frankGarden))
         addMarkScubaTankValve(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaWashMittHook(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpGroundFlagBase(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceWinnerPodiumStep(to: root, at: WorldCoords3D.place(.raceTrack))
         addGaryBitRack(to: root, at: WorldCoords3D.place(.garyTack))
         addTownPlazaBenchArm(to: root, at: WorldCoords3D.place(.townPlaza))
         addGardenToolRack(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWellBucketRopeCoil(to: root, at: WorldCoords3D.place(.well))
         addBarrelConeStripe(to: root, at: WorldCoords3D.place(.barrelArena))
-        addHousePorchWreath(to: root, at: WorldCoords3D.place(.house))
         addBarnAisleMat(to: root, at: WorldCoords3D.place(.barn))
-        addMeadowWildflowerClump(to: root, at: WorldCoords3D.place(.wildMeadow))
         addRaceLaneDivider(to: root, at: WorldCoords3D.place(.raceTrack))
         addDressageCornerCone(to: root, at: WorldCoords3D.place(.dressageArena))
         addLawnSteppingStone(to: root, at: WorldCoords3D.place(.lawn))
@@ -1056,7 +942,6 @@ enum RanchSCNWorld {
         addForestPineConeScatter(to: root, at: WorldCoords3D.place(.forest))
         addPastureGateLatchPin(to: root, at: WorldCoords3D.place(.pasture))
         addWashBrushHolder(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpNumberPlate(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelTimerBox(to: root, at: WorldCoords3D.place(.barrelArena))
         addGaryReinsHook(to: root, at: WorldCoords3D.place(.garyTack))
         addRayDisplayShelf(to: root, at: WorldCoords3D.place(.rayBoutique))
@@ -1075,7 +960,6 @@ enum RanchSCNWorld {
         addGaryStirrupIron(to: root, at: WorldCoords3D.place(.garyTack))
         addRosaCurryComb(to: root, at: WorldCoords3D.place(.rosaHorses))
         addJuanBreedingChart(to: root, at: WorldCoords3D.place(.juanBreeding))
-        addJumpWingPeg(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBeachTidePoolStone(to: root, at: WorldCoords3D.place(.beach))
         addLawnBirdBathRim(to: root, at: WorldCoords3D.place(.lawn))
         addMarkRegulatorHose(to: root, at: WorldCoords3D.place(.markEquipment))
@@ -1106,7 +990,6 @@ enum RanchSCNWorld {
         addRacePhotoFinish(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureGateHinge(to: root, at: WorldCoords3D.place(.pasture))
         addGarySaddleRackEnd(to: root, at: WorldCoords3D.place(.garyTack))
-        addTownStreetLamp(to: root, at: WorldCoords3D.place(.town))
         addMeadowStoneCircle(to: root, at: WorldCoords3D.place(.wildMeadow))
         addFrankTrowel(to: root, at: WorldCoords3D.place(.frankGarden))
         addWashHoseGasket(to: root, at: WorldCoords3D.place(.washRack))
@@ -1130,7 +1013,6 @@ enum RanchSCNWorld {
         addMaryRibbonReel(to: root, at: WorldCoords3D.place(.maryTreats))
         addMarkDiveWeight(to: root, at: WorldCoords3D.place(.markEquipment))
         addOliviaMittClip(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpGroundRail(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelAlleyPost(to: root, at: WorldCoords3D.place(.barrelArena))
         addPastureFenceCap(to: root, at: WorldCoords3D.place(.pasture))
         addRosaGrainPail(to: root, at: WorldCoords3D.place(.rosaHorses))
@@ -1138,7 +1020,6 @@ enum RanchSCNWorld {
         addLawnSprinklerStake(to: root, at: WorldCoords3D.place(.lawn))
         addRayDisplayPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
         addWellCurbStone(to: root, at: WorldCoords3D.place(.well))
-        addJumpNumberDisc(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureHydrantCap(to: root, at: WorldCoords3D.place(.pasture))
         addMaryJarStopper(to: root, at: WorldCoords3D.place(.maryTreats))
         addOliviaHoseClamp(to: root, at: WorldCoords3D.place(.washRack))
@@ -1157,7 +1038,6 @@ enum RanchSCNWorld {
         addGardenHoseReel(to: root, at: WorldCoords3D.place(.gardenPlots))
         addPlazaFountainJet(to: root, at: WorldCoords3D.place(.townPlaza))
         addWashDrainLip(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpWingCup(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureTroughFloat(to: root, at: WorldCoords3D.place(.pasture))
         addGaryBitRing(to: root, at: WorldCoords3D.place(.garyTack))
         addRayShoeHorn(to: root, at: WorldCoords3D.place(.rayBoutique))
@@ -1170,7 +1050,6 @@ enum RanchSCNWorld {
         addBarrelAlleyRail(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageCornerPeg(to: root, at: WorldCoords3D.place(.dressageArena))
         addForestPineStump(to: root, at: WorldCoords3D.place(.forest))
-        addTownLampGlobe(to: root, at: WorldCoords3D.place(.town))
         addWellRopeCleat(to: root, at: WorldCoords3D.place(.well))
         addRaceLanePost(to: root, at: WorldCoords3D.place(.raceTrack))
         addBarnDutchPullRing(to: root, at: WorldCoords3D.place(.barn))
@@ -1181,7 +1060,6 @@ enum RanchSCNWorld {
         addGaryReinsKeeper(to: root, at: WorldCoords3D.place(.garyTack))
         addBeachUmbrellaRib(to: root, at: WorldCoords3D.place(.beach))
         addBarrelStartLatch(to: root, at: WorldCoords3D.place(.barrelArena))
-        addJumpWingPegHole(to: root, at: WorldCoords3D.place(.jumpCourse))
         addMaryRibbonPin(to: root, at: WorldCoords3D.place(.maryTreats))
         addDressageMirrorStand(to: root, at: WorldCoords3D.place(.dressageArena))
         addMeadowWildGrass(to: root, at: WorldCoords3D.place(.wildMeadow))
@@ -1196,10 +1074,8 @@ enum RanchSCNWorld {
         addWashSpongeClip(to: root, at: WorldCoords3D.place(.washRack))
         addGaryStirrupStrap(to: root, at: WorldCoords3D.place(.garyTack))
         addAbbyMountBrace(to: root, at: WorldCoords3D.place(.dressageArena))
-        addJumpRailStopper(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelTimerArm(to: root, at: WorldCoords3D.place(.barrelArena))
         addMaryJarLabel(to: root, at: WorldCoords3D.place(.maryTreats))
-        addTownCobbleInset(to: root, at: WorldCoords3D.place(.town))
         addGardenRowTwine(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnHoseClamp(to: root, at: WorldCoords3D.place(.lawn))
         addOrchardLadderFoot(to: root, at: WorldCoords3D.place(.orchard))
@@ -1218,7 +1094,6 @@ enum RanchSCNWorld {
         addGaryBitGuardPad(to: root, at: WorldCoords3D.place(.garyTack))
         addMeadowStoneKnob(to: root, at: WorldCoords3D.place(.wildMeadow))
         addAbbyLetterSpikeRing(to: root, at: WorldCoords3D.place(.dressageArena))
-        addJumpWingBraceBar(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelAlleyConeBase(to: root, at: WorldCoords3D.place(.barrelArena))
         addPastureTroughLid(to: root, at: WorldCoords3D.place(.pasture))
         addForestTrailPeg(to: root, at: WorldCoords3D.place(.forest))
@@ -1232,7 +1107,6 @@ enum RanchSCNWorld {
         addDressageCornerBase(to: root, at: WorldCoords3D.place(.dressageArena))
         addGarySaddlePad(to: root, at: WorldCoords3D.place(.garyTack))
         addBeachTideMarkerPeg(to: root, at: WorldCoords3D.place(.beach))
-        addTownStreetLampBase(to: root, at: WorldCoords3D.place(.town))
         addGardenMulchEdge(to: root, at: WorldCoords3D.place(.gardenPlots))
         addLawnBirdBathBase(to: root, at: WorldCoords3D.place(.lawn))
         addWashDrainScreen(to: root, at: WorldCoords3D.place(.washRack))
@@ -1242,7 +1116,6 @@ enum RanchSCNWorld {
         addPlazaBenchFootPad(to: root, at: WorldCoords3D.place(.townPlaza))
         addMeadowCloverStem(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarnDutchCatch(to: root, at: WorldCoords3D.place(.barn))
-        addJumpNumberStakeBase(to: root, at: WorldCoords3D.place(.jumpCourse))
         addAbbyMountRailCap(to: root, at: WorldCoords3D.place(.dressageArena))
         addWellCurbEdge(to: root, at: WorldCoords3D.place(.well))
         addForestPineNeedleScatter(to: root, at: WorldCoords3D.place(.forest))
@@ -1254,7 +1127,6 @@ enum RanchSCNWorld {
         addGaryCinchKeeper(to: root, at: WorldCoords3D.place(.garyTack))
         addBarrelAlleyFlag(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageLetterSpike(to: root, at: WorldCoords3D.place(.dressageArena))
-        addJumpWingRailCup(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceLaneConeBase(to: root, at: WorldCoords3D.place(.raceTrack))
         addWashBucketHandle(to: root, at: WorldCoords3D.place(.washRack))
         addPastureGateBracePin(to: root, at: WorldCoords3D.place(.pasture))
@@ -1264,7 +1136,6 @@ enum RanchSCNWorld {
         addRosaWaterPailLid(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMarkRegulatorHoseCoil(to: root, at: WorldCoords3D.place(.markEquipment))
         addFrankSeedFlatLid(to: root, at: WorldCoords3D.place(.frankGarden))
-        addTownPlanterSoilEdge(to: root, at: WorldCoords3D.place(.town))
         addGardenHoseNozzle(to: root, at: WorldCoords3D.place(.gardenPlots))
         addBeachUmbrellaFerrule(to: root, at: WorldCoords3D.place(.beach))
         addPlazaFountainRimCap(to: root, at: WorldCoords3D.place(.townPlaza))
@@ -1276,7 +1147,6 @@ enum RanchSCNWorld {
         addWellRopeCoilPin(to: root, at: WorldCoords3D.place(.well))
         addBarrelTimerSensor(to: root, at: WorldCoords3D.place(.barrelArena))
         addRaceWinnerRibbonPole(to: root, at: WorldCoords3D.place(.raceTrack))
-        addJumpGroundRailStop(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureShadeKnot(to: root, at: WorldCoords3D.place(.pasture))
         addGaryBitRingHook(to: root, at: WorldCoords3D.place(.garyTack))
         addMeadowWildGrassTuft(to: root, at: WorldCoords3D.place(.wildMeadow))
@@ -1296,12 +1166,10 @@ enum RanchSCNWorld {
         addAbbyMountBlockRail(to: root, at: WorldCoords3D.place(.dressageArena))
         addFrankWheelbarrowStayPin(to: root, at: WorldCoords3D.place(.frankGarden))
         addMaryRibbonSpoolPin(to: root, at: WorldCoords3D.place(.maryTreats))
-        addTownLampBracketArm(to: root, at: WorldCoords3D.place(.town))
         addGardenTrellisStake(to: root, at: WorldCoords3D.place(.gardenPlots))
         addBeachCoolerDrain(to: root, at: WorldCoords3D.place(.beach))
         addPlazaBenchBackRail(to: root, at: WorldCoords3D.place(.townPlaza))
         addWashSpongeTrayRim(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpNumberDiscFace(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceSandRakeHead(to: root, at: WorldCoords3D.place(.raceTrack))
         addWellWinchCrank(to: root, at: WorldCoords3D.place(.well))
         addLawnHoseBibCap(to: root, at: WorldCoords3D.place(.lawn))
@@ -1320,12 +1188,10 @@ enum RanchSCNWorld {
         addFrankCompostLidHandle(to: root, at: WorldCoords3D.place(.frankGarden))
         addBarrelTimerCableClamp(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageKickRailPeg(to: root, at: WorldCoords3D.place(.dressageArena))
-        addJumpWingCupPin(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRacePhotoCamMount(to: root, at: WorldCoords3D.place(.raceTrack))
         addPastureShadeGuyStake(to: root, at: WorldCoords3D.place(.pasture))
         addWashHoseReelBracket(to: root, at: WorldCoords3D.place(.washRack))
         addHouseWindowSillEdge(to: root, at: WorldCoords3D.place(.house))
-        addTownCobbleInsetRing(to: root, at: WorldCoords3D.place(.town))
         addJuanBreedingRailCap(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaGrainPailHandle(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryJarLabelPin(to: root, at: WorldCoords3D.place(.maryTreats))
@@ -1344,7 +1210,6 @@ enum RanchSCNWorld {
         addAbbyMountPadEdge(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureHydrantStem(to: root, at: WorldCoords3D.place(.pasture))
         addWashDrainLipSlot(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpGroundRailEnd(to: root, at: WorldCoords3D.place(.jumpCourse))
         addRaceWinnerStepRail(to: root, at: WorldCoords3D.place(.raceTrack))
         addFrankSeedBagTie(to: root, at: WorldCoords3D.place(.frankGarden))
         addMaryCandyJarLid(to: root, at: WorldCoords3D.place(.maryTreats))
@@ -1362,10 +1227,8 @@ enum RanchSCNWorld {
         addAbbyMountBraceFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addOliviaBootTrayEdge(to: root, at: WorldCoords3D.place(.washRack))
         addWashBucketLipRing(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpWingBraceBarCap(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureFenceCapPin(to: root, at: WorldCoords3D.place(.pasture))
         addBeachUmbrellaFerruleRing(to: root, at: WorldCoords3D.place(.beach))
-        addTownStreetLampGlobeClip(to: root, at: WorldCoords3D.place(.town))
         addBarnDutchPullRingPlate(to: root, at: WorldCoords3D.place(.barn))
         addMeadowCloverStemBase(to: root, at: WorldCoords3D.place(.wildMeadow))
         addWellRopeCleatHorn(to: root, at: WorldCoords3D.place(.well))
@@ -1386,7 +1249,6 @@ enum RanchSCNWorld {
         addOliviaMittTrayRim(to: root, at: WorldCoords3D.place(.washRack))
         addBarrelTimerSensorLens(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageKickboardEnd(to: root, at: WorldCoords3D.place(.dressageArena))
-        addJumpNumberStakeCap(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureTroughLidHinge(to: root, at: WorldCoords3D.place(.pasture))
         addHousePorchStepNose(to: root, at: WorldCoords3D.place(.house))
         addJuanHalterPegKnob(to: root, at: WorldCoords3D.place(.juanBreeding))
@@ -1395,7 +1257,6 @@ enum RanchSCNWorld {
         addFrankSeedFlatLidKnob(to: root, at: WorldCoords3D.place(.frankGarden))
         addBeachCoolerDrainPlug(to: root, at: WorldCoords3D.place(.beach))
         addGardenTrellisStakeCap(to: root, at: WorldCoords3D.place(.gardenPlots))
-        addTownLampBracketArmEnd(to: root, at: WorldCoords3D.place(.town))
         addOrchardCrateStayFoot(to: root, at: WorldCoords3D.place(.orchard))
         addForestMossTuftStem(to: root, at: WorldCoords3D.place(.forest))
         addBarnAisleMatCorner(to: root, at: WorldCoords3D.place(.barn))
@@ -1407,7 +1268,6 @@ enum RanchSCNWorld {
         addDressageMirrorStandFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureShadeKnotCoil(to: root, at: WorldCoords3D.place(.pasture))
         addWashDrainScreenMesh(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpWingCupLip(to: root, at: WorldCoords3D.place(.jumpCourse))
         addWellWinchCrankKnob(to: root, at: WorldCoords3D.place(.well))
         addJuanStallNamePlateScrew(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaLeadRopeCleat(to: root, at: WorldCoords3D.place(.rosaHorses))
@@ -1428,9 +1288,7 @@ enum RanchSCNWorld {
         addGaryBridleHookScrew(to: root, at: WorldCoords3D.place(.garyTack))
         addRayHatStandKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
         addAbbyLetterStandClip(to: root, at: WorldCoords3D.place(.dressageArena))
-        addPlazaBenchBoltHead(to: root, at: WorldCoords3D.place(.plaza))
         addWashSoapDishFoot(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpJudgeBoothKnob(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelTimingPoleCap(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageFlagPoleFerrule(to: root, at: WorldCoords3D.place(.dressageArena))
         addJuanBreedingRailEnd(to: root, at: WorldCoords3D.place(.juanBreeding))
@@ -1440,7 +1298,6 @@ enum RanchSCNWorld {
         addBeachUmbrellaSpikeRing(to: root, at: WorldCoords3D.place(.beach))
         addOrchardCrateCornerBrace(to: root, at: WorldCoords3D.place(.orchard))
         addLawnHoseReelCrank(to: root, at: WorldCoords3D.place(.lawn))
-        addTownCobbleEdgeWedge(to: root, at: WorldCoords3D.place(.town))
         addRaceSandRailBolt(to: root, at: WorldCoords3D.place(.raceTrack))
         addHouseDoormatCornerTack(to: root, at: WorldCoords3D.place(.house))
         addWellBucketBailHook(to: root, at: WorldCoords3D.place(.well))
@@ -1450,8 +1307,6 @@ enum RanchSCNWorld {
         addForestLanternBailRing(to: root, at: WorldCoords3D.place(.forest))
         addBarnPitchforkTineTip(to: root, at: WorldCoords3D.place(.barn))
         addWashBucketBailEar(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpWingBaseSpike(to: root, at: WorldCoords3D.place(.jumpCourse))
-        addPlazaLampGlobeRim(to: root, at: WorldCoords3D.place(.plaza))
         addPastureHydrantStemCollar(to: root, at: WorldCoords3D.place(.pasture))
         addGarySaddleTreeScrew(to: root, at: WorldCoords3D.place(.garyTack))
         addRayMirrorFrameCorner(to: root, at: WorldCoords3D.place(.rayBoutique))
@@ -1475,10 +1330,8 @@ enum RanchSCNWorld {
         addOliviaClipboardRing(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenTrellisCrossNail(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashDrainGrateBar(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpCourseNumberPlaque(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelStartGatePin(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageBootsRailEnd(to: root, at: WorldCoords3D.place(.dressageArena))
-        addPlazaPlanterRimChip(to: root, at: WorldCoords3D.place(.plaza))
         addPastureStileHandrail(to: root, at: WorldCoords3D.place(.pasture))
         addBarnGrainSackTie(to: root, at: WorldCoords3D.place(.barn))
         addGaryBridleCheekPiece(to: root, at: WorldCoords3D.place(.garyTack))
@@ -1492,7 +1345,6 @@ enum RanchSCNWorld {
         addBeachCoolerDrainGasket(to: root, at: WorldCoords3D.place(.beach))
         addOrchardLadderStayBrace(to: root, at: WorldCoords3D.place(.orchard))
         addHouseLanternBailHook(to: root, at: WorldCoords3D.place(.house))
-        addTownNoticePinHead(to: root, at: WorldCoords3D.place(.town))
         addForestTrailStakeCap(to: root, at: WorldCoords3D.place(.forest))
         addWellRopeCleatScrew(to: root, at: WorldCoords3D.place(.well))
         addWildMeadowCloverStem(to: root, at: WorldCoords3D.place(.wildMeadow))
@@ -1505,7 +1357,6 @@ enum RanchSCNWorld {
         addPastureShadePoleFerrule(to: root, at: WorldCoords3D.place(.pasture))
         addBarnDutchDoorKnob(to: root, at: WorldCoords3D.place(.barn))
         addRayBoutiqueShelfPeg(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaLampArmCollar(to: root, at: WorldCoords3D.place(.plaza))
         addAbbyMountStepNosing(to: root, at: WorldCoords3D.place(.dressageArena))
         addJuanStallNameClip(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaHayNetEyelet(to: root, at: WorldCoords3D.place(.rosaHorses))
@@ -1524,14 +1375,12 @@ enum RanchSCNWorld {
         addOliviaScoreboardKnob(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenTrellisFootSpike(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashRackHoseCoil(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpWingGuyWireClamp(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelAlleyChalkBag(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageBootsPegScrew(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureGateLatchSlot(to: root, at: WorldCoords3D.place(.pasture))
         addBarnAisleGritPile(to: root, at: WorldCoords3D.place(.barn))
         addGarySaddleRackBumper(to: root, at: WorldCoords3D.place(.garyTack))
         addRayHatHookScrew(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaFountainRimChip(to: root, at: WorldCoords3D.place(.plaza))
         addBeachUmbrellaGuyRing(to: root, at: WorldCoords3D.place(.beach))
         addOrchardBeeSkepDoor(to: root, at: WorldCoords3D.place(.orchard))
         addHousePorchPostCollar(to: root, at: WorldCoords3D.place(.house))
@@ -1543,17 +1392,14 @@ enum RanchSCNWorld {
         addOliviaJudgeChairCaster(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenTomatoCageClip(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashSoapBracketScrew(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpNumberStakeTip(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelStartLightHood(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageLetterStakeFoot(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureHayRingBolt(to: root, at: WorldCoords3D.place(.pasture))
         addGaryBridleBarEnd(to: root, at: WorldCoords3D.place(.garyTack))
         addRayMirrorStandFoot(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaPlanterDrainHole(to: root, at: WorldCoords3D.place(.plaza))
         addBeachCoolerLidGrip(to: root, at: WorldCoords3D.place(.beach))
         addOrchardLadderRungPeg(to: root, at: WorldCoords3D.place(.orchard))
         addHousePorchLatticePeg(to: root, at: WorldCoords3D.place(.house))
-        addTownNoticeFrameBead(to: root, at: WorldCoords3D.place(.town))
         addForestTrailMilePost(to: root, at: WorldCoords3D.place(.forest))
         addLawnSteppingEdgeMoss(to: root, at: WorldCoords3D.place(.lawn))
         addJuanStallHingeLeaf(to: root, at: WorldCoords3D.place(.juanBreeding))
@@ -1565,15 +1411,12 @@ enum RanchSCNWorld {
         addWildMeadowVetchStem(to: root, at: WorldCoords3D.place(.wildMeadow))
         addBarnPitchforkHandleEnd(to: root, at: WorldCoords3D.place(.barn))
         addWashDrainTrapLid(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpJudgeBoothLatch(to: root, at: WorldCoords3D.place(.jumpCourse))
         addBarrelAlleyFlagFerrule(to: root, at: WorldCoords3D.place(.barrelArena))
         addDressageMirrorBezel(to: root, at: WorldCoords3D.place(.dressageArena))
         addRayBoutiqueDoorKnob(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaBenchArmCap(to: root, at: WorldCoords3D.place(.plaza))
         addBeachOarBladeTip(to: root, at: WorldCoords3D.place(.beach))
         addOrchardCrateLidHinge(to: root, at: WorldCoords3D.place(.orchard))
         addHouseLanternWickGuard(to: root, at: WorldCoords3D.place(.house))
-        addTownCobbleCenterStone(to: root, at: WorldCoords3D.place(.town))
         addForestCampStoolBrace(to: root, at: WorldCoords3D.place(.forest))
         addLawnPathEdgeChip(to: root, at: WorldCoords3D.place(.lawn))
         addWellWinchRopeEye(to: root, at: WorldCoords3D.place(.well))
@@ -1581,7 +1424,6 @@ enum RanchSCNWorld {
         addOliviaClipboardCorner(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenHoseReelAxle(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashSpongeRackPeg(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpWingGuyAnchor(to: root, at: WorldCoords3D.place(.jumpCourse))
         addDressageBootsRailScrew(to: root, at: WorldCoords3D.place(.dressageArena))
         addPastureStileStepNose(to: root, at: WorldCoords3D.place(.pasture))
         addBarnDutchBottomBolt(to: root, at: WorldCoords3D.place(.barn))
@@ -1594,7 +1436,6 @@ enum RanchSCNWorld {
         addBarrelAlleyConeFoot(to: root, at: WorldCoords3D.place(.barrelArena))
         addGarySaddleFlapScrew(to: root, at: WorldCoords3D.place(.garyTack))
         addRayHatBoxLatch(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaLampPostBaseRing(to: root, at: WorldCoords3D.place(.plaza))
         addBeachCoolerHandlePin(to: root, at: WorldCoords3D.place(.beach))
         addOrchardBirdhouseRoofNail(to: root, at: WorldCoords3D.place(.orchard))
         addHousePorchRailScrew(to: root, at: WorldCoords3D.place(.house))
@@ -1606,7 +1447,6 @@ enum RanchSCNWorld {
         addOliviaJudgeTableLeg(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenColdFrameProp(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashBucketRimBead(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpPoleEndCap(to: root, at: WorldCoords3D.place(.jumpCourse))
         addDressageXBasePad(to: root, at: WorldCoords3D.place(.dressageArena))
         addJuanStallDoorKnob(to: root, at: WorldCoords3D.place(.juanBreeding))
         addRosaFeedBinLid(to: root, at: WorldCoords3D.place(.rosaHorses))
@@ -1622,8 +1462,6 @@ enum RanchSCNWorld {
         addPastureShadeKnotEnd(to: root, at: WorldCoords3D.place(.pasture))
         addGaryBridleCheekScrew(to: root, at: WorldCoords3D.place(.garyTack))
         addRayBoutiqueShelfLip(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaBenchSeatBolt(to: root, at: WorldCoords3D.place(.plaza))
-        addTownCobbleEdgeMoss(to: root, at: WorldCoords3D.place(.town))
         addForestTrailCairnMoss(to: root, at: WorldCoords3D.place(.forest))
         addLawnPathSteppingChip(to: root, at: WorldCoords3D.place(.lawn))
         addWellCurbDrainSlot(to: root, at: WorldCoords3D.place(.well))
@@ -1645,7 +1483,6 @@ enum RanchSCNWorld {
         addPastureGateHingePin(to: root, at: WorldCoords3D.place(.pasture))
         addBarnGrainSackKnot(to: root, at: WorldCoords3D.place(.barn))
         addRayHatStandBasePad(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addTownNoticeCornerScrew(to: root, at: WorldCoords3D.place(.town))
         addForestCampfireAshPile(to: root, at: WorldCoords3D.place(.forest))
         addLawnHoseBibPacking(to: root, at: WorldCoords3D.place(.lawn))
         addWellRopeCoilEnd(to: root, at: WorldCoords3D.place(.well))
@@ -1653,7 +1490,6 @@ enum RanchSCNWorld {
         addOliviaJudgeClipboardScrew(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenTomatoStakeCap(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashSoapDishRim(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpNumberPlaqueScrew(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureHayNetEye(to: root, at: WorldCoords3D.place(.pasture))
         addRosaLeadCleatScrew(to: root, at: WorldCoords3D.place(.rosaHorses))
         addMaryCounterCornerBead(to: root, at: WorldCoords3D.place(.maryTreats))
@@ -1664,10 +1500,8 @@ enum RanchSCNWorld {
         addBeachPicnicCornerGrommet(to: root, at: WorldCoords3D.place(.beach))
         addOrchardBeeSkepRim(to: root, at: WorldCoords3D.place(.orchard))
         addHousePorchStepRiser(to: root, at: WorldCoords3D.place(.house))
-        addPlazaFountainDrainHole(to: root, at: WorldCoords3D.place(.plaza))
         addGaryBitRingScrew(to: root, at: WorldCoords3D.place(.garyTack))
         addRayBoutiqueDoorHinge(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addPlazaBenchArmScrew(to: root, at: WorldCoords3D.place(.plaza))
         addTownClockHandScrew(to: root, at: WorldCoords3D.place(.townPlaza))
         addLawnSteppingPadChip(to: root, at: WorldCoords3D.place(.lawn))
         addGardenHoseReelFootPad(to: root, at: WorldCoords3D.place(.gardenPlots))
@@ -1679,12 +1513,10 @@ enum RanchSCNWorld {
         addWildMeadowConeflower(to: root, at: WorldCoords3D.place(.wildMeadow))
         addHouseDoormatEdgeScrew(to: root, at: WorldCoords3D.place(.house))
         addRayHatBoxCornerScrew(to: root, at: WorldCoords3D.place(.rayBoutique))
-        addTownCobbleMossTuft(to: root, at: WorldCoords3D.place(.town))
         addForestCampStoolBracePin(to: root, at: WorldCoords3D.place(.forest))
         addOliviaScoreboardScrew(to: root, at: WorldCoords3D.place(.jumpArena))
         addGardenColdFrameHingePin(to: root, at: WorldCoords3D.place(.gardenPlots))
         addWashSpongeTrayScrew(to: root, at: WorldCoords3D.place(.washRack))
-        addJumpPoleCupScrew(to: root, at: WorldCoords3D.place(.jumpCourse))
         addPastureHydrantPacking(to: root, at: WorldCoords3D.place(.pasture))
         addBarnDutchLatchScrew(to: root, at: WorldCoords3D.place(.barn))
         addWildMeadowBlackEyedSusan(to: root, at: WorldCoords3D.place(.wildMeadow))
@@ -15611,20 +15443,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Olivia alley mirror rim
-    private static func addOliviaAlleyMirrorRim(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        let frame = SCNNode(geometry: SCNBox(width: 0.7, height: 1.0, length: 0.06, chamferRadius: 0.02))
-        frame.geometry?.firstMaterial = wood
-        frame.position = p + SCNVector3(-2.2, 1.2, 0.3)
-        frame.castsShadow = true
-        root.addChildNode(frame)
-        let glass = SCNNode(geometry: SCNBox(width: 0.55, height: 0.85, length: 0.02, chamferRadius: 0.01))
-        glass.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skySoft, roughness: 0.15, metalness: 0.2)
-        glass.position = frame.position + SCNVector3(0, 0, 0.04)
-        root.addChildNode(glass)
-    }
-
-    /// Soft dressage letter pads
     private static func addDressageLetterPad(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for (dx, dz) in [(-10.0, 0.0), (10.0, 0.0), (0.0, -18.0), (0.0, 18.0)] as [(Float, Float)] {
@@ -15637,23 +15455,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft beach tide pole
-    private static func addBeachTidePole(to root: SCNNode, at p: SCNVector3) {
-        let post = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 1.1))
-        post.geometry?.firstMaterial = Materials3D.wood(RanchPalette.bark)
-        post.position = p + SCNVector3(4.5, 0.55, -2.0)
-        post.castsShadow = true
-        root.addChildNode(post)
-        let band = SCNNode(geometry: SCNTorus(ringRadius: 0.07, pipeRadius: 0.015))
-        band.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
-        band.position = post.position + SCNVector3(0, 0.2, 0)
-        root.addChildNode(band)
-        let flag = SCNNode(geometry: SCNBox(width: 0.25, height: 0.15, length: 0.02, chamferRadius: 0.005))
-        flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.75)
-        flag.position = post.position + SCNVector3(0.15, 0.45, 0)
-        root.addChildNode(flag)
-    }
-
-    /// Soft Rosa grain bin lid
     private static func addRosaGrainBinLid(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         let bin = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.7))
@@ -15673,22 +15474,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Mary treat jars
-    private static func addMaryTreatJar(to root: SCNNode, at p: SCNVector3) {
-        let glass = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.15)
-        for i in 0..<3 {
-            let jar = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.22))
-            jar.geometry?.firstMaterial = glass
-            jar.position = p + SCNVector3(-0.6 + Float(i) * 0.25, 0.85, 0.9)
-            jar.castsShadow = true
-            root.addChildNode(jar)
-            let lid = SCNNode(geometry: SCNCylinder(radius: 0.085, height: 0.03))
-            lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-            lid.position = jar.position + SCNVector3(0, 0.12, 0)
-            root.addChildNode(lid)
-        }
-    }
-
-    /// Soft Juan breeding gate latch (B11)
     private static func addJuanBreedingGateLatch(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
         let plate = SCNNode(geometry: SCNBox(width: 0.12, height: 0.18, length: 0.04, chamferRadius: 0.01))
@@ -15784,22 +15569,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft barrel cone bases
-    private static func addBarrelConeBase(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        for (dx, dz) in [(-6.0, 0.0), (6.0, 0.0), (0.0, 8.0)] as [(Float, Float)] {
-            let base = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.06))
-            base.geometry?.firstMaterial = rubber
-            base.position = p + SCNVector3(dx, 0.04, dz)
-            base.castsShadow = true
-            root.addChildNode(base)
-            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.4))
-            cone.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.75)
-            cone.position = base.position + SCNVector3(0, 0.23, 0)
-            root.addChildNode(cone)
-        }
-    }
-
-    /// Soft wash rack drain grate
     private static func addWashRackDrainGrate(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.65)
         let grate = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.03))
@@ -15816,19 +15585,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft house doormat edge
-    private static func addHouseDoormatEdge(to root: SCNNode, at p: SCNVector3) {
-        let mat = SCNNode(geometry: SCNBox(width: 0.9, height: 0.03, length: 0.55, chamferRadius: 0.02))
-        mat.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.92)
-        mat.position = p + SCNVector3(0, 0.02, 2.4)
-        mat.castsShadow = true
-        root.addChildNode(mat)
-        let edge = SCNNode(geometry: SCNBox(width: 0.95, height: 0.02, length: 0.04, chamferRadius: 0.01))
-        edge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.bark, roughness: 0.9)
-        edge.position = mat.position + SCNVector3(0, 0.01, 0.28)
-        root.addChildNode(edge)
-    }
-
-    /// Soft orchard ladder rungs
     private static func addOrchardLadderRung(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         let railL = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 2.2))
@@ -15914,48 +15670,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft race start flag bases
-    private static func addRaceStartFlagBase(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        for x in [-11.0, 11.0] as [Float] {
-            let base = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.1))
-            base.geometry?.firstMaterial = wood
-            base.position = p + SCNVector3(x, 0.06, -14.0)
-            base.castsShadow = true
-            root.addChildNode(base)
-            let pole = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 1.8))
-            pole.geometry?.firstMaterial = wood
-            pole.position = base.position + SCNVector3(0, 0.95, 0)
-            root.addChildNode(pole)
-            let flag = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.02, chamferRadius: 0.005))
-            flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.75)
-            flag.position = pole.position + SCNVector3(0.22, 0.7, 0)
-            root.addChildNode(flag)
-        }
-    }
-
-    /// Soft jump ground flower pots
-    private static func addJumpGroundFlowerPot(to root: SCNNode, at p: SCNVector3) {
-        let clay = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-        for x in [-4.0, 4.0] as [Float] {
-            let pot = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.28))
-            pot.geometry?.firstMaterial = clay
-            pot.position = p + SCNVector3(x, 0.15, 1.5)
-            pot.castsShadow = true
-            root.addChildNode(pot)
-            let soil = Materials3D.dirt()
-            soil.roughness.contents = 0.96
-            let dirt = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.05))
-            dirt.geometry?.firstMaterial = soil
-            dirt.position = pot.position + SCNVector3(0, 0.14, 0)
-            root.addChildNode(dirt)
-            let bloom = SCNNode(geometry: SCNSphere(radius: 0.08))
-            bloom.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
-            bloom.position = dirt.position + SCNVector3(0, 0.08, 0)
-            root.addChildNode(bloom)
-        }
-    }
-
-    /// Soft plaza cobble wedges (B14)
     private static func addPlazaCobbleWedge(to root: SCNNode, at p: SCNVector3) {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
         for i in 0..<8 {
@@ -16029,43 +15743,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft beach pail
-    private static func addBeachPail(to root: SCNNode, at p: SCNVector3) {
-        let plastic = Materials3D.matte(RanchPalette.skySoft, roughness: 0.7)
-        let bucket = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.28))
-        bucket.geometry?.firstMaterial = plastic
-        bucket.position = p + SCNVector3(-3.0, 0.15, 1.2)
-        bucket.castsShadow = true
-        root.addChildNode(bucket)
-        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.16, pipeRadius: 0.015))
-        handle.geometry?.firstMaterial = plastic
-        handle.eulerAngles.x = .pi / 2
-        handle.position = bucket.position + SCNVector3(0, 0.12, 0)
-        root.addChildNode(handle)
-        let sand = Materials3D.dirt()
-        sand.roughness.contents = 0.97
-        let fill = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.08))
-        fill.geometry?.firstMaterial = sand
-        fill.position = bucket.position + SCNVector3(0, 0.08, 0)
-        root.addChildNode(fill)
-    }
-
-    /// Soft wild meadow aster
-    private static func addWildMeadowAster(to root: SCNNode, at p: SCNVector3) {
-        let stemMat = Materials3D.foliage(RanchPalette.sage)
-        for i in 0..<5 {
-            let stem = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.45))
-            stem.geometry?.firstMaterial = stemMat
-            stem.position = p + SCNVector3(-2.0 + Float(i) * 0.8, 0.25, -1.5 + Float(i % 2) * 0.4)
-            stem.castsShadow = true
-            root.addChildNode(stem)
-            let head = SCNNode(geometry: SCNSphere(radius: 0.06))
-            head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
-            head.position = stem.position + SCNVector3(0, 0.25, 0)
-            root.addChildNode(head)
-        }
-    }
-
-    /// Soft Frank hoe rest
     private static func addFrankHoeRest(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         let hook = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.15))
@@ -16098,19 +15775,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Mary candy box
-    private static func addMaryCandyBox(to root: SCNNode, at p: SCNVector3) {
-        let box = SCNNode(geometry: SCNBox(width: 0.35, height: 0.18, length: 0.25, chamferRadius: 0.02))
-        box.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-        box.position = p + SCNVector3(0.9, 0.95, 0.7)
-        box.castsShadow = true
-        root.addChildNode(box)
-        let lid = SCNNode(geometry: SCNBox(width: 0.36, height: 0.03, length: 0.26, chamferRadius: 0.01))
-        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        lid.position = box.position + SCNVector3(0, 0.1, 0)
-        root.addChildNode(lid)
-    }
-
-    /// Soft Juan stall cards
     private static func addJuanStallCard(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         for i in 0..<3 {
@@ -16142,21 +15806,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Olivia sponge tray
-    private static func addOliviaSpongeTray(to root: SCNNode, at p: SCNVector3) {
-        let tray = SCNNode(geometry: SCNBox(width: 0.4, height: 0.06, length: 0.28, chamferRadius: 0.02))
-        tray.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.5)
-        tray.position = p + SCNVector3(1.5, 0.85, -0.5)
-        tray.castsShadow = true
-        root.addChildNode(tray)
-        for i in 0..<2 {
-            let sponge = SCNNode(geometry: SCNBox(width: 0.14, height: 0.06, length: 0.1, chamferRadius: 0.02))
-            sponge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
-            sponge.position = tray.position + SCNVector3(-0.08 + Float(i) * 0.16, 0.05, 0)
-            root.addChildNode(sponge)
-        }
-    }
-
-    /// Soft dressage mount block
     private static func addDressageMountBlock(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         let block = SCNNode(geometry: SCNBox(width: 0.7, height: 0.45, length: 0.4, chamferRadius: 0.04))
@@ -16260,15 +15909,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft house stoop rug
-    private static func addHouseStoopRug(to root: SCNNode, at p: SCNVector3) {
-        let mat = SCNNode(geometry: SCNBox(width: 1.1, height: 0.025, length: 0.65, chamferRadius: 0.02))
-        mat.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.93)
-        mat.position = p + SCNVector3(0.2, 0.02, 2.55)
-        mat.castsShadow = true
-        root.addChildNode(mat)
-    }
-
-    /// Soft lawn hose coupler
     private static func addLawnHoseCoupler(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
         let coupler = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.1))
@@ -16513,35 +16153,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft race winner ribbons
-    private static func addRaceWinnerRibbon(to root: SCNNode, at p: SCNVector3) {
-        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        for i in 0..<3 {
-            let ribbon = SCNNode(geometry: SCNBox(width: 0.08, height: 0.45, length: 0.02, chamferRadius: 0.005))
-            ribbon.geometry?.firstMaterial = cloth
-            ribbon.position = p + SCNVector3(-0.2 + Float(i) * 0.2, 1.5, -12.0)
-            ribbon.castsShadow = true
-            root.addChildNode(ribbon)
-            let rosette = SCNNode(geometry: SCNSphere(radius: 0.06))
-            rosette.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.75)
-            rosette.position = ribbon.position + SCNVector3(0, 0.25, 0)
-            root.addChildNode(rosette)
-        }
-    }
-
-    /// Soft Mary treat tin
-    private static func addMaryTreatTin(to root: SCNNode, at p: SCNVector3) {
-        let tin = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.2))
-        tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
-        tin.position = p + SCNVector3(-0.8, 0.9, 0.5)
-        tin.castsShadow = true
-        root.addChildNode(tin)
-        let lid = SCNNode(geometry: SCNCylinder(radius: 0.125, height: 0.025))
-        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        lid.position = tin.position + SCNVector3(0, 0.11, 0)
-        root.addChildNode(lid)
-    }
-
-    /// Soft dressage rail caps
     private static func addDressageRailCap(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for (dx, dz) in [(-12.0, -20.0), (12.0, -20.0), (-12.0, 20.0), (12.0, 20.0)] as [(Float, Float)] {
@@ -16554,40 +16165,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft barrel start cones
-    private static func addBarrelStartCone(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-        for x in [-2.0, 2.0] as [Float] {
-            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.14, height: 0.45))
-            cone.geometry?.firstMaterial = rubber
-            cone.position = p + SCNVector3(x, 0.25, -9.0)
-            cone.castsShadow = true
-            root.addChildNode(cone)
-            let base = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.04))
-            base.geometry?.firstMaterial = rubber
-            base.position = cone.position + SCNVector3(0, -0.22, 0)
-            root.addChildNode(base)
-        }
-    }
-
-    /// Soft jump ground line poles
-    private static func addJumpGroundLinePole(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.woodLight)
-        let pole = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 3.5))
-        pole.geometry?.firstMaterial = wood
-        pole.eulerAngles.z = .pi / 2
-        pole.position = p + SCNVector3(0, 0.08, 0.8)
-        pole.castsShadow = true
-        root.addChildNode(pole)
-        for i in 0..<3 {
-            let band = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.015))
-            band.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-            band.eulerAngles.z = .pi / 2
-            band.position = pole.position + SCNVector3(-1.0 + Float(i) * 1.0, 0, 0)
-            root.addChildNode(band)
-        }
-    }
-
-    /// Soft forest lantern hooks
     private static func addForestLanternHook(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
         for i in 0..<3 {
@@ -16664,24 +16241,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft orchard apple crates
-    private static func addOrchardAppleCrate(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        for i in 0..<2 {
-            let crate = SCNNode(geometry: SCNBox(width: 0.5, height: 0.35, length: 0.4, chamferRadius: 0.02))
-            crate.geometry?.firstMaterial = wood
-            crate.position = p + SCNVector3(-1.5 + Float(i) * 0.6, 0.2, 1.2)
-            crate.castsShadow = true
-            root.addChildNode(crate)
-            for j in 0..<4 {
-                let apple = SCNNode(geometry: SCNSphere(radius: 0.06))
-                apple.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-                apple.position = crate.position + SCNVector3(-0.1 + Float(j % 2) * 0.2, 0.2, -0.08 + Float(j / 2) * 0.16)
-                root.addChildNode(apple)
-            }
-        }
-    }
-
-    /// Soft house window shutters
     private static func addHouseWindowShutter(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         for x in [-1.8, 1.8] as [Float] {
@@ -16700,26 +16259,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft town planter rims
-    private static func addTownPlanterRim(to root: SCNNode, at p: SCNVector3) {
-        let clay = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        for i in 0..<3 {
-            let pot = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.35))
-            pot.geometry?.firstMaterial = clay
-            pot.position = p + SCNVector3(-2.0 + Float(i) * 1.2, 0.2, 1.5)
-            pot.castsShadow = true
-            root.addChildNode(pot)
-            let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.26, pipeRadius: 0.025))
-            rim.geometry?.firstMaterial = clay
-            rim.position = pot.position + SCNVector3(0, 0.18, 0)
-            root.addChildNode(rim)
-            let bloom = SCNNode(geometry: SCNSphere(radius: 0.12))
-            bloom.geometry?.firstMaterial = Materials3D.foliage(RanchPalette.sage)
-            bloom.position = pot.position + SCNVector3(0, 0.28, 0)
-            root.addChildNode(bloom)
-        }
-    }
-
-    /// Soft wash rack hose bib
     private static func addWashRackHoseBib(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
         let bib = SCNNode(geometry: SCNCylinder(radius: 0.035, height: 0.15))
@@ -16848,30 +16387,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Mary lollipop jar
-    private static func addMaryLollipopJar(to root: SCNNode, at p: SCNVector3) {
-        let glass = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.1)
-        let jar = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.28))
-        jar.geometry?.firstMaterial = glass
-        jar.position = p + SCNVector3(0.6, 0.95, 0.6)
-        jar.castsShadow = true
-        root.addChildNode(jar)
-        let lid = SCNNode(geometry: SCNCylinder(radius: 0.105, height: 0.03))
-        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        lid.position = jar.position + SCNVector3(0, 0.15, 0)
-        root.addChildNode(lid)
-        for i in 0..<4 {
-            let stick = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.15))
-            stick.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-            stick.position = jar.position + SCNVector3(-0.04 + Float(i % 2) * 0.08, 0.05, -0.03 + Float(i / 2) * 0.06)
-            root.addChildNode(stick)
-            let candy = SCNNode(geometry: SCNSphere(radius: 0.025))
-            candy.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.75)
-            candy.position = stick.position + SCNVector3(0, 0.08, 0)
-            root.addChildNode(candy)
-        }
-    }
-
-    /// Soft Mark tool pegboard
     private static func addMarkToolPegboard(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.7, length: 0.05, chamferRadius: 0.015))
@@ -16910,22 +16425,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft race finish banner
-    private static func addRaceFinishBanner(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        for x in [-11.5, 11.5] as [Float] {
-            let post = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 3.2))
-            post.geometry?.firstMaterial = wood
-            post.position = p + SCNVector3(x, 1.6, 14.0)
-            post.castsShadow = true
-            root.addChildNode(post)
-        }
-        let banner = SCNNode(geometry: SCNBox(width: 22.0, height: 0.5, length: 0.04, chamferRadius: 0.01))
-        banner.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        banner.position = p + SCNVector3(0, 3.0, 14.0)
-        root.addChildNode(banner)
-    }
-
-    /// Soft jump number plaques
     private static func addJumpNumberPlaque(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for (dx, num) in [(-4.0, 0), (4.0, 1)] as [(Float, Int)] {
@@ -17021,19 +16520,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Ray scarf folds
-    private static func addRayScarfFold(to root: SCNNode, at p: SCNVector3) {
-        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
-        for i in 0..<3 {
-            let fold = SCNNode(geometry: SCNBox(width: 0.35, height: 0.04, length: 0.2, chamferRadius: 0.015))
-            fold.geometry?.firstMaterial = cloth
-            fold.position = p + SCNVector3(0.8, 0.95 + Float(i) * 0.05, 0.5)
-            fold.eulerAngles.y = Float(i) * 0.2
-            fold.castsShadow = true
-            root.addChildNode(fold)
-        }
-    }
-
-    /// Soft garden tomato cages
     private static func addGardenTomatoCage(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
         for i in 0..<4 {
@@ -17085,20 +16571,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft house chimney cap
-    private static func addHouseChimneyCap(to root: SCNNode, at p: SCNVector3) {
-        let brick = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        let stack = SCNNode(geometry: SCNBox(width: 0.45, height: 0.9, length: 0.45, chamferRadius: 0.02))
-        stack.geometry?.firstMaterial = brick
-        stack.position = p + SCNVector3(1.2, 4.2, -0.5)
-        stack.castsShadow = true
-        root.addChildNode(stack)
-        let cap = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.55, chamferRadius: 0.015))
-        cap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.88)
-        cap.position = stack.position + SCNVector3(0, 0.5, 0)
-        root.addChildNode(cap)
-    }
-
-    /// Soft wild meadow buttercups
     private static func addWildMeadowButtercup(to root: SCNNode, at p: SCNVector3) {
         let stemMat = Materials3D.foliage(RanchPalette.sage)
         let petal = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
@@ -17141,19 +16613,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Gary bit polish rag
-    private static func addGaryBitPolishRag(to root: SCNNode, at p: SCNVector3) {
-        let rag = SCNNode(geometry: SCNBox(width: 0.2, height: 0.03, length: 0.15, chamferRadius: 0.01))
-        rag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.9)
-        rag.position = p + SCNVector3(0.5, 0.92, 0.55)
-        rag.castsShadow = true
-        root.addChildNode(rag)
-        let fold = SCNNode(geometry: SCNBox(width: 0.12, height: 0.025, length: 0.1, chamferRadius: 0.008))
-        fold.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.88)
-        fold.position = rag.position + SCNVector3(0.05, 0.02, 0)
-        root.addChildNode(fold)
-    }
-
-    /// Soft Abby letter braces
     private static func addAbbyLetterBrace(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         for (dx, dz) in [(-10.0, 0.0), (10.0, 0.0), (0.0, -18.0)] as [(Float, Float)] {
@@ -17249,36 +16708,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft jump wing sandbags
-    private static func addJumpWingSandbag(to root: SCNNode, at p: SCNVector3) {
-        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        for x in [-3.5, 3.5] as [Float] {
-            for i in 0..<2 {
-                let bag = SCNNode(geometry: SCNBox(width: 0.35, height: 0.2, length: 0.25, chamferRadius: 0.04))
-                bag.geometry?.firstMaterial = cloth
-                bag.position = p + SCNVector3(x, 0.12 + Float(i) * 0.2, 0.6)
-                bag.castsShadow = true
-                root.addChildNode(bag)
-            }
-        }
-    }
-
-    /// Soft Olivia sponge rack
-    private static func addOliviaSpongeRack(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.woodLight)
-        let rack = SCNNode(geometry: SCNBox(width: 0.45, height: 0.08, length: 0.25, chamferRadius: 0.02))
-        rack.geometry?.firstMaterial = wood
-        rack.position = p + SCNVector3(1.2, 1.0, 0.4)
-        rack.castsShadow = true
-        root.addChildNode(rack)
-        for i in 0..<3 {
-            let sponge = SCNNode(geometry: SCNBox(width: 0.1, height: 0.05, length: 0.08, chamferRadius: 0.015))
-            sponge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
-            sponge.position = rack.position + SCNVector3(-0.12 + Float(i) * 0.12, 0.06, 0)
-            root.addChildNode(sponge)
-        }
-    }
-
-    /// Soft pasture salt brick
     private static func addPastureSaltBrick(to root: SCNNode, at p: SCNVector3) {
         let brick = SCNNode(geometry: SCNBox(width: 0.3, height: 0.2, length: 0.2, chamferRadius: 0.03))
         brick.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.93)
@@ -17319,22 +16748,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Mary ribbon spool
-    private static func addMaryRibbonSpool(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        let spool = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.12))
-        spool.geometry?.firstMaterial = wood
-        spool.eulerAngles.z = .pi / 2
-        spool.position = p + SCNVector3(-0.5, 0.95, 0.7)
-        spool.castsShadow = true
-        root.addChildNode(spool)
-        let ribbon = SCNNode(geometry: SCNTorus(ringRadius: 0.09, pipeRadius: 0.02))
-        ribbon.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        ribbon.eulerAngles.z = .pi / 2
-        ribbon.position = spool.position
-        root.addChildNode(ribbon)
-    }
-
-    /// Soft Juan gate hinge (B11)
     private static func addJuanGateHinge(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
         for y in [0.6, 1.2] as [Float] {
@@ -17351,36 +16764,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Mark scuba mask hooks
-    private static func addMarkScubaMaskHook(to root: SCNNode, at p: SCNVector3) {
-        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
-        for i in 0..<3 {
-            let hook = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
-            hook.geometry?.firstMaterial = metal
-            hook.eulerAngles.x = .pi / 2
-            hook.position = p + SCNVector3(-0.8 + Float(i) * 0.35, 1.5, 0.85)
-            hook.castsShadow = true
-            root.addChildNode(hook)
-            let mask = SCNNode(geometry: SCNSphere(radius: 0.08))
-            mask.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skySoft, roughness: 0.25, metalness: 0.2)
-            mask.position = hook.position + SCNVector3(0, -0.08, 0.05)
-            mask.scale = SCNVector3(1.2, 0.7, 0.5)
-            root.addChildNode(mask)
-        }
-    }
-
-    /// Soft dressage warmup cones
-    private static func addDressageWarmupCone(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-        for i in 0..<4 {
-            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.4))
-            cone.geometry?.firstMaterial = rubber
-            cone.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.22, -22.0)
-            cone.castsShadow = true
-            root.addChildNode(cone)
-        }
-    }
-
-    /// Soft barrel timing gate
     private static func addBarrelTimingGate(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         for x in [-3.0, 3.0] as [Float] {
@@ -17421,23 +16804,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft lawn garden gnome
-    private static func addLawnGardenGnome(to root: SCNNode, at p: SCNVector3) {
-        let body = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.15, height: 0.4))
-        body.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
-        body.position = p + SCNVector3(2.5, 0.25, 1.5)
-        body.castsShadow = true
-        root.addChildNode(body)
-        let head = SCNNode(geometry: SCNSphere(radius: 0.08))
-        head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
-        head.position = body.position + SCNVector3(0, 0.25, 0)
-        root.addChildNode(head)
-        let hat = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.1, height: 0.18))
-        hat.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        hat.position = head.position + SCNVector3(0, 0.12, 0)
-        root.addChildNode(hat)
-    }
-
-    /// Soft forest trail blaze marks
     private static func addForestTrailBlaze(to root: SCNNode, at p: SCNVector3) {
         let paint = Materials3D.matte(RanchPalette.cream, roughness: 0.85)
         for i in 0..<4 {
@@ -17554,34 +16920,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft wash bucket stack
-    private static func addWashBucketStack(to root: SCNNode, at p: SCNVector3) {
-        let plastic = Materials3D.matte(RanchPalette.skySoft, roughness: 0.75)
-        for i in 0..<3 {
-            let bucket = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.18 - Float(i) * 0.02), height: 0.25))
-            bucket.geometry?.firstMaterial = plastic
-            bucket.position = p + SCNVector3(-1.8, 0.15 + Float(i) * 0.12, 0.8)
-            bucket.castsShadow = true
-            root.addChildNode(bucket)
-        }
-    }
-
-    /// Soft jump ground flags
-    private static func addJumpGroundFlag(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        for x in [-5.0, 5.0] as [Float] {
-            let pole = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 1.0))
-            pole.geometry?.firstMaterial = wood
-            pole.position = p + SCNVector3(x, 0.5, 2.0)
-            pole.castsShadow = true
-            root.addChildNode(pole)
-            let flag = SCNNode(geometry: SCNBox(width: 0.3, height: 0.2, length: 0.02, chamferRadius: 0.005))
-            flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-            flag.position = pole.position + SCNVector3(0.15, 0.35, 0)
-            root.addChildNode(flag)
-        }
-    }
-
-    /// Soft race rail reflectors
     private static func addRaceRailReflector(to root: SCNNode, at p: SCNVector3) {
         let plastic = Materials3D.matte(RanchPalette.cream, roughness: 0.7)
         for z in [-10.0, 0.0, 10.0] as [Float] {
@@ -17768,18 +17106,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft barrel arena cone nest
-    private static func addBarrelArenaConeNest(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-        for i in 0..<5 {
-            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.1, height: 0.35))
-            cone.geometry?.firstMaterial = rubber
-            cone.position = p + SCNVector3(7.0, 0.2, -4.0 + Float(i) * 0.35)
-            cone.castsShadow = true
-            root.addChildNode(cone)
-        }
-    }
-
-    /// Soft garden plot edge stones (B14)
     private static func addGardenPlotEdgeStone(to root: SCNNode, at p: SCNVector3) {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
         for i in 0..<8 {
@@ -17969,23 +17295,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft wash rack sponge hooks
-    private static func addWashRackSpongeHook(to root: SCNNode, at p: SCNVector3) {
-        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
-        for i in 0..<3 {
-            let hook = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.1))
-            hook.geometry?.firstMaterial = metal
-            hook.eulerAngles.x = .pi / 2
-            hook.position = p + SCNVector3(-0.8 + Float(i) * 0.3, 1.3, 0.7)
-            hook.castsShadow = true
-            root.addChildNode(hook)
-            let sponge = SCNNode(geometry: SCNBox(width: 0.1, height: 0.05, length: 0.08, chamferRadius: 0.015))
-            sponge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
-            sponge.position = hook.position + SCNVector3(0, -0.08, 0.05)
-            root.addChildNode(sponge)
-        }
-    }
-
-    /// Soft race start chime
     private static func addRaceStartChime(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.65)
         let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 2.2))
@@ -18080,64 +17389,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Mark scuba mask shelf
-    private static func addMarkScubaMaskShelf(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        let shelf = SCNNode(geometry: SCNBox(width: 0.8, height: 0.06, length: 0.3, chamferRadius: 0.02))
-        shelf.geometry?.firstMaterial = wood
-        shelf.position = p + SCNVector3(-0.5, 1.2, 0.9)
-        shelf.castsShadow = true
-        root.addChildNode(shelf)
-        for i in 0..<3 {
-            let mask = SCNNode(geometry: SCNSphere(radius: 0.08))
-            mask.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skySoft, roughness: 0.25, metalness: 0.2)
-            mask.position = shelf.position + SCNVector3(-0.25 + Float(i) * 0.25, 0.08, 0)
-            mask.scale = SCNVector3(1.2, 0.7, 0.5)
-            root.addChildNode(mask)
-        }
-    }
-
-    /// Soft barrel practice cones
-    private static func addBarrelPracticeCone(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-        for i in 0..<4 {
-            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.4))
-            cone.geometry?.firstMaterial = rubber
-            cone.position = p + SCNVector3(-7.0 + Float(i) * 1.5, 0.22, 9.0)
-            cone.castsShadow = true
-            root.addChildNode(cone)
-        }
-    }
-
-    /// Soft Mary ribbon tin
-    private static func addMaryRibbonTin(to root: SCNNode, at p: SCNVector3) {
-        let tin = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.15))
-        tin.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
-        tin.position = p + SCNVector3(0.7, 0.92, 0.5)
-        tin.castsShadow = true
-        root.addChildNode(tin)
-        let lid = SCNNode(geometry: SCNCylinder(radius: 0.105, height: 0.02))
-        lid.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        lid.position = tin.position + SCNVector3(0, 0.085, 0)
-        root.addChildNode(lid)
-    }
-
-    /// Soft town planter brackets
-    private static func addTownPlanterBracket(to root: SCNNode, at p: SCNVector3) {
-        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
-        for i in 0..<3 {
-            let bracket = SCNNode(geometry: SCNBox(width: 0.15, height: 0.08, length: 0.2, chamferRadius: 0.015))
-            bracket.geometry?.firstMaterial = metal
-            bracket.position = p + SCNVector3(-1.5 + Float(i) * 1.2, 1.0, 1.4)
-            bracket.castsShadow = true
-            root.addChildNode(bracket)
-            let pot = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.2))
-            pot.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-            pot.position = bracket.position + SCNVector3(0, 0.15, 0)
-            root.addChildNode(pot)
-        }
-    }
-
-    /// Soft well stone coping (B14)
     private static func addWellStoneCoping(to root: SCNNode, at p: SCNVector3) {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
         for i in 0..<10 {
@@ -18167,24 +17418,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft lawn bird feeder pole
-    private static func addLawnBirdFeederPole(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.bark)
-        let pole = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 1.8))
-        pole.geometry?.firstMaterial = wood
-        pole.position = p + SCNVector3(-2.5, 0.9, 2.0)
-        pole.castsShadow = true
-        root.addChildNode(pole)
-        let house = SCNNode(geometry: SCNBox(width: 0.25, height: 0.2, length: 0.2, chamferRadius: 0.02))
-        house.geometry?.firstMaterial = Materials3D.wood(RanchPalette.woodLight)
-        house.position = pole.position + SCNVector3(0, 0.95, 0)
-        root.addChildNode(house)
-        let roof = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.2, height: 0.12))
-        roof.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
-        roof.position = house.position + SCNVector3(0, 0.15, 0)
-        root.addChildNode(roof)
-    }
-
-    /// Soft orchard bee brick
     private static func addOrchardPropBeeBrick(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         let brick = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.25, chamferRadius: 0.02))
@@ -18249,24 +17482,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Gary oil bottle
-    private static func addGaryOilBottle(to root: SCNNode, at p: SCNVector3) {
-        let glass = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.1)
-        let bottle = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.18))
-        bottle.geometry?.firstMaterial = glass
-        bottle.position = p + SCNVector3(0.9, 0.95, 0.4)
-        bottle.castsShadow = true
-        root.addChildNode(bottle)
-        let neck = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.06))
-        neck.geometry?.firstMaterial = glass
-        neck.position = bottle.position + SCNVector3(0, 0.11, 0)
-        root.addChildNode(neck)
-        let cap = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.02))
-        cap.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        cap.position = neck.position + SCNVector3(0, 0.04, 0)
-        root.addChildNode(cap)
-    }
-
-    /// Soft barn pitchfork tines
     private static func addBarnPitchforkTines(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.65)
         let wood = Materials3D.wood(RanchPalette.bark)
@@ -18342,22 +17557,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft race winner rosettes
-    private static func addRaceWinnerRosette(to root: SCNNode, at p: SCNVector3) {
-        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-        for i in 0..<3 {
-            let center = SCNNode(geometry: SCNSphere(radius: 0.07))
-            center.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.75)
-            center.position = p + SCNVector3(-0.3 + Float(i) * 0.3, 1.8, -11.5)
-            center.castsShadow = true
-            root.addChildNode(center)
-            let ribbon = SCNNode(geometry: SCNBox(width: 0.06, height: 0.35, length: 0.015, chamferRadius: 0.005))
-            ribbon.geometry?.firstMaterial = cloth
-            ribbon.position = center.position + SCNVector3(0, -0.25, 0)
-            root.addChildNode(ribbon)
-        }
-    }
-
-    /// Soft wild meadow Queen Anne lace
     private static func addWildMeadowQueenAnne(to root: SCNNode, at p: SCNVector3) {
         let stemMat = Materials3D.foliage(RanchPalette.sage)
         for i in 0..<6 {
@@ -18389,20 +17588,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft house chimney flue
-    private static func addHouseChimneyFlue(to root: SCNNode, at p: SCNVector3) {
-        let brick = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        let flue = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.4))
-        flue.geometry?.firstMaterial = brick
-        flue.position = p + SCNVector3(1.2, 4.7, -0.5)
-        flue.castsShadow = true
-        root.addChildNode(flue)
-        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.14, pipeRadius: 0.025))
-        rim.geometry?.firstMaterial = Materials3D.matte(RanchPalette.stone, roughness: 0.88)
-        rim.position = flue.position + SCNVector3(0, 0.2, 0)
-        root.addChildNode(rim)
-    }
-
-    /// Soft garden plot trellis
     private static func addGardenPlotTrellis(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for x in [-0.6, 0.6] as [Float] {
@@ -18520,18 +17705,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Olivia wash mitts
-    private static func addOliviaWashMitt(to root: SCNNode, at p: SCNVector3) {
-        let cloth = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
-        for i in 0..<2 {
-            let mitt = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.15, chamferRadius: 0.03))
-            mitt.geometry?.firstMaterial = cloth
-            mitt.position = p + SCNVector3(1.0 + Float(i) * 0.2, 0.95, 0.5)
-            mitt.castsShadow = true
-            root.addChildNode(mitt)
-        }
-    }
-
-    /// Soft town notice board rail
     private static func addTownNoticeBoardRail(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         let board = SCNNode(geometry: SCNBox(width: 1.2, height: 0.9, length: 0.06, chamferRadius: 0.015))
@@ -18610,22 +17783,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft orchard apple basket
-    private static func addOrchardPropAppleBasket(to root: SCNNode, at p: SCNVector3) {
-        let wood = Materials3D.wood(RanchPalette.woodLight)
-        let basket = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.3))
-        basket.geometry?.firstMaterial = wood
-        basket.position = p + SCNVector3(-1.0, 0.2, -1.2)
-        basket.castsShadow = true
-        root.addChildNode(basket)
-        for i in 0..<5 {
-            let apple = SCNNode(geometry: SCNSphere(radius: 0.07))
-            apple.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-            apple.position = basket.position + SCNVector3(-0.1 + Float(i % 3) * 0.1, 0.15, -0.08 + Float(i / 3) * 0.12)
-            root.addChildNode(apple)
-        }
-    }
-
-    /// Soft Ray hat stand base
     private static func addRayHatStandBase(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         let base = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.08))
@@ -18851,23 +18008,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Frank seed tray lids
-    private static func addFrankSeedTrayLid(to root: SCNNode, at p: SCNVector3) {
-        let plastic = Materials3D.satin(RanchPalette.skySoft, roughness: 0.4)
-        for i in 0..<3 {
-            let tray = SCNNode(geometry: SCNBox(width: 0.4, height: 0.06, length: 0.3, chamferRadius: 0.015))
-            tray.geometry?.firstMaterial = Materials3D.satin(RanchPalette.stone, roughness: 0.55)
-            tray.position = p + SCNVector3(0.5 + Float(i) * 0.5, 0.4, 1.0)
-            tray.castsShadow = true
-            root.addChildNode(tray)
-            let lid = SCNNode(geometry: SCNBox(width: 0.42, height: 0.02, length: 0.32, chamferRadius: 0.01))
-            lid.geometry?.firstMaterial = plastic
-            lid.position = tray.position + SCNVector3(0, 0.04, 0)
-            lid.eulerAngles.z = Float(i) * 0.05
-            root.addChildNode(lid)
-        }
-    }
-
-    /// Soft Rosa stall latch (B11)
     private static func addRosaStallLatch(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.7)
         let latch = SCNNode(geometry: SCNBox(width: 0.2, height: 0.05, length: 0.04, chamferRadius: 0.008))
@@ -18944,18 +18084,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft jump ground pole cups
-    private static func addJumpGroundPoleCup(to root: SCNNode, at p: SCNVector3) {
-        let plastic = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
-        for x in [-1.5, 1.5] as [Float] {
-            let cup = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.12))
-            cup.geometry?.firstMaterial = plastic
-            cup.position = p + SCNVector3(x, 0.08, 0.8)
-            cup.castsShadow = true
-            root.addChildNode(cup)
-        }
-    }
-
-    /// Soft race paddock post caps
     private static func addRacePaddockPostCap(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         for z in [-6.0, 0.0, 6.0] as [Float] {
@@ -19131,18 +18259,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft barrel cone stack
-    private static func addBarrelConeStack(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-        for i in 0..<4 {
-            let cone = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.11, height: 0.38))
-            cone.geometry?.firstMaterial = rubber
-            cone.position = p + SCNVector3(8.0, 0.22 + Float(i) * 0.08, -2.0 + Float(i) * 0.05)
-            cone.castsShadow = true
-            root.addChildNode(cone)
-        }
-    }
-
-    /// Soft Ray drawer pulls
     private static func addRayDrawerPull(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
         for i in 0..<4 {
@@ -19183,22 +18299,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft jump wing flag holders
-    private static func addJumpWingFlagHolder(to root: SCNNode, at p: SCNVector3) {
-        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.55)
-        for x in [-4.5, 4.5] as [Float] {
-            let tube = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.2))
-            tube.geometry?.firstMaterial = metal
-            tube.position = p + SCNVector3(x, 1.1, 1.0)
-            tube.castsShadow = true
-            root.addChildNode(tube)
-            let flag = SCNNode(geometry: SCNBox(width: 0.25, height: 0.18, length: 0.02, chamferRadius: 0.005))
-            flag.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.8)
-            flag.position = tube.position + SCNVector3(0.15, 0.15, 0)
-            root.addChildNode(flag)
-        }
-    }
-
-    /// Soft race finish post caps
     private static func addRaceFinishPostCap(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         for x in [-11.5, 11.5] as [Float] {
@@ -19371,22 +18471,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft wild meadow thistle extra
-    private static func addWildMeadowThistleExtra(to root: SCNNode, at p: SCNVector3) {
-        let stemMat = Materials3D.foliage(RanchPalette.sage)
-        for i in 0..<5 {
-            let stem = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.4))
-            stem.geometry?.firstMaterial = stemMat
-            stem.position = p + SCNVector3(1.0 + Float(i) * 0.7, 0.22, -3.0 + Float(i % 2) * 0.3)
-            stem.castsShadow = true
-            root.addChildNode(stem)
-            let head = SCNNode(geometry: SCNSphere(radius: 0.05))
-            head.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.85)
-            head.position = stem.position + SCNVector3(0, 0.22, 0)
-            root.addChildNode(head)
-        }
-    }
-
-    /// Soft Abby letter clips extra
     private static func addAbbyLetterClipExtra(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.35, metalness: 0.6)
         for (dx, dz) in [(0.0, -18.0), (0.0, 18.0)] as [(Float, Float)] {
@@ -19412,59 +18496,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Gary bit polish cloth
-    private static func addGaryBitPolishCloth(to root: SCNNode, at p: SCNVector3) {
-        let cloth = SCNNode(geometry: SCNBox(width: 0.18, height: 0.025, length: 0.12, chamferRadius: 0.01))
-        cloth.geometry?.firstMaterial = Materials3D.matte(RanchPalette.skySoft, roughness: 0.9)
-        cloth.position = p + SCNVector3(0.3, 0.93, 0.5)
-        cloth.castsShadow = true
-        root.addChildNode(cloth)
-        let fold = SCNNode(geometry: SCNBox(width: 0.1, height: 0.02, length: 0.08, chamferRadius: 0.008))
-        fold.geometry?.firstMaterial = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
-        fold.position = cloth.position + SCNVector3(0.04, 0.02, 0)
-        root.addChildNode(fold)
-    }
-
-    /// Soft dressage warmup cone bases
-    private static func addDressageWarmupConeBase(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        for i in 0..<4 {
-            let base = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.04))
-            base.geometry?.firstMaterial = rubber
-            base.position = p + SCNVector3(-8.0 + Float(i) * 2.0, 0.03, -22.0)
-            base.castsShadow = true
-            root.addChildNode(base)
-        }
-    }
-
-    /// Soft wash rack mat edge
-    private static func addWashRackMatEdge(to root: SCNNode, at p: SCNVector3) {
-        let rubber = Materials3D.matte(RanchPalette.bark, roughness: 0.92)
-        let mat = SCNNode(geometry: SCNBox(width: 1.5, height: 0.03, length: 1.0, chamferRadius: 0.02))
-        mat.geometry?.firstMaterial = rubber
-        mat.position = p + SCNVector3(0, 0.02, 0)
-        mat.castsShadow = true
-        root.addChildNode(mat)
-        let edge = SCNNode(geometry: SCNBox(width: 1.55, height: 0.02, length: 0.05, chamferRadius: 0.01))
-        edge.geometry?.firstMaterial = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        edge.position = mat.position + SCNVector3(0, 0.015, 0.5)
-        root.addChildNode(edge)
-    }
-
-    /// Soft barrel timing sensor
-    private static func addBarrelTimingSensor(to root: SCNNode, at p: SCNVector3) {
-        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.3, metalness: 0.55)
-        let box = SCNNode(geometry: SCNBox(width: 0.15, height: 0.1, length: 0.08, chamferRadius: 0.015))
-        box.geometry?.firstMaterial = metal
-        box.position = p + SCNVector3(3.0, 1.7, -9.5)
-        box.castsShadow = true
-        root.addChildNode(box)
-        let lens = SCNNode(geometry: SCNSphere(radius: 0.03))
-        lens.geometry?.firstMaterial = Materials3D.satin(RanchPalette.skySoft, roughness: 0.2, metalness: 0.2)
-        lens.position = box.position + SCNVector3(-0.08, 0, 0)
-        root.addChildNode(lens)
-    }
-
-    /// Soft forest camp stools extra
     private static func addForestCampStoolExtra(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for i in 0..<2 {
@@ -19496,19 +18527,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft Gary blanket fold extras
-    private static func addGaryBlanketFoldExtra(to root: SCNNode, at p: SCNVector3) {
-        let cloth = Materials3D.matte(RanchPalette.clay, roughness: 0.88)
-        for i in 0..<3 {
-            let fold = SCNNode(geometry: SCNBox(width: 0.5, height: 0.05, length: 0.35, chamferRadius: 0.02))
-            fold.geometry?.firstMaterial = cloth
-            fold.position = p + SCNVector3(-0.5, 0.9 + Float(i) * 0.06, 0.3)
-            fold.eulerAngles.y = Float(i) * 0.1
-            fold.castsShadow = true
-            root.addChildNode(fold)
-        }
-    }
-
-    /// Soft Juan stall hay rack
     private static func addJuanStallHayRack(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.bark)
         let rack = SCNNode(geometry: SCNBox(width: 0.7, height: 0.5, length: 0.15, chamferRadius: 0.02))
@@ -19635,18 +18653,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft town planter saucers
-    private static func addTownPlanterSaucer(to root: SCNNode, at p: SCNVector3) {
-        let clay = Materials3D.matte(RanchPalette.clay, roughness: 0.9)
-        for i in 0..<3 {
-            let saucer = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.04))
-            saucer.geometry?.firstMaterial = clay
-            saucer.position = p + SCNVector3(-2.0 + Float(i) * 1.2, 0.05, 1.5)
-            saucer.castsShadow = true
-            root.addChildNode(saucer)
-        }
-    }
-
-    /// Soft well stone steps (B14)
     private static func addWellStoneStep(to root: SCNNode, at p: SCNVector3) {
         let stone = Materials3D.matte(RanchPalette.stone, roughness: 0.93)
         for i in 0..<3 {
@@ -20010,20 +19016,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft house porch wreath
-    private static func addHousePorchWreath(to root: SCNNode, at p: SCNVector3) {
-        let foliage = Materials3D.foliage(RanchPalette.leaf)
-        let wreath = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.05))
-        wreath.geometry?.firstMaterial = foliage
-        wreath.position = p + SCNVector3(0, 1.8, 1.55)
-        wreath.castsShadow = true
-        root.addChildNode(wreath)
-        let bow = SCNNode(geometry: SCNSphere(radius: 0.06))
-        bow.geometry?.firstMaterial = Materials3D.matte(RanchPalette.terracotta, roughness: 0.8)
-        bow.position = wreath.position + SCNVector3(0, -0.22, 0.02)
-        root.addChildNode(bow)
-    }
-
-    /// Soft barn aisle mat (B15 dry)
     private static func addBarnAisleMat(to root: SCNNode, at p: SCNVector3) {
         let mat = Materials3D.matte(RanchPalette.dirt, roughness: 0.96)
         let aisle = SCNNode(geometry: SCNBox(width: 1.8, height: 0.03, length: 4.0, chamferRadius: 0.01))
@@ -20034,25 +19026,6 @@ enum RanchSCNWorld {
     }
 
     /// Soft meadow wildflower clump
-    private static func addMeadowWildflowerClump(to root: SCNNode, at p: SCNVector3) {
-        let stem = Materials3D.foliage(RanchPalette.leaf)
-        for i in 0..<8 {
-            let s = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.25))
-            s.geometry?.firstMaterial = stem
-            let ox = Float(i % 4) * 0.2 - 0.3
-            let oz = Float(i / 4) * 0.25 - 0.1
-            s.position = p + SCNVector3(ox, 0.15, 2.5 + oz)
-            root.addChildNode(s)
-            let bloom = SCNNode(geometry: SCNSphere(radius: 0.04))
-            bloom.geometry?.firstMaterial = Materials3D.matte(
-                i % 2 == 0 ? RanchPalette.cream : RanchPalette.terracotta, roughness: 0.85)
-            bloom.position = s.position + SCNVector3(0, 0.14, 0)
-            bloom.castsShadow = true
-            root.addChildNode(bloom)
-        }
-    }
-
-    /// Soft race lane divider posts
     private static func addRaceLaneDivider(to root: SCNNode, at p: SCNVector3) {
         let wood = Materials3D.wood(RanchPalette.woodLight)
         for i in 0..<5 {

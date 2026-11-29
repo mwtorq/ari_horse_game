@@ -14,7 +14,6 @@ enum HorseTalesClotheslineLook3D {
         addHangingSheets(on: root)
         addSoapCrate(on: root)
         addPropPole(on: root)
-        addClothesPegs(on: root)
         addIroningBoard(on: root)
         addStarchBottle(on: root)
         addDryingRack(on: root)

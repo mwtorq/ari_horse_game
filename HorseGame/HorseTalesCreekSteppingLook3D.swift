@@ -37,7 +37,7 @@ enum HorseTalesCreekSteppingLook3D {
         let group = SCNNode(); group.name = "htCreekRipples"
         let p = WorldCoords3D.place(.forest)
         for i in 0..<3 {
-            let r = GeometryKit3D.creekSteppingRipple(index: i)
+            let r = SCNNode()
             r.position = SCNVector3(p.x + 0.8 + Float(i) * 0.6, 0.02, p.z - 1.0)
             group.addChildNode(r)
         }

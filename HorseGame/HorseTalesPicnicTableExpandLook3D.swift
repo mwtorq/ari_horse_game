@@ -90,7 +90,7 @@ enum HorseTalesPicnicTableExpandLook3D {
         if root.childNode(withName: "htPicnicUmbrella", recursively: false) != nil { return }
         let group = SCNNode(); group.name = "htPicnicUmbrella"
         let p = WorldCoords3D.place(.lawn)
-        let u = GeometryKit3D.picnicTableExpandUmbrella()
+        let u = SCNNode()
         u.position = SCNVector3(p.x + 0.5, 0.8, p.z + 1.5)
         group.addChildNode(u)
         root.addChildNode(group)

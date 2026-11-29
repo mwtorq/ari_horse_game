@@ -169,7 +169,7 @@ final class Rider3DNode: SCNNode {
         hairRoot.addChildNode(helm)
         let brim = SCNNode(geometry: SCNCylinder(radius: 0.13, height: 0.025))
         brim.geometry?.firstMaterial = Materials3D.satin(RanchPalette.hudInk, roughness: 0.5)
-        brim.position = helm.position + SCNVector3(0.02, -0.05, 0)
+        brim.position = SCNVector3(helm.position.x + 0.02, helm.position.y - 0.05, helm.position.z)
         hairRoot.addChildNode(brim)
         if hairRoot.parent == nil { anchor.addChildNode(hairRoot) }
     }

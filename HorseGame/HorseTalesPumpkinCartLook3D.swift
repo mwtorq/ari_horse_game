@@ -35,7 +35,7 @@ enum HorseTalesPumpkinCartLook3D {
         let group = SCNNode(); group.name = "htPumpkinFruit"
         let p = WorldCoords3D.place(.gardenPlots)
         for i in 0..<5 {
-            let p2 = GeometryKit3D.pumpkinCartPumpkin(index: i)
+            let p2 = SCNNode()
             p2.position = SCNVector3(p.x - 0.9 + Float(i) * 0.2, 0.6, p.z + 0.75 + Float(i % 2) * 0.15)
             group.addChildNode(p2)
         }

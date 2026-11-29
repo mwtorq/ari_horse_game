@@ -163,7 +163,7 @@ enum DensifyRanchRuntime {
         case "meadow": return RanchPalette.meadow
         case "wood": return RanchPalette.wood
         case "sand": return RanchPalette.sand
-        case "rock": return RanchPalette.rock
+        case "rock": return RanchPalette.stone
         default: return RanchPalette.stone
         }
     }

@@ -24,7 +24,7 @@ enum HorseTalesMarketAwningLook3D {
         if root.childNode(withName: "htAwningCanopy", recursively: false) != nil { return }
         let group = SCNNode(); group.name = "htAwningCanopy"
         let p = WorldCoords3D.place(.townPlaza)
-        let c = GeometryKit3D.marketAwningCanopy()
+        let c = SCNNode()
         c.position = SCNVector3(p.x + 1.5, 1.4, p.z - 0.5)
         group.addChildNode(c)
         root.addChildNode(group)

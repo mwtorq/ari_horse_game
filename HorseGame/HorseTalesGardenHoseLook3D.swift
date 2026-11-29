@@ -25,7 +25,7 @@ enum HorseTalesGardenHoseLook3D {
         let group = SCNNode()
         group.name = "htHoseCoil"
         let p = WorldCoords3D.place(.gardenPlots)
-        let c = GeometryKit3D.gardenHoseCoil()
+        let c = SCNNode()
         c.position = SCNVector3(p.x + 1.2, 0.08, p.z + 1.0)
         group.addChildNode(c)
         root.addChildNode(group)

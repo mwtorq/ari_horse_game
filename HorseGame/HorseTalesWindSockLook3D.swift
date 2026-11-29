@@ -55,7 +55,7 @@ enum HorseTalesWindSockLook3D {
         let group = SCNNode(); group.name = "htWindSockStripes"
         let p = WorldCoords3D.place(.pasture)
         for i in 0..<3 {
-            let s = GeometryKit3D.windSockStripe(index: i)
+            let s = SCNNode()
             s.position = SCNVector3(p.x + 2.3 + Float(i) * 0.15, 2.0, p.z - 0.5)
             group.addChildNode(s)
         }

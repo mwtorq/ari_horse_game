@@ -25,7 +25,7 @@ enum HorseTalesRopeCoilLook3D {
         let group = SCNNode(); group.name = "htRopeRings"
         let p = WorldCoords3D.place(.beach)
         for i in 0..<3 {
-            let r = GeometryKit3D.ropeCoilRing(index: i)
+            let r = SCNNode()
             r.position = SCNVector3(p.x + 1.0, 0.08 + Float(i) * 0.05, p.z - 0.4)
             group.addChildNode(r)
         }

@@ -4,19 +4,19 @@ name: Build iOS (App Store IPA)
 # Includes App Store (signed) + SideStore (unsigned) IPA. No Android/Gradle.
 #
 # - push to main or ongoing → App Store IPA + SideStore IPA
-# - pull_request targeting main → same
-# - workflow_dispatch → same
+# - push to cursor/combined-densify-ipa-now → SideStore only (App Store job skipped)
+# - no pull_request on this tip (avoids twin runs with push); restore on main/other tips
+# - workflow_dispatch → same as push (App Store skippable via input / combined guard)
 # - assert-pbxproj-sane runs before xcodebuild (guards #32-style merge damage)
 # - package-ios-sidestore fails immersive trees that emit thin/stub IPAs (<50MB)
-# - SIDESTORE_SKIP_IPA_PACKAGE: PR tips default to compile/archive-only (no fat zip)
-#   while store IPA refreshes are paused; push to main/ongoing still packages.
-#   Override with repo var SIDESTORE_SKIP_IPA_PACKAGE=0|1 or workflow_dispatch input.
+# - SIDESTORE_SKIP_IPA_PACKAGE: override with repo var or workflow_dispatch input.
 on:
   push:
     branches: [main, ongoing, cursor/combined-densify-ipa-now]
-  pull_request:
-    # Include immersive base so stacked #37 (opening-on-3d) still gets SideStore CI
-    branches: [main, ongoing, cursor/ios-immersive-3d-74b3]
+  # No pull_request on this tip: an open PR into main would otherwise twin every
+  # push (e.g. #1260 beside #1259) and burn a second macos runner. Other branches
+  # that still list pull_request keep PR CI from their own tips / main.
+  # Immersive stacked PRs (#37) are covered when those tips retain the PR trigger.
   workflow_dispatch:
     inputs:
       skip_sidestore_ipa:
@@ -29,12 +29,16 @@ on:
         default: false
 
 concurrency:
-  group: build-ios-ipa-${{ github.ref_name }}
+  # Share push + any residual PR group for the same head branch.
+  group: build-ios-ipa-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   ios:
     name: iOS (SideStore IPA)
+    # Belt-and-suspenders: never run SideStore for a PR tip from the combined
+    # packaging branch (push is the only packaging event for this tip).
+    if: ${{ github.head_ref != 'cursor/combined-densify-ipa-now' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
@@ -114,11 +118,15 @@ jobs:
 
   ios-appstore:
     name: iOS (App Store IPA)
-    # SideStore-only packaging: skip App Store on combined IPA branch, or when
-    # workflow_dispatch input / repo var asks. Do not consume a second macos runner.
+    # SideStore-only on combined packaging tip for EVERY event type. #1260 showed
+    # github.ref_name is "46/merge" on pull_request, so a ref_name-only guard
+    # still scheduled App Store. Also honor head_ref / head.ref and repo var /
+    # workflow_dispatch skip. Do not consume a second macos runner.
     if: >-
       ${{
         github.ref_name != 'cursor/combined-densify-ipa-now'
+        && github.head_ref != 'cursor/combined-densify-ipa-now'
+        && github.event.pull_request.head.ref != 'cursor/combined-densify-ipa-now'
         && vars.SKIP_APPSTORE_IPA != '1'
         && (github.event_name != 'workflow_dispatch' || inputs.skip_appstore != true)
       }}

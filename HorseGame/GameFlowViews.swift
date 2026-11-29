@@ -2043,11 +2043,16 @@ struct OpeningNYCView: View {
     /// B95 / storyboard: pastel-pink phone with screen facing the camera; age-5 farm lesson video.
     private var phoneWithMemory: some View {
         TimelineView(.animation(minimumInterval: 1 / 24)) { timeline in
-            let rawT = timeline.date.timeIntervalSinceReferenceDate
-            // Freeze the lesson on Nina's line; soften on missHay (memory pull-back).
-            let t = (beat == .ninaLine) ? 2.4 : rawT
-            let showNinaCue = (beat == .ninaLine)
-            let hayMood = (beat == .missHay)
+            let rawT: TimeInterval = timeline.date.timeIntervalSinceReferenceDate
+            let t: TimeInterval = (beat == .ninaLine) ? 2.4 : rawT
+            let showNinaCue: Bool = (beat == .ninaLine)
+            let hayMood: Bool = (beat == .missHay)
+            phoneMemoryPhone(t: t, showNinaCue: showNinaCue, hayMood: hayMood)
+        }
+    }
+
+    @ViewBuilder
+    private func phoneMemoryPhone(t: TimeInterval, showNinaCue: Bool, hayMood: Bool) -> some View {
             ZStack {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(
@@ -2197,10 +2202,17 @@ struct OpeningNYCView: View {
             // Slight tilt only — screen still faces the camera (B95).
             .rotation3DEffect(.degrees(beat == .nycIntro ? 10 : (hayMood ? 8 : 4)), axis: (x: 0.12, y: 1, z: 0), perspective: 0.55)
             .rotationEffect(.degrees(beat == .nycIntro ? -8 : (hayMood ? -6 : -3)))
-        }
     }
 
+
     private var callOverlay: some View {
+        let answered: Bool = callAnswered
+        let pulse: Bool = ringPulse
+        return callOverlayBody(callAnswered: answered, ringPulse: pulse)
+    }
+
+    @ViewBuilder
+    private func callOverlayBody(callAnswered: Bool, ringPulse: Bool) -> some View {
         ZStack {
             Color.black.opacity(callAnswered ? 0.38 : 0.32).ignoresSafeArea()
                 .allowsHitTesting(false)

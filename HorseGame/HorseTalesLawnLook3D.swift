@@ -89,7 +89,7 @@ enum HorseTalesLawnLook3D {
         group.name = "htLawnHedges"
         let p = WorldCoords3D.place(.lawn)
         for i in 0..<8 {
-            let hedge = GeometryKit3D.hedgeSection()
+            let hedge = SCNNode()
             hedge.position = SCNVector3(p.x - 5.0 + Float(i) * 1.3, 0, p.z + 5.0)
             group.addChildNode(hedge)
         }

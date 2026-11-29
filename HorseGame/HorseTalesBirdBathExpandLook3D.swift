@@ -67,7 +67,7 @@ enum HorseTalesBirdBathExpandLook3D {
         let group = SCNNode(); group.name = "htBathRipples"
         let p = WorldCoords3D.place(.lawn)
         for i in 0..<2 {
-            let r = GeometryKit3D.birdBathExpandRipple(index: i)
+            let r = SCNNode()
             r.position = SCNVector3(p.x - 1.0, 0.92, p.z - 1.2)
             group.addChildNode(r)
         }

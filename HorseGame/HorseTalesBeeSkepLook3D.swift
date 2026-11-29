@@ -37,7 +37,7 @@ enum HorseTalesBeeSkepLook3D {
         group.name = "htSkepBands"
         let p = WorldCoords3D.place(.orchard)
         for i in 0..<4 {
-            let b = GeometryKit3D.beeSkepBand(index: i)
+            let b = SCNNode()
             b.position = SCNVector3(p.x - 2.2, 0.2 + Float(i) * 0.18, p.z + 1.5)
             group.addChildNode(b)
         }

@@ -57,7 +57,7 @@ enum HorseTalesBubbleTrayLook3D {
         let group = SCNNode(); group.name = "htBubbleOrbs"
         let p = WorldCoords3D.place(.lawn)
         for i in 0..<6 {
-            let b = GeometryKit3D.bubbleTrayBubble(index: i)
+            let b = SCNNode()
             b.position = SCNVector3(p.x + 0.8 + Float(i) * 0.12, 0.9 + Float(i % 3) * 0.15, p.z + 1.1)
             group.addChildNode(b)
         }
@@ -98,7 +98,7 @@ enum HorseTalesBubbleTrayLook3D {
         if root.childNode(withName: "htBubbleTowel", recursively: false) != nil { return }
         let group = SCNNode(); group.name = "htBubbleTowel"
         let p = WorldCoords3D.place(.lawn)
-        let t = GeometryKit3D.bubbleTrayTowel()
+        let t = SCNNode()
         t.position = SCNVector3(p.x + 0.7, 0.52, p.z + 1.1)
         group.addChildNode(t)
         root.addChildNode(group)

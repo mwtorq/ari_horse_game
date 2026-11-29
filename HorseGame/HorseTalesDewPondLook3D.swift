@@ -116,7 +116,7 @@ enum HorseTalesDewPondLook3D {
         let group = SCNNode(); group.name = "htPondRipples"
         let p = WorldCoords3D.place(.forest)
         for i in 0..<3 {
-            let r = GeometryKit3D.dewPondRipple(index: i)
+            let r = SCNNode()
             r.position = SCNVector3(p.x + 0.6, 0.07, p.z + 0.4)
             group.addChildNode(r)
         }

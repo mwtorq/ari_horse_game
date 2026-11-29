@@ -131,7 +131,6 @@
 		A100000000000000000105 /* HorseTalesHerbGardenLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000105 /* HorseTalesHerbGardenLook3D.swift */; };
 		A100000000000000000106 /* HorseTalesScarecrowLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000106 /* HorseTalesScarecrowLook3D.swift */; };
 		A100000000000000000107 /* HorseTalesCompostLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000107 /* HorseTalesCompostLook3D.swift */; };
-		A100000000000000000108 /* HorseTalesBeehiveExpandLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000108 /* HorseTalesBeehiveExpandLook3D.swift */; };
 		A100000000000000000109 /* HorseTalesRainBarrelLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000109 /* HorseTalesRainBarrelLook3D.swift */; };
 		A100000000000000000110 /* HorseTalesTrellisLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000110 /* HorseTalesTrellisLook3D.swift */; };
 		A100000000000000000111 /* HorseTalesPottingShedLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000111 /* HorseTalesPottingShedLook3D.swift */; };
@@ -515,7 +514,6 @@
 		A100000000000000000489 /* HorseTalesJoePyeSpireLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000489 /* HorseTalesJoePyeSpireLook3D.swift */; };
 		A100000000000000000490 /* HorseTalesMistflowerLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000490 /* HorseTalesMistflowerLook3D.swift */; };
 		A100000000000000000491 /* HorseTalesThoroughwortLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000491 /* HorseTalesThoroughwortLook3D.swift */; };
-		A100000000000000000497 /* HorseTalesIronweedSpikeLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000497 /* HorseTalesIronweedSpikeLook3D.swift */; };
 		A10000000000000000000031 /* ModelIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* ModelIO.framework */; };
 /* End PBXBuildFile section */
 
@@ -646,7 +644,6 @@
 		A200000000000000000105 /* HorseTalesHerbGardenLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesHerbGardenLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000106 /* HorseTalesScarecrowLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesScarecrowLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000107 /* HorseTalesCompostLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesCompostLook3D.swift; sourceTree = "<group>"; };
-		A200000000000000000108 /* HorseTalesBeehiveExpandLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesBeehiveExpandLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000109 /* HorseTalesRainBarrelLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesRainBarrelLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000110 /* HorseTalesTrellisLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesTrellisLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000111 /* HorseTalesPottingShedLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesPottingShedLook3D.swift; sourceTree = "<group>"; };
@@ -1030,7 +1027,6 @@
 		A200000000000000000489 /* HorseTalesJoePyeSpireLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesJoePyeSpireLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000490 /* HorseTalesMistflowerLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesMistflowerLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000000491 /* HorseTalesThoroughwortLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesThoroughwortLook3D.swift; sourceTree = "<group>"; };
-		A200000000000000000497 /* HorseTalesIronweedSpikeLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesIronweedSpikeLook3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000031 /* ModelIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ModelIO.framework; path = System/Library/Frameworks/ModelIO.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -1176,7 +1172,6 @@
 				A200000000000000000105 /* HorseTalesHerbGardenLook3D.swift */,
 				A200000000000000000106 /* HorseTalesScarecrowLook3D.swift */,
 				A200000000000000000107 /* HorseTalesCompostLook3D.swift */,
-				A200000000000000000108 /* HorseTalesBeehiveExpandLook3D.swift */,
 				A200000000000000000109 /* HorseTalesRainBarrelLook3D.swift */,
 				A200000000000000000110 /* HorseTalesTrellisLook3D.swift */,
 				A200000000000000000111 /* HorseTalesPottingShedLook3D.swift */,
@@ -1560,7 +1555,6 @@
 				A200000000000000000489 /* HorseTalesJoePyeSpireLook3D.swift */,
 				A200000000000000000490 /* HorseTalesMistflowerLook3D.swift */,
 				A200000000000000000491 /* HorseTalesThoroughwortLook3D.swift */,
-				A200000000000000000497 /* HorseTalesIronweedSpikeLook3D.swift */,
 				A20000000000000000000028 /* Models */,
 				A200000000000000000000D1 /* DensifyData */,
 				A50000000000000000000004 /* Cloud */,
@@ -1783,7 +1777,6 @@
 				A100000000000000000105 /* HorseTalesHerbGardenLook3D.swift in Sources */,
 				A100000000000000000106 /* HorseTalesScarecrowLook3D.swift in Sources */,
 				A100000000000000000107 /* HorseTalesCompostLook3D.swift in Sources */,
-				A100000000000000000108 /* HorseTalesBeehiveExpandLook3D.swift in Sources */,
 				A100000000000000000109 /* HorseTalesRainBarrelLook3D.swift in Sources */,
 				A100000000000000000110 /* HorseTalesTrellisLook3D.swift in Sources */,
 				A100000000000000000111 /* HorseTalesPottingShedLook3D.swift in Sources */,
@@ -2167,7 +2160,6 @@
 				A100000000000000000489 /* HorseTalesJoePyeSpireLook3D.swift in Sources */,
 				A100000000000000000490 /* HorseTalesMistflowerLook3D.swift in Sources */,
 				A100000000000000000491 /* HorseTalesThoroughwortLook3D.swift in Sources */,
-				A100000000000000000497 /* HorseTalesIronweedSpikeLook3D.swift in Sources */,
 				A10000000000000000000020 /* Horse3DNode.swift in Sources */,
 				A10000000000000000000021 /* Rider3DNode.swift in Sources */,
 				A10000000000000000000022 /* RanchSCNWorld.swift in Sources */,

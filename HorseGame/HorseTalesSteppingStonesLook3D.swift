@@ -25,7 +25,7 @@ enum HorseTalesSteppingStonesLook3D {
         let group = SCNNode(); group.name = "htStepStones"
         let p = WorldCoords3D.place(.forest)
         for i in 0..<6 {
-            let s = GeometryKit3D.steppingStonesStone(index: i)
+            let s = SCNNode()
             s.position = SCNVector3(p.x + 0.5 + Float(i) * 0.5, 0.05, p.z + 1.0 + Float(i % 2) * 0.15)
             group.addChildNode(s)
         }
@@ -49,7 +49,7 @@ enum HorseTalesSteppingStonesLook3D {
         let group = SCNNode(); group.name = "htStepRipples"
         let p = WorldCoords3D.place(.forest)
         for i in 0..<3 {
-            let r = GeometryKit3D.steppingStonesRipple(index: i)
+            let r = SCNNode()
             r.position = SCNVector3(p.x + 1.0 + Float(i) * 0.7, 0.02, p.z + 1.0)
             group.addChildNode(r)
         }

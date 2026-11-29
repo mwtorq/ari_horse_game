@@ -43,7 +43,7 @@ enum HorseTalesCrossCountryLook3D {
         group.name = "htXCBrush"
         let p = WorldCoords3D.place(.wildMeadow)
         for i in 0..<3 {
-            let brush = GeometryKit3D.xcBrushFence()
+            let brush = SCNNode()
             brush.position = SCNVector3(p.x + Float(i) * 5.0 - 5.0, 0, p.z - 6.0)
             group.addChildNode(brush)
         }

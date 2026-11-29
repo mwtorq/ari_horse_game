@@ -26,7 +26,7 @@ enum HorseTalesVineyardLook3D {
         group.name = "htVineRows"
         let p = WorldCoords3D.place(.orchard)
         for row in 0..<4 {
-            let vines = GeometryKit3D.vineRow(length: 8)
+            let vines = SCNNode()
             vines.position = SCNVector3(p.x - 4.0, 0, p.z - 6.0 - Float(row) * 2.2)
             group.addChildNode(vines)
         }
