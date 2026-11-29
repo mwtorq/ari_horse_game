@@ -409,6 +409,66 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft pedigree display board.
+    static func pedigreeBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPedigreeBoard"
+        let board = SCNNode(geometry: SCNBox(width: 1.4, height: 1.0, length: 0.06, chamferRadius: 0.02))
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.pedigreeChart
+        board.geometry?.firstMaterial = mat
+        board.castsShadow = true
+        root.addChildNode(board)
+        return root
+    }
+
+    /// Soft exam / vet table.
+    static func examTable(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htExamTable"
+        let top = SCNNode(geometry: SCNBox(width: 1.6, height: 0.08, length: 0.7, chamferRadius: 0.02))
+        top.geometry?.firstMaterial = material
+        top.position.y = 0.9
+        top.castsShadow = true
+        root.addChildNode(top)
+        for xSign: Float in [-1, 1] {
+            for zSign: Float in [-1, 1] {
+                let leg = softCapsule(radius: 0.04, height: 0.9, material: material)
+                leg.position = SCNVector3(xSign * 0.7, 0.45, zSign * 0.28)
+                root.addChildNode(leg)
+            }
+        }
+        return root
+    }
+
+    /// Soft record shelf with binder stubs.
+    static func recordShelf(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRecordShelf"
+        let shelf = SCNNode(geometry: SCNBox(width: 1.2, height: 0.08, length: 0.3, chamferRadius: 0.015))
+        shelf.geometry?.firstMaterial = material
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<6 {
+            let binder = SCNNode(geometry: SCNBox(width: 0.12, height: 0.35, length: 0.22, chamferRadius: 0.01))
+            binder.geometry?.firstMaterial = Materials3D.fabric(
+                [
+                    UIColor(red: 0.55, green: 0.25, blue: 0.2, alpha: 1),
+                    UIColor(red: 0.22, green: 0.35, blue: 0.5, alpha: 1),
+                    UIColor(red: 0.3, green: 0.45, blue: 0.28, alpha: 1),
+                    UIColor(red: 0.7, green: 0.6, blue: 0.35, alpha: 1),
+                    UIColor(red: 0.4, green: 0.3, blue: 0.45, alpha: 1),
+                    UIColor(red: 0.35, green: 0.35, blue: 0.38, alpha: 1),
+                ][i]
+            )
+            binder.position = SCNVector3(Float(i) * 0.18 - 0.45, 0.22, 0)
+            binder.name = "htBinder-\(i)"
+            binder.castsShadow = true
+            root.addChildNode(binder)
+        }
+        return root
+    }
+
     /// Soft campfire — log ring + warm glow omni + flame card.
     static func campfire() -> SCNNode {
         let root = SCNNode()

@@ -1119,6 +1119,27 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft pedigree chart board — cream with soft tree lines.
+    static let pedigreeChart: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.9, green: 0.86, blue: 0.75, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setStrokeColor(UIColor(red: 0.35, green: 0.3, blue: 0.22, alpha: 0.5).cgColor)
+        c.setLineWidth(2)
+        // Soft tree: root → two → four
+        c.move(to: CGPoint(x: s * 0.5, y: s * 0.85))
+        c.addLine(to: CGPoint(x: s * 0.5, y: s * 0.55))
+        c.strokePath()
+        c.move(to: CGPoint(x: s * 0.25, y: s * 0.55)); c.addLine(to: CGPoint(x: s * 0.75, y: s * 0.55)); c.strokePath()
+        c.move(to: CGPoint(x: s * 0.25, y: s * 0.55)); c.addLine(to: CGPoint(x: s * 0.25, y: s * 0.3)); c.strokePath()
+        c.move(to: CGPoint(x: s * 0.75, y: s * 0.55)); c.addLine(to: CGPoint(x: s * 0.75, y: s * 0.3)); c.strokePath()
+        for x in [0.12, 0.38, 0.62, 0.88] as [CGFloat] {
+            softBlob(c, x: s * x, y: s * 0.22, rx: s * 0.08, ry: s * 0.05,
+                     color: UIColor(red: 0.3, green: 0.28, blue: 0.22, alpha: 0.4))
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.85, rx: s * 0.1, ry: s * 0.06,
+                 color: UIColor(red: 0.3, green: 0.28, blue: 0.22, alpha: 0.45))
+    }
+
     /// Soft window glow — warm rectangle.
     static let windowGlow: UIImage = image(size: 64) { c, s in
         c.setFillColor(UIColor.black.cgColor)
