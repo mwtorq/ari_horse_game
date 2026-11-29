@@ -1119,6 +1119,28 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft bridge water reflection — cool blue shimmer, no black.
+    static let bridgeReflect: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.05, green: 0.08, blue: 0.1, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<8 {
+            let y = CGFloat(i) / 8 * s
+            softBlob(
+                c,
+                x: s * 0.5,
+                y: y,
+                rx: s * (0.35 + CGFloat(i % 3) * 0.05),
+                ry: s * 0.04,
+                color: UIColor(
+                    red: 0.35 + CGFloat(i) * 0.03,
+                    green: 0.55 + CGFloat(i) * 0.02,
+                    blue: 0.75,
+                    alpha: 0.35
+                )
+            )
+        }
+    }
+
     /// Soft grooming aisle mat — dry rubber ranch neutral.
     static let groomingMat: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.28, green: 0.28, blue: 0.3, alpha: 1).cgColor)

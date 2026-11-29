@@ -409,6 +409,59 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft arched footbridge deck.
+    static func footbridgeDeck(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFootbridgeDeck"
+        for i in 0..<7 {
+            let plank = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 1.6, chamferRadius: 0.015))
+            plank.geometry?.firstMaterial = material
+            let t = Float(i) / 6
+            let arch: Float = sin(t * .pi) * 0.35
+            plank.position = SCNVector3(Float(i) * 0.58 - 1.74, arch, 0)
+            plank.castsShadow = true
+            plank.name = "htBridgePlank-\(i)"
+            root.addChildNode(plank)
+        }
+        return root
+    }
+
+    /// Soft bridge handrails on both sides.
+    static func bridgeHandrails(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBridgeHandrails"
+        for zSign: Float in [-1, 1] {
+            for i in 0..<6 {
+                let post = softCapsule(radius: 0.035, height: 0.85, material: material)
+                let t = Float(i) / 5
+                let arch: Float = sin(t * .pi) * 0.35
+                post.position = SCNVector3(Float(i) * 0.7 - 1.75, arch + 0.5, zSign * 0.75)
+                root.addChildNode(post)
+            }
+            let rail = softRailBar(length: 3.8, radius: 0.035, material: material)
+            rail.position = SCNVector3(0, 1.05, zSign * 0.75)
+            root.addChildNode(rail)
+        }
+        return root
+    }
+
+    /// Soft stone bridge abutment.
+    static func bridgeAbutment() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBridgeAbutment"
+        let block = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 1.8, chamferRadius: 0.04))
+        block.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1),
+            roughness: 0.95,
+            map: TextureFactory3D.stonePavers
+        )
+        block.position.y = 0.35
+        block.name = "htAbutStone"
+        block.castsShadow = true
+        root.addChildNode(block)
+        return root
+    }
+
     /// Soft XC stacked log pile jump.
     static func xcLogPile(count: Int = 2, material: SCNMaterial = Materials3D.bark()) -> SCNNode {
         let root = SCNNode()
