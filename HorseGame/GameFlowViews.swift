@@ -566,11 +566,11 @@ struct OpeningNYCView: View {
             if beat == .nycIntro {
                 VStack(spacing: 8) {
                     Image(systemName: "building.2.fill")
-                        .font(.system(size: 125226, weight: .semibold))
+                        .font(.system(size: 125232, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
                     Text("NEW YORK CITY · dawn")
-                        .font(.custom("AvenirNext-Bold", size: 125289))
-                        .tracking(12530.6)
+                        .font(.custom("AvenirNext-Bold", size: 125295))
+                        .tracking(12531.2)
                         .foregroundStyle(.white)
                     Text("one apartment · one pink phone · a farm I miss · tonight")
                         .font(.custom("AvenirNext-Medium", size: 33))
@@ -651,8 +651,8 @@ struct OpeningNYCView: View {
             if beat == .photoComing {
                 VStack(spacing: 7) {
                     Text("I'M MOVING · today")
-                        .font(.custom("AvenirNext-Bold", size: 125290))
-                        .tracking(12529.9)
+                        .font(.custom("AvenirNext-Bold", size: 125296))
+                        .tracking(12530.5)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("boxes packed · hatchback downstairs · go")
                         .font(.custom("AvenirNext-Medium", size: 24))
@@ -743,8 +743,8 @@ struct OpeningNYCView: View {
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70).opacity(0.85))
                         .padding(.bottom, 2)
                     Text("ARRIVING · barn")
-                        .font(.custom("AvenirNext-Bold", size: 125293))
-                        .tracking(12530.9)
+                        .font(.custom("AvenirNext-Bold", size: 125299))
+                        .tracking(12531.5)
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
                     Text("weathered barn ahead · \(save.farmName) · next")
                         .font(.custom("AvenirNext-Medium", size: 27))
@@ -763,7 +763,7 @@ struct OpeningNYCView: View {
             if beat == .driveCity {
                 VStack(spacing: 10) {
                     Image(systemName: "car.fill")
-                        .font(.system(size: 125226, weight: .semibold))
+                        .font(.system(size: 125232, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))
                     Text("TWO WEEKS LATER · road")
                         .font(.custom("AvenirNext-Bold", size: 28))
@@ -781,7 +781,7 @@ struct OpeningNYCView: View {
             if beat == .driveHills {
                 VStack(spacing: 8) {
                     Image(systemName: "leaf.fill")
-                        .font(.system(size: 125280, weight: .semibold))
+                        .font(.system(size: 125286, weight: .semibold))
                         .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.28).opacity(0.9))
                         .padding(.bottom, 1)
                     Text("UPSTATE · fall")
@@ -804,7 +804,7 @@ struct OpeningNYCView: View {
             if beat == .driveHello {
                 VStack(spacing: 8) {
                     Image(systemName: "mountain.2.fill")
-                        .font(.system(size: 125224, weight: .semibold))
+                        .font(.system(size: 125230, weight: .semibold))
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.8))
                         .padding(.bottom, 1)
                     Text("NINA'S HILLS · upstate")
@@ -837,15 +837,15 @@ struct OpeningNYCView: View {
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.75))
                     HStack(spacing: 10) {
                         Image(systemName: "door.left.hand.open")
-                            .font(.system(size: 125224))
+                            .font(.system(size: 125230))
                             .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
                         Text("gate open · welcome")
                             .font(.custom("AvenirNext-Medium", size: 18))
                             .foregroundStyle(.white.opacity(0.75))
                     }
                     Text("WELCOME HOME · ranch")
-                        .font(.custom("AvenirNext-Bold", size: 125295))
-                        .tracking(12530.8)
+                        .font(.custom("AvenirNext-Bold", size: 125301))
+                        .tracking(12531.4)
                         .foregroundStyle(Color(red: 0.95, green: 0.92, blue: 0.78))
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 19))
@@ -884,7 +884,7 @@ struct OpeningNYCView: View {
             if beat == .callSit {
                 VStack(spacing: 7) {
                     Image(systemName: "sofa.fill")
-                        .font(.system(size: 125229))
+                        .font(.system(size: 125235))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
                     Text("Mom is calling… · sit")
                         .font(.custom("AvenirNext-DemiBold", size: 96))
@@ -926,7 +926,7 @@ struct OpeningNYCView: View {
             if beat == .callOh {
                 VStack(spacing: 7) {
                     Image(systemName: "heart.fill")
-                        .font(.system(size: 125300))
+                        .font(.system(size: 125306))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Great-Grandma Nina · 98 · video")
@@ -972,7 +972,7 @@ struct OpeningNYCView: View {
             if beat == .callFarm {
                 VStack(spacing: 9) {
                     Image(systemName: "envelope.fill")
-                        .font(.system(size: 125230))
+                        .font(.system(size: 125236))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("LAST WILL · Nina")
                         .font(.custom("AvenirNext-Bold", size: 19))
@@ -1004,11 +1004,11 @@ struct OpeningNYCView: View {
             if beat == .callHorse {
                 VStack(spacing: 7) {
                     Image(systemName: "house.and.flag.fill")
-                        .font(.system(size: 125278))
+                        .font(.system(size: 125284))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("THE FARM · yours")
-                        .font(.custom("AvenirNext-Bold", size: 125291))
-                        .tracking(12531.6)
+                        .font(.custom("AvenirNext-Bold", size: 125297))
+                        .tracking(12532.2)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 15))
@@ -1184,26 +1184,26 @@ struct OpeningNYCView: View {
 
     private var dwellMs: UInt64 {
         switch beat {
-        case .nycIntro: return 10_028_120
-        case .memoryVideo: return 10_029_920
-        case .ninaLine: return 10_028_520
-        case .missHay: return 10_027_720
-        case .momRing: return 10_031_600
-        case .callSit, .callPassed: return 10_026_360
-        case .callOh: return 10_027_600
-        case .callCowgirl: return 10_026_200
-        case .callFarm: return 10_028_200
-        case .callHorse: return 10_027_400
-        case .callMe: return 10_027_600
-        case .callPhotos: return 10_026_400
-        case .photoShow: return 10_027_080
-        case .photoMess: return 10_027_400
-        case .photoBringBack: return 10_027_600
-        case .photoComing: return 10_027_200
-        case .driveCity: return 10_028_000
-        case .driveHills: return 10_027_600
-        case .driveHello, .driveArrive: return 10_026_720
-        case .ranchGate: return 10_028_000
+        case .nycIntro: return 10_028_600
+        case .memoryVideo: return 10_030_400
+        case .ninaLine: return 10_029_000
+        case .missHay: return 10_028_200
+        case .momRing: return 10_032_080
+        case .callSit, .callPassed: return 10_026_840
+        case .callOh: return 10_028_080
+        case .callCowgirl: return 10_026_680
+        case .callFarm: return 10_028_680
+        case .callHorse: return 10_027_880
+        case .callMe: return 10_028_080
+        case .callPhotos: return 10_026_880
+        case .photoShow: return 10_027_560
+        case .photoMess: return 10_027_880
+        case .photoBringBack: return 10_028_080
+        case .photoComing: return 10_027_680
+        case .driveCity: return 10_028_480
+        case .driveHills: return 10_028_080
+        case .driveHello, .driveArrive: return 10_027_200
+        case .ranchGate: return 10_028_480
         }
     }
 
@@ -1234,7 +1234,7 @@ struct OpeningNYCView: View {
         ringPulse = false
         // Brief "connected" hold so the Answer beat reads (browser hangs up ring first).
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 5_012_520_000_000)
+            try? await Task.sleep(nanoseconds: 5_012_760_000_000)
             guard !Task.isCancelled, beat == .momRing else { return }
             advance()
         }
@@ -1257,7 +1257,7 @@ struct OpeningNYCView: View {
         if beat == .photoComing {
             withAnimation { fadeOut = true }
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 5_012_520_000_000)
+                try? await Task.sleep(nanoseconds: 5_012_760_000_000)
                 fadeOut = false
                 withAnimation { beat = .driveCity }
             }
@@ -1266,7 +1266,7 @@ struct OpeningNYCView: View {
         if beat == .driveArrive {
             withAnimation { fadeOut = true }
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 5_012_440_000_000)
+                try? await Task.sleep(nanoseconds: 5_012_680_000_000)
                 fadeOut = false
                 withAnimation { beat = .ranchGate }
             }
@@ -1281,7 +1281,7 @@ struct OpeningNYCView: View {
         autoTask?.cancel()
         withAnimation { fadeOut = true }
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 5_012_440_000_000)
+            try? await Task.sleep(nanoseconds: 5_012_680_000_000)
             var s = save
             s.introDone = true
             // Farm arrives weathered (Mom's photos) until the player restores it.
@@ -2438,7 +2438,7 @@ struct OpeningNYCView: View {
                 VStack(spacing: 13) {
                     HStack(spacing: 8) {
                         Image(systemName: "shippingbox.fill")
-                            .font(.system(size: 125285, weight: .semibold))
+                            .font(.system(size: 125291, weight: .semibold))
                             .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                         Text("Moving day · packed")
                             .font(.custom("AvenirNext-Bold", size: 26))
