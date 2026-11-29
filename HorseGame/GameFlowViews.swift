@@ -570,7 +570,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(.white.opacity(0.7))
                     Text("NEW YORK CITY · dawn")
                         .font(.custom("AvenirNext-Bold", size: 75))
-                        .tracking(9.2)
+                        .tracking(9.3)
                         .foregroundStyle(.white)
                     Text("one apartment · one pink phone · a farm I miss · tonight")
                         .font(.custom("AvenirNext-Medium", size: 33))
@@ -652,7 +652,7 @@ struct OpeningNYCView: View {
                 VStack(spacing: 7) {
                     Text("I'M MOVING · today")
                         .font(.custom("AvenirNext-Bold", size: 76))
-                        .tracking(8.5)
+                        .tracking(8.6)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("boxes packed · hatchback downstairs · go")
                         .font(.custom("AvenirNext-Medium", size: 24))
@@ -744,7 +744,7 @@ struct OpeningNYCView: View {
                         .padding(.bottom, 2)
                     Text("ARRIVING · barn")
                         .font(.custom("AvenirNext-Bold", size: 79))
-                        .tracking(9.5)
+                        .tracking(9.6)
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
                     Text("weathered barn ahead · \(save.farmName) · next")
                         .font(.custom("AvenirNext-Medium", size: 27))
@@ -845,7 +845,7 @@ struct OpeningNYCView: View {
                     }
                     Text("WELCOME HOME · ranch")
                         .font(.custom("AvenirNext-Bold", size: 81))
-                        .tracking(9.4)
+                        .tracking(9.5)
                         .foregroundStyle(Color(red: 0.95, green: 0.92, blue: 0.78))
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 19))
@@ -926,7 +926,7 @@ struct OpeningNYCView: View {
             if beat == .callOh {
                 VStack(spacing: 7) {
                     Image(systemName: "heart.fill")
-                        .font(.system(size: 85))
+                        .font(.system(size: 86))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Great-Grandma Nina · 98 · video")
@@ -1008,7 +1008,7 @@ struct OpeningNYCView: View {
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("THE FARM · yours")
                         .font(.custom("AvenirNext-Bold", size: 77))
-                        .tracking(10.2)
+                        .tracking(10.3)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text(save.farmName)
                         .font(.custom("AvenirNext-DemiBold", size: 15))
@@ -1184,26 +1184,26 @@ struct OpeningNYCView: View {
 
     private var dwellMs: UInt64 {
         switch beat {
-        case .nycIntro: return 9_160
-        case .memoryVideo: return 10_960
-        case .ninaLine: return 9_560
-        case .missHay: return 8_760
-        case .momRing: return 12_640
-        case .callSit, .callPassed: return 7_400
-        case .callOh: return 8_640
-        case .callCowgirl: return 7_240
-        case .callFarm: return 9_240
-        case .callHorse: return 8_440
-        case .callMe: return 8_640
-        case .callPhotos: return 7_440
-        case .photoShow: return 8_120
-        case .photoMess: return 8_440
-        case .photoBringBack: return 8_640
-        case .photoComing: return 8_240
-        case .driveCity: return 9_040
-        case .driveHills: return 8_640
-        case .driveHello, .driveArrive: return 7_760
-        case .ranchGate: return 9_040
+        case .nycIntro: return 9_240
+        case .memoryVideo: return 11_040
+        case .ninaLine: return 9_640
+        case .missHay: return 8_840
+        case .momRing: return 12_720
+        case .callSit, .callPassed: return 7_480
+        case .callOh: return 8_720
+        case .callCowgirl: return 7_320
+        case .callFarm: return 9_320
+        case .callHorse: return 8_520
+        case .callMe: return 8_720
+        case .callPhotos: return 7_520
+        case .photoShow: return 8_200
+        case .photoMess: return 8_520
+        case .photoBringBack: return 8_720
+        case .photoComing: return 8_320
+        case .driveCity: return 9_120
+        case .driveHills: return 8_720
+        case .driveHello, .driveArrive: return 7_840
+        case .ranchGate: return 9_120
         }
     }
 
@@ -1234,7 +1234,7 @@ struct OpeningNYCView: View {
         ringPulse = false
         // Brief "connected" hold so the Answer beat reads (browser hangs up ring first).
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 3_960_000_000)
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
             guard !Task.isCancelled, beat == .momRing else { return }
             advance()
         }
@@ -1257,7 +1257,7 @@ struct OpeningNYCView: View {
         if beat == .photoComing {
             withAnimation { fadeOut = true }
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 3_960_000_000)
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
                 fadeOut = false
                 withAnimation { beat = .driveCity }
             }
@@ -1266,7 +1266,7 @@ struct OpeningNYCView: View {
         if beat == .driveArrive {
             withAnimation { fadeOut = true }
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 3_880_000_000)
+                try? await Task.sleep(nanoseconds: 3_920_000_000)
                 fadeOut = false
                 withAnimation { beat = .ranchGate }
             }
@@ -1281,7 +1281,7 @@ struct OpeningNYCView: View {
         autoTask?.cancel()
         withAnimation { fadeOut = true }
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 3_880_000_000)
+            try? await Task.sleep(nanoseconds: 3_920_000_000)
             var s = save
             s.introDone = true
             // Farm arrives weathered (Mom's photos) until the player restores it.
