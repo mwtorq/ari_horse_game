@@ -409,6 +409,133 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft multi-tier hay stack.
+    static func hayStack(tiers: Int = 2, material: SCNMaterial = Materials3D.hay()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHayStack"
+        for t in 0..<max(1, tiers) {
+            let bale = hayBale(material: material)
+            bale.position.y = Float(t) * 0.55
+            bale.eulerAngles.y = Float(t) * 0.15
+            bale.name = "htHayStackTier-\(t)"
+            root.addChildNode(bale)
+        }
+        return root
+    }
+
+    /// Soft loft access ladder.
+    static func loftLadder(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLoftLadderGeo"
+        for xSign: Float in [-1, 1] {
+            let rail = softCapsule(radius: 0.04, height: 3.2, material: material)
+            rail.position = SCNVector3(xSign * 0.28, 1.6, 0)
+            root.addChildNode(rail)
+        }
+        for i in 0..<8 {
+            let rung = softRailBar(length: 0.6, radius: 0.025, material: material)
+            rung.position.y = 0.35 + Float(i) * 0.35
+            root.addChildNode(rung)
+        }
+        return root
+    }
+
+    /// Soft rope pulley block.
+    static func ropePulley() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRopePulley"
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.14, pipeRadius: 0.035))
+        wheel.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.55
+        )
+        wheel.eulerAngles.x = .pi / 2
+        wheel.name = "htPulleyMetal"
+        wheel.castsShadow = true
+        root.addChildNode(wheel)
+        let rope = softCapsule(radius: 0.02, height: 2.4, material: Materials3D.rope())
+        rope.position.y = -1.2
+        root.addChildNode(rope)
+        let hook = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.015))
+        hook.geometry?.firstMaterial = wheel.geometry?.firstMaterial
+        hook.position.y = -2.4
+        hook.name = "htPulleyHook"
+        root.addChildNode(hook)
+        return root
+    }
+
+    /// Soft loft door panel with barn-loft map.
+    static func loftDoorPanel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLoftDoorPanel"
+        let door = SCNNode(geometry: SCNBox(width: 1.3, height: 1.1, length: 0.08, chamferRadius: 0.02))
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.barnLoftDoor
+        door.geometry?.firstMaterial = mat
+        door.castsShadow = true
+        root.addChildNode(door)
+        return root
+    }
+
+    /// Soft grain chute — angled metal trough.
+    static func grainChute() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGrainChuteGeo"
+        let trough = SCNNode(geometry: SCNBox(width: 0.35, height: 0.08, length: 2.2, chamferRadius: 0.02))
+        trough.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.4
+        )
+        trough.eulerAngles.x = 0.55
+        trough.position.y = 0.4
+        trough.name = "htChuteMetal"
+        trough.castsShadow = true
+        root.addChildNode(trough)
+        let hopper = SCNNode(geometry: SCNBox(width: 0.5, height: 0.35, length: 0.45, chamferRadius: 0.02))
+        hopper.geometry?.firstMaterial = Materials3D.wood()
+        hopper.position = SCNVector3(0, 1.1, -0.9)
+        hopper.castsShadow = true
+        root.addChildNode(hopper)
+        return root
+    }
+
+    /// Soft pitchfork rack with two forks.
+    static func pitchforkRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPitchforkRack"
+        let rail = softRailBar(length: 1.2, radius: 0.04, material: material)
+        rail.position.y = 1.2
+        root.addChildNode(rail)
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: 1.4, material: material)
+            post.position = SCNVector3(xSign * 0.55, 0.7, 0)
+            root.addChildNode(post)
+        }
+        for i in 0..<2 {
+            let fork = pitchfork()
+            fork.position = SCNVector3(Float(i) * 0.45 - 0.22, 0.3, 0.08)
+            fork.eulerAngles.z = 0.1
+            root.addChildNode(fork)
+        }
+        return root
+    }
+
+    /// Soft bale-lift guide rail.
+    static func baleLiftRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBaleLiftRailGeo"
+        let beam = softRailBar(length: 4.0, radius: 0.06, material: material)
+        root.addChildNode(beam)
+        for i in 0..<3 {
+            let hanger = softCapsule(radius: 0.02, height: 0.35, material: Materials3D.rope())
+            hanger.position = SCNVector3(Float(i) * 1.2 - 1.2, -0.2, 0)
+            root.addChildNode(hanger)
+        }
+        return root
+    }
+
     /// Soft porch rocking chair.
     static func rockingChair(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
