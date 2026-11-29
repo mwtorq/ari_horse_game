@@ -906,6 +906,69 @@ enum TextureFactory3D {
         }
     }
 
+    /// Soft foam ripple — bright white crescents on transparent-black (additive/alpha safe).
+    static let foamRipple: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<5 {
+            let y = s * (0.25 + CGFloat(i) * 0.12)
+            softBlob(c, x: s * 0.5, y: y, rx: s * (0.35 - CGFloat(i) * 0.04), ry: s * 0.06,
+                     color: UIColor(white: 1, alpha: 0.55 - CGFloat(i) * 0.08))
+        }
+        for _ in 0..<10 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.2...s * 0.8),
+                     rx: CGFloat.random(in: 8...24), ry: CGFloat.random(in: 4...10),
+                     color: UIColor(white: 1, alpha: 0.25))
+        }
+    }
+
+    /// Soft wet sand — cool damp beach edge, never green.
+    static let wetSand: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.62, green: 0.55, blue: 0.42, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<30 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 10...36), ry: CGFloat.random(in: 8...24),
+                     color: UIColor(red: CGFloat.random(in: 0.45...0.65),
+                                    green: CGFloat.random(in: 0.42...0.55),
+                                    blue: CGFloat.random(in: 0.35...0.48), alpha: 0.35))
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.7, rx: s * 0.45, ry: s * 0.2,
+                 color: UIColor(red: 0.55, green: 0.62, blue: 0.70, alpha: 0.22))
+    }
+
+    /// Soft lily pad top — cool sage disc with notch cue.
+    static let lilyPad: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.28, green: 0.48, blue: 0.32, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.42, ry: s * 0.42,
+                 color: UIColor(red: 0.35, green: 0.58, blue: 0.38, alpha: 0.7))
+        softBlob(c, x: s * 0.55, y: s * 0.4, rx: s * 0.2, ry: s * 0.18,
+                 color: UIColor(red: 0.45, green: 0.68, blue: 0.42, alpha: 0.45))
+        // Soft radial vein
+        for i in 0..<5 {
+            let a = CGFloat(i) / 5 * .pi * 2
+            c.setStrokeColor(UIColor(red: 0.2, green: 0.35, blue: 0.22, alpha: 0.35).cgColor)
+            c.setLineWidth(1.5)
+            c.move(to: CGPoint(x: s * 0.5, y: s * 0.5))
+            c.addLine(to: CGPoint(x: s * 0.5 + cos(a) * s * 0.4, y: s * 0.5 + sin(a) * s * 0.4))
+            c.strokePath()
+        }
+    }
+
+    /// Soft stream ribbon — bright HT water wash along path.
+    static let streamRibbon: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.42, ry: s * 0.22,
+                 color: UIColor(red: 0.45, green: 0.75, blue: 0.95, alpha: 0.7))
+        for i in 0..<6 {
+            softBlob(c, x: s * (0.2 + CGFloat(i) * 0.12), y: s * 0.5,
+                     rx: s * 0.1, ry: s * 0.12,
+                     color: UIColor(red: 0.7, green: 0.9, blue: 1.0, alpha: 0.35))
+        }
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512

@@ -409,6 +409,36 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft foam card — double-sided plane for water edges.
+    static func foamCard(width: CGFloat = 0.6, height: CGFloat = 0.3, material: SCNMaterial) -> SCNNode {
+        let plane = SCNPlane(width: width, height: height)
+        let n = SCNNode(geometry: plane)
+        n.geometry?.firstMaterial = material
+        n.geometry?.firstMaterial?.isDoubleSided = true
+        n.name = "htFoamCard"
+        n.castsShadow = false
+        return n
+    }
+
+    /// Soft lily pad disc — flat charming pad, never Minecraft tile.
+    static func lilyPad(radius: CGFloat = 0.28, material: SCNMaterial? = nil) -> SCNNode {
+        let mat = material ?? {
+            let m = SCNMaterial()
+            m.lightingModel = .lambert
+            m.diffuse.contents = TextureFactory3D.lilyPad
+            m.roughness.contents = NSNumber(value: 0.9)
+            m.metalness.contents = NSNumber(value: 0.0)
+            m.multiply.contents = RanchPalette.htFoliageMultiply
+            return m
+        }()
+        let disc = SCNNode(geometry: SCNCylinder(radius: radius, height: 0.02))
+        (disc.geometry as? SCNCylinder)?.radialSegmentCount = 20
+        disc.geometry?.firstMaterial = mat
+        disc.name = "htLilyPad"
+        disc.castsShadow = false
+        return disc
+    }
+
     /// Soft picket run — short charming lawn posts with pointed tops.
     static func picketRun(
         count: Int = 8,
