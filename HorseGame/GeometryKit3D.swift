@@ -409,6 +409,77 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft lily pad disc with texture.
+    static func lilyPadNode() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLilyPadNode"
+        let pad = SCNNode(geometry: SCNPlane(width: 0.55, height: 0.55))
+        let m = SCNMaterial()
+        m.lightingModel = .lambert
+        m.diffuse.contents = TextureFactory3D.lilyPad
+        m.roughness.contents = NSNumber(value: 0.9)
+        m.isDoubleSided = true
+        pad.geometry?.firstMaterial = m
+        pad.eulerAngles.x = -.pi / 2
+        pad.castsShadow = false
+        pad.name = "htLilyPad"
+        root.addChildNode(pad)
+        return root
+    }
+
+    /// Soft reed clump — tall thin capsules.
+    static func reedClump() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htReedClump"
+        let mat = Materials3D.foliage(UIColor(red: 0.35, green: 0.5, blue: 0.32, alpha: 1))
+        for i in 0..<5 {
+            let reed = softCapsule(radius: 0.015, height: CGFloat(0.7 + Double(i % 3) * 0.15), material: mat)
+            reed.position = SCNVector3(Float(i) * 0.06 - 0.12, 0.4, Float((i * 3) % 5) * 0.04 - 0.08)
+            reed.eulerAngles.z = Float(i - 2) * 0.05
+            reed.name = "htReed-\(i)"
+            root.addChildNode(reed)
+        }
+        return root
+    }
+
+    /// Soft fishing dock.
+    static func fishingDock(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFishingDock"
+        for i in 0..<4 {
+            let plank = boardwalkPlank(width: 0.85, material: material)
+            plank.position = SCNVector3(Float(i) * 0.9, 0.12, 0)
+            root.addChildNode(plank)
+        }
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: 0.5, material: material)
+            post.position = SCNVector3(xSign * 0.3 + 3.2, 0.15, 0.6)
+            root.addChildNode(post)
+        }
+        let rail = softRailBar(length: 1.0, radius: 0.03, material: material)
+        rail.position = SCNVector3(3.2, 0.55, 0.6)
+        root.addChildNode(rail)
+        return root
+    }
+
+    /// Soft dragonfly perch post with tiny wing card.
+    static func dragonflyPost(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDragonflyPost"
+        let post = softCapsule(radius: 0.025, height: 0.9, material: material)
+        post.position.y = 0.45
+        root.addChildNode(post)
+        let wing = ribbonCard(
+            width: 0.18,
+            height: 0.08,
+            material: Materials3D.fabric(UIColor(red: 0.55, green: 0.75, blue: 0.7, alpha: 0.7))
+        )
+        wing.position = SCNVector3(0.08, 0.85, 0)
+        wing.name = "htDragonflyWing"
+        root.addChildNode(wing)
+        return root
+    }
+
     /// Soft greenhouse glass bay frame.
     static func greenhouseBay(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
