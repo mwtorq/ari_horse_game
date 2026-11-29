@@ -1119,6 +1119,37 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft stained glass — cool jewel tones, soft muntins, no harsh black.
+    static let stainedGlass: UIImage = image(size: 256) { c, s in
+        let colors: [UIColor] = [
+            UIColor(red: 0.3, green: 0.5, blue: 0.75, alpha: 1),
+            UIColor(red: 0.7, green: 0.35, blue: 0.3, alpha: 1),
+            UIColor(red: 0.85, green: 0.75, blue: 0.35, alpha: 1),
+            UIColor(red: 0.35, green: 0.6, blue: 0.4, alpha: 1),
+        ]
+        for row in 0..<4 {
+            for col in 0..<3 {
+                c.setFillColor(colors[(row + col) % 4].cgColor)
+                c.fill(CGRect(
+                    x: CGFloat(col) / 3 * s,
+                    y: CGFloat(row) / 4 * s,
+                    width: s / 3,
+                    height: s / 4
+                ))
+            }
+        }
+        c.setStrokeColor(UIColor(red: 0.45, green: 0.4, blue: 0.3, alpha: 0.55).cgColor)
+        c.setLineWidth(3)
+        for i in 0...3 {
+            let x = CGFloat(i) / 3 * s
+            c.move(to: CGPoint(x: x, y: 0)); c.addLine(to: CGPoint(x: x, y: s)); c.strokePath()
+        }
+        for i in 0...4 {
+            let y = CGFloat(i) / 4 * s
+            c.move(to: CGPoint(x: 0, y: y)); c.addLine(to: CGPoint(x: s, y: y)); c.strokePath()
+        }
+    }
+
     /// Soft silo warning stripe — ranch yellow/black bands, soft not harsh.
     static let siloWarning: UIImage = image(size: 128) { c, s in
         for i in 0..<6 {

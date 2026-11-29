@@ -409,6 +409,95 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft chapel nave body.
+    static func chapelNave(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htChapelNaveGeo"
+        let body = SCNNode(geometry: SCNBox(width: 4.5, height: 2.8, length: 3.2, chamferRadius: 0.05))
+        body.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.85, green: 0.82, blue: 0.75, alpha: 1),
+            roughness: 0.9,
+            map: TextureFactory3D.barnSiding
+        )
+        body.position.y = 1.4
+        body.castsShadow = true
+        root.addChildNode(body)
+        let roof = SCNNode(geometry: SCNBox(width: 4.8, height: 0.12, length: 3.5, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.35, blue: 0.3, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.shingles
+        )
+        roof.position.y = 3.0
+        roof.eulerAngles.x = -0.08
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        let door = doorFrame(material: material)
+        door.position = SCNVector3(0, 0, 1.65)
+        root.addChildNode(door)
+        return root
+    }
+
+    /// Soft chapel steeple.
+    static func chapelSteeple(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htChapelSteepleGeo"
+        let base = SCNNode(geometry: SCNBox(width: 1.0, height: 1.5, length: 1.0, chamferRadius: 0.03))
+        base.geometry?.firstMaterial = material
+        base.position.y = 0.75
+        base.castsShadow = true
+        root.addChildNode(base)
+        let spire = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.7, height: 2.0))
+        spire.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.35, blue: 0.3, alpha: 1),
+            roughness: 0.9,
+            map: TextureFactory3D.shingles
+        )
+        spire.position.y = 2.5
+        spire.castsShadow = true
+        root.addChildNode(spire)
+        return root
+    }
+
+    /// Soft chapel pew bench.
+    static func chapelPew(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htChapelPew"
+        let seat = SCNNode(geometry: SCNBox(width: 2.2, height: 0.08, length: 0.45, chamferRadius: 0.015))
+        seat.geometry?.firstMaterial = material
+        seat.position.y = 0.45
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let back = SCNNode(geometry: SCNBox(width: 2.2, height: 0.5, length: 0.06, chamferRadius: 0.015))
+        back.geometry?.firstMaterial = material
+        back.position = SCNVector3(0, 0.75, -0.2)
+        root.addChildNode(back)
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.04, height: 0.45, material: material)
+            leg.position = SCNVector3(xSign * 0.9, 0.22, 0)
+            root.addChildNode(leg)
+        }
+        return root
+    }
+
+    /// Soft stained-glass pane card.
+    static func stainedGlassPane(index: Int = 0) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htStainedGlass-\(index)"
+        let pane = SCNNode(geometry: SCNBox(width: 0.7, height: 1.2, length: 0.04, chamferRadius: 0.01))
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = TextureFactory3D.stainedGlass
+        m.transparency = 0.55
+        m.roughness.contents = NSNumber(value: 0.2)
+        m.metalness.contents = NSNumber(value: 0.05)
+        m.isDoubleSided = true
+        pane.geometry?.firstMaterial = m
+        pane.name = "htStainedPane"
+        root.addChildNode(pane)
+        return root
+    }
+
     /// Soft windmill tower.
     static func windmillTower(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
