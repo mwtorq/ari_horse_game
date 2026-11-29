@@ -78375,7 +78375,7 @@ enum RanchSCNWorld {
             latchBar.geometry?.firstMaterial = gateMetal
             latchBar.position = SCNVector3(0.08, 0.88, leafSpan - 0.08)
             leaf.addChildNode(latchBar)
-            let `catch` = SCNNode(geometry: SCNBox(width: 0.05, height: 0.12, length: 0.08, chamferRadius: 0.008))
+            let catchNode = SCNNode(geometry: SCNBox(width: 0.05, height: 0.12, length: 0.08, chamferRadius: 0.008))
             catchNode.geometry?.firstMaterial = gateMetal
             catchNode.position = SCNVector3(0.05, 0.88, leafSpan + 0.02)
             leaf.addChildNode(catchNode)
@@ -95382,7 +95382,7 @@ enum RanchSCNWorld {
     /// Soft lawn hose bib guard
     private static func addLawnHoseBibGuard(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
-        let `guard` = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.15, chamferRadius: 0.02))
+        let guardNode = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.15, chamferRadius: 0.02))
         guardNode.geometry?.firstMaterial = metal
         guardNode.position = p + SCNVector3(1.8, 0.2, -1.2)
         guardNode.castsShadow = true
@@ -95731,7 +95731,7 @@ enum RanchSCNWorld {
     /// Soft orchard bee guard mesh
     private static func addOrchardPropBeeGuard(to root: SCNNode, at p: SCNVector3) {
         let mesh = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
-        let `guard` = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.05, chamferRadius: 0.01))
+        let guardNode = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.05, chamferRadius: 0.01))
         guardNode.geometry?.firstMaterial = mesh
         guardNode.position = p + SCNVector3(1.8, 1.0, 1.0)
         guardNode.castsShadow = true
@@ -96662,7 +96662,7 @@ enum RanchSCNWorld {
     /// Soft Gary bit guard
     private static func addGaryBitGuard(to root: SCNNode, at p: SCNVector3) {
         let rubber = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
-        let `guard` = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.02))
+        let guardNode = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.02))
         guardNode.geometry?.firstMaterial = rubber
         guardNode.position = p + SCNVector3(-0.5, 1.35, 0.5)
         guardNode.castsShadow = true
@@ -97596,7 +97596,7 @@ enum RanchSCNWorld {
         latch.position = p + SCNVector3(1.8, 1.1, 1.5)
         latch.castsShadow = true
         root.addChildNode(latch)
-        let `catch` = SCNNode(geometry: SCNBox(width: 0.05, height: 0.08, length: 0.03, chamferRadius: 0.005))
+        let catchNode = SCNNode(geometry: SCNBox(width: 0.05, height: 0.08, length: 0.03, chamferRadius: 0.005))
         catchNode.geometry?.firstMaterial = metal
         catchNode.position = latch.position + SCNVector3(0.1, 0, 0)
         root.addChildNode(catchNode)
