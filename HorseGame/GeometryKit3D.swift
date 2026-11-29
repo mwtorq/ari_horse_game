@@ -409,6 +409,124 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft cream separator.
+    static func creamSeparator() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCreamSeparator"
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.4))
+        bowl.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.7, green: 0.72, blue: 0.74, alpha: 1),
+            roughness: 0.4,
+            metalness: 0.55
+        )
+        bowl.position.y = 0.9
+        bowl.name = "htSepMetal"
+        bowl.castsShadow = true
+        root.addChildNode(bowl)
+        let stand = softCapsule(radius: 0.05, height: 0.8, material: Materials3D.wood())
+        stand.position.y = 0.4
+        root.addChildNode(stand)
+        let crank = softRailBar(length: 0.4, radius: 0.02, material: Materials3D.satin(
+            UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.5
+        ))
+        crank.position = SCNVector3(0.3, 1.0, 0)
+        root.addChildNode(crank)
+        return root
+    }
+
+    /// Soft cheese press.
+    static func cheesePress(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCheesePressGeo"
+        let base = SCNNode(geometry: SCNBox(width: 0.7, height: 0.15, length: 0.7, chamferRadius: 0.02))
+        base.geometry?.firstMaterial = material
+        base.position.y = 0.4
+        base.castsShadow = true
+        root.addChildNode(base)
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.04, height: 0.9, material: material)
+            post.position = SCNVector3(xSign * 0.25, 0.85, 0)
+            root.addChildNode(post)
+        }
+        let beam = softRailBar(length: 0.7, radius: 0.04, material: material)
+        beam.position.y = 1.3
+        root.addChildNode(beam)
+        let weight = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.2))
+        weight.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+            roughness: 0.85
+        )
+        weight.position.y = 1.0
+        weight.name = "htPressWeight"
+        root.addChildNode(weight)
+        return root
+    }
+
+    /// Soft butter churn.
+    static func butterChurn(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htButterChurn"
+        let barrel = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.7))
+        (barrel.geometry as? SCNCylinder)?.radialSegmentCount = 14
+        barrel.geometry?.firstMaterial = material
+        barrel.position.y = 0.45
+        barrel.castsShadow = true
+        root.addChildNode(barrel)
+        let dasher = softCapsule(radius: 0.025, height: 1.0, material: material)
+        dasher.position.y = 1.0
+        root.addChildNode(dasher)
+        let handle = softRailBar(length: 0.35, radius: 0.02, material: material)
+        handle.position = SCNVector3(0.15, 1.4, 0)
+        root.addChildNode(handle)
+        return root
+    }
+
+    /// Soft three-leg milking stool.
+    static func milkingStool(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMilkingStool"
+        let seat = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.06))
+        seat.geometry?.firstMaterial = material
+        seat.position.y = 0.4
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        for i in 0..<3 {
+            let a = Float(i) / 3 * .pi * 2
+            let leg = softCapsule(radius: 0.025, height: 0.4, material: material)
+            leg.position = SCNVector3(cos(a) * 0.15, 0.2, sin(a) * 0.15)
+            root.addChildNode(leg)
+        }
+        return root
+    }
+
+    /// Soft dairy wash sink.
+    static func dairyWashSink(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDairyWashSink"
+        let stand = SCNNode(geometry: SCNBox(width: 0.9, height: 0.1, length: 0.55, chamferRadius: 0.02))
+        stand.geometry?.firstMaterial = material
+        stand.position.y = 0.85
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.04, height: 0.85, material: material)
+            leg.position = SCNVector3(xSign * 0.35, 0.42, 0)
+            root.addChildNode(leg)
+        }
+        let basin = SCNNode(geometry: SCNBox(width: 0.7, height: 0.2, length: 0.4, chamferRadius: 0.03))
+        basin.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.7, green: 0.72, blue: 0.74, alpha: 1),
+            roughness: 0.4,
+            metalness: 0.5
+        )
+        basin.position.y = 1.0
+        basin.name = "htSinkMetal"
+        root.addChildNode(basin)
+        return root
+    }
+
     /// Soft vine row with wire and foliage puffs.
     static func vineRow(length: Int = 6, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
