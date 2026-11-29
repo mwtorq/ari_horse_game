@@ -653,6 +653,68 @@ enum TextureFactory3D {
         }
     }
 
+    /// Soft pine-needle carpet — dry brown forest floor (never pond green).
+    static let needleCarpet: UIImage = {
+        let size = 512
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.45, ry: s * 0.4,
+                     color: UIColor(red: 0.42, green: 0.34, blue: 0.22, alpha: 0.7))
+            c.setLineCap(.round)
+            for _ in 0..<120 {
+                let x = CGFloat.random(in: 0...s)
+                let y = CGFloat.random(in: 0...s)
+                c.setStrokeColor(UIColor(
+                    red: CGFloat.random(in: 0.28...0.48),
+                    green: CGFloat.random(in: 0.22...0.38),
+                    blue: CGFloat.random(in: 0.12...0.22),
+                    alpha: CGFloat.random(in: 0.35...0.7)
+                ).cgColor)
+                c.setLineWidth(CGFloat.random(in: 1.0...2.4))
+                let ang = CGFloat.random(in: 0...(CGFloat.pi * 2))
+                let len = CGFloat.random(in: 8...22)
+                c.move(to: CGPoint(x: x, y: y))
+                c.addLine(to: CGPoint(x: x + cos(ang) * len, y: y + sin(ang) * len))
+                c.strokePath()
+            }
+        }
+    }()
+
+    /// Soft sand albedo for beach — dry ranch beach, not green water.
+    static let sand: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.90, green: 0.82, blue: 0.64, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<60 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 10...40), ry: CGFloat.random(in: 8...28),
+                     color: UIColor(red: CGFloat.random(in: 0.78...0.92),
+                                    green: CGFloat.random(in: 0.70...0.84),
+                                    blue: CGFloat.random(in: 0.50...0.66), alpha: 0.3))
+        }
+    }
+
+    /// Soft rope/fiber for hitch rails and beach posts.
+    static let rope: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.72, green: 0.62, blue: 0.42, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<20 {
+            let y = CGFloat(i) * (s / 20)
+            c.setStrokeColor(UIColor(red: 0.48, green: 0.38, blue: 0.22, alpha: 0.45).cgColor)
+            c.setLineWidth(2)
+            c.move(to: CGPoint(x: 0, y: y))
+            c.addCurve(to: CGPoint(x: s, y: y + 2),
+                       control1: CGPoint(x: s * 0.3, y: y - 4),
+                       control2: CGPoint(x: s * 0.7, y: y + 4))
+            c.strokePath()
+        }
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512

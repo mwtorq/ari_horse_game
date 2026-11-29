@@ -26,15 +26,31 @@ enum BundledModel3D {
     }
 
     static func texture(named name: String, subdirectory: String? = nil) -> UIImage? {
-        if let url = bundleURL(name: name, ext: "png", subdirectory: subdirectory) {
-            return UIImage(contentsOfFile: url.path)
+        for ext in ["png", "jpg", "jpeg"] {
+            if let url = bundleURL(name: name, ext: ext, subdirectory: subdirectory) {
+                return UIImage(contentsOfFile: url.path)
+            }
         }
         // Morgan coat/eye/hair packs live under Models/morgan_tex
-        if let url = bundleURL(name: name, ext: "png", subdirectory: "morgan_tex") {
-            return UIImage(contentsOfFile: url.path)
+        for ext in ["png", "jpg"] {
+            if let url = bundleURL(name: name, ext: ext, subdirectory: "morgan_tex") {
+                return UIImage(contentsOfFile: url.path)
+            }
+        }
+        // Turf photo albedos
+        for ext in ["jpg", "png"] {
+            if let url = bundleURL(name: name, ext: ext, subdirectory: "turf") {
+                return UIImage(contentsOfFile: url.path)
+            }
         }
         return UIImage(named: name)
     }
+
+    /// Prefer authored morgan albedo when procedural coat would wash out the bake.
+    static var morganAlbedo: UIImage? { texture(named: "morgan_albedo") }
+    static var morganHair: UIImage? { texture(named: "morgan_hair") }
+    static var riderAlbedo: UIImage? { texture(named: "rider_albedo") }
+    static var grassBladeAtlas: UIImage? { texture(named: "grass_blade_atlas") }
 
     static var hasMorgan: Bool {
         bundleURL(name: "morgan", ext: "obj") != nil

@@ -134,6 +134,25 @@ enum Materials3D {
         return m
     }
 
+    static func sand() -> SCNMaterial {
+        let m = matte(RanchPalette.sand, roughness: 0.96, map: TextureFactory3D.sand)
+        m.lightingModel = .lambert
+        m.diffuse.wrapS = .repeat
+        m.diffuse.wrapT = .repeat
+        m.diffuse.contentsTransform = SCNMatrix4MakeScale(8, 8, 1)
+        return m
+    }
+
+    static func rope() -> SCNMaterial {
+        satin(UIColor(red: 0.72, green: 0.62, blue: 0.42, alpha: 1), roughness: 0.85, metalness: 0.0, map: TextureFactory3D.rope)
+    }
+
+    static func needleFloor() -> SCNMaterial {
+        let m = matte(UIColor(red: 0.40, green: 0.32, blue: 0.20, alpha: 1), roughness: 0.98, map: TextureFactory3D.needleCarpet)
+        m.lightingModel = .lambert
+        return m
+    }
+
     static func dirt() -> SCNMaterial {
         let m = matte(RanchPalette.dirt, roughness: 0.94, map: TextureFactory3D.dirt)
         m.diffuse.wrapS = .repeat

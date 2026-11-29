@@ -86,6 +86,8 @@ enum HorseTalesCoatMaps3D {
                     : UIColor(red: 0.96, green: 0.92, blue: 0.82, alpha: 1)
             )
             : nil
+        let authoredAlbedo = BundledModel3D.morganAlbedo
+        let authoredHair = BundledModel3D.morganHair
 
         horse.enumerateChildNodes { node, _ in
             let name = (node.name ?? "").lowercased()
@@ -95,6 +97,9 @@ enum HorseTalesCoatMaps3D {
                     mat.roughness.contents = NSNumber(value: 0.84)
                     mat.metalness.contents = NSNumber(value: 0.0)
                     mat.lightingModel = .lambert
+                    if let authoredHair, mat.diffuse.contents == nil || mat.diffuse.contents is UIColor {
+                        mat.diffuse.contents = authoredHair
+                    }
                     if mat.multiply.contents == nil {
                         mat.multiply.contents = colors.mane
                     }
@@ -107,8 +112,11 @@ enum HorseTalesCoatMaps3D {
                 mat.roughness.contents = NSNumber(value: 0.90)
                 mat.metalness.contents = NSNumber(value: 0.0)
                 mat.fresnelExponent = 0.45
-                if let dapple, mat.multiply.contents == nil {
-                    // Soft wash — keep authored diffuse if present
+                // Prefer repo morgan_albedo when node lost its map (OBJ flat fallback)
+                if let authoredAlbedo, mat.diffuse.contents is UIColor || mat.diffuse.contents == nil {
+                    mat.diffuse.contents = authoredAlbedo
+                    mat.multiply.contents = colors.body.withAlphaComponent(0.55)
+                } else if let dapple, mat.multiply.contents == nil {
                     mat.multiply.contents = dapple
                 } else if mat.multiply.contents == nil {
                     mat.multiply.contents = UIColor(red: 0.97, green: 0.96, blue: 0.93, alpha: 1)
