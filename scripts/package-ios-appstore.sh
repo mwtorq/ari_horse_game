@@ -9,7 +9,7 @@ cd "$ROOT"
 
 PROJECT="HorseGame.xcodeproj"
 SCHEME="HorseGame"
-BUNDLE_ID="com.timberwilde.horse_game"
+BUNDLE_ID="com.timberwilde.ahorsechapter"
 CONFIG="Release"
 DERIVED="$ROOT/build/DerivedData"
 ARCHIVE_PATH="$ROOT/build/HorseGame.xcarchive"
@@ -39,7 +39,20 @@ security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
 PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print UUID' "$PROFILE_PLIST")"
 PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print Name' "$PROFILE_PLIST")"
 TEAM_ID="$(/usr/libexec/PlistBuddy -c 'Print TeamIdentifier:0' "$PROFILE_PLIST")"
+# application-identifier is TEAMID.bundle.id — skip cleanly if profile is for another app.
+APP_ID="$(/usr/libexec/PlistBuddy -c 'Print Entitlements:application-identifier' "$PROFILE_PLIST" 2>/dev/null || true)"
 rm -f "$PROFILE_PLIST"
+if [[ -n "${APP_ID:-}" && "$APP_ID" != *".$BUNDLE_ID" && "$APP_ID" != "$BUNDLE_ID" ]]; then
+  echo "Provisioning profile application-identifier ($APP_ID) does not match bundle id $BUNDLE_ID; skipping App Store export."
+  {
+    echo "bundle_id=$BUNDLE_ID"
+    echo "signing=skipped-profile-bundle-mismatch"
+    echo "profile_application_identifier=$APP_ID"
+    echo "profile_must_match=$BUNDLE_ID"
+    echo "profile=$PROFILE_NAME"
+  } > "$RELEASES/ios-appstore-note.txt"
+  exit 0
+fi
 
 # Prefer Apple Distribution identity from the temporary signing keychain.
 IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | awk -F'\"' '/Apple Distribution|iPhone Distribution/{print $2; exit}')"

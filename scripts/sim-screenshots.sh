@@ -8,7 +8,7 @@ cd "$ROOT"
 
 PROJECT="HorseGame.xcodeproj"
 SCHEME="HorseGame"
-BUNDLE_ID="com.timberwilde.horse_game"
+BUNDLE_ID="com.timberwilde.ahorsechapter"
 CONFIG="Debug"
 DERIVED="$ROOT/build/sim-preview-DerivedData"
 OUT="${1:-$ROOT/releases/sim-preview}"

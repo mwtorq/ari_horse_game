@@ -2222,7 +2222,7 @@ CURRENT_PROJECT_VERSION = 55737563;
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.timberwilde.horse_game;
+				PRODUCT_BUNDLE_IDENTIFIER = com.timberwilde.ahorsechapter;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -2249,7 +2249,7 @@ CURRENT_PROJECT_VERSION = 55737563;
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.timberwilde.horse_game;
+				PRODUCT_BUNDLE_IDENTIFIER = com.timberwilde.ahorsechapter;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

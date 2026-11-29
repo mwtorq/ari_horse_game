@@ -256,10 +256,10 @@ jobs:
         run: |
           mkdir -p releases
           {
-            echo "bundle_id=com.timberwilde.horse_game"
+            echo "bundle_id=com.timberwilde.ahorsechapter"
             echo "signing=skipped-missing-secrets"
             echo "required_secrets=APP_STORE_CONNECT_API_KEY,APP_STORE_CONNECT_API_KEY_ID,APP_STORE_CONNECT_ISSUER_ID,BUILD_CERTIFICATE_BASE64,P12_PASSWORD,BUILD_PROVISION_PROFILE_BASE64"
-            echo "profile_must_match=com.timberwilde.horse_game"
+            echo "profile_must_match=com.timberwilde.ahorsechapter"
           } > releases/ios-appstore-note.txt
 
       - name: Upload App Store IPA

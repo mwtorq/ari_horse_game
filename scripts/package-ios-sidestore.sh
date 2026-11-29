@@ -11,7 +11,7 @@ cd "$ROOT"
 
 PROJECT="HorseGame.xcodeproj"
 SCHEME="HorseGame"
-BUNDLE_ID="com.timberwilde.horse_game"
+BUNDLE_ID="com.timberwilde.ahorsechapter"
 CONFIG="Release"
 DERIVED="$ROOT/build/sidestore-DerivedData"
 BUILD_DIR="$ROOT/build/sidestore"

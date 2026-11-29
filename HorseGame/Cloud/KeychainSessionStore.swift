@@ -3,7 +3,7 @@ import Security
 
 /// Stores the accounts-api bearer session in Keychain (not UserDefaults).
 enum KeychainSessionStore {
-    private static let service = "com.timberwilde.horse_game.accounts"
+    private static let service = "com.timberwilde.ahorsechapter.accounts"
     private static let account = "session"
 
     struct Session: Codable, Equatable {

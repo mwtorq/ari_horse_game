@@ -3,7 +3,7 @@
 Native iOS game (**SceneKit + Swift**, Metal-backed) for **iPhone and iPad**. Immersive 3D ranch free-roam is the play path — not SpriteKit 2D atlases. Browser Three.js under `web-3d-game/` remains a separate prototype / parity reference; **do not publish** unless asked.
 
 - **Display name:** Horse Game (temporary)
-- **Bundle ID:** `com.timberwilde.horse_game`
+- **Bundle ID:** `com.timberwilde.ahorsechapter`
 - **Deployment target:** iOS 17.0
 - **Version:** 1.2.0 (build 130 — Horse Tales v6 authored GLB/OBJ meshes)
 
@@ -59,7 +59,7 @@ Same names/flow as dog_show_results_app:
 - `P12_PASSWORD`
 - `BUILD_PROVISION_PROFILE_BASE64`
 
-`BUILD_PROVISION_PROFILE_BASE64` must be an App Store distribution profile for **`com.timberwilde.horse_game`**.
+`BUILD_PROVISION_PROFILE_BASE64` must be an App Store distribution profile for **`com.timberwilde.ahorsechapter`**.
 
 ### Local packaging (on macOS)
 

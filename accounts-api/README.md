@@ -45,7 +45,7 @@ Bound via Cursor app secrets for `accounts-api` (never paste values into chat). 
 | `EMAIL_FROM` | From header | Verified sender, e.g. `Horse Game <noreply@yourdomain>` |
 | `EMAIL_VERIFY_BASE_URL` | Link prefix | **Published accounts-api origin** (no trailing slash) |
 | `MFA_ENCRYPTION_KEY` | Seals TOTP secrets | See format below |
-| `APPLE_CLIENT_ID` | Sign in with Apple audience | Bundle / Services ID (e.g. `com.timberwilde.horse_game`) |
+| `APPLE_CLIENT_ID` | Sign in with Apple audience | Bundle / Services ID (e.g. `com.timberwilde.ahorsechapter`) |
 | `ACCOUNTS_CORS_ORIGINS` | Browser CORS allowlist | Comma-separated origins (optional for native iOS) |
 | `ALLOW_DEV_AUTH` | Dev-only | Local `1` only — never in prod |
 | `PORT` | Local Node server | Default `8787` |
