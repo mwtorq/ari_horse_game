@@ -4,35 +4,39 @@
   "streams": {
     "ht": {
       "file": "soft_tips.ht.bin",
-      "bytes": 2536252,
-      "tips_total_source": 48000,
+      "bytes": 2536379,
+      "tips_total_source": 49250,
       "tips_bundled": 2800,
       "capped": true,
-      "cap": 2800
+      "cap": 2800,
+      "source_mtime_note": "store shards after HT material rewrite"
     },
     "opening": {
       "file": "soft_tips.opening.bin",
       "bytes": 1975206,
-      "tips_total_source": 63096,
+      "tips_total_source": 64680,
       "tips_bundled": 2200,
       "capped": true,
-      "cap": 2200
+      "cap": 2200,
+      "source_mtime_note": "store/repo"
     },
     "htart": {
       "file": "soft_tips.htart.bin",
-      "bytes": 2030065,
-      "tips_total_source": 85188,
+      "bytes": 2030164,
+      "tips_total_source": 88260,
       "tips_bundled": 2200,
       "capped": true,
-      "cap": 2200
+      "cap": 2200,
+      "source_mtime_note": "store/repo"
     },
     "worldmap": {
       "file": "soft_tips.worldmap.bin",
       "bytes": 3132513,
-      "tips_total_source": 66750,
+      "tips_total_source": 72750,
       "tips_bundled": 3500,
       "capped": true,
-      "cap": 3500
+      "cap": 3500,
+      "source_mtime_note": "store/repo"
     },
     "nyc": {
       "file": "soft_tips.nyc.bin",
@@ -40,34 +44,35 @@
       "tips_total_source": 260,
       "tips_bundled": 260,
       "capped": false,
-      "cap": null
+      "cap": null,
+      "source_mtime_note": "store/repo"
     }
   },
   "caps": {
     "ht": {
       "cap": 2800,
-      "source": 48000,
+      "source": 49250,
       "bundled": 2800,
       "policy": "hub-priority"
     },
     "opening": {
       "cap": 2200,
-      "source": 63096,
+      "source": 64680,
       "bundled": 2200,
       "policy": "hub-priority"
     },
     "htart": {
       "cap": 2200,
-      "source": 85188,
+      "source": 88260,
       "bundled": 2200,
       "policy": "hub-priority"
     },
     "worldmap": {
       "cap": 3500,
-      "source": 66750,
+      "source": 72750,
       "bundled": 3500,
       "policy": "round-robin-places"
     }
   },
-  "notes": "packaged from store shards; ranch loaders exclude worldmap+nyc"
+  "notes": "ht rebundled after realism worker material rewrite on store p01-p03; ranch excludes worldmap+nyc"
 }

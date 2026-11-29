@@ -453,8 +453,9 @@ final class OpeningApartment3D: ObservableObject {
     private func buildAtmosphere() {
         let sky = OpeningTextures3D.dawnSky
         scene.background.contents = sky
-        scene.lightingEnvironment.contents = sky
-        scene.lightingEnvironment.intensity = 0.16
+        // Do not drive IBL from the bright dawn plate — that blew the apartment to white.
+        scene.lightingEnvironment.contents = nil
+        scene.lightingEnvironment.intensity = 0.05
         scene.fogStartDistance = 60
         scene.fogEndDistance = 420
         scene.fogColor = UIColor(red: 0.86, green: 0.76, blue: 0.74, alpha: 1)
@@ -464,7 +465,7 @@ final class OpeningApartment3D: ObservableObject {
         sun.light = SCNLight()
         sun.light?.type = .directional
         sun.light?.color = UIColor(red: 1.0, green: 0.84, blue: 0.64, alpha: 1)
-        sun.light?.intensity = 420
+        sun.light?.intensity = 260
         // Simulators advertise Apple2 Metal limits (max 2D texture 8192). Deferred
         // shadows over the city AABB have aborted launch with MTLTextureDescriptor
         // sizes like 9145×45059. Keep soft contact shadows off; fill lights carry the room.
@@ -477,14 +478,14 @@ final class OpeningApartment3D: ObservableObject {
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
         ambient.light?.color = RanchPalette.htSkyFill
-        ambient.light?.intensity = 110
+        ambient.light?.intensity = 70
         scene.rootNode.addChildNode(ambient)
 
         let windowFill = SCNNode()
         windowFill.light = SCNLight()
         windowFill.light?.type = .omni
         windowFill.light?.color = UIColor(red: 0.78, green: 0.86, blue: 1.0, alpha: 1)
-        windowFill.light?.intensity = 160
+        windowFill.light?.intensity = 90
         windowFill.light?.attenuationStartDistance = 0.5
         windowFill.light?.attenuationEndDistance = 6.5
         windowFill.position = SCNVector3(0, 1.7, -2.1)
@@ -494,7 +495,7 @@ final class OpeningApartment3D: ObservableObject {
         bounce.light = SCNLight()
         bounce.light?.type = .omni
         bounce.light?.color = RanchPalette.htWarmBounce
-        bounce.light?.intensity = 70
+        bounce.light?.intensity = 40
         bounce.light?.attenuationStartDistance = 0.5
         bounce.light?.attenuationEndDistance = 5
         bounce.position = SCNVector3(0.5, 0.25, -0.6)
@@ -910,7 +911,7 @@ final class OpeningApartment3D: ObservableObject {
             cam.zFar = 600
             cam.wantsHDR = false
             cam.wantsExposureAdaptation = false
-            cam.exposureOffset = -0.55
+            cam.exposureOffset = -1.1
             cam.wantsDepthOfField = false
             cam.bloomIntensity = 0
             cam.vignettingIntensity = 0.12
@@ -1052,7 +1053,7 @@ enum OpeningTextures3D {
         m.lightingModel = .physicallyBased
         m.diffuse.contents = albedo
         m.emission.contents = glow
-        m.emission.intensity = 0.55
+        m.emission.intensity = 0.12
         m.roughness.contents = NSNumber(value: kind == .glass ? 0.3 : 0.9)
         m.metalness.contents = NSNumber(value: kind == .glass ? 0.25 : 0.0)
         // One texture tile = 4 × 4 windows ≈ 12 m × 12 m. Cap UV scale so SceneKit

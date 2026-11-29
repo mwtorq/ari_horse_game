@@ -367,13 +367,17 @@ extension GeometryKit3D {
         let sy = min(8, max(0.01, scale.count > 1 ? Float(scale[1]) : 0.55))
         let sz = min(8, max(0.01, scale.count > 2 ? Float(scale[2]) : 1.2))
         sphere.scale = SCNVector3(sx, sy, sz)
-        let r = CGFloat(min(1, max(0, rgba.count > 0 ? rgba[0] : 0.5)))
-        let g = CGFloat(min(1, max(0, rgba.count > 1 ? rgba[1] : 0.45)))
-        let b = CGFloat(min(1, max(0, rgba.count > 2 ? rgba[2] : 0.35)))
-        let a = CGFloat(min(1, max(0, rgba.count > 3 ? rgba[3] : 1)))
+        var r = min(1, max(0, rgba.count > 0 ? rgba[0] : 0.5))
+        var g = min(1, max(0, rgba.count > 1 ? rgba[1] : 0.45))
+        var b = min(1, max(0, rgba.count > 2 ? rgba[2] : 0.35))
+        let a = min(1, max(0, rgba.count > 3 ? rgba[3] : 1))
+        // Materialless / washed tips landed as white spikes in sim ranch.png.
+        if r >= 0.85 && g >= 0.85 && b >= 0.85 {
+            r = 0.32; g = 0.48; b = 0.26
+        }
         sphere.geometry?.firstMaterial = Materials3D.matte(
-            UIColor(red: r, green: g, blue: b, alpha: a),
-            roughness: CGFloat(roughness)
+            UIColor(red: CGFloat(r), green: CGFloat(g), blue: CGFloat(b), alpha: CGFloat(a)),
+            roughness: CGFloat(max(0.55, min(1.0, roughness)))
         )
         sphere.castsShadow = false
         root.addChildNode(sphere)
