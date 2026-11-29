@@ -196,12 +196,12 @@ final class DensifyStreamer {
                                 torus.ringSegmentCount = 16
                                 torus.pipeSegmentCount = 8
                             }
+                            // Keep authored materials — flattenedClone strips PBR to white.
                             tmp.addChildNode(node)
                         }
-                        let baked = tmp.flattenedClone()
-                        baked.name = "htWasherChunk.\(nameX).\(nameZ).\(namePart)"
-                        baked.castsShadow = false
-                        return baked
+                        tmp.name = "htWasherChunk.\(nameX).\(nameZ).\(namePart)"
+                        tmp.castsShadow = false
+                        return tmp
                     }
                     chunks.append(chunk)
                 }
@@ -284,17 +284,19 @@ final class DensifyStreamer {
                             tmp.addChildNode(g)
                         }
                     }
+                    // Preserve Materials3D.matte colors. flattenedClone was washing densify to white spikes.
                     tmp.enumerateChildNodes { node, _ in
-                        guard let name = node.name, name.hasPrefix("ht") else { return }
-                        node.geometry?.firstMaterial?.lightingModel = .physicallyBased
-                        node.geometry?.firstMaterial?.roughness.contents = 0.78
-                        node.geometry?.firstMaterial?.metalness.contents = 0.05
                         node.castsShadow = false
+                        guard let mat = node.geometry?.firstMaterial else { return }
+                        mat.lightingModel = .lambert
+                        mat.metalness.contents = NSNumber(value: 0.0)
+                        if mat.roughness.contents == nil {
+                            mat.roughness.contents = NSNumber(value: 0.78)
+                        }
                     }
-                    let baked = tmp.flattenedClone()
-                    baked.name = "htSoftChunk.\(batchId)"
-                    baked.castsShadow = false
-                    return baked
+                    tmp.name = "htSoftChunk.\(batchId)"
+                    tmp.castsShadow = false
+                    return tmp
                 }
                 // Keep first-look batches near focus so attachFirstLook picks them.
                 if near || (hubRank[group[0].tip.place] ?? 99) <= 3 {

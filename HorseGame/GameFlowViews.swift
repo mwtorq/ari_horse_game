@@ -6,7 +6,7 @@ enum AppPhase: Equatable {
     case creator
     case opening
     case playing
-    /// CI / `-StartScene worldmap` — 2D ranch SpriteKit world (stand-in until 3D map lands).
+    /// `-StartScene worldmap` — immersive SceneKit world map (`WorldMap3DView`).
     case worldMap
 }
 
@@ -620,21 +620,30 @@ struct OpeningNYCView: View {
                 callOverlay
             }
 
-            // NYC title card (storyboard beat 0).
+            // NYC title card (storyboard beat 0) — top band only; dialog owns the copy.
             if beat == .nycIntro {
-                VStack(spacing: 8) {
-                    Image(systemName: "building.2.fill")
-                        .font(SafeUIFont.system(size: 28, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
-                    Text("NEW YORK CITY · dawn")
-                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 34))
-                        .safeTracking(3.6)
-                        .foregroundStyle(.white)
-                    Text("one apartment · one pink phone · a farm I miss · tonight")
-                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 33))
-                        .foregroundStyle(.white.opacity(0.75))
+                VStack {
+                    VStack(spacing: 6) {
+                        Image(systemName: "building.2.fill")
+                            .font(SafeUIFont.system(size: 26, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.78))
+                        Text("NEW YORK CITY")
+                            .font(SafeUIFont.custom("AvenirNext-Bold", size: 30))
+                            .safeTracking(3.2)
+                            .foregroundStyle(.white)
+                        Text("dawn")
+                            .font(SafeUIFont.custom("AvenirNext-Medium", size: 16))
+                            .safeTracking(4.0)
+                            .foregroundStyle(.white.opacity(0.78))
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 14)
+                    .background(Color.black.opacity(0.38), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
+                    .padding(.top, 56)
+                    Spacer(minLength: 0)
                 }
-                .shadow(color: .black.opacity(0.50), radius: 9, y: 2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .transition(.opacity)
                 .allowsHitTesting(false)
             }

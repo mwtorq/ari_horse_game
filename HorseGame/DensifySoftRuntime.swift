@@ -2,10 +2,10 @@ import Foundation
 import SceneKit
 import UIKit
 
-/// Loads Soft densify tips from every `DensifyData/soft_tips.*.json` shard
-/// (`soft_tips.<stream>.json` or multi-part `soft_tips.<stream>.pNN.json`, each ≤40MB).
+/// Loads Soft densify tips from compact `DensifyData/soft_tips.<stream>.bin` (HTDS)
+/// shards, with legacy JSON fallback (`soft_tips.<stream>.json` / `.pNN.json`).
 enum DensifySoftRuntime {
-    /// Densify stream ids — workers write soft_tips.<stream>.pNN.json parts (≤40MB each).
+    /// Densify stream ids — packaging prefers soft_tips.<stream>.bin (HTDS v1).
     static let streamIds = ["ht", "worldmap", "opening", "htart", "nyc"]
 
     struct Tip: Decodable {
@@ -44,11 +44,15 @@ enum DensifySoftRuntime {
 
     /// NYC apartment stream — rendered only by `OpeningScene3D` on apartment anchors, never on the ranch.
     static let nycStream = "nyc"
+    /// World-map stream — rendered only by `DensifyWorldMapRuntime`, never on the ranch.
+    static let worldmapStream = "worldmap"
+
+    static let ranchExcludedStreams: Set<String> = [nycStream, worldmapStream]
 
     private static var cachedTipsByShard: [String: [Tip]] = [:]
     private static let cacheLock = NSLock()
 
-    /// Ranch: every stream shard (and legacy `soft_tips.json`) except `nyc`.
+    /// Ranch: every stream shard except `nyc` and `worldmap`.
     /// Parses and attaches asynchronously via `DensifyStreamer` (never blocks the main thread).
     static func applyAll(on root: SCNNode) {
         guard !DensifyGate.isOff else { return }
@@ -58,9 +62,9 @@ enum DensifySoftRuntime {
         DensifyStreamer.shared.startRanchSoft(into: host, focus: WorldCoords3D.place(.pasture))
     }
 
-    /// Background-safe ranch tip catalog (excludes `nyc`).
+    /// Background-safe ranch tip catalog (excludes `nyc` + `worldmap`).
     static func loadRanchTips() -> [Tip] {
-        loadTips(where: { $0 != nycStream })
+        loadTips(where: { !ranchExcludedStreams.contains($0) })
     }
 
     /// Tips from one stream's shards only (`soft_tips.<stream>.json` + `soft_tips.<stream>.pNN.json`).
@@ -89,8 +93,13 @@ enum DensifySoftRuntime {
             cacheLock.unlock()
             do {
                 let raw = try Data(contentsOf: url)
-                let json = try decodeSoftPayload(raw, url: url)
-                let decoded = try JSONDecoder().decode([Tip].self, from: json)
+                let decoded: [Tip]
+                if url.pathExtension.lowercased() == "bin" || raw.starts(with: Data("HTDS".utf8)) {
+                    decoded = try decodeHTDS(raw, url: url)
+                } else {
+                    let json = try decodeSoftPayload(raw, url: url)
+                    decoded = try JSONDecoder().decode([Tip].self, from: json)
+                }
                 cacheLock.lock()
                 cachedTipsByShard[key] = decoded
                 cacheLock.unlock()
@@ -108,15 +117,31 @@ enum DensifySoftRuntime {
     private static func softTipShardURLs() -> [URL] {
         var urls: [URL] = []
         let bundle = Bundle.main
-        // Multi-part + single-file: every DensifyData/soft_tips.*.json
-        // (soft_tips.<stream>.json or soft_tips.<stream>.p00.json, …).
+        // Prefer compact HTDS binaries.
+        if let bins = bundle.urls(forResourcesWithExtension: "bin", subdirectory: "DensifyData") {
+            urls.append(contentsOf: bins.filter { $0.lastPathComponent.hasPrefix("soft_tips.") })
+        }
+        if urls.filter({ $0.pathExtension == "bin" }).isEmpty,
+           let bins = bundle.urls(forResourcesWithExtension: "bin", subdirectory: nil) {
+            urls.append(contentsOf: bins.filter { $0.lastPathComponent.hasPrefix("soft_tips.") })
+        }
+        for stream in streamIds {
+            let unpart = "soft_tips.\(stream)"
+            if let u = bundle.url(forResource: unpart, withExtension: "bin", subdirectory: "DensifyData")
+                ?? bundle.url(forResource: unpart, withExtension: "bin"),
+               !urls.contains(u) {
+                urls.append(u)
+            }
+        }
+        // Legacy JSON fallback (workers / nyc).
         if let all = bundle.urls(forResourcesWithExtension: "json", subdirectory: "DensifyData") {
             urls.append(contentsOf: all.filter { $0.lastPathComponent.hasPrefix("soft_tips.") })
         }
-        if urls.isEmpty, let all = bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) {
-            urls.append(contentsOf: all.filter { $0.lastPathComponent.hasPrefix("soft_tips.") })
+        if let all = bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) {
+            for u in all where u.lastPathComponent.hasPrefix("soft_tips.") && !urls.contains(u) {
+                urls.append(u)
+            }
         }
-        // Contiguous p00… parts + unpartitioned name (Bundle lookup when folder enum misses).
         for stream in streamIds {
             let unpart = "soft_tips.\(stream)"
             if let u = bundle.url(forResource: unpart, withExtension: "json", subdirectory: "DensifyData")
@@ -139,7 +164,27 @@ enum DensifySoftRuntime {
            !urls.contains(legacy) {
             urls.append(legacy)
         }
-        return urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        // Prefer .bin over .json for the same stream stem.
+        var best: [String: URL] = [:]
+        for u in urls {
+            let stem = u.deletingPathExtension().lastPathComponent
+            if let existing = best[stem] {
+                if existing.pathExtension == "json" && u.pathExtension == "bin" {
+                    best[stem] = u
+                }
+            } else {
+                best[stem] = u
+            }
+        }
+        // Also drop json siblings when soft_tips.<stream>.bin exists.
+        let binStreams = Set(best.values.filter { $0.pathExtension == "bin" }.map { streamId(ofShard: $0) })
+        let filtered = best.values.filter { url in
+            if url.pathExtension == "json" && binStreams.contains(streamId(ofShard: url)) {
+                return false
+            }
+            return true
+        }
+        return filtered.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
     private static func decodeSoftPayload(_ data: Data, url: URL) throws -> Data {
@@ -147,6 +192,85 @@ enum DensifySoftRuntime {
         _ = url
         return data
     }
+
+    private static let htdsPartKeys = ["bloom","stem","leaf","bee","dew","grass","butterfly","stone","soil","cloth","base","shadow"]
+    private static let htdsLayoutKeys = ["blooms","stems","leaves","bees","dew","grass","butterfly","stone","soil","cloth","base","shadow"]
+
+    /// Compact Soft tip catalog (magic `HTDS`, little-endian). See DensifyData/manifest.json.
+    private static func decodeHTDS(_ data: Data, url: URL) throws -> [Tip] {
+        guard data.count >= 10, data.prefix(4) == Data("HTDS".utf8) else {
+            throw NSError(domain: "DensifySoft", code: 1, userInfo: [NSLocalizedDescriptionKey: "bad HTDS magic \(url.lastPathComponent)"])
+        }
+        let version: UInt16 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt16.self) }
+        let count: UInt32 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 6, as: UInt32.self) }
+        guard version == 1 else {
+            throw NSError(domain: "DensifySoft", code: 2, userInfo: [NSLocalizedDescriptionKey: "unsupported HTDS v\(version)"])
+        }
+        var offset = 10
+        var tips: [Tip] = []
+        tips.reserveCapacity(Int(count))
+        for _ in 0..<Int(count) {
+            let id = try readHTDSString(data, &offset)
+            let place = try readHTDSString(data, &offset)
+            let prefix = try readHTDSString(data, &offset)
+            var parts: [String: Tip.Part] = [:]
+            for key in htdsPartKeys {
+                let name = try readHTDSString(data, &offset)
+                guard offset + 36 <= data.count else { throw NSError(domain: "DensifySoft", code: 3, userInfo: nil) }
+                let floats: [Float] = (0..<9).map { i in
+                    data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + i * 4, as: Float.self) }
+                }
+                offset += 36
+                let rgba = floats[0..<4].map { Double(clamp01($0)) }
+                let roughness = Double(clamp01(floats[4]))
+                let radius = Double(min(2, max(0.001, floats[5])))
+                let scale = [Double(clampScale(floats[6])), Double(clampScale(floats[7])), Double(clampScale(floats[8]))]
+                parts[key] = Tip.Part(name: name, rgba: rgba, roughness: roughness, radius: radius, scale: scale)
+            }
+            var layout: [String: Tip.Layout] = [:]
+            for key in htdsLayoutKeys {
+                guard offset + 24 <= data.count else { throw NSError(domain: "DensifySoft", code: 4, userInfo: nil) }
+                let layoutCount: UInt16 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt16.self) }
+                let cols: UInt16 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 2, as: UInt16.self) }
+                let y: Float = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 4, as: Float.self) }
+                let ox0: Float = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 8, as: Float.self) }
+                let oxStep: Float = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 12, as: Float.self) }
+                let oz0: Float = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 16, as: Float.self) }
+                let ozStep: Float = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 20, as: Float.self) }
+                offset += 24
+                layout[key] = Tip.Layout(
+                    count: Int(min(64, layoutCount)),
+                    y: min(20, max(-5, y)),
+                    ox0: min(30, max(-30, ox0)),
+                    oxStep: min(5, max(-5, oxStep)),
+                    oz0: min(30, max(-30, oz0)),
+                    ozStep: min(5, max(-5, ozStep)),
+                    cols: Int(min(16, max(1, cols)))
+                )
+            }
+            tips.append(Tip(id: id, place: place, prefix: prefix, parts: parts, layout: layout))
+        }
+        return tips
+    }
+
+    private static func readHTDSString(_ data: Data, _ offset: inout Int) throws -> String {
+        guard offset + 2 <= data.count else {
+            throw NSError(domain: "DensifySoft", code: 5, userInfo: nil)
+        }
+        let len: UInt16 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt16.self) }
+        offset += 2
+        guard offset + Int(len) <= data.count else {
+            throw NSError(domain: "DensifySoft", code: 6, userInfo: nil)
+        }
+        let slice = data.subdata(in: offset..<(offset + Int(len)))
+        offset += Int(len)
+        return String(data: slice, encoding: .utf8) ?? ""
+    }
+
+    private static func clamp01(_ v: Float) -> Float { min(1, max(0, v)) }
+    private static func clampScale(_ v: Float) -> Float { min(8, max(0.01, v)) }
+
+
 
     
     private static let groupKeys: [(layoutKey: String, partKey: String, suffix: String)] = [
@@ -235,17 +359,18 @@ extension GeometryKit3D {
     ) -> SCNNode {
         let root = SCNNode()
         root.name = "\(name)-\(index)"
-        let geo = SCNSphere(radius: CGFloat(radius))
+        let safeRadius = min(2, max(0.001, radius))
+        let geo = SCNSphere(radius: CGFloat(safeRadius))
         geo.segmentCount = max(6, sphereSegments)
         let sphere = SCNNode(geometry: geo)
-        let sx = scale.count > 0 ? Float(scale[0]) : 1.2
-        let sy = scale.count > 1 ? Float(scale[1]) : 0.55
-        let sz = scale.count > 2 ? Float(scale[2]) : 1.2
+        let sx = min(8, max(0.01, scale.count > 0 ? Float(scale[0]) : 1.2))
+        let sy = min(8, max(0.01, scale.count > 1 ? Float(scale[1]) : 0.55))
+        let sz = min(8, max(0.01, scale.count > 2 ? Float(scale[2]) : 1.2))
         sphere.scale = SCNVector3(sx, sy, sz)
-        let r = rgba.count > 0 ? CGFloat(rgba[0]) : 0.5
-        let g = rgba.count > 1 ? CGFloat(rgba[1]) : 0.45
-        let b = rgba.count > 2 ? CGFloat(rgba[2]) : 0.35
-        let a = rgba.count > 3 ? CGFloat(rgba[3]) : 1
+        let r = CGFloat(min(1, max(0, rgba.count > 0 ? rgba[0] : 0.5)))
+        let g = CGFloat(min(1, max(0, rgba.count > 1 ? rgba[1] : 0.45)))
+        let b = CGFloat(min(1, max(0, rgba.count > 2 ? rgba[2] : 0.35)))
+        let a = CGFloat(min(1, max(0, rgba.count > 3 ? rgba[3] : 1)))
         sphere.geometry?.firstMaterial = Materials3D.matte(
             UIColor(red: r, green: g, blue: b, alpha: a),
             roughness: CGFloat(roughness)

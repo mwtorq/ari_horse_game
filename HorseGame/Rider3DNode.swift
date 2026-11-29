@@ -67,6 +67,12 @@ final class Rider3DNode: SCNNode {
         if BundledModel3D.hasRider, let bundled = BundledModel3D.node(named: "rider") {
             usedBundled = true
             bundled.name = "authoredRider"
+            let (mn, mx) = bundled.boundingBox
+            let tall = max(0.001, (mx.y - mn.y) * max(bundled.scale.y, 0.001))
+            if tall > 2.2 || tall < 1.0 {
+                let s = 1.65 / tall
+                bundled.scale = SCNVector3(s, s, s)
+            }
             let hipY = Self.loadHipY()
             position = SCNVector3(0, -hipY, 0)
             eulerAngles = SCNVector3(0, 0, 0)
@@ -119,8 +125,9 @@ final class Rider3DNode: SCNNode {
         hairRoot.name = "hairRoot"
         hairRoot.childNodes.forEach { $0.removeFromParentNode() }
         let (bmin, bmax) = anchor.boundingBox
-        let topY: Float = local ? 0.08 : (bmin.y + (bmax.y - bmin.y) * 0.92)
-        let backX: Float = local ? -0.04 : (bmin.x + (bmax.x - bmin.x) * 0.35)
+        // Clamp against runaway import BB (tiny head / stretched hair in sim ranch.png).
+        let topY: Float = local ? 0.08 : min(1.55, max(0.9, (bmin.y + (bmax.y - bmin.y) * 0.92) * max(anchor.scale.y, 0.001)))
+        let backX: Float = local ? -0.04 : min(0.25, max(-0.35, (bmin.x + (bmax.x - bmin.x) * 0.35) * max(anchor.scale.x, 0.001)))
         // Denser ponytail volume (B12 storyboard hair)
         for i in 0..<22 {
             let t = Float(i) / 21

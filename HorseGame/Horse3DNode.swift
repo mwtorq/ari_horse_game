@@ -109,8 +109,8 @@ final class Horse3DNode: SCNNode {
             let (minV, maxV) = bundled.boundingBox
             let size = SCNVector3(maxV.x - minV.x, maxV.y - minV.y, maxV.z - minV.z)
             let longest = max(size.x, max(size.y, size.z))
-            if longest > 3.5 {
-                let s = 2.1 / longest
+            if longest > 2.8 || longest < 1.2 {
+                let s = 2.1 / max(longest, 0.001)
                 bundled.scale = SCNVector3(s, s, s)
             }
             bundled.position.y -= bundled.boundingBox.min.y * bundled.scale.y
@@ -307,10 +307,11 @@ final class Horse3DNode: SCNNode {
         let mat = Materials3D.matte(RanchPalette.coat(coat).mane, roughness: 0.78, map: hairImg)
         mat.isDoubleSided = true
         let (bmin, bmax) = mesh.boundingBox
-        let sx = mesh.scale.x
-        let sy = mesh.scale.y
-        let sz = mesh.scale.z
-        let crestY = (bmin.y + (bmax.y - bmin.y) * 0.78) * sy
+        // Guard runaway densify/import scales — BB*scale wing stretch (sim ranch.png).
+        let sx = Self.saneAxisScale(mesh.scale.x, minV: bmin.x, maxV: bmax.x, target: 2.2)
+        let sy = Self.saneAxisScale(mesh.scale.y, minV: bmin.y, maxV: bmax.y, target: 2.2)
+        let sz = Self.saneAxisScale(mesh.scale.z, minV: bmin.z, maxV: bmax.z, target: 0.9)
+        let crestY = min(2.4, max(0.8, (bmin.y + (bmax.y - bmin.y) * 0.78) * sy))
         maneRoot.name = "crestManeRoot"
         // Denser crest ribbons (B12 storyboard mane volume)
         for i in 0..<42 {

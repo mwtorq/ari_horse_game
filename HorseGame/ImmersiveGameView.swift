@@ -6,6 +6,7 @@ struct ImmersiveGameView: View {
     @ObservedObject var session: GameSession
     @StateObject private var holder = ImmersiveHolder()
     @ObservedObject private var densifyLoad = DensifyLoadingState.shared
+    @State private var showWorldMap = false
 
     var body: some View {
         let controller = holder.ensure(session: session)
@@ -91,6 +92,7 @@ struct ImmersiveGameView: View {
                     Button("Gait+") { controller.bumpGait(1) }
                     Button("Dressage") { controller.requestDressage() }
                     Button("Jump") { controller.requestJump() }
+                    Button("Map") { showWorldMap = true }
                 }
                 .buttonStyle(.bordered)
                 .tint(Color(RanchPalette.accent))
@@ -108,6 +110,23 @@ struct ImmersiveGameView: View {
                 .tint(Color(red: 0.18, green: 0.48, blue: 0.38))
                 .padding(.bottom, 12)
             }
+        }
+        .onAppear {
+            if let place = session.pendingTravel {
+                session.pendingTravel = nil
+                controller.teleport(to: place)
+            }
+        }
+        .fullScreenCover(isPresented: $showWorldMap) {
+            WorldMap3DView(
+                session: session,
+                playerAt: controller.closestHub(),
+                onTravel: { place in
+                    controller.teleport(to: place)
+                    showWorldMap = false
+                },
+                onClose: { showWorldMap = false }
+            )
         }
         .sheet(isPresented: Binding(
             get: { if case .travel = session.panel { return true }; return false },

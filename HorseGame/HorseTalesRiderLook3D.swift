@@ -134,9 +134,11 @@ enum HorseTalesRiderLook3D {
         shell.scale = SCNVector3(1.05, 0.72, 1.1)
         shell.name = "htHelmetAccent"
         let (bmin, bmax) = rider.boundingBox
+        // Keep helmet on the head — ignore runaway rider BB.
+        let headY = min(1.55, max(0.95, bmin.y + (bmax.y - bmin.y) * 0.92))
         shell.position = SCNVector3(
-            (bmin.x + bmax.x) * 0.5 + (bmax.x - bmin.x) * 0.08,
-            bmin.y + (bmax.y - bmin.y) * 0.92,
+            min(0.3, max(-0.2, (bmin.x + bmax.x) * 0.5 + (bmax.x - bmin.x) * 0.08)),
+            headY,
             0
         )
         shell.castsShadow = true
