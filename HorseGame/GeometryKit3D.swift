@@ -409,6 +409,110 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft octagon gazebo pavilion.
+    static func gazeboPavilion(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGazeboPavilion"
+        for i in 0..<8 {
+            let a = Float(i) / 8 * .pi * 2
+            let post = softCapsule(radius: 0.07, height: 2.4, material: material)
+            post.position = SCNVector3(cos(a) * 2.0, 1.2, sin(a) * 2.0)
+            root.addChildNode(post)
+            let rail = softRailBar(length: 1.5, radius: 0.04, material: material)
+            rail.position = SCNVector3(cos(a + .pi / 8) * 1.9, 0.9, sin(a + .pi / 8) * 1.9)
+            rail.eulerAngles.y = a + .pi / 8
+            root.addChildNode(rail)
+        }
+        let roof = SCNNode(geometry: SCNCone(topRadius: 0.1, bottomRadius: 2.4, height: 1.0))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.38, blue: 0.3, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.shingles
+        )
+        roof.position.y = 2.9
+        roof.castsShadow = true
+        roof.name = "htGazeboRoof"
+        root.addChildNode(roof)
+        return root
+    }
+
+    /// Soft hanging flower basket.
+    static func hangingBasket() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHangingBasket"
+        let pot = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.22))
+        pot.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.5, green: 0.35, blue: 0.25, alpha: 1),
+            roughness: 0.9
+        )
+        pot.castsShadow = true
+        root.addChildNode(pot)
+        let bush = foliagePuff(radius: 0.22, material: Materials3D.foliage(RanchPalette.meadowLit))
+        bush.position.y = 0.2
+        root.addChildNode(bush)
+        let flower = flowerTuft(scale: 0.6)
+        flower.position.y = 0.3
+        root.addChildNode(flower)
+        let chain = softCapsule(radius: 0.01, height: 0.35, material: Materials3D.satin(
+            UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.5
+        ))
+        chain.position.y = 0.35
+        root.addChildNode(chain)
+        return root
+    }
+
+    /// Soft bird feeder on post.
+    static func birdFeeder(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBirdFeederGeo"
+        let post = softCapsule(radius: 0.04, height: 1.6, material: material)
+        post.position.y = 0.8
+        root.addChildNode(post)
+        let house = SCNNode(geometry: SCNBox(width: 0.3, height: 0.25, length: 0.3, chamferRadius: 0.02))
+        house.geometry?.firstMaterial = material
+        house.position.y = 1.7
+        house.castsShadow = true
+        root.addChildNode(house)
+        let roof = SCNNode(geometry: SCNBox(width: 0.38, height: 0.05, length: 0.38, chamferRadius: 0.01))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.35, blue: 0.28, alpha: 1),
+            roughness: 0.9
+        )
+        roof.position.y = 1.85
+        root.addChildNode(roof)
+        return root
+    }
+
+    /// Soft wind spinner decorative post.
+    static func windSpinner(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWindSpinnerGeo"
+        let post = softCapsule(radius: 0.03, height: 1.4, material: material)
+        post.position.y = 0.7
+        root.addChildNode(post)
+        for i in 0..<4 {
+            let blade = ribbonCard(
+                width: 0.35,
+                height: 0.12,
+                material: Materials3D.fabric(
+                    [
+                        UIColor(red: 0.7, green: 0.4, blue: 0.3, alpha: 1),
+                        UIColor(red: 0.3, green: 0.5, blue: 0.6, alpha: 1),
+                        UIColor(red: 0.85, green: 0.75, blue: 0.4, alpha: 1),
+                        UIColor(red: 0.4, green: 0.6, blue: 0.4, alpha: 1),
+                    ][i]
+                )
+            )
+            blade.eulerAngles.y = Float(i) / 4 * .pi * 2
+            blade.position = SCNVector3(0, 1.5, 0)
+            blade.name = "htSpinnerBlade-\(i)"
+            root.addChildNode(blade)
+        }
+        return root
+    }
+
     /// Soft forge bellows.
     static func forgeBellows(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
