@@ -918,6 +918,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftTurmericLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftGingerLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftGalangalLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftWasabiLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftHorseradishRootLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
