@@ -409,6 +409,91 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft striped market awning.
+    static func marketAwning(color: UIColor, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMarketAwning"
+        let frame = softRailBar(length: 2.8, radius: 0.04, material: material)
+        root.addChildNode(frame)
+        let cloth = ribbonCard(
+            width: 2.6,
+            height: 1.0,
+            material: Materials3D.fabric(color)
+        )
+        let mat = cloth.geometry?.firstMaterial
+        mat?.diffuse.contents = TextureFactory3D.awningStripe(base: color)
+        cloth.eulerAngles.x = 0.45
+        cloth.position = SCNVector3(0, -0.35, 0.35)
+        cloth.name = "htAwningFabric"
+        root.addChildNode(cloth)
+        return root
+    }
+
+    /// Soft hanging market sign board.
+    static func hangingMarketSign(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMarketSign-\(index)"
+        let board = SCNNode(geometry: SCNBox(width: 0.9, height: 0.45, length: 0.05, chamferRadius: 0.012))
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.signBoard
+        board.geometry?.firstMaterial = mat
+        board.castsShadow = true
+        root.addChildNode(board)
+        let chain = softCapsule(radius: 0.012, height: 0.25, material: Materials3D.satin(
+            UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.5
+        ))
+        chain.position.y = 0.35
+        root.addChildNode(chain)
+        return root
+    }
+
+    /// Soft festival bunting string.
+    static func festivalBunting() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFestivalBunting"
+        let line = softRailBar(length: 10.0, radius: 0.012, material: Materials3D.rope())
+        root.addChildNode(line)
+        let colors: [UIColor] = [
+            UIColor(red: 0.75, green: 0.3, blue: 0.25, alpha: 1),
+            UIColor(red: 0.9, green: 0.85, blue: 0.5, alpha: 1),
+            UIColor(red: 0.3, green: 0.5, blue: 0.65, alpha: 1),
+            UIColor(red: 0.4, green: 0.6, blue: 0.35, alpha: 1),
+            UIColor(red: 0.65, green: 0.4, blue: 0.55, alpha: 1),
+        ]
+        for i in 0..<12 {
+            let flag = ribbonCard(
+                width: 0.28,
+                height: 0.35,
+                material: Materials3D.fabric(colors[i % colors.count])
+            )
+            flag.position = SCNVector3(Float(i) * 0.8 - 4.4, -0.25, 0)
+            flag.name = "htBuntingFlag-\(i)"
+            root.addChildNode(flag)
+        }
+        return root
+    }
+
+    /// Soft barrel planter with foliage.
+    static func barrelPlanter() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBarrelPlanter"
+        let barrel = SCNNode(geometry: SCNCylinder(radius: 0.32, height: 0.7))
+        (barrel.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        barrel.geometry?.firstMaterial = Materials3D.wood()
+        barrel.position.y = 0.35
+        barrel.castsShadow = true
+        root.addChildNode(barrel)
+        let bush = foliagePuff(radius: 0.35, material: Materials3D.foliage(RanchPalette.meadowLit))
+        bush.position.y = 0.8
+        root.addChildNode(bush)
+        let flower = flowerTuft(scale: 0.8)
+        flower.position.y = 0.95
+        root.addChildNode(flower)
+        return root
+    }
+
     /// Soft lily pad disc with texture.
     static func lilyPadNode() -> SCNNode {
         let root = SCNNode()
