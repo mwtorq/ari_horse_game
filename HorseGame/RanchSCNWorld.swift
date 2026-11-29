@@ -2970,6 +2970,7 @@ enum RanchSCNWorld {
         addFrankSlotRailWasher(to: root, at: WorldCoords3D.place(.frankStable))
         addMarkSlotRailWasher(to: root, at: WorldCoords3D.place(.markEquipment))
         addGarySlotRailWasher(to: root, at: WorldCoords3D.place(.garyTack))
+        addMarySlotRailWasher(to: root, at: WorldCoords3D.place(.maryTreats))
         addPond(to: root, at: WorldCoords3D.place(.well) + SCNVector3(3.2, 0, -1.8))
         addWell(to: root, at: WorldCoords3D.place(.well))
         addArena(to: root, at: WorldCoords3D.place(.jumpArena), color: RanchPalette.dirt)
@@ -44546,6 +44547,16 @@ enum RanchSCNWorld {
             washer.castsShadow = false
             root.addChildNode(washer)
         }}
+    }}
+
+    /// Soft mary rail slot washers
+    private static func addMarySlotRailWasher(to root: SCNNode, at p: SCNVector3) {{
+        let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
+        let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.012, pipeRadius: 0.003))
+        washer.geometry?.firstMaterial = metal
+        washer.position = p + SCNVector3(0.08, 0.74, 0.11)
+        washer.castsShadow = false
+        root.addChildNode(washer)
     }}
 
     private static func addPond(to root: SCNNode, at p: SCNVector3) {
