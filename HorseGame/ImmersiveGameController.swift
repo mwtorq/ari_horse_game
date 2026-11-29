@@ -68,16 +68,7 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
             link.add(to: .main, forMode: .common)
             displayLink = link
         }
-        // Fallback if didRenderScene is delayed past simctl launch / ready wait.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
-            guard let self, !self.didRenderOnce else { return }
-            self.didRenderOnce = true
-            SimReadyMarker.mark("ranch")
-            if !self.densifyArmed {
-                self.densifyArmed = true
-                DensifyStreamer.shared.armForScene()
-            }
-        }
+        // Ready marker only from didRenderScene — never a timed fallback (masks freezes).
     }
 
     /// SCNSceneRendererDelegate — mark CI ready after a real frame; arm densify after that.

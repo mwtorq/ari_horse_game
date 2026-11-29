@@ -1007,11 +1007,7 @@ struct OpeningApartment3DView: UIViewRepresentable {
         DispatchQueue.main.async {
             apartment.startDensifyIfNeeded()
         }
-        // Fallback ready mark if didRenderScene is delayed (simctl launch can block
-        // past first layout). Prefer the renderer callback when it fires first.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-            context.coordinator.markReady()
-        }
+        // Ready marker only from didRenderScene — never a timed fallback (masks freezes).
         view.isPlaying = true
         view.allowsCameraControl = false
         view.autoenablesDefaultLighting = false

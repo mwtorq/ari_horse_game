@@ -141,25 +141,78 @@ xcrun simctl install "$UDID" "$APP"
 CRASH_DIR="$OUT/crash"
 mkdir -p "$CRASH_DIR"
 READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-90}"
+LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-45}"
 
 # True if HorseGame is still a live process on this simulator.
 app_is_running() {
-  # Prefer launchctl list (works without knowing the pid).
   if xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -E 'HorseGame|com\.timberwilde\.ahorsechapter' >/dev/null 2>&1; then
     return 0
   fi
-  # Fallback: any process named HorseGame via simctl.
   if xcrun simctl spawn "$UDID" sh -c 'ps -A -o pid,comm 2>/dev/null | grep -i "[H]orseGame"' >/dev/null 2>&1; then
     return 0
   fi
   return 1
 }
 
+# Host-side pid for sample/spindump (Apple Silicon sim runs app as host process).
+app_host_pid() {
+  # Prefer launchctl PID column on the sim.
+  local line pid
+  line="$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -E 'HorseGame|com\.timberwilde\.ahorsechapter' | head -1 || true)"
+  if [ -n "$line" ]; then
+    pid="$(echo "$line" | awk '{print $1}')"
+    if [[ "$pid" =~ ^[0-9]+$ ]]; then
+      echo "$pid"
+      return 0
+    fi
+  fi
+  # Host pgrep fallback
+  pgrep -f 'HorseGame\.app/HorseGame' 2>/dev/null | head -1 || true
+}
+
 collect_crash_artifacts() {
   local scene="$1"
+  local reason="${2:-unknown}"
   local dest="$CRASH_DIR/$scene"
   mkdir -p "$dest"
-  echo "==> Collecting crash artifacts for $scene -> $dest"
+  echo "==> Collecting crash/hang artifacts for $scene ($reason) -> $dest"
+  echo "$reason" >"$dest/reason.txt"
+
+  # Screenshot of whatever is on screen (frozen UI / SpringBoard).
+  set +e
+  xcrun simctl io "$UDID" screenshot "$dest/hang-screenshot.png" 2>"$dest/hang-screenshot.err"
+  set -e
+
+  # Unified log for the last 2 minutes
+  set +e
+  xcrun simctl spawn "$UDID" log show --predicate 'process == "HorseGame"' --last 2m --style compact \
+    >"$dest/log-show-HorseGame.txt" 2>"$dest/log-show-HorseGame.err"
+  set -e
+
+  xcrun simctl spawn "$UDID" launchctl list >"$dest/launchctl-list.txt" 2>/dev/null || true
+
+  local pid
+  pid="$(app_host_pid || true)"
+  if [ -n "${pid:-}" ]; then
+    echo "sampling pid=$pid for 5s" >&2
+    echo "$pid" >"$dest/pid.txt"
+    set +e
+    if command -v sample >/dev/null 2>&1; then
+      sample "$pid" 5 -file "$dest/sample.txt" 2>"$dest/sample.err"
+    else
+      echo "sample not available" >"$dest/sample.err"
+    fi
+    if command -v spindump >/dev/null 2>&1; then
+      # spindump often needs root; still try — best-effort.
+      spindump "$pid" 5 -file "$dest/spindump.txt" 2>"$dest/spindump.err" || \
+        sudo -n spindump "$pid" 5 -file "$dest/spindump.txt" 2>>"$dest/spindump.err" || true
+    else
+      echo "spindump not available" >"$dest/spindump.err"
+    fi
+    set -e
+  else
+    echo "no HorseGame pid for sample/spindump" >"$dest/sample.err"
+  fi
 
   # Simulator DiagnosticReports (.ips / .crash)
   local diag_roots=(
@@ -175,13 +228,6 @@ collect_crash_artifacts() {
     fi
   done
 
-  # Unified log for the last 2 minutes
-  set +e
-  xcrun simctl spawn "$UDID" log show --predicate 'process == "HorseGame"' --last 2m --style compact \
-    >"$dest/log-show-HorseGame.txt" 2>"$dest/log-show-HorseGame.err"
-  set -e
-
-  xcrun simctl spawn "$UDID" launchctl list >"$dest/launchctl-list.txt" 2>/dev/null || true
   echo "crash artifacts:" >&2
   ls -la "$dest" >&2 || true
 }
@@ -195,16 +241,17 @@ app_caches_dir() {
   fi
 }
 
+# Only accept a real rendered-frame marker file.
 wait_for_ready() {
   local scene="$1"
   local marker="sim-ready-$scene"
   local deadline=$((SECONDS + READY_TIMEOUT_SEC))
   local caches=""
-  echo "==> Waiting for $marker (timeout ${READY_TIMEOUT_SEC}s) while app stays alive"
+  echo "==> Waiting for real $marker from rendered frame (timeout ${READY_TIMEOUT_SEC}s)"
   while [ "$SECONDS" -lt "$deadline" ]; do
     if ! app_is_running; then
       echo "HorseGame is not running while waiting for $scene" >&2
-      collect_crash_artifacts "$scene"
+      collect_crash_artifacts "$scene" "exited-during-ready-wait"
       return 1
     fi
     if [ -z "$caches" ]; then
@@ -216,13 +263,8 @@ wait_for_ready() {
     fi
     sleep 1
   done
-  echo "timeout waiting for ready marker $marker" >&2
-  if ! app_is_running; then
-    collect_crash_artifacts "$scene"
-  else
-    # Still running but never marked ready — capture diagnostics anyway.
-    collect_crash_artifacts "$scene"
-  fi
+  echo "timeout waiting for ready marker $marker (no rendered-frame mark)" >&2
+  collect_crash_artifacts "$scene" "ready-timeout-no-rendered-frame"
   return 1
 }
 
@@ -238,52 +280,56 @@ capture() {
     rm -f "$caches"/sim-ready-* 2>/dev/null || true
   fi
 
-  # simctl launch can block until UIApplication finishes launching. Heavy SceneKit
-  # first-frame work has hung here for the full job timeout — wrap with alarm.
-  local launch_timeout="${SIM_LAUNCH_TIMEOUT_SEC:-45}"
+  # simctl launch can block until UIApplication finishes launching. Heavy/frozen
+  # main-thread work hangs here — alarm-wrap so we can dump hang diagnostics.
   local launch_out launch_rc
   set +e
   if command -v timeout >/dev/null 2>&1; then
-    launch_out="$(timeout "$launch_timeout" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
+    launch_out="$(timeout "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
     launch_rc=$?
   else
-    launch_out="$(perl -e 'alarm shift; exec @ARGV' "$launch_timeout" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
+    launch_out="$(perl -e 'alarm shift; exec @ARGV' "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
     launch_rc=$?
   fi
   set -e
   echo "$launch_out"
-  # 124/142/143 = timeout/alarm — app may still be running; continue to alive/ready checks.
-  if [ "$launch_rc" -ne 0 ] && [ "$launch_rc" -ne 124 ] && [ "$launch_rc" -ne 142 ] && [ "$launch_rc" -ne 143 ]; then
+
+  local launch_timed_out=0
+  if [ "$launch_rc" -eq 124 ] || [ "$launch_rc" -eq 142 ] || [ "$launch_rc" -eq 143 ]; then
+    launch_timed_out=1
+    echo "simctl launch timed out after ${LAUNCH_TIMEOUT_SEC}s (rc=$launch_rc)"
+  elif [ "$launch_rc" -ne 0 ]; then
     echo "simctl launch failed rc=$launch_rc" >&2
-    collect_crash_artifacts "$scene"
+    collect_crash_artifacts "$scene" "launch-failed-rc-$launch_rc"
     exit 1
   fi
-  if [ "$launch_rc" -ne 0 ]; then
-    echo "simctl launch timed out after ${launch_timeout}s (rc=$launch_rc) — checking if app is alive"
-  fi
 
-  # Brief settle, then require the process to still be alive.
   sleep 2
   if ! app_is_running; then
     echo "HorseGame exited immediately after launch ($scene)" >&2
-    collect_crash_artifacts "$scene"
+    collect_crash_artifacts "$scene" "exited-immediately"
     exit 1
   fi
 
+  if [ "$launch_timed_out" -eq 1 ]; then
+    # App is alive but launch handshake hung — likely main-thread freeze.
+    # Dump hang evidence now; still require a real rendered-frame ready marker.
+    collect_crash_artifacts "$scene" "launch-hang-app-alive"
+  fi
+
   if ! wait_for_ready "$scene"; then
-    echo "ready wait failed for $scene" >&2
-    # Best-effort screenshot of whatever is on screen (often SpringBoard).
+    echo "ready wait failed for $scene — requiring rendered-frame marker" >&2
+    # Best-effort preview screenshot at OUT root too (artifact may still upload).
     xcrun simctl io "$UDID" screenshot "$png" 2>/dev/null || true
     exit 1
   fi
 
   if ! app_is_running; then
     echo "HorseGame died after ready marker ($scene)" >&2
-    collect_crash_artifacts "$scene"
+    collect_crash_artifacts "$scene" "died-after-ready"
     exit 1
   fi
 
-  # Extra beat so the first ready frame is not mid-transition.
   case "$scene" in
     ranch) sleep 3 ;;
     worldmap) sleep 1 ;;
@@ -292,7 +338,7 @@ capture() {
 
   if ! app_is_running; then
     echo "HorseGame not running before screenshot ($scene)" >&2
-    collect_crash_artifacts "$scene"
+    collect_crash_artifacts "$scene" "died-before-screenshot"
     exit 1
   fi
 
@@ -300,14 +346,14 @@ capture() {
   xcrun simctl io "$UDID" screenshot "$png"
   if [ ! -s "$png" ]; then
     echo "empty screenshot $png" >&2
-    collect_crash_artifacts "$scene"
+    collect_crash_artifacts "$scene" "empty-screenshot"
     exit 1
   fi
   ls -la "$png"
 
   if ! app_is_running; then
     echo "HorseGame died right after screenshot ($scene)" >&2
-    collect_crash_artifacts "$scene"
+    collect_crash_artifacts "$scene" "died-after-screenshot"
     exit 1
   fi
 }

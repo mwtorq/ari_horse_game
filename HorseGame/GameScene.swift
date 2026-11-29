@@ -22,6 +22,7 @@ final class GameScene: SKScene {
     private var rideFlush: TimeInterval = 0
     private var showMarkerNodes: [SKNode] = []
     private var lastWeathered: Double = 1
+    private var didMarkSimReady = false
 
     init(size: CGSize, session: GameSession) {
         self.session = session
@@ -32,6 +33,17 @@ final class GameScene: SKScene {
 
     @available(*, unavailable)
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private static func launchStartScene() -> String? {
+        let args = ProcessInfo.processInfo.arguments
+        if let idx = args.firstIndex(of: "-StartScene"), args.index(after: idx) < args.endIndex {
+            return args[args.index(after: idx)].lowercased()
+        }
+        for a in args where a.hasPrefix("-StartScene=") {
+            return String(a.dropFirst("-StartScene=".count)).lowercased()
+        }
+        return nil
+    }
 
     override func didMove(to view: SKView) {
         guard cameraNode == nil else { return }
@@ -149,6 +161,11 @@ final class GameScene: SKScene {
         if lastUpdate == 0 { dt = 1.0 / 60.0 }
         else { dt = CGFloat(min(1.0 / 20.0, currentTime - lastUpdate)) }
         lastUpdate = currentTime
+
+        if !didMarkSimReady, Self.launchStartScene() == "worldmap" {
+            didMarkSimReady = true
+            SimReadyMarker.mark("worldmap")
+        }
 
         session.mutate { $0.advance(realDelta: TimeInterval(dt)) }
 
