@@ -1119,6 +1119,51 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft fern frond — cool sage leaf wash.
+    static let fernFrond: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.55, rx: s * 0.2, ry: s * 0.4,
+                 color: UIColor(red: 0.32, green: 0.55, blue: 0.32, alpha: 0.75))
+        for i in 0..<7 {
+            let t = CGFloat(i) / 7
+            let y = s * (0.2 + t * 0.65)
+            let w = s * (0.35 * (1 - abs(t - 0.5)))
+            softBlob(c, x: s * 0.5 - w, y: y, rx: w * 0.5, ry: s * 0.05,
+                     color: UIColor(red: 0.28, green: 0.5, blue: 0.28, alpha: 0.55))
+            softBlob(c, x: s * 0.5 + w, y: y, rx: w * 0.5, ry: s * 0.05,
+                     color: UIColor(red: 0.28, green: 0.5, blue: 0.28, alpha: 0.55))
+        }
+    }
+
+    /// Soft mossy bark — brown with cool green wash.
+    static let mossBark: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.42, green: 0.30, blue: 0.20, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<10 {
+            let x = CGFloat(i) * (s / 10)
+            c.setStrokeColor(UIColor(red: 0.28, green: 0.2, blue: 0.12, alpha: 0.4).cgColor)
+            c.setLineWidth(2)
+            c.move(to: CGPoint(x: x, y: 0)); c.addLine(to: CGPoint(x: x + 2, y: s)); c.strokePath()
+        }
+        for _ in 0..<20 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 10...28), ry: CGFloat.random(in: 8...20),
+                     color: UIColor(red: 0.35, green: 0.55, blue: 0.32, alpha: 0.35))
+        }
+    }
+
+    /// Soft mushroom cap — warm brown with soft spots.
+    static let mushroomCap: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor(red: 0.55, green: 0.32, blue: 0.22, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<8 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 4...10), ry: CGFloat.random(in: 3...8),
+                     color: UIColor(red: 0.85, green: 0.75, blue: 0.6, alpha: 0.4))
+        }
+    }
+
     /// Soft sand dune albedo — warm dry beach sand.
     static let sandDune: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.86, green: 0.78, blue: 0.58, alpha: 1).cgColor)

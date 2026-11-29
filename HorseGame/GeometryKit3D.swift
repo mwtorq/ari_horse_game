@@ -409,6 +409,92 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft mossy fallen log — bark cylinder with moss multiply.
+    static func mossyLog(length: CGFloat = 1.6, material: SCNMaterial = Materials3D.bark()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMossyLog"
+        let log = SCNNode(geometry: SCNCapsule(capRadius: 0.18, height: length))
+        let mat = material
+        mat.multiply.contents = UIColor(red: 0.45, green: 0.62, blue: 0.38, alpha: 1)
+        mat.diffuse.contents = TextureFactory3D.mossBark
+        log.geometry?.firstMaterial = mat
+        log.eulerAngles.z = .pi / 2
+        log.position.y = 0.15
+        log.castsShadow = true
+        root.addChildNode(log)
+        return root
+    }
+
+    /// Soft mushroom cluster — cream/brown caps on stems.
+    static func mushroomCluster(count: Int = 3) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMushroomCluster"
+        for i in 0..<count {
+            let stem = softCapsule(
+                radius: 0.025,
+                height: CGFloat(0.12 + Double(i) * 0.04),
+                material: Materials3D.matte(UIColor(red: 0.88, green: 0.82, blue: 0.68, alpha: 1), roughness: 0.9)
+            )
+            stem.position = SCNVector3(Float(i) * 0.1 - 0.1, Float(0.08 + Double(i) * 0.02), Float(i % 2) * 0.05)
+            root.addChildNode(stem)
+            let cap = SCNNode(geometry: SCNSphere(radius: CGFloat(0.07 + Double(i) * 0.015)))
+            (cap.geometry as? SCNSphere)?.segmentCount = 10
+            let capMat = Materials3D.matte(
+                UIColor(red: 0.55, green: 0.32, blue: 0.22, alpha: 1),
+                roughness: 0.85,
+                map: TextureFactory3D.mushroomCap
+            )
+            cap.geometry?.firstMaterial = capMat
+            cap.scale = SCNVector3(1.2, 0.55, 1.2)
+            cap.position = SCNVector3(stem.position.x, stem.position.y + 0.08, stem.position.z)
+            cap.name = "htMushroomCap-\(i)"
+            cap.castsShadow = true
+            root.addChildNode(cap)
+        }
+        return root
+    }
+
+    /// Soft owl perch — branch stub + small silhouette sphere.
+    static func owlPerch(material: SCNMaterial = Materials3D.bark()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htOwlPerch"
+        let branch = softCapsule(radius: 0.04, height: 0.7, material: material)
+        branch.eulerAngles.z = .pi / 2
+        root.addChildNode(branch)
+        let owl = SCNNode(geometry: SCNSphere(radius: 0.12))
+        (owl.geometry as? SCNSphere)?.segmentCount = 10
+        owl.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.38, blue: 0.28, alpha: 1),
+            roughness: 0.9
+        )
+        owl.scale = SCNVector3(0.85, 1.15, 0.9)
+        owl.position = SCNVector3(0, 0.15, 0)
+        owl.name = "htOwl"
+        owl.castsShadow = true
+        root.addChildNode(owl)
+        return root
+    }
+
+    /// Soft tree stump — short bark cylinder with cut top.
+    static func treeStump(material: SCNMaterial = Materials3D.bark()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTreeStump"
+        let stump = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.45))
+        (stump.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.mossBark
+        stump.geometry?.firstMaterial = mat
+        stump.position.y = 0.22
+        stump.castsShadow = true
+        root.addChildNode(stump)
+        let top = SCNNode(geometry: SCNCylinder(radius: 0.26, height: 0.04))
+        top.geometry?.firstMaterial = Materials3D.wood(UIColor(red: 0.7, green: 0.58, blue: 0.4, alpha: 1))
+        top.geometry?.firstMaterial?.diffuse.contents = TextureFactory3D.woodEndGrain
+        top.position.y = 0.46
+        root.addChildNode(top)
+        return root
+    }
+
     /// Soft beach umbrella — pole + conical canopy.
     static func beachUmbrella(color: UIColor = UIColor(red: 0.22, green: 0.42, blue: 0.55, alpha: 1)) -> SCNNode {
         let root = SCNNode()
