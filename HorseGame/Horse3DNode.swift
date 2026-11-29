@@ -417,6 +417,16 @@ final class Horse3DNode: SCNNode {
         }
     }
 
+    /// Keep accent placement inside a horse-sized AABB even when import scale/BB is wrong.
+    private static func saneAxisScale(_ scale: Float, minV: Float, maxV: Float, target: Float) -> Float {
+        let span = abs(maxV - minV) * abs(scale)
+        if span <= 0.001 { return scale }
+        if span > target * 1.35 {
+            return scale * (target / span)
+        }
+        return scale
+    }
+
     /// Soft AO / normal from morgan_tex — never replaces baked diffuse (avoids grey satin).
     private func softCoatAO(on mesh: SCNNode) {
         let ao = Self.morganTex("HorseMain2k00AO00")
