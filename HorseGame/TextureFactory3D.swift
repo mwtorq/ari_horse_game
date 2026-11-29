@@ -746,6 +746,110 @@ enum TextureFactory3D {
         }
     }
 
+    /// Soft cool horizon haze ribbon — emerald-sky blend, never gray sludge.
+    static let hazeRibbon: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.78, green: 0.88, blue: 0.92, alpha: 0.0).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<8 {
+            let y = s * (0.25 + CGFloat(i) * 0.07)
+            softBlob(c, x: s * 0.5, y: y, rx: s * 0.48, ry: s * 0.08,
+                     color: UIColor(red: 0.72, green: 0.86, blue: 0.90,
+                                    alpha: 0.18 + CGFloat(i) * 0.04))
+        }
+        for _ in 0..<12 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: s * 0.3...s * 0.7),
+                     rx: CGFloat.random(in: 40...120), ry: CGFloat.random(in: 12...36),
+                     color: UIColor(red: 0.80, green: 0.90, blue: 0.84, alpha: 0.12))
+        }
+    }
+
+    /// Soft distant ridge silhouette — cool foliage blue-green.
+    static let ridgeSilhouette: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.32, green: 0.48, blue: 0.38, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<6 {
+            softBlob(c, x: CGFloat(i) * (s / 5), y: s * 0.55,
+                     rx: s * 0.28, ry: s * 0.22,
+                     color: UIColor(red: 0.28, green: 0.42, blue: 0.34, alpha: 0.55))
+        }
+        for _ in 0..<20 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 8...28), ry: CGFloat.random(in: 6...18),
+                     color: UIColor(white: 0, alpha: 0.08))
+        }
+    }
+
+    /// Soft sun disc — warm cream core, cool rim (not chrome flare). Black = additive-safe.
+    static let sunDisc: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.42, ry: s * 0.42,
+                 color: UIColor(red: 1.0, green: 0.96, blue: 0.82, alpha: 0.55))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.22, ry: s * 0.22,
+                 color: UIColor(red: 1.0, green: 0.98, blue: 0.90, alpha: 0.85))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.48, ry: s * 0.48,
+                 color: UIColor(red: 0.85, green: 0.92, blue: 1.0, alpha: 0.18))
+    }
+
+    /// Soft petal/seed mote card — cream/rose wash on dark for alpha materials.
+    static let petalMote: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.45, rx: s * 0.28, ry: s * 0.38,
+                 color: UIColor(red: 0.96, green: 0.78, blue: 0.82, alpha: 0.75))
+        softBlob(c, x: s * 0.55, y: s * 0.55, rx: s * 0.18, ry: s * 0.22,
+                 color: UIColor(red: 0.98, green: 0.92, blue: 0.88, alpha: 0.6))
+    }
+
+    /// Soft dry dust mote — warm sand, never wet green.
+    static let dustMote: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<14 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...22), ry: CGFloat.random(in: 4...14),
+                     color: UIColor(red: 0.78, green: 0.68, blue: 0.48, alpha: 0.22))
+        }
+    }
+
+    /// Soft diagonal god-ray shaft gradient.
+    static let godRayShaft: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<10 {
+            let t = CGFloat(i) / 10
+            softBlob(c, x: s * 0.5, y: s * t, rx: s * (0.12 + t * 0.2), ry: s * 0.08,
+                     color: UIColor(red: 1.0, green: 0.96, blue: 0.86, alpha: 0.12 * (1 - t)))
+        }
+    }
+
+    /// Soft warm porch glow disc.
+    static let warmGlowDisc: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.45, ry: s * 0.45,
+                 color: UIColor(red: 1.0, green: 0.86, blue: 0.55, alpha: 0.45))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.2, ry: s * 0.2,
+                 color: UIColor(red: 1.0, green: 0.94, blue: 0.75, alpha: 0.7))
+    }
+
+    /// Soft distant bird silhouette strip.
+    static let birdSilhouette: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setFillColor(UIColor(red: 0.18, green: 0.22, blue: 0.28, alpha: 0.55).cgColor)
+        c.fillEllipse(in: CGRect(x: s * 0.35, y: s * 0.42, width: s * 0.3, height: s * 0.16))
+        // Soft wing arcs
+        c.setStrokeColor(UIColor(red: 0.18, green: 0.22, blue: 0.28, alpha: 0.5).cgColor)
+        c.setLineWidth(3)
+        c.move(to: CGPoint(x: s * 0.15, y: s * 0.55))
+        c.addQuadCurve(to: CGPoint(x: s * 0.5, y: s * 0.4), control: CGPoint(x: s * 0.3, y: s * 0.25))
+        c.strokePath()
+        c.move(to: CGPoint(x: s * 0.85, y: s * 0.55))
+        c.addQuadCurve(to: CGPoint(x: s * 0.5, y: s * 0.4), control: CGPoint(x: s * 0.7, y: s * 0.25))
+        c.strokePath()
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512
