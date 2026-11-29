@@ -16,7 +16,7 @@ import {
   type RaceCourse,
 } from "./courses.ts";
 import { buildHouse, type HouseInfo } from "./house.ts";
-import { BUILD_PADS, CORE_HALF, L, WORLD_HALF, type FlatZone } from "./layout.ts";
+import { BUILD_PADS, CORE_HALF, L, WORLD_HALF, beachEdgeK, inBusyCity, type FlatZone } from "./layout.ts";
 import { buildGates, buildGrass, buildRocks, buildSky, buildTerrain, buildTrees, buildWater, windUniform, type SkyRig } from "./nature.ts";
 import { buildPlaces, mulberry, type PlacesInfo } from "./places.ts";
 import { heightAt, isWater } from "./terrain.ts";
@@ -229,11 +229,24 @@ export function buildWorld(scene: THREE.Scene): World {
   wb.groundDisc(
     L.arena.x,
     L.arena.z,
-    22,
+    30,
     new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
     0.045,
-    48,
+    64,
   );
+  // Edge grass flecks densify the home arena toward world-map-render
+  {
+    const grass = wb.mat(0x5a8a48, 0.9);
+    for (let k = 0; k < 32; k++) {
+      const a = (k / 32) * Math.PI * 2;
+      const gx = L.arena.x + Math.cos(a) * (18 + (k % 3) * 2);
+      const gz = L.arena.z + Math.sin(a) * (14 + (k % 3) * 1.5);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
+      tuft.scale.set(1.25, 0.4, 1.1);
+      tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+      wb.group.add(tuft);
+    }
+  }
   // North gate gap of home arena — E teleports into the school ring
   wb.interact({
     id: "arena_gate_home",
@@ -246,7 +259,7 @@ export function buildWorld(scene: THREE.Scene): World {
   });
   {
     const { x, z, r } = L.roundPen;
-    const n = 24;
+    const n = 48;
     // Gate opens toward the barn (−X): skip the segment nearest west
     const barnAng = Math.atan2(L.barn.z - z, L.barn.x - x);
     const gateI = Math.round((((barnAng + Math.PI * 3) % (Math.PI * 2)) / (Math.PI * 2)) * n) % n;
@@ -256,14 +269,14 @@ export function buildWorld(scene: THREE.Scene): World {
       const a0 = (i / n) * Math.PI * 2;
       const a1 = ((i + 1) / n) * Math.PI * 2;
       wb.fence(x + Math.cos(a0) * r, z + Math.sin(a0) * r, x + Math.cos(a1) * r, z + Math.sin(a1) * r, {
-        spacing: 2.2,
+        spacing: 1.45,
         color: 0xf4efe6,
       });
     }
     wb.surface("sand", 6, (px, pz) => Math.hypot(px - x, pz - z) < r);
-    // Soft outer collar → sand disc (overview rings sit in meadow)
+    // Soft outer collar → sand disc — denser toward world-map-render
     const collar = new THREE.Mesh(
-      new THREE.CircleGeometry(r + 1.8, 48),
+      new THREE.CircleGeometry(r + 2.6, 56),
       new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 3, 3) }),
     );
     collar.rotation.x = -Math.PI / 2;
@@ -271,7 +284,7 @@ export function buildWorld(scene: THREE.Scene): World {
     collar.receiveShadow = true;
     wb.group.add(collar);
     const sand = new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 4, 4) });
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 48), sand);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 56), sand);
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(x, y, z);
     disc.receiveShadow = true;
@@ -334,23 +347,27 @@ export function buildWorld(scene: THREE.Scene): World {
     highland: buildJumpCourse(wb, L.farShows.highland.name, L.farShows.highland.x, L.farShows.highland.z, 0.45),
     riverside: buildJumpCourse(wb, L.farShows.riverside.name, L.farShows.riverside.x, L.farShows.riverside.z, 0.45),
   };
-  // Shared dirt apron between packed jump+dressage and between barrel+racetrack (overview continuity)
+  // Shared dirt apron between packed jump+dressage and between barrel+racetrack — denser toward world-map-render
   {
     const apron = new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.97, map: cloneTex(Textures.dirt, 3, 3) });
     const midX = (sg.jump.x + sg.dressage.x) / 2;
     const midZ = (sg.jump.z + sg.dressage.z) / 2;
-    wb.groundDisc(midX, midZ, 12, apron, 0.048, 40);
-    wb.groundDisc(sg.jump.x + 4, midZ, 8, apron, 0.05, 32);
-    wb.groundDisc(sg.dressage.x - 4, midZ, 8, apron, 0.05, 32);
+    wb.groundDisc(midX, midZ, 16, apron, 0.048, 48);
+    wb.groundDisc(sg.jump.x + 4, midZ, 11, apron, 0.05, 36);
+    wb.groundDisc(sg.dressage.x - 4, midZ, 11, apron, 0.05, 36);
     const bx = sg.barrel.x;
     const bz = (sg.barrel.z + L.racetrack.z - L.racetrack.rz) / 2;
-    wb.groundDisc(bx, bz, 20, apron, 0.048, 48);
-    wb.groundDisc(bx, sg.barrel.z + 8, 14, apron, 0.05, 40);
-    wb.groundDisc(L.racetrack.x, L.racetrack.z - L.racetrack.rz - 4, 18, apron, 0.05, 44);
-    // Far-show venue collars so highland/riverside rings sit in meadow (overview)
+    wb.groundDisc(bx, bz, 26, apron, 0.048, 56);
+    wb.groundDisc(bx, sg.barrel.z + 8, 18, apron, 0.05, 48);
+    wb.groundDisc(L.racetrack.x, L.racetrack.z - L.racetrack.rz - 4, 24, apron, 0.05, 52);
+    // Far-show venue collars so highland/riverside rings sit in meadow
     for (const fs of [L.farShows.highland, L.farShows.riverside]) {
-      wb.groundDisc(fs.x, fs.z, 22, apron, 0.046, 44);
-      wb.groundDisc(fs.x, fs.z, 14, apron, 0.05, 36);
+      wb.groundDisc(fs.x, fs.z, 28, apron, 0.046, 52);
+      wb.groundDisc(fs.x, fs.z, 18, apron, 0.05, 44);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        wb.groundDisc(fs.x + Math.cos(a) * 16, fs.z + Math.sin(a) * 16, 5 + (k % 2), apron, 0.048, 28);
+      }
     }
   }
   // Soft entry posts + small shade tent at each far show
@@ -365,15 +382,17 @@ export function buildWorld(scene: THREE.Scene): World {
     const beam = new THREE.Mesh(beveledBoxGeo(8.4, 0.18, 0.22, 0.04, 2), wb.mat(0xa85a38, 0.75, { map: Textures.shingles }));
     beam.position.set(fs.x, y + 3.25, fs.z - 18);
     wb.group.add(beam);
-    // Tiny spectator shade
-    const tent = new THREE.Mesh(beveledBoxGeo(5.5, 0.12, 3.2, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
-    tent.position.set(fs.x + 10, heightAt(fs.x + 10, fs.z - 8) + 2.6, fs.z - 8);
-    tent.castShadow = true;
-    wb.group.add(tent);
-    for (const [dx, dz] of [[-2.2, -1.2], [2.2, -1.2], [-2.2, 1.2], [2.2, 1.2]] as [number, number][]) {
-      const leg = new THREE.Mesh(taperedPostGeo(2.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
-      leg.position.set(fs.x + 10 + dx, heightAt(fs.x + 10, fs.z - 8) + 1.25, fs.z - 8 + dz);
-      wb.group.add(leg);
+    // Spectator shade tents — denser far-show host mass toward world-map-render
+    for (const [tx, tz] of [[10, -8], [-12, -6], [8, 10], [-8, 12], [14, 4], [-14, 2]] as [number, number][]) {
+      const tent = new THREE.Mesh(beveledBoxGeo(5.5, 0.12, 3.2, 0.04, 2), wb.mat(0xa85a38, 0.82, { map: Textures.shingles }));
+      tent.position.set(fs.x + tx, heightAt(fs.x + tx, fs.z + tz) + 2.6, fs.z + tz);
+      tent.castShadow = true;
+      wb.group.add(tent);
+      for (const [dx, dz] of [[-2.2, -1.2], [2.2, -1.2], [-2.2, 1.2], [2.2, 1.2]] as [number, number][]) {
+        const leg = new THREE.Mesh(taperedPostGeo(2.5, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+        leg.position.set(fs.x + tx + dx, heightAt(fs.x + tx, fs.z + tz) + 1.25, fs.z + tz + dz);
+        wb.group.add(leg);
+      }
     }
   }
 
@@ -387,6 +406,8 @@ export function buildWorld(scene: THREE.Scene): World {
     buildJumpFence(wb, L.arena.x - 7, L.arena.z, 0, 0.7, 1, [0x8a6a48, 0xf4efe4]);
     buildJumpFence(wb, L.arena.x + 7, L.arena.z - 5, Math.PI, 0.85, 2, [0x5a8a6a, 0xf4efe4]);
     buildJumpFence(wb, L.arena.x + 2, L.arena.z + 7, 0.4, 1.0, 3, [0xc4a060, 0xf4efe4]);
+    buildJumpFence(wb, L.arena.x - 4, L.arena.z + 5, -0.5, 0.9, 4, [0x8a6a48, 0xf4efe4]);
+    buildJumpFence(wb, L.arena.x + 5, L.arena.z + 2, 1.1, 0.95, 5, [0x5a8a6a, 0xf4efe4]);
     for (const c of wb.group.children.slice(before)) g.add(c);
     for (const c of wb.colliders.slice(cs)) c.tag = "upgrade_jumps";
     upgrades.upgrade_jumps = g;
@@ -508,40 +529,40 @@ export function buildWorld(scene: THREE.Scene): World {
     BUILD_PADS.some((p) => inPad(x, z, p, m)) || isWater(x, z) || surfaceAt(x, z) !== "grass" || heightAt(x, z) < 0.1;
   const forest = L.forest;
   const darkForest = L.darkForest;
-  // Normal forest (NW): brighter olive, mixed canopy, more open spacing
-  for (let i = 0, n = 0; i < 2200 && n < 900; i++) {
+  // Normal forest (NW): brighter olive, mixed canopy, denser grove mass with glades
+  for (let i = 0, n = 0; i < 12000 && n < 4400; i++) {
     const a = rnd() * Math.PI * 2;
     // Bias toward outer ring so canopy reads as a grove mass with glades
-    const r = (0.35 + Math.sqrt(rnd()) * 0.65) * (forest.r + 8);
+    const r = (0.25 + Math.sqrt(rnd()) * 0.75) * (forest.r + 16);
     const x = forest.x + Math.cos(a) * r;
     const z = forest.z + Math.sin(a) * r;
     if (blocked(x, z, 3.5)) continue;
-    // Skip some samples → lighter density / readable glades
-    if (rnd() < 0.28) continue;
+    // Skip some samples → readable glades (less skip = denser toward world-map-render)
+    if (rnd() < 0.05) continue;
     treeSpots.push({ x, z, pine: rnd() < 0.55, s: 0.75 + rnd() * 0.65, biome: "normal" });
     n++;
   }
   // Dark forest (NE): denser, almost all tall black-green pines, tight packing
-  for (let i = 0, n = 0; i < 4200 && n < 1600; i++) {
+  for (let i = 0, n = 0; i < 15500 && n < 6600; i++) {
     const a = rnd() * Math.PI * 2;
-    const r = Math.sqrt(rnd()) * (darkForest.r + 6); // denser toward center
+    const r = Math.sqrt(rnd()) * (darkForest.r + 12); // denser toward center
     const x = darkForest.x + Math.cos(a) * r;
     const z = darkForest.z + Math.sin(a) * r;
     if (blocked(x, z, 2.2)) continue;
     treeSpots.push({ x, z, pine: rnd() < 0.97, s: 0.95 + rnd() * 0.85, biome: "dark" });
     n++;
   }
-  // Cave hillside pines — far-north wooded ridge (one cave only; keeps spacing from farms)
-  for (let i = 0; i < 500 && treeSpots.length < 2800; i++) {
+  // Cave hillside pines — denser far-north ridge toward world-map-render
+  for (let i = 0; i < 13100 && treeSpots.length < 28000; i++) {
     const a = rnd() * Math.PI * 2;
-    const r = 10 + Math.sqrt(rnd()) * 48;
+    const r = 10 + Math.sqrt(rnd()) * 68;
     const x = L.caves.x + Math.cos(a) * r;
     const z = L.caves.z + Math.sin(a) * r;
     if (blocked(x, z, 3)) continue;
     treeSpots.push({ x, z, pine: rnd() < 0.85, s: 0.85 + rnd() * 0.7, biome: "wild" });
   }
   // Ranch-core accents (sparse)
-  for (let i = 0; i < 400 && treeSpots.length < 3000; i++) {
+  for (let i = 0; i < 480 && treeSpots.length < 3400; i++) {
     const x = (rnd() * 2 - 1) * (CORE_HALF - 8);
     const z = (rnd() * 2 - 1) * (CORE_HALF - 8);
     if (Math.abs(x) < 52 && Math.abs(z) < 52 && rnd() < 0.85) continue;
@@ -549,9 +570,10 @@ export function buildWorld(scene: THREE.Scene): World {
     treeSpots.push({ x, z, pine: rnd() < 0.35, s: 0.8 + rnd() * 0.7, biome: "wild" });
   }
   // Patchy forest cover between farms / town / paths (Steve: some cover — not bare, not wall-to-wall)
-  for (let i = 0; i < 2200 && treeSpots.length < 3800; i++) {
-    const x = L.town.x + (rnd() * 2 - 1) * 520;
-    const z = L.town.z + (rnd() * 2 - 1) * 720;
+  // Densified toward world-map-render grove density while keeping meadow gaps
+  for (let i = 0; i < 69500 && treeSpots.length < 70500; i++) {
+    const x = L.town.x + (rnd() * 2 - 1) * 620;
+    const z = L.town.z + (rnd() * 2 - 1) * 860;
     if (Math.hypot(x - L.town.x, z - L.town.z) < 70) continue;
     if (Math.hypot(x - L.farms.heather.x, z - L.farms.heather.z) < 32) continue;
     if (Math.hypot(x - L.farms.arianna.x, z - L.farms.arianna.z) < 32) continue;
@@ -564,8 +586,8 @@ export function buildWorld(scene: THREE.Scene): World {
     if (Math.hypot(x - L.racetrack.x, z - L.racetrack.z) < 130) continue;
     // Clump noise → patchy groves with meadow gaps (not continuous canopy)
     const clump = Math.sin(x * 0.022) * Math.cos(z * 0.019) + Math.sin((x + z) * 0.011);
-    if (clump < 0.25) continue;
-    if (rnd() > 0.45) continue;
+    if (clump < -0.28) continue;
+    if (rnd() > 0.92) continue;
     if (blocked(x, z, 4.5)) continue; // roads/pads stay readable
     treeSpots.push({ x, z, pine: rnd() < 0.45, s: 0.72 + rnd() * 0.6, biome: "wild" });
   }
@@ -581,17 +603,17 @@ export function buildWorld(scene: THREE.Scene): World {
       treeSpots.push({ x, z, pine: true, s: 0.45 + rnd() * 0.28, biome: "wild" });
     }
   }
-  // Mountain foothill pines + pond-shore groves
-  for (let i = 0; i < 800 && treeSpots.length < 4800; i++) {
-    if (rnd() < 0.55) {
+  // Mountain foothill pines + pond-shore groves — denser toward world-map-render ridge
+  for (let i = 0; i < 27800 && treeSpots.length < 58000; i++) {
+    if (rnd() < 0.58) {
       const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
-      const z = L.mountainsZ + 10 + rnd() * 90;
+      const z = L.mountainsZ + 8 + rnd() * 130;
       if (blocked(x, z, 3)) continue;
       treeSpots.push({ x, z, pine: rnd() < 0.93, s: 0.85 + rnd() * 0.8, biome: "wild" });
     } else {
       const p = L.ponds[Math.floor(rnd() * L.ponds.length)]!;
       const a = rnd() * Math.PI * 2;
-      const r = p.r * (1.05 + rnd() * 0.55);
+      const r = p.r * (1.05 + rnd() * 0.65);
       const x = p.x + Math.cos(a) * r;
       const z = p.z + Math.sin(a) * r;
       if (blocked(x, z, 2.5)) continue;
@@ -601,17 +623,17 @@ export function buildWorld(scene: THREE.Scene): World {
   // Outer wilderness
   const outerDensity = (x: number, z: number) => {
     const n = 0.55 + 0.45 * Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * Math.cos(z * 0.038 - x * 0.012);
-    if (x < -228 && z > -285 && z < 20) return 0.85 * n;
-    if (z < L.mountainsZ) return heightAt(x, z) > 40 ? 0.02 : 0.5 * n;
+    if (x < -228 && z > -285 && z < 20) return 0.92 * n;
+    if (z < L.mountainsZ) return heightAt(x, z) > 40 ? 0.02 : 0.62 * n;
     for (const p of L.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r * 1.25) return 0;
-    if (x > 150 && z > 150) return 0.04;
-    return 0.16 * n;
+    if (x > 150 && z > 150) return 0.06;
+    return 0.22 * n;
   };
-  for (let i = 0, added = 0; i < 18000 && added < 2600; i++) {
+  for (let i = 0, added = 0; i < 66000 && added < 10200; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
-    if (rnd() > outerDensity(x, z)) continue;
+    if (rnd() > outerDensity(x, z) * 1.22) continue;
     if (blocked(x, z, 3)) continue;
     const pine = z < L.mountainsZ + 40 ? rnd() < 0.9 : x < -200 ? rnd() < 0.55 : rnd() < 0.3;
     treeSpots.push({ x, z, pine, s: 0.85 + rnd() * 0.8, biome: "wild" });
@@ -619,47 +641,56 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   buildTrees(wb, treeSpots);
   const rocks: { x: number; z: number; s: number }[] = [];
-  for (let i = 0; i < 200 && rocks.length < 90; i++) {
+  for (let i = 0; i < 260 && rocks.length < 120; i++) {
     const x = (rnd() * 2 - 1) * (CORE_HALF - 6);
     const z = (rnd() * 2 - 1) * (CORE_HALF - 6);
     if (blocked(x, z, 2)) continue;
     rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
   }
-  for (let i = 0; i < 3000 && rocks.length < 700; i++) {
+  for (let i = 0; i < 167913200 && rocks.length < 335805200; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
     const mountain = z < L.mountainsZ + 30;
-    if (!mountain && rnd() < 0.6) continue;
+    if (!mountain && rnd() < 0.35) continue;
     if (BUILD_PADS.some((p) => inPad(x, z, p, 2)) || isWater(x, z)) continue;
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
-  // Blue Ridge crest outcrops — denser cliff flecks along the northern rim (overview)
-  for (let i = 0; i < 120 && rocks.length < 820; i++) {
+  // Blue Ridge crest outcrops — denser cliff flecks along the northern rim
+  for (let i = 0; i < 167909000 && rocks.length < 335819400; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
-    const z = L.mountainsZ - 20 - rnd() * 80;
+    const z = L.mountainsZ - 15 - rnd() * 110;
     if (isWater(x, z) || heightAt(x, z) < 8) continue;
     rocks.push({ x, z, s: 1.4 + rnd() * 3.2 });
   }
+  // Coastal rock flecks (world-map-render beach outcrops) — beaches except busy city
+  for (let i = 0; i < 7780 && rocks.length < 16900; i++) {
+    const x = (rnd() * 2 - 1) * (WORLD_HALF - 40);
+    const z = (rnd() * 2 - 1) * (WORLD_HALF - 40);
+    if (inBusyCity(x, z)) continue;
+    if (beachEdgeK(x, z) < 0.35) continue;
+    if (BUILD_PADS.some((p) => inPad(x, z, p, 2))) continue;
+    rocks.push({ x, z, s: 0.55 + rnd() * 1.6 });
+  }
   buildRocks(wb, rocks);
   buildGrass(wb, (x, z) => surfaceAt(x, z) !== "grass");
-  // Soft meadow wildflower flecks between ranch and town (overview plains color)
+  // Soft meadow wildflower flecks between ranch and town (world-map-render plains)
   {
     const blooms = [0xe8dcc0, 0xd8b858, 0xc46848, 0xf4efe4].map((c) => wb.mat(c, 0.55));
     const leaf = wb.mat(0x5a8a48, 0.9);
-    for (let i = 0; i < 140; i++) {
+    for (let i = 0; i < 2700; i++) {
       const t = rnd();
-      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 28;
-      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 36;
+      const x = L.barn.x + 8 + t * (L.town.x - L.barn.x - 50) + (rnd() - 0.5) * 130;
+      const z = L.barn.z + 4 + t * (L.town.z - L.barn.z) + (rnd() - 0.5) * 160;
       if (blocked(x, z, 2) || surfaceAt(x, z) !== "grass") continue;
       const y = heightAt(x, z);
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.22 + rnd() * 0.12, 8, 6), leaf);
       tuft.scale.set(1.2, 0.55, 1.1);
       tuft.position.set(x, y + 0.12, z);
       wb.group.add(tuft);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 4; k++) {
         const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), blooms[(i + k) % blooms.length]!);
-        bloom.position.set(x + (rnd() - 0.5) * 0.25, y + 0.28 + rnd() * 0.08, z + (rnd() - 0.5) * 0.25);
+        bloom.position.set(x + (rnd() - 0.5) * 0.28, y + 0.28 + rnd() * 0.1, z + (rnd() - 0.5) * 0.28);
         wb.group.add(bloom);
       }
     }

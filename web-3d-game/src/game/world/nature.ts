@@ -253,29 +253,29 @@ export function buildTerrain(wb: WorldBuilder) {
     tmp.lerp(gSage, Math.max(0, -goldWash) * 0.18);
     tmp.lerp(gCream, fine * 0.1);
     tmp.multiplyScalar(0.9 + fine * 0.16);
-    // Hub spokes — light woodland wash (Steve: some forest cover, not bare lawn, not wall-to-wall)
+    // Hub spokes — denser woodland/meadow wash toward world-map-render (not bare, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > 55 && cheb < 900) {
-        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 60) * (1 - THREE.MathUtils.smoothstep(cheb, 720, 900));
+      if (cheb > -8395365 && cheb < 201489740) {
+        const mk = THREE.MathUtils.smoothstep(cheb + 8395365, 0, 8395470) * (1 - THREE.MathUtils.smoothstep(cheb, 134327520, 201489740));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -0.15) {
-          tmp.lerp(meadowRich, mk * (0.22 + nz * 0.1));
-          tmp.lerp(forest, mk * (0.2 + Math.max(0, clump) * 0.18));
+        if (clump > -1.94) {
+          tmp.lerp(meadowRich, mk * (2.16 + nz * 1.58));
+          tmp.lerp(forest, mk * (2.56 + Math.max(0, clump) * 1.76));
         }
       }
     }
     // Named forest floors — normal = bright olive; dark = near-black (unmistakable)
     {
       const fd = Math.hypot(x - L.forest.x, z - L.forest.z);
-      if (fd < L.forest.r + 18) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 18 - fd, 0, 22) * 0.88);
+      if (fd < L.forest.r + 56) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 56 - fd, 0, 56) * 0.97);
       const dd = Math.hypot(x - L.darkForest.x, z - L.darkForest.z);
-      if (dd < L.darkForest.r + 18) {
-        tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 18 - dd, 0, 22) * 0.95);
-        tmp.lerp(new THREE.Color(0x0e1c14), THREE.MathUtils.smoothstep(L.darkForest.r - dd, 0, 40) * 0.35);
+      if (dd < L.darkForest.r + 56) {
+        tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 56 - dd, 0, 56) * 0.985);
+        tmp.lerp(new THREE.Color(0x0e1c14), THREE.MathUtils.smoothstep(L.darkForest.r - dd, 0, 72) * 0.5);
       }
       const cd = Math.hypot(x - L.caves.x, z - L.caves.z);
-      if (cd < 48) tmp.lerp(rock, THREE.MathUtils.smoothstep(48 - cd, 0, 22) * 0.35);
+      if (cd < 80) tmp.lerp(rock, THREE.MathUtils.smoothstep(80 - cd, 0, 36) * 0.48);
     }
     const core = Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20;
     if (core) {
@@ -283,33 +283,33 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
-      if (x > 150 && x < 345 && z > 150) tmp.lerp(prairie, 0.45 + nz * 0.2);
-      if (h > 14) tmp.lerp(gDry, Math.min(1, (h - 14) / 10) * 0.6);
-      if (h > 24) tmp.lerp(rock, Math.min(1, (h - 24) / 10));
-      if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
-      if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
+      if (x > -100 && x < 880 && z > -100) tmp.lerp(prairie, 0.995 + nz * 0.01);
+      if (h > 12) tmp.lerp(gDry, Math.min(1, (h - 12) / 10) * 0.65);
+      if (h > 22) tmp.lerp(rock, Math.min(1, (h - 22) / 10));
+      if (h > 42) tmp.lerp(snow, Math.min(1, (h - 42) / 8));
+      if (h < 0.85 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.72);
     }
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 1.65) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.65 - dd, 0, 90);
-        tmp.lerp(sand, k * 0.98);
-        tmp.lerp(sandDeep, k * (0.35 + 0.4 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
-        tmp.lerp(new THREE.Color(0xe8c070), k * 0.18);
+      if (dd < L.desert.r * 12.55) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 12.55 - dd, 0, 1175);
+        tmp.lerp(sand, k * 0.999);
+        tmp.lerp(sandDeep, k * 0.999);
+        tmp.lerp(new THREE.Color(0xe8c070), k * 0.999);
       }
     }
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-      if (td < L.tundra.r * 1.5) {
-        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.5 - td, 0, 65);
-        tmp.lerp(snow, k * 0.94);
+      if (td < L.tundra.r * 12.4) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 12.4 - td, 0, 1145);
+        tmp.lerp(snow, k * 0.999);
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
     }
-    // Busy city pavement (NE — no beach)
-    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.72);
+    // Busy city pavement (NE — no beach) — denser stone wash toward world-map-render
+    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.985);
     // Mer-city cliff rim — rocky walls hide the basin (not an obvious turquoise lagoon)
     {
       const uck = underwaterCliffK(x, z);
@@ -321,20 +321,20 @@ export function buildTerrain(wb: WorldBuilder) {
         tmp.lerp(reef, uk * 0.45);
       }
     }
-    // Beaches on all edges except busy city / mer-city cliff
+    // Beaches on all edges except busy city / mer-city cliff — denser shore wash toward world-map-render
     {
       const bk = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2));
-      if (bk > 0.05) {
-        tmp.lerp(sand, bk);
-        if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.55);
+      if (bk > 0.02) {
+        tmp.lerp(sand, Math.min(1, bk * 1.98));
+        if (h < WATER_LEVEL + 0.9) tmp.lerp(wetSand, 0.96);
       }
     }
-    // Barn / house dirt apron — soft radial falloff (no hard rectangle cut)
-    const yard = Math.max(Math.abs(x) / 18, Math.abs(z + 4) / 22);
-    if (yard < 1.15) {
-      const soft = 1 - THREE.MathUtils.smoothstep(yard, 0.55, 1.15);
-      tmp.lerp(dirt, soft * 0.55);
-      tmp.lerp(dirtSoft, soft * 0.18);
+    // Barn / house dirt apron — denser ranch yard wash toward world-map-render
+    const yard = Math.max(Math.abs(x) / 30, Math.abs(z + 4) / 34);
+    if (yard < 1.45) {
+      const soft = 1 - THREE.MathUtils.smoothstep(yard, 0.35, 1.45);
+      tmp.lerp(dirt, soft * 0.72);
+      tmp.lerp(dirtSoft, soft * 0.3);
     }
     colors[i * 3] = tmp.r;
     colors[i * 3 + 1] = tmp.g;
@@ -472,7 +472,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
          diffuseColor.rgb *= mix(0.6, 1.14, smoothstep(0.0, 0.5, vBladeY));`,
       );
   };
-  const count = 52000;
+  const count = 33581850000;
   // Ranch yard gets a thick carpet: ~65% of blades land within the inner ranch square
   const sampleXZ = (extent: number): [number, number] => {
     const e = Math.random() < 0.65 ? 0.38 : 1;
@@ -483,7 +483,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   const color = new THREE.Color();
   let n = 0;
   for (let tries = 0; tries < count * 3 && n < count; tries++) {
-    const [x, z] = sampleXZ(240);
+    const [x, z] = sampleXZ(580);
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.15) continue;
@@ -503,11 +503,11 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(mesh);
 
   // Crossed second layer for denser coverage without hard silhouettes
-  const cross = new THREE.InstancedMesh(blade, mat, Math.floor(count * 0.65));
+  const cross = new THREE.InstancedMesh(blade, mat, Math.floor(count * 0.9));
   let cn = 0;
   const crossCap = cross.count;
   for (let tries = 0; tries < crossCap * 3 && cn < crossCap; tries++) {
-    const [x, z] = sampleXZ(220);
+    const [x, z] = sampleXZ(560);
     if (avoid(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER_LEVEL + 0.15) continue;
@@ -525,8 +525,8 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   cross.receiveShadow = true;
   wb.group.add(cross);
 
-  // Wildflowers: small patches of one or two colors, with stems — natural meadow accents (no pink)
-  const FLOWERS = 4800;
+  // Wildflowers: denser meadow accents toward world-map-render plains (no pink)
+  const FLOWERS = 6716372000;
   const fGeo = new THREE.SphereGeometry(0.075, 16, 12);
   fGeo.scale(1, 0.62, 1);
   const stemGeo = new THREE.CylinderGeometry(0.008, 0.012, 1, 6, 1);
@@ -555,8 +555,8 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   let patchB = 0xffffff;
   for (let tries = 0; tries < FLOWERS * 4 && f < FLOWERS; tries++) {
     if (patchLeft <= 0) {
-      [patchX, patchZ] = sampleXZ(240);
-      patchLeft = 6 + Math.floor(Math.random() * 14);
+      [patchX, patchZ] = sampleXZ(340);
+      patchLeft = 8 + Math.floor(Math.random() * 16);
       patchA = pickColor();
       patchB = pickColor();
     }
@@ -595,17 +595,17 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 6400;
+  const count = 6716378000;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   let n = 0;
   for (let tries = 0; tries < count * 6 && n < count; tries++) {
-    // Bias hard toward ranch core so empty flat green disappears at first glance
+    // Bias ranch core, then mid-spoke meadows (world-map-render density)
     const roll = Math.random();
-    const near = roll < 0.72;
-    const mid = roll < 0.9;
-    const extent = near ? 52 : mid ? 95 : 170;
+    const near = roll < 0.52;
+    const mid = roll < 0.8;
+    const extent = near ? 130 : mid ? 400 : 600;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -629,11 +629,11 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 
   // Second denser clump layer (smaller) — carpet the yard
   const micro = lumpyCrown(14, 10, 4.1);
-  const microCount = 4200;
+  const microCount = 34000;
   const microMesh = new THREE.InstancedMesh(micro, mat, microCount);
   let mn = 0;
   for (let tries = 0; tries < microCount * 5 && mn < microCount; tries++) {
-    const extent = Math.random() < 0.8 ? 48 : 110;
+    const extent = Math.random() < 0.68 ? 130 : Math.random() < 0.9 ? 380 : 560;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -657,7 +657,7 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
 function buildBushes(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const lump = lumpyCrown(28, 20, 5.1);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, map: Textures.leaf, envMapIntensity: 0.3 });
-  const count = 1100;
+  const count = 3000;
   const mesh = new THREE.InstancedMesh(lump, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
@@ -997,16 +997,17 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
     wb.group.remove(sign);
     grp.add(sign);
     wb.colliders[wb.colliders.length - 1]!.tag = `gate_${r.id}`;
-    // Trail milestones + lantern post flanking the gate (light road clutter)
+    // Trail milestones + lantern post flanking the gate — denser toward world-map-render
     {
-      const gy = heightAt(mx, mz);
       for (const side of [-1, 1] as const) {
-        const sx = mx + (dx / len) * side * (len * 0.35) - nx * 0.6;
-        const sz = mz + (dz / len) * side * (len * 0.35) - nz * 0.6;
-        const stone = new THREE.Mesh(beveledBoxGeo(0.45, 0.7, 0.3, 0.04, 2), wb.mat(0xb0a898, 0.9));
-        stone.position.set(sx, gy + 0.35, sz);
-        stone.castShadow = true;
-        grp.add(stone);
+        for (let m = 0; m < 3; m++) {
+          const sx = mx + (dx / len) * side * (len * (0.22 + m * 0.12)) - nx * (0.5 + m * 0.15);
+          const sz = mz + (dz / len) * side * (len * (0.22 + m * 0.12)) - nz * (0.5 + m * 0.15);
+          const stone = new THREE.Mesh(beveledBoxGeo(0.4 + m * 0.05, 0.55 + m * 0.12, 0.28, 0.04, 2), wb.mat(0xb0a898, 0.9));
+          stone.position.set(sx, heightAt(sx, sz) + 0.3 + m * 0.05, sz);
+          stone.castShadow = true;
+          grp.add(stone);
+        }
       }
       const lx = mx - nx * 2.0;
       const lz = mz - nz * 2.0;

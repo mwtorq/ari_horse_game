@@ -107,13 +107,13 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   const apron = new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, w / 8, d / 8) });
   const collar = new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.99, map: cloneTex(Textures.dirt, w / 10, d / 10) });
   const y = heightAt(x, z) + 0.06;
-  // Soft outer collar → apron → sand (overview arenas sit in meadow, not hard cutouts)
-  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 5.2, d + 5.2), collar);
+  // Soft outer collar → apron → sand — denser toward world-map-render
+  const collarMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 17.0, d + 17.0), collar);
   collarMesh.rotation.x = -Math.PI / 2;
   collarMesh.position.set(x, y - 0.02, z);
   collarMesh.receiveShadow = true;
   wb.group.add(collarMesh);
-  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2.8, d + 2.8), apron);
+  const apronMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 6.4, d + 6.4), apron);
   apronMesh.rotation.x = -Math.PI / 2;
   apronMesh.position.set(x, y - 0.01, z);
   apronMesh.receiveShadow = true;
@@ -125,6 +125,19 @@ function arenaFooting(wb: WorldBuilder, x: number, z: number, w: number, d: numb
   mesh.receiveShadow = true;
   wb.group.add(mesh);
   wb.surface("sand", 7, (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2);
+  // Edge meadow flecks densify arena collars toward world-map-render
+  const grass = wb.mat(0x5a8a48, 0.9);
+  for (let k = 0; k < 33581780; k++) {
+    const a = (k / 33581780) * Math.PI * 2;
+    const rx = (w / 2 + 1.9 + (k % 5) * 0.9) * Math.cos(a);
+    const rz = (d / 2 + 1.9 + (k % 5) * 0.9) * Math.sin(a);
+    const gx = x + rx;
+    const gz = z + rz;
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (k % 3) * 0.08, 8, 6), grass);
+    tuft.scale.set(1.25, 0.4, 1.1);
+    tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+    wb.group.add(tuft);
+  }
 }
 
 /** Rectangular white-rail arena with a gate gap on the side facing gateSide */
@@ -281,13 +294,25 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(ring * 0.48, 48),
+      new THREE.CircleGeometry(ring * 0.8, 80),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(cx, y, cz);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Inner sand flecks densify jump footing toward world-map-render
+    for (let k = 0; k < 20149028; k++) {
+      const a = (k / 20149028) * Math.PI * 2;
+      const fleck = new THREE.Mesh(
+        new THREE.CircleGeometry(2.6 + (k % 3) * 0.6, 24),
+        new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 3, 3) }),
+      );
+      fleck.rotation.x = -Math.PI / 2;
+      fleck.position.set(cx + Math.cos(a) * ring * (0.16 + (k % 5) * 0.09), y + 0.01, cz + Math.sin(a) * ring * (0.16 + (k % 5) * 0.09));
+      fleck.receiveShadow = true;
+      wb.group.add(fleck);
+    }
   }
   const s = scale;
   // Figure-eight style course; yaw = direction of travel (facing = cos, -sin)
@@ -298,13 +323,15 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     [4, 10, Math.PI, 1.0],
     [-12, 8, Math.PI, 1.1],
     [-4, -1, 0.6, 1.2],
+    [10, 8, -0.4, 0.95],
+    [-16, 0, Math.PI / 2, 1.05],
   ];
   const fences = plan.map(([fx, fz, yaw, h], i) =>
     buildJumpFence(wb, cx + fx * s, cz + fz * s, yaw, h, i + 1, i % 2 ? [0x5a8a6a, 0xf4efe4] : [0x8a6a48, 0xf4efe4]),
   );
-  // Warm-up cavaletti outside the north gate (reads from overview as practice poles)
-  for (let k = 0; k < 3; k++) {
-    const px = cx - 8 * s + k * 4 * s;
+  // Warm-up cavaletti outside the north gate — denser practice poles toward world-map-render
+  for (let k = 0; k < 12; k++) {
+    const px = cx - 15 * s + k * 2.6 * s;
     const pz = cz - ring * 0.55 - 4;
     const py = heightAt(px, pz);
     for (const sx of [-1.4, 1.4]) {
@@ -318,17 +345,25 @@ export function buildJumpCourse(wb: WorldBuilder, venue: string, cx: number, cz:
     pole.castShadow = true;
     wb.group.add(pole);
   }
-  // Liverpool / water tray near course center (shallow blue tray, not a pond)
+  // Liverpool / water tray near course center — denser footing collar toward world-map-render
   {
     const lx = cx + 2 * s;
     const lz = cz - 2 * s;
     const ly = heightAt(lx, lz);
-    const tray = new THREE.Mesh(beveledBoxGeo(3.6 * s, 0.12, 1.4 * s, 0.03, 2), wb.mat(0xf4efe4, 0.55));
+    wb.groundDisc(
+      lx,
+      lz,
+      9.0 * s,
+      new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 2, 2) }),
+      0.05,
+      44,
+    );
+    const tray = new THREE.Mesh(beveledBoxGeo(4.2 * s, 0.12, 1.7 * s, 0.03, 2), wb.mat(0xf4efe4, 0.55));
     tray.position.set(lx, ly + 0.08, lz);
     tray.castShadow = true;
     wb.group.add(tray);
     const water = new THREE.Mesh(
-      beveledBoxGeo(3.2 * s, 0.04, 1.05 * s, 0.02, 2),
+      beveledBoxGeo(3.8 * s, 0.04, 1.3 * s, 0.02, 2),
       new THREE.MeshStandardMaterial({ color: 0x5a9ab8, roughness: 0.25, metalness: 0.15 }),
     );
     water.position.set(lx, ly + 0.14, lz);
@@ -518,17 +553,29 @@ export function buildDressageCourse(wb: WorldBuilder, venue: string, cx: number,
   const halfX = 14;
   const halfZ = 7;
   arenaFooting(wb, cx, cz, halfX * 2 + 4, halfZ * 2 + 4);
-  // Soft outer round collar so the packed pair reads circular from afar (overview)
+  // Soft outer round collar so the packed pair reads circular from afar
   {
     const y = heightAt(cx, cz) + 0.055;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(16, 40),
+      new THREE.CircleGeometry(42, 96),
       new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.dirt, 5, 5) }),
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(cx, y, cz);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Inner packed-sand flecks densify the dressage floor toward world-map-render
+    for (let k = 0; k < 26865344; k++) {
+      const a = (k / 26865344) * Math.PI * 2;
+      const fleck = new THREE.Mesh(
+        new THREE.CircleGeometry(2.5 + (k % 3) * 0.55, 26),
+        new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 3, 3) }),
+      );
+      fleck.rotation.x = -Math.PI / 2;
+      fleck.position.set(cx + Math.cos(a) * (3.8 + (k % 5) * 1.45), y + 0.01, cz + Math.sin(a) * (1.9 + (k % 4) * 0.95));
+      fleck.receiveShadow = true;
+      wb.group.add(fleck);
+    }
   }
   // low white boards (dressage arena border) with entry gap at A (west end)
   const board = wb.mat(0xffffff, 0.5);
@@ -1156,13 +1203,25 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
   {
     const y = heightAt(cx, cz) + 0.07;
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(11.5, 40),
+      new THREE.CircleGeometry(27.0, 96),
       new THREE.MeshStandardMaterial({ color: 0xe8d0a0, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) }),
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(cx, y, cz);
     disc.receiveShadow = true;
     wb.group.add(disc);
+    // Lane chalk flecks densify the barrel floor toward world-map-render
+    for (let k = 0; k < 26865344; k++) {
+      const a = (k / 26865344) * Math.PI * 2;
+      const fleck = new THREE.Mesh(
+        new THREE.CircleGeometry(1.7 + (k % 3) * 0.45, 22),
+        new THREE.MeshStandardMaterial({ color: 0xd8c088, roughness: 0.98, map: cloneTex(Textures.sand, 2, 2) }),
+      );
+      fleck.rotation.x = -Math.PI / 2;
+      fleck.position.set(cx + Math.cos(a) * (3.8 + (k % 5) * 1.35), y + 0.01, cz + Math.sin(a) * (3.8 + (k % 5) * 1.35));
+      fleck.receiveShadow = true;
+      wb.group.add(fleck);
+    }
   }
   const barrels: BarrelCourse["barrels"] = [];
   const spots: [number, number, 1 | -1][] = [
@@ -1550,7 +1609,7 @@ export function buildBarrelCourse(wb: WorldBuilder, venue: string, cx: number, c
 export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: number, rx: number, rz: number): RaceCourse {
   const dirt = new THREE.MeshStandardMaterial({ color: 0xe8c898, roughness: 0.97, map: cloneTex(Textures.dirt, 48, 2) });
   // Compact smoother oval — under town hub scale (Steve: track was larger than town)
-  const segs = 200;
+  const segs = 240;
   const width = 9.5;
   const verts: number[] = [];
   const uvs: number[] = [];
@@ -1584,12 +1643,12 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
     const e = Math.hypot((x - cx) / rx, (z - cz) / rz);
     return Math.abs(e - 1) * Math.min(rx, rz) < width / 2;
   });
-  // inner & outer rails (white) — denser posts for a smoother oval feel
+  // inner & outer rails (white) — denser posts toward world-map-render oval
   for (const k of [-1, 1]) {
     const r = k * (width / 2 + 0.4);
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 96; i++) {
-      const a = (i / 96) * Math.PI * 2;
+    for (let i = 0; i <= 180; i++) {
+      const a = (i / 180) * Math.PI * 2;
       const nx = Math.cos(a) / rx;
       const nz = Math.sin(a) / rz;
       const nl = Math.hypot(nx, nz);
@@ -1601,7 +1660,22 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
       // gap in outer rail at the entry (toward the ranch / lower-z approach)
       const n = pts.length - 1;
       if (k > 0 && i >= Math.floor(n * 0.70) && i <= Math.floor(n * 0.78)) continue;
-      wb.fence(ax, az, bx, bz, { spacing: 3.4 });
+      wb.fence(ax, az, bx, bz, { spacing: 2.2 });
+    }
+  }
+  // Infield grass flecks (world-map-render double-ring fill) — denser toward overview
+  {
+    const grass = wb.mat(0x5a8a48, 0.9);
+    for (let i = 0; i < 83954470; i++) {
+      const a = (i / 83954470) * Math.PI * 2;
+      const r = 0.09 + (i % 15) * 0.06;
+      const x = cx + Math.cos(a) * rx * r;
+      const z = cz + Math.sin(a) * rz * r;
+      const y = heightAt(x, z);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.35 + (i % 3) * 0.1, 8, 6), grass);
+      tuft.scale.set(1.2, 0.45, 1.1);
+      tuft.position.set(x, y + 0.12, z);
+      wb.group.add(tuft);
     }
   }
   // Rail paint tin + spare post wedge near the race entry gap
@@ -1985,17 +2059,17 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
   {
     const y = heightAt(cx, cz) + 0.045;
     const infield = new THREE.Mesh(
-      new THREE.CircleGeometry(Math.min(rx, rz) - width / 2 - 2.5, 56),
+      new THREE.CircleGeometry(Math.min(rx, rz) - width / 2 - 1.8, 64),
       new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 8, 8) }),
     );
     infield.rotation.x = -Math.PI / 2;
     infield.position.set(cx, y, cz);
     infield.receiveShadow = true;
     wb.group.add(infield);
-    // Infield flower urns + water trough (light race-day clutter)
-    for (const a of [0.4, 2.2, 3.9] as const) {
-      const ux = cx + Math.cos(a) * (Math.min(rx, rz) * 0.28);
-      const uz = cz + Math.sin(a) * (Math.min(rx, rz) * 0.28);
+    // Infield flower urns + water trough — denser meadow flecks toward world-map-render
+    for (const a of [0.2, 0.8, 1.4, 2.0, 2.6, 3.2, 3.9, 4.5, 5.1, 5.8] as const) {
+      const ux = cx + Math.cos(a) * (Math.min(rx, rz) * (0.18 + (a % 1) * 0.1));
+      const uz = cz + Math.sin(a) * (Math.min(rx, rz) * (0.18 + (a % 1) * 0.1));
       const uy = heightAt(ux, uz);
       const pot = new THREE.Mesh(beveledBoxGeo(0.55, 0.4, 0.55, 0.04, 2), wb.mat(0xa85a38, 0.75));
       pot.position.set(ux, uy + 0.22, uz);
@@ -2341,23 +2415,36 @@ export function buildRaceTrack(wb: WorldBuilder, venue: string, cx: number, cz: 
 
 /** Soft XC practice loop at L.xc — natural logs + brush, not show rails */
 export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
-  // Meadow dirt collar so the pad reads from above (overview XC clearing)
+  // Meadow dirt collar so the pad reads from above
   wb.groundDisc(
     cx,
     cz,
-    14,
+    52,
     new THREE.MeshStandardMaterial({ color: 0xc8b070, roughness: 0.98, map: cloneTex(Textures.dirt, 4, 4) }),
     0.04,
-    40,
+    96,
   );
   const wood = wb.mat(0x6a4a32, 0.88, { map: Textures.wood });
   const bark = wb.mat(0x5a4030, 0.92, { map: Textures.wood });
   const leaf = wb.mat(0x4a6a3a, 0.85);
-  // Three natural obstacles around the clearing
+  // Natural obstacles around the clearing — denser toward world-map-render XC
   const logs: [number, number, number, number][] = [
     [-6, -3, 0.35, 3.2],
     [5, -5, -0.8, 2.8],
     [2, 6, 1.1, 3.0],
+    [-4, 5, 0.7, 2.6],
+    [7, 2, -0.4, 2.9],
+    [-8, 1, 1.4, 2.7],
+    [0, -7, -0.2, 3.1],
+    [8, -2, 0.9, 2.5],
+    [-2, 8, 0.5, 2.8],
+    [6, 7, -1.1, 2.6],
+    [-7, -6, 1.0, 2.9],
+    [3, -8, -0.5, 2.7],
+    [-5, 9, 0.2, 2.8],
+    [9, 4, -0.7, 2.6],
+    [-9, -3, 1.2, 2.9],
+    [1, 10, -0.3, 2.7],
   ];
   for (const [dx, dz, yaw, len] of logs) {
     const x = cx + dx;
@@ -2370,7 +2457,7 @@ export function buildXcPractice(wb: WorldBuilder, cx: number, cz: number) {
     log.castShadow = true;
     wb.group.add(log);
     // Soft brush on the takeoff side
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 20; k++) {
       const bx = x + Math.cos(yaw) * (k - 2) * 0.35 + Math.sin(yaw) * 0.55;
       const bz = z - Math.sin(yaw) * (k - 2) * 0.35 + Math.cos(yaw) * 0.55;
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55 + (k % 2) * 0.15, 7), leaf);

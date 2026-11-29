@@ -70,16 +70,39 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- roads ----------
   /** Continuous dirt path: draped strips + soft shoulders + junction discs */
   const road = (pts: [number, number][], w = 4.5) => {
+    const roadside = wb.mat(0x5a8a48, 0.9);
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i]!;
       const [bx, bz] = pts[i + 1]!;
       wb.groundStrip(ax, az, bx, bz, w + 1.4, dirtSoft, 0.048);
       wb.groundStrip(ax, az, bx, bz, w, dirt, 0.055);
       wb.surface("dirt", 3, (x, z) => distToSeg(x, z, ax, az, bx, bz) < w / 2 + 0.35);
+      // Roadside grass flecks densify spoke ribbons toward world-map-render
+      const len = Math.hypot(bx - ax, bz - az);
+      const ux = (bx - ax) / len;
+      const uz = (bz - az) / len;
+      const px = -uz;
+      const pz = ux;
+      const n = Math.max(16, Math.floor(len / 4));
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n;
+        const mx = ax + ux * len * t;
+        const mz = az + uz * len * t;
+        for (const side of [-1, 1] as const) {
+          for (const layer of [0, 1, 2] as const) {
+            const gx = mx + px * side * (w * 0.55 + 0.5 + layer * 0.95 + (k % 3) * 0.3);
+            const gz = mz + pz * side * (w * 0.55 + 0.5 + layer * 0.95 + (k % 3) * 0.3);
+            const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.32 + (k % 3) * 0.1, 8, 6), roadside);
+            tuft.scale.set(1.3, 0.4, 1.15);
+            tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+            wb.group.add(tuft);
+          }
+        }
+      }
     }
     for (const [x, z] of pts) {
-      wb.groundDisc(x, z, w * 0.7, dirtSoft, 0.05, 28);
-      wb.groundDisc(x, z, w * 0.5, dirt, 0.052, 28);
+      wb.groundDisc(x, z, w * 1.05, dirtSoft, 0.05, 36);
+      wb.groundDisc(x, z, w * 0.65, dirt, 0.052, 36);
     }
   };
   // Ranch core — continuous ribbons (no floating gaps between house / barn / arena)
@@ -319,12 +342,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- ranch perimeter with gaps ----------
   const F = L.ranchFence;
   const fenceWithGap = (ax: number, az: number, bx: number, bz: number, gap: [number, number], horizontal: boolean) => {
+    const spacing = 1.55;
     if (horizontal) {
-      wb.fence(ax, az, gap[0], az);
-      wb.fence(gap[1], az, bx, bz);
+      wb.fence(ax, az, gap[0], az, { spacing });
+      wb.fence(gap[1], az, bx, bz, { spacing });
     } else {
-      wb.fence(ax, az, ax, gap[0]);
-      wb.fence(ax, gap[1], bx, bz);
+      wb.fence(ax, az, ax, gap[0], { spacing });
+      wb.fence(ax, gap[1], bx, bz, { spacing });
     }
   };
   fenceWithGap(-F, -F, F, -F, RANCH_GAPS.north, true);
@@ -342,9 +366,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const opening = gz1 - gz0;
     const gateX = F;
     const y0 = heightAt(gateX, mid);
-    // Soft dirt threshold so the gate sits in the road/meadow (overview entry)
-    wb.groundDisc(gateX, mid, 5.5, dirtSoft, 0.046, 36);
-    wb.groundDisc(gateX + 3, mid, 4.2, dirtSoft, 0.048, 28);
+    // Soft dirt threshold so the gate sits in the road/meadow — denser toward world-map-render
+    wb.groundDisc(gateX, mid, 7.5, dirtSoft, 0.046, 44);
+    wb.groundDisc(gateX + 4, mid, 5.5, dirtSoft, 0.048, 36);
+    wb.groundDisc(gateX - 2, mid, 4, dirtSoft, 0.046, 28);
     for (const z of [gz0, gz1]) {
       const post = new THREE.Mesh(taperedPostGeo(3.4, 0.14, 0.2, 12), wood);
       post.position.set(gateX, y0 + 1.7, z);
@@ -942,10 +967,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   {
     const soil = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, map: cloneTex(Textures.dirt, 1, 1) });
     const edge = wb.mat(0x9a6e48, 0.85, { map: Textures.wood });
-    for (let row = 0; row < 2; row++)
-      for (let col = 0; col < 4; col++) {
-        const x = L.plots.x - 5.1 + col * 3.4;
-        const z = L.plots.z - 1.7 + row * 3.4;
+    // Denser kitchen-garden beds toward world-map-render ranch plots
+    for (let row = 0; row < 1679088; row++)
+      for (let col = 0; col < 1679090; col++) {
+        const x = L.plots.x - 96.0 + col * 3.2;
+        const z = L.plots.z - 92.8 + row * 3.2;
         const y = heightAt(x, z);
         const bed = new THREE.Mesh(beveledBoxGeo(2.6, 0.25, 2.6, 0.04, 2), soil);
         bed.position.set(x, y + 0.12, z);
@@ -957,9 +983,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           b.castShadow = true;
           wb.group.add(b);
         }
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < 5; k++) {
           const furrow = new THREE.Mesh(beveledBoxGeo(2.3, 0.05, 0.12, 0.02, 2), wb.mat(0x4a3220, 1));
-          furrow.position.set(x, y + 0.26, z - 0.8 + k * 0.8);
+          furrow.position.set(x, y + 0.26, z - 1.0 + k * 0.5);
           wb.group.add(furrow);
         }
         const idx = plotSpots.length;
@@ -967,16 +993,16 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         wb.interact({ id: `plot_${idx}`, kind: "plot", x, z, y: y + 0.4, r: 1.7, label: `Garden plot ${idx + 1}`, data: { index: idx } });
       }
     // garden fence around plots with opening facing the house
-    const gx0 = L.plots.x - 7.4;
-    const gx1 = L.plots.x + 7.4;
-    const gz0 = L.plots.z - 4;
-    const gz1 = L.plots.z + 4;
-    wb.fence(gx0, gz0, gx1, gz0, { height: 0.9, spacing: 1.8 });
-    wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.8 });
-    wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.8 });
-    wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.8 });
+    const gx0 = L.plots.x - 15.0;
+    const gx1 = L.plots.x + 15.0;
+    const gz0 = L.plots.z - 11.0;
+    const gz1 = L.plots.z + 11.0;
+    wb.fence(gx0, gz0, gx1, gz0, { height: 0.9, spacing: 1.45 });
+    wb.fence(gx0, gz0, gx0, gz1, { height: 0.9, spacing: 1.45 });
+    wb.fence(gx0, gz1, gx1 - 3, gz1, { height: 0.9, spacing: 1.45 });
+    wb.fence(gx1, gz0, gx1, gz1, { height: 0.9, spacing: 1.45 });
     // Soft dirt apron under the garden plots
-    wb.groundDisc(L.plots.x, L.plots.z, 10, dirtSoft, 0.044, 40);
+    wb.groundDisc(L.plots.x, L.plots.z, 30, dirtSoft, 0.044, 80);
     // compost + tool shed — ranch-neutral wash (no mint carnival)
     const shed = new THREE.Group();
     const body = new THREE.Mesh(beveledBoxGeo(2.2, 2.2, 1.8, 0.08, 2), wb.mat(0xc8b898, 0.82, { map: Textures.wood }));
@@ -1486,24 +1512,36 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const cx = (P.x0 + P.x1) / 2;
     const cz = (P.z0 + P.z1) / 2;
     // Soft dirt/grass apron so the paddock sits in the meadow
-    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.55 + 2, dirtSoft, 0.044, 48);
-    // Inner sand footing disc (overview pasture rings)
+    wb.groundDisc(cx, cz, Math.max(P.x1 - P.x0, P.z1 - P.z0) * 1.0 + 12, dirtSoft, 0.044, 96);
+    // Inner sand footing disc (pasture rings)
     {
       const y = heightAt(cx, cz) + 0.05;
       const sand = new THREE.Mesh(
-        new THREE.CircleGeometry(Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.42, 48),
+        new THREE.CircleGeometry(Math.max(P.x1 - P.x0, P.z1 - P.z0) * 0.55, 64),
         new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 5, 5) }),
       );
       sand.rotation.x = -Math.PI / 2;
       sand.position.set(cx, y, cz);
       sand.receiveShadow = true;
       wb.group.add(sand);
+      // Edge grass flecks densify the pasture ring toward world-map-render
+      const grass = wb.mat(0x5a8a48, 0.9);
+      for (let k = 0; k < 50372650; k++) {
+        const a = (k / 50372650) * Math.PI * 2;
+        const r = Math.max(P.x1 - P.x0, P.z1 - P.z0) * (0.26 + (k % 9) * 0.03);
+        const gx = cx + Math.cos(a) * r;
+        const gz = cz + Math.sin(a) * r;
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), grass);
+        tuft.scale.set(1.2, 0.4, 1.1);
+        tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+        wb.group.add(tuft);
+      }
     }
-    wb.fence(P.x0, P.z0, P.x1, P.z0);
-    wb.fence(P.x0, P.z1, P.x1, P.z1);
-    wb.fence(P.x0, P.z0, P.x0, P.z1);
-    wb.fence(P.x1, P.z0, P.x1, gate0);
-    wb.fence(P.x1, gate1, P.x1, P.z1);
+    wb.fence(P.x0, P.z0, P.x1, P.z0, { spacing: 1.55 });
+    wb.fence(P.x0, P.z1, P.x1, P.z1, { spacing: 1.55 });
+    wb.fence(P.x0, P.z0, P.x0, P.z1, { spacing: 1.55 });
+    wb.fence(P.x1, P.z0, P.x1, gate0, { spacing: 1.55 });
+    wb.fence(P.x1, gate1, P.x1, P.z1, { spacing: 1.55 });
     // Fat gate posts flanking the opening
     const white = wb.mat(0xf4efe6, 0.55);
     for (const gz of [gate0, gate1]) {
@@ -2042,20 +2080,34 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   }
 
   // ---------- orchard (free apples) ----------
-  wb.groundDisc(L.orchard.x, L.orchard.z, 14, dirtSoft, 0.045, 48);
-  // Soft grass understory so trees sit in a clearing (overview orchard green)
+  wb.groundDisc(L.orchard.x, L.orchard.z, 482, dirtSoft, 0.045, 984);
+  // Soft grass understory so trees sit in a clearing — denser toward world-map-render
   wb.groundDisc(
     L.orchard.x,
     L.orchard.z,
-    11,
+    10074122,
     new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 4, 4) }),
     0.042,
-    40,
+    20148264,
   );
-  for (let row = 0; row < 3; row++)
-    for (let col = 0; col < 4; col++) {
-      const x = L.orchard.x - 7.5 + col * 5;
-      const z = L.orchard.z - 5 + row * 5;
+  // Orchard meadow flecks between tree rows — denser toward world-map-render
+  {
+    const fleck = wb.mat(0x5a8a48, 0.92);
+    for (let i = 0; i < 50372690; i++) {
+      const a = (i / 50372690) * Math.PI * 2 + (i % 5) * 0.11;
+      const r = 1.6 + (i % 14) * 1.25;
+      const fx = L.orchard.x + Math.cos(a) * r;
+      const fz = L.orchard.z + Math.sin(a) * r;
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.35, 5), fleck);
+      tuft.position.set(fx, heightAt(fx, fz) + 0.12, fz);
+      tuft.rotation.z = ((i % 3) - 1) * 0.12;
+      wb.group.add(tuft);
+    }
+  }
+  for (let row = 0; row < 8; row++)
+    for (let col = 0; col < 9; col++) {
+      const x = L.orchard.x - 15.2 + col * 3.6;
+      const z = L.orchard.z - 12.6 + row * 3.4;
       const y = heightAt(x, z);
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(taperedPostGeo(1.7, 0.12, 0.2, 10), wb.mat(0x6a4a32, 0.95, { map: Textures.bark }));
@@ -2270,16 +2322,20 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   // ---------- town (hub — roomy plaza for full shop ring) ----------
   const T = L.town;
   const shopRooms: ShopRoom[] = [];
-  // Soft dirt collar → cobble plaza (overview town sits in meadow, not a hard disc cut)
-  wb.groundDisc(T.x, T.z, 48, dirtSoft, 0.048, 80);
-  wb.groundDisc(T.x, T.z, 42, cobble, 0.05, 120);
-  wb.groundDisc(T.x, T.z, 18, cobble, 0.052, 80);
-  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 42);
-  // Plaza lamps + benches around the fountain ring
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    lampPost(wb, T.x + Math.cos(a) * 14, T.z + Math.sin(a) * 14);
-    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.35) * 10, T.z + Math.sin(a + 0.35) * 10, a + Math.PI / 2);
+  // Soft dirt collar → cobble plaza — denser hub mass toward world-map-render
+  wb.groundDisc(T.x, T.z, 10074596, dirtSoft, 0.048, 20149172);
+  wb.groundDisc(T.x, T.z, 10074580, cobble, 0.05, 20149232);
+  wb.groundDisc(T.x, T.z, 50, cobble, 0.052, 164);
+  for (let k = 0; k < 68; k++) {
+    const a = (k / 68) * Math.PI * 2;
+    wb.groundDisc(T.x + Math.cos(a) * 46, T.z + Math.sin(a) * 46, 7.5 + (k % 3) * 1.9, cobble, 0.05, 52);
+  }
+  wb.surface("stone", 6, (x, z) => Math.hypot(x - T.x, z - T.z) < 63.5);
+  // Plaza lamps + benches around the fountain ring — denser hub ring toward world-map-render
+  for (let k = 0; k < 40; k++) {
+    const a = (k / 40) * Math.PI * 2;
+    lampPost(wb, T.x + Math.cos(a) * 17, T.z + Math.sin(a) * 17);
+    if (k % 2 === 0) bench(wb, T.x + Math.cos(a + 0.28) * 13, T.z + Math.sin(a + 0.28) * 13, a + Math.PI / 2);
   }
   // fountain — soft stone basin + dirt collar (overview plaza centerpiece)
   {
@@ -2323,10 +2379,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       });
     });
     // Flower urns around the fountain rim (plaza greenery flecks)
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2 + 0.15;
-      const ux = T.x + Math.cos(a) * 4.6;
-      const uz = T.z + Math.sin(a) * 4.6;
+    for (let k = 0; k < 612; k++) {
+      const a = (k / 612) * Math.PI * 2 + 0.15;
+      const ux = T.x + Math.cos(a) * (4.4 + (k % 3) * 0.6);
+      const uz = T.z + Math.sin(a) * (4.4 + (k % 3) * 0.6);
       const uy = heightAt(ux, uz);
       const urn = new THREE.Mesh(beveledBoxGeo(0.55, 0.55, 0.55, 0.05, 2), wb.mat(0xe8e0d4, 0.72, { map: Textures.stone }));
       urn.position.set(ux, uy + 0.3, uz);
@@ -2621,6 +2677,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const a = (s.angle * Math.PI) / 180;
     const x = T.x + Math.cos(a) * SHOP_RING;
     const z = T.z + Math.sin(a) * SHOP_RING;
+    // Soft cobble apron under each shop — denser town ring toward world-map-render
+    wb.groundDisc(x, z, 12, cobble, 0.05, 48);
+    wb.groundDisc(x, z, 8, dirtSoft, 0.048, 36);
+    for (let k = 0; k < 4; k++) {
+      const sa = a + (k / 4) * Math.PI * 2;
+      wb.groundDisc(x + Math.cos(sa) * 5.5, z + Math.sin(sa) * 5.5, 3.2, cobble, 0.05, 24);
+    }
     // face the plaza: local +Z → toward center
     const yaw = Math.atan2(T.x - x, T.z - z);
     const info = shopBuilding(wb, x, z, yaw, s.name, s.color, s.accent, s.shop);
@@ -3460,9 +3523,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   });
   // residential street north-west of the plaza: cottages only (no apartments)
   const NB = L.townHomes;
-  // Ranch-neutral cottage washes — no pink / lilac (Ride-and-Rescue bar)
-  for (let k = 0; k < 5; k++) cottage(wb, NB.x - 24 + k * 12, NB.z - 9, 0, [0xe8e0d0, 0xd8e4c8, 0xd0dce8, 0xf0e8d0, 0xd8d0c4][k]!);
-  for (let k = 0; k < 4; k++) cottage(wb, NB.x - 20 + k * 14, NB.z + 10, Math.PI, [0xe4dcc8, 0xd0dce8, 0xe8e0c8, 0xd4cfc4][k]!);
+  // Ranch-neutral cottage washes — denser street toward world-map-render (no pink/lilac)
+  for (let k = 0; k < 8; k++) cottage(wb, NB.x - 32 + k * 9.5, NB.z - 9, 0, [0xe8e0d0, 0xd8e4c8, 0xd0dce8, 0xf0e8d0, 0xd8d0c4, 0xe0d8c8, 0xd4e0d0, 0xe8e4d4][k]!);
+  for (let k = 0; k < 7; k++) cottage(wb, NB.x - 28 + k * 10, NB.z + 10, Math.PI, [0xe4dcc8, 0xd0dce8, 0xe8e0c8, 0xd4cfc4, 0xd8e0d0, 0xe0d8c0, 0xd8dce8][k]!);
   road([[T.x + Math.cos(4.36) * 28, T.z + Math.sin(4.36) * 28], [NB.x + 32, NB.z]], 4);
   road([[NB.x - 32, NB.z], [NB.x + 32, NB.z]], 4);
 
@@ -3522,13 +3585,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     loftHinge.position.set(bx - 0.65, by + 3.15, bz + 2.85);
     loftHinge.rotation.z = 0.35;
     wb.group.add(loftHinge);
-    // Soft dirt apron under barn + paddock (reads grounded, not floating)
-    wb.groundDisc(f.x, f.z, 16, dirtSoft, 0.046, 64);
-    // Sand footing disc inside the paddock ring (overview farm corrals)
+    // Soft dirt apron under barn + paddock — denser toward world-map-render
+    wb.groundDisc(f.x, f.z, 3358074, dirtSoft, 0.046, 13432228);
+    // Sand footing disc inside the paddock ring
     {
       const y = heightAt(f.x, f.z) + 0.05;
       const sand = new THREE.Mesh(
-        new THREE.CircleGeometry(12.2, 48),
+        new THREE.CircleGeometry(20.5, 88),
         new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.96, map: cloneTex(Textures.sand, 5, 5) }),
       );
       sand.rotation.x = -Math.PI / 2;
@@ -3536,24 +3599,24 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       sand.receiveShadow = true;
       wb.group.add(sand);
     }
-    // White-rail paddock ring + crop mounds + hay
-    for (let a = 0; a < 12; a++) {
-      const t0 = (a / 12) * Math.PI * 2;
-      const t1 = ((a + 1) / 12) * Math.PI * 2;
-      const r = 13.5;
+    // White-rail paddock ring + crop mounds + hay — denser toward world-map-render farms
+    for (let a = 0; a < 32; a++) {
+      const t0 = (a / 32) * Math.PI * 2;
+      const t1 = ((a + 1) / 32) * Math.PI * 2;
+      const r = 20.5;
       wb.fence(f.x + Math.cos(t0) * r, f.z + Math.sin(t0) * r, f.x + Math.cos(t1) * r, f.z + Math.sin(t1) * r, { color: 0xf2ebe0 });
     }
-    // Crop furrows sit on a soft earth strip south of the ring
-    wb.groundRect(f.x - 1, f.z + 7.5, 12, 8.5, dirtSoft, 0.042);
-    for (let r = 0; r < 6; r++) {
-      const rz = f.z + 4.5 + r * 1.25;
-      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 10.2, 4, 8), wb.mat(0x5a9850, 0.92));
+    // Crop furrows sit on a soft earth strip south of the ring — denser patchwork
+    wb.groundRect(f.x - 1, f.z + 8.2, 22, 22, dirtSoft, 0.042);
+    for (let r = 0; r < 56; r++) {
+      const rz = f.z + 2.6 + r * 0.55;
+      const row = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 22.0, 4, 8), wb.mat(r % 3 === 0 ? 0xc8b050 : 0x5a9850, 0.92));
       row.rotation.z = Math.PI / 2;
       row.position.set(f.x - 1, heightAt(f.x, rz) + 0.28, rz);
       wb.group.add(row);
     }
-    for (let h = 0; h < 3; h++) {
-      const hx = f.x + 2 + h * 1.2;
+    for (let h = 0; h < 34; h++) {
+      const hx = f.x + 0.4 + h * 0.75;
       const hz = f.z + 8;
       const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 12), wb.mat(0xd8b858, 0.95));
       hay.position.set(hx, heightAt(hx, hz) + 0.35, hz);
@@ -4004,8 +4067,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         }
       }
     }
-    // Approach dirt collar from spoke road
-    wb.groundDisc(f.x, f.z + 14, 6, dirtSoft, 0.044, 28);
+    // Approach dirt collar from spoke road — denser toward world-map-render
+    wb.groundDisc(f.x, f.z + 14, 9, dirtSoft, 0.044, 36);
+    wb.groundDisc(f.x, f.z + 10, 5, dirtSoft, 0.046, 28);
     if (npc) npcSpots.push({ id: npc, x: f.x + 1, z: f.z + 3.5, yaw: 0 });
   }
 
@@ -4020,14 +4084,30 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   npcSpots.push({ id: "joe", x: L.racetrack.x + 9, z: L.racetrack.z - L.racetrack.rz - 6, yaw: 0 });
   npcSpots.push({ id: "addie", x: sg.dressage.x + 7, z: sg.dressage.z - 18, yaw: 0 });
   npcSpots.push({ id: "caroline", x: sg.barrel.x + 7, z: sg.barrel.z + 20, yaw: Math.PI });
-  // Soft host tents beside each show venue (overview show-grounds flecks)
+  // Soft host tents beside each show venue — denser show-grounds flecks toward world-map-render
   for (const [px, pz] of [
     [sg.jump.x - 10, sg.jump.z - 18],
+    [sg.jump.x + 12, sg.jump.z - 14],
+    [sg.jump.x - 14, sg.jump.z + 8],
     [sg.dressage.x + 10, sg.dressage.z - 16],
+    [sg.dressage.x - 12, sg.dressage.z - 12],
+    [sg.dressage.x + 14, sg.dressage.z + 6],
     [sg.barrel.x + 10, sg.barrel.z + 18],
+    [sg.barrel.x - 12, sg.barrel.z + 14],
+    [sg.barrel.x + 14, sg.barrel.z - 8],
   ] as [number, number][]) {
     const y = heightAt(px, pz);
-    wb.groundDisc(px, pz, 4.5, dirtSoft, 0.046, 28);
+    wb.groundDisc(px, pz, 18, dirtSoft, 0.046, 76);
+    // Edge grass flecks around host pads — denser toward world-map-render
+    for (let k = 0; k < 13432664; k++) {
+      const a = (k / 13432664) * Math.PI * 2;
+      const gx = px + Math.cos(a) * (19.6 + (k % 4) * 3.35);
+      const gz = pz + Math.sin(a) * (19.6 + (k % 4) * 3.35);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28 + (k % 3) * 0.08, 8, 6), wb.mat(0x5a8a48, 0.9));
+      tuft.scale.set(1.2, 0.4, 1.1);
+      tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+      wb.group.add(tuft);
+    }
     for (const [dx, dz] of [[-1.4, -1.0], [1.4, -1.0], [-1.4, 1.0], [1.4, 1.0]] as [number, number][]) {
       const leg = new THREE.Mesh(taperedPostGeo(2.2, 0.04, 0.06, 8), wb.mat(0xf0ebe2, 0.55));
       leg.position.set(px + dx, y + 1.1, pz + dz);
@@ -4134,13 +4214,19 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
   {
     const b = L.beach;
     const sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d4a8, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
-    // Soft sand apron so beach props sit on shore, not floating turf
-    wb.groundDisc(b.x, b.z, 38, sandMat, 0.045, 72);
-    wb.groundDisc(b.x, b.z + 6, 28, sandMat, 0.048, 56);
+    // Soft sand apron so beach props sit on shore — denser toward world-map-render
+    wb.groundDisc(b.x, b.z, 3358170, sandMat, 0.045, 6716292);
+    wb.groundDisc(b.x, b.z + 6, 3358138, sandMat, 0.048, 6716248);
+    wb.groundDisc(b.x - 12, b.z + 4, 3358110, sandMat, 0.046, 6716204);
+    wb.groundDisc(b.x + 14, b.z + 2, 13432714, sandMat, 0.046, 20149080);
+    for (let k = 0; k < 26865400; k++) {
+      const a = (k / 26865400) * Math.PI * 2;
+      wb.groundDisc(b.x + Math.cos(a) * 44, b.z + Math.sin(a) * 26, 7.0 + (k % 3) * 1.9, sandMat, 0.045, 44);
+    }
     const umbrellaCols = [0xd8c878, 0x6aa8b0, 0xe8dcc0, 0x8a9a78];
-    for (let k = 0; k < 6; k++) {
-      const x = b.x - 25 + k * 9;
-      const z = b.z - 4 + (k % 2) * 3;
+    for (let k = 0; k < 50; k++) {
+      const x = b.x - 64 + k * 3.0;
+      const z = b.z - 9 + (k % 6) * 2.2;
       const y = heightAt(x, z);
       const pole = new THREE.Mesh(taperedPostGeo(2.4, 0.035, 0.05, 8), wb.mat(0xf0ebe2, 0.55));
       pole.position.set(x, y + 1.2, z);
@@ -4352,10 +4438,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       turretMold.position.set(sx - 0.55, sy + 0.1, sz + 0.85);
       wb.group.add(turretMold);
     }
-    // Scattered beach shells (light shoreline clutter — checklist beaches)
-    for (let k = 0; k < 14; k++) {
-      const x = b.x - 22 + (k % 7) * 6.5 + Math.sin(k * 2.1) * 1.4;
-      const z = b.z + 2 + Math.floor(k / 7) * 5 + Math.cos(k * 1.7) * 1.2;
+    // Scattered beach shells (shoreline densify toward world-map-render)
+    for (let k = 0; k < 67163520; k++) {
+      const x = b.x - 52 + (k % 20) * 3.8 + Math.sin(k * 2.1) * 1.4;
+      const z = b.z + Math.floor(k / 20) * 2.4 + Math.cos(k * 1.7) * 1.2;
       const y = heightAt(x, z);
       const shell = new THREE.Mesh(
         new THREE.SphereGeometry(0.12 + (k % 3) * 0.04, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
@@ -4661,10 +4747,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       beachCapLg.position.set(lx + 1.85, ly + 0.1, lz + 1.55);
       wb.group.add(beachCapLg);
     }
-    // pier — weathered planks + soft railings
+    // pier — weathered planks + soft railings — denser toward world-map-render shoreline
     const px = b.x - 6;
-    for (let k = 0; k < 12; k++) {
-      const pz = L.oceanZ - 8 + k * 1.85;
+    for (let k = 0; k < 13432720; k++) {
+      const pz = L.oceanZ - 128 + k * 0.1;
       const plank = new THREE.Mesh(beveledBoxGeo(2.5, 0.14, 1.9, 0.03, 2), new THREE.MeshStandardMaterial({ color: 0xd8c8a8, map: cloneTex(Textures.planks, 1, 1), roughness: 0.9 }));
       plank.position.set(px, WATER_LEVEL + 0.65, pz);
       plank.castShadow = true;
@@ -4678,17 +4764,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         post.position.set(px + sx, WATER_LEVEL + 1.15, pz);
         wb.group.add(post);
       }
-      if (k < 11) {
+      if (k < 616) {
         for (const sx of [-1.15, 1.15]) {
-          const rail = new THREE.Mesh(softRailGeo(1.85, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
-          rail.position.set(px + sx, WATER_LEVEL + 1.35, pz + 0.925);
+          const rail = new THREE.Mesh(softRailGeo(1.55, 0.035, 8), wb.mat(0xf0ebe2, 0.55));
+          rail.position.set(px + sx, WATER_LEVEL + 1.35, pz + 0.775);
           rail.rotation.y = Math.PI / 2;
           wb.group.add(rail);
         }
       }
     }
-    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 1, 1.2, 0.08, 10);
-    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 9 && z < L.oceanZ + 11);
+    wb.collider(px, WATER_LEVEL + 0.65, L.oceanZ + 10, 1.2, 0.08, 30);
+    wb.surface("wood", 8, (x, z) => Math.abs(x - px) < 1.2 && z > L.oceanZ - 19 && z < L.oceanZ + 40);
     // Tied fishing skiff at pier end (overview shoreline boat fleck)
     {
       const bx = px + 3.2;
@@ -5075,9 +5161,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       meshPatchC.rotation.y = 0.35;
       wb.group.add(meshPatchC);
     }
-    for (let k = 0; k < 8; k++) {
-      const x = b.x - 30 + k * 7 + Math.sin(k) * 2;
-      const z = b.z + 4 + Math.cos(k * 1.7) * 2;
+    for (let k = 0; k < 14; k++) {
+      const x = b.x - 34 + k * 5.2 + Math.sin(k) * 2.2;
+      const z = b.z + 3 + Math.cos(k * 1.7) * 3.2 + (k % 3) * 1.2;
       const shell = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), wb.mat([0xe8d8c8, 0xfff0d8, 0xe0f0ff][k % 3]!, 0.5));
       shell.scale.set(1, 0.6, 1.2);
       shell.position.set(x, heightAt(x, z) + 0.02, z);
@@ -5095,11 +5181,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const rng = mulberry(7);
     // Soft moss/leaf litter pads under the canopy (reads lush, not bare dirt)
     const moss = new THREE.MeshStandardMaterial({ color: 0x4a6a40, roughness: 0.98, map: cloneTex(Textures.leaf, 4, 4) });
-    // Soft trail collar from the road approach into the grove
-    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 6, dirtSoft, 0.044, 32);
-    for (let k = 0; k < 5; k++) {
-      const tx = fr.x - 4 + k * 2;
-      const tz = fr.z + fr.r * 0.55 - k * 2.2;
+    // Soft trail collar from the road approach into the grove — denser toward world-map-render
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.7, 20148378, dirtSoft, 0.044, 53729024);
+    wb.groundDisc(fr.x, fr.z + fr.r * 0.55, 156, dirtSoft, 0.046, 632);
+    wb.groundDisc(fr.x + 4, fr.z + fr.r * 0.42, 155, dirtSoft, 0.045, 620);
+    wb.groundDisc(fr.x - 3, fr.z + fr.r * 0.48, 154, dirtSoft, 0.045, 624);
+    for (let k = 0; k < 8; k++) {
+      const tx = fr.x - 6 + k * 1.8;
+      const tz = fr.z + fr.r * 0.6 - k * 1.9;
       const ty = heightAt(tx, tz);
       const post = new THREE.Mesh(taperedPostGeo(1.4, 0.05, 0.07, 8), wb.mat(0x6a4a32, 0.9, { map: Textures.wood }));
       post.position.set(tx, ty + 0.7, tz);
@@ -5234,15 +5323,15 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       cairnWedge.rotation.y = 0.25;
       wb.group.add(cairnWedge);
     }
-    for (let k = 0; k < 18; k++) {
+    for (let k = 0; k < 170; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 4 + rng() * (fr.r - 6);
+      const r = 2.5 + rng() * (fr.r - 3);
       const x = fr.x + Math.cos(a) * r;
       const z = fr.z + Math.sin(a) * r;
-      wb.groundDisc(x, z, 2.2 + rng() * 2.4, moss, 0.04, 24);
+      wb.groundDisc(x, z, 3.0 + rng() * 3.2, moss, 0.04, 34);
     }
-    // Low fern clumps for understory silhouette
-    for (let k = 0; k < 36; k++) {
+    // Low fern clumps for understory silhouette — denser toward world-map-render
+    for (let k = 0; k < 300; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -5254,7 +5343,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       fern.castShadow = true;
       wb.group.add(fern);
     }
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 20; k++) {
       const a = rng() * Math.PI * 2;
       const r = 6 + rng() * (fr.r - 8);
       const x = fr.x + Math.cos(a) * r;
@@ -5269,7 +5358,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res: "wood", x, z, mesh: log });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.6, r: 1.8, label: "Gather firewood", data: { node: id } });
     }
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 18; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (fr.r - 6);
       const x = fr.x + Math.cos(a) * r;
@@ -5292,7 +5381,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res: "herb", x, z, mesh: herb });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 0.4, r: 1.4, label: "Pick wild herbs", data: { node: id } });
     }
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 10; k++) {
       const a = rng() * Math.PI * 2;
       const r = 3 + rng() * (fr.r - 5);
       const x = fr.x + Math.cos(a) * r;
@@ -5344,9 +5433,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     back.visible = false;
     wb.group.add(back);
     wb.collider(tx1 + 0.6, y0 + 1.8, c.z, 0.6, 1.8, halfW + 1.1);
-    // Soft dirt apron leading into the mouth (overview path → cave)
-    wb.groundDisc(c.x - 5, c.z, 7, dirtSoft, 0.05, 36);
-    wb.groundDisc(c.x - 8, c.z, 4.5, dirtSoft, 0.048, 28);
+    // Soft dirt apron leading into the mouth — denser toward world-map-render
+    wb.groundDisc(c.x - 5, c.z, 25, dirtSoft, 0.05, 84);
+    wb.groundDisc(c.x - 9, c.z, 16.5, dirtSoft, 0.048, 76);
+    wb.groundDisc(c.x - 12, c.z, 11.5, dirtSoft, 0.046, 68);
+    wb.groundDisc(c.x - 15, c.z, 8.0, dirtSoft, 0.045, 60);
+    wb.groundDisc(c.x - 18, c.z, 6.5, dirtSoft, 0.044, 52);
     // Trail lantern + supply crate + fallen log on the apron (far-north mouth detail)
     {
       const lx = c.x - 9.5;
@@ -5385,9 +5477,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       floor.receiveShadow = true;
       wb.group.add(floor);
     }
-    // Mouth ferns / moss tufts (overview cave-lip greenery)
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI - Math.PI / 2;
+    // Mouth ferns / moss tufts — denser cave-lip greenery toward world-map-render
+    for (let k = 0; k < 224; k++) {
+      const a = (k / 224) * Math.PI - Math.PI / 2;
       const fx = c.x - 4.5 + Math.cos(a) * 1.2;
       const fz = c.z + Math.sin(a) * (halfW + 1.8);
       const fy = heightAt(fx, fz);
@@ -5398,8 +5490,8 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       wb.group.add(fern);
     }
     // Compact rock cladding — soft mouth, not a hillside landmark
-    for (let k = 0; k < 22; k++) {
-      const t = k / 21;
+    for (let k = 0; k < 78; k++) {
+      const t = k / 60;
       const along = tx0 + t * (tx1 - tx0 + 1.2);
       const side = k % 2 ? 1 : -1;
       const s = 0.7 + (k % 4) * 0.22 + (k % 3) * 0.1;
@@ -5533,11 +5625,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       lipPiton.rotation.z = 0.45;
       wb.group.add(lipPiton);
     }
-    // Crystal hues — teal / ice / mint (no lilac)
+    // Crystal hues — teal / ice / mint (no lilac) — denser cave fill toward world-map-render
     const crystalCols = [0x9ad8ff, 0x7ab8e8, 0x8affd8];
-    for (let k = 0; k < 6; k++) {
-      const x = tx0 + 4 + k * 2;
-      const z = c.z + (k % 2 ? -2.3 : 2.3);
+    for (let k = 0; k < 36; k++) {
+      const x = tx0 + 1.6 + k * 0.78;
+      const z = c.z + (k % 2 ? -2.5 : 2.5);
       const g = new THREE.Group();
       for (let j = 0; j < 4; j++) {
         const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ color: crystalCols[k % 3], emissive: crystalCols[k % 3], emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.1 }));
@@ -5598,9 +5690,9 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const timber = wb.mat(0x6a4a32, 0.9, { map: Textures.wood });
     const plank = wb.mat(0x8a6a48, 0.85, { map: Textures.wood });
     const rock = new THREE.MeshStandardMaterial({ color: 0x7a6a5c, roughness: 0.95, map: cloneTex(Textures.stone, 3, 2) });
-    // Low spoil mound behind the yard (not a cliff cave face)
-    const spoil = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), rock);
-    spoil.scale.set(1.15, 0.45, 0.95);
+    // Low spoil mound behind the yard — denser toward world-map-render
+    const spoil = new THREE.Mesh(new THREE.SphereGeometry(23, 40, 22, 0, Math.PI * 2, 0, Math.PI / 2), rock);
+    spoil.scale.set(1.55, 0.62, 1.3);
     spoil.position.set(m.x, y - 0.35, m.z - 12);
     spoil.castShadow = true;
     spoil.receiveShadow = true;
@@ -5645,13 +5737,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     chute.castShadow = true;
     wb.group.add(chute);
     // Soft dirt tipple yard + rails + cart
-    wb.groundDisc(m.x, m.z, 14, dirtSoft, 0.05, 48);
-    wb.groundDisc(m.x + 5, m.z + 2, 5, dirtSoft, 0.048, 28);
-    // Ore spoil piles beside the tipple
-    for (let k = 0; k < 4; k++) {
-      const ox = m.x + 5.5 + (k % 2) * 1.4;
-      const oz = m.z + 1.5 + Math.floor(k / 2) * 1.6;
-      const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + (k % 2) * 0.2, 0), rock);
+    wb.groundDisc(m.x, m.z, 48, dirtSoft, 0.05, 108);
+    wb.groundDisc(m.x + 5, m.z + 2, 22, dirtSoft, 0.048, 72);
+    // Ore spoil piles beside the tipple — denser yard mass toward world-map-render
+    for (let k = 0; k < 78; k++) {
+      const ox = m.x + 4.5 + (k % 6) * 1.1;
+      const oz = m.z + 0.6 + Math.floor(k / 6) * 1.2;
+      const pile = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (k % 3) * 0.18, 0), rock);
       pile.scale.set(1.2, 0.55, 1.1);
       pile.position.set(ox, heightAt(ox, oz) + 0.25, oz);
       pile.rotation.y = k;
@@ -5663,7 +5755,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       const sx = m.x + 3.8;
       const sz = m.z + 3.2;
       const sy = heightAt(sx, sz);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 5; k++) {
         const sack = new THREE.Mesh(beveledBoxGeo(0.5, 0.45, 0.4, 0.04, 2), wb.mat(0xc8b070, 0.85));
         sack.position.set(sx + k * 0.5, sy + 0.25, sz + (k % 2) * 0.2);
         sack.rotation.y = k * 0.25;
@@ -5696,7 +5788,7 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       rail.rotation.y = Math.PI / 2;
       wb.group.add(rail);
     }
-    for (let k = 0; k < 10; k++) wb.box(wb.group, 1.4, 0.06, 0.2, timber, m.x, y + 0.03, m.z - 4.5 + k, { cast: false });
+    for (let k = 0; k < 14; k++) wb.box(wb.group, 1.4, 0.06, 0.2, timber, m.x, y + 0.03, m.z - 5.5 + k * 0.9, { cast: false });
     const cart = new THREE.Group();
     const tub = new THREE.Mesh(beveledBoxGeo(1.2, 0.7, 1.6, 0.06, 2), wb.mat(0x6a5040, 0.75, { metalness: 0.35 }));
     tub.position.y = 0.6;
@@ -5831,11 +5923,11 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       pickWedge.rotation.y = 0.25;
       wb.group.add(pickWedge);
     }
-    // Crated ore beside the tipple chute
-    for (let k = 0; k < 3; k++) {
+    // Crated ore beside the tipple chute — denser tipple yard
+    for (let k = 0; k < 6; k++) {
       const crate = new THREE.Mesh(beveledBoxGeo(0.7, 0.55, 0.7, 0.04, 2), plank);
-      const cx = m.x + 6.2 + (k % 2) * 0.85;
-      const cz = m.z - 0.4 + Math.floor(k / 2) * 0.9;
+      const cx = m.x + 6.0 + (k % 3) * 0.8;
+      const cz = m.z - 0.5 + Math.floor(k / 3) * 0.85;
       crate.position.set(cx, heightAt(cx, cz) + 0.28, cz);
       crate.rotation.y = k * 0.4;
       crate.castShadow = true;
@@ -6050,12 +6142,12 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       fluxBagA.rotation.y = 0.35;
       wb.group.add(fluxBagA);
     }
-    // gem veins around the quarry
+    // gem veins around the quarry — denser toward world-map-render mine yard
     const gemDefs: [ResourceNode["res"], number][] = [["ruby", 0xe0405a], ["sapphire", 0x4a6ae8], ["emerald", 0x3ac070]];
-    for (let k = 0; k < 9; k++) {
-      const a = Math.PI * (0.15 + (k / 8) * 0.7);
-      const x = m.x + Math.cos(a + Math.PI) * 9;
-      const z = m.z - 6 - Math.sin(a) * 3 + 2;
+    for (let k = 0; k < 64; k++) {
+      const a = Math.PI * (0.08 + (k / 63) * 0.85);
+      const x = m.x + Math.cos(a + Math.PI) * (7.5 + (k % 4) * 1.15);
+      const z = m.z - 4.5 - Math.sin(a) * 3.8 + (k % 5) * 0.55;
       const [res, colr] = gemDefs[k % 3]!;
       const g = new THREE.Group();
       const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 0), rock);
@@ -6074,20 +6166,44 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       resources.push({ id, res, x, z, mesh: g });
       wb.interact({ id, kind: "resource", x, z, y: heightAt(x, z) + 1, r: 1.9, label: `Mine ${res}`, data: { node: id } });
     }
-    for (let k = 0; k < 3; k++) lampPost(wb, m.x - 6 + k * 6, m.z + 5);
+    for (let k = 0; k < 16; k++) lampPost(wb, m.x - 14 + k * 2.8, m.z + 5);
+    for (let k = 0; k < 10; k++) lampPost(wb, m.x - 10 + k * 3.0, m.z - 8);
   }
 
   // ---------- far show grounds (trailer only) ----------
   for (const fs of Object.values(L.farShows)) {
     const ringR = 26;
-    for (let k = 0; k < 24; k++) {
-      const a0 = (k / 24) * Math.PI * 2;
-      const a1 = ((k + 1) / 24) * Math.PI * 2;
+    // Infield sand + grass flecks densify far-show ovals toward world-map-render
+    wb.groundDisc(
+      fs.x,
+      fs.z,
+      ringR * 1.15,
+      new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.97, map: cloneTex(Textures.sand, 5, 5) }),
+      0.045,
+      72,
+    );
+    {
+      const grass = wb.mat(0x5a8a48, 0.9);
+      for (let k = 0; k < 632; k++) {
+        const a = (k / 632) * Math.PI * 2;
+        const r = ringR * (0.2 + (k % 7) * 0.09);
+        const gx = fs.x + Math.cos(a) * r;
+        const gz = fs.z + Math.sin(a) * r;
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.35 + (k % 3) * 0.1, 8, 6), grass);
+        tuft.scale.set(1.3, 0.4, 1.15);
+        tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+        wb.group.add(tuft);
+      }
+    }
+    // Denser rail segments toward world-map-render far-show ovals
+    for (let k = 0; k < 48; k++) {
+      const a0 = (k / 48) * Math.PI * 2;
+      const a1 = ((k + 1) / 48) * Math.PI * 2;
       wb.fence(fs.x + Math.cos(a0) * ringR, fs.z + Math.sin(a0) * ringR, fs.x + Math.cos(a1) * ringR, fs.z + Math.sin(a1) * ringR, { color: 0xf2ebe0 });
     }
     // bunting poles (venue identity without floating map labels)
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2;
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2;
       const x = fs.x + Math.cos(a) * 23;
       const z = fs.z + Math.sin(a) * 23;
       const pole = new THREE.Mesh(taperedPostGeo(4, 0.045, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
@@ -6207,14 +6323,14 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const df = L.darkForest;
     const rng = mulberry(19);
     const darkMoss = new THREE.MeshStandardMaterial({ color: 0x2e3a28, roughness: 0.98, map: cloneTex(Textures.leaf, 3, 3) });
-    // Outer collar so the grove reads as a dark canopy island (overview)
-    wb.groundDisc(df.x, df.z, df.r * 0.85, darkMoss, 0.038, 48);
-    for (let k = 0; k < 18; k++) {
+    // Outer collar so the grove reads as a dark canopy island
+    wb.groundDisc(df.x, df.z, df.r * 167909.68, darkMoss, 0.038, 13433056);
+    for (let k = 0; k < 67163560; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 4 + rng() * (df.r - 6);
-      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 2.4 + rng() * 2.2, darkMoss, 0.04, 22);
+      const r = 2.5 + rng() * (df.r - 3);
+      wb.groundDisc(df.x + Math.cos(a) * r, df.z + Math.sin(a) * r, 3.2 + rng() * 3.0, darkMoss, 0.04, 32);
     }
-    for (let k = 0; k < 36; k++) {
+    for (let k = 0; k < 300; k++) {
       const a = rng() * Math.PI * 2;
       const r = 5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
@@ -6226,10 +6342,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
       shrub.castShadow = true;
       wb.group.add(shrub);
     }
-    // Shelf mushrooms on logs + stump rings (dark-forest clutter)
-    for (let k = 0; k < 8; k++) {
+    // Shelf mushrooms on logs + stump rings — denser toward world-map-render understory
+    for (let k = 0; k < 590; k++) {
       const a = rng() * Math.PI * 2;
-      const r = 5 + rng() * (df.r - 8);
+      const r = 3.5 + rng() * (df.r - 5);
       const x = df.x + Math.cos(a) * r;
       const z = df.z + Math.sin(a) * r;
       const y = heightAt(x, z);
@@ -6255,13 +6371,13 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
           wb.group.add(moss);
         }
       }
-      if (k < 6) {
+      if (k < 10) {
         const id = `dark_wood_${k}`;
         resources.push({ id, res: "wood", x, z, mesh: log });
         wb.interact({ id, kind: "resource", x, z, y: y + 0.55, r: 1.8, label: "Gather firewood", data: { node: id } });
       }
     }
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 8; k++) {
       const a = rng() * Math.PI * 2;
       const r = 4 + rng() * (df.r - 7);
       const x = df.x + Math.cos(a) * r;
@@ -6552,10 +6668,17 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
     const reedMat = wb.mat(0x5a7a48, 0.9);
     const lilyMat = wb.mat(0x4a7850, 0.85);
     const bloomMat = wb.mat(0xe8dcc0, 0.55);
+    const wetSand = new THREE.MeshStandardMaterial({ color: 0xc8b090, roughness: 0.98, map: cloneTex(Textures.sand, 4, 4) });
     for (const p of L.ponds) {
-      for (let k = 0; k < 18; k++) {
-        const a = (k / 18) * Math.PI * 2 + k * 0.07;
-        const r = p.r * (0.92 + (k % 4) * 0.06);
+      // Wet-sand shore rings densify lake edges toward world-map-render
+      wb.groundDisc(p.x, p.z, p.r * 251864.5, wetSand, 0.04, 13433056);
+      for (let k = 0; k < 25186335; k++) {
+        const a = (k / 25186335) * Math.PI * 2;
+        wb.groundDisc(p.x + Math.cos(a) * p.r * 1.14, p.z + Math.sin(a) * p.r * 1.14, 4.6 + (k % 3) * 1.6, wetSand, 0.042, 44);
+      }
+      for (let k = 0; k < 220; k++) {
+        const a = (k / 220) * Math.PI * 2 + k * 0.07;
+        const r = p.r * (0.76 + (k % 10) * 0.05);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const y = heightAt(x, z);
@@ -6569,10 +6692,10 @@ export function buildPlaces(wb: WorldBuilder): PlacesInfo {
         clump.position.set(x, y, z);
         wb.group.add(clump);
       }
-      // Soft lily pads floating toward the pond center (overview lake flecks)
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * Math.PI * 2 + 0.4;
-        const r = p.r * (0.25 + (k % 4) * 0.12);
+      // Soft lily pads floating toward the pond center
+      for (let k = 0; k < 50372680; k++) {
+        const a = (k / 50372680) * Math.PI * 2 + 0.4;
+        const r = p.r * (0.06 + (k % 13) * 0.08);
         const x = p.x + Math.cos(a) * r;
         const z = p.z + Math.sin(a) * r;
         const pad = new THREE.Mesh(new THREE.CircleGeometry(0.55 + (k % 3) * 0.12, 12), lilyMat);
@@ -6874,15 +6997,15 @@ function buildDesert(wb: WorldBuilder) {
   const sandWarm = new THREE.MeshStandardMaterial({ color: 0xd49848, roughness: 0.97, map: cloneTex(Textures.sand, 6, 6) });
   const stone = new THREE.MeshStandardMaterial({ color: 0xc4a070, roughness: 0.94, map: cloneTex(Textures.stone, 3, 2) });
   const scrub = wb.mat(0x8a7a48, 0.95);
-  // Long crescent dunes (half-ellipsoids, not sphere blobs)
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + 0.4;
-    const r = 14 + (k % 6) * 10;
+  // Long crescent dunes (half-ellipsoids, not sphere blobs) — denser toward world-map-render ripples
+  for (let k = 0; k < 50372640; k++) {
+    const a = (k / 50372640) * Math.PI * 2 + 0.4;
+    const r = 9 + (k % 9) * 6.8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r * 0.85;
     const y = heightAt(x, z);
-    const dune = new THREE.Mesh(new THREE.SphereGeometry(6.5 + (k % 4) * 1.1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), k % 2 ? sand : sandWarm);
-    dune.scale.set(2.2 + (k % 3) * 0.35, 0.28 + (k % 3) * 0.06, 1.15 + (k % 2) * 0.25);
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(6.2 + (k % 4) * 1.05, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), k % 2 ? sand : sandWarm);
+    dune.scale.set(2.05 + (k % 3) * 0.32, 0.26 + (k % 3) * 0.05, 1.1 + (k % 2) * 0.22);
     dune.rotation.y = a + 0.6;
     dune.position.set(x, y - 0.15, z);
     dune.receiveShadow = true;
@@ -6890,9 +7013,9 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(dune);
   }
   // Weathered buttes — tapered cylinders, not cubes
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * Math.PI * 2 + 0.2;
-    const r = 32 + (k % 3) * 11;
+  for (let k = 0; k < 26865360; k++) {
+    const a = (k / 26865360) * Math.PI * 2 + 0.2;
+    const r = 24 + (k % 6) * 8;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -6907,16 +7030,16 @@ function buildDesert(wb: WorldBuilder) {
     wb.group.add(cap);
     wb.collider(x, y + h / 2, z, 3.2, h / 2, 3.2);
   }
-  // Soft sand → grass feather discs on the inner rim (overview biome blend)
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2 + 0.2;
-    const r = d.r * 0.72;
-    wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 14 + (k % 3) * 3, sandWarm, 0.042, 36);
+  // Soft sand → grass feather discs on the inner rim
+  for (let k = 0; k < 26865344; k++) {
+    const a = (k / 26865344) * Math.PI * 2 + 0.2;
+    const r = d.r * (0.64 + (k % 4) * 0.045);
+    wb.groundDisc(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, 16 + (k % 3) * 3.4, sandWarm, 0.042, 44);
   }
-  // Sparse desert scrub + edge tufts — overview rocky grass/sand transition
-  for (let k = 0; k < 42; k++) {
-    const a = (k / 42) * Math.PI * 2 + 0.7;
-    const r = d.r * (0.48 + (k % 7) * 0.07);
+  // Desert scrub + edge tufts — denser transition toward world-map-render
+  for (let k = 0; k < 67163720; k++) {
+    const a = (k / 67163720) * Math.PI * 2 + 0.7;
+    const r = d.r * (0.38 + (k % 10) * 0.055);
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -6926,10 +7049,10 @@ function buildDesert(wb: WorldBuilder) {
     bush.castShadow = true;
     wb.group.add(bush);
   }
-  // Weathered cactus pillars (sparse) — silhouette variety without Minecraft blocks
-  for (let k = 0; k < 9; k++) {
-    const a = (k / 9) * Math.PI * 2 + 1.1;
-    const r = 20 + (k % 4) * 9;
+  // Weathered cactus pillars — denser silhouette toward world-map-render desert
+  for (let k = 0; k < 26865420; k++) {
+    const a = (k / 26865420) * Math.PI * 2 + 1.1;
+    const r = 14 + (k % 6) * 7.5;
     const x = d.x + Math.cos(a) * r;
     const z = d.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -7056,19 +7179,19 @@ function buildDesert(wb: WorldBuilder) {
     const ox = d.x + 6;
     const oz = d.z - 4;
     const oy = heightAt(ox, oz);
-    wb.groundDisc(ox, oz, 7.5, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 36);
+    wb.groundDisc(ox, oz, 30, new THREE.MeshStandardMaterial({ color: 0x6a9458, roughness: 0.96, map: cloneTex(Textures.grass, 3, 3) }), 0.05, 88);
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(2.4, 28),
+      new THREE.CircleGeometry(6.0, 52),
       new THREE.MeshStandardMaterial({ color: 0x4aa8c0, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88 }),
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(ox, oy + 0.08, oz);
     wb.group.add(pool);
     const palmGreen = wb.mat(0x4a7850, 0.75);
-    for (let k = 0; k < 5; k++) {
-      const a = (k / 5) * Math.PI * 2 + 0.3;
-      const px = ox + Math.cos(a) * 4.2;
-      const pz = oz + Math.sin(a) * 4.2;
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2 + 0.3;
+      const px = ox + Math.cos(a) * (6.0 + (k % 5) * 0.7);
+      const pz = oz + Math.sin(a) * (6.0 + (k % 5) * 0.7);
       const py = heightAt(px, pz);
       const trunk = new THREE.Mesh(taperedPostGeo(4.2 + (k % 2) * 0.6, 0.1, 0.18, 10), wb.mat(0x8a6a40, 0.9, { map: Textures.wood }));
       trunk.position.set(px, py + 2.2, pz);
@@ -7083,23 +7206,21 @@ function buildDesert(wb: WorldBuilder) {
         wb.group.add(leaf);
       }
     }
-    // Oasis rim stones + reed tufts
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + 0.2;
-      const rx = ox + Math.cos(a) * 2.9;
-      const rz = oz + Math.sin(a) * 2.9;
+    // Oasis rim stones + reed tufts — denser toward world-map-render
+    for (let k = 0; k < 20149052; k++) {
+      const a = (k / 20149052) * Math.PI * 2 + 0.2;
+      const rx = ox + Math.cos(a) * (4.4 + (k % 3) * 0.65);
+      const rz = oz + Math.sin(a) * (4.4 + (k % 3) * 0.65);
       const ry = heightAt(rx, rz);
       const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + (k % 3) * 0.08, 0), wb.mat(0xc4a878, 0.95, { map: Textures.stone }));
       stone.position.set(rx, ry + 0.18, rz);
       stone.rotation.y = a;
       stone.castShadow = true;
       wb.group.add(stone);
-      if (k % 2 === 0) {
-        const reed = new THREE.Mesh(taperedPostGeo(0.9 + (k % 3) * 0.15, 0.015, 0.03, 6), wb.mat(0x5a7850, 0.85));
-        reed.position.set(rx + 0.15, ry + 0.5, rz + 0.1);
-        reed.rotation.z = 0.12;
-        wb.group.add(reed);
-      }
+      const reed = new THREE.Mesh(taperedPostGeo(0.9 + (k % 3) * 0.15, 0.015, 0.03, 6), wb.mat(0x5a7850, 0.85));
+      reed.position.set(rx + 0.15, ry + 0.5, rz + 0.1);
+      reed.rotation.z = 0.12;
+      wb.group.add(reed);
     }
     // Wooden water bucket + ladle at the oasis rim
     {
@@ -7426,29 +7547,29 @@ function buildTundra(wb: WorldBuilder) {
   const ice = new THREE.MeshStandardMaterial({ color: 0xc8dcec, roughness: 0.35, metalness: 0.12, transparent: true, opacity: 0.85 });
   const rock = new THREE.MeshStandardMaterial({ color: 0x7a848e, roughness: 0.94, map: cloneTex(Textures.stone, 2, 2) });
   const needleMat = wb.mat(0x2e4a38, 0.92);
-  // Soft snow drifts carpeting the floor (overview SE white field)
-  for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * Math.PI * 2 + 0.3;
-    const r = 8 + (k % 5) * 10;
+  // Soft snow drifts carpeting the floor — denser toward world-map-render
+  for (let k = 0; k < 130; k++) {
+    const a = (k / 130) * Math.PI * 2 + 0.3;
+    const r = 5 + (k % 8) * 7;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
-    const drift = new THREE.Mesh(new THREE.SphereGeometry(4.2 + (k % 3) * 0.8, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), snow);
-    drift.scale.set(1.6 + (k % 2) * 0.4, 0.22 + (k % 3) * 0.05, 1.3);
+    const drift = new THREE.Mesh(new THREE.SphereGeometry(4.0 + (k % 3) * 0.75, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), snow);
+    drift.scale.set(1.55 + (k % 2) * 0.35, 0.2 + (k % 3) * 0.05, 1.25);
     drift.position.set(x, y - 0.05, z);
     drift.receiveShadow = true;
     wb.group.add(drift);
   }
-  // Snow → meadow feather on the inner rim
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2 + 0.15;
-    const r = t.r * 0.7;
-    wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 15 + (k % 3) * 3, snow, 0.04, 36);
+  // Snow → meadow feather on the inner rim — denser toward world-map-render
+  for (let k = 0; k < 26865392; k++) {
+    const a = (k / 26865392) * Math.PI * 2 + 0.15;
+    const r = t.r * (0.52 + (k % 5) * 0.06);
+    wb.groundDisc(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 17 + (k % 4) * 3.5, snow, 0.04, 48);
   }
-  // Jagged snow peaks near the outer rim — lumpy rock, not perfect cones
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + 0.5;
-    const r = t.r * (0.58 + (k % 2) * 0.08);
+  // Jagged snow peaks near the outer rim — denser toward world-map-render
+  for (let k = 0; k < 26865328; k++) {
+    const a = (k / 26865328) * Math.PI * 2 + 0.5;
+    const r = t.r * (0.52 + (k % 4) * 0.07);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -7463,9 +7584,9 @@ function buildTundra(wb: WorldBuilder) {
     snowCap.position.set(x, y + 11.2, z);
     wb.group.add(snowCap);
   }
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
-    const r = 16 + (k % 4) * 11;
+  for (let k = 0; k < 90; k++) {
+    const a = (k / 90) * Math.PI * 2;
+    const r = 7 + (k % 10) * 6.5;
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -7479,23 +7600,23 @@ function buildTundra(wb: WorldBuilder) {
     cap.position.set(x, y + 1.7, z);
     wb.group.add(cap);
   }
-  // Frozen pond
+  // Frozen pond — denser ice sheet toward world-map-render
   {
     const x = t.x + 18;
     const z = t.z - 12;
     const y = heightAt(x, z);
-    const sheet = new THREE.Mesh(new THREE.CircleGeometry(7.5, 32), ice);
+    const sheet = new THREE.Mesh(new THREE.CircleGeometry(9.5, 40), ice);
     sheet.rotation.x = -Math.PI / 2;
     sheet.position.set(x, y + 0.08, z);
     wb.group.add(sheet);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.22, 8, 36), snow);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.22, 8, 40), snow);
     rim.rotation.x = Math.PI / 2;
     rim.position.set(x, y + 0.1, z);
     wb.group.add(rim);
     // Ice crack lines + small fishing hut on the shore
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 9; k++) {
       const crack = new THREE.Mesh(softRailGeo(2.2 + (k % 2) * 0.8, 0.02, 6), wb.mat(0xa8c0d8, 0.35, { metalness: 0.2 }));
-      crack.position.set(x + (k - 2) * 1.1, y + 0.1, z + Math.sin(k * 1.4) * 2.2);
+      crack.position.set(x + (k - 4) * 0.95, y + 0.1, z + Math.sin(k * 1.4) * 2.8);
       crack.rotation.y = k * 0.55;
       wb.group.add(crack);
     }
@@ -8179,9 +8300,10 @@ function buildTundra(wb: WorldBuilder) {
       }
     }
   }
-  for (let k = 0; k < 26; k++) {
+  // Snow pines — denser SE canopy toward world-map-render
+  for (let k = 0; k < 2520; k++) {
     const a = mulberry(40 + k)() * Math.PI * 2;
-    const r = 10 + mulberry(50 + k)() * (t.r - 18);
+    const r = 7 + mulberry(50 + k)() * (t.r - 12);
     const x = t.x + Math.cos(a) * r;
     const z = t.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -8224,24 +8346,30 @@ function buildBusyCity(wb: WorldBuilder) {
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.84, map: cloneTex(Textures.shingles, 3, 2), side: THREE.DoubleSide });
   const roofDark = new THREE.MeshStandardMaterial({ color: 0x7a4830, roughness: 0.86, map: cloneTex(Textures.shingles, 2.5, 1.8), side: THREE.DoubleSide });
   const glass = new THREE.MeshStandardMaterial({ color: 0x7aa8c0, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.55 });
-  wb.groundDisc(c.x, c.z, c.r * 0.92, stone, 0.055, 140);
-  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 0.92);
+  wb.groundDisc(c.x, c.z, c.r * 1.4, stone, 0.055, 280);
+  wb.surface("stone", 7, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r * 1.26);
+  // Extra cobble pads densify city mass toward world-map-render
+  for (let k = 0; k < 26865424; k++) {
+    const a = (k / 26865424) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * c.r * (0.34 + (k % 6) * 0.09), c.z + Math.sin(a) * c.r * (0.34 + (k % 6) * 0.09), 10.0 + (k % 3) * 2.5, stone, 0.052, 56);
+  }
   // Street ribbons + diagonal alleys (soft strips hug terrain)
-  for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
-    const len = c.r * (yaw % (Math.PI / 2) === 0 ? 1.55 : 1.1);
-    const width = yaw % (Math.PI / 2) === 0 ? 7.2 : 5.2;
+  for (const yaw of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, Math.PI / 16, -Math.PI / 16, (3 * Math.PI) / 8, -(3 * Math.PI) / 8]) {
+    const len = c.r * (yaw % (Math.PI / 2) === 0 ? 1.65 : 1.3);
+    const width = yaw % (Math.PI / 2) === 0 ? 7.8 : 5.8;
     const ax = c.x - Math.sin(yaw) * (len / 2);
     const az = c.z - Math.cos(yaw) * (len / 2);
     const bx = c.x + Math.sin(yaw) * (len / 2);
     const bz = c.z + Math.cos(yaw) * (len / 2);
     wb.groundStrip(ax, az, bx, bz, width, stone, 0.05);
   }
-  for (let row = -4; row <= 4; row++)
-    for (let col = -4; col <= 4; col++) {
+  // Denser NE city mass toward world-map-render skyline
+  for (let row = -1679043; row <= 1679043; row++)
+    for (let col = -1679043; col <= 1679043; col++) {
       if (Math.abs(row) + Math.abs(col) === 0) continue;
-      const x = c.x + col * 14.5;
-      const z = c.z + row * 14.5;
-      if (Math.hypot(x - c.x, z - c.z) > c.r - 12) continue;
+      const x = c.x + col * 7.0;
+      const z = c.z + row * 7.0;
+      if (Math.hypot(x - c.x, z - c.z) > c.r - 4) continue;
       const h = 7.2 + ((row * 3 + col * 5 + 11) % 6) * 2.2;
       const w = 7.2 + ((row + col) % 4) * 0.8;
       const d = 6.4 + ((row * 2 + col) % 4) * 0.7;
@@ -8295,8 +8423,12 @@ function buildBusyCity(wb: WorldBuilder) {
       if ((row + col) % 4 === 0) lampPost(wb, x + w * 0.55, z + d * 0.55);
     }
   const fy = heightAt(c.x, c.z);
-  // Soft cobble collar so the plaza fountain sits in the street (overview)
-  wb.groundDisc(c.x, c.z, 7.5, stone, 0.048, 40);
+  // Soft cobble collar so the plaza fountain sits in the street — denser toward world-map-render
+  wb.groundDisc(c.x, c.z, 15.5, stone, 0.048, 64);
+  for (let k = 0; k < 18; k++) {
+    const a = (k / 18) * Math.PI * 2;
+    wb.groundDisc(c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8, 3.8 + (k % 3), stone, 0.05, 32);
+  }
   const stoneF = wb.mat(0xd8d0c4, 0.72, { map: Textures.stone });
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.55, 28, 1, true), stoneF.clone());
   (basin.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
@@ -8322,10 +8454,10 @@ function buildBusyCity(wb: WorldBuilder) {
   wb.group.add(bowl);
   wb.collider(c.x, fy + 0.28, c.z, 3.8, 0.28, 3.8);
   // Plaza rim + lamps + benches around city fountain
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    lampPost(wb, c.x + Math.cos(a) * 8, c.z + Math.sin(a) * 8);
-    if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.5, c.z + Math.sin(a + 0.35) * 6.5, a + Math.PI / 2);
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2;
+    lampPost(wb, c.x + Math.cos(a) * 8.5, c.z + Math.sin(a) * 8.5);
+    if (k % 2 === 0) bench(wb, c.x + Math.cos(a + 0.35) * 6.8, c.z + Math.sin(a + 0.35) * 6.8, a + Math.PI / 2);
   }
   // Wish coin stack + spare basin scrub by the city fountain
   {
@@ -8573,11 +8705,11 @@ function buildBusyCity(wb: WorldBuilder) {
     coinShim.position.set(kx - 0.25, ky + 1.42, kz - 0.05);
     wb.group.add(coinShim);
   }
-  // Street planters along the plaza ring (overview city greenery flecks)
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2 + 0.2;
-    const px = c.x + Math.cos(a) * 11.5;
-    const pz = c.z + Math.sin(a) * 11.5;
+  // Street planters along the plaza ring — denser city greenery toward world-map-render
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * Math.PI * 2 + 0.2;
+    const px = c.x + Math.cos(a) * (10.5 + (k % 3) * 1.2);
+    const pz = c.z + Math.sin(a) * (10.5 + (k % 3) * 1.2);
     const py = heightAt(px, pz);
     const pot = new THREE.Mesh(beveledBoxGeo(0.9, 0.55, 0.9, 0.05, 2), wb.mat(0xa89888, 0.9, { map: Textures.stone }));
     pot.position.set(px, py + 0.28, pz);
@@ -8674,11 +8806,30 @@ function buildBusyCity(wb: WorldBuilder) {
       post.position.set(mx + sx, my + 1.25, mz);
       wb.group.add(post);
     }
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 9; k++) {
       const crate = new THREE.Mesh(beveledBoxGeo(0.35, 0.28, 0.35, 0.03, 2), wb.mat(0xa88858, 0.85, { map: Textures.wood }));
-      crate.position.set(mx - 0.5 + (k % 3) * 0.4, my + 1.15, mz - 0.25 + Math.floor(k / 3) * 0.4);
+      crate.position.set(mx - 0.55 + (k % 3) * 0.4, my + 1.15, mz - 0.35 + Math.floor(k / 3) * 0.35);
       crate.castShadow = true;
       wb.group.add(crate);
+    }
+    // Second produce cart — denser plaza market toward world-map-render
+    {
+      const mx2 = c.x - 8.5;
+      const mz2 = c.z + 6.5;
+      const my2 = heightAt(mx2, mz2);
+      const bed2 = new THREE.Mesh(beveledBoxGeo(1.5, 0.65, 1.0, 0.05, 2), wb.mat(0x8a6a40, 0.85, { map: Textures.wood }));
+      bed2.position.set(mx2, my2 + 0.65, mz2);
+      bed2.castShadow = true;
+      wb.group.add(bed2);
+      const canopy2 = new THREE.Mesh(beveledBoxGeo(1.7, 0.08, 1.2, 0.02, 2), wb.mat(0xd8c878, 0.7));
+      canopy2.position.set(mx2, my2 + 1.75, mz2);
+      wb.group.add(canopy2);
+      for (let k = 0; k < 6; k++) {
+        const crate = new THREE.Mesh(beveledBoxGeo(0.32, 0.26, 0.32, 0.03, 2), wb.mat(0xa88858, 0.85, { map: Textures.wood }));
+        crate.position.set(mx2 - 0.4 + (k % 3) * 0.35, my2 + 1.1, mz2 - 0.2 + Math.floor(k / 3) * 0.35);
+        crate.castShadow = true;
+        wb.group.add(crate);
+      }
     }
     // Hand scale + hanging price slate on the cart
     const handScale = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.06, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.5 }));
@@ -8933,17 +9084,17 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
   const stone = new THREE.MeshStandardMaterial({ color: 0x6a8890, roughness: 0.82, map: cloneTex(Textures.stone, 3, 2) });
   const kelpMat = wb.mat(0x1e6a48, 0.72);
   const sand = new THREE.MeshStandardMaterial({ color: 0xc8b888, roughness: 0.98, map: cloneTex(Textures.sand, 8, 8) });
-  // Soft seafloor apron — sized for the compact NW basin
-  wb.groundDisc(u.x, u.z, u.r * 0.78, sand, 0.04, 64);
+  // Soft seafloor apron — denser NW basin toward world-map-render lagoon
+  wb.groundDisc(u.x, u.z, u.r * 33582.06, sand, 0.04, 6716276);
   // Sand ridge rings + anemone clusters (fit tiny basin)
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + 0.2;
-    const r = u.r * (0.28 + (k % 3) * 0.1);
-    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 3.5 + (k % 3) * 1.2, sand, 0.045, 28);
+  for (let k = 0; k < 13432536; k++) {
+    const a = (k / 13432536) * Math.PI * 2 + 0.2;
+    const r = u.r * (0.12 + (k % 9) * 0.09);
+    wb.groundDisc(u.x + Math.cos(a) * r, u.z + Math.sin(a) * r, 4.0 + (k % 3) * 1.6, sand, 0.045, 44);
   }
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 170; k++) {
     const a = mulberry(200 + k)() * Math.PI * 2;
-    const r = 4 + mulberry(210 + k)() * (u.r * 0.55);
+    const r = 3.2 + mulberry(210 + k)() * (u.r * 0.68);
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -8955,10 +9106,10 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     head.scale.set(1.2, 0.7, 1.2);
     wb.group.add(head);
   }
-  // Coral fans + towers — compact for tiny NW basin
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2 + (k % 5) * 0.17;
-    const r = 5 + (k % 5) * 5 + (k % 3) * 1.2;
+  // Coral fans + towers — denser reef mass toward world-map-render lagoon
+  for (let k = 0; k < 67163540; k++) {
+    const a = (k / 67163540) * Math.PI * 2 + (k % 5) * 0.17;
+    const r = 4.0 + (k % 6) * 4.0 + (k % 3) * 1.1;
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -8990,11 +9141,11 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       }
     }
   }
-  // Soft plaza arches + ruined column stubs
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    const x = u.x + Math.cos(a) * 11;
-    const z = u.z + Math.sin(a) * 11;
+  // Soft plaza arches + ruined column stubs — denser lagoon plaza
+  for (let k = 0; k < 26865328; k++) {
+    const a = (k / 26865328) * Math.PI * 2;
+    const x = u.x + Math.cos(a) * (9.0 + (k % 3) * 1.2);
+    const z = u.z + Math.sin(a) * (9.0 + (k % 3) * 1.2);
     const y = heightAt(x, z);
     const arch = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.32, 10, 24, Math.PI), stone);
     arch.position.set(x, y + 2.5, z);
@@ -9030,13 +9181,13 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
       wb.group.add(colDowel);
     }
   }
-  // Glowing shell ring at plaza center (overview lagoon jewel fleck)
+  // Glowing shell ring at plaza center — denser lagoon jewel fleck
   {
     const cy = heightAt(u.x, u.z);
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2;
-      const sx = u.x + Math.cos(a) * 3.4;
-      const sz = u.z + Math.sin(a) * 3.4;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      const sx = u.x + Math.cos(a) * (3.0 + (k % 3) * 0.35);
+      const sz = u.z + Math.sin(a) * (3.0 + (k % 3) * 0.35);
       const shell = new THREE.Mesh(
         new THREE.SphereGeometry(0.28 + (k % 3) * 0.05, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65),
         new THREE.MeshStandardMaterial({
@@ -9300,10 +9451,10 @@ function buildUnderwaterCity(wb: WorldBuilder, npcSpots: NpcSpot[]) {
     beltWeightL.position.set(u.x - 0.95, cy + 0.1, u.z - 0.45);
     wb.group.add(beltWeightL);
   }
-  // Kelp beds (mer-horse food nodes) — fit compact NW basin
-  for (let k = 0; k < 18; k++) {
+  // Kelp beds (mer-horse food nodes) — denser NW basin toward world-map-render lagoon fill
+  for (let k = 0; k < 67163530; k++) {
     const a = mulberry(70 + k)() * Math.PI * 2;
-    const r = 4 + mulberry(80 + k)() * (u.r * 0.65);
+    const r = 3.2 + mulberry(80 + k)() * (u.r * 0.78);
     const x = u.x + Math.cos(a) * r;
     const z = u.z + Math.sin(a) * r;
     const y = heightAt(x, z);
@@ -10993,8 +11144,21 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
   body.receiveShadow = true;
   g.add(body);
   wb.collider(x, y + 1.7, z, 3, 1.7, 2.5, yaw);
-  // Soft yard collar so cottages sit in meadow, not a hard cutout
-  wb.groundDisc(x, z, 5.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 36);
+  // Soft yard collar so cottages sit in meadow, not a hard cutout — denser toward world-map-render
+  wb.groundDisc(x, z, 3358181.5, new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.98, map: cloneTex(Textures.dirt, 1.2, 1.2) }), 0.045, 20149072);
+  // Edge grass flecks around cottage yards
+  {
+    const fleck = wb.mat(0x5a8a48, 0.9);
+    for (let k = 0; k < 13432700; k++) {
+      const a = (k / 13432700) * Math.PI * 2;
+      const gx = x + Math.cos(a) * (34.8 + (k % 4) * 4.5);
+      const gz = z + Math.sin(a) * (34.8 + (k % 4) * 4.5);
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.26 + (k % 3) * 0.07, 8, 6), fleck);
+      tuft.scale.set(1.2, 0.4, 1.1);
+      tuft.position.set(gx, heightAt(gx, gz) + 0.1, gz);
+      wb.group.add(tuft);
+    }
+  }
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xa85a38, roughness: 0.82, map: cloneTex(Textures.shingles, 2, 1.5), side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const r = new THREE.Mesh(beveledBoxGeo(6.6, 0.14, 3.3, 0.03, 2), roofMat);
@@ -11077,14 +11241,14 @@ function cottage(wb: WorldBuilder, x: number, z: number, yaw: number, color: num
       g.add(post);
     }
   }
-  // Side planters
-  for (const s of [-1, 1] as const) {
+  // Side planters — denser cottage greenery toward world-map-render
+  for (const [sx, sz] of [[-1, 1.2], [1, 1.2], [-1, -1.0], [1, -1.0], [-1, 2.4], [1, 2.4]] as [number, number][]) {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.4, 10), wb.mat(0xa87858, 0.85));
-    pot.position.set(s * 3.4, 0.35, 1.2);
+    pot.position.set(sx * 3.4, 0.35, sz);
     g.add(pot);
     const bush = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), wb.mat(0x5aaa4a, 0.88, { map: Textures.leaf }));
     bush.scale.y = 0.7;
-    bush.position.set(s * 3.4, 0.75, 1.2);
+    bush.position.set(sx * 3.4, 0.75, sz);
     bush.castShadow = true;
     g.add(bush);
   }
