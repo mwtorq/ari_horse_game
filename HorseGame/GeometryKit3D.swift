@@ -21518,4 +21518,339 @@ enum GeometryKit3D {
         d.castsShadow = false; root.addChildNode(d); return root
     }
 
+
+
+    // MARK: - FlowerCart / ToolCaddy / LadderLean / WheelbarrowDirt (HT densify)
+
+    static func flowerCartBed() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartBedGeo"
+        let bed = SCNNode(geometry: SCNBox(width: 0.7, height: 0.12, length: 0.45, chamferRadius: 0.02))
+        bed.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.85, map: TextureFactory3D.crateWood)
+        bed.castsShadow = true; root.addChildNode(bed); return root
+    }
+    static func flowerCartWheel(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartWheel-\(index)"
+        let w = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.025))
+        w.eulerAngles.y = .pi / 2
+        w.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.3, blue: 0.25, alpha: 1), roughness: 0.7)
+        w.castsShadow = true; root.addChildNode(w); return root
+    }
+    static func flowerCartHandle() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartHandleGeo"
+        let h = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.5))
+        h.eulerAngles.z = 0.8
+        h.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1), roughness: 0.7)
+        root.addChildNode(h); return root
+    }
+    static func flowerCartBloom(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartBloom-\(index)"
+        let colors: [(CGFloat, CGFloat, CGFloat)] = [(0.9,0.35,0.4),(0.95,0.75,0.3),(0.7,0.4,0.7),(0.4,0.65,0.85)]
+        let c = colors[index % colors.count]
+        let b = SCNNode(geometry: SCNSphere(radius: 0.04))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1), roughness: 0.55)
+        root.addChildNode(b); return root
+    }
+    static func flowerCartLeaf(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartLeaf-\(index)"
+        let l = SCNNode(geometry: SCNSphere(radius: 0.035))
+        l.scale = SCNVector3(1.2, 0.4, 0.8)
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.6, blue: 0.3, alpha: 1), roughness: 0.65)
+        root.addChildNode(l); return root
+    }
+    static func flowerCartPot(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartPot-\(index)"
+        let pot = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.1))
+        pot.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.45, blue: 0.3, alpha: 1), roughness: 0.7)
+        pot.castsShadow = true; root.addChildNode(pot); return root
+    }
+    static func flowerCartAxle() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartAxleGeo"
+        let a = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.5))
+        a.eulerAngles.z = .pi / 2
+        a.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.35, blue: 0.3, alpha: 1), roughness: 0.5)
+        root.addChildNode(a); return root
+    }
+    static func flowerCartCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.4, height: 0.02, length: 0.3, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.75, blue: 0.65, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func flowerCartSign() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartSignGeo"
+        let lab = SCNNode(geometry: SCNBox(width: 0.2, height: 0.1, length: 0.01, chamferRadius: 0.005))
+        lab.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.9, blue: 0.75, alpha: 1), roughness: 0.75, map: TextureFactory3D.signBoard)
+        root.addChildNode(lab); return root
+    }
+    static func flowerCartRibbon() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartRibbonGeo"
+        let r = SCNNode(geometry: SCNBox(width: 0.15, height: 0.03, length: 0.01, chamferRadius: 0.005))
+        r.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.3, blue: 0.4, alpha: 1), roughness: 0.6)
+        root.addChildNode(r); return root
+    }
+    static func flowerCartBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.42, green: 0.5, blue: 0.35, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func flowerCartShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htFlowerCartShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func toolCaddyBody() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyBodyGeo"
+        let b = SCNNode(geometry: SCNBox(width: 0.4, height: 0.2, length: 0.28, chamferRadius: 0.02))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.85, map: TextureFactory3D.crateWood)
+        b.castsShadow = true; root.addChildNode(b); return root
+    }
+    static func toolCaddyHandle() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyHandleGeo"
+        let h = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.35))
+        h.eulerAngles.z = .pi / 2
+        h.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1), roughness: 0.7)
+        root.addChildNode(h); return root
+    }
+    static func toolCaddyHammer() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyHammerGeo"
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.25))
+        handle.eulerAngles.z = 0.4
+        handle.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.35, blue: 0.2, alpha: 1), roughness: 0.7)
+        root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.08, height: 0.04, length: 0.04, chamferRadius: 0.005))
+        head.position.y = 0.12
+        head.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.35)
+        root.addChildNode(head); return root
+    }
+    static func toolCaddyWrench() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyWrenchGeo"
+        let w = SCNNode(geometry: SCNBox(width: 0.2, height: 0.02, length: 0.04, chamferRadius: 0.005))
+        w.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.65, green: 0.65, blue: 0.7, alpha: 1), roughness: 0.35)
+        root.addChildNode(w); return root
+    }
+    static func toolCaddyScrewdriver(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyDriver-\(index)"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.2))
+        s.eulerAngles.z = 0.3 + Float(index) * 0.2
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.45, blue: 0.5, alpha: 1), roughness: 0.4)
+        root.addChildNode(s); return root
+    }
+    static func toolCaddyNails(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyNail-\(index)"
+        let n = SCNNode(geometry: SCNCylinder(radius: 0.005, height: 0.06))
+        n.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.6, green: 0.6, blue: 0.65, alpha: 1), roughness: 0.4)
+        root.addChildNode(n); return root
+    }
+    static func toolCaddyTape() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyTapeGeo"
+        let t = SCNNode(geometry: SCNTorus(ringRadius: 0.04, pipeRadius: 0.015))
+        t.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.7, blue: 0.2, alpha: 1), roughness: 0.5)
+        root.addChildNode(t); return root
+    }
+    static func toolCaddyCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.3, height: 0.02, length: 0.25, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.65, blue: 0.55, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func toolCaddyPeg(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyPeg-\(index)"
+        let p = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.06))
+        p.eulerAngles.x = .pi / 2
+        p.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1), roughness: 0.7)
+        root.addChildNode(p); return root
+    }
+    static func toolCaddyLevel() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyLevelGeo"
+        let l = SCNNode(geometry: SCNBox(width: 0.25, height: 0.03, length: 0.05, chamferRadius: 0.005))
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.7, blue: 0.25, alpha: 1), roughness: 0.45)
+        root.addChildNode(l); return root
+    }
+    static func toolCaddyBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.6, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1), roughness: 0.9, map: TextureFactory3D.cobbleStone)
+        root.addChildNode(dirt); return root
+    }
+    static func toolCaddyShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htToolCaddyShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func ladderLeanRails() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderRailsGeo"
+        for i in 0..<2 {
+            let rail = SCNNode(geometry: SCNBox(width: 0.05, height: 1.4, length: 0.05, chamferRadius: 0.01))
+            rail.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.85, map: TextureFactory3D.crateWood)
+            rail.position = SCNVector3(Float(i) * 0.4 - 0.2, 0.7, 0)
+            rail.castsShadow = true; root.addChildNode(rail)
+        }
+        return root
+    }
+    static func ladderLeanRung(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderRung-\(index)"
+        let r = SCNNode(geometry: SCNBox(width: 0.42, height: 0.035, length: 0.04, chamferRadius: 0.008))
+        r.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.85, map: TextureFactory3D.crateWood)
+        root.addChildNode(r); return root
+    }
+    static func ladderLeanRope() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderRopeGeo"
+        let rope = SCNNode(geometry: SCNCylinder(radius: 0.01, height: 0.5))
+        rope.eulerAngles.z = 0.4
+        rope.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.65, green: 0.55, blue: 0.35, alpha: 1), roughness: 0.8)
+        root.addChildNode(rope); return root
+    }
+    static func ladderLeanBucket() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderBucketGeo"
+        let b = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.14))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.45, blue: 0.3, alpha: 1), roughness: 0.7, map: TextureFactory3D.crateWood)
+        b.castsShadow = true; root.addChildNode(b); return root
+    }
+    static func ladderLeanPaint() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderPaintGeo"
+        let p = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.12))
+        p.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.75, blue: 0.55, alpha: 1), roughness: 0.5)
+        p.castsShadow = true; root.addChildNode(p); return root
+    }
+    static func ladderLeanBrush() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderBrushGeo"
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.18))
+        handle.eulerAngles.z = 0.5
+        handle.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.35, blue: 0.2, alpha: 1), roughness: 0.7)
+        root.addChildNode(handle); return root
+    }
+    static func ladderLeanCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.3, height: 0.02, length: 0.25, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.7, blue: 0.6, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func ladderLeanPeg(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderPeg-\(index)"
+        let p = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.08))
+        p.eulerAngles.x = .pi / 2
+        p.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1), roughness: 0.7)
+        root.addChildNode(p); return root
+    }
+    static func ladderLeanShoe(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderShoe-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.1, height: 0.03, length: 0.08, chamferRadius: 0.01))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.35, blue: 0.3, alpha: 1), roughness: 0.7)
+        root.addChildNode(s); return root
+    }
+    static func ladderLeanProp() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderPropGeo"
+        let p = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.6))
+        p.eulerAngles.z = 0.6
+        p.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.8)
+        root.addChildNode(p); return root
+    }
+    static func ladderLeanBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.42, green: 0.5, blue: 0.35, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func ladderLeanShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htLadderShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func wheelbarrowDirtBed() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowBedGeo"
+        let bed = SCNNode(geometry: SCNBox(width: 0.55, height: 0.2, length: 0.4, chamferRadius: 0.03))
+        bed.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1), roughness: 0.45)
+        bed.castsShadow = true; root.addChildNode(bed); return root
+    }
+    static func wheelbarrowDirtWheel() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowWheelGeo"
+        let w = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.03))
+        w.eulerAngles.y = .pi / 2
+        w.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.28, blue: 0.25, alpha: 1), roughness: 0.7)
+        w.castsShadow = true; root.addChildNode(w); return root
+    }
+    static func wheelbarrowDirtHandles() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowHandlesGeo"
+        for i in 0..<2 {
+            let h = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.55))
+            h.eulerAngles.z = 0.7
+            h.position = SCNVector3(0, 0, Float(i) * 0.25 - 0.125)
+            h.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1), roughness: 0.7)
+            root.addChildNode(h)
+        }
+        return root
+    }
+    static func wheelbarrowDirtPile() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowDirtPileGeo"
+        let pile = SCNNode(geometry: SCNSphere(radius: 0.18))
+        pile.scale = SCNVector3(1.3, 0.7, 1.0)
+        pile.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.3, blue: 0.2, alpha: 1), roughness: 0.9)
+        root.addChildNode(pile); return root
+    }
+    static func wheelbarrowDirtClod(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowClod-\(index)"
+        let c = SCNNode(geometry: SCNSphere(radius: 0.04))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.42, green: 0.32, blue: 0.22, alpha: 1), roughness: 0.9)
+        root.addChildNode(c); return root
+    }
+    static func wheelbarrowDirtLegs() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowLegsGeo"
+        for i in 0..<2 {
+            let leg = SCNNode(geometry: SCNCylinder(radius: 0.02, height: 0.2))
+            leg.position = SCNVector3(-0.15, -0.1, Float(i) * 0.25 - 0.125)
+            leg.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1), roughness: 0.5)
+            root.addChildNode(leg)
+        }
+        return root
+    }
+    static func wheelbarrowDirtShovel() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowShovelGeo"
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.4))
+        handle.eulerAngles.z = 0.5
+        handle.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.35, blue: 0.2, alpha: 1), roughness: 0.7)
+        root.addChildNode(handle)
+        let blade = SCNNode(geometry: SCNBox(width: 0.12, height: 0.02, length: 0.15, chamferRadius: 0.01))
+        blade.position = SCNVector3(0.12, 0.1, 0)
+        blade.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.6, green: 0.6, blue: 0.65, alpha: 1), roughness: 0.4)
+        root.addChildNode(blade); return root
+    }
+    static func wheelbarrowDirtGlove() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowGloveGeo"
+        let g = SCNNode(geometry: SCNBox(width: 0.1, height: 0.04, length: 0.15, chamferRadius: 0.015))
+        g.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.65, blue: 0.45, alpha: 1), roughness: 0.8)
+        root.addChildNode(g); return root
+    }
+    static func wheelbarrowDirtAxle() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowAxleGeo"
+        let a = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.15))
+        a.eulerAngles.z = .pi / 2
+        a.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1), roughness: 0.45)
+        root.addChildNode(a); return root
+    }
+    static func wheelbarrowDirtCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.35, height: 0.02, length: 0.25, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.65, green: 0.6, blue: 0.5, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func wheelbarrowDirtBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.42, green: 0.5, blue: 0.35, alpha: 1), roughness: 0.95)
+        root.addChildNode(dirt); return root
+    }
+    static func wheelbarrowDirtShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htWheelbarrowShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
 }
