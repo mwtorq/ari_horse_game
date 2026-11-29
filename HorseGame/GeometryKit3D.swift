@@ -415,6 +415,539 @@ enum GeometryKit3D {
 
 
 
+
+    /// Soft ranch mailbox.
+    static func ranchMailbox(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htMailboxGeo"
+        let post = softCapsule(radius: 0.06, height: 1.2, material: material)
+        post.position.y = 0.6; root.addChildNode(post)
+        let box = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.7, chamferRadius: 0.04))
+        box.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.35, green: 0.4, blue: 0.55, alpha: 1), roughness: 0.55, metalness: 0.25)
+        box.position.y = 1.25; box.castsShadow = true; box.name = "htMailBox"; root.addChildNode(box)
+        let door = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.04, chamferRadius: 0.015))
+        door.geometry?.firstMaterial = box.geometry?.firstMaterial
+        door.position = SCNVector3(0, 1.25, 0.38); root.addChildNode(door)
+        return root
+    }
+
+    /// Soft mailbox flag.
+    static func mailboxFlag() -> SCNNode {
+        let root = SCNNode(); root.name = "htMailFlagGeo"
+        let arm = softCapsule(radius: 0.015, height: 0.25, material: Materials3D.satin(UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1), roughness: 0.5, metalness: 0.3))
+        arm.eulerAngles.z = .pi / 2; root.addChildNode(arm)
+        let flag = SCNNode(geometry: SCNBox(width: 0.12, height: 0.08, length: 0.02, chamferRadius: 0.005))
+        flag.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.25, blue: 0.2, alpha: 1), roughness: 0.8)
+        flag.position.x = 0.15; flag.name = "htFlag"; root.addChildNode(flag)
+        return root
+    }
+
+    /// Soft mail parcel.
+    static func mailParcel(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htParcel-\(index)"
+        let box = SCNNode(geometry: SCNBox(width: CGFloat(0.25 + Double(index % 2) * 0.1), height: 0.15, length: 0.2, chamferRadius: 0.015))
+        box.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.65, blue: 0.45, alpha: 1), roughness: 0.95)
+        box.position.y = 0.08; box.castsShadow = true; root.addChildNode(box)
+        let twine = SCNNode(geometry: SCNBox(width: 0.02, height: 0.16, length: 0.22, chamferRadius: 0.002))
+        twine.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.45, blue: 0.3, alpha: 1), roughness: 0.9)
+        twine.position.y = 0.08; root.addChildNode(twine)
+        return root
+    }
+
+    /// Soft doorstep milk crate.
+    static func doorstepMilkCrate(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htMilkCrateGeo"
+        let crate = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.35, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = material; crate.position.y = 0.15; crate.castsShadow = true; root.addChildNode(crate)
+        let bottle = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.25))
+        bottle.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.9, green: 0.92, blue: 0.95, alpha: 0.7), roughness: 0.2, metalness: 0.05)
+        bottle.position.y = 0.35; root.addChildNode(bottle)
+        return root
+    }
+
+    /// Soft mail notice board.
+    static func mailNoticeBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htNoticeBoardGeo"
+        let board = SCNNode(geometry: SCNBox(width: 0.6, height: 0.45, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = material; board.castsShadow = true; root.addChildNode(board)
+        let paper = SCNNode(geometry: SCNBox(width: 0.25, height: 0.3, length: 0.01, chamferRadius: 0.002))
+        paper.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.93, blue: 0.85, alpha: 1), roughness: 0.9)
+        paper.position.z = 0.04; root.addChildNode(paper)
+        return root
+    }
+
+    /// Soft newspaper tube.
+    static func newspaperTube() -> SCNNode {
+        let root = SCNNode(); root.name = "htPaperTubeGeo"
+        let tube = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.4))
+        tube.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.8, blue: 0.7, alpha: 1), roughness: 0.9)
+        tube.eulerAngles.z = .pi / 2; tube.castsShadow = true; root.addChildNode(tube)
+        return root
+    }
+
+    /// Soft stamp jar.
+    static func stampJar() -> SCNNode {
+        let root = SCNNode(); root.name = "htStampJarGeo"
+        let jar = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.12))
+        jar.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.75, blue: 0.8, alpha: 0.7), roughness: 0.25, metalness: 0.05)
+        jar.position.y = 0.06; jar.castsShadow = true; root.addChildNode(jar)
+        return root
+    }
+
+    /// Soft mailbox letter slot.
+    static func mailboxLetterSlot() -> SCNNode {
+        let root = SCNNode(); root.name = "htLetterSlotGeo"
+        let slot = SCNNode(geometry: SCNBox(width: 0.3, height: 0.04, length: 0.06, chamferRadius: 0.008))
+        slot.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.35, green: 0.35, blue: 0.38, alpha: 1), roughness: 0.55, metalness: 0.3)
+        slot.name = "htSlotMetal"; root.addChildNode(slot)
+        return root
+    }
+
+    /// Soft mailbox post cap.
+    static func mailboxPostCap(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPostCapGeo"
+        let cap = SCNNode(geometry: SCNBox(width: 0.15, height: 0.06, length: 0.15, chamferRadius: 0.015))
+        cap.geometry?.firstMaterial = material; cap.castsShadow = true; root.addChildNode(cap)
+        return root
+    }
+
+    /// Soft mailbox address plate.
+    static func mailboxAddressPlate() -> SCNNode {
+        let root = SCNNode(); root.name = "htAddressPlateGeo"
+        let plate = SCNNode(geometry: SCNBox(width: 0.25, height: 0.1, length: 0.03, chamferRadius: 0.008))
+        plate.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.65, blue: 0.45, alpha: 1), roughness: 0.5, metalness: 0.2)
+        plate.castsShadow = true; root.addChildNode(plate)
+        return root
+    }
+
+    /// Soft welcome door mat.
+    static func welcomeDoorMat() -> SCNNode {
+        let root = SCNNode(); root.name = "htWelcomeMatGeo"
+        let mat = SCNNode(geometry: SCNBox(width: 0.8, height: 0.03, length: 0.5, chamferRadius: 0.01))
+        mat.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.4, blue: 0.3, alpha: 1), roughness: 0.97)
+        mat.name = "htMat"; root.addChildNode(mat)
+        return root
+    }
+
+    /// Soft mailbox bird guard.
+    static func mailboxBirdGuard() -> SCNNode {
+        let root = SCNNode(); root.name = "htBirdGuardGeo"
+        let spike = softCapsule(radius: 0.01, height: 0.2, material: Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.5, metalness: 0.35))
+        for i in 0..<5 {
+            let s = spike.clone(); s.position = SCNVector3(Float(i) * 0.06 - 0.12, 0.1, 0); root.addChildNode(s)
+        }
+        return root
+    }
+
+    /// Soft school bell tower accent.
+    static func schoolBellTower(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htBellTowerGeo"
+        let post = softCapsule(radius: 0.08, height: 2.5, material: material)
+        post.position.y = 1.25; root.addChildNode(post)
+        let bell = SCNNode(geometry: SCNSphere(radius: 0.2))
+        bell.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.55, blue: 0.25, alpha: 1), roughness: 0.4, metalness: 0.45)
+        bell.scale = SCNVector3(1, 1.2, 1); bell.position.y = 2.4; bell.name = "htBell"; bell.castsShadow = true; root.addChildNode(bell)
+        let roof = SCNNode(geometry: SCNPyramid(width: 0.6, height: 0.35, length: 0.6))
+        roof.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.32, blue: 0.25, alpha: 1), roughness: 0.9)
+        roof.position.y = 2.8; root.addChildNode(roof)
+        return root
+    }
+
+    /// Soft school desk.
+    static func schoolDesk(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSchoolDesk-\(index)"
+        let top = SCNNode(geometry: SCNBox(width: 0.7, height: 0.06, length: 0.45, chamferRadius: 0.015))
+        top.geometry?.firstMaterial = material; top.position.y = 0.7; top.castsShadow = true; root.addChildNode(top)
+        for x: Float in [-0.25, 0.25] {
+            let leg = softCapsule(radius: 0.03, height: 0.7, material: material)
+            leg.position = SCNVector3(x, 0.35, 0); root.addChildNode(leg)
+        }
+        let seat = SCNNode(geometry: SCNBox(width: 0.4, height: 0.05, length: 0.3, chamferRadius: 0.01))
+        seat.geometry?.firstMaterial = material; seat.position = SCNVector3(0, 0.4, -0.35); root.addChildNode(seat)
+        return root
+    }
+
+    /// Soft school slate board.
+    static func schoolSlateBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSlateBoardGeo"
+        let frame = SCNNode(geometry: SCNBox(width: 1.4, height: 0.9, length: 0.08, chamferRadius: 0.02))
+        frame.geometry?.firstMaterial = material; frame.castsShadow = true; root.addChildNode(frame)
+        let slate = SCNNode(geometry: SCNBox(width: 1.25, height: 0.75, length: 0.03, chamferRadius: 0.01))
+        slate.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.2, green: 0.28, blue: 0.22, alpha: 1), roughness: 0.95)
+        slate.position.z = 0.04; root.addChildNode(slate)
+        return root
+    }
+
+    /// Soft school globe.
+    static func schoolGlobe(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htGlobeGeo"
+        let globe = SCNNode(geometry: SCNSphere(radius: 0.18))
+        (globe.geometry as? SCNSphere)?.segmentCount = 16
+        globe.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.5, blue: 0.65, alpha: 1), roughness: 0.7)
+        globe.position.y = 0.25; globe.castsShadow = true; root.addChildNode(globe)
+        let stand = softCapsule(radius: 0.025, height: 0.3, material: material)
+        stand.position.y = 0.05; root.addChildNode(stand)
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.04))
+        base.geometry?.firstMaterial = material; root.addChildNode(base)
+        return root
+    }
+
+    /// Soft lunch pail.
+    static func lunchPail(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htLunchPail-\(index)"
+        let colors: [UIColor] = [
+            UIColor(red: 0.7, green: 0.3, blue: 0.25, alpha: 1),
+            UIColor(red: 0.3, green: 0.45, blue: 0.6, alpha: 1),
+            UIColor(red: 0.4, green: 0.55, blue: 0.35, alpha: 1),
+            UIColor(red: 0.6, green: 0.5, blue: 0.3, alpha: 1),
+        ]
+        let pail = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.22))
+        pail.geometry?.firstMaterial = Materials3D.satin(colors[index % 4], roughness: 0.45, metalness: 0.2)
+        pail.position.y = 0.11; pail.castsShadow = true; root.addChildNode(pail)
+        let handle = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.012))
+        handle.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1), roughness: 0.5, metalness: 0.3)
+        handle.position.y = 0.25; handle.eulerAngles.x = .pi / 2; root.addChildNode(handle)
+        return root
+    }
+
+    /// Soft school flagpole.
+    static func schoolFlagpole(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFlagpoleGeo"
+        let pole = softCapsule(radius: 0.04, height: 3.5, material: material)
+        pole.position.y = 1.75; root.addChildNode(pole)
+        let flag = SCNNode(geometry: SCNPlane(width: 0.6, height: 0.35))
+        flag.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.4, blue: 0.7, alpha: 1), roughness: 0.85)
+        flag.position = SCNVector3(0.3, 3.2, 0); flag.name = "htFlagCloth"; root.addChildNode(flag)
+        return root
+    }
+
+    /// Soft school book stack.
+    static func schoolBookStack() -> SCNNode {
+        let root = SCNNode(); root.name = "htBookStackGeo"
+        let colors: [UIColor] = [
+            UIColor(red: 0.55, green: 0.25, blue: 0.25, alpha: 1),
+            UIColor(red: 0.25, green: 0.35, blue: 0.55, alpha: 1),
+            UIColor(red: 0.35, green: 0.45, blue: 0.3, alpha: 1),
+        ]
+        for i in 0..<3 {
+            let book = SCNNode(geometry: SCNBox(width: 0.22, height: 0.04, length: 0.16, chamferRadius: 0.005))
+            book.geometry?.firstMaterial = Materials3D.matte(colors[i], roughness: 0.9)
+            book.position.y = Float(i) * 0.05; book.eulerAngles.y = Float(i) * 0.1
+            book.castsShadow = true; root.addChildNode(book)
+        }
+        return root
+    }
+
+    /// Soft school ink well.
+    static func schoolInkWell() -> SCNNode {
+        let root = SCNNode(); root.name = "htInkWellGeo"
+        let well = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.06))
+        well.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.3, green: 0.3, blue: 0.32, alpha: 1), roughness: 0.5, metalness: 0.3)
+        well.position.y = 0.03; well.castsShadow = true; root.addChildNode(well)
+        let ink = SCNNode(geometry: SCNCylinder(radius: 0.03, height: 0.02))
+        ink.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.1, green: 0.1, blue: 0.2, alpha: 1), roughness: 0.6)
+        ink.position.y = 0.05; root.addChildNode(ink)
+        return root
+    }
+
+    /// Soft school coat hooks.
+    static func schoolCoatHooks(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htCoatHooksGeo"
+        let rail = SCNNode(geometry: SCNBox(width: 1.0, height: 0.08, length: 0.08, chamferRadius: 0.015))
+        rail.geometry?.firstMaterial = material; rail.castsShadow = true; root.addChildNode(rail)
+        for i in 0..<4 {
+            let hook = softCapsule(radius: 0.015, height: 0.12, material: Materials3D.satin(UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1), roughness: 0.5, metalness: 0.3))
+            hook.eulerAngles.x = .pi / 3; hook.position = SCNVector3(Float(i) * 0.22 - 0.33, -0.08, 0.05)
+            root.addChildNode(hook)
+        }
+        return root
+    }
+
+    /// Soft school play ball.
+    static func schoolPlayBall() -> SCNNode {
+        let root = SCNNode(); root.name = "htPlayBallGeo"
+        let ball = SCNNode(geometry: SCNSphere(radius: 0.12))
+        ball.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.45, blue: 0.25, alpha: 1), roughness: 0.8)
+        ball.position.y = 0.12; ball.castsShadow = true; root.addChildNode(ball)
+        return root
+    }
+
+    /// Soft hopscotch grid.
+    static func schoolHopscotch() -> SCNNode {
+        let root = SCNNode(); root.name = "htHopscotchGeo"
+        for i in 0..<6 {
+            let square = SCNNode(geometry: SCNBox(width: 0.4, height: 0.02, length: 0.4, chamferRadius: 0.005))
+            square.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.85, blue: 0.8, alpha: 0.7), roughness: 0.95)
+            let row = i / 2; let col = i % 2
+            if i == 5 { square.position = SCNVector3(0.2, 0.01, Float(row) * 0.45) }
+            else { square.position = SCNVector3(Float(col) * 0.45, 0.01, Float(row) * 0.45) }
+            root.addChildNode(square)
+        }
+        return root
+    }
+
+    /// Soft teacher desk.
+    static func teacherDesk(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htTeacherDeskGeo"
+        let top = SCNNode(geometry: SCNBox(width: 1.2, height: 0.08, length: 0.6, chamferRadius: 0.02))
+        top.geometry?.firstMaterial = material; top.position.y = 0.85; top.castsShadow = true; root.addChildNode(top)
+        for x: Float in [-0.45, 0.45] {
+            for z: Float in [-0.2, 0.2] {
+                let leg = softCapsule(radius: 0.04, height: 0.85, material: material)
+                leg.position = SCNVector3(x, 0.42, z); root.addChildNode(leg)
+            }
+        }
+        return root
+    }
+
+    /// Soft firewood cord stack.
+    static func firewoodCord(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htCord-\(index)"
+        for row in 0..<4 {
+            for col in 0..<5 {
+                let log = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.9))
+                log.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1), roughness: 0.95)
+                log.eulerAngles.z = .pi / 2
+                log.position = SCNVector3(Float(col) * 0.05 - 0.1, Float(row) * 0.16 + 0.08, Float(col % 2) * 0.02)
+                log.name = "htWoodLog-\(row)-\(col)"; log.castsShadow = true; root.addChildNode(log)
+            }
+        }
+        return root
+    }
+
+    /// Soft firewood chop block.
+    static func firewoodChopBlock(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htChopBlockGeo"
+        let block = SCNNode(geometry: SCNCylinder(radius: 0.3, height: 0.5))
+        block.geometry?.firstMaterial = material; block.position.y = 0.25; block.castsShadow = true; block.name = "htChopWood"; root.addChildNode(block)
+        return root
+    }
+
+    /// Soft splitting maul.
+    static func splittingMaul(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htMaulGeo"
+        let handle = softCapsule(radius: 0.025, height: 0.9, material: material)
+        handle.position.y = 0.45; root.addChildNode(handle)
+        let head = SCNNode(geometry: SCNBox(width: 0.2, height: 0.12, length: 0.1, chamferRadius: 0.02))
+        head.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.35, green: 0.35, blue: 0.38, alpha: 1), roughness: 0.5, metalness: 0.4)
+        head.position.y = 0.9; head.name = "htMaulHead"; root.addChildNode(head)
+        return root
+    }
+
+    /// Soft kindling crib.
+    static func kindlingCrib(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htKindlingCribGeo"
+        let crib = SCNNode(geometry: SCNBox(width: 0.7, height: 0.4, length: 0.5, chamferRadius: 0.025))
+        crib.geometry?.firstMaterial = material; crib.position.y = 0.2; crib.castsShadow = true; root.addChildNode(crib)
+        for i in 0..<6 {
+            let stick = softCapsule(radius: 0.02, height: 0.5, material: Materials3D.matte(UIColor(red: 0.55, green: 0.45, blue: 0.3, alpha: 1), roughness: 0.95))
+            stick.eulerAngles.z = .pi / 2; stick.position = SCNVector3(0, 0.35 + Float(i) * 0.03, Float(i % 3) * 0.05 - 0.05)
+            stick.name = "htKindling-\(i)"; root.addChildNode(stick)
+        }
+        return root
+    }
+
+    /// Soft firewood roof cover.
+    static func firewoodRoofCover(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htWoodCoverGeo"
+        let roof = SCNNode(geometry: SCNBox(width: 4.5, height: 0.1, length: 1.5, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.9)
+        roof.castsShadow = true; root.addChildNode(roof)
+        for x: Float in [-2.0, 2.0] {
+            let post = softCapsule(radius: 0.06, height: 1.4, material: material)
+            post.position = SCNVector3(x, -0.7, 0); root.addChildNode(post)
+        }
+        return root
+    }
+
+    /// Soft firewood hand cart.
+    static func firewoodHandCart(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htWoodCartGeo"
+        let bed = SCNNode(geometry: SCNBox(width: 1.0, height: 0.15, length: 0.6, chamferRadius: 0.02))
+        bed.geometry?.firstMaterial = material; bed.position.y = 0.35; bed.castsShadow = true; root.addChildNode(bed)
+        for x: Float in [-0.35, 0.35] {
+            let wheel = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.06))
+            wheel.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.28, blue: 0.25, alpha: 1), roughness: 0.85)
+            wheel.eulerAngles.z = .pi / 2; wheel.position = SCNVector3(x, 0.18, 0); root.addChildNode(wheel)
+        }
+        let load = SCNNode(geometry: SCNBox(width: 0.8, height: 0.3, length: 0.45, chamferRadius: 0.03))
+        load.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1), roughness: 0.95)
+        load.position.y = 0.6; load.name = "htCartWood"; root.addChildNode(load)
+        return root
+    }
+
+    /// Soft bark chip pile.
+    static func barkChipPile() -> SCNNode {
+        let root = SCNNode(); root.name = "htBarkPileGeo"
+        let mound = SCNNode(geometry: SCNSphere(radius: 0.3))
+        (mound.geometry as? SCNSphere)?.segmentCount = 12
+        mound.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.35, blue: 0.25, alpha: 1), roughness: 0.97)
+        mound.scale = SCNVector3(1.3, 0.45, 1.1); mound.position.y = 0.12; mound.name = "htBark"; root.addChildNode(mound)
+        return root
+    }
+
+    /// Soft splitting wedges.
+    static func splittingWedges() -> SCNNode {
+        let root = SCNNode(); root.name = "htWedgesGeo"
+        for i in 0..<3 {
+            let w = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.05, height: 0.15))
+            w.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1), roughness: 0.5, metalness: 0.35)
+            w.position = SCNVector3(Float(i) * 0.1 - 0.1, 0.08, 0); w.name = "htWedge-\(i)"; root.addChildNode(w)
+        }
+        return root
+    }
+
+    /// Soft cord measure stick.
+    static func cordMeasureStick(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htCordStickGeo"
+        let stick = softCapsule(radius: 0.025, height: 1.2, material: material)
+        stick.position.y = 0.6; stick.castsShadow = true; root.addChildNode(stick)
+        return root
+    }
+
+    /// Soft firewood tarp roll.
+    static func firewoodTarpRoll() -> SCNNode {
+        let root = SCNNode(); root.name = "htTarpRollGeo"
+        let roll = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 1.0))
+        roll.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.4, blue: 0.35, alpha: 1), roughness: 0.9)
+        roll.eulerAngles.z = .pi / 2; roll.position.y = 0.15; roll.castsShadow = true; root.addChildNode(roll)
+        return root
+    }
+
+    /// Soft clothesline posts.
+    static func clotheslinePosts(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htLinePostsGeo"
+        for x: Float in [-2.0, 2.0] {
+            let post = softCapsule(radius: 0.06, height: 2.2, material: material)
+            post.position = SCNVector3(x, 1.1, 0); root.addChildNode(post)
+            let cross = softCapsule(radius: 0.03, height: 0.5, material: material)
+            cross.eulerAngles.z = .pi / 2; cross.position = SCNVector3(x, 2.0, 0); root.addChildNode(cross)
+        }
+        return root
+    }
+
+    /// Soft clothes line wire.
+    static func clothesLineWire() -> SCNNode {
+        let root = SCNNode(); root.name = "htClothesLineGeo"
+        let line = softCapsule(radius: 0.012, height: 4.0, material: Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1), roughness: 0.8))
+        line.eulerAngles.z = .pi / 2; root.addChildNode(line)
+        return root
+    }
+
+    /// Soft clothespin bag.
+    static func clothespinBag(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPegBagGeo"
+        let bag = SCNNode(geometry: SCNSphere(radius: 0.15))
+        bag.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.55, blue: 0.4, alpha: 1), roughness: 0.95)
+        bag.scale = SCNVector3(1, 1.3, 0.9); bag.position.y = 0.18; bag.castsShadow = true; root.addChildNode(bag)
+        return root
+    }
+
+    /// Soft laundry basket.
+    static func laundryBasket(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htLaundryBasketGeo"
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.3, height: 0.4))
+        (basket.geometry as? SCNCylinder)?.radialSegmentCount = 14
+        basket.geometry?.firstMaterial = material; basket.position.y = 0.2; basket.castsShadow = true; root.addChildNode(basket)
+        let cloth = SCNNode(geometry: SCNBox(width: 0.4, height: 0.15, length: 0.35, chamferRadius: 0.03))
+        cloth.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.9, blue: 0.95, alpha: 1), roughness: 0.92)
+        cloth.position.y = 0.45; cloth.name = "htLaundry"; root.addChildNode(cloth)
+        return root
+    }
+
+    /// Soft washboard.
+    static func washBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htWashboardGeo"
+        let board = SCNNode(geometry: SCNBox(width: 0.4, height: 0.6, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = material; board.castsShadow = true; root.addChildNode(board)
+        for i in 0..<8 {
+            let rib = SCNNode(geometry: SCNBox(width: 0.35, height: 0.02, length: 0.03, chamferRadius: 0.005))
+            rib.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.5, metalness: 0.3)
+            rib.position = SCNVector3(0, Float(i) * 0.06 - 0.2, 0.04); root.addChildNode(rib)
+        }
+        return root
+    }
+
+    /// Soft hanging laundry sheet.
+    static func hangingLaundry(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htHangSheet-\(index)"
+        let colors: [UIColor] = [
+            UIColor(red: 0.95, green: 0.95, blue: 0.98, alpha: 1),
+            UIColor(red: 0.85, green: 0.9, blue: 0.95, alpha: 1),
+            UIColor(red: 0.95, green: 0.9, blue: 0.85, alpha: 1),
+        ]
+        let sheet = SCNNode(geometry: SCNPlane(width: 0.9, height: 1.0))
+        sheet.geometry?.firstMaterial = Materials3D.matte(colors[index % 3], roughness: 0.92)
+        sheet.name = "htSheetCloth"; root.addChildNode(sheet)
+        return root
+    }
+
+    /// Soft soap crate.
+    static func soapCrate(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htSoapCrateGeo"
+        let crate = SCNNode(geometry: SCNBox(width: 0.4, height: 0.25, length: 0.3, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = material; crate.position.y = 0.12; crate.castsShadow = true; root.addChildNode(crate)
+        let soap = SCNNode(geometry: SCNBox(width: 0.12, height: 0.06, length: 0.08, chamferRadius: 0.01))
+        soap.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.9, blue: 0.85, alpha: 1), roughness: 0.85)
+        soap.position.y = 0.3; root.addChildNode(soap)
+        return root
+    }
+
+    /// Soft clothesline prop pole.
+    static func clotheslinePropPole(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPropPoleGeo"
+        let pole = softCapsule(radius: 0.035, height: 2.0, material: material)
+        pole.position.y = 1.0; pole.eulerAngles.z = 0.15; pole.castsShadow = true; root.addChildNode(pole)
+        return root
+    }
+
+    /// Soft clothes pegs on line.
+    static func clothesPegsOnLine(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htClothesPegsGeo"
+        for i in 0..<6 {
+            let peg = SCNNode(geometry: SCNBox(width: 0.03, height: 0.08, length: 0.02, chamferRadius: 0.005))
+            peg.geometry?.firstMaterial = material
+            peg.position = SCNVector3(Float(i) * 0.6 - 1.5, 0, 0); peg.name = "htPeg-\(i)"; root.addChildNode(peg)
+        }
+        return root
+    }
+
+    /// Soft ironing board.
+    static func ironingBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htIroningBoardGeo"
+        let board = SCNNode(geometry: SCNBox(width: 1.2, height: 0.06, length: 0.35, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.88, blue: 0.8, alpha: 1), roughness: 0.85)
+        board.position.y = 0.85; board.castsShadow = true; root.addChildNode(board)
+        for x: Float in [-0.4, 0.4] {
+            let leg = softCapsule(radius: 0.03, height: 0.85, material: material)
+            leg.position = SCNVector3(x, 0.42, 0); root.addChildNode(leg)
+        }
+        return root
+    }
+
+    /// Soft starch bottle.
+    static func starchBottle() -> SCNNode {
+        let root = SCNNode(); root.name = "htStarchBottleGeo"
+        let bottle = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.2))
+        bottle.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.85, blue: 0.9, alpha: 0.75), roughness: 0.25, metalness: 0.05)
+        bottle.position.y = 0.1; bottle.castsShadow = true; root.addChildNode(bottle)
+        return root
+    }
+
+    /// Soft folding drying rack.
+    static func foldingDryingRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htDryingRackGeo"
+        for i in 0..<4 {
+            let bar = softCapsule(radius: 0.02, height: 0.9, material: material)
+            bar.eulerAngles.z = .pi / 2; bar.position = SCNVector3(0, Float(i) * 0.25 + 0.4, 0)
+            root.addChildNode(bar)
+        }
+        for x: Float in [-0.4, 0.4] {
+            let leg = softCapsule(radius: 0.03, height: 1.2, material: material)
+            leg.position = SCNVector3(x, 0.6, 0); root.addChildNode(leg)
+        }
+        return root
+    }
+
     /// Soft ranch tool rack.
     static func ranchToolRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode(); root.name = "htToolRackGeo"
