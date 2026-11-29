@@ -1266,7 +1266,7 @@ struct OpeningNYCView: View {
         if beat == .driveArrive {
             withAnimation { fadeOut = true }
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 3_600_000_000)
+                try? await Task.sleep(nanoseconds: 3_640_000_000)
                 fadeOut = false
                 withAnimation { beat = .ranchGate }
             }
