@@ -1119,6 +1119,40 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft straw bedding — dry gold strands, never green.
+    static let strawBedding: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.78, green: 0.68, blue: 0.38, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<80 {
+            let x = CGFloat.random(in: 0...s)
+            let y = CGFloat.random(in: 0...s)
+            let a = CGFloat.random(in: 0...(2 * .pi))
+            c.setStrokeColor(UIColor(red: 0.65, green: 0.55, blue: 0.28, alpha: 0.55).cgColor)
+            c.setLineWidth(1.2)
+            c.move(to: CGPoint(x: x, y: y))
+            c.addLine(to: CGPoint(x: x + cos(a) * 18, y: y + sin(a) * 18))
+            c.strokePath()
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.4, ry: s * 0.3,
+                 color: UIColor(red: 0.85, green: 0.75, blue: 0.45, alpha: 0.2))
+    }
+
+    /// Soft stall name plate face — wood with dark label wash.
+    static let stallPlate: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.62, green: 0.48, blue: 0.32, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.38, ry: s * 0.22,
+                 color: UIColor(red: 0.28, green: 0.22, blue: 0.14, alpha: 0.45))
+        for i in 0..<2 {
+            let y = s * (0.35 + CGFloat(i) * 0.22)
+            c.setStrokeColor(UIColor(red: 0.2, green: 0.16, blue: 0.1, alpha: 0.5).cgColor)
+            c.setLineWidth(4)
+            c.move(to: CGPoint(x: s * 0.2, y: y))
+            c.addLine(to: CGPoint(x: s * 0.8, y: y))
+            c.strokePath()
+        }
+    }
+
     /// Soft garden soil — dry brown loam, never wet green.
     static let gardenSoil: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1).cgColor)

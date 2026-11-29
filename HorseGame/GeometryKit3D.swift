@@ -409,6 +409,112 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft stall name plate — wood board with soft engraved wash.
+    static func stallNamePlate(index: Int = 0, material: SCNMaterial? = nil) -> SCNNode {
+        let mat = material ?? {
+            let m = Materials3D.wood(UIColor(red: 0.62, green: 0.48, blue: 0.32, alpha: 1))
+            m.diffuse.contents = TextureFactory3D.stallPlate
+            return m
+        }()
+        let plate = SCNNode(geometry: SCNBox(width: 0.7, height: 0.28, length: 0.05, chamferRadius: 0.015))
+        plate.geometry?.firstMaterial = mat
+        plate.name = "htStallPlate-\(index)"
+        plate.castsShadow = true
+        return plate
+    }
+
+    /// Soft feed tub — wide low cylinder.
+    static func feedTub(color: UIColor = UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1)) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFeedTub"
+        let tub = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.22))
+        (tub.geometry as? SCNCylinder)?.radialSegmentCount = 18
+        tub.geometry?.firstMaterial = Materials3D.satin(color, roughness: 0.55, metalness: 0.25)
+        tub.position.y = 0.11
+        tub.castsShadow = true
+        root.addChildNode(tub)
+        let feed = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.06))
+        feed.geometry?.firstMaterial = Materials3D.hay()
+        feed.position.y = 0.2
+        feed.name = "htTubFeed"
+        root.addChildNode(feed)
+        return root
+    }
+
+    /// Soft tack peg rail — board + peg stubs.
+    static func tackPegRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTackPegRail"
+        let board = SCNNode(geometry: SCNBox(width: 1.6, height: 0.12, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<5 {
+            let peg = softCapsule(radius: 0.02, height: 0.14, material: material)
+            peg.eulerAngles.x = .pi / 2
+            peg.position = SCNVector3(Float(i) * 0.32 - 0.64, 0, 0.08)
+            peg.name = "htTackPeg-\(i)"
+            root.addChildNode(peg)
+        }
+        return root
+    }
+
+    /// Soft blanket rack — vertical posts + bars with fabric hang.
+    static func blanketRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBlanketRack"
+        for xSign: Float in [-1, 1] {
+            let post = fencePost(height: 1.5, radius: 0.05, material: material)
+            post.position = SCNVector3(xSign * 0.55, 0, 0)
+            root.addChildNode(post)
+        }
+        for (i, y) in [0.6, 1.0, 1.35].enumerated() {
+            let bar = softRailBar(length: 1.2, radius: 0.035, material: material)
+            bar.position.y = Float(y)
+            root.addChildNode(bar)
+            if i < 2 {
+                let blanket = SCNNode(geometry: SCNBox(width: 0.9, height: 0.55, length: 0.04, chamferRadius: 0.01))
+                blanket.geometry?.firstMaterial = Materials3D.fabric(
+                    i == 0
+                        ? UIColor(red: 0.22, green: 0.35, blue: 0.48, alpha: 1)
+                        : UIColor(red: 0.55, green: 0.32, blue: 0.22, alpha: 1)
+                )
+                blanket.position = SCNVector3(0, Float(y) - 0.25, 0.05)
+                blanket.name = "htBlanket-\(i)"
+                blanket.castsShadow = true
+                root.addChildNode(blanket)
+            }
+        }
+        return root
+    }
+
+    /// Soft pitchfork — handle + metal tines.
+    static func pitchfork() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPitchfork"
+        let wood = Materials3D.wood(UIColor(red: 0.55, green: 0.4, blue: 0.25, alpha: 1))
+        let handle = softCapsule(radius: 0.03, height: 1.5, material: wood)
+        handle.position.y = 0.75
+        root.addChildNode(handle)
+        let metal = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.45
+        )
+        let head = SCNNode(geometry: SCNBox(width: 0.35, height: 0.06, length: 0.04, chamferRadius: 0.01))
+        head.geometry?.firstMaterial = metal
+        head.position.y = 1.52
+        head.name = "htForkMetal"
+        root.addChildNode(head)
+        for i in 0..<4 {
+            let tine = softCapsule(radius: 0.012, height: 0.28, material: metal)
+            tine.position = SCNVector3(Float(i) * 0.09 - 0.135, 1.68, 0)
+            tine.name = "htForkTine-\(i)"
+            root.addChildNode(tine)
+        }
+        return root
+    }
+
     /// Soft raised garden bed — wood frame + dry soil fill.
     static func raisedGardenBed(
         width: CGFloat = 1.8,
