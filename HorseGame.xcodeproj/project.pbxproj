@@ -1283,6 +1283,8 @@
 		A100000000000000003477 /* HorseTalesSoftLotusCloverMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003477 /* HorseTalesSoftLotusCloverMossCrestLook3D.swift */; };
 		A100000000000000003493 /* HorseTalesSoftAmphicarpaeaMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003493 /* HorseTalesSoftAmphicarpaeaMossCrestLook3D.swift */; };
 		A100000000000000003525 /* HorseTalesSoftYardlongBeanMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003525 /* HorseTalesSoftYardlongBeanMossCrestLook3D.swift */; };
+		A100000000000000003551 /* HorseTalesSoftNavyRowMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003551 /* HorseTalesSoftNavyRowMossCrestLook3D.swift */; };
+		A100000000000000003550 /* HorseTalesSoftAdzukiRowMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003550 /* HorseTalesSoftAdzukiRowMossCrestLook3D.swift */; };
 		A100000000000000003549 /* HorseTalesSoftMungSproutMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003549 /* HorseTalesSoftMungSproutMossCrestLook3D.swift */; };
 		A100000000000000003548 /* HorseTalesSoftChickpeaRowMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003548 /* HorseTalesSoftChickpeaRowMossCrestLook3D.swift */; };
 		A100000000000000003547 /* HorseTalesSoftLentilRowMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000003547 /* HorseTalesSoftLentilRowMossCrestLook3D.swift */; };
@@ -4852,6 +4854,8 @@
 		A200000000000000003477 /* HorseTalesSoftLotusCloverMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftLotusCloverMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000003493 /* HorseTalesSoftAmphicarpaeaMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftAmphicarpaeaMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000003525 /* HorseTalesSoftYardlongBeanMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftYardlongBeanMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000003551 /* HorseTalesSoftNavyRowMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftNavyRowMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000003550 /* HorseTalesSoftAdzukiRowMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftAdzukiRowMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000003549 /* HorseTalesSoftMungSproutMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftMungSproutMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000003548 /* HorseTalesSoftChickpeaRowMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftChickpeaRowMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000003547 /* HorseTalesSoftLentilRowMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftLentilRowMossCrestLook3D.swift; sourceTree = "<group>"; };
@@ -8437,6 +8441,8 @@
 				A200000000000000003477 /* HorseTalesSoftLotusCloverMossCrestLook3D.swift */,
 				A200000000000000003493 /* HorseTalesSoftAmphicarpaeaMossCrestLook3D.swift */,
 				A200000000000000003525 /* HorseTalesSoftYardlongBeanMossCrestLook3D.swift */,
+				A200000000000000003551 /* HorseTalesSoftNavyRowMossCrestLook3D.swift */,
+				A200000000000000003550 /* HorseTalesSoftAdzukiRowMossCrestLook3D.swift */,
 				A200000000000000003549 /* HorseTalesSoftMungSproutMossCrestLook3D.swift */,
 				A200000000000000003548 /* HorseTalesSoftChickpeaRowMossCrestLook3D.swift */,
 				A200000000000000003547 /* HorseTalesSoftLentilRowMossCrestLook3D.swift */,
@@ -12097,6 +12103,8 @@
 				A100000000000000003477 /* HorseTalesSoftLotusCloverMossCrestLook3D.swift in Sources */,
 				A100000000000000003493 /* HorseTalesSoftAmphicarpaeaMossCrestLook3D.swift in Sources */,
 				A100000000000000003525 /* HorseTalesSoftYardlongBeanMossCrestLook3D.swift in Sources */,
+				A100000000000000003551 /* HorseTalesSoftNavyRowMossCrestLook3D.swift in Sources */,
+				A100000000000000003550 /* HorseTalesSoftAdzukiRowMossCrestLook3D.swift in Sources */,
 				A100000000000000003549 /* HorseTalesSoftMungSproutMossCrestLook3D.swift in Sources */,
 				A100000000000000003548 /* HorseTalesSoftChickpeaRowMossCrestLook3D.swift in Sources */,
 				A100000000000000003547 /* HorseTalesSoftLentilRowMossCrestLook3D.swift in Sources */,
