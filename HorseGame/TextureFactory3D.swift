@@ -850,6 +850,62 @@ enum TextureFactory3D {
         c.strokePath()
     }
 
+    /// Soft weathered fence board — dry ranch wood grain, never plastic white.
+    static let fenceBoard: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.58, green: 0.44, blue: 0.30, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<14 {
+            let y = CGFloat(i) * (s / 14)
+            c.setStrokeColor(UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 0.35).cgColor)
+            c.setLineWidth(1.5)
+            c.move(to: CGPoint(x: 0, y: y))
+            c.addCurve(to: CGPoint(x: s, y: y + 1),
+                       control1: CGPoint(x: s * 0.3, y: y - 3),
+                       control2: CGPoint(x: s * 0.7, y: y + 3))
+            c.strokePath()
+        }
+        for _ in 0..<18 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...20), ry: CGFloat.random(in: 4...12),
+                     color: UIColor(white: 0, alpha: 0.08))
+        }
+        // Soft cool shadow wash (HT, not pink)
+        softBlob(c, x: s * 0.15, y: s * 0.5, rx: s * 0.2, ry: s * 0.45,
+                 color: UIColor(red: 0.55, green: 0.62, blue: 0.70, alpha: 0.12))
+    }
+
+    /// Soft picket face — cream ranch neutral with soft tip shade.
+    static let picketFace: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.82, green: 0.76, blue: 0.62, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.15, rx: s * 0.35, ry: s * 0.2,
+                 color: UIColor(red: 0.65, green: 0.58, blue: 0.45, alpha: 0.35))
+        for i in 0..<6 {
+            let x = CGFloat(i) * (s / 6)
+            c.setStrokeColor(UIColor(red: 0.55, green: 0.48, blue: 0.35, alpha: 0.25).cgColor)
+            c.setLineWidth(1)
+            c.move(to: CGPoint(x: x, y: 0))
+            c.addLine(to: CGPoint(x: x + 2, y: s))
+            c.strokePath()
+        }
+    }
+
+    /// Soft gate panel — darker board with soft knot blobs.
+    static let gatePanel: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.48, green: 0.36, blue: 0.24, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<5 {
+            let y = s * (0.15 + CGFloat(i) * 0.16)
+            softBlob(c, x: s * 0.5, y: y, rx: s * 0.48, ry: s * 0.06,
+                     color: UIColor(red: 0.38, green: 0.28, blue: 0.18, alpha: 0.4))
+        }
+        for _ in 0..<8 {
+            softBlob(c, x: CGFloat.random(in: s * 0.2...s * 0.8), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 8...18), ry: CGFloat.random(in: 6...12),
+                     color: UIColor(red: 0.32, green: 0.22, blue: 0.14, alpha: 0.35))
+        }
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512

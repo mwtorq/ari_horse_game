@@ -343,6 +343,100 @@ enum GeometryKit3D {
         return bale
     }
 
+    /// Soft split-rail bay — alias with CGFloat width for look modules.
+    static func splitRailBay(width: CGFloat = 2.4, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let bay = fenceBay(width: Float(width), material: material)
+        bay.name = "htSplitRailBay"
+        return bay
+    }
+
+    /// Soft fence post — rounded capsule, never cuboid Minecraft block.
+    static func fencePost(
+        height: CGFloat = 1.2,
+        radius: CGFloat = 0.055,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let post = softCapsule(radius: radius, height: height, material: material)
+        post.name = "htFencePost"
+        post.position.y = Float(height) * 0.5
+        return post
+    }
+
+    /// Soft horizontal rail bar along local X.
+    static func softRailBar(
+        length: CGFloat = 2.4,
+        radius: CGFloat = 0.04,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let bar = SCNNode(geometry: SCNCapsule(capRadius: radius, height: length))
+        bar.geometry?.firstMaterial = material
+        bar.eulerAngles.z = .pi / 2
+        bar.name = "htSoftRail"
+        bar.castsShadow = true
+        return bar
+    }
+
+    /// Soft ranch gate — two posts + diagonal brace + cross boards.
+    static func ranchGate(width: CGFloat = 2.6, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRanchGate"
+        let half = Float(width) * 0.5
+        for xSign: Float in [-1, 1] {
+            let post = fencePost(height: 1.45, material: material)
+            post.position = SCNVector3(xSign * half, 0, 0)
+            root.addChildNode(post)
+        }
+        for (i, y) in [0.35, 0.7, 1.05].enumerated() {
+            let board = SCNNode(geometry: SCNBox(
+                width: width - 0.15,
+                height: 0.1,
+                length: 0.06,
+                chamferRadius: 0.02
+            ))
+            board.geometry?.firstMaterial = material
+            board.position = SCNVector3(0, Float(y), 0)
+            board.castsShadow = true
+            board.name = "htGateBoard-\(i)"
+            root.addChildNode(board)
+        }
+        let brace = SCNNode(geometry: SCNBox(width: width * 0.85, height: 0.08, length: 0.05, chamferRadius: 0.015))
+        brace.geometry?.firstMaterial = material
+        brace.eulerAngles.z = 0.45
+        brace.position = SCNVector3(0, 0.7, 0.02)
+        brace.castsShadow = true
+        brace.name = "htGateBrace"
+        root.addChildNode(brace)
+        return root
+    }
+
+    /// Soft picket run — short charming lawn posts with pointed tops.
+    static func picketRun(
+        count: Int = 8,
+        spacing: Float = 0.4,
+        material: SCNMaterial = Materials3D.wood(UIColor(red: 0.78, green: 0.72, blue: 0.58, alpha: 1))
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPicketRun"
+        let start = -Float(count - 1) * spacing * 0.5
+        for i in 0..<count {
+            let picket = SCNNode(geometry: SCNBox(width: 0.08, height: 0.85, length: 0.05, chamferRadius: 0.015))
+            picket.geometry?.firstMaterial = material
+            picket.position = SCNVector3(start + Float(i) * spacing, 0.42, 0)
+            picket.castsShadow = true
+            picket.name = "htPicket-\(i)"
+            root.addChildNode(picket)
+            let tip = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.05, height: 0.12))
+            tip.geometry?.firstMaterial = material
+            tip.position = SCNVector3(start + Float(i) * spacing, 0.9, 0)
+            tip.castsShadow = true
+            root.addChildNode(tip)
+        }
+        let rail = softRailBar(length: CGFloat(Float(count - 1) * spacing + 0.2), radius: 0.025, material: material)
+        rail.position.y = 0.35
+        root.addChildNode(rail)
+        return root
+    }
+
     /// Organic tapered grass blade (wide base → tip) — not a rectangular card.
     static func taperedBlade(width: CGFloat, height: CGFloat, material: SCNMaterial, curve: Float = 0.12) -> SCNNode {
         let hw = Float(width) * 0.5
