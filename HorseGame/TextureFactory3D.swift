@@ -1119,6 +1119,27 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft race finish bunting — alternating ranch-neutral triangles.
+    static let raceBunting: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        let colors: [UIColor] = [
+            UIColor(red: 0.22, green: 0.38, blue: 0.52, alpha: 0.85),
+            UIColor(red: 0.55, green: 0.32, blue: 0.22, alpha: 0.85),
+            UIColor(red: 0.92, green: 0.88, blue: 0.78, alpha: 0.85),
+        ]
+        for i in 0..<8 {
+            let x0 = CGFloat(i) * (s / 8)
+            let x1 = x0 + s / 8
+            c.setFillColor(colors[i % 3].cgColor)
+            c.move(to: CGPoint(x: x0, y: 0))
+            c.addLine(to: CGPoint(x: x1, y: 0))
+            c.addLine(to: CGPoint(x: (x0 + x1) / 2, y: s * 0.7))
+            c.closePath()
+            c.fillPath()
+        }
+    }
+
     /// Soft well stone curb wash.
     static let wellStone: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.58, green: 0.56, blue: 0.52, alpha: 1).cgColor)

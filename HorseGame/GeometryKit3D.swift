@@ -409,6 +409,24 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft race rail banner — post + hanging fabric card.
+    static func raceBanner(color: UIColor = UIColor(red: 0.22, green: 0.38, blue: 0.52, alpha: 1)) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRaceBanner"
+        let post = fencePost(height: 1.8, radius: 0.045)
+        root.addChildNode(post)
+        let cloth = SCNNode(geometry: SCNPlane(width: 0.7, height: 0.9))
+        let mat = Materials3D.fabric(color)
+        mat.diffuse.contents = TextureFactory3D.flagFabric
+        mat.isDoubleSided = true
+        cloth.geometry?.firstMaterial = mat
+        cloth.position = SCNVector3(0.4, 1.3, 0)
+        cloth.castsShadow = false
+        cloth.name = "htBannerCloth"
+        root.addChildNode(cloth)
+        return root
+    }
+
     /// Soft well sweep arm — post + pivoting beam + counterweight.
     static func wellSweep(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
