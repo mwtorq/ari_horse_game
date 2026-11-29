@@ -409,6 +409,107 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft ash / ember pit ring.
+    static func ashPit() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htAshPitGeo"
+        for i in 0..<6 {
+            let a = Float(i) / 6 * .pi * 2
+            let rock = chunkyRock(radius: 0.15)
+            rock.position = SCNVector3(cos(a) * 0.45, 0, sin(a) * 0.45)
+            root.addChildNode(rock)
+        }
+        let ash = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.04))
+        ash.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.35, green: 0.32, blue: 0.3, alpha: 1),
+            roughness: 0.98
+        )
+        ash.position.y = 0.02
+        ash.name = "htAshBed"
+        root.addChildNode(ash)
+        return root
+    }
+
+    /// Soft outdoor meat-hook rail.
+    static func meatHookRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMeatHookRail"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: 2.0, material: material)
+            post.position = SCNVector3(xSign * 1.0, 1.0, 0)
+            root.addChildNode(post)
+        }
+        let bar = softRailBar(length: 2.2, radius: 0.04, material: material)
+        bar.position.y = 1.9
+        root.addChildNode(bar)
+        for i in 0..<4 {
+            let hook = softCapsule(
+                radius: 0.015,
+                height: 0.3,
+                material: Materials3D.satin(
+                    UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+                    roughness: 0.45,
+                    metalness: 0.5
+                )
+            )
+            hook.position = SCNVector3(Float(i) * 0.45 - 0.67, 1.65, 0)
+            hook.name = "htMeatHook-\(i)"
+            root.addChildNode(hook)
+        }
+        return root
+    }
+
+    /// Soft smokehouse shed.
+    static func smokeShed(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSmokeShedGeo"
+        let body = SCNNode(geometry: SCNBox(width: 2.8, height: 2.4, length: 2.2, chamferRadius: 0.04))
+        body.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.32, blue: 0.25, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.barnSiding
+        )
+        body.position.y = 1.2
+        body.castsShadow = true
+        root.addChildNode(body)
+        let roof = SCNNode(geometry: SCNBox(width: 3.1, height: 0.1, length: 2.5, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.35, green: 0.3, blue: 0.25, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.shingles
+        )
+        roof.position.y = 2.5
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        let door = doorFrame(width: 1.0, height: 1.6, material: material)
+        door.position = SCNVector3(0, 0, 1.15)
+        root.addChildNode(door)
+        return root
+    }
+
+    /// Soft hanging smoke rack with hooks.
+    static func smokeRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSmokeRackGeo"
+        let bar = softRailBar(length: 0.9, radius: 0.03, material: material)
+        root.addChildNode(bar)
+        for i in 0..<3 {
+            let hook = softCapsule(
+                radius: 0.012,
+                height: 0.25,
+                material: Materials3D.satin(
+                    UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+                    roughness: 0.45,
+                    metalness: 0.5
+                )
+            )
+            hook.position = SCNVector3(Float(i) * 0.25 - 0.25, -0.2, 0)
+            hook.name = "htSmokeHook-\(i)"
+            root.addChildNode(hook)
+        }
+        return root
+    }
+
     /// Soft cream separator.
     static func creamSeparator() -> SCNNode {
         let root = SCNNode()
