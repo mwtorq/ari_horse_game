@@ -19921,4 +19921,323 @@ enum GeometryKit3D {
         d.castsShadow = false; root.addChildNode(d); return root
     }
 
+
+
+    // MARK: - PieTin / CookieJar / ButterDish / TeaPot (HT densify)
+
+    static func pieTinBody() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieTinBodyGeo"
+        let pan = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.06))
+        pan.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.7, blue: 0.75, alpha: 1), roughness: 0.35)
+        pan.castsShadow = true; root.addChildNode(pan); return root
+    }
+    static func pieTinCrust() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieCrustGeo"
+        let c = SCNNode(geometry: SCNCylinder(radius: 0.26, height: 0.05))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.65, blue: 0.35, alpha: 1), roughness: 0.7)
+        root.addChildNode(c); return root
+    }
+    static func pieTinFilling() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieFillingGeo"
+        let f = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.04))
+        f.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.25, blue: 0.2, alpha: 1), roughness: 0.55)
+        root.addChildNode(f); return root
+    }
+    static func pieTinLattice() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieLatticeGeo"
+        for i in 0..<4 {
+            let strip = SCNNode(geometry: SCNBox(width: 0.42, height: 0.015, length: 0.04, chamferRadius: 0.005))
+            strip.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.8, green: 0.6, blue: 0.3, alpha: 1), roughness: 0.7)
+            strip.position = SCNVector3(0, 0.04, Float(i) * 0.08 - 0.12)
+            strip.eulerAngles.y = Float(i % 2) * 0.3
+            root.addChildNode(strip)
+        }
+        return root
+    }
+    static func pieTinSteam(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPieSteam-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.03))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.9, blue: 0.92, alpha: 0.35), roughness: 0.95)
+        s.castsShadow = false; root.addChildNode(s); return root
+    }
+    static func pieTinRack() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieRackGeo"
+        let r = SCNNode(geometry: SCNBox(width: 0.7, height: 0.04, length: 0.5, chamferRadius: 0.01))
+        r.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.85, map: TextureFactory3D.crateWood)
+        r.castsShadow = true; root.addChildNode(r); return root
+    }
+    static func pieTinSlice(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPieSlice-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.18, height: 0.06, length: 0.14, chamferRadius: 0.02))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.35, blue: 0.25, alpha: 1), roughness: 0.6)
+        root.addChildNode(s); return root
+    }
+    static func pieTinFork() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieForkGeo"
+        let f = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.22))
+        f.eulerAngles.z = 0.5
+        f.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.65, green: 0.65, blue: 0.7, alpha: 1), roughness: 0.35)
+        root.addChildNode(f); return root
+    }
+    static func pieTinCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.55, height: 0.02, length: 0.4, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.88, blue: 0.75, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func pieTinMitt() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieMittGeo"
+        let m = SCNNode(geometry: SCNBox(width: 0.14, height: 0.04, length: 0.18, chamferRadius: 0.015))
+        m.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.65, green: 0.3, blue: 0.28, alpha: 1), roughness: 0.8)
+        root.addChildNode(m); return root
+    }
+    static func pieTinBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1), roughness: 0.9, map: TextureFactory3D.cobbleStone)
+        root.addChildNode(dirt); return root
+    }
+    static func pieTinShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htPieShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.5, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func cookieJarBody() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieJarBodyGeo"
+        let j = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.32))
+        j.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.8, blue: 0.7, alpha: 0.85), roughness: 0.35)
+        j.castsShadow = true; root.addChildNode(j); return root
+    }
+    static func cookieJarLid() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieJarLidGeo"
+        let l = SCNNode(geometry: SCNCylinder(radius: 0.17, height: 0.04))
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.4, blue: 0.25, alpha: 1), roughness: 0.7, map: TextureFactory3D.crateWood)
+        root.addChildNode(l)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.03))
+        knob.position.y = 0.04
+        knob.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.35, blue: 0.2, alpha: 1), roughness: 0.65)
+        root.addChildNode(knob); return root
+    }
+    static func cookieJarCookie(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCookie-\(index)"
+        let c = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.02))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.5, blue: 0.25, alpha: 1), roughness: 0.75)
+        root.addChildNode(c); return root
+    }
+    static func cookieJarCrumb(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieCrumb-\(index)"
+        let c = SCNNode(geometry: SCNSphere(radius: 0.012))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.5, blue: 0.3, alpha: 1), roughness: 0.85)
+        root.addChildNode(c); return root
+    }
+    static func cookieJarLabel() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieLabelGeo"
+        let lab = SCNNode(geometry: SCNBox(width: 0.14, height: 0.1, length: 0.01, chamferRadius: 0.005))
+        lab.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.9, blue: 0.75, alpha: 1), roughness: 0.75, map: TextureFactory3D.signBoard)
+        root.addChildNode(lab); return root
+    }
+    static func cookieJarShelf() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieShelfGeo"
+        let s = SCNNode(geometry: SCNBox(width: 0.55, height: 0.05, length: 0.35, chamferRadius: 0.01))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.85, map: TextureFactory3D.crateWood)
+        s.castsShadow = true; root.addChildNode(s); return root
+    }
+    static func cookieJarChip(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieChip-\(index)"
+        let c = SCNNode(geometry: SCNSphere(radius: 0.015))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.2, blue: 0.12, alpha: 1), roughness: 0.5)
+        root.addChildNode(c); return root
+    }
+    static func cookieJarPlate() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookiePlateGeo"
+        let p = SCNNode(geometry: SCNCylinder(radius: 0.2, height: 0.02))
+        p.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.92, green: 0.9, blue: 0.85, alpha: 1), roughness: 0.4)
+        root.addChildNode(p); return root
+    }
+    static func cookieJarNapkin() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieNapkinGeo"
+        let n = SCNNode(geometry: SCNBox(width: 0.2, height: 0.015, length: 0.2, chamferRadius: 0.005))
+        n.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.85, blue: 0.8, alpha: 1), roughness: 0.8)
+        root.addChildNode(n); return root
+    }
+    static func cookieJarMilk() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieMilkGeo"
+        let g = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.16))
+        g.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.95, blue: 0.92, alpha: 0.7), roughness: 0.3)
+        root.addChildNode(g); return root
+    }
+    static func cookieJarBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.65, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1), roughness: 0.9, map: TextureFactory3D.cobbleStone)
+        root.addChildNode(dirt); return root
+    }
+    static func cookieJarShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htCookieShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func butterDishBody() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterDishBodyGeo"
+        let d = SCNNode(geometry: SCNBox(width: 0.28, height: 0.06, length: 0.16, chamferRadius: 0.02))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.92, green: 0.9, blue: 0.85, alpha: 1), roughness: 0.4)
+        d.castsShadow = true; root.addChildNode(d); return root
+    }
+    static func butterDishLid() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterDishLidGeo"
+        let l = SCNNode(geometry: SCNBox(width: 0.3, height: 0.05, length: 0.18, chamferRadius: 0.02))
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.88, blue: 0.82, alpha: 1), roughness: 0.4)
+        root.addChildNode(l); return root
+    }
+    static func butterDishStick() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterStickGeo"
+        let b = SCNNode(geometry: SCNBox(width: 0.2, height: 0.05, length: 0.1, chamferRadius: 0.01))
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.85, blue: 0.4, alpha: 1), roughness: 0.55)
+        root.addChildNode(b); return root
+    }
+    static func butterDishKnife() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterKnifeGeo"
+        let blade = SCNNode(geometry: SCNBox(width: 0.18, height: 0.008, length: 0.025, chamferRadius: 0.003))
+        blade.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.7, blue: 0.75, alpha: 1), roughness: 0.3)
+        root.addChildNode(blade)
+        let handle = SCNNode(geometry: SCNCylinder(radius: 0.012, height: 0.1))
+        handle.eulerAngles.z = .pi / 2
+        handle.position.x = -0.12
+        handle.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.35, blue: 0.2, alpha: 1), roughness: 0.7)
+        root.addChildNode(handle); return root
+    }
+    static func butterDishCurl(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htButterCurl-\(index)"
+        let c = SCNNode(geometry: SCNSphere(radius: 0.025))
+        c.scale = SCNVector3(1.4, 0.7, 1.0)
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.95, green: 0.88, blue: 0.45, alpha: 1), roughness: 0.5)
+        root.addChildNode(c); return root
+    }
+    static func butterDishPlate() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterPlateGeo"
+        let p = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.02))
+        p.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.88, blue: 0.82, alpha: 1), roughness: 0.4)
+        root.addChildNode(p); return root
+    }
+    static func butterDishCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.4, height: 0.02, length: 0.3, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.9, blue: 0.85, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func butterDishSalt() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterSaltGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.08))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.9, blue: 0.92, alpha: 1), roughness: 0.45)
+        root.addChildNode(s); return root
+    }
+    static func butterDishPepper() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterPepperGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.08))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.25, green: 0.2, blue: 0.18, alpha: 1), roughness: 0.5)
+        root.addChildNode(s); return root
+    }
+    static func butterDishCrumb(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htButterCrumb-\(index)"
+        let c = SCNNode(geometry: SCNSphere(radius: 0.01))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.8, green: 0.65, blue: 0.4, alpha: 1), roughness: 0.85)
+        root.addChildNode(c); return root
+    }
+    static func butterDishBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.6, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1), roughness: 0.9, map: TextureFactory3D.cobbleStone)
+        root.addChildNode(dirt); return root
+    }
+    static func butterDishShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htButterShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
+    static func teaPotBody() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaPotBodyGeo"
+        let b = SCNNode(geometry: SCNSphere(radius: 0.14))
+        b.scale = SCNVector3(1.1, 0.9, 1.0)
+        b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.35, blue: 0.3, alpha: 1), roughness: 0.45)
+        b.castsShadow = true; root.addChildNode(b); return root
+    }
+    static func teaPotSpout() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaPotSpoutGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.025, height: 0.18))
+        s.eulerAngles.z = 0.9
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.35, blue: 0.3, alpha: 1), roughness: 0.45)
+        root.addChildNode(s); return root
+    }
+    static func teaPotHandle() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaPotHandleGeo"
+        let h = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+        h.eulerAngles.z = .pi / 2
+        h.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.32, blue: 0.28, alpha: 1), roughness: 0.5)
+        root.addChildNode(h); return root
+    }
+    static func teaPotLid() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaPotLidGeo"
+        let l = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.03))
+        l.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.35, blue: 0.3, alpha: 1), roughness: 0.45)
+        root.addChildNode(l)
+        let knob = SCNNode(geometry: SCNSphere(radius: 0.025))
+        knob.position.y = 0.03
+        knob.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.75, blue: 0.4, alpha: 1), roughness: 0.4)
+        root.addChildNode(knob); return root
+    }
+    static func teaPotCup(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaCup-\(index)"
+        let c = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.08))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.88, blue: 0.82, alpha: 1), roughness: 0.4)
+        root.addChildNode(c); return root
+    }
+    static func teaPotSaucer(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaSaucer-\(index)"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.015))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.88, blue: 0.82, alpha: 1), roughness: 0.4)
+        root.addChildNode(s); return root
+    }
+    static func teaPotSteam(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaSteam-\(index)"
+        let s = SCNNode(geometry: SCNSphere(radius: 0.025))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.9, blue: 0.92, alpha: 0.35), roughness: 0.95)
+        s.castsShadow = false; root.addChildNode(s); return root
+    }
+    static func teaPotTray() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaTrayGeo"
+        let t = SCNNode(geometry: SCNBox(width: 0.7, height: 0.03, length: 0.45, chamferRadius: 0.015))
+        t.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1), roughness: 0.85, map: TextureFactory3D.crateWood)
+        t.castsShadow = true; root.addChildNode(t); return root
+    }
+    static func teaPotSugar() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaSugarGeo"
+        let s = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.07))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.92, green: 0.9, blue: 0.85, alpha: 1), roughness: 0.4)
+        root.addChildNode(s); return root
+    }
+    static func teaPotCloth() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaClothGeo"
+        let c = SCNNode(geometry: SCNBox(width: 0.45, height: 0.02, length: 0.35, chamferRadius: 0.005))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.55, blue: 0.6, alpha: 1), roughness: 0.8)
+        root.addChildNode(c); return root
+    }
+    static func teaPotBase() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaBaseGeo"
+        let dirt = SCNNode(geometry: SCNCylinder(radius: 0.65, height: 0.025))
+        dirt.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1), roughness: 0.9, map: TextureFactory3D.cobbleStone)
+        root.addChildNode(dirt); return root
+    }
+    static func teaPotShadow() -> SCNNode {
+        let root = SCNNode(); root.name = "htTeaShadowGeo"
+        let d = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.015))
+        d.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.28, alpha: 0.22), roughness: 0.98)
+        d.castsShadow = false; root.addChildNode(d); return root
+    }
+
 }
