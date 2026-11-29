@@ -217,480 +217,11 @@ enum HorseTalesLook3D {
         rider: SCNNode?,
         wilds: [SCNNode] = []
     ) {
+        // Sync path: lighting + camera + characters only. The HT accent encyclopedia
+        // (hundreds of applyAll) blocked ready ~27s on main (46319241319). Deferred via
+        // scheduleDeferredAccents after first didRenderScene.
         retuneLighting(in: scene)
         tuneCamera(camera)
-        polishEnvironmentMaterials(on: ranchRoot)
-        polishFenceAndWood(on: ranchRoot)
-        polishBarnAndRoof(on: ranchRoot)
-        polishTreesAndBark(on: ranchRoot)
-        polishWaterBodies(on: ranchRoot)
-        scatterMeadowAccents(on: ranchRoot)
-        scatterTrailAccents(on: ranchRoot)
-        scatterTownPlanters(on: ranchRoot)
-        tintDistantHills(on: ranchRoot)
-        scatterSoftClouds(on: ranchRoot)
-        HorseTalesEnvAccents3D.applyAll(on: ranchRoot)
-        HorseTalesShopLook3D.applyAll(on: ranchRoot)
-        HorseTalesArenaLook3D.applyAll(on: ranchRoot)
-        HorseTalesNatureLook3D.applyAll(on: ranchRoot)
-        HorseTalesAtmosphereLook3D.applyAll(on: ranchRoot)
-        HorseTalesFenceLook3D.applyAll(on: ranchRoot)
-        HorseTalesWaterLook3D.applyAll(on: ranchRoot)
-        HorseTalesBuildingLook3D.applyAll(on: ranchRoot)
-        HorseTalesPropLook3D.applyAll(on: ranchRoot)
-        HorseTalesTrailLook3D.applyAll(on: ranchRoot)
-        HorseTalesGardenLook3D.applyAll(on: ranchRoot)
-        HorseTalesStableLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeachLook3D.applyAll(on: ranchRoot)
-        HorseTalesForestLook3D.applyAll(on: ranchRoot)
-        HorseTalesOrchardLook3D.applyAll(on: ranchRoot)
-        HorseTalesMeadowLook3D.applyAll(on: ranchRoot)
-        HorseTalesTownLook3D.applyAll(on: ranchRoot)
-        HorseTalesWellLook3D.applyAll(on: ranchRoot)
-        HorseTalesRaceLook3D.applyAll(on: ranchRoot)
-        HorseTalesDressageLook3D.applyAll(on: ranchRoot)
-        HorseTalesJumpLook3D.applyAll(on: ranchRoot)
-        HorseTalesBarrelLook3D.applyAll(on: ranchRoot)
-        HorseTalesWashLook3D.applyAll(on: ranchRoot)
-        HorseTalesTackRoomLook3D.applyAll(on: ranchRoot)
-        HorseTalesNightLook3D.applyAll(on: ranchRoot)
-        HorseTalesBreedingLook3D.applyAll(on: ranchRoot)
-        HorseTalesFarrierLook3D.applyAll(on: ranchRoot)
-        HorseTalesPastureLook3D.applyAll(on: ranchRoot)
-        HorseTalesPorchLook3D.applyAll(on: ranchRoot)
-        HorseTalesHayLoftLook3D.applyAll(on: ranchRoot)
-        HorseTalesLawnLook3D.applyAll(on: ranchRoot)
-        HorseTalesFeedRoomLook3D.applyAll(on: ranchRoot)
-        HorseTalesGroomingLook3D.applyAll(on: ranchRoot)
-        HorseTalesCrossCountryLook3D.applyAll(on: ranchRoot)
-        HorseTalesBridgeLook3D.applyAll(on: ranchRoot)
-        HorseTalesGreenhouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesPondLook3D.applyAll(on: ranchRoot)
-        HorseTalesMarketLook3D.applyAll(on: ranchRoot)
-        HorseTalesCampLook3D.applyAll(on: ranchRoot)
-        HorseTalesCarriageLook3D.applyAll(on: ranchRoot)
-        HorseTalesKennelLook3D.applyAll(on: ranchRoot)
-        HorseTalesSmithyLook3D.applyAll(on: ranchRoot)
-        HorseTalesGazeboLook3D.applyAll(on: ranchRoot)
-        HorseTalesSiloLook3D.applyAll(on: ranchRoot)
-        HorseTalesWindmillLook3D.applyAll(on: ranchRoot)
-        HorseTalesChapelLook3D.applyAll(on: ranchRoot)
-        HorseTalesIceHouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesCoachHouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesBoathouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesApiaryLook3D.applyAll(on: ranchRoot)
-        HorseTalesVineyardLook3D.applyAll(on: ranchRoot)
-        HorseTalesDairyLook3D.applyAll(on: ranchRoot)
-        HorseTalesSmokehouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesLumberYardLook3D.applyAll(on: ranchRoot)
-        HorseTalesPotteryLook3D.applyAll(on: ranchRoot)
-        HorseTalesCorncribLook3D.applyAll(on: ranchRoot)
-        HorseTalesRootCellarLook3D.applyAll(on: ranchRoot)
-        HorseTalesBlacksmithExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesMillLook3D.applyAll(on: ranchRoot)
-        HorseTalesCiderPressLook3D.applyAll(on: ranchRoot)
-        HorseTalesChickenCoopLook3D.applyAll(on: ranchRoot)
-        HorseTalesSheepFoldLook3D.applyAll(on: ranchRoot)
-        HorseTalesGranaryLook3D.applyAll(on: ranchRoot)
-        HorseTalesPumpHouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesToolShedLook3D.applyAll(on: ranchRoot)
-        HorseTalesWagonShopLook3D.applyAll(on: ranchRoot)
-        HorseTalesIceCreamStandLook3D.applyAll(on: ranchRoot)
-        HorseTalesFlowerShopLook3D.applyAll(on: ranchRoot)
-        HorseTalesMailboxLook3D.applyAll(on: ranchRoot)
-        HorseTalesSchoolHouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesFirewoodLook3D.applyAll(on: ranchRoot)
-        HorseTalesClotheslineLook3D.applyAll(on: ranchRoot)
-        HorseTalesPicnicLook3D.applyAll(on: ranchRoot)
-        HorseTalesBirdBathLook3D.applyAll(on: ranchRoot)
-        HorseTalesSundialLook3D.applyAll(on: ranchRoot)
-        HorseTalesHerbGardenLook3D.applyAll(on: ranchRoot)
-        HorseTalesScarecrowLook3D.applyAll(on: ranchRoot)
-        HorseTalesCompostLook3D.applyAll(on: ranchRoot)
-        HorseTalesRainBarrelLook3D.applyAll(on: ranchRoot)
-        HorseTalesTrellisLook3D.applyAll(on: ranchRoot)
-        HorseTalesPottingShedLook3D.applyAll(on: ranchRoot)
-        HorseTalesStoneWallLook3D.applyAll(on: ranchRoot)
-        HorseTalesGateArchLook3D.applyAll(on: ranchRoot)
-        HorseTalesWeathervaneLook3D.applyAll(on: ranchRoot)
-        HorseTalesWaterTowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesFlagPoleLook3D.applyAll(on: ranchRoot)
-        HorseTalesWheelbarrowLook3D.applyAll(on: ranchRoot)
-        HorseTalesVegetablePatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesBerryPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesPumpkinPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesFarmStandLook3D.applyAll(on: ranchRoot)
-        HorseTalesMountingBlockLook3D.applyAll(on: ranchRoot)
-        HorseTalesTackTrunkLook3D.applyAll(on: ranchRoot)
-        HorseTalesFeedBinLook3D.applyAll(on: ranchRoot)
-        HorseTalesSaltBlockLook3D.applyAll(on: ranchRoot)
-        HorseTalesHitchRailLook3D.applyAll(on: ranchRoot)
-        HorseTalesWaterTroughExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesHayNetLook3D.applyAll(on: ranchRoot)
-        HorseTalesBlanketRackLook3D.applyAll(on: ranchRoot)
-        HorseTalesGroomingBoxLook3D.applyAll(on: ranchRoot)
-        HorseTalesBootJackLook3D.applyAll(on: ranchRoot)
-        HorseTalesHelmetPegLook3D.applyAll(on: ranchRoot)
-        HorseTalesLeadHookLook3D.applyAll(on: ranchRoot)
-        HorseTalesStallNamePlateLook3D.applyAll(on: ranchRoot)
-        HorseTalesGrainScoopLook3D.applyAll(on: ranchRoot)
-        HorseTalesPitchforkLook3D.applyAll(on: ranchRoot)
-        HorseTalesWheelbarrowExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesStallDoorLook3D.applyAll(on: ranchRoot)
-        HorseTalesCrossTiesLook3D.applyAll(on: ranchRoot)
-        HorseTalesWashBucketLook3D.applyAll(on: ranchRoot)
-        HorseTalesSweatScraperLook3D.applyAll(on: ranchRoot)
-        HorseTalesArenaGateLook3D.applyAll(on: ranchRoot)
-        HorseTalesJumpStandardLook3D.applyAll(on: ranchRoot)
-        HorseTalesBarrelPadLook3D.applyAll(on: ranchRoot)
-        HorseTalesDressageLetterLook3D.applyAll(on: ranchRoot)
-        HorseTalesRaceStartingGateLook3D.applyAll(on: ranchRoot)
-        HorseTalesFinishPostLook3D.applyAll(on: ranchRoot)
-        HorseTalesPaddockShelterLook3D.applyAll(on: ranchRoot)
-        HorseTalesRoundPenLook3D.applyAll(on: ranchRoot)
-        HorseTalesTrailMarkerLook3D.applyAll(on: ranchRoot)
-        HorseTalesBridgeRailLook3D.applyAll(on: ranchRoot)
-        HorseTalesPicnicOverlookLook3D.applyAll(on: ranchRoot)
-        HorseTalesMeadowBenchLook3D.applyAll(on: ranchRoot)
-        HorseTalesOrchardLadderLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeeSkepLook3D.applyAll(on: ranchRoot)
-        HorseTalesGardenHoseLook3D.applyAll(on: ranchRoot)
-        HorseTalesPottingBenchLook3D.applyAll(on: ranchRoot)
-        HorseTalesForestLanternLook3D.applyAll(on: ranchRoot)
-        HorseTalesCreekSteppingLook3D.applyAll(on: ranchRoot)
-        HorseTalesScarecrowExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesMilkCanLook3D.applyAll(on: ranchRoot)
-        HorseTalesButterChurnLook3D.applyAll(on: ranchRoot)
-        HorseTalesWellBucketLook3D.applyAll(on: ranchRoot)
-        HorseTalesClotheslineExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesFirewoodStackLook3D.applyAll(on: ranchRoot)
-        HorseTalesWoodpileLook3D.applyAll(on: ranchRoot)
-        HorseTalesCompostBinLook3D.applyAll(on: ranchRoot)
-        HorseTalesChickenCoopExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesRainBarrelExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesSmokehouseExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesGrainSackLook3D.applyAll(on: ranchRoot)
-        HorseTalesHerbDryingLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeeHiveExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesRootCellarExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesMapBoardLook3D.applyAll(on: ranchRoot)
-        HorseTalesSignPostLook3D.applyAll(on: ranchRoot)
-        HorseTalesWagonWheelLook3D.applyAll(on: ranchRoot)
-        HorseTalesHorseShoeLook3D.applyAll(on: ranchRoot)
-        HorseTalesPostboxLook3D.applyAll(on: ranchRoot)
-        HorseTalesLanternPostLook3D.applyAll(on: ranchRoot)
-        HorseTalesFenceGateExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesBirdHouseLook3D.applyAll(on: ranchRoot)
-        HorseTalesWindChimeLook3D.applyAll(on: ranchRoot)
-        HorseTalesBirdFeederLook3D.applyAll(on: ranchRoot)
-        HorseTalesSundialExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesPicnicBasketLook3D.applyAll(on: ranchRoot)
-        HorseTalesHammockLook3D.applyAll(on: ranchRoot)
-        HorseTalesSwingSetLook3D.applyAll(on: ranchRoot)
-        HorseTalesSteppingStonesLook3D.applyAll(on: ranchRoot)
-        HorseTalesCampfireRingLook3D.applyAll(on: ranchRoot)
-        HorseTalesCanvasTentLook3D.applyAll(on: ranchRoot)
-        HorseTalesFishingRodLook3D.applyAll(on: ranchRoot)
-        HorseTalesBoatDockExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesArborArchLook3D.applyAll(on: ranchRoot)
-        HorseTalesMarketAwningLook3D.applyAll(on: ranchRoot)
-        HorseTalesCattailReedLook3D.applyAll(on: ranchRoot)
-        HorseTalesPlayhouseExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesSeesawLook3D.applyAll(on: ranchRoot)
-        HorseTalesGardenPlanterLook3D.applyAll(on: ranchRoot)
-        HorseTalesBannerBuntingLook3D.applyAll(on: ranchRoot)
-        HorseTalesPergolaExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesOwlNestLook3D.applyAll(on: ranchRoot)
-        HorseTalesTreeHouseExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesMaypoleLook3D.applyAll(on: ranchRoot)
-        HorseTalesSandboxLook3D.applyAll(on: ranchRoot)
-        HorseTalesCarouselLook3D.applyAll(on: ranchRoot)
-        HorseTalesRaftDockLook3D.applyAll(on: ranchRoot)
-        HorseTalesFlowerBoxExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesWaterwheelLook3D.applyAll(on: ranchRoot)
-        HorseTalesPaddleBoardLook3D.applyAll(on: ranchRoot)
-        HorseTalesCanoeRackLook3D.applyAll(on: ranchRoot)
-        HorseTalesStoneBenchLook3D.applyAll(on: ranchRoot)
-        HorseTalesGardenGateExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesHopscotchLook3D.applyAll(on: ranchRoot)
-        HorseTalesTireSwingLook3D.applyAll(on: ranchRoot)
-        HorseTalesPottingShelfLook3D.applyAll(on: ranchRoot)
-        HorseTalesWishingWellExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesLemonadeStandLook3D.applyAll(on: ranchRoot)
-        HorseTalesKiteRackLook3D.applyAll(on: ranchRoot)
-        HorseTalesWindSockLook3D.applyAll(on: ranchRoot)
-        HorseTalesStorybookNookLook3D.applyAll(on: ranchRoot)
-        HorseTalesBubbleTrayLook3D.applyAll(on: ranchRoot)
-        HorseTalesMarshmallowRoastLook3D.applyAll(on: ranchRoot)
-        HorseTalesScarecrowHatLook3D.applyAll(on: ranchRoot)
-        HorseTalesBirdBathExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesPicnicTableExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesWagonCartLook3D.applyAll(on: ranchRoot)
-        HorseTalesHayBaleStackLook3D.applyAll(on: ranchRoot)
-        HorseTalesPumpkinCartLook3D.applyAll(on: ranchRoot)
-        HorseTalesCornStalkLook3D.applyAll(on: ranchRoot)
-        HorseTalesAppleCrateLook3D.applyAll(on: ranchRoot)
-        HorseTalesMilkPailLook3D.applyAll(on: ranchRoot)
-        HorseTalesEggBasketLook3D.applyAll(on: ranchRoot)
-        HorseTalesHoneyJarLook3D.applyAll(on: ranchRoot)
-        HorseTalesBreadLoafLook3D.applyAll(on: ranchRoot)
-        HorseTalesCheeseWheelLook3D.applyAll(on: ranchRoot)
-        HorseTalesJamJarLook3D.applyAll(on: ranchRoot)
-        HorseTalesPieTinLook3D.applyAll(on: ranchRoot)
-        HorseTalesCookieJarLook3D.applyAll(on: ranchRoot)
-        HorseTalesButterDishLook3D.applyAll(on: ranchRoot)
-        HorseTalesTeaPotLook3D.applyAll(on: ranchRoot)
-        HorseTalesFlourSackLook3D.applyAll(on: ranchRoot)
-        HorseTalesRollingPinLook3D.applyAll(on: ranchRoot)
-        HorseTalesWhiskBowlLook3D.applyAll(on: ranchRoot)
-        HorseTalesMixingBowlLook3D.applyAll(on: ranchRoot)
-        HorseTalesCakeStandLook3D.applyAll(on: ranchRoot)
-        HorseTalesCupcakeTrayLook3D.applyAll(on: ranchRoot)
-        HorseTalesRecipeBookLook3D.applyAll(on: ranchRoot)
-        HorseTalesOvenMittLook3D.applyAll(on: ranchRoot)
-        HorseTalesCuttingBoardLook3D.applyAll(on: ranchRoot)
-        HorseTalesSpiceRackLook3D.applyAll(on: ranchRoot)
-        HorseTalesPantryShelfLook3D.applyAll(on: ranchRoot)
-        HorseTalesSkilletRackLook3D.applyAll(on: ranchRoot)
-        HorseTalesWateringCanLook3D.applyAll(on: ranchRoot)
-        HorseTalesGardenTrowelLook3D.applyAll(on: ranchRoot)
-        HorseTalesSeedPacketLook3D.applyAll(on: ranchRoot)
-        HorseTalesTrellisExpandLook3D.applyAll(on: ranchRoot)
-        HorseTalesFlowerCartLook3D.applyAll(on: ranchRoot)
-        HorseTalesToolCaddyLook3D.applyAll(on: ranchRoot)
-        HorseTalesLadderLeanLook3D.applyAll(on: ranchRoot)
-        HorseTalesWheelbarrowDirtLook3D.applyAll(on: ranchRoot)
-        HorseTalesBirdNestLook3D.applyAll(on: ranchRoot)
-        HorseTalesNestBoxLook3D.applyAll(on: ranchRoot)
-        HorseTalesMossLogLook3D.applyAll(on: ranchRoot)
-        HorseTalesFernPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesDewPondLook3D.applyAll(on: ranchRoot)
-        HorseTalesStonePathLook3D.applyAll(on: ranchRoot)
-        HorseTalesIvyWallLook3D.applyAll(on: ranchRoot)
-        HorseTalesMossRockLook3D.applyAll(on: ranchRoot)
-        HorseTalesDriftwoodLook3D.applyAll(on: ranchRoot)
-        HorseTalesShellPileLook3D.applyAll(on: ranchRoot)
-        HorseTalesTidePoolLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeachUmbrellaLook3D.applyAll(on: ranchRoot)
-        HorseTalesSandCastleLook3D.applyAll(on: ranchRoot)
-        HorseTalesStarfishLook3D.applyAll(on: ranchRoot)
-        HorseTalesRopeCoilLook3D.applyAll(on: ranchRoot)
-        HorseTalesAnchorPostLook3D.applyAll(on: ranchRoot)
-        HorseTalesWildflowerPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesDandelionClockLook3D.applyAll(on: ranchRoot)
-        HorseTalesButterflyBushLook3D.applyAll(on: ranchRoot)
-        HorseTalesLadybugLogLook3D.applyAll(on: ranchRoot)
-        HorseTalesCloverPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesThistleClumpLook3D.applyAll(on: ranchRoot)
-        HorseTalesDaisyRingLook3D.applyAll(on: ranchRoot)
-        HorseTalesButtercupBankLook3D.applyAll(on: ranchRoot)
-        HorseTalesPoppyFieldLook3D.applyAll(on: ranchRoot)
-        HorseTalesBluebellGroveLook3D.applyAll(on: ranchRoot)
-        HorseTalesFoxgloveSpireLook3D.applyAll(on: ranchRoot)
-        HorseTalesPrimroseBankLook3D.applyAll(on: ranchRoot)
-        HorseTalesLavenderRowLook3D.applyAll(on: ranchRoot)
-        HorseTalesMarigoldPotLook3D.applyAll(on: ranchRoot)
-        HorseTalesSunflowerStandLook3D.applyAll(on: ranchRoot)
-        HorseTalesHollyhockTowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesCosmosBorderLook3D.applyAll(on: ranchRoot)
-        HorseTalesZinniaBedLook3D.applyAll(on: ranchRoot)
-        HorseTalesNasturtiumTrailLook3D.applyAll(on: ranchRoot)
-        HorseTalesSweetPeaTrellisLook3D.applyAll(on: ranchRoot)
-        HorseTalesPansyBoxLook3D.applyAll(on: ranchRoot)
-        HorseTalesSnapdragonSpireLook3D.applyAll(on: ranchRoot)
-        HorseTalesGeraniumPotLook3D.applyAll(on: ranchRoot)
-        HorseTalesTulipClusterLook3D.applyAll(on: ranchRoot)
-        HorseTalesIrisFanLook3D.applyAll(on: ranchRoot)
-        HorseTalesPeonyBushLook3D.applyAll(on: ranchRoot)
-        HorseTalesHyacinthRowLook3D.applyAll(on: ranchRoot)
-        HorseTalesDaffodilDriftLook3D.applyAll(on: ranchRoot)
-        HorseTalesLilacBushLook3D.applyAll(on: ranchRoot)
-        HorseTalesCamelliaPotLook3D.applyAll(on: ranchRoot)
-        HorseTalesMagnoliaBloomLook3D.applyAll(on: ranchRoot)
-        HorseTalesForsythiaSprayLook3D.applyAll(on: ranchRoot)
-        HorseTalesWisteriaArchLook3D.applyAll(on: ranchRoot)
-        HorseTalesAzaleaBankLook3D.applyAll(on: ranchRoot)
-        HorseTalesRhododendronClumpLook3D.applyAll(on: ranchRoot)
-        HorseTalesCherryBlossomBoughLook3D.applyAll(on: ranchRoot)
-        HorseTalesDogwoodSprayLook3D.applyAll(on: ranchRoot)
-        HorseTalesCrabappleBloomLook3D.applyAll(on: ranchRoot)
-        HorseTalesHydrangeaMoundLook3D.applyAll(on: ranchRoot)
-        HorseTalesGardeniaPotLook3D.applyAll(on: ranchRoot)
-        HorseTalesJasmineVineLook3D.applyAll(on: ranchRoot)
-        HorseTalesHoneysuckleFenceLook3D.applyAll(on: ranchRoot)
-        HorseTalesClematisSpiralLook3D.applyAll(on: ranchRoot)
-        HorseTalesMorningGloryCoilLook3D.applyAll(on: ranchRoot)
-        HorseTalesTrumpetVineLook3D.applyAll(on: ranchRoot)
-        HorseTalesIvyLatticeLook3D.applyAll(on: ranchRoot)
-        HorseTalesRoseClimbingLook3D.applyAll(on: ranchRoot)
-        HorseTalesPassionflowerTwineLook3D.applyAll(on: ranchRoot)
-        HorseTalesGrapeArborLook3D.applyAll(on: ranchRoot)
-        HorseTalesKiwiTrellisLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeanPoleLook3D.applyAll(on: ranchRoot)
-        HorseTalesSquashMoundLook3D.applyAll(on: ranchRoot)
-        HorseTalesTomatoCageLook3D.applyAll(on: ranchRoot)
-        HorseTalesPepperRowLook3D.applyAll(on: ranchRoot)
-        HorseTalesCarrotPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesLettuceBedLook3D.applyAll(on: ranchRoot)
-        HorseTalesRadishRingLook3D.applyAll(on: ranchRoot)
-        HorseTalesOnionBraidsLook3D.applyAll(on: ranchRoot)
-        HorseTalesHerbPlanterLook3D.applyAll(on: ranchRoot)
-        HorseTalesBerryBushLook3D.applyAll(on: ranchRoot)
-        HorseTalesStrawberryPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesBlueberryRowLook3D.applyAll(on: ranchRoot)
-        HorseTalesRaspberryCaneLook3D.applyAll(on: ranchRoot)
-        HorseTalesBlackberryThicketLook3D.applyAll(on: ranchRoot)
-        HorseTalesGooseberryClumpLook3D.applyAll(on: ranchRoot)
-        HorseTalesCurrantRowLook3D.applyAll(on: ranchRoot)
-        HorseTalesElderberrySprayLook3D.applyAll(on: ranchRoot)
-        HorseTalesMulberryTreeLook3D.applyAll(on: ranchRoot)
-        HorseTalesHazelnutGroveLook3D.applyAll(on: ranchRoot)
-        HorseTalesWalnutShadeLook3D.applyAll(on: ranchRoot)
-        HorseTalesChestnutGroveLook3D.applyAll(on: ranchRoot)
-        HorseTalesAcornScatterLook3D.applyAll(on: ranchRoot)
-        HorseTalesPineconePileLook3D.applyAll(on: ranchRoot)
-        HorseTalesMapleSeedWhirlLook3D.applyAll(on: ranchRoot)
-        HorseTalesBirchBarkStackLook3D.applyAll(on: ranchRoot)
-        HorseTalesOakLeafDriftLook3D.applyAll(on: ranchRoot)
-        HorseTalesMossCarpetLook3D.applyAll(on: ranchRoot)
-        HorseTalesFernSpiralLook3D.applyAll(on: ranchRoot)
-        HorseTalesMushroomRingLook3D.applyAll(on: ranchRoot)
-        HorseTalesLichenRockLook3D.applyAll(on: ranchRoot)
-        HorseTalesPuddleRippleLook3D.applyAll(on: ranchRoot)
-        HorseTalesDewDropTrailLook3D.applyAll(on: ranchRoot)
-        HorseTalesFireflyGlowLook3D.applyAll(on: ranchRoot)
-        HorseTalesFireflyNestLook3D.applyAll(on: ranchRoot)
-        HorseTalesCattailGroveLook3D.applyAll(on: ranchRoot)
-        HorseTalesLilyPadClusterLook3D.applyAll(on: ranchRoot)
-        HorseTalesDragonflyDartLook3D.applyAll(on: ranchRoot)
-        HorseTalesReedWhisperLook3D.applyAll(on: ranchRoot)
-        HorseTalesWaterstriderSkipLook3D.applyAll(on: ranchRoot)
-        HorseTalesFrogLilyLogLook3D.applyAll(on: ranchRoot)
-        HorseTalesTurtleSunrockLook3D.applyAll(on: ranchRoot)
-        HorseTalesDragonflyWingLook3D.applyAll(on: ranchRoot)
-        HorseTalesMinnowShimmerLook3D.applyAll(on: ranchRoot)
-        HorseTalesPondSkimmerLook3D.applyAll(on: ranchRoot)
-        HorseTalesHeronPerchLook3D.applyAll(on: ranchRoot)
-        HorseTalesDuckweedMatLook3D.applyAll(on: ranchRoot)
-        HorseTalesOtterSlideLook3D.applyAll(on: ranchRoot)
-        HorseTalesKingfisherDiveLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeaverLodgeLook3D.applyAll(on: ranchRoot)
-        HorseTalesSwanNestLook3D.applyAll(on: ranchRoot)
-        HorseTalesCricketChirpLook3D.applyAll(on: ranchRoot)
-        HorseTalesLadybugTrailLook3D.applyAll(on: ranchRoot)
-        HorseTalesSnailTrailLook3D.applyAll(on: ranchRoot)
-        HorseTalesAntHillLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeeHiveLook3D.applyAll(on: ranchRoot)
-        HorseTalesWaspNestLook3D.applyAll(on: ranchRoot)
-        HorseTalesCaterpillarCrawlLook3D.applyAll(on: ranchRoot)
-        HorseTalesSpiderWebLook3D.applyAll(on: ranchRoot)
-        HorseTalesButterflyMeadowLook3D.applyAll(on: ranchRoot)
-        HorseTalesMothLanternLook3D.applyAll(on: ranchRoot)
-        HorseTalesDragonflyPondLook3D.applyAll(on: ranchRoot)
-        HorseTalesFireflyJarLook3D.applyAll(on: ranchRoot)
-        HorseTalesThistleCrownLook3D.applyAll(on: ranchRoot)
-        HorseTalesCloverBloomLook3D.applyAll(on: ranchRoot)
-        HorseTalesDaisyChainLook3D.applyAll(on: ranchRoot)
-        HorseTalesButtercupPatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesQueenAnneLaceLook3D.applyAll(on: ranchRoot)
-        HorseTalesBluebellRingLook3D.applyAll(on: ranchRoot)
-        HorseTalesWildRoseSprayLook3D.applyAll(on: ranchRoot)
-        HorseTalesFoxgloveTowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesLupineSpikeLook3D.applyAll(on: ranchRoot)
-        HorseTalesHollyhockSpireLook3D.applyAll(on: ranchRoot)
-        HorseTalesDelphiniumSpikeLook3D.applyAll(on: ranchRoot)
-        HorseTalesSnapdragonRowLook3D.applyAll(on: ranchRoot)
-        HorseTalesCosmosDriftLook3D.applyAll(on: ranchRoot)
-        HorseTalesZinniaParadeLook3D.applyAll(on: ranchRoot)
-        HorseTalesMarigoldRingLook3D.applyAll(on: ranchRoot)
-        HorseTalesConeflowerCrestLook3D.applyAll(on: ranchRoot)
-        HorseTalesBlackEyedSusanLook3D.applyAll(on: ranchRoot)
-        HorseTalesAsterSprayLook3D.applyAll(on: ranchRoot)
-        HorseTalesGoldenrodSprayLook3D.applyAll(on: ranchRoot)
-        HorseTalesYarrowClusterLook3D.applyAll(on: ranchRoot)
-        HorseTalesIrisBladeLook3D.applyAll(on: ranchRoot)
-        HorseTalesDaylilyClumpLook3D.applyAll(on: ranchRoot)
-        HorseTalesTulipRowLook3D.applyAll(on: ranchRoot)
-        HorseTalesDaffodilClusterLook3D.applyAll(on: ranchRoot)
-        HorseTalesCrocusRingLook3D.applyAll(on: ranchRoot)
-        HorseTalesHyacinthSpikeLook3D.applyAll(on: ranchRoot)
-        HorseTalesSnowdropDriftLook3D.applyAll(on: ranchRoot)
-        HorseTalesGrapeHyacinthLook3D.applyAll(on: ranchRoot)
-        HorseTalesPrimrosePatchLook3D.applyAll(on: ranchRoot)
-        HorseTalesVioletCarpetLook3D.applyAll(on: ranchRoot)
-        HorseTalesForgetMeNotLook3D.applyAll(on: ranchRoot)
-        HorseTalesBluebellDriftLook3D.applyAll(on: ranchRoot)
-        HorseTalesTrilliumStarLook3D.applyAll(on: ranchRoot)
-        HorseTalesBloodrootBloomLook3D.applyAll(on: ranchRoot)
-        HorseTalesHepaticaClumpLook3D.applyAll(on: ranchRoot)
-        HorseTalesSpringBeautyLook3D.applyAll(on: ranchRoot)
-        HorseTalesMayappleUmbrellaLook3D.applyAll(on: ranchRoot)
-        HorseTalesJackInPulpitLook3D.applyAll(on: ranchRoot)
-        HorseTalesTroutLilyLook3D.applyAll(on: ranchRoot)
-        HorseTalesAnemoneWindLook3D.applyAll(on: ranchRoot)
-        HorseTalesDutchmansBreechesLook3D.applyAll(on: ranchRoot)
-        HorseTalesSquirrelCornLook3D.applyAll(on: ranchRoot)
-        HorseTalesSolomonSealLook3D.applyAll(on: ranchRoot)
-        HorseTalesWildGingerLook3D.applyAll(on: ranchRoot)
-        HorseTalesFoamflowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesWoodSorrelLook3D.applyAll(on: ranchRoot)
-        HorseTalesPartridgeBerryLook3D.applyAll(on: ranchRoot)
-        HorseTalesWintergreenLook3D.applyAll(on: ranchRoot)
-        HorseTalesLadySlipperLook3D.applyAll(on: ranchRoot)
-        HorseTalesCardinalFlowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesMarshMarigoldLook3D.applyAll(on: ranchRoot)
-        HorseTalesGingerRootLook3D.applyAll(on: ranchRoot)
-        HorseTalesSkunkCabbageLook3D.applyAll(on: ranchRoot)
-        HorseTalesPitcherPlantLook3D.applyAll(on: ranchRoot)
-        HorseTalesBlazingStarLook3D.applyAll(on: ranchRoot)
-        HorseTalesJoePyeweedLook3D.applyAll(on: ranchRoot)
-        HorseTalesBeeBalmLook3D.applyAll(on: ranchRoot)
-        HorseTalesIronweedLook3D.applyAll(on: ranchRoot)
-        HorseTalesTurtleheadLook3D.applyAll(on: ranchRoot)
-        HorseTalesMonkeyflowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesCulversRootLook3D.applyAll(on: ranchRoot)
-        HorseTalesBonesetLook3D.applyAll(on: ranchRoot)
-        HorseTalesJewelweedLook3D.applyAll(on: ranchRoot)
-        HorseTalesMilkweedPodLook3D.applyAll(on: ranchRoot)
-        HorseTalesGoldenAlexandersLook3D.applyAll(on: ranchRoot)
-        HorseTalesPrairieCloverLook3D.applyAll(on: ranchRoot)
-        HorseTalesCompassPlantLook3D.applyAll(on: ranchRoot)
-        HorseTalesRattlesnakeMasterLook3D.applyAll(on: ranchRoot)
-        HorseTalesLeadplantLook3D.applyAll(on: ranchRoot)
-        HorseTalesPasqueflowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesPrairieSmokeLook3D.applyAll(on: ranchRoot)
-        HorseTalesBluestemTuftLook3D.applyAll(on: ranchRoot)
-        HorseTalesIndigoBushLook3D.applyAll(on: ranchRoot)
-        HorseTalesSpiderwortLook3D.applyAll(on: ranchRoot)
-        HorseTalesShootingStarLook3D.applyAll(on: ranchRoot)
-        HorseTalesWildBergamotLook3D.applyAll(on: ranchRoot)
-        HorseTalesSwitchgrassLook3D.applyAll(on: ranchRoot)
-        HorseTalesDropseedLook3D.applyAll(on: ranchRoot)
-        HorseTalesSideOatsLook3D.applyAll(on: ranchRoot)
-        HorseTalesLittleBluestemLook3D.applyAll(on: ranchRoot)
-        HorseTalesIndianGrassLook3D.applyAll(on: ranchRoot)
-        HorseTalesBigBluestemLook3D.applyAll(on: ranchRoot)
-        HorseTalesConeflowerSpikeLook3D.applyAll(on: ranchRoot)
-        HorseTalesPrairieDockLook3D.applyAll(on: ranchRoot)
-        HorseTalesCupPlantLook3D.applyAll(on: ranchRoot)
-        HorseTalesRosinweedLook3D.applyAll(on: ranchRoot)
-        HorseTalesBaptisiaSpikeLook3D.applyAll(on: ranchRoot)
-        HorseTalesNewEnglandAsterLook3D.applyAll(on: ranchRoot)
-        HorseTalesSilphiumDiskLook3D.applyAll(on: ranchRoot)
-        HorseTalesFalseIndigoLook3D.applyAll(on: ranchRoot)
-        HorseTalesAniseHyssopLook3D.applyAll(on: ranchRoot)
-        HorseTalesMountainMintLook3D.applyAll(on: ranchRoot)
-        HorseTalesMeadowRueLook3D.applyAll(on: ranchRoot)
-        HorseTalesCulversSpikeLook3D.applyAll(on: ranchRoot)
-        HorseTalesObedientPlantLook3D.applyAll(on: ranchRoot)
-        HorseTalesBlueVervainLook3D.applyAll(on: ranchRoot)
-        HorseTalesTurtleSpikeLook3D.applyAll(on: ranchRoot)
-        HorseTalesSwampMilkweedLook3D.applyAll(on: ranchRoot)
-        HorseTalesCardinalMintLook3D.applyAll(on: ranchRoot)
-        HorseTalesJoePyeSpireLook3D.applyAll(on: ranchRoot)
-        HorseTalesMistflowerLook3D.applyAll(on: ranchRoot)
-        HorseTalesThoroughwortLook3D.applyAll(on: ranchRoot)
-        DensifySoftRuntime.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
@@ -704,6 +235,500 @@ enum HorseTalesLook3D {
             attachCharacterRim(to: w)
         }
         refreshSkyDome(in: ranchRoot)
+    }
+
+    private static var accentsScheduled = false
+
+    /// Environment polish + HT look accents after first frame (keeps ranch ready under watchdog).
+    static func scheduleDeferredAccents(on ranchRoot: SCNNode) {
+        guard !accentsScheduled else { return }
+        accentsScheduled = true
+        let root = ranchRoot
+        let jobs: [() -> Void] = [
+            { polishEnvironmentMaterials(on: root) },
+            { polishFenceAndWood(on: root) },
+            { polishBarnAndRoof(on: root) },
+            { polishTreesAndBark(on: root) },
+            { polishWaterBodies(on: root) },
+            { scatterMeadowAccents(on: root) },
+            { scatterTrailAccents(on: root) },
+            { scatterTownPlanters(on: root) },
+            { tintDistantHills(on: root) },
+            { scatterSoftClouds(on: root) },
+            { HorseTalesEnvAccents3D.applyAll(on: root) },
+            { HorseTalesShopLook3D.applyAll(on: root) },
+            { HorseTalesArenaLook3D.applyAll(on: root) },
+            { HorseTalesNatureLook3D.applyAll(on: root) },
+            { HorseTalesAtmosphereLook3D.applyAll(on: root) },
+            { HorseTalesFenceLook3D.applyAll(on: root) },
+            { HorseTalesWaterLook3D.applyAll(on: root) },
+            { HorseTalesBuildingLook3D.applyAll(on: root) },
+            { HorseTalesPropLook3D.applyAll(on: root) },
+            { HorseTalesTrailLook3D.applyAll(on: root) },
+            { HorseTalesGardenLook3D.applyAll(on: root) },
+            { HorseTalesStableLook3D.applyAll(on: root) },
+            { HorseTalesBeachLook3D.applyAll(on: root) },
+            { HorseTalesForestLook3D.applyAll(on: root) },
+            { HorseTalesOrchardLook3D.applyAll(on: root) },
+            { HorseTalesMeadowLook3D.applyAll(on: root) },
+            { HorseTalesTownLook3D.applyAll(on: root) },
+            { HorseTalesWellLook3D.applyAll(on: root) },
+            { HorseTalesRaceLook3D.applyAll(on: root) },
+            { HorseTalesDressageLook3D.applyAll(on: root) },
+            { HorseTalesJumpLook3D.applyAll(on: root) },
+            { HorseTalesBarrelLook3D.applyAll(on: root) },
+            { HorseTalesWashLook3D.applyAll(on: root) },
+            { HorseTalesTackRoomLook3D.applyAll(on: root) },
+            { HorseTalesNightLook3D.applyAll(on: root) },
+            { HorseTalesBreedingLook3D.applyAll(on: root) },
+            { HorseTalesFarrierLook3D.applyAll(on: root) },
+            { HorseTalesPastureLook3D.applyAll(on: root) },
+            { HorseTalesPorchLook3D.applyAll(on: root) },
+            { HorseTalesHayLoftLook3D.applyAll(on: root) },
+            { HorseTalesLawnLook3D.applyAll(on: root) },
+            { HorseTalesFeedRoomLook3D.applyAll(on: root) },
+            { HorseTalesGroomingLook3D.applyAll(on: root) },
+            { HorseTalesCrossCountryLook3D.applyAll(on: root) },
+            { HorseTalesBridgeLook3D.applyAll(on: root) },
+            { HorseTalesGreenhouseLook3D.applyAll(on: root) },
+            { HorseTalesPondLook3D.applyAll(on: root) },
+            { HorseTalesMarketLook3D.applyAll(on: root) },
+            { HorseTalesCampLook3D.applyAll(on: root) },
+            { HorseTalesCarriageLook3D.applyAll(on: root) },
+            { HorseTalesKennelLook3D.applyAll(on: root) },
+            { HorseTalesSmithyLook3D.applyAll(on: root) },
+            { HorseTalesGazeboLook3D.applyAll(on: root) },
+            { HorseTalesSiloLook3D.applyAll(on: root) },
+            { HorseTalesWindmillLook3D.applyAll(on: root) },
+            { HorseTalesChapelLook3D.applyAll(on: root) },
+            { HorseTalesIceHouseLook3D.applyAll(on: root) },
+            { HorseTalesCoachHouseLook3D.applyAll(on: root) },
+            { HorseTalesBoathouseLook3D.applyAll(on: root) },
+            { HorseTalesApiaryLook3D.applyAll(on: root) },
+            { HorseTalesVineyardLook3D.applyAll(on: root) },
+            { HorseTalesDairyLook3D.applyAll(on: root) },
+            { HorseTalesSmokehouseLook3D.applyAll(on: root) },
+            { HorseTalesLumberYardLook3D.applyAll(on: root) },
+            { HorseTalesPotteryLook3D.applyAll(on: root) },
+            { HorseTalesCorncribLook3D.applyAll(on: root) },
+            { HorseTalesRootCellarLook3D.applyAll(on: root) },
+            { HorseTalesBlacksmithExpandLook3D.applyAll(on: root) },
+            { HorseTalesMillLook3D.applyAll(on: root) },
+            { HorseTalesCiderPressLook3D.applyAll(on: root) },
+            { HorseTalesChickenCoopLook3D.applyAll(on: root) },
+            { HorseTalesSheepFoldLook3D.applyAll(on: root) },
+            { HorseTalesGranaryLook3D.applyAll(on: root) },
+            { HorseTalesPumpHouseLook3D.applyAll(on: root) },
+            { HorseTalesToolShedLook3D.applyAll(on: root) },
+            { HorseTalesWagonShopLook3D.applyAll(on: root) },
+            { HorseTalesIceCreamStandLook3D.applyAll(on: root) },
+            { HorseTalesFlowerShopLook3D.applyAll(on: root) },
+            { HorseTalesMailboxLook3D.applyAll(on: root) },
+            { HorseTalesSchoolHouseLook3D.applyAll(on: root) },
+            { HorseTalesFirewoodLook3D.applyAll(on: root) },
+            { HorseTalesClotheslineLook3D.applyAll(on: root) },
+            { HorseTalesPicnicLook3D.applyAll(on: root) },
+            { HorseTalesBirdBathLook3D.applyAll(on: root) },
+            { HorseTalesSundialLook3D.applyAll(on: root) },
+            { HorseTalesHerbGardenLook3D.applyAll(on: root) },
+            { HorseTalesScarecrowLook3D.applyAll(on: root) },
+            { HorseTalesCompostLook3D.applyAll(on: root) },
+            { HorseTalesRainBarrelLook3D.applyAll(on: root) },
+            { HorseTalesTrellisLook3D.applyAll(on: root) },
+            { HorseTalesPottingShedLook3D.applyAll(on: root) },
+            { HorseTalesStoneWallLook3D.applyAll(on: root) },
+            { HorseTalesGateArchLook3D.applyAll(on: root) },
+            { HorseTalesWeathervaneLook3D.applyAll(on: root) },
+            { HorseTalesWaterTowerLook3D.applyAll(on: root) },
+            { HorseTalesFlagPoleLook3D.applyAll(on: root) },
+            { HorseTalesWheelbarrowLook3D.applyAll(on: root) },
+            { HorseTalesVegetablePatchLook3D.applyAll(on: root) },
+            { HorseTalesBerryPatchLook3D.applyAll(on: root) },
+            { HorseTalesPumpkinPatchLook3D.applyAll(on: root) },
+            { HorseTalesFarmStandLook3D.applyAll(on: root) },
+            { HorseTalesMountingBlockLook3D.applyAll(on: root) },
+            { HorseTalesTackTrunkLook3D.applyAll(on: root) },
+            { HorseTalesFeedBinLook3D.applyAll(on: root) },
+            { HorseTalesSaltBlockLook3D.applyAll(on: root) },
+            { HorseTalesHitchRailLook3D.applyAll(on: root) },
+            { HorseTalesWaterTroughExpandLook3D.applyAll(on: root) },
+            { HorseTalesHayNetLook3D.applyAll(on: root) },
+            { HorseTalesBlanketRackLook3D.applyAll(on: root) },
+            { HorseTalesGroomingBoxLook3D.applyAll(on: root) },
+            { HorseTalesBootJackLook3D.applyAll(on: root) },
+            { HorseTalesHelmetPegLook3D.applyAll(on: root) },
+            { HorseTalesLeadHookLook3D.applyAll(on: root) },
+            { HorseTalesStallNamePlateLook3D.applyAll(on: root) },
+            { HorseTalesGrainScoopLook3D.applyAll(on: root) },
+            { HorseTalesPitchforkLook3D.applyAll(on: root) },
+            { HorseTalesWheelbarrowExpandLook3D.applyAll(on: root) },
+            { HorseTalesStallDoorLook3D.applyAll(on: root) },
+            { HorseTalesCrossTiesLook3D.applyAll(on: root) },
+            { HorseTalesWashBucketLook3D.applyAll(on: root) },
+            { HorseTalesSweatScraperLook3D.applyAll(on: root) },
+            { HorseTalesArenaGateLook3D.applyAll(on: root) },
+            { HorseTalesJumpStandardLook3D.applyAll(on: root) },
+            { HorseTalesBarrelPadLook3D.applyAll(on: root) },
+            { HorseTalesDressageLetterLook3D.applyAll(on: root) },
+            { HorseTalesRaceStartingGateLook3D.applyAll(on: root) },
+            { HorseTalesFinishPostLook3D.applyAll(on: root) },
+            { HorseTalesPaddockShelterLook3D.applyAll(on: root) },
+            { HorseTalesRoundPenLook3D.applyAll(on: root) },
+            { HorseTalesTrailMarkerLook3D.applyAll(on: root) },
+            { HorseTalesBridgeRailLook3D.applyAll(on: root) },
+            { HorseTalesPicnicOverlookLook3D.applyAll(on: root) },
+            { HorseTalesMeadowBenchLook3D.applyAll(on: root) },
+            { HorseTalesOrchardLadderLook3D.applyAll(on: root) },
+            { HorseTalesBeeSkepLook3D.applyAll(on: root) },
+            { HorseTalesGardenHoseLook3D.applyAll(on: root) },
+            { HorseTalesPottingBenchLook3D.applyAll(on: root) },
+            { HorseTalesForestLanternLook3D.applyAll(on: root) },
+            { HorseTalesCreekSteppingLook3D.applyAll(on: root) },
+            { HorseTalesScarecrowExpandLook3D.applyAll(on: root) },
+            { HorseTalesMilkCanLook3D.applyAll(on: root) },
+            { HorseTalesButterChurnLook3D.applyAll(on: root) },
+            { HorseTalesWellBucketLook3D.applyAll(on: root) },
+            { HorseTalesClotheslineExpandLook3D.applyAll(on: root) },
+            { HorseTalesFirewoodStackLook3D.applyAll(on: root) },
+            { HorseTalesWoodpileLook3D.applyAll(on: root) },
+            { HorseTalesCompostBinLook3D.applyAll(on: root) },
+            { HorseTalesChickenCoopExpandLook3D.applyAll(on: root) },
+            { HorseTalesRainBarrelExpandLook3D.applyAll(on: root) },
+            { HorseTalesSmokehouseExpandLook3D.applyAll(on: root) },
+            { HorseTalesGrainSackLook3D.applyAll(on: root) },
+            { HorseTalesHerbDryingLook3D.applyAll(on: root) },
+            { HorseTalesBeeHiveExpandLook3D.applyAll(on: root) },
+            { HorseTalesRootCellarExpandLook3D.applyAll(on: root) },
+            { HorseTalesMapBoardLook3D.applyAll(on: root) },
+            { HorseTalesSignPostLook3D.applyAll(on: root) },
+            { HorseTalesWagonWheelLook3D.applyAll(on: root) },
+            { HorseTalesHorseShoeLook3D.applyAll(on: root) },
+            { HorseTalesPostboxLook3D.applyAll(on: root) },
+            { HorseTalesLanternPostLook3D.applyAll(on: root) },
+            { HorseTalesFenceGateExpandLook3D.applyAll(on: root) },
+            { HorseTalesBirdHouseLook3D.applyAll(on: root) },
+            { HorseTalesWindChimeLook3D.applyAll(on: root) },
+            { HorseTalesBirdFeederLook3D.applyAll(on: root) },
+            { HorseTalesSundialExpandLook3D.applyAll(on: root) },
+            { HorseTalesPicnicBasketLook3D.applyAll(on: root) },
+            { HorseTalesHammockLook3D.applyAll(on: root) },
+            { HorseTalesSwingSetLook3D.applyAll(on: root) },
+            { HorseTalesSteppingStonesLook3D.applyAll(on: root) },
+            { HorseTalesCampfireRingLook3D.applyAll(on: root) },
+            { HorseTalesCanvasTentLook3D.applyAll(on: root) },
+            { HorseTalesFishingRodLook3D.applyAll(on: root) },
+            { HorseTalesBoatDockExpandLook3D.applyAll(on: root) },
+            { HorseTalesArborArchLook3D.applyAll(on: root) },
+            { HorseTalesMarketAwningLook3D.applyAll(on: root) },
+            { HorseTalesCattailReedLook3D.applyAll(on: root) },
+            { HorseTalesPlayhouseExpandLook3D.applyAll(on: root) },
+            { HorseTalesSeesawLook3D.applyAll(on: root) },
+            { HorseTalesGardenPlanterLook3D.applyAll(on: root) },
+            { HorseTalesBannerBuntingLook3D.applyAll(on: root) },
+            { HorseTalesPergolaExpandLook3D.applyAll(on: root) },
+            { HorseTalesOwlNestLook3D.applyAll(on: root) },
+            { HorseTalesTreeHouseExpandLook3D.applyAll(on: root) },
+            { HorseTalesMaypoleLook3D.applyAll(on: root) },
+            { HorseTalesSandboxLook3D.applyAll(on: root) },
+            { HorseTalesCarouselLook3D.applyAll(on: root) },
+            { HorseTalesRaftDockLook3D.applyAll(on: root) },
+            { HorseTalesFlowerBoxExpandLook3D.applyAll(on: root) },
+            { HorseTalesWaterwheelLook3D.applyAll(on: root) },
+            { HorseTalesPaddleBoardLook3D.applyAll(on: root) },
+            { HorseTalesCanoeRackLook3D.applyAll(on: root) },
+            { HorseTalesStoneBenchLook3D.applyAll(on: root) },
+            { HorseTalesGardenGateExpandLook3D.applyAll(on: root) },
+            { HorseTalesHopscotchLook3D.applyAll(on: root) },
+            { HorseTalesTireSwingLook3D.applyAll(on: root) },
+            { HorseTalesPottingShelfLook3D.applyAll(on: root) },
+            { HorseTalesWishingWellExpandLook3D.applyAll(on: root) },
+            { HorseTalesLemonadeStandLook3D.applyAll(on: root) },
+            { HorseTalesKiteRackLook3D.applyAll(on: root) },
+            { HorseTalesWindSockLook3D.applyAll(on: root) },
+            { HorseTalesStorybookNookLook3D.applyAll(on: root) },
+            { HorseTalesBubbleTrayLook3D.applyAll(on: root) },
+            { HorseTalesMarshmallowRoastLook3D.applyAll(on: root) },
+            { HorseTalesScarecrowHatLook3D.applyAll(on: root) },
+            { HorseTalesBirdBathExpandLook3D.applyAll(on: root) },
+            { HorseTalesPicnicTableExpandLook3D.applyAll(on: root) },
+            { HorseTalesWagonCartLook3D.applyAll(on: root) },
+            { HorseTalesHayBaleStackLook3D.applyAll(on: root) },
+            { HorseTalesPumpkinCartLook3D.applyAll(on: root) },
+            { HorseTalesCornStalkLook3D.applyAll(on: root) },
+            { HorseTalesAppleCrateLook3D.applyAll(on: root) },
+            { HorseTalesMilkPailLook3D.applyAll(on: root) },
+            { HorseTalesEggBasketLook3D.applyAll(on: root) },
+            { HorseTalesHoneyJarLook3D.applyAll(on: root) },
+            { HorseTalesBreadLoafLook3D.applyAll(on: root) },
+            { HorseTalesCheeseWheelLook3D.applyAll(on: root) },
+            { HorseTalesJamJarLook3D.applyAll(on: root) },
+            { HorseTalesPieTinLook3D.applyAll(on: root) },
+            { HorseTalesCookieJarLook3D.applyAll(on: root) },
+            { HorseTalesButterDishLook3D.applyAll(on: root) },
+            { HorseTalesTeaPotLook3D.applyAll(on: root) },
+            { HorseTalesFlourSackLook3D.applyAll(on: root) },
+            { HorseTalesRollingPinLook3D.applyAll(on: root) },
+            { HorseTalesWhiskBowlLook3D.applyAll(on: root) },
+            { HorseTalesMixingBowlLook3D.applyAll(on: root) },
+            { HorseTalesCakeStandLook3D.applyAll(on: root) },
+            { HorseTalesCupcakeTrayLook3D.applyAll(on: root) },
+            { HorseTalesRecipeBookLook3D.applyAll(on: root) },
+            { HorseTalesOvenMittLook3D.applyAll(on: root) },
+            { HorseTalesCuttingBoardLook3D.applyAll(on: root) },
+            { HorseTalesSpiceRackLook3D.applyAll(on: root) },
+            { HorseTalesPantryShelfLook3D.applyAll(on: root) },
+            { HorseTalesSkilletRackLook3D.applyAll(on: root) },
+            { HorseTalesWateringCanLook3D.applyAll(on: root) },
+            { HorseTalesGardenTrowelLook3D.applyAll(on: root) },
+            { HorseTalesSeedPacketLook3D.applyAll(on: root) },
+            { HorseTalesTrellisExpandLook3D.applyAll(on: root) },
+            { HorseTalesFlowerCartLook3D.applyAll(on: root) },
+            { HorseTalesToolCaddyLook3D.applyAll(on: root) },
+            { HorseTalesLadderLeanLook3D.applyAll(on: root) },
+            { HorseTalesWheelbarrowDirtLook3D.applyAll(on: root) },
+            { HorseTalesBirdNestLook3D.applyAll(on: root) },
+            { HorseTalesNestBoxLook3D.applyAll(on: root) },
+            { HorseTalesMossLogLook3D.applyAll(on: root) },
+            { HorseTalesFernPatchLook3D.applyAll(on: root) },
+            { HorseTalesDewPondLook3D.applyAll(on: root) },
+            { HorseTalesStonePathLook3D.applyAll(on: root) },
+            { HorseTalesIvyWallLook3D.applyAll(on: root) },
+            { HorseTalesMossRockLook3D.applyAll(on: root) },
+            { HorseTalesDriftwoodLook3D.applyAll(on: root) },
+            { HorseTalesShellPileLook3D.applyAll(on: root) },
+            { HorseTalesTidePoolLook3D.applyAll(on: root) },
+            { HorseTalesBeachUmbrellaLook3D.applyAll(on: root) },
+            { HorseTalesSandCastleLook3D.applyAll(on: root) },
+            { HorseTalesStarfishLook3D.applyAll(on: root) },
+            { HorseTalesRopeCoilLook3D.applyAll(on: root) },
+            { HorseTalesAnchorPostLook3D.applyAll(on: root) },
+            { HorseTalesWildflowerPatchLook3D.applyAll(on: root) },
+            { HorseTalesDandelionClockLook3D.applyAll(on: root) },
+            { HorseTalesButterflyBushLook3D.applyAll(on: root) },
+            { HorseTalesLadybugLogLook3D.applyAll(on: root) },
+            { HorseTalesCloverPatchLook3D.applyAll(on: root) },
+            { HorseTalesThistleClumpLook3D.applyAll(on: root) },
+            { HorseTalesDaisyRingLook3D.applyAll(on: root) },
+            { HorseTalesButtercupBankLook3D.applyAll(on: root) },
+            { HorseTalesPoppyFieldLook3D.applyAll(on: root) },
+            { HorseTalesBluebellGroveLook3D.applyAll(on: root) },
+            { HorseTalesFoxgloveSpireLook3D.applyAll(on: root) },
+            { HorseTalesPrimroseBankLook3D.applyAll(on: root) },
+            { HorseTalesLavenderRowLook3D.applyAll(on: root) },
+            { HorseTalesMarigoldPotLook3D.applyAll(on: root) },
+            { HorseTalesSunflowerStandLook3D.applyAll(on: root) },
+            { HorseTalesHollyhockTowerLook3D.applyAll(on: root) },
+            { HorseTalesCosmosBorderLook3D.applyAll(on: root) },
+            { HorseTalesZinniaBedLook3D.applyAll(on: root) },
+            { HorseTalesNasturtiumTrailLook3D.applyAll(on: root) },
+            { HorseTalesSweetPeaTrellisLook3D.applyAll(on: root) },
+            { HorseTalesPansyBoxLook3D.applyAll(on: root) },
+            { HorseTalesSnapdragonSpireLook3D.applyAll(on: root) },
+            { HorseTalesGeraniumPotLook3D.applyAll(on: root) },
+            { HorseTalesTulipClusterLook3D.applyAll(on: root) },
+            { HorseTalesIrisFanLook3D.applyAll(on: root) },
+            { HorseTalesPeonyBushLook3D.applyAll(on: root) },
+            { HorseTalesHyacinthRowLook3D.applyAll(on: root) },
+            { HorseTalesDaffodilDriftLook3D.applyAll(on: root) },
+            { HorseTalesLilacBushLook3D.applyAll(on: root) },
+            { HorseTalesCamelliaPotLook3D.applyAll(on: root) },
+            { HorseTalesMagnoliaBloomLook3D.applyAll(on: root) },
+            { HorseTalesForsythiaSprayLook3D.applyAll(on: root) },
+            { HorseTalesWisteriaArchLook3D.applyAll(on: root) },
+            { HorseTalesAzaleaBankLook3D.applyAll(on: root) },
+            { HorseTalesRhododendronClumpLook3D.applyAll(on: root) },
+            { HorseTalesCherryBlossomBoughLook3D.applyAll(on: root) },
+            { HorseTalesDogwoodSprayLook3D.applyAll(on: root) },
+            { HorseTalesCrabappleBloomLook3D.applyAll(on: root) },
+            { HorseTalesHydrangeaMoundLook3D.applyAll(on: root) },
+            { HorseTalesGardeniaPotLook3D.applyAll(on: root) },
+            { HorseTalesJasmineVineLook3D.applyAll(on: root) },
+            { HorseTalesHoneysuckleFenceLook3D.applyAll(on: root) },
+            { HorseTalesClematisSpiralLook3D.applyAll(on: root) },
+            { HorseTalesMorningGloryCoilLook3D.applyAll(on: root) },
+            { HorseTalesTrumpetVineLook3D.applyAll(on: root) },
+            { HorseTalesIvyLatticeLook3D.applyAll(on: root) },
+            { HorseTalesRoseClimbingLook3D.applyAll(on: root) },
+            { HorseTalesPassionflowerTwineLook3D.applyAll(on: root) },
+            { HorseTalesGrapeArborLook3D.applyAll(on: root) },
+            { HorseTalesKiwiTrellisLook3D.applyAll(on: root) },
+            { HorseTalesBeanPoleLook3D.applyAll(on: root) },
+            { HorseTalesSquashMoundLook3D.applyAll(on: root) },
+            { HorseTalesTomatoCageLook3D.applyAll(on: root) },
+            { HorseTalesPepperRowLook3D.applyAll(on: root) },
+            { HorseTalesCarrotPatchLook3D.applyAll(on: root) },
+            { HorseTalesLettuceBedLook3D.applyAll(on: root) },
+            { HorseTalesRadishRingLook3D.applyAll(on: root) },
+            { HorseTalesOnionBraidsLook3D.applyAll(on: root) },
+            { HorseTalesHerbPlanterLook3D.applyAll(on: root) },
+            { HorseTalesBerryBushLook3D.applyAll(on: root) },
+            { HorseTalesStrawberryPatchLook3D.applyAll(on: root) },
+            { HorseTalesBlueberryRowLook3D.applyAll(on: root) },
+            { HorseTalesRaspberryCaneLook3D.applyAll(on: root) },
+            { HorseTalesBlackberryThicketLook3D.applyAll(on: root) },
+            { HorseTalesGooseberryClumpLook3D.applyAll(on: root) },
+            { HorseTalesCurrantRowLook3D.applyAll(on: root) },
+            { HorseTalesElderberrySprayLook3D.applyAll(on: root) },
+            { HorseTalesMulberryTreeLook3D.applyAll(on: root) },
+            { HorseTalesHazelnutGroveLook3D.applyAll(on: root) },
+            { HorseTalesWalnutShadeLook3D.applyAll(on: root) },
+            { HorseTalesChestnutGroveLook3D.applyAll(on: root) },
+            { HorseTalesAcornScatterLook3D.applyAll(on: root) },
+            { HorseTalesPineconePileLook3D.applyAll(on: root) },
+            { HorseTalesMapleSeedWhirlLook3D.applyAll(on: root) },
+            { HorseTalesBirchBarkStackLook3D.applyAll(on: root) },
+            { HorseTalesOakLeafDriftLook3D.applyAll(on: root) },
+            { HorseTalesMossCarpetLook3D.applyAll(on: root) },
+            { HorseTalesFernSpiralLook3D.applyAll(on: root) },
+            { HorseTalesMushroomRingLook3D.applyAll(on: root) },
+            { HorseTalesLichenRockLook3D.applyAll(on: root) },
+            { HorseTalesPuddleRippleLook3D.applyAll(on: root) },
+            { HorseTalesDewDropTrailLook3D.applyAll(on: root) },
+            { HorseTalesFireflyGlowLook3D.applyAll(on: root) },
+            { HorseTalesFireflyNestLook3D.applyAll(on: root) },
+            { HorseTalesCattailGroveLook3D.applyAll(on: root) },
+            { HorseTalesLilyPadClusterLook3D.applyAll(on: root) },
+            { HorseTalesDragonflyDartLook3D.applyAll(on: root) },
+            { HorseTalesReedWhisperLook3D.applyAll(on: root) },
+            { HorseTalesWaterstriderSkipLook3D.applyAll(on: root) },
+            { HorseTalesFrogLilyLogLook3D.applyAll(on: root) },
+            { HorseTalesTurtleSunrockLook3D.applyAll(on: root) },
+            { HorseTalesDragonflyWingLook3D.applyAll(on: root) },
+            { HorseTalesMinnowShimmerLook3D.applyAll(on: root) },
+            { HorseTalesPondSkimmerLook3D.applyAll(on: root) },
+            { HorseTalesHeronPerchLook3D.applyAll(on: root) },
+            { HorseTalesDuckweedMatLook3D.applyAll(on: root) },
+            { HorseTalesOtterSlideLook3D.applyAll(on: root) },
+            { HorseTalesKingfisherDiveLook3D.applyAll(on: root) },
+            { HorseTalesBeaverLodgeLook3D.applyAll(on: root) },
+            { HorseTalesSwanNestLook3D.applyAll(on: root) },
+            { HorseTalesCricketChirpLook3D.applyAll(on: root) },
+            { HorseTalesLadybugTrailLook3D.applyAll(on: root) },
+            { HorseTalesSnailTrailLook3D.applyAll(on: root) },
+            { HorseTalesAntHillLook3D.applyAll(on: root) },
+            { HorseTalesBeeHiveLook3D.applyAll(on: root) },
+            { HorseTalesWaspNestLook3D.applyAll(on: root) },
+            { HorseTalesCaterpillarCrawlLook3D.applyAll(on: root) },
+            { HorseTalesSpiderWebLook3D.applyAll(on: root) },
+            { HorseTalesButterflyMeadowLook3D.applyAll(on: root) },
+            { HorseTalesMothLanternLook3D.applyAll(on: root) },
+            { HorseTalesDragonflyPondLook3D.applyAll(on: root) },
+            { HorseTalesFireflyJarLook3D.applyAll(on: root) },
+            { HorseTalesThistleCrownLook3D.applyAll(on: root) },
+            { HorseTalesCloverBloomLook3D.applyAll(on: root) },
+            { HorseTalesDaisyChainLook3D.applyAll(on: root) },
+            { HorseTalesButtercupPatchLook3D.applyAll(on: root) },
+            { HorseTalesQueenAnneLaceLook3D.applyAll(on: root) },
+            { HorseTalesBluebellRingLook3D.applyAll(on: root) },
+            { HorseTalesWildRoseSprayLook3D.applyAll(on: root) },
+            { HorseTalesFoxgloveTowerLook3D.applyAll(on: root) },
+            { HorseTalesLupineSpikeLook3D.applyAll(on: root) },
+            { HorseTalesHollyhockSpireLook3D.applyAll(on: root) },
+            { HorseTalesDelphiniumSpikeLook3D.applyAll(on: root) },
+            { HorseTalesSnapdragonRowLook3D.applyAll(on: root) },
+            { HorseTalesCosmosDriftLook3D.applyAll(on: root) },
+            { HorseTalesZinniaParadeLook3D.applyAll(on: root) },
+            { HorseTalesMarigoldRingLook3D.applyAll(on: root) },
+            { HorseTalesConeflowerCrestLook3D.applyAll(on: root) },
+            { HorseTalesBlackEyedSusanLook3D.applyAll(on: root) },
+            { HorseTalesAsterSprayLook3D.applyAll(on: root) },
+            { HorseTalesGoldenrodSprayLook3D.applyAll(on: root) },
+            { HorseTalesYarrowClusterLook3D.applyAll(on: root) },
+            { HorseTalesIrisBladeLook3D.applyAll(on: root) },
+            { HorseTalesDaylilyClumpLook3D.applyAll(on: root) },
+            { HorseTalesTulipRowLook3D.applyAll(on: root) },
+            { HorseTalesDaffodilClusterLook3D.applyAll(on: root) },
+            { HorseTalesCrocusRingLook3D.applyAll(on: root) },
+            { HorseTalesHyacinthSpikeLook3D.applyAll(on: root) },
+            { HorseTalesSnowdropDriftLook3D.applyAll(on: root) },
+            { HorseTalesGrapeHyacinthLook3D.applyAll(on: root) },
+            { HorseTalesPrimrosePatchLook3D.applyAll(on: root) },
+            { HorseTalesVioletCarpetLook3D.applyAll(on: root) },
+            { HorseTalesForgetMeNotLook3D.applyAll(on: root) },
+            { HorseTalesBluebellDriftLook3D.applyAll(on: root) },
+            { HorseTalesTrilliumStarLook3D.applyAll(on: root) },
+            { HorseTalesBloodrootBloomLook3D.applyAll(on: root) },
+            { HorseTalesHepaticaClumpLook3D.applyAll(on: root) },
+            { HorseTalesSpringBeautyLook3D.applyAll(on: root) },
+            { HorseTalesMayappleUmbrellaLook3D.applyAll(on: root) },
+            { HorseTalesJackInPulpitLook3D.applyAll(on: root) },
+            { HorseTalesTroutLilyLook3D.applyAll(on: root) },
+            { HorseTalesAnemoneWindLook3D.applyAll(on: root) },
+            { HorseTalesDutchmansBreechesLook3D.applyAll(on: root) },
+            { HorseTalesSquirrelCornLook3D.applyAll(on: root) },
+            { HorseTalesSolomonSealLook3D.applyAll(on: root) },
+            { HorseTalesWildGingerLook3D.applyAll(on: root) },
+            { HorseTalesFoamflowerLook3D.applyAll(on: root) },
+            { HorseTalesWoodSorrelLook3D.applyAll(on: root) },
+            { HorseTalesPartridgeBerryLook3D.applyAll(on: root) },
+            { HorseTalesWintergreenLook3D.applyAll(on: root) },
+            { HorseTalesLadySlipperLook3D.applyAll(on: root) },
+            { HorseTalesCardinalFlowerLook3D.applyAll(on: root) },
+            { HorseTalesMarshMarigoldLook3D.applyAll(on: root) },
+            { HorseTalesGingerRootLook3D.applyAll(on: root) },
+            { HorseTalesSkunkCabbageLook3D.applyAll(on: root) },
+            { HorseTalesPitcherPlantLook3D.applyAll(on: root) },
+            { HorseTalesBlazingStarLook3D.applyAll(on: root) },
+            { HorseTalesJoePyeweedLook3D.applyAll(on: root) },
+            { HorseTalesBeeBalmLook3D.applyAll(on: root) },
+            { HorseTalesIronweedLook3D.applyAll(on: root) },
+            { HorseTalesTurtleheadLook3D.applyAll(on: root) },
+            { HorseTalesMonkeyflowerLook3D.applyAll(on: root) },
+            { HorseTalesCulversRootLook3D.applyAll(on: root) },
+            { HorseTalesBonesetLook3D.applyAll(on: root) },
+            { HorseTalesJewelweedLook3D.applyAll(on: root) },
+            { HorseTalesMilkweedPodLook3D.applyAll(on: root) },
+            { HorseTalesGoldenAlexandersLook3D.applyAll(on: root) },
+            { HorseTalesPrairieCloverLook3D.applyAll(on: root) },
+            { HorseTalesCompassPlantLook3D.applyAll(on: root) },
+            { HorseTalesRattlesnakeMasterLook3D.applyAll(on: root) },
+            { HorseTalesLeadplantLook3D.applyAll(on: root) },
+            { HorseTalesPasqueflowerLook3D.applyAll(on: root) },
+            { HorseTalesPrairieSmokeLook3D.applyAll(on: root) },
+            { HorseTalesBluestemTuftLook3D.applyAll(on: root) },
+            { HorseTalesIndigoBushLook3D.applyAll(on: root) },
+            { HorseTalesSpiderwortLook3D.applyAll(on: root) },
+            { HorseTalesShootingStarLook3D.applyAll(on: root) },
+            { HorseTalesWildBergamotLook3D.applyAll(on: root) },
+            { HorseTalesSwitchgrassLook3D.applyAll(on: root) },
+            { HorseTalesDropseedLook3D.applyAll(on: root) },
+            { HorseTalesSideOatsLook3D.applyAll(on: root) },
+            { HorseTalesLittleBluestemLook3D.applyAll(on: root) },
+            { HorseTalesIndianGrassLook3D.applyAll(on: root) },
+            { HorseTalesBigBluestemLook3D.applyAll(on: root) },
+            { HorseTalesConeflowerSpikeLook3D.applyAll(on: root) },
+            { HorseTalesPrairieDockLook3D.applyAll(on: root) },
+            { HorseTalesCupPlantLook3D.applyAll(on: root) },
+            { HorseTalesRosinweedLook3D.applyAll(on: root) },
+            { HorseTalesBaptisiaSpikeLook3D.applyAll(on: root) },
+            { HorseTalesNewEnglandAsterLook3D.applyAll(on: root) },
+            { HorseTalesSilphiumDiskLook3D.applyAll(on: root) },
+            { HorseTalesFalseIndigoLook3D.applyAll(on: root) },
+            { HorseTalesAniseHyssopLook3D.applyAll(on: root) },
+            { HorseTalesMountainMintLook3D.applyAll(on: root) },
+            { HorseTalesMeadowRueLook3D.applyAll(on: root) },
+            { HorseTalesCulversSpikeLook3D.applyAll(on: root) },
+            { HorseTalesObedientPlantLook3D.applyAll(on: root) },
+            { HorseTalesBlueVervainLook3D.applyAll(on: root) },
+            { HorseTalesTurtleSpikeLook3D.applyAll(on: root) },
+            { HorseTalesSwampMilkweedLook3D.applyAll(on: root) },
+            { HorseTalesCardinalMintLook3D.applyAll(on: root) },
+            { HorseTalesJoePyeSpireLook3D.applyAll(on: root) },
+            { HorseTalesMistflowerLook3D.applyAll(on: root) },
+            { HorseTalesThoroughwortLook3D.applyAll(on: root) }
+        ]
+        func run(_ start: Int) {
+            let end = min(start + 6, jobs.count)
+            if start < end {
+                for j in start..<end { jobs[j]() }
+            }
+            if end < jobs.count {
+                DispatchQueue.main.async { run(end) }
+            } else {
+                NSLog("[ranch] deferred HT accents complete (%d jobs)", jobs.count)
+            }
+        }
+        DispatchQueue.main.async { run(0) }
     }
 
     /// Day/night: keep HT cool-shadow day look; dim key at night without muddy green fog.

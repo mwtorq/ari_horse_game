@@ -170,7 +170,13 @@ final class DensifyStreamer {
         DensifyLoadingState.shared.begin(label: "Loading ranch washers…")
         bg.async { [weak self] in
             guard let self else { return }
-            let placed = autoreleasepool { DensifyRanchRuntime.loadPlacedRanchRecords() }
+            let loaded = autoreleasepool { DensifyRanchRuntime.loadPlacedRanchRecords() }
+            let placed = DensifyRanchRuntime.budgetPlacedRecords(loaded)
+            NSLog(
+                "[densify] ranch washers budgeted %d / %d (blobs, not tori)",
+                placed.count,
+                loaded.count
+            )
             self.ranchCompleteLock.lock()
             self.ranchWashersCount = placed.count
             self.ranchWashersFinished = false
@@ -184,7 +190,8 @@ final class DensifyStreamer {
                 buckets[key, default: []].append((item.0, item.world))
             }
             var chunks: [ChunkNode] = []
-            let maxPerChunk = 350
+            // Larger chunks — shared pebble clones are cheap vs former SCNTorus × 670k.
+            let maxPerChunk = 500
             for (key, items) in buckets {
                 let cx = (Float(key.x) + 0.5) * self.chunkSize
                 let cz = (Float(key.z) + 0.5) * self.chunkSize
@@ -207,13 +214,9 @@ final class DensifyStreamer {
                         for (rec, world) in snapshot {
                             let node = DensifyRanchRuntime.makeWasherNode(rec)
                             node.position = world
+                            // Y sits on ground — authored offset.y can float rings.
+                            node.position.y = min(0.04, max(0.004, world.y))
                             node.castsShadow = false
-                            if let sphere = node.geometry as? SCNSphere { sphere.segmentCount = 10 }
-                            if let torus = node.geometry as? SCNTorus {
-                                torus.ringSegmentCount = 16
-                                torus.pipeSegmentCount = 8
-                            }
-                            // Keep authored materials — flattenedClone strips PBR to white.
                             tmp.addChildNode(node)
                         }
                         tmp.name = "htWasherChunk.\(nameX).\(nameZ).\(namePart)"
@@ -274,7 +277,7 @@ final class DensifyStreamer {
             }
 
             // Many tips share one place origin — batch by tip count so flatten stays cheap.
-            let batchSize = 28
+            let batchSize = 20
             var chunks: [ChunkNode] = []
             var batchIdx = 0
             var i = 0
@@ -292,7 +295,7 @@ final class DensifyStreamer {
                 chunk.pendingBuild = {
                     let tmp = SCNNode()
                     for item in snapshot {
-                        let maxCount = item.near ? nil : 3
+                        let maxCount = item.near ? 8 : 2
                         let omit: Set<String> = item.near
                             ? []
                             : ["bees", "dew", "butterfly", "shadow", "cloth"]
@@ -407,28 +410,53 @@ final class DensifyStreamer {
         let near = chunks.filter { dist2($0.center, focus) <= firstLookRadius * firstLookRadius }
         let far = chunks.filter { dist2($0.center, focus) > firstLookRadius * firstLookRadius }
         // Cap first-look work so the main thread returns in a few seconds.
-        let firstCap = kind == .soft ? 6 : 10
+        let firstCap = kind == .soft ? 8 : 12
         let prioritized = near.isEmpty ? chunks : (near + far)
         let firstBatch = Array(prioritized.prefix(firstCap))
         let rest = Array(prioritized.dropFirst(firstCap))
 
         let total = max(1, chunks.count)
         var done = 0
+        let streamStarted = CFAbsoluteTimeGetCurrent()
 
         func finishOne() {
             done += 1
             let base: Double = kind == .washers ? 0.0 : 0.45
             let span: Double = kind == .washers ? 0.45 : 0.55
+            let frac = Double(done) / Double(total)
             DensifyLoadingState.shared.setProgress(
-                base + span * (Double(done) / Double(total)),
+                base + span * frac,
                 label: kind == .washers ? "Ranch washers…" : "Soft tips…"
             )
+            // Progress-rate breadcrumb every ~25 chunks (CI Soft tips stall RCA).
+            if done == 1 || done == total || done % 25 == 0 {
+                let dt = max(0.001, CFAbsoluteTimeGetCurrent() - streamStarted)
+                let rate = Double(done) / dt
+                NSLog(
+                    "[densify] %@ progress %d/%d (%.0f%% of phase) rate=%.2f chunks/s",
+                    kind == .washers ? "washers" : "soft",
+                    done,
+                    total,
+                    frac * 100,
+                    rate
+                )
+            }
         }
 
+        // Washers are cheap clones now — higher perFrame. Soft tips stay modest.
+        let firstPerFrame = kind == .washers ? 4 : 2
+        let restPerFrame = kind == .washers ? 3 : 2
         // First-look then far stream. Overlay + densify-done only after FULL stream
         // (verification requires ranch soft 100% with tip/washer counts — not first-look).
-        attachBatch(firstBatch, host: host, index: 0, perFrame: 2, onEach: finishOne) {
-            self.streamBatch(rest, host: host, perFrame: 1, onEach: finishOne) {
+        attachBatch(firstBatch, host: host, index: 0, perFrame: firstPerFrame, onEach: finishOne) {
+            self.streamBatch(rest, host: host, perFrame: restPerFrame, onEach: finishOne) {
+                let dt = max(0.001, CFAbsoluteTimeGetCurrent() - streamStarted)
+                NSLog(
+                    "[densify] %@ stream attach done in %.1fs (%.2f chunks/s)",
+                    kind == .washers ? "washers" : "soft",
+                    dt,
+                    Double(total) / dt
+                )
                 DensifyLoadingState.shared.end()
                 self.noteRanchKindFullyStreamed(kind)
             }
