@@ -1864,6 +1864,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftTreeScriptCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftInkLichenCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftScribbleCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftWhiskerLichenCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftEyelashLichenCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
