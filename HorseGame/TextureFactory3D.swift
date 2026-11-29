@@ -1119,6 +1119,32 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft ration chalkboard — dark slate with chalk lines.
+    static let rationChalk: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.18, green: 0.2, blue: 0.18, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setStrokeColor(UIColor(red: 0.85, green: 0.85, blue: 0.8, alpha: 0.55).cgColor)
+        c.setLineWidth(2)
+        for i in 0..<5 {
+            let y = s * (0.2 + CGFloat(i) * 0.14)
+            c.move(to: CGPoint(x: s * 0.12, y: y))
+            c.addLine(to: CGPoint(x: s * 0.88, y: y))
+            c.strokePath()
+            softBlob(
+                c,
+                x: s * 0.22,
+                y: y - s * 0.04,
+                rx: s * 0.08,
+                ry: s * 0.025,
+                color: UIColor(red: 0.9, green: 0.9, blue: 0.85, alpha: 0.4)
+            )
+        }
+        // Soft wood frame hint
+        c.setStrokeColor(UIColor(red: 0.45, green: 0.32, blue: 0.2, alpha: 0.8).cgColor)
+        c.setLineWidth(10)
+        c.stroke(CGRect(x: 4, y: 4, width: s - 8, height: s - 8))
+    }
+
     /// Soft picnic plaid — ranch neutrals, never pink.
     static let picnicPlaid: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.75, green: 0.72, blue: 0.62, alpha: 1).cgColor)
