@@ -4,7 +4,7 @@ import SceneKit
 /// Procedural painterly textures — Horse Tales soft washes, no pink.
 enum TextureFactory3D {
     static func image(size: Int = 512, draw: (CGContext, CGFloat) -> Void) -> UIImage {
-        let s = CGFloat(size)
+        let s = CGFloat(MetalTextureLimit.clampSide(size))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
@@ -32,11 +32,11 @@ enum TextureFactory3D {
     static let grass: UIImage = {
         if let url = Bundle.main.url(forResource: "grass_color", withExtension: "jpg", subdirectory: "Models/turf"),
            let img = UIImage(contentsOfFile: url.path) {
-            return img
+            return MetalTextureLimit.clampImage(img)
         }
         if let url = Bundle.main.url(forResource: "grass_dry_color", withExtension: "jpg", subdirectory: "Models/turf"),
            let img = UIImage(contentsOfFile: url.path) {
-            return img
+            return MetalTextureLimit.clampImage(img)
         }
         // Fallback muted olive fill only (never streaky procedural blades)
         return image(size: 512) { c, s in
@@ -153,7 +153,7 @@ enum TextureFactory3D {
     static let dirt: UIImage = {
         if let url = Bundle.main.url(forResource: "dirt_color", withExtension: "jpg", subdirectory: "Models/turf"),
            let img = UIImage(contentsOfFile: url.path) {
-            return img
+            return MetalTextureLimit.clampImage(img)
         }
         return image(size: 512) { c, s in
             c.setFillColor(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1).cgColor)

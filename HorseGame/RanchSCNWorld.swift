@@ -1579,13 +1579,12 @@ enum RanchSCNWorld {
         // world-map-render afternoon — warm key, soft long shadows (HT soft sun)
         sun.light?.color = UIColor(red: 1.0, green: 0.92, blue: 0.76, alpha: 1)
         sun.light?.intensity = 620
-        sun.light?.castsShadow = true
-        sun.light?.shadowMode = .deferred
-        sun.light?.shadowSampleCount = 32
-        sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
+        // Forward shadows + clamped map — deferred over the ranch AABB has requested
+        // illegal Metal sizes (>8192) on the simulator (Apple2).
+        MetalTextureLimit.configureSafeShadows(on: sun.light, preferredMap: 2048, allowShadows: true)
         sun.light?.shadowColor = UIColor(red: 0.18, green: 0.26, blue: 0.34, alpha: 0.22)
-        sun.light?.shadowRadius = 22
-        sun.light?.orthographicScale = 72
+        sun.light?.shadowRadius = 16
+        sun.light?.orthographicScale = 48
         sun.eulerAngles = SCNVector3(-0.68, 0.52, 0.05)
         scene.rootNode.addChildNode(sun)
 

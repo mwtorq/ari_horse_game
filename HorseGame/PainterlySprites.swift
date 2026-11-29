@@ -12,13 +12,14 @@ enum PainterlySprites {
         let format = UIGraphicsImageRendererFormat.default()
         format.opaque = false
         format.scale = 2
-        let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+        let drawSize = MetalTextureLimit.clampRendererSize(size, scale: format.scale)
+        let image = UIGraphicsImageRenderer(size: drawSize, format: format).image { ctx in
             let cg = ctx.cgContext
             cg.setAllowsAntialiasing(true)
             cg.setShouldAntialias(true)
-            draw(cg, size)
+            draw(cg, drawSize)
         }
-        let tex = SKTexture(image: image)
+        let tex = SKTexture(image: MetalTextureLimit.clampImage(image))
         tex.filteringMode = .linear
         cache[key] = tex
         return tex

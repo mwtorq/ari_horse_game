@@ -1364,14 +1364,11 @@ enum OpeningTextures3D {
     }
 
     private static func render(_ size: CGSize, _ draw: (CGContext) -> Void) -> UIImage {
-        // Simulator Metal (Apple2) rejects 2D textures above 8192 on a side.
-        let maxSide: CGFloat = 2048
-        let w = max(1, min(size.width, maxSide))
-        let h = max(1, min(size.height, maxSide))
+        let clamped = MetalTextureLimit.clampSize(size)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
-        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: format).image { ctx in
+        return UIGraphicsImageRenderer(size: clamped, format: format).image { ctx in
             draw(ctx.cgContext)
         }
     }

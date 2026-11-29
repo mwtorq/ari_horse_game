@@ -53,8 +53,8 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
         view.pointOfView = cameraNode
         view.delegate = self
         view.backgroundColor = RanchPalette.skyMid
-        // Prefer 2x MSAA — 4x has crashed first present on some GPUs.
-        view.antialiasingMode = .multisampling2X
+        // Prefer no MSAA on first present — sim Apple2 + large ranch has aborted Metal.
+        view.antialiasingMode = .none
         view.preferredFramesPerSecond = 60
         view.isPlaying = true
         view.allowsCameraControl = false

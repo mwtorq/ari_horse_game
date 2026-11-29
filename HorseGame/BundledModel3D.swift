@@ -27,23 +27,29 @@ enum BundledModel3D {
 
     static func texture(named name: String, subdirectory: String? = nil) -> UIImage? {
         for ext in ["png", "jpg", "jpeg"] {
-            if let url = bundleURL(name: name, ext: ext, subdirectory: subdirectory) {
-                return UIImage(contentsOfFile: url.path)
+            if let url = bundleURL(name: name, ext: ext, subdirectory: subdirectory),
+               let img = UIImage(contentsOfFile: url.path) {
+                return MetalTextureLimit.clampImage(img)
             }
         }
         // Morgan coat/eye/hair packs live under Models/morgan_tex
         for ext in ["png", "jpg"] {
-            if let url = bundleURL(name: name, ext: ext, subdirectory: "morgan_tex") {
-                return UIImage(contentsOfFile: url.path)
+            if let url = bundleURL(name: name, ext: ext, subdirectory: "morgan_tex"),
+               let img = UIImage(contentsOfFile: url.path) {
+                return MetalTextureLimit.clampImage(img)
             }
         }
         // Turf photo albedos
         for ext in ["jpg", "png"] {
-            if let url = bundleURL(name: name, ext: ext, subdirectory: "turf") {
-                return UIImage(contentsOfFile: url.path)
+            if let url = bundleURL(name: name, ext: ext, subdirectory: "turf"),
+               let img = UIImage(contentsOfFile: url.path) {
+                return MetalTextureLimit.clampImage(img)
             }
         }
-        return UIImage(named: name)
+        if let img = UIImage(named: name) {
+            return MetalTextureLimit.clampImage(img)
+        }
+        return nil
     }
 
     /// Prefer authored morgan albedo when procedural coat would wash out the bake.

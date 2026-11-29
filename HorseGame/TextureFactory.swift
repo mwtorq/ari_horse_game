@@ -10,22 +10,23 @@ enum TextureFactory {
         let format = UIGraphicsImageRendererFormat.default()
         format.opaque = false
         format.scale = 2
-        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let drawSize = MetalTextureLimit.clampRendererSize(size, scale: format.scale)
+        let renderer = UIGraphicsImageRenderer(size: drawSize, format: format)
         let image = renderer.image { ctx in
             let cg = ctx.cgContext
-            let rect = CGRect(origin: .zero, size: size).insetBy(dx: 1, dy: 1)
+            let rect = CGRect(origin: .zero, size: drawSize).insetBy(dx: 1, dy: 1)
             let path = UIBezierPath(roundedRect: rect, cornerRadius: corner)
             color.setFill()
             path.fill()
             // Soft cool highlight (no harsh outlines).
             cg.setFillColor(UIColor.white.withAlphaComponent(0.18).cgColor)
             let highlight = UIBezierPath(
-                roundedRect: CGRect(x: 2, y: 2, width: size.width * 0.55, height: size.height * 0.35),
+                roundedRect: CGRect(x: 2, y: 2, width: drawSize.width * 0.55, height: drawSize.height * 0.35),
                 cornerRadius: corner * 0.6
             )
             highlight.fill()
         }
-        let tex = SKTexture(image: image)
+        let tex = SKTexture(image: MetalTextureLimit.clampImage(image))
         tex.filteringMode = .linear
         cache[key] = tex
         return tex
@@ -37,16 +38,17 @@ enum TextureFactory {
         let format = UIGraphicsImageRendererFormat.default()
         format.opaque = false
         format.scale = 2
-        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let drawSize = MetalTextureLimit.clampRendererSize(size, scale: format.scale)
+        let renderer = UIGraphicsImageRenderer(size: drawSize, format: format)
         let image = renderer.image { _ in
-            let rect = CGRect(origin: .zero, size: size).insetBy(dx: 1, dy: 1)
+            let rect = CGRect(origin: .zero, size: drawSize).insetBy(dx: 1, dy: 1)
             color.setFill()
             UIBezierPath(ovalIn: rect).fill()
             UIColor.white.withAlphaComponent(0.22).setFill()
-            UIBezierPath(ovalIn: rect.insetBy(dx: diameter * 0.18, dy: diameter * 0.28)
-                .offsetBy(dx: -diameter * 0.08, dy: -diameter * 0.1)).fill()
+            UIBezierPath(ovalIn: rect.insetBy(dx: drawSize.width * 0.18, dy: drawSize.height * 0.28)
+                .offsetBy(dx: -drawSize.width * 0.08, dy: -drawSize.height * 0.1)).fill()
         }
-        let tex = SKTexture(image: image)
+        let tex = SKTexture(image: MetalTextureLimit.clampImage(image))
         tex.filteringMode = .linear
         cache[key] = tex
         return tex
@@ -55,7 +57,7 @@ enum TextureFactory {
     static func grassTile(seed: UInt64) -> SKTexture {
         let key = "grass-\(seed)"
         if let hit = cache[key] { return hit }
-        let size = CGSize(width: 128, height: 128)
+        let size = MetalTextureLimit.clampSize(CGSize(width: 128, height: 128))
         let format = UIGraphicsImageRendererFormat.default()
         format.opaque = true
         format.scale = 1

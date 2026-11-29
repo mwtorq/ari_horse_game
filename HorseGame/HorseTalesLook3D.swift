@@ -19,10 +19,9 @@ enum HorseTalesLook3D {
             sun.light?.color = RanchPalette.htSunKey
             sun.light?.intensity = 720
             sun.light?.shadowColor = RanchPalette.htCoolShadow
-            sun.light?.shadowRadius = 18
-            sun.light?.shadowSampleCount = 8
-            sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
-            sun.light?.orthographicScale = 78
+            sun.light?.shadowRadius = 14
+            MetalTextureLimit.configureSafeShadows(on: sun.light, preferredMap: 2048, allowShadows: true)
+            sun.light?.orthographicScale = 48
             sun.eulerAngles = SCNVector3(-0.72, 0.58, 0.04)
         } else {
             let sun = SCNNode()
@@ -31,13 +30,10 @@ enum HorseTalesLook3D {
             sun.light?.type = .directional
             sun.light?.color = RanchPalette.htSunKey
             sun.light?.intensity = 720
-            sun.light?.castsShadow = true
-            sun.light?.shadowMode = .forward
-            sun.light?.shadowSampleCount = 8
-            sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
+            MetalTextureLimit.configureSafeShadows(on: sun.light, preferredMap: 2048, allowShadows: true)
             sun.light?.shadowColor = RanchPalette.htCoolShadow
-            sun.light?.shadowRadius = 18
-            sun.light?.orthographicScale = 78
+            sun.light?.shadowRadius = 14
+            sun.light?.orthographicScale = 48
             sun.eulerAngles = SCNVector3(-0.72, 0.58, 0.04)
             scene.rootNode.addChildNode(sun)
         }
