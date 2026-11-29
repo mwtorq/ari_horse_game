@@ -1119,6 +1119,22 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft jump rail — painted ranch wood with soft bands.
+    static let jumpRail: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.85, green: 0.82, blue: 0.72, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<4 {
+            let x = CGFloat(i) * (s / 4)
+            c.setFillColor(UIColor(red: 0.22, green: 0.38, blue: 0.52, alpha: 0.55).cgColor)
+            c.fill(CGRect(x: x + s / 16, y: 0, width: s / 8, height: s))
+        }
+        for _ in 0..<12 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...16), ry: CGFloat.random(in: 4...12),
+                     color: UIColor(white: 0, alpha: 0.08))
+        }
+    }
+
     /// Soft dressage letter board face.
     static let dressageLetterFace: UIImage = image(size: 128) { c, s in
         c.setFillColor(UIColor(red: 0.88, green: 0.85, blue: 0.75, alpha: 1).cgColor)

@@ -409,6 +409,50 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft jump standard (wing upright).
+    static func jumpStandard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htJumpStandard"
+        let upright = softCapsule(radius: 0.06, height: 1.6, material: material)
+        upright.position.y = 0.8
+        root.addChildNode(upright)
+        let base = SCNNode(geometry: SCNBox(width: 0.5, height: 0.1, length: 0.35, chamferRadius: 0.02))
+        base.geometry?.firstMaterial = material
+        base.position.y = 0.05
+        base.castsShadow = true
+        root.addChildNode(base)
+        // Soft wing panel
+        let wing = SCNNode(geometry: SCNBox(width: 0.08, height: 1.2, length: 0.6, chamferRadius: 0.02))
+        wing.geometry?.firstMaterial = material
+        wing.position = SCNVector3(0, 0.7, 0.35)
+        wing.castsShadow = true
+        root.addChildNode(wing)
+        return root
+    }
+
+    /// Soft jump oxer — two standards + paired rails.
+    static func jumpOxer(
+        width: Float = 3.0,
+        spread: CGFloat = 0.5,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htJumpOxer"
+        for xSign: Float in [-1, 1] {
+            let std = jumpStandard(material: material)
+            std.position = SCNVector3(xSign * width * 0.5, 0, 0)
+            root.addChildNode(std)
+        }
+        for (i, zOff) in [0.0, Float(spread)].enumerated() {
+            let rail = softRailBar(length: CGFloat(width - 0.2), radius: 0.07, material: material)
+            rail.geometry?.firstMaterial?.diffuse.contents = TextureFactory3D.jumpRail
+            rail.position = SCNVector3(0, 0.85, zOff)
+            rail.name = "htJumpRail-\(i)"
+            root.addChildNode(rail)
+        }
+        return root
+    }
+
     /// Soft dressage letter marker — post + board.
     static func dressageLetter(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
