@@ -409,6 +409,16 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft haycock mound — dry gold cone of hay.
+    static func haycock(material: SCNMaterial = Materials3D.hay()) -> SCNNode {
+        let cock = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.55, height: 0.9))
+        cock.geometry?.firstMaterial = material
+        cock.position.y = 0.45
+        cock.name = "htHaycock"
+        cock.castsShadow = true
+        return cock
+    }
+
     /// Soft orchard fruit sphere.
     static func orchardFruit(color: UIColor = UIColor(red: 0.85, green: 0.25, blue: 0.22, alpha: 1)) -> SCNNode {
         let fruit = SCNNode(geometry: SCNSphere(radius: 0.08))

@@ -1119,6 +1119,40 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft tall grass blade atlas wash.
+    static let tallGrass: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<12 {
+            let x = s * (0.1 + CGFloat(i) * 0.07)
+            softBlob(c, x: x, y: s * 0.55, rx: s * 0.04, ry: s * 0.4,
+                     color: UIColor(red: 0.35, green: 0.55, blue: 0.28, alpha: 0.7))
+        }
+    }
+
+    /// Soft clover patch ground.
+    static let cloverPatch: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.32, green: 0.52, blue: 0.28, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 8...20), ry: CGFloat.random(in: 6...16),
+                     color: UIColor(red: 0.4, green: 0.65, blue: 0.35, alpha: 0.4))
+        }
+    }
+
+    /// Soft butterfly wing silhouette.
+    static let butterflyWing: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.3, y: s * 0.45, rx: s * 0.22, ry: s * 0.28,
+                 color: UIColor(red: 0.95, green: 0.75, blue: 0.25, alpha: 0.75))
+        softBlob(c, x: s * 0.7, y: s * 0.45, rx: s * 0.22, ry: s * 0.28,
+                 color: UIColor(red: 0.95, green: 0.75, blue: 0.25, alpha: 0.75))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.06, ry: s * 0.15,
+                 color: UIColor(red: 0.25, green: 0.2, blue: 0.15, alpha: 0.7))
+    }
+
     /// Soft blossom petal — cream/pink wash (subtle, not pink ranch).
     static let blossomPetal: UIImage = image(size: 64) { c, s in
         c.setFillColor(UIColor.black.cgColor)
