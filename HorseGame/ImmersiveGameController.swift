@@ -302,6 +302,11 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
             HorseTalesCoatMaps3D.polishCoatFull(on: horse, coat: coat)
         }
         HorseTalesRiderLook3D.apply(on: rider, look: session.save.look)
+        // Rider USDZ attaches next main turn — re-apply once authored mesh is present.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            HorseTalesRiderLook3D.apply(on: self.rider, look: self.session.save.look)
+        }
         for (id, node) in wildNodes {
             if let rec = session.save.horses.first(where: { $0.id == id }) {
                 HorseTalesCoatMaps3D.polishCoatFull(on: node, coat: rec.coat)

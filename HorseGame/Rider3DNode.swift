@@ -63,46 +63,64 @@ final class Rider3DNode: SCNNode {
     }
 
     private func build() {
-        // v11: web Avatar bake — same mount as Game.mount (seat.add + y = -hipY)
-        if BundledModel3D.hasRider, let bundled = BundledModel3D.node(named: "rider") {
-            usedBundled = true
-            bundled.name = "authoredRider"
-            let (mn, mx) = bundled.boundingBox
-            let tall = max(0.001, (mx.y - mn.y) * max(bundled.scale.y, 0.001))
-            if tall > 2.2 || tall < 1.0 {
-                let s = 1.65 / tall
-                bundled.scale = SCNVector3(s, s, s)
-            }
+        // Authored rider USDZ is ~9MB. Sync SCNScene(url:) + albedo during
+        // OpeningApartment3D.init / ranch mount blocked UIApplication launch
+        // (simctl hung on opening in 46310122902). Defer past the current
+        // runloop so didFinishLaunching can return; first frame stays light.
+        if BundledModel3D.hasRider {
             let hipY = Self.loadHipY()
             position = SCNVector3(0, -hipY, 0)
             eulerAngles = SCNVector3(0, 0, 0)
-            addChildNode(bundled)
-            // Prefer authored albedo when present — OBJ fallback looked bark/skeletal.
-            if let albedo = BundledModel3D.riderAlbedo {
-                bundled.enumerateChildNodes { node, _ in
-                    guard let geo = node.geometry else { return }
-                    for mat in geo.materials {
-                        mat.lightingModel = .physicallyBased
-                        mat.diffuse.contents = albedo
-                        mat.roughness.contents = NSNumber(value: 0.72)
-                        mat.metalness.contents = NSNumber(value: 0.0)
-                    }
-                }
-                if let geo = bundled.geometry {
-                    for mat in geo.materials {
-                        mat.lightingModel = .physicallyBased
-                        mat.diffuse.contents = albedo
-                        mat.roughness.contents = NSNumber(value: 0.72)
-                        mat.metalness.contents = NSNumber(value: 0.0)
-                    }
-                }
+            DispatchQueue.main.async { [weak self] in
+                self?.attachAuthoredRiderIfNeeded()
             }
-            // Soft hair volume accents — baked clothes untouched
-            addHairAccents(to: bundled)
-            addBootCuffAccents(to: bundled)
             return
         }
+        buildProceduralFallback()
+    }
 
+    private func attachAuthoredRiderIfNeeded() {
+        guard !usedBundled else { return }
+        guard let bundled = BundledModel3D.node(named: "rider") else {
+            buildProceduralFallback()
+            return
+        }
+        usedBundled = true
+        bundled.name = "authoredRider"
+        let (mn, mx) = bundled.boundingBox
+        let tall = max(0.001, (mx.y - mn.y) * max(bundled.scale.y, 0.001))
+        if tall > 2.2 || tall < 1.0 {
+            let s = 1.65 / tall
+            bundled.scale = SCNVector3(s, s, s)
+        }
+        addChildNode(bundled)
+        // Prefer authored albedo when present — OBJ fallback looked bark/skeletal.
+        if let albedo = BundledModel3D.riderAlbedo {
+            bundled.enumerateChildNodes { node, _ in
+                guard let geo = node.geometry else { return }
+                for mat in geo.materials {
+                    mat.lightingModel = .physicallyBased
+                    mat.diffuse.contents = albedo
+                    mat.roughness.contents = NSNumber(value: 0.72)
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                }
+            }
+            if let geo = bundled.geometry {
+                for mat in geo.materials {
+                    mat.lightingModel = .physicallyBased
+                    mat.diffuse.contents = albedo
+                    mat.roughness.contents = NSNumber(value: 0.72)
+                    mat.metalness.contents = NSNumber(value: 0.0)
+                }
+            }
+        }
+        addHairAccents(to: bundled)
+        addBootCuffAccents(to: bundled)
+        // Re-apply after deferred attach — callers often polish before USDZ lands.
+        HorseTalesRiderLook3D.apply(on: self, look: look)
+    }
+
+    private func buildProceduralFallback() {
         // Fallback procedural astride
         let skin = Materials3D.satin(RanchPalette.skin(look.skin), roughness: 0.48)
         let pantsMat = Materials3D.satin(pantsColor(), roughness: 0.58)

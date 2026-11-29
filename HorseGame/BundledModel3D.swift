@@ -7,8 +7,24 @@ import UIKit
 /// Loads authored meshes from the app bundle (`Models/`).
 /// Prefers USDZ, then OBJ via Model I/O (`SCNNode(mdlObject:)` from SceneKit.ModelIO).
 enum BundledModel3D {
+    /// Cloned on each request — avoids re-parsing the ~9MB rider USDZ on every mount.
+    private static var riderPrototype: SCNNode?
+    private static let riderLock = NSLock()
+
     /// Root node for a baked/imported model (`morgan`, `rider`, `meadow_clump`, `tree`, `cloud_puff`).
     static func node(named name: String, subdirectory: String? = nil) -> SCNNode? {
+        if name == "rider", subdirectory == nil {
+            riderLock.lock()
+            defer { riderLock.unlock() }
+            if let proto = riderPrototype {
+                return proto.clone()
+            }
+            if let loaded = loadRiderOnce() {
+                riderPrototype = loaded
+                return loaded.clone()
+            }
+            return nil
+        }
         // Prefer OBJ for stable metric bounds — except `rider.obj` is a degenerate
         // bake (all verts collapsed); use USDZ so the Avatar ride pose keeps volume.
         let exts = name == "rider" ? ["usdz", "obj", "scn"] : ["obj", "usdz", "scn"]
@@ -16,6 +32,17 @@ enum BundledModel3D {
             guard let url = bundleURL(name: name, ext: ext, subdirectory: subdirectory) else { continue }
             if let loaded = loadModelIO(url: url) {
                 loaded.name = name
+                return loaded
+            }
+        }
+        return nil
+    }
+
+    private static func loadRiderOnce() -> SCNNode? {
+        for ext in ["usdz", "obj", "scn"] {
+            guard let url = bundleURL(name: "rider", ext: ext, subdirectory: nil) else { continue }
+            if let loaded = loadModelIO(url: url) {
+                loaded.name = "rider"
                 return loaded
             }
         }

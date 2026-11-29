@@ -298,7 +298,8 @@ final class OpeningApartment3D: ObservableObject {
         buildRoom()
         buildFurniture()
         buildCity()
-        buildRider()
+        // Rider (USDZ ~9MB + albedo) attaches after the first frame — see
+        // attachRiderAfterFirstFrame. Sync load here froze simctl launch.
         buildPhone()
         buildAnchors()
         buildCamera()
@@ -308,6 +309,14 @@ final class OpeningApartment3D: ObservableObject {
     }
 
     private var densifyStarted = false
+    private var riderAttached = false
+
+    /// Mount the couch rider after the apartment SCNView has presented once.
+    func attachRiderAfterFirstFrame() {
+        guard !riderAttached else { return }
+        riderAttached = true
+        buildRider()
+    }
 
     /// Arm densify after the apartment SCNView is on screen.
     func startDensifyIfNeeded() {
@@ -831,21 +840,6 @@ final class OpeningApartment3D: ObservableObject {
 
     private func buildRider() {
         let rider = Rider3DNode(look: look)
-        HorseTalesLook3D.polishCharacterMaterials(on: rider)
-        HorseTalesLook3D.polishRiderFabric(on: rider)
-        HorseTalesRiderLook3D.apply(on: rider, look: look)
-        // Indoors on the couch: no riding helmet or saddle gap pad.
-        rider.enumerateChildNodes { node, _ in
-            let name = node.name ?? ""
-            if name == "htHelmetAccent" || name == "helmetAccent" || name == "htSeatGapFill" {
-                node.isHidden = true
-            }
-            if name == "hairRoot" {
-                for child in node.childNodes where child.geometry is SCNCylinder {
-                    child.isHidden = true
-                }
-            }
-        }
         seat.name = "openingSeat"
         seat.position = SCNVector3(0, 0.52, 0.52)
         seat.eulerAngles.y = .pi
@@ -853,9 +847,28 @@ final class OpeningApartment3D: ObservableObject {
         scene.rootNode.addChildNode(seat)
         HorseTalesLook3D.attachCharacterRim(to: seat)
 
-        let (_, maxB) = seat.boundingBox
-        let top = seat.position.y + maxB.y
-        headTopY = (top.isFinite && top > 0.95 && top < 1.5) ? top : 1.18
+        // Rider USDZ attaches on the next main turn — polish/hide after that.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            HorseTalesLook3D.polishCharacterMaterials(on: rider)
+            HorseTalesLook3D.polishRiderFabric(on: rider)
+            HorseTalesRiderLook3D.apply(on: rider, look: self.look)
+            // Indoors on the couch: no riding helmet or saddle gap pad.
+            rider.enumerateChildNodes { node, _ in
+                let name = node.name ?? ""
+                if name == "htHelmetAccent" || name == "helmetAccent" || name == "htSeatGapFill" {
+                    node.isHidden = true
+                }
+                if name == "hairRoot" {
+                    for child in node.childNodes where child.geometry is SCNCylinder {
+                        child.isHidden = true
+                    }
+                }
+            }
+            let (_, maxB) = self.seat.boundingBox
+            let top = self.seat.position.y + maxB.y
+            self.headTopY = (top.isFinite && top > 0.95 && top < 1.5) ? top : 1.18
+        }
     }
 
     private func buildPhone() {
@@ -1007,8 +1020,9 @@ struct OpeningApartment3DView: UIViewRepresentable {
         view.antialiasingMode = .none
         view.preferredFramesPerSecond = 30
         view.rendersContinuously = true
-        // Defer densify one runloop so the first apartment frame can present.
+        // Rider + densify after first present — keep didFinishLaunching / first frame light.
         DispatchQueue.main.async {
+            apartment.attachRiderAfterFirstFrame()
             apartment.startDensifyIfNeeded()
         }
         // Ready marker only from didRenderScene — never a timed fallback (masks freezes).

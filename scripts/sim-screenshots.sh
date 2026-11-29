@@ -140,9 +140,10 @@ xcrun simctl install "$UDID" "$APP"
 
 CRASH_DIR="$OUT/crash"
 mkdir -p "$CRASH_DIR"
-READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-90}"
-DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-120}"
-LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-35}"
+# Tight defaults so six captures + build fit a 15-minute sim job budget.
+READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-40}"
+DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-45}"
+LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-20}"
 
 # True if HorseGame is still a live process on this simulator.
 app_is_running() {
@@ -303,36 +304,32 @@ wait_for_densify_done() {
   return 0
 }
 
-# Kill-hard launch wrapper. macOS `timeout` / plain perl-alarm can leave
-# `simctl launch` alive when the app freezes mid-UIApplicationDidFinishLaunching
-# (46310122902 hung 33m on opening with no ready marker). Fork + SIGKILL the
-# process group so the script always recovers.
+# Launch with a hard deadline. On timeout: sample/spindump the hung app FIRST,
+# then SIGKILL the simctl process group. Killing first hides the freeze and
+# can leave crash artifacts empty (c34a path sampled only after kill).
 simctl_launch_deadline() {
   local secs="$1"
-  shift
-  perl -e '
-    use strict; use warnings;
-    my $secs = shift @ARGV;
-    my $pid = fork();
-    die "fork failed: $!\n" unless defined $pid;
-    if ($pid == 0) {
-      setpgrp(0, 0);
-      exec @ARGV;
-      exit 127;
-    }
-    local $SIG{ALRM} = sub {
-      kill "KILL", -$pid;
-      kill "KILL", $pid;
-      exit 142;
-    };
-    alarm $secs;
-    my $w = waitpid($pid, 0);
-    alarm 0;
-    if ($w < 0) { exit 1; }
-    my $code = $? >> 8;
-    my $sig = $? & 127;
-    exit($sig ? (128 + $sig) : $code);
-  ' "$secs" "$@"
+  local out_stem="$2"
+  shift 2
+  # Own process group so we can kill simctl + children without touching the app
+  # (simulator daemon owns the app process).
+  perl -e 'setpgrp(0,0); exec @ARGV' "$@" &
+  local lpid=$!
+  local i=0
+  while kill -0 "$lpid" 2>/dev/null; do
+    if [ "$i" -ge "$secs" ]; then
+      echo "simctl launch deadline ${secs}s — sample/spindump BEFORE kill ($out_stem)" >&2
+      collect_crash_artifacts "$out_stem" "launch-timeout-before-kill"
+      # Kill simctl's process group only — app should still be alive for the dump above.
+      kill -KILL -"$lpid" 2>/dev/null || kill -KILL "$lpid" 2>/dev/null || true
+      wait "$lpid" 2>/dev/null || true
+      return 142
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+  wait "$lpid"
+  return $?
 }
 
 # densify_off=0|1  out_stem=opening|ranch|...
@@ -357,20 +354,19 @@ capture() {
   fi
 
   # simctl launch can block until UIApplication finishes launching. Heavy/frozen
-  # main-thread work hangs here — hard-deadline so we can dump hang diagnostics.
-  local launch_out launch_rc
+  # main-thread work hangs here — hard-deadline; sample BEFORE kill.
+  local launch_rc
   echo "==> simctl launch (hard deadline ${LAUNCH_TIMEOUT_SEC}s)"
   set +e
-  launch_out="$(simctl_launch_deadline "$LAUNCH_TIMEOUT_SEC" "${launch_cmd[@]}" 2>&1)"
+  simctl_launch_deadline "$LAUNCH_TIMEOUT_SEC" "$out_stem" "${launch_cmd[@]}"
   launch_rc=$?
   set -e
   echo "simctl launch rc=$launch_rc"
-  echo "$launch_out"
 
   local launch_timed_out=0
   if [ "$launch_rc" -eq 124 ] || [ "$launch_rc" -eq 142 ] || [ "$launch_rc" -eq 143 ]; then
     launch_timed_out=1
-    echo "simctl launch timed out after ${LAUNCH_TIMEOUT_SEC}s (rc=$launch_rc)"
+    echo "simctl launch timed out after ${LAUNCH_TIMEOUT_SEC}s (rc=$launch_rc) — hang dump already taken before kill"
   elif [ "$launch_rc" -ne 0 ]; then
     echo "simctl launch failed rc=$launch_rc" >&2
     collect_crash_artifacts "$out_stem" "launch-failed-rc-$launch_rc"
@@ -385,9 +381,8 @@ capture() {
   fi
 
   if [ "$launch_timed_out" -eq 1 ]; then
-    # App is alive but launch handshake hung — likely main-thread freeze.
-    # Dump hang evidence now; still require a real rendered-frame ready marker.
-    collect_crash_artifacts "$out_stem" "launch-hang-app-alive"
+    # Already dumped before kill. Still require a real rendered-frame ready marker.
+    echo "launch handshake timed out; waiting for ready marker anyway ($out_stem)"
   fi
 
   if ! wait_for_ready "$scene"; then
