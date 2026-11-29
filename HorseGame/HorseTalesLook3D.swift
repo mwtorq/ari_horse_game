@@ -8838,6 +8838,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftBlanketLabelMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftBlanketFitMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftBlanketCartMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftBlanketSignMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftBlanketClockMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
