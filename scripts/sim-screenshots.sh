@@ -138,24 +138,166 @@ echo "==> Installing"
 xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 xcrun simctl install "$UDID" "$APP"
 
+CRASH_DIR="$OUT/crash"
+mkdir -p "$CRASH_DIR"
+READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-90}"
+
+# True if HorseGame is still a live process on this simulator.
+app_is_running() {
+  # Prefer launchctl list (works without knowing the pid).
+  if xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -E 'HorseGame|com\.timberwilde\.ahorsechapter' >/dev/null 2>&1; then
+    return 0
+  fi
+  # Fallback: any process named HorseGame via simctl.
+  if xcrun simctl spawn "$UDID" sh -c 'ps -A -o pid,comm 2>/dev/null | grep -i "[H]orseGame"' >/dev/null 2>&1; then
+    return 0
+  fi
+  return 1
+}
+
+collect_crash_artifacts() {
+  local scene="$1"
+  local dest="$CRASH_DIR/$scene"
+  mkdir -p "$dest"
+  echo "==> Collecting crash artifacts for $scene -> $dest"
+
+  # Simulator DiagnosticReports (.ips / .crash)
+  local diag_roots=(
+    "$HOME/Library/Logs/DiagnosticReports"
+    "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs/DiagnosticReports"
+  )
+  for root in "${diag_roots[@]}"; do
+    if [ -d "$root" ]; then
+      find "$root" -type f \( -name '*HorseGame*' -o -name '*ahorsechapter*' \) -mmin -30 -print 2>/dev/null \
+        | while read -r f; do
+            cp -f "$f" "$dest/" 2>/dev/null || true
+          done
+    fi
+  done
+
+  # Unified log for the last 2 minutes
+  set +e
+  xcrun simctl spawn "$UDID" log show --predicate 'process == "HorseGame"' --last 2m --style compact \
+    >"$dest/log-show-HorseGame.txt" 2>"$dest/log-show-HorseGame.err"
+  set -e
+
+  xcrun simctl spawn "$UDID" launchctl list >"$dest/launchctl-list.txt" 2>/dev/null || true
+  echo "crash artifacts:" >&2
+  ls -la "$dest" >&2 || true
+}
+
+# Path to the app's Caches dir (where SimReadyMarker writes).
+app_caches_dir() {
+  local data
+  data="$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data 2>/dev/null || true)"
+  if [ -n "$data" ] && [ -d "$data/Library/Caches" ]; then
+    echo "$data/Library/Caches"
+  fi
+}
+
+wait_for_ready() {
+  local scene="$1"
+  local marker="sim-ready-$scene"
+  local deadline=$((SECONDS + READY_TIMEOUT_SEC))
+  local caches=""
+  echo "==> Waiting for $marker (timeout ${READY_TIMEOUT_SEC}s) while app stays alive"
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    if ! app_is_running; then
+      echo "HorseGame is not running while waiting for $scene" >&2
+      collect_crash_artifacts "$scene"
+      return 1
+    fi
+    if [ -z "$caches" ]; then
+      caches="$(app_caches_dir || true)"
+    fi
+    if [ -n "$caches" ] && [ -f "$caches/$marker" ]; then
+      echo "ready marker found: $caches/$marker"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "timeout waiting for ready marker $marker" >&2
+  if ! app_is_running; then
+    collect_crash_artifacts "$scene"
+  else
+    # Still running but never marked ready — capture diagnostics anyway.
+    collect_crash_artifacts "$scene"
+  fi
+  return 1
+}
+
 capture() {
   local scene="$1"
   local png="$OUT/${scene}.png"
   echo "==> Launch -StartScene $scene"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene"
+  # Clear prior ready markers in the data container if present.
+  local caches
+  caches="$(app_caches_dir || true)"
+  if [ -n "$caches" ]; then
+    rm -f "$caches"/sim-ready-* 2>/dev/null || true
+  fi
+
+  local launch_out
+  set +e
+  launch_out="$(xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
+  local launch_rc=$?
+  set -e
+  echo "$launch_out"
+  if [ "$launch_rc" -ne 0 ]; then
+    echo "simctl launch failed rc=$launch_rc" >&2
+    collect_crash_artifacts "$scene"
+    exit 1
+  fi
+
+  # Brief settle, then require the process to still be alive.
+  sleep 2
+  if ! app_is_running; then
+    echo "HorseGame exited immediately after launch ($scene)" >&2
+    collect_crash_artifacts "$scene"
+    exit 1
+  fi
+
+  if ! wait_for_ready "$scene"; then
+    echo "ready wait failed for $scene" >&2
+    # Best-effort screenshot of whatever is on screen (often SpringBoard).
+    xcrun simctl io "$UDID" screenshot "$png" 2>/dev/null || true
+    exit 1
+  fi
+
+  if ! app_is_running; then
+    echo "HorseGame died after ready marker ($scene)" >&2
+    collect_crash_artifacts "$scene"
+    exit 1
+  fi
+
+  # Extra beat so the first ready frame is not mid-transition.
   case "$scene" in
-    ranch) sleep 25 ;;
-    worldmap) sleep 12 ;;
-    *) sleep 8 ;;
+    ranch) sleep 3 ;;
+    worldmap) sleep 1 ;;
+    *) sleep 2 ;;
   esac
+
+  if ! app_is_running; then
+    echo "HorseGame not running before screenshot ($scene)" >&2
+    collect_crash_artifacts "$scene"
+    exit 1
+  fi
+
   echo "==> Screenshot $png"
   xcrun simctl io "$UDID" screenshot "$png"
   if [ ! -s "$png" ]; then
     echo "empty screenshot $png" >&2
+    collect_crash_artifacts "$scene"
     exit 1
   fi
   ls -la "$png"
+
+  if ! app_is_running; then
+    echo "HorseGame died right after screenshot ($scene)" >&2
+    collect_crash_artifacts "$scene"
+    exit 1
+  fi
 }
 
 capture opening

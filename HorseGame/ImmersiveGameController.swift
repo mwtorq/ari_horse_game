@@ -5,7 +5,7 @@ import SceneKit
 import UIKit
 
 /// Full-game immersive SceneKit controller — ride, care, hubs, shows, wilds (B5/B9).
-final class ImmersiveGameController: NSObject, ObservableObject {
+final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendererDelegate {
     let session: GameSession
     let scnScene = SCNScene()
     private(set) var ranchRoot: SCNNode!
@@ -37,15 +37,21 @@ final class ImmersiveGameController: NSObject, ObservableObject {
     private var lookYaw: Float = 0.35
     private var lookPitch: Float = -0.22
     private var lookDragOrigin: (Float, Float)?
+    private var didRenderOnce = false
+    private var densifyArmed = false
 
     init(session: GameSession) {
         self.session = session
         super.init()
         buildWorld()
+        // Snap camera immediately so the first frame is not (0,0,0) → fog white.
+        snapCamera()
     }
 
     func attach(to view: SCNView) {
         view.scene = scnScene
+        view.pointOfView = cameraNode
+        view.delegate = self
         view.backgroundColor = RanchPalette.skyMid
         // Prefer 2x MSAA — 4x has crashed first present on some GPUs.
         view.antialiasingMode = .multisampling2X
@@ -56,11 +62,25 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         if #available(iOS 13.0, *) {
             view.rendersContinuously = true
         }
-        DensifyStreamer.shared.armForScene()
+        snapCamera()
         if displayLink == nil {
             let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
             link.add(to: .main, forMode: .common)
             displayLink = link
+        }
+    }
+
+    /// SCNSceneRendererDelegate — mark CI ready after a real frame; arm densify after that.
+    func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        guard !didRenderOnce else { return }
+        didRenderOnce = true
+        if renderer.pointOfView == nil {
+            renderer.pointOfView = cameraNode
+        }
+        SimReadyMarker.mark("ranch")
+        if !densifyArmed {
+            densifyArmed = true
+            DensifyStreamer.shared.armForScene()
         }
     }
 
@@ -484,8 +504,7 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         )
     }
 
-    private func updateCamera(dt: Float) {
-        // HT soft follow — slightly back/high for lush canopy read
+    private func cameraDesiredPose() -> (position: SCNVector3, lookAt: SCNVector3) {
         let follow: Float = session.mounted ? 5.2 : 3.9
         let height: Float = session.mounted ? 2.55 : 2.05
         let yaw = session.mounted ? horse.headingYaw + lookYaw * 0.15 : lookYaw
@@ -495,12 +514,27 @@ final class ImmersiveGameController: NSObject, ObservableObject {
             target.y + height + lookPitch * -2.5,
             target.z - cos(yaw) * follow
         )
-        let lerp = min(1, 6 * dt)
-        cameraNode.position.x += (desired.x - cameraNode.position.x) * lerp
-        cameraNode.position.y += (desired.y - cameraNode.position.y) * lerp
-        cameraNode.position.z += (desired.z - cameraNode.position.z) * lerp
         let lookAt = SCNVector3(target.x, target.y + 1.2, target.z)
-        cameraNode.look(at: lookAt)
+        return (desired, lookAt)
+    }
+
+    /// Instant follow pose — avoids the origin→lerp white-fog first frames.
+    private func snapCamera() {
+        guard cameraNode != nil, horse != nil else { return }
+        let pose = cameraDesiredPose()
+        cameraNode.position = pose.position
+        cameraNode.look(at: pose.lookAt)
+        cameraNode.name = "activeCam"
+    }
+
+    private func updateCamera(dt: Float) {
+        // HT soft follow — slightly back/high for lush canopy read
+        let pose = cameraDesiredPose()
+        let lerp = min(1, 6 * dt)
+        cameraNode.position.x += (pose.position.x - cameraNode.position.x) * lerp
+        cameraNode.position.y += (pose.position.y - cameraNode.position.y) * lerp
+        cameraNode.position.z += (pose.position.z - cameraNode.position.z) * lerp
+        cameraNode.look(at: pose.lookAt)
         cameraNode.name = "activeCam"
     }
 

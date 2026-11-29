@@ -974,16 +974,32 @@ struct OpeningRNG {
 struct OpeningApartment3DView: UIViewRepresentable {
     let apartment: OpeningApartment3D
 
+    final class Coordinator: NSObject, SCNSceneRendererDelegate {
+        var marked = false
+        func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
+            guard !marked else { return }
+            if renderer.pointOfView == nil { return }
+            marked = true
+            SimReadyMarker.mark("opening")
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
     func makeUIView(context: Context) -> SCNView {
         let view = SCNView(frame: .zero)
         view.scene = apartment.scene
         view.pointOfView = apartment.cameraNode
+        view.delegate = context.coordinator
         view.backgroundColor = UIColor(red: 0.10, green: 0.10, blue: 0.18, alpha: 1)
         // 4x MSAA has crashed older GPUs at first present; prefer 2x.
         view.antialiasingMode = .multisampling2X
         view.preferredFramesPerSecond = 60
         view.rendersContinuously = true
-        apartment.startDensifyIfNeeded()
+        // Defer densify one runloop so the first apartment frame can present.
+        DispatchQueue.main.async {
+            apartment.startDensifyIfNeeded()
+        }
         view.isPlaying = true
         view.allowsCameraControl = false
         view.autoenablesDefaultLighting = false

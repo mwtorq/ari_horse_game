@@ -153,6 +153,7 @@ jobs:
           ./scripts/sim-screenshots.sh "$PWD/releases/sim-preview"
 
       - name: Upload simulator preview screenshots
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: ios-sim-preview
@@ -160,7 +161,15 @@ jobs:
             releases/sim-preview/opening.png
             releases/sim-preview/ranch.png
             releases/sim-preview/worldmap.png
-          if-no-files-found: error
+          if-no-files-found: warn
+
+      - name: Upload simulator crash diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-sim-crash
+          path: releases/sim-preview/crash/**
+          if-no-files-found: warn
 
   ios-appstore:
     name: iOS (App Store IPA)

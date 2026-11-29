@@ -7,20 +7,21 @@ enum HorseTalesLook3D {
 
     /// Soft warm key + cool fill — matches HT box-art midday (no harsh black shadows).
     static func retuneLighting(in scene: SCNScene) {
+        // Keep IBL mild — high intensity + LDR path washed the ranch to white in #1265 sim.
         scene.lightingEnvironment.contents = TextureFactory3D.sky
-        scene.lightingEnvironment.intensity = 0.32
-        scene.fogStartDistance = 85
-        scene.fogEndDistance = 210
+        scene.lightingEnvironment.intensity = 0.18
+        scene.fogStartDistance = 95
+        scene.fogEndDistance = 260
         scene.fogColor = RanchPalette.htHaze
         scene.background.contents = TextureFactory3D.sky
 
         if let sun = scene.rootNode.childNode(withName: "sunKey", recursively: true) {
             sun.light?.color = RanchPalette.htSunKey
-            sun.light?.intensity = 780
+            sun.light?.intensity = 720
             sun.light?.shadowColor = RanchPalette.htCoolShadow
-            sun.light?.shadowRadius = 28
-            sun.light?.shadowSampleCount = 32
-            sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
+            sun.light?.shadowRadius = 18
+            sun.light?.shadowSampleCount = 8
+            sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
             sun.light?.orthographicScale = 78
             sun.eulerAngles = SCNVector3(-0.72, 0.58, 0.04)
         } else {
@@ -29,13 +30,13 @@ enum HorseTalesLook3D {
             sun.light = SCNLight()
             sun.light?.type = .directional
             sun.light?.color = RanchPalette.htSunKey
-            sun.light?.intensity = 780
+            sun.light?.intensity = 720
             sun.light?.castsShadow = true
-            sun.light?.shadowMode = .deferred
-            sun.light?.shadowSampleCount = 32
-            sun.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
+            sun.light?.shadowMode = .forward
+            sun.light?.shadowSampleCount = 8
+            sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
             sun.light?.shadowColor = RanchPalette.htCoolShadow
-            sun.light?.shadowRadius = 28
+            sun.light?.shadowRadius = 18
             sun.light?.orthographicScale = 78
             sun.eulerAngles = SCNVector3(-0.72, 0.58, 0.04)
             scene.rootNode.addChildNode(sun)

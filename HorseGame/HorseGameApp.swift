@@ -7,6 +7,7 @@ struct HorseGameApp: App {
     @State private var session: GameSession?
 
     init() {
+        SimReadyMarker.clearAll()
         let start = Self.startSceneFromLaunchArgs()
         switch start {
         case .opening:
@@ -115,6 +116,12 @@ private struct WorldMapScreenshotHost: View {
         GeometryReader { geo in
             SpriteView(scene: makeScene(size: geo.size))
                 .ignoresSafeArea()
+                .onAppear {
+                    // SpriteKit presents immediately; mark after a short settle.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        SimReadyMarker.mark("worldmap")
+                    }
+                }
         }
     }
 
