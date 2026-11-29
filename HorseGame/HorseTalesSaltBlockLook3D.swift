@@ -20,6 +20,7 @@ enum HorseTalesSaltBlockLook3D {
         polishSaltBlockMaterials(on: root)
     
 
+    }
     private static func addCubes(on root: SCNNode) {
         if root.childNode(withName: "htSaltCubes", recursively: false) != nil { return }
         let group = SCNNode()
@@ -33,6 +34,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHolder(on root: SCNNode) {
         if root.childNode(withName: "htSaltHolder", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addWear(on root: SCNNode) {
         if root.childNode(withName: "htSaltWear", recursively: false) != nil { return }
         let group = SCNNode()
@@ -57,6 +60,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMinerals(on root: SCNNode) {
         if root.childNode(withName: "htSaltMinerals", recursively: false) != nil { return }
         let group = SCNNode()
@@ -70,6 +74,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPost(on root: SCNNode) {
         if root.childNode(withName: "htSaltPost", recursively: false) != nil { return }
         let group = SCNNode()
@@ -81,6 +86,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addChain(on root: SCNNode) {
         if root.childNode(withName: "htSaltChain", recursively: false) != nil { return }
         let group = SCNNode()
@@ -92,6 +98,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStand(on root: SCNNode) {
         if root.childNode(withName: "htSaltStand", recursively: false) != nil { return }
         let group = SCNNode()
@@ -103,6 +110,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCrumbs(on root: SCNNode) {
         if root.childNode(withName: "htSaltCrumbs", recursively: false) != nil { return }
         let group = SCNNode()
@@ -116,6 +124,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addWater(on root: SCNNode) {
         if root.childNode(withName: "htSaltWater", recursively: false) != nil { return }
         let group = SCNNode()
@@ -127,6 +136,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRail(on root: SCNNode) {
         if root.childNode(withName: "htSaltRail", recursively: false) != nil { return }
         let group = SCNNode()
@@ -138,6 +148,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSign(on root: SCNNode) {
         if root.childNode(withName: "htSaltSign", recursively: false) != nil { return }
         let group = SCNNode()
@@ -149,6 +160,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htSaltShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -161,6 +173,7 @@ enum HorseTalesSaltBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishSaltBlockMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htSaltCubes",

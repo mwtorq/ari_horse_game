@@ -20,6 +20,7 @@ enum HorseTalesHelmetPegLook3D {
         polishHelmetPegMaterials(on: root)
     
 
+    }
     private static func addPost(on root: SCNNode) {
         if root.childNode(withName: "htHelmetPost", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addArms(on root: SCNNode) {
         if root.childNode(withName: "htHelmetArms", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHelmets(on root: SCNNode) {
         if root.childNode(withName: "htHelmetsOnPeg", recursively: false) != nil { return }
         let group = SCNNode()
@@ -57,6 +60,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBase(on root: SCNNode) {
         if root.childNode(withName: "htHelmetBase", recursively: false) != nil { return }
         let group = SCNNode()
@@ -68,6 +72,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStraps(on root: SCNNode) {
         if root.childNode(withName: "htHelmetStraps", recursively: false) != nil { return }
         let group = SCNNode()
@@ -81,6 +86,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGloves(on root: SCNNode) {
         if root.childNode(withName: "htHelmetGloves", recursively: false) != nil { return }
         let group = SCNNode()
@@ -94,6 +100,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCrop(on root: SCNNode) {
         if root.childNode(withName: "htHelmetCrop", recursively: false) != nil { return }
         let group = SCNNode()
@@ -106,6 +113,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPinny(on root: SCNNode) {
         if root.childNode(withName: "htHelmetPinny", recursively: false) != nil { return }
         let group = SCNNode()
@@ -117,6 +125,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShelf(on root: SCNNode) {
         if root.childNode(withName: "htHelmetShelf", recursively: false) != nil { return }
         let group = SCNNode()
@@ -128,6 +137,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHairNet(on root: SCNNode) {
         if root.childNode(withName: "htHelmetHairNet", recursively: false) != nil { return }
         let group = SCNNode()
@@ -139,6 +149,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSign(on root: SCNNode) {
         if root.childNode(withName: "htHelmetSign", recursively: false) != nil { return }
         let group = SCNNode()
@@ -150,6 +161,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htHelmetShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -161,6 +173,7 @@ enum HorseTalesHelmetPegLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishHelmetPegMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htHelmetPost",

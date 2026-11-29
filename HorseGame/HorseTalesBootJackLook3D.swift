@@ -20,6 +20,7 @@ enum HorseTalesBootJackLook3D {
         polishBootJackMaterials(on: root)
     
 
+    }
     private static func addBase(on root: SCNNode) {
         if root.childNode(withName: "htBootJackBase", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addV(on root: SCNNode) {
         if root.childNode(withName: "htBootJackV", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHeel(on root: SCNNode) {
         if root.childNode(withName: "htBootJackHeel", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBoots(on root: SCNNode) {
         if root.childNode(withName: "htBootJackBoots", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addScraper(on root: SCNNode) {
         if root.childNode(withName: "htBootJackScraper", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htBootJackMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -88,6 +94,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMud(on root: SCNNode) {
         if root.childNode(withName: "htBootJackMud", recursively: false) != nil { return }
         let group = SCNNode()
@@ -101,6 +108,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSocks(on root: SCNNode) {
         if root.childNode(withName: "htBootJackSocks", recursively: false) != nil { return }
         let group = SCNNode()
@@ -114,6 +122,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPeg(on root: SCNNode) {
         if root.childNode(withName: "htBootJackPeg", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSpurs(on root: SCNNode) {
         if root.childNode(withName: "htBootJackSpurs", recursively: false) != nil { return }
         let group = SCNNode()
@@ -138,6 +148,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htBootJackLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -149,6 +160,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htBootJackShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -160,6 +172,7 @@ enum HorseTalesBootJackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishBootJackMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htBootJackBase",

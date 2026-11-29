@@ -20,6 +20,7 @@ enum HorseTalesBridgeRailLook3D {
         polishBridgeRailMaterials(on: root)
     
 
+    }
     private static func addPosts(on root: SCNNode) {
         if root.childNode(withName: "htBridgePosts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -34,6 +35,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBars(on root: SCNNode) {
         if root.childNode(withName: "htBridgeBars", recursively: false) != nil { return }
         let group = SCNNode()
@@ -48,6 +50,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDeck(on root: SCNNode) {
         if root.childNode(withName: "htBridgeDeck", recursively: false) != nil { return }
         let group = SCNNode()
@@ -59,6 +62,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPlanks(on root: SCNNode) {
         if root.childNode(withName: "htBridgePlanks", recursively: false) != nil { return }
         let group = SCNNode()
@@ -72,6 +76,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBolts(on root: SCNNode) {
         if root.childNode(withName: "htBridgeBolts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -85,6 +90,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCaps(on root: SCNNode) {
         if root.childNode(withName: "htBridgeCaps", recursively: false) != nil { return }
         let group = SCNNode()
@@ -99,6 +105,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMoss(on root: SCNNode) {
         if root.childNode(withName: "htBridgeMoss", recursively: false) != nil { return }
         let group = SCNNode()
@@ -112,6 +119,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htBridgeLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -123,6 +131,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addWater(on root: SCNNode) {
         if root.childNode(withName: "htBridgeWater", recursively: false) != nil { return }
         let group = SCNNode()
@@ -136,6 +145,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlowers(on root: SCNNode) {
         if root.childNode(withName: "htBridgeFlowers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -149,6 +159,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPiers(on root: SCNNode) {
         if root.childNode(withName: "htBridgePiers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -162,6 +173,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htBridgeRailShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -173,6 +185,7 @@ enum HorseTalesBridgeRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishBridgeRailMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htBridgePosts",

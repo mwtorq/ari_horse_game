@@ -20,6 +20,7 @@ enum HorseTalesRainBarrelLook3D {
         polishRainBarrelMaterials(on: root)
 
 
+    }
     private static func addBarrel(on root: SCNNode) {
         if root.childNode(withName: "htRainBarrel", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addDownspout(on root: SCNNode) {
         if root.childNode(withName: "htDownspout", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addSpigot(on root: SCNNode) {
         if root.childNode(withName: "htBarrelSpigot", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addOverflow(on root: SCNNode) {
         if root.childNode(withName: "htOverflow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -64,6 +68,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addScreen(on root: SCNNode) {
         if root.childNode(withName: "htBarrelScreen", recursively: false) != nil { return }
         let group = SCNNode()
@@ -75,6 +80,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addWatering(on root: SCNNode) {
         if root.childNode(withName: "htBarrelCan", recursively: false) != nil { return }
         let group = SCNNode()
@@ -86,6 +92,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addDiverter(on root: SCNNode) {
         if root.childNode(withName: "htDiverter", recursively: false) != nil { return }
         let group = SCNNode()
@@ -97,6 +104,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addStand(on root: SCNNode) {
         if root.childNode(withName: "htBarrelStand", recursively: false) != nil { return }
         let group = SCNNode()
@@ -108,6 +116,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addSecond(on root: SCNNode) {
         if root.childNode(withName: "htRainBarrel2", recursively: false) != nil { return }
         let group = SCNNode()
@@ -119,6 +128,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addHose(on root: SCNNode) {
         if root.childNode(withName: "htBarrelHose", recursively: false) != nil { return }
         let group = SCNNode()
@@ -130,6 +140,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addGauge(on root: SCNNode) {
         if root.childNode(withName: "htWaterGauge", recursively: false) != nil { return }
         let group = SCNNode()
@@ -141,6 +152,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addMosquito(on root: SCNNode) {
         if root.childNode(withName: "htMosquitoDunk", recursively: false) != nil { return }
         let group = SCNNode()
@@ -152,6 +164,7 @@ enum HorseTalesRainBarrelLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func polishRainBarrelMaterials(on root: SCNNode) {
         let names = [
             "htRainBarrel", "htDownspout", "htBarrelSpigot", "htOverflow",

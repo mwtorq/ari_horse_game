@@ -20,6 +20,7 @@ enum HorseTalesTrailMarkerLook3D {
         polishTrailMarkerMaterials(on: root)
     
 
+    }
     private static func addPost(on root: SCNNode) {
         if root.childNode(withName: "htTrailPost", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBoard(on root: SCNNode) {
         if root.childNode(withName: "htTrailBoard", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addArrows(on root: SCNNode) {
         if root.childNode(withName: "htTrailArrows", recursively: false) != nil { return }
         let group = SCNNode()
@@ -56,6 +59,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBlazes(on root: SCNNode) {
         if root.childNode(withName: "htTrailBlazes", recursively: false) != nil { return }
         let group = SCNNode()
@@ -69,6 +73,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStones(on root: SCNNode) {
         if root.childNode(withName: "htTrailStones", recursively: false) != nil { return }
         let group = SCNNode()
@@ -82,6 +87,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMile(on root: SCNNode) {
         if root.childNode(withName: "htTrailMile", recursively: false) != nil { return }
         let group = SCNNode()
@@ -93,6 +99,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlowers(on root: SCNNode) {
         if root.childNode(withName: "htTrailFlowers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -106,6 +113,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCairn(on root: SCNNode) {
         if root.childNode(withName: "htTrailCairn", recursively: false) != nil { return }
         let group = SCNNode()
@@ -117,6 +125,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htTrailLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -128,6 +137,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htTrailPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -141,6 +151,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBase(on root: SCNNode) {
         if root.childNode(withName: "htTrailBase", recursively: false) != nil { return }
         let group = SCNNode()
@@ -152,6 +163,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htTrailShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -163,6 +175,7 @@ enum HorseTalesTrailMarkerLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishTrailMarkerMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htTrailPost",

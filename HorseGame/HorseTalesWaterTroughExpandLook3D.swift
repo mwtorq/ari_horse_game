@@ -20,6 +20,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         polishWaterTroughExpandMaterials(on: root)
     
 
+    }
     private static func addBasin(on root: SCNNode) {
         if root.childNode(withName: "htTroughBasin", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLegs(on root: SCNNode) {
         if root.childNode(withName: "htTroughLegs", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFloat(on root: SCNNode) {
         if root.childNode(withName: "htTroughFloat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPipe(on root: SCNNode) {
         if root.childNode(withName: "htTroughPipe", recursively: false) != nil { return }
         let group = SCNNode()
@@ -64,6 +68,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addValve(on root: SCNNode) {
         if root.childNode(withName: "htTroughValve", recursively: false) != nil { return }
         let group = SCNNode()
@@ -75,6 +80,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addAlgae(on root: SCNNode) {
         if root.childNode(withName: "htTroughAlgae", recursively: false) != nil { return }
         let group = SCNNode()
@@ -88,6 +94,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDrain(on root: SCNNode) {
         if root.childNode(withName: "htTroughDrain", recursively: false) != nil { return }
         let group = SCNNode()
@@ -99,6 +106,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBrush(on root: SCNNode) {
         if root.childNode(withName: "htTroughBrush", recursively: false) != nil { return }
         let group = SCNNode()
@@ -110,6 +118,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSplash(on root: SCNNode) {
         if root.childNode(withName: "htTroughSplash", recursively: false) != nil { return }
         let group = SCNNode()
@@ -123,6 +132,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLid(on root: SCNNode) {
         if root.childNode(withName: "htTroughLid", recursively: false) != nil { return }
         let group = SCNNode()
@@ -135,6 +145,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSign(on root: SCNNode) {
         if root.childNode(withName: "htTroughSign", recursively: false) != nil { return }
         let group = SCNNode()
@@ -146,6 +157,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htTroughShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -157,6 +169,7 @@ enum HorseTalesWaterTroughExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishWaterTroughExpandMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htTroughBasin",

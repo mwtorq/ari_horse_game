@@ -20,6 +20,7 @@ enum HorseTalesSweatScraperLook3D {
         polishSweatScraperMaterials(on: root)
     
 
+    }
     private static func addBlade(on root: SCNNode) {
         if root.childNode(withName: "htSweatBlade", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHandle(on root: SCNNode) {
         if root.childNode(withName: "htSweatHandle", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHook(on root: SCNNode) {
         if root.childNode(withName: "htSweatHook", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRack(on root: SCNNode) {
         if root.childNode(withName: "htSweatRack", recursively: false) != nil { return }
         let group = SCNNode()
@@ -64,6 +68,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDrips(on root: SCNNode) {
         if root.childNode(withName: "htSweatDrips", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTowels(on root: SCNNode) {
         if root.childNode(withName: "htSweatTowels", recursively: false) != nil { return }
         let group = SCNNode()
@@ -90,6 +96,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShedding(on root: SCNNode) {
         if root.childNode(withName: "htSweatShedding", recursively: false) != nil { return }
         let group = SCNNode()
@@ -101,6 +108,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCurry(on root: SCNNode) {
         if root.childNode(withName: "htSweatCurry", recursively: false) != nil { return }
         let group = SCNNode()
@@ -112,6 +120,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSpray(on root: SCNNode) {
         if root.childNode(withName: "htSweatSpray", recursively: false) != nil { return }
         let group = SCNNode()
@@ -123,6 +132,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPeg(on root: SCNNode) {
         if root.childNode(withName: "htSweatPeg", recursively: false) != nil { return }
         let group = SCNNode()
@@ -134,6 +144,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htSweatMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -145,6 +156,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htSweatShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -156,6 +168,7 @@ enum HorseTalesSweatScraperLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishSweatScraperMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htSweatBlade",

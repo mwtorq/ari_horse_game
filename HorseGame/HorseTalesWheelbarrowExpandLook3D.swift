@@ -20,6 +20,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         polishWheelbarrowExpandMaterials(on: root)
     
 
+    }
     private static func addBasin(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpBasin", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTire(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpTire", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHandles(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpHandles", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHay(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpHay", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDirt(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpDirt", recursively: false) != nil { return }
         let group = SCNNode()
@@ -79,6 +84,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStand(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpStand", recursively: false) != nil { return }
         let group = SCNNode()
@@ -90,6 +96,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRake(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpRake", recursively: false) != nil { return }
         let group = SCNNode()
@@ -102,6 +109,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBucket(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpBucket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -113,6 +121,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMud(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpMud", recursively: false) != nil { return }
         let group = SCNNode()
@@ -126,6 +135,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGloves(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpGloves", recursively: false) != nil { return }
         let group = SCNNode()
@@ -139,6 +149,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSign(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpSign", recursively: false) != nil { return }
         let group = SCNNode()
@@ -150,6 +161,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htWheelExpShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -161,6 +173,7 @@ enum HorseTalesWheelbarrowExpandLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishWheelbarrowExpandMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htWheelExpBasin",

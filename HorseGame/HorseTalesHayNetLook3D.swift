@@ -20,6 +20,7 @@ enum HorseTalesHayNetLook3D {
         polishHayNetMaterials(on: root)
     
 
+    }
     private static func addBag(on root: SCNNode) {
         if root.childNode(withName: "htHayNetBag", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMesh(on root: SCNNode) {
         if root.childNode(withName: "htHayNetMesh", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRing(on root: SCNNode) {
         if root.childNode(withName: "htHayNetRing", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHook(on root: SCNNode) {
         if root.childNode(withName: "htHayNetHook", recursively: false) != nil { return }
         let group = SCNNode()
@@ -64,6 +68,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStrands(on root: SCNNode) {
         if root.childNode(withName: "htHayStrands", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlakes(on root: SCNNode) {
         if root.childNode(withName: "htHayFlakes", recursively: false) != nil { return }
         let group = SCNNode()
@@ -90,6 +96,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSpares(on root: SCNNode) {
         if root.childNode(withName: "htHaySpares", recursively: false) != nil { return }
         let group = SCNNode()
@@ -103,6 +110,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTag(on root: SCNNode) {
         if root.childNode(withName: "htHayTag", recursively: false) != nil { return }
         let group = SCNNode()
@@ -114,6 +122,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBale(on root: SCNNode) {
         if root.childNode(withName: "htHayBaleBeside", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFork(on root: SCNNode) {
         if root.childNode(withName: "htHayFork", recursively: false) != nil { return }
         let group = SCNNode()
@@ -137,6 +147,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htHayPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -150,6 +161,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htHayShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -161,6 +173,7 @@ enum HorseTalesHayNetLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishHayNetMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htHayNetBag",

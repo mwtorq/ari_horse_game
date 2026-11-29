@@ -145,11 +145,11 @@ enum HorseTalesSoftHeirloomLook3D {
         root.addChildNode(group)
     }
     private static func polishSoftHeirloomMaterials(on root: SCNNode) {
-        root.enumerateChildNodes {{ node, _ in
-            guard let name = node.name, name.hasPrefix("ht") else {{ return }}
+        root.enumerateChildNodes { node, _ in
+            guard let name = node.name, name.hasPrefix("ht") else { return }
             node.geometry?.firstMaterial?.lightingModel = .physicallyBased
             node.geometry?.firstMaterial?.roughness.contents = 0.78
             node.geometry?.firstMaterial?.metalness.contents = 0.05
-        }}
-    }}
-}}
+        }
+    }
+}

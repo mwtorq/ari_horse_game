@@ -20,6 +20,7 @@ enum HorseTalesHitchRailLook3D {
         polishHitchRailMaterials(on: root)
     
 
+    }
     private static func addPosts(on root: SCNNode) {
         if root.childNode(withName: "htHitchPosts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBar(on root: SCNNode) {
         if root.childNode(withName: "htHitchBar", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRings(on root: SCNNode) {
         if root.childNode(withName: "htHitchRings", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLeads(on root: SCNNode) {
         if root.childNode(withName: "htHitchLeads", recursively: false) != nil { return }
         let group = SCNNode()
@@ -68,6 +72,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBase(on root: SCNNode) {
         if root.childNode(withName: "htHitchBase", recursively: false) != nil { return }
         let group = SCNNode()
@@ -79,6 +84,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBuckets(on root: SCNNode) {
         if root.childNode(withName: "htHitchBuckets", recursively: false) != nil { return }
         let group = SCNNode()
@@ -92,6 +98,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFork(on root: SCNNode) {
         if root.childNode(withName: "htHitchFork", recursively: false) != nil { return }
         let group = SCNNode()
@@ -104,6 +111,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htHitchMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -115,6 +123,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBrace(on root: SCNNode) {
         if root.childNode(withName: "htHitchBrace", recursively: false) != nil { return }
         let group = SCNNode()
@@ -126,6 +135,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htHitchLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -137,6 +147,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htHitchPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -150,6 +161,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htHitchShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -161,6 +173,7 @@ enum HorseTalesHitchRailLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishHitchRailMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htHitchPosts",

@@ -20,6 +20,7 @@ enum HorseTalesPicnicOverlookLook3D {
         polishPicnicOverlookMaterials(on: root)
     
 
+    }
     private static func addTable(on root: SCNNode) {
         if root.childNode(withName: "htOverlookTable", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBenches(on root: SCNNode) {
         if root.childNode(withName: "htOverlookBenches", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCloth(on root: SCNNode) {
         if root.childNode(withName: "htOverlookCloth", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBasket(on root: SCNNode) {
         if root.childNode(withName: "htOverlookBasket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addUmbrella(on root: SCNNode) {
         if root.childNode(withName: "htOverlookUmbrella", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addView(on root: SCNNode) {
         if root.childNode(withName: "htOverlookView", recursively: false) != nil { return }
         let group = SCNNode()
@@ -88,6 +94,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRail(on root: SCNNode) {
         if root.childNode(withName: "htOverlookRail", recursively: false) != nil { return }
         let group = SCNNode()
@@ -99,6 +106,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlowers(on root: SCNNode) {
         if root.childNode(withName: "htOverlookFlowers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -112,6 +120,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htOverlookPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htOverlookLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -136,6 +146,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htOverlookMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -147,6 +158,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htOverlookShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -158,6 +170,7 @@ enum HorseTalesPicnicOverlookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishPicnicOverlookMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htOverlookTable",

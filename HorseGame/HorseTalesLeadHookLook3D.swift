@@ -20,6 +20,7 @@ enum HorseTalesLeadHookLook3D {
         polishLeadHookMaterials(on: root)
     
 
+    }
     private static func addPost(on root: SCNNode) {
         if root.childNode(withName: "htLeadPost", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRings(on root: SCNNode) {
         if root.childNode(withName: "htLeadRings", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCoils(on root: SCNNode) {
         if root.childNode(withName: "htLeadCoils", recursively: false) != nil { return }
         let group = SCNNode()
@@ -57,6 +60,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addClips(on root: SCNNode) {
         if root.childNode(withName: "htLeadClips", recursively: false) != nil { return }
         let group = SCNNode()
@@ -70,6 +74,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBar(on root: SCNNode) {
         if root.childNode(withName: "htLeadBar", recursively: false) != nil { return }
         let group = SCNNode()
@@ -81,6 +86,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBase(on root: SCNNode) {
         if root.childNode(withName: "htLeadBase", recursively: false) != nil { return }
         let group = SCNNode()
@@ -92,6 +98,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHalters(on root: SCNNode) {
         if root.childNode(withName: "htLeadHalters", recursively: false) != nil { return }
         let group = SCNNode()
@@ -105,6 +112,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTags(on root: SCNNode) {
         if root.childNode(withName: "htLeadTags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -118,6 +126,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBucket(on root: SCNNode) {
         if root.childNode(withName: "htLeadBucket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -129,6 +138,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htLeadMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -140,6 +150,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htLeadLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -151,6 +162,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htLeadShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -162,6 +174,7 @@ enum HorseTalesLeadHookLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishLeadHookMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htLeadPost",

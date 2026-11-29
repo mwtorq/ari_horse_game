@@ -20,6 +20,7 @@ enum HorseTalesWashBucketLook3D {
         polishWashBucketMaterials(on: root)
     
 
+    }
     private static func addBuckets(on root: SCNNode) {
         if root.childNode(withName: "htWashBuckets", recursively: false) != nil { return }
         let group = SCNNode()
@@ -33,6 +34,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHandles(on root: SCNNode) {
         if root.childNode(withName: "htWashHandles", recursively: false) != nil { return }
         let group = SCNNode()
@@ -46,6 +48,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSponges(on root: SCNNode) {
         if root.childNode(withName: "htWashSponges", recursively: false) != nil { return }
         let group = SCNNode()
@@ -59,6 +62,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSoap(on root: SCNNode) {
         if root.childNode(withName: "htWashSoap", recursively: false) != nil { return }
         let group = SCNNode()
@@ -70,6 +74,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHose(on root: SCNNode) {
         if root.childNode(withName: "htWashHose", recursively: false) != nil { return }
         let group = SCNNode()
@@ -81,6 +86,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addNozzle(on root: SCNNode) {
         if root.childNode(withName: "htWashNozzle", recursively: false) != nil { return }
         let group = SCNNode()
@@ -92,6 +98,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDrain(on root: SCNNode) {
         if root.childNode(withName: "htWashDrain", recursively: false) != nil { return }
         let group = SCNNode()
@@ -103,6 +110,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPuddles(on root: SCNNode) {
         if root.childNode(withName: "htWashPuddles", recursively: false) != nil { return }
         let group = SCNNode()
@@ -116,6 +124,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTowels(on root: SCNNode) {
         if root.childNode(withName: "htWashTowels", recursively: false) != nil { return }
         let group = SCNNode()
@@ -129,6 +138,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBrushes(on root: SCNNode) {
         if root.childNode(withName: "htWashBrushes", recursively: false) != nil { return }
         let group = SCNNode()
@@ -142,6 +152,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htWashMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -153,6 +164,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htWashShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -164,6 +176,7 @@ enum HorseTalesWashBucketLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishWashBucketMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htWashBuckets",

@@ -20,6 +20,7 @@ enum HorseTalesBlanketRackLook3D {
         polishBlanketRackMaterials(on: root)
     
 
+    }
     private static func addPosts(on root: SCNNode) {
         if root.childNode(withName: "htBlanketPosts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRails(on root: SCNNode) {
         if root.childNode(withName: "htBlanketRails", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFolds(on root: SCNNode) {
         if root.childNode(withName: "htBlanketFolds", recursively: false) != nil { return }
         let group = SCNNode()
@@ -56,6 +59,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPads(on root: SCNNode) {
         if root.childNode(withName: "htBlanketPads", recursively: false) != nil { return }
         let group = SCNNode()
@@ -69,6 +73,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCooler(on root: SCNNode) {
         if root.childNode(withName: "htBlanketCooler", recursively: false) != nil { return }
         let group = SCNNode()
@@ -80,6 +85,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addClips(on root: SCNNode) {
         if root.childNode(withName: "htBlanketClips", recursively: false) != nil { return }
         let group = SCNNode()
@@ -93,6 +99,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTray(on root: SCNNode) {
         if root.childNode(withName: "htBlanketTray", recursively: false) != nil { return }
         let group = SCNNode()
@@ -104,6 +111,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBrush(on root: SCNNode) {
         if root.childNode(withName: "htBlanketBrush", recursively: false) != nil { return }
         let group = SCNNode()
@@ -115,6 +123,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPlate(on root: SCNNode) {
         if root.childNode(withName: "htBlanketPlate", recursively: false) != nil { return }
         let group = SCNNode()
@@ -126,6 +135,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htBlanketMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -137,6 +147,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRolls(on root: SCNNode) {
         if root.childNode(withName: "htBlanketRolls", recursively: false) != nil { return }
         let group = SCNNode()
@@ -150,6 +161,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htBlanketShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -161,6 +173,7 @@ enum HorseTalesBlanketRackLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishBlanketRackMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htBlanketPosts",

@@ -20,6 +20,7 @@ enum HorseTalesScarecrowLook3D {
         polishScarecrowMaterials(on: root)
 
 
+    }
     private static func addFigure(on root: SCNNode) {
         if root.childNode(withName: "htScarecrow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addHat(on root: SCNNode) {
         if root.childNode(withName: "htScareHat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addCoat(on root: SCNNode) {
         if root.childNode(withName: "htScareCoat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addArms(on root: SCNNode) {
         if root.childNode(withName: "htScareArms", recursively: false) != nil { return }
         let group = SCNNode()
@@ -64,6 +68,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addPost(on root: SCNNode) {
         if root.childNode(withName: "htScarePost", recursively: false) != nil { return }
         let group = SCNNode()
@@ -75,6 +80,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addBase(on root: SCNNode) {
         if root.childNode(withName: "htScareBase", recursively: false) != nil { return }
         let group = SCNNode()
@@ -86,6 +92,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addRibbon(on root: SCNNode) {
         if root.childNode(withName: "htScareRibbon", recursively: false) != nil { return }
         let group = SCNNode()
@@ -97,6 +104,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addCrows(on root: SCNNode) {
         if root.childNode(withName: "htScareCrows", recursively: false) != nil { return }
         let group = SCNNode()
@@ -110,6 +118,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addSign(on root: SCNNode) {
         if root.childNode(withName: "htScareSign", recursively: false) != nil { return }
         let group = SCNNode()
@@ -121,6 +130,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addPumpkin(on root: SCNNode) {
         if root.childNode(withName: "htScarePumpkin", recursively: false) != nil { return }
         let group = SCNNode()
@@ -132,6 +142,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addGloves(on root: SCNNode) {
         if root.childNode(withName: "htScareGloves", recursively: false) != nil { return }
         let group = SCNNode()
@@ -143,6 +154,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addBoots(on root: SCNNode) {
         if root.childNode(withName: "htScareBoots", recursively: false) != nil { return }
         let group = SCNNode()
@@ -154,6 +166,7 @@ enum HorseTalesScarecrowLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func polishScarecrowMaterials(on root: SCNNode) {
         let names = [
             "htScarecrow", "htScareHat", "htScareCoat", "htScareArms",

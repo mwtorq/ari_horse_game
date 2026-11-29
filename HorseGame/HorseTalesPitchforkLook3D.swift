@@ -20,6 +20,7 @@ enum HorseTalesPitchforkLook3D {
         polishPitchforkMaterials(on: root)
     
 
+    }
     private static func addHandle(on root: SCNNode) {
         if root.childNode(withName: "htPitchHandle", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTines(on root: SCNNode) {
         if root.childNode(withName: "htPitchTines", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLean(on root: SCNNode) {
         if root.childNode(withName: "htPitchLean", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHay(on root: SCNNode) {
         if root.childNode(withName: "htPitchHay", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRack(on root: SCNNode) {
         if root.childNode(withName: "htPitchRack", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShovel(on root: SCNNode) {
         if root.childNode(withName: "htPitchShovel", recursively: false) != nil { return }
         let group = SCNNode()
@@ -89,6 +95,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRake(on root: SCNNode) {
         if root.childNode(withName: "htPitchRake", recursively: false) != nil { return }
         let group = SCNNode()
@@ -101,6 +108,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGloves(on root: SCNNode) {
         if root.childNode(withName: "htPitchGloves", recursively: false) != nil { return }
         let group = SCNNode()
@@ -114,6 +122,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addManure(on root: SCNNode) {
         if root.childNode(withName: "htPitchManure", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBucket(on root: SCNNode) {
         if root.childNode(withName: "htPitchBucket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -136,6 +146,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htPitchMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -147,6 +158,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htPitchShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -158,6 +170,7 @@ enum HorseTalesPitchforkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishPitchforkMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htPitchHandle",

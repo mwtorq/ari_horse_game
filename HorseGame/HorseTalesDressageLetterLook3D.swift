@@ -20,6 +20,7 @@ enum HorseTalesDressageLetterLook3D {
         polishDressageLetterMaterials(on: root)
     
 
+    }
     private static func addLetters(on root: SCNNode) {
         if root.childNode(withName: "htDressageLetters", recursively: false) != nil { return }
         let group = SCNNode()
@@ -34,6 +35,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBases(on root: SCNNode) {
         if root.childNode(withName: "htDressageBases", recursively: false) != nil { return }
         let group = SCNNode()
@@ -48,6 +50,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlowers(on root: SCNNode) {
         if root.childNode(withName: "htDressageFlowers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -61,6 +64,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCones(on root: SCNNode) {
         if root.childNode(withName: "htDressageCones", recursively: false) != nil { return }
         let group = SCNNode()
@@ -74,6 +78,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRail(on root: SCNNode) {
         if root.childNode(withName: "htDressageRail", recursively: false) != nil { return }
         let group = SCNNode()
@@ -85,6 +90,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCorners(on root: SCNNode) {
         if root.childNode(withName: "htDressageCorners", recursively: false) != nil { return }
         let group = SCNNode()
@@ -100,6 +106,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htDressagePath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -113,6 +120,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlags(on root: SCNNode) {
         if root.childNode(withName: "htDressageFlags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -126,6 +134,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBench(on root: SCNNode) {
         if root.childNode(withName: "htDressageBench", recursively: false) != nil { return }
         let group = SCNNode()
@@ -137,6 +146,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCenter(on root: SCNNode) {
         if root.childNode(withName: "htDressageCenter", recursively: false) != nil { return }
         let group = SCNNode()
@@ -148,6 +158,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBucket(on root: SCNNode) {
         if root.childNode(withName: "htDressageBucket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -159,6 +170,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htDressageShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -171,6 +183,7 @@ enum HorseTalesDressageLetterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishDressageLetterMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htDressageLetters",

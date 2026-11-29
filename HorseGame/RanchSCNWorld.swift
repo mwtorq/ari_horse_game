@@ -78375,7 +78375,7 @@ enum RanchSCNWorld {
             latchBar.geometry?.firstMaterial = gateMetal
             latchBar.position = SCNVector3(0.08, 0.88, leafSpan - 0.08)
             leaf.addChildNode(latchBar)
-            let catch = SCNNode(geometry: SCNBox(width: 0.05, height: 0.12, length: 0.08, chamferRadius: 0.008))
+            let `catch` = SCNNode(geometry: SCNBox(width: 0.05, height: 0.12, length: 0.08, chamferRadius: 0.008))
             catch.geometry?.firstMaterial = gateMetal
             catch.position = SCNVector3(0.05, 0.88, leafSpan + 0.02)
             leaf.addChildNode(catch)
@@ -95382,7 +95382,7 @@ enum RanchSCNWorld {
     /// Soft lawn hose bib guard
     private static func addLawnHoseBibGuard(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
-        let guard = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.15, chamferRadius: 0.02))
+        let `guard` = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.15, chamferRadius: 0.02))
         guard.geometry?.firstMaterial = metal
         guard.position = p + SCNVector3(1.8, 0.2, -1.2)
         guard.castsShadow = true
@@ -95731,7 +95731,7 @@ enum RanchSCNWorld {
     /// Soft orchard bee guard mesh
     private static func addOrchardPropBeeGuard(to root: SCNNode, at p: SCNVector3) {
         let mesh = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
-        let guard = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.05, chamferRadius: 0.01))
+        let `guard` = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.05, chamferRadius: 0.01))
         guard.geometry?.firstMaterial = mesh
         guard.position = p + SCNVector3(1.8, 1.0, 1.0)
         guard.castsShadow = true
@@ -96662,7 +96662,7 @@ enum RanchSCNWorld {
     /// Soft Gary bit guard
     private static func addGaryBitGuard(to root: SCNNode, at p: SCNVector3) {
         let rubber = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
-        let guard = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.02))
+        let `guard` = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.02))
         guard.geometry?.firstMaterial = rubber
         guard.position = p + SCNVector3(-0.5, 1.35, 0.5)
         guard.castsShadow = true
@@ -97596,7 +97596,7 @@ enum RanchSCNWorld {
         latch.position = p + SCNVector3(1.8, 1.1, 1.5)
         latch.castsShadow = true
         root.addChildNode(latch)
-        let catch = SCNNode(geometry: SCNBox(width: 0.05, height: 0.08, length: 0.03, chamferRadius: 0.005))
+        let `catch` = SCNNode(geometry: SCNBox(width: 0.05, height: 0.08, length: 0.03, chamferRadius: 0.005))
         catch.geometry?.firstMaterial = metal
         catch.position = latch.position + SCNVector3(0.1, 0, 0)
         root.addChildNode(catch)
@@ -105388,7 +105388,7 @@ enum RanchSCNWorld {
     /// Soft orchard crate corner washers
     private static func addOrchardCrateCornerWasher(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
-        for dx, dz in [(-0.3, -0.3), (0.3, -0.3), (-0.3, 0.3), (0.3, 0.3)] as [(Float, Float)] {
+        for (dx, dz) in [(-0.3, -0.3), (0.3, -0.3), (-0.3, 0.3), (0.3, 0.3)] as [(Float, Float)] {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.015, pipeRadius: 0.004))
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(1.0 + dx, 0.45, -0.5 + dz)
@@ -106934,7 +106934,7 @@ enum RanchSCNWorld {
     /// Soft orchard crate foot washers
     private static func addOrchardCrateFootWasher(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
-        for dx, dz in [(-0.28, -0.28), (0.28, -0.28), (-0.28, 0.28), (0.28, 0.28)] as [(Float, Float)] {
+        for (dx, dz) in [(-0.28, -0.28), (0.28, -0.28), (-0.28, 0.28), (0.28, 0.28)] as [(Float, Float)] {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.018, pipeRadius: 0.005))
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(1.0 + dx, 0.08, -0.5 + dz)
@@ -108807,7 +108807,7 @@ enum RanchSCNWorld {
     /// Soft orchard crate collar washers
     private static func addOrchardCrateCollarWasher(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
-        for dx, dz in [(-0.28, -0.28), (0.28, -0.28), (-0.28, 0.28), (0.28, 0.28)] as [(Float, Float)] {
+        for (dx, dz) in [(-0.28, -0.28), (0.28, -0.28), (-0.28, 0.28), (0.28, 0.28)] as [(Float, Float)] {
             let washer = SCNNode(geometry: SCNTorus(ringRadius: 0.016, pipeRadius: 0.004))
             washer.geometry?.firstMaterial = metal
             washer.position = p + SCNVector3(1.0 + dx, 0.4, -0.5 + dz)

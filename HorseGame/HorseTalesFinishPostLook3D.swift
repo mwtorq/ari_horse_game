@@ -20,6 +20,7 @@ enum HorseTalesFinishPostLook3D {
         polishFinishPostMaterials(on: root)
     
 
+    }
     private static func addPoles(on root: SCNNode) {
         if root.childNode(withName: "htFinishPoles", recursively: false) != nil { return }
         let group = SCNNode()
@@ -33,6 +34,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBanner(on root: SCNNode) {
         if root.childNode(withName: "htFinishBanner", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStripes(on root: SCNNode) {
         if root.childNode(withName: "htFinishStripes", recursively: false) != nil { return }
         let group = SCNNode()
@@ -57,6 +60,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBases(on root: SCNNode) {
         if root.childNode(withName: "htFinishBases", recursively: false) != nil { return }
         let group = SCNNode()
@@ -70,6 +74,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlags(on root: SCNNode) {
         if root.childNode(withName: "htFinishFlags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -83,6 +88,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addClock(on root: SCNNode) {
         if root.childNode(withName: "htFinishClock", recursively: false) != nil { return }
         let group = SCNNode()
@@ -94,6 +100,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRibbons(on root: SCNNode) {
         if root.childNode(withName: "htFinishRibbons", recursively: false) != nil { return }
         let group = SCNNode()
@@ -107,6 +114,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCones(on root: SCNNode) {
         if root.childNode(withName: "htFinishCones", recursively: false) != nil { return }
         let group = SCNNode()
@@ -120,6 +128,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htFinishPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -133,6 +142,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCamera(on root: SCNNode) {
         if root.childNode(withName: "htFinishCamera", recursively: false) != nil { return }
         let group = SCNNode()
@@ -144,6 +154,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBall(on root: SCNNode) {
         if root.childNode(withName: "htFinishBall", recursively: false) != nil { return }
         let group = SCNNode()
@@ -155,6 +166,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htFinishShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -166,6 +178,7 @@ enum HorseTalesFinishPostLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishFinishPostMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htFinishPoles",

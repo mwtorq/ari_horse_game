@@ -20,6 +20,7 @@ enum HorseTalesTackTrunkLook3D {
         polishTackTrunkMaterials(on: root)
     
 
+    }
     private static func addTrunk(on root: SCNNode) {
         if root.childNode(withName: "htTackTrunk", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLatch(on root: SCNNode) {
         if root.childNode(withName: "htTackLatch", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHandles(on root: SCNNode) {
         if root.childNode(withName: "htTackHandles", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBlankets(on root: SCNNode) {
         if root.childNode(withName: "htTackBlankets", recursively: false) != nil { return }
         let group = SCNNode()
@@ -68,6 +72,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBridles(on root: SCNNode) {
         if root.childNode(withName: "htTackBridles", recursively: false) != nil { return }
         let group = SCNNode()
@@ -81,6 +86,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBoots(on root: SCNNode) {
         if root.childNode(withName: "htTackBoots", recursively: false) != nil { return }
         let group = SCNNode()
@@ -92,6 +98,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHelmet(on root: SCNNode) {
         if root.childNode(withName: "htTackHelmet", recursively: false) != nil { return }
         let group = SCNNode()
@@ -103,6 +110,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGroom(on root: SCNNode) {
         if root.childNode(withName: "htTackGroom", recursively: false) != nil { return }
         let group = SCNNode()
@@ -114,6 +122,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSoap(on root: SCNNode) {
         if root.childNode(withName: "htTackSoap", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTag(on root: SCNNode) {
         if root.childNode(withName: "htTackTag", recursively: false) != nil { return }
         let group = SCNNode()
@@ -136,6 +146,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRugs(on root: SCNNode) {
         if root.childNode(withName: "htTackRugs", recursively: false) != nil { return }
         let group = SCNNode()
@@ -149,6 +160,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htTackShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -160,6 +172,7 @@ enum HorseTalesTackTrunkLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishTackTrunkMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htTackTrunk",

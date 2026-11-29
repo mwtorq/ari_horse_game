@@ -20,6 +20,7 @@ enum HorseTalesStallNamePlateLook3D {
         polishStallNamePlateMaterials(on: root)
     
 
+    }
     private static func addPlate(on root: SCNNode) {
         if root.childNode(withName: "htStallPlate", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBrackets(on root: SCNNode) {
         if root.childNode(withName: "htStallBrackets", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStars(on root: SCNNode) {
         if root.childNode(withName: "htStallStars", recursively: false) != nil { return }
         let group = SCNNode()
@@ -57,6 +60,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRibbons(on root: SCNNode) {
         if root.childNode(withName: "htStallRibbons", recursively: false) != nil { return }
         let group = SCNNode()
@@ -70,6 +74,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPeg(on root: SCNNode) {
         if root.childNode(withName: "htStallPeg", recursively: false) != nil { return }
         let group = SCNNode()
@@ -81,6 +86,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHalter(on root: SCNNode) {
         if root.childNode(withName: "htStallHalter", recursively: false) != nil { return }
         let group = SCNNode()
@@ -92,6 +98,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addNumber(on root: SCNNode) {
         if root.childNode(withName: "htStallNumber", recursively: false) != nil { return }
         let group = SCNNode()
@@ -103,6 +110,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addWreath(on root: SCNNode) {
         if root.childNode(withName: "htStallWreath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -114,6 +122,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShelf(on root: SCNNode) {
         if root.childNode(withName: "htStallShelf", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTrophy(on root: SCNNode) {
         if root.childNode(withName: "htStallTrophy", recursively: false) != nil { return }
         let group = SCNNode()
@@ -136,6 +146,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFrame(on root: SCNNode) {
         if root.childNode(withName: "htStallFrame", recursively: false) != nil { return }
         let group = SCNNode()
@@ -147,6 +158,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htStallShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -158,6 +170,7 @@ enum HorseTalesStallNamePlateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishStallNamePlateMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htStallPlate",

@@ -20,6 +20,7 @@ enum HorseTalesFeedBinLook3D {
         polishFeedBinMaterials(on: root)
     
 
+    }
     private static func addBin(on root: SCNNode) {
         if root.childNode(withName: "htFeedBin", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addScoop(on root: SCNNode) {
         if root.childNode(withName: "htFeedScoop", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSpill(on root: SCNNode) {
         if root.childNode(withName: "htFeedSpill", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSacks(on root: SCNNode) {
         if root.childNode(withName: "htFeedSacks", recursively: false) != nil { return }
         let group = SCNNode()
@@ -68,6 +72,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLabel(on root: SCNNode) {
         if root.childNode(withName: "htFeedLabel", recursively: false) != nil { return }
         let group = SCNNode()
@@ -79,6 +84,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBuckets(on root: SCNNode) {
         if root.childNode(withName: "htFeedBuckets", recursively: false) != nil { return }
         let group = SCNNode()
@@ -92,6 +98,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHinges(on root: SCNNode) {
         if root.childNode(withName: "htFeedHinges", recursively: false) != nil { return }
         let group = SCNNode()
@@ -105,6 +112,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCup(on root: SCNNode) {
         if root.childNode(withName: "htFeedCup", recursively: false) != nil { return }
         let group = SCNNode()
@@ -116,6 +124,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPallet(on root: SCNNode) {
         if root.childNode(withName: "htFeedPallet", recursively: false) != nil { return }
         let group = SCNNode()
@@ -127,6 +136,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCatBowl(on root: SCNNode) {
         if root.childNode(withName: "htFeedCatBowl", recursively: false) != nil { return }
         let group = SCNNode()
@@ -138,6 +148,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBroom(on root: SCNNode) {
         if root.childNode(withName: "htFeedBroom", recursively: false) != nil { return }
         let group = SCNNode()
@@ -150,6 +161,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htFeedShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -161,6 +173,7 @@ enum HorseTalesFeedBinLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishFeedBinMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htFeedBin",

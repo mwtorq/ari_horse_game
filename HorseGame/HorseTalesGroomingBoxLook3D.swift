@@ -20,6 +20,7 @@ enum HorseTalesGroomingBoxLook3D {
         polishGroomingBoxMaterials(on: root)
     
 
+    }
     private static func addBox(on root: SCNNode) {
         if root.childNode(withName: "htGroomBox", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBrushes(on root: SCNNode) {
         if root.childNode(withName: "htGroomBrushes", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCurry(on root: SCNNode) {
         if root.childNode(withName: "htGroomCurry", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPick(on root: SCNNode) {
         if root.childNode(withName: "htGroomPick", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addComb(on root: SCNNode) {
         if root.childNode(withName: "htGroomComb", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSponges(on root: SCNNode) {
         if root.childNode(withName: "htGroomSponges", recursively: false) != nil { return }
         let group = SCNNode()
@@ -90,6 +96,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSpray(on root: SCNNode) {
         if root.childNode(withName: "htGroomSpray", recursively: false) != nil { return }
         let group = SCNNode()
@@ -101,6 +108,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTowels(on root: SCNNode) {
         if root.childNode(withName: "htGroomTowels", recursively: false) != nil { return }
         let group = SCNNode()
@@ -114,6 +122,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addScissors(on root: SCNNode) {
         if root.childNode(withName: "htGroomScissors", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLatch(on root: SCNNode) {
         if root.childNode(withName: "htGroomLatch", recursively: false) != nil { return }
         let group = SCNNode()
@@ -136,6 +146,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHandle(on root: SCNNode) {
         if root.childNode(withName: "htGroomHandle", recursively: false) != nil { return }
         let group = SCNNode()
@@ -147,6 +158,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htGroomShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -158,6 +170,7 @@ enum HorseTalesGroomingBoxLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishGroomingBoxMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htGroomBox",

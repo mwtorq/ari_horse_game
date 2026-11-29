@@ -20,6 +20,7 @@ enum HorseTalesJumpStandardLook3D {
         polishJumpStandardMaterials(on: root)
     
 
+    }
     private static func addPosts(on root: SCNNode) {
         if root.childNode(withName: "htJumpPosts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -33,6 +34,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCups(on root: SCNNode) {
         if root.childNode(withName: "htJumpCups", recursively: false) != nil { return }
         let group = SCNNode()
@@ -47,6 +49,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRail(on root: SCNNode) {
         if root.childNode(withName: "htJumpRail", recursively: false) != nil { return }
         let group = SCNNode()
@@ -58,6 +61,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addWings(on root: SCNNode) {
         if root.childNode(withName: "htJumpWings", recursively: false) != nil { return }
         let group = SCNNode()
@@ -71,6 +75,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlowers(on root: SCNNode) {
         if root.childNode(withName: "htJumpFlowers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -84,6 +89,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addNumber(on root: SCNNode) {
         if root.childNode(withName: "htJumpNumber", recursively: false) != nil { return }
         let group = SCNNode()
@@ -95,6 +101,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGround(on root: SCNNode) {
         if root.childNode(withName: "htJumpGround", recursively: false) != nil { return }
         let group = SCNNode()
@@ -106,6 +113,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlags(on root: SCNNode) {
         if root.childNode(withName: "htJumpFlags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -119,6 +127,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBases(on root: SCNNode) {
         if root.childNode(withName: "htJumpBases", recursively: false) != nil { return }
         let group = SCNNode()
@@ -132,6 +141,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFiller(on root: SCNNode) {
         if root.childNode(withName: "htJumpFiller", recursively: false) != nil { return }
         let group = SCNNode()
@@ -143,6 +153,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPins(on root: SCNNode) {
         if root.childNode(withName: "htJumpPins", recursively: false) != nil { return }
         let group = SCNNode()
@@ -156,6 +167,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htJumpShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -167,6 +179,7 @@ enum HorseTalesJumpStandardLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishJumpStandardMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htJumpPosts",

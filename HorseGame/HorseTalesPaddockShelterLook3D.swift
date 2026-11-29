@@ -20,6 +20,7 @@ enum HorseTalesPaddockShelterLook3D {
         polishPaddockShelterMaterials(on: root)
     
 
+    }
     private static func addRoof(on root: SCNNode) {
         if root.childNode(withName: "htPaddockRoof", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPosts(on root: SCNNode) {
         if root.childNode(withName: "htPaddockPosts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBack(on root: SCNNode) {
         if root.childNode(withName: "htPaddockBack", recursively: false) != nil { return }
         let group = SCNNode()
@@ -53,6 +56,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHay(on root: SCNNode) {
         if root.childNode(withName: "htPaddockHay", recursively: false) != nil { return }
         let group = SCNNode()
@@ -64,6 +68,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTrough(on root: SCNNode) {
         if root.childNode(withName: "htPaddockTrough", recursively: false) != nil { return }
         let group = SCNNode()
@@ -75,6 +80,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBuckets(on root: SCNNode) {
         if root.childNode(withName: "htPaddockBuckets", recursively: false) != nil { return }
         let group = SCNNode()
@@ -88,6 +94,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSalt(on root: SCNNode) {
         if root.childNode(withName: "htPaddockSalt", recursively: false) != nil { return }
         let group = SCNNode()
@@ -99,6 +106,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFence(on root: SCNNode) {
         if root.childNode(withName: "htPaddockFence", recursively: false) != nil { return }
         let group = SCNNode()
@@ -110,6 +118,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htPaddockLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -121,6 +130,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htPaddockPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -134,6 +144,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htPaddockMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -145,6 +156,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htPaddockShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -156,6 +168,7 @@ enum HorseTalesPaddockShelterLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishPaddockShelterMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htPaddockRoof",

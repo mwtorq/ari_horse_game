@@ -20,6 +20,7 @@ enum HorseTalesCrossTiesLook3D {
         polishCrossTiesMaterials(on: root)
     
 
+    }
     private static func addPosts(on root: SCNNode) {
         if root.childNode(withName: "htCrossPosts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -33,6 +34,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRopes(on root: SCNNode) {
         if root.childNode(withName: "htCrossRopes", recursively: false) != nil { return }
         let group = SCNNode()
@@ -46,6 +48,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRings(on root: SCNNode) {
         if root.childNode(withName: "htCrossRings", recursively: false) != nil { return }
         let group = SCNNode()
@@ -59,6 +62,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSnaps(on root: SCNNode) {
         if root.childNode(withName: "htCrossSnaps", recursively: false) != nil { return }
         let group = SCNNode()
@@ -72,6 +76,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htCrossMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -83,6 +88,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBuckets(on root: SCNNode) {
         if root.childNode(withName: "htCrossBuckets", recursively: false) != nil { return }
         let group = SCNNode()
@@ -96,6 +102,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGroom(on root: SCNNode) {
         if root.childNode(withName: "htCrossGroom", recursively: false) != nil { return }
         let group = SCNNode()
@@ -107,6 +114,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHooks(on root: SCNNode) {
         if root.childNode(withName: "htCrossHooks", recursively: false) != nil { return }
         let group = SCNNode()
@@ -120,6 +128,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLeads(on root: SCNNode) {
         if root.childNode(withName: "htCrossLeads", recursively: false) != nil { return }
         let group = SCNNode()
@@ -133,6 +142,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htCrossLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -144,6 +154,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htCrossPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -157,6 +168,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htCrossShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -168,6 +180,7 @@ enum HorseTalesCrossTiesLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishCrossTiesMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htCrossPosts",

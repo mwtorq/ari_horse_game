@@ -20,6 +20,7 @@ enum HorseTalesRoundPenLook3D {
         polishRoundPenMaterials(on: root)
     
 
+    }
     private static func addPosts(on root: SCNNode) {
         if root.childNode(withName: "htRoundPosts", recursively: false) != nil { return }
         let group = SCNNode()
@@ -34,6 +35,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRails(on root: SCNNode) {
         if root.childNode(withName: "htRoundRails", recursively: false) != nil { return }
         let group = SCNNode()
@@ -49,6 +51,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGate(on root: SCNNode) {
         if root.childNode(withName: "htRoundGate", recursively: false) != nil { return }
         let group = SCNNode()
@@ -60,6 +63,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCenter(on root: SCNNode) {
         if root.childNode(withName: "htRoundCenter", recursively: false) != nil { return }
         let group = SCNNode()
@@ -71,6 +75,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCones(on root: SCNNode) {
         if root.childNode(withName: "htRoundCones", recursively: false) != nil { return }
         let group = SCNNode()
@@ -85,6 +90,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDust(on root: SCNNode) {
         if root.childNode(withName: "htRoundDust", recursively: false) != nil { return }
         let group = SCNNode()
@@ -99,6 +105,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBucket(on root: SCNNode) {
         if root.childNode(withName: "htRoundBucket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -110,6 +117,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMount(on root: SCNNode) {
         if root.childNode(withName: "htRoundMount", recursively: false) != nil { return }
         let group = SCNNode()
@@ -121,6 +129,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlags(on root: SCNNode) {
         if root.childNode(withName: "htRoundFlags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -134,6 +143,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htRoundPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -147,6 +157,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLatch(on root: SCNNode) {
         if root.childNode(withName: "htRoundLatch", recursively: false) != nil { return }
         let group = SCNNode()
@@ -158,6 +169,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htRoundShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -169,6 +181,7 @@ enum HorseTalesRoundPenLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishRoundPenMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htRoundPosts",

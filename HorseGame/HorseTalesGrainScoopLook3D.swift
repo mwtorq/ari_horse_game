@@ -20,6 +20,7 @@ enum HorseTalesGrainScoopLook3D {
         polishGrainScoopMaterials(on: root)
     
 
+    }
     private static func addScoop(on root: SCNNode) {
         if root.childNode(withName: "htGrainScoop", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHandle(on root: SCNNode) {
         if root.childNode(withName: "htGrainHandle", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPiles(on root: SCNNode) {
         if root.childNode(withName: "htGrainPiles", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCan(on root: SCNNode) {
         if root.childNode(withName: "htGrainCan", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFunnel(on root: SCNNode) {
         if root.childNode(withName: "htGrainFunnel", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSacks(on root: SCNNode) {
         if root.childNode(withName: "htGrainSacks", recursively: false) != nil { return }
         let group = SCNNode()
@@ -90,6 +96,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addSpill(on root: SCNNode) {
         if root.childNode(withName: "htGrainSpill", recursively: false) != nil { return }
         let group = SCNNode()
@@ -103,6 +110,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRack(on root: SCNNode) {
         if root.childNode(withName: "htGrainRack", recursively: false) != nil { return }
         let group = SCNNode()
@@ -114,6 +122,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTag(on root: SCNNode) {
         if root.childNode(withName: "htGrainTag", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLid(on root: SCNNode) {
         if root.childNode(withName: "htGrainLid", recursively: false) != nil { return }
         let group = SCNNode()
@@ -137,6 +147,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGuard(on root: SCNNode) {
         if root.childNode(withName: "htGrainGuard", recursively: false) != nil { return }
         let group = SCNNode()
@@ -148,6 +159,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htGrainShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -159,6 +171,7 @@ enum HorseTalesGrainScoopLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishGrainScoopMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htGrainScoop",

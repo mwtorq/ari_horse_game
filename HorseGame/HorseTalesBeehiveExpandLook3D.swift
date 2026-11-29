@@ -20,6 +20,7 @@ enum HorseTalesBeehiveExpandLook3D {
         polishBeehiveExpandMaterials(on: root)
 
 
+    }
     private static func addExtraHives(on root: SCNNode) {
         if root.childNode(withName: "htExtraHives", recursively: false) != nil { return }
         let group = SCNNode()
@@ -33,6 +34,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addSmoker(on root: SCNNode) {
         if root.childNode(withName: "htBeeSmoker", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addVeil(on root: SCNNode) {
         if root.childNode(withName: "htBeeVeil", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addFrames(on root: SCNNode) {
         if root.childNode(withName: "htHoneyFrames", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addExtractor(on root: SCNNode) {
         if root.childNode(withName: "htExtractor", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addJars(on root: SCNNode) {
         if root.childNode(withName: "htHoneyJars", recursively: false) != nil { return }
         let group = SCNNode()
@@ -88,6 +94,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addBrush(on root: SCNNode) {
         if root.childNode(withName: "htBeeBrush", recursively: false) != nil { return }
         let group = SCNNode()
@@ -99,6 +106,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addQueenCage(on root: SCNNode) {
         if root.childNode(withName: "htQueenCage", recursively: false) != nil { return }
         let group = SCNNode()
@@ -110,6 +118,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addWaterer(on root: SCNNode) {
         if root.childNode(withName: "htBeeWater", recursively: false) != nil { return }
         let group = SCNNode()
@@ -121,6 +130,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addPollenTrap(on root: SCNNode) {
         if root.childNode(withName: "htPollenTrap", recursively: false) != nil { return }
         let group = SCNNode()
@@ -132,6 +142,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addStand(on root: SCNNode) {
         if root.childNode(withName: "htHiveStand", recursively: false) != nil { return }
         let group = SCNNode()
@@ -143,6 +154,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addWaxBlock(on root: SCNNode) {
         if root.childNode(withName: "htWaxBlock", recursively: false) != nil { return }
         let group = SCNNode()
@@ -154,6 +166,7 @@ enum HorseTalesBeehiveExpandLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func polishBeehiveExpandMaterials(on root: SCNNode) {
         let names = [
             "htExtraHives", "htBeeSmoker", "htBeeVeil", "htHoneyFrames",

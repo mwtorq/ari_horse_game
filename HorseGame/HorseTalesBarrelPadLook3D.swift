@@ -20,6 +20,7 @@ enum HorseTalesBarrelPadLook3D {
         polishBarrelPadMaterials(on: root)
     
 
+    }
     private static func addPads(on root: SCNNode) {
         if root.childNode(withName: "htBarrelPads", recursively: false) != nil { return }
         let group = SCNNode()
@@ -34,6 +35,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBarrels(on root: SCNNode) {
         if root.childNode(withName: "htBarrelBodies", recursively: false) != nil { return }
         let group = SCNNode()
@@ -48,6 +50,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCones(on root: SCNNode) {
         if root.childNode(withName: "htBarrelCones", recursively: false) != nil { return }
         let group = SCNNode()
@@ -61,6 +64,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDust(on root: SCNNode) {
         if root.childNode(withName: "htBarrelDust", recursively: false) != nil { return }
         let group = SCNNode()
@@ -75,6 +79,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addNumbers(on root: SCNNode) {
         if root.childNode(withName: "htBarrelNumbers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -89,6 +94,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlags(on root: SCNNode) {
         if root.childNode(withName: "htBarrelFlags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -102,6 +108,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFence(on root: SCNNode) {
         if root.childNode(withName: "htBarrelFence", recursively: false) != nil { return }
         let group = SCNNode()
@@ -113,6 +120,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBucket(on root: SCNNode) {
         if root.childNode(withName: "htBarrelBucket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -124,6 +132,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htBarrelPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -137,6 +146,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addClover(on root: SCNNode) {
         if root.childNode(withName: "htBarrelClover", recursively: false) != nil { return }
         let group = SCNNode()
@@ -148,6 +158,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addTimer(on root: SCNNode) {
         if root.childNode(withName: "htBarrelTimer", recursively: false) != nil { return }
         let group = SCNNode()
@@ -159,6 +170,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htBarrelShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -170,6 +182,7 @@ enum HorseTalesBarrelPadLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishBarrelPadMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htBarrelPads",

@@ -20,6 +20,7 @@ enum HorseTalesMeadowBenchLook3D {
         polishMeadowBenchMaterials(on: root)
     
 
+    }
     private static func addSeat(on root: SCNNode) {
         if root.childNode(withName: "htMeadowSeat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBack(on root: SCNNode) {
         if root.childNode(withName: "htMeadowBack", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLegs(on root: SCNNode) {
         if root.childNode(withName: "htMeadowLegs", recursively: false) != nil { return }
         let group = SCNNode()
@@ -57,6 +60,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addArms(on root: SCNNode) {
         if root.childNode(withName: "htMeadowArms", recursively: false) != nil { return }
         let group = SCNNode()
@@ -70,6 +74,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCushions(on root: SCNNode) {
         if root.childNode(withName: "htMeadowCushions", recursively: false) != nil { return }
         let group = SCNNode()
@@ -83,6 +88,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlowers(on root: SCNNode) {
         if root.childNode(withName: "htMeadowFlowers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -96,6 +102,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htMeadowPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -109,6 +116,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htMeadowLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -120,6 +128,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBook(on root: SCNNode) {
         if root.childNode(withName: "htMeadowBook", recursively: false) != nil { return }
         let group = SCNNode()
@@ -131,6 +140,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHat(on root: SCNNode) {
         if root.childNode(withName: "htMeadowHat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -142,6 +152,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addGrass(on root: SCNNode) {
         if root.childNode(withName: "htMeadowGrass", recursively: false) != nil { return }
         let group = SCNNode()
@@ -155,6 +166,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htMeadowShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -166,6 +178,7 @@ enum HorseTalesMeadowBenchLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishMeadowBenchMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htMeadowSeat",

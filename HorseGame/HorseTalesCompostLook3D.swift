@@ -20,6 +20,7 @@ enum HorseTalesCompostLook3D {
         polishCompostMaterials(on: root)
 
 
+    }
     private static func addBin(on root: SCNNode) {
         if root.childNode(withName: "htCompostBin", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addPile(on root: SCNNode) {
         if root.childNode(withName: "htCompostPile", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addFork(on root: SCNNode) {
         if root.childNode(withName: "htCompostFork", recursively: false) != nil { return }
         let group = SCNNode()
@@ -54,6 +57,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addWheelbarrow(on root: SCNNode) {
         if root.childNode(withName: "htCompostBarrow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -65,6 +69,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addLeafBags(on root: SCNNode) {
         if root.childNode(withName: "htLeafBags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -78,6 +83,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addThermometer(on root: SCNNode) {
         if root.childNode(withName: "htCompostThermo", recursively: false) != nil { return }
         let group = SCNNode()
@@ -89,6 +95,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addScreen(on root: SCNNode) {
         if root.childNode(withName: "htCompostScreen", recursively: false) != nil { return }
         let group = SCNNode()
@@ -100,6 +107,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addWormBin(on root: SCNNode) {
         if root.childNode(withName: "htWormBin", recursively: false) != nil { return }
         let group = SCNNode()
@@ -111,6 +119,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addMulch(on root: SCNNode) {
         if root.childNode(withName: "htMulchHeap", recursively: false) != nil { return }
         let group = SCNNode()
@@ -122,6 +131,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addLid(on root: SCNNode) {
         if root.childNode(withName: "htCompostLid", recursively: false) != nil { return }
         let group = SCNNode()
@@ -133,6 +143,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addGloves(on root: SCNNode) {
         if root.childNode(withName: "htCompostGloves", recursively: false) != nil { return }
         let group = SCNNode()
@@ -144,6 +155,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func addBucket(on root: SCNNode) {
         if root.childNode(withName: "htCompostBucket", recursively: false) != nil { return }
         let group = SCNNode()
@@ -155,6 +167,7 @@ enum HorseTalesCompostLook3D {
         root.addChildNode(group)
 
 
+    }
     private static func polishCompostMaterials(on root: SCNNode) {
         let names = [
             "htCompostBin", "htCompostPile", "htCompostFork", "htCompostBarrow",

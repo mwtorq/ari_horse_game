@@ -20,6 +20,7 @@ enum HorseTalesMountingBlockLook3D {
         polishMountingBlockMaterials(on: root)
     
 
+    }
     private static func addSteps(on root: SCNNode) {
         if root.childNode(withName: "htMountSteps", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addRail(on root: SCNNode) {
         if root.childNode(withName: "htMountRail", recursively: false) != nil { return }
         let group = SCNNode()
@@ -42,6 +44,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPads(on root: SCNNode) {
         if root.childNode(withName: "htMountPads", recursively: false) != nil { return }
         let group = SCNNode()
@@ -55,6 +58,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addScraper(on root: SCNNode) {
         if root.childNode(withName: "htMountScraper", recursively: false) != nil { return }
         let group = SCNNode()
@@ -66,6 +70,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLantern(on root: SCNNode) {
         if root.childNode(withName: "htMountLantern", recursively: false) != nil { return }
         let group = SCNNode()
@@ -77,6 +82,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addHooks(on root: SCNNode) {
         if root.childNode(withName: "htMountHooks", recursively: false) != nil { return }
         let group = SCNNode()
@@ -90,6 +96,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLead(on root: SCNNode) {
         if root.childNode(withName: "htMountLead", recursively: false) != nil { return }
         let group = SCNNode()
@@ -101,6 +108,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addMat(on root: SCNNode) {
         if root.childNode(withName: "htMountMat", recursively: false) != nil { return }
         let group = SCNNode()
@@ -112,6 +120,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPots(on root: SCNNode) {
         if root.childNode(withName: "htMountPots", recursively: false) != nil { return }
         let group = SCNNode()
@@ -125,6 +134,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htMountPath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -138,6 +148,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htMountShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -149,6 +160,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPlate(on root: SCNNode) {
         if root.childNode(withName: "htMountPlate", recursively: false) != nil { return }
         let group = SCNNode()
@@ -160,6 +172,7 @@ enum HorseTalesMountingBlockLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishMountingBlockMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htMountSteps",

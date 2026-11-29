@@ -20,6 +20,7 @@ enum HorseTalesRaceStartingGateLook3D {
         polishRaceStartingGateMaterials(on: root)
     
 
+    }
     private static func addFrame(on root: SCNNode) {
         if root.childNode(withName: "htRaceGateFrame", recursively: false) != nil { return }
         let group = SCNNode()
@@ -31,6 +32,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addStalls(on root: SCNNode) {
         if root.childNode(withName: "htRaceStalls", recursively: false) != nil { return }
         let group = SCNNode()
@@ -44,6 +46,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addDoors(on root: SCNNode) {
         if root.childNode(withName: "htRaceDoors", recursively: false) != nil { return }
         let group = SCNNode()
@@ -57,6 +60,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addNumbers(on root: SCNNode) {
         if root.childNode(withName: "htRaceNumbers", recursively: false) != nil { return }
         let group = SCNNode()
@@ -70,6 +74,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addBell(on root: SCNNode) {
         if root.childNode(withName: "htRaceBell", recursively: false) != nil { return }
         let group = SCNNode()
@@ -81,6 +86,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addFlags(on root: SCNNode) {
         if root.childNode(withName: "htRaceFlags", recursively: false) != nil { return }
         let group = SCNNode()
@@ -94,6 +100,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLights(on root: SCNNode) {
         if root.childNode(withName: "htRaceLights", recursively: false) != nil { return }
         let group = SCNNode()
@@ -107,6 +114,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPlatform(on root: SCNNode) {
         if root.childNode(withName: "htRacePlatform", recursively: false) != nil { return }
         let group = SCNNode()
@@ -118,6 +126,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addLever(on root: SCNNode) {
         if root.childNode(withName: "htRaceLever", recursively: false) != nil { return }
         let group = SCNNode()
@@ -129,6 +138,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addCones(on root: SCNNode) {
         if root.childNode(withName: "htRaceCones", recursively: false) != nil { return }
         let group = SCNNode()
@@ -142,6 +152,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addPath(on root: SCNNode) {
         if root.childNode(withName: "htRacePath", recursively: false) != nil { return }
         let group = SCNNode()
@@ -155,6 +166,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func addShadow(on root: SCNNode) {
         if root.childNode(withName: "htRaceGateShadow", recursively: false) != nil { return }
         let group = SCNNode()
@@ -166,6 +178,7 @@ enum HorseTalesRaceStartingGateLook3D {
         root.addChildNode(group)
     
 
+    }
     private static func polishRaceStartingGateMaterials(on root: SCNNode) {
         let names: Set<String> = [
             "htRaceGateFrame",
