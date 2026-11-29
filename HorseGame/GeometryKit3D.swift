@@ -409,6 +409,118 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft dog run pen — low rails.
+    static func dogRunPen(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDogRunPen"
+        for i in 0..<4 {
+            let bay = splitRailBay(width: 1.6, material: material)
+            let a = Float(i) / 4 * .pi * 2
+            bay.position = SCNVector3(cos(a) * 1.2, 0, sin(a) * 1.2)
+            bay.eulerAngles.y = a + .pi / 2
+            root.addChildNode(bay)
+        }
+        return root
+    }
+
+    /// Soft dog house.
+    static func dogHouse(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDogHouse"
+        let body = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 1.0, chamferRadius: 0.03))
+        body.geometry?.firstMaterial = material
+        body.position.y = 0.35
+        body.castsShadow = true
+        root.addChildNode(body)
+        let roof = SCNNode(geometry: SCNBox(width: 1.05, height: 0.08, length: 1.15, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.38, blue: 0.3, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.shingles
+        )
+        roof.position.y = 0.85
+        roof.eulerAngles.x = -0.1
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        let door = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.05))
+        door.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.15, green: 0.12, blue: 0.1, alpha: 1),
+            roughness: 0.95
+        )
+        door.eulerAngles.x = .pi / 2
+        door.position = SCNVector3(0, 0.3, 0.52)
+        root.addChildNode(door)
+        return root
+    }
+
+    /// Soft pet bowl (water or feed).
+    static func petBowl(water: Bool) -> SCNNode {
+        let root = SCNNode()
+        root.name = water ? "htWaterBowl" : "htFeedBowl"
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.08))
+        (bowl.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        bowl.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+            roughness: 0.4,
+            metalness: 0.5
+        )
+        bowl.position.y = 0.04
+        bowl.name = "htBowlMetal"
+        bowl.castsShadow = true
+        root.addChildNode(bowl)
+        if water {
+            let liquid = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.02))
+            let w = SCNMaterial()
+            w.lightingModel = .physicallyBased
+            w.diffuse.contents = UIColor(red: 0.4, green: 0.65, blue: 0.8, alpha: 0.7)
+            w.roughness.contents = NSNumber(value: 0.15)
+            w.transparency = 0.45
+            liquid.geometry?.firstMaterial = w
+            liquid.position.y = 0.07
+            root.addChildNode(liquid)
+        }
+        return root
+    }
+
+    /// Soft toy basket with ball stubs.
+    static func toyBasket() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htToyBasket"
+        let basket = harvestBasket()
+        root.addChildNode(basket)
+        for i in 0..<3 {
+            let ball = SCNNode(geometry: SCNSphere(radius: 0.07))
+            ball.geometry?.firstMaterial = Materials3D.fabric(
+                [
+                    UIColor(red: 0.75, green: 0.35, blue: 0.25, alpha: 1),
+                    UIColor(red: 0.3, green: 0.5, blue: 0.65, alpha: 1),
+                    UIColor(red: 0.7, green: 0.65, blue: 0.3, alpha: 1),
+                ][i]
+            )
+            ball.position = SCNVector3(Float(i) * 0.1 - 0.1, 0.25, 0)
+            ball.name = "htToyBall-\(i)"
+            root.addChildNode(ball)
+        }
+        return root
+    }
+
+    /// Soft leash peg rail.
+    static func leashPegRail(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLeashPegRail"
+        let board = SCNNode(geometry: SCNBox(width: 0.9, height: 0.15, length: 0.06, chamferRadius: 0.012))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<3 {
+            let leash = softCapsule(radius: 0.015, height: 0.45, material: Materials3D.leather())
+            leash.position = SCNVector3(Float(i) * 0.25 - 0.25, -0.2, 0.05)
+            leash.name = "htLeash-\(i)"
+            root.addChildNode(leash)
+        }
+        return root
+    }
+
     /// Soft parked ranch wagon.
     static func ranchWagon(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
