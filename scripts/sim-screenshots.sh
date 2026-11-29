@@ -238,16 +238,28 @@ capture() {
     rm -f "$caches"/sim-ready-* 2>/dev/null || true
   fi
 
-  local launch_out
+  # simctl launch can block until UIApplication finishes launching. Heavy SceneKit
+  # first-frame work has hung here for the full job timeout — wrap with alarm.
+  local launch_timeout="${SIM_LAUNCH_TIMEOUT_SEC:-45}"
+  local launch_out launch_rc
   set +e
-  launch_out="$(xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
-  local launch_rc=$?
+  if command -v timeout >/dev/null 2>&1; then
+    launch_out="$(timeout "$launch_timeout" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
+    launch_rc=$?
+  else
+    launch_out="$(perl -e 'alarm shift; exec @ARGV' "$launch_timeout" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" 2>&1)"
+    launch_rc=$?
+  fi
   set -e
   echo "$launch_out"
-  if [ "$launch_rc" -ne 0 ]; then
+  # 124/142/143 = timeout/alarm — app may still be running; continue to alive/ready checks.
+  if [ "$launch_rc" -ne 0 ] && [ "$launch_rc" -ne 124 ] && [ "$launch_rc" -ne 142 ] && [ "$launch_rc" -ne 143 ]; then
     echo "simctl launch failed rc=$launch_rc" >&2
     collect_crash_artifacts "$scene"
     exit 1
+  fi
+  if [ "$launch_rc" -ne 0 ]; then
+    echo "simctl launch timed out after ${launch_timeout}s (rc=$launch_rc) — checking if app is alive"
   fi
 
   # Brief settle, then require the process to still be alive.

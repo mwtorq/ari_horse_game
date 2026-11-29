@@ -979,11 +979,15 @@ struct OpeningApartment3DView: UIViewRepresentable {
 
     final class Coordinator: NSObject, SCNSceneRendererDelegate {
         var marked = false
+        func markReady() {
+            guard !marked else { return }
+            marked = true
+            SimReadyMarker.mark("opening")
+        }
         func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
             guard !marked else { return }
             if renderer.pointOfView == nil { return }
-            marked = true
-            SimReadyMarker.mark("opening")
+            markReady()
         }
     }
 
@@ -1002,6 +1006,11 @@ struct OpeningApartment3DView: UIViewRepresentable {
         // Defer densify one runloop so the first apartment frame can present.
         DispatchQueue.main.async {
             apartment.startDensifyIfNeeded()
+        }
+        // Fallback ready mark if didRenderScene is delayed (simctl launch can block
+        // past first layout). Prefer the renderer callback when it fires first.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            context.coordinator.markReady()
         }
         view.isPlaying = true
         view.allowsCameraControl = false
