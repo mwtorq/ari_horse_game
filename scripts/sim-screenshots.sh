@@ -287,6 +287,7 @@ wait_for_densify_done() {
   else
     echo "==> Waiting for densify complete ($marker, timeout ${DENSIFY_TIMEOUT_SEC}s)"
   fi
+  local last_progress_echo=0
   while [ "$SECONDS" -lt "$deadline" ]; do
     if ! app_is_running; then
       echo "HorseGame exited while waiting for densify ($scene) after $((SECONDS - t0))s" >&2
@@ -300,7 +301,21 @@ wait_for_densify_done() {
         echo "ranch stream 100% after $((SECONDS - t0))s:"
         cat "$caches/$ranch100"
         cp -f "$caches/$ranch100" "$OUT/ranch-densify-100.txt" 2>/dev/null || true
+        if [ -f "$caches/sim-densify-progress.log" ]; then
+          echo "==> densify progress log (rate=):"
+          tail -n 40 "$caches/sim-densify-progress.log"
+          cp -f "$caches/sim-densify-progress.log" "$OUT/ranch-densify-progress.log" 2>/dev/null || true
+        fi
         return 0
+      fi
+      # Emit progress every 15s so stalls are measurable in CI even before 100%.
+      if [ -n "$caches" ] && [ -f "$caches/sim-densify-progress.log" ]; then
+        local elapsed=$((SECONDS - t0))
+        if [ $((elapsed - last_progress_echo)) -ge 15 ]; then
+          echo "==> densify progress @ ${elapsed}s (tail):"
+          tail -n 8 "$caches/sim-densify-progress.log" || true
+          last_progress_echo=$elapsed
+        fi
       fi
     elif [ -n "$caches" ] && [ -f "$caches/$marker" ]; then
       echo "densify done marker found after $((SECONDS - t0))s: $caches/$marker"
@@ -321,11 +336,16 @@ wait_for_densify_done() {
     if [ -f "$caches/$ranch100" ]; then
       cat "$caches/$ranch100" >&2 || true
     fi
+    if [ -f "$caches/sim-densify-progress.log" ]; then
+      echo "==> densify progress log on timeout (rate=):" >&2
+      cat "$caches/sim-densify-progress.log" >&2 || true
+      cp -f "$caches/sim-densify-progress.log" "$OUT/${scene}-densify-progress.log" 2>/dev/null || true
+    fi
   fi
-  # Scrape unified log for final count line if marker never landed.
+  # Scrape unified log for densify lines if marker never landed.
   set +e
-  xcrun simctl spawn "$UDID" log show --predicate 'eventMessage CONTAINS "[densify] ranch stream 100%"' --last 5m --style compact \
-    2>/dev/null | tee "$OUT/${scene}-densify-100.ulog.txt" | tail -n 20 >&2 || true
+  xcrun simctl spawn "$UDID" log show --predicate 'eventMessage CONTAINS "[densify]"' --last 5m --style compact \
+    2>/dev/null | tee "$OUT/${scene}-densify-100.ulog.txt" | tail -n 40 >&2 || true
   set -e
   return 0
 }

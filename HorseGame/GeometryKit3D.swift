@@ -9772,6 +9772,13 @@ enum GeometryKit3D {
         let elem = SCNGeometryElement(indices: indices, primitiveType: .triangles)
         let geo = SCNGeometry(sources: [src, nrm, uvSrc], elements: [elem])
         material.isDoubleSided = true
+        // Textured blade albedos still sample white on sim densify-off (46321458338).
+        // Solid tint — same BaseGrassOff lesson as SharedGrassKit.
+        if material.diffuse.contents is UIImage || material.diffuse.contents is CGImage {
+            let tint = (material.multiply.contents as? UIColor) ?? RanchPalette.meadow
+            material.diffuse.contents = tint
+            material.multiply.contents = nil
+        }
         geo.firstMaterial = material
         let n = SCNNode(geometry: geo)
         n.name = "htTaperedBlade"

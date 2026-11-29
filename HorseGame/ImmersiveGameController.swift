@@ -79,15 +79,21 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
             renderer.pointOfView = cameraNode
         }
         SimReadyMarker.mark("ranch")
-        // Pasture grass + HT accent encyclopedia deferred so ready is not a 27s main-thread
-        // freeze (46319241319). Arm densify, then soft tips, then grass/accents.
+        // Densify attach owns the main queue until ranch stream 100%. Deferred grass + HT
+        // accents pause until then (46321458338: Soft tips stuck ~45% while accents/grass ran).
         if !densifyArmed {
             densifyArmed = true
             DensifyStreamer.shared.armForScene()
-            DensifySoftRuntime.applyAll(on: ranchRoot)
+            if !DensifyGate.isOff {
+                DensifySoftRuntime.applyAll(on: ranchRoot)
+            }
+            DensifyStreamer.shared.onRanchStream100 { [weak self] in
+                guard let self else { return }
+                SimReadyMarker.densifyLog("resuming deferred grass + HT accents after stream 100%")
+                RanchSCNWorld.scheduleDeferredPastureGrass(into: self.ranchRoot)
+                HorseTalesLook3D.scheduleDeferredAccents(on: self.ranchRoot)
+            }
         }
-        RanchSCNWorld.scheduleDeferredPastureGrass(into: ranchRoot)
-        HorseTalesLook3D.scheduleDeferredAccents(on: ranchRoot)
     }
 
     func detach() {

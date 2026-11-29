@@ -53,7 +53,7 @@ enum DensifyRanchRuntime {
         var castsShadow: Bool { (flags & 1) != 0 }
     }
 
-    /// Ranch: every stream shard except `nyc` + `worldmap`.
+    /// Ranch: every stream shard except `nyc` / `worldmap` / `opening`.
     /// Parses and attaches asynchronously via `DensifyStreamer` (never blocks the main thread).
     static func applyWashers(to root: SCNNode) {
         guard !DensifyGate.isOff else { return }
@@ -77,7 +77,7 @@ enum DensifyRanchRuntime {
         return out
     }
 
-    /// Ranch washers with resolved world positions (excludes `nyc` + `worldmap`). Safe to call off the main thread.
+    /// Ranch washers with resolved world positions (excludes `nyc` / `worldmap` / `opening`). Safe to call off the main thread.
     static func loadPlacedRanchRecords() -> [(WasherRecord, world: SCNVector3)] {
         var out: [(WasherRecord, world: SCNVector3)] = []
         let shards = washerShardURLs().filter { !DensifySoftRuntime.ranchExcludedStreams.contains(streamId(ofShard: $0)) }
