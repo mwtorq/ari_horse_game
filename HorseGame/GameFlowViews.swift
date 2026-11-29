@@ -1007,7 +1007,7 @@ struct OpeningNYCView: View {
                         .font(.system(size: 44))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("THE FARM · yours")
-                        .font(.custom("AvenirNext-Bold", size: 63))
+                        .font(.custom("AvenirNext-Bold", size: 64))
                         .tracking(8.8)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text(save.farmName)
