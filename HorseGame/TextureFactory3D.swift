@@ -1119,6 +1119,73 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft sand dune albedo — warm dry beach sand.
+    static let sandDune: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.86, green: 0.78, blue: 0.58, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<35 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 12...40), ry: CGFloat.random(in: 8...24),
+                     color: UIColor(red: CGFloat.random(in: 0.75...0.92),
+                                    green: CGFloat.random(in: 0.68...0.84),
+                                    blue: CGFloat.random(in: 0.48...0.65), alpha: 0.35))
+        }
+    }
+
+    /// Soft seashell wash.
+    static let seashell: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor(red: 0.92, green: 0.88, blue: 0.80, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.35, ry: s * 0.28,
+                 color: UIColor(red: 0.95, green: 0.72, blue: 0.68, alpha: 0.35))
+        for i in 0..<4 {
+            let a = CGFloat(i) / 4 * .pi
+            c.setStrokeColor(UIColor(red: 0.7, green: 0.65, blue: 0.55, alpha: 0.4).cgColor)
+            c.setLineWidth(1)
+            c.move(to: CGPoint(x: s * 0.5, y: s * 0.5))
+            c.addLine(to: CGPoint(x: s * 0.5 + cos(a) * s * 0.4, y: s * 0.5 + sin(a) * s * 0.4))
+            c.strokePath()
+        }
+    }
+
+    /// Soft umbrella canopy stripes.
+    static func umbrellaCanopy(base: UIColor) -> UIImage {
+        image(size: 256) { c, s in
+            c.setFillColor(base.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            base.getRed(&r, green: &g, blue: &b, alpha: &a)
+            let stripe = UIColor(red: min(1, r + 0.35), green: min(1, g + 0.3), blue: min(1, b + 0.25), alpha: 1)
+            for i in 0..<8 {
+                if i % 2 == 0 {
+                    c.setFillColor(stripe.cgColor)
+                    let path = CGMutablePath()
+                    path.move(to: CGPoint(x: s * 0.5, y: s * 0.5))
+                    let a0 = CGFloat(i) / 8 * .pi * 2
+                    let a1 = CGFloat(i + 1) / 8 * .pi * 2
+                    path.addArc(center: CGPoint(x: s * 0.5, y: s * 0.5), radius: s * 0.5,
+                                startAngle: a0, endAngle: a1, clockwise: false)
+                    path.closeSubpath()
+                    c.addPath(path)
+                    c.fillPath()
+                }
+            }
+        }
+    }
+
+    /// Soft towel stripe fabric.
+    static func towelStripe(base: UIColor) -> UIImage {
+        image(size: 128) { c, s in
+            c.setFillColor(base.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+            let stripe = UIColor(white: 0.95, alpha: 0.55)
+            for i in 0..<6 {
+                c.setFillColor(stripe.cgColor)
+                c.fill(CGRect(x: 0, y: CGFloat(i) * (s / 6), width: s, height: s / 12))
+            }
+        }
+    }
+
     /// Soft straw bedding — dry gold strands, never green.
     static let strawBedding: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.78, green: 0.68, blue: 0.38, alpha: 1).cgColor)

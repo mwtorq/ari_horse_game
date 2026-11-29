@@ -409,6 +409,66 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft beach umbrella — pole + conical canopy.
+    static func beachUmbrella(color: UIColor = UIColor(red: 0.22, green: 0.42, blue: 0.55, alpha: 1)) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBeachUmbrella"
+        let pole = softCapsule(radius: 0.035, height: 2.2, material: Materials3D.wood())
+        pole.position.y = 1.1
+        root.addChildNode(pole)
+        let canopy = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 1.1, height: 0.45))
+        let cMat = Materials3D.fabric(color)
+        cMat.diffuse.contents = TextureFactory3D.umbrellaCanopy(base: color)
+        canopy.geometry?.firstMaterial = cMat
+        canopy.position.y = 2.15
+        canopy.castsShadow = true
+        canopy.name = "htUmbrellaCanopy"
+        root.addChildNode(canopy)
+        return root
+    }
+
+    /// Soft seashell — flattened ellipsoid.
+    static func seashell() -> SCNNode {
+        let shell = SCNNode(geometry: SCNSphere(radius: 0.08))
+        (shell.geometry as? SCNSphere)?.segmentCount = 10
+        shell.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.92, green: 0.88, blue: 0.80, alpha: 1),
+            roughness: 0.7,
+            map: TextureFactory3D.seashell
+        )
+        shell.scale = SCNVector3(1.2, 0.35, 1.0)
+        shell.name = "htSeashell"
+        shell.castsShadow = false
+        return shell
+    }
+
+    /// Soft tide pool — rock ring + bright water disc.
+    static func tidePool(radius: CGFloat = 0.5) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTidePool"
+        let ring = chunkyRock(radius: radius * 1.1, squashY: 0.35, stretchZ: 1.15)
+        ring.position.y = 0.05
+        root.addChildNode(ring)
+        let water = SCNNode(geometry: SCNCylinder(radius: radius * 0.7, height: 0.04))
+        water.geometry?.firstMaterial = Materials3D.water()
+        water.position.y = 0.08
+        water.name = "htTidePoolWater"
+        water.castsShadow = false
+        root.addChildNode(water)
+        return root
+    }
+
+    /// Soft beach towel — flat striped card.
+    static func beachTowel(color: UIColor) -> SCNNode {
+        let towel = SCNNode(geometry: SCNBox(width: 0.7, height: 0.02, length: 1.3, chamferRadius: 0.01))
+        let mat = Materials3D.fabric(color)
+        mat.diffuse.contents = TextureFactory3D.towelStripe(base: color)
+        towel.geometry?.firstMaterial = mat
+        towel.name = "htBeachTowel"
+        towel.castsShadow = false
+        return towel
+    }
+
     /// Soft stall name plate — wood board with soft engraved wash.
     static func stallNamePlate(index: Int = 0, material: SCNMaterial? = nil) -> SCNNode {
         let mat = material ?? {
