@@ -23,6 +23,10 @@ on:
         description: Skip SideStore IPA zip (archive/compile only)
         type: boolean
         default: false
+      skip_appstore:
+        description: Skip App Store IPA job entirely
+        type: boolean
+        default: false
 
 concurrency:
   group: build-ios-ipa-${{ github.ref_name }}
@@ -110,6 +114,14 @@ jobs:
 
   ios-appstore:
     name: iOS (App Store IPA)
+    # SideStore-only packaging: skip App Store on combined IPA branch, or when
+    # workflow_dispatch input / repo var asks. Do not consume a second macos runner.
+    if: >-
+      ${{
+        github.ref_name != 'cursor/combined-densify-ipa-now'
+        && vars.SKIP_APPSTORE_IPA != '1'
+        && (github.event_name != 'workflow_dispatch' || inputs.skip_appstore != true)
+      }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
