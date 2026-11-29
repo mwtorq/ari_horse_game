@@ -1119,6 +1119,16 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft bit / hardware metal wash.
+    static let bitMetal: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.35, y: s * 0.35, rx: s * 0.25, ry: s * 0.2,
+                 color: UIColor(white: 1, alpha: 0.35))
+        softBlob(c, x: s * 0.65, y: s * 0.65, rx: s * 0.2, ry: s * 0.18,
+                 color: UIColor(white: 0, alpha: 0.2))
+    }
+
     /// Soft wash mat — dark rubber with soft grooves.
     static let washMat: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.22, green: 0.24, blue: 0.26, alpha: 1).cgColor)

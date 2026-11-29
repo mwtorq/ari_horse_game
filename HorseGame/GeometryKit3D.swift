@@ -409,6 +409,106 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft bridle loop hanging card — leather oval.
+    static func bridleLoop() -> SCNNode {
+        let loop = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+        loop.geometry?.firstMaterial = Materials3D.leather()
+        loop.eulerAngles.x = .pi / 2
+        loop.name = "htBridleLoop"
+        loop.castsShadow = true
+        return loop
+    }
+
+    /// Soft folded saddle pad.
+    static func saddlePadFold(color: UIColor = UIColor(red: 0.16, green: 0.22, blue: 0.36, alpha: 1)) -> SCNNode {
+        let pad = SCNNode(geometry: SCNBox(width: 0.7, height: 0.1, length: 0.55, chamferRadius: 0.03))
+        let mat = Materials3D.fabric(color)
+        mat.diffuse.contents = TextureFactory3D.saddlePadQuilt
+        pad.geometry?.firstMaterial = mat
+        pad.name = "htSaddlePadFold"
+        pad.castsShadow = true
+        return pad
+    }
+
+    /// Soft bit display board with metal hooks.
+    static func bitBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBitBoard"
+        let board = SCNNode(geometry: SCNBox(width: 1.2, height: 0.7, length: 0.06, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<6 {
+            let hook = softCapsule(
+                radius: 0.015,
+                height: 0.12,
+                material: Materials3D.satin(
+                    UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+                    roughness: 0.4,
+                    metalness: 0.5,
+                    map: TextureFactory3D.bitMetal
+                )
+            )
+            hook.eulerAngles.x = .pi / 2
+            hook.position = SCNVector3(Float(i % 3) * 0.35 - 0.35, Float(i / 3) * 0.25 - 0.1, 0.08)
+            hook.name = "htBitHook-\(i)"
+            root.addChildNode(hook)
+        }
+        return root
+    }
+
+    /// Soft boot rack — shelf + boot silhouettes.
+    static func bootRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBootRack"
+        let shelf = SCNNode(geometry: SCNBox(width: 1.0, height: 0.08, length: 0.4, chamferRadius: 0.015))
+        shelf.geometry?.firstMaterial = material
+        shelf.position.y = 0.35
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<2 {
+            let boot = SCNNode(geometry: SCNBox(width: 0.18, height: 0.4, length: 0.28, chamferRadius: 0.03))
+            boot.geometry?.firstMaterial = Materials3D.leather()
+            boot.position = SCNVector3(Float(i) * 0.4 - 0.2, 0.2, 0)
+            boot.name = "htBoot-\(i)"
+            boot.castsShadow = true
+            root.addChildNode(boot)
+        }
+        return root
+    }
+
+    /// Soft leather strap hang.
+    static func leatherStrap() -> SCNNode {
+        let strap = SCNNode(geometry: SCNBox(width: 0.08, height: 0.7, length: 0.03, chamferRadius: 0.01))
+        let mat = Materials3D.leather()
+        mat.diffuse.contents = TextureFactory3D.leather
+        strap.geometry?.firstMaterial = mat
+        strap.name = "htLeatherStrap"
+        strap.castsShadow = true
+        return strap
+    }
+
+    /// Soft tack trunk chest.
+    static func tackTrunk(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let trunk = SCNNode(geometry: SCNBox(width: 1.1, height: 0.55, length: 0.6, chamferRadius: 0.04))
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.crateWood
+        trunk.geometry?.firstMaterial = mat
+        trunk.position.y = 0.275
+        trunk.name = "htTackTrunk"
+        trunk.castsShadow = true
+        // Soft metal latch
+        let latch = SCNNode(geometry: SCNBox(width: 0.12, height: 0.06, length: 0.04, chamferRadius: 0.01))
+        latch.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.4
+        )
+        latch.position = SCNVector3(0, 0.55, 0.32)
+        trunk.addChildNode(latch)
+        return trunk
+    }
+
     /// Soft hose reel — post + spool + hose loop.
     static func hoseReel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
