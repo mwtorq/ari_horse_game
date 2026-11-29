@@ -1089,6 +1089,36 @@ enum TextureFactory3D {
         }
     }
 
+    /// Soft hoof print stamp — dark crescent on transparent-black.
+    static let hoofPrint: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.55, rx: s * 0.28, ry: s * 0.32,
+                 color: UIColor(red: 0.25, green: 0.18, blue: 0.12, alpha: 0.7))
+        softBlob(c, x: s * 0.35, y: s * 0.3, rx: s * 0.1, ry: s * 0.12,
+                 color: UIColor(red: 0.25, green: 0.18, blue: 0.12, alpha: 0.55))
+        softBlob(c, x: s * 0.65, y: s * 0.3, rx: s * 0.1, ry: s * 0.12,
+                 color: UIColor(red: 0.25, green: 0.18, blue: 0.12, alpha: 0.55))
+    }
+
+    /// Soft forest needle path — dry brown needles, never green wet.
+    static let needlePath: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.42, green: 0.34, blue: 0.22, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<60 {
+            let x = CGFloat.random(in: 0...s)
+            let y = CGFloat.random(in: 0...s)
+            c.setStrokeColor(UIColor(red: 0.35, green: 0.28, blue: 0.16, alpha: 0.5).cgColor)
+            c.setLineWidth(1.2)
+            let a = CGFloat.random(in: 0...(2 * .pi))
+            c.move(to: CGPoint(x: x, y: y))
+            c.addLine(to: CGPoint(x: x + cos(a) * 14, y: y + sin(a) * 14))
+            c.strokePath()
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.4, ry: s * 0.25,
+                 color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512

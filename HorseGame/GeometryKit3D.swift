@@ -409,6 +409,60 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft wayfinding cairn — stacked chunky rocks.
+    static func waystoneCairn(material: SCNMaterial = Materials3D.rock) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWaystoneCairn"
+        let sizes: [(CGFloat, Float, Float)] = [
+            (0.32, 0.55, 1.1),
+            (0.24, 0.5, 1.0),
+            (0.16, 0.45, 0.95),
+        ]
+        var y: Float = 0
+        for (i, s) in sizes.enumerated() {
+            let rock = chunkyRock(radius: s.0, squashY: s.1, stretchZ: s.2, material: material)
+            rock.position.y = y + Float(s.0) * s.1
+            rock.eulerAngles.y = Float(i) * 0.8
+            root.addChildNode(rock)
+            y += Float(s.0) * s.1 * 1.3
+        }
+        return root
+    }
+
+    /// Soft trail culvert — pipe + stone wing walls.
+    static func trailCulvert(material: SCNMaterial = Materials3D.rock) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTrailCulvert"
+        let pipe = SCNNode(geometry: SCNTube(innerRadius: 0.28, outerRadius: 0.35, height: 1.6))
+        pipe.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1),
+            roughness: 0.7,
+            metalness: 0.15
+        )
+        pipe.eulerAngles.z = .pi / 2
+        pipe.position.y = 0.2
+        pipe.castsShadow = true
+        root.addChildNode(pipe)
+        for xSign: Float in [-1, 1] {
+            let wing = chunkyRock(radius: 0.4, squashY: 0.45, stretchZ: 1.2, material: material)
+            wing.position = SCNVector3(xSign * 0.95, 0.12, 0)
+            root.addChildNode(wing)
+        }
+        return root
+    }
+
+    /// Soft boardwalk plank.
+    static func boardwalkPlank(
+        width: CGFloat = 0.75,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let plank = SCNNode(geometry: SCNBox(width: width, height: 0.07, length: 1.4, chamferRadius: 0.015))
+        plank.geometry?.firstMaterial = material
+        plank.name = "htBoardwalkPlank"
+        plank.castsShadow = true
+        return plank
+    }
+
     /// Soft ranch bucket — cylinder body + rim, never Minecraft cuboid.
     static func ranchBucket(color: UIColor = UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1)) -> SCNNode {
         let root = SCNNode()
