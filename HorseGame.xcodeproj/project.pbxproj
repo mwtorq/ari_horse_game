@@ -1472,6 +1472,8 @@
 		A100000000000000007669 /* HorseTalesSoftColdSterileBarnMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007669 /* HorseTalesSoftColdSterileBarnMossCrestLook3D.swift */; };
 		A100000000000000007685 /* HorseTalesSoftNitrileBoxBarnMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007685 /* HorseTalesSoftNitrileBoxBarnMossCrestLook3D.swift */; };
 		A100000000000000007701 /* HorseTalesSoftArthroscopeBarnMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007701 /* HorseTalesSoftArthroscopeBarnMossCrestLook3D.swift */; };
+		A100000000000000007709 /* HorseTalesSoftDetomidineVialMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007709 /* HorseTalesSoftDetomidineVialMossCrestLook3D.swift */; };
+		A100000000000000007708 /* HorseTalesSoftXylazineVialBarnMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007708 /* HorseTalesSoftXylazineVialBarnMossCrestLook3D.swift */; };
 		A100000000000000007707 /* HorseTalesSoftKetamineVialBarnMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007707 /* HorseTalesSoftKetamineVialBarnMossCrestLook3D.swift */; };
 		A100000000000000007706 /* HorseTalesSoftTwitchSedationMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007706 /* HorseTalesSoftTwitchSedationMossCrestLook3D.swift */; };
 		A100000000000000007705 /* HorseTalesSoftBiopsyForcepsMossCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000007705 /* HorseTalesSoftBiopsyForcepsMossCrestLook3D.swift */; };
@@ -9199,6 +9201,8 @@
 		A200000000000000007669 /* HorseTalesSoftColdSterileBarnMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftColdSterileBarnMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000007685 /* HorseTalesSoftNitrileBoxBarnMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftNitrileBoxBarnMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000007701 /* HorseTalesSoftArthroscopeBarnMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftArthroscopeBarnMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000007709 /* HorseTalesSoftDetomidineVialMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftDetomidineVialMossCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000007708 /* HorseTalesSoftXylazineVialBarnMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftXylazineVialBarnMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000007707 /* HorseTalesSoftKetamineVialBarnMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftKetamineVialBarnMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000007706 /* HorseTalesSoftTwitchSedationMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftTwitchSedationMossCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000007705 /* HorseTalesSoftBiopsyForcepsMossCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftBiopsyForcepsMossCrestLook3D.swift; sourceTree = "<group>"; };
@@ -16942,6 +16946,8 @@
 				A200000000000000007669 /* HorseTalesSoftColdSterileBarnMossCrestLook3D.swift */,
 				A200000000000000007685 /* HorseTalesSoftNitrileBoxBarnMossCrestLook3D.swift */,
 				A200000000000000007701 /* HorseTalesSoftArthroscopeBarnMossCrestLook3D.swift */,
+				A200000000000000007709 /* HorseTalesSoftDetomidineVialMossCrestLook3D.swift */,
+				A200000000000000007708 /* HorseTalesSoftXylazineVialBarnMossCrestLook3D.swift */,
 				A200000000000000007707 /* HorseTalesSoftKetamineVialBarnMossCrestLook3D.swift */,
 				A200000000000000007706 /* HorseTalesSoftTwitchSedationMossCrestLook3D.swift */,
 				A200000000000000007705 /* HorseTalesSoftBiopsyForcepsMossCrestLook3D.swift */,
@@ -24760,6 +24766,8 @@
 				A100000000000000007669 /* HorseTalesSoftColdSterileBarnMossCrestLook3D.swift in Sources */,
 				A100000000000000007685 /* HorseTalesSoftNitrileBoxBarnMossCrestLook3D.swift in Sources */,
 				A100000000000000007701 /* HorseTalesSoftArthroscopeBarnMossCrestLook3D.swift in Sources */,
+				A100000000000000007709 /* HorseTalesSoftDetomidineVialMossCrestLook3D.swift in Sources */,
+				A100000000000000007708 /* HorseTalesSoftXylazineVialBarnMossCrestLook3D.swift in Sources */,
 				A100000000000000007707 /* HorseTalesSoftKetamineVialBarnMossCrestLook3D.swift in Sources */,
 				A100000000000000007706 /* HorseTalesSoftTwitchSedationMossCrestLook3D.swift in Sources */,
 				A100000000000000007705 /* HorseTalesSoftBiopsyForcepsMossCrestLook3D.swift in Sources */,
