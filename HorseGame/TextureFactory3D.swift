@@ -1119,6 +1119,51 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft garden soil — dry brown loam, never wet green.
+    static let gardenSoil: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...22), ry: CGFloat.random(in: 4...16),
+                     color: UIColor(red: CGFloat.random(in: 0.28...0.5),
+                                    green: CGFloat.random(in: 0.2...0.35),
+                                    blue: CGFloat.random(in: 0.1...0.22), alpha: 0.4))
+        }
+    }
+
+    /// Soft terracotta pot wash — ranch clay, not pink plastic.
+    static let terracottaPot: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.72, green: 0.42, blue: 0.28, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.3, rx: s * 0.4, ry: s * 0.2,
+                 color: UIColor(red: 0.85, green: 0.55, blue: 0.38, alpha: 0.35))
+        softBlob(c, x: s * 0.5, y: s * 0.75, rx: s * 0.4, ry: s * 0.2,
+                 color: UIColor(red: 0.5, green: 0.28, blue: 0.18, alpha: 0.3))
+        for i in 0..<4 {
+            let y = CGFloat(i) * (s / 4)
+            c.setStrokeColor(UIColor(red: 0.55, green: 0.3, blue: 0.2, alpha: 0.25).cgColor)
+            c.setLineWidth(1.5)
+            c.move(to: CGPoint(x: 0, y: y)); c.addLine(to: CGPoint(x: s, y: y)); c.strokePath()
+        }
+    }
+
+    /// Soft crate wood — light ranch box planks.
+    static let crateWood: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.68, green: 0.55, blue: 0.36, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<5 {
+            let y = CGFloat(i) * (s / 5)
+            c.setStrokeColor(UIColor(red: 0.48, green: 0.36, blue: 0.22, alpha: 0.4).cgColor)
+            c.setLineWidth(2)
+            c.move(to: CGPoint(x: 0, y: y)); c.addLine(to: CGPoint(x: s, y: y + 1)); c.strokePath()
+        }
+        // Soft corner frame
+        c.setStrokeColor(UIColor(red: 0.4, green: 0.3, blue: 0.18, alpha: 0.5).cgColor)
+        c.setLineWidth(8)
+        c.stroke(CGRect(x: 6, y: 6, width: s - 12, height: s - 12))
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512

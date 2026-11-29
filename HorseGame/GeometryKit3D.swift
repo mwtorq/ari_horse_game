@@ -409,6 +409,151 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft raised garden bed — wood frame + dry soil fill.
+    static func raisedGardenBed(
+        width: CGFloat = 1.8,
+        length: CGFloat = 1.1,
+        height: CGFloat = 0.28,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGardenBed"
+        let frame = SCNNode(geometry: SCNBox(width: width, height: height, length: length, chamferRadius: 0.04))
+        frame.geometry?.firstMaterial = material
+        frame.position.y = Float(height) * 0.5
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        let soil = SCNNode(geometry: SCNBox(
+            width: width - 0.12,
+            height: 0.08,
+            length: length - 0.12,
+            chamferRadius: 0.02
+        ))
+        let soilMat = Materials3D.matte(
+            UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1),
+            roughness: 0.96,
+            map: TextureFactory3D.gardenSoil
+        )
+        soilMat.lightingModel = .lambert
+        soil.geometry?.firstMaterial = soilMat
+        soil.position.y = Float(height) - 0.02
+        soil.name = "htGardenSoil"
+        root.addChildNode(soil)
+        return root
+    }
+
+    /// Soft trellis arch — two posts + cross rails.
+    static func trellisArch(
+        width: Float = 1.6,
+        height: CGFloat = 2.2,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTrellisArch"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: height, material: material)
+            post.position = SCNVector3(xSign * width * 0.5, Float(height) * 0.5, 0)
+            root.addChildNode(post)
+        }
+        for (i, y) in [0.6, 1.2, 1.8].enumerated() {
+            let rail = softRailBar(length: CGFloat(width), radius: 0.03, material: material)
+            rail.position.y = Float(y)
+            rail.name = "htTrellisRail-\(i)"
+            root.addChildNode(rail)
+        }
+        // Soft arched top bar
+        let top = softRailBar(length: CGFloat(width + 0.1), radius: 0.04, material: material)
+        top.position.y = Float(height)
+        root.addChildNode(top)
+        return root
+    }
+
+    /// Soft herb planter pot — terracotta ranch neutral.
+    static func herbPlanter() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHerbPlanter"
+        let pot = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.28))
+        (pot.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        let potMat = Materials3D.matte(
+            UIColor(red: 0.72, green: 0.42, blue: 0.28, alpha: 1),
+            roughness: 0.9,
+            map: TextureFactory3D.terracottaPot
+        )
+        pot.geometry?.firstMaterial = potMat
+        pot.position.y = 0.14
+        pot.castsShadow = true
+        root.addChildNode(pot)
+        let herb = foliagePuff(
+            radius: 0.14,
+            material: Materials3D.foliage(UIColor(red: 0.28, green: 0.52, blue: 0.30, alpha: 1))
+        )
+        herb.position.y = 0.32
+        herb.scale = SCNVector3(0.6, 0.5, 0.6)
+        root.addChildNode(herb)
+        return root
+    }
+
+    /// Soft scarecrow — pole + cross + head puff (semi-cartoon HT).
+    static func scarecrow(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htScarecrow"
+        let pole = softCapsule(radius: 0.05, height: 1.8, material: material)
+        pole.position.y = 0.9
+        root.addChildNode(pole)
+        let arms = softRailBar(length: 1.2, radius: 0.04, material: material)
+        arms.position.y = 1.35
+        root.addChildNode(arms)
+        let head = SCNNode(geometry: SCNSphere(radius: 0.16))
+        (head.geometry as? SCNSphere)?.segmentCount = 12
+        head.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.85, green: 0.72, blue: 0.45, alpha: 1),
+            roughness: 0.88
+        )
+        head.position.y = 1.85
+        head.castsShadow = true
+        root.addChildNode(head)
+        let shirt = SCNNode(geometry: SCNBox(width: 0.45, height: 0.5, length: 0.25, chamferRadius: 0.04))
+        shirt.geometry?.firstMaterial = Materials3D.fabric(UIColor(red: 0.55, green: 0.28, blue: 0.22, alpha: 1))
+        shirt.position.y = 1.2
+        shirt.castsShadow = true
+        root.addChildNode(shirt)
+        return root
+    }
+
+    /// Soft fruit crate — open wood box.
+    static func fruitCrate(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFruitCrate"
+        let box = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.4, chamferRadius: 0.02))
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.crateWood
+        box.geometry?.firstMaterial = mat
+        box.castsShadow = true
+        root.addChildNode(box)
+        return root
+    }
+
+    /// Soft compost bin — wood slats + mulch top.
+    static func compostBin(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCompostBin"
+        let bin = SCNNode(geometry: SCNBox(width: 1.0, height: 0.7, length: 0.7, chamferRadius: 0.04))
+        bin.geometry?.firstMaterial = material
+        bin.position.y = 0.35
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let mulch = SCNNode(geometry: SCNBox(width: 0.88, height: 0.1, length: 0.58, chamferRadius: 0.02))
+        mulch.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.35, green: 0.28, blue: 0.18, alpha: 1),
+            roughness: 0.97,
+            map: TextureFactory3D.gardenSoil
+        )
+        mulch.position.y = 0.72
+        mulch.name = "htCompostMulch"
+        root.addChildNode(mulch)
+        return root
+    }
+
     /// Soft wayfinding cairn — stacked chunky rocks.
     static func waystoneCairn(material: SCNMaterial = Materials3D.rock) -> SCNNode {
         let root = SCNNode()
