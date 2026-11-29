@@ -1735,38 +1735,43 @@ enum RanchSCNWorld {
         root.addChildNode(debris)
 
         // Soft alpha grass clumps — never meadow_clump meshes / prism blades / voxel lawn
-        for i in 0..<3200 {
-            let ang = Float(i) * 0.239
-            let rad = 0.18 + Float(i % 72) * 0.20
-            addGrassTuft(
-                to: root,
-                at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
-                scale: 0.55 + Float(i % 9) * 0.08
-            )
-        }
-        for i in 0..<1400 {
-            let p = WorldCoords3D.place(.lawn)
-            let ox = Float((i * 7) % 41) * 0.28 - 5.6
-            let oz = Float((i * 5) % 37) * 0.28 - 4.8
-            addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.5 + Float(i % 6) * 0.07)
-        }
-        let wild = WorldCoords3D.place(.wildMeadow)
-        for i in 0..<600 {
-            let ang = Float(i) * 0.41
-            let rad = 0.3 + Float(i % 40) * 0.28
-            addGrassTuft(
-                to: root,
-                at: SCNVector3(wild.x + cos(ang) * rad, 0, wild.z + sin(ang) * rad),
-                scale: 0.6 + Float(i % 7) * 0.09
-            )
-        }
-        for i in 0..<420 {
-            let t = Float(i) / 419
-            let px = house.x + (barn.x - house.x) * t
-            let pz = house.z + (barn.z - house.z) * t
-            let side: Float = i % 2 == 0 ? 1.15 : -1.15
-            let jitter = Float((i * 13) % 7) * 0.08 - 0.24
-            addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.6 + Float(i % 5) * 0.06)
+        // `-SimDiagBaseGrassOff` skips tufts so CI can isolate white-blade source.
+        if SimDiagGate.baseGrassOff {
+            NSLog("[sim-diag] BaseGrassOff — skipped pasture/lawn/meadow/path grass tufts")
+        } else {
+            for i in 0..<3200 {
+                let ang = Float(i) * 0.239
+                let rad = 0.18 + Float(i % 72) * 0.20
+                addGrassTuft(
+                    to: root,
+                    at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
+                    scale: 0.55 + Float(i % 9) * 0.08
+                )
+            }
+            for i in 0..<1400 {
+                let p = WorldCoords3D.place(.lawn)
+                let ox = Float((i * 7) % 41) * 0.28 - 5.6
+                let oz = Float((i * 5) % 37) * 0.28 - 4.8
+                addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.5 + Float(i % 6) * 0.07)
+            }
+            let wild = WorldCoords3D.place(.wildMeadow)
+            for i in 0..<600 {
+                let ang = Float(i) * 0.41
+                let rad = 0.3 + Float(i % 40) * 0.28
+                addGrassTuft(
+                    to: root,
+                    at: SCNVector3(wild.x + cos(ang) * rad, 0, wild.z + sin(ang) * rad),
+                    scale: 0.6 + Float(i % 7) * 0.09
+                )
+            }
+            for i in 0..<420 {
+                let t = Float(i) / 419
+                let px = house.x + (barn.x - house.x) * t
+                let pz = house.z + (barn.z - house.z) * t
+                let side: Float = i % 2 == 0 ? 1.15 : -1.15
+                let jitter = Float((i * 13) % 7) * 0.08 - 0.24
+                addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.6 + Float(i % 5) * 0.06)
+            }
         }
 
         // Soft flower / clover dots — meadow mottling, not empty green void

@@ -149,8 +149,10 @@ jobs:
 
       - name: Build simulator app and capture opening/ranch/worldmap PNGs
         # Cap hung bootstatus/BackBoard waits (#1262); script also uses timeout 300 on bootstatus.
-        # Six captures (normal + DensifyOff ×3). Hard 15m budget — do not burn macOS minutes.
+        # Matrix mode: 9 diagnostic PNGs under DensifyOff. Hard 15m budget.
         timeout-minutes: 15
+        env:
+          SIM_CAPTURE_MATRIX: "1"
         run: |
           chmod +x scripts/sim-screenshots.sh
           ./scripts/sim-screenshots.sh "$PWD/releases/sim-preview"
@@ -161,12 +163,9 @@ jobs:
         with:
           name: ios-sim-preview
           path: |
-            releases/sim-preview/opening.png
-            releases/sim-preview/ranch.png
-            releases/sim-preview/worldmap.png
-            releases/sim-preview/opening-densifyoff.png
-            releases/sim-preview/ranch-densifyoff.png
-            releases/sim-preview/worldmap-densifyoff.png
+            releases/sim-preview/*.png
+            releases/sim-preview/*.sim-diag.txt
+            releases/sim-preview/*.sim-diag.ulog.txt
           if-no-files-found: warn
 
       - name: Upload simulator crash diagnostics

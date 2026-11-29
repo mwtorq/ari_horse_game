@@ -63,6 +63,23 @@ final class Rider3DNode: SCNNode {
     }
 
     private func build() {
+        // Diagnostic: plain capsule rider — isolates USDZ/material chrome.
+        if SimDiagGate.riderCapsule {
+            usedBundled = false
+            let mat = SCNMaterial()
+            mat.lightingModel = .lambert
+            mat.diffuse.contents = UIColor(red: 0.55, green: 0.42, blue: 0.32, alpha: 1)
+            mat.metalness.contents = NSNumber(value: 0.0)
+            mat.roughness.contents = NSNumber(value: 0.9)
+            let body = SCNNode(geometry: SCNCapsule(capRadius: 0.12, height: 0.9))
+            body.name = "diagRiderCapsule"
+            body.geometry?.firstMaterial = mat
+            body.position = SCNVector3(0, 0.45, 0)
+            addChildNode(body)
+            position = SCNVector3(0, -Self.loadHipY(), 0)
+            NSLog("[sim-diag] RiderCapsule — plain lambert capsule")
+            return
+        }
         // Authored rider USDZ is ~9MB. Sync SCNScene(url:) + albedo during
         // OpeningApartment3D.init / ranch mount blocked UIApplication launch
         // (simctl hung on opening in 46310122902). Defer past the current
@@ -118,6 +135,10 @@ final class Rider3DNode: SCNNode {
         addBootCuffAccents(to: bundled)
         // Re-apply after deferred attach — callers often polish before USDZ lands.
         HorseTalesRiderLook3D.apply(on: self, look: look)
+        if SimDiagGate.riderBlinn {
+            // Scene may be nil here; ImmersiveGameController also applies with scene.
+            SimDiagGate.applyRiderBlinn(on: self, scene: self.scene)
+        }
     }
 
     private func buildProceduralFallback() {

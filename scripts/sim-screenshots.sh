@@ -332,25 +332,28 @@ simctl_launch_deadline() {
   return $?
 }
 
-# densify_off=0|1  out_stem=opening|ranch|...
+# densify_off=0|1  out_stem=opening|ranch|...  extra launch args follow
 capture() {
   local scene="$1"
   local densify_off="${2:-0}"
   local out_stem="${3:-$scene}"
+  shift 3 || true
+  local extra_args=("$@")
   local png="$OUT/${out_stem}.png"
   local launch_cmd=(xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene")
   if [ "$densify_off" = "1" ]; then
     launch_cmd+=(-DensifyOff)
-    echo "==> Launch -StartScene $scene -DensifyOff → $png"
-  else
-    echo "==> Launch -StartScene $scene → $png"
   fi
+  if [ "${#extra_args[@]}" -gt 0 ]; then
+    launch_cmd+=("${extra_args[@]}")
+  fi
+  echo "==> Launch ${launch_cmd[*]} → $png"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   # Clear prior ready markers in the data container if present.
   local caches
   caches="$(app_caches_dir || true)"
   if [ -n "$caches" ]; then
-    rm -f "$caches"/sim-ready-* "$caches"/sim-densify-done-* 2>/dev/null || true
+    rm -f "$caches"/sim-ready-* "$caches"/sim-densify-done-* "$caches"/sim-diag-log.txt 2>/dev/null || true
   fi
 
   # simctl launch can block until UIApplication finishes launching. Heavy/frozen
@@ -424,6 +427,19 @@ capture() {
   fi
   ls -la "$png"
 
+  # Pull sim-diag material/light dump to stdout + OUT for the artifact.
+  caches="$(app_caches_dir || true)"
+  if [ -n "$caches" ] && [ -f "$caches/sim-diag-log.txt" ]; then
+    echo "==> sim-diag log for $out_stem"
+    cat "$caches/sim-diag-log.txt"
+    cp -f "$caches/sim-diag-log.txt" "$OUT/${out_stem}.sim-diag.txt" 2>/dev/null || true
+  fi
+  # Also scrape unified log for [sim-diag] lines (stdout path when file missing).
+  set +e
+  xcrun simctl spawn "$UDID" log show --predicate 'eventMessage CONTAINS "[sim-diag]"' --last 90s --style compact \
+    2>/dev/null | tail -n 80 | tee "$OUT/${out_stem}.sim-diag.ulog.txt" || true
+  set -e
+
   if ! app_is_running; then
     echo "HorseGame died right after screenshot ($out_stem)" >&2
     collect_crash_artifacts "$out_stem" "died-after-screenshot"
@@ -431,14 +447,32 @@ capture() {
   fi
 }
 
-# Normal (densify on) — ranch waits for densify complete.
-capture opening 0 opening
-capture ranch 0 ranch
-capture worldmap 0 worldmap
-# Isolation (densify off) — same scenes for A/B.
-capture opening 1 opening-densifyoff
-capture ranch 1 ranch-densifyoff
-capture worldmap 1 worldmap-densifyoff
+# SIM_CAPTURE_MATRIX=1 — root-cause isolation matrix (DensifyOff to fit 15m).
+# Default — normal + DensifyOff dual capture.
+if [ "${SIM_CAPTURE_MATRIX:-0}" = "1" ]; then
+  echo "==> SIM_CAPTURE_MATRIX — ranch/opening diagnostic variants"
+  # Baselines (already known broken; DensifyOff)
+  capture opening 1 opening-densifyoff
+  capture ranch 1 ranch-densifyoff
+  # Ranch isolations
+  capture ranch 1 ranch-diag-grassoff -SimDiagBaseGrassOff
+  capture ranch 1 ranch-diag-ridercapsule -SimDiagRiderCapsule
+  capture ranch 1 ranch-diag-riderblinn -SimDiagRiderBlinn
+  # Opening isolations
+  capture opening 1 opening-diag-noibl -SimDiagOpeningNoIBL
+  capture opening 1 opening-diag-dimlights -SimDiagOpeningDimLights
+  capture opening 1 opening-diag-nohdr -SimDiagOpeningNoHDR
+  capture opening 1 opening-diag-nobg -SimDiagOpeningNoBackground
+else
+  # Normal (densify on) — ranch waits for densify complete.
+  capture opening 0 opening
+  capture ranch 0 ranch
+  capture worldmap 0 worldmap
+  # Isolation (densify off) — same scenes for A/B.
+  capture opening 1 opening-densifyoff
+  capture ranch 1 ranch-densifyoff
+  capture worldmap 1 worldmap-densifyoff
+fi
 
 ls -la "$OUT"
 echo "SIM_SCREENSHOTS_OK out=$OUT"

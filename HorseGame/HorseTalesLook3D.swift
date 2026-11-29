@@ -8,8 +8,14 @@ enum HorseTalesLook3D {
     /// Soft warm key + cool fill — matches HT box-art midday (no harsh black shadows).
     static func retuneLighting(in scene: SCNScene) {
         // Keep IBL mild — high intensity + LDR path washed the ranch to white in #1265 sim.
-        scene.lightingEnvironment.contents = TextureFactory3D.sky
-        scene.lightingEnvironment.intensity = 0.18
+        // RiderBlinn diag: clear IBL so USDZ metalness/reflective cannot chrome-mirror the sky.
+        if SimDiagGate.riderBlinn {
+            scene.lightingEnvironment.contents = nil
+            scene.lightingEnvironment.intensity = 0
+        } else {
+            scene.lightingEnvironment.contents = TextureFactory3D.sky
+            scene.lightingEnvironment.intensity = 0.18
+        }
         scene.fogStartDistance = 95
         scene.fogEndDistance = 260
         scene.fogColor = RanchPalette.htHaze

@@ -1022,8 +1022,10 @@ struct OpeningApartment3DView: UIViewRepresentable {
         view.rendersContinuously = true
         // Rider + densify after first present — keep didFinishLaunching / first frame light.
         DispatchQueue.main.async {
+            SimDiagGate.applyOpeningDiagnostics(to: apartment.scene, camera: apartment.cameraNode)
             apartment.attachRiderAfterFirstFrame()
             apartment.startDensifyIfNeeded()
+            SimDiagDump.dumpOpening(scene: apartment.scene, camera: apartment.cameraNode)
         }
         // Ready marker only from didRenderScene — never a timed fallback (masks freezes).
         view.isPlaying = true

@@ -306,6 +306,8 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             HorseTalesRiderLook3D.apply(on: self.rider, look: self.session.save.look)
+            SimDiagGate.applyRiderBlinn(on: self.rider, scene: self.scnScene)
+            SimDiagDump.dumpRanch(scene: self.scnScene, rider: self.rider, ranchRoot: self.ranchRoot)
         }
         for (id, node) in wildNodes {
             if let rec = session.save.horses.first(where: { $0.id == id }) {
