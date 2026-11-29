@@ -43,10 +43,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Assert pbxproj is merge-sane
+      - name: Assert pbxproj + UI literals sane
         run: |
-          chmod +x scripts/assert-pbxproj-sane.sh
+          chmod +x scripts/assert-pbxproj-sane.sh scripts/assert-ui-literals-sane.sh
           ./scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-ui-literals-sane.sh
 
       - name: Use Xcode 26 (iOS 26 SDK)
         run: |
@@ -125,10 +126,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Assert pbxproj is merge-sane
+      - name: Assert pbxproj + UI literals sane
         run: |
-          chmod +x scripts/assert-pbxproj-sane.sh
+          chmod +x scripts/assert-pbxproj-sane.sh scripts/assert-ui-literals-sane.sh
           ./scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-ui-literals-sane.sh
 
       - name: Use Xcode 26 (iOS 26 SDK)
         run: |
@@ -189,10 +191,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Assert pbxproj is merge-sane
+      - name: Assert pbxproj + UI literals sane
         run: |
-          chmod +x scripts/assert-pbxproj-sane.sh
+          chmod +x scripts/assert-pbxproj-sane.sh scripts/assert-ui-literals-sane.sh
           ./scripts/assert-pbxproj-sane.sh
+          ./scripts/assert-ui-literals-sane.sh
 
       - name: Use Xcode 26 (iOS 26 SDK)
         run: |

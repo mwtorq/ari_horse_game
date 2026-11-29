@@ -624,14 +624,14 @@ struct OpeningNYCView: View {
             if beat == .nycIntro {
                 VStack(spacing: 8) {
                     Image(systemName: "building.2.fill")
-                        .font(.system(size: 28, weight: .semibold))
+                        .font(SafeUIFont.system(size: 28, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
                     Text("NEW YORK CITY · dawn")
-                        .font(.custom("AvenirNext-Bold", size: 34))
-                        .tracking(3.6)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 34))
+                        .safeTracking(3.6)
                         .foregroundStyle(.white)
                     Text("one apartment · one pink phone · a farm I miss · tonight")
-                        .font(.custom("AvenirNext-Medium", size: 33))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 33))
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 .shadow(color: .black.opacity(0.50), radius: 9, y: 2)
@@ -646,8 +646,8 @@ struct OpeningNYCView: View {
                         .fill(Color.red)
                         .frame(width: 10, height: 10)
                     Text("PLAYING · AGE 5 LESSON · Nina")
-                        .font(.custom("AvenirNext-Bold", size: 14))
-                        .tracking(1.3)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 14))
+                        .safeTracking(1.3)
                         .foregroundStyle(.white)
                 }
                 .padding(.horizontal, 14)
@@ -663,11 +663,11 @@ struct OpeningNYCView: View {
             if beat == .ninaLine {
                 VStack(spacing: 5) {
                     Text("GREAT-GRANDMA NINA · 98")
-                        .font(.custom("AvenirNext-Bold", size: 14))
-                        .tracking(2.5)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 14))
+                        .safeTracking(2.5)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("“Heels down, sweetheart!”")
-                        .font(.custom("AvenirNext-DemiBold", size: 18))
+                        .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 18))
                         .foregroundStyle(.white)
                 }
                 .padding(.horizontal, 18)
@@ -683,17 +683,17 @@ struct OpeningNYCView: View {
             if beat == .missHay {
                 VStack(spacing: 7) {
                     Image(systemName: "leaf.fill")
-                        .font(.system(size: 23))
+                        .font(SafeUIFont.system(size: 23))
                         .foregroundStyle(Color(red: 0.82, green: 0.72, blue: 0.35))
                     Text("smell of hay… · home")
-                        .font(.custom("AvenirNext-DemiBold", size: 27))
+                        .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 27))
                         .foregroundStyle(Color(red: 0.95, green: 0.90, blue: 0.70))
                     Text("Nina's laugh still in the clip · soft")
-                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.65))
                     Text("replay · memory · soft")
-                        .font(.custom("AvenirNext-Medium", size: 14))
-                        .tracking(1.1)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 14))
+                        .safeTracking(1.1)
                         .foregroundStyle(.white.opacity(0.4))
                 }
                 .padding(.horizontal, 16)
@@ -709,15 +709,15 @@ struct OpeningNYCView: View {
             if beat == .photoComing {
                 VStack(spacing: 7) {
                     Text("I'M MOVING · today")
-                        .font(.custom("AvenirNext-Bold", size: 34))
-                        .tracking(3.53)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 34))
+                        .safeTracking(3.53)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("boxes packed · hatchback downstairs · go")
-                        .font(.custom("AvenirNext-Medium", size: 24))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 24))
                         .foregroundStyle(.white.opacity(0.75))
                     Text("keys · coffee · goodbye city · go")
-                        .font(.custom("AvenirNext-Medium", size: 11))
-                        .tracking(0.9)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 11))
+                        .safeTracking(0.9)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.7))
                 }
                 .padding(.horizontal, 14)
@@ -732,11 +732,11 @@ struct OpeningNYCView: View {
             if beat == .photoShow {
                 VStack(spacing: 4) {
                     Text("MOM SENT 2 PHOTOS")
-                        .font(.custom("AvenirNext-Bold", size: 17))
-                        .tracking(2.9)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 17))
+                        .safeTracking(2.9)
                         .foregroundStyle(Color(red: 0.95, green: 0.82, blue: 0.55))
                     Text("Then vs Now — \(save.farmName)")
-                        .font(.custom("AvenirNext-Medium", size: 15))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .padding(.horizontal, 14)
@@ -751,15 +751,15 @@ struct OpeningNYCView: View {
             if beat == .photoMess {
                 VStack(spacing: 5) {
                     Text("NOW · ranch")
-                        .font(.custom("AvenirNext-Bold", size: 25))
-                        .tracking(4.3)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 25))
+                        .safeTracking(4.3)
                         .foregroundStyle(Color(red: 0.90, green: 0.55, blue: 0.40))
                     Text("barn lost its red · yard's a mess · fix")
-                        .font(.custom("AvenirNext-Medium", size: 13))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 13))
                         .foregroundStyle(.white.opacity(0.8))
                     Text("restore · paint · love · begin")
-                        .font(.custom("AvenirNext-Medium", size: 10))
-                        .tracking(0.9)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 10))
+                        .safeTracking(0.9)
                         .foregroundStyle(Color(red: 0.90, green: 0.55, blue: 0.40).opacity(0.75))
                 }
                 .padding(.horizontal, 14)
@@ -774,15 +774,15 @@ struct OpeningNYCView: View {
             if beat == .photoBringBack {
                 VStack(spacing: 5) {
                     Text("NINA KNEW · always")
-                        .font(.custom("AvenirNext-Bold", size: 24))
-                        .tracking(3.2)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 24))
+                        .safeTracking(3.2)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("you'd be the one to bring it back · yes")
-                        .font(.custom("AvenirNext-DemiBold", size: 14))
+                        .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 14))
                         .foregroundStyle(.white)
                     Text("heels down · heart open · go")
-                        .font(.custom("AvenirNext-Medium", size: 10))
-                        .tracking(0.9)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 10))
+                        .safeTracking(0.9)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55).opacity(0.7))
                 }
                 .padding(.horizontal, 14)
@@ -797,15 +797,15 @@ struct OpeningNYCView: View {
             if beat == .driveArrive {
                 VStack(spacing: 8) {
                     Image(systemName: "building.2.fill")
-                        .font(.system(size: 23, weight: .semibold))
+                        .font(SafeUIFont.system(size: 23, weight: .semibold))
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70).opacity(0.85))
                         .padding(.bottom, 2)
                     Text("ARRIVING · barn")
-                        .font(.custom("AvenirNext-Bold", size: 34))
-                        .tracking(3.63)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 34))
+                        .safeTracking(3.63)
                         .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
                     Text("weathered barn ahead · \(save.farmName) · next")
-                        .font(.custom("AvenirNext-Medium", size: 27))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 27))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .padding(.horizontal, 16)
@@ -821,14 +821,14 @@ struct OpeningNYCView: View {
             if beat == .driveCity {
                 VStack(spacing: 10) {
                     Image(systemName: "car.fill")
-                        .font(.system(size: 28, weight: .semibold))
+                        .font(SafeUIFont.system(size: 28, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))
                     Text("TWO WEEKS LATER · road")
-                        .font(.custom("AvenirNext-Bold", size: 28))
-                        .tracking(4.2)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 28))
+                        .safeTracking(4.2)
                         .foregroundStyle(.white)
                     Text("Leaving the city · packed")
-                        .font(.custom("AvenirNext-Medium", size: 27))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 27))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .shadow(color: .black.opacity(0.48), radius: 12, y: 2)
@@ -839,15 +839,15 @@ struct OpeningNYCView: View {
             if beat == .driveHills {
                 VStack(spacing: 8) {
                     Image(systemName: "leaf.fill")
-                        .font(.system(size: 33, weight: .semibold))
+                        .font(SafeUIFont.system(size: 33, weight: .semibold))
                         .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.28).opacity(0.9))
                         .padding(.bottom, 1)
                     Text("UPSTATE · fall")
-                        .font(.custom("AvenirNext-Bold", size: 28))
-                        .tracking(4.3)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 28))
+                        .safeTracking(4.3)
                         .foregroundStyle(Color(red: 0.95, green: 0.78, blue: 0.42))
                     Text("hills turn gold and red · autumn")
-                        .font(.custom("AvenirNext-Medium", size: 15))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .padding(.horizontal, 16)
@@ -862,15 +862,15 @@ struct OpeningNYCView: View {
             if beat == .driveHello {
                 VStack(spacing: 8) {
                     Image(systemName: "mountain.2.fill")
-                        .font(.system(size: 27, weight: .semibold))
+                        .font(SafeUIFont.system(size: 27, weight: .semibold))
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.8))
                         .padding(.bottom, 1)
                     Text("NINA'S HILLS · upstate")
-                        .font(.custom("AvenirNext-Bold", size: 23))
-                        .tracking(3.1)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 23))
+                        .safeTracking(3.1)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("road turns toward \(save.farmName) · hills")
-                        .font(.custom("AvenirNext-Medium", size: 16))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 16))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .padding(.horizontal, 16)
@@ -886,39 +886,39 @@ struct OpeningNYCView: View {
             if beat == .ranchGate {
                 VStack(spacing: 13) {
                     Text("DAY 1 · 7:00 AM · open")
-                        .font(.custom("AvenirNext-Bold", size: 18))
-                        .tracking(3.1)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 18))
+                        .safeTracking(3.1)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70))
                     Text("golden hour · cool dew · hush")
-                        .font(.custom("AvenirNext-Medium", size: 15))
-                        .tracking(1.8)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 15))
+                        .safeTracking(1.8)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.75))
                     HStack(spacing: 10) {
                         Image(systemName: "door.left.hand.open")
-                            .font(.system(size: 27))
+                            .font(SafeUIFont.system(size: 27))
                             .foregroundStyle(Color(red: 0.90, green: 0.86, blue: 0.70))
                         Text("gate open · welcome")
-                            .font(.custom("AvenirNext-Medium", size: 18))
+                            .font(SafeUIFont.custom("AvenirNext-Medium", size: 18))
                             .foregroundStyle(.white.opacity(0.75))
                     }
                     Text("WELCOME HOME · ranch")
-                        .font(.custom("AvenirNext-Bold", size: 34))
-                        .tracking(3.62)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 34))
+                        .safeTracking(3.62)
                         .foregroundStyle(Color(red: 0.95, green: 0.92, blue: 0.78))
                     Text(save.farmName)
-                        .font(.custom("AvenirNext-DemiBold", size: 19))
+                        .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 19))
                         .foregroundStyle(.white)
                     Text("\(horseName) is waiting · gate open · morning light · home")
-                        .font(.custom("AvenirNext-Medium", size: 15))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 15))
                         .foregroundStyle(.white.opacity(0.80))
                     Text("Day 1 care starts now · go")
-                        .font(.custom("AvenirNext-Medium", size: 12))
-                        .tracking(1.0)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 12))
+                        .safeTracking(1.0)
                         .foregroundStyle(Color(red: 0.85, green: 0.92, blue: 0.70).opacity(0.80))
                     HStack(spacing: 9) {
                         ForEach(["house", "barn", "pasture", "well", "orchard"], id: \.self) { label in
                             Text(label)
-                                .font(.custom("AvenirNext-Medium", size: 11))
+                                .font(SafeUIFont.custom("AvenirNext-Medium", size: 11))
                                 .foregroundStyle(.white.opacity(0.85))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 4)
@@ -942,17 +942,17 @@ struct OpeningNYCView: View {
             if beat == .callSit {
                 VStack(spacing: 7) {
                     Image(systemName: "sofa.fill")
-                        .font(.system(size: 28))
+                        .font(SafeUIFont.system(size: 28))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
                     Text("Mom is calling… · sit")
-                        .font(.custom("AvenirNext-DemiBold", size: 26))
+                        .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 26))
                         .foregroundStyle(.white)
                     Text("sit down, sweetheart · soft")
-                        .font(.custom("AvenirNext-Medium", size: 31))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 31))
                         .foregroundStyle(.white.opacity(0.65))
                     Text("FaceTime audio · couch · soft")
-                        .font(.custom("AvenirNext-Medium", size: 9))
-                        .tracking(0.8)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 9))
+                        .safeTracking(0.8)
                         .foregroundStyle(.white.opacity(0.4))
                 }
                 .padding(.horizontal, 16)
@@ -969,7 +969,7 @@ struct OpeningNYCView: View {
                     Image(systemName: "waveform")
                         .foregroundStyle(Color(red: 0.65, green: 0.85, blue: 0.95))
                     Text("on the couch · listening · connected")
-                        .font(.custom("AvenirNext-Medium", size: 12))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 .padding(.horizontal, 14)
@@ -984,15 +984,15 @@ struct OpeningNYCView: View {
             if beat == .callOh {
                 VStack(spacing: 7) {
                     Image(systemName: "heart.fill")
-                        .font(.system(size: 35))
+                        .font(SafeUIFont.system(size: 35))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.78))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Great-Grandma Nina · 98 · video")
-                            .font(.custom("AvenirNext-DemiBold", size: 24))
+                            .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 24))
                             .foregroundStyle(.white.opacity(0.85))
                         Text("VIDEO · heels down · Nina")
-                            .font(.custom("AvenirNext-Medium", size: 11))
-                            .tracking(0.9)
+                            .font(SafeUIFont.custom("AvenirNext-Medium", size: 11))
+                            .safeTracking(0.9)
                             .foregroundStyle(.white.opacity(0.45))
                     }
                 }
@@ -1016,7 +1016,7 @@ struct OpeningNYCView: View {
                         .frame(width: 58, height: 22)
                         .offset(y: 2)
                     Text("little cowgirl · ♡ · forever")
-                        .font(.custom("AvenirNext-Bold", size: 17))
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 17))
                         .foregroundStyle(Color(red: 0.45, green: 0.22, blue: 0.28))
                         .offset(y: 28)
                 }
@@ -1030,18 +1030,18 @@ struct OpeningNYCView: View {
             if beat == .callFarm {
                 VStack(spacing: 9) {
                     Image(systemName: "envelope.fill")
-                        .font(.system(size: 28))
+                        .font(SafeUIFont.system(size: 28))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("LAST WILL · Nina")
-                        .font(.custom("AvenirNext-Bold", size: 19))
-                        .tracking(3.0)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 19))
+                        .safeTracking(3.0)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("for \(save.playerName) · forever")
-                        .font(.custom("AvenirNext-Medium", size: 11))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 11))
                         .foregroundStyle(.white.opacity(0.8))
                     Text("Nina left the deed · you")
-                        .font(.custom("AvenirNext-Medium", size: 12))
-                        .tracking(0.8)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 12))
+                        .safeTracking(0.8)
                         .foregroundStyle(.white.opacity(0.45))
                 }
                 .padding(.horizontal, 18)
@@ -1062,21 +1062,21 @@ struct OpeningNYCView: View {
             if beat == .callHorse {
                 VStack(spacing: 7) {
                     Image(systemName: "house.and.flag.fill")
-                        .font(.system(size: 33))
+                        .font(SafeUIFont.system(size: 33))
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text("THE FARM · yours")
-                        .font(.custom("AvenirNext-Bold", size: 34))
-                        .tracking(3.7)
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 34))
+                        .safeTracking(3.7)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55))
                     Text(save.farmName)
-                        .font(.custom("AvenirNext-DemiBold", size: 15))
+                        .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 15))
                         .foregroundStyle(.white.opacity(0.9))
                     Text("deed · barns · pasture · house · yours")
-                        .font(.custom("AvenirNext-Medium", size: 13))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 13))
                         .foregroundStyle(.white.opacity(0.55))
                     Text("yours now · Day 1 waits · ready")
-                        .font(.custom("AvenirNext-Medium", size: 9))
-                        .tracking(0.8)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 9))
+                        .safeTracking(0.8)
                         .foregroundStyle(Color(red: 0.95, green: 0.88, blue: 0.55).opacity(0.65))
                 }
                 .padding(.horizontal, 18)
@@ -1107,14 +1107,14 @@ struct OpeningNYCView: View {
                             .offset(y: -13)
                     }
                     Text(horseName)
-                        .font(.custom("AvenirNext-Bold", size: 17))
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 17))
                         .foregroundStyle(.white)
                     Text("\(horseColor) Morgan \(horseSex) · barn stall · home")
-                        .font(.custom("AvenirNext-Medium", size: 14))
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 14))
                         .foregroundStyle(.white.opacity(0.7))
                     Text("waiting for you · stall")
-                        .font(.custom("AvenirNext-Medium", size: 9))
-                        .tracking(0.8)
+                        .font(SafeUIFont.custom("AvenirNext-Medium", size: 9))
+                        .safeTracking(0.8)
                         .foregroundStyle(.white.opacity(0.45))
                 }
                 .padding(.horizontal, 18)
@@ -1142,7 +1142,7 @@ struct OpeningNYCView: View {
                                         .frame(height: 28)
                                         .padding(4)
                                     Text(i == 0 ? "Then · NYC · keep" : "Now · ranch · keep")
-                                        .font(.custom("AvenirNext-Bold", size: 8))
+                                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 8))
                                         .foregroundStyle(Color(red: 0.35, green: 0.28, blue: 0.22))
                                 }
                             }
@@ -1152,7 +1152,7 @@ struct OpeningNYCView: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     Text("2♥")
-                        .font(.custom("AvenirNext-Bold", size: 10))
+                        .font(SafeUIFont.custom("AvenirNext-Bold", size: 10))
                         .foregroundStyle(.white)
                         .padding(6)
                         .background(Color(red: 0.82, green: 0.28, blue: 0.28))
@@ -1169,8 +1169,8 @@ struct OpeningNYCView: View {
                 HStack {
                     Spacer()
                     Button("Skip  ››") { finish() }
-                        .font(.custom("AvenirNext-DemiBold", size: 15))
-                        .tracking(0.9)
+                        .font(SafeUIFont.custom("AvenirNext-DemiBold", size: 15))
+                        .safeTracking(0.9)
                         .foregroundStyle(.white.opacity(0.95))
                         .padding(.horizontal, 16).padding(.vertical, 9)
                         .background(
@@ -1194,10 +1194,10 @@ struct OpeningNYCView: View {
                     Color.black.opacity(0.90).ignoresSafeArea()
                     VStack(spacing: 8) {
                         Text(save.farmName)
-                            .font(.custom("AvenirNext-Bold", size: 22))
+                            .font(SafeUIFont.custom("AvenirNext-Bold", size: 22))
                             .foregroundStyle(Color(red: 0.95, green: 0.90, blue: 0.70))
                         Text("arriving…")
-                            .font(.custom("AvenirNext-Medium", size: 13))
+                            .font(SafeUIFont.custom("AvenirNext-Medium", size: 13))
                             .foregroundStyle(.white.opacity(0.55))
                     }
                 }
