@@ -140,9 +140,10 @@ xcrun simctl install "$UDID" "$APP"
 
 CRASH_DIR="$OUT/crash"
 mkdir -p "$CRASH_DIR"
-# Tight defaults so six captures + build fit a 15-minute sim job budget.
+# Dual capture budget: build ~7m + six scenes. Ranch densify wait is long on purpose —
+# do not shorten; screenshot only after ranch stream 100% (tip/washer counts).
 READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-40}"
-DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-45}"
+DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-240}"
 LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-20}"
 
 # True if HorseGame is still a live process on this simulator.
@@ -274,23 +275,34 @@ wait_for_densify_done() {
   local scene="$1"
   local densify_off="$2"
   local marker="sim-densify-done-any"
+  local ranch100="sim-densify-ranch-100.txt"
+  local t0=$SECONDS
   local deadline=$((SECONDS + DENSIFY_TIMEOUT_SEC))
   local caches=""
   if [ "$densify_off" = "1" ]; then
     echo "==> DensifyOff — densify idle marker expected immediately"
+  elif [ "$scene" = "ranch" ]; then
+    echo "==> Waiting for ranch stream 100% ($ranch100, timeout ${DENSIFY_TIMEOUT_SEC}s) — not first-look"
   else
     echo "==> Waiting for densify complete ($marker, timeout ${DENSIFY_TIMEOUT_SEC}s)"
   fi
   while [ "$SECONDS" -lt "$deadline" ]; do
     if ! app_is_running; then
-      echo "HorseGame exited while waiting for densify ($scene)" >&2
+      echo "HorseGame exited while waiting for densify ($scene) after $((SECONDS - t0))s" >&2
       return 1
     fi
     if [ -z "$caches" ]; then
       caches="$(app_caches_dir || true)"
     fi
-    if [ -n "$caches" ] && [ -f "$caches/$marker" ]; then
-      echo "densify done marker found: $caches/$marker"
+    if [ "$scene" = "ranch" ] && [ "$densify_off" != "1" ]; then
+      if [ -n "$caches" ] && [ -f "$caches/$ranch100" ]; then
+        echo "ranch stream 100% after $((SECONDS - t0))s:"
+        cat "$caches/$ranch100"
+        cp -f "$caches/$ranch100" "$OUT/ranch-densify-100.txt" 2>/dev/null || true
+        return 0
+      fi
+    elif [ -n "$caches" ] && [ -f "$caches/$marker" ]; then
+      echo "densify done marker found after $((SECONDS - t0))s: $caches/$marker"
       return 0
     fi
     # Worldmap densify is synchronous — ready frame is enough.
@@ -300,7 +312,20 @@ wait_for_densify_done() {
     fi
     sleep 1
   done
-  echo "timeout waiting for densify done ($scene) — screenshotting anyway" >&2
+  local waited=$((SECONDS - t0))
+  echo "timeout waiting for densify done ($scene) after ${waited}s (limit ${DENSIFY_TIMEOUT_SEC}s) — measured stream duration; screenshotting anyway" >&2
+  if [ -n "$caches" ]; then
+    echo "caches densify files:" >&2
+    ls -la "$caches"/sim-densify-* 2>/dev/null >&2 || true
+    if [ -f "$caches/$ranch100" ]; then
+      cat "$caches/$ranch100" >&2 || true
+    fi
+  fi
+  # Scrape unified log for final count line if marker never landed.
+  set +e
+  xcrun simctl spawn "$UDID" log show --predicate 'eventMessage CONTAINS "[densify] ranch stream 100%"' --last 5m --style compact \
+    2>/dev/null | tee "$OUT/${scene}-densify-100.ulog.txt" | tail -n 20 >&2 || true
+  set -e
   return 0
 }
 
@@ -353,7 +378,7 @@ capture() {
   local caches
   caches="$(app_caches_dir || true)"
   if [ -n "$caches" ]; then
-    rm -f "$caches"/sim-ready-* "$caches"/sim-densify-done-* "$caches"/sim-diag-log.txt 2>/dev/null || true
+    rm -f "$caches"/sim-ready-* "$caches"/sim-densify-done-* "$caches"/sim-densify-ranch-* "$caches"/sim-diag-log.txt 2>/dev/null || true
   fi
 
   # simctl launch can block until UIApplication finishes launching. Heavy/frozen

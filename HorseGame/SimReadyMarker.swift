@@ -32,11 +32,26 @@ enum SimReadyMarker {
         NSLog("[sim-ready] densify done %@", name)
     }
 
+    /// Ranch soft+washer stream reached 100% — payload includes final tip/washer counts.
+    static func markRanchStream100(tips: Int, washers: Int, seconds: Double) {
+        guard let dir = cachesURL else { return }
+        let line = String(
+            format: "ranch stream 100%%: %d tips · %d washers (%.1fs)",
+            tips, washers, seconds
+        )
+        let payload = line + "\n"
+        try? payload.write(to: dir.appendingPathComponent("sim-densify-ranch-100.txt"), atomically: true, encoding: .utf8)
+        // Keep generic done marker in sync for waiters.
+        markDensifyDone("ranch")
+        NSLog("[densify] %@", line)
+        print("[densify] \(line)")
+    }
+
     static func clearAll() {
         guard let dir = cachesURL else { return }
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(atPath: dir.path) else { return }
-        for f in files where f.hasPrefix(filePrefix) || f.hasPrefix(densifyDonePrefix) {
+        for f in files where f.hasPrefix(filePrefix) || f.hasPrefix(densifyDonePrefix) || f.hasPrefix("sim-densify-ranch") {
             try? fm.removeItem(at: dir.appendingPathComponent(f))
         }
     }

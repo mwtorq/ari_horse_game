@@ -108,6 +108,14 @@ final class DensifyStreamer {
     private var pendingStarts: [() -> Void] = []
     private let armLock = NSLock()
 
+    /// Ranch stream completion bookkeeping — CI waits for 100% tips+washers, not first-look.
+    private var ranchTipsCount = 0
+    private var ranchWashersCount = 0
+    private var ranchStreamStarted: CFAbsoluteTime?
+    private var ranchSoftFinished = false
+    private var ranchWashersFinished = false
+    private let ranchCompleteLock = NSLock()
+
     private struct ChunkKey: Hashable {
         var x: Int
         var z: Int
@@ -163,6 +171,13 @@ final class DensifyStreamer {
         bg.async { [weak self] in
             guard let self else { return }
             let placed = autoreleasepool { DensifyRanchRuntime.loadPlacedRanchRecords() }
+            self.ranchCompleteLock.lock()
+            self.ranchWashersCount = placed.count
+            self.ranchWashersFinished = false
+            if self.ranchStreamStarted == nil {
+                self.ranchStreamStarted = CFAbsoluteTimeGetCurrent()
+            }
+            self.ranchCompleteLock.unlock()
             var buckets: [ChunkKey: [(DensifyRanchRuntime.WasherRecord, SCNVector3)]] = [:]
             for item in placed {
                 let key = self.chunkKey(for: item.world)
@@ -227,6 +242,13 @@ final class DensifyStreamer {
         bg.async { [weak self] in
             guard let self else { return }
             let tips = autoreleasepool { DensifySoftRuntime.loadRanchTips() }
+            self.ranchCompleteLock.lock()
+            self.ranchTipsCount = tips.count
+            self.ranchSoftFinished = false
+            if self.ranchStreamStarted == nil {
+                self.ranchStreamStarted = CFAbsoluteTimeGetCurrent()
+            }
+            self.ranchCompleteLock.unlock()
             struct SoftItem {
                 var tip: DensifySoftRuntime.Tip
                 var origin: SCNVector3
@@ -403,19 +425,34 @@ final class DensifyStreamer {
             )
         }
 
-        // First-look: build immediately (capped work per runloop via chunking).
-        // End loading overlay after first-look — far stream can take minutes and left
-        // Soft tips stuck ~45% for CI (46314583257 timed out densify wait).
+        // First-look then far stream. Overlay + densify-done only after FULL stream
+        // (verification requires ranch soft 100% with tip/washer counts — not first-look).
         attachBatch(firstBatch, host: host, index: 0, perFrame: 2, onEach: finishOne) {
-            DensifyLoadingState.shared.setProgress(
-                kind == .washers ? 0.45 : 1.0,
-                label: kind == .washers ? "Ranch washers ready" : "Soft tips ready"
-            )
-            DensifyLoadingState.shared.end()
-            self.streamBatch(rest, host: host, perFrame: 1, onEach: { /* far stream quiet */ }) {
-                // Far chunks done — no overlay.
+            self.streamBatch(rest, host: host, perFrame: 1, onEach: finishOne) {
+                DensifyLoadingState.shared.end()
+                self.noteRanchKindFullyStreamed(kind)
             }
         }
+    }
+
+    private func noteRanchKindFullyStreamed(_ kind: Kind) {
+        ranchCompleteLock.lock()
+        switch kind {
+        case .soft: ranchSoftFinished = true
+        case .washers: ranchWashersFinished = true
+        }
+        let softDone = ranchSoftFinished
+        let washDone = ranchWashersFinished
+        let tips = ranchTipsCount
+        let washers = ranchWashersCount
+        let started = ranchStreamStarted
+        ranchCompleteLock.unlock()
+
+        let label = kind == .soft ? "soft tips" : "washers"
+        NSLog("[densify] ranch %@ stream finished (tips=%d washers=%d)", label, tips, washers)
+        guard softDone && washDone else { return }
+        let dt = CFAbsoluteTimeGetCurrent() - (started ?? CFAbsoluteTimeGetCurrent())
+        SimReadyMarker.markRanchStream100(tips: tips, washers: washers, seconds: dt)
     }
 
     private func attachBatch(
