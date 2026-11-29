@@ -1119,6 +1119,33 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft wash mat — dark rubber with soft grooves.
+    static let washMat: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.22, green: 0.24, blue: 0.26, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<12 {
+            let y = CGFloat(i) * (s / 12)
+            c.setStrokeColor(UIColor(red: 0.15, green: 0.16, blue: 0.18, alpha: 0.5).cgColor)
+            c.setLineWidth(3)
+            c.move(to: CGPoint(x: 0, y: y)); c.addLine(to: CGPoint(x: s, y: y)); c.strokePath()
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.4, ry: s * 0.3,
+                 color: UIColor(white: 1, alpha: 0.05))
+    }
+
+    /// Soft drain grate grid.
+    static let drainGrate: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.35, green: 0.37, blue: 0.4, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<6 {
+            let o = CGFloat(i) * (s / 6)
+            c.setStrokeColor(UIColor(red: 0.2, green: 0.22, blue: 0.25, alpha: 0.7).cgColor)
+            c.setLineWidth(3)
+            c.move(to: CGPoint(x: o, y: 0)); c.addLine(to: CGPoint(x: o, y: s)); c.strokePath()
+            c.move(to: CGPoint(x: 0, y: o)); c.addLine(to: CGPoint(x: s, y: o)); c.strokePath()
+        }
+    }
+
     /// Soft barrel stripe paint — terracotta with cream bands.
     static let barrelStripe: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.55, green: 0.28, blue: 0.18, alpha: 1).cgColor)

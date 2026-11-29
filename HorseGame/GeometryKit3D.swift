@@ -409,6 +409,73 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft hose reel — post + spool + hose loop.
+    static func hoseReel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHoseReel"
+        let post = fencePost(height: 1.2, radius: 0.05, material: material)
+        root.addChildNode(post)
+        let spool = SCNNode(geometry: SCNTorus(ringRadius: 0.22, pipeRadius: 0.06))
+        spool.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.35, green: 0.4, blue: 0.45, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.3
+        )
+        spool.eulerAngles.x = .pi / 2
+        spool.position = SCNVector3(0.15, 0.9, 0)
+        spool.name = "htHoseSpool"
+        spool.castsShadow = true
+        root.addChildNode(spool)
+        let hose = softCapsule(radius: 0.025, height: 1.4, material: Materials3D.rope())
+        hose.eulerAngles.z = .pi / 2
+        hose.position = SCNVector3(0.7, 0.4, 0)
+        root.addChildNode(hose)
+        return root
+    }
+
+    /// Soft shampoo shelf — board + bottle stubs.
+    static func shampooShelf(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htShampooShelf"
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.08, length: 0.3, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let bottle = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.18))
+            bottle.geometry?.firstMaterial = Materials3D.satin(
+                [
+                    UIColor(red: 0.3, green: 0.55, blue: 0.7, alpha: 1),
+                    UIColor(red: 0.7, green: 0.45, blue: 0.3, alpha: 1),
+                    UIColor(red: 0.4, green: 0.6, blue: 0.35, alpha: 1),
+                    UIColor(red: 0.85, green: 0.8, blue: 0.7, alpha: 1),
+                ][i],
+                roughness: 0.4,
+                metalness: 0.1
+            )
+            bottle.position = SCNVector3(Float(i) * 0.22 - 0.33, 0.13, 0)
+            bottle.name = "htShampooBottle-\(i)"
+            bottle.castsShadow = true
+            root.addChildNode(bottle)
+        }
+        return root
+    }
+
+    /// Soft drain grate — metal grid card.
+    static func drainGrate() -> SCNNode {
+        let grate = SCNNode(geometry: SCNBox(width: 0.7, height: 0.04, length: 0.5, chamferRadius: 0.01))
+        let mat = Materials3D.satin(
+            UIColor(red: 0.4, green: 0.42, blue: 0.45, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.45,
+            map: TextureFactory3D.drainGrate
+        )
+        grate.geometry?.firstMaterial = mat
+        grate.name = "htDrainGrate"
+        grate.castsShadow = false
+        return grate
+    }
+
     /// Soft barrel prop — cylinder with painted stripe bands.
     static func barrelProp(stripeIndex: Int = 0) -> SCNNode {
         let root = SCNNode()
