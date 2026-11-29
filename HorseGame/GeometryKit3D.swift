@@ -9774,7 +9774,8 @@ enum GeometryKit3D {
         material.isDoubleSided = true
         // Textured blade albedos still sample white on sim densify-off (46321458338).
         // Solid tint — same BaseGrassOff lesson as SharedGrassKit.
-        if material.diffuse.contents is UIImage || material.diffuse.contents is CGImage {
+        // Do not `is CGImage` — CF types always succeed the cast check (CI build fail).
+        if material.diffuse.contents is UIImage {
             let tint = (material.multiply.contents as? UIColor) ?? RanchPalette.meadow
             material.diffuse.contents = tint
             material.multiply.contents = nil
