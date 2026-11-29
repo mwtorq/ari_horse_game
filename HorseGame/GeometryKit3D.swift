@@ -411,6 +411,297 @@ enum GeometryKit3D {
 
 
 
+
+    /// Soft anvil on oak stump.
+    static func anvilOnStump(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htAnvilOnStump"
+        let stump = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.55))
+        stump.geometry?.firstMaterial = material
+        stump.position.y = 0.28
+        stump.castsShadow = true
+        stump.name = "htAnvilStumpBody"
+        root.addChildNode(stump)
+        let anvil = SCNNode(geometry: SCNBox(width: 0.7, height: 0.28, length: 0.3, chamferRadius: 0.03))
+        anvil.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.35, green: 0.35, blue: 0.38, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.4
+        )
+        anvil.position.y = 0.7
+        anvil.name = "htAnvilIron"
+        anvil.castsShadow = true
+        root.addChildNode(anvil)
+        let horn = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.1, height: 0.35))
+        horn.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.35, green: 0.35, blue: 0.38, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.4
+        )
+        horn.eulerAngles.z = .pi / 2
+        horn.position = SCNVector3(0.5, 0.7, 0)
+        root.addChildNode(horn)
+        return root
+    }
+
+    /// Soft coal / coke hopper.
+    static func coalHopper(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCoalHopperGeo"
+        let bin = SCNNode(geometry: SCNBox(width: 0.9, height: 0.7, length: 0.7, chamferRadius: 0.03))
+        bin.geometry?.firstMaterial = material
+        bin.position.y = 0.5
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let coal = SCNNode(geometry: SCNBox(width: 0.7, height: 0.25, length: 0.5, chamferRadius: 0.04))
+        let c = Materials3D.matte(UIColor(red: 0.15, green: 0.14, blue: 0.13, alpha: 1), roughness: 0.97)
+        c.diffuse.contents = TextureFactory3D.forgeCoal
+        coal.geometry?.firstMaterial = c
+        coal.position.y = 0.95
+        coal.name = "htCoalFill"
+        root.addChildNode(coal)
+        let chute = SCNNode(geometry: SCNBox(width: 0.35, height: 0.08, length: 0.4, chamferRadius: 0.01))
+        chute.geometry?.firstMaterial = material
+        chute.position = SCNVector3(0, 0.25, 0.45)
+        chute.eulerAngles.x = 0.4
+        root.addChildNode(chute)
+        return root
+    }
+
+    /// Soft iron scrap pile.
+    static func ironScrapPile() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htIronScrapPile"
+        let mound = SCNNode(geometry: SCNSphere(radius: 0.35))
+        (mound.geometry as? SCNSphere)?.segmentCount = 12
+        mound.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.4, green: 0.35, blue: 0.32, alpha: 1),
+            roughness: 0.65,
+            metalness: 0.3
+        )
+        mound.scale = SCNVector3(1.3, 0.5, 1.1)
+        mound.position.y = 0.15
+        mound.name = "htScrapMound"
+        mound.castsShadow = true
+        root.addChildNode(mound)
+        for i in 0..<5 {
+            let bar = SCNNode(geometry: SCNBox(width: 0.35, height: 0.04, length: 0.06, chamferRadius: 0.008))
+            bar.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.38, green: 0.38, blue: 0.4, alpha: 1),
+                roughness: 0.55,
+                metalness: 0.35
+            )
+            bar.eulerAngles.y = Float(i) * 0.7
+            bar.eulerAngles.z = Float(i % 3) * 0.2
+            bar.position = SCNVector3(Float(i % 3) * 0.1 - 0.1, 0.25 + Float(i) * 0.04, Float(i % 2) * 0.08)
+            bar.name = "htScrapBar-\(i)"
+            root.addChildNode(bar)
+        }
+        return root
+    }
+
+    /// Soft horseshoe display rack.
+    static func horseshoeDisplayRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHorseshoeRackGeo"
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.08, length: 0.15, chamferRadius: 0.01))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let shoe = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.015))
+            shoe.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.4
+            )
+            shoe.eulerAngles.x = .pi / 2
+            shoe.position = SCNVector3(Float(i) * 0.22 - 0.33, -0.1, 0)
+            shoe.name = "htShoe-\(i)"
+            shoe.castsShadow = true
+            root.addChildNode(shoe)
+        }
+        return root
+    }
+
+    /// Soft treadle grinding wheel.
+    static func treadleGrindWheel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGrindWheelGeo"
+        let frame = SCNNode(geometry: SCNBox(width: 0.7, height: 0.08, length: 0.4, chamferRadius: 0.015))
+        frame.geometry?.firstMaterial = material
+        frame.position.y = 0.5
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        let wheel = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.06))
+        wheel.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.42, blue: 0.38, alpha: 1),
+            roughness: 0.85
+        )
+        wheel.eulerAngles.z = .pi / 2
+        wheel.position = SCNVector3(0, 0.75, 0)
+        wheel.name = "htGrindStone"
+        wheel.castsShadow = true
+        root.addChildNode(wheel)
+        let treadle = SCNNode(geometry: SCNBox(width: 0.35, height: 0.04, length: 0.2, chamferRadius: 0.01))
+        treadle.geometry?.firstMaterial = material
+        treadle.position = SCNVector3(0, 0.1, 0.25)
+        root.addChildNode(treadle)
+        for xSign: Float in [-0.25, 0.25] {
+            let leg = softCapsule(radius: 0.03, height: 0.55, material: material)
+            leg.position = SCNVector3(xSign, 0.28, 0)
+            root.addChildNode(leg)
+        }
+        return root
+    }
+
+    /// Soft rivet / nail bin.
+    static func rivetBin(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRivetBin-\(index)"
+        let bin = SCNNode(geometry: SCNBox(width: 0.28, height: 0.2, length: 0.22, chamferRadius: 0.015))
+        bin.geometry?.firstMaterial = material
+        bin.position.y = 0.1
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let fill = SCNNode(geometry: SCNBox(width: 0.22, height: 0.08, length: 0.16, chamferRadius: 0.01))
+        fill.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1),
+            roughness: 0.6,
+            metalness: 0.3
+        )
+        fill.position.y = 0.24
+        fill.name = "htRivetFill"
+        root.addChildNode(fill)
+        return root
+    }
+
+    /// Soft flux / borax pot.
+    static func fluxPot() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFluxPotGeo"
+        let pot = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.2))
+        pot.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.38, blue: 0.35, alpha: 1),
+            roughness: 0.85
+        )
+        pot.position.y = 0.1
+        pot.castsShadow = true
+        root.addChildNode(pot)
+        let flux = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.06))
+        flux.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.85, green: 0.85, blue: 0.8, alpha: 1),
+            roughness: 0.9
+        )
+        flux.position.y = 0.22
+        flux.name = "htFluxFill"
+        root.addChildNode(flux)
+        return root
+    }
+
+    /// Soft hardie / fuller tool set.
+    static func hardieToolSet(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHardieToolSet"
+        for i in 0..<3 {
+            let handle = softCapsule(
+                radius: 0.02,
+                height: 0.35,
+                material: Materials3D.wood(UIColor(red: 0.5, green: 0.38, blue: 0.25, alpha: 1))
+            )
+            handle.position = SCNVector3(Float(i) * 0.12 - 0.12, 0.1, 0)
+            handle.eulerAngles.z = .pi / 2.2
+            root.addChildNode(handle)
+            let head = SCNNode(geometry: SCNBox(width: 0.08, height: 0.06, length: 0.05, chamferRadius: 0.008))
+            head.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.35, green: 0.35, blue: 0.38, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.4
+            )
+            head.position = SCNVector3(Float(i) * 0.12 - 0.12 + 0.18, 0.12, 0)
+            head.name = "htHardieHead-\(i)"
+            root.addChildNode(head)
+        }
+        return root
+    }
+
+    /// Soft forge smoke hood.
+    static func forgeSmokeHood(material: SCNMaterial = Materials3D.matte(
+        UIColor(red: 0.4, green: 0.38, blue: 0.35, alpha: 1),
+        roughness: 0.8
+    )) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htForgeHoodGeo"
+        let hood = SCNNode(geometry: SCNPyramid(width: 1.4, height: 0.7, length: 1.0))
+        hood.geometry?.firstMaterial = material
+        hood.castsShadow = true
+        hood.name = "htHoodCone"
+        root.addChildNode(hood)
+        let flue = SCNNode(geometry: SCNCylinder(radius: 0.15, height: 0.8))
+        flue.geometry?.firstMaterial = material
+        flue.position.y = 0.7
+        root.addChildNode(flue)
+        return root
+    }
+
+    /// Soft water cooling coil.
+    static func waterCoolingCoil() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCoolingCoilGeo"
+        for i in 0..<4 {
+            let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+            ring.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.45, green: 0.48, blue: 0.5, alpha: 1),
+                roughness: 0.45,
+                metalness: 0.35
+            )
+            ring.position.y = Float(i) * 0.08
+            ring.name = "htCoilRing-\(i)"
+            ring.castsShadow = true
+            root.addChildNode(ring)
+        }
+        let stand = softCapsule(
+            radius: 0.025,
+            height: 0.5,
+            material: Materials3D.matte(
+                UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+                roughness: 0.7
+            )
+        )
+        stand.position.y = 0.1
+        root.addChildNode(stand)
+        return root
+    }
+
+    /// Soft nail keg.
+    static func nailKeg(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htNailKegGeo"
+        let keg = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.55))
+        (keg.geometry as? SCNCylinder)?.radialSegmentCount = 14
+        keg.geometry?.firstMaterial = material
+        keg.position.y = 0.28
+        keg.castsShadow = true
+        root.addChildNode(keg)
+        let band = SCNNode(geometry: SCNTorus(ringRadius: 0.29, pipeRadius: 0.015))
+        band.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+            roughness: 0.7
+        )
+        band.position.y = 0.4
+        root.addChildNode(band)
+        let nails = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.1))
+        nails.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.5, green: 0.48, blue: 0.45, alpha: 1),
+            roughness: 0.6,
+            metalness: 0.3
+        )
+        nails.position.y = 0.6
+        nails.name = "htNailFill"
+        root.addChildNode(nails)
+        return root
+    }
+
     /// Soft bermed root-cellar door.
     static func rootCellarDoor(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
