@@ -256,12 +256,12 @@ export function buildTerrain(wb: WorldBuilder) {
     // Hub spokes — denser woodland/meadow wash toward world-map-render (not bare, not wall-to-wall)
     {
       const cheb = Math.max(Math.abs(x), Math.abs(z));
-      if (cheb > -265 && cheb < 7500) {
-        const mk = THREE.MathUtils.smoothstep(cheb + 265, 0, 370) * (1 - THREE.MathUtils.smoothstep(cheb, 5920, 7500));
+      if (cheb > -270 && cheb < 7600) {
+        const mk = THREE.MathUtils.smoothstep(cheb + 270, 0, 375) * (1 - THREE.MathUtils.smoothstep(cheb, 6000, 7600));
         const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
-        if (clump > -1.78) {
-          tmp.lerp(meadowRich, mk * (2.0 + nz * 1.42));
-          tmp.lerp(forest, mk * (2.32 + Math.max(0, clump) * 1.6));
+        if (clump > -1.8) {
+          tmp.lerp(meadowRich, mk * (2.02 + nz * 1.44));
+          tmp.lerp(forest, mk * (2.35 + Math.max(0, clump) * 1.62));
         }
       }
     }
@@ -292,8 +292,8 @@ export function buildTerrain(wb: WorldBuilder) {
     // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
     {
       const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
-      if (dd < L.desert.r * 11.35) {
-        const k = THREE.MathUtils.smoothstep(L.desert.r * 11.35 - dd, 0, 1055);
+      if (dd < L.desert.r * 11.5) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 11.5 - dd, 0, 1070);
         tmp.lerp(sand, k * 0.999);
         tmp.lerp(sandDeep, k * 0.999);
         tmp.lerp(new THREE.Color(0xe8c070), k * 0.999);
@@ -302,8 +302,8 @@ export function buildTerrain(wb: WorldBuilder) {
     // Tundra (SE) — snow / ice wash with wider meadow→snow feather
     {
       const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
-      if (td < L.tundra.r * 11.2) {
-        const k = THREE.MathUtils.smoothstep(L.tundra.r * 11.2 - td, 0, 1025);
+      if (td < L.tundra.r * 11.35) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 11.35 - td, 0, 1040);
         tmp.lerp(snow, k * 0.999);
         if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
       }
