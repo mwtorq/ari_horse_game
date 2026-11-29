@@ -409,6 +409,107 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft vine row with wire and foliage puffs.
+    static func vineRow(length: Int = 6, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htVineRow"
+        let wire = softRailBar(length: CGFloat(length) * 1.1, radius: 0.015, material: Materials3D.rope())
+        wire.position.y = 1.0
+        root.addChildNode(wire)
+        for i in 0..<length {
+            let post = softCapsule(radius: 0.04, height: 1.3, material: material)
+            post.position = SCNVector3(Float(i) * 1.1 - Float(length) * 0.55, 0.65, 0)
+            root.addChildNode(post)
+            let leaf = foliagePuff(
+                radius: 0.28 + Float(i % 2) * 0.06,
+                material: Materials3D.foliage(RanchPalette.meadowLit)
+            )
+            leaf.position = SCNVector3(Float(i) * 1.1 - Float(length) * 0.55, 1.1, 0.1)
+            leaf.name = "htVineFoliage-\(i)"
+            root.addChildNode(leaf)
+        }
+        return root
+    }
+
+    /// Soft vine end post with guy.
+    static func vineEndPost(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htVineEndPost"
+        let post = softCapsule(radius: 0.06, height: 1.5, material: material)
+        post.position.y = 0.75
+        post.eulerAngles.z = 0.25
+        root.addChildNode(post)
+        let guy = softCapsule(radius: 0.015, height: 1.2, material: Materials3D.rope())
+        guy.eulerAngles.z = -0.5
+        guy.position = SCNVector3(0.3, 0.4, 0)
+        root.addChildNode(guy)
+        return root
+    }
+
+    /// Soft grape cluster.
+    static func grapeCluster() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGrapeCluster"
+        let color = UIColor(red: 0.45, green: 0.2, blue: 0.4, alpha: 1)
+        for i in 0..<5 {
+            let berry = SCNNode(geometry: SCNSphere(radius: 0.05))
+            berry.geometry?.firstMaterial = Materials3D.satin(color, roughness: 0.55, metalness: 0.05)
+            berry.position = SCNVector3(
+                Float(i % 3) * 0.06 - 0.06,
+                -Float(i / 3) * 0.08,
+                Float((i * 2) % 3) * 0.04
+            )
+            berry.name = "htGrape-\(i)"
+            root.addChildNode(berry)
+        }
+        return root
+    }
+
+    /// Soft basket wine press.
+    static func winePress(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWinePress"
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.55, height: 0.3))
+        base.geometry?.firstMaterial = material
+        base.position.y = 0.4
+        base.castsShadow = true
+        root.addChildNode(base)
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.7))
+        (basket.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        basket.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.6, green: 0.45, blue: 0.3, alpha: 1),
+            roughness: 0.9
+        )
+        basket.position.y = 0.95
+        basket.name = "htPressBasket"
+        basket.castsShadow = true
+        root.addChildNode(basket)
+        let screw = softCapsule(radius: 0.04, height: 1.2, material: Materials3D.satin(
+            UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.5
+        ))
+        screw.position.y = 1.6
+        screw.name = "htPressMetal"
+        root.addChildNode(screw)
+        return root
+    }
+
+    /// Soft wine barrel on side.
+    static func wineBarrel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWineBarrel"
+        let barrel = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.8))
+        (barrel.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        barrel.geometry?.firstMaterial = material
+        barrel.eulerAngles.z = .pi / 2
+        barrel.position.y = 0.35
+        barrel.castsShadow = true
+        barrel.name = "htBarrelBody"
+        root.addChildNode(barrel)
+        return root
+    }
+
     /// Soft stacked bee hive.
     static func beeHive(tiers: Int = 2, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
