@@ -409,6 +409,178 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft ranch bucket — cylinder body + rim, never Minecraft cuboid.
+    static func ranchBucket(color: UIColor = UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1)) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBucket"
+        let body = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.32))
+        (body.geometry as? SCNCylinder)?.radialSegmentCount = 20
+        body.geometry?.firstMaterial = Materials3D.matte(color, roughness: 0.85, map: TextureFactory3D.bucketSide)
+        body.position.y = 0.16
+        body.castsShadow = true
+        root.addChildNode(body)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.185, pipeRadius: 0.015))
+        rim.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.4
+        )
+        rim.position.y = 0.32
+        rim.name = "htBucketRim"
+        root.addChildNode(rim)
+        return root
+    }
+
+    /// Soft porch lantern — wood frame + warm glass + omni.
+    static func ranchLantern() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLantern"
+        let frame = SCNNode(geometry: SCNBox(width: 0.18, height: 0.28, length: 0.18, chamferRadius: 0.02))
+        frame.geometry?.firstMaterial = Materials3D.wood()
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        let glass = SCNNode(geometry: SCNBox(width: 0.14, height: 0.2, length: 0.14, chamferRadius: 0.01))
+        let gMat = SCNMaterial()
+        gMat.lightingModel = .constant
+        gMat.diffuse.contents = TextureFactory3D.lanternGlass
+        gMat.transparency = 0.55
+        gMat.blendMode = .add
+        glass.geometry?.firstMaterial = gMat
+        glass.position.y = 0.02
+        glass.name = "htLanternGlass"
+        root.addChildNode(glass)
+        let light = SCNNode()
+        light.light = SCNLight()
+        light.light?.type = .omni
+        light.light?.color = RanchPalette.htWarmBounce
+        light.light?.intensity = 180
+        light.light?.attenuationStartDistance = 0.3
+        light.light?.attenuationEndDistance = 6
+        light.position.y = 0.02
+        root.addChildNode(light)
+        return root
+    }
+
+    /// Soft wheelbarrow — pan + handles + wheel.
+    static func wheelbarrow(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWheelbarrow"
+        let pan = SCNNode(geometry: SCNBox(width: 0.9, height: 0.28, length: 0.55, chamferRadius: 0.05))
+        pan.geometry?.firstMaterial = material
+        pan.position = SCNVector3(0, 0.35, 0)
+        pan.eulerAngles.x = -0.15
+        pan.castsShadow = true
+        root.addChildNode(pan)
+        for xSign: Float in [-1, 1] {
+            let handle = softCapsule(radius: 0.03, height: 0.9, material: material)
+            handle.eulerAngles.z = .pi / 2
+            handle.eulerAngles.y = 0.2 * xSign
+            handle.position = SCNVector3(xSign * 0.15, 0.45, -0.55)
+            root.addChildNode(handle)
+        }
+        let wheel = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.08))
+        wheel.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.25, green: 0.25, blue: 0.28, alpha: 1),
+            roughness: 0.6,
+            metalness: 0.3
+        )
+        wheel.eulerAngles.z = .pi / 2
+        wheel.position = SCNVector3(0, 0.22, 0.4)
+        wheel.name = "htBarrowWheel"
+        wheel.castsShadow = true
+        root.addChildNode(wheel)
+        return root
+    }
+
+    /// Soft feed sack — rounded bag volume.
+    static func feedSack(material: SCNMaterial? = nil) -> SCNNode {
+        let mat = material ?? Materials3D.fabric(UIColor(red: 0.72, green: 0.62, blue: 0.42, alpha: 1))
+        mat.diffuse.contents = TextureFactory3D.sackCloth
+        let sack = SCNNode(geometry: SCNSphere(radius: 0.28))
+        (sack.geometry as? SCNSphere)?.segmentCount = 16
+        sack.geometry?.firstMaterial = mat
+        sack.scale = SCNVector3(0.85, 0.7, 1.05)
+        sack.name = "htFeedSack"
+        sack.castsShadow = true
+        return sack
+    }
+
+    /// Soft brush rack — post + hanging brush cards.
+    static func brushRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBrushRack"
+        let post = fencePost(height: 1.3, radius: 0.045, material: material)
+        root.addChildNode(post)
+        let bar = softRailBar(length: 0.7, radius: 0.025, material: material)
+        bar.position = SCNVector3(0.2, 1.0, 0)
+        root.addChildNode(bar)
+        for i in 0..<3 {
+            let brush = SCNNode(geometry: SCNBox(width: 0.08, height: 0.22, length: 0.04, chamferRadius: 0.01))
+            brush.geometry?.firstMaterial = Materials3D.wood(UIColor(red: 0.65, green: 0.5, blue: 0.32, alpha: 1))
+            brush.position = SCNVector3(0.05 + Float(i) * 0.18, 0.85, 0.05)
+            brush.name = "htBrush-\(i)"
+            brush.castsShadow = true
+            root.addChildNode(brush)
+        }
+        return root
+    }
+
+    /// Soft saddle stand — A-frame wood.
+    static func saddleStand(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSaddleStand"
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.04, height: 1.1, material: material)
+            leg.eulerAngles.z = xSign * 0.35
+            leg.position = SCNVector3(xSign * 0.25, 0.5, 0)
+            root.addChildNode(leg)
+        }
+        let top = softRailBar(length: 0.7, radius: 0.05, material: material)
+        top.position.y = 1.0
+        root.addChildNode(top)
+        return root
+    }
+
+    /// Soft picnic bench — seat + back + legs.
+    static func picnicBench(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPicnicBench"
+        let seat = SCNNode(geometry: SCNBox(width: 1.6, height: 0.08, length: 0.4, chamferRadius: 0.02))
+        seat.geometry?.firstMaterial = material
+        seat.geometry?.firstMaterial?.diffuse.contents = TextureFactory3D.woodEndGrain
+        seat.position.y = 0.45
+        seat.castsShadow = true
+        root.addChildNode(seat)
+        let back = SCNNode(geometry: SCNBox(width: 1.6, height: 0.45, length: 0.06, chamferRadius: 0.015))
+        back.geometry?.firstMaterial = material
+        back.position = SCNVector3(0, 0.72, -0.18)
+        back.castsShadow = true
+        root.addChildNode(back)
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.04, height: 0.45, material: material)
+            leg.position = SCNVector3(xSign * 0.6, 0.22, 0)
+            root.addChildNode(leg)
+        }
+        return root
+    }
+
+    /// Soft trail mile marker post + sign board.
+    static func trailMarker(labelIndex: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTrailMarker"
+        let post = fencePost(height: 1.1, radius: 0.05, material: material)
+        root.addChildNode(post)
+        let sign = SCNNode(geometry: SCNBox(width: 0.45, height: 0.28, length: 0.05, chamferRadius: 0.015))
+        let sMat = Materials3D.wood(UIColor(red: 0.7, green: 0.62, blue: 0.45, alpha: 1))
+        sMat.diffuse.contents = TextureFactory3D.signBoard
+        sign.geometry?.firstMaterial = sMat
+        sign.position = SCNVector3(0.28, 0.9, 0)
+        sign.name = "htMarkerSign-\(labelIndex)"
+        sign.castsShadow = true
+        root.addChildNode(sign)
+        return root
+    }
+
     /// Soft window flower box — chamfered trough for blooms.
     static func windowBox(
         width: CGFloat = 0.7,

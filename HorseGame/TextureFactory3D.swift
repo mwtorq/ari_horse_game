@@ -1029,6 +1029,66 @@ enum TextureFactory3D {
         }
     }
 
+    /// Soft bucket side — painted ranch wood/metal wash.
+    static let bucketSide: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.55, green: 0.42, blue: 0.28, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<6 {
+            let y = CGFloat(i) * (s / 6)
+            c.setStrokeColor(UIColor(red: 0.4, green: 0.3, blue: 0.18, alpha: 0.35).cgColor)
+            c.setLineWidth(1.5)
+            c.move(to: CGPoint(x: 0, y: y))
+            c.addLine(to: CGPoint(x: s, y: y))
+            c.strokePath()
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.3, rx: s * 0.35, ry: s * 0.2,
+                 color: UIColor(white: 1, alpha: 0.1))
+    }
+
+    /// Soft warm lantern glass glow.
+    static let lanternGlass: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.4, ry: s * 0.4,
+                 color: UIColor(red: 1.0, green: 0.88, blue: 0.55, alpha: 0.7))
+        softBlob(c, x: s * 0.5, y: s * 0.45, rx: s * 0.18, ry: s * 0.18,
+                 color: UIColor(red: 1.0, green: 0.96, blue: 0.8, alpha: 0.85))
+    }
+
+    /// Soft feed sack cloth — burlap weave cue.
+    static let sackCloth: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.72, green: 0.62, blue: 0.42, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<16 {
+            let o = CGFloat(i) * (s / 16)
+            c.setStrokeColor(UIColor(red: 0.55, green: 0.45, blue: 0.28, alpha: 0.3).cgColor)
+            c.setLineWidth(1)
+            c.move(to: CGPoint(x: o, y: 0)); c.addLine(to: CGPoint(x: o, y: s)); c.strokePath()
+            c.move(to: CGPoint(x: 0, y: o)); c.addLine(to: CGPoint(x: s, y: o)); c.strokePath()
+        }
+        for _ in 0..<15 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...18), ry: CGFloat.random(in: 4...12),
+                     color: UIColor(white: 0, alpha: 0.08))
+        }
+    }
+
+    /// Soft trail sign board face.
+    static let signBoard: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.7, green: 0.62, blue: 0.45, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.35, ry: s * 0.25,
+                 color: UIColor(red: 0.35, green: 0.42, blue: 0.28, alpha: 0.45))
+        for i in 0..<3 {
+            let y = s * (0.3 + CGFloat(i) * 0.18)
+            c.setStrokeColor(UIColor(red: 0.3, green: 0.28, blue: 0.2, alpha: 0.5).cgColor)
+            c.setLineWidth(3)
+            c.move(to: CGPoint(x: s * 0.2, y: y))
+            c.addLine(to: CGPoint(x: s * 0.8, y: y))
+            c.strokePath()
+        }
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512
