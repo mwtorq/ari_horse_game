@@ -409,6 +409,132 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft croquet wicket arch.
+    static func croquetWicket(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCroquetWicket"
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.02, height: 0.45, material: material)
+            leg.position = SCNVector3(xSign * 0.12, 0.22, 0)
+            root.addChildNode(leg)
+        }
+        let top = softRailBar(length: 0.28, radius: 0.02, material: material)
+        top.position.y = 0.45
+        root.addChildNode(top)
+        return root
+    }
+
+    /// Soft croquet mallet stand.
+    static func malletStand(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMalletStand"
+        let rack = softRailBar(length: 0.8, radius: 0.03, material: material)
+        rack.position.y = 0.7
+        root.addChildNode(rack)
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.035, height: 0.75, material: material)
+            post.position = SCNVector3(xSign * 0.35, 0.38, 0)
+            root.addChildNode(post)
+        }
+        for i in 0..<3 {
+            let handle = softCapsule(radius: 0.018, height: 0.7, material: material)
+            handle.position = SCNVector3(Float(i) * 0.2 - 0.2, 0.55, 0.05)
+            handle.eulerAngles.z = 0.2
+            root.addChildNode(handle)
+            let head = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.14))
+            head.geometry?.firstMaterial = Materials3D.wood()
+            head.eulerAngles.z = .pi / 2
+            head.position = SCNVector3(Float(i) * 0.2 - 0.2, 0.22, 0.05)
+            head.name = "htMalletHead-\(i)"
+            root.addChildNode(head)
+        }
+        return root
+    }
+
+    /// Soft stone bird bath.
+    static func birdBath() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBirdBathGeo"
+        let pedestal = softCapsule(
+            radius: 0.1,
+            height: 0.7,
+            material: Materials3D.matte(
+                UIColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1),
+                roughness: 0.95
+            )
+        )
+        pedestal.position.y = 0.35
+        pedestal.name = "htBathStone"
+        root.addChildNode(pedestal)
+        let bowl = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 0.1))
+        (bowl.geometry as? SCNCylinder)?.radialSegmentCount = 20
+        bowl.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.58, green: 0.55, blue: 0.5, alpha: 1),
+            roughness: 0.92
+        )
+        bowl.position.y = 0.75
+        bowl.castsShadow = true
+        root.addChildNode(bowl)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.03))
+        let w = SCNMaterial()
+        w.lightingModel = .physicallyBased
+        w.diffuse.contents = UIColor(red: 0.45, green: 0.7, blue: 0.85, alpha: 0.7)
+        w.roughness.contents = NSNumber(value: 0.15)
+        w.metalness.contents = NSNumber(value: 0.05)
+        w.transparency = 0.45
+        water.geometry?.firstMaterial = w
+        water.position.y = 0.8
+        water.name = "htBathWater"
+        root.addChildNode(water)
+        return root
+    }
+
+    /// Soft hedge section puff row.
+    static func hedgeSection() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHedgeSection"
+        for i in 0..<3 {
+            let puff = foliagePuff(
+                radius: 0.35 + Float(i % 2) * 0.08,
+                material: Materials3D.foliage(RanchPalette.meadowLit)
+            )
+            puff.position = SCNVector3(Float(i) * 0.4 - 0.4, 0.35, 0)
+            root.addChildNode(puff)
+        }
+        return root
+    }
+
+    /// Soft clothesline with hanging fabric cards.
+    static func clothesline(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htClotheslineGeo"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: 2.0, material: material)
+            post.position = SCNVector3(xSign * 1.8, 1.0, 0)
+            root.addChildNode(post)
+        }
+        let line = softRailBar(length: 3.7, radius: 0.015, material: Materials3D.rope())
+        line.position.y = 1.85
+        root.addChildNode(line)
+        let colors: [UIColor] = [
+            UIColor(red: 0.85, green: 0.85, blue: 0.82, alpha: 1),
+            UIColor(red: 0.55, green: 0.65, blue: 0.75, alpha: 1),
+            UIColor(red: 0.7, green: 0.45, blue: 0.4, alpha: 1),
+            UIColor(red: 0.9, green: 0.88, blue: 0.75, alpha: 1),
+        ]
+        for i in 0..<4 {
+            let cloth = ribbonCard(
+                width: 0.45,
+                height: 0.55,
+                material: Materials3D.fabric(colors[i])
+            )
+            cloth.position = SCNVector3(Float(i) * 0.85 - 1.3, 1.45, 0.02)
+            cloth.name = "htCloth-\(i)"
+            root.addChildNode(cloth)
+        }
+        return root
+    }
+
     /// Soft multi-tier hay stack.
     static func hayStack(tiers: Int = 2, material: SCNMaterial = Materials3D.hay()) -> SCNNode {
         let root = SCNNode()

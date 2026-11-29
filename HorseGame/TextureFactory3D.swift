@@ -1119,6 +1119,21 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft picnic plaid — ranch neutrals, never pink.
+    static let picnicPlaid: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.75, green: 0.72, blue: 0.62, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        let stripeA = UIColor(red: 0.35, green: 0.28, blue: 0.22, alpha: 0.55).cgColor
+        let stripeB = UIColor(red: 0.25, green: 0.4, blue: 0.35, alpha: 0.4).cgColor
+        for i in 0..<8 {
+            let o = CGFloat(i) / 8 * s
+            c.setStrokeColor(i % 2 == 0 ? stripeA : stripeB)
+            c.setLineWidth(s / 18)
+            c.move(to: CGPoint(x: o, y: 0)); c.addLine(to: CGPoint(x: o, y: s)); c.strokePath()
+            c.move(to: CGPoint(x: 0, y: o)); c.addLine(to: CGPoint(x: s, y: o)); c.strokePath()
+        }
+    }
+
     /// Soft woven welcome mat — ranch neutrals stripes.
     static let welcomeMat: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.45, green: 0.38, blue: 0.28, alpha: 1).cgColor)
