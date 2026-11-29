@@ -409,6 +409,126 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft beach boat shed.
+    static func boatShed(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBoatShedGeo"
+        let body = SCNNode(geometry: SCNBox(width: 3.5, height: 2.2, length: 2.8, chamferRadius: 0.04))
+        body.geometry?.firstMaterial = material
+        body.position.y = 1.1
+        body.castsShadow = true
+        root.addChildNode(body)
+        let roof = SCNNode(geometry: SCNBox(width: 3.8, height: 0.1, length: 3.1, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.45, blue: 0.5, alpha: 1),
+            roughness: 0.9,
+            map: TextureFactory3D.shingles
+        )
+        roof.position.y = 2.3
+        roof.eulerAngles.x = -0.08
+        roof.castsShadow = true
+        root.addChildNode(roof)
+        return root
+    }
+
+    /// Soft beached skiff hull.
+    static func beachSkiff(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBeachSkiff"
+        let hull = SCNNode(geometry: SCNBox(width: 2.8, height: 0.4, length: 1.0, chamferRadius: 0.08))
+        hull.geometry?.firstMaterial = material
+        hull.position.y = 0.25
+        hull.castsShadow = true
+        hull.name = "htSkiffHull"
+        root.addChildNode(hull)
+        let bow = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.45, height: 0.7))
+        bow.geometry?.firstMaterial = material
+        bow.eulerAngles.z = -.pi / 2
+        bow.position = SCNVector3(1.6, 0.25, 0)
+        root.addChildNode(bow)
+        return root
+    }
+
+    /// Soft oar rack.
+    static func oarRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htOarRackGeo"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: 1.6, material: material)
+            post.position = SCNVector3(xSign * 0.5, 0.8, 0)
+            root.addChildNode(post)
+        }
+        for i in 0..<3 {
+            let oar = softCapsule(radius: 0.025, height: 2.2, material: material)
+            oar.eulerAngles.z = .pi / 2
+            oar.position = SCNVector3(0, 0.5 + Float(i) * 0.35, 0.1)
+            oar.name = "htOar-\(i)"
+            root.addChildNode(oar)
+        }
+        return root
+    }
+
+    /// Soft dock pile.
+    static func dockPile(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDockPile"
+        let pile = softCapsule(radius: 0.12, height: 1.4, material: material)
+        pile.position.y = 0.5
+        pile.castsShadow = true
+        root.addChildNode(pile)
+        return root
+    }
+
+    /// Soft life ring.
+    static func lifeRing() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLifeRing"
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.06))
+        ring.geometry?.firstMaterial = Materials3D.fabric(
+            UIColor(red: 0.85, green: 0.35, blue: 0.25, alpha: 1)
+        )
+        ring.name = "htLifeRingBody"
+        ring.castsShadow = true
+        root.addChildNode(ring)
+        return root
+    }
+
+    /// Soft rope coil.
+    static func ropeCoil() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRopeCoil"
+        let coil = SCNNode(geometry: SCNTorus(ringRadius: 0.2, pipeRadius: 0.05))
+        coil.geometry?.firstMaterial = Materials3D.rope()
+        coil.eulerAngles.x = .pi / 2
+        coil.name = "htRopeCoilBody"
+        coil.castsShadow = true
+        root.addChildNode(coil)
+        return root
+    }
+
+    /// Soft net drying rack.
+    static func netDryingRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htNetDryingRack"
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: 1.8, material: material)
+            post.position = SCNVector3(xSign * 1.2, 0.9, 0)
+            root.addChildNode(post)
+        }
+        let bar = softRailBar(length: 2.5, radius: 0.04, material: material)
+        bar.position.y = 1.7
+        root.addChildNode(bar)
+        let net = ribbonCard(
+            width: 2.2,
+            height: 1.2,
+            material: Materials3D.fabric(UIColor(red: 0.55, green: 0.6, blue: 0.65, alpha: 0.7))
+        )
+        net.position = SCNVector3(0, 1.0, 0.05)
+        net.name = "htNetFabric"
+        root.addChildNode(net)
+        return root
+    }
+
     /// Soft coach-house double bay doors.
     static func coachBayDoors(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
