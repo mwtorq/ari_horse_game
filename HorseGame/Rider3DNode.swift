@@ -136,8 +136,8 @@ final class Rider3DNode: SCNNode {
         // Re-apply after deferred attach — callers often polish before USDZ lands.
         HorseTalesRiderLook3D.apply(on: self, look: look)
         if SimDiagGate.riderBlinn {
-            // Scene may be nil here; ImmersiveGameController also applies with scene.
-            SimDiagGate.applyRiderBlinn(on: self, scene: self.scene)
+            // Scene IBL cleared from ImmersiveGameController once the node is mounted.
+            SimDiagGate.applyRiderBlinn(on: self, scene: nil)
         }
     }
 
