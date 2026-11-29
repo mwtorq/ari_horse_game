@@ -413,6 +413,441 @@ enum GeometryKit3D {
 
 
 
+
+    /// Soft raised granary bin.
+    static func granaryRaisedBin(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGranaryBinGeo"
+        let bin = SCNNode(geometry: SCNBox(width: 2.2, height: 2.5, length: 2.0, chamferRadius: 0.05))
+        bin.geometry?.firstMaterial = material
+        bin.position.y = 1.5
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        for xSign: Float in [-0.9, 0.9] {
+            for zSign: Float in [-0.8, 0.8] {
+                let leg = softCapsule(radius: 0.08, height: 0.6, material: material)
+                leg.position = SCNVector3(xSign, 0.3, zSign)
+                root.addChildNode(leg)
+            }
+        }
+        let roof = SCNNode(geometry: SCNPyramid(width: 2.5, height: 0.6, length: 2.3))
+        roof.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.32, blue: 0.25, alpha: 1),
+            roughness: 0.9
+        )
+        roof.position.y = 3.05
+        root.addChildNode(roof)
+        return root
+    }
+
+    /// Soft grain auger.
+    static func grainAuger(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGrainAugerGeo"
+        let tube = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 2.5))
+        tube.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.3
+        )
+        tube.eulerAngles.z = .pi / 3
+        tube.position = SCNVector3(0.6, 1.0, 0)
+        tube.name = "htAugerTube"
+        tube.castsShadow = true
+        root.addChildNode(tube)
+        let stand = softCapsule(radius: 0.05, height: 1.2, material: material)
+        stand.position.y = 0.6
+        root.addChildNode(stand)
+        return root
+    }
+
+    /// Soft granary unload chute.
+    static func granaryUnloadChute(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htUnloadChuteGeo"
+        let chute = SCNNode(geometry: SCNBox(width: 0.4, height: 0.1, length: 1.2, chamferRadius: 0.015))
+        chute.geometry?.firstMaterial = material
+        chute.eulerAngles.x = 0.5
+        chute.castsShadow = true
+        root.addChildNode(chute)
+        return root
+    }
+
+    /// Soft granary catwalk.
+    static func granaryCatwalk(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCatwalkGeo"
+        let deck = SCNNode(geometry: SCNBox(width: 2.4, height: 0.08, length: 0.6, chamferRadius: 0.015))
+        deck.geometry?.firstMaterial = material
+        deck.castsShadow = true
+        root.addChildNode(deck)
+        for xSign: Float in [-1.1, 1.1] {
+            let rail = softCapsule(radius: 0.03, height: 0.7, material: material)
+            rail.position = SCNVector3(xSign, 0.4, 0.25)
+            root.addChildNode(rail)
+        }
+        let hand = softCapsule(radius: 0.025, height: 2.3, material: material)
+        hand.eulerAngles.z = .pi / 2
+        hand.position = SCNVector3(0, 0.7, 0.25)
+        root.addChildNode(hand)
+        return root
+    }
+
+    /// Soft granary roof vent.
+    static func granaryRoofVent(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRoofVentGeo"
+        let vent = SCNNode(geometry: SCNBox(width: 0.35, height: 0.25, length: 0.3, chamferRadius: 0.02))
+        vent.geometry?.firstMaterial = material
+        vent.castsShadow = true
+        root.addChildNode(vent)
+        let cap = SCNNode(geometry: SCNBox(width: 0.45, height: 0.05, length: 0.4, chamferRadius: 0.01))
+        cap.geometry?.firstMaterial = material
+        cap.position.y = 0.15
+        root.addChildNode(cap)
+        return root
+    }
+
+    /// Soft grain weigh scale.
+    static func grainWeighScale(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWeighScaleGeo"
+        let platform = SCNNode(geometry: SCNBox(width: 0.8, height: 0.1, length: 0.6, chamferRadius: 0.02))
+        platform.geometry?.firstMaterial = material
+        platform.position.y = 0.15
+        platform.castsShadow = true
+        root.addChildNode(platform)
+        let dial = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.05))
+        dial.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.3
+        )
+        dial.eulerAngles.x = .pi / 2
+        dial.position = SCNVector3(0, 0.5, -0.2)
+        dial.name = "htScaleDial"
+        root.addChildNode(dial)
+        return root
+    }
+
+    /// Soft grain moisture probe.
+    static func grainMoistureProbe() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMoistureProbeGeo"
+        let probe = softCapsule(
+            radius: 0.02,
+            height: 1.0,
+            material: Materials3D.satin(
+                UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.35
+            )
+        )
+        probe.position.y = 0.3
+        probe.name = "htProbeMetal"
+        root.addChildNode(probe)
+        let tip = SCNNode(geometry: SCNCone(topRadius: 0.005, bottomRadius: 0.02, height: 0.1))
+        tip.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.4
+        )
+        tip.position.y = -0.25
+        root.addChildNode(tip)
+        return root
+    }
+
+    /// Soft grain spill pad.
+    static func grainSpillPad(index: Int = 0) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSpillPad-\(index)"
+        let pad = SCNNode(geometry: SCNCylinder(radius: CGFloat(0.25 + Double(index % 2) * 0.08), height: 0.04))
+        pad.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.8, green: 0.7, blue: 0.4, alpha: 1),
+            roughness: 0.96
+        )
+        pad.position.y = 0.02
+        pad.name = "htSpillGrain"
+        root.addChildNode(pad)
+        return root
+    }
+
+    /// Soft granary manhole cover.
+    static func granaryManhole() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htManholeGeo"
+        let cover = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.06))
+        cover.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.3
+        )
+        cover.name = "htManholeCover"
+        cover.castsShadow = true
+        root.addChildNode(cover)
+        return root
+    }
+
+    /// Soft grain dust collector.
+    static func grainDustCollector(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDustCollectorGeo"
+        let can = SCNNode(geometry: SCNCylinder(radius: 0.35, height: 1.2))
+        can.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1),
+            roughness: 0.85
+        )
+        can.position.y = 0.7
+        can.castsShadow = true
+        root.addChildNode(can)
+        let cone = SCNNode(geometry: SCNCone(topRadius: 0.1, bottomRadius: 0.35, height: 0.4))
+        cone.geometry?.firstMaterial = can.geometry?.firstMaterial
+        cone.position.y = 1.5
+        root.addChildNode(cone)
+        return root
+    }
+
+    /// Soft ranch pump jack.
+    static func ranchPumpJack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPumpJackGeo"
+        let base = SCNNode(geometry: SCNBox(width: 0.8, height: 0.2, length: 0.5, chamferRadius: 0.02))
+        base.geometry?.firstMaterial = material
+        base.position.y = 0.1
+        base.castsShadow = true
+        root.addChildNode(base)
+        let post = softCapsule(radius: 0.05, height: 1.2, material: material)
+        post.position.y = 0.7
+        root.addChildNode(post)
+        let arm = softCapsule(radius: 0.04, height: 1.0, material: material)
+        arm.eulerAngles.z = 0.4
+        arm.position = SCNVector3(0.3, 1.2, 0)
+        root.addChildNode(arm)
+        let head = SCNNode(geometry: SCNBox(width: 0.2, height: 0.15, length: 0.15, chamferRadius: 0.02))
+        head.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.3
+        )
+        head.position = SCNVector3(0.7, 1.0, 0)
+        head.name = "htPumpHead"
+        root.addChildNode(head)
+        return root
+    }
+
+    /// Soft ranch cistern.
+    static func ranchCistern() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCisternGeo"
+        let tank = SCNNode(geometry: SCNCylinder(radius: 0.7, height: 1.4))
+        (tank.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        tank.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.55, green: 0.55, blue: 0.52, alpha: 1),
+            roughness: 0.8
+        )
+        tank.position.y = 0.7
+        tank.castsShadow = true
+        root.addChildNode(tank)
+        let lid = SCNNode(geometry: SCNCylinder(radius: 0.72, height: 0.08))
+        lid.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.45, blue: 0.42, alpha: 1),
+            roughness: 0.75
+        )
+        lid.position.y = 1.45
+        root.addChildNode(lid)
+        return root
+    }
+
+    /// Soft pump pipe run.
+    static func pumpPipeRun() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPipeRunGeo"
+        for i in 0..<3 {
+            let pipe = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.8))
+            pipe.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.45, green: 0.48, blue: 0.5, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.35
+            )
+            pipe.eulerAngles.z = .pi / 2
+            pipe.position = SCNVector3(Float(i) * 0.7, 0, 0)
+            pipe.name = "htPipe-\(i)"
+            pipe.castsShadow = true
+            root.addChildNode(pipe)
+        }
+        return root
+    }
+
+    /// Soft pump valve wheel.
+    static func pumpValveWheel() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htValveWheelGeo"
+        let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.02))
+        wheel.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.5, green: 0.35, blue: 0.25, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.25
+        )
+        wheel.name = "htValveMetal"
+        wheel.castsShadow = true
+        root.addChildNode(wheel)
+        let stem = softCapsule(
+            radius: 0.015,
+            height: 0.25,
+            material: Materials3D.satin(
+                UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.3
+            )
+        )
+        stem.position.z = -0.1
+        root.addChildNode(stem)
+        return root
+    }
+
+    /// Soft pump pressure gauge.
+    static func pumpPressureGauge() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPressureGaugeGeo"
+        let face = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.04))
+        face.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.9, green: 0.9, blue: 0.85, alpha: 1),
+            roughness: 0.4
+        )
+        face.eulerAngles.x = .pi / 2
+        face.castsShadow = true
+        root.addChildNode(face)
+        let bezel = SCNNode(geometry: SCNTorus(ringRadius: 0.1, pipeRadius: 0.015))
+        bezel.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.35
+        )
+        bezel.eulerAngles.x = .pi / 2
+        root.addChildNode(bezel)
+        return root
+    }
+
+    /// Soft pump tool board.
+    static func pumpToolBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPumpToolBoard"
+        let board = SCNNode(geometry: SCNBox(width: 0.8, height: 0.5, length: 0.06, chamferRadius: 0.01))
+        board.geometry?.firstMaterial = material
+        board.castsShadow = true
+        root.addChildNode(board)
+        for i in 0..<4 {
+            let tool = softCapsule(radius: 0.015, height: 0.3, material: material)
+            tool.position = SCNVector3(Float(i) * 0.18 - 0.27, 0, 0.05)
+            root.addChildNode(tool)
+        }
+        return root
+    }
+
+    /// Soft pump hose reel.
+    static func pumpHoseReel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHoseReelGeo"
+        let reel = SCNNode(geometry: SCNCylinder(radius: 0.3, height: 0.35))
+        reel.geometry?.firstMaterial = material
+        reel.eulerAngles.z = .pi / 2
+        reel.position.y = 0.4
+        reel.castsShadow = true
+        root.addChildNode(reel)
+        let hose = SCNNode(geometry: SCNTorus(ringRadius: 0.28, pipeRadius: 0.03))
+        hose.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.35, green: 0.4, blue: 0.35, alpha: 1),
+            roughness: 0.9
+        )
+        hose.eulerAngles.y = .pi / 2
+        hose.position.y = 0.4
+        hose.name = "htHose"
+        root.addChildNode(hose)
+        return root
+    }
+
+    /// Soft well head cap.
+    static func wellHeadCap() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWellCapGeo"
+        let cap = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.15))
+        cap.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.3
+        )
+        cap.position.y = 0.2
+        cap.castsShadow = true
+        root.addChildNode(cap)
+        let bolt = SCNNode(geometry: SCNBox(width: 0.4, height: 0.05, length: 0.08, chamferRadius: 0.01))
+        bolt.geometry?.firstMaterial = cap.geometry?.firstMaterial
+        bolt.position.y = 0.3
+        root.addChildNode(bolt)
+        return root
+    }
+
+    /// Soft pump spill basin.
+    static func pumpSpillBasin() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSpillBasinGeo"
+        let basin = SCNNode(geometry: SCNCylinder(radius: 0.4, height: 0.15))
+        basin.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.45, green: 0.45, blue: 0.42, alpha: 1),
+            roughness: 0.85
+        )
+        basin.position.y = 0.08
+        basin.castsShadow = true
+        root.addChildNode(basin)
+        return root
+    }
+
+    /// Soft pump motor housing.
+    static func pumpMotorHousing() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htMotorHousingGeo"
+        let motor = SCNNode(geometry: SCNBox(width: 0.5, height: 0.4, length: 0.4, chamferRadius: 0.03))
+        motor.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.4, green: 0.42, blue: 0.45, alpha: 1),
+            roughness: 0.7
+        )
+        motor.position.y = 0.25
+        motor.castsShadow = true
+        motor.name = "htMotorBody"
+        root.addChildNode(motor)
+        return root
+    }
+
+    /// Soft pump filter canister.
+    static func pumpFilterCanister() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htFilterCanGeo"
+        let can = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.45))
+        can.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.25
+        )
+        can.position.y = 0.25
+        can.castsShadow = true
+        root.addChildNode(can)
+        return root
+    }
+
+    /// Soft pump primer cup.
+    static func pumpPrimerCup() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htPrimerCupGeo"
+        let cup = SCNNode(geometry: SCNCylinder(radius: 0.08, height: 0.12))
+        cup.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.5, green: 0.48, blue: 0.42, alpha: 1),
+            roughness: 0.8
+        )
+        cup.position.y = 0.06
+        cup.castsShadow = true
+        root.addChildNode(cup)
+        return root
+    }
+
     /// Soft mill water wheel.
     static func millWaterWheel(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
