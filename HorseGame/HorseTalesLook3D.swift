@@ -10746,6 +10746,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftBandLabelMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftBandTagBarnMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftBandSizeBarnMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftBandFitBarnMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftBandShelfBarnMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
