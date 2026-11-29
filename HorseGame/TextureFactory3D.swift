@@ -1119,6 +1119,38 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft ice block — pale blue translucent cue.
+    static let iceBlock: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.7, green: 0.85, blue: 0.95, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<12 {
+            softBlob(
+                c,
+                x: CGFloat.random(in: 0.15...0.85) * s,
+                y: CGFloat.random(in: 0.15...0.85) * s,
+                rx: CGFloat.random(in: 0.05...0.12) * s,
+                ry: CGFloat.random(in: 0.04...0.1) * s,
+                color: UIColor(red: 0.85, green: 0.95, blue: 1.0, alpha: 0.45)
+            )
+        }
+    }
+
+    /// Soft sawdust — warm tan flecks.
+    static let sawdust: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.72, green: 0.62, blue: 0.42, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<40 {
+            softBlob(
+                c,
+                x: CGFloat.random(in: 0.05...0.95) * s,
+                y: CGFloat.random(in: 0.05...0.95) * s,
+                rx: CGFloat.random(in: 0.01...0.04) * s,
+                ry: CGFloat.random(in: 0.01...0.03) * s,
+                color: UIColor(red: 0.6, green: 0.5, blue: 0.32, alpha: 0.5)
+            )
+        }
+    }
+
     /// Soft stained glass — cool jewel tones, soft muntins, no harsh black.
     static let stainedGlass: UIImage = image(size: 256) { c, s in
         let colors: [UIColor] = [

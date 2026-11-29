@@ -409,6 +409,115 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft earth-bermed ice-house shell.
+    static func iceHouseShell(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htIceHouseShell"
+        let body = SCNNode(geometry: SCNBox(width: 3.0, height: 1.8, length: 2.4, chamferRadius: 0.05))
+        body.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.55, green: 0.5, blue: 0.42, alpha: 1),
+            roughness: 0.95,
+            map: TextureFactory3D.stonePavers
+        )
+        body.position.y = 0.7
+        body.castsShadow = true
+        root.addChildNode(body)
+        let berm = hillMound(radius: 2.2, heightScale: 0.45)
+        berm.position = SCNVector3(0, 0, -0.5)
+        root.addChildNode(berm)
+        let door = doorFrame(width: 1.0, height: 1.4, material: material)
+        door.position = SCNVector3(0, 0, 1.25)
+        root.addChildNode(door)
+        return root
+    }
+
+    /// Soft translucent ice block.
+    static func iceBlock() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htIceBlock"
+        let block = SCNNode(geometry: SCNBox(width: 0.45, height: 0.35, length: 0.35, chamferRadius: 0.02))
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = TextureFactory3D.iceBlock
+        m.transparency = 0.55
+        m.roughness.contents = NSNumber(value: 0.2)
+        m.metalness.contents = NSNumber(value: 0.05)
+        m.isDoubleSided = true
+        block.geometry?.firstMaterial = m
+        block.name = "htIceBlockBody"
+        block.castsShadow = false
+        root.addChildNode(block)
+        return root
+    }
+
+    /// Soft sawdust insulation bin.
+    static func sawdustBin(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSawdustBin"
+        let bin = SCNNode(geometry: SCNBox(width: 0.8, height: 0.6, length: 0.6, chamferRadius: 0.03))
+        bin.geometry?.firstMaterial = material
+        bin.position.y = 0.3
+        bin.castsShadow = true
+        root.addChildNode(bin)
+        let dust = SCNNode(geometry: SCNBox(width: 0.7, height: 0.15, length: 0.5, chamferRadius: 0.02))
+        dust.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.75, green: 0.68, blue: 0.5, alpha: 1),
+            roughness: 0.95,
+            map: TextureFactory3D.sawdust
+        )
+        dust.position.y = 0.65
+        dust.name = "htSawdust"
+        root.addChildNode(dust)
+        return root
+    }
+
+    /// Soft ice load ramp.
+    static func iceLoadRamp(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htIceLoadRamp"
+        let ramp = SCNNode(geometry: SCNBox(width: 1.4, height: 0.08, length: 2.2, chamferRadius: 0.02))
+        ramp.geometry?.firstMaterial = material
+        ramp.eulerAngles.x = -0.25
+        ramp.position.y = 0.35
+        ramp.castsShadow = true
+        root.addChildNode(ramp)
+        for xSign: Float in [-1, 1] {
+            let rail = softRailBar(length: 2.0, radius: 0.03, material: material)
+            rail.eulerAngles.x = -0.25
+            rail.position = SCNVector3(xSign * 0.65, 0.55, 0)
+            root.addChildNode(rail)
+        }
+        return root
+    }
+
+    /// Soft heavy door latch.
+    static func heavyDoorLatch() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHeavyDoorLatch"
+        let plate = SCNNode(geometry: SCNBox(width: 0.25, height: 0.15, length: 0.04, chamferRadius: 0.01))
+        plate.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.55
+        )
+        plate.name = "htLatchMetal"
+        plate.castsShadow = true
+        root.addChildNode(plate)
+        let bar = softCapsule(
+            radius: 0.02,
+            height: 0.35,
+            material: Materials3D.satin(
+                UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+                roughness: 0.45,
+                metalness: 0.55
+            )
+        )
+        bar.eulerAngles.z = .pi / 2
+        bar.position = SCNVector3(0.15, 0, 0.05)
+        root.addChildNode(bar)
+        return root
+    }
+
     /// Soft chapel nave body.
     static func chapelNave(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
