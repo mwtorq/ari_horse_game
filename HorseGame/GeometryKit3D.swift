@@ -409,6 +409,24 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft well sweep arm — post + pivoting beam + counterweight.
+    static func wellSweep(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWellSweep"
+        let post = softCapsule(radius: 0.08, height: 2.2, material: material)
+        post.position.y = 1.1
+        root.addChildNode(post)
+        let beam = softCapsule(radius: 0.06, height: 2.8, material: material)
+        beam.eulerAngles.z = .pi / 2 + 0.25
+        beam.position = SCNVector3(-0.4, 2.0, 0)
+        root.addChildNode(beam)
+        let weight = chunkyRock(radius: 0.2, squashY: 0.7, stretchZ: 0.9)
+        weight.position = SCNVector3(1.0, 1.55, 0)
+        weight.name = "htSweepWeight"
+        root.addChildNode(weight)
+        return root
+    }
+
     /// Soft plaza fountain — stone rim + bright water disc + spout.
     static func plazaFountain() -> SCNNode {
         let root = SCNNode()

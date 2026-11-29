@@ -1119,6 +1119,30 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft well stone curb wash.
+    static let wellStone: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.58, green: 0.56, blue: 0.52, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<25 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 10...30), ry: CGFloat.random(in: 8...22),
+                     color: UIColor(red: CGFloat.random(in: 0.45...0.65),
+                                    green: CGFloat.random(in: 0.45...0.62),
+                                    blue: CGFloat.random(in: 0.42...0.58), alpha: 0.4))
+        }
+        softBlob(c, x: s * 0.3, y: s * 0.6, rx: s * 0.25, ry: s * 0.2,
+                 color: UIColor(red: 0.4, green: 0.55, blue: 0.38, alpha: 0.2))
+        // Soft mortar lines between curb stones
+        for i in 0..<5 {
+            let y = CGFloat(i) * (s / 5)
+            c.setStrokeColor(UIColor(red: 0.4, green: 0.38, blue: 0.35, alpha: 0.25).cgColor)
+            c.setLineWidth(1.5)
+            c.move(to: CGPoint(x: 0, y: y))
+            c.addLine(to: CGPoint(x: s, y: y + 2))
+            c.strokePath()
+        }
+    }
+
     /// Soft cobblestone plaza stamp.
     static let cobbleStone: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1).cgColor)
