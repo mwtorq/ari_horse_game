@@ -1119,6 +1119,20 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft silo warning stripe — ranch yellow/black bands, soft not harsh.
+    static let siloWarning: UIImage = image(size: 128) { c, s in
+        for i in 0..<6 {
+            let dark = i % 2 == 0
+            c.setFillColor(
+                (dark
+                    ? UIColor(red: 0.25, green: 0.22, blue: 0.18, alpha: 1)
+                    : UIColor(red: 0.85, green: 0.7, blue: 0.25, alpha: 1)
+                ).cgColor
+            )
+            c.fill(CGRect(x: 0, y: CGFloat(i) / 6 * s, width: s, height: s / 6))
+        }
+    }
+
     /// Soft trail map — cream with soft path lines.
     static let trailMap: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.88, green: 0.82, blue: 0.7, alpha: 1).cgColor)

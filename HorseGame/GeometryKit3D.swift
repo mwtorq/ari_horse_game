@@ -409,6 +409,95 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft grain silo tower cylinder.
+    static func grainSiloTower() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htGrainSiloTower"
+        let body = SCNNode(geometry: SCNCylinder(radius: 1.2, height: 6.0))
+        (body.geometry as? SCNCylinder)?.radialSegmentCount = 24
+        body.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.72, green: 0.74, blue: 0.76, alpha: 1),
+            roughness: 0.55,
+            metalness: 0.4
+        )
+        body.position.y = 3.0
+        body.name = "htSiloTowerMetal"
+        body.castsShadow = true
+        root.addChildNode(body)
+        return root
+    }
+
+    /// Soft auger pipe.
+    static func augerPipe() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htAugerPipe"
+        let pipe = softCapsule(
+            radius: 0.12,
+            height: 4.0,
+            material: Materials3D.satin(
+                UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.45
+            )
+        )
+        pipe.eulerAngles.z = 0.55
+        pipe.name = "htAugerMetal"
+        root.addChildNode(pipe)
+        return root
+    }
+
+    /// Soft silo catwalk ring.
+    static func siloCatwalkRing(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSiloCatwalkRing"
+        for i in 0..<8 {
+            let a = Float(i) / 8 * .pi * 2
+            let plank = boardwalkPlank(width: 0.7, material: material)
+            plank.position = SCNVector3(cos(a) * 1.4, 0, sin(a) * 1.4)
+            plank.eulerAngles.y = a
+            root.addChildNode(plank)
+            let post = softCapsule(radius: 0.03, height: 0.7, material: material)
+            post.position = SCNVector3(cos(a) * 1.55, 0.35, sin(a) * 1.55)
+            root.addChildNode(post)
+        }
+        return root
+    }
+
+    /// Soft silo fill-cap dome.
+    static func siloFillCap() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSiloFillCap"
+        let cap = SCNNode(geometry: SCNSphere(radius: 1.15))
+        (cap.geometry as? SCNSphere)?.segmentCount = 20
+        cap.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.65, green: 0.67, blue: 0.7, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.4
+        )
+        cap.scale = SCNVector3(1, 0.45, 1)
+        cap.name = "htSiloCapMetal"
+        cap.castsShadow = true
+        root.addChildNode(cap)
+        return root
+    }
+
+    /// Soft silo concrete foundation.
+    static func siloFoundation() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htSiloFoundation"
+        let ring = SCNNode(geometry: SCNCylinder(radius: 1.4, height: 0.25))
+        (ring.geometry as? SCNCylinder)?.radialSegmentCount = 20
+        ring.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.55, green: 0.53, blue: 0.5, alpha: 1),
+            roughness: 0.95
+        )
+        ring.position.y = 0.12
+        ring.name = "htSiloConcrete"
+        ring.castsShadow = true
+        root.addChildNode(ring)
+        return root
+    }
+
     /// Soft octagon gazebo pavilion.
     static func gazeboPavilion(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
