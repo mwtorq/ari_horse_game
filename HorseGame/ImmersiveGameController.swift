@@ -79,6 +79,9 @@ final class ImmersiveGameController: NSObject, ObservableObject, SCNSceneRendere
             renderer.pointOfView = cameraNode
         }
         SimReadyMarker.mark("ranch")
+        // Pasture grass was deferred out of sync buildWorld so this first frame (and ready
+        // marker) can land inside the 40s watchdog — see RanchSCNWorld.scheduleDeferredPastureGrass.
+        RanchSCNWorld.scheduleDeferredPastureGrass(into: ranchRoot)
         if !densifyArmed {
             densifyArmed = true
             DensifyStreamer.shared.armForScene()

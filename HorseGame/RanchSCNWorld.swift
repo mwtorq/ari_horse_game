@@ -1734,68 +1734,169 @@ enum RanchSCNWorld {
         debris.isHidden = weathered < 0.2
         root.addChildNode(debris)
 
-        // Soft alpha grass clumps — never meadow_clump meshes / prism blades / voxel lawn
-        // `-SimDiagBaseGrassOff` skips tufts so CI can isolate white-blade source.
+        // Heavy pasture/lawn tufts + flower dots are deferred until after the first rendered
+        // frame (see scheduleDeferredPastureGrass). Sync build of ~5.6k tufts × unique
+        // materials/geometries blocked the main thread in C3DTransactionFlush >40s
+        // (46317894991 sample after 6ac6f3f385 blade material/UV regress).
+        addCloudCards(to: root)
+    }
+
+    /// Shared grass materials + one prototype blade geometry per tint (cloned, not rebuilt).
+    /// Avoids ~20k unique Metal pipelines that froze ranch ready after 6ac6f3f385.
+    private enum SharedGrassKit {
+        static let tints: [UIColor] = [
+            RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep, RanchPalette.ochre,
+        ]
+
+        static let turfMat: SCNMaterial = {
+            let m = Materials3D.grass()
+            m.multiply.contents = RanchPalette.meadow
+            return m
+        }()
+
+        static let alphaMat: SCNMaterial = {
+            let clumpImg = TextureFactory3D.grassClump
+            let m = SCNMaterial()
+            m.lightingModel = .constant
+            m.diffuse.contents = clumpImg
+            m.transparent.contents = clumpImg
+            m.transparencyMode = .aOne
+            m.isDoubleSided = true
+            m.writesToDepthBuffer = false
+            m.multiply.contents = RanchPalette.sage
+            return m
+        }()
+
+        /// Solid meadow diffuse — matrix BaseGrassOff: textured blades sampled white.
+        /// No emission channel (6ac6 set emission=black → extra shader variants × thousands).
+        static let bladeMats: [SCNMaterial] = {
+            tints.map { color in
+                let m = SCNMaterial()
+                m.lightingModel = .lambert
+                m.diffuse.contents = color
+                m.multiply.contents = nil
+                m.metalness.contents = NSNumber(value: 0.0)
+                m.roughness.contents = NSNumber(value: 0.96)
+                m.reflective.contents = nil
+                m.isDoubleSided = true
+                return m
+            }
+        }()
+
+        /// Unit blade prototypes — clones share geometry; size via node.scale.
+        static let bladePrototypes: [SCNNode] = {
+            bladeMats.map { mat in
+                let n = GeometryKit3D.taperedBlade(width: 0.05, height: 0.28, material: mat, curve: 0.12)
+                n.castsShadow = false
+                return n
+            }
+        }()
+
+        static let flowerMats: [SCNMaterial] = {
+            let cols: [UIColor] = [
+                UIColor(red: 1, green: 0.96, blue: 0.8, alpha: 0.75),
+                UIColor(red: 1, green: 0.88, blue: 0.55, alpha: 0.7),
+                UIColor(red: 1, green: 0.82, blue: 0.86, alpha: 0.65),
+            ]
+            return cols.map { c in
+                let m = SCNMaterial()
+                m.lightingModel = .constant
+                m.diffuse.contents = c
+                m.writesToDepthBuffer = false
+                return m
+            }
+        }()
+    }
+
+    private static var deferredGrassScheduled = false
+
+    /// Install heavy grass after first didRenderScene so ranch ready returns within 40s.
+    static func scheduleDeferredPastureGrass(into root: SCNNode) {
+        guard !deferredGrassScheduled else { return }
+        deferredGrassScheduled = true
         if SimDiagGate.baseGrassOff {
-            NSLog("[sim-diag] BaseGrassOff — skipped pasture/lawn/meadow/path grass tufts")
-        } else {
-            for i in 0..<3200 {
-                let ang = Float(i) * 0.239
-                let rad = 0.18 + Float(i % 72) * 0.20
-                addGrassTuft(
-                    to: root,
-                    at: SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
-                    scale: 0.55 + Float(i % 9) * 0.08
-                )
-            }
-            for i in 0..<1400 {
-                let p = WorldCoords3D.place(.lawn)
-                let ox = Float((i * 7) % 41) * 0.28 - 5.6
-                let oz = Float((i * 5) % 37) * 0.28 - 4.8
-                addGrassTuft(to: root, at: SCNVector3(p.x + ox, 0, p.z + oz), scale: 0.5 + Float(i % 6) * 0.07)
-            }
-            let wild = WorldCoords3D.place(.wildMeadow)
-            for i in 0..<600 {
-                let ang = Float(i) * 0.41
-                let rad = 0.3 + Float(i % 40) * 0.28
-                addGrassTuft(
-                    to: root,
-                    at: SCNVector3(wild.x + cos(ang) * rad, 0, wild.z + sin(ang) * rad),
-                    scale: 0.6 + Float(i % 7) * 0.09
-                )
-            }
-            for i in 0..<420 {
-                let t = Float(i) / 419
-                let px = house.x + (barn.x - house.x) * t
-                let pz = house.z + (barn.z - house.z) * t
-                let side: Float = i % 2 == 0 ? 1.15 : -1.15
-                let jitter = Float((i * 13) % 7) * 0.08 - 0.24
-                addGrassTuft(to: root, at: SCNVector3(px + side + jitter, 0, pz + jitter * 0.5), scale: 0.6 + Float(i % 5) * 0.06)
-            }
+            NSLog("[sim-diag] BaseGrassOff — skipped deferred pasture/lawn/meadow/path grass tufts")
+            return
+        }
+        NSLog("[ranch] scheduling deferred pasture grass (shared materials + blade clones)")
+        // Chunked on main so densify/UI keep a pulse; each chunk is cheap with shared kits.
+        let batchSize = 350
+        var jobs: [(SCNNode, SCNVector3, Float)] = []
+        jobs.reserveCapacity(5620)
+        let pasture = WorldCoords3D.place(.pasture)
+        let house = WorldCoords3D.place(.house)
+        let barn = WorldCoords3D.place(.barn)
+        for i in 0..<3200 {
+            let ang = Float(i) * 0.239
+            let rad = 0.18 + Float(i % 72) * 0.20
+            jobs.append((
+                root,
+                SCNVector3(pasture.x + cos(ang) * rad, 0, pasture.z + sin(ang) * rad),
+                0.55 + Float(i % 9) * 0.08
+            ))
+        }
+        let lawn = WorldCoords3D.place(.lawn)
+        for i in 0..<1400 {
+            let ox = Float((i * 7) % 41) * 0.28 - 5.6
+            let oz = Float((i * 5) % 37) * 0.28 - 4.8
+            jobs.append((root, SCNVector3(lawn.x + ox, 0, lawn.z + oz), 0.5 + Float(i % 6) * 0.07))
+        }
+        let wild = WorldCoords3D.place(.wildMeadow)
+        for i in 0..<600 {
+            let ang = Float(i) * 0.41
+            let rad = 0.3 + Float(i % 40) * 0.28
+            jobs.append((
+                root,
+                SCNVector3(wild.x + cos(ang) * rad, 0, wild.z + sin(ang) * rad),
+                0.6 + Float(i % 7) * 0.09
+            ))
+        }
+        for i in 0..<420 {
+            let t = Float(i) / 419
+            let px = house.x + (barn.x - house.x) * t
+            let pz = house.z + (barn.z - house.z) * t
+            let side: Float = i % 2 == 0 ? 1.15 : -1.15
+            let jitter = Float((i * 13) % 7) * 0.08 - 0.24
+            jobs.append((
+                root,
+                SCNVector3(px + side + jitter, 0, pz + jitter * 0.5),
+                0.6 + Float(i % 5) * 0.06
+            ))
         }
 
-        // Soft flower / clover dots — meadow mottling, not empty green void
+        func runTuftBatch(_ start: Int) {
+            let end = min(start + batchSize, jobs.count)
+            if start < end {
+                for j in start..<end {
+                    let job = jobs[j]
+                    addGrassTuft(to: job.0, at: job.1, scale: job.2)
+                }
+            }
+            if end < jobs.count {
+                DispatchQueue.main.async { runTuftBatch(end) }
+            } else {
+                addDeferredFlowerDots(to: root)
+                NSLog("[ranch] deferred pasture grass complete (%d tufts)", jobs.count)
+            }
+        }
+        DispatchQueue.main.async { runTuftBatch(0) }
+    }
+
+    private static func addDeferredFlowerDots(to root: SCNNode) {
+        let p = WorldCoords3D.place(.pasture)
         for i in 0..<360 {
-            let p = WorldCoords3D.place(.pasture)
             let ang = Float(i) * 0.51
             let rad = 0.5 + Float(i % 40) * 0.22
-            let pick = i % 3
-            let col: UIColor =
-                pick == 0 ? UIColor(red: 1, green: 0.96, blue: 0.8, alpha: 0.75) :
-                pick == 1 ? UIColor(red: 1, green: 0.88, blue: 0.55, alpha: 0.7) :
-                UIColor(red: 1, green: 0.82, blue: 0.86, alpha: 0.65)
-            let mat = SCNMaterial()
-            mat.lightingModel = .constant
-            mat.diffuse.contents = col
-            mat.writesToDepthBuffer = false
-            let dot = SCNNode(geometry: SCNPlane(width: CGFloat.random(in: 0.04...0.09), height: CGFloat.random(in: 0.04...0.09)))
+            let mat = SharedGrassKit.flowerMats[i % SharedGrassKit.flowerMats.count]
+            let dot = SCNNode(geometry: SCNPlane(
+                width: CGFloat(0.04 + Float(i % 6) * 0.008),
+                height: CGFloat(0.04 + Float((i * 3) % 6) * 0.008)
+            ))
             dot.geometry?.firstMaterial = mat
             dot.eulerAngles.x = -.pi / 2
             dot.position = SCNVector3(p.x + cos(ang) * rad, 0.025, p.z + sin(ang) * rad)
             root.addChildNode(dot)
         }
-
-        addCloudCards(to: root)
     }
 
     /// Photo turf carpet + authored meadow_clump volume (HARD BAN: flat untextured egg mounds as primary turf).
@@ -1807,51 +1908,29 @@ enum RanchSCNWorld {
         }
         let tuft = SCNNode()
         tuft.position = p
-        let tints = [RanchPalette.meadow, RanchPalette.sage, RanchPalette.sageDeep, RanchPalette.ochre]
-        // Photo turf stamp (Models/turf grass_color) — not paint-only
-        let turfMat = Materials3D.grass()
-        turfMat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
-        // SCNMatrix4MakeScale takes Float (not CGFloat) — CI fail on 2af6795
-        let tile = Float(2.5 + Float.random(in: 0...2))
-        turfMat.diffuse.contentsTransform = SCNMatrix4MakeScale(tile, tile, 1)
         let w = CGFloat((0.85 + Float.random(in: 0...0.55)) * scale)
         let h = CGFloat((0.7 + Float.random(in: 0...0.45)) * scale)
         let carpet = SCNNode(geometry: SCNPlane(width: w, height: h))
-        carpet.geometry?.firstMaterial = turfMat
+        carpet.geometry?.firstMaterial = SharedGrassKit.turfMat
         carpet.eulerAngles.x = -.pi / 2
         carpet.eulerAngles.y = Float.random(in: 0...(2 * Float.pi))
         carpet.position = SCNVector3(0, 0.018, 0)
         tuft.addChildNode(carpet)
-        // Soft alpha clump overlay for blade silhouette
-        let clumpImg = TextureFactory3D.grassClump
-        let alphaMat = SCNMaterial()
-        alphaMat.lightingModel = .constant
-        alphaMat.diffuse.contents = clumpImg
-        alphaMat.transparent.contents = clumpImg
-        alphaMat.transparencyMode = .aOne
-        alphaMat.isDoubleSided = true
-        alphaMat.writesToDepthBuffer = false
-        alphaMat.multiply.contents = tints[Int.random(in: 0..<tints.count)]
         let overlay = SCNNode(geometry: SCNPlane(width: w * 0.95, height: h * 0.95))
-        overlay.geometry?.firstMaterial = alphaMat
+        overlay.geometry?.firstMaterial = SharedGrassKit.alphaMat
         overlay.eulerAngles.x = -.pi / 2
         overlay.eulerAngles.y = Float.random(in: 0...(2 * Float.pi))
         overlay.position = SCNVector3(0, 0.022, 0)
         tuft.addChildNode(overlay)
-        // Vertical photo blades — HT meadow height (not flat stamps only)
-        let bladeMat = Materials3D.foliage(tints[Int.random(in: 0..<tints.count)])
-        bladeMat.isDoubleSided = true
-        // Solid meadow diffuse — texture+bad UV sampled white in sim (matrix BaseGrassOff).
-        bladeMat.diffuse.contents = tints[Int.random(in: 0..<tints.count)]
-        bladeMat.multiply.contents = nil
+        // Cloned unit blades — shared geometry + shared solid tint materials (no per-blade rebuild).
+        let tintIdx = Int.random(in: 0..<SharedGrassKit.bladePrototypes.count)
+        let proto = SharedGrassKit.bladePrototypes[tintIdx]
         let bladeN = 3 + Int.random(in: 0...2)
         for b in 0..<bladeN {
-            let blade = GeometryKit3D.taperedBlade(
-                width: CGFloat((0.04 + Float(b) * 0.012) * scale),
-                height: CGFloat((0.22 + Float(b % 3) * 0.08) * scale),
-                material: bladeMat,
-                curve: 0.1 + Float(b) * 0.03
-            )
+            let blade = proto.clone()
+            let wScale = ((0.04 + Float(b) * 0.012) * scale) / 0.05
+            let hScale = ((0.22 + Float(b % 3) * 0.08) * scale) / 0.28
+            blade.scale = SCNVector3(wScale, hScale, wScale)
             blade.position = SCNVector3(
                 Float.random(in: -0.12...0.12) * scale,
                 0.02,
