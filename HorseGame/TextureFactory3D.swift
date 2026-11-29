@@ -715,6 +715,37 @@ enum TextureFactory3D {
         }
     }
 
+    /// Soft rail flag fabric — navy ranch neutral.
+    static let flagFabric: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.14, green: 0.22, blue: 0.40, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setFillColor(UIColor(red: 0.92, green: 0.90, blue: 0.84, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: s * 0.42, width: s, height: s * 0.16))
+        for _ in 0..<20 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 8...24), ry: CGFloat.random(in: 6...16),
+                     color: UIColor(white: 1, alpha: 0.08))
+        }
+    }
+
+    /// Soft bench wood end-grain stamp.
+    static let woodEndGrain: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.58, green: 0.42, blue: 0.28, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<8 {
+            let r = CGFloat(i + 1) * (s / 18)
+            c.setStrokeColor(UIColor(red: 0.38, green: 0.26, blue: 0.16, alpha: 0.4).cgColor)
+            c.setLineWidth(1.5)
+            c.addEllipse(in: CGRect(x: s * 0.5 - r, y: s * 0.5 - r, width: r * 2, height: r * 2))
+            c.strokePath()
+        }
+        for _ in 0..<15 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 4...14), ry: CGFloat.random(in: 3...10),
+                     color: UIColor(white: 0, alpha: 0.1))
+        }
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512

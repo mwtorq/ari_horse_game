@@ -230,6 +230,7 @@ enum HorseTalesLook3D {
         scatterSoftClouds(on: ranchRoot)
         HorseTalesEnvAccents3D.applyAll(on: ranchRoot)
         HorseTalesShopLook3D.applyAll(on: ranchRoot)
+        HorseTalesArenaLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
