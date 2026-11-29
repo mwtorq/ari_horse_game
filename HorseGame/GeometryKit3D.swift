@@ -10245,4 +10245,407 @@ enum GeometryKit3D {
         block.geometry?.firstMaterial = material; block.position.y = 0.08; root.addChildNode(block); return root
     }
 
+
+    // MARK: - HT Vegetable / Berry / Pumpkin / FarmStand densify helpers
+
+    static func vegRaisedBed(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htVegBed-\(index)"
+        let frame = SCNNode(geometry: SCNBox(width: 1.6, height: 0.25, length: 0.9, chamferRadius: 0.03))
+        frame.geometry?.firstMaterial = material; frame.position.y = 0.12; frame.castsShadow = true; root.addChildNode(frame)
+        let soil = SCNNode(geometry: SCNBox(width: 1.45, height: 0.08, length: 0.75, chamferRadius: 0.02))
+        soil.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.35, green: 0.28, blue: 0.2, alpha: 1), roughness: 0.95)
+        soil.position.y = 0.22; root.addChildNode(soil)
+        return root
+    }
+    static func vegTomatoPlant(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htTomato-\(index)"
+        let stem = softCapsule(radius: 0.02, height: 0.55, material: Materials3D.matte(UIColor(red: 0.3, green: 0.5, blue: 0.3, alpha: 1), roughness: 0.9))
+        stem.position.y = 0.28; root.addChildNode(stem)
+        for i in 0..<3 {
+            let leaf = SCNNode(geometry: SCNSphere(radius: 0.07))
+            leaf.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.5, blue: 0.28, alpha: 1), roughness: 0.92)
+            leaf.position = SCNVector3(Float(i % 2) * 0.1 - 0.05, 0.35 + Float(i) * 0.08, Float(i) * 0.04)
+            leaf.scale = SCNVector3(1.4, 0.4, 1.0); root.addChildNode(leaf)
+        }
+        let fruit = SCNNode(geometry: SCNSphere(radius: 0.045))
+        fruit.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.25, blue: 0.2, alpha: 1), roughness: 0.7)
+        fruit.position = SCNVector3(0.08, 0.4, 0); root.addChildNode(fruit)
+        return root
+    }
+    static func vegLettuceHead(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htLettuce-\(index)"
+        let head = SCNNode(geometry: SCNSphere(radius: 0.1))
+        head.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.65, blue: 0.35, alpha: 1), roughness: 0.9)
+        head.scale = SCNVector3(1.2, 0.7, 1.2); head.position.y = 0.08; root.addChildNode(head)
+        return root
+    }
+    static func vegCarrotTop(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCarrot-\(index)"
+        for i in 0..<4 {
+            let blade = taperedBlade(width: 0.04, height: 0.22, material: Materials3D.matte(UIColor(red: 0.3, green: 0.55, blue: 0.28, alpha: 1), roughness: 0.9), curve: 0.08)
+            blade.eulerAngles.y = Float(i) * 0.9; root.addChildNode(blade)
+        }
+        return root
+    }
+    static func vegPepperPlant(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPepper-\(index)"
+        let stem = softCapsule(radius: 0.015, height: 0.4, material: Materials3D.matte(UIColor(red: 0.32, green: 0.5, blue: 0.3, alpha: 1), roughness: 0.9))
+        stem.position.y = 0.2; root.addChildNode(stem)
+        let pepper = SCNNode(geometry: SCNCapsule(capRadius: 0.035, height: 0.12))
+        pepper.geometry?.firstMaterial = Materials3D.matte(
+            index % 2 == 0 ? UIColor(red: 0.85, green: 0.55, blue: 0.15, alpha: 1) : UIColor(red: 0.25, green: 0.55, blue: 0.3, alpha: 1), roughness: 0.75)
+        pepper.position.y = 0.35; root.addChildNode(pepper)
+        return root
+    }
+    static func vegScareStick(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htVegStickGeo"
+        let stick = softCapsule(radius: 0.02, height: 0.9, material: material)
+        stick.position.y = 0.45; root.addChildNode(stick)
+        let string = softCapsule(radius: 0.008, height: 0.4, material: Materials3D.matte(UIColor(red: 0.7, green: 0.65, blue: 0.5, alpha: 1), roughness: 0.9))
+        string.eulerAngles.z = .pi / 2; string.position.y = 0.8; root.addChildNode(string)
+        return root
+    }
+    static func vegWateringCan() -> SCNNode {
+        let root = SCNNode(); root.name = "htVegCanGeo"
+        let body = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.22))
+        body.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.58, blue: 0.6, alpha: 1), roughness: 0.5, metalness: 0.3)
+        body.position.y = 0.11; body.castsShadow = true; root.addChildNode(body)
+        let spout = SCNNode(geometry: SCNBox(width: 0.25, height: 0.04, length: 0.04, chamferRadius: 0.01))
+        spout.geometry?.firstMaterial = body.geometry?.firstMaterial
+        spout.position = SCNVector3(0.18, 0.15, 0); root.addChildNode(spout)
+        return root
+    }
+    static func vegPathStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htVegPath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.35, height: 0.04, length: 0.3, chamferRadius: 0.015))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.52, blue: 0.45, alpha: 1), roughness: 0.9, map: TextureFactory3D.stonePavers)
+        root.addChildNode(s); return root
+    }
+    static func vegLabelStake(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htVegLabel-\(index)"
+        let stake = softCapsule(radius: 0.015, height: 0.35, material: material)
+        stake.position.y = 0.18; root.addChildNode(stake)
+        let tag = SCNNode(geometry: SCNBox(width: 0.14, height: 0.08, length: 0.02, chamferRadius: 0.005))
+        tag.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.85, blue: 0.7, alpha: 1), roughness: 0.9)
+        tag.position.y = 0.32; root.addChildNode(tag)
+        return root
+    }
+    static func vegMulchPile() -> SCNNode {
+        let root = SCNNode(); root.name = "htVegMulchGeo"
+        let m = SCNNode(geometry: SCNSphere(radius: 0.2))
+        m.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.32, blue: 0.22, alpha: 1), roughness: 0.97)
+        m.scale = SCNVector3(1.5, 0.4, 1.2); m.position.y = 0.05; root.addChildNode(m); return root
+    }
+    static func vegFenceSection(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htVegFenceGeo"
+        return picketRun(count: 5, spacing: 0.35, material: material)
+    }
+    static func vegCabbage(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCabbage-\(index)"
+        let c = SCNNode(geometry: SCNSphere(radius: 0.12))
+        c.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.7, blue: 0.4, alpha: 1), roughness: 0.88)
+        c.scale = SCNVector3(1.1, 0.75, 1.1); c.position.y = 0.09; root.addChildNode(c); return root
+    }
+
+    static func berryBush(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryBush-\(index)"
+        let foliage = SCNNode(geometry: SCNSphere(radius: 0.35))
+        foliage.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.25, green: 0.48, blue: 0.28, alpha: 1), roughness: 0.92)
+        foliage.scale = SCNVector3(1.2, 0.9, 1.0); foliage.position.y = 0.35; foliage.castsShadow = true; root.addChildNode(foliage)
+        for i in 0..<6 {
+            let berry = SCNNode(geometry: SCNSphere(radius: 0.025))
+            berry.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.45, green: 0.15, blue: 0.45, alpha: 1), roughness: 0.7)
+            let ang = Float(i) * 1.05
+            berry.position = SCNVector3(cos(ang) * 0.28, 0.3 + Float(i % 3) * 0.08, sin(ang) * 0.22)
+            root.addChildNode(berry)
+        }
+        return root
+    }
+    static func berryTrellis(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryTrellisGeo"
+        for x: Float in [-0.5, 0.5] {
+            let post = softCapsule(radius: 0.04, height: 1.4, material: material)
+            post.position = SCNVector3(x, 0.7, 0); root.addChildNode(post)
+        }
+        for i in 0..<3 {
+            let wire = softCapsule(radius: 0.01, height: 1.1, material: Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.5, metalness: 0.3))
+            wire.eulerAngles.z = .pi / 2; wire.position.y = Float(i) * 0.35 + 0.4; root.addChildNode(wire)
+        }
+        return root
+    }
+    static func berryBasket(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryBasketGeo"
+        let basket = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.2))
+        basket.geometry?.firstMaterial = material; basket.position.y = 0.1; basket.castsShadow = true; root.addChildNode(basket)
+        for i in 0..<5 {
+            let b = SCNNode(geometry: SCNSphere(radius: 0.03))
+            b.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.5, green: 0.12, blue: 0.4, alpha: 1), roughness: 0.7)
+            b.position = SCNVector3(Float(i % 3) * 0.06 - 0.06, 0.22, Float(i / 3) * 0.06)
+            root.addChildNode(b)
+        }
+        return root
+    }
+    static func berryNetting() -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryNetGeo"
+        let net = SCNNode(geometry: SCNBox(width: 1.4, height: 0.9, length: 0.02, chamferRadius: 0.005))
+        net.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.75, blue: 0.8, alpha: 0.35), roughness: 0.95)
+        net.geometry?.firstMaterial?.isDoubleSided = true
+        net.position.y = 0.6; root.addChildNode(net); return root
+    }
+    static func berryLadder(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryLadderGeo"
+        for side: Float in [-0.15, 0.15] {
+            let rail = softCapsule(radius: 0.02, height: 1.5, material: material)
+            rail.position = SCNVector3(side, 0.75, 0); root.addChildNode(rail)
+        }
+        for i in 0..<5 {
+            let rung = SCNNode(geometry: SCNBox(width: 0.35, height: 0.025, length: 0.04, chamferRadius: 0.008))
+            rung.geometry?.firstMaterial = material
+            rung.position.y = Float(i) * 0.28 + 0.2; root.addChildNode(rung)
+        }
+        return root
+    }
+    static func berryPath(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryPath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.4, height: 0.04, length: 0.35, chamferRadius: 0.015))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.52, blue: 0.45, alpha: 1), roughness: 0.9, map: TextureFactory3D.stonePavers)
+        root.addChildNode(s); return root
+    }
+    static func berryBirdScare() -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryScareGeo"
+        let disc = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.02))
+        disc.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.75, green: 0.75, blue: 0.8, alpha: 1), roughness: 0.3, metalness: 0.5)
+        disc.eulerAngles.x = .pi / 2; root.addChildNode(disc); return root
+    }
+    static func berryMulchRing() -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryMulchGeo"
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.4, pipeRadius: 0.06))
+        ring.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.38, green: 0.3, blue: 0.22, alpha: 1), roughness: 0.97)
+        ring.eulerAngles.x = .pi / 2; ring.position.y = 0.04; root.addChildNode(ring); return root
+    }
+    static func berrySign(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htBerrySignGeo"
+        let post = softCapsule(radius: 0.03, height: 0.9, material: material)
+        post.position.y = 0.45; root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 0.5, height: 0.25, length: 0.04, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = material; board.position.y = 0.85; board.castsShadow = true; root.addChildNode(board)
+        return root
+    }
+    static func berryCrate(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryCrateGeo"
+        let crate = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.35, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = material; crate.position.y = 0.15; crate.castsShadow = true; root.addChildNode(crate)
+        return root
+    }
+    static func berryIrrigation() -> SCNNode {
+        let root = SCNNode(); root.name = "htBerryIrrigGeo"
+        let hose = softCapsule(radius: 0.02, height: 1.2, material: Materials3D.matte(UIColor(red: 0.3, green: 0.35, blue: 0.4, alpha: 1), roughness: 0.85))
+        hose.eulerAngles.z = .pi / 2; hose.position.y = 0.05; root.addChildNode(hose); return root
+    }
+
+    static func pumpkinVine(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpVine-\(index)"
+        let vine = softCapsule(radius: 0.02, height: 0.9, material: Materials3D.matte(UIColor(red: 0.3, green: 0.5, blue: 0.28, alpha: 1), roughness: 0.9))
+        vine.eulerAngles.z = .pi / 2; vine.position.y = 0.05; root.addChildNode(vine)
+        for i in 0..<3 {
+            let leaf = SCNNode(geometry: SCNSphere(radius: 0.1))
+            leaf.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.28, green: 0.52, blue: 0.28, alpha: 1), roughness: 0.92)
+            leaf.scale = SCNVector3(1.5, 0.3, 1.0)
+            leaf.position = SCNVector3(Float(i) * 0.25 - 0.25, 0.08, Float(i % 2) * 0.1)
+            root.addChildNode(leaf)
+        }
+        return root
+    }
+    static func pumpkinFruit(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpkin-\(index)"
+        let body = SCNNode(geometry: SCNSphere(radius: CGFloat(0.22 + Double(index % 3) * 0.04)))
+        body.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.5, blue: 0.15, alpha: 1), roughness: 0.85)
+        body.scale = SCNVector3(1.2, 0.9, 1.1); body.position.y = 0.18; body.castsShadow = true; root.addChildNode(body)
+        let stem = softCapsule(radius: 0.02, height: 0.12, material: Materials3D.matte(UIColor(red: 0.35, green: 0.45, blue: 0.25, alpha: 1), roughness: 0.9))
+        stem.position.y = 0.38; root.addChildNode(stem)
+        return root
+    }
+    static func pumpkinHayBale(material: SCNMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.65, blue: 0.35, alpha: 1), roughness: 0.95)) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpHayGeo"
+        let bale = SCNNode(geometry: SCNBox(width: 0.7, height: 0.4, length: 0.45, chamferRadius: 0.04))
+        bale.geometry?.firstMaterial = material; bale.position.y = 0.2; bale.castsShadow = true; root.addChildNode(bale)
+        return root
+    }
+    static func pumpkinWagon(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpWagonGeo"
+        let bed = SCNNode(geometry: SCNBox(width: 1.2, height: 0.25, length: 0.7, chamferRadius: 0.03))
+        bed.geometry?.firstMaterial = material; bed.position.y = 0.35; bed.castsShadow = true; root.addChildNode(bed)
+        for x: Float in [-0.4, 0.4] {
+            let wheel = SCNNode(geometry: SCNTorus(ringRadius: 0.18, pipeRadius: 0.04))
+            wheel.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.25, green: 0.25, blue: 0.27, alpha: 1), roughness: 0.9)
+            wheel.eulerAngles.y = .pi / 2; wheel.position = SCNVector3(x, 0.18, 0.4); root.addChildNode(wheel)
+        }
+        return root
+    }
+    static func pumpkinScarecrowMini(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpScareGeo"
+        let pole = softCapsule(radius: 0.03, height: 1.2, material: material)
+        pole.position.y = 0.6; root.addChildNode(pole)
+        let arms = softCapsule(radius: 0.025, height: 0.7, material: material)
+        arms.eulerAngles.z = .pi / 2; arms.position.y = 0.95; root.addChildNode(arms)
+        let head = SCNNode(geometry: SCNSphere(radius: 0.1))
+        head.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.85, green: 0.7, blue: 0.4, alpha: 1), roughness: 0.9)
+        head.position.y = 1.25; root.addChildNode(head)
+        return root
+    }
+    static func pumpkinLeafPile(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpLeaf-\(index)"
+        let pile = SCNNode(geometry: SCNSphere(radius: 0.18))
+        pile.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.75, green: 0.45, blue: 0.2, alpha: 1), roughness: 0.95)
+        pile.scale = SCNVector3(1.4, 0.35, 1.2); pile.position.y = 0.05; root.addChildNode(pile); return root
+    }
+    static func pumpkinGourd(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htGourd-\(index)"
+        let g = SCNNode(geometry: SCNCapsule(capRadius: 0.08, height: 0.25))
+        g.geometry?.firstMaterial = Materials3D.matte(
+            index % 2 == 0 ? UIColor(red: 0.85, green: 0.75, blue: 0.35, alpha: 1) : UIColor(red: 0.6, green: 0.7, blue: 0.35, alpha: 1), roughness: 0.85)
+        g.position.y = 0.12; root.addChildNode(g); return root
+    }
+    static func pumpkinFence(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpFenceGeo"
+        return picketRun(count: 6, spacing: 0.4, material: material)
+    }
+    static func pumpkinSign(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpSignGeo"
+        let post = softCapsule(radius: 0.035, height: 1.0, material: material)
+        post.position.y = 0.5; root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 0.7, height: 0.35, length: 0.05, chamferRadius: 0.02))
+        board.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.55, blue: 0.2, alpha: 1), roughness: 0.85)
+        board.position.y = 0.95; board.castsShadow = true; root.addChildNode(board)
+        return root
+    }
+    static func pumpkinCornStalk(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htCorn-\(index)"
+        let stalk = softCapsule(radius: 0.025, height: 1.4, material: Materials3D.matte(UIColor(red: 0.4, green: 0.55, blue: 0.3, alpha: 1), roughness: 0.9))
+        stalk.position.y = 0.7; root.addChildNode(stalk)
+        for i in 0..<3 {
+            let leaf = taperedBlade(width: 0.08, height: 0.45, material: Materials3D.matte(UIColor(red: 0.35, green: 0.55, blue: 0.28, alpha: 1), roughness: 0.9), curve: 0.15)
+            leaf.eulerAngles.y = Float(i) * 2.1; leaf.position.y = 0.5 + Float(i) * 0.2; root.addChildNode(leaf)
+        }
+        return root
+    }
+    static func pumpkinCrate(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htPumpCrateGeo"
+        let crate = SCNNode(geometry: SCNBox(width: 0.55, height: 0.35, length: 0.4, chamferRadius: 0.025))
+        crate.geometry?.firstMaterial = material; crate.position.y = 0.18; crate.castsShadow = true; root.addChildNode(crate)
+        return root
+    }
+
+    static func farmStandShell(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmStandShellGeo"
+        let counter = SCNNode(geometry: SCNBox(width: 2.2, height: 0.9, length: 0.8, chamferRadius: 0.04))
+        counter.geometry?.firstMaterial = material; counter.position.y = 0.45; counter.castsShadow = true; root.addChildNode(counter)
+        let roof = SCNNode(geometry: SCNBox(width: 2.5, height: 0.08, length: 1.2, chamferRadius: 0.02))
+        roof.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.7, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.85)
+        roof.position.y = 1.8; roof.castsShadow = true; root.addChildNode(roof)
+        for x: Float in [-1.0, 1.0] {
+            let post = softCapsule(radius: 0.05, height: 1.8, material: material)
+            post.position = SCNVector3(x, 0.9, -0.3); root.addChildNode(post)
+        }
+        return root
+    }
+    static func farmStandAwning() -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmAwningGeo"
+        let awning = SCNNode(geometry: SCNBox(width: 2.4, height: 0.06, length: 0.7, chamferRadius: 0.015))
+        awning.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.9, green: 0.85, blue: 0.55, alpha: 1), roughness: 0.9)
+        awning.eulerAngles.x = -0.25; awning.castsShadow = true; root.addChildNode(awning)
+        return root
+    }
+    static func farmProduceCrate(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htProduceCrate-\(index)"
+        let crate = SCNNode(geometry: SCNBox(width: 0.4, height: 0.28, length: 0.35, chamferRadius: 0.02))
+        crate.geometry?.firstMaterial = material; crate.position.y = 0.14; crate.castsShadow = true; root.addChildNode(crate)
+        let colors: [UIColor] = [
+            UIColor(red: 0.85, green: 0.25, blue: 0.2, alpha: 1),
+            UIColor(red: 0.95, green: 0.7, blue: 0.2, alpha: 1),
+            UIColor(red: 0.4, green: 0.65, blue: 0.3, alpha: 1)
+        ]
+        for i in 0..<4 {
+            let fruit = SCNNode(geometry: SCNSphere(radius: 0.05))
+            fruit.geometry?.firstMaterial = Materials3D.matte(colors[index % colors.count], roughness: 0.75)
+            fruit.position = SCNVector3(Float(i % 2) * 0.1 - 0.05, 0.3, Float(i / 2) * 0.1 - 0.05)
+            root.addChildNode(fruit)
+        }
+        return root
+    }
+    static func farmStandScale() -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmScaleGeo"
+        let base = SCNNode(geometry: SCNCylinder(radius: 0.12, height: 0.08))
+        base.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1), roughness: 0.5, metalness: 0.35)
+        base.position.y = 0.04; root.addChildNode(base)
+        let post = softCapsule(radius: 0.015, height: 0.35, material: Materials3D.satin(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), roughness: 0.5, metalness: 0.35))
+        post.position.y = 0.22; root.addChildNode(post)
+        let pan = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.02))
+        pan.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.6, green: 0.6, blue: 0.62, alpha: 1), roughness: 0.45, metalness: 0.4)
+        pan.position.y = 0.4; root.addChildNode(pan)
+        return root
+    }
+    static func farmPriceChalk(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmChalkGeo"
+        let board = SCNNode(geometry: SCNBox(width: 0.55, height: 0.4, length: 0.04, chamferRadius: 0.015))
+        board.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.2, green: 0.22, blue: 0.2, alpha: 1), roughness: 0.95)
+        board.castsShadow = true; root.addChildNode(board)
+        let frame = SCNNode(geometry: SCNBox(width: 0.6, height: 0.45, length: 0.03, chamferRadius: 0.01))
+        frame.geometry?.firstMaterial = material; frame.position.z = -0.02; root.addChildNode(frame)
+        return root
+    }
+    static func farmCashTin() -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmTinGeo"
+        let tin = SCNNode(geometry: SCNBox(width: 0.2, height: 0.1, length: 0.15, chamferRadius: 0.015))
+        tin.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.55, blue: 0.3, alpha: 1), roughness: 0.45, metalness: 0.35)
+        tin.castsShadow = true; root.addChildNode(tin); return root
+    }
+    static func farmFlowerJar(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmJar-\(index)"
+        let jar = SCNNode(geometry: SCNCylinder(radius: 0.07, height: 0.18))
+        jar.geometry?.firstMaterial = Materials3D.satin(UIColor(red: 0.7, green: 0.8, blue: 0.85, alpha: 0.5), roughness: 0.2, metalness: 0.05)
+        jar.position.y = 0.09; root.addChildNode(jar)
+        let bloom = SCNNode(geometry: SCNSphere(radius: 0.05))
+        bloom.geometry?.firstMaterial = Materials3D.matte(
+            index % 2 == 0 ? UIColor(red: 0.9, green: 0.4, blue: 0.5, alpha: 1) : UIColor(red: 0.95, green: 0.85, blue: 0.3, alpha: 1), roughness: 0.85)
+        bloom.position.y = 0.22; root.addChildNode(bloom)
+        return root
+    }
+    static func farmStool(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmStoolGeo"
+        let seat = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.06))
+        seat.geometry?.firstMaterial = material; seat.position.y = 0.45; seat.castsShadow = true; root.addChildNode(seat)
+        for i in 0..<3 {
+            let leg = softCapsule(radius: 0.02, height: 0.45, material: material)
+            let ang = Float(i) * 2.1
+            leg.position = SCNVector3(cos(ang) * 0.12, 0.22, sin(ang) * 0.12); root.addChildNode(leg)
+        }
+        return root
+    }
+    static func farmBasketStack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmBasketsGeo"
+        for i in 0..<2 {
+            let b = SCNNode(geometry: SCNCylinder(radius: 0.16, height: 0.15))
+            b.geometry?.firstMaterial = material
+            b.position.y = Float(i) * 0.16 + 0.08; b.castsShadow = true; root.addChildNode(b)
+        }
+        return root
+    }
+    static func farmLantern() -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmLanternGeo"
+        let body = SCNNode(geometry: SCNBox(width: 0.14, height: 0.2, length: 0.14, chamferRadius: 0.02))
+        body.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.4, green: 0.35, blue: 0.28, alpha: 1), roughness: 0.8)
+        body.position.y = 0.15; body.castsShadow = true; root.addChildNode(body)
+        let glow = SCNNode(geometry: SCNSphere(radius: 0.05))
+        glow.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 1.0, green: 0.85, blue: 0.5, alpha: 1), roughness: 0.5)
+        glow.position.y = 0.15; glow.castsShadow = false; root.addChildNode(glow)
+        return root
+    }
+    static func farmPathStone(index: Int = 0) -> SCNNode {
+        let root = SCNNode(); root.name = "htFarmPath-\(index)"
+        let s = SCNNode(geometry: SCNBox(width: 0.45, height: 0.04, length: 0.4, chamferRadius: 0.015))
+        s.geometry?.firstMaterial = Materials3D.matte(UIColor(red: 0.55, green: 0.52, blue: 0.45, alpha: 1), roughness: 0.9, map: TextureFactory3D.stonePavers)
+        root.addChildNode(s); return root
+    }
+
 }
