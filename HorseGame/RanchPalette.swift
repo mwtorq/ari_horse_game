@@ -179,4 +179,20 @@ enum Materials3D {
         m.writesToDepthBuffer = false
         return m
     }
+
+    static func leather() -> SCNMaterial {
+        satin(UIColor(red: 0.34, green: 0.22, blue: 0.12, alpha: 1), roughness: 0.74, metalness: 0.03, map: TextureFactory3D.leather)
+    }
+
+    static func saddlePad() -> SCNMaterial {
+        matte(UIColor(red: 0.16, green: 0.22, blue: 0.36, alpha: 1), roughness: 0.88, map: TextureFactory3D.saddlePadQuilt)
+    }
+
+    static func bark() -> SCNMaterial {
+        matte(RanchPalette.bark, roughness: 0.9, map: TextureFactory3D.bark)
+    }
+
+    static func fabric(_ color: UIColor) -> SCNMaterial {
+        satin(color, roughness: 0.78, metalness: 0.0, map: TextureFactory3D.fabricNoise(base: color))
+    }
 }

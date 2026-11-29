@@ -441,23 +441,23 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         updatePrompt()
         if Int(now * 2) % 2 == 0 { refreshHUD() }
 
-        // Day/night ambient
+        // Day/night ambient — HT cool-shadow day / soft indigo night
         let night = CGFloat(session.save.clock.skyBlend)
         scnScene.background.contents = blendSky(night: night)
-        scnScene.fogColor = blendSky(night: night)
+        HorseTalesLook3D.syncDayNight(scene: scnScene, nightBlend: night)
     }
 
     private func blendSky(night: CGFloat) -> UIColor {
-        let day = RanchPalette.skyHorizon
-        let dark = UIColor(red: 0.08, green: 0.10, blue: 0.22, alpha: 1)
+        let day = RanchPalette.skyMid
+        let dark = UIColor(red: 0.07, green: 0.09, blue: 0.20, alpha: 1)
         var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
         var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
         day.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
         dark.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
         return UIColor(
-            red: r1 + (r2 - r1) * night * 0.7,
-            green: g1 + (g2 - g1) * night * 0.7,
-            blue: b1 + (b2 - b1) * night * 0.7,
+            red: r1 + (r2 - r1) * night * 0.75,
+            green: g1 + (g2 - g1) * night * 0.75,
+            blue: b1 + (b2 - b1) * night * 0.75,
             alpha: 1
         )
     }

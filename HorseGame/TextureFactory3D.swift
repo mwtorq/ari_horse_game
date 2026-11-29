@@ -429,4 +429,70 @@ enum TextureFactory3D {
             }
         }
     }
+
+    /// Diamond-quilt English saddle pad — navy ranch neutral (not pink).
+    static let saddlePadQuilt: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.16, green: 0.22, blue: 0.36, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setStrokeColor(UIColor(red: 0.88, green: 0.90, blue: 0.94, alpha: 0.55).cgColor)
+        c.setLineWidth(2.2)
+        let step = s / 8
+        for row in -2..<12 {
+            for col in -2..<12 {
+                let cx = CGFloat(col) * step + (row % 2 == 0 ? 0 : step * 0.5)
+                let cy = CGFloat(row) * step * 0.55
+                c.move(to: CGPoint(x: cx, y: cy - step * 0.35))
+                c.addLine(to: CGPoint(x: cx + step * 0.35, y: cy))
+                c.addLine(to: CGPoint(x: cx, y: cy + step * 0.35))
+                c.addLine(to: CGPoint(x: cx - step * 0.35, y: cy))
+                c.closePath()
+                c.strokePath()
+            }
+        }
+        for _ in 0..<25 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 12...36), ry: CGFloat.random(in: 10...28),
+                     color: UIColor(white: 0, alpha: 0.08))
+        }
+    }
+
+    /// Soft stream foam / splash — HT bright water accents.
+    static let waterFoam: UIImage = {
+        let size = 256
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            c.clear(CGRect(x: 0, y: 0, width: size, height: size))
+            let s = CGFloat(size)
+            for _ in 0..<18 {
+                softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                         rx: CGFloat.random(in: 18...50), ry: CGFloat.random(in: 10...28),
+                         color: UIColor(red: 0.95, green: 0.98, blue: 1.0, alpha: CGFloat.random(in: 0.25...0.55)))
+            }
+        }
+    }()
+
+    /// Soft bark for tree trunks — clean HT wood, not noisy photo noise.
+    static let bark: UIImage = image(size: 512) { c, s in
+        c.setFillColor(UIColor(red: 0.42, green: 0.30, blue: 0.20, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<18 {
+            let x = CGFloat(i) * (s / 18) + CGFloat.random(in: -4...4)
+            c.setStrokeColor(UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.55).cgColor)
+            c.setLineWidth(CGFloat.random(in: 2...5))
+            c.move(to: CGPoint(x: x, y: 0))
+            c.addCurve(to: CGPoint(x: x + CGFloat.random(in: -8...8), y: s),
+                       control1: CGPoint(x: x + CGFloat.random(in: -10...10), y: s * 0.33),
+                       control2: CGPoint(x: x + CGFloat.random(in: -10...10), y: s * 0.66))
+            c.strokePath()
+        }
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...20), ry: CGFloat.random(in: 10...30),
+                     color: UIColor(white: CGFloat.random(in: 0.05...0.25), alpha: 0.16))
+        }
+    }
 }

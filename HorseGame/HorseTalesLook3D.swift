@@ -219,6 +219,9 @@ enum HorseTalesLook3D {
         retuneLighting(in: scene)
         tuneCamera(camera)
         polishEnvironmentMaterials(on: ranchRoot)
+        polishFenceAndWood(on: ranchRoot)
+        polishBarnAndRoof(on: ranchRoot)
+        scatterMeadowAccents(on: ranchRoot)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
         if let rider {
@@ -229,6 +232,128 @@ enum HorseTalesLook3D {
             ensureContactAO(under: w, width: 1.6, length: 2.4)
         }
         refreshSkyDome(in: ranchRoot)
+    }
+
+    /// Day/night: keep HT cool-shadow day look; dim key at night without muddy green fog.
+    static func syncDayNight(scene: SCNScene, nightBlend: CGFloat) {
+        let t = max(0, min(1, nightBlend))
+        if let sun = scene.rootNode.childNode(withName: "sunKey", recursively: true) {
+            sun.light?.intensity = 780 * (1.0 - t * 0.78)
+            sun.light?.color = t < 0.45
+                ? RanchPalette.htSunKey
+                : UIColor(red: 0.55, green: 0.62, blue: 0.95, alpha: 1)
+        }
+        if let fill = scene.rootNode.childNode(withName: "htAmbientFill", recursively: true) {
+            fill.light?.intensity = 560 * (1.0 - t * 0.35) + 120 * t
+            fill.light?.color = t < 0.5
+                ? RanchPalette.htSkyFill
+                : UIColor(red: 0.22, green: 0.28, blue: 0.48, alpha: 1)
+        }
+        if let rim = scene.rootNode.childNode(withName: "htSkyRim", recursively: true) {
+            rim.light?.intensity = 340 * (1.0 - t * 0.5) + 80 * t
+        }
+        if let bounce = scene.rootNode.childNode(withName: "htMeadowBounce", recursively: true) {
+            bounce.light?.intensity = 420 * (1.0 - t)
+        }
+        let dayFog = RanchPalette.htHaze
+        let nightFog = UIColor(red: 0.10, green: 0.12, blue: 0.22, alpha: 1)
+        scene.fogColor = blend(dayFog, nightFog, t: t * 0.85)
+        scene.fogStartDistance = CGFloat(85 - t * 25)
+        scene.fogEndDistance = CGFloat(210 - t * 60)
+        if let env = scene.lightingEnvironment.contents {
+            _ = env
+            scene.lightingEnvironment.intensity = 0.32 * (1.0 - t * 0.55) + 0.08
+        }
+    }
+
+    /// Weathered wood rails — ranch neutrals, hand-hewn read (not plastic beige).
+    static func polishFenceAndWood(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            let name = (node.name ?? "").lowercased()
+            guard name.contains("fence") || name.contains("rail") || name.contains("post")
+                || name.contains("gate") || name.contains("stile") || name.contains("hitch") else { return }
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                mat.lightingModel = .physicallyBased
+                if mat.diffuse.contents is UIColor || mat.diffuse.contents == nil {
+                    mat.diffuse.contents = TextureFactory3D.wood
+                    mat.multiply.contents = RanchPalette.woodLight
+                }
+                mat.roughness.contents = NSNumber(value: 0.80)
+                mat.metalness.contents = NSNumber(value: 0.015)
+            }
+        }
+    }
+
+    static func polishBarnAndRoof(on root: SCNNode) {
+        root.enumerateChildNodes { node, _ in
+            let name = (node.name ?? "").lowercased()
+            guard let geo = node.geometry else { return }
+            for mat in geo.materials {
+                if name.contains("barn") || name.contains("siding") {
+                    mat.diffuse.contents = TextureFactory3D.barnSiding
+                    mat.multiply.contents = RanchPalette.terracotta
+                    mat.roughness.contents = NSNumber(value: 0.74)
+                    mat.metalness.contents = NSNumber(value: 0.02)
+                }
+                if name.contains("shingle") || name.contains("roof") {
+                    mat.diffuse.contents = TextureFactory3D.shingles
+                    mat.roughness.contents = NSNumber(value: 0.88)
+                }
+            }
+        }
+    }
+
+    /// Soft white meadow flowers + chunky rocks near pasture — HT charm accents (not prototype blobs).
+    static func scatterMeadowAccents(on root: SCNNode) {
+        if root.childNode(withName: "htMeadowAccents", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htMeadowAccents"
+        let pasture = WorldCoords3D.place(.pasture)
+        let flowerMat = Materials3D.matte(UIColor(red: 0.96, green: 0.96, blue: 0.94, alpha: 1), roughness: 0.95)
+        let centers: [(Float, Float)] = [
+            (2.4, 1.8), (-3.1, 2.2), (4.2, -1.4), (-1.6, -3.5), (0.8, 4.0),
+            (5.5, 0.6), (-4.8, -0.8), (3.3, 3.6), (-2.9, 4.1), (1.2, -4.6),
+            (-5.2, 2.8), (4.7, -3.2), (-0.4, 5.2), (2.1, -5.0), (-3.6, -2.4),
+        ]
+        for (i, (dx, dz)) in centers.enumerated() {
+            let tuft = SCNNode()
+            tuft.position = SCNVector3(pasture.x + dx, 0.02, pasture.z + dz)
+            for k in 0..<5 {
+                let petal = SCNNode(geometry: SCNSphere(radius: 0.035))
+                (petal.geometry as? SCNSphere)?.segmentCount = 10
+                petal.geometry?.firstMaterial = flowerMat
+                let a = Float(k) / 5 * .pi * 2
+                petal.position = SCNVector3(cos(a) * 0.04, 0.02, sin(a) * 0.04)
+                petal.scale = SCNVector3(1, 0.45, 1)
+                tuft.addChildNode(petal)
+            }
+            group.addChildNode(tuft)
+            if i % 3 == 0 {
+                let rock = GeometryKit3D.chunkyRock(
+                    radius: CGFloat(0.18 + Float(i % 4) * 0.04),
+                    squashY: 0.55,
+                    stretchZ: 1.2
+                )
+                rock.position = SCNVector3(pasture.x + dx * 0.7, 0.05, pasture.z + dz * 0.7)
+                rock.eulerAngles.y = Float(i) * 0.7
+                group.addChildNode(rock)
+            }
+        }
+        root.addChildNode(group)
+    }
+
+    private static func blend(_ a: UIColor, _ b: UIColor, t: CGFloat) -> UIColor {
+        var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
+        var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
+        a.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        b.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        return UIColor(
+            red: r1 + (r2 - r1) * t,
+            green: g1 + (g2 - g1) * t,
+            blue: b1 + (b2 - b1) * t,
+            alpha: 1
+        )
     }
 
     private static func refreshSkyDome(in root: SCNNode) {

@@ -27,9 +27,10 @@ enum PainterlySprites {
     /// Ride-and-Rescue proportions: longer legs (~55% of height), smaller refined head, connected neck.
     static func horse(coat: MorganCoat, size: CGSize = CGSize(width: 240, height: 180)) -> SKTexture {
         let colors = Theme.horseCoat(coat)
-        return texture(key: "painterly-horse-v3-\(coat.rawValue)", size: size) { cg, sz in
+        return texture(key: "painterly-horse-ht-v4-\(coat.rawValue)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            cg.setFillColor(UIColor(red: 0.22, green: 0.32, blue: 0.26, alpha: 0.16).cgColor)
+            // Soft cool HT contact shadow (not green blob)
+            cg.setFillColor(UIColor(red: 0.14, green: 0.20, blue: 0.32, alpha: 0.18).cgColor)
             cg.fillEllipse(in: CGRect(x: w * 0.14, y: h * 0.86, width: w * 0.68, height: h * 0.10))
 
             let body = colors.body.cgColor
@@ -126,10 +127,10 @@ enum PainterlySprites {
         let shirt = look.shirt.color
         let pants = look.pants.color
         let hairStyle = look.gender == .female ? look.girlHair.rawValue : look.boyHair.rawValue
-        let key = "painterly-rider-v3-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(hairStyle)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
+        let key = "painterly-rider-ht-v4-\(look.gender.rawValue)-\(look.skin.rawValue)-\(look.hairColor.rawValue)-\(hairStyle)-\(look.shirt.rawValue)-\(look.pants.rawValue)"
         return texture(key: key, size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            // Long legs (~55% height)
+            // Long legs (~55% height) — Ride and Rescue connected proportions
             cg.setFillColor(pants.cgColor)
             cg.fillEllipse(in: CGRect(x: w * 0.28, y: h * 0.46, width: w * 0.16, height: h * 0.42))
             cg.fillEllipse(in: CGRect(x: w * 0.54, y: h * 0.46, width: w * 0.16, height: h * 0.42))
@@ -201,12 +202,12 @@ enum PainterlySprites {
     }
 
     static func skyWash(size: CGSize = CGSize(width: 320, height: 180)) -> SKTexture {
-        texture(key: "painterly-sky-v1", size: size) { cg, sz in
+        texture(key: "painterly-sky-ht-v4", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             let colors = [
-                UIColor(red: 0.55, green: 0.75, blue: 0.92, alpha: 1).cgColor,
-                UIColor(red: 0.72, green: 0.86, blue: 0.95, alpha: 1).cgColor,
-                UIColor(red: 0.88, green: 0.90, blue: 0.82, alpha: 1).cgColor
+                UIColor(red: 0.30, green: 0.58, blue: 0.90, alpha: 1).cgColor,
+                UIColor(red: 0.52, green: 0.74, blue: 0.94, alpha: 1).cgColor,
+                UIColor(red: 0.84, green: 0.92, blue: 0.96, alpha: 1).cgColor
             ]
             let locs: [CGFloat] = [0, 0.55, 1]
             if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: locs) {
@@ -310,14 +311,15 @@ enum PainterlySprites {
     }
 
     static func tree(seed: Int, size: CGSize = CGSize(width: 90, height: 110)) -> SKTexture {
-        texture(key: "painterly-tree-v2-\(seed)", size: size) { cg, sz in
+        texture(key: "painterly-tree-ht-v4-\(seed)", size: size) { cg, sz in
             let w = sz.width, h = sz.height
             cg.setFillColor(UIColor(red: 0.42, green: 0.30, blue: 0.18, alpha: 1).cgColor)
             cg.fill(CGRect(x: w * 0.42, y: h * 0.45, width: w * 0.16, height: h * 0.42))
+            // HT saturated emerald canopy clumps
             let greens: [UIColor] = [
-                UIColor(red: 0.28, green: 0.55, blue: 0.30, alpha: 1),
-                UIColor(red: 0.34, green: 0.62, blue: 0.36, alpha: 1),
-                UIColor(red: 0.22, green: 0.48, blue: 0.28, alpha: 1)
+                UIColor(red: 0.32, green: 0.62, blue: 0.30, alpha: 1),
+                UIColor(red: 0.42, green: 0.72, blue: 0.34, alpha: 1),
+                UIColor(red: 0.24, green: 0.50, blue: 0.26, alpha: 1)
             ]
             for i in 0..<4 {
                 cg.setFillColor(greens[(i + seed) % greens.count].cgColor)
