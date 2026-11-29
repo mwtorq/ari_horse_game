@@ -409,6 +409,91 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft canvas A-frame tent.
+    static func canvasTent(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCanvasTent"
+        for xSign: Float in [-1, 1] {
+            let pole = softCapsule(radius: 0.04, height: 2.2, material: material)
+            pole.eulerAngles.z = xSign * 0.45
+            pole.position = SCNVector3(xSign * 0.7, 0.9, 0)
+            root.addChildNode(pole)
+        }
+        let canvas = ribbonCard(
+            width: 2.4,
+            height: 1.8,
+            material: Materials3D.fabric(UIColor(red: 0.75, green: 0.7, blue: 0.55, alpha: 1))
+        )
+        canvas.eulerAngles.x = 0.35
+        canvas.position = SCNVector3(0, 1.0, 0.2)
+        canvas.name = "htTentCanvas"
+        root.addChildNode(canvas)
+        let ridge = softRailBar(length: 2.0, radius: 0.03, material: material)
+        ridge.position.y = 1.7
+        root.addChildNode(ridge)
+        return root
+    }
+
+    /// Soft bedroll cylinder.
+    static func bedroll() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBedroll"
+        let roll = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 1.1))
+        (roll.geometry as? SCNCylinder)?.radialSegmentCount = 14
+        roll.geometry?.firstMaterial = Materials3D.fabric(
+            UIColor(red: 0.35, green: 0.4, blue: 0.45, alpha: 1)
+        )
+        roll.eulerAngles.z = .pi / 2
+        roll.castsShadow = true
+        roll.name = "htBedrollFabric"
+        root.addChildNode(roll)
+        return root
+    }
+
+    /// Soft camp wash basin on stand.
+    static func campWashBasin(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCampWashBasin"
+        let stand = SCNNode(geometry: SCNBox(width: 0.55, height: 0.08, length: 0.55, chamferRadius: 0.015))
+        stand.geometry?.firstMaterial = material
+        stand.position.y = 0.7
+        stand.castsShadow = true
+        root.addChildNode(stand)
+        for xSign: Float in [-1, 1] {
+            for zSign: Float in [-1, 1] {
+                let leg = softCapsule(radius: 0.03, height: 0.7, material: material)
+                leg.position = SCNVector3(xSign * 0.22, 0.35, zSign * 0.22)
+                root.addChildNode(leg)
+            }
+        }
+        let basin = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.12))
+        basin.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+            roughness: 0.45,
+            metalness: 0.45
+        )
+        basin.position.y = 0.82
+        basin.name = "htBasinMetal"
+        root.addChildNode(basin)
+        return root
+    }
+
+    /// Soft trail map board.
+    static func trailMapBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htTrailMapBoard"
+        let board = SCNNode(geometry: SCNBox(width: 1.0, height: 0.75, length: 0.06, chamferRadius: 0.015))
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.trailMap
+        board.geometry?.firstMaterial = mat
+        board.castsShadow = true
+        root.addChildNode(board)
+        let post = softCapsule(radius: 0.05, height: 1.5, material: material)
+        post.position.y = -0.5
+        root.addChildNode(post)
+        return root
+    }
+
     /// Soft striped market awning.
     static func marketAwning(color: UIColor, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()

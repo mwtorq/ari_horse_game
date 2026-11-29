@@ -1119,6 +1119,31 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft trail map — cream with soft path lines.
+    static let trailMap: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.88, green: 0.82, blue: 0.7, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setStrokeColor(UIColor(red: 0.4, green: 0.32, blue: 0.22, alpha: 0.55).cgColor)
+        c.setLineWidth(3)
+        c.move(to: CGPoint(x: s * 0.15, y: s * 0.8))
+        c.addCurve(
+            to: CGPoint(x: s * 0.85, y: s * 0.2),
+            control1: CGPoint(x: s * 0.4, y: s * 0.7),
+            control2: CGPoint(x: s * 0.55, y: s * 0.3)
+        )
+        c.strokePath()
+        for (x, y) in [(0.2, 0.75), (0.5, 0.5), (0.8, 0.25)] as [(CGFloat, CGFloat)] {
+            softBlob(
+                c,
+                x: s * x,
+                y: s * y,
+                rx: s * 0.04,
+                ry: s * 0.04,
+                color: UIColor(red: 0.55, green: 0.3, blue: 0.22, alpha: 0.6)
+            )
+        }
+    }
+
     /// Soft greenhouse glass — pale cool tint with soft muntins.
     static let greenhouseGlass: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.75, green: 0.88, blue: 0.92, alpha: 1).cgColor)
