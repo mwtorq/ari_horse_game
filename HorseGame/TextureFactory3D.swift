@@ -1119,6 +1119,56 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft shoe-rack board — warm wood with peg hints.
+    static let shoeRackBoard: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.55, green: 0.4, blue: 0.28, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<6 {
+            let y = s * (0.2 + CGFloat(i) * 0.12)
+            c.setStrokeColor(UIColor(red: 0.4, green: 0.28, blue: 0.18, alpha: 0.35).cgColor)
+            c.setLineWidth(2)
+            c.move(to: CGPoint(x: 0, y: y))
+            c.addLine(to: CGPoint(x: s, y: y))
+            c.strokePath()
+        }
+        for col in 0..<4 {
+            for row in 0..<2 {
+                softBlob(
+                    c,
+                    x: s * (0.18 + CGFloat(col) * 0.22),
+                    y: s * (0.35 + CGFloat(row) * 0.3),
+                    rx: s * 0.03,
+                    ry: s * 0.03,
+                    color: UIColor(red: 0.3, green: 0.22, blue: 0.15, alpha: 0.55)
+                )
+            }
+        }
+    }
+
+    /// Soft forge coal glow disc — warm orange, no harsh black.
+    static let forgeCoal: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.15, green: 0.1, blue: 0.08, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<18 {
+            let x = CGFloat.random(in: 0.15...0.85) * s
+            let y = CGFloat.random(in: 0.15...0.85) * s
+            let r = CGFloat.random(in: 0.04...0.1) * s
+            softBlob(
+                c,
+                x: x,
+                y: y,
+                rx: r,
+                ry: r * 0.8,
+                color: UIColor(
+                    red: CGFloat.random(in: 0.7...1.0),
+                    green: CGFloat.random(in: 0.25...0.55),
+                    blue: 0.1,
+                    alpha: 0.85
+                )
+            )
+        }
+    }
+
     /// Soft pedigree chart board — cream with soft tree lines.
     static let pedigreeChart: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.9, green: 0.86, blue: 0.75, alpha: 1).cgColor)

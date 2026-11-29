@@ -409,6 +409,213 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft farrier anvil on stump.
+    static func farrierAnvil() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htAnvil"
+        let stump = SCNNode(geometry: SCNCylinder(radius: 0.32, height: 0.55))
+        (stump.geometry as? SCNCylinder)?.radialSegmentCount = 16
+        stump.geometry?.firstMaterial = Materials3D.bark()
+        stump.position.y = 0.28
+        stump.castsShadow = true
+        root.addChildNode(stump)
+        let body = SCNNode(geometry: SCNBox(width: 0.55, height: 0.22, length: 0.28, chamferRadius: 0.03))
+        body.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.42, green: 0.42, blue: 0.45, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.65
+        )
+        body.position.y = 0.66
+        body.name = "htAnvilMetal"
+        body.castsShadow = true
+        root.addChildNode(body)
+        let horn = SCNNode(geometry: SCNCone(topRadius: 0.02, bottomRadius: 0.08, height: 0.32))
+        horn.geometry?.firstMaterial = body.geometry?.firstMaterial
+        horn.eulerAngles.z = .pi / 2
+        horn.position = SCNVector3(0.38, 0.66, 0)
+        horn.name = "htAnvilHorn"
+        root.addChildNode(horn)
+        return root
+    }
+
+    /// Soft three-leg hoof stand.
+    static func hoofStand(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHoofStandGeo"
+        let pad = SCNNode(geometry: SCNCylinder(radius: 0.14, height: 0.06))
+        pad.geometry?.firstMaterial = Materials3D.fabric(
+            UIColor(red: 0.35, green: 0.28, blue: 0.22, alpha: 1)
+        )
+        pad.position.y = 0.72
+        pad.castsShadow = true
+        root.addChildNode(pad)
+        for i in 0..<3 {
+            let a = Float(i) / 3 * .pi * 2
+            let leg = softCapsule(radius: 0.03, height: 0.72, material: material)
+            leg.position = SCNVector3(cos(a) * 0.22, 0.36, sin(a) * 0.22)
+            root.addChildNode(leg)
+        }
+        return root
+    }
+
+    /// Soft horseshoe wall rack.
+    static func shoeWall(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htShoeWallGeo"
+        let board = SCNNode(geometry: SCNBox(width: 1.4, height: 0.7, length: 0.06, chamferRadius: 0.015))
+        let mat = material
+        mat.diffuse.contents = TextureFactory3D.shoeRackBoard
+        board.geometry?.firstMaterial = mat
+        board.castsShadow = true
+        root.addChildNode(board)
+        for row in 0..<2 {
+            for col in 0..<4 {
+                let shoe = SCNNode(geometry: SCNTorus(ringRadius: 0.08, pipeRadius: 0.018))
+                shoe.geometry?.firstMaterial = Materials3D.satin(
+                    UIColor(red: 0.4, green: 0.4, blue: 0.42, alpha: 1),
+                    roughness: 0.55,
+                    metalness: 0.6
+                )
+                shoe.eulerAngles.x = .pi / 2
+                shoe.position = SCNVector3(
+                    Float(col) * 0.3 - 0.45,
+                    Float(row) * 0.28 - 0.1,
+                    0.06
+                )
+                shoe.name = "htShoe-\(row)-\(col)"
+                root.addChildNode(shoe)
+            }
+        }
+        return root
+    }
+
+    /// Soft rasp / file tool rack.
+    static func raspRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htRaspRackGeo"
+        let post = fencePost(material: material)
+        root.addChildNode(post)
+        for i in 0..<4 {
+            let rasp = SCNNode(geometry: SCNBox(width: 0.04, height: 0.55, length: 0.02, chamferRadius: 0.005))
+            rasp.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1),
+                roughness: 0.45,
+                metalness: 0.55
+            )
+            rasp.position = SCNVector3(0.12 + Float(i) * 0.08, 1.1, 0)
+            rasp.name = "htRasp-\(i)"
+            rasp.castsShadow = true
+            root.addChildNode(rasp)
+            let handle = softCapsule(
+                radius: 0.025,
+                height: 0.12,
+                material: Materials3D.wood()
+            )
+            handle.position = SCNVector3(0.12 + Float(i) * 0.08, 0.78, 0)
+            root.addChildNode(handle)
+        }
+        return root
+    }
+
+    /// Soft forge / coal pot with warm omni.
+    static func forgePot() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htForgePot"
+        let pot = SCNNode(geometry: SCNCylinder(radius: 0.28, height: 0.35))
+        (pot.geometry as? SCNCylinder)?.radialSegmentCount = 18
+        pot.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.28, green: 0.26, blue: 0.24, alpha: 1),
+            roughness: 0.92
+        )
+        pot.position.y = 0.18
+        pot.castsShadow = true
+        root.addChildNode(pot)
+        let coals = SCNNode(geometry: SCNCylinder(radius: 0.22, height: 0.08))
+        let coalMat = SCNMaterial()
+        coalMat.lightingModel = .constant
+        coalMat.diffuse.contents = TextureFactory3D.forgeCoal
+        coalMat.emission.contents = UIColor(red: 0.9, green: 0.4, blue: 0.15, alpha: 1)
+        coalMat.emission.intensity = 0.45
+        coals.geometry?.firstMaterial = coalMat
+        coals.position.y = 0.38
+        coals.name = "htForgeCoals"
+        root.addChildNode(coals)
+        let light = SCNNode()
+        light.light = SCNLight()
+        light.light?.type = .omni
+        light.light?.color = UIColor(red: 1.0, green: 0.55, blue: 0.25, alpha: 1)
+        light.light?.intensity = 280
+        light.light?.attenuationStartDistance = 0.4
+        light.light?.attenuationEndDistance = 4.5
+        light.position.y = 0.5
+        light.name = "htForgeLight"
+        root.addChildNode(light)
+        return root
+    }
+
+    /// Soft leather farrier apron card.
+    static func leatherApron() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htLeatherApron"
+        let card = ribbonCard(
+            width: 0.55,
+            height: 0.85,
+            material: Materials3D.leather()
+        )
+        card.name = "htApronLeather"
+        root.addChildNode(card)
+        return root
+    }
+
+    /// Soft scrap clinch bin.
+    static func scrapBin(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htScrapBinGeo"
+        let box = SCNNode(geometry: SCNBox(width: 0.55, height: 0.4, length: 0.4, chamferRadius: 0.02))
+        box.geometry?.firstMaterial = material
+        box.position.y = 0.2
+        box.castsShadow = true
+        root.addChildNode(box)
+        for i in 0..<3 {
+            let scrap = SCNNode(geometry: SCNTorus(ringRadius: 0.05, pipeRadius: 0.012))
+            scrap.geometry?.firstMaterial = Materials3D.satin(
+                UIColor(red: 0.38, green: 0.38, blue: 0.4, alpha: 1),
+                roughness: 0.6,
+                metalness: 0.5
+            )
+            scrap.position = SCNVector3(Float(i) * 0.1 - 0.1, 0.42, 0)
+            scrap.eulerAngles.x = .pi / 2
+            scrap.name = "htScrap-\(i)"
+            root.addChildNode(scrap)
+        }
+        return root
+    }
+
+    /// Soft nail / clinch caddy tray.
+    static func nailCaddy(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htNailCaddyGeo"
+        let tray = SCNNode(geometry: SCNBox(width: 0.35, height: 0.08, length: 0.22, chamferRadius: 0.015))
+        tray.geometry?.firstMaterial = material
+        tray.castsShadow = true
+        root.addChildNode(tray)
+        for i in 0..<6 {
+            let nail = softCapsule(
+                radius: 0.008,
+                height: 0.08,
+                material: Materials3D.satin(
+                    UIColor(red: 0.55, green: 0.55, blue: 0.58, alpha: 1),
+                    roughness: 0.4,
+                    metalness: 0.7
+                )
+            )
+            nail.position = SCNVector3(Float(i) * 0.045 - 0.11, 0.08, 0)
+            nail.name = "htNail-\(i)"
+            root.addChildNode(nail)
+        }
+        return root
+    }
+
     /// Soft pedigree display board.
     static func pedigreeBoard(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
