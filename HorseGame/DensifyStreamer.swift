@@ -333,7 +333,10 @@ final class DensifyStreamer {
         completion: @escaping (OpeningDensify3D.Summary) -> Void
     ) {
         if DensifyGate.isOff {
-            DispatchQueue.main.async { completion(.init()) }
+            DispatchQueue.main.async {
+                SimReadyMarker.markDensifyDone("opening")
+                completion(.init())
+            }
             return
         }
         DensifyLoadingState.shared.begin(label: "Loading apartment detail…")

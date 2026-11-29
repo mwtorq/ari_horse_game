@@ -141,8 +141,8 @@ xcrun simctl install "$UDID" "$APP"
 CRASH_DIR="$OUT/crash"
 mkdir -p "$CRASH_DIR"
 READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-90}"
-DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-180}"
-LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-45}"
+DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-120}"
+LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-35}"
 
 # True if HorseGame is still a live process on this simulator.
 app_is_running() {
@@ -303,15 +303,47 @@ wait_for_densify_done() {
   return 0
 }
 
+# Kill-hard launch wrapper. macOS `timeout` / plain perl-alarm can leave
+# `simctl launch` alive when the app freezes mid-UIApplicationDidFinishLaunching
+# (46310122902 hung 33m on opening with no ready marker). Fork + SIGKILL the
+# process group so the script always recovers.
+simctl_launch_deadline() {
+  local secs="$1"
+  shift
+  perl -e '
+    use strict; use warnings;
+    my $secs = shift @ARGV;
+    my $pid = fork();
+    die "fork failed: $!\n" unless defined $pid;
+    if ($pid == 0) {
+      setpgrp(0, 0);
+      exec @ARGV;
+      exit 127;
+    }
+    local $SIG{ALRM} = sub {
+      kill "KILL", -$pid;
+      kill "KILL", $pid;
+      exit 142;
+    };
+    alarm $secs;
+    my $w = waitpid($pid, 0);
+    alarm 0;
+    if ($w < 0) { exit 1; }
+    my $code = $? >> 8;
+    my $sig = $? & 127;
+    exit($sig ? (128 + $sig) : $code);
+  ' "$secs" "$@"
+}
+
 # densify_off=0|1  out_stem=opening|ranch|...
 capture() {
   local scene="$1"
   local densify_off="${2:-0}"
   local out_stem="${3:-$scene}"
   local png="$OUT/${out_stem}.png"
-  local extra_args=()
+  local launch_cmd=(xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene")
   if [ "$densify_off" = "1" ]; then
-    extra_args+=(-DensifyOff)
+    launch_cmd+=(-DensifyOff)
     echo "==> Launch -StartScene $scene -DensifyOff → $png"
   else
     echo "==> Launch -StartScene $scene → $png"
@@ -325,17 +357,14 @@ capture() {
   fi
 
   # simctl launch can block until UIApplication finishes launching. Heavy/frozen
-  # main-thread work hangs here — alarm-wrap so we can dump hang diagnostics.
+  # main-thread work hangs here — hard-deadline so we can dump hang diagnostics.
   local launch_out launch_rc
+  echo "==> simctl launch (hard deadline ${LAUNCH_TIMEOUT_SEC}s)"
   set +e
-  if command -v timeout >/dev/null 2>&1; then
-    launch_out="$(timeout "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" "${extra_args[@]}" 2>&1)"
-    launch_rc=$?
-  else
-    launch_out="$(perl -e 'alarm shift; exec @ARGV' "$LAUNCH_TIMEOUT_SEC" xcrun simctl launch "$UDID" "$BUNDLE_ID" -StartScene "$scene" "${extra_args[@]}" 2>&1)"
-    launch_rc=$?
-  fi
+  launch_out="$(simctl_launch_deadline "$LAUNCH_TIMEOUT_SEC" "${launch_cmd[@]}" 2>&1)"
+  launch_rc=$?
   set -e
+  echo "simctl launch rc=$launch_rc"
   echo "$launch_out"
 
   local launch_timed_out=0
