@@ -647,7 +647,7 @@ export function buildWorld(scene: THREE.Scene): World {
     if (blocked(x, z, 2)) continue;
     rocks.push({ x, z, s: 0.4 + rnd() * 1.1 });
   }
-  for (let i = 0; i < 1522500 && rocks.length < 3023800; i++) {
+  for (let i = 0; i < 1525900 && rocks.length < 3030600; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     const z = (rnd() * 2 - 1) * (WORLD_HALF - 16);
     if (Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 8) continue;
@@ -657,7 +657,7 @@ export function buildWorld(scene: THREE.Scene): World {
     rocks.push({ x, z, s: mountain ? 0.8 + rnd() * 2.6 : 0.4 + rnd() * 1.2 });
   }
   // Blue Ridge crest outcrops — denser cliff flecks along the northern rim
-  for (let i = 0; i < 1518300 && rocks.length < 3038000; i++) {
+  for (let i = 0; i < 1521700 && rocks.length < 3044800; i++) {
     const x = (rnd() * 2 - 1) * (WORLD_HALF - 30);
     const z = L.mountainsZ - 15 - rnd() * 110;
     if (isWater(x, z) || heightAt(x, z) < 8) continue;
