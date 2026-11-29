@@ -184,12 +184,13 @@ enum PainterlySprites {
     }
 
     static func jumpFence(size: CGSize = CGSize(width: 112, height: 72)) -> SKTexture {
-        texture(key: "painterly-jump-fence-v1", size: size) { cg, sz in
+        texture(key: "painterly-jump-fence-ht-v4", size: size) { cg, sz in
             let w = sz.width, h = sz.height
-            cg.setFillColor(UIColor(red: 0.2, green: 0.28, blue: 0.18, alpha: 0.18).cgColor)
+            // Soft cool HT contact shadow
+            cg.setFillColor(UIColor(red: 0.14, green: 0.20, blue: 0.30, alpha: 0.18).cgColor)
             cg.fillEllipse(in: CGRect(x: w * 0.1, y: h * 0.82, width: w * 0.8, height: h * 0.12))
-            // Standards
-            cg.setFillColor(UIColor(red: 0.72, green: 0.68, blue: 0.58, alpha: 1).cgColor)
+            // Standards — cream ranch neutrals
+            cg.setFillColor(UIColor(red: 0.88, green: 0.84, blue: 0.74, alpha: 1).cgColor)
             cg.fill(CGRect(x: w * 0.08, y: h * 0.18, width: w * 0.08, height: h * 0.68))
             cg.fill(CGRect(x: w * 0.84, y: h * 0.18, width: w * 0.08, height: h * 0.68))
             // Soft wood rails
