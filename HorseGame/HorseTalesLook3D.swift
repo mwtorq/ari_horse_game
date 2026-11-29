@@ -4780,6 +4780,8 @@ enum HorseTalesLook3D {
         HorseTalesSoftSlovakTumblerMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftCroatianTumblerMossCrestLook3D.applyAll(on: ranchRoot)
         HorseTalesSoftSerbianTumblerMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftBulgarianTumblerMossCrestLook3D.applyAll(on: ranchRoot)
+        HorseTalesSoftRomanianTumblerMossCrestLook3D.applyAll(on: ranchRoot)
         attachCharacterRim(to: horse)
         polishCharacterMaterials(on: horse)
         ensureContactAO(under: horse)
