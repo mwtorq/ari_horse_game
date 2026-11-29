@@ -1119,6 +1119,31 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft woven welcome mat — ranch neutrals stripes.
+    static let welcomeMat: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.45, green: 0.38, blue: 0.28, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<10 {
+            let y = CGFloat(i) / 10 * s
+            let dark = i % 2 == 0
+            c.setFillColor(
+                (dark
+                    ? UIColor(red: 0.35, green: 0.28, blue: 0.2, alpha: 1)
+                    : UIColor(red: 0.55, green: 0.48, blue: 0.35, alpha: 1)
+                ).cgColor
+            )
+            c.fill(CGRect(x: 0, y: y, width: s, height: s / 10))
+        }
+        softBlob(
+            c,
+            x: s * 0.5,
+            y: s * 0.5,
+            rx: s * 0.28,
+            ry: s * 0.12,
+            color: UIColor(red: 0.3, green: 0.25, blue: 0.18, alpha: 0.35)
+        )
+    }
+
     /// Soft salt / mineral block — pale pink-white with soft pits.
     static let saltBlock: UIImage = image(size: 128) { c, s in
         c.setFillColor(UIColor(red: 0.92, green: 0.82, blue: 0.78, alpha: 1).cgColor)
