@@ -409,6 +409,115 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft XC stacked log pile jump.
+    static func xcLogPile(count: Int = 2, material: SCNMaterial = Materials3D.bark()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htXCLogPile"
+        for i in 0..<max(1, count) {
+            let log = mossyLog(length: 2.4, material: material)
+            log.position.y = Float(i) * 0.35
+            log.eulerAngles.y = Float(i) * 0.08
+            log.name = "htXCLog-\(i)"
+            root.addChildNode(log)
+        }
+        return root
+    }
+
+    /// Soft XC brush / hedge fence.
+    static func xcBrushFence(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htXCBrushFence"
+        let rail = softRailBar(length: 2.8, radius: 0.06, material: material)
+        rail.position.y = 0.7
+        root.addChildNode(rail)
+        for xSign: Float in [-1, 1] {
+            let post = fencePost(height: 1.1, material: material)
+            post.position = SCNVector3(xSign * 1.3, 0, 0)
+            root.addChildNode(post)
+        }
+        for i in 0..<5 {
+            let brush = foliagePuff(
+                radius: 0.28 + Float(i % 2) * 0.06,
+                material: Materials3D.foliage(RanchPalette.meadowLit)
+            )
+            brush.position = SCNVector3(Float(i) * 0.5 - 1.0, 0.55, 0.1)
+            brush.name = "htXCBrushPuff-\(i)"
+            root.addChildNode(brush)
+        }
+        return root
+    }
+
+    /// Soft XC water complex — rim + shallow pool.
+    static func xcWaterComplex() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htXCWaterComplex"
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 2.2, pipeRadius: 0.18))
+        rim.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.55, green: 0.48, blue: 0.38, alpha: 1),
+            roughness: 0.92,
+            map: TextureFactory3D.wetSand
+        )
+        rim.position.y = 0.08
+        rim.castsShadow = false
+        rim.name = "htXCWaterRim"
+        root.addChildNode(rim)
+        let pool = SCNNode(geometry: SCNCylinder(radius: 2.0, height: 0.06))
+        (pool.geometry as? SCNCylinder)?.radialSegmentCount = 28
+        let water = SCNMaterial()
+        water.lightingModel = .physicallyBased
+        water.diffuse.contents = UIColor(red: 0.4, green: 0.65, blue: 0.8, alpha: 0.65)
+        water.roughness.contents = NSNumber(value: 0.2)
+        water.metalness.contents = NSNumber(value: 0.05)
+        water.transparency = 0.5
+        pool.geometry?.firstMaterial = water
+        pool.position.y = 0.04
+        pool.name = "htXCPool"
+        root.addChildNode(pool)
+        let bank = jumpStandard()
+        bank.position = SCNVector3(-2.4, 0, 0)
+        root.addChildNode(bank)
+        return root
+    }
+
+    /// Soft XC start box.
+    static func xcStartBox(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htXCStartBox"
+        for zSign: Float in [-1, 1] {
+            let rail = softRailBar(length: 2.5, radius: 0.05, material: material)
+            rail.position = SCNVector3(0, 0.9, zSign * 1.0)
+            root.addChildNode(rail)
+        }
+        for xSign: Float in [-1, 1] {
+            for zSign: Float in [-1, 1] {
+                let post = fencePost(height: 1.3, material: material)
+                post.position = SCNVector3(xSign * 1.15, 0, zSign * 1.0)
+                root.addChildNode(post)
+            }
+        }
+        let gate = ranchGate(width: 2.2, material: material)
+        gate.position = SCNVector3(0, 0, 1.0)
+        root.addChildNode(gate)
+        return root
+    }
+
+    /// Soft XC course flag (red or white).
+    static func xcCourseFlag(red: Bool, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = red ? "htXCFlagRed" : "htXCFlagWhite"
+        let post = softCapsule(radius: 0.03, height: 1.6, material: material)
+        post.position.y = 0.8
+        root.addChildNode(post)
+        let color = red
+            ? UIColor(red: 0.75, green: 0.25, blue: 0.22, alpha: 1)
+            : UIColor(red: 0.9, green: 0.9, blue: 0.88, alpha: 1)
+        let flag = ribbonCard(width: 0.35, height: 0.28, material: Materials3D.fabric(color))
+        flag.position = SCNVector3(0.2, 1.4, 0)
+        flag.name = "htXCFlagFabric"
+        root.addChildNode(flag)
+        return root
+    }
+
     /// Soft curry / dandy brush rack.
     static func curryBrushRack(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
