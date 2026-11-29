@@ -143,7 +143,7 @@ mkdir -p "$CRASH_DIR"
 # Dual capture budget: build ~7m + six scenes. Ranch densify wait is long on purpose —
 # do not shorten; screenshot only after ranch stream 100% (tip/washer counts).
 # Ranch buildWorld is sync on main before first SCN frame (~40s+ on sim) — ready must outlast it.
-READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-120}"
+READY_TIMEOUT_SEC="${SIM_READY_TIMEOUT_SEC:-40}"
 DENSIFY_TIMEOUT_SEC="${SIM_DENSIFY_TIMEOUT_SEC:-240}"
 LAUNCH_TIMEOUT_SEC="${SIM_LAUNCH_TIMEOUT_SEC:-20}"
 
