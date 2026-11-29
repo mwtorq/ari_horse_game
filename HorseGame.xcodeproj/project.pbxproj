@@ -10,6 +10,7 @@
 		A10000000000000000000001 /* HorseGameApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* HorseGameApp.swift */; };
 		A100000000000000000000E2 /* DensifyRanchRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000E2 /* DensifyRanchRuntime.swift */; };
 		A100000000000000000000E1 /* DensifySoftRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000E1 /* DensifySoftRuntime.swift */; };
+		A100000000000000000000E3 /* OpeningScene3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000E3 /* OpeningScene3D.swift */; };
 		A10000000000000000000002 /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* GameScene.swift */; };
 		A10000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Assets.xcassets */; };
 		A10000000000000000000004 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* Theme.swift */; };
@@ -521,6 +522,7 @@
 		A20000000000000000000001 /* HorseGameApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseGameApp.swift; sourceTree = "<group>"; };
 		A200000000000000000000E2 /* DensifyRanchRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DensifyRanchRuntime.swift; sourceTree = "<group>"; };
 		A200000000000000000000E1 /* DensifySoftRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DensifySoftRuntime.swift; sourceTree = "<group>"; };
+		A200000000000000000000E3 /* OpeningScene3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpeningScene3D.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -1058,6 +1060,7 @@
 				A20000000000000000000001 /* HorseGameApp.swift */,
 				A200000000000000000000E2 /* DensifyRanchRuntime.swift */,
 				A200000000000000000000E1 /* DensifySoftRuntime.swift */,
+				A200000000000000000000E3 /* OpeningScene3D.swift */,
 				A2000000000000000000000F /* GameRootView.swift */,
 				A20000000000000000000016 /* GameFlowViews.swift */,
 				A20000000000000000000015 /* GameSession.swift */,
@@ -1665,6 +1668,7 @@
 				A10000000000000000000001 /* HorseGameApp.swift in Sources */,
 				A100000000000000000000E2 /* DensifyRanchRuntime.swift in Sources */,
 				A100000000000000000000E1 /* DensifySoftRuntime.swift in Sources */,
+				A100000000000000000000E3 /* OpeningScene3D.swift in Sources */,
 				A1000000000000000000000E /* GameRootView.swift in Sources */,
 				A10000000000000000000015 /* GameFlowViews.swift in Sources */,
 				A10000000000000000000014 /* GameSession.swift in Sources */,
