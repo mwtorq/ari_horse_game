@@ -176,4 +176,52 @@ enum HorseTalesCoatMaps3D {
         }
         horse.addChildNode(group)
     }
+
+    /// Soft muzzle / nostril shade cards — storyboard face read without densify head rewrite.
+    static func ensureMuzzleShade(on horse: SCNNode, coat: MorganCoat) {
+        if horse.childNode(withName: "htMuzzleShade", recursively: true) != nil { return }
+        let dark = coat == .white || coat == .palomino || coat == .tan
+            ? UIColor(red: 0.35, green: 0.28, blue: 0.24, alpha: 1)
+            : UIColor(red: 0.08, green: 0.06, blue: 0.05, alpha: 1)
+        let mat = Materials3D.matte(dark, roughness: 0.9)
+        let muzzle = SCNNode(geometry: SCNSphere(radius: 0.07))
+        (muzzle.geometry as? SCNSphere)?.segmentCount = 14
+        muzzle.geometry?.firstMaterial = mat
+        muzzle.scale = SCNVector3(1.2, 0.7, 0.85)
+        muzzle.name = "htMuzzleShade"
+        let (bmin, bmax) = horse.boundingBox
+        muzzle.position = SCNVector3(
+            bmin.x + (bmax.x - bmin.x) * 0.95,
+            bmin.y + (bmax.y - bmin.y) * 0.58,
+            0
+        )
+        muzzle.castsShadow = false
+        horse.addChildNode(muzzle)
+    }
+
+    /// Soft ear tip accents — graceful silhouette cue.
+    static func ensureEarTips(on horse: SCNNode, coat: MorganCoat) {
+        if horse.childNode(withName: "htEarTips", recursively: false) != nil { return }
+        let group = SCNNode()
+        group.name = "htEarTips"
+        let colors = RanchPalette.coat(coat)
+        let mat = Materials3D.coatSatin(colors.body)
+        let (bmin, bmax) = horse.boundingBox
+        let baseY = bmin.y + (bmax.y - bmin.y) * 0.88
+        let baseX = bmin.x + (bmax.x - bmin.x) * 0.78
+        for zSign: Float in [-1, 1] {
+            let ear = GeometryKit3D.taperedBlade(width: 0.06, height: 0.14, material: mat, curve: 0.05)
+            ear.position = SCNVector3(baseX, baseY, zSign * 0.08)
+            ear.eulerAngles = SCNVector3(zSign * 0.25, 0, -0.35)
+            ear.castsShadow = false
+            group.addChildNode(ear)
+        }
+        horse.addChildNode(group)
+    }
+
+    static func polishCoatFull(on horse: SCNNode, coat: MorganCoat) {
+        polishCoat(on: horse, coat: coat)
+        ensureMuzzleShade(on: horse, coat: coat)
+        ensureEarTips(on: horse, coat: coat)
+    }
 }

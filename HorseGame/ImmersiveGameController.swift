@@ -213,7 +213,7 @@ final class ImmersiveGameController: NSObject, ObservableObject {
     func refreshActiveHorse() {
         if let coat = session.save.activeHorse?.coat {
             horse.apply(coat: coat)
-            HorseTalesCoatMaps3D.polishCoat(on: horse, coat: coat)
+            HorseTalesCoatMaps3D.polishCoatFull(on: horse, coat: coat)
         }
         let tackId = session.save.activeHorse?.tackId ?? "english_brown"
         HorseTalesLook3D.ensureTackMaterials(on: horse, english: !tackId.contains("western"))
@@ -269,12 +269,12 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         let tackId = session.save.activeHorse?.tackId ?? "english_brown"
         HorseTalesLook3D.ensureTackMaterials(on: horse, english: !tackId.contains("western"))
         if let coat = session.save.activeHorse?.coat {
-            HorseTalesCoatMaps3D.polishCoat(on: horse, coat: coat)
+            HorseTalesCoatMaps3D.polishCoatFull(on: horse, coat: coat)
         }
         HorseTalesRiderLook3D.apply(on: rider, look: session.save.look)
         for (id, node) in wildNodes {
             if let rec = session.save.horses.first(where: { $0.id == id }) {
-                HorseTalesCoatMaps3D.polishCoat(on: node, coat: rec.coat)
+                HorseTalesCoatMaps3D.polishCoatFull(on: node, coat: rec.coat)
             }
         }
 
