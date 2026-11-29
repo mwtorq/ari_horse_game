@@ -409,6 +409,128 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft stacked bee hive.
+    static func beeHive(tiers: Int = 2, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBeeHive"
+        for t in 0..<max(1, tiers) {
+            let box = SCNNode(geometry: SCNBox(width: 0.55, height: 0.28, length: 0.7, chamferRadius: 0.02))
+            box.geometry?.firstMaterial = Materials3D.matte(
+                UIColor(red: 0.75, green: 0.65, blue: 0.4, alpha: 1),
+                roughness: 0.88
+            )
+            box.position.y = Float(t) * 0.3 + 0.2
+            box.castsShadow = true
+            box.name = "htHiveTier-\(t)"
+            root.addChildNode(box)
+        }
+        let lid = SCNNode(geometry: SCNBox(width: 0.6, height: 0.08, length: 0.75, chamferRadius: 0.015))
+        lid.geometry?.firstMaterial = material
+        lid.position.y = Float(max(1, tiers)) * 0.3 + 0.15
+        lid.castsShadow = true
+        root.addChildNode(lid)
+        return root
+    }
+
+    /// Soft bee smoker.
+    static func beeSmoker() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBeeSmokerGeo"
+        let can = SCNNode(geometry: SCNCylinder(radius: 0.1, height: 0.35))
+        can.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.5
+        )
+        can.position.y = 0.25
+        can.name = "htSmokerMetal"
+        can.castsShadow = true
+        root.addChildNode(can)
+        let spout = softCapsule(
+            radius: 0.03,
+            height: 0.25,
+            material: Materials3D.satin(
+                UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+                roughness: 0.5,
+                metalness: 0.5
+            )
+        )
+        spout.eulerAngles.z = 0.6
+        spout.position = SCNVector3(0.15, 0.4, 0)
+        root.addChildNode(spout)
+        let bellows = SCNNode(geometry: SCNBox(width: 0.2, height: 0.12, length: 0.15, chamferRadius: 0.02))
+        bellows.geometry?.firstMaterial = Materials3D.leather()
+        bellows.position = SCNVector3(-0.15, 0.2, 0)
+        root.addChildNode(bellows)
+        return root
+    }
+
+    /// Soft veil peg post.
+    static func veilPegPost(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htVeilPegPost"
+        let post = softCapsule(radius: 0.05, height: 1.6, material: material)
+        post.position.y = 0.8
+        root.addChildNode(post)
+        let veil = ribbonCard(
+            width: 0.5,
+            height: 0.7,
+            material: Materials3D.fabric(UIColor(red: 0.9, green: 0.9, blue: 0.85, alpha: 0.8))
+        )
+        veil.position = SCNVector3(0.2, 1.2, 0)
+        veil.name = "htVeilFabric"
+        root.addChildNode(veil)
+        return root
+    }
+
+    /// Soft honey jar shelf.
+    static func honeyJarShelf(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htHoneyJarShelf"
+        let shelf = SCNNode(geometry: SCNBox(width: 0.9, height: 0.07, length: 0.28, chamferRadius: 0.012))
+        shelf.geometry?.firstMaterial = material
+        shelf.castsShadow = true
+        root.addChildNode(shelf)
+        for i in 0..<4 {
+            let jar = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 0.16))
+            let m = SCNMaterial()
+            m.lightingModel = .physicallyBased
+            m.diffuse.contents = TextureFactory3D.honeyJar
+            m.roughness.contents = NSNumber(value: 0.3)
+            m.transparency = 0.4
+            jar.geometry?.firstMaterial = m
+            jar.position = SCNVector3(Float(i) * 0.2 - 0.3, 0.12, 0)
+            jar.name = "htHoneyJar-\(i)"
+            jar.castsShadow = true
+            root.addChildNode(jar)
+        }
+        return root
+    }
+
+    /// Soft bee water bath with pebbles.
+    static func beeBath() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htBeeBathGeo"
+        let dish = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.06))
+        dish.geometry?.firstMaterial = Materials3D.matte(
+            UIColor(red: 0.55, green: 0.5, blue: 0.45, alpha: 1),
+            roughness: 0.9
+        )
+        dish.position.y = 0.03
+        dish.castsShadow = true
+        root.addChildNode(dish)
+        let water = SCNNode(geometry: SCNCylinder(radius: 0.18, height: 0.02))
+        let w = SCNMaterial()
+        w.lightingModel = .physicallyBased
+        w.diffuse.contents = UIColor(red: 0.45, green: 0.7, blue: 0.85, alpha: 0.6)
+        w.roughness.contents = NSNumber(value: 0.15)
+        w.transparency = 0.5
+        water.geometry?.firstMaterial = w
+        water.position.y = 0.06
+        root.addChildNode(water)
+        return root
+    }
+
     /// Soft beach boat shed.
     static func boatShed(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()

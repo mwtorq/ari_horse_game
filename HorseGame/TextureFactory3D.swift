@@ -1119,6 +1119,20 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft honey jar — warm amber fill.
+    static let honeyJar: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor(red: 0.85, green: 0.65, blue: 0.25, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(
+            c,
+            x: s * 0.4,
+            y: s * 0.35,
+            rx: s * 0.2,
+            ry: s * 0.3,
+            color: UIColor(red: 1.0, green: 0.85, blue: 0.4, alpha: 0.45)
+        )
+    }
+
     /// Soft crushed-stone drive apron.
     static let driveApron: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1).cgColor)
