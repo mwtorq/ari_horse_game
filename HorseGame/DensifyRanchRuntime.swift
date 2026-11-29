@@ -54,15 +54,18 @@ enum DensifyRanchRuntime {
     }
 
     /// Ranch: every stream shard except `nyc` (nyc records target apartment anchors).
+    /// Parses and attaches asynchronously via `DensifyStreamer` (never blocks the main thread).
     static func applyWashers(to root: SCNNode) {
+        guard !DensifyGate.isOff else { return }
         let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.nycStream }
         if shards.isEmpty {
             assertionFailure("no DensifyData ranch_washers.<stream>.bin shards in bundle")
             return
         }
-        for url in shards {
-            applyWasherFile(url, to: root)
-        }
+        let host = SCNNode()
+        host.name = "htDensifyWashers"
+        root.addChildNode(host)
+        DensifyStreamer.shared.startRanchWashers(into: host, focus: WorldCoords3D.place(.pasture))
     }
 
     /// Decoded records from one stream's `ranch_washers.<stream>.bin` (empty when absent or invalid).
@@ -72,6 +75,34 @@ enum DensifyRanchRuntime {
             forEachRecord(in: url) { out.append($0) }
         }
         return out
+    }
+
+    /// Ranch washers with resolved world positions (excludes `nyc`). Safe to call off the main thread.
+    static func loadPlacedRanchRecords() -> [(WasherRecord, world: SCNVector3)] {
+        var out: [(WasherRecord, world: SCNVector3)] = []
+        let shards = washerShardURLs().filter { streamId(ofShard: $0) != DensifySoftRuntime.nycStream }
+        for url in shards {
+            forEachRecord(in: url) { r in
+                guard let world = worldPosition(for: r) else { return }
+                out.append((r, world: world))
+            }
+        }
+        return out
+    }
+
+    private static func worldPosition(for r: WasherRecord) -> SCNVector3? {
+        guard r.placeId >= 0, r.placeId < places.count else { return nil }
+        let placeName = places[r.placeId]
+        let worldPlace: WorldPlace
+        if let p = WorldPlace(rawValue: placeName) {
+            worldPlace = p
+        } else if let aliased = placeAlias[placeName] {
+            worldPlace = aliased
+        } else {
+            return nil
+        }
+        let origin = WorldCoords3D.place(worldPlace)
+        return SCNVector3(origin.x + r.offset.x, origin.y + r.offset.y, origin.z + r.offset.z)
     }
 
     /// `ranch_washers.ht.bin` → `ht`; legacy `ranch_washers.bin` → "".
@@ -172,27 +203,6 @@ enum DensifyRanchRuntime {
             pipeRadius: rec.readF32(16),
             offset: SCNVector3(rec.readF32(20), rec.readF32(24), rec.readF32(28))
         )
-    }
-
-    private static func applyWasherFile(_ url: URL, to root: SCNNode) {
-        forEachRecord(in: url) { applyRecord($0, to: root) }
-    }
-
-    private static func applyRecord(_ r: WasherRecord, to root: SCNNode) {
-        guard r.placeId >= 0, r.placeId < places.count else { return }
-        let placeName = places[r.placeId]
-        let worldPlace: WorldPlace
-        if let p = WorldPlace(rawValue: placeName) {
-            worldPlace = p
-        } else if let aliased = placeAlias[placeName] {
-            worldPlace = aliased
-        } else {
-            return
-        }
-        let origin = WorldCoords3D.place(worldPlace)
-        let node = makeWasherNode(r)
-        node.position = SCNVector3(origin.x + r.offset.x, origin.y + r.offset.y, origin.z + r.offset.z)
-        root.addChildNode(node)
     }
 
     private static func paletteColor(_ name: String) -> UIColor {

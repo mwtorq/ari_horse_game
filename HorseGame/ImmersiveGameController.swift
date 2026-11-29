@@ -422,6 +422,7 @@ final class ImmersiveGameController: NSObject, ObservableObject {
         let bounds = WorldCoords3D.worldBounds
         horse.position.x = max(bounds.minX + 2, min(bounds.maxX - 2, horse.position.x))
         horse.position.z = max(bounds.minZ + 2, min(bounds.maxZ - 2, horse.position.z))
+        DensifyStreamer.shared.updateFocus(horse.position)
 
         nearestPlace = nil
         var best = CGFloat.greatestFiniteMagnitude

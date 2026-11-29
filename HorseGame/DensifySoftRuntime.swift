@@ -38,12 +38,21 @@ enum DensifySoftRuntime {
     static let nycStream = "nyc"
 
     private static var cachedTipsByShard: [String: [Tip]] = [:]
+    private static let cacheLock = NSLock()
 
     /// Ranch: every stream shard (and legacy `soft_tips.json`) except `nyc`.
+    /// Parses and attaches asynchronously via `DensifyStreamer` (never blocks the main thread).
     static func applyAll(on root: SCNNode) {
-        for tip in loadTips(where: { $0 != nycStream }) {
-            apply(tip: tip, on: root)
-        }
+        guard !DensifyGate.isOff else { return }
+        let host = SCNNode()
+        host.name = "htDensifySoft"
+        root.addChildNode(host)
+        DensifyStreamer.shared.startRanchSoft(into: host, focus: WorldCoords3D.place(.pasture))
+    }
+
+    /// Background-safe ranch tip catalog (excludes `nyc`).
+    static func loadRanchTips() -> [Tip] {
+        loadTips(where: { $0 != nycStream })
     }
 
     /// Tips from one stream's shards only (`soft_tips.<stream>.json` + `soft_tips.<stream>.pNN.json`).
@@ -63,18 +72,25 @@ enum DensifySoftRuntime {
         for url in softTipShardURLs() where includeStream(streamId(ofShard: url)) {
             let key = url.lastPathComponent
             guard seen.insert(key).inserted else { continue }
+            cacheLock.lock()
             if let cached = cachedTipsByShard[key] {
+                cacheLock.unlock()
                 tips.append(contentsOf: cached)
                 continue
             }
+            cacheLock.unlock()
             do {
                 let raw = try Data(contentsOf: url)
                 let json = try decodeSoftPayload(raw, url: url)
                 let decoded = try JSONDecoder().decode([Tip].self, from: json)
+                cacheLock.lock()
                 cachedTipsByShard[key] = decoded
+                cacheLock.unlock()
                 tips.append(contentsOf: decoded)
             } catch {
+                cacheLock.lock()
                 cachedTipsByShard[key] = []
+                cacheLock.unlock()
                 assertionFailure("soft tips shard \(key) failed: \(error)")
             }
         }
@@ -142,27 +158,34 @@ enum DensifySoftRuntime {
 
     /// Builds a tip's `ht<prefix><Group>` nodes; part positions are `origin + (ox, y, oz)`.
     /// `skip` is asked per group name before building (ranch de-dupes by prefix).
+    /// `maxCount` / `omitLayoutKeys` / `sphereSegments` support streaming LOD.
     static func buildGroups(
         for tip: Tip,
         origin: SCNVector3,
-        skip: (String) -> Bool = { _ in false }
+        skip: (String) -> Bool = { _ in false },
+        maxCount: Int? = nil,
+        omitLayoutKeys: Set<String> = [],
+        sphereSegments: Int = 12
     ) -> [SCNNode] {
         var out: [SCNNode] = []
         for g in groupKeys {
+            if omitLayoutKeys.contains(g.layoutKey) { continue }
             guard let layout = tip.layout[g.layoutKey], let part = tip.parts[g.partKey] else { continue }
             let groupName = "ht\(tip.prefix)\(g.suffix)"
             if skip(groupName) { continue }
             let group = SCNNode()
             group.name = groupName
             let col = layout.cols > 0 ? layout.cols : 1
-            for i in 0..<max(0, layout.count) {
+            let count = max(0, maxCount.map { min(layout.count, $0) } ?? layout.count)
+            for i in 0..<count {
                 let node = GeometryKit3D.densifySoftPart(
                     name: part.name,
                     rgba: part.rgba,
                     roughness: part.roughness,
                     radius: part.radius,
                     scale: part.scale,
-                    index: i
+                    index: i,
+                    sphereSegments: sphereSegments
                 )
                 let ox: Float
                 let oz: Float
@@ -183,25 +206,6 @@ enum DensifySoftRuntime {
         }
         return out
     }
-
-    private static func apply(tip: Tip, on root: SCNNode) {
-        guard let place = WorldPlace(rawValue: tip.place) else { return }
-        let origin = WorldCoords3D.place(place)
-        let groups = buildGroups(
-            for: tip,
-            origin: SCNVector3(origin.x, 0, origin.z),
-            skip: { root.childNode(withName: $0, recursively: false) != nil }
-        )
-        for group in groups {
-            root.addChildNode(group)
-        }
-        root.enumerateChildNodes { node, _ in
-            guard let name = node.name, name.hasPrefix("ht") else { return }
-            node.geometry?.firstMaterial?.lightingModel = .physicallyBased
-            node.geometry?.firstMaterial?.roughness.contents = 0.78
-            node.geometry?.firstMaterial?.metalness.contents = 0.05
-        }
-    }
 }
 
 extension GeometryKit3D {
@@ -212,11 +216,14 @@ extension GeometryKit3D {
         roughness: Double,
         radius: Double,
         scale: [Double],
-        index: Int
+        index: Int,
+        sphereSegments: Int = 12
     ) -> SCNNode {
         let root = SCNNode()
         root.name = "\(name)-\(index)"
-        let sphere = SCNNode(geometry: SCNSphere(radius: CGFloat(radius)))
+        let geo = SCNSphere(radius: CGFloat(radius))
+        geo.segmentCount = max(6, sphereSegments)
+        let sphere = SCNNode(geometry: geo)
         let sx = scale.count > 0 ? Float(scale[0]) : 1.2
         let sy = scale.count > 1 ? Float(scale[1]) : 0.55
         let sz = scale.count > 2 ? Float(scale[2]) : 1.2
@@ -229,6 +236,7 @@ extension GeometryKit3D {
             UIColor(red: r, green: g, blue: b, alpha: a),
             roughness: CGFloat(roughness)
         )
+        sphere.castsShadow = false
         root.addChildNode(sphere)
         return root
     }

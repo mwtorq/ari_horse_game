@@ -65,14 +65,52 @@ xcrun simctl erase "$UDID" 2>/dev/null || true
 xcrun simctl boot "$UDID"
 
 echo "==> Waiting for boot (timeout ${BOOTSTATUS_TIMEOUT_SEC}s)"
-# Avoid indefinite "Waiting on BackBoard" hangs (#1262).
+# Avoid indefinite "Waiting on BackBoard" hangs (#1262 / #1264).
+# bootstatus -b can Alarm-clock out even when the device is already Booted — treat Booted as success.
+is_booted() {
+  xcrun simctl list devices -j | UDID="$UDID" python3 -c '
+import json, os, sys
+want = os.environ["UDID"]
+d = json.load(sys.stdin)
+for _runtime, devs in d.get("devices", {}).items():
+    for dev in devs:
+        if dev.get("udid") == want:
+            state = (dev.get("state") or "").lower()
+            sys.exit(0 if state == "booted" else 1)
+sys.exit(1)
+'
+}
+
+set +e
 if command -v timeout >/dev/null 2>&1; then
   timeout "$BOOTSTATUS_TIMEOUT_SEC" xcrun simctl bootstatus "$UDID" -b
+  boot_rc=$?
 else
-  # macOS often lacks GNU timeout; use perl alarm.
+  # macOS often lacks GNU timeout; use perl alarm (exit 142 on SIGALRM).
   perl -e 'alarm shift; exec @ARGV' "$BOOTSTATUS_TIMEOUT_SEC" xcrun simctl bootstatus "$UDID" -b
+  boot_rc=$?
 fi
-echo "Using simulator $UDID"
+set -e
+
+if ! is_booted; then
+  echo "bootstatus rc=$boot_rc and device not Booted — opening Simulator.app and polling"
+  open -a Simulator --args -CurrentDeviceUDID "$UDID" 2>/dev/null || true
+  xcrun simctl boot "$UDID" 2>/dev/null || true
+  booted=0
+  for _ in $(seq 1 60); do
+    if is_booted; then
+      booted=1
+      break
+    fi
+    sleep 2
+  done
+  if [ "$booted" -ne 1 ]; then
+    echo "Simulator $UDID never reached Booted (bootstatus_rc=$boot_rc)" >&2
+    xcrun simctl list devices | head -80 >&2 || true
+    exit 1
+  fi
+fi
+echo "Using simulator $UDID (bootstatus_rc=${boot_rc:-0})"
 
 echo "==> Building for iphonesimulator"
 xcodebuild \

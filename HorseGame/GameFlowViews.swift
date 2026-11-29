@@ -467,6 +467,7 @@ struct OpeningNYCView: View {
     @State private var finishing = false
     @State private var autoTask: Task<Void, Never>?
     @StateObject private var apartment3D: OpeningApartment3D
+    @ObservedObject private var densifyLoad = DensifyLoadingState.shared
 
     init(save: GameSave, onFinished: @escaping (GameSave) -> Void) {
         self.save = save
@@ -564,6 +565,23 @@ struct OpeningNYCView: View {
                 OpeningApartment3DView(apartment: apartment3D)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
+            }
+
+            if densifyLoad.isActive && stage3D != nil {
+                VStack(spacing: 8) {
+                    ProgressView(value: densifyLoad.progress)
+                        .progressViewStyle(.linear)
+                        .frame(maxWidth: 200)
+                    Text(densifyLoad.label)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.92))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+                .padding(.top, 48)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .allowsHitTesting(false)
             }
 
             Group {

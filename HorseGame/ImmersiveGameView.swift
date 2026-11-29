@@ -5,6 +5,7 @@ import SwiftUI
 struct ImmersiveGameView: View {
     @ObservedObject var session: GameSession
     @StateObject private var holder = ImmersiveHolder()
+    @ObservedObject private var densifyLoad = DensifyLoadingState.shared
 
     var body: some View {
         let controller = holder.ensure(session: session)
@@ -29,6 +30,26 @@ struct ImmersiveGameView: View {
                             controller.endLookDrag()
                         }
                 )
+
+            if densifyLoad.isActive {
+                VStack(spacing: 10) {
+                    ProgressView(value: densifyLoad.progress)
+                        .progressViewStyle(.linear)
+                        .frame(maxWidth: 220)
+                    Text(densifyLoad.label)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color(RanchPalette.hudInk))
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .background(
+                    Color(RanchPalette.cream).opacity(0.94),
+                    in: RoundedRectangle(cornerRadius: 14)
+                )
+                .padding(.top, 56)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .allowsHitTesting(false)
+            }
 
             VStack(spacing: 0) {
                 HStack {

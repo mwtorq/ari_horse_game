@@ -118,9 +118,33 @@ enum OpeningDensify3D {
         var unmapped = 0
     }
 
+    /// Async entry — parse off the main thread, then bake on main via `DensifyStreamer`.
+    static func applyAsync(
+        anchors: [OpeningAnchor: SCNNode],
+        completion: @escaping (Summary) -> Void
+    ) {
+        DensifyStreamer.shared.startOpeningDensify(anchors: anchors, completion: completion)
+    }
+
+    /// Sync apply kept for tests; prefers `applyAsync` at runtime.
     @discardableResult
     static func apply(anchors: [OpeningAnchor: SCNNode]) -> Summary {
+        if DensifyGate.isOff { return Summary() }
         let stream = DensifySoftRuntime.nycStream
+        return applyPrepared(
+            tips: DensifySoftRuntime.tips(stream: stream),
+            records: DensifyRanchRuntime.records(stream: stream),
+            anchors: anchors
+        )
+    }
+
+    /// Builds and bakes already-decoded `nyc` tips/washers onto anchors (main thread).
+    @discardableResult
+    static func applyPrepared(
+        tips: [DensifySoftRuntime.Tip],
+        records: [DensifyRanchRuntime.WasherRecord],
+        anchors: [OpeningAnchor: SCNNode]
+    ) -> Summary {
         var summary = Summary()
         var content: [OpeningAnchor: SCNNode] = [:]
         func bucket(_ anchor: OpeningAnchor) -> SCNNode {
@@ -130,7 +154,7 @@ enum OpeningDensify3D {
             return node
         }
 
-        for tip in DensifySoftRuntime.tips(stream: stream) {
+        for tip in tips {
             guard let anchor = OpeningAnchor.resolve(place: tip.place) else {
                 summary.unmapped += 1
                 continue
@@ -140,7 +164,11 @@ enum OpeningDensify3D {
             let limZ = anchor.halfExtentZ / s
             let tipNode = SCNNode()
             tipNode.name = "openingTip.\(tip.id)"
-            for group in DensifySoftRuntime.buildGroups(for: tip, origin: SCNVector3(0, 0, 0)) {
+            for group in DensifySoftRuntime.buildGroups(
+                for: tip,
+                origin: SCNVector3(0, 0, 0),
+                sphereSegments: 12
+            ) {
                 for part in group.childNodes {
                     part.position = SCNVector3(
                         clamp(part.position.x, limX),
@@ -155,13 +183,14 @@ enum OpeningDensify3D {
             summary.tips += 1
         }
 
-        for record in DensifyRanchRuntime.records(stream: stream) {
+        for record in records {
             guard let anchor = OpeningAnchor.resolve(placeId: record.placeId) else {
                 summary.unmapped += 1
                 continue
             }
             let s = anchor.scale
             let node = DensifyRanchRuntime.makeWasherNode(record, sizeScale: s)
+            node.castsShadow = false
             node.position = SCNVector3(
                 clamp(record.offset.x * s, anchor.halfExtentX),
                 record.offset.y * s,
@@ -273,7 +302,12 @@ final class OpeningApartment3D: ObservableObject {
         buildPhone()
         buildAnchors()
         buildCamera()
-        densifySummary = OpeningDensify3D.apply(anchors: anchors)
+        densifySummary = OpeningDensify3D.Summary()
+        OpeningDensify3D.applyAsync(anchors: anchors) { [weak self] summary in
+            guard let self else { return }
+            self.densifySummary = summary
+            self.objectWillChange.send()
+        }
         setStage(.cityIntro, animated: false)
     }
 
