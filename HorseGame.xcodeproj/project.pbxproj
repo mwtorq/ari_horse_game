@@ -1167,6 +1167,8 @@
 		A100000000000000001621 /* HorseTalesSoftShieldLichenCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001621 /* HorseTalesSoftShieldLichenCrestLook3D.swift */; };
 		A100000000000000001637 /* HorseTalesSoftFruticoseCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001637 /* HorseTalesSoftFruticoseCrestLook3D.swift */; };
 		A100000000000000001653 /* HorseTalesSoftGreenShieldCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001653 /* HorseTalesSoftGreenShieldCrestLook3D.swift */; };
+		A100000000000000001665 /* HorseTalesSoftScribbleCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001665 /* HorseTalesSoftScribbleCrestLook3D.swift */; };
+		A100000000000000001664 /* HorseTalesSoftInkLichenCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001664 /* HorseTalesSoftInkLichenCrestLook3D.swift */; };
 		A100000000000000001663 /* HorseTalesSoftTreeScriptCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001663 /* HorseTalesSoftTreeScriptCrestLook3D.swift */; };
 		A100000000000000001662 /* HorseTalesSoftBarkScriptCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001662 /* HorseTalesSoftBarkScriptCrestLook3D.swift */; };
 		A100000000000000001661 /* HorseTalesSoftHieroglyphCrestLook3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000001661 /* HorseTalesSoftHieroglyphCrestLook3D.swift */; };
@@ -2850,6 +2852,8 @@
 		A200000000000000001621 /* HorseTalesSoftShieldLichenCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftShieldLichenCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001637 /* HorseTalesSoftFruticoseCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftFruticoseCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001653 /* HorseTalesSoftGreenShieldCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftGreenShieldCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000001665 /* HorseTalesSoftScribbleCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftScribbleCrestLook3D.swift; sourceTree = "<group>"; };
+		A200000000000000001664 /* HorseTalesSoftInkLichenCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftInkLichenCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001663 /* HorseTalesSoftTreeScriptCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftTreeScriptCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001662 /* HorseTalesSoftBarkScriptCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftBarkScriptCrestLook3D.swift; sourceTree = "<group>"; };
 		A200000000000000001661 /* HorseTalesSoftHieroglyphCrestLook3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorseTalesSoftHieroglyphCrestLook3D.swift; sourceTree = "<group>"; };
@@ -4549,6 +4553,8 @@
 				A200000000000000001621 /* HorseTalesSoftShieldLichenCrestLook3D.swift */,
 				A200000000000000001637 /* HorseTalesSoftFruticoseCrestLook3D.swift */,
 				A200000000000000001653 /* HorseTalesSoftGreenShieldCrestLook3D.swift */,
+				A200000000000000001665 /* HorseTalesSoftScribbleCrestLook3D.swift */,
+				A200000000000000001664 /* HorseTalesSoftInkLichenCrestLook3D.swift */,
 				A200000000000000001663 /* HorseTalesSoftTreeScriptCrestLook3D.swift */,
 				A200000000000000001662 /* HorseTalesSoftBarkScriptCrestLook3D.swift */,
 				A200000000000000001661 /* HorseTalesSoftHieroglyphCrestLook3D.swift */,
@@ -6323,6 +6329,8 @@
 				A100000000000000001621 /* HorseTalesSoftShieldLichenCrestLook3D.swift in Sources */,
 				A100000000000000001637 /* HorseTalesSoftFruticoseCrestLook3D.swift in Sources */,
 				A100000000000000001653 /* HorseTalesSoftGreenShieldCrestLook3D.swift in Sources */,
+				A100000000000000001665 /* HorseTalesSoftScribbleCrestLook3D.swift in Sources */,
+				A100000000000000001664 /* HorseTalesSoftInkLichenCrestLook3D.swift in Sources */,
 				A100000000000000001663 /* HorseTalesSoftTreeScriptCrestLook3D.swift in Sources */,
 				A100000000000000001662 /* HorseTalesSoftBarkScriptCrestLook3D.swift in Sources */,
 				A100000000000000001661 /* HorseTalesSoftHieroglyphCrestLook3D.swift in Sources */,
