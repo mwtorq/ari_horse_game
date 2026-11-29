@@ -78376,9 +78376,9 @@ enum RanchSCNWorld {
             latchBar.position = SCNVector3(0.08, 0.88, leafSpan - 0.08)
             leaf.addChildNode(latchBar)
             let `catch` = SCNNode(geometry: SCNBox(width: 0.05, height: 0.12, length: 0.08, chamferRadius: 0.008))
-            catch.geometry?.firstMaterial = gateMetal
-            catch.position = SCNVector3(0.05, 0.88, leafSpan + 0.02)
-            leaf.addChildNode(catch)
+            catchNode.geometry?.firstMaterial = gateMetal
+            catchNode.position = SCNVector3(0.05, 0.88, leafSpan + 0.02)
+            leaf.addChildNode(catchNode)
             // Pivot at hinge post center — alternate open into aisle / closed flush
             leaf.position = SCNVector3(-1.15, 0, stallZ - 0.05)
             leaf.eulerAngles.y = i % 2 == 0 ? -1.05 : 0
@@ -95383,10 +95383,10 @@ enum RanchSCNWorld {
     private static func addLawnHoseBibGuard(to root: SCNNode, at p: SCNVector3) {
         let metal = Materials3D.satin(RanchPalette.stone, roughness: 0.4, metalness: 0.5)
         let `guard` = SCNNode(geometry: SCNBox(width: 0.2, height: 0.25, length: 0.15, chamferRadius: 0.02))
-        guard.geometry?.firstMaterial = metal
-        guard.position = p + SCNVector3(1.8, 0.2, -1.2)
-        guard.castsShadow = true
-        root.addChildNode(guard)
+        guardNode.geometry?.firstMaterial = metal
+        guardNode.position = p + SCNVector3(1.8, 0.2, -1.2)
+        guardNode.castsShadow = true
+        root.addChildNode(guardNode)
     }
 
     /// Soft orchard crate labels
@@ -95732,10 +95732,10 @@ enum RanchSCNWorld {
     private static func addOrchardPropBeeGuard(to root: SCNNode, at p: SCNVector3) {
         let mesh = Materials3D.satin(RanchPalette.stone, roughness: 0.5, metalness: 0.3)
         let `guard` = SCNNode(geometry: SCNBox(width: 0.45, height: 0.3, length: 0.05, chamferRadius: 0.01))
-        guard.geometry?.firstMaterial = mesh
-        guard.position = p + SCNVector3(1.8, 1.0, 1.0)
-        guard.castsShadow = true
-        root.addChildNode(guard)
+        guardNode.geometry?.firstMaterial = mesh
+        guardNode.position = p + SCNVector3(1.8, 1.0, 1.0)
+        guardNode.castsShadow = true
+        root.addChildNode(guardNode)
     }
 
     /// Soft Ray boutique shelf pins
@@ -96663,13 +96663,13 @@ enum RanchSCNWorld {
     private static func addGaryBitGuard(to root: SCNNode, at p: SCNVector3) {
         let rubber = Materials3D.matte(RanchPalette.cream, roughness: 0.88)
         let `guard` = SCNNode(geometry: SCNTorus(ringRadius: 0.06, pipeRadius: 0.02))
-        guard.geometry?.firstMaterial = rubber
-        guard.position = p + SCNVector3(-0.5, 1.35, 0.5)
-        guard.castsShadow = true
-        root.addChildNode(guard)
+        guardNode.geometry?.firstMaterial = rubber
+        guardNode.position = p + SCNVector3(-0.5, 1.35, 0.5)
+        guardNode.castsShadow = true
+        root.addChildNode(guardNode)
         let pad = SCNNode(geometry: SCNBox(width: 0.08, height: 0.05, length: 0.04, chamferRadius: 0.01))
         pad.geometry?.firstMaterial = rubber
-        pad.position = guard.position + SCNVector3(0, -0.04, 0)
+        pad.position = guardNode.position + SCNVector3(0, -0.04, 0)
         root.addChildNode(pad)
     }
 
@@ -97597,9 +97597,9 @@ enum RanchSCNWorld {
         latch.castsShadow = true
         root.addChildNode(latch)
         let `catch` = SCNNode(geometry: SCNBox(width: 0.05, height: 0.08, length: 0.03, chamferRadius: 0.005))
-        catch.geometry?.firstMaterial = metal
-        catch.position = latch.position + SCNVector3(0.1, 0, 0)
-        root.addChildNode(catch)
+        catchNode.geometry?.firstMaterial = metal
+        catchNode.position = latch.position + SCNVector3(0.1, 0, 0)
+        root.addChildNode(catchNode)
     }
 
     /// Soft Rosa curry pad
