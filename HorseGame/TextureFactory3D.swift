@@ -1119,6 +1119,53 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft crushed-stone drive apron.
+    static let driveApron: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<80 {
+            softBlob(
+                c,
+                x: CGFloat.random(in: 0.02...0.98) * s,
+                y: CGFloat.random(in: 0.02...0.98) * s,
+                rx: CGFloat.random(in: 0.01...0.04) * s,
+                ry: CGFloat.random(in: 0.01...0.03) * s,
+                color: UIColor(
+                    red: CGFloat.random(in: 0.4...0.65),
+                    green: CGFloat.random(in: 0.38...0.6),
+                    blue: CGFloat.random(in: 0.35...0.55),
+                    alpha: 0.55
+                )
+            )
+        }
+    }
+
+    /// Soft clock face — cream with soft hands.
+    static let clockFace: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.9, green: 0.88, blue: 0.8, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        c.setStrokeColor(UIColor(red: 0.3, green: 0.25, blue: 0.2, alpha: 0.6).cgColor)
+        c.setLineWidth(2)
+        c.strokeEllipse(in: CGRect(x: 4, y: 4, width: s - 8, height: s - 8))
+        // Soft hour marks
+        for i in 0..<12 {
+            let a = CGFloat(i) / 12 * .pi * 2 - .pi / 2
+            let r0 = s * 0.38
+            let r1 = s * 0.45
+            c.move(to: CGPoint(x: s * 0.5 + cos(a) * r0, y: s * 0.5 + sin(a) * r0))
+            c.addLine(to: CGPoint(x: s * 0.5 + cos(a) * r1, y: s * 0.5 + sin(a) * r1))
+            c.strokePath()
+        }
+        // Soft hands at ~10:10
+        c.setLineWidth(3)
+        c.move(to: CGPoint(x: s * 0.5, y: s * 0.5))
+        c.addLine(to: CGPoint(x: s * 0.5 + s * 0.12, y: s * 0.5 - s * 0.25))
+        c.strokePath()
+        c.move(to: CGPoint(x: s * 0.5, y: s * 0.5))
+        c.addLine(to: CGPoint(x: s * 0.5 + s * 0.2, y: s * 0.5 + s * 0.05))
+        c.strokePath()
+    }
+
     /// Soft ice block — pale blue translucent cue.
     static let iceBlock: UIImage = image(size: 128) { c, s in
         c.setFillColor(UIColor(red: 0.7, green: 0.85, blue: 0.95, alpha: 1).cgColor)

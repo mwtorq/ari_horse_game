@@ -409,6 +409,52 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft coach-house double bay doors.
+    static func coachBayDoors(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCoachBayDoorsGeo"
+        for xSign: Float in [-1, 1] {
+            let door = SCNNode(geometry: SCNBox(width: 1.6, height: 2.8, length: 0.1, chamferRadius: 0.02))
+            let mat = material
+            mat.diffuse.contents = TextureFactory3D.barnLoftDoor
+            door.geometry?.firstMaterial = mat
+            door.position = SCNVector3(xSign * 0.85, 1.4, 0)
+            door.castsShadow = true
+            door.name = "htBayDoor-\(xSign > 0 ? 1 : 0)"
+            root.addChildNode(door)
+        }
+        let lintel = softRailBar(length: 3.5, radius: 0.06, material: material)
+        lintel.position.y = 2.9
+        root.addChildNode(lintel)
+        return root
+    }
+
+    /// Soft coach-house clock face.
+    static func coachClock() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htCoachClockGeo"
+        let face = SCNNode(geometry: SCNCylinder(radius: 0.45, height: 0.08))
+        let m = SCNMaterial()
+        m.lightingModel = .lambert
+        m.diffuse.contents = TextureFactory3D.clockFace
+        m.roughness.contents = NSNumber(value: 0.7)
+        face.geometry?.firstMaterial = m
+        face.eulerAngles.x = .pi / 2
+        face.name = "htClockFace"
+        face.castsShadow = true
+        root.addChildNode(face)
+        let rim = SCNNode(geometry: SCNTorus(ringRadius: 0.48, pipeRadius: 0.03))
+        rim.geometry?.firstMaterial = Materials3D.satin(
+            UIColor(red: 0.55, green: 0.45, blue: 0.3, alpha: 1),
+            roughness: 0.5,
+            metalness: 0.3
+        )
+        rim.eulerAngles.x = .pi / 2
+        rim.name = "htClockMetal"
+        root.addChildNode(rim)
+        return root
+    }
+
     /// Soft earth-bermed ice-house shell.
     static func iceHouseShell(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
         let root = SCNNode()
