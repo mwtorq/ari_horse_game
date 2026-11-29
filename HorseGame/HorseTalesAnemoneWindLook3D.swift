@@ -1,4 +1,5 @@
 import SceneKit
+import Foundation
 import UIKit
 
 /// Soft HT AnemoneWind accents — sibling post-build only; never owns RanchSCNWorld densify or #44 GameFlowViews.
@@ -17,6 +18,11 @@ enum HorseTalesAnemoneWindLook3D {
         addAnwCloth(on: root)
         addAnwBase(on: root)
         addAnwShadow(on: root)
+        addAnwPetals(on: root)
+        addAnwBuds(on: root)
+        addAnwMulch(on: root)
+        addAnwMoss(on: root)
+        addAnwRing(on: root)
         polishAnemoneWindMaterials(on: root)
     }
 
@@ -142,6 +148,67 @@ enum HorseTalesAnemoneWindLook3D {
         let sh = GeometryKit3D.anemoneWindShadow()
         sh.position = SCNVector3(p.x + -0.1, 0.005, p.z + 0.75)
         group.addChildNode(sh)
+        root.addChildNode(group)
+    }
+
+    private static func addAnwPetals(on root: SCNNode) {
+        if root.childNode(withName: "htAnwPetals", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htAnwPetals"
+        let p = WorldCoords3D.place(.forest)
+        for i in 0..<10 {
+            let petal = GeometryKit3D.anemoneWindBloom(index: i + 20)
+            petal.position = SCNVector3(p.x + -0.04999999999999999 + Float(i % 5) * 0.09, 0.11, p.z + 0.49999999999999994 + Float(i / 5) * 0.09)
+            petal.scale = SCNVector3(0.7, 0.7, 0.7)
+            group.addChildNode(petal)
+        }
+        root.addChildNode(group)
+    }
+    private static func addAnwBuds(on root: SCNNode) {
+        if root.childNode(withName: "htAnwBuds", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htAnwBuds"
+        let p = WorldCoords3D.place(.forest)
+        for i in 0..<8 {
+            let bud = GeometryKit3D.anemoneWindBee(index: i + 10)
+            bud.position = SCNVector3(p.x + -0.45 + Float(i % 4) * 0.1, 0.09, p.z + 0.95 + Float(i / 4) * 0.1)
+            group.addChildNode(bud)
+        }
+        root.addChildNode(group)
+    }
+    private static func addAnwMulch(on root: SCNNode) {
+        if root.childNode(withName: "htAnwMulch", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htAnwMulch"
+        let p = WorldCoords3D.place(.forest)
+        for i in 0..<6 {
+            let m = GeometryKit3D.anemoneWindStone(index: i + 10)
+            m.position = SCNVector3(p.x + 0.04999999999999999 + Float(i % 3) * 0.12, 0.04, p.z + 1.0 + Float(i / 3) * 0.12)
+            m.scale = SCNVector3(0.8, 0.5, 0.8)
+            group.addChildNode(m)
+        }
+        root.addChildNode(group)
+    }
+    private static func addAnwMoss(on root: SCNNode) {
+        if root.childNode(withName: "htAnwMoss", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htAnwMoss"
+        let p = WorldCoords3D.place(.forest)
+        for i in 0..<7 {
+            let m = GeometryKit3D.anemoneWindLeaf(index: i + 10)
+            m.position = SCNVector3(p.x + -0.55 + Float(i) * 0.08, 0.03, p.z + 0.39999999999999997)
+            m.scale = SCNVector3(0.9, 0.4, 0.9)
+            group.addChildNode(m)
+        }
+        root.addChildNode(group)
+    }
+    private static func addAnwRing(on root: SCNNode) {
+        if root.childNode(withName: "htAnwRing", recursively: false) != nil { return }
+        let group = SCNNode(); group.name = "htAnwRing"
+        let p = WorldCoords3D.place(.forest)
+        for i in 0..<12 {
+            let ang = Float(i) * 0.5236
+            let r: Float = 0.35
+            let node = GeometryKit3D.anemoneWindDew(index: i + 20)
+            node.position = SCNVector3(p.x + -0.25 + cos(ang) * r, 0.06, p.z + 0.7 + sin(ang) * r)
+            group.addChildNode(node)
+        }
         root.addChildNode(group)
     }
     private static func polishAnemoneWindMaterials(on root: SCNNode) {
