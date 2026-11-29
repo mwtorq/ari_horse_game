@@ -409,6 +409,76 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft dressage letter marker — post + board.
+    static func dressageLetter(index: Int = 0, material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDressageLetter-\(index)"
+        let post = fencePost(height: 1.1, radius: 0.05, material: material)
+        root.addChildNode(post)
+        let board = SCNNode(geometry: SCNBox(width: 0.45, height: 0.45, length: 0.06, chamferRadius: 0.02))
+        let bMat = Materials3D.wood(UIColor(red: 0.85, green: 0.82, blue: 0.72, alpha: 1))
+        bMat.diffuse.contents = TextureFactory3D.dressageLetterFace
+        board.geometry?.firstMaterial = bMat
+        board.position = SCNVector3(0, 1.15, 0)
+        board.castsShadow = true
+        root.addChildNode(board)
+        return root
+    }
+
+    /// Soft arena mirror — framed reflective plane.
+    static func arenaMirror() -> SCNNode {
+        let root = SCNNode()
+        root.name = "htArenaMirror"
+        let frame = SCNNode(geometry: SCNBox(width: 2.2, height: 1.6, length: 0.1, chamferRadius: 0.02))
+        frame.geometry?.firstMaterial = Materials3D.wood()
+        frame.castsShadow = true
+        root.addChildNode(frame)
+        let glass = SCNNode(geometry: SCNBox(width: 2.0, height: 1.4, length: 0.04, chamferRadius: 0.01))
+        let gMat = SCNMaterial()
+        gMat.lightingModel = .physicallyBased
+        gMat.diffuse.contents = UIColor(red: 0.75, green: 0.82, blue: 0.88, alpha: 1)
+        gMat.roughness.contents = NSNumber(value: 0.12)
+        gMat.metalness.contents = NSNumber(value: 0.55)
+        glass.geometry?.firstMaterial = gMat
+        glass.position.z = 0.04
+        glass.name = "htMirrorGlass"
+        root.addChildNode(glass)
+        return root
+    }
+
+    /// Soft judges booth — table + canopy + stools.
+    static func judgesBooth(material: SCNMaterial = Materials3D.wood()) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htJudgesBooth"
+        let table = SCNNode(geometry: SCNBox(width: 2.2, height: 0.1, length: 0.8, chamferRadius: 0.02))
+        table.geometry?.firstMaterial = material
+        table.position.y = 0.85
+        table.castsShadow = true
+        root.addChildNode(table)
+        for xSign: Float in [-1, 1] {
+            let leg = softCapsule(radius: 0.04, height: 0.85, material: material)
+            leg.position = SCNVector3(xSign * 0.9, 0.42, 0.3)
+            root.addChildNode(leg)
+            let leg2 = softCapsule(radius: 0.04, height: 0.85, material: material)
+            leg2.position = SCNVector3(xSign * 0.9, 0.42, -0.3)
+            root.addChildNode(leg2)
+        }
+        let canopy = awningCard(width: 2.4, depth: 1.2, color: UIColor(red: 0.22, green: 0.38, blue: 0.52, alpha: 1))
+        canopy.position.y = 2.0
+        root.addChildNode(canopy)
+        return root
+    }
+
+    /// Soft entry cone — chamfered traffic cone, ranch accent color.
+    static func entryCone(color: UIColor = UIColor(red: 0.85, green: 0.45, blue: 0.2, alpha: 1)) -> SCNNode {
+        let cone = SCNNode(geometry: SCNCone(topRadius: 0.04, bottomRadius: 0.22, height: 0.55))
+        cone.geometry?.firstMaterial = Materials3D.matte(color, roughness: 0.85)
+        cone.position.y = 0.275
+        cone.name = "htEntryCone"
+        cone.castsShadow = true
+        return cone
+    }
+
     /// Soft race rail banner — post + hanging fabric card.
     static func raceBanner(color: UIColor = UIColor(red: 0.22, green: 0.38, blue: 0.52, alpha: 1)) -> SCNNode {
         let root = SCNNode()

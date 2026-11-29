@@ -1119,6 +1119,38 @@ enum TextureFactory3D {
                  color: UIColor(red: 0.5, green: 0.42, blue: 0.28, alpha: 0.25))
     }
 
+    /// Soft dressage letter board face.
+    static let dressageLetterFace: UIImage = image(size: 128) { c, s in
+        c.setFillColor(UIColor(red: 0.88, green: 0.85, blue: 0.75, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.28, ry: s * 0.32,
+                 color: UIColor(red: 0.25, green: 0.28, blue: 0.35, alpha: 0.55))
+        c.setStrokeColor(UIColor(red: 0.4, green: 0.35, blue: 0.25, alpha: 0.5).cgColor)
+        c.setLineWidth(4)
+        c.stroke(CGRect(x: 8, y: 8, width: s - 16, height: s - 16))
+    }
+
+    /// Soft centerline stripe — white on transparent-black.
+    static let centerlineStripe: UIImage = image(size: 64) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        softBlob(c, x: s * 0.5, y: s * 0.5, rx: s * 0.35, ry: s * 0.48,
+                 color: UIColor(white: 0.95, alpha: 0.85))
+    }
+
+    /// Soft arena sand — dry warm grit, never green.
+    static let arenaSand: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.78, green: 0.68, blue: 0.48, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<40 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 8...28), ry: CGFloat.random(in: 6...18),
+                     color: UIColor(red: CGFloat.random(in: 0.65...0.85),
+                                    green: CGFloat.random(in: 0.55...0.72),
+                                    blue: CGFloat.random(in: 0.38...0.52), alpha: 0.35))
+        }
+    }
+
     /// Soft race finish bunting — alternating ranch-neutral triangles.
     static let raceBunting: UIImage = image(size: 256) { c, s in
         c.setFillColor(UIColor.black.cgColor)
