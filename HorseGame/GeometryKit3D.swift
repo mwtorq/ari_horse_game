@@ -409,6 +409,93 @@ enum GeometryKit3D {
         return root
     }
 
+    /// Soft window flower box — chamfered trough for blooms.
+    static func windowBox(
+        width: CGFloat = 0.7,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let box = SCNNode(geometry: SCNBox(width: width, height: 0.18, length: 0.28, chamferRadius: 0.03))
+        box.geometry?.firstMaterial = material
+        box.name = "htWindowBox"
+        box.castsShadow = true
+        return box
+    }
+
+    /// Soft door/loft frame — two posts + lintel.
+    static func doorFrame(
+        width: CGFloat = 1.5,
+        height: CGFloat = 2.0,
+        material: SCNMaterial = Materials3D.wood()
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htDoorFrame"
+        let half = Float(width) * 0.5
+        for xSign: Float in [-1, 1] {
+            let post = softCapsule(radius: 0.05, height: height, material: material)
+            post.position = SCNVector3(xSign * half, Float(height) * 0.5, 0)
+            root.addChildNode(post)
+        }
+        let lintel = SCNNode(geometry: SCNBox(width: width + 0.15, height: 0.1, length: 0.1, chamferRadius: 0.02))
+        lintel.geometry?.firstMaterial = material
+        lintel.position.y = Float(height)
+        lintel.castsShadow = true
+        root.addChildNode(lintel)
+        return root
+    }
+
+    /// Soft shop awning — angled fabric card with pole supports.
+    static func awningCard(
+        width: CGFloat = 2.6,
+        depth: CGFloat = 1.0,
+        color: UIColor = UIColor(red: 0.22, green: 0.38, blue: 0.52, alpha: 1)
+    ) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htAwning"
+        let mat = Materials3D.fabric(color)
+        mat.diffuse.contents = TextureFactory3D.awningStripe(base: color)
+        let cloth = SCNNode(geometry: SCNBox(width: width, height: 0.06, length: depth, chamferRadius: 0.02))
+        cloth.geometry?.firstMaterial = mat
+        cloth.eulerAngles.x = -0.35
+        cloth.position.y = 0.15
+        cloth.castsShadow = true
+        root.addChildNode(cloth)
+        let poleMat = Materials3D.wood()
+        for xSign: Float in [-1, 1] {
+            let pole = softCapsule(radius: 0.03, height: 0.9, material: poleMat)
+            pole.position = SCNVector3(xSign * Float(width) * 0.42, -0.2, Float(depth) * 0.35)
+            root.addChildNode(pole)
+        }
+        return root
+    }
+
+    /// Soft weather vane — pole + arrow + N marker.
+    static func weatherVane(material: SCNMaterial = Materials3D.satin(
+        UIColor(red: 0.45, green: 0.45, blue: 0.48, alpha: 1),
+        roughness: 0.55,
+        metalness: 0.25
+    )) -> SCNNode {
+        let root = SCNNode()
+        root.name = "htWeatherVane"
+        let pole = softCapsule(radius: 0.025, height: 0.9, material: material)
+        pole.position.y = 0.45
+        root.addChildNode(pole)
+        let arrow = SCNNode(geometry: SCNBox(width: 0.7, height: 0.05, length: 0.08, chamferRadius: 0.015))
+        arrow.geometry?.firstMaterial = material
+        arrow.position.y = 0.85
+        arrow.castsShadow = true
+        root.addChildNode(arrow)
+        let tip = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.06, height: 0.16))
+        tip.geometry?.firstMaterial = material
+        tip.eulerAngles.z = -.pi / 2
+        tip.position = SCNVector3(0.4, 0.85, 0)
+        root.addChildNode(tip)
+        let n = SCNNode(geometry: SCNBox(width: 0.08, height: 0.14, length: 0.04, chamferRadius: 0.01))
+        n.geometry?.firstMaterial = material
+        n.position = SCNVector3(0, 1.05, 0)
+        root.addChildNode(n)
+        return root
+    }
+
     /// Soft foam card — double-sided plane for water edges.
     static func foamCard(width: CGFloat = 0.6, height: CGFloat = 0.3, material: SCNMaterial) -> SCNNode {
         let plane = SCNPlane(width: width, height: height)

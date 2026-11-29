@@ -969,6 +969,66 @@ enum TextureFactory3D {
         }
     }
 
+    /// Soft chimney smoke puff — cool grey-white, never black soot.
+    static let smokePuff: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for _ in 0..<12 {
+            softBlob(c, x: CGFloat.random(in: s * 0.2...s * 0.8), y: CGFloat.random(in: s * 0.2...s * 0.8),
+                     rx: CGFloat.random(in: 28...70), ry: CGFloat.random(in: 22...55),
+                     color: UIColor(red: 0.88, green: 0.90, blue: 0.92, alpha: 0.35))
+        }
+        softBlob(c, x: s * 0.5, y: s * 0.45, rx: s * 0.35, ry: s * 0.3,
+                 color: UIColor(white: 0.95, alpha: 0.4))
+    }
+
+    /// Soft barn loft door planks.
+    static let barnLoftDoor: UIImage = image(size: 256) { c, s in
+        c.setFillColor(UIColor(red: 0.48, green: 0.34, blue: 0.22, alpha: 1).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+        for i in 0..<6 {
+            let x = CGFloat(i) * (s / 6)
+            c.setStrokeColor(UIColor(red: 0.32, green: 0.22, blue: 0.14, alpha: 0.45).cgColor)
+            c.setLineWidth(2)
+            c.move(to: CGPoint(x: x, y: 0))
+            c.addLine(to: CGPoint(x: x + 1, y: s))
+            c.strokePath()
+        }
+        // Soft Z-brace cue
+        c.setStrokeColor(UIColor(red: 0.3, green: 0.2, blue: 0.12, alpha: 0.5).cgColor)
+        c.setLineWidth(6)
+        c.move(to: CGPoint(x: s * 0.15, y: s * 0.2))
+        c.addLine(to: CGPoint(x: s * 0.85, y: s * 0.8))
+        c.strokePath()
+        for _ in 0..<10 {
+            softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                     rx: CGFloat.random(in: 6...16), ry: CGFloat.random(in: 4...12),
+                     color: UIColor(white: 0, alpha: 0.1))
+        }
+    }
+
+    /// Soft striped awning fabric — ranch neutrals.
+    static func awningStripe(base: UIColor) -> UIImage {
+        image(size: 256) { c, s in
+            c.setFillColor(base.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: s, height: s))
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            base.getRed(&r, green: &g, blue: &b, alpha: &a)
+            let stripe = UIColor(red: min(1, r + 0.25), green: min(1, g + 0.22), blue: min(1, b + 0.18), alpha: 1)
+            for i in 0..<8 {
+                if i % 2 == 0 {
+                    c.setFillColor(stripe.cgColor)
+                    c.fill(CGRect(x: 0, y: CGFloat(i) * (s / 8), width: s, height: s / 8))
+                }
+            }
+            for _ in 0..<12 {
+                softBlob(c, x: CGFloat.random(in: 0...s), y: CGFloat.random(in: 0...s),
+                         rx: CGFloat.random(in: 8...20), ry: CGFloat.random(in: 6...14),
+                         color: UIColor(white: 1, alpha: 0.06))
+            }
+        }
+    }
+
     /// Soft dirt path ribbon with feathered edges — dry ranch path, not wet green.
     static let pathRibbon: UIImage = {
         let size = 512
