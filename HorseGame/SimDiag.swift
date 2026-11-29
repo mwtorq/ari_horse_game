@@ -63,13 +63,11 @@ enum SimDiagGate {
             NSLog("[sim-diag] OpeningDimLights ×0.1")
         }
         if openingNoHDR, let cam = camera.camera {
+            // Only APIs already used by HorseTalesLook3D / OpeningScene3D in green CI.
             cam.wantsHDR = false
             cam.wantsExposureAdaptation = false
             cam.exposureOffset = 0
             cam.bloomIntensity = 0
-            cam.bloomThreshold = 1
-            cam.minimumExposure = 0
-            cam.maximumExposure = 0
             NSLog("[sim-diag] OpeningNoHDR exposure/bloom forced off")
         }
     }
@@ -77,8 +75,6 @@ enum SimDiagGate {
 
 /// Stdout (+ Caches file) material / light / camera dump for CI log inspection.
 enum SimDiagDump {
-    private static var didDump = false
-
     static func dumpRanch(scene: SCNScene, rider: SCNNode, ranchRoot: SCNNode) {
         var lines: [String] = []
         lines.append("=== sim-diag RANCH ===")
@@ -170,14 +166,9 @@ enum SimDiagDump {
         var lines = ["lights:"]
         scene.rootNode.enumerateChildNodes { node, _ in
             guard let light = node.light else { return }
-            let temp: String
-            if #available(iOS 10.0, *) {
-                temp = String(format: "%.0fK", light.temperature)
-            } else {
-                temp = "?"
-            }
+            // intensity + type + color only — temperature not referenced elsewhere in this target.
             lines.append(
-                "  \(node.name ?? "?") type=\(lightTypeName(light.type)) intensity=\(light.intensity) temperature=\(temp) color=\(String(describing: light.color))"
+                "  \(node.name ?? "?") type=\(lightTypeName(light.type)) intensity=\(light.intensity) color=\(String(describing: light.color))"
             )
         }
         return lines
