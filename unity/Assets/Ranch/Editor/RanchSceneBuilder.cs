@@ -1,0 +1,476 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Ranch.EditorTools
+{
+    /// <summary>
+    /// Generates the M1 ranch scene, URP pipeline and grading from the data in Assets/Ranch/Art and Assets/Ranch/Data.
+    /// Layout coordinates are Blender space (Z up); B2U applies the same axis change Unity uses for Blender FBX files.
+    /// </summary>
+    public static class RanchSceneBuilder
+    {
+        public const string ScenePath = Gen + "/Ranch.unity";
+        const string Art = "Assets/Ranch/Art";
+        const string Data = "Assets/Ranch/Data";
+        const string Gen = "Assets/Ranch/Generated";
+
+        [Serializable] class MaterialSpec
+        {
+            public string name, @base, normal, metallicGloss, occlusion, cull;
+            public float[] color;
+            public float smoothness, metallic, alphaClip;
+            public bool instancing;
+        }
+        [Serializable] class TerrainLayerSpec { public string key, @base, normal; public float tile; }
+        [Serializable] class MaterialFile { public MaterialSpec[] materials; public TerrainLayerSpec[] terrain; }
+
+        [Serializable] class TerrainSpec { public float size, height, grassDistance; public int heightRes, splatRes, detailRes; }
+        [Serializable] class CameraSpec { public float[] pos, target; public float fovY; }
+        [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
+        [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
+        [Serializable] class HorseSpec { public float[] pos, walkTo; public float rot; }
+        [Serializable] class FenceSpec { public string kind; public float[] flat; }
+        [Serializable] class Layout
+        {
+            public TerrainSpec terrain;
+            public CameraSpec camera;
+            public SunSpec sun;
+            public Placement house, barn;
+            public HorseSpec horse;
+            public FenceSpec[] fences;
+            public Placement[] trees, shrubs;
+        }
+
+        static Vector3 B2U(float x, float y, float z) => new Vector3(-x, z, -y);
+
+        static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
+        static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
+        static Terrain terrain;
+
+        [MenuItem("Ranch/Build M1 Scene")]
+        public static void BuildMenu() => Build();
+
+        public static string Build()
+        {
+            Materials.Clear();
+            Prefabs.Clear();
+            if (AssetDatabase.IsValidFolder(Gen)) AssetDatabase.DeleteAsset(Gen);
+            AssetDatabase.CreateFolder("Assets/Ranch", "Generated");
+            AssetDatabase.CreateFolder(Gen, "Materials");
+            AssetDatabase.CreateFolder(Gen, "Prefabs");
+
+            ConfigurePipeline();
+            var layout = JsonUtility.FromJson<Layout>(ReadText(Data + "/layout.json"));
+            var mats = JsonUtility.FromJson<MaterialFile>(ReadText(Art + "/materials.json"));
+            foreach (var spec in mats.materials) Materials[spec.name] = CreateMaterial(spec);
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BuildTerrain(layout.terrain, mats.terrain);
+            BuildLighting(layout.sun);
+            BuildCamera(layout.camera);
+            BuildVolume();
+
+            var world = new GameObject("Ranch").transform;
+            Place("House", layout.house, world);
+            Place("Barn", layout.barn, world);
+            foreach (var t in layout.trees) Place(t.model, t, world);
+            foreach (var s in layout.shrubs) { s.model = "Shrub"; Place("Shrub", s, world); }
+            foreach (var f in layout.fences) BuildFence(f, world);
+            BuildHorse(layout.horse, world);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ranch] scene generated: " + ScenePath);
+            return ScenePath;
+        }
+
+        static string ReadText(string assetPath) => File.ReadAllText(Path.GetFullPath(assetPath));
+
+        // ------------------------------------------------------------------ pipeline + grading
+        static void ConfigurePipeline()
+        {
+            var rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+            rendererData.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(
+                "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            AssetDatabase.CreateAsset(rendererData, Gen + "/RanchRenderer.asset");
+
+            var urp = UniversalRenderPipelineAsset.Create(rendererData);
+            urp.supportsHDR = true;
+            urp.msaaSampleCount = 4;
+            urp.renderScale = 1f;
+            urp.shadowDistance = 90f;
+            urp.shadowCascadeCount = 2;
+            urp.mainLightShadowmapResolution = 2048;
+            AssetDatabase.CreateAsset(urp, Gen + "/RanchURP.asset");
+            var so = new SerializedObject(urp);
+            SetBool(so, "m_SoftShadowsSupported", true);
+            SetBool(so, "m_UseSRPBatcher", true);
+            SetInt(so, "m_AdditionalLightsRenderingMode", 0);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            GraphicsSettings.defaultRenderPipeline = urp;
+            int levels = QualitySettings.names.Length;
+            for (int i = 0; i < levels; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = urp;
+            }
+            QualitySettings.SetQualityLevel(levels - 1, true);
+            EditorUtility.SetDirty(urp);
+        }
+
+        static void SetBool(SerializedObject so, string name, bool v)
+        {
+            var p = so.FindProperty(name);
+            if (p != null) p.boolValue = v; else Debug.LogWarning("[Ranch] URP field missing: " + name);
+        }
+
+        static void SetInt(SerializedObject so, string name, int v)
+        {
+            var p = so.FindProperty(name);
+            if (p != null) p.intValue = v; else Debug.LogWarning("[Ranch] URP field missing: " + name);
+        }
+
+        static void BuildVolume()
+        {
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, Gen + "/RanchGrading.asset");
+
+            var tone = profile.Add<Tonemapping>(true);
+            tone.mode.value = TonemappingMode.Neutral;
+            var color = profile.Add<ColorAdjustments>(true);
+            color.postExposure.value = 0.25f;
+            color.contrast.value = 10f;
+            color.saturation.value = 14f;
+            color.colorFilter.value = new Color(1f, 0.985f, 0.95f);
+            color.hueShift.overrideState = false;
+            var wb = profile.Add<WhiteBalance>(true);
+            wb.temperature.value = 6f;
+            wb.tint.value = 0f;
+            var bloom = profile.Add<Bloom>(true);
+            bloom.threshold.value = 1.05f;
+            bloom.intensity.value = 0.25f;
+            bloom.scatter.value = 0.6f;
+            var vig = profile.Add<Vignette>(true);
+            vig.intensity.value = 0.16f;
+            vig.smoothness.value = 0.45f;
+            foreach (var c in profile.components) AssetDatabase.AddObjectToAsset(c, profile);
+            EditorUtility.SetDirty(profile);
+
+            var go = new GameObject("Global Volume");
+            var vol = go.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = profile;
+        }
+
+        // ------------------------------------------------------------------ materials + prefabs
+        static Texture2D Tex(string rel) =>
+            string.IsNullOrEmpty(rel) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/" + rel);
+
+        static Material CreateMaterial(MaterialSpec s)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
+            var c = s.color != null && s.color.Length >= 3 ? new Color(s.color[0], s.color[1], s.color[2]) : Color.white;
+            m.SetColor("_BaseColor", c);
+            var baseTex = Tex(s.@base);
+            if (baseTex) m.SetTexture("_BaseMap", baseTex);
+            var nrm = Tex(s.normal);
+            if (nrm)
+            {
+                m.SetTexture("_BumpMap", nrm);
+                m.SetFloat("_BumpScale", 1f);
+                m.EnableKeyword("_NORMALMAP");
+            }
+            var ms = Tex(s.metallicGloss);
+            if (ms)
+            {
+                m.SetTexture("_MetallicGlossMap", ms);
+                m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            }
+            m.SetFloat("_Metallic", s.metallic);
+            m.SetFloat("_Smoothness", s.smoothness);
+            var ao = Tex(s.occlusion);
+            if (ao)
+            {
+                m.SetTexture("_OcclusionMap", ao);
+                m.SetFloat("_OcclusionStrength", 1f);
+                m.EnableKeyword("_OCCLUSIONMAP");
+            }
+            if (s.cull == "off")
+            {
+                m.SetFloat("_Cull", (float)CullMode.Off);
+                m.doubleSidedGI = true;
+            }
+            if (s.alphaClip > 0f)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", s.alphaClip);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+            m.enableInstancing = s.instancing;
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{s.name}.mat");
+            return m;
+        }
+
+        static GameObject Prefab(string model)
+        {
+            if (Prefabs.TryGetValue(model, out var cached)) return cached;
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            if (src == null) throw new Exception("[Ranch] missing model " + model);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    string key = shared[i] ? shared[i].name : "";
+                    if (Materials.TryGetValue(key, out var mat)) shared[i] = mat;
+                    else Debug.LogWarning($"[Ranch] no material spec for '{key}' on {model}");
+                }
+                r.sharedMaterials = shared;
+            }
+            var prefab = PrefabUtility.SaveAsPrefabAsset(inst, $"{Gen}/Prefabs/{model}.prefab");
+            UnityEngine.Object.DestroyImmediate(inst);
+            Prefabs[model] = prefab;
+            return prefab;
+        }
+
+        static float GroundY(Vector3 p) => terrain.SampleHeight(p) + terrain.transform.position.y;
+
+        static Transform Spawn(string model, float bx, float by, float yawDeg, float scale, Transform parent)
+        {
+            var holder = new GameObject(model).transform;
+            holder.SetParent(parent, false);
+            var p = B2U(bx, by, 0f);
+            p.y = GroundY(p);
+            holder.position = p;
+            holder.rotation = Quaternion.Euler(0f, -yawDeg, 0f);
+            holder.localScale = Vector3.one * (scale > 0f ? scale : 1f);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(model), holder);
+            inst.transform.localPosition = Vector3.zero;
+            return holder;
+        }
+
+        static void Place(string model, Placement p, Transform parent) =>
+            Spawn(model, p.pos[0], p.pos[1], p.rot, p.scale, parent);
+
+        static void BuildFence(FenceSpec f, Transform parent)
+        {
+            var pts = new List<Vector2>();
+            for (int i = 0; i + 1 < f.flat.Length; i += 2) pts.Add(new Vector2(f.flat[i], f.flat[i + 1]));
+            if (f.kind == "gate")
+            {
+                var d = pts[1] - pts[0];
+                Spawn("FenceGate", pts[0].x, pts[0].y, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 1f, parent);
+                return;
+            }
+            string model = f.kind == "picket" ? "FencePicket" : "FenceBoard";
+            float seg = f.kind == "picket" ? 2.0f : 2.4f;
+            for (int s = 0; s + 1 < pts.Count; s++)
+            {
+                var a = pts[s];
+                var b = pts[s + 1];
+                float len = Vector2.Distance(a, b);
+                int k = Mathf.Max(1, Mathf.RoundToInt(len / seg));
+                float ang = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
+                for (int i = 0; i < k; i++)
+                {
+                    var p = Vector2.Lerp(a, b, (float)i / k);
+                    var h = Spawn(model, p.x, p.y, ang, 1f, parent);
+                    h.localScale = new Vector3(len / k / seg, 1f, 1f);
+                }
+            }
+            var end = pts[pts.Count - 1];
+            Spawn("FencePost", end.x, end.y, 0f, 1f, parent);
+        }
+
+        // ------------------------------------------------------------------ terrain
+        static void BuildTerrain(TerrainSpec t, TerrainLayerSpec[] layers)
+        {
+            var td = new TerrainData();
+            td.heightmapResolution = t.heightRes;
+            td.size = new Vector3(t.size, t.height, t.size);
+
+            var raw = File.ReadAllBytes(Path.GetFullPath(Data + "/terrain_height.bytes"));
+            int n = t.heightRes;
+            var h = new float[n, n];
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++)
+                    h[r, c] = BitConverter.ToUInt16(raw, (r * n + c) * 2) / 65535f;
+            td.SetHeights(0, 0, h);
+
+            var tl = new TerrainLayer[layers.Length];
+            for (int i = 0; i < layers.Length; i++)
+            {
+                tl[i] = new TerrainLayer
+                {
+                    diffuseTexture = Tex(layers[i].@base),
+                    normalMapTexture = Tex(layers[i].normal),
+                    tileSize = new Vector2(layers[i].tile, layers[i].tile),
+                    normalScale = 1f,
+                    smoothness = 0.05f,
+                    metallic = 0f,
+                };
+                AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
+            }
+            td.terrainLayers = tl;
+            td.alphamapResolution = t.splatRes;
+            var splatRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/terrain_splat.bytes"));
+            int sr = t.splatRes, ch = layers.Length;
+            var a = new float[sr, sr, ch];
+            for (int r = 0; r < sr; r++)
+                for (int c = 0; c < sr; c++)
+                    for (int k = 0; k < ch; k++)
+                        a[r, c, k] = splatRaw[(r * sr + c) * ch + k] / 255f;
+            td.SetAlphamaps(0, 0, a);
+
+            td.SetDetailResolution(t.detailRes, 32);
+            td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
+            td.detailPrototypes = new[] { GrassPrototype("GrassClump"), GrassPrototype("Wildflowers") };
+            var detailRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/grass_density.bytes"));
+            int dr = t.detailRes;
+            for (int layer = 0; layer < 2; layer++)
+            {
+                var d = new int[dr, dr];
+                for (int r = 0; r < dr; r++)
+                    for (int c = 0; c < dr; c++)
+                        d[r, c] = detailRaw[(r * dr + c) * 2 + layer];
+                td.SetDetailLayer(0, 0, layer, d);
+            }
+            AssetDatabase.CreateAsset(td, Gen + "/RanchTerrain.asset");
+
+            var go = Terrain.CreateTerrainGameObject(td);
+            go.name = "Terrain";
+            go.transform.position = new Vector3(-t.size / 2f, 0f, -t.size / 2f);
+            terrain = go.GetComponent<Terrain>();
+            var tm = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
+            AssetDatabase.CreateAsset(tm, Gen + "/Materials/RanchTerrain.mat");
+            terrain.materialTemplate = tm;
+            terrain.drawInstanced = true;
+            terrain.heightmapPixelError = 4f;
+            terrain.basemapDistance = 250f;
+            terrain.detailObjectDistance = t.grassDistance;
+            terrain.detailObjectDensity = 1f;
+            terrain.shadowCastingMode = ShadowCastingMode.On;
+        }
+
+        static DetailPrototype GrassPrototype(string model) => new DetailPrototype
+        {
+            prototype = Prefab(model),
+            usePrototypeMesh = true,
+            renderMode = DetailRenderMode.VertexLit,
+            useInstancing = true,
+            minWidth = 0.8f,
+            maxWidth = 1.3f,
+            minHeight = 0.75f,
+            maxHeight = 1.35f,
+            noiseSpread = 0.4f,
+            healthyColor = Color.white,
+            dryColor = new Color(0.92f, 0.9f, 0.8f),
+        };
+
+        // ------------------------------------------------------------------ light, sky, camera
+        static void BuildLighting(SunSpec sun)
+        {
+            var go = new GameObject("Sun");
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(sun.color[0], sun.color[1], sun.color[2]);
+            light.intensity = sun.intensity;
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.8f;
+            go.transform.rotation = Quaternion.LookRotation(B2U(sun.dir[0], sun.dir[1], sun.dir[2]).normalized);
+            RenderSettings.sun = light;
+
+            var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_partly_cloudy_2k.hdr");
+            var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
+            if (cube) sky.SetTexture("_Tex", cube);
+            else Debug.LogWarning("[Ranch] sky cubemap failed to import");
+            sky.SetFloat("_Exposure", 1.15f);
+            sky.SetFloat("_Rotation", 0f);
+            AssetDatabase.CreateAsset(sky, Gen + "/Materials/RanchSky.mat");
+            RenderSettings.skybox = sky;
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.60f, 0.70f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.56f, 0.60f, 0.54f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.30f, 0.24f);
+            if (cube)
+            {
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+                RenderSettings.customReflectionTexture = cube;
+                RenderSettings.reflectionIntensity = 0.8f;
+            }
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.74f, 0.82f, 0.92f);
+            RenderSettings.fogStartDistance = 110f;
+            RenderSettings.fogEndDistance = 950f;
+        }
+
+        static void BuildCamera(CameraSpec c)
+        {
+            var go = new GameObject("Main Camera") { tag = "MainCamera" };
+            var cam = go.AddComponent<Camera>();
+            cam.fieldOfView = c.fovY;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 1500f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            go.transform.position = B2U(c.pos[0], c.pos[1], c.pos[2]);
+            go.transform.LookAt(B2U(c.target[0], c.target[1], c.target[2]));
+            var data = cam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
+            go.AddComponent<AudioListener>();
+            go.AddComponent<Ranch.RanchBootstrap>();
+        }
+
+        // ------------------------------------------------------------------ horse
+        static void BuildHorse(HorseSpec h, Transform parent)
+        {
+            var holder = Spawn("SleipnerHorse", h.pos[0], h.pos[1], h.rot, 1f, parent);
+            var fbx = $"{Art}/Models/SleipnerHorse.fbx";
+            var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__")).ToArray();
+            var idle = clips.FirstOrDefault(c => c.name.EndsWith("Idle"));
+            var walk = clips.FirstOrDefault(c => c.name.EndsWith("Walk"));
+            Debug.Log("[Ranch] horse clips: " + string.Join(", ", clips.Select(c => c.name)));
+
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(Gen + "/Horse.controller");
+            var sm = ctrl.layers[0].stateMachine;
+            var sIdle = sm.AddState("Idle");
+            sIdle.motion = idle;
+            var sWalk = sm.AddState("Walk");
+            sWalk.motion = walk;
+            sm.defaultState = sIdle;
+
+            var model = holder.GetChild(0).gameObject;
+            var animator = model.GetComponent<Animator>();
+            if (animator == null) animator = model.AddComponent<Animator>();
+            animator.runtimeAnimatorController = ctrl;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+
+            var loop = holder.gameObject.AddComponent<Ranch.HorseWalkLoop>();
+            var a = B2U(h.pos[0], h.pos[1], 0f);
+            var b = B2U(h.walkTo[0], h.walkTo[1], 0f);
+            a.y = GroundY(a);
+            b.y = GroundY(b);
+            loop.pointA = a;
+            loop.pointB = b;
+
+            if (walk) walk.SampleAnimation(model, 0.42f);
+        }
+    }
+}
