@@ -29,4 +29,4 @@ blender -b --python preview.py -- ../../Assets/Ranch/Art ../../Assets/Ranch/Data
 
 Layout coordinates are Blender space (meters, Z up). Unity maps them with `(x, y, z) → (-x, z, -y)`.
 
-CI status: the first triggered run is tracked in PR #50.
+CI status: runs are tracked in PR #50 (retry after the UNITY_PASSWORD secret fix).

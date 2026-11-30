@@ -31,6 +31,8 @@ concurrency:
 jobs:
   ios:
     name: iOS (SideStore IPA)
+    # Unity-only PRs (unity/ + unity-ios.yml) have their own workflow; head_ref is empty on push/dispatch.
+    if: ${{ !startsWith(github.head_ref, 'cursor/unity-') }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
@@ -110,6 +112,8 @@ jobs:
 
   ios-appstore:
     name: iOS (App Store IPA)
+    # Unity-only PRs (unity/ + unity-ios.yml) have their own workflow; head_ref is empty on push/dispatch.
+    if: ${{ !startsWith(github.head_ref, 'cursor/unity-') }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
