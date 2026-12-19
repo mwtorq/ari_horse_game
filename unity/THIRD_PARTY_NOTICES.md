@@ -8,6 +8,12 @@ Every asset here is free and may be published in this public repository. The bar
 
 Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The original download is not committed.
 
+## Akhal-Teke horse — CC BY 4.0 (credit required)
+
+`Assets/Ranch/Art/Models/AkhalTekeHorse.fbx` and `Assets/Ranch/Art/Textures/akhal_*` are based on "Akhal-Teke Stallion — Rigged & Animated 3D Model" (https://sketchfab.com/3d-models/akhal-teke-stallion-rigged-animated-3d-model-3d6e93ffd4154c308ee2e35cfde3bc42) by Animal Animator (https://sketchfab.com/animalanimator), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+Changes made: meshes reduced from about 162k to about 31k triangles, facial morphs removed, textures resized, clips renamed, and a Walk clip derived from the trot by `Tools/blender/build_horse_akhal.py`. The original download is not committed.
+
 The Sleipner horse used in the first Milestone 1 run was removed: its licence does not allow publishing the files in a repository. Any further model must be free and licensed for redistribution in a public repo, and must be recorded here before it is committed.
 
 ## Poly Haven — CC0 1.0 (public domain)

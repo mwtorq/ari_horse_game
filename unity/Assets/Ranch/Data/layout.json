@@ -1929,12 +1929,26 @@
    "maxH": 1.15
   }
  ],
- "horse": {
-  "model": "PaintHorse",
-  "pos": [
-   9.5,
-   7.0
-  ],
-  "rot": 80.0
- }
+ "horses": [
+  {
+   "model": "PaintHorse",
+   "data": "horse_paint",
+   "pos": [
+    9.5,
+    7.0
+   ],
+   "rot": 80.0,
+   "seatY": 1.5
+  },
+  {
+   "model": "AkhalTekeHorse",
+   "data": "horse_akhal",
+   "pos": [
+    17.0,
+    13.0
+   ],
+   "rot": -150.0,
+   "seatY": 1.42
+  }
+ ]
 }

@@ -96,33 +96,27 @@ namespace Ranch.EditorTools
             Debug.Log($"[Ranch] screenshot {width}x{height} -> {full} ({SystemInfo.graphicsDeviceType})");
         }
 
-        /// <summary>Close-ups of the horse standing, trotting and galloping, to check the import and the clips.</summary>
+        /// <summary>Two close-ups of every horse, to check the import, scale and materials.</summary>
         static void HorseShots(string scenePath, string dir)
         {
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-            var horse = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHorse>();
             var cam = Camera.main;
-            if (horse == null || cam == null) return;
-            var animator = horse.GetComponentInChildren<Animator>();
-            Transform t = horse.transform;
+            if (cam == null) return;
             Vector3 keepPos = cam.transform.position;
             Quaternion keepRot = cam.transform.rotation;
             float keepFov = cam.fieldOfView;
             cam.fieldOfView = 38f;
-            var shots = new (string clip, float time, Vector3 offset)[]
+            foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
             {
-                ("Idle", 0f, new Vector3(-4.6f, 1.5f, 1.6f)),
-                ("Trot", 0.3f, new Vector3(-5.2f, 1.3f, 0.2f)),
-                ("Gallop", 0.4f, new Vector3(4.6f, 1.6f, 2.6f)),
-            };
-            foreach (var s in shots)
-            {
-                var clip = RanchSceneBuilder.HorseClip(horse.gameObject.name, s.clip);
-                if (clip == null || animator == null) { Debug.LogWarning("[Ranch] no horse clip " + s.clip); continue; }
-                clip.SampleAnimation(animator.gameObject, s.time * clip.length);
-                cam.transform.position = t.position + t.right * s.offset.x + Vector3.up * s.offset.y + t.forward * s.offset.z;
-                cam.transform.LookAt(t.position + Vector3.up * 1.1f);
-                Render(cam, Path.Combine(dir, $"ranch-horse-{s.clip.ToLowerInvariant()}.png"), 1280, 720);
+                Transform t = horse.transform;
+                string name = horse.gameObject.name.ToLowerInvariant();
+                var views = new[] { new Vector3(-4.6f, 1.5f, 1.6f), new Vector3(4.6f, 1.6f, 2.6f) };
+                for (int i = 0; i < views.Length; i++)
+                {
+                    cam.transform.position = t.position + t.right * views[i].x + Vector3.up * views[i].y + t.forward * views[i].z;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    Render(cam, Path.Combine(dir, $"ranch-{name}-{i + 1}.png"), 1280, 720);
+                }
             }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;

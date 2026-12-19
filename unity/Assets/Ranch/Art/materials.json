@@ -390,6 +390,74 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
+  },
+  {
+   "name": "akhal_coat",
+   "base": "Textures/akhal_coat_diff.jpg",
+   "normal": "Textures/akhal_coat_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.42,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "akhal_eye",
+   "base": "Textures/akhal_eye_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.9,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "akhal_hair",
+   "base": "Textures/akhal_hair_atlas.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.4,
+   "instancing": false
+  },
+  {
+   "name": "akhal_mouth",
+   "base": "Textures/akhal_mouth_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.5,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
   }
  ],
  "terrain": [

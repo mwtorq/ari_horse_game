@@ -36,7 +36,7 @@ namespace Ranch.EditorTools
         [Serializable] class CameraSpec { public float[] pos, target; public float fovY; }
         [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
         [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
-        [Serializable] class HorseSpec { public string model; public float[] pos, walkTo; public float rot; }
+        [Serializable] class HorseSpec { public string model, data; public float[] pos; public float rot, seatY; }
         [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
         [Serializable] class FenceSpec { public string kind; public float[] flat; }
         [Serializable] class Layout
@@ -45,7 +45,7 @@ namespace Ranch.EditorTools
             public CameraSpec camera;
             public SunSpec sun;
             public Placement house, barn;
-            public HorseSpec horse;
+            public HorseSpec[] horses;
             public FenceSpec[] fences;
             public Placement[] trees, shrubs;
             public DetailSpec[] details;
@@ -86,13 +86,14 @@ namespace Ranch.EditorTools
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
             foreach (var f in layout.fences) BuildFence(f, world);
-            // The horse is optional: the scene builds without one until a freely licensed model is added.
-            var horse = layout.horse;
-            if (horse != null && !string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
-                File.Exists(Path.GetFullPath($"{Art}/Models/{horse.model}.fbx")))
-                BuildHorse(horse, world);
-            else
-                Debug.Log("[Ranch] no horse model in this build");
+            foreach (var horse in layout.horses ?? new HorseSpec[0])
+            {
+                if (!string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
+                    File.Exists(Path.GetFullPath($"{Art}/Models/{horse.model}.fbx")))
+                    BuildHorse(horse, world);
+                else
+                    Debug.LogWarning("[Ranch] horse model missing: " + horse.model);
+            }
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -545,14 +546,14 @@ namespace Ranch.EditorTools
             if (trot == null) trot = walk;
 
             var data = new HorseData();
-            string dataPath = Path.GetFullPath(Data + "/horse_paint.json");
+            string dataPath = Path.GetFullPath(Data + "/" + (string.IsNullOrEmpty(h.data) ? "horse_paint" : h.data) + ".json");
             if (File.Exists(dataPath)) data = JsonUtility.FromJson<HorseData>(File.ReadAllText(dataPath));
             var cs = data.clipSpeeds;
 
             // Gait ground speeds: halt, walk, trot, canter, gallop. Each clip plays at the pace that keeps the
             // hooves from sliding at its own speed, within what still looks like a horse.
             float[] gaits = { 0f, 1.5f, 3.0f, 5.6f, 9.5f };
-            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(Gen + "/Horse.controller");
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/{h.model}.controller");
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
@@ -569,6 +570,8 @@ namespace Ranch.EditorTools
             var kids = tree.children;
             kids[1].timeScale = Mathf.Clamp(gaits[1] / Mathf.Max(0.1f, cs.Walk), 0.8f, 1.6f);
             kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.8f, 1.9f);
+            // Clips that already move at a real pace (several strides per clip) only need a small correction.
+            if (cs.Walk > 1.1f) kids[1].timeScale = Mathf.Clamp(gaits[1] / cs.Walk, 0.7f, 1.4f);
             kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
             kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
             tree.children = kids;
@@ -606,7 +609,7 @@ namespace Ranch.EditorTools
 
             var seat = new GameObject("Seat").transform;
             seat.SetParent(tilt, false);
-            seat.localPosition = new Vector3(0f, 1.5f, -0.05f);
+            seat.localPosition = new Vector3(0f, h.seatY > 0f ? h.seatY : 1.5f, -0.05f);
 
             var horse = holder.gameObject.AddComponent<Ranch.RanchHorse>();
             horse.model = tilt;

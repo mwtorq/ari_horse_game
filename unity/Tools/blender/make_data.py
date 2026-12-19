@@ -127,8 +127,11 @@ layout = {
     "sun": {"dir": [0.36, 0.74, -0.57], "intensity": 1.0, "color": [1.0, 0.955, 0.87]},
     "house": HOUSE, "barn": BARN,
     "fences": fences, "trees": trees, "shrubs": shrubs, "paths": paths, "details": DETAILS,
-    # The paint horse stands in the paddock just right of the gate, side on to the opening view.
-    "horse": {"model": "PaintHorse", "pos": [9.5, 7.0], "rot": 80.0},
+    # The paint horse stands just right of the gate, side on to the opening view; the Akhal-Teke is deeper in the paddock.
+    "horses": [
+        {"model": "PaintHorse", "data": "horse_paint", "pos": [9.5, 7.0], "rot": 80.0, "seatY": 1.5},
+        {"model": "AkhalTekeHorse", "data": "horse_akhal", "pos": [17.0, 13.0], "rot": -150.0, "seatY": 1.42},
+    ],
 }
 # JsonUtility cannot read nested arrays, so Unity reads the flattened copy.
 for f_ in fences:
