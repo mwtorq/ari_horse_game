@@ -17,9 +17,9 @@ os.makedirs(TEX, exist_ok=True)
 SPEC = {
     # Brighter than the ranch's own file: bare ground past the grass draw distance read as a dark olive band
     # next to the lit blades (run 50456135653), so the ground is moved toward the blades' color.
-    "grass": (os.path.join(RANCH, "Textures/terrain_grass_diff.jpg"), None, (0.55, 0.66, 0.33), 0.05, 1.0),
+    "grass": (os.path.join(RANCH, "Textures/terrain_grass_diff.jpg"), None, (0.64, 0.76, 0.38), 0.05, 1.0),
     "path": (os.path.join(RANCH, "Textures/terrain_path_diff.jpg"), None, None, 0.08, 1.0),
-    "meadow": ("sparse_grass", "sparse_grass", (0.52, 0.61, 0.29), 0.05, 1.0),
+    "meadow": ("sparse_grass", "sparse_grass", (0.60, 0.70, 0.34), 0.05, 1.0),
     "field": ("withered_grass", "withered_grass", (0.86, 0.72, 0.36), 0.04, 1.1),
     "forest": ("forest_leaves_04", "forest_leaves_04", (0.30, 0.25, 0.16), 0.06, 1.0),
     "sand": ("sand_01", "sand_01", (0.87, 0.75, 0.52), 0.06, 0.45),

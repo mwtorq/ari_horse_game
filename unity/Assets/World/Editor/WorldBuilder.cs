@@ -583,7 +583,7 @@ namespace World.EditorTools
                     ("world-shop-door", new Vector2(574.3f, 35.9f), new Vector2(588.1f, 41.6f), 1.7f),
                     ("world-shop-inside", new Vector2(581.6f, 38.9f), new Vector2(588.1f, 41.6f), 1.75f),
                     ("world-mine", new Vector2(2134f, 2003f), new Vector2(2131f, 2065f), 2.2f),
-                    ("world-cave", new Vector2(-1072f, 1924f), new Vector2(-1114f, 1930f), 2f),
+                    ("world-cave", new Vector2(-997f, 1922f), new Vector2(-1039f, 1930f), 2f),
                     ("world-city", new Vector2(2420f, 2330f), new Vector2(2850f, 2750f), 30f),
                     ("world-city-street", new Vector2(2813f, 2560f), new Vector2(2813f, 2750f), 2f),
                     ("world-farm-fields", new Vector2(300f, 600f), new Vector2(470f, 930f), 2.5f),
