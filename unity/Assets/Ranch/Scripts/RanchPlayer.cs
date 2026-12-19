@@ -41,6 +41,7 @@ namespace Ranch
         RanchHorse[] horses;
         RanchHorse nearHorse, mount;
         RanchShop shop;
+        RanchQuests quests;
         bool swam;
         float swimNoteAt;
         /// <summary>True while the player is on a horse.</summary>
@@ -68,6 +69,8 @@ namespace Ranch
             body.minMoveDistance = 0f;
             shop = GetComponent<RanchShop>();
             if (shop == null) shop = gameObject.AddComponent<RanchShop>();
+            quests = GetComponent<RanchQuests>();
+            if (quests == null) quests = gameObject.AddComponent<RanchQuests>();
             safeSpot = transform.position + Vector3.up * 0.2f;
             if (view == null && Camera.main != null) view = Camera.main.transform;
             if (view != null)
@@ -87,7 +90,9 @@ namespace Ranch
         public void Did(string what)
         {
             string note = RanchTasks.Report(what);
+            string favor = RanchQuests.Report(what);
             if (note.Length > 0) Say(note);
+            else if (favor.Length > 0) Say(favor);
         }
 
         void Say(string text)
@@ -347,6 +352,7 @@ namespace Ranch
         {
             if (LookButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
+            if (quests != null && quests.Over(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null) return false;
             for (int i = 0; i < 4; i++) if (ActionRect(i).Contains(gui)) return true;
             return false;

@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// One favor a day from each named person (design point 20). On foot beside a person a Talk button
+    /// appears; they ask for something, you do it, and you come back to them for the reward. The favor is
+    /// picked by the person's name and the date, and progress is kept through RanchStore, so it is per profile.
+    /// People are found by the people system's PersonInfo marker, read by name so this file stands alone.
+    /// </summary>
+    public class RanchQuests : MonoBehaviour
+    {
+        class Favor { public string id, ask, doing; public int need, coins, xp; }
+
+        static readonly Favor[] Favors =
+        {
+            new Favor { id = "brush", ask = "A well-kept horse is a happy horse. Would you brush one until its coat shines?", doing = "Brush a horse until its coat shines", need = 1, coins = 25, xp = 15 },
+            new Favor { id = "feed", ask = "Hay first, everything else after. Could you feed hay to two horses today?", doing = "Feed hay to two horses", need = 2, coins = 25, xp = 15 },
+            new Favor { id = "jump", ask = "I love watching a horse jump. Show me two clean jumps and come tell me about it.", doing = "Take two clean jumps", need = 2, coins = 35, xp = 22 },
+            new Favor { id = "water", ask = "It's a dry day. Would you pump fresh water into your trough?", doing = "Pump water into the trough", need = 1, coins = 20, xp = 12 },
+            new Favor { id = "treat", ask = "Every horse deserves a little something. Give two treats to a horse for me.", doing = "Give two treats to a horse", need = 2, coins = 30, xp = 18 },
+            new Favor { id = "pet", ask = "There is a wild herd out past the fences. See if one will let you stroke it.", doing = "Stroke a wild horse", need = 1, coins = 35, xp = 25 },
+            new Favor { id = "swim", ask = "The water is lovely this time of year. Take a horse for a swim.", doing = "Swim with a horse", need = 1, coins = 30, xp = 20 },
+            new Favor { id = "bring", ask = "I'm out of horse treats. Could you bring me three? Mary's Treats and the garden center sell them.", doing = "Bring three horse treats", need = 3, coins = 55, xp = 20 },
+        };
+
+        const int Paid = 1000;
+        const float Reach = 3.6f;
+
+        class Person { public Transform at; public string name, role; }
+
+        static readonly List<Person> people = new List<Person>();
+        RanchPlayer player;
+        Person near, open;
+        string speech = "", rewardLine = "";
+        float lookAt = 2f, nearAt;
+        GUIStyle label, button, title;
+
+        static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;
+        static string Key(string name) => "ranch_quest_" + Day + "_" + name;
+
+        static Favor FavorFor(string name)
+        {
+            int h = 17;
+            foreach (char c in name) h = h * 31 + c;
+            return Favors[(int)((uint)(h + Day * 7) % (uint)Favors.Length)];
+        }
+
+        void Start() { player = GetComponent<RanchPlayer>(); }
+
+        void FindPeople()
+        {
+            people.Clear();
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb == null) continue;
+                var type = mb.GetType();
+                if (type.FullName != "People.PersonInfo") continue;
+                string name = type.GetField("displayName")?.GetValue(mb) as string;
+                string role = type.GetField("role")?.GetValue(mb) as string;
+                if (string.IsNullOrEmpty(name) || role == "background") continue;
+                people.Add(new Person { at = mb.transform, name = name, role = role ?? "" });
+            }
+        }
+
+        /// <summary>Something happened ("brush", "jump", ...): counts toward every favor of that kind you have
+        /// taken on today. Returns a note when one is ready to hand in, else "".</summary>
+        public static string Report(string id)
+        {
+            string note = "";
+            foreach (var p in people)
+            {
+                var f = FavorFor(p.name);
+                if (f.id != id) continue;
+                int s = RanchStore.GetInt(Key(p.name), 0);
+                if (s < 1 || s >= Paid || s - 1 >= f.need) continue;
+                RanchStore.SetInt(Key(p.name), s + 1);
+                if (s >= f.need) note = "Favor done. Go and tell " + p.name + ".";
+            }
+            if (note.Length > 0) RanchStore.Flush();
+            return note;
+        }
+
+        void Update()
+        {
+            if (Time.time > lookAt) { lookAt = Time.time + (people.Count > 0 ? 60f : 6f); if (people.Count == 0) FindPeople(); }
+            if (Time.time < nearAt) return;
+            nearAt = Time.time + 0.25f;
+            near = null;
+            if (player != null && player.Riding) { open = null; return; }
+            float best = Reach * Reach;
+            foreach (var p in people)
+            {
+                if (p.at == null) continue;
+                float d = (p.at.position - transform.position).sqrMagnitude;
+                if (d < best) { best = d; near = p; }
+            }
+            if (open != null && (open.at == null || (open.at.position - transform.position).sqrMagnitude > 36f)) open = null;
+        }
+
+        static Rect TalkRect()
+        {
+            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            return new Rect(h * 0.5f, Screen.height * 0.42f + h * 1.25f, h * 2.6f, h);
+        }
+
+        static Rect PanelRect()
+        {
+            float w = Mathf.Min(Screen.width * 0.7f, Screen.height * 1.25f), h = Screen.height * 0.5f;
+            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+        }
+
+        /// <summary>True when a touch at this GUI point belongs to the talk screens, so it does not move the player.</summary>
+        public bool Over(Vector2 gui)
+        {
+            if (open != null) return true;
+            return near != null && TalkRect().Contains(gui);
+        }
+
+        void Talk(Person p)
+        {
+            open = p;
+            rewardLine = "";
+            var f = FavorFor(p.name);
+            int s = RanchStore.GetInt(Key(p.name), 0);
+            if (s >= Paid) { speech = "Thanks again for today. Come and see me tomorrow."; return; }
+            if (s < 1)
+            {
+                RanchStore.SetInt(Key(p.name), 1);
+                RanchStore.Flush();
+                speech = f.ask;
+                rewardLine = $"Reward: {f.coins} coins, {f.xp} XP";
+                return;
+            }
+            if (f.id == "bring")
+            {
+                int have = RanchWallet.Count("treat");
+                if (have >= f.need) { RanchWallet.Add("treat", -f.need); Pay(p, f); return; }
+                speech = $"Still hoping for those treats. You have {have} of {f.need}.";
+                rewardLine = $"Reward: {f.coins} coins, {f.xp} XP";
+                return;
+            }
+            if (s - 1 >= f.need) { Pay(p, f); return; }
+            speech = f.need > 1 ? $"How is it going? {f.doing}: {s - 1} of {f.need} so far." : $"No hurry. {f.doing}, then come and find me.";
+            rewardLine = $"Reward: {f.coins} coins, {f.xp} XP";
+        }
+
+        void Pay(Person p, Favor f)
+        {
+            RanchStore.SetInt(Key(p.name), Paid);
+            speech = "That's wonderful, thank you. Here is something for your trouble.";
+            rewardLine = RanchWallet.Earn(f.coins, f.xp);
+            RanchStore.Flush();
+        }
+
+        void OnGUI()
+        {
+            if (near == null && open == null) return;
+            if (label == null)
+            {
+                label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, wordWrap = true };
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            }
+            int u = Mathf.Max(13, Screen.height / 30);
+            label.fontSize = Mathf.RoundToInt(u * 1.1f); title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
+
+            if (open == null)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (GUI.Button(TalkRect(), "Talk to " + near.name, button)) Talk(near);
+                GUI.color = Color.white;
+                return;
+            }
+
+            Rect p = PanelRect();
+            GUI.color = new Color(0f, 0f, 0f, 0.78f);
+            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            float pad = u * 0.9f;
+            string who = open.role.Length > 0 ? $"{open.name}, {open.role}" : open.name;
+            GUI.Label(new Rect(p.x, p.y + pad, p.width, u * 2f), who, title);
+            GUI.Label(new Rect(p.x + pad * 1.5f, p.y + pad + u * 2.6f, p.width - pad * 3f, p.height - u * 9.5f), speech, label);
+            GUI.Label(new Rect(p.x, p.yMax - u * 6.2f, p.width, u * 2f), rewardLine, title);
+            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3.4f, p.width * 0.3f, u * 2.6f), "Close", button)) open = null;
+        }
+    }
+}
