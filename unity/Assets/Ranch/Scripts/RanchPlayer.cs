@@ -14,6 +14,9 @@ namespace Ranch
         public Transform riderFigure;
         public Transform riderAnchor;
         public float eyeHeight = 1.62f;
+        /// <summary>True while the walker is afloat in deep water.</summary>
+        public bool Swimming { get; private set; }
+        const float SwimChest = 1.25f;                // height of the chest above the feet
         public float walkSpeed = 2.6f;
         public float runSpeed = 6.0f;
         public float lookDegreesPerInch = 105f;
@@ -123,6 +126,10 @@ namespace Ranch
             ApplyLook();
             float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
             if (move.y < 0f) speed *= 0.6f;                                  // backing up is slower
+            // Water: wading slows you; past swimming depth you float at the surface and swim.
+            float sea = RanchWater.Depth(transform.position);
+            bool swim = sea > RanchWater.SwimDepth;
+            speed = swim ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
@@ -130,6 +137,13 @@ namespace Ranch
             if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
             fallSpeed -= 18f * dt;
             Vector3 before = transform.position;
+            if (swim)
+            {
+                // Chest at the surface (the sea is at height 0), with a slow bob; never down to the sea bed.
+                float level = -SwimChest + Mathf.Sin(Time.time * 2.2f) * 0.04f;
+                fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
+            }
+            Swimming = swim;
             body.Move((velocity + Vector3.up * fallSpeed) * dt);
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;

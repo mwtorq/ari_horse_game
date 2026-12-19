@@ -32,6 +32,10 @@ namespace Ranch
         public int Gait { get; private set; }
         public float Speed { get; private set; }
         public bool Ridden { get; private set; }
+        /// <summary>True while the horse is afloat in deep water.</summary>
+        public bool Swimming { get; private set; }
+        const float SwimBack = 1.42f;                 // height of the back above the hooves
+        float sea, seaAt;
 
         public HorseNeeds Needs { get; private set; }
 
@@ -397,6 +401,14 @@ namespace Ranch
             // Speed eases toward the gait; horses pick up pace slower than they pull up.
             UpdateJump(dt);
             float want = Jumping ? jumpPace : gaitSpeeds[Gait];
+            // Water: wading slows the horse; past swimming depth it floats with its back at the surface and swims.
+            if (Ridden || Time.time >= seaAt)
+            {
+                seaAt = Time.time + 0.4f;
+                sea = RanchWater.Depth(transform.position);
+            }
+            Swimming = sea > RanchWater.SwimDepth && !Jumping;
+            if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
@@ -423,6 +435,13 @@ namespace Ranch
 
             if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
             fallSpeed -= 18f * dt;
+            if (Swimming)
+            {
+                // The sea is at height 0. Hold the back at the surface with a slow bob; the sea bed stops the
+                // body while the water is still shallow enough to stand in.
+                float level = -SwimBack + Mathf.Sin(Time.time * 1.8f) * 0.05f;
+                fallSpeed = Mathf.Clamp((level - transform.position.y) * 3f, -2.5f, 2.5f);
+            }
             Vector3 before = transform.position;
             body.Move(fwd * step + Vector3.up * fallSpeed * dt);
             Vector3 moved = transform.position - before;
@@ -482,10 +501,11 @@ namespace Ranch
         void TiltToGround(float dt)
         {
             if (model == null) return;
+            bool afloat = Swimming && !body.isGrounded;
             // Pitch with the slope under the fore and hind feet, and lean a little into turns at speed.
             Vector3 p = transform.position + Vector3.up * 1.5f;
             float want = 0f;
-            if (Physics.Raycast(p + transform.forward * 0.9f, Vector3.down, out RaycastHit a, 4f, layerMask, QueryTriggerInteraction.Ignore) &&
+            if (!afloat && Physics.Raycast(p + transform.forward * 0.9f, Vector3.down, out RaycastHit a, 4f, layerMask, QueryTriggerInteraction.Ignore) &&
                 Physics.Raycast(p - transform.forward * 0.9f, Vector3.down, out RaycastHit b, 4f, layerMask, QueryTriggerInteraction.Ignore))
             {
                 want = -Mathf.Atan2(a.point.y - b.point.y, 1.8f) * Mathf.Rad2Deg;
