@@ -16,7 +16,7 @@ namespace Opening
     /// horse. Mom calls with the news that Nina has died and left you the farm, and that the town out there has
     /// always been a little like another world. She sends photos of the farm then and now, rendered from the
     /// ranch itself, and you tell her you're coming home. Two weeks later the camera flies in over the real
-    /// world to the ranch and hands over to play.
+    /// world, comes down behind the family car on the lane, and watches it pull up at the house before play.
     /// The apartment is a real 3D set (ApartmentSet, built from Tools/opening) with the player's own rider on
     /// the couch; the phone's screen is drawn where the 3D phone is. If the set is missing, the painted
     /// storyboard panels play instead. Each step waits for a tap or moves on by itself, the call has to be
@@ -62,6 +62,7 @@ namespace Opening
         Vector3 photoPos;
         Quaternion photoRot;
         bool camSaved;
+        float camFov = 60f;
 
         // The 3D apartment (null: painted panels)
         OpeningStage stage;
@@ -374,6 +375,13 @@ namespace Opening
             EndStage();
             panel = null;
             card = "";
+            // The car ride in, when the car was built; otherwise the flight down to the player's eyes.
+            var car = SpawnCar();
+            if (car != null)
+            {
+                yield return FlyAndDrive(farm, car);
+                yield break;
+            }
             BeginFlight(out Vector3[] path, out Quaternion endRot, out Vector3 lookAt);
             if (path == null)
             {
@@ -433,6 +441,7 @@ namespace Opening
             cam = player != null && player.view != null ? player.view : (Camera.main != null ? Camera.main.transform : null);
             if (cam == null) return;
             camera3d = cam.GetComponent<Camera>();
+            if (camera3d != null) camFov = camera3d.fieldOfView;
             camParent = cam.parent;
             camLocalPos = cam.localPosition;
             camLocalRot = cam.localRotation;
@@ -658,6 +667,125 @@ namespace Opening
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.InstanceID))
                 if (h != null && !h.wild && h.Needs != null && !string.IsNullOrEmpty(h.Needs.displayName)) return h.Needs.displayName;
             return null;
+        }
+
+        // ------------------------------------------------------------------ the drive in
+
+        const float ArriveStop = 14.0f;   // where the engine stops in Opening/Car/arrive
+
+        OpeningCar SpawnCar()
+        {
+            if (!camSaved) SaveCamera();
+            if (cam == null) return null;
+            var src = Resources.Load<GameObject>(OpeningCar.ResourcePath);
+            if (src == null) return null;
+            var go = Instantiate(src);
+            go.name = "Opening car";
+            var car = go.GetComponent<OpeningCar>();
+            return car != null ? car : go.AddComponent<OpeningCar>();
+        }
+
+        /// <summary>Two weeks later: the camera sweeps in high over the land, the air shimmering, and comes down
+        /// behind the family car on the lane from the town road. It follows the car round the bend onto the ranch
+        /// drive, then watches from the yard as it comes up to the house and stops; the farm's name comes up,
+        /// a car door shuts, and play starts at the player's place on the drive.</summary>
+        IEnumerator FlyAndDrive(string farm, OpeningCar car)
+        {
+            float L = OpeningDrive.Length, D = OpeningDrive.Duration(), cutAt = OpeningDrive.BendAt - 9f;
+            float s = 0f;
+            OpeningDrive.Pose(0f, car, out var carPos, out var carRot, out float steer);
+            car.transform.SetPositionAndRotation(carPos, carRot);
+            OpeningDrive.Chase(carPos, carRot, out var chase0, out var chaseRot0);
+            Vector3 fwd = chaseRot0 * Vector3.forward; fwd.y = 0f; fwd.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, fwd);
+            var p0 = chase0 - fwd * 380f - side * 150f; p0.y = GroundAt(p0) + 180f;
+            var p1 = chase0 - fwd * 150f - side * 30f;  p1.y = Mathf.Max(GroundAt(p1), chase0.y) + 60f;
+            var p2 = chase0 - fwd * 24f + Vector3.up * 4f;
+            cam.SetPositionAndRotation(p0, Quaternion.LookRotation(carPos - p0));
+            if (camera3d != null) camera3d.fieldOfView = 52f;
+
+            var carSrc = gameObject.AddComponent<AudioSource>();
+            carSrc.playOnAwake = false; carSrc.spatialBlend = 0f;
+            var arrive = SoundBank.Pick("Opening/Car/arrive");
+            const float fly = 9f, driveAt = 7f;
+            // Line the recording's stop up with the car's: start it late, or part way in.
+            float soundAt = driveAt + Mathf.Max(0f, D - ArriveStop);
+            bool soundOn = false, chimed = false, yard = false, doorShut = false;
+            float t0 = Time.unscaledTime, stoppedAt = -1f;
+            Vector3 yardPos = OpeningDrive.YardCamera();
+            flying = true;
+            StartCoroutine(Fade(0f, 1.8f));
+            while (true)
+            {
+                float t = Time.unscaledTime - t0, dt = Time.unscaledDeltaTime;
+                if (t >= driveAt && s < L)
+                {
+                    float ds = Mathf.Min(L - s, OpeningDrive.Speed(s) * dt);
+                    s += ds;
+                    OpeningDrive.Pose(s, car, out carPos, out carRot, out steer);
+                    car.transform.SetPositionAndRotation(carPos, carRot);
+                    car.Roll(ds, steer);
+                    if (s >= L - 0.001f && stoppedAt < 0f) stoppedAt = t;
+                }
+                if (!soundOn && arrive != null && t >= soundAt)
+                {
+                    soundOn = true;
+                    carSrc.clip = arrive;
+                    carSrc.volume = 0.8f * Vol(Bus.Ambient);
+                    carSrc.time = Mathf.Clamp(ArriveStop - D, 0f, arrive.length - 0.1f);
+                    carSrc.Play();
+                }
+                OpeningDrive.Chase(carPos, carRot, out var cp, out var cr);
+                if (t < fly)
+                {
+                    float u = t / fly, e = u * u * (3f - 2f * u);
+                    Vector3 pos = Bezier(new[] { p0, p1, p2, cp }, e);
+                    if (u < 0.9f) pos.y = Mathf.Max(pos.y, GroundAt(pos) + 4f);
+                    var look = Quaternion.LookRotation((carPos + Vector3.up - pos).normalized);
+                    cam.SetPositionAndRotation(pos, Quaternion.Slerp(look, cr, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, u))));
+                    // The shimmer: motes of light drift past as the land opens up, then settle.
+                    sparkle = Mathf.Clamp01(Mathf.Min((u - 0.1f) * 4f, (1.15f - u) * 2.5f));
+                    if (!chimed && u > 0.14f) { chimed = true; Sfx("Opening/Magic/shimmer", 0.5f); }
+                }
+                else
+                {
+                    flying = false;
+                    sparkle = Mathf.MoveTowards(sparkle, 0f, dt * 0.6f);
+                    if (!yard && s >= cutAt)
+                    {
+                        yard = true;
+                        cam.SetPositionAndRotation(yardPos, Quaternion.LookRotation(carPos + Vector3.up * 0.9f - yardPos));
+                    }
+                    if (yard)
+                    {
+                        var want = Quaternion.LookRotation(carPos + Vector3.up * 0.9f - yardPos);
+                        cam.rotation = Quaternion.Slerp(cam.rotation, want, 1f - Mathf.Exp(-dt * 3f));
+                    }
+                    else cam.SetPositionAndRotation(cp, cr);
+                }
+                if (t > 2f && t < 7.5f) Say("", "Nina was right. Even the air out here felt different, like another world.");
+                else if (line.Length > 0 && speaker.Length == 0) Say(null, null);
+                // The farm's name as the car comes up the drive.
+                if (s > L - 16f)
+                {
+                    card = farm;
+                    float since = stoppedAt < 0f ? 0f : t - stoppedAt;
+                    cardAlpha = Mathf.Clamp01(Mathf.Min((s - (L - 16f)) / 6f, (3.4f - since) / 0.8f));
+                }
+                if (stoppedAt >= 0f && !doorShut && t - stoppedAt > 1.1f) { doorShut = true; Sfx("Opening/Car/door", 0.7f); }
+                if ((stoppedAt >= 0f && t - stoppedAt > 3.4f) || skip || t > 60f) break;
+                yield return null;
+            }
+            sparkle = 0f;
+            card = "";
+            Say(null, null);
+            flying = true;
+            yield return Fade(1f, 0.8f);
+            if (carSrc != null) { carSrc.Stop(); Destroy(carSrc); }
+            Destroy(car.gameObject);
+            if (camera3d != null) camera3d.fieldOfView = camFov;
+            OpeningFade.FromBlack(1.2f);
+            End();
         }
 
         // ------------------------------------------------------------------ flight

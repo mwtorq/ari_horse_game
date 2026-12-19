@@ -8,6 +8,12 @@ Every asset here is free and may be published in this public repository. The bar
 
 Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The original download is not committed.
 
+## Opening car — CC BY 4.0 (credit required)
+
+`Assets/Opening/Art/Models/Car.fbx` and `Assets/Opening/Art/Textures/Car_*` are based on "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+Changes made: only the SUV kept, repainted sage green, textures resized, wheels split out to turn, by `Tools/opening/build_car.py`. The original download is not committed.
+
 ## People (riders, townsfolk, background people)
 
 See [`Assets/People/LICENSES.md`](Assets/People/LICENSES.md): MakeHuman assets are CC0 and Microsoft Rocketbox avatars are MIT.
@@ -138,6 +144,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Message Receive](https://freesound.org/s/760369/) | Froey_ | `Opening/Phone/tap` |
 | [AmbientSiren](https://freesound.org/s/796199/) | Colin.LeBlanc.Sound | `Opening/City/siren` (two cuts) |
 | [Car Horn Honk 01 - Single, Distant](https://freesound.org/s/553150/) | Brett+Butter | `Opening/City/horn` |
+| [CarArriveAndStop.wav](https://freesound.org/s/136536/) | jmdh | `Opening/Car/arrive` |
+| [car door close.wav](https://freesound.org/s/173009/) | ninebilly | `Opening/Car/door` |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
 | [MAGShim_Sparkling Twinkle Bleep 1](https://freesound.org/s/825544/) | newlocknew | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
