@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Opening.EditorTools
+{
+    /// <summary>
+    /// Builds the opening's apartment prefab (Resources/OpeningGen/ApartmentSet.prefab) from the Blender output
+    /// in Assets/Opening/Art (Tools/opening/build_apartment.py): URP materials from apartment.json, the room,
+    /// the pink phone and the marker points. Called by the ranch scene build (by name, so neither needs the
+    /// other), which also renders CI screenshots of the set with the player's rider on the couch.
+    /// </summary>
+    public static class OpeningSetBuilder
+    {
+        const string Art = "Assets/Opening/Art";
+        const string Gen = "Assets/Opening/Resources/OpeningGen";
+        const string MatDir = "Assets/Opening/Resources/OpeningGen/Materials";
+
+        [Serializable] class MatSpec
+        {
+            public string name, baseMap, normalMap, msMap, aoMap;
+            public float[] color, emission;
+            public float smoothness, metallic, alphaClip;
+            public bool transparent, doubleSided, unlit;
+        }
+        [Serializable] class Markers
+        {
+            public float[] seat, facing, lamp, window, windowLightDir, camOts, camOtsLook, camWide, camWideLook,
+                camWindow, camWindowLook;
+        }
+        [Serializable] class PhoneSpec { public float width, height, thickness; }
+        [Serializable] class SetFile { public MatSpec[] materials; public Markers markers; public PhoneSpec phone; }
+
+        /// <summary>Ranch scene build hook: the prefab, then screenshots next to the ranch's (-ranchScreenshot).</summary>
+        public static void BuildAndShoot()
+        {
+            Build();
+            string shot = null;
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-ranchScreenshot") shot = args[i + 1];
+            string dir = shot != null ? Path.GetDirectoryName(Path.GetFullPath(shot)) : Path.GetFullPath("../build/screenshots");
+            try { Shots(dir); }
+            catch (Exception e) { Debug.LogWarning("[Opening] shots skipped: " + e); }
+        }
+
+        [MenuItem("Ranch/Build Opening Set")]
+        public static void BuildMenu() => Build();
+
+        public static void Build()
+        {
+            string json = Path.GetFullPath(Art + "/apartment.json");
+            if (!File.Exists(json)) { Debug.LogWarning("[Opening] no apartment.json; the opening keeps its painted panels"); return; }
+            var file = JsonUtility.FromJson<SetFile>(File.ReadAllText(json));
+            if (AssetDatabase.IsValidFolder(Gen)) AssetDatabase.DeleteAsset(Gen);
+            AssetDatabase.CreateFolder("Assets/Opening/Resources", "OpeningGen");
+            AssetDatabase.CreateFolder(Gen, "Materials");
+
+            var mats = new Dictionary<string, Material>();
+            foreach (var s in file.materials) mats[s.name] = CreateMaterial(s);
+
+            var rootGo = new GameObject("ApartmentSet");
+            var set = rootGo.AddComponent<ApartmentSet>();
+            var room = Instance("Apartment", mats, rootGo.transform);
+            var phone = Instance("PinkPhone", mats, rootGo.transform);
+            if (room == null || phone == null) { UnityEngine.Object.DestroyImmediate(rootGo); return; }
+            foreach (var r in room.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name.StartsWith("CityView") || r.gameObject.name.StartsWith("Glass"))
+                {
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                }
+                if (r.gameObject.name.StartsWith("Lamp")) r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            // The phone's parts move as one: put the case, screen and lens under one pivot at the case centre.
+            var pivot = new GameObject("PinkPhone").transform;
+            pivot.SetParent(rootGo.transform, false);
+            foreach (Transform ch in new List<Transform>(Children(phone.transform))) ch.SetParent(pivot, true);
+            UnityEngine.Object.DestroyImmediate(phone);
+            set.phone = pivot;
+            var screen = pivot.Find("PhoneScreen");
+            set.phoneScreen = screen != null ? screen.GetComponent<Renderer>() : null;
+            if (set.phoneScreen != null) { set.phoneScreen.shadowCastingMode = ShadowCastingMode.Off; }
+            foreach (var r in pivot.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+
+            var m = file.markers;
+            set.seat = V(m.seat); set.facing = V(m.facing); set.lamp = V(m.lamp); set.window = V(m.window);
+            set.windowLightDir = V(m.windowLightDir); set.camOts = V(m.camOts); set.camOtsLook = V(m.camOtsLook);
+            set.camWide = V(m.camWide); set.camWideLook = V(m.camWideLook); set.camWindow = V(m.camWindow);
+            set.camWindowLook = V(m.camWindowLook);
+            if (file.phone != null) { set.phoneWidth = file.phone.width; set.phoneHeight = file.phone.height; set.phoneThickness = file.phone.thickness; }
+
+            PrefabUtility.SaveAsPrefabAsset(rootGo, Gen + "/ApartmentSet.prefab");
+            UnityEngine.Object.DestroyImmediate(rootGo);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Opening] apartment set built: {file.materials.Length} materials");
+        }
+
+        static IEnumerable<Transform> Children(Transform t) { foreach (Transform c in t) yield return c; }
+
+        static Vector3 V(float[] a) => a != null && a.Length >= 3 ? new Vector3(a[0], a[1], a[2]) : Vector3.zero;
+
+        static GameObject Instance(string model, Dictionary<string, Material> mats, Transform parent)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            if (src == null) { Debug.LogWarning("[Opening] missing model " + model); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.transform.SetParent(parent, false);
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    string key = shared[i] ? shared[i].name : "";
+                    if (mats.TryGetValue(key, out var mat)) shared[i] = mat;
+                    else Debug.LogWarning($"[Opening] no material spec for '{key}' on {r.name}");
+                }
+                r.sharedMaterials = shared;
+                r.shadowCastingMode = ShadowCastingMode.On;
+                r.receiveShadows = true;
+            }
+            return go;
+        }
+
+        static Texture2D Tex(string f) => string.IsNullOrEmpty(f) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/Textures/{f}");
+
+        static Material CreateMaterial(MatSpec s)
+        {
+            var c = s.color != null && s.color.Length >= 3 ? new Color(s.color[0], s.color[1], s.color[2], s.color.Length > 3 ? s.color[3] : 1f) : Color.white;
+            Material m;
+            if (s.unlit)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = s.name };
+                m.SetColor("_BaseColor", c);
+                var t0 = Tex(s.baseMap);
+                if (t0) m.SetTexture("_BaseMap", t0);
+                AssetDatabase.CreateAsset(m, $"{MatDir}/{s.name}.mat");
+                return m;
+            }
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
+            m.SetColor("_BaseColor", c);
+            var t = Tex(s.baseMap);
+            if (t) m.SetTexture("_BaseMap", t);
+            var n = Tex(s.normalMap);
+            if (n) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
+            var ms = Tex(s.msMap);
+            if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 1f); }
+            else m.SetFloat("_Smoothness", s.smoothness);
+            m.SetFloat("_Metallic", s.metallic);
+            var ao = Tex(s.aoMap);
+            if (ao) { m.SetTexture("_OcclusionMap", ao); m.SetFloat("_OcclusionStrength", 1f); m.EnableKeyword("_OCCLUSIONMAP"); }
+            if (s.emission != null && s.emission.Length >= 3 && (s.emission[0] + s.emission[1] + s.emission[2]) > 0f)
+            {
+                m.SetColor("_EmissionColor", new Color(s.emission[0], s.emission[1], s.emission[2]));
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
+            else if (s.name == "Phone_Screen")
+            {
+                // The screen's glow is set while the story plays; the keyword has to be in the build.
+                m.SetColor("_EmissionColor", Color.black);
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
+            if (s.doubleSided) { m.SetFloat("_Cull", (float)CullMode.Off); m.doubleSidedGI = true; }
+            if (s.alphaClip > 0f)
+            {
+                m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", s.alphaClip); m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout"); m.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+            if (s.transparent)
+            {
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)RenderQueue.Transparent;
+            }
+            AssetDatabase.CreateAsset(m, $"{MatDir}/{s.name}.mat");
+            return m;
+        }
+
+        // ------------------------------------------------------------------ CI screenshots
+
+        /// <summary>Renders the set from each shot, with the scene's rider on the couch, into dir as
+        /// opening-*.png. Leaves the open scene as it was.</summary>
+        public static void Shots(string dir)
+        {
+            var player = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
+            var cam = Camera.main;
+            if (cam == null) { Debug.LogWarning("[Opening] no camera for shots"); return; }
+            Transform riderSrc = player != null ? player.riderFigure : null;
+            Vector3 keepPos = cam.transform.position; Quaternion keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
+            Transform keepParent = cam.transform.parent;
+            cam.transform.SetParent(null, true);
+            var stage = OpeningStage.Create(cam, riderSrc);
+            if (stage == null) { cam.transform.SetParent(keepParent, true); return; }
+            try
+            {
+                stage.handheld = 0f;
+                var shots = new[] { OpeningStage.Shot.Wide, OpeningStage.Shot.OverShoulder, OpeningStage.Shot.PhoneClose,
+                                    OpeningStage.Shot.Face, OpeningStage.Shot.Window };
+                foreach (var s in shots)
+                {
+                    stage.screenColor = s == OpeningStage.Shot.PhoneClose ? new Color(0.55f, 0.65f, 0.45f) : new Color(0.35f, 0.42f, 0.5f);
+                    stage.Go(s, 0f);
+                    stage.Update(0f);
+                    if (stage.rider != null) stage.rider.Pose(0f);
+                    stage.Update(0f);
+                    Render(cam, Path.Combine(dir, "opening-" + s.ToString().ToLowerInvariant() + ".png"), 1600, 900);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Opening] shots failed: " + e); }
+            finally
+            {
+                stage.Dispose();
+                cam.transform.SetParent(keepParent, true);
+                cam.transform.SetPositionAndRotation(keepPos, keepRot);
+                cam.fieldOfView = keepFov;
+            }
+        }
+
+        static void Render(Camera cam, string outPath, int width, int height)
+        {
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            rt.Create();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var request = new RenderPipeline.StandardRequest { destination = rt };
+                if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
+                else { cam.targetTexture = rt; cam.Render(); cam.targetTexture = null; }
+            }
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            string full = Path.GetFullPath(outPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(full));
+            File.WriteAllBytes(full, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+            rt.Release();
+            Debug.Log("[Opening] screenshot -> " + full);
+        }
+    }
+}
