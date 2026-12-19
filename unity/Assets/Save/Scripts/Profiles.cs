@@ -18,6 +18,8 @@ namespace Saves
         public bool legacy;
         /// <summary>False until the player has named the rider and farm on the first screen.</summary>
         public bool named;
+        /// <summary>Shown on the profile card: coins and experience as of the last save.</summary>
+        public int coins, xp;
     }
 
     [Serializable]
@@ -167,6 +169,7 @@ namespace Saves
             ints.Clear();
             Active.legacy = false;
             Active.playSeconds = 0f;
+            Active.coins = Active.xp = 0;
             indexDirty = true;
             dataDirty = true;
             Flush();
@@ -190,6 +193,17 @@ namespace Saves
                 Open(index.profiles[0]);
             }
             Flush();
+        }
+
+        /// <summary>Copies the wallet (kept by the ranch under ranch_coins and ranch_xp) onto the active card.</summary>
+        public static void RefreshCard()
+        {
+            if (Active == null) return;
+            int c = GetInt("ranch_coins", Active.coins), x = GetInt("ranch_xp", Active.xp);
+            if (c == Active.coins && x == Active.xp) return;
+            Active.coins = c;
+            Active.xp = x;
+            indexDirty = true;
         }
 
         public static void AddPlayTime(float seconds)
