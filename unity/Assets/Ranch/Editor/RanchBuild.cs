@@ -178,10 +178,11 @@ namespace Ranch.EditorTools
             foreach (var herd in UnityEngine.Object.FindObjectsByType<Ranch.RanchHerd>(FindObjectsSortMode.None))
             {
                 foreach (var m in herd.members) if (m != null) m.ApplyCoat();
-                Transform t = herd.transform;
+                if (herd.members.Length == 0 || herd.members[0] == null) continue;
+                Vector3 at = herd.members[0].transform.position;            // the lead stands on the ground
                 cam.fieldOfView = 42f;
-                cam.transform.position = t.position + new Vector3(15f, 3.2f, 13f);
-                cam.transform.LookAt(t.position + Vector3.up * 1.0f);
+                cam.transform.position = at + new Vector3(15f, 3.2f, 13f);
+                cam.transform.LookAt(at + Vector3.up * 1.0f);
                 Render(cam, Path.Combine(dir, $"ranch-wild-{herd.gameObject.name.ToLowerInvariant()}.png"), 1280, 720);
             }
             // One view of the care props and one of each practice jump.
