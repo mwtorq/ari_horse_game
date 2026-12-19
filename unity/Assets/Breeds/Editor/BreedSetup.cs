@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace Breeds.EditorTools
+{
+    /// <summary>
+    /// Turns a horse built by RanchSceneBuilder into one of the breeds in Resources/Breeds/breeds.json: body
+    /// blend shapes, bone carriage (HorseBreed), height, coats and name. Called from RanchSceneBuilder.BuildHerds.
+    /// </summary>
+    public static class BreedSetup
+    {
+        const string Gen = "Assets/Breeds/Generated";
+        // A blend shape at full weight is this much wider (or thicker); breeds set weights from their factors.
+        const float ShapeStep = 0.25f;
+        static readonly string[] Shapes = { "BreedWide", "BreedDeep", "BreedNeck", "BreedLegs" };
+        static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
+
+        /// <summary>Breed of each wild horse, by herd and place in the herd. Slots 2 and 5 are the Akhal-Teke model.</summary>
+        static readonly string[][] Herds =
+        {
+            new[] { "Mustang", "Mustang", "Saddlebred", "Appaloosa", "Mustang" },
+            new[] { "Quarter Horse", "Quarter Horse", "Arabian", "", "Appaloosa", "Thoroughbred", "Shetland pony" },
+            new[] { "Friesian", "Clydesdale", "Morgan", "Quarter Horse", "", "Saddlebred" },
+        };
+
+        /// <summary>The breed for wild horse <paramref name="i"/> of herd <paramref name="k"/>; "" keeps the plain model (a Paint).</summary>
+        public static string WildBreed(int k, int i) =>
+            k >= 0 && k < Herds.Length && i >= 0 && i < Herds[k].Length ? Herds[k][i] : "";
+
+        /// <summary>The model a breed is built on, or null for an unknown or empty breed.</summary>
+        public static string ModelFor(string breed) => BreedCatalog.Find(breed ?? "")?.model;
+
+        /// <summary>Makes the horse that breed. Call after the horse has its final scale, coat arrays and kind.</summary>
+        public static bool Apply(Ranch.RanchHorse horse, string breedName)
+        {
+            var b = BreedCatalog.Find(breedName ?? "");
+            if (horse == null || b == null) return false;
+            var rig = BreedCatalog.RigFor(b.model);
+            var tilt = horse.model;
+            if (rig == null || tilt == null || tilt.childCount == 0) { Debug.LogWarning($"[Breeds] cannot shape {horse.name} as {breedName}"); return false; }
+            var inst = tilt.GetChild(0);
+
+            // Body: blend shapes on copies of the model's meshes, shared by every horse of that model.
+            float W(float k) => Mathf.Max(0f, (k - 1f) / ShapeStep * 100f);
+            foreach (var smr in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mesh = BreedMesh(smr, rig, tilt);
+                if (mesh == null) continue;
+                smr.sharedMesh = mesh;
+                smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedWide"), W(b.wide));
+                smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedDeep"), W(b.deep));
+                smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedNeck"), W(b.neck));
+                smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedLegs"), W(b.legs));
+            }
+
+            // Carriage and bone lengths, applied after the Animator each frame.
+            var all = inst.GetComponentsInChildren<Transform>(true);
+            Transform[] Match(string role) { string key = rig.Bone(role); return all.Where(t => t.name.Contains(key)).ToArray(); }
+            var bones = new List<Transform>();
+            var pitch = new List<float>();
+            var scale = new List<float>();
+            foreach (var e in b.edits ?? new BreedCatalog.Edit[0])
+                foreach (var t in Match(e.bone)) { bones.Add(t); pitch.Add(e.pitch); scale.Add(e.scale <= 0f ? 1f : e.scale); }
+            float lift = 0f;
+            if (Mathf.Abs(b.legLength - 1f) > 0.001f)
+            {
+                // Longer legs from the elbow and stifle down; the body rises by what the legs gained.
+                float ground = all.Min(t => tilt.InverseTransformPoint(t.position).y);
+                var legs = Match("fore").Concat(Match("hind")).ToArray();
+                if (legs.Length > 0)
+                {
+                    lift = (b.legLength - 1f) * legs.Average(t => tilt.InverseTransformPoint(t.position).y - ground);
+                    foreach (var t in legs) { bones.Add(t); pitch.Add(0f); scale.Add(b.legLength); }
+                }
+            }
+            var hb = horse.GetComponent<HorseBreed>();
+            if (hb == null) hb = horse.gameObject.AddComponent<HorseBreed>();
+            hb.breed = b.name;
+            hb.axis = tilt;
+            hb.bones = bones.ToArray();
+            hb.pitch = pitch.ToArray();
+            hb.scale = scale.ToArray();
+            hb.rack = b.rack && GiveRack(horse, inst, b.name);
+            inst.localPosition += Vector3.up * lift;
+            if (horse.seat != null) horse.seat.localPosition += Vector3.up * lift;
+
+            horse.transform.localScale *= b.size;
+            horse.riderLegSpread *= Mathf.Lerp(1f, b.wide, 1.5f);
+
+            // Coats: this breed's own, named with the breed ("Saddlebred chestnut").
+            var coats = b.coats ?? new BreedCatalog.Coat[0];
+            if (coats.Length > 0)
+            {
+                horse.coatTextures = coats.Select(c => string.IsNullOrEmpty(c.texture) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/" + c.texture)).ToArray();
+                horse.coatTints = coats.Select(c => c.Tint).ToArray();
+                horse.hairTints = coats.Select(c => c.Hair).ToArray();
+                horse.coatNames = coats.Select(c => (b.name + " " + c.name.ToLowerInvariant()).Trim()).ToArray();
+                if (horse.coatIndex >= coats.Length || horse.coatIndex < 0) horse.coatIndex = 0;
+                for (int i = 0; i < coats.Length; i++)
+                    if (!string.IsNullOrEmpty(coats[i].texture) && horse.coatTextures[i] == null)
+                        Debug.LogWarning($"[Breeds] missing coat texture Assets/{coats[i].texture}");
+            }
+            var needs = horse.GetComponent<Ranch.HorseNeeds>();
+            if (needs != null && horse.coatNames != null && horse.coatNames.Length > 0)
+                needs.displayName = (horse.coatNames[Mathf.Clamp(horse.coatIndex, 0, horse.coatNames.Length - 1)] + " " + horse.kind).Trim();
+            return true;
+        }
+
+        static readonly Dictionary<string, AnimatorOverrideController> Racks = new Dictionary<string, AnimatorOverrideController>();
+
+        /// <summary>
+        /// The rack: the Saddlebred's fast, smooth four-beat gait, in the trot's place. Its footfalls are the
+        /// walk's (left hind, left fore, right hind, right fore, evenly spaced), so it is the walk clip with its
+        /// time compressed until, at the trot slot's pace, it covers the trot's ground speed: no hoof slide.
+        /// </summary>
+        static bool GiveRack(Ranch.RanchHorse horse, Transform inst, string breed)
+        {
+            var animator = inst.GetComponent<Animator>();
+            var ctrl = animator != null ? animator.runtimeAnimatorController as AnimatorController : null;
+            if (ctrl == null) return false;
+            if (!Racks.TryGetValue(breed, out var over) || over == null)
+            {
+                var tree = ctrl.layers[0].stateMachine.states.Select(s => s.state.motion).OfType<BlendTree>().FirstOrDefault(t => t.name == "Move" || t.blendParameter == "Speed");
+                if (tree == null || tree.children.Length < 3) return false;
+                var kids = tree.children;
+                var walk = kids[1].motion as AnimationClip;
+                var trot = kids[2].motion as AnimationClip;
+                if (walk == null || trot == null || walk == trot || kids[1].threshold <= 0f) return false;
+                // Walk clip pace that covers the trot speed, over the pace the trot slot plays at.
+                float pace = kids[2].threshold * kids[1].timeScale / kids[1].threshold;
+                float squeeze = pace / Mathf.Max(0.1f, kids[2].timeScale);
+                var rack = new AnimationClip { name = "Rack", frameRate = walk.frameRate };
+                foreach (var bind in AnimationUtility.GetCurveBindings(walk))
+                {
+                    var c = AnimationUtility.GetEditorCurve(walk, bind);
+                    var keys = c.keys;
+                    for (int i = 0; i < keys.Length; i++) { keys[i].time /= squeeze; keys[i].inTangent *= squeeze; keys[i].outTangent *= squeeze; }
+                    AnimationUtility.SetEditorCurve(rack, bind, new AnimationCurve(keys));
+                }
+                rack.EnsureQuaternionContinuity();
+                var settings = AnimationUtility.GetAnimationClipSettings(walk);
+                settings.loopTime = true;
+                AnimationUtility.SetAnimationClipSettings(rack, settings);
+                Directory.CreateDirectory(Path.GetFullPath(Gen));
+                string clipPath = $"{Gen}/{Sanitize(breed)}_Rack.anim", ctrlPath = $"{Gen}/{Sanitize(breed)}.overrideController";
+                AssetDatabase.DeleteAsset(clipPath);
+                AssetDatabase.CreateAsset(rack, clipPath);
+                over = new AnimatorOverrideController(ctrl) { name = breed };
+                over[trot] = rack;
+                AssetDatabase.DeleteAsset(ctrlPath);
+                AssetDatabase.CreateAsset(over, ctrlPath);
+                Racks[breed] = over;
+                Debug.Log($"[Breeds] {breed} rack: walk clip x{squeeze:0.00} faster in the trot slot ({kids[2].threshold:0.0} m/s)");
+            }
+            animator.runtimeAnimatorController = over;
+            return true;
+        }
+
+        /// <summary>A copy of the skinned mesh with the four breed blend shapes, made once per model mesh.</summary>
+        static Mesh BreedMesh(SkinnedMeshRenderer smr, BreedCatalog.Rig rig, Transform tilt)
+        {
+            var src = smr.sharedMesh;
+            if (src == null || smr.bones == null || smr.bones.Length == 0) return null;
+            if (src.GetBlendShapeIndex("BreedWide") >= 0) return src;
+            string key = rig.model + "_" + smr.name + "_" + src.name;
+            if (Meshes.TryGetValue(key, out var made) && made != null) return made;
+
+            var mesh = Object.Instantiate(src);
+            mesh.name = src.name + "_breeds";
+            var verts = src.vertices;
+            var weights = src.boneWeights;
+            var bind = src.bindposes;
+            var bones = smr.bones;
+            int n = verts.Length;
+            if (weights.Length != n || bind.Length != bones.Length) return null;
+
+            // Bone segments in mesh space: from the bone to its first skinned child (or on along its parent's line).
+            var head = new Vector3[bones.Length];
+            for (int i = 0; i < bones.Length; i++) head[i] = bind[i].inverse.MultiplyPoint3x4(Vector3.zero);
+            var index = new Dictionary<Transform, int>();
+            for (int i = 0; i < bones.Length; i++) if (bones[i] != null && !index.ContainsKey(bones[i])) index[bones[i]] = i;
+            var tail = new Vector3[bones.Length];
+            var cat = new int[bones.Length];   // 0 none, 1 body, 2 neck, 3 legs
+            for (int i = 0; i < bones.Length; i++)
+            {
+                var t = bones[i];
+                int child = -1;
+                if (t != null) for (int c = 0; c < t.childCount && child < 0; c++) if (index.TryGetValue(t.GetChild(c), out int ci)) child = ci;
+                if (child >= 0 && (head[child] - head[i]).sqrMagnitude > 1e-8f) tail[i] = head[child];
+                else if (t != null && t.parent != null && index.TryGetValue(t.parent, out int pi)) tail[i] = head[i] + (head[i] - head[pi]) * 0.5f;
+                else tail[i] = head[i] + Vector3.up * 0.01f;
+                string nm = t != null ? t.name : "";
+                cat[i] = rig.body.Any(k => nm.Contains(k)) ? 1 : rig.neck.Any(k => nm.Contains(k)) ? 2 : rig.legs.Any(k => nm.Contains(k)) ? 3 : 0;
+            }
+            // The horse's side and up axes in mesh space (the horse stands upright when the scene is built).
+            Vector3 side = smr.transform.InverseTransformDirection(tilt.right).normalized;
+            Vector3 up = smr.transform.InverseTransformDirection(tilt.up).normalized;
+            var spineHeads = Enumerable.Range(0, bones.Length).Where(i => bones[i] != null && bones[i].name.Contains(rig.body[0])).Select(i => Vector3.Dot(head[i], up)).ToArray();
+            float spineUp = spineHeads.Length > 0 ? spineHeads.Average() : 0f;
+
+            var dWide = new Vector3[n]; var dDeep = new Vector3[n]; var dNeck = new Vector3[n]; var dLegs = new Vector3[n];
+            for (int v = 0; v < n; v++)
+            {
+                var p = verts[v];
+                var bw = weights[v];
+                void Add(int bi, float w)
+                {
+                    if (w < 1e-3f || bi < 0 || bi >= bones.Length || cat[bi] == 0) return;
+                    Vector3 h = head[bi], ax = tail[bi] - h;
+                    float L = Mathf.Max(ax.sqrMagnitude, 1e-9f);
+                    float u = Mathf.Clamp01(Vector3.Dot(p - h, ax) / L);
+                    Vector3 off = p - (h + ax * u);
+                    off -= Vector3.Dot(off, ax) / L * ax;
+                    switch (cat[bi])
+                    {
+                        case 1:
+                            dWide[v] += w * ShapeStep * Vector3.Dot(off, side) * side;
+                            dDeep[v] += w * ShapeStep * Mathf.Min(0f, Vector3.Dot(p, up) - spineUp) * up;
+                            break;
+                        case 2: dNeck[v] += w * ShapeStep * off; break;
+                        case 3: dLegs[v] += w * ShapeStep * off; break;
+                    }
+                }
+                Add(bw.boneIndex0, bw.weight0); Add(bw.boneIndex1, bw.weight1); Add(bw.boneIndex2, bw.weight2); Add(bw.boneIndex3, bw.weight3);
+            }
+            mesh.AddBlendShapeFrame("BreedWide", 100f, dWide, null, null);
+            mesh.AddBlendShapeFrame("BreedDeep", 100f, dDeep, null, null);
+            mesh.AddBlendShapeFrame("BreedNeck", 100f, dNeck, null, null);
+            mesh.AddBlendShapeFrame("BreedLegs", 100f, dLegs, null, null);
+
+            Directory.CreateDirectory(Path.GetFullPath(Gen));
+            string path = $"{Gen}/{Sanitize(key)}.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            Meshes[key] = mesh;
+            Debug.Log($"[Breeds] {path}: {n} vertices, blend shapes {string.Join(", ", Shapes)}");
+            return mesh;
+        }
+
+        static string Sanitize(string s) => new string(s.Select(c => char.IsLetterOrDigit(c) || c == '_' ? c : '_').ToArray());
+    }
+}
