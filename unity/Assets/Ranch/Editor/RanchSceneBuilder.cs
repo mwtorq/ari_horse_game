@@ -154,6 +154,9 @@ namespace Ranch.EditorTools
                     if (place != null) place.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] world cast skipped: " + e); }
+                // The championship notice board on the town plaza (B235).
+                try { BuildNoticeBoard(world); }
+                catch (Exception e) { Debug.LogWarning("[Ranch] notice board skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
@@ -663,6 +666,7 @@ namespace Ranch.EditorTools
             body.skinWidth = 0.04f;
             go.transform.SetParent(rig.transform, true);
             var player = rig.AddComponent<Ranch.RanchPlayer>();
+            rig.AddComponent<Ranch.RanchChampionship>();     // town championships (B235)
             player.view = go.transform;
             player.boundsCenter = B2U(2f, 10f, 0f);
         }

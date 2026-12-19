@@ -60,6 +60,19 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>Gems: the rare currency, won at the town championships (B235).</summary>
+        public static int Gems => RanchStore.GetInt(GemsKey, 0);
+        const string GemsKey = "ranch_gems";
+
+        /// <summary>Adds gems and returns a short "+5 gems" note.</summary>
+        public static string EarnGems(int gems)
+        {
+            if (gems == 0) return "";
+            RanchStore.SetInt(GemsKey, Mathf.Max(0, Gems + gems));
+            RanchStore.Flush();
+            return gems > 0 ? $"+{gems} gem{(gems > 1 ? "s" : "")}" : "";
+        }
+
         public static int Count(string item) => RanchStore.GetInt("ranch_inv_" + item, 0);
 
         public static void Add(string item, int n)

@@ -109,9 +109,10 @@ namespace Ranch
 
             // Coins and level, top center.
             int level = RanchWallet.Level;
+            string gems = RanchWallet.Gems > 0 ? $"     Gems {RanchWallet.Gems}" : "";
             string top = level >= RanchWallet.MaxLevel
-                ? $"Coins {RanchWallet.Coins}     Level {level}"
-                : $"Coins {RanchWallet.Coins}     Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
+                ? $"Coins {RanchWallet.Coins}{gems}     Level {level}"
+                : $"Coins {RanchWallet.Coins}{gems}     Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
             var tr = new Rect(Screen.width * 0.25f, Screen.height * 0.012f, Screen.width * 0.5f, u * 1.7f);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             GUI.Label(new Rect(tr.x + 2f, tr.y + 2f, tr.width, tr.height), top, title);
