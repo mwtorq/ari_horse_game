@@ -218,6 +218,28 @@ jobs:
           DD="$RUNNER_TEMP/dd"
           OBJS="$DD/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/IntermediateBuildFilesPath/Unity-iPhone.build/Release-iphoneos/artifacts"
           echo "Generated-code objects restored: $(du -sh "$OBJS" 2>/dev/null | cut -f1 || echo none)"
+          # B149 try 4: the restored objects were not reused (359 s against 360 s in run 50482257256). The
+          # generated code arrives from the Linux job with new file times every run, and the IL2CPP builder
+          # looks at file times first. Give every file a time derived from its contents, so an unchanged
+          # file looks unchanged and a changed one never does.
+          python3 - <<'PY' || true
+          import hashlib, os
+          n = 0
+          for d, _, fs in os.walk("Il2CppOutputProject"):
+              for f in fs:
+                  p = os.path.join(d, f)
+                  if os.path.islink(p):
+                      continue
+                  try:
+                      with open(p, "rb") as fh:
+                          h = hashlib.sha1(fh.read()).digest()
+                      t = 1500000000 + int.from_bytes(h[:4], "big") % 100000000
+                      os.utime(p, (t, t))
+                      n += 1
+                  except OSError:
+                      pass
+          print("content-stamped files:", n)
+          PY
           START=$(date +%s)
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
@@ -246,7 +268,8 @@ jobs:
           if [ "$USE_CCACHE" = "1" ]; then CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20; fi
           echo "Xcode archive took ${SECS} s"
           echo "Generated-code objects after build: $(du -sh "$OBJS" 2>/dev/null | cut -f1 || echo none)"
-          find "$DD" -maxdepth 10 -type d \( -name artifacts -o -iname "*il2cpp*" \) 2>/dev/null | head -10 || true
+          ls -la "$OBJS"/arm64 2>/dev/null | head -30 || true
+          for f in "$OBJS"/arm64/*.log "$OBJS"/arm64/buildstate/*.log; do [ -f "$f" ] && { echo "== $f"; tail -12 "$f" | cut -c1-400; }; done || true
           du -sh "$DD"/Build/Intermediates.noindex/ArchiveIntermediates/*/BuildProductsPath/*/* 2>/dev/null | sort -h | tail -8 || true
 
       - name: Package SideStore IPA

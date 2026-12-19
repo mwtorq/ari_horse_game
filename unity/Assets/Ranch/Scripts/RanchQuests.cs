@@ -50,7 +50,7 @@ namespace Ranch
 
         void Start() { player = GetComponent<RanchPlayer>(); }
 
-        void FindPeople()
+        static void FindPeople()
         {
             people.Clear();
             foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
@@ -63,6 +63,15 @@ namespace Ranch
                 if (string.IsNullOrEmpty(name) || role == "background") continue;
                 people.Add(new Person { at = mb.transform, name = name, role = role ?? "" });
             }
+        }
+
+        /// <summary>The named person with this job ("jumping host", "treat shop", ...), or null. Fills the
+        /// list of people on first use.</summary>
+        public static Transform PersonWithRole(string role)
+        {
+            if (people.Count == 0) FindPeople();
+            foreach (var p in people) if (p.role == role && p.at != null) return p.at;
+            return null;
         }
 
         /// <summary>Something happened ("brush", "jump", ...): counts toward every favor of that kind you have
