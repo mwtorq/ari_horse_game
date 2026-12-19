@@ -171,7 +171,7 @@ jobs:
       - name: Restore generated-code objects
         uses: actions/cache@v6
         with:
-          path: ${{ runner.temp }}/dd/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/BuildProductsPath/Release-iphoneos/artifacts
+          path: ${{ runner.temp }}/dd/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/IntermediateBuildFilesPath/Unity-iPhone.build/Release-iphoneos/artifacts
           key: il2cpp-objs-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
             il2cpp-objs-${{ github.ref_name }}-
@@ -216,7 +216,7 @@ jobs:
           # Diagnostic for B149: how the generated code is compiled inside this project.
           grep -n "shellScript" Unity-iPhone.xcodeproj/project.pbxproj | cut -c1-1800 | head -6 || true
           DD="$RUNNER_TEMP/dd"
-          OBJS="$DD/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/BuildProductsPath/Release-iphoneos/artifacts"
+          OBJS="$DD/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/IntermediateBuildFilesPath/Unity-iPhone.build/Release-iphoneos/artifacts"
           echo "Generated-code objects restored: $(du -sh "$OBJS" 2>/dev/null | cut -f1 || echo none)"
           START=$(date +%s)
           xcodebuild \
