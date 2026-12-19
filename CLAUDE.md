@@ -1,0 +1,45 @@
+# CLAUDE.md: standing rules for A Horse Chapter
+
+The full history, decisions and verbatim user prompts are in [`docs/build-handoff.md`](docs/build-handoff.md). Read it before design, art, CI or engine work. When an instruction from the user is newer than that file, the newer instruction wins.
+
+## What we are building
+
+- **A Horse Chapter** (display name "Horse Game" for now): a native **3D iOS game for iPhone and iPad**, character and horse driven. Ride, care, show, race, plus quests. Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
+- **Look:** REALISTIC is a hard ship gate. Judge against the realistic concept art (Unity Milestone 1 target: the "farm fifteen years ago" storyboard frame). Never blocky, voxel, Minecraft-like, bubbly or chibi; matte dry turf, not wet or pond-green ground; hinged stall gates on posts; rider sits astride.
+- **World:** vast, made of interlocked pieces if needed. Compass: desert SW, tundra SE, city NE, underwater city NW. Keep every element of the user's map. Town hub stays its current size.
+- **Engine direction:** Unity 6.3 LTS (`6000.3.29f1`) with URP, Milestone 1 on PR #50 (`unity/` folder). Fallback is Godot 4. The Swift/SceneKit app in `HorseGame/` is the current shipping app until Unity passes the user's 70% judgment. The web build in `web-3d-game/` is a parity reference only; **do not publish it**.
+
+## Build and distribution
+
+- **No Mac.** GitHub-hosted macOS runners are the only Apple build machines. Check every API and symbol carefully before any CI push.
+- Bundle ID for new work: **`com.timberwilde.ahorsechapter`**. The Swift app on `main` still uses the old `com.timberwilde.horse_game`.
+- **SideStore unsigned IPA only** for packaging runs. Don't run the App Store job unless asked.
+- **Actions minutes are precious** (macOS bills 10x Linux on a private repo):
+  - One IPA run in flight at a time; let it finish. No cancel-and-redispatch loops.
+  - Put `[skip ci]` in work-in-progress commits, including docs-only PRs (a PR to `main` triggers the macOS workflow).
+  - Before pushing again after a CI failure, report the exact error.
+  - Don't build IPAs whose visuals fail the realism gate unless the user asks for one. An IPA handed over must include the latest work from every stream.
+
+## Assets, licenses and secrets
+
+- **Free assets only** unless the user approves a purchase.
+- Never commit copyrighted reference art (other games' screenshots or covers) or licensed models. The Sleipner horse may ship inside the build but must **not** be redistributed as files in the repo; it is supplied privately and git-ignored. Record every asset's license in `THIRD_PARTY_NOTICES.md`.
+- Never commit or print secret values, and never ask the user to paste one into chat. Refer to secrets by name only.
+
+## Working with the user
+
+- Never address the user by a name, and don't ask for one. Use American English.
+- Give a token and cost estimate before starting new work: input and output tokens by phase, cached tokens as a subset of input with the assumed cached share, per-million rates, and an illustrative USD cost with a range. Never call it "Copilot credits."
+- End answers with an honest confidence note, such as "(confidence: 70% ± 10%)".
+- Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept. Label previews honestly (for example, "Blender preview, not a Unity screenshot").
+- Track every new ask and bug in the request backlog, and update its rows as work progresses. Don't drop open items when priorities shift.
+- Don't re-ask decisions already made. Report what changed in the game, not which agents ran.
+- Propose alternatives when there is a real choice. Be token-conservative, but don't skip steps that cause rework.
+- "Stop" or "Pause everything" means everything; resume only when told.
+- Prefer reading specific files and `git log` / `git show` over slow repo-wide searches.
+- Say "Ride and Rescue proportions plus ranch neutrals," never "Barbie Closet." Say "rebublish" when speaking of the concept gallery.
+
+## Repo and PRs
+
+- `main` is the default branch and the PR target (there is no `dev`; `ongoing` is stale). The user merges.
+- Keep exclusive files per work track; don't fight another stream's files.
