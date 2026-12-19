@@ -73,8 +73,8 @@ def peeled(paint, cover, seed, tint=(0.9, 0.88, 0.82), dirt=0.1, under=None):
 
 white = own("paint_white_diff.jpg")
 save(peeled(white, 0.3, 11), "fence_worn_diff.jpg")
-save(peeled(white, 0.36, 21, tint=(0.8, 0.77, 0.69), dirt=0.3), "siding_worn_diff.jpg")
-save(peeled(white, 0.42, 31, tint=(0.74, 0.71, 0.64), dirt=0.25), "trim_worn_diff.jpg")
+save(peeled(white, 0.13, 21, tint=(0.86, 0.84, 0.78), dirt=0.18), "siding_worn_diff.jpg")   # lived in until recently: tired paint, a little peeling
+save(peeled(white, 0.17, 31, tint=(0.82, 0.8, 0.74), dirt=0.16), "trim_worn_diff.jpg")
 red = own("barn_planks_diff.jpg")
 lum = red.mean(axis=2, keepdims=True)
 faded = (red * 0.45 + lum * 0.55) * np.array((0.9, 0.84, 0.82))                       # sun-faded, less saturated
@@ -87,10 +87,10 @@ rm = rm[..., None]                                             # soft rust bleed
 aged = iron * np.array((0.56, 0.55, 0.52))                      # dull, dirty galvanizing
 save(aged * (1 - rm) + rust * rm, "roof_rust_diff.jpg")
 slate = own("roof_slates_diff.jpg")
-moss = np.clip(noise(1024, 50, 50, 61) * 0.7 + noise(1024, 9, 9, 62) * 0.3 - 0.3, 0, 1)[..., None] ** 0.8
+moss = np.clip(noise(1024, 50, 50, 61) * 0.7 + noise(1024, 9, 9, 62) * 0.3 - 0.5, 0, 1)[..., None] ** 1.2   # light moss only
 moss_rgb = np.array((0.28, 0.33, 0.16)) * (0.7 + 0.6 * np.clip(noise(1024, 4, 4, 63) * 0.5 + 0.5, 0, 1))[..., None]
 stain = np.clip(noise(1024, 60, 300, 64) * 0.15 + 0.85, 0.6, 1)[..., None]       # dark streaks run down the slates
-save(np.clip(slate * 0.62 * stain * (1 - moss) + moss_rgb * moss, 0, 1), "roof_slate_worn_diff.jpg")
+save(np.clip(slate * 0.8 * stain * (1 - moss) + moss_rgb * moss, 0, 1), "roof_slate_worn_diff.jpg")
 save(rust, "rust_diff.jpg")
 save(poly("rust_coarse_01", "nor"), "rust_nor.jpg")
 save(grey, "boards_grey_diff.jpg")
@@ -323,30 +323,12 @@ m.transform(leaf, Matrix.Translation(Vector((0.22, 0.05, 0))) @ Matrix.Translati
 m.beam("porch_wood", (0.55, -0.3, 0.03), (0.9, -1.15, 0.04), 0.12, 0.03)          # a kicked-out board on the floor
 export(m.finish()); clear()
 
-# ------------------------------------------------------------------ boards nailed over a window (facing -Y, centered)
-for name, w, h in (("BoardsOverWindow", 0.95, 1.5), ("BoardsOverWindowSmall", 0.95, 1.4)):
-    m = Mesh(name)
-    for i, (zf, ang) in enumerate(((-0.33, 0.06), (0.02, -0.04), (0.36, 0.09))):
-        z = zf * h
-        ln = w + 0.42
-        m.box("boards_grey", (float(rng.uniform(-0.04, 0.04)), -0.085 - 0.004 * i, z), (ln, 0.025, 0.17), ry=ang)
-        for sx in (-1, 1):
-            p = Vector((sx * (w / 2 + 0.12), -0.1 - 0.004 * i, z + sx * math.tan(-ang) * (w / 2 + 0.12)))
-            m.box("rust", p, (0.022, 0.012, 0.022))                                   # nail heads
-    m.box("boards_grey", (0.1, -0.11, 0.0), (0.16, 0.025, h * 1.05), ry=0.55)        # one board nailed across the rest
-    export(m.finish()); clear()
-
 # ------------------------------------------------------------------ loose and broken porch boards, in house model space
 hd, py0 = 7.5 / 2, -7.5 / 2 - 2.4
 m = Mesh("PorchDamage")
-for x, y in ((-2.9, -4.6), (-2.73, -4.6), (1.4, -5.2), (3.6, -4.4)):
-    m.box("door_dark", (x, y, 0.701), (0.15, 0.9, 0.004))                              # gaps where floorboards are gone
-m.beam("porch_wood", (-3.2, -4.2, 0.72), (-2.1, -5.6, 0.95), 0.15, 0.03)            # a board sprung up at one end
-m.beam("porch_wood", (1.2, -5.5, 0.71), (1.9, -4.8, 0.74), 0.15, 0.03)
-splinters(m, "porch_wood", (1.9, -4.8, 0.74), (1, 1, 0))
-m.box("door_dark", (0, py0 - 0.3, 0.561), (1.4, 0.24, 0.004))                       # top step board gone
-m.beam("porch_wood", (-0.5, py0 - 0.65, 0.4), (0.9, py0 - 1.25, 0.03), 0.3, 0.06)   # ...lying broken on the steps
-m.beam("porch_wood", (0.95, py0 - 1.3, 0.03), (1.7, py0 - 1.5, 0.03), 0.28, 0.06)
+m.box("door_dark", (1.4, -5.2, 0.701), (0.15, 0.9, 0.004))                             # one floorboard gone
+m.beam("porch_wood", (-3.2, -4.2, 0.72), (-2.4, -5.2, 0.8), 0.15, 0.03)             # a board sprung up at one end
+m.box("door_dark", (0.35, py0 - 0.3, 0.562), (0.5, 0.012, 0.003))                  # a split in the top step
 export(m.finish()); clear()
 
 # ------------------------------------------------------------------ the rest of the house's wear, in house model space
@@ -358,34 +340,21 @@ ridge_ = Vector((0, 0.0, HR + 0.03))
 roll = math.atan2(ridge_.z - eave.z, ridge_.y - eave.y)                         # tilt of the front slope
 nrm = Vector((0, -math.sin(roll), math.cos(roll)))                              # out of the roof, up and to the front
 top = lambda x, t: Vector((x, 0, 0)) + ridge_.lerp(eave, t) + nrm * (0.16 + 0.012)
-for (x, t, w, h) in ((-3.1, 0.55, 1.3, 0.9), (1.6, 0.35, 0.8, 0.6), (3.9, 0.75, 1.0, 0.7), (-0.6, 0.85, 0.7, 0.5)):
+for (x, t, w, h) in ((-3.1, 0.55, 0.3, 0.5),):
     c = top(x, t)
-    m.box("rubber_old", c, (w, h, 0.01), rx=roll)                              # slates gone: a dark gap into the attic
-    for i in (-1, 1):                                                           # two bare battens across the gap
-        cc = top(x, t + i * h * 0.22 / 5.3) + nrm * 0.01                       # 5.3 m is the slope length
-        m.box("boards_grey", cc, (w * 0.95, 0.05, 0.025), rx=roll)
-for (x, y) in ((-2.4, -5.4), (-2.0, -5.9), (2.8, -4.9), (4.4, -5.3)):           # slates slid off onto the ground
+    m.box("rubber_old", c, (w, h, 0.01), rx=roll)                              # one slate gone, felt showing
+for (x, t) in ((2.2, 0.4), (3.6, 0.7)):                                         # two slates slipped down a little
+    m.box("roof_slate_worn", top(x, t) + nrm * 0.01, (0.3, 0.5, 0.012), rx=roll + 0.06)
+for (x, y) in ((-2.4, -5.4), (2.8, -4.9)):                                      # and two broken ones in the grass
     m.box("roof_slate_worn", (x, y + float(rng.uniform(-0.2, 0.2)), 0.02), (0.3, 0.5, 0.012), rz=float(rng.uniform(0, 3)))
-# a gutter torn loose at one end and hanging off the front eave
+# the gutter sags between brackets and its downpipe is loose at the bottom
 gz = eave.z - 0.08
-m.beam("rust", (-hw_ - 0.2, eave.y - 0.06, gz), (1.2, eave.y - 0.06, gz), 0.12, 0.1)
-m.beam("rust", (1.3, eave.y - 0.06, gz - 0.02), (hw_ - 0.6, eave.y - 0.35, gz - 1.6), 0.12, 0.1)
-m.beam("rust", (hw_ - 0.6, eave.y - 0.35, gz - 1.6), (hw_ - 0.45, eave.y - 0.4, 0.05), 0.08, 0.08)
-# broken panes in the upper windows that are not boarded: jagged dark holes in the glass
-for x in (-3.6, 0.0, 1.8):
-    k = m.mark()
-    pts = [(0.0, 0.0)]
-    for i in range(9):
-        a = 2 * math.pi * i / 9
-        r = float(rng.uniform(0.12, 0.42))
-        pts.append((r * math.cos(a) * 0.95, r * math.sin(a) * 1.3))
-    vs = [m.bm.verts.new((x + px + 0.08, -hd_ - 0.046, 4.75 + pz)) for px, pz in pts]   # just in front of the glass
-    for i in range(1, 10):
-        m.bm.faces.new((vs[0], vs[i], vs[1 + i % 9])).material_index = m.mi("rubber_old")
-# shutters: one hanging by a single hinge, two fallen into the grass along the front
-m.box("shutter_worn", (-3.6 - 0.95 / 2 - 0.33 - 0.12, -hd_ - 0.12, 2.2), (0.42, 0.05, 1.6), ry=0.42)
-m.box("shutter_worn", (2.6, -hd_ - 0.9, 0.04), (0.42, 1.5, 0.05), rz=0.3)
-m.box("shutter_worn", (-5.9, -1.2, 0.05), (1.4, 0.42, 0.05), rz=-0.2, ry=0.05)
+m.beam("rust", (-hw_ - 0.2, eave.y - 0.06, gz), (0.4, eave.y - 0.06, gz - 0.12), 0.12, 0.1)
+m.beam("rust", (0.4, eave.y - 0.06, gz - 0.12), (hw_ + 0.2, eave.y - 0.06, gz), 0.12, 0.1)
+m.beam("rust", (hw_ + 0.1, eave.y - 0.06, gz), (hw_ + 0.1, eave.y - 0.1, 0.6), 0.08, 0.08)
+m.beam("rust", (hw_ + 0.1, eave.y - 0.1, 0.6), (hw_ + 0.45, eave.y - 0.5, 0.05), 0.08, 0.08)
+# one shutter hanging crooked on a loose hinge
+m.box("shutter_worn", (-3.6 - 0.95 / 2 - 0.33 - 0.12, -hd_ - 0.1, 2.25), (0.42, 0.05, 1.6), ry=0.12)
 export(m.finish()); clear()
 
 # ------------------------------------------------------------------ junk piles

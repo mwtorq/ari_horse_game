@@ -10,7 +10,7 @@ namespace Ranch.EditorTools
 {
     /// <summary>
     /// The run-down ranch (backlog B190). After the ranch is built, this adds a RanchRepairSpot for each thing the
-    /// player can fix: fence runs, the paddock gate, the barn roof, stall gates, the house paint, windows and porch,
+    /// player can fix: fence runs, the paddock gate, the barn roof, stall gates, the house paint, gutter and porch,
     /// the pump, the trough, junk piles and weed patches. Broken models come from Tools/blender/build_rundown.py.
     /// The scene is saved in the broken look (a new game starts there); each spot switches to its saved state at runtime.
     /// </summary>
@@ -178,40 +178,27 @@ namespace Ranch.EditorTools
         }
 
         // ------------------------------------------------------------------ house
-        // Front windows in the House model (build_env.py): x across the front, z height; the front wall is at y -3.75.
-        // TODO(house thread, B191): fit to House_Window_<n> children once the walk-in house exports them.
-        static readonly (float x, float z, bool small)[] BoardedWindows =
-            { (-3.6f, 2.4f, false), (-1.9f, 2.4f, false), (1.9f, 2.4f, false), (3.6f, 2.4f, false), (-1.8f, 4.7f, true), (3.6f, 4.7f, true) };
-
+        // The house was lived in until recently (user, Dec 19): tired paint, a sagging gutter, a few slates and porch
+        // boards, never boarded or broken windows.
         static void RundownHouse(Transform house, Transform world)
         {
             var whole = Child0(house);
             if (whole == null) return;
             Vector3 porch = house.TransformPoint(B2U(0f, -6.6f, 0f));
 
-            var paint = NewSpot(world, "house_paint", "Paint the house and patch the roof", porch);
+            var paint = NewSpot(world, "house_paint", "Repaint the house", porch);
             paint.verb = "Paint";
             SetSwap(paint, whole.GetComponentsInChildren<Renderer>(true),
                 ("house_siding", "house_siding_worn"), ("trim_white", "trim_worn"), ("shutter_green", "shutter_worn"), ("roof_slate", "roof_slate_worn"));
             paint.paint = 3; paint.coins = 30; paint.xp = 30; paint.seconds = 6f; paint.reach = 5f;
             paint.points = new[] { porch, house.TransformPoint(B2U(-6.5f, 0f, 0f)), house.TransformPoint(B2U(6.5f, 0f, 0f)) };
 
-            if (HasModel("BoardsOverWindow"))
-            {
-                var boards = new List<GameObject>();
-                foreach (var w in BoardedWindows)
-                    boards.Add(AddModel(w.small ? "BoardsOverWindowSmall" : "BoardsOverWindow", house, B2U(w.x, -3.75f, w.z), Quaternion.identity, Vector3.one));
-                var win = NewSpot(world, "house_windows", "Take the boards down and fix the windows", porch);
-                win.showBroken = boards.ToArray();
-                win.coins = 40; win.xp = 20; win.salvageBoards = 3; win.seconds = 4f; win.reach = 4.5f;
-                win.points = new[] { porch, house.TransformPoint(B2U(0f, -5f, 0f)) };
-            }
             if (HasModel("HouseDamage"))
             {
                 var dmg = AddModel("HouseDamage", house, Vector3.zero, Quaternion.identity, Vector3.one);
-                var roof = NewSpot(world, "house_roof", "Fix the roof, gutter, shutters and panes", porch);
+                var roof = NewSpot(world, "house_roof", "Fix the gutter, slates and shutter", porch);
                 roof.showBroken = new[] { dmg };
-                roof.coins = 35; roof.boards = 2; roof.nails = 1; roof.xp = 25; roof.seconds = 5f; roof.reach = 5f;
+                roof.coins = 20; roof.boards = 1; roof.nails = 1; roof.xp = 25; roof.seconds = 5f; roof.reach = 5f;
                 roof.points = new[] { porch, house.TransformPoint(B2U(-5f, -5f, 0f)), house.TransformPoint(B2U(5f, -5f, 0f)) };
             }
             if (HasModel("PorchDamage"))
@@ -219,7 +206,7 @@ namespace Ranch.EditorTools
                 var dmg = AddModel("PorchDamage", house, Vector3.zero, Quaternion.identity, Vector3.one);
                 var s = NewSpot(world, "house_porch", "Fix the porch boards and steps", porch);
                 s.showBroken = new[] { dmg };
-                s.boards = 4; s.nails = 1; s.xp = 15; s.reach = 3.5f;
+                s.boards = 2; s.nails = 1; s.xp = 15; s.reach = 3.5f;
                 s.points = new[] { porch, house.TransformPoint(B2U(0f, -5f, 0f)) };
             }
         }
@@ -290,7 +277,7 @@ namespace Ranch.EditorTools
             {
                 var p = house.TransformPoint(B2U(w.x, w.y, 0f));
                 var b = new Vector2(-p.x, -p.z);                                   // back to layout (Blender) ground coordinates
-                shown.AddRange(Weeds(RundownRoot(world), b.x, b.y, 1.3f, 7, 900 + i++));
+                shown.AddRange(Weeds(RundownRoot(world), b.x, b.y, 1.0f, 4, 900 + i++));
             }
             if (shown.Count == 0) return;
             var s = NewSpot(world, "weeds_house", "Pull the weeds by the house", house.TransformPoint(B2U(0f, -6.6f, 0f)));
