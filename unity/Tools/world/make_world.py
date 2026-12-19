@@ -430,7 +430,8 @@ for k in range(SIDES):
     tang = (-math.sin(th), math.cos(th))
     yaw = yaw_to(*tang)
     if k % 8 == 0:                                   # gate side: arch in the middle, short walls each side
-        put("FortGate", cx, cz, r=yaw, s=[1.0, 0.85, 1.0], col=2, y=base_y - 0.2)
+        # Sunk so the gate's stone sill is under the street; col 4 = side piers only, the archway stays open (B157).
+        put("FortGate", cx, cz, r=yaw, s=[1.0, 0.92, 1.0], col=4, y=base_y - 0.7)
         for sgn in (-1, 1):
             fl = (seg - 7.41) / 2
             off = (7.41 + fl) / 2 * sgn
@@ -439,7 +440,7 @@ for k in range(SIDES):
         put("FortWall", cx, cz, r=yaw, s=[1.0, 0.75, (seg + 0.35) / 14.82], col=1, y=base_y - 0.2)
 for k in range(SIDES):
     if k % 8 in (1, 7) or k % 8 == 4:   # towers flank each gate, and one at each diagonal
-        th = 2 * math.pi * (k + (0.5 if k % 8 == 7 else -0.5 if k % 8 == 1 else 0.0)) / SIDES
+        th = 2 * math.pi * (k + (0.22 if k % 8 == 7 else -0.22 if k % 8 == 1 else 0.0)) / SIDES    # clear of the archway
         if k % 8 == 4:
             th = 2 * math.pi * (k - 0.5) / SIDES
         put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
@@ -473,6 +474,21 @@ for q in range(4):
         x, z = C[0] + 46.5 * math.cos(th), C[1] + 46.5 * math.sin(th)
         face = yaw_to(C[0] - x, C[1] - z)
         put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-3, 3)), col=1, y=base_y)
+# Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
+KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsfolk_Juan", "Mary": "Townsfolk_Mary",
+           "Gary": "Townsfolk_Gary", "Ray": "Townsfolk_Ray", "Mark": "Townsfolk_Mark"}
+people = []
+for sd in shop_doors:
+    first = sd["name"].split("'")[0]
+    px, pz = local((sd["x"], sd["z"]), sd["face"], 1.6, 0.7)           # beside the door, clear of the shop's collider
+    people.append({"name": KEEPERS[first], "x": round(px, 2), "z": round(pz, 2), "y": round(ground(px, pz) + 0.02, 2), "face": sd["face"]})
+for nm, ang, rad, turn in [("Background_Female_Adult_04", 200, 7.5, 0), ("Background_Male_Adult_05", 215, 8.2, 150),
+                           ("Background_Female_Adult_08", 20, 9.0, 0), ("Background_Male_Adult_13", 110, 12.5, 40),
+                           ("Background_Female_Adult_13", 290, 11.0, -30), ("Background_Wood_Male_01", 335, 13.5, 0)]:
+    th = math.radians(ang)
+    px, pz = C[0] + rad * math.cos(th), C[1] + rad * math.sin(th)
+    people.append({"name": nm, "x": round(px, 2), "z": round(pz, 2), "y": round(base_y + 0.22, 2),          # on the cobbles
+                   "face": round(yaw_to(C[0] - px, C[1] - pz) + turn, 1)})
 signpost(C[0] + 9.5, C[1] - 9.5, [("Your Ranch", P["ranch"], (C[0] - 80, C[1])),
                                     ("Heather's Farm", P["farm_heather"], (C[0], C[1] + 80)),
                                     ("Liz's Farm", P["farm_liz"], (C[0], C[1] - 80)),
@@ -573,7 +589,7 @@ LANES = [[[0, 16], [60, 20], [130, 14], [210, 18], [270, 14], [306, 18]],
 zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fall in pads]
 road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
-json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "zones": zones, "roads": road_flat,
+json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 

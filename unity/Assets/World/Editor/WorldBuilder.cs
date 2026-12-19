@@ -571,6 +571,8 @@ namespace World.EditorTools
                     ("world-signpost", new Vector2(309f, 21f), new Vector2(330f, 28f), 1.9f),
                     ("world-road-to-town", new Vector2(330f, 18f), new Vector2(560f, 30f), 1.7f),
                     ("world-town-gate", new Vector2(462f, 31f), new Vector2(560f, 30f), 1.8f),
+                    ("world-gate-close", new Vector2(486f, 30.5f), new Vector2(560f, 30f), 1.7f),
+                    ("world-shopkeeper", new Vector2(566f, 36f), new Vector2(585f, 40f), 1.6f),
                     ("world-town-plaza", new Vector2(546f, 17f), new Vector2(568f, 42f), 1.8f),
                     ("world-town-air", new Vector2(470f, -80f), new Vector2(560f, 30f), 85f),
                     ("world-farm-heather", new Vector2(500f, 840f), new Vector2(470f, 930f), 2.2f),
