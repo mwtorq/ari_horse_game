@@ -609,12 +609,31 @@ namespace Ranch
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to gallop.");
                 }
                 if (GUI.Button(ActionRect(1), "Slower", buttonStyle)) mount.StepGait(-1);
+                // Sprint: one tap to go flat out, another to ease back. The bar on the button is the energy left.
+                Rect sr = ActionRect(4);
+                if (GUI.Button(sr, mount.Sprinting ? "Ease up" : "Sprint", buttonStyle))
+                {
+                    if (mount.Sprinting) mount.Sprint(false);
+                    else if (!mount.Sprint(true))
+                        Say(mount.Swimming ? "No sprinting in the water." : mount.Stamina < 0.2f ? (mount.Needs != null ? mount.Needs.displayName : "The horse") + " needs to catch its breath. Slow down or stop for a moment."
+                            : (mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to sprint.");
+                }
+                if (white != null)
+                {
+                    var eb = new Rect(sr.x, sr.yMax + 2f, sr.width, Mathf.Max(5f, sr.height * 0.1f));
+                    GUI.color = new Color(0f, 0f, 0f, 0.45f);
+                    GUI.DrawTexture(eb, white);
+                    float e = mount.Stamina;
+                    GUI.color = e < 0.2f ? new Color(0.86f, 0.33f, 0.24f) : mount.Sprinting ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
+                    GUI.DrawTexture(new Rect(eb.x, eb.y, eb.width * e, eb.height), white);
+                    GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                }
                 DrawJumpTiming();
                 if (GUI.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Screen.height / 22);
                 var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
-                string gait = RanchHorse.GaitNames[mount.Gait];
+                string gait = mount.Sprinting ? "Sprint" : RanchHorse.GaitNames[mount.Gait];
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
                 GUI.color = Color.white;
