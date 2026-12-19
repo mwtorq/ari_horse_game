@@ -76,6 +76,17 @@ namespace World.EditorTools
             { "lamp", new Spec(Tex + "street_lamp_01_diff.jpg", Tex + "street_lamp_01_nor.jpg", Color.white, 0.4f, 0.6f) },
             { "lamp_glass", new Spec(null, null, C(0.92f, 0.88f, 0.74f), 0.8f, 0f, 0.35f) },
             { "lamp_bulb", new Spec(null, null, C(1f, 0.92f, 0.7f), 0.5f, 0f, 0.8f) },
+            // pass 3 landmarks: mine, cave mouth, city
+            { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
+            { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
+            { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
+            { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
+            { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
+            { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", null, Color.white, 0.82f, 0.1f) },
+            { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
+            { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
+            { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
+            { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
         };
 
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();

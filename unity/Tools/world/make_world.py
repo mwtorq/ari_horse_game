@@ -257,7 +257,12 @@ rock = smoothstep(26, 40, slope) + cliffs * smoothstep(12, 30, sd) * smoothstep(
 W[L["rock"]] = rock * 3.0 * (1 - 0.75 * tundra)
 snow = np.maximum(tundra * smoothstep(0.2, 0.7, tundra), smoothstep(165, 250, h + 25 * n1))
 W[L["snow"]] = snow * 3.5 * (1 - smoothstep(34, 48, slope) * 0.7)
-W[L["path"]] = road * 6.0 + city * 0.0
+W[L["path"]] = road * 6.0
+d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
+city_ground = 1 - smoothstep(400, 440, d_city)                 # bare ground under the city's street plates
+W[L["path"]] += city_ground * 9.0
+for k_ in ("grass", "meadow", "forest", "field"):
+    W[L[k_]] *= 1 - city_ground
 for name, c, r, fall in pads:
     if name in ("town", "city", "cave"):
         continue
@@ -585,6 +590,53 @@ put("Grandstand", Rc[0], Rc[1] - rz_ - 15, r=0, col=2)
 LANES = [[[0, 16], [60, 20], [130, 14], [210, 18], [270, 14], [306, 18]],
          [[0, 16], [-12, 32], [-30, 46], [-80, 50], [-132, 48], [-205, 116], [-276, 184], [-306, 196]],
          [[0, 16], [-24, 20], [-52, -4], [-88, -4], [-112, -16], [-156, -64], [-158, -96], [-164, -118], [-162, -134], [-148, -150], [-146, -166], [-140, -178], [-140, -212], [-116, -236], [-118, -264], [-150, -306]]]
+# --- pass 3 landmarks: gem mine (timber headframe by the city road), the cave mouth in the NW, the city in the NE
+Mn = P["mine"]
+m_al = (0.618, 0.786)                                          # the road's direction through the mine
+m_pp = (-m_al[1], m_al[0])                                     # to the road's left (north-west)
+m_y = ground(*Mn)
+hf = (Mn[0] + m_pp[0] * 24, Mn[1] + m_pp[1] * 24)
+put("MineHeadframe", hf[0], hf[1], r=yaw_to(-m_pp[0], -m_pp[1]), col=1, y=m_y)
+for along, back, turn in ((-21, 20, 0), (20, 26, 90)):
+    put("MineShed", Mn[0] + m_pp[0] * back + m_al[0] * along, Mn[1] + m_pp[1] * back + m_al[1] * along,
+        r=yaw_to(-m_pp[0], -m_pp[1]) + turn, col=1, y=m_y)
+for dist in (6.0, 12.0):
+    put("MineTrack", hf[0] - m_pp[0] * dist, hf[1] - m_pp[1] * dist, r=yaw_to(*m_pp) - 90.0, col=0, y=m_y + 0.02)
+for dist in (5.2, 9.4, 13.0):
+    put("OreCart", hf[0] - m_pp[0] * dist, hf[1] - m_pp[1] * dist, r=yaw_to(*m_pp), col=1, y=m_y + 0.2)
+put("FarmSign", Mn[0] + m_pp[0] * 7 - m_al[0] * 8, Mn[1] + m_pp[1] * 7 - m_al[1] * 8, r=yaw_to(-m_pp[0], -m_pp[1]), col=1,
+    y=m_y, cell=cell("Gem Mine"))
+signpost(Mn[0] - m_pp[0] * 7 + m_al[0] * 6, Mn[1] - m_pp[1] * 7 + m_al[1] * 6,
+         [("City", P["city"], (2500, 2400)), ("Arianna's Farm", P["farm_arianna"], (1950, 1700))])
+
+Cv = P["cave"]
+put("CaveMouth", Cv[0] + 16, Cv[1], r=90, col=2, y=ground(*Cv) - 0.35)      # the mouth looks east, up the trail
+
+Ct = P["city"]
+c_y = ground(*Ct)
+rng_c = np.random.default_rng(77)
+CELL = 74.0
+LOW, MID, TALL = ["CityLow1", "CityLow2", "CityLow3"], ["CityMid1", "CityMid2", "CityMid3"], ["CityTower1", "CityTower2", "CityTower3"]
+n_city = 0
+for ci_ in range(-6, 7):
+    for cj_ in range(-6, 7):
+        bx_, bz_ = Ct[0] + ci_ * CELL, Ct[1] + cj_ * CELL
+        dc = math.hypot(bx_ - Ct[0], bz_ - Ct[1])
+        if dc > 392:
+            continue
+        put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
+        if dc < 130:
+            picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
+        elif dc < 270:
+            picks = [(sx * 15.0, sz * 15.0, MID if rng_c.random() < 0.65 else LOW)
+                     for sx in (-1, 1) for sz in (-1, 1) if rng_c.random() < 0.7]
+        else:
+            picks = [(sx * 15.0, sz * 15.0, LOW) for sx in (-1, 1) for sz in (-1, 1) if rng_c.random() < 0.6]
+        for ox, oz, kind in picks:
+            put(kind[int(rng_c.integers(0, 3))], bx_ + ox, bz_ + oz, r=90.0 * int(rng_c.integers(0, 4)), col=1, y=c_y + 0.2)
+            n_city += 1
+print("city buildings", n_city)
+
 # Zones where wild herds must not appear (World.WorldZones.WildOk at runtime): every establishment and road.
 zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fall in pads]
 road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \

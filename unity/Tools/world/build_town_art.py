@@ -11,7 +11,7 @@ Material names are the contract with Assets/World/Editor/WorldTown.cs. Everythin
 and textures is original procedural work.
 """
 import bpy, bmesh, json, math, os, shutil, sys
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Euler
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -25,7 +25,8 @@ FONT = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"     # Apache 2.0; 
 # meters per texture repeat for planar UVs
 UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0,
-       "t_corr": 2.5, "t_sand": 4.0}
+       "t_corr": 2.5, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0}
 
 
 # ------------------------------------------------------------------ textures
@@ -459,7 +460,17 @@ def plaza():
     for i in range(n):
         a, b = top[i], top[(i + 1) % n]
         m.poly("t_stone", [(a[0] * 1.012, a[1] * 1.012, -0.25), (b[0] * 1.012, b[1] * 1.012, -0.25), b, a])
-    return m.finish()
+    # A closed solid, so the normal recalculation in finish() knows which way is out (an open cap got turned
+    # face down and was culled in Unity: the plaza showed bare dirt).
+    m.poly("t_stone", [(x * 1.012, y * 1.012, -0.25) for x, y, _ in top][::-1])
+    ob = m.finish()
+    # finish() recalculates normals per connected piece, and a lone flat face can come out face down (the
+    # plaza was culled in Unity and showed bare dirt). Turn the two caps the right way by hand.
+    for p in ob.data.polygons:
+        if len(p.vertices) > 4 and (p.normal.z > 0) != (p.center.z > 0):
+            p.flip()
+    ob.data.update()
+    return ob
 
 
 def windmill():
@@ -688,6 +699,286 @@ def fort_pieces(path):
     return out
 
 
+# ------------------------------------------------------------------ pass 3 landmarks: mine, cave mouth, city
+def mine_headframe():
+    """Timber headframe over the shaft: four raked legs, braces, sheave deck with two wheels, back stays."""
+    m = Mesh("MineHeadframe")
+    H, b, t = 14.0, 3.2, 1.25                       # height, half base, half top
+    legs = [((sx * b, sy * b, -0.4), (sx * t, sy * t, H)) for sx in (-1, 1) for sy in (-1, 1)]
+    for a, c in legs:
+        m.beam("t_wood_old", a, c, 0.42)
+    def at(sx, sy, z):
+        k = b + (t - b) * z / H
+        return (sx * k, sy * k, z)
+    levels = [0.6, 4.2, 7.8, 11.2, H - 0.2]
+    for z in levels:
+        for (ax, ay), (bx, by) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+            m.beam("t_wood_old", at(ax, ay, z), at(bx, by, z), 0.3)
+    for z0, z1 in zip(levels[:-1], levels[1:]):
+        for (ax, ay), (bx, by) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+            m.beam("t_wood_old", at(ax, ay, z0), at(bx, by, z1), 0.2)
+    m.box("t_wood", (0, 0, H + 0.12), (3.6, 3.6, 0.24))                             # sheave deck
+    for x in (-0.45, 0.45):                                                          # two sheave wheels
+        m.cyl("t_iron", (x - 0.09, 0, H + 1.75), 1.25, 0.18, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        for sy in (-1, 1):
+            m.beam("t_wood_old", (x, sy * 1.5, H + 0.2), (x, 0, H + 1.75), 0.2)
+    for sx in (-1, 1):                                                               # back stays to the winding house
+        m.beam("t_wood_old", (sx * 1.0, 9.5, -0.4), (sx * t, t, H - 0.4), 0.38)
+    m.beam("t_wood_old", (-1.0, 6.3, 4.8), (1.0, 6.3, 4.8), 0.26)
+    m.beam("t_iron", (0.45, 0, H + 1.75), (0.45, 10.5, 2.2), 0.05)                   # hoist rope to the winder
+    m.beam("t_iron", (-0.45, 0, H + 2.9), (-0.45, 0, 0.0), 0.05)                     # rope down the shaft
+    # shaft collar: timber curb and a dark mouth
+    for sx, sy, w, d in ((0, -1.7, 3.8, 0.4), (0, 1.7, 3.8, 0.4), (-1.7, 0, 0.4, 3.0), (1.7, 0, 0.4, 3.0)):
+        m.box("t_wood_old", (sx, sy, 0.25), (w, d, 0.9))
+    m.box("c_dark", (0, 0, 0.3), (3.0, 3.0, 0.12))
+    # winding house: corrugated shed on a stone footing
+    m.box("t_stone", (0, 12.5, 0.2), (6.4, 5.4, 0.8))
+    m.box("t_corr", (0, 12.5, 2.2), (6.0, 5.0, 3.4))
+    m.prism("t_corr", [(-3.3, 3.85), (0, 5.3), (3.3, 3.85)], 'y', 9.8, 15.2)
+    m.box("t_wood_old", (0, 9.97, 1.6), (1.3, 0.08, 2.2))
+    m.box("t_glass", (-1.9, 9.97, 2.4), (1.0, 0.08, 0.9))
+    return m.finish()
+
+
+def mine_shed():
+    m = Mesh("MineShed")
+    m.box("t_stone", (0, 0, 0.15), (8.4, 5.4, 0.7))
+    m.box("t_wood_old", (0, 0, 1.9), (8.0, 5.0, 3.0))
+    m.prism("t_corr", [(-2.9, 3.35), (0, 4.6), (2.9, 3.35)], 'x', -4.4, 4.4)
+    m.box("t_wood", (-1.6, -2.53, 1.5), (1.4, 0.08, 2.2))
+    for x in (1.2, 3.0):
+        m.box("t_glass", (x, -2.53, 2.2), (1.0, 0.08, 0.9))
+    for k in range(4):                                                               # timber props stacked outside
+        m.cyl("t_wood", (-4.8, -1.2 + 0.45 * k, 0.25 + 0.0 * k), 0.2, 4.0, sides=8,
+              rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+    return m.finish()
+
+
+def ore_cart():
+    m = Mesh("OreCart")
+    m.box("t_iron", (0, 0, 0.42), (1.0, 1.7, 0.1))
+    for sx in (-1, 1):
+        m.box("t_wood_old", (sx * 0.56, 0, 0.9), (0.08, 1.7, 0.9), rot=(0, math.radians(-12 * sx), 0))
+    for sy in (-1, 1):
+        m.box("t_wood_old", (0, sy * 0.85, 0.9), (1.15, 0.08, 0.9))
+    m.box("t_stone", (0, 0, 1.12), (1.0, 1.5, 0.35))                                 # ore load
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("t_iron", (sx * 0.5 - 0.04, sy * 0.5, 0.22), 0.22, 0.08, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    return m.finish()
+
+
+def mine_track():
+    """6 m of narrow-gauge track along local X."""
+    m = Mesh("MineTrack")
+    for k in range(9):
+        m.box("t_wood_old", (-2.67 + k * 0.667, 0, 0.06), (0.2, 1.3, 0.12))
+    for sy in (-1, 1):
+        m.box("t_iron", (0, sy * 0.38, 0.16), (6.0, 0.06, 0.09))
+    return m.finish()
+
+
+def cave_mouth(path):
+    """Rock outcrop with a dark mouth: a noise-shaped mound clad with scanned rock sheets (Poly Haven rock_face_01).
+    Front (the mouth) is Blender -Y. The mouth is 4.4 m wide and 4.6 m high; its floor is open to walk into."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(7)
+    bpy.ops.import_scene.gltf(filepath=path)
+    src = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
+    src.parent = None
+    decimate(src, 0.14)
+    bpy.ops.object.select_all(action='DESELECT')
+    src.select_set(True)
+    bpy.context.view_layer.objects.active = src
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bb = [Vector(v) for v in src.bound_box]
+    ctr = sum(bb, Vector()) / 8
+    for v in src.data.vertices:
+        v.co -= ctr
+    src.data.materials[0].name = "rock_face"
+    # The sheet lies about 45 degrees back (its face looks toward -Y and up). Place copies around the mouth.
+    sheets = []
+    def sheet(loc, rot, scale):
+        o = src.copy()
+        o.data = src.data.copy()
+        bpy.context.scene.collection.objects.link(o)
+        o.matrix_world = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
+        sheets.append(o)
+    r = math.radians
+    sheet((-5.6, -1.2, 2.6), (r(38), 0, r(-18)), (1.5, 1.5, 1.6))          # left of the mouth
+    sheet((5.6, -1.2, 2.6), (r(42), 0, r(20)), (1.5, 1.5, 1.7))            # right of the mouth
+    sheet((0.3, -0.6, 7.2), (r(30), 0, r(4)), (2.3, 1.5, 1.2))             # over the mouth
+    sheet((-9.5, 1.5, 1.9), (r(30), 0, r(-48)), (1.6, 1.4, 1.3))
+    sheet((9.5, 1.5, 1.9), (r(30), 0, r(48)), (1.5, 1.4, 1.3))
+    sheet((-3.8, 1.0, 9.0), (r(8), 0, r(-20)), (1.9, 1.5, 1.2))
+    sheet((4.2, 1.2, 9.0), (r(8), 0, r(25)), (1.9, 1.5, 1.2))
+    sheet((-12.0, 5.0, 2.2), (r(34), 0, r(-80)), (1.7, 1.4, 1.4))
+    sheet((12.0, 5.0, 2.2), (r(34), 0, r(80)), (1.7, 1.4, 1.4))
+    sheet((-8.0, 4.0, 6.6), (r(14), 0, r(-55)), (1.8, 1.5, 1.2))
+    sheet((8.0, 4.0, 6.6), (r(14), 0, r(55)), (1.8, 1.5, 1.2))
+    bpy.data.objects.remove(src, do_unlink=True)
+
+    # Mound behind the sheets, with the tunnel cut as a dark recess.
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1.0)
+    for v in list(bm.verts):
+        if v.co.z < -0.12:
+            bm.verts.remove(v)
+    for v in bm.verts:
+        p = v.co.copy()
+        n = noise.fractal(p * 1.7 + Vector((3, 1, 5)), 1.0, 2.0, 4)
+        k = 1.0 + 0.22 * n
+        x, y, z = p.x * 13.5 * k, p.y * 9.0 * k + 4.5, max(p.z, -0.1) * 11.0 * (1 + 0.15 * n)
+        # flatten the front into a rough face and press the mouth in
+        if y < 0.4:
+            y = 0.4 + (y - 0.4) * 0.25
+        v.co = Vector((x, y, z))
+    # open the mouth: drop the mound faces in front of the tunnel (the scanned sheets hide the ragged rim)
+    for f in [f for f in bm.faces if abs(f.calc_center_median().x) < 2.5 and f.calc_center_median().z < 5.0
+              and f.calc_center_median().y < 4.0]:
+        bm.faces.remove(f)
+    bm.normal_update()
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        f.smooth = True
+        n = f.normal
+        for l in f.loops:
+            c = l.vert.co
+            l[uv].uv = ((c.x if abs(n.y) > abs(n.x) else c.y) / 5.0, c.z / 5.0) if abs(n.z) < 0.7 else (c.x / 5.0, c.y / 5.0)
+    me = bpy.data.meshes.new("CaveMound")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(bpy.data.materials.get("rock_face"))
+    mound = bpy.data.objects.new("CaveMound", me)
+    bpy.context.scene.collection.objects.link(mound)
+
+    # Tunnel: an open-fronted dark box set into the mound (walls, roof, back), wider than it looks from outside.
+    t = Mesh("CaveTunnel")
+    W, Hh, D = 4.4, 4.6, 9.0
+    t.box("c_dark", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("c_dark", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("c_dark", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
+    t.box("c_dark", (0, D - 1.2 + 0.3, Hh / 2), (W + 1.2, 0.6, Hh + 0.6))
+    tun = t.finish()
+    for o in sheets:
+        o.name = "CaveRock"
+    return [mound, tun] + sheets
+
+
+def facade_textures():
+    """Bakes four tiling facade textures (4 window bays x 4 floors, 13.6 m square) from CC0 wall photos."""
+    S, G = 1024, 4
+    def base(pid, reps, tint=(1, 1, 1), bright=1.0):
+        im = Image.open(os.path.join(PH, f"{pid}_diff_1k.jpg")).convert("RGB").resize((S // reps, S // reps))
+        out = Image.new("RGB", (S, S))
+        for i in range(reps):
+            for j in range(reps):
+                out.paste(im, (i * (S // reps), j * (S // reps)))
+        out = ImageEnhance.Brightness(out).enhance(bright)
+        r, g, b = out.split()
+        return Image.merge("RGB", [ch.point(lambda v, k=k: int(min(255, v * k))) for ch, k in zip((r, g, b), tint)])
+    import random
+    def windows(img, wfrac, hfrac, frame, glass, seed, sill=True, mullion=1):
+        d = ImageDraw.Draw(img)
+        rnd = random.Random(seed)
+        c = S // G
+        for i in range(G):
+            for j in range(G):
+                x0, y0 = i * c + c * (1 - wfrac) / 2, j * c + c * (1 - hfrac) * 0.42
+                x1, y1 = x0 + c * wfrac, y0 + c * hfrac
+                d.rectangle((x0 - 5, y0 - 5, x1 + 5, y1 + 5), fill=frame)
+                k = rnd.uniform(0.75, 1.25)
+                col = tuple(int(min(255, v * k)) for v in glass)
+                d.rectangle((x0, y0, x1, y1), fill=col)
+                if rnd.random() < 0.3:                                   # a blind or curtain in some windows
+                    d.rectangle((x0, y0, x1, y0 + (y1 - y0) * rnd.uniform(0.25, 0.6)), fill=(170, 165, 150))
+                d.rectangle((x0, y0, x1, y0 + (y1 - y0) * 0.16), fill=tuple(int(v * 0.6) for v in col))   # reveal shadow
+                for q in range(1, mullion + 1):
+                    xm = x0 + (x1 - x0) * q / (mullion + 1)
+                    d.rectangle((xm - 2, y0, xm + 2, y1), fill=frame)
+                if sill:
+                    d.rectangle((x0 - 9, y1 + 5, x1 + 9, y1 + 13), fill=(196, 190, 178))
+                    d.rectangle((x0 - 9, y1 + 13, x1 + 9, y1 + 17), fill=(70, 62, 56))
+        return img
+    brick = windows(base("brick_wall_006", 4, bright=0.95), 0.42, 0.56, (226, 220, 206), (44, 56, 70), 1)
+    brick.save(os.path.join(TEX, "city_facade_brick.jpg"), quality=90)
+    conc = windows(base("concrete_wall_004", 2, bright=1.1), 0.62, 0.5, (58, 60, 64), (50, 66, 82), 2, sill=False, mullion=2)
+    conc.save(os.path.join(TEX, "city_facade_concrete.jpg"), quality=90)
+    tile = windows(base("rectangular_facade_tiles", 4, tint=(1.0, 0.97, 0.9), bright=1.15), 0.5, 0.6, (60, 56, 52), (40, 52, 64), 3)
+    tile.save(os.path.join(TEX, "city_facade_tile.jpg"), quality=90)
+    # curtain wall: glass with mullions and a spandrel band per floor
+    g = Image.new("RGB", (S, S), (52, 74, 96))
+    d = ImageDraw.Draw(g)
+    rnd = random.Random(5)
+    c = S // G
+    for i in range(G * 2):
+        for j in range(G):
+            k = rnd.uniform(0.82, 1.18)
+            d.rectangle((i * c // 2, j * c, (i + 1) * c // 2, (j + 1) * c), fill=(int(52 * k), int(76 * k), int(100 * k)))
+    for j in range(G):
+        d.rectangle((0, j * c + int(c * 0.78), S, (j + 1) * c), fill=(36, 46, 58))
+        d.rectangle((0, j * c + int(c * 0.76), S, j * c + int(c * 0.78)), fill=(150, 156, 160))
+    for i in range(G * 2):
+        d.rectangle((i * c // 2 - 3, 0, i * c // 2 + 3, S), fill=(150, 156, 160))
+    g.save(os.path.join(TEX, "city_facade_glass.jpg"), quality=90)
+    for pid, out in (("asphalt_02", "city_asphalt"), ("concrete_pavement", "city_pave"), ("concrete_wall_004", "city_concrete")):
+        shutil.copy(os.path.join(PH, f"{pid}_diff_1k.jpg"), os.path.join(TEX, f"{out}_diff.jpg"))
+        shutil.copy(os.path.join(PH, f"{pid}_nor_gl_1k.jpg"), os.path.join(TEX, f"{out}_nor.jpg"))
+    shutil.copy(os.path.join(PH, "rock_face_01", "textures", "rock_face_01_diff_1k.jpg"), os.path.join(TEX, "rock_face_01_diff.jpg"))
+    shutil.copy(os.path.join(PH, "rock_face_01", "textures", "rock_face_01_nor_gl_1k.jpg"), os.path.join(TEX, "rock_face_01_nor.jpg"))
+
+
+BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of them
+
+
+def city_building(name, tiers, facade, crown=None):
+    """tiers: [(bays_x, bays_y, floors)] stacked from the ground; bays are even so windows meet the corners whole."""
+    m = Mesh(name)
+    z = BAY                                                             # ground floor is the base course
+    bx, by, _ = tiers[0]
+    w, d = bx * BAY, by * BAY
+    m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w + 0.5, d + 0.5, BAY + 0.4))
+    for sx in (-1, 1):                                                  # shopfront glass between the piers
+        for k in range(by // 2):
+            m.box("t_glass", (sx * (w / 2 + 0.26), -d / 2 + BAY + k * 2 * BAY, 1.75), (0.06, BAY * 1.5, 2.5))
+    for sy in (-1, 1):
+        for k in range(bx // 2):
+            m.box("t_glass", (-w / 2 + BAY + k * 2 * BAY, sy * (d / 2 + 0.26), 1.75), (BAY * 1.5, 0.06, 2.5))
+    for bx, by, fl in tiers:
+        w, d, h = bx * BAY, by * BAY, fl * BAY
+        m.box(facade, (0, 0, z + h / 2), (w, d, h))
+        z += h
+        m.box("c_roof", (0, 0, z + 0.05), (w + 0.3, d + 0.3, 0.5))      # parapet slab
+        m.box("c_roof", (0, 0, z + 0.2), (w - 1.2, d - 1.2, 0.5))
+    w, d = tiers[-1][0] * BAY, tiers[-1][1] * BAY
+    m.box("t_corr", (w * 0.18, -d * 0.15, z + 1.3), (min(4.0, w * 0.3), min(3.0, d * 0.3), 2.2))     # plant room
+    m.box("c_concrete", (-w * 0.22, d * 0.2, z + 1.0), (2.4, 2.4, 1.6))
+    if crown == "spire":
+        m.cyl("c_concrete", (0, 0, z + 0.4), 2.2, 6.0, sides=8, r1=1.0)
+        m.cyl("t_iron", (0, 0, z + 6.4), 0.25, 14.0, sides=6, r1=0.05)
+    elif crown == "tank":
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.beam("t_iron", (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 0.4), (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 3.0), 0.14)
+        m.cyl("t_wood_old", (-w * 0.25, -d * 0.2, z + 3.0), 1.7, 2.8, sides=14)
+        m.cyl("t_roof_slate", (-w * 0.25, -d * 0.2, z + 5.8), 1.85, 1.1, sides=14, r1=0.05)
+    return m.finish()
+
+
+def city_block():
+    """One street cell, 74 m square: asphalt with a raised 60 m paved block in the middle and lane lines."""
+    m = Mesh("CityBlock")
+    m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
+    m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
+    for k in range(-4, 5):                                             # dashed center lines on the two street halves
+        for sgn in (-1, 1):
+            m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))
+            m.box("t_white", (sgn * 36.95, k * 7.4, 0.055), (0.1, 3.0, 0.01))
+    return m.finish()
+
+
+
 # ------------------------------------------------------------------ main
 def main():
     copy_textures()
@@ -728,6 +1019,25 @@ def main():
     export(fountain(os.path.join(PH, "horse_statue_01", "horse_statue_01.gltf")), "Fountain")
     clear()
     export(lamp(os.path.join(PH, "street_lamp_01", "street_lamp_01.gltf")), "StreetLamp")
+
+    # pass 3 landmarks
+    facade_textures()
+    for name, fn in [("MineHeadframe", mine_headframe), ("MineShed", mine_shed), ("OreCart", ore_cart),
+                     ("MineTrack", mine_track), ("CityBlock", city_block)]:
+        clear()
+        export([fn()], name)
+    city = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(8, 4, 3)], "c_fac_concrete", None),
+            ("CityLow3", [(4, 4, 5)], "c_fac_tile", None),
+            ("CityMid1", [(6, 6, 9)], "c_fac_tile", None), ("CityMid2", [(8, 6, 8), (6, 4, 5)], "c_fac_brick", "tank"),
+            ("CityMid3", [(6, 4, 12)], "c_fac_concrete", None),
+            ("CityTower1", [(8, 8, 16), (6, 6, 10)], "c_fac_glass", None),
+            ("CityTower2", [(6, 6, 20), (4, 4, 12)], "c_fac_glass", "spire"),
+            ("CityTower3", [(8, 6, 22)], "c_fac_concrete", None)]
+    for name, tiers, fac, crown in city:
+        clear()
+        export([city_building(name, tiers, fac, crown)], name)
+    clear()
+    export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
 
 
 main()
