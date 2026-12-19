@@ -104,10 +104,10 @@ namespace Creator
             }
             else
             {
-                target = stage + Vector3.up * 0.95f;
+                target = stage + Vector3.up * 0.9f;
                 baseDir = fwd;
-                dist = 2.8f;
-                height = 0.15f;
+                dist = 3.5f;                    // head to boots in view on a 4:3 iPad
+                height = 0.2f;
             }
             Vector3 dir = Quaternion.Euler(pitch, yaw, 0f) * baseDir;
             Vector3 eye = target + dir * dist + Vector3.up * height;
