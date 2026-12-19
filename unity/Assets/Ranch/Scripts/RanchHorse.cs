@@ -60,6 +60,7 @@ namespace Ranch
             Tamed = was;
             AtRanch = was;
             Trust = was ? 1f : 0f;
+            SetTack(was);
             if (was) herd = null;
             return was;
         }
@@ -70,10 +71,28 @@ namespace Ranch
             if (Trust < cap) Trust = Mathf.Min(cap, Trust + amount);
         }
 
+        /// <summary>Saddle, bridle and shoes: a wild horse wears none until it is tamed.</summary>
+        public void SetTack(bool on)
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                if (mats.Length == 0) continue;
+                bool allTack = true;
+                foreach (var m in mats)
+                {
+                    string n = m != null ? m.name.ToLowerInvariant() : "";
+                    if (!n.Contains("tack") && !n.Contains("shoe")) allTack = false;
+                }
+                if (allTack) r.gameObject.SetActive(on);
+            }
+        }
+
         /// <summary>First ride: the horse leaves its herd for good.</summary>
         public void Tame()
         {
             if (Tamed) return;
+            SetTack(true);
             Tamed = true;
             Trust = 1f;
             herd = null;

@@ -152,10 +152,53 @@ jobs:
         with:
           name: xcode-project
 
+      # Compiler cache for the Mac side (B149). Unity writes the generated C++ afresh every run, so Xcode's
+      # own incremental build never applies; ccache keys on file content instead, and most of the engine
+      # and game code is byte-identical from run to run. If ccache cannot handle a file it simply compiles it.
+      - name: Restore compiler cache
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-ios-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-ios-${{ github.ref_name }}-
+            ccache-ios-
+
+      - name: Set up compiler cache
+        run: |
+          if ! command -v ccache >/dev/null; then HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ccache || true; fi
+          mkdir -p "$RUNNER_TEMP/cc"
+          if command -v ccache >/dev/null; then
+            CCACHE_BIN="$(command -v ccache)"
+            for tool in clang clang++; do
+              REAL="$(xcrun -f $tool)"
+              {
+                echo '#!/bin/sh'
+                echo 'export CCACHE_DIR="$HOME/Library/Caches/ccache"'
+                echo 'export CCACHE_MAXSIZE=3G'
+                echo 'export CCACHE_DEPEND_MODE=true'
+                echo 'export CCACHE_SLOPPINESS=modules,include_file_mtime,include_file_ctime,time_macros,pch_defines,clang_index_store,system_headers,ivfsoverlay'
+                echo "exec \"$CCACHE_BIN\" \"$REAL\" \"\$@\""
+              } > "$RUNNER_TEMP/cc/$tool"
+              chmod +x "$RUNNER_TEMP/cc/$tool"
+            done
+            ccache --version | head -1
+            CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -z >/dev/null || true
+            echo "USE_CCACHE=1" >> "$GITHUB_ENV"
+          else
+            echo "ccache is not available; building without it." >&2
+            echo "USE_CCACHE=0" >> "$GITHUB_ENV"
+          fi
+
       - name: Archive unsigned
         run: |
           tar -xzf xcode-project.tgz
           cd "$BUILD_NAME"
+          CACHE_ARGS=()
+          if [ "$USE_CCACHE" = "1" ]; then
+            CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
+          fi
+          START=$(date +%s)
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
             -scheme Unity-iPhone \
@@ -167,7 +210,20 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
+            "${CACHE_ARGS[@]}" \
             archive
+          SECS=$(( $(date +%s) - START ))
+          {
+            echo "### Xcode archive"
+            echo "- Time: ${SECS} s"
+            if [ "$USE_CCACHE" = "1" ]; then
+              echo '```'
+              CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$USE_CCACHE" = "1" ]; then CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20; fi
+          echo "Xcode archive took ${SECS} s"
 
       - name: Package SideStore IPA
         run: |
