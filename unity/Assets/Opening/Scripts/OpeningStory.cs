@@ -436,8 +436,12 @@ namespace Opening
             var force = Type.GetType("Ranch.RanchRepairs, Assembly-CSharp")?.GetMethod("ForceLook", new[] { typeof(bool) });
             Vector3 pos = photoPos;
             Quaternion rot = photoRot;
-            // From the player's spot, a step back and up so the photo takes in the yard.
-            pos += rot * Vector3.back * 6f + Vector3.up * 1.2f;
+            // Framed on the ranch's own barn and house, so the photos match what the player walks into.
+            if (!PhotoPose(out pos, out rot))
+            {
+                pos = photoPos + photoRot * Vector3.back * 6f + Vector3.up * 1.2f;
+                rot = photoRot;
+            }
             var sun = RenderSettings.sun;
             Color sunColor = sun != null ? sun.color : Color.white;
             float sunInt = sun != null ? sun.intensity : 1f;
@@ -462,6 +466,47 @@ namespace Opening
                 }
             }
             if (sun != null) { sun.color = sunColor; sun.intensity = sunInt; }
+        }
+
+        /// <summary>Where Mom stood for the farm photos: out in the yard on the player's side, the barn and the
+        /// house both in frame, at eye height. False if the ranch has no barn or house.</summary>
+        public static bool PhotoPose(out Vector3 pos, out Quaternion rot)
+        {
+            pos = Vector3.zero; rot = Quaternion.identity;
+            var barn = FindFirstObjectByType<RanchBarn>();
+            var house = FindFirstObjectByType<RanchHouse>();
+            if (barn == null || house == null) return false;
+            Bounds bb = Footprint(barn.transform), hb = Footprint(house.transform);
+            Vector3 mid = (bb.center + hb.center) * 0.5f;
+            Vector3 span = hb.center - bb.center; span.y = 0f;
+            Vector3 side = Vector3.Cross(Vector3.up, span.normalized);
+            // Stand on the side the player starts on (the front of the yard).
+            var player = FindFirstObjectByType<RanchPlayer>();
+            if (player != null)
+            {
+                Vector3 toPlayer = player.transform.position - mid; toPlayer.y = 0f;
+                if (Vector3.Dot(side, toPlayer) < 0f) side = -side;
+            }
+            float width = span.magnitude + Mathf.Max(bb.extents.x, bb.extents.z) + Mathf.Max(hb.extents.x, hb.extents.z);
+            float dist = Mathf.Clamp(width * 0.5f / Mathf.Tan(29f * Mathf.Deg2Rad) + 4f, 18f, 70f);
+            pos = mid + side * dist;
+            float ground = mid.y - Mathf.Min(bb.extents.y, hb.extents.y);
+            var terrain = Terrain.activeTerrain;
+            if (terrain != null) ground = terrain.SampleHeight(pos) + terrain.transform.position.y;
+            else if (Physics.Raycast(pos + Vector3.up * 200f, Vector3.down, out var hit, 400f)) ground = hit.point.y;
+            pos.y = ground + 1.65f;
+            Vector3 look = mid; look.y = ground + Mathf.Min(bb.size.y, hb.size.y) * 0.45f;
+            rot = Quaternion.LookRotation(look - pos, Vector3.up);
+            return true;
+        }
+
+        static Bounds Footprint(Transform t)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return new Bounds(t.position, Vector3.one * 8f);
+            Bounds b = rs[0].bounds;
+            foreach (var r in rs) if (r.enabled && r.gameObject.activeInHierarchy) b.Encapsulate(r.bounds);
+            return b;
         }
 
         RenderTexture Snap(Vector3 pos, Quaternion rot)
