@@ -243,7 +243,7 @@ def window_unit(c, w, zb, zt, along, sgn, shutters):
     if along == 'X':                              # wall along x, outside toward sgn*y
         m.box("window_glass", (x, y - sgn * T / 2, z), (w, 0.012, h))
         for dz in (-h / 2, h / 2):
-            m.box("trim_white", (x, y + sgn * 0.03, z + dz), (w + 0.24, 0.06, 0.12))
+            m.box("trim_white", (x, y + sgn * 0.035, z + dz), (w + 0.25, 0.07, 0.12))
         for dx in (-w / 2, w / 2):
             m.box("trim_white", (x + dx, y + sgn * 0.03, z), (0.12, 0.06, h + 0.24))
         m.box("trim_white", (x, y - sgn * T / 2 + sgn * 0.02, z), (w, 0.03, 0.04))
@@ -258,7 +258,7 @@ def window_unit(c, w, zb, zt, along, sgn, shutters):
     else:
         m.box("window_glass", (x - sgn * T / 2, y, z), (0.012, w, h))
         for dz in (-h / 2, h / 2):
-            m.box("trim_white", (x + sgn * 0.03, y, z + dz), (0.06, w + 0.24, 0.12))
+            m.box("trim_white", (x + sgn * 0.035, y, z + dz), (0.07, w + 0.25, 0.12))
         for dy in (-w / 2, w / 2):
             m.box("trim_white", (x + sgn * 0.03, y + dy, z), (0.06, 0.12, h + 0.24))
         m.box("trim_white", (x - sgn * T / 2 + sgn * 0.02, y, z), (0.03, w, 0.04))
@@ -357,7 +357,7 @@ for y in (-2.2, -1.0):
     house.span("trim_white", (hw + 0.02, y - 0.06, 0.7), (hw + 0.08, y + 0.06, 3.07))
 
 # front door trim outside
-house.box("trim_white", (0, -hd - 0.04, 3.05), (1.5, 0.06, 0.16))
+house.box("trim_white", (0, -hd - 0.045, 3.05), (1.51, 0.07, 0.16))
 for dx in (-0.67, 0.67):
     house.box("trim_white", (dx, -hd - 0.04, 1.9), (0.16, 0.06, 2.4))
 
