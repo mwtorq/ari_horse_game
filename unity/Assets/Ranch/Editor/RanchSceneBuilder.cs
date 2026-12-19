@@ -659,7 +659,7 @@ namespace Ranch.EditorTools
 
         // ------------------------------------------------------------------ horse
         [Serializable] class HorseClipSpeeds { public float Walk = 1.3f, Trot = 3f, Canter = 5f, Gallop = 5f; }
-        [Serializable] class HorseJump { public string clip = "JumpRun"; public float start, takeoff = 1f, air = 0.4f, length = 2f, speed = 5f; }
+        [Serializable] class HorseJump { public string clip = "Jump"; public float start, takeoff = 1f, air = 0.4f, length = 2f, speed = 5f; }
         [Serializable] class HorseData
         {
             public HorseClipSpeeds clipSpeeds = new HorseClipSpeeds();
@@ -739,7 +739,7 @@ namespace Ranch.EditorTools
             }
 
             // The jump clip carries its own rise and landing. RanchHorse starts it and sets its pace.
-            var jump = HorseClip(h.model, string.IsNullOrEmpty(data.jump.clip) ? "JumpRun" : data.jump.clip);
+            var jump = HorseClip(h.model, string.IsNullOrEmpty(data.jump.clip) ? "Jump" : data.jump.clip);
             if (jump != null)
             {
                 var leap = sm.AddState("Jump");
