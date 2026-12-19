@@ -162,6 +162,7 @@ namespace Ranch
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.Depth(transform.position);
             bool swim = sea > RanchWater.SwimDepth;
+            body.slopeLimit = sea > RanchWater.WadeDepth ? 80f : 50f;      // a steep bank must not trap a swimmer
             speed = swim ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
@@ -383,6 +384,7 @@ namespace Ranch
         {
             if (LookButtonRect().Contains(gui)) return true;
             if (RanchMap.Available && MapButtonRect().Contains(gui)) return true;
+            if (inWater && WaterButtonRect().Contains(gui)) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && NameButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
@@ -617,6 +619,34 @@ namespace Ranch
             return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
         }
 
+        // "Exit water" (B236): shown while wading or swimming, on foot or riding; puts you on the nearest shore.
+        bool inWater;
+        float waterCheckAt;
+
+        static Rect WaterButtonRect()
+        {
+            Rect look = LookButtonRect();
+            float w = look.height * 3.4f;
+            return new Rect(Screen.width - w - look.height * 0.9f, look.y + look.height * 1.35f, w, look.height);
+        }
+
+        void ExitWater()
+        {
+            Vector3 from = mount != null ? mount.transform.position : transform.position;
+            if (!RanchWater.Shore(from, out Vector3 shore)) { Say("No shore close by. Keep swimming toward land."); return; }
+            if (mount != null) mount.PlaceAt(shore);
+            else
+            {
+                body.enabled = false;
+                transform.position = shore;
+                body.enabled = true;
+                fallSpeed = 0f;
+                velocity = Vector3.zero;
+            }
+            inWater = false;
+            Say("Back on dry land.");
+        }
+
         static Rect MapButtonRect()
         {
             Rect look = LookButtonRect();
@@ -636,6 +666,17 @@ namespace Ranch
                 buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
                 GUI.color = new Color(1f, 1f, 1f, 0.8f);
                 if (GUI.Button(MapButtonRect(), "Map", buttonStyle)) { RanchMap.Toggle(); GUI.color = Color.white; return; }
+            }
+            if (Time.time >= waterCheckAt)
+            {
+                waterCheckAt = Time.time + 0.3f;
+                Vector3 spot = mount != null ? mount.transform.position : transform.position;
+                inWater = RanchWater.Depth(spot) > RanchWater.WadeDepth || (spot.y < -0.6f && RanchMap.Available);   // below sea level out in the world
+            }
+            if (inWater)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (GUI.Button(WaterButtonRect(), "Exit water", buttonStyle)) { ExitWater(); GUI.color = Color.white; return; }
             }
             buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.8f);
