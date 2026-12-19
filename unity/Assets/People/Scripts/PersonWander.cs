@@ -19,6 +19,10 @@ namespace People
         [Tooltip("Hip height of that skeleton (m). The walk speed is scaled by this person's hip height, so feet don't slide.")]
         public float strideHip = 0.91f;
         public Vector2 idleSeconds = new Vector2(4f, 12f);
+        [Tooltip("Within this distance of the player the person stops, turns to them and says hello (talk gesture).")]
+        public float greetDistance = 3.2f;
+        [Tooltip("Within this distance the person's head follows the player (Animator look-at IK).")]
+        public float lookDistance = 9f;
         [Tooltip("No updates beyond this distance from the main camera.")]
         public float activeDistance = 120f;
 
@@ -26,6 +30,9 @@ namespace People
         float wait, yawHome;
         bool walking, hasTalking;
         float moveSpeed;
+        bool engaged, greetTalking;
+        float greetUntil, nextGreet, lookWeight;
+        Vector3 player;
         Animator anim;
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int TalkingId = Animator.StringToHash("Talking");
@@ -65,6 +72,7 @@ namespace People
         {
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            if (cam != null && Greet(cam.transform.position)) return;
             if (radius <= 0.05f || Talking())
             {
                 SetSpeed(0f);
@@ -113,6 +121,51 @@ namespace People
             if (Ground(next, out float y)) next.y = y;
             transform.position = next;
             SetSpeed(facing > 0.7f ? walkSpeed : 0f);
+        }
+
+        /// <summary>Stop, turn to the player and say hello when they come close. True while engaged.</summary>
+        bool Greet(Vector3 camPos)
+        {
+            player = camPos;
+            var to = camPos - transform.position; to.y = 0f;
+            float d = to.magnitude;
+            if (greetTalking && Time.time > greetUntil) { anim.SetBool(TalkingId, false); greetTalking = false; }
+            if (!engaged && d > greetDistance) return false;
+            if (engaged && d > greetDistance + 1.2f)
+            {
+                engaged = false;
+                wait = Random.Range(1f, 3f);
+                return false;
+            }
+            bool busyTalking = Talking() && !greetTalking;   // already chatting with a neighbour: just look over
+            if (!engaged)
+            {
+                engaged = true;
+                walking = false; moveSpeed = 0f;
+                if (hasTalking && !busyTalking && Time.time > nextGreet)
+                {
+                    anim.SetBool(TalkingId, true);
+                    greetTalking = true;
+                    greetUntil = Time.time + Random.Range(2f, 3.2f);
+                    nextGreet = Time.time + 25f;
+                }
+            }
+            SetSpeed(0f);
+            if (!busyTalking && d > 0.3f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to / d, Vector3.up), 110f * Time.deltaTime);
+            return true;
+        }
+
+        void OnAnimatorIK(int layer)
+        {
+            if (anim == null || !anim.isHuman) return;
+            var to = player - transform.position;
+            float d = to.magnitude;
+            bool look = player != Vector3.zero && d < lookDistance && Vector3.Dot(transform.forward, to.normalized) > 0.15f;
+            lookWeight = Mathf.MoveTowards(lookWeight, look ? 1f : 0f, Time.deltaTime * 1.5f);
+            if (lookWeight <= 0.001f) return;
+            anim.SetLookAtWeight(lookWeight, 0.15f, 0.8f, 0f, 0.6f);
+            anim.SetLookAtPosition(player);
         }
 
         void SetSpeed(float s)

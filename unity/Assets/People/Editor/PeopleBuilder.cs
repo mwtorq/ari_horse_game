@@ -295,6 +295,8 @@ namespace People.EditorTools
             var idle = sm.AddState("Idle"); idle.motion = NpcClip(model, tag + "_Idle");
             var walk = sm.AddState("Walk"); walk.motion = NpcClip(model, tag + "_Walk");
             var talk = sm.AddState("Talk"); talk.motion = NpcClip(model, tag + "_Talk");
+            // Look-at IK for PersonWander (heads follow the player nearby).
+            var layers = ctrl.layers; layers[0].iKPass = true; ctrl.layers = layers;
             sm.defaultState = idle;
             WalkTransitions(idle, walk);
             var t = idle.AddTransition(talk); t.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); t.duration = 0.3f; t.hasExitTime = false;
