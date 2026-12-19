@@ -106,7 +106,25 @@ namespace Ranch.EditorTools
             var worldBuilder = AppDomain.CurrentDomain.GetAssemblies()
                 .Select(asm => asm.GetType("World.EditorTools.WorldBuilder")).FirstOrDefault(t => t != null);
             var worldBuild = worldBuilder?.GetMethod("Build", new[] { typeof(UnityEngine.SceneManagement.Scene) });
-            if (worldBuild != null) worldBuild.Invoke(null, new object[] { scene });
+            if (worldBuild != null)
+            {
+                worldBuild.Invoke(null, new object[] { scene });
+                // With the world present the ranch edge no longer applies: the world has its own walls at
+                // the map edge (about 3900 m), and the view has to reach across it.
+                foreach (var pl in UnityEngine.Object.FindObjectsByType<Ranch.RanchPlayer>(FindObjectsSortMode.None))
+                {
+                    pl.boundsCenter = Vector3.zero;
+                    pl.boundsRadius = 5500f;
+                }
+                foreach (var hs in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
+                {
+                    hs.boundsCenter = Vector3.zero;
+                    hs.boundsRadius = 5500f;
+                }
+                foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.farClipPlane = 3000f;
+                RenderSettings.fogStartDistance = 300f;
+                RenderSettings.fogEndDistance = 2600f;
+            }
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
