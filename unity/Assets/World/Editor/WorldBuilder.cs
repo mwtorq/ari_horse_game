@@ -321,7 +321,7 @@ namespace World.EditorTools
                 diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.diff),
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
                 tileSize = new Vector2(art.tile, art.tile),
-                normalScale = 1f,
+                normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
                 // Smoothness lives in each texture's alpha (prep_world_textures.py), which URP terrain and its
                 // distant basemap both read; a JPG's solid alpha made the first build's ground look wet.
                 smoothness = 1f,
@@ -571,16 +571,19 @@ namespace World.EditorTools
                     ("world-signpost", new Vector2(309f, 21f), new Vector2(330f, 28f), 1.9f),
                     ("world-road-to-town", new Vector2(330f, 18f), new Vector2(560f, 30f), 1.7f),
                     ("world-town-gate", new Vector2(462f, 31f), new Vector2(560f, 30f), 1.8f),
+                    ("world-gate-close", new Vector2(486f, 30.5f), new Vector2(560f, 30f), 1.7f),
+                    ("world-shopkeeper", new Vector2(566f, 36f), new Vector2(585f, 40f), 1.6f),
                     ("world-town-plaza", new Vector2(546f, 17f), new Vector2(568f, 42f), 1.8f),
                     ("world-town-air", new Vector2(470f, -80f), new Vector2(560f, 30f), 85f),
                     ("world-farm-heather", new Vector2(500f, 840f), new Vector2(470f, 930f), 2.2f),
-                    ("world-show-grounds", new Vector2(985f, 40f), new Vector2(1030f, 60f), 14f),
+                    ("world-show-grounds", new Vector2(960f, 20f), new Vector2(1035f, 60f), 30f),
+                    ("world-jump-ring", new Vector2(1012f, -100f), new Vector2(1036f, -64f), 1.9f),
                     ("world-racetrack", new Vector2(-520f, 110f), new Vector2(-520f, 210f), 12f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
                     ("world-farm-fields", new Vector2(300f, 600f), new Vector2(470f, 930f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
-                    ("world-desert", new Vector2(-1980f, -2060f), new Vector2(-2400f, -2600f), 1.7f),
+                    ("world-desert", new Vector2(-2500f, -2600f), new Vector2(-2050f, -2150f), 3f),
                     ("world-tundra", new Vector2(1900f, -1900f), new Vector2(2700f, -2700f), 1.7f),
                     ("world-north-view", new Vector2(560f, 200f), new Vector2(560f, 3000f), 40f),
                 };

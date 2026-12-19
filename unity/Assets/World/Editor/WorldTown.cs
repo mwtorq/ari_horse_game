@@ -28,7 +28,7 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; }
 
         struct Spec
         {
@@ -124,6 +124,21 @@ namespace World.EditorTools
                     d.position = new Vector3(s.x, s.y, s.z);
                     d.rotation = Quaternion.Euler(0f, s.face, 0f);
                 }
+            }
+
+            // The townsfolk the ranch build placed on the ranch move to their shop doors and the plaza (B158).
+            if (file.people != null)
+            {
+                int moved = 0;
+                var all = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+                foreach (var who in file.people)
+                {
+                    var person = all.FirstOrDefault(t => t.name == who.name && t.parent != null && t.parent.name == "People");
+                    if (person == null) continue;
+                    person.SetPositionAndRotation(new Vector3(who.x, who.y, who.z), Quaternion.Euler(0f, who.face, 0f));
+                    moved++;
+                }
+                Debug.Log($"[World] townsfolk moved into town: {moved} of {file.people.Length}");
             }
 
             // Keep-clear zones for wild herds (ranch thread calls World.WorldZones.WildOk by reflection).
@@ -265,6 +280,39 @@ namespace World.EditorTools
         static void AddColliders(GameObject inst, int kind)
         {
             if (kind <= 0) return;
+            if (kind == 4)
+            {
+                // Gate: solid piers each side, open archway 3.5 m wide in the middle.
+                foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (mf.sharedMesh == null) continue;
+                    var gb = mf.sharedMesh.bounds;
+                    bool alongX = gb.size.x > gb.size.z;
+                    float len = alongX ? gb.size.x : gb.size.z, pier = Mathf.Max(0.3f, len / 2f - 1.75f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        var pierBox = mf.gameObject.AddComponent<BoxCollider>();
+                        float off = side * (1.75f + pier / 2f);
+                        pierBox.center = gb.center + (alongX ? new Vector3(off, 0f, 0f) : new Vector3(0f, 0f, off));
+                        pierBox.size = alongX ? new Vector3(pier, gb.size.y, gb.size.z) : new Vector3(gb.size.x, gb.size.y, pier);
+                    }
+                }
+                return;
+            }
+            if (kind == 3)
+            {
+                // A jump the horses take by themselves (ranch thread's contract): Ranch.RanchJump on the jump with a
+                // rail-sized box collider under it. Added by reflection so the world code needs no ranch assembly.
+                var jumpType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Ranch.RanchJump")).FirstOrDefault(t => t != null);
+                var holder = inst.transform.parent != null ? inst.transform.parent.gameObject : inst;
+                if (jumpType == null) { Debug.LogWarning("[World] Ranch.RanchJump not found; jump left without a collider"); return; }
+                // Same shape as the ranch's own jump: collider and marker on one object.
+                var rail = holder.AddComponent<BoxCollider>();
+                rail.center = new Vector3(0f, 0.39f, 0f);
+                rail.size = new Vector3(3.3f, 0.78f, 0.14f);
+                holder.AddComponent(jumpType);
+                return;
+            }
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null) continue;

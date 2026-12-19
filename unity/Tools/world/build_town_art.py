@@ -45,7 +45,7 @@ def copy_textures():
 
 def wood_bg(w, h):
     img = Image.open(os.path.join(PH, "wood_planks_diff_1k.jpg")).convert("RGB").resize((w * 2, h * 2)).crop((0, 0, w, h))
-    img = ImageEnhance.Brightness(img).enhance(0.55)
+    img = ImageEnhance.Brightness(img).enhance(0.36)
     return ImageEnhance.Color(img).enhance(0.8)
 
 
@@ -77,17 +77,17 @@ def sign_atlas(texts):
         d = ImageDraw.Draw(cell)
         d.rectangle((5, 5, cw - 6, ch - 6), outline=(222, 205, 170), width=3)
         name, _, dist = t.partition("|")
-        cream = (238, 226, 196)
+        cream = (252, 246, 228)
         if dist:
-            fd = ImageFont.truetype(FONT, 40)
+            fd = ImageFont.truetype(FONT, 46)
             dw = d.textlength(dist, font=fd)
-            d.text((cw - 22 - dw, 44), dist, font=fd, fill=cream)
-            f = fit_font(d, name, 60, cw - 60 - dw)
-            d.text((22, 30), name, font=f, fill=cream)
+            d.text((cw - 20 - dw, 40), dist, font=fd, fill=cream)
+            f = fit_font(d, name, 72, cw - 52 - dw)
+            d.text((18, 64 - f.size * 0.62), name, font=f, fill=cream)
         else:
-            f = fit_font(d, name, 64, cw - 44)
+            f = fit_font(d, name, 72, cw - 36)
             tw = d.textlength(name, font=f)
-            d.text(((cw - tw) / 2, 28), name, font=f, fill=cream)
+            d.text(((cw - tw) / 2, 64 - f.size * 0.62), name, font=f, fill=cream)
         atlas.paste(cell.filter(ImageFilter.GaussianBlur(0.6)), (x0, y0))
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
