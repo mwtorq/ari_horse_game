@@ -686,7 +686,7 @@ namespace Ranch
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Screen.height / 22);
                 var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
-                string gait = mount.Sprinting ? "Sprint" : RanchHorse.GaitNames[mount.Gait];
+                string gait = mount.Sprinting ? "Sprint" : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
                 GUI.color = Color.white;

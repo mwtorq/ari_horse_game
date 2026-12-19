@@ -943,6 +943,10 @@ namespace Ranch.EditorTools
                 {
                     // Mostly the lighter model; one of the other in each herd.
                     var src = i == 2 && specs.Length > 1 ? light[light.Length - 1] : light[0];
+                    // Breeds (Assets/Breeds): each wild horse is a breed built on one of the two models.
+                    string breed = Breeds.EditorTools.BreedSetup.WildBreed(k, i);
+                    var breedSrc = specs.FirstOrDefault(sp => sp.model == Breeds.EditorTools.BreedSetup.ModelFor(breed));
+                    if (breedSrc != null) src = breedSrc;
                     bool akhal = src.model.Contains("Akhal");
                     var coats = akhal ? AkhalCoats : PaintCoats;
                     int pick = rng.Next(coats.Length);
@@ -970,6 +974,7 @@ namespace Ranch.EditorTools
                     horse.ranchHome = B2U(specs[0].pos[0], specs[0].pos[1], 0f);
                     float size = kinds[i % kinds.Length] == "colt" || kinds[i % kinds.Length] == "filly" ? 0.9f : 0.96f + (float)rng.NextDouble() * 0.08f;
                     horse.transform.localScale = Vector3.one * size;
+                    Breeds.EditorTools.BreedSetup.Apply(horse, breed);
                     // Many horses: animate and skin only what the camera can see.
                     foreach (var an in horse.GetComponentsInChildren<Animator>(true)) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                     foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;

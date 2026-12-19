@@ -1,0 +1,73 @@
+using UnityEngine;
+
+namespace Breeds
+{
+    /// <summary>
+    /// Gives a horse its breed's build on top of the shared horse model and its animations: neck and head carriage,
+    /// tail carriage and bone lengths, applied after the Animator every frame, plus the body blend shapes (wider,
+    /// deeper barrel, thicker neck and legs) that Editor/BreedSetup bakes into a copy of the model's meshes.
+    /// Set up by BreedSetup.Apply when the scene is built; the same numbers drive Tools/blender/breed_preview.py.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]   // before RanchRider and the hoof sounds read the bones in LateUpdate
+    public class HorseBreed : MonoBehaviour
+    {
+        [Tooltip("Breed name, as in Resources/Breeds/breeds.json.")]
+        public string breed = "";
+        [Tooltip("Pivot whose right axis is the horse's side-to-side axis (the RanchHorse model pivot).")]
+        public Transform axis;
+        public Transform[] bones = new Transform[0];
+        [Tooltip("Degrees about the horse's side axis; negative raises a bone that points forward.")]
+        public float[] pitch = new float[0];
+        [Tooltip("Uniform scale of the bone and everything below it.")]
+        public float[] scale = new float[0];
+        [Tooltip("A gaited breed: the second gait is the rack (a fast, smooth four-beat gait) instead of the trot.")]
+        public bool rack;
+
+        /// <summary>True when this horse racks instead of trotting (the rider sits it, no posting).</summary>
+        public static bool Racks(Component horse)
+        {
+            var hb = horse != null ? horse.GetComponent<HorseBreed>() : null;
+            return hb != null && hb.rack;
+        }
+
+        /// <summary>The name of a gait for this horse: "Rack" in place of "Trot" for a gaited breed.</summary>
+        public static string GaitName(Component horse, int gait, string[] names)
+        {
+            if (names == null || gait < 0 || gait >= names.Length) return "";
+            return gait == 2 && Racks(horse) ? "Rack" : names[gait];
+        }
+
+        Vector3[] restScale;
+        Quaternion[] written;
+
+        void Awake()
+        {
+            restScale = new Vector3[bones.Length];
+            written = new Quaternion[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+                if (bones[i] != null) restScale[i] = bones[i].localScale;
+        }
+
+        void LateUpdate()
+        {
+            if (axis == null) axis = transform;
+            Vector3 side = axis.right;
+            for (int i = 0; i < bones.Length; i++)
+            {
+                var b = bones[i];
+                if (b == null) continue;
+                float s = i < scale.Length ? scale[i] : 1f;
+                if (s != 1f) b.localScale = restScale[i] * s;
+                float p = i < pitch.Length ? pitch[i] : 0f;
+                if (p == 0f) continue;
+                // The Animator rewrites the rotations of animated bones each frame. When it has not (the horse is
+                // off screen and culled, or the bone has no curve), the edit from last frame is still in place.
+                // Compared exactly: Quaternion == treats rotations under about 0.2 degrees apart as equal.
+                Quaternion q = b.localRotation, w = written[i];
+                if (q.x == w.x && q.y == w.y && q.z == w.z && q.w == w.w) continue;
+                b.rotation = Quaternion.AngleAxis(p, side) * b.rotation;
+                written[i] = b.localRotation;
+            }
+        }
+    }
+}
