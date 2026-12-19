@@ -186,7 +186,9 @@ namespace Ranch.EditorTools
                 Render(cam, Path.Combine(dir, $"ranch-wild-{herd.gameObject.name.ToLowerInvariant()}.png"), 1280, 720);
             }
             // The barn: the open doorway from outside, and the aisle and stalls from just inside.
-            var barnGo = GameObject.Find("Barn");
+            // The ranch's own barn is the one with stalls in it; the world's farms reuse the same model.
+            var anyStall = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStall>();
+            var barnGo = anyStall != null && anyStall.transform.parent != null ? anyStall.transform.parent.gameObject : GameObject.Find("Barn");
             if (barnGo != null)
             {
                 Transform b = barnGo.transform;
