@@ -18,6 +18,9 @@ namespace Saves
         const string Closed = "closed";
         static string path;
         static string step = "starting";
+        static string where = "";
+        static long peak;
+        static int warnings;
 
         /// <summary>What the last session was doing when it ended without a pause or quit; null if it ended cleanly.</summary>
         public static string LastCrash { get; private set; }
@@ -39,6 +42,7 @@ namespace Saves
                 }
             }
             catch (Exception e) { Debug.LogWarning("[Save] crash marker unreadable: " + e.Message); }
+            Application.lowMemory += OnLowMemory;
             Mark("starting");
         }
 
@@ -47,7 +51,32 @@ namespace Saves
         {
             if (string.IsNullOrEmpty(now)) return;
             step = now;
-            Write(now + "  ·  " + Device());
+            Write(Line());
+        }
+
+        /// <summary>Rewrites the marker with fresh memory figures and where the player is, so a crash
+        /// mid-play shows the memory just before it (called every few seconds by the save director).</summary>
+        public static void Refresh(string place)
+        {
+            where = place ?? "";
+            Write(Line());
+        }
+
+        // iOS warns before it closes a game for memory: note it (it shows in the crash line) and free
+        // whatever Unity can let go of.
+        static void OnLowMemory()
+        {
+            warnings++;
+            Write(Line());
+            try { Resources.UnloadUnusedAssets(); GC.Collect(); } catch { }
+        }
+
+        static string Line()
+        {
+            string s = step;
+            if (where.Length > 0) s += " " + where;
+            if (warnings > 0) s += ", " + warnings + " low-memory warning" + (warnings > 1 ? "s" : "");
+            return s + "  ·  " + Device();
         }
 
         /// <summary>The app is pausing or quitting normally: not a crash, whatever comes next.</summary>
@@ -60,8 +89,9 @@ namespace Saves
         {
             long used = 0;
             try { used = Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024); } catch { }
-            return SystemInfo.deviceModel + ", " + SystemInfo.systemMemorySize + " MB, " + used + " MB in use, "
-                + Screen.width + "x" + Screen.height;
+            if (used > peak) peak = used;
+            return SystemInfo.deviceModel + ", " + SystemInfo.systemMemorySize + " MB, " + used + " MB in use (peak "
+                + peak + "), " + Screen.width + "x" + Screen.height + ", " + Mathf.RoundToInt(Time.realtimeSinceStartup / 60f) + " min";
         }
 
         static void Write(string text)

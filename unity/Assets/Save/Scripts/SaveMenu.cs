@@ -381,21 +381,42 @@ namespace Saves
 
         /// <summary>A name box. On a phone or tablet a tap opens the system keyboard directly (IMGUI's own text
         /// editing is not used there); elsewhere it is an ordinary text field.</summary>
+        TouchScreenKeyboard.Status keyStatus;
+
+        // B233: on iPad the game closed while names were typed. The keyboard is never closed and reopened in
+        // the same frame: tapping another box while it is up retargets the open keyboard instead, and a new
+        // one opens only once the old one is gone. Each step leaves a crash marker.
         string Field(Rect r, string value, int id, string hint)
         {
             if (!TouchScreenKeyboard.isSupported) return GUI.TextField(r, value, 24, field);
             if (keyboard != null && typing == id)
             {
-                if (keyboard.status == TouchScreenKeyboard.Status.Visible || keyboard.status == TouchScreenKeyboard.Status.Done)
+                var st = keyboard.status;
+                if (st != keyStatus) { keyStatus = st; Breadcrumb.Mark("name keyboard " + st); }
+                if (st == TouchScreenKeyboard.Status.Visible || st == TouchScreenKeyboard.Status.Done)
                     value = Trim24(keyboard.text);
-                if (keyboard.status != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
+                if (st != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
             }
             string shown = value.Length > 0 ? value : hint;
             if (GUI.Button(r, shown + (typing == id ? "|" : ""), field))
             {
-                if (keyboard != null && keyboard.active) keyboard.active = false;
-                keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
-                typing = keyboard != null ? id : 0;
+                if (keyboard != null && keyboard.status == TouchScreenKeyboard.Status.Visible)
+                {
+                    if (typing != id)
+                    {
+                        Breadcrumb.Mark("name keyboard switch to box " + id);
+                        keyboard.text = value;
+                        typing = id;
+                        keyStatus = TouchScreenKeyboard.Status.Visible;
+                    }
+                }
+                else
+                {
+                    Breadcrumb.Mark("name keyboard open box " + id);
+                    keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
+                    typing = keyboard != null ? id : 0;
+                    keyStatus = TouchScreenKeyboard.Status.Visible;
+                }
             }
             return value;
         }
@@ -408,7 +429,7 @@ namespace Saves
 
         void CloseKeyboard()
         {
-            if (keyboard != null && keyboard.active) keyboard.active = false;
+            if (keyboard != null && keyboard.status == TouchScreenKeyboard.Status.Visible) keyboard.active = false;
             keyboard = null;
             typing = 0;
         }
