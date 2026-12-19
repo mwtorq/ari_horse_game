@@ -390,7 +390,9 @@ namespace Ranch
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            if (!Ridden) Wander();
+            if (Ridden) Leader = null;
+            else if (Leader != null) Follow();
+            else Wander();
             if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
             if (Needs != null && Tamed)
             {
@@ -517,6 +519,43 @@ namespace Ranch
         }
 
         // ---------------------------------------------------------------- loose behavior
+        /// <summary>Who is leading this horse on foot, or null.</summary>
+        public Transform Leader { get; private set; }
+
+        /// <summary>Take the horse on a lead (it walks behind that person), or let it go with null. Where it
+        /// is let go becomes the middle of its turnout: it grazes around that spot.</summary>
+        public void Lead(Transform who)
+        {
+            if (who == null && Leader != null)
+            {
+                home = transform.position;
+                homeRadius = Mathf.Max(roamRadius, 10f);
+                wandering = false;
+                grazing = true;
+                restUntil = Time.time + 5f;
+                Gait = 0;
+                steer = 0f;
+            }
+            Leader = who;
+            if (who != null) { wandering = false; grazing = false; fleeUntil = 0f; }
+        }
+
+        void Follow()
+        {
+            Vector3 to = Leader.position - transform.position;
+            float climb = Mathf.Abs(to.y);
+            to.y = 0f;
+            float gap = to.magnitude;
+            // The lead rope is short: the horse stops a step behind you, and the rope slips if you get far ahead.
+            if (gap > 28f || climb > 6f) { Lead(null); return; }
+            if (gap < 2.3f) { Gait = 0; steer = 0f; return; }
+            float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float off = Mathf.DeltaAngle(heading, want);
+            steer = Mathf.MoveTowards(steer, Mathf.Clamp(off / 35f, -1f, 1f), 4f * Time.deltaTime);
+            // Walk beside a walking person, trot to keep up with a run, and wait for the turn when facing away.
+            Gait = Mathf.Abs(off) > 100f && gap < 5f ? 1 : gap > 9f ? 3 : gap > 4.2f ? 2 : 1;
+        }
+
         void Wander()
         {
             if (!wandering)
