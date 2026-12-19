@@ -33,6 +33,7 @@ namespace Saves
         static void Boot()
         {
             if (Instance != null) return;
+            Breadcrumb.Boot();
             try
             {
                 Profiles.Load();
@@ -100,8 +101,12 @@ namespace Saves
             Profiles.Flush();
         }
 
-        void OnApplicationPause(bool paused) { if (paused) SaveNow(); }
-        void OnApplicationQuit() { SaveNow(); }
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) { SaveNow(); Breadcrumb.Close(); }
+            else Breadcrumb.Resume();
+        }
+        void OnApplicationQuit() { SaveNow(); Breadcrumb.Close(); }
 
         /// <summary>Opens another profile (or the same one after a new game) and reloads the ranch.</summary>
         public void Play(ProfileInfo p, string greeting, bool opening = false)
