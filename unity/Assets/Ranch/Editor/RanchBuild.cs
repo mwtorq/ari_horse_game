@@ -108,6 +108,7 @@ namespace Ranch.EditorTools
             cam.fieldOfView = 38f;
             foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
             {
+                if (horse.wild) continue;                    // herd horses get one group picture below
                 Transform t = horse.transform;
                 string name = horse.gameObject.name.ToLowerInvariant();
                 var views = new[] { new Vector3(-4.6f, 1.5f, 1.6f), new Vector3(4.6f, 1.6f, 2.6f) };
@@ -144,6 +145,7 @@ namespace Ranch.EditorTools
             {
                 foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
                 {
+                    if (horse.wild) continue;                    // herd horses get one group picture below
                     Transform t = horse.transform;
                     playerRig.SeatRider(horse);
                     var ra = playerRig.riderFigure.GetComponent<Animator>();
@@ -171,6 +173,16 @@ namespace Ranch.EditorTools
                 cam.transform.position = t.position + t.forward * 3.4f + t.right * 0.8f + Vector3.up * 1.5f;
                 cam.transform.LookAt(t.position + Vector3.up * 1.0f);
                 Render(cam, Path.Combine(dir, $"ranch-person-{persons[i].gameObject.name.ToLowerInvariant()}.png"), 960, 540);
+            }
+            // Each wild herd where it was built (the game moves it to a random open spot at start).
+            foreach (var herd in UnityEngine.Object.FindObjectsByType<Ranch.RanchHerd>(FindObjectsSortMode.None))
+            {
+                foreach (var m in herd.members) if (m != null) m.ApplyCoat();
+                Transform t = herd.transform;
+                cam.fieldOfView = 42f;
+                cam.transform.position = t.position + new Vector3(15f, 3.2f, 13f);
+                cam.transform.LookAt(t.position + Vector3.up * 1.0f);
+                Render(cam, Path.Combine(dir, $"ranch-wild-{herd.gameObject.name.ToLowerInvariant()}.png"), 1280, 720);
             }
             // One view of the care props and one of each practice jump.
             var stations = UnityEngine.Object.FindObjectsByType<Ranch.RanchStation>(FindObjectsSortMode.None);

@@ -19,7 +19,7 @@ SCALE = 0.1  # the download is ten times life size
 
 KEEP = {  # source action suffix -> clip name
     "1 Ilde": "Idle", "2 Ilde": "IdleShift", "3 Ilde": "IdleLook", "6 Eat": "Eat", "Walk": "Walk", "Walk_L": "WalkL",
-    "Walk_R": "WalkR", "Gallop": "Gallop", "Gallop_L": "GallopL", "Gallop_R": "GallopR", "Jump_Run": "JumpRun",
+    "Walk_R": "WalkR", "Gallop": "Gallop", "Gallop_L": "GallopL", "Gallop_R": "GallopR",
     "Run_Stop": "RunStop", "Buck_1": "Buck", "Sleep": "Sleep",
 }
 HOOVES = ("BN_L_Toe_042_0_044", "BN_R_Toe_047_0_050", "BN_L_Toe_2_055_0_059", "BN_R_Toe_2_059_0_065")
@@ -87,20 +87,14 @@ actions["Walk"].name = "Walk"
 speeds = {nm: round(gs.measure(arm, actions[nm], HOOVES), 2) for nm in ("Walk", "Trot", "Canter", "Gallop")}
 print("RESULT stance speeds m/s", speeds)
 
-# The download's jump clip carries its own rise and fall. Find when every hoof is off the ground.
-jump = actions["JumpRun"]
-gs.use(arm, jump)
-n = int(jump.frame_range[1])
-air = []
-for f in range(n + 1):
-    sc.frame_set(f)
-    air.append(min((arm.matrix_world @ arm.pose.bones[h].head).z for h in HOOVES) > 0.12)
-start, length = gs._longest_run(np.array(air[:-1]))
-jump_speed = round(gs.measure(arm, jump, HOOVES), 2)
-jump_info = {"clip": "JumpRun", "start": 0.27, "takeoff": round(start / sc.render.fps, 3),
-             "air": round(length / sc.render.fps, 3), "length": round(n / sc.render.fps, 3), "speed": jump_speed}
+# Jump: the download's "Jump_Run" clip is only the landing half of a two metre game leap, so the jump is
+# built from the gallop like the other horse's: gallop in, hold the gathered stride through the flight
+# while the body follows an arc, land and gallop on.
+actions["Jump"], jump_times = gs.make_jump(arm, actions["Gallop"], "Jump", HOOVES, ROOT)
+jump_info = {"clip": "Jump", "start": 0.0, "takeoff": jump_times[0], "air": jump_times[1],
+             "length": jump_times[2], "speed": speeds["Gallop"]}
 print("RESULT jump", jump_info)
-json.dump({"clipSpeeds": speeds, "jump": jump_info, "gaits": [0, 1.4, 3.2, 5.6, 9.0]},
+json.dump({"clipSpeeds": speeds, "jump": jump_info, "gaits": [0, 1.3, 3.2, 5.6, 9.0]},
           open(os.path.join(ART, "..", "Data", "horse_paint.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- materials and textures

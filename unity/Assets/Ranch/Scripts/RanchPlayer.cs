@@ -255,6 +255,8 @@ namespace Ranch
             }
             else if (gaitLatch && Mathf.Abs(move.y) < 0.3f) gaitLatch = false;
 
+            if (mount.TryAdopt())
+                Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " has a home at your ranch now.");
             if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
 
             // Camera rides behind and above; a drag swings it around the horse and it drifts back when moving.
@@ -343,8 +345,13 @@ namespace Ranch
             GUI.Label(new Rect(x, y, w, u * 1.2f), h.Needs.displayName, label);
             string[] names = { "Fed", "Water", "Coat" };
             float[] values = { h.Needs.hunger, h.Needs.thirst, h.Needs.coat };
+            if (!h.Tamed)
+            {
+                names = new[] { "Trust" };
+                values = new[] { h.Trust };
+            }
             label.fontStyle = FontStyle.Normal;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < names.Length; i++)
             {
                 float ry = y + u * (1.4f + i * 1.25f);
                 GUI.color = Color.white;
@@ -488,8 +495,46 @@ namespace Ranch
             else if (nearHorse != null)
             {
                 bool busy = Time.time < busyUntil;
-                if (GUI.Button(ActionRect(0), "Ride", buttonStyle)) { MountHorse(nearHorse); GUI.color = Color.white; return; }
-                if (nearHorse.Needs != null)
+                if (!nearHorse.Tamed)
+                {
+                    // A wild horse: stroke it until it settles, give it hay, and then it will carry you.
+                    string who = nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse";
+                    if (nearHorse.Trust >= 0.999f)
+                    {
+                        if (GUI.Button(ActionRect(0), "Ride", buttonStyle))
+                        {
+                            MountHorse(nearHorse);
+                            Say(who + " trusts you. Ride home to the ranch to give it a stall.");
+                            GUI.color = Color.white;
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        GUI.enabled = !busy;
+                        if (GUI.Button(ActionRect(0), "Pet", buttonStyle))
+                        {
+                            busyUntil = Time.time + 1.4f;
+                            nearHorse.Eat(1.6f);
+                            if (nearHorse.Trust < 0.5f)
+                            {
+                                nearHorse.Befriend(0.125f, 0.5f);
+                                Say(nearHorse.Trust >= 0.5f ? who + " is calm with you now. Hay would win it over." : who + " lets you stroke its neck.");
+                            }
+                            else Say(carryingHay ? who + " is eyeing the hay." : who + " is calm, but wants more than a pat. Bring hay from the barn.");
+                        }
+                        GUI.enabled = true;
+                        if (carryingHay && GUI.Button(ActionRect(1), "Feed hay", buttonStyle))
+                        {
+                            carryingHay = false;
+                            nearHorse.Befriend(0.5f, 1f);
+                            nearHorse.Eat(6f);
+                            Say(nearHorse.Trust >= 0.999f ? who + " eats from your hand. It will let you ride." : who + " takes the hay. Stroke it some more.");
+                        }
+                    }
+                }
+                else if (GUI.Button(ActionRect(0), "Ride", buttonStyle)) { MountHorse(nearHorse); GUI.color = Color.white; return; }
+                else if (nearHorse.Needs != null)
                 {
                     GUI.enabled = !busy;
                     if (GUI.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);

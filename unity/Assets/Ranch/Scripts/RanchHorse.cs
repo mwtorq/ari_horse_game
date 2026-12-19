@@ -35,6 +35,85 @@ namespace Ranch
 
         public HorseNeeds Needs { get; private set; }
 
+        [Header("Wild horses")]
+        [Tooltip("Born wild: lives in a herd until it trusts the player enough to be ridden.")]
+        public bool wild;
+        [Tooltip("Coat color multiplier, so herd horses do not all look alike.")]
+        public Color coatTint = Color.white;
+        [Tooltip("Where this horse lives once it has been brought home to the ranch.")]
+        public Vector3 ranchHome;
+        [System.NonSerialized] public RanchHerd herd;
+        /// <summary>0 (bolts from you) to 1 (lets you ride). Petting gets it half way, feeding the rest.</summary>
+        public float Trust { get; private set; }
+        public bool Tamed { get; private set; } = true;
+        public bool AtRanch { get; private set; } = true;
+        float fleeUntil;
+        Renderer[] skins;
+
+        string WildKey => "ranch_wild_" + gameObject.name;
+
+        /// <summary>True when this wild horse was brought home in an earlier game.</summary>
+        public bool LoadTamed()
+        {
+            if (!wild) return true;
+            bool was = PlayerPrefs.GetInt(WildKey, 0) == 1;
+            Tamed = was;
+            AtRanch = was;
+            Trust = was ? 1f : 0f;
+            if (was) herd = null;
+            return was;
+        }
+
+        /// <summary>Petting builds trust up to half; hay takes it the rest of the way.</summary>
+        public void Befriend(float amount, float cap)
+        {
+            if (Trust < cap) Trust = Mathf.Min(cap, Trust + amount);
+        }
+
+        /// <summary>First ride: the horse leaves its herd for good.</summary>
+        public void Tame()
+        {
+            if (Tamed) return;
+            Tamed = true;
+            Trust = 1f;
+            herd = null;
+            homeRadius = 10f;
+        }
+
+        /// <summary>Ridden to the ranch: it has a home now, also in later games.</summary>
+        public bool TryAdopt()
+        {
+            if (!wild || !Tamed || AtRanch) return false;
+            Vector3 d = transform.position - ranchHome;
+            d.y = 0f;
+            if (d.magnitude > 45f) return false;
+            AtRanch = true;
+            PlayerPrefs.SetInt(WildKey, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        /// <summary>Something rushed the herd: canter to a place away from it.</summary>
+        public void Startle(Vector3 to)
+        {
+            if (Ridden) return;
+            wanderGoal = to;
+            wandering = true;
+            grazing = false;
+            toTrough = false;
+            fleeUntil = Time.time + 7f;
+            Trust = Mathf.Max(0f, Trust - 0.15f);
+        }
+
+        /// <summary>Far-away herd horses stop thinking and animating, and farther yet are not drawn.</summary>
+        public void SetDetail(bool awake, bool shown)
+        {
+            if (Ridden) return;
+            enabled = awake;
+            if (animator != null) animator.enabled = awake;
+            if (skins != null) foreach (var r in skins) if (r != null) r.enabled = shown;
+        }
+
         CharacterController body;
         Animator animator;
         RanchStation trough;
@@ -102,6 +181,28 @@ namespace Ranch
             }
         }
 
+        /// <summary>Tints the coat materials of this horse only (herd horses share models and materials).</summary>
+        public void ApplyCoat()
+        {
+            skins = GetComponentsInChildren<Renderer>(true);
+            if (coatTint != Color.white)
+            {
+                var block = new MaterialPropertyBlock();
+                foreach (var r in skins)
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        if (mats[i] == null || !mats[i].name.ToLowerInvariant().Contains("coat")) continue;
+                        r.GetPropertyBlock(block, i);
+                        Color c = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : Color.white;
+                        block.SetColor("_BaseColor", c * coatTint);
+                        r.SetPropertyBlock(block, i);
+                    }
+                }
+            }
+        }
+
         void Start()
         {
             body = GetComponent<CharacterController>();
@@ -114,6 +215,7 @@ namespace Ranch
             var found = new System.Collections.Generic.List<Collider>();
             foreach (var j in jumps) found.AddRange(j.GetComponentsInChildren<Collider>());
             rails = found.ToArray();
+            ApplyCoat();
             heading = transform.eulerAngles.y;
             if (home == Vector3.zero) home = transform.position;
             safeSpot = transform.position + Vector3.up * 0.2f;
@@ -125,6 +227,8 @@ namespace Ranch
         public void Mount()
         {
             Ridden = true;
+            Tame();
+            fleeUntil = 0f;
             wandering = false;
             grazing = false;
             Gait = 0;
@@ -164,7 +268,7 @@ namespace Ranch
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             if (!Ridden) Wander();
-            if (Needs != null)
+            if (Needs != null && Tamed)
             {
                 Needs.Tick(dt, Mathf.InverseLerp(0f, gaitSpeeds[gaitSpeeds.Length - 1], Speed));
                 if (Gait > MaxGait) Gait = MaxGait;
@@ -174,6 +278,7 @@ namespace Ranch
             UpdateJump(dt);
             float want = Jumping ? jumpPace : gaitSpeeds[Gait];
             float rate = want > Speed ? 2.6f : 4.2f;
+            if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
 
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
@@ -212,7 +317,9 @@ namespace Ranch
 
             if (animator != null)
             {
-                animator.SetFloat(SpeedId, real, 0.12f, dt);
+                // The pace the horse means to go, not the measured one: frame-to-frame noise in the measured
+                // speed made the blend between standing and walking flicker, which read as twitching.
+                animator.SetFloat(SpeedId, Speed, 0.1f, dt);
                 animator.SetFloat(TurnId, Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, grazing && Speed < 0.05f);
             }
@@ -276,9 +383,13 @@ namespace Ranch
             {
                 Gait = 0;
                 steer = 0f;
+                // A herd horse whose place has moved on does not finish its nap first.
+                Vector3 gap = home - transform.position;
+                gap.y = 0f;
+                if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
                 if (Time.time < restUntil) return;
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
-                toTrough = Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
+                toTrough = Tamed && AtRanch && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
                 if (toTrough)
                 {
                     Vector3 side = trough.transform.position - transform.position;
@@ -296,9 +407,13 @@ namespace Ranch
             }
             Vector3 to = wanderGoal - transform.position;
             to.y = 0f;
-            if (to.magnitude < 1.2f)
+            bool fleeing = Time.time < fleeUntil;
+            // The gentle steering below turns in about two meters, so a loose horse counts as arrived a little
+            // sooner than that (it used to circle a goal it could not turn onto).
+            if (to.magnitude < (toTrough ? 1.2f : 2.4f))
             {
                 wandering = false;
+                fleeUntil = 0f;
                 if (toTrough && trough != null && trough.level > 0.05f)
                 {
                     float sip = Mathf.Min(0.3f, trough.level);
@@ -315,8 +430,12 @@ namespace Ranch
             }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float off = Mathf.DeltaAngle(heading, want);
-            steer = Mathf.Clamp(off / 35f, -1f, 1f);
-            Gait = 1;
+            // A loose horse ambles: it comes round in a wide, unhurried arc instead of snapping onto its line.
+            float limit = fleeing || toTrough ? 1f : 0.55f;
+            float aim = Mathf.Clamp(off / 60f, -limit, limit);
+            steer = Mathf.MoveTowards(steer, aim, (fleeing ? 3f : 0.9f) * Time.deltaTime);
+            // Walk; trot to catch up with the herd; canter when startled.
+            Gait = fleeing ? 3 : herd != null && to.magnitude > 14f ? 2 : 1;
         }
     }
 }

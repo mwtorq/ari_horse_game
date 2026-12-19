@@ -47,25 +47,34 @@ No attribution is required. It is recorded here for provenance.
 | aerial_rocks_02 | world terrain (rock) | [polyhaven.com/a/aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
 | snow_02 | world terrain (tundra) | [polyhaven.com/a/snow_02](https://polyhaven.com/a/snow_02) |
 
-## Craig Smith sound library (Freesound user craigsmith) — CC0 1.0 (public domain)
+## Freesound sounds — CC0 1.0 (public domain)
 
-No attribution is required; recorded here for provenance. Files under `unity/Assets/Sound/Resources/Sound/` were cut from the high-quality Freesound previews of these recordings (single hoof strikes, single calls, seamless loops), high-passed at 40 Hz and peak- or loudness-normalized. Exact cut times are in `unity/Assets/Sound/sound-slices.json`.
+No attribution is required; recorded here for provenance. Files under `unity/Assets/Sound/Resources/Sound/` were cut from the high-quality Freesound previews of these recordings (single hoof strikes and steps, single calls, seamless loops), high-passed, and peak- or loudness-normalized. Gravel, wood, water and grass hooves layer a hoof strike with the matching footstep texture. Exact cut times are in `unity/Assets/Sound/sound-slices.json`.
 
-| Recording | Used as |
-|---|---|
-| [G56-31-Light Outdoor Wind.wav](https://freesound.org/people/craigsmith/sounds/438886/) | 1 file: `Ambient/Wind/loop` |
-| [R30-40-Western Meadow Lark Calls.wav](https://freesound.org/people/craigsmith/sounds/479616/) | 3 files: `Ambient/Ranch/spot` |
-| [R13-21-Horse on Gravel.wav](https://freesound.org/people/craigsmith/sounds/479693/) | 5 files: `Hoof/Gravel/walk` |
-| [R13-22-Horse Runs on Soft Ground.wav](https://freesound.org/people/craigsmith/sounds/479694/) | 6 files: `Hoof/Grass/gallop` |
-| [R13-24-Horse in Water Then Land.wav](https://freesound.org/people/craigsmith/sounds/479696/) | 5 files: `Hoof/Water/walk` |
-| [R13-26-Horse Muffled Hooves on Dirt.wav](https://freesound.org/people/craigsmith/sounds/479698/) | 6 files: `Hoof/Dirt/gallop` |
-| [R13-28-Horse on Rickety Wooden Bridge.wav](https://freesound.org/people/craigsmith/sounds/479700/) | 4 files: `Hoof/Wood/gallop` |
-| [R13-29-Horse with Slow Pace on Stone.wav](https://freesound.org/people/craigsmith/sounds/479701/) | 6 files: `Hoof/Stone/walk` |
-| [R13-32-Horse in Tall Grass.wav](https://freesound.org/people/craigsmith/sounds/479704/) | 6 files: `Hoof/Grass/walk` |
-| [R13-33-Horse Breath and Snort.wav](https://freesound.org/people/craigsmith/sounds/479705/) | 5 files: `Horse/Breath/calm`, `Horse/Voice/snort` |
-| [R14-38-Horse Gallops on Cobblestone.wav](https://freesound.org/people/craigsmith/sounds/479769/) | 6 files: `Hoof/Stone/gallop` |
-| [R19-21-Horse Walks By.wav](https://freesound.org/people/craigsmith/sounds/479779/) | 6 files: `Hoof/Dirt/walk` |
-| [S31-30 Barnyard bg.wav](https://freesound.org/people/craigsmith/sounds/675016/) | 1 file: `Ambient/Ranch/bed` |
-| [S01-07_Classic horse whinny.wav](https://freesound.org/people/craigsmith/sounds/675418/) | 3 files: `Horse/Voice/whinny` |
-| [S01-01_Horse trots in on hard dirt; stops; trotting out.wav](https://freesound.org/people/craigsmith/sounds/675422/) | 6 files: `Hoof/Dirt/trot` |
-| [S15-16 Horse trots in stable; movement in background.wav](https://freesound.org/people/craigsmith/sounds/675423/) | 6 files: `Hoof/Straw/trot` |
+| Recording | Recordist | Used as |
+|---|---|---|
+| [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
+| [Horse Clip Clopping Downhill (stereo)](https://freesound.org/s/182504/) | swiftoid | `Hoof/Stone/walk` |
+| [clatter of hooves.wav](https://freesound.org/s/204961/) | skitchscharff | `Hoof/Stone/gallop` |
+| [Footsteps Dirt 01](https://freesound.org/s/264469/) | aglinder | `Foot/Dirt/walk` |
+| [horse's whinny](https://freesound.org/s/347036/) | Kubuzz | `Horse/Voice/whinny` |
+| [Horse Snort.wav](https://freesound.org/s/397236/) | black_trillium | `Horse/Voice/blow` |
+| [Footsteps - Wood Deck, Sneakers.WAV](https://freesound.org/s/399309/) | PMarcy | `Foot/Wood/walk`, `Hoof/Wood/walk (layer)` |
+| [HORSE BLOWS FARM AMBIANCE.wav](https://freesound.org/s/400702/) | ohmypro | `Horse/Voice/blow` |
+| [Horse running.wav](https://freesound.org/s/463962/) | tedluberg | `Hoof/Grass/gallop` |
+| [gallop.wav](https://freesound.org/s/467749/) | SGAK | `Hoof/Dirt/canter` |
+| [Horse(snort)_3.wav](https://freesound.org/s/475483/) | o_ciz | `Horse/Voice/snort` |
+| [Hiking Boot Footsteps on Grass](https://freesound.org/s/521587/) | Fission9 | `Foot/Grass/walk`, `Hoof/Grass/walk (layer)` |
+| [Hiking Boot Footsteps on Gravel](https://freesound.org/s/521588/) | Fission9 | `Foot/Gravel/walk`, `Hoof/Gravel/walk (layer)` |
+| [horse munching.wav](https://freesound.org/s/527432/) | bruno.auzet | `Horse/Eat/chew` |
+| [horse snort.wav](https://freesound.org/s/538697/) | bruno.auzet | `Horse/Voice/snort` |
+| [Walking through puddle](https://freesound.org/s/553238/) | NachtmahrTV | `Foot/Water/walk`, `Hoof/Water/walk (layer)` |
+| [Blackbird 252.wav](https://freesound.org/s/116791/) | nigelcoop | `Ambient/Ranch/spot_day` (calls cut out, background gated) |
+| [White-crowned Sparrow Chirp](https://freesound.org/s/695297/) | Zott820 | `Ambient/Ranch/spot_day` (gated) |
+| [Blackbird song, solo](https://freesound.org/s/725332/) | Sacha.Julien | `Ambient/Forest/spot_day` (gated) |
+| [Blackbird (isolated)](https://freesound.org/s/811988/) | richwise | `Ambient/Ranch/spot_day`, `Ambient/Forest/spot_day` (gated) |
+| [Crow Caw](https://freesound.org/s/813115/) | qubodup | `Ambient/Ranch/spot_day`, `Ambient/Forest/spot_day` |
+| [clatter of hooves 2.wav](https://freesound.org/s/571312/) | maciejadach | `Hoof/Stone/trot`, `Hoof/Wood/walk (layer)` |
+| [SFX - Horse - Walk.wav](https://freesound.org/s/581833/) | MrFizzywig | `Hoof/Dirt/walk`, `Hoof/Gravel/walk (layer)`, `Hoof/Water/walk (layer)` |
+| [SFX - Horse - Trot.wav](https://freesound.org/s/581834/) | MrFizzywig | `Hoof/Dirt/trot` |
+| [Horse steps on grass](https://freesound.org/s/813383/) | Luisa_Sanchez | `Hoof/Grass/walk (layer)` |

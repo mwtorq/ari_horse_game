@@ -64,6 +64,7 @@ namespace Ranch.EditorTools
 
         public static string Build()
         {
+            HorseControllers.Clear();
             Materials.Clear();
             Prefabs.Clear();
             if (AssetDatabase.IsValidFolder(Gen)) AssetDatabase.DeleteAsset(Gen);
@@ -97,6 +98,9 @@ namespace Ranch.EditorTools
                 else
                     Debug.LogWarning("[Ranch] horse model missing: " + horse.model);
             }
+            RanchHerd[] herds = new RanchHerd[0];
+            try { herds = BuildHerds(layout, world); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] wild herds skipped: " + e); }
 
             // People are a separate stream (unity/Assets/People); a fault there must not stop the ranch build.
             try { BuildPeople(world); }
@@ -122,6 +126,8 @@ namespace Ranch.EditorTools
                     hs.boundsRadius = 5500f;
                 }
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.farClipPlane = 3000f;
+                // Wild herds get the wider land: a short ride out, still well inside the map.
+                foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
                 RenderSettings.fogEndDistance = 2600f;
             }
@@ -659,7 +665,7 @@ namespace Ranch.EditorTools
 
         // ------------------------------------------------------------------ horse
         [Serializable] class HorseClipSpeeds { public float Walk = 1.3f, Trot = 3f, Canter = 5f, Gallop = 5f; }
-        [Serializable] class HorseJump { public string clip = "JumpRun"; public float start, takeoff = 1f, air = 0.4f, length = 2f, speed = 5f; }
+        [Serializable] class HorseJump { public string clip = "Jump"; public float start, takeoff = 1f, air = 0.4f, length = 2f, speed = 5f; }
         [Serializable] class HorseData
         {
             public HorseClipSpeeds clipSpeeds = new HorseClipSpeeds();
@@ -673,7 +679,85 @@ namespace Ranch.EditorTools
                 .FirstOrDefault(c => !c.name.StartsWith("__preview__") && (c.name == name || c.name.EndsWith("|" + name)));
         }
 
-        static void BuildHorse(HorseSpec h, Transform parent)
+        static readonly Dictionary<string, AnimatorController> HorseControllers = new Dictionary<string, AnimatorController>();
+
+        // Coats for herd horses: a multiplier on the model's own coat, and a plain name for it.
+        static readonly (string name, Color tint)[] PaintCoats =
+        {
+            ("Pinto", Color.white), ("Dark pinto", new Color(0.6f, 0.5f, 0.44f)), ("Dun pinto", new Color(0.92f, 0.84f, 0.68f)),
+            ("Smoky pinto", new Color(0.5f, 0.49f, 0.5f)), ("Red pinto", new Color(0.95f, 0.72f, 0.6f)),
+        };
+        static readonly (string name, Color tint)[] AkhalCoats =
+        {
+            ("Bay", Color.white), ("Dark bay", new Color(0.62f, 0.56f, 0.54f)), ("Buckskin", new Color(1f, 0.94f, 0.74f)),
+        };
+
+        /// <summary>Three wild herds of five to seven. They are built parked out on the land; RanchHerd moves
+        /// each one to a random open spot when the game starts.</summary>
+        static RanchHerd[] BuildHerds(Layout layout, Transform parent)
+        {
+            var specs = (layout.horses ?? new HorseSpec[0])
+                .Where(h => h.pos != null && File.Exists(Path.GetFullPath($"{Art}/Models/{h.model}.fbx"))).ToArray();
+            if (specs.Length == 0) return new RanchHerd[0];
+            var light = specs.OrderBy(h => new FileInfo(Path.GetFullPath($"{Art}/Models/{h.model}.fbx")).Length).ToArray();
+            var rng = new System.Random(4217);
+            var root = new GameObject("WildHerds").transform;
+            root.SetParent(parent, false);
+            var herds = new List<RanchHerd>();
+            int[] sizes = { 5, 7, 6 };
+            string[] kinds = { "mare", "mare", "mare", "colt", "filly", "mare", "stallion" };
+            Vector3 center = B2U(2f, 10f, 0f);
+            var used = new HashSet<string>();
+            for (int k = 0; k < sizes.Length; k++)
+            {
+                var go = new GameObject("Herd" + (k + 1));
+                go.transform.SetParent(root, false);
+                float ang = (40f + 120f * k) * Mathf.Deg2Rad;
+                float bx = 2f + Mathf.Sin(ang) * 150f, by = 10f + Mathf.Cos(ang) * 150f;
+                go.transform.position = B2U(bx, by, 0f);
+                var herd = go.AddComponent<RanchHerd>();
+                var members = new List<RanchHorse>();
+                for (int i = 0; i < sizes[k]; i++)
+                {
+                    // Mostly the lighter model; one of the other in each herd.
+                    var src = i == 2 && specs.Length > 1 ? light[light.Length - 1] : light[0];
+                    bool akhal = src.model.Contains("Akhal");
+                    var coats = akhal ? AkhalCoats : PaintCoats;
+                    var coat = coats[rng.Next(coats.Length)];
+                    float a = i * 137.5f * Mathf.Deg2Rad, r = i == 0 ? 0f : 4.5f + 2.6f * Mathf.Sqrt(i);
+                    string label = coat.name + " " + kinds[i % kinds.Length];
+                    if (!used.Add(label)) label = (akhal ? "Tall " : "Young ") + label.ToLowerInvariant();
+                    used.Add(label);
+                    var spec = new HorseSpec
+                    {
+                        model = src.model, data = src.data, seatY = src.seatY, legSpread = src.legSpread, name = label,
+                        pos = new[] { bx + Mathf.Sin(a) * r, by + Mathf.Cos(a) * r }, rot = rng.Next(360),
+                    };
+                    var horse = BuildHorse(spec, root);
+                    horse.gameObject.name = $"Wild{k + 1}_{i + 1}";
+                    horse.wild = true;
+                    horse.coatTint = coat.tint;
+                    horse.ranchHome = B2U(specs[0].pos[0], specs[0].pos[1], 0f);
+                    float size = kinds[i % kinds.Length] == "colt" || kinds[i % kinds.Length] == "filly" ? 0.9f : 0.96f + (float)rng.NextDouble() * 0.08f;
+                    horse.transform.localScale = Vector3.one * size;
+                    // Many horses: animate and skin only what the camera can see.
+                    foreach (var an in horse.GetComponentsInChildren<Animator>(true)) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                    foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
+                    members.Add(horse);
+                }
+                herd.members = members.ToArray();
+                herd.ranchCenter = center;
+                herd.minRange = 110f;
+                herd.maxRange = 215f;
+                herd.adoptSpot = B2U(specs[0].pos[0] + 3f, specs[0].pos[1] + 3f, 0f);
+                herd.adoptSpot.y = GroundY(herd.adoptSpot);
+                herds.Add(herd);
+            }
+            Debug.Log($"[Ranch] wild herds: {herds.Count}, horses {herds.Sum(h => h.members.Length)}");
+            return herds.ToArray();
+        }
+
+        static RanchHorse BuildHorse(HorseSpec h, Transform parent)
         {
             var holder = Spawn(h.model, h.pos[0], h.pos[1], h.rot, 1f, parent);
             var inst = holder.GetChild(0);
@@ -701,7 +785,9 @@ namespace Ranch.EditorTools
             // slide and legs do not whirl.
             float[] gaits = data.gaits != null && data.gaits.Length == 5 ? data.gaits : new[] { 0f, 1.4f, 3.2f, 5.6f, 9f };
             var canter = HorseClip(h.model, "Canter");
-            var ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/{h.model}.controller");
+            if (!HorseControllers.TryGetValue(h.model, out AnimatorController ctrl) || ctrl == null)
+            {
+            ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/{h.model}.controller");
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
@@ -739,7 +825,7 @@ namespace Ranch.EditorTools
             }
 
             // The jump clip carries its own rise and landing. RanchHorse starts it and sets its pace.
-            var jump = HorseClip(h.model, string.IsNullOrEmpty(data.jump.clip) ? "JumpRun" : data.jump.clip);
+            var jump = HorseClip(h.model, string.IsNullOrEmpty(data.jump.clip) ? "Jump" : data.jump.clip);
             if (jump != null)
             {
                 var leap = sm.AddState("Jump");
@@ -752,6 +838,8 @@ namespace Ranch.EditorTools
                 down.duration = 0.1f;
             }
             else Debug.LogWarning("[Ranch] no jump clip for " + h.model);
+            HorseControllers[h.model] = ctrl;
+            }
 
             var model = inst.gameObject;
             var animator = model.GetComponent<Animator>();
@@ -794,6 +882,7 @@ namespace Ranch.EditorTools
             needs.displayName = string.IsNullOrEmpty(h.name) ? "Horse" : h.name;
 
             idle.SampleAnimation(model, 0f);
+            return horse;
         }
     }
 }
