@@ -182,7 +182,10 @@ namespace Creator
                 look.ApplyRider();
                 look.ApplyHorse();
             }
+            // A profile from before the creator that only changes its look keeps both of its horses.
+            if (!withNames && !CreatorLook.Done) RanchStore.SetInt(PlayerLook.OwnedKey, 1);
             CreatorLook.Done = true;
+            if (look != null) look.ApplyOwnership();
             CloseKeyboard();
             if (cam != null)
             {

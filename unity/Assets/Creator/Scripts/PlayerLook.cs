@@ -45,6 +45,22 @@ namespace Creator
         {
             ApplyRider();
             ApplyHorse();
+            ApplyOwnership();
+        }
+
+        public const string SecondHorse = "PaintHorse";
+        public static string OwnedKey => "ranch_owned_Paint";
+
+        /// <summary>One starter horse (user, Dec 19): a profile made with the creator starts without the
+        /// Paint until it is earned or bought (the ranch sets ranch_owned_Paint). Profiles from before the
+        /// creator keep both.</summary>
+        public void ApplyOwnership()
+        {
+            if (!CreatorLook.Done) return;                 // not through the creator yet: nothing changes
+            bool owned = RanchStore.GetInt(OwnedKey, 0) == 1;
+            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (h != null && !h.wild && h.gameObject.name == SecondHorse && h.gameObject.activeSelf != owned)
+                    h.gameObject.SetActive(owned);
         }
 
         public bool IsBoy => CreatorLook.Get("sex", "girl") == "boy";
