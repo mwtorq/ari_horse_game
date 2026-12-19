@@ -123,7 +123,9 @@ def shrink(src, dst, size=512):
 
 objs = []
 # Pad: buried deep so it sits flush on a sloped yard, with a slight fall to the drain (bevelled top edge).
-pad = box_obj("Pad", "wash_concrete", (0, 0, PAD_TOP - 0.45), (PAD[0], PAD[1], 0.9), bevel=0.03)
+# The pad runs right up to the barn's foundation (6 cm proud of the wall), so no ground shows between them.
+PAD_X0 = WALL_X + 0.06
+pad = box_obj("Pad", "wash_concrete", ((PAD_X0 + PAD[0] / 2) / 2, 0, PAD_TOP - 0.45), (PAD[0] / 2 - PAD_X0, PAD[1], 0.9), bevel=0.03)
 box_uv(pad, 2.0)
 objs.append(pad)
 # Floor drain: a square cast grate in the middle, with slots.
