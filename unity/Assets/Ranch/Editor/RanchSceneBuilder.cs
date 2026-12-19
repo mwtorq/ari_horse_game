@@ -15,7 +15,7 @@ namespace Ranch.EditorTools
     /// Generates the M1 ranch scene, URP pipeline and grading from the data in Assets/Ranch/Art and Assets/Ranch/Data.
     /// Layout coordinates are Blender space (Z up); B2U applies the same axis change Unity uses for Blender FBX files.
     /// </summary>
-    public static class RanchSceneBuilder
+    public static partial class RanchSceneBuilder
     {
         public const string ScenePath = Gen + "/Ranch.unity";
         const string Art = "Assets/Ranch/Art";
@@ -65,6 +65,7 @@ namespace Ranch.EditorTools
         public static string Build()
         {
             HorseControllers.Clear();
+            RundownReset();
             Materials.Clear();
             Prefabs.Clear();
             if (AssetDatabase.IsValidFolder(Gen)) AssetDatabase.DeleteAsset(Gen);
@@ -84,7 +85,8 @@ namespace Ranch.EditorTools
             BuildVolume();
 
             var world = new GameObject("Ranch").transform;
-            AddMeshColliders(Place("House", layout.house, world));
+            var house = Place("House", layout.house, world);
+            AddMeshColliders(house);
             var barn = Place("Barn", layout.barn, world);
             AddMeshColliders(barn);
             ranchBarn = barn;
@@ -92,8 +94,17 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Ranch] barn inside skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
-            foreach (var f in layout.fences) BuildFence(f, world);
+            for (int fi = 0; fi < layout.fences.Length; fi++)
+            {
+                int first = world.childCount;
+                BuildFence(layout.fences[fi], world);
+                try { RundownFence(fi, layout.fences[fi], world, first); }
+                catch (Exception e) { Debug.LogWarning("[Ranch] rundown fence skipped: " + e); }
+            }
             foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
+            // The run-down start (B190): broken and worn versions of the house, barn, fences and yard, each a repair spot.
+            try { RundownHouse(house, world); RundownBarn(barn, world); RundownYard(world); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] rundown skipped: " + e); }
             foreach (var horse in layout.horses ?? new HorseSpec[0])
             {
                 if (!string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
@@ -145,6 +156,8 @@ namespace Ranch.EditorTools
                 RenderSettings.fogEndDistance = 2600f;
             }
 
+            try { RundownFinish(); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
