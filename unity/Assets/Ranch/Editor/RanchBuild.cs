@@ -27,6 +27,8 @@ namespace Ranch.EditorTools
             {
                 Screenshot(scene, shot, 1920, 1080);
                 HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
+                try { Creator.EditorTools.CreatorShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // B225
+                catch (Exception e) { Debug.LogWarning("[Creator] shots failed: " + e); }
                 EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
                 RanchSceneBuilder.RundownShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720));
             }
