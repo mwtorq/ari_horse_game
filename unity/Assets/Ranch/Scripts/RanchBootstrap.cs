@@ -39,7 +39,28 @@ namespace Ranch
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             FitRendering();
-            if (TinyMemory) FitTiny();
+            if (TinyMemory) { FitTiny(); FitWorldGrass(); }
+        }
+
+        /// <summary>
+        /// 3 GB devices: the world grows grass on each terrain tile the rider nears (World.WorldGrass). Smaller
+        /// maps and a shorter reach keep that from filling memory on the ride to town (B233). By reflection,
+        /// because the world is another part of the game; it reads these fields when it grows a tile.
+        /// </summary>
+        static void FitWorldGrass()
+        {
+            try
+            {
+                var type = System.Type.GetType("World.WorldGrass, Assembly-CSharp");
+                if (type == null) return;
+                foreach (var g in FindObjectsByType(type, FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    type.GetField("detailRes")?.SetValue(g, 256);
+                    type.GetField("drawDistance")?.SetValue(g, 45f);
+                    type.GetField("reach")?.SetValue(g, 70f);
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] world grass fit skipped: " + e.Message); }
         }
 
         void Start()
