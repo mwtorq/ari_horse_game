@@ -364,7 +364,7 @@ namespace Ranch.EditorTools
                     swing.midpoint = hinge.transform.TransformPoint(new Vector3(0f, 0f, 0.72f));
                 }
             }
-            foreach (float along in new[] { -3.6f, 3.6f })
+            foreach (float along in new[] { -5.2f, 0f, 5.2f })
             {
                 var lamp = new GameObject("BarnLamp");
                 lamp.transform.SetParent(barn, false);
@@ -372,8 +372,8 @@ namespace Ranch.EditorTools
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = new Color(1f, 0.86f, 0.66f);
-                light.intensity = 1.6f;
-                light.range = 9f;
+                light.intensity = 4.5f;         // the first build's aisle read as nearly black
+                light.range = 12f;
                 light.shadows = LightShadows.None;
             }
             Debug.Log($"[Ranch] barn: {n} stalls, {gates} gates");
