@@ -1,0 +1,630 @@
+"""World map data for the Unity mainland around the ranch (pass 1: land, regions, roads, trees).
+
+Unity space throughout: meters, +X east, +Z north, +Y up. Sea level is y = 0.
+The ranch terrain (unity/Assets/Ranch, 600 m, centered on the origin) is read only; this script builds the
+12 x 12 km... no: 13 x 13 tiles of 600 m around it (-3900..3900 m), stitched to the ranch edges.
+
+Look target: media/concept-art/world-map-render.jpg. Placement anchor: media/concept-art/world-map-guide.jpg
+(by the compass in docs/world-map-guide.md: desert SW, tundra SE, busy city NE, underwater NW).
+
+Run:  python3 -I make_world.py <ranch_data_dir> <out_data_dir> [preview.png]
+Writes world.json, height.bin, splat.bin, trees.bin (all little endian, deflate compressed).
+"""
+import json, math, os, sys, zlib
+import numpy as np
+from scipy import ndimage
+
+RANCH_DATA, OUT = sys.argv[1], sys.argv[2]
+PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None
+os.makedirs(OUT, exist_ok=True)
+
+TILE = 600.0
+TILES = 13
+HALF = TILE * TILES / 2            # 3900
+RES = 256                          # height cells per tile (heightmap 257)
+D = TILE / RES                     # 2.34375 m
+N = TILES * RES + 1                # 3329 global height samples per side
+FLOOR = -60.0                      # terrain tile y position (sea floor reference)
+HSCALE = 700.0                     # terrain tile height range
+SPLAT_RES = 256                    # alphamap cells per tile
+
+LAYERS = ["grass", "meadow", "path", "field", "forest", "sand", "beach", "rock", "snow"]
+L = {k: i for i, k in enumerate(LAYERS)}
+
+rng = np.random.default_rng(20261219)
+xs = (-HALF + np.arange(N) * D).astype(np.float32)
+X, Z = np.meshgrid(xs, xs)          # rows = z (south -> north), cols = x (west -> east)
+
+
+def fbm(scale, octaves=4, seed=0, gain=0.5):
+    """Smooth noise in [-1, 1]-ish: cubic-upsampled random grids, summed over octaves."""
+    r = np.random.default_rng(seed)
+    out = np.zeros((N, N), np.float32)
+    amp, tot, s = 1.0, 0.0, scale
+    for _ in range(octaves):
+        g = max(4, int(math.ceil(2 * HALF / s)) + 4)
+        grid = r.standard_normal((g, g)).astype(np.float32)
+        up = ndimage.zoom(grid, (N + 2 * (N / g)) / g, order=3)[: N + 8, : N + 8]
+        off = r.integers(0, 4)
+        out += amp * up[off: off + N, off: off + N] * 0.6
+        tot += amp
+        amp *= gain
+        s /= 2.0
+    return out / tot
+
+
+def smoothstep(a, b, v):
+    t = np.clip((v - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def blob(cx, cz, r, wobble, seed, soft=120.0):
+    """Irregular region mask (1 inside): a domain-warped disc, so it never reads as a circle or a box."""
+    wx = fbm(r * 0.9, 3, seed=seed * 7 + 1) * wobble * 1.6
+    wz = fbm(r * 0.9, 3, seed=seed * 7 + 2) * wobble * 1.6
+    d = np.hypot(X - cx + wx, Z - cz + wz)
+    return 1.0 - smoothstep(r - soft, r + soft, d)
+
+
+def raster_lines(lines, width_key="w"):
+    """Distance (m) to the nearest road centerline, via a rasterized polyline + EDT."""
+    from PIL import Image, ImageDraw
+    img = Image.new("L", (N, N), 0)
+    dr = ImageDraw.Draw(img)
+    for ln in lines:
+        pts = [((p[0] + HALF) / D, (p[1] + HALF) / D) for p in ln["pts"]]
+        dr.line(pts, fill=255, width=1)
+    m = np.array(img) > 0
+    return ndimage.distance_transform_edt(~m).astype(np.float32) * D
+
+
+def polygon_mask(pts):
+    from PIL import Image, ImageDraw
+    img = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(img).polygon([((p[0] + HALF) / D, (p[1] + HALF) / D) for p in pts], fill=255)
+    return np.array(img) > 0
+
+
+# ------------------------------------------------------------------ places (Unity x east, z north)
+P = {
+    "ranch": [0.0, 0.0],
+    "town": [560.0, 30.0], "townR": 64.0,
+    "farm_heather": [470.0, 930.0], "farm_arianna": [1320.0, 720.0],
+    "farm_liz": [430.0, -880.0], "farm_willow": [1300.0, -780.0],
+    "dressage": [1030.0, 150.0], "jump": [1030.0, -70.0],
+    "racetrack": [-520.0, 210.0], "racetrackR": [58.0, 34.0],
+    "barrel": [-420.0, -330.0],
+    "forest": [-420.0, 1450.0], "darkForest": [1750.0, 1500.0],
+    "cave": [-1130.0, 1930.0], "underwater": [-1750.0, 2350.0],
+    "mine": [2150.0, 2050.0], "city": [2850.0, 2750.0], "cityR": 430.0,
+    "desert": [-2150.0, -2250.0], "tundra": [2500.0, -2500.0],
+}
+
+# Ocean on the west and north-west (the render's bay), mainland everywhere else (drive from NYC).
+OCEAN = [(-HALF - 50, -1150), (-2400, -1260), (-1750, -1030), (-1380, -720), (-1170, -260), (-1090, 300),
+         (-1160, 820), (-1310, 1260), (-1230, 1680), (-1060, 1950), (-1240, 2260), (-1520, 2520), (-1380, 2920),
+         (-1560, 3300), (-1820, HALF + 50), (-HALF - 50, HALF + 50)]
+
+# Dirt roads: town hub to every spoke, plus the long rides out to the far regions.
+T = P["town"]
+ROADS = [
+    {"pts": [[300, 18], [400, 26], [T[0] - 66, T[1]]], "w": 3.2},                                   # ranch gate -> town
+    {"pts": [[T[0], T[1] + 66], [520, 400], [480, 700], P["farm_heather"]], "w": 2.8},
+    {"pts": [[690, 35], [760, 150], [900, 420], [1150, 600], P["farm_arianna"]], "w": 2.8},          # east-gate fork
+    {"pts": [[T[0], T[1] - 66], [520, -350], [460, -650], P["farm_liz"]], "w": 2.8},
+    {"pts": [[690, 35], [760, -90], [880, -380], [1120, -620], P["farm_willow"]], "w": 2.8},
+    {"pts": [[T[0] + 66, T[1]], [690, 35], [800, 40], [960, 40], [1012, 96], [1030, 117]], "w": 3.0},    # to the dressage gate (A end)
+    {"pts": [[960, 40], [990, -30], [1007, -69]], "w": 3.0},                                           # to the jump ring gate
+    {"pts": [[-300, 196], [-380, 212], [-456, 211]], "w": 2.8},                                        # ranch west -> track
+    {"pts": [[-150, -300], [-260, -330], [-370, -366], [-420, -360]], "w": 2.6},                       # to the barrel pen gate
+    {"pts": [P["farm_heather"], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
+    {"pts": [P["farm_arianna"], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 300, P["city"][1] - 300]], "w": 3.0},
+    {"pts": [P["farm_willow"], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
+    {"pts": [P["farm_liz"], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550]], "w": 2.6},
+    {"pts": [[-1150, -650], [-900, -500], [-600, -400], [-480, -372], [-420, -360]], "w": 2.4},        # coast lane
+]
+
+# ------------------------------------------------------------------ masks
+ocean = polygon_mask(OCEAN)
+sd = ndimage.distance_transform_edt(~ocean).astype(np.float32) * D - ndimage.distance_transform_edt(ocean).astype(np.float32) * D
+sd += fbm(700, 3, seed=1) * 150 + fbm(160, 2, seed=2) * 30          # ragged, natural shoreline
+land = sd > 0
+
+desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(-20, 40, sd)
+tundra = blob(*P["tundra"], 1050, 330, seed=6, soft=180)
+forest = blob(*P["forest"], 640, 260, seed=7, soft=140)
+dark = np.maximum(blob(*P["darkForest"], 620, 220, seed=8, soft=90), blob(2500, 900, 380, 160, seed=9, soft=90))
+city = blob(*P["city"], P["cityR"], 60, seed=10, soft=40)
+cliffs = np.exp(-(((X - P["cave"][0]) / 520) ** 2 + ((Z - P["cave"][1]) / 700) ** 2)).astype(np.float32)
+north = smoothstep(3000, 3800, Z) * smoothstep(-1400, -900, X)
+east_edge = smoothstep(3200, 3900, X)
+south_edge = smoothstep(-3200, -3900, Z) * (1 - tundra) * (1 - desert)
+
+road_d = raster_lines(ROADS)
+road = 1.0 - smoothstep(2.6, 4.6, road_d)
+road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
+
+pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80)]
+for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
+    pads.append((k, P[k], 70, 50))
+pads += [("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
+         ("barrel", P["barrel"], 40, 30), ("mine", P["mine"], 45, 40), ("cave", P["cave"], 30, 25)]
+
+# ------------------------------------------------------------------ height (meters above sea level)
+h = 20 + 11 * fbm(1100, 3, seed=11) + 4.5 * fbm(300, 3, seed=12) + 1.0 * fbm(70, 2, seed=13)
+h += 14 * np.maximum(0, fbm(700, 2, seed=14))                                   # rolling knolls
+h = np.where(land, h * smoothstep(0, 450, sd) + 1.2 + 0.035 * np.clip(sd, 0, 60), h)
+ocean_floor = -2.0 - 34 * smoothstep(0, 700, -sd) + 2.0 * fbm(200, 2, seed=15)
+h = np.where(land, h, ocean_floor)
+
+# Rocky coastal ridge by the cave: the land rises to cliffs between the normal forest and the sea.
+ridge = 46 * cliffs * smoothstep(8, 70, sd) * (0.75 + 0.5 * np.abs(fbm(160, 3, seed=16)))
+h += ridge
+
+# Desert: irregular dunes (asymmetric ridges, wind from the west).
+a = math.radians(28)
+u = (X * math.cos(a) + Z * math.sin(a)) / 52.0 + 2.6 * fbm(380, 2, seed=17)
+dunes = 7.5 * np.abs(np.sin(u)) ** 1.6 + 5 * np.abs(fbm(220, 3, seed=18)) + 3
+h = h * (1 - desert) + (np.maximum(h * 0.5, 6) + dunes) * desert
+
+# Tundra: snowy rocky mountains rising to the south-east corner.
+rid = np.clip(1 - np.abs(fbm(520, 5, seed=19, gain=0.55)), 0, 1)
+rise = smoothstep(0.0, 1.0, tundra) * (0.35 + 0.65 * smoothstep(-1500, -3600, Z + (X - 2500) * -0.4))
+h += rise * (40 + 260 * rid ** 2.2)
+
+# Far edges: Blue Ridge-style mountains north, hills east and south (the edge of the playable land).
+h += north * (120 + 230 * (1 - np.abs(fbm(450, 4, seed=20)))) * smoothstep(5, 120, sd)
+h += east_edge * (60 + 120 * (1 - np.abs(fbm(400, 3, seed=21))))
+h += south_edge * (50 + 90 * (1 - np.abs(fbm(400, 3, seed=22))))
+h += dark * 10 * np.abs(fbm(260, 2, seed=23))                                    # a little relief under the pines
+
+# Pads: level ground for the town, farms, venues; roads cut a gentle bench.
+smooth = ndimage.gaussian_filter(h, 40 / D)
+for name, c, r, fall in pads:
+    d = np.hypot(X - c[0], Z - c[1])
+    w = 1 - smoothstep(r, r + fall, d)
+    ci, cj = int((c[1] + HALF) / D), int((c[0] + HALF) / D)
+    target = float(smooth[ci, cj])
+    if name == "cave":
+        target = float(h[ci, cj])
+    h = h * (1 - w) + target * w
+road_level = ndimage.gaussian_filter(h, 14 / D)
+h = h * (1 - road_shoulder * 0.85) + road_level * road_shoulder * 0.85
+
+# Stitch to the ranch: its 600 m terrain sits at the origin (y 0, 60 m range, 513 samples, rows = z).
+rmeta = json.load(open(os.path.join(RANCH_DATA, "layout.json")))["terrain"]
+rres, rsize, rh = rmeta["heightRes"], rmeta["size"], rmeta["height"]
+ranch = np.fromfile(os.path.join(RANCH_DATA, "terrain_height.bytes"), dtype="<u2").reshape(rres, rres).astype(np.float32) / 65535 * rh
+# The ranch raster's rows run along Unity z, cols along Unity x, from the terrain's corner (-size/2, -size/2).
+step = int(round((rres - 1) / (rsize / D)))                      # 2
+i0 = int(round((-rsize / 2 + HALF) / D))
+n_r = int(round(rsize / D)) + 1
+rsub = ranch[::step, ::step][:n_r, :n_r]
+# Distance outside the ranch square; heights there blend from the edge-extended ranch to the world.
+cx = np.clip(X, -rsize / 2, rsize / 2)
+cz = np.clip(Z, -rsize / 2, rsize / 2)
+out_d = np.hypot(X - cx, Z - cz)
+ri = np.clip(np.round((cz + rsize / 2) / D).astype(int), 0, n_r - 1)
+rj = np.clip(np.round((cx + rsize / 2) / D).astype(int), 0, n_r - 1)
+edge_h = rsub[ri, rj]
+# Edge extension alone streaks outward; blur it with distance so the hills flow out of the ranch naturally.
+e_blur = ndimage.gaussian_filter(edge_h, 60 / D)
+edge_h = edge_h * (1 - smoothstep(0, 90, out_d)) + e_blur * smoothstep(0, 90, out_d)
+wb = smoothstep(0, 360, out_d)
+h = edge_h * (1 - wb) + h * wb
+h[i0:i0 + n_r, i0:i0 + n_r] = rsub
+
+# ------------------------------------------------------------------ splat weights
+gy, gx = np.gradient(h, D)
+slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+W = np.zeros((len(LAYERS), N, N), np.float32)
+n1 = fbm(180, 3, seed=30)
+W[L["grass"]] = 1.0
+W[L["meadow"]] = np.clip(0.5 + 1.4 * n1, 0, 1) * 0.8
+# Patchwork fields around farms and north of town (render), as rotated rectangles.
+fields = np.zeros((N, N), np.float32)
+fr = np.random.default_rng(31)
+field_centers = []
+for c in [P["farm_heather"], P["farm_arianna"], P["farm_liz"], P["farm_willow"], [100, 1100], [-150, 700],
+          [900, 950], [1500, 300], [300, -1300], [900, -1200], [-700, -700], [1700, -600]]:
+    for _ in range(9):
+        fx, fz = c[0] + fr.uniform(-380, 380), c[1] + fr.uniform(-320, 320)
+        if np.hypot(fx - P["town"][0], fz - P["town"][1]) < 160 or (abs(fx) < 340 and abs(fz) < 340):
+            continue
+        field_centers.append((fx, fz, fr.uniform(40, 95), fr.uniform(30, 70), fr.uniform(0, 3.14), fr.integers(0, 2)))
+for fx, fz, a_, b_, ang, kind in field_centers:
+    ca, sa = math.cos(ang), math.sin(ang)
+    lx = (X - fx) * ca + (Z - fz) * sa
+    lz = -(X - fx) * sa + (Z - fz) * ca
+    m = (1 - smoothstep(a_ - 3, a_ + 3, np.abs(lx))) * (1 - smoothstep(b_ - 3, b_ + 3, np.abs(lz)))
+    fields = np.maximum(fields, m * (1.0 if kind else 0.55))
+fields *= (1 - forest) * (1 - dark) * (1 - desert) * (1 - tundra) * smoothstep(60, 140, sd)
+# Golden grain fields (kind 1) cover their plots fully; kind 0 plots are green crops (meadow layer).
+gold = smoothstep(0.7, 0.95, fields)
+greenc = smoothstep(0.35, 0.5, fields) * (1 - gold)
+W[L["field"]] = gold * 8.0 + greenc * 0.6
+W[L["grass"]] *= 1 - 0.95 * np.maximum(gold, greenc)
+W[L["meadow"]] = W[L["meadow"]] * (1 - gold) + greenc * 5.0
+W[L["meadow"]] += (fields > 0) * (fields < 0.7) * 0.0
+W[L["forest"]] = np.clip(forest * 1.3 + dark * 1.6 + north * 0.9, 0, 1.6) * (1 - desert)
+W[L["sand"]] = desert * 3.0
+dcore = smoothstep(0.12, 0.55, desert)
+W[L["grass"]] *= (1 - dcore) * (1 - 0.9 * smoothstep(0.2, 0.6, tundra))
+W[L["meadow"]] *= (1 - dcore) * (1 - smoothstep(0.2, 0.6, tundra))
+beach = (1 - smoothstep(30, 60 + 25 * fbm(120, 2, seed=32), sd)) * (1 - cliffs * smoothstep(10, 30, sd))
+W[L["beach"]] = np.where(sd < 4, 3.0, beach * 3.0)
+rock = smoothstep(26, 40, slope) + cliffs * smoothstep(12, 30, sd) * smoothstep(14, 26, slope) * 2
+W[L["rock"]] = rock * 3.0 * (1 - 0.75 * tundra)
+snow = np.maximum(tundra * smoothstep(0.2, 0.7, tundra), smoothstep(165, 250, h + 25 * n1))
+W[L["snow"]] = snow * 3.5 * (1 - smoothstep(34, 48, slope) * 0.7)
+W[L["path"]] = road * 6.0 + city * 0.0
+for name, c, r, fall in pads:
+    if name in ("town", "city", "cave"):
+        continue
+    d = np.hypot(X - c[0], Z - c[1])
+    W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
+d_town = np.hypot(X - P["town"][0], Z - P["town"][1])
+inside = 1 - smoothstep(P["townR"] - 4, P["townR"] + 2, d_town)
+tx_, tz_ = np.abs(X - P["town"][0]), np.abs(Z - P["town"][1])
+streets = np.maximum(1 - smoothstep(3.0, 4.2, np.minimum(tx_, tz_)) * 1.0, 0) * (1 - smoothstep(70, 74, d_town))
+streets = np.maximum(streets, (1 - smoothstep(2.6, 3.8, np.abs(d_town - 36.5))) * inside)       # ring street
+streets = np.maximum(streets, 1 - smoothstep(17, 19, d_town))                                    # plaza
+W[L["path"]] += streets * 6.0
+W[L["meadow"]] += inside * 1.5                                                                   # mown yards and gardens
+W[L["grass"]] *= 1 - inside * 0.5
+# Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
+def rect(c, hx, hz, soft=1.5):
+    return (1 - smoothstep(hx - soft, hx + soft, np.abs(X - c[0]))) * (1 - smoothstep(hz - soft, hz + soft, np.abs(Z - c[1])))
+ARENAS = {"dressage": (11.5, 31.5), "jump": (22, 37), "barrel": (19, 26)}
+for k, (hx, hz) in ARENAS.items():
+    W[L["sand"]] += rect(P[k], hx, hz) * 12.0
+rx_, rz_ = P["racetrackR"]
+el = np.hypot((X - P["racetrack"][0]) / rx_, (Z - P["racetrack"][1]) / rz_)
+track_band = 1 - smoothstep(5.0, 6.5, np.abs(el - 1) * (rx_ + rz_) / 2)
+W[L["path"]] += track_band * 10.0
+W /= W.sum(axis=0, keepdims=True)
+
+# ------------------------------------------------------------------ trees
+PROTOS = ["TreeA", "TreeB", "TreeC", "TreeFarA", "TreeFarB", "PineA", "PineB", "AutumnA"]
+PI = {k: i for i, k in enumerate(PROTOS)}
+clear = np.ones((N, N), np.float32)
+clear *= smoothstep(6, 14, road_d)
+for name, c, r, fall in pads:
+    d = np.hypot(X - c[0], Z - c[1])
+    clear *= smoothstep(r, r + 15, d)
+clear *= smoothstep(15, 40, sd) * (1 - desert) * (fields < 0.05)
+clear *= np.maximum(np.abs(X) > 330, np.abs(Z) > 330)            # the ranch places its own trees
+groves = np.clip((fbm(240, 3, seed=40) + 0.12) * 3.4, 0, 1)         # woods between farms, not wall to wall
+dens_broad = np.clip(forest * 1.0 + groves * 0.55 * (1 - dark), 0, 1) * (1 - tundra * 0.9)
+dens_pine = np.clip(dark * 1.25 + north * 0.85 * smoothstep(250, 180, h) + tundra * 0.12 * smoothstep(200, 120, h), 0, 1.25)
+dens_broad *= clear * smoothstep(36, 26, slope)
+dens_pine *= clear * smoothstep(40, 28, slope) * (1 - snow * 0.6)
+
+trees = []
+tr = np.random.default_rng(41)
+CELL = 7.0
+cells = np.arange(-HALF, HALF, CELL)
+gx_, gz_ = np.meshgrid(cells, cells)
+gx_ = (gx_ + tr.uniform(0, CELL, gx_.shape)).ravel()
+gz_ = (gz_ + tr.uniform(0, CELL, gz_.shape)).ravel()
+ii = np.clip(((gz_ + HALF) / D).astype(int), 0, N - 1)
+jj = np.clip(((gx_ + HALF) / D).astype(int), 0, N - 1)
+roll = tr.uniform(0, 1, gx_.shape)
+pb = dens_pine[ii, jj] * 0.95          # dark forest: tight packing (~1 tree / 50 m2)
+bb = dens_broad[ii, jj] * 0.75         # normal forest: open glades, rounder crowns
+is_pine = roll < pb
+is_broad = (~is_pine) & (roll < pb + bb)
+autumn = np.clip(forest[ii, jj] * 0.55 + 0.1, 0, 0.6)
+pick = tr.uniform(0, 1, gx_.shape)
+for mask, kinds in [(is_pine, None), (is_broad, None)]:
+    idx = np.nonzero(mask)[0]
+    for k in idx:
+        if mask is is_pine:
+            proto = PI["PineA"] if pick[k] < 0.55 else PI["PineB"]
+            s = tr.uniform(0.6, 1.5) * (1.1 if dark[ii[k], jj[k]] > 0.5 else 0.95)
+        else:
+            if pick[k] < autumn[k]:
+                proto = PI["AutumnA"]
+            else:
+                proto = [PI["TreeFarA"], PI["TreeFarB"], PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(pick[k] * 97) % 5]
+            s = tr.uniform(0.8, 1.25)
+        trees.append((gx_[k], gz_[k], proto, s, tr.uniform(0, 360)))
+# Hedgerows: tree lines along some field edges, as in the render's patchwork.
+hr = np.random.default_rng(42)
+for fx, fz, a_, b_, ang, kind in field_centers:
+    ca, sa = math.cos(ang), math.sin(ang)
+    for edge in range(4):
+        if hr.uniform() > 0.45:
+            continue
+        L_ = a_ if edge < 2 else b_
+        off = (b_ + 5) if edge < 2 else (a_ + 5)
+        sgn = 1 if edge % 2 == 0 else -1
+        for u_ in np.arange(-L_, L_, 7.5):
+            if hr.uniform() < 0.25:
+                continue
+            lx, lz = (u_, sgn * off) if edge < 2 else (sgn * off, u_)
+            wx = fx + lx * ca - lz * sa + hr.uniform(-1.5, 1.5)
+            wz = fz + lx * sa + lz * ca + hr.uniform(-1.5, 1.5)
+            i_, j_ = int((wz + HALF) / D), int((wx + HALF) / D)
+            if not (0 <= i_ < N and 0 <= j_ < N) or clear[i_, j_] < 0.5 and fields[i_, j_] < 0.05:
+                continue
+            if road_d[i_, j_] < 8 or sd[i_, j_] < 20:
+                continue
+            proto = [PI["TreeFarA"], PI["TreeFarB"], PI["TreeC"], PI["AutumnA"]][hr.integers(0, 4)]
+            trees.append((wx, wz, proto, hr.uniform(0.75, 1.15), hr.uniform(0, 360)))
+trees = np.array(trees, np.float32)
+print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
+
+# ------------------------------------------------------------------ write
+def deflate(path, arr):
+    raw = np.ascontiguousarray(arr).tobytes()
+    comp = zlib.compress(raw, 9)
+    open(path, "wb").write(comp)
+    print(os.path.basename(path), len(raw) // 1024, "KB ->", len(comp) // 1024, "KB")
+
+hq = np.clip((h - FLOOR) / HSCALE, 0, 1)
+hq = np.round(hq * 65535).astype("<u2")
+# Delta-code rows so the smooth heightfield compresses well.
+delta = hq.astype(np.int32)
+delta[:, 1:] = np.diff(delta, axis=1)
+deflate(os.path.join(OUT, "height.bin"), (delta & 0xFFFF).astype("<u2"))
+
+# Alphamap cells: TILES*SPLAT_RES per side, sampled at cell centers from the height-sample grid.
+S = TILES * SPLAT_RES
+cc = (np.arange(S) + 0.5) * (N - 1) / S
+Wc = np.stack([ndimage.map_coordinates(W[k], np.meshgrid(cc, cc, indexing="ij"), order=1) for k in range(len(LAYERS))], -1)
+Wc /= Wc.sum(axis=-1, keepdims=True)
+deflate(os.path.join(OUT, "splat.bin"), np.round(Wc * 255).astype(np.uint8))
+deflate(os.path.join(OUT, "trees.bin"), trees.astype("<f4"))
+
+# ------------------------------------------------------------------ props: town, farms, venues, signposts
+# Placements for WorldBuilder (Assets/World/Data/props.json). Unity coords; yaw r in degrees turns the model's +Z
+# (its front) toward (sin r, cos r). Models come from Tools/world/build_town_art.py; "ranch:" models are the
+# ranch's generated prefabs. col: 0 none, 1 box collider per mesh, 2 mesh collider.
+def ground(x, z):
+    fi, fj = (z + HALF) / D, (x + HALF) / D
+    i, j = int(np.clip(fi, 0, N - 2)), int(np.clip(fj, 0, N - 2))
+    a, b = fi - i, fj - j
+    return float(h[i, j] * (1 - a) * (1 - b) + h[i, j + 1] * (1 - a) * b + h[i + 1, j] * a * (1 - b) + h[i + 1, j + 1] * a * b)
+
+def yaw_to(dx, dz):
+    return math.degrees(math.atan2(dx, dz))
+
+props, sign_texts = [], []
+def put(m, x, z, r=0.0, s=1.0, col=1, dy=0.0, cell=-1, y=None):
+    sc = [s, s, s] if not isinstance(s, (list, tuple)) else list(s)
+    props.append({"m": m, "x": round(x, 3), "y": round((ground(x, z) if y is None else y) + dy, 3), "z": round(z, 3),
+                  "r": round(r % 360, 2), "s": [round(v, 4) for v in sc], "col": col, "c": cell})
+
+def cell(text):
+    if text not in sign_texts:
+        sign_texts.append(text)
+    return sign_texts.index(text)
+
+def local(c, yaw, lx, lz):
+    """Point at (lx, lz) in a frame at c whose +Z faces yaw."""
+    a = math.radians(yaw)
+    return c[0] + lx * math.cos(a) + lz * math.sin(a), c[1] - lx * math.sin(a) + lz * math.cos(a)
+
+MI = 1609.344
+def miles(a, b):
+    d = math.hypot(b[0] - a[0], b[1] - a[1]) * 1.12 / MI          # roads wind a little
+    return "%.1f mi" % max(0.1, round(d, 1))
+
+def signpost(x, z, boards):
+    """boards: [(name, (dest x, z), (aim x, z) or None)] -- each arrow points at aim (the road's next bend)."""
+    put("Signpost", x, z, r=0, col=1)
+    for k, (name, dest, aim) in enumerate(boards):
+        ax, az = aim if aim else dest
+        yaw = yaw_to(ax - x, az - z) - 90.0       # board's arrow tip is its local +X
+        put("SignBoard", x, z, r=yaw, col=0, dy=2.35 - 0.33 * k, cell=cell(name + "|" + miles((x, z), dest)))
+
+# --- town: stone wall ring with 4 gates and towers, plaza with fountain, clock tower, shops and homes
+C = P["town"]
+RW, SIDES = P["townR"] - 2.0, 32
+seg = 2 * RW * math.sin(math.pi / SIDES)
+base_y = ground(*C)
+for k in range(SIDES):
+    th = 2 * math.pi * k / SIDES
+    cx, cz = C[0] + RW * math.cos(th), C[1] + RW * math.sin(th)
+    tang = (-math.sin(th), math.cos(th))
+    yaw = yaw_to(*tang)
+    if k % 8 == 0:                                   # gate side: arch in the middle, short walls each side
+        put("FortGate", cx, cz, r=yaw, s=[1.0, 0.85, 1.0], col=2, y=base_y - 0.2)
+        for sgn in (-1, 1):
+            fl = (seg - 7.41) / 2
+            off = (7.41 + fl) / 2 * sgn
+            put("FortWallShort", cx + tang[0] * off, cz + tang[1] * off, r=yaw, s=[1.0, 0.75, (fl + 0.3) / 7.41], col=1, y=base_y - 0.2)
+    else:
+        put("FortWall", cx, cz, r=yaw, s=[1.0, 0.75, (seg + 0.35) / 14.82], col=1, y=base_y - 0.2)
+for k in range(SIDES):
+    if k % 8 in (1, 7) or k % 8 == 4:   # towers flank each gate, and one at each diagonal
+        th = 2 * math.pi * (k + (0.5 if k % 8 == 7 else -0.5 if k % 8 == 1 else 0.0)) / SIDES
+        if k % 8 == 4:
+            th = 2 * math.pi * (k - 0.5) / SIDES
+        put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
+            col=2, y=base_y - 0.3)
+put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.04)
+put("Fountain", C[0], C[1], col=2, y=base_y + 0.04)
+for k in range(8):                                   # street lamps around the plaza
+    th = 2 * math.pi * (k + 0.5) / 8
+    put("StreetLamp", C[0] + 15.5 * math.cos(th), C[1] + 15.5 * math.sin(th), r=math.degrees(-th) + 90, col=1, y=base_y + 0.04)
+SHOPS = ["Frank's Garden Center", "Rosa's Horse Sales", "Juan's Breeding Barn", "Mary's Treats",
+         "Gary's Tack Shop", "Ray's Clothing", "Mark's Equipment"]
+shop_doors = []
+ring1 = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+rng_t = np.random.default_rng(77)
+for i, deg in enumerate(ring1):
+    th = math.radians(deg)
+    x, z = C[0] + 27 * math.cos(th), C[1] + 27 * math.sin(th)
+    face = yaw_to(C[0] - x, C[1] - z)
+    if i == 1:
+        put("ClockTower", x, z, r=face, col=1, y=base_y)
+        continue
+    name = SHOPS[i if i < 1 else i - 1]
+    put("Shop%d" % (1 + (i % 3)), x, z, r=face, col=1, y=base_y)
+    sx, sz = local((x, z), face, 0.0, 5.08)
+    put("ShopSign", sx, sz, r=face, col=0, y=base_y + 3.35, cell=cell(name))
+    dx, dz = local((x, z), face, 0.0, 6.5)
+    shop_doors.append({"name": name, "x": round(dx, 2), "z": round(dz, 2), "y": round(base_y, 2), "face": round(face, 1)})
+for q in range(4):
+    for deg in (16, 30, 45, 60, 74):
+        th = math.radians(q * 90 + deg)
+        x, z = C[0] + 46.5 * math.cos(th), C[1] + 46.5 * math.sin(th)
+        face = yaw_to(C[0] - x, C[1] - z)
+        put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-3, 3)), col=1, y=base_y)
+signpost(C[0] + 9.5, C[1] - 9.5, [("Your Ranch", P["ranch"], (C[0] - 80, C[1])),
+                                    ("Heather's Farm", P["farm_heather"], (C[0], C[1] + 80)),
+                                    ("Liz's Farm", P["farm_liz"], (C[0], C[1] - 80)),
+                                    ("Show Grounds", P["dressage"], (C[0] + 80, C[1])),
+                                    ("Arianna's Farm", P["farm_arianna"], (C[0] + 80, C[1]))])
+
+# --- signposts at forks and exits
+signpost(318, 26, [("Town", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
+signpost(-318, 207, [("Racetrack", P["racetrack"], (-380, 214)), ("Your Ranch", P["ranch"], (-276, 184))])
+signpost(-140, -318, [("Barrel Pen", P["barrel"], (-260, -330)), ("Beach", (-1150, -650), (-260, -330)),
+                      ("Your Ranch", P["ranch"], (-118, -264))])
+signpost(696, 44, [("Arianna's Farm", P["farm_arianna"], (760, 150)), ("Show Grounds", P["dressage"], (800, 40)),
+                   ("Willow's Farm", P["farm_willow"], (760, -90)), ("Town", C, (C[0] + 66, C[1]))])
+signpost(-432, -372, [("Beach", (-1150, -650), (-480, -372)), ("Barrel Pen", P["barrel"], (-420, -352)),
+                      ("Your Ranch", P["ranch"], (-370, -366))])
+signpost(966, 50, [("Dressage Arena", P["dressage"], (1012, 96)), ("Jump Ring", P["jump"], (990, -30)),
+                   ("Town", C, (800, 40))])
+signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (200, 1150)), ("Town", C, (520, 400))])
+signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["mine"], (1650, 1100)), ("City", P["city"], (1650, 1100)),
+                                                                ("Town", C, (1150, 600))])
+signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1700, -1300)), ("Town", C, (1120, -620))])
+signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (-300, -1250)), ("Town", C, (460, -650))])
+
+# --- neighbor farms: house, barn, a silo or windmill, a rail paddock and haystacks (frame faces the road in)
+FARMS = [("farm_heather", "Heather's Farm", (520, 400 + 300), "Windmill"), ("farm_arianna", "Arianna's Farm", (1150, 600), "Silo"),
+         ("farm_liz", "Liz's Farm", (460, -650), "Silo"), ("farm_willow", "Willow's Farm", (1120, -620), "Windmill")]
+def fence_line(a, b, model="FenceRail", seglen=3.0, gap=None):
+    L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+    n = max(1, int(round(L_ / seglen)))
+    ux, uz = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_
+    yaw = yaw_to(ux, uz) - 90.0                 # segment runs along its local X
+    for i in range(n):
+        t0 = (i + 0.5) * L_ / n
+        if gap and gap[0] <= t0 <= gap[1]:
+            continue
+        put(model, a[0] + ux * t0, a[1] + uz * t0, r=yaw, s=[L_ / n / seglen, 1, 1], col=1)
+for key, name, came_from, tall in FARMS:
+    F = P[key]
+    face = yaw_to(came_from[0] - F[0], came_from[1] - F[1])
+    put("ranch:House", *local(F, face, -16, 6), r=face + 180 + 15, col=2)
+    put("ranch:Barn", *local(F, face, 18, -4), r=face - 90, col=2)
+    tx_, tz_ = local(F, face, 30, -16)
+    put(tall, tx_, tz_, r=face + 30, col=1)
+    for k, (lx, lz) in enumerate([(9, -18), (12, -20), (10.5, -22.5)]):
+        put("ranch:HayStack", *local(F, face, lx, lz), r=face + 40 * k, s=1.3, col=1)
+    pc = local(F, face, -8, -34)
+    corners = [local(pc, face, -20, -13), local(pc, face, 20, -13), local(pc, face, 20, 13), local(pc, face, -20, 13)]
+    for i in range(4):
+        fence_line(corners[i], corners[(i + 1) % 4], gap=(17, 23) if i == 2 else None)
+    put("FarmSign", *local(F, face, 4, 34), r=face, col=1, cell=cell(name))
+
+# --- show grounds: dressage arena (20 x 60), jump ring (40 x 70, one course), barrel pen (cloverleaf)
+Dc = P["dressage"]
+for (a, b) in [((-10, -30), (-10, 30)), ((-10, 30), (10, 30)), ((10, 30), (10, -30)), ((10, -30), (-10, -30))]:
+    pa, pb = (Dc[0] + a[0], Dc[1] + a[1]), (Dc[0] + b[0], Dc[1] + b[1])
+    fence_line(pa, pb, model="ArenaBoard", seglen=2.0, gap=(8.6, 11.4) if a == (10, -30) else None)
+for L_, (lx, lz) in zip("AKEHCMBF", [(0, -31.5), (-11.5, -24), (-11.5, 0), (-11.5, 24), (0, 31.5), (11.5, 24), (11.5, 0), (11.5, -24)]):
+    put("ArenaLetter", Dc[0] + lx, Dc[1] + lz, r=yaw_to(-lx, -lz), col=1, cell=cell("#" + L_))
+put("JudgeBox", Dc[0], Dc[1] + 36, r=180, col=1)
+Jc = P["jump"]
+jc = [(-20, -35), (20, -35), (20, 35), (-20, 35)]
+for i in range(4):
+    a, b = jc[i], jc[(i + 1) % 4]
+    fence_line((Jc[0] + a[0], Jc[1] + a[1]), (Jc[0] + b[0], Jc[1] + b[1]), gap=(30, 38) if i == 3 else None)
+for m, lx, lz, r in [("JumpVertical", -8, -20, 90), ("JumpOxer", 8, -10, 90), ("JumpVertical", 10, 14, 60),
+                     ("JumpOxer", -6, 22, 0), ("JumpVertical", -11, 4, 0), ("JumpOxer", 2, 2, 135)]:
+    put(m, Jc[0] + lx, Jc[1] + lz, r=r, col=0)
+Bc = P["barrel"]
+bcn = [(-17.5, -25), (17.5, -25), (17.5, 25), (-17.5, 25)]
+for i in range(4):
+    a, b = bcn[i], bcn[(i + 1) % 4]
+    fence_line((Bc[0] + a[0], Bc[1] + a[1]), (Bc[0] + b[0], Bc[1] + b[1]), gap=(14, 21) if i == 0 else None)
+for lx, lz in [(-8, 4), (8, 4), (0, 18)]:
+    put("Barrel", Bc[0] + lx, Bc[1] + lz, col=1)
+
+# --- racetrack: white inner and outer rails around the dirt oval, a grandstand on the south side
+Rc, (rx_, rz_) = P["racetrack"], P["racetrackR"]
+for off, gapdeg in ((-6.5, (350, 10)), (6.5, (-12, 12))):
+    ax_, az_ = rx_ + off, rz_ + off
+    n = int(2 * math.pi * math.sqrt((ax_ ** 2 + az_ ** 2) / 2) / 3.0)
+    pts = [(Rc[0] + ax_ * math.cos(2 * math.pi * i / n), Rc[1] + az_ * math.sin(2 * math.pi * i / n)) for i in range(n + 1)]
+    for i in range(n):
+        deg = 360.0 * (i + 0.5) / n
+        lo, hi = gapdeg
+        if (lo <= deg <= hi) or (lo < 0 and deg >= 360 + lo) or (lo > hi and (deg >= lo or deg <= hi)):
+            continue
+        (x0, z0), (x1, z1) = pts[i], pts[i + 1]
+        Ls = math.hypot(x1 - x0, z1 - z0)
+        put("TrackRail", (x0 + x1) / 2, (z0 + z1) / 2, r=yaw_to(x1 - x0, z1 - z0) - 90, s=[Ls / 3.0, 1, 1], col=1)
+put("Grandstand", Rc[0], Rc[1] - rz_ - 15, r=0, col=2)
+
+# Lanes across the ranch tile from its drive (Unity (0, 16)) to the three world road heads. WorldTown paints them
+# into the ranch terrain at build time (dirt layer, grass cleared). Routed clear of the ranch trees and fences.
+LANES = [[[0, 16], [60, 20], [130, 14], [210, 18], [270, 14], [306, 18]],
+         [[0, 16], [-12, 32], [-30, 46], [-80, 50], [-132, 48], [-205, 116], [-276, 184], [-306, 196]],
+         [[0, 16], [-24, 20], [-52, -4], [-88, -4], [-112, -16], [-156, -64], [-158, -96], [-164, -118], [-162, -134], [-148, -150], [-146, -166], [-140, -178], [-140, -212], [-116, -236], [-118, -264], [-150, -306]]]
+# Zones where wild herds must not appear (World.WorldZones.WildOk at runtime): every establishment and road.
+zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fall in pads]
+road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
+            [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
+json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "zones": zones, "roads": road_flat,
+           "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
+print("props", len(props), "signs", len(sign_texts))
+
+meta = {
+    "tile": TILE, "tiles": TILES, "half": HALF, "heightRes": RES + 1, "splatRes": SPLAT_RES,
+    "floor": FLOOR, "heightScale": HSCALE, "seaLevel": 0.0, "layers": LAYERS, "protos": PROTOS,
+    "ranchTile": [TILES // 2, TILES // 2], "treeCount": int(len(trees)),
+    "places": {k: v for k, v in P.items()}, "roads": ROADS,
+    "placeList": [{"name": k, "x": float(v[0]), "z": float(v[1])} for k, v in P.items() if isinstance(v, list) and k != "racetrackR"],
+}
+json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
+
+# Water: depth below sea level over the whole world (R, 0..40 m), sampled by the water shader in world space so
+# the sea shades from turquoise shallows to deep blue with no depth texture. Plus a tiling ripple normal map.
+from PIL import Image
+WD = 1024
+cw = np.linspace(0, N - 1, WD)
+# Image top row is v = 1 = north, so flip rows (array row 0 is south).
+dep = ndimage.map_coordinates(np.clip(-h, 0, 40) / 40.0, np.meshgrid(cw, cw, indexing="ij"), order=1)
+Image.fromarray(np.uint8(np.round(dep[::-1] * 255))).convert("RGB").save(os.path.join(OUT, "..", "Art", "Textures", "world_water_depth.png"))
+NW = 512
+fr = np.fft.fftfreq(NW)
+KX, KY = np.meshgrid(fr, fr)
+K = np.hypot(KX, KY) + 1e-6
+spec = (np.random.default_rng(50).standard_normal((NW, NW)) + 1j * np.random.default_rng(51).standard_normal((NW, NW)))
+spec *= np.exp(-((K - 0.035) / 0.03) ** 2) * (1 + 0.6 * np.cos(np.arctan2(KY, KX)) ** 2)
+wave = np.real(np.fft.ifft2(spec))
+wave /= np.abs(wave).max()
+gy_, gx_ = np.gradient(wave)
+nx, ny = -gx_ * 9, -gy_ * 9
+nz = np.ones_like(nx)
+ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+nrm = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
+Image.fromarray(np.uint8(np.round(nrm * 255))).save(os.path.join(OUT, "..", "Art", "Textures", "world_water_ripple.png"))
+
+if PREVIEW:
+    from PIL import Image
+    col = np.array([[0.36, 0.52, 0.20], [0.50, 0.58, 0.26], [0.55, 0.45, 0.32], [0.80, 0.70, 0.30],
+                    [0.22, 0.28, 0.14], [0.86, 0.74, 0.50], [0.90, 0.84, 0.66], [0.48, 0.46, 0.44], [0.95, 0.96, 0.98]])
+    rgb = np.tensordot(np.moveaxis(W, 0, -1), col, axes=1)
+    ls = np.clip(0.75 + (-gx * 0.6 + gy * 0.6) * 1.2, 0.35, 1.3)[..., None]
+    rgb = rgb * ls
+    water = (h < 0)[..., None]
+    deep = np.clip(-h / 30, 0, 1)[..., None]
+    rgb = np.where(water, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
+    img = np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)    # north up
+    im = Image.fromarray(img).resize((1300, 1300), Image.LANCZOS)
+    px = im.load()
+    for x, z, p, s, r in trees[::3]:
+        u, v = int((x + HALF) / (2 * HALF) * 1300), int((HALF - z) / (2 * HALF) * 1300)
+        if 0 <= u < 1300 and 0 <= v < 1300:
+            px[u, v] = (12, 26, 12) if p in (5, 6) else ((150, 90, 30) if p == 7 else (40, 70, 25))
+    im.save(PREVIEW)
+    print("preview", PREVIEW)

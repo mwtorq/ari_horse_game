@@ -40,6 +40,8 @@ Do **not** drop any row when refreshing the overview or spreading tiles — Stev
 
 **Cave location (clarified Dec 19, 2026 from the sketch):** the one secret cave sits in the **NW**, between the normal forest and the coast, right beside the underwater city it leads to. That is consistent with "nearest the ocean" (handoff) and "farther from the farm"; read "north ridge" above and "near pine forest" (B111) as this spot.
 
+**Hidden underwater city (user, Dec 19, 2026):** "the world map cannot give away that the hidden ocean world is there - it needs to be discovered." Nothing about the underwater city may show from land, from the sea surface or on any in-game map or overview until the player discovers it through the NW cave: no glow, no buildings, no reef or shallows shape over it. The sea there is deep and opaque. (Backlog B151.) This overrides "must stay visible" for row 14 above: it must exist in the game, not show on the map.
+
 ## Systems
 
 1. Racetrack — grass infield; **smaller vs town** hub (Steve 23:20).  
