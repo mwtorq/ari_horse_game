@@ -17,6 +17,7 @@ namespace People.EditorTools
     ///   Prefabs/Townsfolk_&lt;Name&gt;.prefab (shopkeepers Frank, Rosa, Juan, Mary, Gary, Ray, Mark; farm owners Heather,
     ///   Arianna, Liz; show hosts Bob, Abby, Hilary, Olivia; stablehands Danny, Joe, Addie, Caroline)
     ///   Prefabs/Background_&lt;Name&gt;.prefab (Rocketbox)
+    ///   Prefabs/Mer_&lt;Name&gt;.prefab (Marina, Nereus, Coralyn: Generic rig, states Idle and Swim, float Speed, MerWander)
     /// Riders face +Z, 1 unit = 1 m, root at the feet. Child "SeatAnchor" is the seat contact point in the
     /// RideSit pose. Animator states Idle, Walk, RideSit; parameters Speed (float) and Riding (bool).
     /// Townsfolk: Idle, Walk, Talk; parameters Speed (float) and Talking (bool). Each has a PersonWander (idle, then
@@ -59,7 +60,7 @@ namespace People.EditorTools
             public HairColor[] hairColors;
             public MatSpec[] materials;
             public Rider[] riders;
-            public Person[] townsfolk, background;
+            public Person[] townsfolk, background, merfolk;
             public Anim[] animations;
         }
 
@@ -140,8 +141,22 @@ namespace People.EditorTools
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
             }
+            // Merfolk (hidden underwater city): Generic rig, their own Idle/Swim clips, MerWander instead of PersonWander.
+            foreach (var p in data.merfolk ?? new Person[0])
+            {
+                var go = Instantiate(p.model, mats);
+                var info = go.AddComponent<PersonInfo>();
+                info.displayName = p.name;
+                info.role = p.role;
+                info.place = p.place;
+                SetAnimator(go, MerController(p.model));
+                var w = go.AddComponent<MerWander>();
+                if (p.wander > 0f) w.radius = p.wander;
+                PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{p.model}.prefab");
+                UnityEngine.Object.DestroyImmediate(go);
+            }
             AssetDatabase.SaveAssets();
-            Debug.Log($"[People] built {data.riders.Length} riders, {data.townsfolk.Length} townsfolk, {data.background.Length} background people");
+            Debug.Log($"[People] built {data.riders.Length} riders, {data.townsfolk.Length} townsfolk, {data.background.Length} background people, {(data.merfolk ?? new Person[0]).Length} merfolk");
         }
 
         static void Folder(string parent, string name)
@@ -274,6 +289,23 @@ namespace People.EditorTools
             var t = idle.AddTransition(talk); t.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); t.duration = 0.3f; t.hasExitTime = false;
             var b = talk.AddTransition(idle); b.AddCondition(AnimatorConditionMode.IfNot, 0f, "Talking"); b.duration = 0.3f; b.hasExitTime = false;
             npcCtrls[path] = ctrl;
+            return ctrl;
+        }
+
+        static AnimatorController MerController(string model)
+        {
+            var path = $"{Gen}/{model}.controller";
+            AssetDatabase.DeleteAsset(path);
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            var sm = ctrl.layers[0].stateMachine;
+            var idle = sm.AddState("Idle"); idle.motion = Clip(model, "Idle");
+            var swim = sm.AddState("Swim"); swim.motion = Clip(model, "Swim");
+            sm.defaultState = idle;
+            var a = idle.AddTransition(swim);
+            a.AddCondition(AnimatorConditionMode.Greater, 0.2f, "Speed"); a.duration = 0.6f; a.hasExitTime = false;
+            var b = swim.AddTransition(idle);
+            b.AddCondition(AnimatorConditionMode.Less, 0.2f, "Speed"); b.duration = 0.8f; b.hasExitTime = false;
             return ctrl;
         }
 

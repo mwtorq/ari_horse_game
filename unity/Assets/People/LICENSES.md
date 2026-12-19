@@ -4,7 +4,7 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 
 ## MakeHuman / MPFB2: CC0 1.0 (public domain)
 
-- Files: `Art/Models/Rider_F.fbx`, `Rider_M.fbx`, `Townsfolk_*.fbx` and the `Rider*`, `NPC_*`, `Frank_*`, `Rosa_*`, `Juan_*`, `Mary_*`, `Gary_*`, `Ray_*`, `Mark_*` and `Cast_*` textures (Cast_ files are shared by the farm owners, show hosts and stablehands).
+- Files: `Art/Models/Rider_F.fbx`, `Rider_M.fbx`, `Townsfolk_*.fbx` and the `Rider*`, `NPC_*`, `Frank_*`, `Rosa_*`, `Juan_*`, `Mary_*`, `Gary_*`, `Ray_*`, `Mark_*` and `Cast_*` textures, `Mer_*.fbx` (Cast_ files are shared by the farm owners, show hosts and stablehands).
 - Made with [MPFB2](https://github.com/makehumancommunity/mpfb2) (GPL code; the code is not included here, only its output) and MakeHuman asset packs downloaded from [static.makehumancommunity.org/assets/assetpacks](https://static.makehumancommunity.org/assets/assetpacks/index.html). Only the packs marked CC0 were used: makehuman_system_assets, skins01, hair01, shirts01, pants01, shoes01. MakeHuman states its core assets and exports are CC0 ([license page](https://static.makehumancommunity.org/about/license.html)).
 - Changes: bodies shaped with MakeHuman sliders (Ride and Rescue proportions: slender, long legs), clothes refit, combined suits split into tops and bottoms, skin split by what clothes cover, the boot shaft split from the foot, decimated for iPhone, an Idle and a RideSit pose added, and textures recoloured (plaid, jods, boots, hair made tintable).
 - No attribution is required. The authors are listed for provenance:
@@ -69,6 +69,7 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 | toigo_light_skin_female_freckles | MargaretToigo | skins01 | CC0 |
 | toigo_light_skin_female_ginger | MargaretToigo | skins01 | CC0 |
 | young_asian_female | makehuman_system | makehuman_system_assets | CC0 |
+| skalldyrssuppe_tube_top_funky_colors | skalldyrssuppe | shirts01 | CC0 |
 | eyebrow001 | makehuman_system | makehuman_system_assets | CC0 |
 | eyebrow010 | makehuman_system | makehuman_system_assets | CC0 |
 | eyelashes01 | makehuman_system | makehuman_system_assets | CC0 |
@@ -76,6 +77,7 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 | high-poly | makehuman_system | makehuman_system_assets | CC0 |
 ## Original work in this repo: CC0
 
+- The merfolk tails, flukes, fin and scale textures (`Mer_*_Scales_*`, `Mer_*_Fin_*`) are made by `Tools/people/build_merfolk.py` and `Tools/people/mer_textures.py`. The merfolk bodies above the hips are MakeHuman CC0.
 - The red and blue plaid patterns, the rearing-horse tee print and the horse-head sweater print (`Print_*` textures) are drawn by `Tools/people/make_textures.py` and `Tools/people/horse_prints.py`. No third-party art was used.
 
 ## Microsoft Rocketbox: MIT

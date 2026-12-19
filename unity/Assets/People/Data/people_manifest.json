@@ -1799,6 +1799,185 @@
     "base": "Cast_toigo_ankle_boots_female_3d2617_col.jpg",
     "smoothness": 0.2
    }
+  },
+  "Mer_Marina": {
+   "M_Marina_Skin": {
+    "base": "Cast_Skin_young_caucasian_female_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Marina_Hair": {
+    "base": "Cast_Hair_long01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.45,
+    "color": [
+     0.62,
+     0.36,
+     0.16,
+     1
+    ]
+   },
+   "M_Marina_skalldyrssuppe_tube_top_funky_colors": {
+    "base": "Cast_skalldyrssuppe_tube_top_funky_colors_1f6b6b_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_Marina_Tail": {
+    "base": "Mer_Marina_Scales_col.jpg",
+    "normal": "Mer_Marina_Scales_nor.png",
+    "smoothness": 0.62
+   },
+   "M_Marina_Fin": {
+    "base": "Mer_Marina_Fin_col.png",
+    "alphaClip": 0.0,
+    "transparent": false,
+    "doubleSided": true,
+    "smoothness": 0.55
+   }
+  },
+  "Mer_Nereus": {
+   "M_Nereus_Skin": {
+    "base": "Cast_Skin_middleage_african_male_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Nereus_Hair": {
+    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.45,
+    "color": [
+     0.05,
+     0.045,
+     0.04,
+     1
+    ]
+   },
+   "M_Nereus_Tail": {
+    "base": "Mer_Nereus_Scales_col.jpg",
+    "normal": "Mer_Nereus_Scales_nor.png",
+    "smoothness": 0.62
+   },
+   "M_Nereus_Fin": {
+    "base": "Mer_Nereus_Fin_col.png",
+    "alphaClip": 0.0,
+    "transparent": false,
+    "doubleSided": true,
+    "smoothness": 0.55
+   }
+  },
+  "Mer_Coralyn": {
+   "M_Coralyn_Skin": {
+    "base": "Cast_Skin_young_asian_female_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Coralyn_Hair": {
+    "base": "Cast_Hair_culturalibre_hair_01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.45,
+    "color": [
+     0.08,
+     0.06,
+     0.05,
+     1
+    ]
+   },
+   "M_Coralyn_skalldyrssuppe_tube_top_funky_colors": {
+    "base": "Cast_skalldyrssuppe_tube_top_funky_colors_bf5c4c_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_Coralyn_Tail": {
+    "base": "Mer_Coralyn_Scales_col.jpg",
+    "normal": "Mer_Coralyn_Scales_nor.png",
+    "smoothness": 0.62
+   },
+   "M_Coralyn_Fin": {
+    "base": "Mer_Coralyn_Fin_col.png",
+    "alphaClip": 0.0,
+    "transparent": false,
+    "doubleSided": true,
+    "smoothness": 0.55
+   }
   }
  },
  "townsfolk": {
@@ -1939,5 +2118,25 @@
   "M_Walk": "RB_M_Walk",
   "F_Talk": "RB_F_Talk",
   "M_Talk": "RB_M_Talk"
+ },
+ "merfolk": {
+  "Marina": {
+   "role": "merfolk",
+   "place": "underwater",
+   "sex": "female",
+   "model": "Mer_Marina"
+  },
+  "Nereus": {
+   "role": "merfolk",
+   "place": "underwater",
+   "sex": "male",
+   "model": "Mer_Nereus"
+  },
+  "Coralyn": {
+   "role": "merfolk",
+   "place": "underwater",
+   "sex": "female",
+   "model": "Mer_Coralyn"
+  }
  }
 }

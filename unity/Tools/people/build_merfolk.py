@@ -1,0 +1,440 @@
+"""Build the merfolk of the hidden underwater city (docs/build-handoff.md, mer systems: Marina, Nereus, Coralyn).
+
+  python3 -I build_merfolk.py -- <mpfb_src_dir> <makehuman_data_dir> <unity/Assets/People> [Name ...]
+
+A MakeHuman/MPFB2 (CC0) upper body on the game_engine rig; below the hips the legs are replaced by a scaled fish
+tail with a horizontal fluke, built here procedurally and skinned to a new chain of tail bones (the leg bones are
+removed, so these import as Generic, not Humanoid). Clips: Idle (upright, treading water with slow tail beats) and
+Swim (body horizontal, strong tail strokes, arms swept back). Textures: tail scales and fins are drawn by
+mer_textures.py (original, CC0); everything else is MakeHuman CC0.
+"""
+import bpy, bmesh, sys, os, json, math
+import numpy as np
+from mathutils import Vector, Matrix, Quaternion
+from PIL import Image
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+MPFB_SRC, MHDATA, PEOPLE = argv[:3]
+ONLY = set(argv[3:])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import people_common as pc
+import mer_textures as mt
+
+# name: sex, phenotype, skin, hair (asset, colour), top (asset, colour) or None, tail colours (waist, fluke, belly), fin
+CAST = {
+    'Marina': dict(sex='f', age=0.45, weight=0.42, muscle=0.5, height=0.58, race=(0, 1, 0), skin='young_caucasian_female',
+                   hair=('long01', [0.62, 0.36, 0.16]), top=('skalldyrssuppe_tube_top_funky_colors', [0.12, 0.42, 0.42]),
+                   tail=([0.1, 0.42, 0.44], [0.05, 0.2, 0.32], [0.55, 0.72, 0.62]), fin=[0.2, 0.5, 0.55]),
+    'Nereus': dict(sex='m', age=0.6, weight=0.5, muscle=0.7, height=0.6, race=(0, 0.4, 0.6), skin='middleage_african_male',
+                   hair=('culturalibre_hair_05', [0.05, 0.045, 0.04]), top=None,
+                   tail=([0.12, 0.26, 0.3], [0.06, 0.12, 0.22], [0.45, 0.55, 0.5]), fin=[0.16, 0.3, 0.42]),
+    'Coralyn': dict(sex='f', age=0.38, weight=0.4, muscle=0.5, height=0.55, race=(0.5, 0.5, 0), skin='young_asian_female',
+                    hair=('culturalibre_hair_01', [0.08, 0.06, 0.05]), top=('skalldyrssuppe_tube_top_funky_colors', [0.75, 0.36, 0.3]),
+                    tail=([0.78, 0.38, 0.3], [0.55, 0.16, 0.24], [0.92, 0.74, 0.6]), fin=[0.9, 0.5, 0.45]),
+}
+TEX = os.path.join(PEOPLE, 'Art', 'Textures'); MODELS = os.path.join(PEOPLE, 'Art', 'Models')
+os.makedirs(TEX, exist_ok=True); os.makedirs(MODELS, exist_ok=True)
+pc.install_mpfb(MPFB_SRC, MHDATA)
+LEG_BONES = ('thigh_l', 'calf_l', 'foot_l', 'ball_l', 'thigh_r', 'calf_r', 'foot_r', 'ball_r')
+N_TAIL = 6
+done = {}
+
+
+def tex_out(rel, name, size, recolor=None, gray=False, alpha=False):
+    im = Image.open(os.path.join(MHDATA, rel)).convert('RGBA' if alpha else 'RGB')
+    if max(im.size) > size: im = im.resize((size, size * im.size[1] // im.size[0]), Image.LANCZOS)
+    a = np.asarray(im, np.float32) / 255
+    if recolor is not None or gray:
+        g = a[..., :3].mean(-1); m = g[g > 0.03].mean() if (g > 0.03).any() else 0.5
+        sh = np.clip(g / max(m, 1e-3), 0, 1.6) if not gray else np.clip(0.8 * (g / max(m, 1e-3)) ** 0.3, 0, 1.1)
+        a[..., :3] = sh[..., None] * (np.array(recolor, np.float32) if recolor is not None else 1.0)
+    out = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA' if alpha else 'RGB')
+    fn = name + ('_col.png' if alpha else '_col.jpg')
+    out.save(os.path.join(TEX, fn), quality=88)
+    return fn
+
+
+def slice_extent(body, z, band=0.012):
+    """Half width, front and back of the body's cross-section at height z (world)."""
+    mw = body.matrix_world
+    arm_g = {g.index for g in body.vertex_groups
+             if any(k in g.name for k in ('arm', 'hand', 'index', 'thumb', 'middle', 'ring', 'pinky'))}
+    s = []
+    for v in body.data.vertices:
+        p = mw @ v.co
+        if abs(p.z - z) >= band: continue
+        if any(g.group in arm_g and g.weight > 0.05 for g in v.groups): continue   # hands hang at hip height
+        s.append(p)
+    xs = [p.x for p in s]; ys = [p.y for p in s]
+    return (max(xs) - min(xs)) / 2, (min(xs) + max(xs)) / 2, min(ys), max(ys)
+
+
+def torso_bvh(body):
+    """BVH of the body without the arms and hands (they hang at hip height and would catch the rays)."""
+    from mathutils.bvhtree import BVHTree
+    mw = body.matrix_world
+    arm_g = {g.index for g in body.vertex_groups
+             if any(k in g.name for k in ('arm', 'hand', 'index', 'thumb', 'middle', 'ring', 'pinky'))}
+    bad = {v.index for v in body.data.vertices if any(g.group in arm_g and g.weight > 0.05 for g in v.groups)}
+    verts = [mw @ v.co for v in body.data.vertices]
+    polys = [list(p.vertices) for p in body.data.polygons if not any(i in bad for i in p.vertices)]
+    return BVHTree.FromPolygons(verts, polys)
+
+
+def build_tail(body, z_top, z_cut, length, F):
+    """Tube from z_top (overlapping the hips) down to the fluke root; returns (object, z of its end, end centre)."""
+    bvh = torso_bvh(body)
+    a0, cx, y0, y1 = slice_extent(body, z_cut + 0.01)
+    b0 = (y1 - y0) / 2; cy = (y0 + y1) / 2
+    ring_n, rings = 28, 34
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new('UVMap')
+    grid = []
+    z_end = z_cut - length
+    for k in range(rings + 1):
+        t = k / rings
+        z = z_top + (z_end - z_top) * t
+        if z >= z_cut:                       # overlap: hug the hips a little outside the skin
+            a, ccx, ya, yb = slice_extent(body, z)
+            b = (yb - ya) / 2; cc = (ya + yb) / 2
+            # the top edge tucks just under the skin so the open rim never shows; below it the scales sit on top
+            off = -0.006 if k == 0 else (0.004 if k == 1 else 0.008)
+            a += off; b += off
+        else:                                # below the cut
+            off = 0.006                      # taper from the hips to a slim peduncle
+            s = (z_cut - z) / length       # 0 at the cut, 1 at the fluke root
+            shape = 1 - 0.78 * (s ** 1.15)     # width falls off
+            bulge = 1 + 0.08 * math.sin(math.pi * min(s / 0.35, 1.0))  # fuller over the "thighs"
+            a = (a0 + 0.006) * shape * bulge * (0.96 if F else 1.0)
+            b = (b0 + 0.006) * (1 - 0.68 * s ** 1.1) * bulge
+            ccx = cx
+            cc = cy + 0.05 * math.sin(math.pi * s) * 0.6     # a gentle forward curve, as in a relaxed tail
+        ring = []
+        for i in range(ring_n):
+            th = 2 * math.pi * i / ring_n
+            # th = 0 at the back (+y in Blender is the back of a -Y facing character)
+            p = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), z))
+            if z >= z_top - 0.04:
+                # over the hips (above the hip joints, where the body is one piece) the tail follows the real body shape (shrink-wrapped), not an ellipse
+                d = Vector((math.sin(th), math.cos(th), 0)).normalized()
+                hit, nrm, _, _ = bvh.ray_cast(Vector((ccx, cc, z)) + d * 0.6, -d, 0.8)
+                if hit is not None:
+                    p = hit + d * off
+                    # never inside the measured ellipse by much (keeps the wrap from following small dents)
+                    e = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), z))
+                    if k > 0 and (p - Vector((ccx, cc, z))).length < (e - Vector((ccx, cc, z))).length - 0.012:
+                        p = e
+            ring.append(bm.verts.new(p))
+        grid.append(ring)
+    for k in range(rings):
+        for i in range(ring_n):
+            j = (i + 1) % ring_n
+            f = bm.faces.new((grid[k][i], grid[k][j], grid[k + 1][j], grid[k + 1][i]))
+            for lp, (ii, kk) in zip(f.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                lp[uv].uv = (ii / ring_n, 1 - kk / rings)
+    # close the end of the tube (the fluke attaches over it)
+    bm.faces.new(list(reversed(grid[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    end_c = (sum(v.co.x for v in grid[-1]) / ring_n, sum(v.co.y for v in grid[-1]) / ring_n)
+    me = bpy.data.meshes.new('Tail'); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('Tail', me); bpy.context.scene.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = True
+    return o, z_end, end_c
+
+
+def build_fluke(z_root, cx, cy, span, drop):
+    """Horizontal two-lobed fluke (spread left-right, hanging down in the rest pose), 1 cm thick, planar UVs."""
+    pts = []
+    n = 40
+    for i in range(n + 1):                   # right lobe outline, root -> tip -> notch
+        t = i / n
+        x = span * math.sin(t * math.pi * 0.5) ** 0.8
+        z = -drop * (t ** 1.6) - 0.04 * math.sin(t * math.pi)
+        pts.append((x, z))
+    for i in range(1, 12):                   # trailing edge back to the notch
+        t = i / 11
+        x = span * (1 - t)
+        z = -drop - 0.02 * math.sin(t * math.pi) + drop * 0.32 * t ** 2
+        pts.append((x, z))
+    right = pts
+    left = [(-x, z) for x, z in reversed(right[1:-1])]
+    outline = right + left
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
+    vs = [bm.verts.new((cx + x, cy, z_root + z)) for x, z in outline]
+    f = bm.faces.new(vs)
+    bmesh.ops.triangulate(bm, faces=[f])
+    for face in bm.faces:
+        for lp in face.loops:
+            x, z = lp.vert.co.x - cx, lp.vert.co.z - z_root
+            lp[uv].uv = (0.5 + x / (2 * span), 1 + z / drop)
+    ret = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
+    for v in [e for e in ret['geom'] if isinstance(e, bmesh.types.BMVert)]:
+        v.co.y += 0.01
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('Fluke'); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('Fluke', me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def side_fins(body, z, F):
+    """Two small soft fins at the hips (where the tail meets the body), like a mer's pelvic fins."""
+    a, cx, y0, y1 = slice_extent(body, z)
+    obs = []
+    for side in (-1, 1):
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
+        L, H = 0.2, 0.13
+        outline = [(0, 0), (L * 0.55, -H * 0.2), (L, -H * 0.9), (L * 0.6, -H), (L * 0.15, -H * 0.55)]
+        vs = [bm.verts.new((cx + side * (a + 0.004 + x * 0.35), (y0 + y1) / 2 + x * 0.25, z + zz)) for x, zz in outline]
+        f = bm.faces.new(vs if side > 0 else list(reversed(vs)))
+        bmesh.ops.triangulate(bm, faces=[f])
+        for face in bm.faces:
+            for lp in face.loops:
+                lp[uv].uv = (0.3 + 0.4 * (lp.vert.co.y - y0) / max(y1 - y0, 1e-3), 1 + (lp.vert.co.z - z) / H)
+        me = bpy.data.meshes.new('HipFin'); bm.to_mesh(me); bm.free()
+        o = bpy.data.objects.new('HipFin', me); bpy.context.scene.collection.objects.link(o)
+        obs.append(o)
+    return obs
+
+
+def rig_tail(arm, body, z_cut, z_end, fluke_drop, cx, cy):
+    """Swap the leg bones for a tail chain; legs' skin weights go to the pelvis."""
+    bpy.context.view_layer.objects.active = arm
+    for o in bpy.context.selected_objects: o.select_set(False)
+    arm.select_set(True)
+    # body: fold leg weights into the pelvis (the remaining hip skin follows the pelvis)
+    pel = body.vertex_groups.get('pelvis') or body.vertex_groups.new(name='pelvis')
+    for v in body.data.vertices:
+        w = 0.0
+        for g in v.groups:
+            if body.vertex_groups[g.group].name in LEG_BONES: w += g.weight; g.weight = 0.0
+        if w > 0: pel.add([v.index], w, 'ADD')
+    for n in LEG_BONES:
+        g = body.vertex_groups.get(n)
+        if g: body.vertex_groups.remove(g)
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = arm.data.edit_bones
+    for n in LEG_BONES:
+        if n in eb: eb.remove(eb[n])
+    inv = arm.matrix_world.inverted()
+    levels = [z_cut + 0.06] + [z_cut - (z_cut - z_end) * (k / (N_TAIL - 1)) for k in range(1, N_TAIL)] + [z_end - fluke_drop]
+    parent = eb['pelvis']
+    names = []
+    for k in range(N_TAIL):
+        b = eb.new(f'tail_{k + 1:02d}')
+        b.head = inv @ Vector((cx, cy, levels[k])); b.tail = inv @ Vector((cx, cy, levels[k + 1]))
+        b.roll = 0.0
+        b.parent = parent; b.use_connect = k > 0
+        parent = b; names.append(b.name)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return names, levels
+
+
+def weight_by_height(o, names, levels, z_top, z_cut):
+    """Linear blend between tail bones by height; the overlap above the cut stays on the pelvis."""
+    for n in ['pelvis'] + names:
+        if o.vertex_groups.get(n) is None: o.vertex_groups.new(name=n)
+    mw = o.matrix_world
+    heads = levels[:-1]
+    for v in o.data.vertices:
+        z = (mw @ v.co).z
+        if z >= z_cut + 0.06:
+            o.vertex_groups['pelvis'].add([v.index], 1.0, 'REPLACE'); continue
+        if z >= heads[0]:
+            o.vertex_groups['pelvis'].add([v.index], 1.0, 'REPLACE'); continue
+        for k in range(len(heads)):
+            hi = heads[k]; lo = heads[k + 1] if k + 1 < len(heads) else levels[-1]
+            if z <= hi and z >= lo or k == len(heads) - 1:
+                t = 0.0 if hi == lo else min(max((hi - z) / (hi - lo), 0), 1)
+                if k + 1 < len(heads):
+                    o.vertex_groups[names[k]].add([v.index], 1 - t, 'REPLACE')
+                    o.vertex_groups[names[k + 1]].add([v.index], t, 'REPLACE')
+                else:
+                    o.vertex_groups[names[k]].add([v.index], 1.0, 'REPLACE')
+                break
+    # smooth the hip join: the top tail rings blend pelvis -> tail_01
+    for v in o.data.vertices:
+        z = (mw @ v.co).z
+        if heads[1] < z < z_cut + 0.06:
+            t = (z_cut + 0.06 - z) / (z_cut + 0.06 - heads[1])
+            o.vertex_groups['pelvis'].add([v.index], 1 - t, 'REPLACE')
+            o.vertex_groups[names[0]].add([v.index], t, 'REPLACE')
+    mod = o.modifiers.new('Armature', 'ARMATURE'); mod.object = bpy.data.objects[ARM_NAME]
+    o.parent = bpy.data.objects[ARM_NAME]
+    o.matrix_parent_inverse = bpy.data.objects[ARM_NAME].matrix_world.inverted()
+
+
+# ------------------------------------------------------------------ animation
+def rot_arm(arm, name, axis, deg):
+    """Local pose rotation equal to a rotation about an armature-space axis, in the bone's rest frame."""
+    b = arm.data.bones[name]
+    R = b.matrix_local.to_3x3()
+    q = Matrix.Rotation(math.radians(deg), 3, axis)
+    return (R.inverted() @ q @ R).to_quaternion()
+
+
+def pose(arm, rots):
+    for pb in arm.pose.bones:
+        pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = Quaternion()
+    for name, (axis, deg) in rots.items():
+        if name in arm.pose.bones:
+            pb = arm.pose.bones[name]
+            pb.rotation_quaternion = pb.rotation_quaternion @ rot_arm(arm, name, axis, deg)
+
+
+def key_all(arm, frame):
+    for pb in arm.pose.bones:
+        pb.keyframe_insert('rotation_quaternion', frame=frame)
+
+
+X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+
+
+def make_mer_actions(arm, tail, F):
+    arm.animation_data_create()
+    acts = []
+    # Idle: upright, slow tail beats (2 s), arms floating out a little, hands sculling
+    act = bpy.data.actions.new('Idle'); act.use_fake_user = True; arm.animation_data.action = act
+    for fr in range(1, 62, 4):
+        ph = 2 * math.pi * (fr - 1) / 60
+        r = {'upperarm_l': (Y, -12 - 4 * math.sin(ph)), 'upperarm_r': (Y, 12 + 4 * math.sin(ph)),   # +Y swings a left arm inward
+             'lowerarm_l': (X, -18 + 8 * math.sin(ph + 1)), 'lowerarm_r': (X, -18 + 8 * math.sin(ph + 1)),
+             'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(ph + 2)),
+             'spine_02': (X, -1.5 * math.sin(ph)), 'head': (X, 2 * math.sin(ph + 0.5)),
+             'pelvis': (X, 3 * math.sin(ph - 0.6))}
+        for k, n in enumerate(tail):
+            r[n] = (X, (6 + 3 * k) * math.sin(ph - 0.7 * (k + 1)))
+        pose(arm, r); key_all(arm, fr)
+    acts.append(act)
+    # Swim: body pitched horizontal (head forward, -Y), strong strokes (1.2 s), arms swept back along the body
+    act = bpy.data.actions.new('Swim'); act.use_fake_user = True; arm.animation_data.action = act
+    for fr in range(1, 38, 3):
+        ph = 2 * math.pi * (fr - 1) / 36
+        # +X tips the head toward -Y (forward) and the front of the body down: prone, as a swimmer
+        r = {'pelvis': (X, 82 + 4 * math.sin(ph - 0.4)),
+             'spine_02': (X, -4 * math.sin(ph)), 'spine_03': (X, -6 - 2 * math.sin(ph)),
+             'neck_01': (X, -24), 'head': (X, -30),
+             'upperarm_l': (Y, 8), 'upperarm_r': (Y, -8),
+             'lowerarm_l': (X, -6), 'lowerarm_r': (X, -6)}
+        for k, n in enumerate(tail):
+            r[n] = (X, (10 + 6 * k) * math.sin(ph - 0.75 * (k + 1)))
+        pose(arm, r); key_all(arm, fr)
+    acts.append(act)
+    return acts
+
+
+ARM_NAME = None
+for name, c in CAST.items():
+    if ONLY and name not in ONLY: continue
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    pc.enable_mpfb()
+    from bl_ext.user_default.mpfb.services.humanservice import HumanService
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    F = c['sex'] == 'f'
+    hi = HumanService._create_default_human_info_dict()
+    ph = TargetService.get_default_macro_info_dict()
+    ph.update(gender=0.0 if F else 1.0, age=c['age'], muscle=c['muscle'], weight=c['weight'], proportions=0.9,
+              height=c['height'], race=dict(zip(('asian', 'caucasian', 'african'), c['race'])))
+    hi.update(phenotype=ph, rig='game_engine', skin_mhmat=pc.asset_rel(MHDATA, c['skin'], 'mhmat'), skin_material_type='ENHANCED',
+              eyes='eyes/high-poly/high-poly.mhclo', eyes_material_type='MAKESKIN',
+              eyebrows='eyebrows/eyebrow001/eyebrow001.mhclo' if not F else 'eyebrows/eyebrow010/eyebrow010.mhclo',
+              eyelashes='eyelashes/eyelashes01/eyelashes01.mhclo', alternative_materials={}, name=name, clothes=[])
+    s = HumanService.get_default_deserialization_settings()
+    s.update(override_skin_model='ENHANCED', override_rig='game_engine', subdiv_levels=0, material_instances='NEVER')
+    body = HumanService.deserialize_from_dict(hi, s); arm = body.parent; arm.name = f'Mer_{name}'; ARM_NAME = arm.name
+    items = [c['hair']] + ([c['top']] if c['top'] else [])
+    objs = {}
+    for asset, _ in items:
+        objs[asset] = HumanService.add_mhclo_asset(os.path.join(MHDATA, pc.asset_rel(MHDATA, asset)), body,
+                                                   asset_type='Clothes', subdiv_levels=0, material_type='MAKESKIN')
+    pc.bake_shape_keys(); pc.drop_helpers(body)
+    hide = set()
+    for asset, o in objs.items():
+        g = pc.delete_group(body, o)
+        if g: hide |= pc.covered(body, o, pc.group_verts(body, g))
+    # legs off: cut just below the hip joints; the tail tube covers the hips from a little above the cut
+    z_hip = pc.bone_head_world(arm, 'thigh_l').z
+    z_cut = z_hip - 0.07
+    z_top = z_hip + 0.05
+    length = max(0.75, min(1.05, z_cut - 0.12))   # tube to about shin height; the fluke hangs below it
+    tail, z_end, (tcx, tcy) = build_tail(body, z_top, z_cut, length, F)
+    mw = body.matrix_world
+    pc.delete_verts(body, hide)
+    # legs off with one clean horizontal cut, just inside the tail's top edge (hands and arms are left alone)
+    arm_g = {g.index for g in body.vertex_groups
+             if any(k in g.name for k in ('arm', 'hand', 'index', 'thumb', 'middle', 'ring', 'pinky'))}
+    bm = bmesh.new(); bm.from_mesh(body.data); dl = bm.verts.layers.deform.active
+    keep = {v for v in bm.verts if dl is not None and any(gi in arm_g and w > 0.05 for gi, w in v[dl].items())}
+    geom = [f for f in bm.faces if not any(v in keep for v in f.verts)]
+    geom = list({e for f in geom for e in f.edges}) + list({v for f in geom for v in f.verts}) + geom
+    iw = mw.inverted()
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=iw @ Vector((0, 0, z_top - 0.02)),
+                           plane_no=(iw.to_3x3() @ Vector((0, 0, -1))).normalized(), clear_outer=True)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(body.data); bm.free()
+    span = 0.3 if F else 0.36; drop = 0.3 if F else 0.34
+    fluke = build_fluke(z_end + 0.03, tcx, tcy - 0.005, span, drop)
+    tail_names, levels = rig_tail(arm, body, z_cut, z_end, drop, tcx, tcy)
+    weight_by_height(tail, tail_names, levels, z_top, z_cut)
+    weight_by_height(fluke, tail_names, levels, z_top, z_cut)
+    # the fluke follows the last bone only
+    for v in fluke.data.vertices:
+        for n in ['pelvis'] + tail_names[:-1]: fluke.vertex_groups[n].remove([v.index])
+        fluke.vertex_groups[tail_names[-1]].add([v.index], 1.0, 'REPLACE')
+    tail.name = f'{name}_Tail'; fluke.name = f'{name}_Fluke'
+
+    eyes = brows = lashes = None
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o in (body, tail, fluke) or o in objs.values(): continue
+        n = o.name.lower()
+        if 'eyebrow' in n: o.name = f'{name}_Eyebrows'; brows = o
+        elif 'eyelash' in n: o.name = f'{name}_Eyelashes'; lashes = o
+        elif 'high-poly' in n: o.name = f'{name}_Eyes'; eyes = o
+    cornea = pc.split_eyes(eyes); cornea.name = f'{name}_Cornea'
+    body.name = f'{name}_Body'
+    mats = {}
+    def setm(o, mname, spec):
+        m = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
+        o.data.materials.clear(); o.data.materials.append(m); mats[mname] = spec
+    sk = pc.mhmat_textures(MHDATA, pc.asset_rel(MHDATA, c['skin'], 'mhmat'))
+    setm(body, f'M_{name}_Skin', {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 2048), 'smoothness': 0.45})
+    ey = pc.mhmat_textures(MHDATA, 'eyes/materials/brown.mhmat')
+    setm(eyes, 'M_NPC_Eyes', {'base': tex_out(ey['diffuseTexture'], 'NPC_Eyes', 512), 'smoothness': 0.85})
+    setm(cornea, 'M_NPC_Cornea', {'base': None, 'color': [1, 1, 1, 0.06], 'transparent': True, 'smoothness': 0.96})
+    for o, part in ((brows, 'Eyebrows'), (lashes, 'Eyelashes')):
+        src = 'eyebrow010' if (part == 'Eyebrows' and F) else 'eyebrow001' if part == 'Eyebrows' else 'eyelashes01'
+        t = pc.mhmat_textures(MHDATA, pc.asset_rel(MHDATA, src, 'mhmat'))
+        tag = f'NPC_{part}{"F" if F and part == "Eyebrows" else ""}'
+        setm(o, 'M_' + tag, {'base': tex_out(t['diffuseTexture'], tag, 512, alpha=True), 'alphaClip': 0.3, 'doubleSided': True, 'smoothness': 0.2})
+    for i, (asset, col) in enumerate(items):
+        o = objs[asset]; t = pc.mhmat_textures(MHDATA, pc.asset_rel(MHDATA, asset, 'mhmat'))
+        if i == 0:
+            fn = tex_out(t['diffuseTexture'], f'Cast_Hair_{asset}', 1024, gray=True, alpha=True)
+            setm(o, f'M_{name}_Hair', {'base': fn, 'alphaClip': 0.4, 'doubleSided': True, 'smoothness': 0.45, 'color': col + [1]})
+            o.name = f'{name}_Hair'
+        else:
+            tag = ''.join(f'{int(round(v * 255)):02x}' for v in col)
+            fn = tex_out(t['diffuseTexture'], f'Cast_{asset}_{tag}', 1024, recolor=col)
+            setm(o, f'M_{name}_{asset}', {'base': fn, 'smoothness': 0.45})
+            o.name = f'{name}_{asset}'
+    top_c, bot_c, belly_c = c['tail']
+    sc, sn = f'Mer_{name}_Scales_col.jpg', f'Mer_{name}_Scales_nor.png'
+    mt.scales(os.path.join(TEX, sc), os.path.join(TEX, sn), top_c, bot_c, belly_c, seed=len(name))
+    setm(tail, f'M_{name}_Tail', {'base': sc, 'normal': sn, 'smoothness': 0.62})
+    fc = f'Mer_{name}_Fin_col.png'
+    mt.fin(os.path.join(TEX, fc), c['fin'])
+    setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': False, 'doubleSided': True, 'smoothness': 0.55})
+    pc.limit_tris(body, 14000)
+    for o in objs.values(): pc.limit_tris(o, 8000)
+    make_mer_actions(arm, tail_names, F)
+    meshes = [body, eyes, cornea, brows, lashes, tail, fluke] + list(objs.values())
+    fbx = os.path.join(MODELS, f'Mer_{name}.fbx')
+    tris = pc.export_fbx(fbx, [arm] + meshes)
+    done[name] = {'role': 'merfolk', 'place': 'underwater', 'sex': 'female' if F else 'male', 'model': f'Mer_{name}', 'materials': mats}
+    print('RESULT', name, fbx, 'tris', tris)
+
+DATA = os.path.join(PEOPLE, 'Data')
+mp = os.path.join(DATA, 'people_manifest.json')
+man = json.load(open(mp)) if os.path.exists(mp) else {}
+man.setdefault('merfolk', {}); man.setdefault('materials', {})
+for n, d in done.items():
+    man['materials'][d['model']] = d.pop('materials'); man['merfolk'][n] = d
+json.dump(man, open(mp, 'w'), indent=1)

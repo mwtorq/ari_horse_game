@@ -3970,6 +3970,474 @@
    "transparent": false,
    "hairTint": false,
    "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_Marina_Skin",
+   "baseMap": "Cast_Skin_young_caucasian_female_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_NPC_Eyes",
+   "baseMap": "NPC_Eyes_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.85,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_NPC_Cornea",
+   "baseMap": "",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    0.06
+   ],
+   "smoothness": 0.96,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_NPC_Eyelashes",
+   "baseMap": "NPC_Eyelashes_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_Marina_Hair",
+   "baseMap": "Cast_Hair_long01_col.png",
+   "normalMap": "",
+   "color": [
+    0.62,
+    0.36,
+    0.16,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_Marina_skalldyrssuppe_tube_top_funky_colors",
+   "baseMap": "Cast_skalldyrssuppe_tube_top_funky_colors_1f6b6b_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_Marina_Tail",
+   "baseMap": "Mer_Marina_Scales_col.jpg",
+   "normalMap": "Mer_Marina_Scales_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.62,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Marina",
+   "name": "M_Marina_Fin",
+   "baseMap": "Mer_Marina_Fin_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.55,
+   "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_Nereus_Skin",
+   "baseMap": "Cast_Skin_middleage_african_male_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_NPC_Eyes",
+   "baseMap": "NPC_Eyes_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.85,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_NPC_Cornea",
+   "baseMap": "",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    0.06
+   ],
+   "smoothness": 0.96,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_NPC_Eyelashes",
+   "baseMap": "NPC_Eyelashes_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_Nereus_Hair",
+   "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
+   "normalMap": "",
+   "color": [
+    0.05,
+    0.045,
+    0.04,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_Nereus_Tail",
+   "baseMap": "Mer_Nereus_Scales_col.jpg",
+   "normalMap": "Mer_Nereus_Scales_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.62,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Nereus",
+   "name": "M_Nereus_Fin",
+   "baseMap": "Mer_Nereus_Fin_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.55,
+   "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_Coralyn_Skin",
+   "baseMap": "Cast_Skin_young_asian_female_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_NPC_Eyes",
+   "baseMap": "NPC_Eyes_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.85,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_NPC_Cornea",
+   "baseMap": "",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    0.06
+   ],
+   "smoothness": 0.96,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_NPC_Eyelashes",
+   "baseMap": "NPC_Eyelashes_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_Coralyn_Hair",
+   "baseMap": "Cast_Hair_culturalibre_hair_01_col.png",
+   "normalMap": "",
+   "color": [
+    0.08,
+    0.06,
+    0.05,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_Coralyn_skalldyrssuppe_tube_top_funky_colors",
+   "baseMap": "Cast_skalldyrssuppe_tube_top_funky_colors_bf5c4c_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_Coralyn_Tail",
+   "baseMap": "Mer_Coralyn_Scales_col.jpg",
+   "normalMap": "Mer_Coralyn_Scales_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.62,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Coralyn",
+   "name": "M_Coralyn_Fin",
+   "baseMap": "Mer_Coralyn_Fin_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.55,
+   "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
   }
  ],
  "riders": [
@@ -4756,6 +5224,32 @@
   {
    "id": "M_Talk",
    "model": "RB_M_Talk"
+  }
+ ],
+ "merfolk": [
+  {
+   "name": "Marina",
+   "role": "merfolk",
+   "sex": "female",
+   "model": "Mer_Marina",
+   "place": "underwater",
+   "wander": 12.0
+  },
+  {
+   "name": "Nereus",
+   "role": "merfolk",
+   "sex": "male",
+   "model": "Mer_Nereus",
+   "place": "underwater",
+   "wander": 12.0
+  },
+  {
+   "name": "Coralyn",
+   "role": "merfolk",
+   "sex": "female",
+   "model": "Mer_Coralyn",
+   "place": "underwater",
+   "wander": 12.0
   }
  ]
 }
