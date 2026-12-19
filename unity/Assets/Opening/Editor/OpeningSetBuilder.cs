@@ -34,6 +34,7 @@ namespace Opening.EditorTools
         }
         [Serializable] class PhoneSpec { public float width, height, thickness; }
         [Serializable] class SetFile { public MatSpec[] materials; public Markers markers; public PhoneSpec phone; }
+        [Serializable] class CarFile { public MatSpec[] materials; public float wheelRadius; }
 
         /// <summary>Ranch scene build hook: the prefab, then screenshots next to the ranch's (-ranchScreenshot).</summary>
         public static void BuildAndShoot()
@@ -108,6 +109,45 @@ namespace Opening.EditorTools
             UnityEngine.Object.DestroyImmediate(rootGo);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Opening] apartment set built: {file.materials.Length} materials");
+            try { BuildCar(); }
+            catch (Exception e) { Debug.LogWarning("[Opening] car not built: " + e); }
+        }
+
+        /// <summary>The family car for the drive to the farm (Tools/opening/build_car.py): Resources/OpeningGen/Car.</summary>
+        static void BuildCar()
+        {
+            string json = Path.GetFullPath(Art + "/car.json");
+            if (!File.Exists(json)) { Debug.LogWarning("[Opening] no car.json; the opening ends with the flight only"); return; }
+            var file = JsonUtility.FromJson<CarFile>(File.ReadAllText(json));
+            var mats = new Dictionary<string, Material>();
+            foreach (var s in file.materials) mats[s.name] = CreateMaterial(s);
+            var rootGo = new GameObject("Car");
+            var model = Instance("Car", mats, rootGo.transform);
+            if (model == null) { UnityEngine.Object.DestroyImmediate(rootGo); return; }
+            foreach (Transform ch in new List<Transform>(Children(model.transform))) ch.SetParent(rootGo.transform, true);
+            UnityEngine.Object.DestroyImmediate(model);
+            var car = rootGo.AddComponent<OpeningCar>();
+            var wheels = new List<Transform>();
+            foreach (Transform ch in rootGo.transform) if (ch.name.StartsWith("Wheel_")) wheels.Add(ch);
+            wheels.Sort((a, b) => string.CompareOrdinal(a.name, b.name));          // FL, FR, RL, RR
+            car.wheels = wheels.ToArray();
+            car.front = wheels.ConvertAll(w => w.name.StartsWith("Wheel_F")).ToArray();
+            if (file.wheelRadius > 0.05f) car.wheelRadius = file.wheelRadius;
+            float zf = 0f, zr = 0f, xl = 0f, xr = 0f; int nf = 0, nr = 0, nl = 0, nrt = 0;
+            foreach (var w in wheels)
+            {
+                var p = w.localPosition;
+                if (w.name.StartsWith("Wheel_F")) { zf += p.z; nf++; } else { zr += p.z; nr++; }
+                if (w.name.EndsWith("L")) { xl += p.x; nl++; } else { xr += p.x; nrt++; }
+            }
+            if (nf > 0 && nr > 0) car.wheelbase = Mathf.Abs(zf / nf - zr / nr);
+            if (nl > 0 && nrt > 0) car.track = Mathf.Abs(xl / nl - xr / nrt);
+            foreach (var r in rootGo.GetComponentsInChildren<Renderer>(true))
+                if (r.gameObject.name.StartsWith("CarGlass")) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; }
+            PrefabUtility.SaveAsPrefabAsset(rootGo, Gen + "/Car.prefab");
+            UnityEngine.Object.DestroyImmediate(rootGo);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Opening] car built: {wheels.Count} wheels, wheelbase {car.wheelbase:0.00} m, track {car.track:0.00} m, front wheel z {(nf > 0 ? zf / nf : 0f):0.00}");
         }
 
         static IEnumerable<Transform> Children(Transform t) { foreach (Transform c in t) yield return c; }
@@ -211,6 +251,8 @@ namespace Opening.EditorTools
             cam.transform.SetParent(null, true);
             try { FarmPhotoShots(cam, dir); }
             catch (Exception e) { Debug.LogWarning("[Opening] farm photo shots failed: " + e); }
+            try { DriveShots(cam, dir); }
+            catch (Exception e) { Debug.LogWarning("[Opening] drive shots failed: " + e); }
             var stage = OpeningStage.Create(cam, riderSrc);
             if (stage == null) { cam.transform.SetParent(keepParent, true); return; }
             try
@@ -253,6 +295,45 @@ namespace Opening.EditorTools
                 cam.transform.SetParent(keepParent, true);
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
+            }
+        }
+
+        /// <summary>The drive to the farm as the story frames it: the follow camera on the lane, and the yard
+        /// camera as the car comes up the drive and once it has stopped (opening-drive-*.png).</summary>
+        static void DriveShots(Camera cam, string dir)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Gen + "/Car.prefab");
+            if (src == null) { Debug.LogWarning("[Opening] no car prefab for the drive shots"); return; }
+            var go = UnityEngine.Object.Instantiate(src);
+            var car = go.GetComponent<OpeningCar>();
+            float fov = cam.fieldOfView;
+            try
+            {
+                float L = OpeningDrive.Length;
+                Debug.Log($"[Opening] drive {L:0.0} m, bend at {OpeningDrive.BendAt:0.0} m, {OpeningDrive.Duration():0.0} s");
+                cam.fieldOfView = 50f;
+                foreach (var (name, s, yard) in new[] { ("chase", 30f, false), ("bend", OpeningDrive.BendAt - 4f, false),
+                                                         ("yard", L - 14f, true), ("parked", L, true) })
+                {
+                    OpeningDrive.Pose(s, car, out var p, out var r, out var steer);
+                    go.transform.SetPositionAndRotation(p, r);
+                    car.Roll(1.3f, steer);
+                    Vector3 cp; Quaternion cr;
+                    if (yard)
+                    {
+                        cp = OpeningDrive.YardCamera();
+                        cr = Quaternion.LookRotation(p + Vector3.up * 0.9f - cp);
+                    }
+                    else OpeningDrive.Chase(p, r, out cp, out cr);
+                    cam.transform.SetPositionAndRotation(cp, cr);
+                    Debug.Log($"[Opening] drive shot {name}: car {p} heading {r.eulerAngles.y:0} steer {steer:0}, camera {cp}");
+                    Render(cam, Path.Combine(dir, "opening-drive-" + name + ".png"), 1600, 900);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                cam.fieldOfView = fov;
             }
         }
 
