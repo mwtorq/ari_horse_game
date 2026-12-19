@@ -26,7 +26,7 @@ namespace Ranch.EditorTools
         {
             public string name, @base, normal, metallicGloss, occlusion, cull;
             public float[] color;
-            public float smoothness, metallic, alphaClip;
+            public float smoothness, metallic, alphaClip, normalScale;
             public bool instancing;
         }
         [Serializable] class TerrainLayerSpec { public string key, @base, normal; public float tile; }
@@ -245,7 +245,7 @@ namespace Ranch.EditorTools
             if (nrm)
             {
                 m.SetTexture("_BumpMap", nrm);
-                m.SetFloat("_BumpScale", 1f);
+                m.SetFloat("_BumpScale", s.normalScale > 0f ? s.normalScale : 1f);
                 m.EnableKeyword("_NORMALMAP");
             }
             var ms = Tex(s.metallicGloss);
@@ -378,7 +378,7 @@ namespace Ranch.EditorTools
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = new Color(1f, 0.86f, 0.66f);
-                light.intensity = 4.5f;         // the first build's aisle read as nearly black
+                light.intensity = 8f;           // 4.5 still left the aisle a dark brown in the build screenshot
                 light.range = home ? 12f : 16f;
                 light.shadows = LightShadows.None;
             }
