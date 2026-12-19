@@ -92,12 +92,12 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.86,
-    0.87,
-    0.88
+    1.0,
+    0.99,
+    0.97
    ],
-   "smoothness": 0.3,
-   "metallic": 0.1,
+   "smoothness": 0.22,
+   "metallic": 0.05,
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false

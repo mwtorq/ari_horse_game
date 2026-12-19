@@ -165,13 +165,13 @@ atlas("foliage_bloom_atlas.png", [cluster(512, 200, 52, (62, 110, 46), {"count":
 
 
 # ---------------------------------------------------------------- terrain recolor
-GRASS_RGB = (102, 132, 60)
+GRASS_RGB = (112, 132, 68)
 grass = recolor(keep_source("terrain_grass_diff.jpg"), GRASS_RGB, sat=0.9, contrast=0.85)
 grass.save(os.path.join(TEX, "terrain_grass_diff.jpg"), quality=90)
 # second lawn layer: same turf, slightly lighter and warmer, tiled at another size to break the repeat
 lawn2 = recolor(keep_source("terrain_dry_diff.jpg"), (128, 146, 72), sat=0.8, contrast=0.8)
 lawn2.save(os.path.join(TEX, "terrain_dry_diff.jpg"), quality=90)
-path = recolor(keep_source("terrain_path_diff.jpg"), (190, 156, 110), sat=0.8, contrast=0.9)
+path = recolor(keep_source("terrain_path_diff.jpg"), (228, 196, 150), sat=0.8, contrast=0.8)
 path.save(os.path.join(TEX, "terrain_path_diff.jpg"), quality=90)
 
 
@@ -237,7 +237,7 @@ recolor(load("planks_white_diff.jpg"), (236, 232, 224), sat=0.45, contrast=0.6).
 planks = np.asarray(load("planks_white_diff.jpg")).astype(np.float32) / 255.0
 lum = planks.mean(-1, keepdims=True)
 lum = (lum - lum.mean()) * 1.5 + 0.56
-red = np.clip(lum * np.array([1.0, 0.31, 0.27], np.float32) * 0.98, 0, 1)
+red = np.clip(lum * np.array([1.0, 0.38, 0.32], np.float32) * 0.9, 0, 1)
 yy, xx = np.mgrid[0:red.shape[0], 0:red.shape[1]]
 streak = ndimage.gaussian_filter(np.random.default_rng(4).random(red.shape[:2]), (60, 3))
 streak = (streak - streak.min()) / (streak.max() - streak.min())
@@ -262,7 +262,7 @@ mat("barn_red", base="Textures/barn_planks_diff.jpg", normal="Textures/planks_wh
 for nm, col in (("trim_white", [1.0, 1.0, 0.99]), ("fence_white", [1.0, 0.995, 0.98]), ("house_siding", [1.0, 0.995, 0.975])):
     mat(nm, base="Textures/paint_white_diff.jpg", normal="Textures/planks_white_nor.jpg", color=col, smoothness=0.22)
 mat("roof_metal", base="Textures/corrugated_iron_diff.jpg", normal="Textures/corrugated_iron_nor.jpg",
-    color=[0.86, 0.87, 0.88], smoothness=0.3, metallic=0.1)   # painted tin: a mirror-metal roof reflected near-black in Unity
+    color=[1.0, 0.99, 0.97], smoothness=0.22, metallic=0.05)   # painted tin: a mirror-metal roof reflected near-black in Unity
 mat("shutter_green", base="Textures/planks_white_diff.jpg", normal="Textures/planks_white_nor.jpg", color=[0.24, 0.44, 0.29], smoothness=0.3)
 mat("glass", color=[0.22, 0.30, 0.38], smoothness=0.85)
 mat("door_dark", color=[0.17, 0.13, 0.10], smoothness=0.1)

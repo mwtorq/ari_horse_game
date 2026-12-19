@@ -158,11 +158,11 @@ namespace Ranch.EditorTools
             var color = profile.Add<ColorAdjustments>(true);
             color.postExposure.value = 0f;
             color.contrast.value = 9f;
-            color.saturation.value = 12f;
-            color.colorFilter.value = new Color(1f, 0.99f, 0.96f);
+            color.saturation.value = 6f;
+            color.colorFilter.value = new Color(1f, 0.995f, 0.98f);
             color.hueShift.overrideState = false;
             var wb = profile.Add<WhiteBalance>(true);
-            wb.temperature.value = 4f;
+            wb.temperature.value = 1f;
             wb.tint.value = 0f;
             var bloom = profile.Add<Bloom>(true);
             bloom.threshold.value = 1.05f;
@@ -456,7 +456,7 @@ namespace Ranch.EditorTools
             var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
             if (cube) sky.SetTexture("_Tex", cube);
             else Debug.LogWarning("[Ranch] sky cubemap failed to import");
-            sky.SetFloat("_Exposure", 1.35f);
+            sky.SetFloat("_Exposure", 1.15f);
             sky.SetFloat("_Rotation", 0f);
             AssetDatabase.CreateAsset(sky, Gen + "/Materials/RanchSky.mat");
             RenderSettings.skybox = sky;

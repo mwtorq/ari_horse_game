@@ -301,7 +301,7 @@ wn.links.new(env.outputs["Color"], wn.nodes["Background"].inputs["Color"])
 lp = wn.nodes.new("ShaderNodeLightPath")
 st = wn.nodes.new("ShaderNodeMapRange")
 st.inputs["To Min"].default_value = 0.9
-st.inputs["To Max"].default_value = 2.05
+st.inputs["To Max"].default_value = 1.75
 wn.links.new(lp.outputs["Is Camera Ray"], st.inputs["Value"])
 wn.links.new(st.outputs["Result"], wn.nodes["Background"].inputs["Strength"])
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", 'SUN'))
