@@ -194,6 +194,8 @@ namespace Ranch
         CharacterController body;
         Animator animator;
         RanchStation trough;
+        Vector3 finalGoal;
+        bool viaDoor;
         bool toTrough;
         Vector3 safeSpot;
         float safeAt;
@@ -621,6 +623,11 @@ namespace Ranch
                     Vector2 r = Random.insideUnitCircle * homeRadius;
                     wanderGoal = home + new Vector3(r.x, 0f, r.y);
                 }
+                // The trough is in the barn: in or out goes by way of the doorway, not at the walls.
+                finalGoal = wanderGoal;
+                var barn = RanchBarn.Home;
+                viaDoor = barn != null && barn.Contains(transform.position) != barn.Contains(finalGoal);
+                if (viaDoor) wanderGoal = barn.DoorOutside;
                 wandering = true;
                 grazing = false;
                 return;
@@ -628,6 +635,18 @@ namespace Ranch
             Vector3 to = wanderGoal - transform.position;
             to.y = 0f;
             bool fleeing = Time.time < fleeUntil;
+            if (viaDoor && to.magnitude < 2f)
+            {
+                viaDoor = false;
+                wanderGoal = finalGoal;
+                if (toTrough && trough != null)
+                {
+                    Vector3 side = trough.transform.position - transform.position;
+                    side.y = 0f;
+                    wanderGoal = trough.transform.position - side.normalized * 1.55f;
+                }
+                return;
+            }
             // The gentle steering below turns in about two meters, so a loose horse counts as arrived a little
             // sooner than that (it used to circle a goal it could not turn onto).
             if (to.magnitude < (toTrough ? 1.2f : 2.4f))

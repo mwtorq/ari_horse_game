@@ -87,6 +87,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            if (RanchMap.IsOpen) return;
             if (!running && !nearHost && Time.time >= bannerUntil) return;
             if (title == null)
             {

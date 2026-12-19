@@ -37,7 +37,7 @@ namespace Ranch.EditorTools
         [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
         [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
         [Serializable] class HorseSpec { public string model, name, data; public float[] pos; public float rot, seatY, legSpread; }
-        [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; }
+        [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; public bool inBarn; }
         [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
         [Serializable] class FenceSpec { public string kind; public float[] flat; }
         [Serializable] class Layout
@@ -89,6 +89,7 @@ namespace Ranch.EditorTools
             AddMeshColliders(house);
             var barn = Place("Barn", layout.barn, world);
             AddMeshColliders(barn);
+            ranchBarn = barn;
             try { BuildBarnInside(barn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn inside skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
@@ -399,7 +400,14 @@ namespace Ranch.EditorTools
                 light.range = home ? 12f : 16f;
                 light.shadows = LightShadows.None;
             }
-            if (home) Debug.Log($"[Ranch] barn: {n} stalls, {gates} gates");
+            if (home)
+            {
+                // Loose horses use this to come and go through the doorway instead of walking at the walls.
+                var door = barn.gameObject.AddComponent<Ranch.RanchBarn>();
+                door.half = new Vector2(5.5f, 8f);
+                door.doorOutside = new Vector3(0f, 0f, 11f);
+                Debug.Log($"[Ranch] barn: {n} stalls, {gates} gates");
+            }
         }
 
         // ------------------------------------------------------------------ colliders for walking
@@ -708,10 +716,30 @@ namespace Ranch.EditorTools
             Debug.Log($"[Ranch] people placed: {placed} of {PeopleSpots.Length}");
         }
 
+        static Transform ranchBarn;
+
+        /// <summary>A prop marked inBarn stands on the barn floor; its position is in the barn model's own
+        /// coordinates (x right, y back, front door at -y), like the stalls in barn.json. A prop with no model
+        /// is only a station at something already modeled (the hay station is the barn's stacked bales).</summary>
         static void BuildProp(PropSpec p, Transform parent)
         {
-            if (!File.Exists(Path.GetFullPath($"{Art}/Models/{p.model}.fbx"))) { Debug.LogWarning("[Ranch] prop model missing: " + p.model); return; }
-            var holder = Spawn(p.model, p.pos[0], p.pos[1], p.rot, 1f, parent);
+            bool bare = string.IsNullOrEmpty(p.model);
+            if (!bare && !File.Exists(Path.GetFullPath($"{Art}/Models/{p.model}.fbx"))) { Debug.LogWarning("[Ranch] prop model missing: " + p.model); return; }
+            Transform holder;
+            if (bare)
+            {
+                holder = new GameObject(p.kind == "hay" ? "HayStack" : p.kind).transform;
+                holder.SetParent(parent, false);
+            }
+            else holder = Spawn(p.model, p.inBarn ? 0f : p.pos[0], p.inBarn ? 0f : p.pos[1], p.rot, 1f, parent);
+            if (p.inBarn)
+            {
+                if (ranchBarn == null) { Debug.LogWarning("[Ranch] no barn for prop " + holder.name); return; }
+                holder.SetParent(ranchBarn, false);
+                holder.localPosition = new Vector3(-p.pos[0], 0.2f, -p.pos[1]);      // 0.2 = the barn floor above the ground
+                holder.localRotation = Quaternion.Euler(0f, -p.rot, 0f);
+                holder.localScale = Vector3.one;
+            }
             var go = holder.gameObject;
             switch (p.kind)
             {
@@ -740,9 +768,12 @@ namespace Ranch.EditorTools
                 }
                 case "hay":
                 {
-                    var box = go.AddComponent<BoxCollider>();
-                    box.center = new Vector3(0f, 0.36f, -0.3f);
-                    box.size = new Vector3(2.1f, 0.72f, 1.15f);
+                    if (!bare)
+                    {
+                        var box = go.AddComponent<BoxCollider>();
+                        box.center = new Vector3(0f, 0.36f, -0.3f);
+                        box.size = new Vector3(2.1f, 0.72f, 1.15f);
+                    }
                     var st = go.AddComponent<Ranch.RanchStation>();
                     st.kind = Ranch.RanchStation.Kind.Hay;
                     st.reach = 2.6f;
