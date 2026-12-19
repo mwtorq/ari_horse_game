@@ -823,7 +823,7 @@ for _w, _c in ((5, (112, 96, 70)), (3, (226, 204, 156))):
         _d.line([_uv(x, z) for x, z in rd["pts"]], fill=_c, width=_w, joint="curve")
 _u, _v = _uv(*P["town"])
 _r = 64 / (2 * HALF) * MAP_PX
-_d.ellipse((_u - _r, _v - _r, _u + _r, _v + _r), fill=(196, 186, 170), outline=(96, 84, 70))
+_d.ellipse((_u - _r, _v - _r, _u + _r, _v + _r), fill=(196, 186, 170))        # open town: no outline, it read as a wall
 for _k in ("dressage", "jump", "barrel", "racetrack"):
     _u, _v = _uv(*P[_k])
     _r = (58 if _k == "racetrack" else 30) / (2 * HALF) * MAP_PX
