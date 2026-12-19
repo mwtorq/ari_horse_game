@@ -174,6 +174,7 @@ namespace Ranch
             UpdateJump(dt);
             float want = Jumping ? jumpPace : gaitSpeeds[Gait];
             float rate = want > Speed ? 2.6f : 4.2f;
+            if (!Ridden) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
 
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
@@ -212,7 +213,9 @@ namespace Ranch
 
             if (animator != null)
             {
-                animator.SetFloat(SpeedId, real, 0.12f, dt);
+                // The pace the horse means to go, not the measured one: frame-to-frame noise in the measured
+                // speed made the blend between standing and walking flicker, which read as twitching.
+                animator.SetFloat(SpeedId, Speed, 0.1f, dt);
                 animator.SetFloat(TurnId, Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, grazing && Speed < 0.05f);
             }
@@ -315,7 +318,9 @@ namespace Ranch
             }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float off = Mathf.DeltaAngle(heading, want);
-            steer = Mathf.Clamp(off / 35f, -1f, 1f);
+            // A loose horse ambles: it comes round in a wide, unhurried arc instead of snapping onto its line.
+            float aim = Mathf.Clamp(off / 60f, -0.55f, 0.55f);
+            steer = Mathf.MoveTowards(steer, aim, 0.9f * Time.deltaTime);
             Gait = 1;
         }
     }

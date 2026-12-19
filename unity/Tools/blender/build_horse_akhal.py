@@ -167,7 +167,7 @@ gallop_stride = float(actions["Gallop"].frame_range[1]) / STRIDES
 # Walk: four beats (hind, same-side fore, other hind, other fore), each hoof planted for 62% of the stride,
 # a shorter reach than the trot, and the body's height and pitch solved onto the planted hooves.
 actions["Walk"] = gs.synth(arm, actions["Trot"], "Walk", HOOVES, TOPS, ROOT, stride=trot_stride, frames=26,
-                           offsets=[0.25, 0.75, 0.0, 0.5], duty=[0.62] * 4, gain=(0.72, 0.72), trunk=0.4, keep=SWAY)
+                           offsets=[0.25, 0.75, 0.0, 0.5], duty=[0.62] * 4, gain=(1.0, 1.0), trunk=0.4, keep=SWAY)
 # Canter: three beats from the four-beat gallop (the second hind lands with the first fore), shorter reach.
 gallop_stance = gs.source_stance(arm, actions["Gallop"], HOOVES, stride=gallop_stride)
 actions["Canter"] = gs.synth(arm, actions["Gallop"], "Canter", HOOVES, TOPS, ROOT, stride=gallop_stride, frames=15,
@@ -187,7 +187,7 @@ print("RESULT stance speeds m/s", speeds)
 json.dump({"clipSpeeds": speeds,
            "jump": {"clip": "Jump", "start": 0.0, "takeoff": jump_times[0], "air": jump_times[1],
                     "length": jump_times[2], "speed": speeds["Gallop"]},
-           "gaits": [0, 1.75, 3.5, 5.2, 8.8]},
+           "gaits": [0, 1.6, 3.5, 5.2, 8.8]},
           open(os.path.join(ART, "..", "Data", "horse_akhal.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- materials and textures

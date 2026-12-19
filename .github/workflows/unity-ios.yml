@@ -207,7 +207,7 @@ jobs:
           SRC_SHA: ${{ github.sha }}
           SRC_REF: ${{ github.ref_name }}
         run: |
-          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; elif [ "$SRC_REF" = "claude/project-thread-1uj8tj" ]; then tag=unity-dev-world; title="Unity dev build (world map preview)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
           cp "$IPA" AHorseChapter-dev-unsigned.ipa
           notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
           if gh release view "$tag" >/dev/null 2>&1; then

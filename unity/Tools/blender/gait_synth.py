@@ -136,7 +136,7 @@ def synth(arm, source, name, hooves, tops, root, *, first=0.0, stride=None, fram
     act = bpy.data.actions.new(name)
     use(arm, act)
     rootb = bones[root]
-    solved = []
+    solved, lowest = [], []
     # Pass 1: pose every frame and solve the ground contact; pass 2: smooth the solve and key.
     def pose(f):
         t = (f % frames) / frames
@@ -177,9 +177,11 @@ def synth(arm, source, name, hooves, tops, root, *, first=0.0, stride=None, fram
             for _ in range(3):
                 fore, hind = lows()
                 span = fore.y - hind.y
-                step = math.atan2(hind.z - fore.z, span) if abs(span) > 0.2 else 0.0
-                # Rotating about X by +a lifts points at -Y (the head end) when a > 0 in Blender.
-                step = max(-math.radians(max_pitch) - pitch, min(math.radians(max_pitch) - pitch, -step))
+                # Rotating about +X by a moves a point at y by y*a in height, so the two ends level out at
+                # a = (hind.z - fore.z) / (fore.y - hind.y). (atan2 here once returned angles near 180 degrees
+                # because the span is negative, which pinned the pitch at +-max and made the body rock.)
+                step = math.atan((hind.z - fore.z) / span) if abs(span) > 0.2 else 0.0
+                step = max(-math.radians(max_pitch) - pitch, min(math.radians(max_pitch) - pitch, step))
                 apply(step, 0.0)
                 pitch += step
                 fore, hind = lows()
@@ -188,8 +190,13 @@ def synth(arm, source, name, hooves, tops, root, *, first=0.0, stride=None, fram
                 lift += d
         else:
             fore, hind = lows()
+        lowest.append(min(fore.z, hind.z))
         solved.append((pitch, lift))
     sm = np.array(solved)
+    if not ground:
+        # No per-frame solve (gaits with a moment of suspension): one lift for the whole clip, so the
+        # lowest hoof of the stride meets the floor instead of sinking into it or hovering.
+        sm[:, 1] = floor - min(lowest)
     if ground:
         kern = np.array([0.25, 0.5, 0.25])
         for c in range(2):
@@ -197,8 +204,7 @@ def synth(arm, source, name, hooves, tops, root, *, first=0.0, stride=None, fram
             sm[:, c] = kern[0] * np.roll(col, 1) + kern[1] * col + kern[2] * np.roll(col, -1)
     for f in range(frames + 1):
         pose(f)
-        if ground:
-            apply(float(sm[f % frames, 0]), float(sm[f % frames, 1]))
+        apply(float(sm[f % frames, 0]), float(sm[f % frames, 1]))
         for b in bones:
             b.keyframe_insert("location", frame=f)
             b.keyframe_insert("rotation_quaternion", frame=f)
