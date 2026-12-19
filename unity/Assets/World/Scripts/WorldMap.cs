@@ -24,6 +24,8 @@ namespace World
         const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city";
 
         public static bool IsOpen { get; private set; }
+        /// <summary>True when the scene has a map to show (the HUD draws its Map button only then).</summary>
+        public static bool Available => Find() != null && instance.map != null;
         static WorldMap instance;
 
         public static void Open() { if (Find() != null) { IsOpen = true; instance.whole = false; } }
