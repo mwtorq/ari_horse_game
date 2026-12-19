@@ -466,32 +466,35 @@ def signpost(x, z, boards):
         yaw = yaw_to(ax - x, az - z) - 90.0       # board's arrow tip is its local +X
         put("SignBoard", x, z, r=yaw, s=1.55, col=0, dy=3.25 - 0.48 * k, cell=cell(name + "|" + miles((x, z), dest)))
 
-# --- town: stone wall ring with 4 gates and towers, plaza with fountain, clock tower, shops and homes
+# --- town: (optional stone wall ring with 4 gates and towers,) plaza with fountain, clock tower, shops and homes
 C = P["town"]
 RW, SIDES = P["townR"] - 2.0, 32
 seg = 2 * RW * math.sin(math.pi / SIDES)
 base_y = ground(*C)
-for k in range(SIDES):
-    th = 2 * math.pi * k / SIDES
-    cx, cz = C[0] + RW * math.cos(th), C[1] + RW * math.sin(th)
-    tang = (-math.sin(th), math.cos(th))
-    yaw = yaw_to(*tang)
-    if k % 8 == 0:                                   # gate side: arch in the middle, short walls each side
-        # Sunk so the gate's stone sill is under the street; col 4 = side piers only, the archway stays open (B157).
-        put("FortGate", cx, cz, r=yaw, s=[1.0, 0.92, 1.0], col=4, y=base_y - 0.7)
-        for sgn in (-1, 1):
-            fl = (seg - 7.41) / 2
-            off = (7.41 + fl) / 2 * sgn
-            put("FortWallShort", cx + tang[0] * off, cz + tang[1] * off, r=yaw, s=[1.0, 0.75, (fl + 0.3) / 7.41], col=1, y=base_y - 0.2)
-    else:
-        put("FortWall", cx, cz, r=yaw, s=[1.0, 0.75, (seg + 0.35) / 14.82], col=1, y=base_y - 0.2)
-for k in range(SIDES):
-    if k % 8 in (1, 7) or k % 8 == 4:   # towers flank each gate, and one at each diagonal
-        th = 2 * math.pi * (k + (0.22 if k % 8 == 7 else -0.22 if k % 8 == 1 else 0.0)) / SIDES    # clear of the archway
-        if k % 8 == 4:
-            th = 2 * math.pi * (k - 0.5) / SIDES
-        put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
-            col=2, y=base_y - 0.3)
+# User, Dec 19: "Remove the walls surrounding town" (B196). The town is open; its streets run straight out to the roads.
+TOWN_WALLS = False
+if TOWN_WALLS:
+    for k in range(SIDES):
+        th = 2 * math.pi * k / SIDES
+        cx, cz = C[0] + RW * math.cos(th), C[1] + RW * math.sin(th)
+        tang = (-math.sin(th), math.cos(th))
+        yaw = yaw_to(*tang)
+        if k % 8 == 0:                                   # gate side: arch in the middle, short walls each side
+            # Sunk so the gate's stone sill is under the street; col 4 = side piers only, the archway stays open (B157).
+            put("FortGate", cx, cz, r=yaw, s=[1.0, 0.92, 1.0], col=4, y=base_y - 0.7)
+            for sgn in (-1, 1):
+                fl = (seg - 7.41) / 2
+                off = (7.41 + fl) / 2 * sgn
+                put("FortWallShort", cx + tang[0] * off, cz + tang[1] * off, r=yaw, s=[1.0, 0.75, (fl + 0.3) / 7.41], col=1, y=base_y - 0.2)
+        else:
+            put("FortWall", cx, cz, r=yaw, s=[1.0, 0.75, (seg + 0.35) / 14.82], col=1, y=base_y - 0.2)
+    for k in range(SIDES):
+        if k % 8 in (1, 7) or k % 8 == 4:   # towers flank each gate, and one at each diagonal
+            th = 2 * math.pi * (k + (0.22 if k % 8 == 7 else -0.22 if k % 8 == 1 else 0.0)) / SIDES    # clear of the archway
+            if k % 8 == 4:
+                th = 2 * math.pi * (k - 0.5) / SIDES
+            put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
+                col=2, y=base_y - 0.3)
 put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.16)      # proud of the terrain, which wobbles a few cm
 put("Fountain", C[0], C[1], col=2, y=base_y + 0.16)
 for k in range(8):                                   # street lamps around the plaza
