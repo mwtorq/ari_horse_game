@@ -108,7 +108,8 @@ namespace World.EditorTools
                 for (int tx = 0; tx < T; tx++)
                 {
                     if (tx == center && tz == center) continue;
-                    if (TileMaxHeight(tx, tz) < -16f) { skipped++; continue; }   // open sea: the water is opaque there
+                    // open sea: the water is opaque there, so no sea bed is built, except under the hidden mer-city
+                    if (TileMaxHeight(tx, tz) < -16f && !HoldsPlace(tx, tz, "mercity")) { skipped++; continue; }
                     var t = BuildTile(tx, tz, splat, layers, protos, byTile[tx, tz], terrainMat, holder);
                     grid[tx, tz] = t;
                     placed += t.terrainData.treeInstanceCount;
@@ -183,6 +184,18 @@ namespace World.EditorTools
             int c = (int)fc, r = (int)fr;
             float u = fc - c, v = fr - r;
             return Mathf.Lerp(Mathf.Lerp(H(r, c), H(r, c + 1), u), Mathf.Lerp(H(r + 1, c), H(r + 1, c + 1), u), v);
+        }
+
+        static bool HoldsPlace(int tx, int tz, string name)
+        {
+            if (meta.placeList == null) return false;
+            foreach (var p in meta.placeList)
+            {
+                if (p.name != name) continue;
+                float x0 = -meta.half + tx * meta.tile, z0 = -meta.half + tz * meta.tile;
+                return p.x >= x0 && p.x < x0 + meta.tile && p.z >= z0 && p.z < z0 + meta.tile;
+            }
+            return false;
         }
 
         static float TileMaxHeight(int tx, int tz)
@@ -582,6 +595,9 @@ namespace World.EditorTools
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
                     ("world-shop-door", new Vector2(574.3f, 35.9f), new Vector2(588.1f, 41.6f), 1.7f),
                     ("world-shop-inside", new Vector2(581.6f, 38.9f), new Vector2(588.1f, 41.6f), 1.75f),
+                    ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
+                    ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
+                    ("world-sea-above-city", new Vector2(-2180f, 2380f), new Vector2(-2300f, 2500f), 60f),
                     ("world-mine", new Vector2(2134f, 2003f), new Vector2(2131f, 2065f), 2.2f),
                     ("world-cave", new Vector2(-997f, 1922f), new Vector2(-1039f, 1930f), 2f),
                     ("world-city", new Vector2(2420f, 2330f), new Vector2(2850f, 2750f), 30f),
@@ -604,7 +620,11 @@ namespace World.EditorTools
                                     new Rect(t.transform.position.x - 200f, t.transform.position.z - 200f, t.terrainData.size.x + 400f,
                                         t.terrainData.size.z + 400f).Contains(new Vector2(p.x, p.z))).ToArray();
                     if (grassGrower != null) foreach (var t in near) grassGrower.Grow(t);
+                    // below the surface, the same underwater light the game switches to at run time
+                    var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
+                    if (seaLook != null) seaLook.Apply(cam, true);
                     Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                    if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);
                 }
             }

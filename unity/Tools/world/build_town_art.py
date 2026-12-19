@@ -26,7 +26,8 @@ FONT = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"     # Apache 2.0; 
 UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0,
        "t_corr": 2.5, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
-       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0}
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
 # ------------------------------------------------------------------ textures
@@ -175,9 +176,15 @@ class Mesh:
             q = [front[i], front[j], back[j], back[i]]
             self.poly(m, q if depth_axis == 'y' else q[::-1])
 
-    def finish(self):
+    def finish_raw(self):
+        return self.finish(recalc=False)
+
+    def finish(self, recalc=True):
         bm = self.bm
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if recalc:
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        else:
+            bm.normal_update()
         uv = bm.loops.layers.uv.new("UVMap")
         for f in bm.faces:
             n = f.normal
@@ -1141,6 +1148,187 @@ def city_block():
 
 
 
+# ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
+def _dome(m, mat, c, r, h, segs=20, rings=7, r_in=0.0):
+    """Half-ellipsoid shell of quads (outside faces), base radius r, height h, optional open top of radius r_in."""
+    bm = m.bm
+    rows = []
+    t_end = math.acos(min(1.0, r_in / r)) if r_in > 0 else math.pi / 2
+    for j in range(rings + 1):
+        t = t_end * j / rings
+        rr, zz = r * math.cos(t), h * math.sin(t)
+        if rr < 1e-4:
+            rows.append([bm.verts.new((c[0], c[1], c[2] + zz))])
+        else:
+            rows.append([bm.verts.new((c[0] + rr * math.cos(2 * math.pi * i / segs), c[1] + rr * math.sin(2 * math.pi * i / segs), c[2] + zz))
+                         for i in range(segs)])
+    faces = []
+    for j in range(rings):
+        a, b = rows[j], rows[j + 1]
+        for i in range(segs):
+            k = (i + 1) % segs
+            faces.append(bm.faces.new((a[i], a[k], b[0]) if len(b) == 1 else (a[i], a[k], b[k], b[i])))
+    m._tag(faces, mat)
+
+
+def mer_dome():
+    m = Mesh("MerDome")
+    m.cyl("m_stone", (0, 0, -0.5), 5.4, 0.9, sides=20, r1=5.1)                       # footing
+    m.cyl("m_stone", (0, 0, 0.3), 4.8, 3.0, sides=20)
+    m.cyl("m_shell", (0, 0, 3.3), 5.15, 0.35, sides=20)                              # cornice
+    _dome(m, "m_shell", (0, 0, 3.65), 4.9, 4.2)
+    m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=12, r1=0.3)                       # pearl finial
+    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=12, r1=0.05)
+    # arched doorway on the front (-Y): dark recess with a shell surround
+    m.box("c_dark", (0, -4.75, 1.45), (1.9, 0.3, 2.5))
+    m.cyl("c_dark", (0, -4.6, 2.7), 0.95, 0.3, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    for sx in (-1, 1):
+        m.cyl("m_shell", (sx * 1.2, -4.95, 0.3), 0.22, 2.5, sides=10)
+    m.box("m_shell", (0, -4.95, 3.75), (3.0, 0.3, 0.3))
+    for k in range(8):                                                               # round windows that glow
+        a = math.radians(45 * k + 22.5)
+        if abs(a - math.radians(270)) < 0.5:
+            continue
+        m.cyl("m_glow", (4.78 * math.cos(a), 4.78 * math.sin(a), 2.2), 0.42, 0.12, sides=12,
+              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+    return m.finish()
+
+
+def mer_spire():
+    m = Mesh("MerSpire")
+    m.cyl("m_stone", (0, 0, -0.5), 3.6, 1.0, sides=16, r1=3.3)
+    z, r = 0.5, 3.0
+    for k in range(6):                                                               # stacked tapering tiers, like a turret shell
+        h = 3.4 - k * 0.25
+        m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=16, r1=r * 0.84)
+        m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=16)
+        for q in range(4):
+            a = math.radians(90 * q + 25 * k)
+            m.cyl("m_glow", (r * 0.93 * math.cos(a), r * 0.93 * math.sin(a), z + h * 0.5), 0.3, 0.12, sides=10,
+                  rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+        z += h
+        r *= 0.84
+    m.cyl("m_shell", (0, 0, z), r, 3.2, sides=16, r1=0.05)
+    m.cyl("m_glow", (0, 0, z + 3.1), 0.35, 0.5, sides=10, r1=0.2)
+    m.box("c_dark", (0, -3.0, 1.6), (1.6, 0.3, 2.4))
+    return m.finish()
+
+
+def mer_column(broken=False):
+    m = Mesh("MerColumnBroken" if broken else "MerColumn")
+    m.box("m_stone", (0, 0, -0.1), (1.5, 1.5, 0.6))
+    h = 2.6 if broken else 5.6
+    m.cyl("m_shell", (0, 0, 0.2), 0.52, h, sides=14, r1=0.46 if not broken else 0.5)
+    if broken:
+        m.cyl("m_shell", (1.6, 0.5, 0.25), 0.48, 2.4, sides=14, rot=Matrix.Rotation(math.radians(86), 4, 'Y'))   # fallen drum
+    else:
+        m.cyl("m_shell", (0, 0, 5.8), 0.5, 0.35, sides=14, r1=0.75)
+        m.box("m_stone", (0, 0, 6.3), (1.5, 1.5, 0.3))
+    return m.finish()
+
+
+def mer_arch():
+    m = Mesh("MerArch")
+    for sx in (-1, 1):
+        m.box("m_stone", (sx * 3.0, 0, -0.1), (1.6, 1.6, 0.6))
+        m.cyl("m_shell", (sx * 3.0, 0, 0.2), 0.6, 4.6, sides=14, r1=0.54)
+    n = 12
+    for k in range(n):                                                               # round arch of stone blocks
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        p0 = (3.0 * math.cos(a0), 0, 4.8 + 3.0 * math.sin(a0))
+        p1 = (3.0 * math.cos(a1), 0, 4.8 + 3.0 * math.sin(a1))
+        m.beam("m_stone" if k % 2 else "m_shell", p0, p1, 0.9, 1.1)
+    m.cyl("m_glow", (0, 0, 7.5), 0.3, 0.45, sides=10, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
+    return m.finish()
+
+
+def mer_plaza():
+    """Mosaic disc with an open giant clam holding a glowing pearl."""
+    m = Mesh("MerPlaza")
+    m.cyl("m_mosaic", (0, 0, -0.3), 15.0, 0.42, sides=48)
+    m.cyl("m_shell", (0, 0, -0.3), 15.6, 0.34, sides=48)
+    m.cyl("m_stone", (0, 0, 0.1), 2.6, 0.7, sides=20, r1=2.2)
+    _dome(m, "m_shell", (0, 0, 0.8), 2.0, 0.9, segs=18, rings=5)                      # lower shell, bowl turned up is hidden by the pearl
+    m.cyl("m_glow", (0, 0, 1.15), 0.9, 0.0001, sides=4)                               # (keeps the material slot order stable)
+    bm = m.bm
+    r = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.85)
+    bmesh.ops.translate(bm, vec=(0, 0, 1.75), verts=r["verts"])
+    m._tag({f for v in r["verts"] for f in v.link_faces}, "m_glow")
+    # upper shell, hinged open at the back
+    top = Mesh("tmp")
+    _dome(top, "m_shell", (0, 0, 0), 2.0, 0.9, segs=18, rings=5)
+    M = Matrix.Translation((0, 1.9, 1.3)) @ Matrix.Rotation(math.radians(-62), 4, 'X') @ Matrix.Translation((0, -1.9, 0))
+    verts = list(top.bm.verts)
+    bmesh.ops.transform(top.bm, matrix=M, verts=verts)
+    me_tmp = bpy.data.meshes.new("tmp")
+    top.bm.to_mesh(me_tmp)
+    top.bm.free()
+    idx = m.slot("m_shell")
+    before = set(bm.faces)
+    bm.from_mesh(me_tmp)
+    for f in set(bm.faces) - before:
+        f.material_index = idx
+    return m.finish()
+
+
+def mer_lamp():
+    m = Mesh("MerLamp")
+    m.cyl("m_stone", (0, 0, -0.2), 0.35, 0.5, sides=10, r1=0.25)
+    m.cyl("m_shell", (0, 0, 0.3), 0.09, 1.9, sides=8)
+    bm = m.bm
+    r = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.28)
+    bmesh.ops.translate(bm, vec=(0, 0, 2.4), verts=r["verts"])
+    m._tag({f for v in r["verts"] for f in v.link_faces}, "m_glow")
+    return m.finish()
+
+
+def kelp():
+    """A stand of kelp: wavy blades 7 to 12 m tall (its material is drawn two-sided)."""
+    import random
+    rnd = random.Random(3)
+    m = Mesh("Kelp")
+    bm = m.bm
+    faces = []
+    for b in range(7):
+        x0, y0 = rnd.uniform(-1.2, 1.2), rnd.uniform(-1.2, 1.2)
+        H, ph, tw = rnd.uniform(7, 12), rnd.uniform(0, 6.28), rnd.uniform(0, 3.14)
+        n = 14
+        prev = None
+        for k in range(n + 1):
+            z = H * k / n
+            w = 0.32 * (1 - 0.75 * (k / n) ** 2) + 0.03
+            cx = x0 + 0.5 * math.sin(z * 0.7 + ph) * (k / n)
+            cy = y0 + 0.5 * math.cos(z * 0.55 + ph) * (k / n)
+            ang = tw + z * 0.35
+            dx, dy = math.cos(ang) * w, math.sin(ang) * w
+            cur = (bm.verts.new((cx - dx, cy - dy, z - 0.3)), bm.verts.new((cx + dx, cy + dy, z - 0.3)))
+            if prev:
+                faces.append(bm.faces.new((prev[0], prev[1], cur[1], cur[0])))
+            prev = cur
+    m._tag(faces, "m_kelp")
+    ob = m.finish_raw() if hasattr(m, "finish_raw") else None
+    return ob
+
+
+def coral():
+    import random
+    rnd = random.Random(11)
+    m = Mesh("Coral")
+    def branch(p, d, L, r, depth):
+        q = (p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L)
+        m.beam("m_coral", p, q, r * 2)
+        if depth == 0:
+            return
+        for _ in range(rnd.randint(2, 3)):
+            v = Vector((d[0] + rnd.uniform(-0.7, 0.7), d[1] + rnd.uniform(-0.7, 0.7), d[2] + rnd.uniform(0.1, 0.6))).normalized()
+            branch(q, v, L * 0.72, r * 0.72, depth - 1)
+    for k in range(3):
+        branch((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), -0.2), (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), 1), 0.8, 0.11, 3)
+    m.cyl("m_stone", (0, 0, -0.3), 0.9, 0.35, sides=10, r1=0.6)
+    return m.finish()
+
+
+
 # ------------------------------------------------------------------ main
 def main():
     copy_textures()
@@ -1217,6 +1405,13 @@ def main():
         export([city_building(name, tiers, fac, crown)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
+
+    # the hidden mer-city
+    for name, fn in [("MerDome", mer_dome), ("MerSpire", mer_spire), ("MerColumn", mer_column),
+                     ("MerColumnBroken", lambda: mer_column(True)), ("MerArch", mer_arch), ("MerPlaza", mer_plaza),
+                     ("MerLamp", mer_lamp), ("Kelp", kelp), ("Coral", coral)]:
+        clear()
+        export([fn()], name)
 
 
 main()

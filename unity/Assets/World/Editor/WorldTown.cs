@@ -28,7 +28,9 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; }
+        [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
+        [Serializable] class Sea { public float x, z, r, y; }
 
         struct Spec
         {
@@ -77,6 +79,13 @@ namespace World.EditorTools
             { "lamp_glass", new Spec(null, null, C(0.92f, 0.88f, 0.74f), 0.8f, 0f, 0.35f) },
             { "lamp_bulb", new Spec(null, null, C(1f, 0.92f, 0.7f), 0.5f, 0f, 0.8f) },
             // pass 3 landmarks: mine, cave mouth, city
+            // the hidden mer-city
+            { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
+            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.62f) },
+            { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
+            { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
+            { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
+            { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
             // shop interiors (B160)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
@@ -169,6 +178,45 @@ namespace World.EditorTools
                 Debug.Log($"[World] townsfolk moved into town: {moved} of {file.people.Length}");
             }
 
+            // The sea: depth API for wading and swimming, the underwater look, the mer-city's walkable floor, and an
+            // unseen wall around the mer-city so nobody walks off into the open sea bed.
+            var seaComp = holder.gameObject.AddComponent<WorldSea>();
+            if (file.sea != null && file.sea.r > 0f)
+            {
+                seaComp.cityCenter = new Vector3(file.sea.x, 0f, file.sea.z);
+                seaComp.cityRadius = file.sea.r + 4f;
+                var ring = new GameObject("MerCity Bounds").transform;
+                ring.SetParent(parent, false);
+                const int segs = 36;
+                float segLen = 2f * Mathf.PI * file.sea.r / segs + 1f;
+                for (int i = 0; i < segs; i++)
+                {
+                    float a = 2f * Mathf.PI * i / segs;
+                    var wall = new GameObject("Wall").transform;
+                    wall.SetParent(ring, false);
+                    wall.position = new Vector3(file.sea.x + Mathf.Cos(a) * file.sea.r, file.sea.y + 15f, file.sea.z + Mathf.Sin(a) * file.sea.r);
+                    wall.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+                    var wc = wall.gameObject.AddComponent<BoxCollider>();
+                    wc.size = new Vector3(1f, 34f, segLen);
+                }
+            }
+            if (file.portals != null)
+            {
+                foreach (var pt in file.portals)
+                {
+                    var go = new GameObject("Cave Passage");
+                    go.transform.SetParent(parent, false);
+                    go.transform.position = new Vector3(pt.x, pt.y, pt.z);
+                    var trig = go.AddComponent<BoxCollider>();
+                    trig.isTrigger = true;
+                    trig.size = new Vector3(pt.sx, pt.sy, pt.sz);
+                    var portal = go.AddComponent<WorldPortal>();
+                    portal.target = new Vector3(pt.tx, pt.ty, pt.tz);
+                    portal.targetYaw = pt.yaw;
+                }
+                Debug.Log($"[World] cave passages: {file.portals.Length}");
+            }
+
             // Keep-clear zones for wild herds (ranch thread calls World.WorldZones.WildOk by reflection).
             var zones = holder.gameObject.AddComponent<WorldZones>();
             if (file.zones != null) zones.places = file.zones.Select(z => new Vector3(z.x, z.r, z.z)).ToArray();
@@ -218,6 +266,11 @@ namespace World.EditorTools
             }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
+            if (key == "m_kelp")
+            {
+                m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
+                m.doubleSidedGI = true;
+            }
             if (s.tint.a < 0.99f)
             {
                 // see-through glass (shop windows): URP Lit, transparent surface

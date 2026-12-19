@@ -96,6 +96,7 @@ P = {
     "barrel": [-420.0, -330.0],
     "forest": [-420.0, 1450.0], "darkForest": [1750.0, 1500.0],
     "cave": [-1055.0, 1930.0], "underwater": [-1750.0, 2350.0],
+    "mercity": [-2300.0, 2500.0],          # hidden: deep sea floor (about 35 m down), reached only through the cave (B151)
     "mine": [2150.0, 2050.0], "city": [2850.0, 2750.0], "cityR": 430.0,
     "desert": [-2150.0, -2250.0], "tundra": [2500.0, -2500.0],
 }
@@ -148,7 +149,8 @@ pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80)]
 for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
     pads.append((k, P[k], 70, 50))
 pads += [("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
-         ("barrel", P["barrel"], 40, 30), ("mine", P["mine"], 45, 40), ("cave", P["cave"], 30, 25)]
+         ("barrel", P["barrel"], 40, 30), ("mine", P["mine"], 45, 40), ("cave", P["cave"], 30, 25),
+         ("mercity", P["mercity"], 125, 60)]
 
 # ------------------------------------------------------------------ height (meters above sea level)
 h = 20 + 11 * fbm(1100, 3, seed=11) + 4.5 * fbm(300, 3, seed=12) + 1.0 * fbm(70, 2, seed=13)
@@ -269,7 +271,7 @@ W[L["path"]] += city_ground * 9.0
 for k_ in ("grass", "meadow", "forest", "field"):
     W[L[k_]] *= 1 - city_ground
 for name, c, r, fall in pads:
-    if name in ("town", "city", "cave"):
+    if name in ("town", "city", "cave", "mercity"):
         continue
     d = np.hypot(X - c[0], Z - c[1])
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
@@ -648,11 +650,63 @@ for ci_ in range(-6, 7):
             n_city += 1
 print("city buildings", n_city)
 
+# --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and
+# its color stops changing below 16 m; the tallest spire ends 14 m under the surface. The only way in is the cave.
+Mc = P["mercity"]
+mc_y = ground(*Mc)
+rng_m = np.random.default_rng(5)
+put("MerPlaza", Mc[0], Mc[1], col=2, y=mc_y + 0.05)
+for k in range(6):
+    th = math.radians(60 * k + 30)
+    x, z = Mc[0] + 30 * math.cos(th), Mc[1] + 30 * math.sin(th)
+    put("MerDome", x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), s=float(rng_m.uniform(0.9, 1.15)), col=1, y=mc_y)
+for th_deg, rad in ((90, 52), (270, 52), (180, 58)):
+    th = math.radians(th_deg)
+    x, z = Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th)
+    put("MerSpire", x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), s=1.15 if th_deg == 180 else 1.0, col=1, y=mc_y)
+for dist in (22, 44, 66):                                   # the processional way from the cave (east) to the plaza
+    put("MerArch", Mc[0] + dist, Mc[1], r=90, col=0, y=mc_y)
+for dist in range(18, 80, 8):
+    for sz in (-1, 1):
+        if dist % 16 == 2:
+            put("MerLamp", Mc[0] + dist, Mc[1] + sz * 5.2, col=1, y=mc_y)
+        else:
+            put("MerColumnBroken" if rng_m.random() < 0.3 else "MerColumn", Mc[0] + dist, Mc[1] + sz * 6.2,
+                r=float(rng_m.uniform(0, 360)), col=1, y=mc_y)
+for k in range(12):
+    th = math.radians(30 * k + 15)
+    put("MerLamp", Mc[0] + 16.6 * math.cos(th), Mc[1] + 16.6 * math.sin(th), col=1, y=mc_y)
+for _ in range(90):
+    th, rad = rng_m.uniform(0, 2 * math.pi), rng_m.uniform(40, 118)
+    x, z = Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th)
+    if abs(z - Mc[1]) < 9 and x > Mc[0]:
+        continue
+    put("Kelp", x, z, r=float(rng_m.uniform(0, 360)), s=float(rng_m.uniform(0.8, 1.5)), col=0, y=mc_y)
+for _ in range(60):
+    th, rad = rng_m.uniform(0, 2 * math.pi), rng_m.uniform(19, 110)
+    x, z = Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th)
+    if abs(z - Mc[1]) < 5 and x > Mc[0]:
+        continue
+    put("Coral", x, z, r=float(rng_m.uniform(0, 360)), s=float(rng_m.uniform(1.2, 3.0)), col=0, y=mc_y)
+# The passage: the back of the land cave drops you at the mer-city's own cave mouth, and that one takes you back up.
+sea_cave = (Mc[0] + 92.0, Mc[1])
+put("CaveMouth", sea_cave[0], sea_cave[1], r=270, col=2, y=mc_y - 0.35)       # its mouth looks west, down the way
+land_mouth = (Cv[0] + 16.0, Cv[1])
+cave_y = ground(*Cv)
+portals = [
+    {"x": land_mouth[0] - 6.4, "y": cave_y + 1.6, "z": land_mouth[1], "sx": 1.6, "sy": 3.6, "sz": 4.2,
+     "tx": sea_cave[0] - 7.0, "ty": mc_y + 0.3, "tz": sea_cave[1], "yaw": 270.0},
+    {"x": sea_cave[0] + 6.4, "y": mc_y + 1.6, "z": sea_cave[1], "sx": 1.6, "sy": 3.6, "sz": 4.2,
+     "tx": land_mouth[0] + 7.0, "ty": cave_y + 0.3, "tz": land_mouth[1], "yaw": 90.0},
+]
+sea = {"x": float(Mc[0]), "z": float(Mc[1]), "r": 122.0, "y": float(mc_y)}
+
 # Zones where wild herds must not appear (World.WorldZones.WildOk at runtime): every establishment and road.
 zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fall in pads]
 road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
 json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
+           "portals": portals, "sea": sea,
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
