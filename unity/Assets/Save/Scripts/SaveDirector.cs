@@ -1,0 +1,175 @@
+using Ranch;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Saves
+{
+    /// <summary>
+    /// Runs the save system. Before the first scene loads it opens the last profile and points the ranch's
+    /// store at it, so every horse, trough and tamed herd horse reads that profile's values as it wakes. While
+    /// playing it remembers where the player is, keeps the play time, and writes to disk every few seconds
+    /// when something changed, plus on pause and quit. Switching profile or starting a new game reloads the
+    /// scene so everything picks up the new values.
+    /// </summary>
+    public class SaveDirector : MonoBehaviour
+    {
+        public static SaveDirector Instance { get; private set; }
+
+        const string SpotKey = "save_spot", SpotX = "save_spot_x", SpotY = "save_spot_y", SpotZ = "save_spot_z",
+            SpotYaw = "save_spot_yaw", SpotPitch = "save_spot_pitch";
+
+        public RanchPlayer Player { get; private set; }
+        public bool Loading { get; private set; }
+        /// <summary>Show the title screen when the scene comes up (true at launch, false after a switch).</summary>
+        bool titleOnLoad = true;
+        string welcome;
+        float spotAt, flushAt, played;
+        SaveMenu menu;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            if (Instance != null) return;
+            Profiles.Load();
+            RanchStore.GetFloat = Profiles.GetFloat;
+            RanchStore.SetFloat = Profiles.SetFloat;
+            RanchStore.GetInt = Profiles.GetInt;
+            RanchStore.SetInt = Profiles.SetInt;
+            RanchStore.Flush = Profiles.Flush;
+
+            var go = new GameObject("Save");
+            DontDestroyOnLoad(go);
+            Instance = go.AddComponent<SaveDirector>();
+            Instance.menu = go.AddComponent<SaveMenu>();
+            SceneManager.sceneLoaded += Instance.OnSceneLoaded;
+        }
+
+        void OnDestroy() { SceneManager.sceneLoaded -= OnSceneLoaded; }
+
+        // sceneLoaded comes after every Awake in the scene and before any Start, so the player can be moved
+        // to its saved spot before RanchPlayer.Start reads where it stands and which way the camera faces.
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            Player = FindFirstObjectByType<RanchPlayer>();
+            if (Player == null) return;
+            Loading = false;
+            Profiles.Frozen = false;
+            RestoreSpot();
+            spotAt = Time.unscaledTime + 4f;
+            menu.SceneReady(titleOnLoad, welcome);
+            titleOnLoad = false;
+            welcome = null;
+        }
+
+        void Update()
+        {
+            if (Player == null || Loading) return;
+            if (Time.timeScale > 0f) played += Time.unscaledDeltaTime;
+            if (Time.unscaledTime > spotAt)
+            {
+                spotAt = Time.unscaledTime + 4f;
+                SaveSpot();
+            }
+            if (Time.unscaledTime > flushAt)
+            {
+                flushAt = Time.unscaledTime + 10f;
+                SaveNow();
+            }
+        }
+
+        /// <summary>Records the spot and play time and writes everything to disk.</summary>
+        public void SaveNow()
+        {
+            SaveSpot();
+            Profiles.AddPlayTime(played);
+            played = 0f;
+            Profiles.Flush();
+        }
+
+        void OnApplicationPause(bool paused) { if (paused) SaveNow(); }
+        void OnApplicationQuit() { SaveNow(); }
+
+        /// <summary>Opens another profile (or the same one after a new game) and reloads the ranch.</summary>
+        public void Play(ProfileInfo p, string greeting)
+        {
+            if (Loading) return;
+            if (p != Profiles.Active)
+            {
+                SaveNow();
+                Profiles.Open(p);
+            }
+            Reload(greeting);
+        }
+
+        /// <summary>New game: the active profile goes back to the beginning.</summary>
+        public void StartOver()
+        {
+            if (Loading) return;
+            played = 0f;
+            Profiles.ResetActive();
+            Reload("A new chapter begins at " + Profiles.Active.farmName + ".");
+        }
+
+        void Reload(string greeting)
+        {
+            Profiles.Flush();
+            welcome = greeting;
+            titleOnLoad = false;
+            Loading = true;
+            Profiles.Frozen = true;
+            Player = null;
+            Time.timeScale = 1f;
+            var op = SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+            if (op == null) { Loading = false; Profiles.Frozen = false; }
+        }
+
+        void SaveSpot()
+        {
+            if (Player == null) return;
+            Vector3 p;
+            float yaw, pitch = 4f;
+            RanchHorse ridden = null;
+            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None)) if (h.Ridden) { ridden = h; break; }
+            if (ridden != null)
+            {
+                // Riding: come back standing beside the horse, facing the way it was going.
+                p = ridden.transform.position - ridden.transform.right * 1.5f;
+                yaw = ridden.transform.eulerAngles.y;
+            }
+            else
+            {
+                p = Player.transform.position;
+                yaw = Player.transform.eulerAngles.y;
+                var view = Player.view != null ? Player.view : (Camera.main != null ? Camera.main.transform : null);
+                if (view != null)
+                {
+                    pitch = view.localEulerAngles.x;
+                    if (pitch > 180f) pitch -= 360f;
+                }
+            }
+            Profiles.SetInt(SpotKey, 1);
+            Profiles.SetFloat(SpotX, p.x);
+            Profiles.SetFloat(SpotY, p.y);
+            Profiles.SetFloat(SpotZ, p.z);
+            Profiles.SetFloat(SpotYaw, yaw);
+            Profiles.SetFloat(SpotPitch, Mathf.Clamp(pitch, -30f, 30f));
+        }
+
+        void RestoreSpot()
+        {
+            if (Profiles.GetInt(SpotKey, 0) != 1) return;
+            var p = new Vector3(Profiles.GetFloat(SpotX, 0f), Profiles.GetFloat(SpotY, 0f), Profiles.GetFloat(SpotZ, 0f));
+            if (float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(p.z)) return;
+            // Only stand there if there is still ground under it (the world can change between versions).
+            if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 12f, ~0, QueryTriggerInteraction.Ignore)) return;
+            float yaw = Profiles.GetFloat(SpotYaw, 0f), pitch = Profiles.GetFloat(SpotPitch, 4f);
+
+            var body = Player.GetComponent<CharacterController>();
+            if (body != null) body.enabled = false;
+            Player.transform.SetPositionAndRotation(new Vector3(p.x, Mathf.Max(p.y, hit.point.y) + 0.05f, p.z), Quaternion.Euler(0f, yaw, 0f));
+            if (body != null) body.enabled = true;
+            var view = Player.view != null ? Player.view : (Camera.main != null ? Camera.main.transform : null);
+            if (view != null) view.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        }
+    }
+}
