@@ -28,6 +28,8 @@ namespace Ranch.EditorTools
                 Screenshot(scene, shot, 1920, 1080);
                 HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
                 Creator.EditorTools.CreatorShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)));   // B225
+                EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+                RanchSceneBuilder.RundownShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720));
             }
             catch (Exception e)
             {

@@ -27,12 +27,15 @@ namespace Ranch
             }
         }
 
-        /// <summary>New profiles start with a little money for treats.</summary>
+        /// <summary>Starting economy for a new profile or new game (backlog B73): 350 coins and 5 XP.</summary>
+        public const int StartCoins = 350, StartXp = 5;
+
         public static void Begin()
         {
             if (RanchStore.GetInt(StartKey, 0) != 0) return;
             RanchStore.SetInt(StartKey, 1);
-            RanchStore.SetInt(CoinsKey, Coins + 50);
+            RanchStore.SetInt(CoinsKey, Coins + StartCoins);
+            RanchStore.SetInt(XpKey, Xp + StartXp);
             RanchStore.Flush();
         }
 
