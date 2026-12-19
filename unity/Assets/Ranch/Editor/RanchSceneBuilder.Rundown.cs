@@ -206,6 +206,14 @@ namespace Ranch.EditorTools
                 win.coins = 40; win.xp = 20; win.salvageBoards = 3; win.seconds = 4f; win.reach = 4.5f;
                 win.points = new[] { porch, house.TransformPoint(B2U(0f, -5f, 0f)) };
             }
+            if (HasModel("HouseDamage"))
+            {
+                var dmg = AddModel("HouseDamage", house, Vector3.zero, Quaternion.identity, Vector3.one);
+                var roof = NewSpot(world, "house_roof", "Fix the roof, gutter, shutters and panes", porch);
+                roof.showBroken = new[] { dmg };
+                roof.coins = 35; roof.boards = 2; roof.nails = 1; roof.xp = 25; roof.seconds = 5f; roof.reach = 5f;
+                roof.points = new[] { porch, house.TransformPoint(B2U(-5f, -5f, 0f)), house.TransformPoint(B2U(5f, -5f, 0f)) };
+            }
             if (HasModel("PorchDamage"))
             {
                 var dmg = AddModel("PorchDamage", house, Vector3.zero, Quaternion.identity, Vector3.one);
@@ -220,6 +228,8 @@ namespace Ranch.EditorTools
         static readonly (float x, float y, float rot, string model, int salvage)[] JunkSpots =
             { (-22f, 14f, 40f, "JunkPileA", 3), (36f, 46f, 160f, "JunkPileB", 4), (-2f, 33f, 280f, "JunkPileC", 5) };
         static readonly (float x, float y)[] WeedSpots = { (-21f, 33f), (18.5f, -3.5f), (24f, 30f) };
+        // Along the front of the house (house model space, Blender coordinates: x across, y out the front).
+        static readonly (float x, float y)[] HouseWeeds = { (-4.6f, -4.6f), (4.7f, -4.5f), (-6.2f, -1.5f) };
 
         static void RundownYard(Transform world)
         {
@@ -256,6 +266,7 @@ namespace Ranch.EditorTools
                 s.showBroken = shown.ToArray();
                 s.salvageBoards = j.salvage; s.xp = 10; s.seconds = 4f;
             }
+            RundownHouseWeeds(world);
             for (int i = 0; i < WeedSpots.Length; i++)
             {
                 var w = WeedSpots[i];
@@ -266,6 +277,27 @@ namespace Ranch.EditorTools
                 s.showBroken = shown.ToArray();
                 s.xp = 8; s.seconds = 3f;
             }
+        }
+
+        static void RundownHouseWeeds(Transform world)
+        {
+            Transform house = null;
+            foreach (Transform t in world) if (t.name == "House") { house = t; break; }
+            if (house == null) return;
+            var shown = new List<GameObject>();
+            int i = 0;
+            foreach (var w in HouseWeeds)
+            {
+                var p = house.TransformPoint(B2U(w.x, w.y, 0f));
+                var b = new Vector2(-p.x, -p.z);                                   // back to layout (Blender) ground coordinates
+                shown.AddRange(Weeds(RundownRoot(world), b.x, b.y, 1.3f, 7, 900 + i++));
+            }
+            if (shown.Count == 0) return;
+            var s = NewSpot(world, "weeds_house", "Pull the weeds by the house", house.TransformPoint(B2U(0f, -6.6f, 0f)));
+            s.verb = "Clear";
+            s.showBroken = shown.ToArray();
+            s.points = shown.Select(g => g.transform.position).ToArray();
+            s.xp = 8; s.seconds = 3f;
         }
 
         /// <summary>Tall dry weeds: the ground tuft model, scaled up and tinted straw.</summary>

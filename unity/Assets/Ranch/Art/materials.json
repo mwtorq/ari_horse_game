@@ -700,16 +700,16 @@
   },
   {
    "name": "roof_slate_worn",
-   "base": "Textures/roof_slates_diff.jpg",
+   "base": "Textures/roof_slate_worn_diff.jpg",
    "normal": "Textures/roof_slates_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.5,
-    0.53,
-    0.47
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.1,
+   "smoothness": 0.08,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,

@@ -73,8 +73,8 @@ def peeled(paint, cover, seed, tint=(0.9, 0.88, 0.82), dirt=0.1, under=None):
 
 white = own("paint_white_diff.jpg")
 save(peeled(white, 0.3, 11), "fence_worn_diff.jpg")
-save(peeled(white, 0.14, 21, tint=(0.88, 0.85, 0.78), dirt=0.14), "siding_worn_diff.jpg")
-save(peeled(white, 0.34, 31, tint=(0.78, 0.75, 0.68), dirt=0.2), "trim_worn_diff.jpg")
+save(peeled(white, 0.36, 21, tint=(0.8, 0.77, 0.69), dirt=0.3), "siding_worn_diff.jpg")
+save(peeled(white, 0.42, 31, tint=(0.74, 0.71, 0.64), dirt=0.25), "trim_worn_diff.jpg")
 red = own("barn_planks_diff.jpg")
 lum = red.mean(axis=2, keepdims=True)
 faded = (red * 0.45 + lum * 0.55) * np.array((0.9, 0.84, 0.82))                       # sun-faded, less saturated
@@ -86,6 +86,11 @@ rm = np.clip((noise(1024, 160, 40, 51) * 0.6 + noise(1024, 60, 10, 52) * 0.4 - 0
 rm = rm[..., None]                                             # soft rust bleeding along the corrugations (image x)
 aged = iron * np.array((0.56, 0.55, 0.52))                      # dull, dirty galvanizing
 save(aged * (1 - rm) + rust * rm, "roof_rust_diff.jpg")
+slate = own("roof_slates_diff.jpg")
+moss = np.clip(noise(1024, 50, 50, 61) * 0.7 + noise(1024, 9, 9, 62) * 0.3 - 0.3, 0, 1)[..., None] ** 0.8
+moss_rgb = np.array((0.28, 0.33, 0.16)) * (0.7 + 0.6 * np.clip(noise(1024, 4, 4, 63) * 0.5 + 0.5, 0, 1))[..., None]
+stain = np.clip(noise(1024, 60, 300, 64) * 0.15 + 0.85, 0.6, 1)[..., None]       # dark streaks run down the slates
+save(np.clip(slate * 0.62 * stain * (1 - moss) + moss_rgb * moss, 0, 1), "roof_slate_worn_diff.jpg")
 save(rust, "rust_diff.jpg")
 save(poly("rust_coarse_01", "nor"), "rust_nor.jpg")
 save(grey, "boards_grey_diff.jpg")
@@ -95,7 +100,7 @@ save(np.rot90(poly("green_rough_planks", "nor")), "shutter_worn_nor.jpg")
 print("RESULT textures")
 
 # ------------------------------------------------------------------ meshes (same conventions as build_env.py)
-TILE = {"fence_worn": (1.5, True), "boards_grey": (1.2, True), "rust": (0.8, False), "roof_rust": (2.0, True),
+TILE = {"shutter_worn": (1.0, False), "roof_slate_worn": (0.5, False), "fence_worn": (1.5, True), "boards_grey": (1.2, True), "rust": (0.8, False), "roof_rust": (2.0, True),
         "rubber_old": (0.6, False), "mud_wet": (1.5, False), "door_dark": (1.0, False), "porch_wood": (1.5, True),
         "metal_dark": (1.0, False), "barn_red_worn": (2.4, False), "trim_worn": (1.2, False)}
 
@@ -342,6 +347,45 @@ splinters(m, "porch_wood", (1.9, -4.8, 0.74), (1, 1, 0))
 m.box("door_dark", (0, py0 - 0.3, 0.561), (1.4, 0.24, 0.004))                       # top step board gone
 m.beam("porch_wood", (-0.5, py0 - 0.65, 0.4), (0.9, py0 - 1.25, 0.03), 0.3, 0.06)   # ...lying broken on the steps
 m.beam("porch_wood", (0.95, py0 - 1.3, 0.03), (1.7, py0 - 1.5, 0.03), 0.28, 0.06)
+export(m.finish()); clear()
+
+# ------------------------------------------------------------------ the rest of the house's wear, in house model space
+HW, HD, HWALL, HR = 10.5, 7.5, 6.2, 9.1
+hw_, hd_, ov = HW / 2, HD / 2, 0.45
+m = Mesh("HouseDamage")
+eave = Vector((0, -(hd_ + ov), HWALL - ov * (HR - HWALL) / hd_))
+ridge_ = Vector((0, 0.0, HR + 0.03))
+roll = math.atan2(ridge_.z - eave.z, ridge_.y - eave.y)                         # tilt of the front slope
+nrm = Vector((0, -math.sin(roll), math.cos(roll)))                              # out of the roof, up and to the front
+top = lambda x, t: Vector((x, 0, 0)) + ridge_.lerp(eave, t) + nrm * (0.16 + 0.012)
+for (x, t, w, h) in ((-3.1, 0.55, 1.3, 0.9), (1.6, 0.35, 0.8, 0.6), (3.9, 0.75, 1.0, 0.7), (-0.6, 0.85, 0.7, 0.5)):
+    c = top(x, t)
+    m.box("rubber_old", c, (w, h, 0.01), rx=roll)                              # slates gone: a dark gap into the attic
+    for i in (-1, 1):                                                           # two bare battens across the gap
+        cc = top(x, t + i * h * 0.22 / 5.3) + nrm * 0.01                       # 5.3 m is the slope length
+        m.box("boards_grey", cc, (w * 0.95, 0.05, 0.025), rx=roll)
+for (x, y) in ((-2.4, -5.4), (-2.0, -5.9), (2.8, -4.9), (4.4, -5.3)):           # slates slid off onto the ground
+    m.box("roof_slate_worn", (x, y + float(rng.uniform(-0.2, 0.2)), 0.02), (0.3, 0.5, 0.012), rz=float(rng.uniform(0, 3)))
+# a gutter torn loose at one end and hanging off the front eave
+gz = eave.z - 0.08
+m.beam("rust", (-hw_ - 0.2, eave.y - 0.06, gz), (1.2, eave.y - 0.06, gz), 0.12, 0.1)
+m.beam("rust", (1.3, eave.y - 0.06, gz - 0.02), (hw_ - 0.6, eave.y - 0.35, gz - 1.6), 0.12, 0.1)
+m.beam("rust", (hw_ - 0.6, eave.y - 0.35, gz - 1.6), (hw_ - 0.45, eave.y - 0.4, 0.05), 0.08, 0.08)
+# broken panes in the upper windows that are not boarded: jagged dark holes in the glass
+for x in (-3.6, 0.0, 1.8):
+    k = m.mark()
+    pts = [(0.0, 0.0)]
+    for i in range(9):
+        a = 2 * math.pi * i / 9
+        r = float(rng.uniform(0.12, 0.42))
+        pts.append((r * math.cos(a) * 0.95, r * math.sin(a) * 1.3))
+    vs = [m.bm.verts.new((x + px + 0.08, -hd_ - 0.046, 4.75 + pz)) for px, pz in pts]   # just in front of the glass
+    for i in range(1, 10):
+        m.bm.faces.new((vs[0], vs[i], vs[1 + i % 9])).material_index = m.mi("rubber_old")
+# shutters: one hanging by a single hinge, two fallen into the grass along the front
+m.box("shutter_worn", (-3.6 - 0.95 / 2 - 0.33 - 0.12, -hd_ - 0.12, 2.2), (0.42, 0.05, 1.6), ry=0.42)
+m.box("shutter_worn", (2.6, -hd_ - 0.9, 0.04), (0.42, 1.5, 0.05), rz=0.3)
+m.box("shutter_worn", (-5.9, -1.2, 0.05), (1.4, 0.42, 0.05), rz=-0.2, ry=0.05)
 export(m.finish()); clear()
 
 # ------------------------------------------------------------------ junk piles
@@ -596,7 +640,7 @@ mat("house_siding_worn", base="Textures/siding_worn_diff.jpg", normal="Textures/
 mat("trim_worn", base="Textures/trim_worn_diff.jpg", normal="Textures/boards_grey_nor.jpg", smoothness=0.12)
 mat("barn_red_worn", base="Textures/barn_red_worn_diff.jpg", normal="Textures/planks_white_nor.jpg", smoothness=0.08)
 mat("roof_rust", base="Textures/roof_rust_diff.jpg", normal="Textures/corrugated_iron_nor.jpg", smoothness=0.16, metallic=0.1)
-mat("roof_slate_worn", base="Textures/roof_slates_diff.jpg", normal="Textures/roof_slates_nor.jpg", color=[0.5, 0.53, 0.47], smoothness=0.1)
+mat("roof_slate_worn", base="Textures/roof_slate_worn_diff.jpg", normal="Textures/roof_slates_nor.jpg", smoothness=0.08)
 mat("shutter_worn", base="Textures/shutter_worn_diff.jpg", normal="Textures/shutter_worn_nor.jpg", smoothness=0.15)
 mat("rust", base="Textures/rust_diff.jpg", normal="Textures/rust_nor.jpg", smoothness=0.18, metallic=0.25)
 mat("pump_rust", base="Textures/rust_diff.jpg", normal="Textures/rust_nor.jpg", color=[0.78, 0.7, 0.66], smoothness=0.22, metallic=0.3)
