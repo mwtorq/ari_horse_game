@@ -298,7 +298,6 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 | B110 | Treat shop mer treats only after owning mer-horse | awaiting confirm — same PR | Steve orchestrator | 2026-11-27 |
 | B111 | Cave secret passageway → underwater | awaiting confirm — same PR | Steve orchestrator + sketch | 2026-11-27 |
 | B112 | Underwater NPCs: merfolk + mer-horses | awaiting confirm — same PR | Steve orchestrator | 2026-11-27 |
-| B195 | Some grassy areas look weird: the color is gray | fix built, awaiting check build (world map thread): grassland beyond 220 m from the camera mirrored the sky at low viewing angles and turned gray-white (seen from the ranch looking toward town); the world ground is now fully matte |
 | B196 | Remove the walls surrounding town | fix built, awaiting check build (world map thread): the stone wall ring, its four gates and the towers are gone; the town is open and its streets meet the roads directly |
 
 Cross-ref only (same complaints, kept for audit — do not merge away): B14↔B67 Minecraft; B15↔ground water / B50 overflow; B11/B12↔Steve stall-gate + storyboard quotes; B1↔D5; B2↔D7; B3↔D6; B85↔AHG-13; B70–B91 Playable 3D; B92–B94 iOS workers; B95–B105 orchestrator inventory ([Mine orchestrator user requests](bc-38c2746a-c790-539e-858e-f990656ca713)); B106–B112 world map / mer-horse ([world-map-guide.md](./world-map-guide.md)). Game-design-42 items D-001–D-042 remain pointer-only in [game-design-42.md](./game-design-42.md) — not duplicated as Open B-rows.
