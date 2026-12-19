@@ -12,3 +12,8 @@
 *.sln
 .vs/
 .idea/
+
+# Sleipner horse: licensed, supplied privately (see README)
+/Assets/Ranch/Art/Models/SleipnerHorse.fbx
+/Assets/Ranch/Art/Models/SleipnerHorse.fbx.meta
+/Assets/Ranch/Art/Textures/sleipner_*

@@ -18,6 +18,10 @@ The CI build needs three repository secrets: `UNITY_LICENSE` (the contents of a 
 
 The inputs come from Poly Haven (CC0) plus the shared-store Sleipner horse working file. See `THIRD_PARTY_NOTICES.md`.
 
+### Horse model (supplied privately)
+
+The Sleipner Free Library Licence does not allow the horse model or its textures in a public repository, so they are not committed. Before building, copy `Assets/Ranch/Art/Models/SleipnerHorse.fbx` and `Assets/Ranch/Art/Textures/sleipner_*` from the private backup in the Project store (`internal/licensed-assets-backup/unity/`) into the same paths under `unity/`. `.gitignore` keeps them out of commits. CI needs the same files supplied as a private artifact or secret before the Unity job can import the horse.
+
 ```bash
 cd unity/Tools/blender
 python3 make_data.py ../../Assets/Ranch/Data                    # layout, terrain, grass density
