@@ -224,6 +224,31 @@ namespace Ranch.EditorTools
             cam.fieldOfView = keepFov;
         }
 
+        /// <summary>App icon: the paint horse on blue (Assets/Ranch/Icon/app_icon.png, a render of our own model).</summary>
+        static void SetAppIcon()
+        {
+            const string iconPath = "Assets/Ranch/Icon/app_icon.png";
+            try
+            {
+                var ti = AssetImporter.GetAtPath(iconPath) as TextureImporter;
+                if (ti == null) { Debug.LogWarning("[Ranch] app icon missing: " + iconPath); return; }
+                if (ti.textureCompression != TextureImporterCompression.Uncompressed || ti.mipmapEnabled || ti.npotScale != TextureImporterNPOTScale.None)
+                {
+                    ti.textureCompression = TextureImporterCompression.Uncompressed;
+                    ti.mipmapEnabled = false;
+                    ti.npotScale = TextureImporterNPOTScale.None;
+                    ti.alphaSource = TextureImporterAlphaSource.None;
+                    ti.SaveAndReimport();
+                }
+                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath);
+                if (icon == null) { Debug.LogWarning("[Ranch] app icon did not load"); return; }
+                // The default icon is what every platform, iOS included, scales its icon sizes from.
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+                Debug.Log("[Ranch] app icon set: " + icon.width + "x" + icon.height);
+            }
+            catch (Exception e) { Debug.LogWarning("[Ranch] app icon not set: " + e.Message); }
+        }
+
         static void ConfigurePlayer()
         {
             var ios = NamedBuildTarget.iOS;
@@ -249,6 +274,7 @@ namespace Ranch.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
+            SetAppIcon();
             EditorUserBuildSettings.iOSXcodeBuildConfig = XcodeBuildConfig.Release;
         }
 
