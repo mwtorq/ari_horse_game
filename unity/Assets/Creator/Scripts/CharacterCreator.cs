@@ -73,6 +73,7 @@ namespace Creator
             fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
             stage = Ground(p.transform.position + fwd * 2.4f, p.transform.position.y);
             stageFacing = -fwd;
+            Saves.Breadcrumb.Mark("creator: page You");
             StageFigure();
         }
 
@@ -246,6 +247,7 @@ namespace Creator
         void OnGUI()
         {
             if (look == null) return;
+            if (Event.current.type == EventType.Layout) PollKeyboard();
             Styles();
             GUI.depth = -20;
             Rect s = Screen.safeArea;
@@ -286,7 +288,7 @@ namespace Creator
             bool last = at == steps.Length - 1;
             if (GUI.Button(b, last ? (withNames ? "Start" : "Done") : "Next", button))
             {
-                if (last) Finish(); else Go(steps[at + 1]);
+                if (last) { Saves.Breadcrumb.Mark("creator: Start pressed"); Finish(); } else Go(steps[at + 1]);
             }
         }
 
@@ -295,6 +297,7 @@ namespace Creator
             if (s == step) return;
             CloseKeyboard();
             step = s;
+            Saves.Breadcrumb.Mark("creator: page " + s);
             orbitYaw = 0f;
             orbitPitch = 8f;
         }
@@ -347,6 +350,7 @@ namespace Creator
             string sex = Row(r, ref y, row, "Rider", CreatorLook.Sexes, look.IsBoy ? "boy" : "girl");
             if (sex != (look.IsBoy ? "boy" : "girl"))
             {
+                Saves.Breadcrumb.Mark("creator: rider " + sex);
                 CreatorLook.Set("sex", sex);
                 look.ApplyRider();
                 StageFigure();
@@ -389,26 +393,49 @@ namespace Creator
             return y + row;
         }
 
-        // ------------------------------------------------------------------ typing (as in the save menu)
+        // ------------------------------------------------------------------ typing
+        // On a phone or tablet a tap opens the system keyboard directly. One keyboard at a time: a tap on
+        // another box while it is up only moves it to that box (closing and opening in one frame is what
+        // the iPad crash points at, B233). Once the keyboard leaves Visible it is read once and dropped.
 
         TouchScreenKeyboard keyboard;
         int typing;
+        TouchScreenKeyboard.Status lastStatus = TouchScreenKeyboard.Status.Done;
+
+        /// <summary>Copies the keyboard's text into the box it is filling, once per frame.</summary>
+        void PollKeyboard()
+        {
+            if (keyboard == null) return;
+            var st = keyboard.status;
+            if (st != lastStatus) { lastStatus = st; Saves.Breadcrumb.Mark("creator: keyboard " + st); }
+            if (st == TouchScreenKeyboard.Status.Visible || st == TouchScreenKeyboard.Status.Done) SetField(typing, Trim(keyboard.text));
+            if (st != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
+        }
+
+        void SetField(int id, string text)
+        {
+            if (id == 1) playerName = text;
+            else if (id == 2) horseName = text;
+            else if (id == 3) farmName = text;
+        }
 
         string Field(Rect r, string text, int id, string hint)
         {
             if (!TouchScreenKeyboard.isSupported) return Trim(GUI.TextField(r, text, 24, field));
-            if (keyboard != null && typing == id)
-            {
-                if (keyboard.status == TouchScreenKeyboard.Status.Visible || keyboard.status == TouchScreenKeyboard.Status.Done)
-                    text = Trim(keyboard.text);
-                if (keyboard.status != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
-            }
             string shown = text.Length > 0 ? text : hint;
             if (GUI.Button(r, shown + (typing == id ? "|" : ""), field))
             {
-                if (keyboard != null && keyboard.active) keyboard.active = false;
-                keyboard = TouchScreenKeyboard.Open(text, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
-                typing = keyboard != null ? id : 0;
+                if (keyboard != null && keyboard.status == TouchScreenKeyboard.Status.Visible)
+                {
+                    if (typing != id) { Saves.Breadcrumb.Mark("creator: keyboard moves to box " + id); keyboard.text = text; typing = id; }
+                }
+                else
+                {
+                    Saves.Breadcrumb.Mark("creator: keyboard open box " + id);
+                    lastStatus = TouchScreenKeyboard.Status.Visible;
+                    keyboard = TouchScreenKeyboard.Open(text, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
+                    typing = keyboard != null ? id : 0;
+                }
             }
             return text;
         }
