@@ -595,9 +595,10 @@ def rand_dir(r_):
     return Vector((s_ * math.cos(a), s_ * math.sin(a), z))
 
 
-def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias=0.3):
-    """One alpha-tested leaf cluster. The quad faces roughly outward; its shading normal follows the crown so
-    the canopy lights as one soft volume instead of as flat cards."""
+def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias=0.3, mass_c=None):
+    """One alpha-tested leaf cluster. The quad faces roughly outward. Its shading normal follows the leaf mass
+    it belongs to (mass_c) more than the whole crown, so each mass has its own lit top and shaded underside
+    and the tree reads as boughs, not as one ball."""
     n = (out + rand_dir(r_) * tilt).normalized()
     a = n.cross(Vector((0, 0, 1)))
     if a.length < 1e-3:
@@ -608,58 +609,103 @@ def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias
     a, b = a * math.cos(roll) + b * math.sin(roll), b * math.cos(roll) - a * math.sin(roll)
     h = size / 2
     pts = [center - a * h - b * h, center + a * h - b * h, center + a * h + b * h, center - a * h + b * h]
-    normals = [((p - crown_c).normalized() * 0.7 + out * 0.3 + Vector((0, 0, up_bias))).normalized() for p in pts]
+    if mass_c is None:
+        normals = [((p - crown_c).normalized() * 0.7 + out * 0.3 + Vector((0, 0, up_bias))).normalized() for p in pts]
+    else:
+        normals = [((p - mass_c).normalized() * 0.62 + (p - crown_c).normalized() * 0.3 + out * 0.2 +
+                    Vector((0, 0, up_bias * 0.5))).normalized() for p in pts]
     raw.quad(mat, pts, normals, atlas_uv(r_.choice(tiles), 2, 2))
 
 
-def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74):
+def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None):
+    """Leaf cards over a set of (center, radius) masses. squash flattens each mass; open_under leaves the
+    underside of each mass bare below that fraction of its radius, so limbs and shade show from below."""
     total = sum(r * r for _, r in puffs)
     for i, (c, r) in enumerate(puffs):
         if core:
-            raw.blob("canopy_core", c, r * core, 0.9, seed=r_.randrange(1 << 30))
+            raw.blob("canopy_core", c, r * core, 0.9 * squash, seed=r_.randrange(1 << 30))
         want = max(6, int(cards * r * r / total))
         made = tries = 0
         while made < want and tries < want * 12:
             tries += 1
             d = rand_dir(r_)
-            p = c + d * r * r_.uniform(0.86, 1.06)
+            if open_under is not None and d.z < -open_under:
+                continue
+            p = c + Vector((d.x, d.y, d.z * squash)) * r * r_.uniform(0.74, 1.16)
             if flat_bottom is not None and p.z < flat_bottom:
                 continue
-            if any((p - c2).length < r2 * 0.72 for j, (c2, r2) in enumerate(puffs) if j != i):
+            if any((Vector((p.x - c2.x, p.y - c2.y, (p.z - c2.z) / squash))).length < r2 * 0.7
+                   for j, (c2, r2) in enumerate(puffs) if j != i):
                 continue
-            leaf_card(raw, mat, r_, p, d, crown_c, size * r_.uniform(0.8, 1.25), (0, 1, 2, 3))
+            leaf_card(raw, mat, r_, p, d, crown_c, size * r_.uniform(0.75, 1.3), (0, 1, 2, 3),
+                      mass_c=c if squash != 1.0 or open_under is not None else None)
             made += 1
 
 
+def bough(a, b, lift, n=5):
+    """Points along a limb from a to b that sags out and then turns up toward its leaves."""
+    mid = a.lerp(b, 0.55) + Vector((0, 0, -lift * 0.35))
+    return [a.lerp(mid, t).lerp(mid.lerp(b, t), t) for t in [k / (n - 1) for k in range(n)]]
+
+
 def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True):
+    """Broadleaf tree built the way one grows: a trunk and leader, limbs leaving the trunk at different heights
+    and compass directions, and a flattened leaf mass (plus smaller side masses) at the end of each limb.
+    The crown is wider low down and uneven in outline, with gaps between the boughs."""
     r_ = random.Random(seed)
     raw = Raw(name)
-    crown_c = Vector((lean[0], lean[1], height - crown_h / 2))
-    fork = Vector((lean[0] * 0.35, lean[1] * 0.35, (height - crown_h) + crown_h * 0.12))
-    # trunk: flared root, slight sweep
+    base = height - crown_h                                   # where the crown starts
+    top = Vector((lean[0], lean[1], height))
+    crown_c = Vector((lean[0] * 0.7, lean[1] * 0.7, base + crown_h * 0.5))
+    # trunk and leader: flared root, slight sweep, thinning to the top
     tp, tr = [], []
-    for k in range(7):
-        t = k / 6
-        sway = Vector((math.sin(t * 2.1 + seed) * 0.18, math.cos(t * 1.7 + seed) * 0.14, 0)) * trunk_r * 2 * t
-        tp.append(Vector((fork.x * t, fork.y * t, fork.z * t - 0.25 * (1 - t))) + sway)
-        tr.append(trunk_r * (1.75 - 0.75 * min(1, t * 4)) * (1 - 0.3 * t))
+    for k in range(9):
+        t = k / 8
+        sway = Vector((math.sin(t * 2.1 + seed) * 0.2, math.cos(t * 1.7 + seed) * 0.16, 0)) * trunk_r * 2.4 * t
+        tp.append(Vector((top.x * t * t, top.y * t * t, (height * 0.9) * t - 0.25 * (1 - t))) + sway)
+        tr.append(max(0.035, trunk_r * (1.75 - 0.75 * min(1, t * 5)) * (1 - 0.86 * t)))
     raw.tube("bark", tp, tr, sides)
-    puffs = []
-    for i in range(n_puffs):
-        d = rand_dir(r_)
-        d.z = abs(d.z) * 0.9 - 0.25 if i else 1.0           # first puff is the crown top
-        d.normalize()
-        pr = crown_r * r_.uniform(0.36, 0.52)
-        k = r_.uniform(0.72, 1.0)
-        c = crown_c + Vector((d.x * (crown_r - pr) * k, d.y * (crown_r - pr) * k, d.z * (crown_h / 2 - pr * 0.8) * k))
-        puffs.append((c, pr))
+
+    def on_trunk(z):
+        t = max(0.0, min(1.0, z / (height * 0.9)))
+        k = t * 8
+        i = min(7, int(k))
+        return tp[i].lerp(tp[i + 1], k - i), tr[i] + (tr[i + 1] - tr[i]) * (k - i)
+
+    puffs, tubes = [], []
+    n_limbs = max(4, n_puffs // 2)
+    az = r_.uniform(0, math.tau)
+    for i in range(n_limbs):
+        f = i / max(1, n_limbs - 1)                           # 0 = lowest limb, 1 = highest
+        z0 = base + crown_h * (0.02 + 0.5 * f) + r_.uniform(-0.2, 0.2)
+        root, r_at = on_trunk(z0)
+        az += 2.399963 + r_.uniform(-0.35, 0.35)              # golden angle keeps limbs from stacking
+        reach = (crown_r * (1.0 - 0.45 * f) * r_.uniform(0.74, 1.05)) * 0.82
+        rise = crown_h * (0.16 + 0.2 * f) * r_.uniform(0.8, 1.25)
+        tip = root + Vector((math.cos(az) * reach, math.sin(az) * reach, rise))
+        pr = crown_r * r_.uniform(0.36, 0.5) * (1.0 - 0.15 * f)
+        tip.z = min(tip.z, height - pr * 0.6)
+        puffs.append((tip, pr))
+        limb_r = max(0.05, r_at * r_.uniform(0.5, 0.68))
+        tubes.append((bough(root, tip, reach * 0.25), limb_r))
+        for _ in range(2 if n_puffs < 12 else 3):             # side masses part way along the limb
+            t = r_.uniform(0.35, 0.85)
+            side = Vector((-math.sin(az), math.cos(az), 0)) * r_.choice((-1, 1)) * reach * r_.uniform(0.28, 0.5)
+            c = root.lerp(tip, t) + side + Vector((0, 0, r_.uniform(0.1, 0.9) * pr))
+            puffs.append((c, pr * r_.uniform(0.6, 0.9)))
+            tubes.append((bough(root.lerp(tip, t * 0.7), c, 0.2, n=4), limb_r * 0.45))
+    for i in range(7):                                         # the top and the heart of the crown, round the leader
+        a = az + i * 2.399963
+        k = crown_r * r_.uniform(0.15, 0.42) * (1 if i else 0)
+        pr = crown_r * r_.uniform(0.34, 0.46)
+        drop = pr * r_.uniform(0.75, 1.1) + (crown_h * 0.11 * (i - 2) if i > 2 else 0.0)
+        lead = on_trunk(height - drop)[0]
+        puffs.append((Vector((lead.x + math.cos(a) * k, lead.y + math.sin(a) * k, height - drop)), pr))
     if limbs:
-        for c, pr in puffs:
-            mid = fork.lerp(c, 0.5) + Vector((0, 0, 0.12 * (c - fork).length))
-            pts = [fork.lerp(mid, t) .lerp(mid.lerp(c, t), t) for t in (0, 0.25, 0.5, 0.75, 1.0)]
-            r0 = trunk_r * r_.uniform(0.42, 0.6)
-            raw.tube("bark", pts, [r0 * (1 - 0.8 * t) + 0.03 for t in (0, 0.25, 0.5, 0.75, 1.0)], max(5, sides - 2))
-    canopy(raw, r_, "leaf_cards", puffs, cards, card, crown_c, flat_bottom=height - crown_h * 1.02)
+        for pts, r0 in tubes:
+            n = len(pts)
+            raw.tube("bark", pts, [r0 * (1 - 0.82 * k / (n - 1)) + 0.02 for k in range(n)], max(5, sides - 3))
+    canopy(raw, r_, "leaf_cards", puffs, cards, card, crown_c, core=0.66, squash=0.8, open_under=0.62)
     export_raw(raw)
 
 
