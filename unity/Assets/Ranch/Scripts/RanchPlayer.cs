@@ -51,6 +51,9 @@ namespace Ranch
         /// <summary>True while the player is on a horse.</summary>
         public bool Riding => mount != null;
 
+        /// <summary>Other screens' buttons (the ranch repairs) say here when a touch is theirs, so it does not move the player.</summary>
+        public static System.Func<Vector2, bool> ExtraOver;
+
         // Care
         RanchStation[] stations;
         RanchStation nearStation;
@@ -115,6 +118,8 @@ namespace Ranch
             Vector2 look = Vector2.zero;
             ReadTouches(ref move, ref look);
             ReadKeyboardAndMouse(ref move, ref look);
+            // The world map covers the screen: touches belong to it, not to walking or the camera.
+            if (RanchMap.IsOpen) { move = Vector2.zero; look = Vector2.zero; }
 
             float dt = Time.deltaTime;
             if (mount != null) { UpdateRiding(move, look, dt); return; }
@@ -377,7 +382,12 @@ namespace Ranch
         bool OverButton(Vector2 gui)
         {
             if (LookButtonRect().Contains(gui)) return true;
+            if (RanchMap.Available && MapButtonRect().Contains(gui)) return true;
+            var shown = mount != null ? mount : nearHorse;
+            if (shown != null && shown.Tamed && NameButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
+            if (ExtraOver != null)
+                foreach (System.Func<Vector2, bool> f in ExtraOver.GetInvocationList()) if (f(gui)) return true;
             if (quests != null && quests.Over(gui)) return true;
             if (show != null && show.Over(gui)) return true;
             if (race != null && race.Over(gui)) return true;
@@ -450,6 +460,16 @@ namespace Ranch
             GUI.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
         }
 
+        TouchScreenKeyboard naming;
+        RanchHorse namingHorse;
+
+        /// <summary>The small Name button at the right end of the horse panel's title line.</summary>
+        Rect NameButtonRect()
+        {
+            float u = Mathf.Max(18f, Screen.height * 0.035f);
+            return new Rect(u * 1.2f + u * 9f - u * 2.6f, u * 1.2f, u * 2.9f, u * 1.15f);
+        }
+
         void DrawNeeds(RanchHorse h)
         {
             if (h == null || h.Needs == null || white == null) return;
@@ -461,6 +481,25 @@ namespace Ranch
             var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
             GUI.color = Color.white;
             GUI.Label(new Rect(x, y, w, u * 1.2f), h.Needs.displayName, label);
+            // Any horse of yours can be given a name: the button opens the keyboard, Done keeps what was typed.
+            if (h.Tamed)
+            {
+                if (naming != null && namingHorse == h)
+                {
+                    if (naming.status == TouchScreenKeyboard.Status.Done) { h.Needs.Rename(naming.text); Say("Named " + h.Needs.displayName + "."); }
+                    if (naming.status != TouchScreenKeyboard.Status.Visible) { naming = null; namingHorse = null; }
+                }
+                var small = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(u * 0.62f) };
+                if (GUI.Button(NameButtonRect(), "Name", small))
+                {
+                    if (TouchScreenKeyboard.isSupported)
+                    {
+                        naming = TouchScreenKeyboard.Open(h.Needs.Named ? h.Needs.displayName : "", TouchScreenKeyboardType.Default, false, false, false, false, "Horse's name", 18);
+                        namingHorse = naming != null ? h : null;
+                    }
+                    else Say("Naming needs the on-screen keyboard.");
+                }
+            }
             string[] names = { "Fed", "Water", "Coat" };
             float[] values = { h.Needs.hunger, h.Needs.thirst, h.Needs.coat };
             if (h.Tamed)
@@ -578,11 +617,25 @@ namespace Ranch
             return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
         }
 
+        static Rect MapButtonRect()
+        {
+            Rect look = LookButtonRect();
+            float w = look.height * 2.2f;
+            return new Rect(look.x - w - look.height * 0.4f, look.y, w, look.height);
+        }
+
         void OnGUI()
         {
+            if (RanchMap.IsOpen) return;
             if (buttonStyle == null)
             {
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            }
+            if (RanchMap.Available)
+            {
+                buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
+                GUI.color = new Color(1f, 1f, 1f, 0.8f);
+                if (GUI.Button(MapButtonRect(), "Map", buttonStyle)) { RanchMap.Toggle(); GUI.color = Color.white; return; }
             }
             buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.8f);

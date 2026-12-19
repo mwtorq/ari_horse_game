@@ -16,6 +16,10 @@ namespace Ranch
         static readonly Item Carrots = new Item { id = "treat", name = "Bunch of carrots", what = "3 treats for a horse", price = 12, pack = 3 };
         static readonly Item Treats = new Item { id = "treat", name = "Horse treats", what = "8 treats for a horse", price = 28, pack = 8 };
         static readonly Item Snack = new Item { id = "snack", name = "Trail snack", what = "you walk and run faster for 3 minutes", price = 20, pack = 1 };
+        // Ranch repair supplies (RanchRepairs).
+        static readonly Item Boards = new Item { id = "boards", name = "Fence boards", what = "6 boards for fixing fences, gates and the porch", price = 18, pack = 6 };
+        static readonly Item Nails = new Item { id = "nails", name = "Box of nails", what = "enough for one repair", price = 6, pack = 1 };
+        static readonly Item Paint = new Item { id = "paint", name = "Can of paint", what = "white, red or green: for the fences, barn and house", price = 14, pack = 1 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
         readonly List<Shop> shops = new List<Shop>();
@@ -34,6 +38,7 @@ namespace Ranch
             if (shop.Contains("Treat")) return new[] { Treats, Snack };
             if (shop.Contains("Garden")) return new[] { Carrots };
             if (shop.Contains("Tack")) return new[] { Brush };
+            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint };
             return new Item[0];
         }
 
@@ -92,6 +97,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            if (RanchMap.IsOpen) return;
             if (label == null)
             {
                 label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };

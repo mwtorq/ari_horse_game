@@ -44,6 +44,15 @@ namespace Ranch
         public bool wild;
         [Tooltip("Coat color multiplier, so herd horses do not all look alike.")]
         public Color coatTint = Color.white;
+        [Tooltip("Coats a herd horse can be born with: a coat texture (none = the model's own), a tint on it, a tint for mane and tail, and its plain name.")]
+        public Texture2D[] coatTextures;
+        public Color[] coatTints;
+        public Color[] hairTints;
+        public string[] coatNames;
+        [Tooltip("Which of those coats this horse has. A wild horse draws one at random the first time a game sees it.")]
+        public int coatIndex = -1;
+        [Tooltip("Mare, colt and so on: with the coat it makes the name of a horse nobody has named yet.")]
+        public string kind = "";
         [Tooltip("Where this horse lives once it has been brought home to the ranch.")]
         public Vector3 ranchHome;
         [System.NonSerialized] public RanchHerd herd;
@@ -194,6 +203,8 @@ namespace Ranch
         CharacterController body;
         Animator animator;
         RanchStation trough;
+        Vector3 finalGoal;
+        bool viaDoor;
         bool toTrough;
         Vector3 safeSpot;
         float safeAt;
@@ -298,7 +309,15 @@ namespace Ranch
         public void ApplyCoat()
         {
             skins = GetComponentsInChildren<Renderer>(true);
-            if (coatTint != Color.white)
+            Texture2D tex = null;
+            Color hair = Color.white;
+            if (coatNames != null && coatIndex >= 0 && coatIndex < coatNames.Length)
+            {
+                if (coatTextures != null && coatIndex < coatTextures.Length) tex = coatTextures[coatIndex];
+                if (coatTints != null && coatIndex < coatTints.Length) coatTint = coatTints[coatIndex];
+                if (hairTints != null && coatIndex < hairTints.Length) hair = hairTints[coatIndex];
+            }
+            if (coatTint != Color.white || tex != null || hair != Color.white)
             {
                 var block = new MaterialPropertyBlock();
                 foreach (var r in skins)
@@ -306,10 +325,14 @@ namespace Ranch
                     var mats = r.sharedMaterials;
                     for (int i = 0; i < mats.Length; i++)
                     {
-                        if (mats[i] == null || !mats[i].name.ToLowerInvariant().Contains("coat")) continue;
+                        if (mats[i] == null) continue;
+                        string mn = mats[i].name.ToLowerInvariant();
+                        bool isCoat = mn.Contains("coat"), isHair = mn.Contains("hair");
+                        if (!isCoat && !(isHair && hair != Color.white)) continue;
                         r.GetPropertyBlock(block, i);
                         Color c = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : Color.white;
-                        block.SetColor("_BaseColor", c * coatTint);
+                        block.SetColor("_BaseColor", c * (isCoat ? coatTint : hair));
+                        if (isCoat && tex != null) block.SetTexture("_BaseMap", tex);
                         r.SetPropertyBlock(block, i);
                     }
                 }
@@ -328,6 +351,18 @@ namespace Ranch
             var found = new System.Collections.Generic.List<Collider>();
             foreach (var j in jumps) found.AddRange(j.GetComponentsInChildren<Collider>());
             rails = found.ToArray();
+            if (wild && coatNames != null && coatNames.Length > 0)
+            {
+                // Herd colors are drawn fresh for each new game and then stay with the horse.
+                int saved = RanchStore.GetInt("ranch_coat_" + gameObject.name, -1);
+                if (saved < 0 || saved >= coatNames.Length)
+                {
+                    saved = Random.Range(0, coatNames.Length);
+                    RanchStore.SetInt("ranch_coat_" + gameObject.name, saved);
+                }
+                coatIndex = saved;
+                if (Needs != null && !Needs.Named) Needs.displayName = (coatNames[coatIndex] + " " + kind).Trim();
+            }
             ApplyCoat();
             if (home == Vector3.zero) home = transform.position;
             roamRadius = homeRadius;
@@ -621,6 +656,11 @@ namespace Ranch
                     Vector2 r = Random.insideUnitCircle * homeRadius;
                     wanderGoal = home + new Vector3(r.x, 0f, r.y);
                 }
+                // The trough is in the barn: in or out goes by way of the doorway, not at the walls.
+                finalGoal = wanderGoal;
+                var barn = RanchBarn.Home;
+                viaDoor = barn != null && barn.Contains(transform.position) != barn.Contains(finalGoal);
+                if (viaDoor) wanderGoal = barn.DoorOutside;
                 wandering = true;
                 grazing = false;
                 return;
@@ -628,6 +668,18 @@ namespace Ranch
             Vector3 to = wanderGoal - transform.position;
             to.y = 0f;
             bool fleeing = Time.time < fleeUntil;
+            if (viaDoor && to.magnitude < 2f)
+            {
+                viaDoor = false;
+                wanderGoal = finalGoal;
+                if (toTrough && trough != null)
+                {
+                    Vector3 side = trough.transform.position - transform.position;
+                    side.y = 0f;
+                    wanderGoal = trough.transform.position - side.normalized * 1.55f;
+                }
+                return;
+            }
             // The gentle steering below turns in about two meters, so a loose horse counts as arrived a little
             // sooner than that (it used to circle a goal it could not turn onto).
             if (to.magnitude < (toTrough ? 1.2f : 2.4f))

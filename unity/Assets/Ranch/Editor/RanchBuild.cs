@@ -27,6 +27,10 @@ namespace Ranch.EditorTools
             {
                 Screenshot(scene, shot, 1920, 1080);
                 HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
+                try { Creator.EditorTools.CreatorShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // B225
+                catch (Exception e) { Debug.LogWarning("[Creator] shots failed: " + e); }
+                EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+                RanchSceneBuilder.RundownShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720));
             }
             catch (Exception e)
             {
@@ -201,16 +205,13 @@ namespace Ranch.EditorTools
                 cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
                 Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
             }
-            // One view of the care props and one of each practice jump.
-            var stations = UnityEngine.Object.FindObjectsByType<Ranch.RanchStation>(FindObjectsSortMode.None);
-            if (stations.Length > 0)
+            // The care stations at the back of the barn aisle: trough, pump and the hay bales.
+            if (barnGo != null && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStation>() != null)
             {
-                Vector3 mid = Vector3.zero;
-                foreach (var st in stations) mid += st.transform.position;
-                mid /= stations.Length;
-                cam.fieldOfView = 45f;
-                cam.transform.position = mid + new Vector3(5.5f, 2.6f, 6.5f);
-                cam.transform.LookAt(mid + Vector3.up * 0.5f);
+                Transform b = barnGo.transform;
+                cam.fieldOfView = 62f;
+                cam.transform.position = b.TransformPoint(new Vector3(-1.2f, 1.9f, -1.5f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(1.6f, 0.7f, -7.4f)));
                 Render(cam, Path.Combine(dir, "ranch-care-props.png"), 1280, 720);
             }
             var jumpRail = GameObject.Find("JumpRail");

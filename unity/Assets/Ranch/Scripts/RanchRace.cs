@@ -159,6 +159,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            if (RanchMap.IsOpen) return;
             if (running == Kind.None && offer == Kind.None && Time.time >= bannerUntil) return;
             if (title == null)
             {

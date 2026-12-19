@@ -68,3 +68,4 @@
 - IPA packaging runs build SideStore only; do not run the App Store job. (2026-11-29)
 - Every IPA handed to the user must be judgeable: it shows the latest densify work from all streams, never a stripped compile-only build. (2026-11-29)
 - Estimates: no dollar figures. Give each estimate as a percentage (with a range) of the 5-hour limit, the weekly all-models limit and the weekly per-model limit (Fable etc.). Supersedes the earlier dollar-cost format. (2026-12-19)
+- The game is **A Horse Chapter** everywhere: app name under the icon, title screen, docs and replies. "All references should be A Horse Chapter." Supersedes the `Horse Game` display name. (2026-12-19)

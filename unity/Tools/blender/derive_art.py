@@ -173,6 +173,20 @@ lawn2 = recolor(keep_source("terrain_dry_diff.jpg"), (128, 146, 72), sat=0.8, co
 lawn2.save(os.path.join(TEX, "terrain_dry_diff.jpg"), quality=90)
 path = recolor(keep_source("terrain_path_diff.jpg"), (228, 196, 150), sat=0.8, contrast=0.8)
 path.save(os.path.join(TEX, "terrain_path_diff.jpg"), quality=90)
+# The terrain shader reads smoothness from the diffuse alpha, and on iOS a texture without alpha is
+# compressed with alpha 1, which turns the ground into a gray mirror of the sky at low angles (B189).
+# So the terrain layers use RGBA copies with a low, matte smoothness in the alpha.
+# Without the false sheen the bare ground read as a dark olive band beyond the grass blades, so the two grass
+# layers are also lifted most of the way to the blade color.
+BLADE_RGB = (0.64, 0.76, 0.38)
+for _key, _alpha in (("grass", 13), ("path", 20), ("dry", 13)):
+    _im = Image.open(os.path.join(TEX, f"terrain_{_key}_diff.jpg")).convert("RGB")
+    if _key != "path":
+        _a = np.asarray(_im, dtype=np.float32) / 255.0
+        _gain = 1.0 + 0.65 * (np.array(BLADE_RGB) / _a.reshape(-1, 3).mean(0) - 1.0)
+        _im = Image.fromarray((np.clip(_a * _gain, 0, 1) * 255 + 0.5).astype(np.uint8))
+    _im.putalpha(_alpha)
+    _im.save(os.path.join(TEX, f"terrain_{_key}_matte.png"), optimize=True)
 
 
 # ---------------------------------------------------------------- ground tufts (lawn, tall grass, wildflowers)
@@ -273,9 +287,9 @@ mat("bark", base="Textures/tree02_bark_diff.jpg", normal="Textures/tree02_bark_n
 mat("ground_tufts", base="Textures/ground_tuft_atlas.png", cull="off", alphaClip=0.3, instancing=True, smoothness=0.0)
 mj["materials"] = list(M.values())
 mj["terrain"] = [
-    {"key": "grass", "base": "Textures/terrain_grass_diff.jpg", "normal": "Textures/terrain_grass_nor.jpg", "tile": 3.4},
-    {"key": "path", "base": "Textures/terrain_path_diff.jpg", "normal": "Textures/terrain_path_nor.jpg", "tile": 3.0},
-    {"key": "dry", "base": "Textures/terrain_dry_diff.jpg", "normal": "Textures/terrain_grass_nor.jpg", "tile": 5.3},
+    {"key": "grass", "base": "Textures/terrain_grass_matte.png", "normal": "Textures/terrain_grass_nor.jpg", "tile": 3.4},
+    {"key": "path", "base": "Textures/terrain_path_matte.png", "normal": "Textures/terrain_path_nor.jpg", "tile": 3.0},
+    {"key": "dry", "base": "Textures/terrain_dry_matte.png", "normal": "Textures/terrain_grass_nor.jpg", "tile": 5.3},
 ]
 json.dump(mj, open(mj_path, "w"), indent=1)
 print("materials", len(mj["materials"]))
