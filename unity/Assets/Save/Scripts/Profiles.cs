@@ -18,6 +18,9 @@ namespace Saves
         public bool legacy;
         /// <summary>False until the player has named the rider and farm on the first screen.</summary>
         public bool named;
+        /// <summary>Cloud copy (accounts-api): its profile id and the save revision last agreed with the server.</summary>
+        public string cloudId = "";
+        public long cloudRevision;
     }
 
     [Serializable]
@@ -125,6 +128,33 @@ namespace Saves
             indexDirty = true;
             dataDirty = false;
         }
+
+        /// <summary>A copy of the active profile's saved values, for the cloud.</summary>
+        public static ProfileData ExportActive()
+        {
+            var data = new ProfileData();
+            foreach (var kv in floats) data.floats.Add(new FloatEntry { k = kv.Key, v = kv.Value });
+            foreach (var kv in ints) data.ints.Add(new IntEntry { k = kv.Key, v = kv.Value });
+            return data;
+        }
+
+        /// <summary>Replaces the active profile's values with a cloud copy. Reload the scene afterwards.</summary>
+        public static void ImportActive(ProfileData data, float playSeconds)
+        {
+            floats.Clear();
+            ints.Clear();
+            if (data != null)
+            {
+                if (data.floats != null) foreach (var e in data.floats) if (e != null && e.k != null) floats[e.k] = e.v;
+                if (data.ints != null) foreach (var e in data.ints) if (e != null && e.k != null) ints[e.k] = e.v;
+            }
+            Active.legacy = false;
+            Active.playSeconds = Mathf.Max(Active.playSeconds, playSeconds);
+            dataDirty = indexDirty = true;
+            Flush();
+        }
+
+        public static void MarkIndexDirty() { indexDirty = true; }
 
         /// <summary>New game: wipes the active profile's progress (its name and farm stay).</summary>
         public static void ResetActive()
