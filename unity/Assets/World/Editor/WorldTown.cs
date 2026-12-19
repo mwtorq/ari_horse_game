@@ -28,7 +28,7 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; }
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -162,6 +162,19 @@ namespace World.EditorTools
                     d.position = new Vector3(s.x, s.y, s.z);
                     d.rotation = Quaternion.Euler(0f, s.face, 0f);
                 }
+            }
+
+            // Named markers for the ranch thread's shows: RaceStart, RaceCenter, BarrelStart, Barrel 1-3.
+            if (file.markers != null)
+            {
+                foreach (var mk in file.markers)
+                {
+                    var d = new GameObject(mk.name).transform;
+                    d.SetParent(parent, false);
+                    d.position = new Vector3(mk.x, mk.y, mk.z);
+                    d.rotation = Quaternion.Euler(0f, mk.face, 0f);
+                }
+                Debug.Log($"[World] show markers: {file.markers.Length}");
             }
 
             // The townsfolk the ranch build placed on the ranch move to their shop doors and the plaza (B158).
