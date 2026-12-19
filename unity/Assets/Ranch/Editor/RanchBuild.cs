@@ -117,6 +117,22 @@ namespace Ranch.EditorTools
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
                     Render(cam, Path.Combine(dir, $"ranch-{name}-{i + 1}.png"), 1280, 720);
                 }
+                // Mid-stride poses prove the clips drive the skeleton, not just that they imported.
+                var animator = horse.GetComponentInChildren<Animator>();
+                if (animator == null) continue;
+                AnimationMode.StartAnimationMode();
+                foreach (string gait in new[] { "Walk", "Trot", "Gallop" })
+                {
+                    var clip = RanchSceneBuilder.HorseClip(horse.gameObject.name, gait);
+                    if (clip == null) continue;
+                    AnimationMode.BeginSampling();
+                    AnimationMode.SampleAnimationClip(animator.gameObject, clip, clip.length * 0.3f);
+                    AnimationMode.EndSampling();
+                    cam.transform.position = t.position + t.right * 5.0f + Vector3.up * 1.3f + t.forward * 0.2f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    Render(cam, Path.Combine(dir, $"ranch-{name}-{gait.ToLowerInvariant()}.png"), 960, 540);
+                }
+                AnimationMode.StopAnimationMode();
             }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;
