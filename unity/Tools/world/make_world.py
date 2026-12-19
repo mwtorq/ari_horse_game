@@ -413,11 +413,11 @@ def miles(a, b):
 
 def signpost(x, z, boards):
     """boards: [(name, (dest x, z), (aim x, z) or None)] -- each arrow points at aim (the road's next bend)."""
-    put("Signpost", x, z, r=0, col=1)
+    put("Signpost", x, z, r=0, s=[1.3, 1.25, 1.3], col=1)
     for k, (name, dest, aim) in enumerate(boards):
         ax, az = aim if aim else dest
         yaw = yaw_to(ax - x, az - z) - 90.0       # board's arrow tip is its local +X
-        put("SignBoard", x, z, r=yaw, col=0, dy=2.35 - 0.33 * k, cell=cell(name + "|" + miles((x, z), dest)))
+        put("SignBoard", x, z, r=yaw, s=1.55, col=0, dy=3.25 - 0.48 * k, cell=cell(name + "|" + miles((x, z), dest)))
 
 # --- town: stone wall ring with 4 gates and towers, plaza with fountain, clock tower, shops and homes
 C = P["town"]
@@ -444,8 +444,8 @@ for k in range(SIDES):
             th = 2 * math.pi * (k - 0.5) / SIDES
         put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
             col=2, y=base_y - 0.3)
-put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.04)
-put("Fountain", C[0], C[1], col=2, y=base_y + 0.04)
+put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.16)      # proud of the terrain, which wobbles a few cm
+put("Fountain", C[0], C[1], col=2, y=base_y + 0.16)
 for k in range(8):                                   # street lamps around the plaza
     th = 2 * math.pi * (k + 0.5) / 8
     put("StreetLamp", C[0] + 15.5 * math.cos(th), C[1] + 15.5 * math.sin(th), r=math.degrees(-th) + 90, col=1, y=base_y + 0.04)
@@ -539,7 +539,7 @@ for i in range(4):
     fence_line((Jc[0] + a[0], Jc[1] + a[1]), (Jc[0] + b[0], Jc[1] + b[1]), gap=(30, 38) if i == 3 else None)
 for m, lx, lz, r in [("JumpVertical", -8, -20, 90), ("JumpOxer", 8, -10, 90), ("JumpVertical", 10, 14, 60),
                      ("JumpOxer", -6, 22, 0), ("JumpVertical", -11, 4, 0), ("JumpOxer", 2, 2, 135)]:
-    put(m, Jc[0] + lx, Jc[1] + lz, r=r, col=0)
+    put(m, Jc[0] + lx, Jc[1] + lz, r=r, col=3)             # col 3: a Ranch.RanchJump with its rail collider
 Bc = P["barrel"]
 bcn = [(-17.5, -25), (17.5, -25), (17.5, 25), (-17.5, 25)]
 for i in range(4):

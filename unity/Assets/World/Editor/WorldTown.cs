@@ -265,6 +265,20 @@ namespace World.EditorTools
         static void AddColliders(GameObject inst, int kind)
         {
             if (kind <= 0) return;
+            if (kind == 3)
+            {
+                // A jump the horses take by themselves (ranch thread's contract): Ranch.RanchJump on the jump with a
+                // rail-sized box collider under it. Added by reflection so the world code needs no ranch assembly.
+                var jumpType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Ranch.RanchJump")).FirstOrDefault(t => t != null);
+                var holder = inst.transform.parent != null ? inst.transform.parent.gameObject : inst;
+                if (jumpType == null) { Debug.LogWarning("[World] Ranch.RanchJump not found; jump left without a collider"); return; }
+                // Same shape as the ranch's own jump: collider and marker on one object.
+                var rail = holder.AddComponent<BoxCollider>();
+                rail.center = new Vector3(0f, 0.39f, 0f);
+                rail.size = new Vector3(3.3f, 0.78f, 0.14f);
+                holder.AddComponent(jumpType);
+                return;
+            }
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null) continue;

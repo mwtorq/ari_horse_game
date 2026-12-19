@@ -20,7 +20,7 @@ SPEC = {
     "meadow": ("sparse_grass", "sparse_grass", (0.42, 0.50, 0.22), 0.05, 1.0),
     "field": ("withered_grass", "withered_grass", (0.86, 0.72, 0.36), 0.04, 1.1),
     "forest": ("forest_leaves_04", "forest_leaves_04", (0.30, 0.25, 0.16), 0.06, 1.0),
-    "sand": ("sand_01", "sand_01", (0.84, 0.71, 0.48), 0.08, 0.9),
+    "sand": ("sand_01", "sand_01", (0.87, 0.75, 0.52), 0.06, 0.45),
     "beach": ("coast_sand_01", "coast_sand_01", (0.86, 0.79, 0.63), 0.12, 0.9),
     "rock": ("aerial_rocks_02", "aerial_rocks_02", (0.62, 0.59, 0.55), 0.03, 1.0),
     "snow": ("snow_02", "snow_02", (0.90, 0.92, 0.95), 0.28, 0.8),
