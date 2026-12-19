@@ -10,7 +10,11 @@
     0.72
    ],
    "yaw": 180,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_Ottoman_01",
@@ -20,7 +24,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_ArmChair_01",
@@ -30,7 +38,11 @@
     0.72
    ],
    "yaw": 131,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_Rockingchair_01",
@@ -40,7 +52,11 @@
     0.72
    ],
    "yaw": 228,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_side_table_01",
@@ -50,7 +66,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_vintage_oil_lamp",
@@ -60,7 +80,11 @@
     1.271
    ],
    "yaw": 0,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_wooden_bookshelf_worn",
@@ -70,7 +94,11 @@
     0.72
    ],
    "yaw": 90,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_wall_clock",
@@ -80,7 +108,11 @@
     2.0
    ],
    "yaw": 0,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_vintage_grandfather_clock_01",
@@ -90,7 +122,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_dining_table",
@@ -100,7 +136,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_chair_01",
@@ -110,7 +150,11 @@
     0.72
    ],
    "yaw": 180,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_chair_01",
@@ -120,7 +164,11 @@
     0.72
    ],
    "yaw": 180,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_chair_01",
@@ -130,7 +178,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_chair_01",
@@ -140,7 +192,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_lantern_chandelier_01",
@@ -150,7 +206,11 @@
     2.22
    ],
    "yaw": 0,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_cabinet",
@@ -160,7 +220,11 @@
     0.72
    ],
    "yaw": 90,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_electric_stove",
@@ -170,7 +234,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_pot_enamel_01",
@@ -180,7 +248,11 @@
     1.579
    ],
    "yaw": 15,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_bench",
@@ -190,7 +262,11 @@
     0.72
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_shelves",
@@ -200,7 +276,11 @@
     0.72
    ],
    "yaw": 90,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_GothicBed_01",
@@ -210,7 +290,11 @@
     3.3
    ],
    "yaw": -90,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_painted_wooden_nightstand",
@@ -220,7 +304,11 @@
     3.3
    ],
    "yaw": -90,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_vintage_oil_lamp",
@@ -230,7 +318,11 @@
     3.916
    ],
    "yaw": 0,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_vintage_wooden_drawer_01",
@@ -240,7 +332,11 @@
     3.3
    ],
    "yaw": 90,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_ornate_mirror_01",
@@ -250,7 +346,11 @@
     4.5
    ],
    "yaw": 90,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_vintage_day_bed",
@@ -260,7 +360,11 @@
     3.3
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_ClassicNightstand_01",
@@ -270,7 +374,11 @@
     3.3
    ],
    "yaw": 0,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_Rockingchair_01",
@@ -280,7 +388,11 @@
     3.3
    ],
    "yaw": 135,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_GothicCommode_01",
@@ -290,7 +402,11 @@
     3.3
    ],
    "yaw": -90,
-   "solid": true
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   },
   {
    "model": "H_hanging_picture_frame_01",
@@ -300,7 +416,11 @@
     4.65
    ],
    "yaw": -90,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    2.5
+   ]
   },
   {
    "model": "H_ornate_mirror_01",
@@ -310,7 +430,123 @@
     4.45
    ],
    "yaw": 0,
-   "solid": false
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_clawfoot_tub",
+   "pos": [
+    -4.62,
+    2.42,
+    3.3
+   ],
+   "yaw": 0,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_pedestal_sink",
+   "pos": [
+    -2.2,
+    3.35,
+    3.3
+   ],
+   "yaw": 0,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_toilet",
+   "pos": [
+    -3.35,
+    3.185,
+    3.3
+   ],
+   "yaw": 0,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_wooden_crate_01",
+   "pos": [
+    4.45,
+    -3.27,
+    0.72
+   ],
+   "yaw": 4,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_wooden_broom",
+   "pos": [
+    4.95,
+    -3.35,
+    0.72
+   ],
+   "yaw": 0,
+   "solid": false,
+   "tilt": [
+    13.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_wicker_basket_02",
+   "pos": [
+    -6.1,
+    -1.72,
+    0.72
+   ],
+   "yaw": 20,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_vintage_suitcase",
+   "pos": [
+    3.3,
+    -3.41,
+    3.3
+   ],
+   "yaw": 0,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_wooden_crate_01",
+   "pos": [
+    -7.6,
+    -1.72,
+    0.72
+   ],
+   "yaw": -3,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
   }
  ],
  "lamps": [

@@ -66,7 +66,7 @@ No attribution is required. It is recorded here for provenance.
 | interior_tiles | house kitchen floor (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/interior_tiles](https://polyhaven.com/a/interior_tiles) |
 | marble_01 | house bathroom floor (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/marble_01](https://polyhaven.com/a/marble_01) |
 | plastered_wall_04 | house walls and ceilings (tinted per room) (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/plastered_wall_04](https://polyhaven.com/a/plastered_wall_04) |
-| decrepit_wallpaper | house: Nina's room wallpaper (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/decrepit_wallpaper](https://polyhaven.com/a/decrepit_wallpaper) |
+| old_planks_02 | house mudroom floor (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/old_planks_02](https://polyhaven.com/a/old_planks_02) |
 | stair_planks | house stairs and rails (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/stair_planks](https://polyhaven.com/a/stair_planks) |
 | blue_painted_planks | house kitchen cabinets (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/blue_painted_planks](https://polyhaven.com/a/blue_painted_planks) |
 | brown_planks_05 | house mudroom boards (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/brown_planks_05](https://polyhaven.com/a/brown_planks_05) |
@@ -97,6 +97,11 @@ No attribution is required. It is recorded here for provenance.
 | GothicCommode_01 (model) | house furniture, `Models/H_GothicCommode_01.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/GothicCommode_01](https://polyhaven.com/a/GothicCommode_01) |
 | hanging_picture_frame_01 (model) | house furniture, `Models/H_hanging_picture_frame_01.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/hanging_picture_frame_01](https://polyhaven.com/a/hanging_picture_frame_01) |
 | ClassicNightstand_01 (model) | house furniture, `Models/H_ClassicNightstand_01.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/ClassicNightstand_01](https://polyhaven.com/a/ClassicNightstand_01) |
+| wooden_crate_01 (model) | house furniture, `Models/H_wooden_crate_01.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wooden_crate_01](https://polyhaven.com/a/wooden_crate_01) |
+| wooden_broom (model) | house furniture, `Models/H_wooden_broom.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wooden_broom](https://polyhaven.com/a/wooden_broom) |
+| vintage_suitcase (model) | house furniture, `Models/H_vintage_suitcase.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) |
+| wicker_basket_02 (model) | house furniture, `Models/H_wicker_basket_02.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
+| House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decals (grime, stain) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
 ## Caladea Bold font — Apache License 2.0
 

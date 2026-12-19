@@ -23,7 +23,7 @@ namespace Ranch.EditorTools
             public bool instancing;
         }
         [Serializable] class HouseMaterialFile { public HouseMaterialSpec[] materials; }
-        [Serializable] class HouseProp { public string model; public float[] pos; public float yaw; public bool solid; }
+        [Serializable] class HouseProp { public string model; public float[] pos; public float yaw; public bool solid; public float[] tilt; }
         [Serializable] class HousePropSize { public string model; public float[] size; }
         [Serializable] class HousePropSizes { public HousePropSize[] items; }
         [Serializable] class HouseLamp { public float[] pos, color; public float intensity, range; }
@@ -128,7 +128,9 @@ namespace Ranch.EditorTools
                 var holder = new GameObject(p.model).transform;
                 holder.SetParent(inside, false);
                 holder.localPosition = L(p.pos);
-                holder.localRotation = Quaternion.Euler(0f, -p.yaw, 0f);
+                // Blender Rz(yaw)*Ry(ty)*Rx(tx) in Unity axes.
+                float tx = p.tilt != null && p.tilt.Length > 1 ? p.tilt[0] : 0f, ty = p.tilt != null && p.tilt.Length > 1 ? p.tilt[1] : 0f;
+                holder.localRotation = Quaternion.Euler(0f, -p.yaw, 0f) * Quaternion.Euler(0f, 0f, ty) * Quaternion.Euler(tx, 0f, 0f);
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(p.model), holder);
                 inst.transform.localPosition = Vector3.zero;
                 if (p.solid && sizes.TryGetValue(p.model, out var s))

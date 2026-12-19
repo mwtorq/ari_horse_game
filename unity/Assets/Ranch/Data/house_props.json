@@ -1,6 +1,30 @@
 {
  "items": [
   {
+   "model": "H_toilet",
+   "size": [
+    0.45,
+    0.722,
+    0.94
+   ]
+  },
+  {
+   "model": "H_clawfoot_tub",
+   "size": [
+    0.749,
+    1.724,
+    0.791
+   ]
+  },
+  {
+   "model": "H_pedestal_sink",
+   "size": [
+    0.58,
+    0.466,
+    0.981
+   ]
+  },
+  {
    "model": "H_sofa_02",
    "size": [
     1.807,
@@ -198,6 +222,54 @@
     0.568,
     0.424,
     0.7
+   ]
+  },
+  {
+   "model": "H_cardboard_box_01",
+   "size": [
+    0.387,
+    0.515,
+    0.341
+   ]
+  },
+  {
+   "model": "H_wooden_crate_01",
+   "size": [
+    0.825,
+    0.409,
+    0.349
+   ]
+  },
+  {
+   "model": "H_wooden_bucket_01",
+   "size": [
+    0.367,
+    0.341,
+    0.55
+   ]
+  },
+  {
+   "model": "H_wooden_broom",
+   "size": [
+    0.488,
+    0.113,
+    1.455
+   ]
+  },
+  {
+   "model": "H_vintage_suitcase",
+   "size": [
+    1.612,
+    0.239,
+    0.57
+   ]
+  },
+  {
+   "model": "H_wicker_basket_02",
+   "size": [
+    0.347,
+    0.254,
+    0.201
    ]
   }
  ]

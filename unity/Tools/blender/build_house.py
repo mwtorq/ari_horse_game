@@ -29,11 +29,11 @@ TILE = {"trim_white": (1.2, False), "house_siding": (2.4, True), "roof_slate": (
         "porch_wood": (1.5, True), "metal_dark": (1.0, False), "bark": (1.0, False),
         "ip_floor_old": (2.2, True), "ip_floor_oak": (2.0, True), "ip_tile": (1.4, False), "ip_bath_floor": (1.6, False),
         "ip_wall_cream": (2.5, False), "ip_wall_sage": (2.5, False), "ip_wall_blue": (2.5, False),
-        "ip_wall_white": (2.5, False), "ip_wallpaper": (1.6, False), "ip_ceiling": (2.5, False), "ip_trim": (1.2, False),
+        "ip_wall_white": (2.5, False), "ip_wallpaper": (2.5, False), "ip_ceiling": (2.5, False), "ip_trim": (1.2, False),
         "ip_stair": (1.2, True), "ip_cabinet": (1.2, True), "ip_counter": (1.0, True), "ip_planks": (2.0, True),
         "ip_beadboard": (1.0, False), "ip_rug": (0.9, False), "ip_runner": (0.6, False), "ip_porcelain": (1.0, False),
         "ip_chrome": (1.0, False), "ip_firebox": (1.0, False), "ip_ember": (1.0, False), "ip_towel": (0.5, False),
-        "ip_quilt": (0.7, False)}
+        "ip_quilt": (0.7, False), "ip_floor_planks": (2.0, True), "ip_seat": (1.0, False)}
 
 
 class Mesh:
@@ -101,13 +101,40 @@ class Mesh:
         if closed_bottom:
             self.bm.faces.new(vs[0][::-1]).material_index = idx
 
+    def decal(self, mat, c, normal, w, h, spin=0.0, flip=False):
+        """A see-through decal: a w x h quad at c facing along `normal` ('+x', '-y', '-z', ...), lifted 3 mm off
+        the surface, with its own 0..1 UVs (the texture's top edge up, or toward +y on a ceiling)."""
+        ax, sg = normal[1], (1 if normal[0] == '+' else -1)
+        n = Vector({'x': (sg, 0, 0), 'y': (0, sg, 0), 'z': (0, 0, sg)}[ax])
+        up = Vector((0, 0, 1)) if ax != 'z' else Vector((0, 1, 0))
+        right = up.cross(n).normalized()
+        if spin:
+            rot = Matrix.Rotation(spin, 3, n)
+            right, up = rot @ right, rot @ up
+        if flip:
+            right = -right
+        o = Vector(c) + n * 0.003
+        corners = [o - right * w / 2 - up * h / 2, o + right * w / 2 - up * h / 2, o + right * w / 2 + up * h / 2, o - right * w / 2 + up * h / 2]
+        vs = [self.bm.verts.new(p) for p in corners]
+        f = self.bm.faces.new(vs)
+        f.material_index = self.mi(mat)
+        if not hasattr(self, "decals"):
+            self.decals = []
+        self.decals.append((f, [(0, 0), (1, 0), (1, 1), (0, 1)]))
+
     def finish(self):
         # Faces keep the winding they were made with: closed boxes and prisms come out right, and the open
         # lofts (tub, basins) must stay two-sided by material, so no global recalculation here.
         keep = self.mats.index("ip_porcelain") if "ip_porcelain" in self.mats else -1
-        bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f.material_index != keep])
+        decal_faces = {f: uvs for f, uvs in getattr(self, "decals", [])}
+        bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f.material_index != keep and f not in decal_faces])
         uv = self.bm.loops.layers.uv.new("UVMap")
+        for f, uvs in decal_faces.items():
+            for l, t in zip(f.loops, uvs):
+                l[uv].uv = t
         for f in self.bm.faces:
+            if f in decal_faces:
+                continue
             mat = self.mats[f.material_index]
             tile, horiz = TILE.get(mat, (1.0, False))
             n = f.normal
@@ -409,7 +436,7 @@ HOLE_Y0 = -0.7
 house.span("ip_floor_old", (-ix, -iy, FL - 0.06), (-HX, iy, FL))
 house.span("ip_floor_old", (-HX, -iy, FL - 0.06), (HX, iy, FL))
 house.span("ip_tile", (HX, -iy, FL - 0.06), (ix, iy, FL))
-house.span("ip_floor_old", (WX0 + T, wy0 + T, FL - 0.06), (WX1, wy1 - T, FL))
+house.span("ip_floor_planks", (WX0 + T, wy0 + T, FL - 0.06), (WX1, wy1 - T, FL))
 house.span("ip_floor_old", (-hw - 0.01, WY - 0.8, FL - 0.06), (-hw + T + 0.01, WY + 0.8, FL))   # threshold to the wing
 house.span("ip_floor_old", (-0.55, -hd - 0.01, FL - 0.06), (0.55, -hd + T + 0.01, FL))        # front door threshold
 house.span("ip_tile", (hw - T - 0.01, -2.1, FL - 0.06), (hw + 0.01, -1.1, FL))                 # side door threshold
@@ -592,34 +619,8 @@ def superellipse(cx, cy, a, b, z, n=24, p=4.0):
         pts.append((cx + a * math.copysign(abs(c) ** (2 / p), c), cy + b * math.copysign(abs(s) ** (2 / p), s), z))
     return pts
 
-# clawfoot tub along the end wall (x -5.0..-4.25, y 1.55..3.3)
-tcx, tcy = -4.62, 2.42
-outer = [superellipse(tcx, tcy, 0.3 + 0.07 * k, 0.78 + 0.07 * k, UF + 0.18 + 0.15 * k) for k in range(4)]
-outer.append(superellipse(tcx, tcy, 0.4, 0.88, UF + 0.66))
-inner = [superellipse(tcx, tcy, 0.33, 0.8, UF + 0.64), superellipse(tcx, tcy, 0.3, 0.74, UF + 0.42),
-         superellipse(tcx, tcy, 0.22, 0.62, UF + 0.26)]
-house.loft("ip_porcelain", outer + inner)
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        house.cyl("ip_chrome", (tcx + sx * 0.24, tcy + sy * 0.62, UF + 0.1), 0.05, 0.035, 0.2, sides=8)
-house.cyl("ip_chrome", (tcx, tcy + 0.86, UF + 0.8), 0.016, 0.016, 0.3, sides=8)
-# pedestal sink with the mirror above it (back wall)
-skx = -2.2
-house.cyl("ip_porcelain", (skx, iy - 0.25, UF + 0.38), 0.12, 0.08, 0.76, sides=14)
-house.loft("ip_porcelain", [superellipse(skx, iy - 0.27, 0.12, 0.09, UF + 0.72, p=2.4),
-                            superellipse(skx, iy - 0.27, 0.27, 0.22, UF + 0.86, p=2.4),
-                            superellipse(skx, iy - 0.27, 0.22, 0.17, UF + 0.86, p=2.4),
-                            superellipse(skx, iy - 0.27, 0.14, 0.1, UF + 0.76, p=2.4)])
-house.cyl("ip_chrome", (skx, iy - 0.08, UF + 0.95), 0.015, 0.015, 0.16, sides=8)
-# toilet with a high tank
-tx = -3.35
-house.cyl("ip_porcelain", (tx, iy - 0.38, UF + 0.2), 0.16, 0.12, 0.4, sides=14)
-house.loft("ip_porcelain", [superellipse(tx, iy - 0.4, 0.17, 0.23, UF + 0.38, p=2.2),
-                            superellipse(tx, iy - 0.4, 0.19, 0.25, UF + 0.44, p=2.2)])
-house.span("ip_counter", (tx - 0.2, iy - 0.67, UF + 0.44), (tx + 0.2, iy - 0.13, UF + 0.47))     # wooden seat
-house.span("ip_porcelain", (tx - 0.22, iy - 0.2, UF + 0.47), (tx + 0.22, iy - 0.02, UF + 0.85))   # tank
-house.span("ip_porcelain", (tx - 0.24, iy - 0.22, UF + 0.85), (tx + 0.24, iy - 0.01, UF + 0.88))
-house.span("ip_chrome", (tx + 0.12, iy - 0.235, UF + 0.76), (tx + 0.2, iy - 0.215, UF + 0.78))
+# the tub, the pedestal sink and the toilet are models (build_house_fixtures.py), placed in house.json
+tcx, tcy, skx, tx = -4.62, 2.42, -2.2, -3.35
 # towel bar and towel on the partition wall
 house.cyl("ip_chrome", (-1.6, 1.0 + PT / 2 + 0.06, UF + 1.25), 0.012, 0.012, 0.6, sides=8, axis='X')
 house.span("ip_towel", (-1.85, 1.0 + PT / 2 + 0.03, UF + 0.75), (-1.35, 1.0 + PT / 2 + 0.09, UF + 1.27))
@@ -643,6 +644,22 @@ house.span("ip_runner", (2.3, -1.7, UF), (3.4, 1.7, UF + 0.012))                
 house.span("ip_rug", (-4.3, -2.9, UF), (-2.0, -0.6, UF + 0.012))                                 # Nina's room
 house.span("ip_runner", (-0.95, -3.2, UF), (-0.1, 2.9, UF + 0.012))                              # upstairs hall
 house.span("ip_rug", (2.0, -2.2, FL), (4.3, -0.2, FL + 0.012))                                   # under the table
+
+
+# ------------------------------------------------------------------ wear: lived in, just old
+# (B191: "a bit more rundown", then "too run down now - it was being lived in"): only light marks of age,
+# a faded stain or two, soot over the fireplace, scuffs by the doors, and Nina's wallpaper lifting at a seam.
+GZ = (FL + GC) / 2
+UZ = (UF + UC) / 2
+D = house.decal
+D("ip_decal_grime", (CHX, fy - 0.5, 2.0), "-y", 0.9, 0.6)                         # soot over the firebox
+D("ip_decal_stain", (-1.8, iy - 0.02, 2.4), "-y", 0.55, 0.7)                        # faded, under the old window
+D("ip_decal_grime", (0.0, -iy + 0.02, FL + 0.16), "+y", 1.4, 0.3)                   # scuffs by the front door
+D("ip_decal_grime", (4.68, iy - 0.02, FL + 1.2), "-y", 0.8, 0.7)                    # behind the stove
+D("ip_decal_grime", (ix - 0.02, -1.6, FL + 0.18), "-x", 1.2, 0.32)                  # by the kitchen door
+D("ip_decal_grime", (-7.4, wy_in1 - 0.02, FL + 0.3), "-y", 1.6, 0.5)               # mudroom, behind the boots
+D("ip_decal_stain", (-3.3, -1.6, UC - 0.005), "-z", 1.0, 0.9)                       # Nina's ceiling, old and dry
+D("ip_decal_grime", (-3.35, iy - 0.03, UF + 0.2), "-y", 0.9, 0.35)                  # bathroom floor line
 
 # a quilt over the bed (the model's bedding is plain white)
 BED = (4.05, 0.0)
@@ -734,26 +751,28 @@ def tex(name):
 
 
 IP = [
-    ("ip_floor_old", tex("old_wooden_floor_01_diff.jpg"), tex("old_wooden_floor_01_nor.jpg"), [0.92, 0.86, 0.8], 0.32),
-    ("ip_floor_oak", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.9, 0.86, 0.82], 0.35),
-    ("ip_tile", tex("interior_tiles_diff.jpg"), tex("interior_tiles_nor.jpg"), [0.95, 0.82, 0.7], 0.3),
+    ("ip_floor_old", tex("old_wooden_floor_01_diff.jpg"), tex("old_wooden_floor_01_nor.jpg"), [0.86, 0.8, 0.74], 0.24),
+    ("ip_floor_oak", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.82, 0.76, 0.7], 0.26),
+    ("ip_tile", tex("interior_tiles_diff.jpg"), tex("interior_tiles_nor.jpg"), [0.9, 0.78, 0.67], 0.26),
     ("ip_bath_floor", tex("marble_01_diff.jpg"), tex("marble_01_nor.jpg"), [0.98, 0.98, 0.96], 0.45),
-    ("ip_wall_cream", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [1.0, 0.95, 0.84], 0.08),
-    ("ip_wall_sage", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.86, 0.93, 0.8], 0.08),
-    ("ip_wall_blue", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.72, 0.84, 1.0], 0.08),
-    ("ip_wall_white", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [1.0, 1.0, 0.98], 0.1),
-    ("ip_wallpaper", tex("decrepit_wallpaper_diff.jpg"), tex("decrepit_wallpaper_nor.jpg"), [1.0, 0.94, 0.86], 0.1),
-    ("ip_ceiling", tex("plastered_wall_04_diff.jpg"), "", [1.0, 1.0, 0.97], 0.05),
-    ("ip_trim", "Textures/paint_white_diff.jpg", "", [0.97, 0.96, 0.92], 0.3),
+    ("ip_wall_cream", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.91, 0.8], 0.07),
+    ("ip_wall_sage", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.83, 0.9, 0.76], 0.07),
+    ("ip_wall_blue", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.7, 0.81, 0.95], 0.07),
+    ("ip_wall_white", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.96, 0.92], 0.09),
+    ("ip_wallpaper", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.95, 0.84, 0.8], 0.1),   # Nina's room: dusty rose paint
+    ("ip_ceiling", tex("plastered_wall_04_diff.jpg"), "", [0.96, 0.94, 0.9], 0.05),
+    ("ip_trim", "Textures/paint_white_diff.jpg", "", [0.94, 0.92, 0.86], 0.26),
     ("ip_stair", tex("stair_planks_diff.jpg"), tex("stair_planks_nor.jpg"), [1.0, 1.0, 1.0], 0.35),
     ("ip_cabinet", tex("blue_painted_planks_diff.jpg"), tex("blue_painted_planks_nor.jpg"), [0.95, 1.0, 1.0], 0.2),
     ("ip_counter", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.85, 0.72, 0.6], 0.35),
-    ("ip_planks", tex("brown_planks_05_diff.jpg"), tex("brown_planks_05_nor.jpg"), [0.85, 0.78, 0.68], 0.12),
+    ("ip_planks", tex("brown_planks_05_diff.jpg"), tex("brown_planks_05_nor.jpg"), [0.75, 0.68, 0.58], 0.1),
+    ("ip_floor_planks", tex("old_planks_02_diff.jpg"), tex("old_planks_02_nor.jpg"), [0.95, 0.92, 0.88], 0.1),
     ("ip_beadboard", "Textures/planks_white_diff.jpg", "Textures/planks_white_nor.jpg", [0.97, 0.97, 0.95], 0.3),
     ("ip_rug", tex("fabric_pattern_05_diff.jpg"), tex("fabric_pattern_05_nor.jpg"), [0.85, 0.55, 0.45], 0.02),
     ("ip_runner", tex("quatrefoil_jacquard_fabric_diff.jpg"), tex("quatrefoil_jacquard_fabric_nor.jpg"), [0.9, 0.7, 0.6], 0.05),
     ("ip_towel", tex("fabric_pattern_05_diff.jpg"), "", [0.95, 0.97, 1.0], 0.02),
-    ("ip_porcelain", "", "", [0.93, 0.93, 0.91], 0.82),
+    ("ip_porcelain", "", "", [0.9, 0.89, 0.85], 0.75),
+    ("ip_seat", "", "", [0.93, 0.92, 0.88], 0.55),
     ("ip_chrome", "", "", [0.8, 0.8, 0.82], 0.85),
     ("ip_firebox", "", "", [0.05, 0.045, 0.04], 0.05),
     ("ip_ember", "", "", [1.0, 0.42, 0.1], 0.1),
@@ -767,8 +786,13 @@ for (name, base, nrm, color, smooth) in IP:
         s["emission"] = [3.0, 1.1, 0.25]
     specs.append(s)
 specs.append({"name": "window_glass", "base": "", "normal": "", "metallicGloss": "", "occlusion": "",
-              "color": [0.72, 0.8, 0.84], "smoothness": 0.95, "metallic": 0.0, "cull": "off", "alphaClip": 0.0,
-              "instancing": False, "alpha": 0.16})
+              "color": [0.68, 0.74, 0.74], "smoothness": 0.9, "metallic": 0.0, "cull": "off", "alphaClip": 0.0,
+              "instancing": False, "alpha": 0.2})                                   # old glass
+for (name, img, clip, alpha, cull) in (("ip_decal_stain", "decal_stain.png", 0.0, 0.98, "back"),
+                                       ("ip_decal_grime", "decal_grime.png", 0.0, 0.98, "back")):
+    specs.append({"name": name, "base": tex(img), "normal": "", "metallicGloss": "", "occlusion": "",
+                  "color": [1.0, 1.0, 1.0], "smoothness": 0.05, "metallic": 0.0, "cull": cull, "alphaClip": clip,
+                  "instancing": False, "alpha": alpha})
 os.makedirs(os.path.join(ART, "House"), exist_ok=True)
 with open(os.path.join(ART, "House", "interior_materials.json"), "w") as f:
     json.dump({"materials": specs}, f, indent=1)
@@ -776,8 +800,18 @@ with open(os.path.join(ART, "House", "interior_materials.json"), "w") as f:
 # ------------------------------------------------------------------ house.json
 # Furniture: model, position (on the floor or a surface), yaw in degrees (Blender, about z; Poly Haven pieces
 # face -y), and whether it blocks walking.
-def P(model, x, y, z, yaw=0.0, solid=True):
-    return {"model": "H_" + model, "pos": [round(x, 3), round(y, 3), round(z, 3)], "yaw": yaw, "solid": solid}
+def P(model, x, y, z, yaw=0.0, solid=True, tilt=(0.0, 0.0)):
+    """tilt: degrees about the piece's own x then y axes (Blender), before the yaw."""
+    return {"model": "H_" + model, "pos": [round(x, 3), round(y, 3), round(z, 3)], "yaw": yaw, "solid": solid,
+            "tilt": [tilt[0], tilt[1]]}
+
+
+_sizes = {i["model"]: i["size"] for i in json.load(open(os.path.join(DATA, "house_props.json")))["items"]} \
+    if os.path.exists(os.path.join(DATA, "house_props.json")) else {}
+
+
+def top(model, z):
+    return z + _sizes.get("H_" + model, [0, 0, 0.35])[2]
 
 props = [
     # living room
@@ -815,9 +849,18 @@ props = [
     P("ClassicNightstand_01", -4.6, 0.7, UF, 0),
     P("Rockingchair_01", -4.3, -2.75, UF, 135),
     P("GothicCommode_01", -HX - e - 0.3, -0.75, UF, -90),
-    P("hanging_picture_frame_01", -HX - e - 0.02, -0.75, UF + 1.35, -90, False),
+    P("hanging_picture_frame_01", -HX - e - 0.02, -0.75, UF + 1.35, -90, False, tilt=(0.0, 2.5)),   # hanging a little crooked
     # bathroom
     P("ornate_mirror_01", skx, iy - 0.02, UF + 1.15, 0, False),
+    P("clawfoot_tub", tcx, tcy, UF, 0),
+    P("pedestal_sink", skx, iy - 0.22, UF, 0),
+    P("toilet", tx, iy - 0.385, UF, 0),
+    # lived-in bits: a broom, a basket, a crate by the boots, your suitcase
+    P("wooden_crate_01", 4.45, -iy + 0.3, FL, 4),
+    P("wooden_broom", 4.95, -iy + 0.22, FL, 0, False, tilt=(13.0, 0.0)),
+    P("wicker_basket_02", -6.1, wy_in0 + 0.3, FL, 20),
+    P("vintage_suitcase", 3.3, -iy + 0.16, UF, 0),
+    P("wooden_crate_01", -7.6, wy_in0 + 0.3, FL, -3),
 ]
 
 def L(x, y, z, intensity, rng, warm=True):

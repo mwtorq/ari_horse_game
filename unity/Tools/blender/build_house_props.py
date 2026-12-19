@@ -27,7 +27,11 @@ ASSETS = ["sofa_02", "ArmChair_01", "Rockingchair_01", "Ottoman_01", "side_table
           "painted_wooden_cabinet", "electric_stove", "pot_enamel_01", "wall_clock", "lantern_chandelier_01",
           "painted_wooden_bench", "painted_wooden_shelves", "GothicBed_01", "painted_wooden_nightstand",
           "vintage_wooden_drawer_01", "ornate_mirror_01", "vintage_day_bed", "GothicCommode_01",
-          "hanging_picture_frame_01", "ClassicNightstand_01"]
+          "hanging_picture_frame_01", "ClassicNightstand_01",
+          # lived-in clutter (B191)
+          "wooden_crate_01", "wooden_broom", "vintage_suitcase", "wicker_basket_02"]
+SMALL = {"wooden_crate_01": 2500, "wooden_broom": 2000,
+         "vintage_suitcase": 3000, "wicker_basket_02": 3000}
 
 
 def linked_image(sock):
@@ -77,9 +81,10 @@ for aid in ASSETS:
     ob.name = ob.data.name = "H_" + aid
     ob.data.calc_loop_triangles()
     tris = len(ob.data.loop_triangles)
-    if tris > MAX_TRIS:
+    cap = SMALL.get(aid, MAX_TRIS)
+    if tris > cap:
         dec = ob.modifiers.new("dec", 'DECIMATE')
-        dec.ratio = MAX_TRIS / tris
+        dec.ratio = cap / tris
         bpy.ops.object.modifier_apply(modifier=dec.name)
     ob.data.calc_loop_triangles()
     tris_after = len(ob.data.loop_triangles)
@@ -133,5 +138,8 @@ for aid in ASSETS:
 os.makedirs(os.path.join(ART, "House"), exist_ok=True)
 with open(os.path.join(ART, "House", "props_materials.json"), "w") as f:
     json.dump({"materials": specs}, f, indent=1)
-with open(os.path.join(DATA, "house_props.json"), "w") as f:
-    json.dump({"items": [{"model": k, "size": v} for k, v in sizes.items()]}, f, indent=1)
+sp = os.path.join(DATA, "house_props.json")
+old = json.load(open(sp))["items"] if os.path.exists(sp) else []
+items = [i for i in old if i["model"] not in sizes] + [{"model": k, "size": v} for k, v in sizes.items()]
+with open(sp, "w") as f:
+    json.dump({"items": items}, f, indent=1)

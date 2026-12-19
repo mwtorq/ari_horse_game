@@ -611,6 +611,150 @@
    "alphaClip": 0.0,
    "instancing": false,
    "alpha": 1.0
+  },
+  {
+   "name": "hp_cardboard_box_01_0",
+   "base": "House/Textures/cardboard_box_01_0_diff.jpg",
+   "normal": "House/Textures/cardboard_box_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.416,
+   "metallic": 0.002,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wooden_crate_01_0",
+   "base": "House/Textures/wooden_crate_01_0_diff.jpg",
+   "normal": "House/Textures/wooden_crate_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.296,
+   "metallic": 0.279,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wooden_bucket_01_0",
+   "base": "House/Textures/wooden_bucket_01_0_diff.jpg",
+   "normal": "House/Textures/wooden_bucket_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.362,
+   "metallic": 0.123,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wooden_broom_0",
+   "base": "House/Textures/wooden_broom_0_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.5,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wooden_broom_1",
+   "base": "House/Textures/wooden_broom_1_diff.jpg",
+   "normal": "House/Textures/wooden_broom_2_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.442,
+   "metallic": 0.046,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_suitcase_0",
+   "base": "House/Textures/vintage_suitcase_0_diff.jpg",
+   "normal": "House/Textures/vintage_suitcase_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.585,
+   "metallic": 0.036,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_suitcase_1",
+   "base": "House/Textures/vintage_suitcase_2_diff.jpg",
+   "normal": "House/Textures/vintage_suitcase_3_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.585,
+   "metallic": 0.036,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wicker_basket_02_0",
+   "base": "House/Textures/wicker_basket_02_0_diff.jpg",
+   "normal": "House/Textures/wicker_basket_02_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.612,
+   "metallic": 0.005,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
   }
  ]
 }
