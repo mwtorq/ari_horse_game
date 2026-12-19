@@ -22,6 +22,10 @@ The Sleipner horse used in the first Milestone 1 run was removed: its licence do
 
 The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
 
+## Horse breeds (derived from the two horses above)
+
+`Assets/Breeds/Art/Textures/*` are the Akhal-Teke and paint horse coat textures above (CC BY 4.0, same credits) with white markings and Appaloosa spots painted in by `Tools/blender/breed_coats.py`. The breed body shapes are blend shapes computed from those models' own meshes in the editor (`Assets/Breeds/Editor/BreedSetup.cs`). No new outside asset is used.
+
 ## Poly Haven — CC0 1.0 (public domain)
 
 No attribution is required. It is recorded here for provenance.
