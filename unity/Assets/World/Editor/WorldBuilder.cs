@@ -40,15 +40,15 @@ namespace World.EditorTools
         // tiles blend into the ranch with no seam in look.
         static readonly Dictionary<string, (string diff, string nor, float tile)> LayerArt = new Dictionary<string, (string, string, float)>
         {
-            ["grass"] = (RanchArt + "/Textures/terrain_grass_diff.jpg", RanchArt + "/Textures/terrain_grass_nor.jpg", 3.4f),
-            ["path"] = (RanchArt + "/Textures/terrain_path_diff.jpg", RanchArt + "/Textures/terrain_path_nor.jpg", 3.0f),
-            ["meadow"] = (Art + "/Textures/world_meadow_diff.jpg", Art + "/Textures/world_meadow_nor.jpg", 4.5f),
-            ["field"] = (Art + "/Textures/world_field_diff.jpg", Art + "/Textures/world_field_nor.jpg", 5.0f),
-            ["forest"] = (Art + "/Textures/world_forest_diff.jpg", Art + "/Textures/world_forest_nor.jpg", 4.0f),
-            ["sand"] = (Art + "/Textures/world_sand_diff.jpg", Art + "/Textures/world_sand_nor.jpg", 6.0f),
-            ["beach"] = (Art + "/Textures/world_beach_diff.jpg", Art + "/Textures/world_beach_nor.jpg", 5.0f),
-            ["rock"] = (Art + "/Textures/world_rock_diff.jpg", Art + "/Textures/world_rock_nor.jpg", 16.0f),
-            ["snow"] = (Art + "/Textures/world_snow_diff.jpg", Art + "/Textures/world_snow_nor.jpg", 6.0f),
+            ["grass"] = (Art + "/Textures/world_grass_diff.png", RanchArt + "/Textures/terrain_grass_nor.jpg", 3.4f),
+            ["path"] = (Art + "/Textures/world_path_diff.png", RanchArt + "/Textures/terrain_path_nor.jpg", 3.0f),
+            ["meadow"] = (Art + "/Textures/world_meadow_diff.png", Art + "/Textures/world_meadow_nor.jpg", 4.5f),
+            ["field"] = (Art + "/Textures/world_field_diff.png", Art + "/Textures/world_field_nor.jpg", 5.0f),
+            ["forest"] = (Art + "/Textures/world_forest_diff.png", Art + "/Textures/world_forest_nor.jpg", 4.0f),
+            ["sand"] = (Art + "/Textures/world_sand_diff.png", Art + "/Textures/world_sand_nor.jpg", 6.0f),
+            ["beach"] = (Art + "/Textures/world_beach_diff.png", Art + "/Textures/world_beach_nor.jpg", 5.0f),
+            ["rock"] = (Art + "/Textures/world_rock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),
+            ["snow"] = (Art + "/Textures/world_snow_diff.png", Art + "/Textures/world_snow_nor.jpg", 6.0f),
         };
 
         const float TreeDistance = 2600f;
@@ -121,12 +121,14 @@ namespace World.EditorTools
                         grid[tx, tz].SetNeighbors(tx > 0 ? grid[tx - 1, tz] : null, tz < T - 1 ? grid[tx, tz + 1] : null,
                             tx < T - 1 ? grid[tx + 1, tz] : null, tz > 0 ? grid[tx, tz - 1] : null);
 
+            grassGrower = AddGrass(holder);
             BuildWater(holder);
             BuildEdges(holder);
             AssetDatabase.SaveAssets();
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
             TryShot(() => Overview(shots + "/world-overview.png"));
+            TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
             TryShot(() => GroundShots(shots));
             _ = scene;
         }
@@ -208,6 +210,18 @@ namespace World.EditorTools
         }
 
         static float[] treeData;
+        static WorldGrass grassGrower;
+
+        static WorldGrass AddGrass(Transform holder)
+        {
+            var g = holder.gameObject.AddComponent<WorldGrass>();
+            var names = new[] { "GrassLawn", "GrassTall", "Wildflowers" };
+            g.prototypes = names.Select(n => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Ranch/Generated/Prefabs/{n}.prefab"))
+                .Where(p => p != null).ToArray();
+            g.sizes = new[] { new Vector4(0.85f, 1.35f, 0.7f, 1.25f), new Vector4(0.8f, 1.3f, 0.65f, 1.2f), new Vector4(0.8f, 1.2f, 0.75f, 1.15f) };
+            if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
+            return g;
+        }
 
         // ------------------------------------------------------------------ tiles
         static Terrain BuildTile(int tx, int tz, byte[] splat, TerrainLayer[] layers, GameObject[] protos, List<int> trees,
@@ -306,7 +320,9 @@ namespace World.EditorTools
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
                 tileSize = new Vector2(art.tile, art.tile),
                 normalScale = 1f,
-                smoothness = key == "snow" ? 0.25f : 0f,
+                // Smoothness lives in each texture's alpha (prep_world_textures.py), which URP terrain and its
+                // distant basemap both read; a JPG's solid alpha made the first build's ground look wet.
+                smoothness = 1f,
                 metallic = 0f,
             };
             if (tl.diffuseTexture == null) Debug.LogWarning("[World] missing ground texture " + art.diff);
@@ -433,7 +449,7 @@ namespace World.EditorTools
             AssetDatabase.CreateAsset(m, Gen + "/Materials/WorldWater.mat");
 
             // The open sea lies west and north-west; the quad runs out past the map edge to the horizon.
-            float x0 = -16000f, x1 = -700f, z0 = -1600f, z1 = 16000f;
+            float x0 = -16000f, x1 = -700f, z0 = -16000f, z1 = 16000f;
             var mesh = new Mesh { name = "Sea" };
             int n = 16;
             var v = new List<Vector3>();
@@ -510,9 +526,12 @@ namespace World.EditorTools
         }
 
         /// <summary>High oblique view over the whole map from the south, framed like world-map-render.jpg.</summary>
-        static void Overview(string path)
+        static void Overview(string path) =>
+            Overview(path, new Vector3(350f, 5600f, -5200f), new Vector3(350f, 0f, 350f), 46f);
+
+        static void Overview(string path, Vector3 from, Vector3 at, float fov)
         {
-            var cam = ShotCamera(46f, 30000f);
+            var cam = ShotCamera(fov, 30000f);
             bool fog = RenderSettings.fog;
             float lodBias = QualitySettings.lodBias;
             float shadowDist = QualitySettings.shadowDistance;
@@ -523,8 +542,8 @@ namespace World.EditorTools
                 RenderSettings.fog = false;
                 QualitySettings.lodBias = 6f;
                 foreach (var t in terrains) { t.treeDistance = 30000f; t.heightmapPixelError = 2f; t.basemapDistance = 30000f; }
-                cam.transform.position = new Vector3(350f, 5600f, -5200f);
-                cam.transform.LookAt(new Vector3(350f, 0f, 350f));
+                cam.transform.position = from;
+                cam.transform.LookAt(at);
                 Render(cam, path, 1920, 1080);
             }
             finally
@@ -548,10 +567,11 @@ namespace World.EditorTools
                 {
                     ("world-road-to-town", new Vector2(330f, 18f), new Vector2(560f, 30f), 1.7f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
+                    ("world-farm-fields", new Vector2(300f, 600f), new Vector2(470f, 930f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
-                    ("world-desert", new Vector2(-1350f, -1700f), new Vector2(-2150f, -2250f), 1.7f),
-                    ("world-tundra", new Vector2(1700f, -1650f), new Vector2(2500f, -2500f), 1.7f),
+                    ("world-desert", new Vector2(-1800f, -1900f), new Vector2(-2400f, -2600f), 1.7f),
+                    ("world-tundra", new Vector2(1900f, -1900f), new Vector2(2700f, -2700f), 1.7f),
                     ("world-north-view", new Vector2(560f, 200f), new Vector2(560f, 3000f), 40f),
                 };
                 foreach (var v in views)
@@ -560,7 +580,13 @@ namespace World.EditorTools
                     var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + v.eye * 0.6f, v.to.y);
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
+                    var near = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)
+                        .Where(t => t != ranchTerrain && t.GetComponentInParent<WorldGrass>() != null &&
+                                    new Rect(t.transform.position.x - 200f, t.transform.position.z - 200f, t.terrainData.size.x + 400f,
+                                        t.terrainData.size.z + 400f).Contains(new Vector2(p.x, p.z))).ToArray();
+                    if (grassGrower != null) foreach (var t in near) grassGrower.Grow(t);
                     Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                    foreach (var t in near) WorldGrass.Clear(t);
                 }
             }
             finally

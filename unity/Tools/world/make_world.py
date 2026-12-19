@@ -269,7 +269,7 @@ for name, c, r, fall in pads:
     clear *= smoothstep(r, r + 15, d)
 clear *= smoothstep(15, 40, sd) * (1 - desert) * (fields < 0.05)
 clear *= np.maximum(np.abs(X) > 330, np.abs(Z) > 330)            # the ranch places its own trees
-groves = np.clip((fbm(240, 3, seed=40) + 0.02) * 3.2, 0, 1)         # woods between farms, not wall to wall
+groves = np.clip((fbm(240, 3, seed=40) + 0.12) * 3.4, 0, 1)         # woods between farms, not wall to wall
 dens_broad = np.clip(forest * 1.0 + groves * 0.55 * (1 - dark), 0, 1) * (1 - tundra * 0.9)
 dens_pine = np.clip(dark * 1.25 + north * 0.85 * smoothstep(250, 180, h) + tundra * 0.12 * smoothstep(200, 120, h), 0, 1.25)
 dens_broad *= clear * smoothstep(36, 26, slope)
@@ -286,7 +286,7 @@ ii = np.clip(((gz_ + HALF) / D).astype(int), 0, N - 1)
 jj = np.clip(((gx_ + HALF) / D).astype(int), 0, N - 1)
 roll = tr.uniform(0, 1, gx_.shape)
 pb = dens_pine[ii, jj] * 0.95          # dark forest: tight packing (~1 tree / 50 m2)
-bb = dens_broad[ii, jj] * 0.6         # normal forest: open glades, rounder crowns
+bb = dens_broad[ii, jj] * 0.75         # normal forest: open glades, rounder crowns
 is_pine = roll < pb
 is_broad = (~is_pine) & (roll < pb + bb)
 autumn = np.clip(forest[ii, jj] * 0.55 + 0.1, 0, 0.6)
@@ -296,7 +296,7 @@ for mask, kinds in [(is_pine, None), (is_broad, None)]:
     for k in idx:
         if mask is is_pine:
             proto = PI["PineA"] if pick[k] < 0.55 else PI["PineB"]
-            s = tr.uniform(0.85, 1.35) * (1.1 if dark[ii[k], jj[k]] > 0.5 else 0.95)
+            s = tr.uniform(0.6, 1.5) * (1.1 if dark[ii[k], jj[k]] > 0.5 else 0.95)
         else:
             if pick[k] < autumn[k]:
                 proto = PI["AutumnA"]
@@ -304,6 +304,29 @@ for mask, kinds in [(is_pine, None), (is_broad, None)]:
                 proto = [PI["TreeFarA"], PI["TreeFarB"], PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(pick[k] * 97) % 5]
             s = tr.uniform(0.8, 1.25)
         trees.append((gx_[k], gz_[k], proto, s, tr.uniform(0, 360)))
+# Hedgerows: tree lines along some field edges, as in the render's patchwork.
+hr = np.random.default_rng(42)
+for fx, fz, a_, b_, ang, kind in field_centers:
+    ca, sa = math.cos(ang), math.sin(ang)
+    for edge in range(4):
+        if hr.uniform() > 0.45:
+            continue
+        L_ = a_ if edge < 2 else b_
+        off = (b_ + 5) if edge < 2 else (a_ + 5)
+        sgn = 1 if edge % 2 == 0 else -1
+        for u_ in np.arange(-L_, L_, 7.5):
+            if hr.uniform() < 0.25:
+                continue
+            lx, lz = (u_, sgn * off) if edge < 2 else (sgn * off, u_)
+            wx = fx + lx * ca - lz * sa + hr.uniform(-1.5, 1.5)
+            wz = fz + lx * sa + lz * ca + hr.uniform(-1.5, 1.5)
+            i_, j_ = int((wz + HALF) / D), int((wx + HALF) / D)
+            if not (0 <= i_ < N and 0 <= j_ < N) or clear[i_, j_] < 0.5 and fields[i_, j_] < 0.05:
+                continue
+            if road_d[i_, j_] < 8 or sd[i_, j_] < 20:
+                continue
+            proto = [PI["TreeFarA"], PI["TreeFarB"], PI["TreeC"], PI["AutumnA"]][hr.integers(0, 4)]
+            trees.append((wx, wz, proto, hr.uniform(0.75, 1.15), hr.uniform(0, 360)))
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -344,7 +367,7 @@ from PIL import Image
 WD = 1024
 cw = np.linspace(0, N - 1, WD)
 dep = ndimage.map_coordinates(np.clip(-h, 0, 40) / 40.0, np.meshgrid(cw, cw, indexing="ij"), order=1)
-Image.fromarray(np.uint8(np.round(dep * 255))).save(os.path.join(OUT, "..", "Art", "Textures", "world_water_depth.png"))
+Image.fromarray(np.uint8(np.round(dep * 255))).convert("RGB").save(os.path.join(OUT, "..", "Art", "Textures", "world_water_depth.png"))
 NW = 512
 fr = np.fft.fftfreq(NW)
 KX, KY = np.meshgrid(fr, fr)

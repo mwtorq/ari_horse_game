@@ -103,7 +103,7 @@ Shader "World/Water"
                 // soft shore: a pale wet band where the water is a few centimeters deep
                 half shore = 1.0h - saturate(depth / 0.5);
                 col = lerp(col, half3(0.86h, 0.88h, 0.84h) * lightIn, shore * 0.35h);
-                half alpha = saturate(0.30h + depth / 5.0h);
+                half alpha = saturate(0.45h + depth / 3.0h);
                 alpha = max(alpha, fres);
                 alpha *= saturate(depth * 6.0);
                 col = MixFog(col, i.fogFactor);
