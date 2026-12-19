@@ -145,6 +145,7 @@ namespace World.EditorTools
                 inst.transform.localPosition = Vector3.zero;
                 if (p.c >= 0) ApplySign(inst, p.c);
                 AddColliders(inst, p.col, p.m);
+                if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
                     if (r.GetComponentInParent<WorldSpin>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
@@ -369,6 +370,30 @@ namespace World.EditorTools
                     break;
                 }
             }
+        }
+
+        static System.Reflection.MethodInfo farmBarnFit;
+        static bool farmBarnLooked;
+
+        /// <summary>Farm barns are the ranch's walk-in barn: the ranch thread's builder adds its stall gates and lamp.</summary>
+        static void FitFarmBarn(Transform barn)
+        {
+            if (!farmBarnLooked)
+            {
+                farmBarnLooked = true;
+                foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    var t = asm.GetType("Ranch.EditorTools.RanchSceneBuilder");
+                    if (t == null) continue;
+                    farmBarnFit = t.GetMethod("BuildFarmBarnInside", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static,
+                                              null, new[] { typeof(Transform) }, null);
+                    break;
+                }
+                if (farmBarnFit == null) Debug.LogWarning("[World] RanchSceneBuilder.BuildFarmBarnInside not found; farm barns stay bare");
+            }
+            if (farmBarnFit == null) return;
+            try { farmBarnFit.Invoke(null, new object[] { barn }); }
+            catch (Exception e) { Debug.LogWarning("[World] farm barn fit failed: " + (e.InnerException ?? e).Message); }
         }
 
         static void AddColliders(GameObject inst, int kind, string model)
