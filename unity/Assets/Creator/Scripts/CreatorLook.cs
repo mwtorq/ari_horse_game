@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using Ranch;
+
+namespace Creator
+{
+    /// <summary>
+    /// The player's picks from the character creator (B225): rider look, and the starter Morgan's color, sex
+    /// and tack. Kept through RanchStore, so they belong to the active profile and reset with a new game.
+    /// Everything is unlocked from the start (docs/build-handoff.md section 2).
+    /// </summary>
+    public static class CreatorLook
+    {
+        const string Prefix = "look_";
+
+        public static string Get(string key, string fallback)
+        {
+            string v = RanchStore.GetText(Prefix + key, "");
+            return v.Length > 0 ? v : fallback;
+        }
+
+        public static void Set(string key, string value)
+        {
+            RanchStore.SetText(Prefix + key, value ?? "");
+        }
+
+        /// <summary>True once this profile has been through the creator.</summary>
+        public static bool Done
+        {
+            get => RanchStore.GetInt(Prefix + "done", 0) == 1;
+            set { RanchStore.SetInt(Prefix + "done", value ? 1 : 0); RanchStore.Flush(); }
+        }
+
+        // ------------------------------------------------------------------ choices
+
+        public static readonly string[] Sexes = { "girl", "boy" };
+        public static readonly string[] Skins = { "white", "black" };
+        public static readonly string[] HairColors = { "brown", "black", "blonde" };
+
+        /// <summary>The starter Morgan's colors, in the user's words (Nov 10): tan, black, brown, white, bay, "etc.".</summary>
+        public static readonly string[] Coats = { "bay", "tan", "black", "brown", "chestnut", "white" };
+        public static readonly string[] HorseSexes = { "mare", "gelding", "stallion" };
+        public static readonly string[] TackStyles = { "western", "english" };
+        public static readonly string[] TackColors = { "brown", "black" };
+
+        static readonly Dictionary<string, string> Names = new Dictionary<string, string>
+        {
+            { "girl", "Girl" }, { "boy", "Boy" },
+            { "white", "White" }, { "black", "Black" }, { "brown", "Brown" }, { "blonde", "Blonde" },
+            { "redPlaid", "Red plaid" }, { "bluePlaid", "Blue plaid" }, { "horseTee", "Rearing horse tee" }, { "horseSweater", "Horse sweater" },
+            { "westernJeans", "Western jeans" }, { "englishJods", "English jods" }, { "jeanShorts", "Jean shorts" },
+            { "shortEnglishBoots", "Short English boots" }, { "longWesternBoots", "Tall Western boots" },
+            { "long", "Long" }, { "shortBob", "Short bob" }, { "wavyLong", "Wavy long" }, { "wavyBob", "Wavy bob" },
+            { "braid", "Braid" }, { "pigtails", "Pigtails" }, { "ponytail", "Ponytail" }, { "bun", "Bun" },
+            { "prettyShort", "Short" }, { "shortPonytail", "Short ponytail" },
+            { "bay", "Bay" }, { "tan", "Tan" }, { "chestnut", "Chestnut" },
+            { "mare", "Mare" }, { "gelding", "Gelding" }, { "stallion", "Stallion" },
+            { "western", "Western" }, { "english", "English" },
+        };
+
+        public static string Label(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return "";
+            return Names.TryGetValue(id, out var n) ? n : id;
+        }
+    }
+}

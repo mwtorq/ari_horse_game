@@ -679,6 +679,7 @@ namespace Ranch.EditorTools
                 player.riderFigure = rider.transform;
                 player.riderAnchor = rider.transform.Find("SeatAnchor");
                 rider.SetActive(false);
+                Creator.EditorTools.CreatorSetup.Install(player, rider);   // character creator (B225): boy figure and picks
             }
             else Debug.LogWarning("[Ranch] rider prefab or player missing");
 
