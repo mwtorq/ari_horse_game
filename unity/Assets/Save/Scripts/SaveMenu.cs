@@ -180,6 +180,7 @@ namespace Saves
                 GUI.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
                 return;
             }
+            DrawCrashLine(safe);
             if (d.Player == null || screen == Screen.Story || screen == Screen.Creator) return;
 
             if (screen == Screen.Hidden)
@@ -226,13 +227,6 @@ namespace Saves
             if (GUI.Button(half, "Change look", button)) OpenCreator(false);
             half.x = b.x + b.width * 0.52f;
             if (GUI.Button(half, "Watch story", button)) StartStory(null);
-            if (Breadcrumb.LastCrash != null)
-            {
-                // B233: where the last session ended, so a crash on the user's device can be reported exactly.
-                float cy = b.y + row * 1.5f;
-                GUI.Label(new Rect(r.x, cy, r.width, Mathf.Max(row * 1.6f, r.yMax - cy)),
-                    "Last time the game closed during: " + Breadcrumb.LastCrash, small);
-            }
         }
 
         void DrawProfiles(Rect r, SaveDirector d)
@@ -349,6 +343,25 @@ namespace Saves
             }
             b.x = r.x + r.width * 0.52f;
             if (GUI.Button(b, "Cancel", button)) { toDelete = null; Show(Screen.Profiles); }
+        }
+
+        bool crashSeen;
+
+        /// <summary>B233: after a session that ended without a pause or quit, the step it was in, shown at the
+        /// bottom of every screen (the creator too, since a crash before the names were saved reopens it,
+        /// not the title) until tapped.</summary>
+        void DrawCrashLine(Rect safe)
+        {
+            if (crashSeen || Breadcrumb.LastCrash == null) return;
+            var r = new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.13f, safe.width * 0.92f, safe.height * 0.11f);
+            var was = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.75f);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 0.85f, 0.4f);
+            GUI.Label(new Rect(r.x + 10f, r.y, r.width - 20f, r.height),
+                "Last time the game closed during: " + Breadcrumb.LastCrash + "   (tap to hide)", small);
+            GUI.color = was;
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) crashSeen = true;
         }
 
         void DrawNotice(Rect safe)
