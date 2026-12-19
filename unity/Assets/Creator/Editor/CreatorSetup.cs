@@ -19,7 +19,7 @@ namespace Creator.EditorTools
         // always overwrites the last one.
         static readonly (string tex, Color tint, Color hair)[] Coats =
         {
-            ("akhal_coat_diff.jpg", Color.white, new Color(0.99f, 0.99f, 0.99f)),
+            ("akhal_coat_diff.jpg", new Color(0.9f, 0.82f, 0.78f), new Color(0.32f, 0.3f, 0.29f)),   // bay: darker, black-brown mane and tail
             ("akhal_coat_palomino.jpg", new Color(0.97f, 0.9f, 0.78f), new Color(0.99f, 0.97f, 0.92f)),
             ("akhal_coat_black.jpg", Color.white, new Color(0.5f, 0.5f, 0.5f)),
             ("akhal_coat_diff.jpg", new Color(0.62f, 0.56f, 0.54f), new Color(0.98f, 0.98f, 0.98f)),
