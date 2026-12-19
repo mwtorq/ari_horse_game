@@ -92,10 +92,11 @@ namespace GameSound
                 if (layer.weight > 0.05f && Time.time >= layer.nextSpot) Spot(layer, at, m);
             }
 
-            // Wind: gusting, stronger up high and in open country, much less indoors and none underwater.
+            // Wind: a quiet gusting layer that grows with height; much less indoors, none underwater. Kept low so it
+            // never reads as hiss under the region bed.
             float height = Mathf.Clamp01((at.y - 2f) / 60f);
             float gust = Mathf.PerlinNoise(Time.time * 0.07f, 0.3f);
-            wind.Target = (0.18f + 0.35f * gust + 0.3f * height) * (1f - 0.8f * muffle) * (1f - under);
+            wind.Target = (0.05f + 0.12f * gust + 0.25f * height) * (1f - 0.8f * muffle) * (1f - under);
             wind.Tick(dt, 0.9f + 0.2f * gust);
             rain.Target = Rain * (1f - 0.5f * muffle) * (1f - under);
             rain.Tick(dt);

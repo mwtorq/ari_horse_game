@@ -5,7 +5,7 @@ Free sounds that may be committed to this public repo: CC0, or CC-BY with credit
 
 ## Use first
 
-Prefer modern recordings at 44.1 kHz or more, ideally 24-bit; check the spectrum reaches past 10 kHz and the hiss sits 40 dB or more below the hits. In use now: MrFizzywig, swiftoid, maciejadach, skitchscharff, tedluberg, SGAK, Luisa_Sanchez (hooves); Fission9, aglinder, PMarcy, NachtmahrTV (steps); Kubuzz, foxen10, bruno.auzet, o_ciz, black_trillium, ohmypro (voice, chewing); richwise, Garuda1982, Nox_Sound (stereo beds).
+Prefer modern recordings at 44.1 kHz or more, ideally 24-bit; check the spectrum reaches past 10 kHz and the hiss sits 40 dB or more below the hits. In use now: MrFizzywig, swiftoid, maciejadach, skitchscharff, tedluberg, SGAK, Luisa_Sanchez (hooves); Fission9, aglinder, PMarcy, NachtmahrTV (steps); Kubuzz, foxen10, bruno.auzet, o_ciz, black_trillium, ohmypro (voice, chewing); SamuelGremaud, Nox_Sound (stereo beds). Check beds for hiss in their quiet moments too: energy at 6 to 12 kHz should sit 10 dB or more under 500 Hz to 2 kHz (richwise 815552 and Garuda1982 639459 failed this).
 
 | Source | License | What it gives us | Notes |
 |---|---|---|---|

@@ -64,7 +64,7 @@ Surfaces: `Grass`, `DryGrass`, `Dirt`, `Mud`, `Gravel`, `Sand`, `Snow`, `Ice`, `
 102 files cut from modern CC0 field recordings (see `unity/THIRD_PARTY_NOTICES.md`; cut times in
 `sound-slices.json`). Hooves: grass (walk, gallop), dirt (walk, trot, canter), stone (walk, trot, gallop),
 gravel, wood and water (layered hoof strike plus surface texture). Player steps on dirt, grass, gravel, wood
-and water. Whinnies, snorts, blows, chewing. Stereo beds for the ranch, forest and wind.
+and water. Whinnies, snorts, blows, chewing. Stereo beds for the ranch and forest (no wind loop yet: the first one carried airy hiss).
 
 One-shots are mono 16-bit WAV (imported as PCM, no codec); loops are Vorbis q8 OGG; ambience keeps its stereo.
 The first set (Craig Smith's vintage tape library) was dropped: it was band-limited to about 3 to 6 kHz with

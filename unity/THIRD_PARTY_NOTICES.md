@@ -73,6 +73,5 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [clatter of hooves 2.wav](https://freesound.org/s/571312/) | maciejadach | `Hoof/Stone/trot`, `Hoof/Wood/walk (layer)` |
 | [SFX - Horse - Walk.wav](https://freesound.org/s/581833/) | MrFizzywig | `Hoof/Dirt/walk`, `Hoof/Gravel/walk (layer)`, `Hoof/Water/walk (layer)` |
 | [SFX - Horse - Trot.wav](https://freesound.org/s/581834/) | MrFizzywig | `Hoof/Dirt/trot` |
-| [summer meadow with wind](https://freesound.org/s/639459/) | Garuda1982 | `Ambient/Wind/loop` |
 | [Horse steps on grass](https://freesound.org/s/813383/) | Luisa_Sanchez | `Hoof/Grass/walk (layer)` |
-| [Summer meadow - Houghton Lodge](https://freesound.org/s/815552/) | richwise | `Ambient/Ranch/bed_day` |
+| [BIRDS IN COUNTRYSIDE – 1](https://freesound.org/s/466072/) | SamuelGremaud | `Ambient/Ranch/bed_day` (high-passed at 130 Hz, highs softened) |

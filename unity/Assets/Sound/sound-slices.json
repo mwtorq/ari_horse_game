@@ -687,15 +687,9 @@
  },
  {
   "file": "Ambient/Ranch/bed_day_01.ogg",
-  "source": "815552",
-  "start": 60,
-  "length": 50.0
- },
- {
-  "file": "Ambient/Wind/loop_01.ogg",
-  "source": "639459",
-  "start": 10,
-  "length": 87.0
+  "source": "466072",
+  "start": 1,
+  "length": 71.0
  },
  {
   "file": "Ambient/Forest/bed_day_01.ogg",
