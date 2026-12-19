@@ -59,14 +59,17 @@ Loops must loop cleanly.
 Surfaces: `Grass`, `DryGrass`, `Dirt`, `Mud`, `Gravel`, `Sand`, `Snow`, `Ice`, `Water`, `Wood`, `Straw`, `Stone`,
 `Concrete`, `Metal`.
 
-## First sample set (Dec 19, 2026)
+## Sample set (v2, Dec 19, 2026)
 
-75 files cut from Craig Smith's CC0 field recordings of real horses (see `unity/THIRD_PARTY_NOTICES.md`;
-cut times in `sound-slices.json`): hoof strikes on grass (walk, gallop), dirt (walk, trot, gallop), stone
-(walk, gallop), gravel (walk), wood (gallop), stable straw (trot) and water (walk); whinnies, snorts and calm
-breathing; a ranch barnyard bed, meadowlark calls and light wind. Not yet covered: player footsteps, tack,
-eating and drinking, action sounds, hard breathing, and the other regions. `Editor/SoundImportRules.cs` imports
-them as mono Vorbis (one-shots decompressed on load, ambience streamed).
+102 files cut from modern CC0 field recordings (see `unity/THIRD_PARTY_NOTICES.md`; cut times in
+`sound-slices.json`). Hooves: grass (walk, gallop), dirt (walk, trot, canter), stone (walk, trot, gallop),
+gravel, wood and water (layered hoof strike plus surface texture). Player steps on dirt, grass, gravel, wood
+and water. Whinnies, snorts, blows, chewing. No continuous background beds (v5): every bed tried read as hiss, drone or white noise on device, so the ranch and forest are silent underneath with sparse single bird and crow calls (`spot_day`) placed 12 to 45 m away every 5 to 16 s. Any future bed or wind loop must pass the hiss, tonal-line and buzz checks in docs/sound-sources.md and be approved by ear first.
+
+One-shots are mono 16-bit WAV (imported as PCM, no codec); loops are Vorbis q8 OGG; ambience keeps its stereo.
+The first set (Craig Smith's vintage tape library) was dropped: it was band-limited to about 3 to 6 kHz with
+audible hiss, which sounded grainy on device. Not yet covered: tack, drinking, gate and pump, breathing loops,
+straw (falls back to grass), and the other regions.
 
 ## Licenses
 
