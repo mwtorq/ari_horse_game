@@ -422,7 +422,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     stock_shop(m, theme or "garden", rows, hw, hd, seed, cols)
     # a lantern under the middle beam
     m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
-    m.box("lamp_bulb", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
+    m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
     return m.finish(), cols
 
 

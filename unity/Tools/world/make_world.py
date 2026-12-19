@@ -212,6 +212,11 @@ e_blur = ndimage.gaussian_filter(edge_h, 60 / D)
 edge_h = edge_h * (1 - smoothstep(0, 90, out_d)) + e_blur * smoothstep(0, 90, out_d)
 wb = smoothstep(0, 360, out_d)
 h = edge_h * (1 - wb) + h * wb
+# The stitch above tilts the land out to 360 m from the ranch, which reaches the town: level the town again so
+# every building sits on its floor (shop floors were 0.3 m under the ground on the east side, 0.6 m above on the west).
+d_tn = np.hypot(X - P["town"][0], Z - P["town"][1])
+w_tn = 1 - smoothstep(74, 112, d_tn)
+h = h * (1 - w_tn) + float(h[int((P["town"][1] + HALF) / D), int((P["town"][0] + HALF) / D)]) * w_tn
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
