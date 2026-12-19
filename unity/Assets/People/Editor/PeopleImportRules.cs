@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessTexture()
         {
@@ -66,6 +66,10 @@ namespace People.EditorTools
             if (!assetPath.StartsWith(ArtRoot)) return;
             var mi = (ModelImporter)assetImporter;
             var clips = mi.defaultClipAnimations;
+            string file = Path.GetFileNameWithoutExtension(assetPath);
+            // The walk clips carry their forward travel on the root. Baking it into the pose made people stride ahead
+            // and snap back every cycle; left as root motion it is dropped (applyRootMotion is off) and PersonWander moves them.
+            bool travels = file.EndsWith("_Walk");
             foreach (var c in clips)
             {
                 // Blender takes arrive as "Rider|Rider|Idle"; keep the last part
@@ -74,7 +78,7 @@ namespace People.EditorTools
                 c.loopTime = true;
                 c.lockRootRotation = true;
                 c.lockRootHeightY = true;
-                c.lockRootPositionXZ = true;
+                c.lockRootPositionXZ = !travels;
                 c.keepOriginalOrientation = true;
                 c.keepOriginalPositionY = true;
                 c.keepOriginalPositionXZ = true;

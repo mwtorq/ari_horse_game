@@ -14,6 +14,10 @@ namespace People
         [Tooltip("Metres from the home spot this person strolls. 0 = stand still.")]
         public float radius = 4f;
         public float walkSpeed = 1.15f;
+        [Tooltip("Ground speed of the walk clip on the skeleton it was recorded on (m/s), measured in Blender.")]
+        public float strideSpeed = 0f;
+        [Tooltip("Hip height of that skeleton (m). The walk speed is scaled by this person's hip height, so feet don't slide.")]
+        public float strideHip = 0.91f;
         public Vector2 idleSeconds = new Vector2(4f, 12f);
         [Tooltip("No updates beyond this distance from the main camera.")]
         public float activeDistance = 120f;
@@ -21,6 +25,7 @@ namespace People
         Vector3 home, target;
         float wait, yawHome;
         bool walking, hasTalking;
+        float moveSpeed;
         Animator anim;
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int TalkingId = Animator.StringToHash("Talking");
@@ -32,6 +37,13 @@ namespace People
             if (anim != null && anim.runtimeAnimatorController != null)
                 foreach (var p in anim.parameters)
                     if (p.nameHash == TalkingId) hasTalking = true;
+            // Match ground speed to the stride: a Humanoid walk scales with the person's hip height.
+            if (strideSpeed > 0f && anim != null && anim.isHuman)
+            {
+                var hips = anim.GetBoneTransform(HumanBodyBones.Hips);
+                float hip = hips != null ? (hips.position.y - transform.position.y) / Mathf.Max(0.01f, transform.lossyScale.y) : 0f;
+                if (hip > 0.3f) walkSpeed = strideSpeed * hip / strideHip;
+            }
             home = transform.position;
             yawHome = transform.eulerAngles.y;
             // Different people should not all start walking on the same frame.
@@ -44,7 +56,7 @@ namespace People
             home = p;
             yawHome = yaw;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
-            walking = false;
+            walking = false; moveSpeed = 0f;
         }
 
         bool Talking() => hasTalking && anim.GetBool(TalkingId);
@@ -74,7 +86,7 @@ namespace People
             float dist = to.magnitude;
             if (dist < 0.25f)
             {
-                walking = false;
+                walking = false; moveSpeed = 0f;
                 wait = Random.Range(idleSeconds.x, idleSeconds.y);
                 // Back home, face the way the person was placed (at the shop counter, the arena, the yard).
                 if ((home - transform.position).sqrMagnitude < 1f) transform.rotation = Quaternion.Euler(0f, yawHome, 0f);
@@ -83,21 +95,24 @@ namespace People
 
             var dir = to / dist;
             var want = Quaternion.LookRotation(dir, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, 240f * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, 150f * Time.deltaTime);
             // Only walk once roughly facing the way; a person turns before stepping off.
             float facing = Vector3.Dot(transform.forward, dir);
             float speed = facing > 0.7f ? walkSpeed : 0f;
+            // Ease in and out with the animator's Idle-Walk blend, so the first and last steps don't skate.
+            moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Time.deltaTime);
+            speed = moveSpeed;
             var next = transform.position + transform.forward * speed * Time.deltaTime;
             if (speed > 0f && Blocked(transform.position, transform.forward, 0.5f))
             {
-                walking = false;
+                walking = false; moveSpeed = 0f;
                 wait = Random.Range(1f, 3f);
                 SetSpeed(0f);
                 return;
             }
             if (Ground(next, out float y)) next.y = y;
             transform.position = next;
-            SetSpeed(speed);
+            SetSpeed(facing > 0.7f ? walkSpeed : 0f);
         }
 
         void SetSpeed(float s)

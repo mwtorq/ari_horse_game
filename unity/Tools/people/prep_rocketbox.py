@@ -9,10 +9,9 @@ import json, os, re, shutil, sys, glob
 from PIL import Image
 RB, PEOPLE = sys.argv[1], sys.argv[2]
 BACKGROUND = ['Adults/Female_Adult_04', 'Adults/Female_Adult_08', 'Adults/Female_Adult_13',
-              'Adults/Male_Adult_05', 'Adults/Male_Adult_13', 'Professions/Wood_Male_01',
-              # town extras (Dec 19): two children and six more adults in everyday clothes, for the plaza
-              'Children/Female_Child_01', 'Children/Male_Child_01', 'Adults/Female_Adult_02', 'Adults/Female_Adult_11',
-              'Adults/Female_Adult_15', 'Adults/Male_Adult_02', 'Adults/Male_Adult_08', 'Adults/Male_Adult_17']
+              'Adults/Male_Adult_05', 'Adults/Male_Adult_13', 'Professions/Wood_Male_01']
+# Town extras waiting for the walk fix and the iPad memory check (commit da0deed has them): Children/Female_Child_01,
+# Children/Male_Child_01, Adults/Female_Adult_02, _11, _15, Adults/Male_Adult_02, _08, _17.
 CLIPS = {  # clip name in the game -> Rocketbox file
     'F_Idle': 'all_animations_max_motextr_static/f_idle_neutral_01.max.fbx',
     'M_Idle': 'all_animations_max_motextr_static/m_idle_neutral_01.max.fbx',

@@ -137,6 +137,10 @@ namespace People.EditorTools
                 // Idle and short strolls around where the scene puts them (radius from people_unity.json).
                 var wander = go.AddComponent<PersonWander>();
                 wander.radius = p.wander;
+                // Rocketbox walk clips, measured in Blender (Tools/people/fix_rb_clips.py): ground speed and hip height.
+                bool fem = p.sex == "female";
+                wander.strideSpeed = fem ? 1.222f : 1.012f;
+                wander.strideHip = fem ? 0.923f : 0.895f;
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
@@ -249,6 +253,11 @@ namespace People.EditorTools
         }
 
         static AnimationClip RB(string id) => Clip("RB_" + id, null, "Animations");
+        // The Rocketbox clips retargeted in Blender onto a MakeHuman skeleton (Tools/people/retarget_mh.py). MakeHuman
+        // people play these: their rest pose has bent elbows and knees, and Unity's Humanoid retargeting from the
+        // straight Rocketbox rest turned that into a crouch with arms pushed forward.
+        static AnimationClip MH(string id) => Clip("MH_" + id, null, "Animations");
+        static AnimationClip Anim(string model, string id) => model.StartsWith("RB_") ? RB(id) : MH(id);
 
         static AnimatorController RiderController(string model, string tag)
         {
@@ -259,7 +268,7 @@ namespace People.EditorTools
             ctrl.AddParameter("Riding", AnimatorControllerParameterType.Bool);
             var sm = ctrl.layers[0].stateMachine;
             var idle = sm.AddState("Idle"); idle.motion = Clip(model, "Idle");
-            var walk = sm.AddState("Walk"); walk.motion = RB(tag + "_Walk");
+            var walk = sm.AddState("Walk"); walk.motion = MH(tag + "_Walk");
             var ride = sm.AddState("RideSit"); ride.motion = Clip(model, "RideSit");
             sm.defaultState = idle;
             WalkTransitions(idle, walk);
@@ -276,16 +285,16 @@ namespace People.EditorTools
 
         static AnimatorController NpcController(string tag, string model, bool named)
         {
-            var path = $"{Gen}/Npc_{tag}.controller";
+            var path = $"{Gen}/Npc_{(model.StartsWith("RB_") ? "RB" : "MH")}_{tag}.controller";
             if (npcCtrls.TryGetValue(path, out var cached) && cached != null) return cached;
             AssetDatabase.DeleteAsset(path);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Talking", AnimatorControllerParameterType.Bool);
             var sm = ctrl.layers[0].stateMachine;
-            var idle = sm.AddState("Idle"); idle.motion = RB(tag + "_Idle");
-            var walk = sm.AddState("Walk"); walk.motion = RB(tag + "_Walk");
-            var talk = sm.AddState("Talk"); talk.motion = RB(tag + "_Talk");
+            var idle = sm.AddState("Idle"); idle.motion = Anim(model, tag + "_Idle");
+            var walk = sm.AddState("Walk"); walk.motion = Anim(model, tag + "_Walk");
+            var talk = sm.AddState("Talk"); talk.motion = Anim(model, tag + "_Talk");
             sm.defaultState = idle;
             WalkTransitions(idle, walk);
             var t = idle.AddTransition(talk); t.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); t.duration = 0.3f; t.hasExitTime = false;
