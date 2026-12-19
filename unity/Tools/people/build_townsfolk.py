@@ -6,6 +6,7 @@ Each person is one FBX with a fixed outfit on the same game_engine rig as the ri
 and skin hidden where clothes cover it. Textures and the material table go into the People folder.
 """
 import bpy, sys, os, json
+from mathutils import Vector
 import numpy as np
 from PIL import Image
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -172,7 +173,8 @@ for name, c in CAST.items():
     # waistbands hug the skin so tops cover them (before the hidden skin is deleted, or they snap onto the arms)
     for key, o in objs.items():
         if key.startswith(('cortu_cargo', 'toigo_wool', 'cortu_jeans')) or key.endswith(':bottom'):
-            pc.tighten_above(o, body, pc.bone_head_world(arm, 'thigh_l').z + 0.01, gap=0.002)
+            # 9 mm, not 2: closer, and the skin under a visible waistband fights through it (light patches)
+            pc.tighten_above(o, body, pc.bone_head_world(arm, 'thigh_l').z + 0.01, gap=0.009)
     # Tall boots: breeches tuck into them ('over': trim the trouser legs inside the shaft), jeans go over them
     # ('under': cut the shaft off at the ankle so it cannot poke through the denim).
     tall = c.get('boots')
@@ -183,19 +185,28 @@ for name, c in CAST.items():
         if True:
             knee = pc.bone_head_world(arm, 'calf_l').z
             top = min(max((boot.matrix_world @ v.co).z for v in boot.data.vertices), knee - 0.05)
-            pc._keep_faces(boot, pred_face=lambda fc: fc.z < top)   # dress boots stop just under the knee
-            # pull the trouser legs onto the skin where the boot covers them, then end them well inside the shaft
-            # even out the cut rim: its open-edge verts all move up to one height
+            # clean straight cut through the shaft (a plane, not whole faces, so the rim has no steps or notches)
             import bmesh
-            bm = bmesh.new(); bm.from_mesh(boot.data); bmw = boot.matrix_world
-            rim = {v for e in bm.edges if e.is_boundary for v in e.verts if (bmw @ v.co).z > knee - 0.3}
-            if rim:
-                top = max((bmw @ v.co).z for v in rim); ibw = bmw.inverted()
-                for v in rim:
-                    q = bmw @ v.co; q.z = top; v.co = ibw @ q
-                bm.to_mesh(boot.data)
-            bm.free()
+            bm = bmesh.new(); bm.from_mesh(boot.data); ibw = boot.matrix_world.inverted()
+            co = ibw @ Vector((0, 0, top)); no = (ibw.to_3x3() @ Vector((0, 0, 1))).normalized()
+            geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_outer=True)
+            bm.to_mesh(boot.data); bm.free()
             top = max((boot.matrix_world @ v.co).z for v in boot.data.vertices)   # real shaft rim after the cut
+            # flare the top of the shaft a little off the leg (as dress boots do) so the breeches fit inside it
+            tb = pc._bvh(body); ibw = boot.matrix_world.inverted()
+            for v in boot.data.vertices:
+                q = boot.matrix_world @ v.co
+                if q.z < top - 0.09: continue
+                loc, nrm, _, d = tb.find_nearest(q, 0.25)
+                if loc is None: continue
+                w = (q.z - (top - 0.09)) / 0.09
+                want = 0.012 + 0.008 * w
+                if d < want:
+                    out = (q - loc); out.z = 0
+                    if out.length < 1e-6: continue
+                    q = loc + out.normalized() * want; q.z = (boot.matrix_world @ v.co).z
+                    v.co = ibw @ q
             t = pc._bvh(body); mw = pants.matrix_world; iw = mw.inverted()
             for v in pants.data.vertices:
                 q = mw @ v.co
@@ -203,7 +214,7 @@ for name, c in CAST.items():
                 loc, nrm, _, d = t.find_nearest(q, 0.25)
                 if loc is None: continue
                 w = min(1.0, (top + 0.1 - q.z) / 0.1)   # blend from loose above the rim to skin-tight inside it
-                v.co = iw @ q.lerp(loc + nrm * 0.002, w)
+                v.co = iw @ q.lerp(loc + nrm * 0.003, w)
             pc._keep_faces(pants, pred_face=lambda fc: fc.z > top - 0.1)
     pc.delete_verts(body, hide)
     eyes = brows = lashes = None

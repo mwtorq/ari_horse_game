@@ -9,6 +9,7 @@ These rebuild everything in `unity/Assets/People/Art` and `Data`. The Unity side
   - Clips: `Idle` and `RideSit` (Western seat, hands at the horn). Walk comes from Rocketbox.
 - `Townsfolk_<Name>.fbx`: shopkeepers Frank, Rosa, Juan, Mary, Gary, Ray, Mark (game-design-42 items 30 to 36); farm owners Heather, Arianna, Liz (37); show hosts Bob (racetrack), Abby (dressage), Hilary (jumping), Olivia (barrels) (38); stablehands Danny, Joe, Addie, Caroline (39).
   - Outfits can take half of a combined MakeHuman suit (`'female_casualsuit01:bottom'`) and reuse a texture already in `Art/Textures` (the riders' plaid and denim). `boots='over'` tucks breeches into tall boots.
+- `Mer_<Name>.fbx`: merfolk Marina, Nereus, Coralyn (`build_merfolk.py`): MakeHuman top, procedural scaled tail and fluke on new `tail_01..06` bones (leg bones removed, so they import as Generic), clips `Idle` (treading water) and `Swim` (prone, tail strokes). Tail textures from `mer_textures.py`.
 - `RB_*.fbx`: Microsoft Rocketbox background people and the idle, walk and talk clips.
 
 ## Setup
@@ -28,6 +29,7 @@ for s in f m; do python3 -I unity/Tools/people/build_player.py -- $s <mpfb2>/src
 cp build/people/Models/Rider_*.fbx $P/Art/Models/
 python3 -I unity/Tools/people/make_textures.py build/people <mh_data> $P
 python3 -I unity/Tools/people/build_townsfolk.py -- <mpfb2>/src/mpfb <mh_data> $P
+python3 -I unity/Tools/people/build_merfolk.py -- <mpfb2>/src/mpfb <mh_data> $P
 python3 -I unity/Tools/people/prep_rocketbox.py <Microsoft-Rocketbox> $P
 python3 -I unity/Tools/people/make_unity_data.py $P
 # preview (Blender, not Unity):
@@ -41,4 +43,5 @@ python3 -I unity/Tools/people/preview.py -- $P/Art/Models/Rider_F.fbx $P out.png
 - `Prefabs/Townsfolk_<Name>.prefab` and `Background_<Name>.prefab`: states `Idle`, `Walk`, `Talk`; parameters `Speed` and `Talking`. `PersonInfo` holds the name and role.
 - Every townsfolk and background prefab has `People.PersonWander`: it idles, then strolls within `radius` metres of where it was placed (shopkeepers 2.5, hosts 4, farm owners 6, stablehands 7, background 10), and stands still while the animator bool `Talking` is on. It does nothing more than 120 m from the main camera.
 - Farm owners and show hosts: `People.EditorTools.CastPlacer.PlaceWorldCast(parent)` places them at their farms and venues from `Data/cast_spots.json` (world coordinates). Call it after the world is built. Stablehands have `place = "ranch"` there and are left to the ranch scene. `PersonInfo.place` says where each person belongs.
+- `Prefabs/Mer_<Name>.prefab`: states `Idle`, `Swim`, float `Speed`; `People.MerWander` hovers and swims to points within 12 m (and 2.5 m up or down) of where it is placed. Place them in the underwater city.
 - Change the look at runtime: `GetComponent<People.RiderAppearance>().Set("shirt", "horseTee")` (also `pants`, `shoes`, `hair`, `hairColor`, `skin`).

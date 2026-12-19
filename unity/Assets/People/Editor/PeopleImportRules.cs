@@ -42,9 +42,11 @@ namespace People.EditorTools
             mi.isReadable = false;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
-            mi.animationType = ModelImporterAnimationType.Human;
+            // Merfolk have a tail instead of legs, so no Humanoid avatar: Generic, with their own Idle and Swim clips.
+            bool mer = file.StartsWith("Mer_");
+            mi.animationType = mer ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            bool hasClips = file.StartsWith("Rider_") || file.StartsWith("Townsfolk_") || assetPath.Contains("/Animations/");
+            bool hasClips = mer || file.StartsWith("Rider_") || file.StartsWith("Townsfolk_") || assetPath.Contains("/Animations/");
             mi.importAnimation = hasClips;
             mi.resampleCurves = true;
             mi.animationCompression = ModelImporterAnimationCompression.Optimal;

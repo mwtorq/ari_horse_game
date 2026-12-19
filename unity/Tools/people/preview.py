@@ -97,6 +97,8 @@ zoom = float(kv.get('zoom', 1.0))
 cam.location = ctr + d * max(hgt, 1.0) * 3.6 / zoom + Vector((0, 0, hgt * 0.06))
 if kv.get('focus') == 'waist':
     ctr = Vector((ctr.x, ctr.y, mn.z + hgt * 0.56)); cam.location = ctr + d * 1.2
+if kv.get('focus') == 'knee':
+    ctr = Vector((ctr.x, ctr.y, mn.z + hgt * 0.28)); cam.location = ctr + d * 1.1
 if kv.get('focus') == 'head':
     ctr = Vector((ctr.x, ctr.y, mx.z - 0.14)); cam.location = ctr + d * 1.1 + Vector((0, 0, 0.02))
 cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
