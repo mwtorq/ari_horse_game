@@ -36,7 +36,9 @@ namespace Ranch.EditorTools
         [Serializable] class CameraSpec { public float[] pos, target; public float fovY; }
         [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
         [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
-        [Serializable] class HorseSpec { public float[] pos, walkTo; public float rot; }
+        [Serializable] class HorseSpec { public string model, name, data; public float[] pos; public float rot, seatY; }
+        [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; }
+        [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
         [Serializable] class FenceSpec { public string kind; public float[] flat; }
         [Serializable] class Layout
         {
@@ -44,9 +46,11 @@ namespace Ranch.EditorTools
             public CameraSpec camera;
             public SunSpec sun;
             public Placement house, barn;
-            public HorseSpec horse;
+            public HorseSpec[] horses;
+            public PropSpec[] props;
             public FenceSpec[] fences;
             public Placement[] trees, shrubs;
+            public DetailSpec[] details;
         }
 
         static Vector3 B2U(float x, float y, float z) => new Vector3(-x, z, -y);
@@ -73,18 +77,32 @@ namespace Ranch.EditorTools
             foreach (var spec in mats.materials) Materials[spec.name] = CreateMaterial(spec);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            BuildTerrain(layout.terrain, mats.terrain);
+            BuildTerrain(layout.terrain, mats.terrain, layout.details ?? new DetailSpec[0]);
             BuildLighting(layout.sun);
             BuildCamera(layout.camera);
             BuildVolume();
 
             var world = new GameObject("Ranch").transform;
-            Place("House", layout.house, world);
-            Place("Barn", layout.barn, world);
-            foreach (var t in layout.trees) Place(t.model, t, world);
-            foreach (var s in layout.shrubs) { s.model = "Shrub"; Place("Shrub", s, world); }
+            AddMeshColliders(Place("House", layout.house, world));
+            AddMeshColliders(Place("Barn", layout.barn, world));
+            foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
+            foreach (var s in layout.shrubs) Place(s.model, s, world);
             foreach (var f in layout.fences) BuildFence(f, world);
-            BuildHorse(layout.horse, world);
+            foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
+            foreach (var horse in layout.horses ?? new HorseSpec[0])
+            {
+                if (!string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
+                    File.Exists(Path.GetFullPath($"{Art}/Models/{horse.model}.fbx")))
+                    BuildHorse(horse, world);
+                else
+                    Debug.LogWarning("[Ranch] horse model missing: " + horse.model);
+            }
+
+            // The wider world is built by its own code when that code is present (unity/Assets/World).
+            var worldBuilder = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(asm => asm.GetType("World.EditorTools.WorldBuilder")).FirstOrDefault(t => t != null);
+            var worldBuild = worldBuilder?.GetMethod("Build", new[] { typeof(UnityEngine.SceneManagement.Scene) });
+            if (worldBuild != null) worldBuild.Invoke(null, new object[] { scene });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -148,17 +166,17 @@ namespace Ranch.EditorTools
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.value = TonemappingMode.Neutral;
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.value = 0.25f;
-            color.contrast.value = 10f;
-            color.saturation.value = 14f;
-            color.colorFilter.value = new Color(1f, 0.985f, 0.95f);
+            color.postExposure.value = 0f;
+            color.contrast.value = 9f;
+            color.saturation.value = 6f;
+            color.colorFilter.value = new Color(1f, 0.995f, 0.98f);
             color.hueShift.overrideState = false;
             var wb = profile.Add<WhiteBalance>(true);
-            wb.temperature.value = 6f;
+            wb.temperature.value = 1f;
             wb.tint.value = 0f;
             var bloom = profile.Add<Bloom>(true);
             bloom.threshold.value = 1.05f;
-            bloom.intensity.value = 0.25f;
+            bloom.intensity.value = 0.12f;
             bloom.scatter.value = 0.6f;
             var vig = profile.Add<Vignette>(true);
             vig.intensity.value = 0.16f;
@@ -215,6 +233,7 @@ namespace Ranch.EditorTools
                 m.SetFloat("_AlphaClip", 1f);
                 m.SetFloat("_Cutoff", s.alphaClip);
                 m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)RenderQueue.AlphaTest;
             }
             m.enableInstancing = s.instancing;
@@ -261,8 +280,40 @@ namespace Ranch.EditorTools
             return holder;
         }
 
-        static void Place(string model, Placement p, Transform parent) =>
+        static Transform Place(string model, Placement p, Transform parent) =>
             Spawn(model, p.pos[0], p.pos[1], p.rot, p.scale, parent);
+
+        // ------------------------------------------------------------------ colliders for walking
+        static void AddMeshColliders(Transform holder)
+        {
+            foreach (var mf in holder.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var mc = mf.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+            }
+        }
+
+        /// <summary>Near trees get a trunk capsule (radius in model meters; the holder's scale applies). Far trees are out of reach.</summary>
+        static void AddTrunkCollider(Transform holder, string model)
+        {
+            float radius = model == "TreeHero" ? 0.6f : model == "TreeA" ? 0.65f : model == "TreeB" ? 0.75f : model == "TreeC" ? 0.55f : 0f;
+            if (radius <= 0f) return;
+            var cap = holder.gameObject.AddComponent<CapsuleCollider>();
+            cap.direction = 1;
+            cap.radius = radius;
+            cap.height = 5f;
+            cap.center = new Vector3(0f, 2.5f, 0f);
+        }
+
+        /// <summary>Fence models run along Blender +X from their origin, which is Unity local -X.</summary>
+        static BoxCollider AddRailCollider(Transform holder, float length, float height)
+        {
+            var box = holder.gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(-length / 2f, height / 2f, 0f);
+            box.size = new Vector3(length, height, 0.22f);
+            return box;
+        }
 
         static void BuildFence(FenceSpec f, Transform parent)
         {
@@ -271,7 +322,10 @@ namespace Ranch.EditorTools
             if (f.kind == "gate")
             {
                 var d = pts[1] - pts[0];
-                Spawn("FenceGate", pts[0].x, pts[0].y, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 1f, parent);
+                var gate = Spawn("FenceGate", pts[0].x, pts[0].y, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 1f, parent);
+                var gateBox = AddRailCollider(gate, 3.6f, 1.4f);
+                var swing = gate.gameObject.AddComponent<Ranch.RanchGate>();
+                swing.midpoint = gate.TransformPoint(gateBox.center);
                 return;
             }
             string model = f.kind == "picket" ? "FencePicket" : "FenceBoard";
@@ -288,6 +342,7 @@ namespace Ranch.EditorTools
                     var p = Vector2.Lerp(a, b, (float)i / k);
                     var h = Spawn(model, p.x, p.y, ang, 1f, parent);
                     h.localScale = new Vector3(len / k / seg, 1f, 1f);
+                    AddRailCollider(h, seg, f.kind == "picket" ? 1.2f : 1.4f);
                 }
             }
             var end = pts[pts.Count - 1];
@@ -295,7 +350,7 @@ namespace Ranch.EditorTools
         }
 
         // ------------------------------------------------------------------ terrain
-        static void BuildTerrain(TerrainSpec t, TerrainLayerSpec[] layers)
+        static void BuildTerrain(TerrainSpec t, TerrainLayerSpec[] layers, DetailSpec[] details)
         {
             var td = new TerrainData();
             td.heightmapResolution = t.heightRes;
@@ -309,6 +364,11 @@ namespace Ranch.EditorTools
                     h[r, c] = BitConverter.ToUInt16(raw, (r * n + c) * 2) / 65535f;
             td.SetHeights(0, 0, h);
 
+            // The TerrainData must be an asset BEFORE its layers and splat weights are set. The splat textures are
+            // sub-assets; set on an in-memory TerrainData they are dropped when the scene is saved and reopened, and
+            // the whole terrain falls back to the first layer (this is why the lane rendered as grass).
+            AssetDatabase.CreateAsset(td, Gen + "/RanchTerrain.asset");
+
             var tl = new TerrainLayer[layers.Length];
             for (int i = 0; i < layers.Length; i++)
             {
@@ -318,13 +378,13 @@ namespace Ranch.EditorTools
                     normalMapTexture = Tex(layers[i].normal),
                     tileSize = new Vector2(layers[i].tile, layers[i].tile),
                     normalScale = 1f,
-                    smoothness = 0.05f,
+                    smoothness = 0f,
                     metallic = 0f,
                 };
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
             }
-            td.terrainLayers = tl;
             td.alphamapResolution = t.splatRes;
+            td.terrainLayers = tl;
             var splatRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/terrain_splat.bytes"));
             int sr = t.splatRes, ch = layers.Length;
             var a = new float[sr, sr, ch];
@@ -334,20 +394,30 @@ namespace Ranch.EditorTools
                         a[r, c, k] = splatRaw[(r * sr + c) * ch + k] / 255f;
             td.SetAlphamaps(0, 0, a);
 
+            // Ground cover: one density byte per cell per layer, in the order of layout.details.
             td.SetDetailResolution(t.detailRes, 32);
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
-            td.detailPrototypes = new[] { GrassPrototype("GrassClump"), GrassPrototype("Wildflowers") };
-            var detailRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/grass_density.bytes"));
-            int dr = t.detailRes;
-            for (int layer = 0; layer < 2; layer++)
+            int layerCount = details.Length;
+            if (layerCount > 0)
             {
-                var d = new int[dr, dr];
-                for (int r = 0; r < dr; r++)
-                    for (int c = 0; c < dr; c++)
-                        d[r, c] = detailRaw[(r * dr + c) * 2 + layer];
-                td.SetDetailLayer(0, 0, layer, d);
+                var protos = new DetailPrototype[layerCount];
+                for (int i = 0; i < layerCount; i++) protos[i] = GrassPrototype(details[i]);
+                td.detailPrototypes = protos;
+                var detailRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/grass_density.bytes"));
+                int dr = t.detailRes;
+                if (detailRaw.Length != dr * dr * layerCount)
+                    throw new Exception($"[Ranch] grass_density.bytes is {detailRaw.Length} bytes, expected {dr * dr * layerCount}");
+                for (int layer = 0; layer < layerCount; layer++)
+                {
+                    var d = new int[dr, dr];
+                    for (int r = 0; r < dr; r++)
+                        for (int c = 0; c < dr; c++)
+                            d[r, c] = detailRaw[(r * dr + c) * layerCount + layer];
+                    td.SetDetailLayer(0, 0, layer, d);
+                }
             }
-            AssetDatabase.CreateAsset(td, Gen + "/RanchTerrain.asset");
+            EditorUtility.SetDirty(td);
+            AssetDatabase.SaveAssets();
 
             var go = Terrain.CreateTerrainGameObject(td);
             go.name = "Terrain";
@@ -364,19 +434,19 @@ namespace Ranch.EditorTools
             terrain.shadowCastingMode = ShadowCastingMode.On;
         }
 
-        static DetailPrototype GrassPrototype(string model) => new DetailPrototype
+        static DetailPrototype GrassPrototype(DetailSpec d) => new DetailPrototype
         {
-            prototype = Prefab(model),
+            prototype = Prefab(d.model),
             usePrototypeMesh = true,
             renderMode = DetailRenderMode.VertexLit,
             useInstancing = true,
-            minWidth = 0.8f,
-            maxWidth = 1.3f,
-            minHeight = 0.75f,
-            maxHeight = 1.35f,
+            minWidth = d.minW > 0f ? d.minW : 0.8f,
+            maxWidth = d.maxW > 0f ? d.maxW : 1.3f,
+            minHeight = d.minH > 0f ? d.minH : 0.75f,
+            maxHeight = d.maxH > 0f ? d.maxH : 1.25f,
             noiseSpread = 0.4f,
             healthyColor = Color.white,
-            dryColor = new Color(0.92f, 0.9f, 0.8f),
+            dryColor = new Color(0.95f, 0.94f, 0.86f),
         };
 
         // ------------------------------------------------------------------ light, sky, camera
@@ -388,11 +458,11 @@ namespace Ranch.EditorTools
             light.color = new Color(sun.color[0], sun.color[1], sun.color[2]);
             light.intensity = sun.intensity;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = 0.8f;
+            light.shadowStrength = 0.85f;
             go.transform.rotation = Quaternion.LookRotation(B2U(sun.dir[0], sun.dir[1], sun.dir[2]).normalized);
             RenderSettings.sun = light;
 
-            var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_partly_cloudy_2k.hdr");
+            var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_2k.hdr");
             var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
             if (cube) sky.SetTexture("_Tex", cube);
             else Debug.LogWarning("[Ranch] sky cubemap failed to import");
@@ -402,20 +472,22 @@ namespace Ranch.EditorTools
             RenderSettings.skybox = sky;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.60f, 0.70f, 0.86f);
-            RenderSettings.ambientEquatorColor = new Color(0.56f, 0.60f, 0.54f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.30f, 0.24f);
+            // Sun and fill are balanced so sunlit white paint lands just under clipping before the Neutral tonemap.
+            // (The first M1 render used a sun of 2.4 with a bright fill, which washed the whole frame out.)
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.74f);
+            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.47f, 0.44f);
+            RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.18f);
             if (cube)
             {
                 RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
                 RenderSettings.customReflectionTexture = cube;
-                RenderSettings.reflectionIntensity = 0.8f;
+                RenderSettings.reflectionIntensity = 0.55f;
             }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.74f, 0.82f, 0.92f);
-            RenderSettings.fogStartDistance = 110f;
-            RenderSettings.fogEndDistance = 950f;
+            RenderSettings.fogColor = new Color(0.72f, 0.83f, 0.95f);
+            RenderSettings.fogStartDistance = 150f;
+            RenderSettings.fogEndDistance = 1400f;
         }
 
         static void BuildCamera(CameraSpec c)
@@ -434,43 +506,201 @@ namespace Ranch.EditorTools
             data.antialiasingQuality = AntialiasingQuality.High;
             go.AddComponent<AudioListener>();
             go.AddComponent<Ranch.RanchBootstrap>();
+
+            // The camera rides on a walking rig. It keeps the concept pose in the saved scene (and the CI screenshot);
+            // RanchPlayer raises it to eye height once the player first moves.
+            var rig = new GameObject("Player");
+            var feet = go.transform.position;
+            feet.y = GroundY(feet);
+            rig.transform.position = feet;
+            var body = rig.AddComponent<CharacterController>();
+            body.height = 1.75f;
+            body.radius = 0.3f;
+            body.center = new Vector3(0f, 0.9f, 0f);
+            body.stepOffset = 0.35f;
+            body.slopeLimit = 50f;
+            body.skinWidth = 0.04f;
+            go.transform.SetParent(rig.transform, true);
+            var player = rig.AddComponent<Ranch.RanchPlayer>();
+            player.view = go.transform;
+            player.boundsCenter = B2U(2f, 10f, 0f);
+        }
+
+        // ------------------------------------------------------------------ care props and jumps
+        static void BuildProp(PropSpec p, Transform parent)
+        {
+            if (!File.Exists(Path.GetFullPath($"{Art}/Models/{p.model}.fbx"))) { Debug.LogWarning("[Ranch] prop model missing: " + p.model); return; }
+            var holder = Spawn(p.model, p.pos[0], p.pos[1], p.rot, 1f, parent);
+            var go = holder.gameObject;
+            switch (p.kind)
+            {
+                case "trough":
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 0.31f, 0f);
+                    box.size = new Vector3(1.9f, 0.62f, 0.78f);
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Trough;
+                    var water = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("TroughWater"), holder);
+                    water.transform.localPosition = new Vector3(0f, 0.2f, 0f);
+                    st.water = water.transform;
+                    break;
+                }
+                case "pump":
+                {
+                    var cap = go.AddComponent<CapsuleCollider>();
+                    cap.center = new Vector3(0f, 0.65f, 0f);
+                    cap.radius = 0.16f;
+                    cap.height = 1.3f;
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Pump;
+                    st.reach = 2.0f;
+                    break;
+                }
+                case "hay":
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 0.36f, -0.3f);
+                    box.size = new Vector3(2.1f, 0.72f, 1.15f);
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Hay;
+                    st.reach = 2.6f;
+                    break;
+                }
+                case "jump":
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 0.39f, 0f);
+                    box.size = new Vector3(3.3f, 0.78f, 0.14f);
+                    break;
+                }
+            }
         }
 
         // ------------------------------------------------------------------ horse
+        [Serializable] class HorseClipSpeeds { public float Walk = 1f, Trot = 1.35f, Gallop = 3.7f; }
+        [Serializable] class HorseData { public HorseClipSpeeds clipSpeeds = new HorseClipSpeeds(); }
+
+        public static AnimationClip HorseClip(string model, string name)
+        {
+            return AssetDatabase.LoadAllAssetsAtPath($"{Art}/Models/{model}.fbx").OfType<AnimationClip>()
+                .FirstOrDefault(c => !c.name.StartsWith("__preview__") && (c.name == name || c.name.EndsWith("|" + name)));
+        }
+
         static void BuildHorse(HorseSpec h, Transform parent)
         {
-            var holder = Spawn("SleipnerHorse", h.pos[0], h.pos[1], h.rot, 1f, parent);
-            var fbx = $"{Art}/Models/SleipnerHorse.fbx";
-            var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>()
-                .Where(c => !c.name.StartsWith("__preview__")).ToArray();
-            var idle = clips.FirstOrDefault(c => c.name.EndsWith("Idle"));
-            var walk = clips.FirstOrDefault(c => c.name.EndsWith("Walk"));
-            Debug.Log("[Ranch] horse clips: " + string.Join(", ", clips.Select(c => c.name)));
+            var holder = Spawn(h.model, h.pos[0], h.pos[1], h.rot, 1f, parent);
+            var inst = holder.GetChild(0);
+            // The model hangs under a pivot so slope tilt and turn lean do not fight the import rotation.
+            var tilt = new GameObject("Tilt").transform;
+            tilt.SetParent(holder, false);
+            inst.SetParent(tilt, false);
 
-            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(Gen + "/Horse.controller");
+            var fbx = $"{Art}/Models/{h.model}.fbx";
+            var names = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__")).Select(c => c.name).ToArray();
+            Debug.Log("[Ranch] horse clips: " + string.Join(", ", names));
+            AnimationClip idle = HorseClip(h.model, "Idle"), walk = HorseClip(h.model, "Walk"), trot = HorseClip(h.model, "Trot"),
+                gallop = HorseClip(h.model, "Gallop"), eat = HorseClip(h.model, "Eat");
+            if (idle == null || walk == null || gallop == null) throw new Exception("[Ranch] horse is missing Idle, Walk or Gallop");
+            if (trot == null) trot = walk;
+
+            var data = new HorseData();
+            string dataPath = Path.GetFullPath(Data + "/" + (string.IsNullOrEmpty(h.data) ? "horse_paint" : h.data) + ".json");
+            if (File.Exists(dataPath)) data = JsonUtility.FromJson<HorseData>(File.ReadAllText(dataPath));
+            var cs = data.clipSpeeds;
+
+            // Gait ground speeds: halt, walk, trot, canter, gallop. Each clip plays at the pace that keeps the
+            // hooves from sliding at its own speed, within what still looks like a horse.
+            float[] gaits = { 0f, 1.5f, 3.0f, 5.6f, 9.5f };
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/{h.model}.controller");
+            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
             var sm = ctrl.layers[0].stateMachine;
-            var sIdle = sm.AddState("Idle");
-            sIdle.motion = idle;
-            var sWalk = sm.AddState("Walk");
-            sWalk.motion = walk;
-            sm.defaultState = sIdle;
+            var move = ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
+            tree.blendType = BlendTreeType.Simple1D;
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(idle, 0f);
+            tree.AddChild(walk, gaits[1]);
+            tree.AddChild(trot, gaits[2]);
+            tree.AddChild(gallop, gaits[3]);
+            tree.AddChild(gallop, gaits[4]);
+            var kids = tree.children;
+            kids[1].timeScale = Mathf.Clamp(gaits[1] / Mathf.Max(0.1f, cs.Walk), 0.8f, 1.6f);
+            kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.8f, 1.9f);
+            // Clips that already move at a real pace (several strides per clip) only need a small correction.
+            if (cs.Walk > 1.1f) kids[1].timeScale = Mathf.Clamp(gaits[1] / cs.Walk, 0.45f, 1.4f);
+            kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
+            kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
+            tree.children = kids;
+            sm.defaultState = move;
+            if (eat != null)
+            {
+                var graze = sm.AddState("Graze");
+                graze.motion = eat;
+                var to = move.AddTransition(graze);
+                to.hasExitTime = false;
+                to.duration = 0.6f;
+                to.AddCondition(AnimatorConditionMode.If, 0f, "Graze");
+                var back = graze.AddTransition(move);
+                back.hasExitTime = false;
+                back.duration = 0.5f;
+                back.AddCondition(AnimatorConditionMode.IfNot, 0f, "Graze");
+            }
 
-            var model = holder.GetChild(0).gameObject;
+            var jump = HorseClip(h.model, "JumpRun");
+            if (jump != null)
+            {
+                // The jump clip is squeezed to the time the horse is actually in the air.
+                var leap = sm.AddState("Jump");
+                leap.motion = jump;
+                leap.speed = Mathf.Max(1f, jump.length / 0.95f);
+                var up = sm.AddAnyStateTransition(leap);
+                up.hasExitTime = false;
+                up.duration = 0.08f;
+                up.canTransitionToSelf = false;
+                up.AddCondition(AnimatorConditionMode.If, 0f, "Jump");
+                var down = leap.AddTransition(move);
+                down.hasExitTime = true;
+                down.exitTime = 0.9f;
+                down.duration = 0.12f;
+            }
+
+            var model = inst.gameObject;
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
             animator.runtimeAnimatorController = ctrl;
             animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = true;
 
-            var loop = holder.gameObject.AddComponent<Ranch.HorseWalkLoop>();
-            var a = B2U(h.pos[0], h.pos[1], 0f);
-            var b = B2U(h.walkTo[0], h.walkTo[1], 0f);
-            a.y = GroundY(a);
-            b.y = GroundY(b);
-            loop.pointA = a;
-            loop.pointB = b;
+            // Physics body: fences, buildings, trees and the ground stop it like they stop the player.
+            var body = holder.gameObject.AddComponent<CharacterController>();
+            body.height = 1.7f;
+            body.radius = 0.45f;
+            body.center = new Vector3(0f, 0.9f, 0f);
+            body.stepOffset = 0.35f;
+            body.slopeLimit = 45f;
+            body.skinWidth = 0.05f;
 
-            if (walk) walk.SampleAnimation(model, 0.42f);
+            var seat = new GameObject("Seat").transform;
+            seat.SetParent(tilt, false);
+            seat.localPosition = new Vector3(0f, h.seatY > 0f ? h.seatY : 1.5f, -0.05f);
+
+            var horse = holder.gameObject.AddComponent<Ranch.RanchHorse>();
+            horse.model = tilt;
+            horse.seat = seat;
+            horse.home = holder.position;
+            horse.gaitSpeeds = gaits;
+            horse.boundsCenter = B2U(2f, 10f, 0f);
+            horse.boundsRadius = 240f;
+            var needs = holder.gameObject.AddComponent<Ranch.HorseNeeds>();
+            needs.displayName = string.IsNullOrEmpty(h.name) ? "Horse" : h.name;
+
+            idle.SampleAnimation(model, 0f);
         }
     }
 }
