@@ -100,3 +100,9 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [SFX - Horse - Walk.wav](https://freesound.org/s/581833/) | MrFizzywig | `Hoof/Dirt/walk`, `Hoof/Gravel/walk (layer)`, `Hoof/Water/walk (layer)` |
 | [SFX - Horse - Trot.wav](https://freesound.org/s/581834/) | MrFizzywig | `Hoof/Dirt/trot` |
 | [Horse steps on grass](https://freesound.org/s/813383/) | Luisa_Sanchez | `Hoof/Grass/walk (layer)` |
+
+## Barn cat
+
+`Assets/Ranch/Art/Models/BarnCat.fbx`, `Assets/Ranch/Art/Textures/cat_coat_*.jpg` and `cat_fur_*_atlas.png` / `cat_fur_atlas.png` are based on "Animated cat" (https://sketchfab.com/3d-models/animated-cat-dfda55ca3d494fcabf96d020b1256447) by xman (https://sketchfab.com/xaviersroseborough), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+Changes: scaled to life size and re-exported by `Tools/blender/build_cat.py`; a ginger coat was derived from the gray one. The download itself is not in this repository.
