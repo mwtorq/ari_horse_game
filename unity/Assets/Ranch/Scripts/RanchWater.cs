@@ -14,7 +14,7 @@ namespace Ranch
         public static float WadeDepth = 0.35f;
         public static float SwimDepth = 1.25f;
         public const float WadeSlow = 0.55f;
-        public const float SwimSpeed = 1.6f;
+        public const float SwimSpeed = 2.4f;
 
         static bool looked;
         static Func<Vector3, float> depthAt;
@@ -22,15 +22,57 @@ namespace Ranch
         public static float Depth(Vector3 p)
         {
             if (!looked) Look();
-            if (depthAt == null) return 0f;
-            try { return depthAt(p); }
-            catch (Exception) { depthAt = null; return 0f; }
+            if (depthAt != null)
+            {
+                try { return depthAt(p); }
+                catch (Exception) { depthAt = null; }
+            }
+            // Without the world's own answer: the sea is at height 0, so the depth is how far the ground is below it.
+            return Land(p.x, p.z, out float y) ? Mathf.Max(0f, -y) : 0f;
+        }
+
+        /// <summary>Height of the terrain under a point; false where there is none.</summary>
+        static bool Land(float x, float z, out float y)
+        {
+            y = 0f;
+            var hits = Physics.RaycastAll(new Vector3(x, 600f, z), Vector3.down, 1200f, ~0, QueryTriggerInteraction.Ignore);
+            bool found = false;
+            foreach (var h in hits)
+                if (h.collider is TerrainCollider && (!found || h.point.y > y)) { y = h.point.y; found = true; }
+            return found;
         }
 
         /// <summary>1 on land, easing down to WadeSlow as the water gets to swimming depth.</summary>
         public static float Slow(float depth)
         {
             return depth <= WadeDepth ? 1f : Mathf.Lerp(1f, WadeSlow, Mathf.InverseLerp(WadeDepth, SwimDepth, depth));
+        }
+
+        /// <summary>
+        /// The nearest dry ground to a spot in the water, a few steps in from the water's edge (B236: "need a
+        /// button to exit water"). Looks outward in rings; false when there is no land within reach.
+        /// </summary>
+        public static bool Shore(Vector3 from, out Vector3 shore)
+        {
+            shore = from;
+            for (float r = 3f; r <= 900f; r += r < 60f ? 3f : 8f)
+            {
+                int n = r < 30f ? 16 : 32;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = i * Mathf.PI * 2f / n;
+                    Vector3 dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                    Vector3 p = from + dir * r;
+                    // dry terrain here and for a few steps beyond, so the spot is on the land and not on the waterline
+                    if (!Land(p.x, p.z, out float y0) || y0 < 0.15f) continue;
+                    if (!Land(p.x + dir.x * 2f, p.z + dir.z * 2f, out float y1) || y1 < 0.3f) continue;
+                    if (!Land(p.x + dir.x * 4f, p.z + dir.z * 4f, out float y2) || y2 < 0.3f) continue;
+                    if (Mathf.Abs(y2 - y1) > 2f) continue;                          // a cliff face
+                    shore = new Vector3(p.x + dir.x * 3f, Mathf.Max(y1, y2) + 0.15f, p.z + dir.z * 3f);
+                    return true;
+                }
+            }
+            return false;
         }
 
         static void Look()

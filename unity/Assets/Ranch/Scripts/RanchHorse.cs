@@ -483,6 +483,8 @@ namespace Ranch
                 sea = RanchWater.Depth(transform.position);
             }
             Swimming = sea > RanchWater.SwimDepth && !Jumping;
+            // In the water a steep bank must not trap the horse: it can climb out anywhere short of a wall.
+            body.slopeLimit = sea > RanchWater.WadeDepth ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
@@ -540,6 +542,18 @@ namespace Ranch
                 animator.SetFloat(TurnId, Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, grazing && Speed < 0.05f);
             }
+        }
+
+        /// <summary>Puts the horse on a spot at a halt (used by "Exit water").</summary>
+        public void PlaceAt(Vector3 spot)
+        {
+            body.enabled = false;
+            transform.position = spot;
+            body.enabled = true;
+            fallSpeed = 0f;
+            Speed = 0f;
+            sea = 0f;
+            Swimming = false;
         }
 
         void KeepOnRanch(float dt)
