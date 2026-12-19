@@ -895,8 +895,8 @@ namespace Ranch.EditorTools
                 {
                     // Wash rack behind the barn (Tools/blender/build_washrack.py): walkable pad and two tie posts.
                     var pad = go.AddComponent<BoxCollider>();
-                    pad.center = new Vector3(0f, -0.5f, 0f);
-                    pad.size = new Vector3(3.3f, 0.76f, 4.6f);
+                    pad.center = new Vector3(0.095f, -0.5f, 0f);     // reaches the barn foundation at +x
+                    pad.size = new Vector3(3.49f, 0.76f, 4.6f);
                     foreach (float x in new[] { -1.2f, 1.2f })
                     {
                         var post = go.AddComponent<BoxCollider>();

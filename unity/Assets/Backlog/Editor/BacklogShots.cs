@@ -46,13 +46,13 @@ namespace Backlog.EditorTools
             MowerShot(dir, render);
         }
 
-        /// <summary>ranch-mower.png: the push reel mower (B245) standing on the grass in front of the house.
+        /// <summary>ranch-mower.png: the push reel mower (B245) standing on the grass ahead of where the player starts.
         /// Only the model; the terrain is not cut here, because the build ships this terrain.</summary>
         static void MowerShot(string dir, Action<Camera, string> render)
         {
             var cam = Camera.main;
             var prefab = Resources.Load<GameObject>("Backlog/ReelMower");
-            var house = GameObject.Find("House");
+            var house = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>();      // the player's start, in the yard
             var tgo = GameObject.Find("Terrain");                      // the ranch tile (RanchSceneBuilder)
             var terrain = tgo != null ? tgo.GetComponent<Terrain>() : Terrain.activeTerrain;
             if (cam == null || prefab == null || house == null || terrain == null) return;
@@ -61,7 +61,7 @@ namespace Backlog.EditorTools
             GameObject m = null;
             try
             {
-                Vector3 at = house.transform.position + house.transform.forward * 15f + house.transform.right * 5f;
+                Vector3 at = house.transform.position + house.transform.forward * 3.5f;
                 at.y = terrain.SampleHeight(at) + terrain.transform.position.y;
                 if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out var hit, 8f)) at.y = hit.point.y;
                 m = UnityEngine.Object.Instantiate(prefab, at, Quaternion.LookRotation(house.transform.right, Vector3.up));
