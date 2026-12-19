@@ -22,6 +22,8 @@ namespace Ranch
         static readonly Item Paint = new Item { id = "paint", name = "Can of paint", what = "white, red or green: for the fences, barn and house", price = 14, pack = 1 };
         // Push reel mower (Backlog.Mowing, design point 25 grounds; older asks B64, D1 "mower costs 10 coins").
         static readonly Item Mower = new Item { id = "mower", name = "Push reel mower", what = "mow the tall grass on the ranch; it grows back in 3 days (keeps)", price = 10, pack = 1 };
+        // Scuba set (backlog B108): RanchWallet.Count("scuba") > 0 lets the swimmer dive (read by the ranch swimming code).
+        static readonly Item Scuba = new Item { id = "scuba", name = "Scuba set", what = "mask, fins and air tank: dive below the surface of the sea (keeps)", price = 400, pack = 1 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
         /// <summary>A shop with its own screen (Backlog.HorseDealer for Rosa's Horse Sales): true when it opened.</summary>
@@ -43,7 +45,7 @@ namespace Ranch
             if (shop.Contains("Treat")) return new[] { Treats, Snack };
             if (shop.Contains("Garden")) return new[] { Carrots };
             if (shop.Contains("Tack")) return new[] { Brush };
-            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower };
+            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba };
             return new Item[0];
         }
 
@@ -179,7 +181,7 @@ namespace Ranch
             }
             foreach (var it in open.items)
             {
-                bool owned = (it.id == "brush" || it.id == "mower") && RanchWallet.Count(it.id) > 0;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba") && RanchWallet.Count(it.id) > 0;
                 string have = it.id == "treat" ? $"   (you have {RanchWallet.Count("treat")})" : "";
                 GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
                 GUI.enabled = !owned && RanchWallet.Coins >= it.price;
