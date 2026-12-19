@@ -790,19 +790,47 @@ namespace Opening
         /// up on screen (painted panels, or when the 3D phone is out of view). Returns the screen rect.</summary>
         Rect DrawPhone()
         {
-            if (phone == Phone.None) return Rect.zero;
+            if (phone == Phone.None) { if (stage != null) stage.uiOn = false; return Rect.zero; }
             float W = Screen.width, H = Screen.height;
             if (stage != null)
             {
                 Rect s3 = stage.ScreenRect();
-                if (s3.width > 4f && s3.height > 4f)
+                // The picture is drawn into the phone's own screen texture (see OpeningStage.screenRT), so it
+                // stays on the 3D phone exactly. Taps still go through the screen's rectangle on the display.
+                bool onRT = stage.screenRT != null;
+                if (onRT && Event.current.type == EventType.Repaint)
                 {
-                    PhoneStyles(s3);
+                    var rt = stage.screenRT;
+                    var prev = RenderTexture.active;
+                    RenderTexture.active = rt;
+                    GL.PushMatrix();
+                    GL.LoadPixelMatrix(0, rt.width, rt.height, 0);
+                    GL.Clear(true, true, Color.black);
+                    var rr = new Rect(0, 0, rt.width, rt.height);
+                    PhoneStyles(rr);
                     float on = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - phoneSince) / 0.35f));
                     var was = GUI.color;
                     GUI.color = new Color(1f, 1f, 1f, on);
-                    PhoneContent(s3, false);
+                    PhoneContent(rr, false);
                     GUI.color = was;
+                    GL.PopMatrix();
+                    RenderTexture.active = prev;
+                    stage.uiOn = true;
+                    if (s3.width > 4f && s3.height > 4f) return s3;
+                    if (phone != Phone.Ringing && !replyShown) return Rect.zero;
+                }
+                else if (s3.width > 4f && s3.height > 4f)
+                {
+                    PhoneStyles(s3);
+                    if (onRT)
+                    {
+                        // Input only: the same controls in the same order, invisible, over the screen's rectangle.
+                        var was = GUI.color;
+                        GUI.color = new Color(1f, 1f, 1f, 0f);
+                        PhoneContent(s3, false);
+                        GUI.color = was;
+                    }
+                    else PhoneContent(s3, false);
                     return s3;
                 }
                 // Out of view or edge-on (the face shot): nothing to read, and nothing to tap unless it rings.
