@@ -45,6 +45,18 @@ No attribution is required. It is recorded here for provenance.
 | sparse_grass | world terrain (plains) | [polyhaven.com/a/sparse_grass](https://polyhaven.com/a/sparse_grass) |
 | withered_grass | world terrain (dry grass) | [polyhaven.com/a/withered_grass](https://polyhaven.com/a/withered_grass) |
 | forest_leaves_04 | world terrain (forest floor) | [polyhaven.com/a/forest_leaves_04](https://polyhaven.com/a/forest_leaves_04) |
+| side_table_01 | opening apartment furniture | [polyhaven.com/a/side_table_01](https://polyhaven.com/a/side_table_01) |
+| modern_coffee_table_01 | opening apartment furniture | [polyhaven.com/a/modern_coffee_table_01](https://polyhaven.com/a/modern_coffee_table_01) |
+| potted_plant_02 | opening apartment furniture | [polyhaven.com/a/potted_plant_02](https://polyhaven.com/a/potted_plant_02) |
+| potted_plant_04 | opening apartment furniture | [polyhaven.com/a/potted_plant_04](https://polyhaven.com/a/potted_plant_04) |
+| hanging_picture_frame_01 | opening apartment furniture | [polyhaven.com/a/hanging_picture_frame_01](https://polyhaven.com/a/hanging_picture_frame_01) |
+| standing_picture_frame_01 | opening apartment furniture | [polyhaven.com/a/standing_picture_frame_01](https://polyhaven.com/a/standing_picture_frame_01) |
+| cardboard_box_01 | opening apartment furniture | [polyhaven.com/a/cardboard_box_01](https://polyhaven.com/a/cardboard_box_01) |
+| herringbone_parquet | opening apartment floor | [polyhaven.com/a/herringbone_parquet](https://polyhaven.com/a/herringbone_parquet) |
+| red_brick_03 | opening apartment brick wall | [polyhaven.com/a/red_brick_03](https://polyhaven.com/a/red_brick_03) |
+| beige_wall_001 | opening apartment walls and ceiling | [polyhaven.com/a/beige_wall_001](https://polyhaven.com/a/beige_wall_001) |
+| rough_linen | opening couch, pillows, curtains and rug (weave only, recolored) | [polyhaven.com/a/rough_linen](https://polyhaven.com/a/rough_linen) |
+| sunset_jhbcentral (tonemapped HDRI) | the city outside the opening apartment window (perspective crop, `Tools/opening/make_backplate.py`) | [polyhaven.com/a/sunset_jhbcentral](https://polyhaven.com/a/sunset_jhbcentral) |
 | sand_01 | world terrain (desert) | [polyhaven.com/a/sand_01](https://polyhaven.com/a/sand_01) |
 | coast_sand_01 | world terrain (coast) | [polyhaven.com/a/coast_sand_01](https://polyhaven.com/a/coast_sand_01) |
 | aerial_rocks_02 | world terrain (rock) | [polyhaven.com/a/aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
@@ -116,6 +128,14 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 
 | Recording | Recordist | Used as |
 |---|---|---|
+| [FX - Smartphone Ringtone (xylophone)](https://freesound.org/s/517368/) | TILIADESIGN | `Opening/Phone/ring` |
+| [Phone Vibrating](https://freesound.org/s/730939/) | SoundBiterSFX | `Opening/Phone/vibrate` |
+| [Message Received Chime](https://freesound.org/s/879791/) | Qvantor | `Opening/Phone/message` |
+| [Message Receive](https://freesound.org/s/760369/) | Froey_ | `Opening/Phone/tap` |
+| [AmbientSiren](https://freesound.org/s/796199/) | Colin.LeBlanc.Sound | `Opening/City/siren` (two cuts) |
+| [Car Horn Honk 01 - Single, Distant](https://freesound.org/s/553150/) | Brett+Butter | `Opening/City/horn` |
+| [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
+| [MAGShim_Sparkling Twinkle Bleep 1](https://freesound.org/s/825544/) | newlocknew | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
 | [Horse Clip Clopping Downhill (stereo)](https://freesound.org/s/182504/) | swiftoid | `Hoof/Stone/walk` |
 | [clatter of hooves.wav](https://freesound.org/s/204961/) | skitchscharff | `Hoof/Stone/gallop` |

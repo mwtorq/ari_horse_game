@@ -162,6 +162,16 @@ namespace Ranch.EditorTools
 
             try { RundownFinish(); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
+
+            // The opening story's apartment (unity/Assets/Opening): its prefab, plus CI screenshots of it.
+            try
+            {
+                var opening = AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(asm => asm.GetType("Opening.EditorTools.OpeningSetBuilder")).FirstOrDefault(t => t != null);
+                opening?.GetMethod("BuildAndShoot", Type.EmptyTypes)?.Invoke(null, null);
+            }
+            catch (Exception e) { Debug.LogWarning("[Ranch] opening set skipped: " + e); }
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
