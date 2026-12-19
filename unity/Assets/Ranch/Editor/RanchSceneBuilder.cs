@@ -782,6 +782,54 @@ namespace Ranch.EditorTools
             Debug.Log($"[Ranch] barn cats: {n}, clip {(clip != null ? clip.name : "none")}");
         }
 
+        /// <summary>The wash pad (3.3 x 4.6 m, top 0.12 below the holder) sits 3 cm proud of the highest ground under
+        /// it, and no grass grows through it: the terrain's ground cover is cleared under the pad and half a meter
+        /// around it.</summary>
+        static void SeatWashPad(Transform holder)
+        {
+            if (terrain == null) return;
+            const float hx = 1.65f, hz = 2.3f, top = -0.12f, margin = 0.5f;
+            float high = float.MinValue;
+            for (int i = 0; i <= 6; i++)
+                for (int j = 0; j <= 8; j++)
+                {
+                    Vector3 w = holder.TransformPoint(new Vector3(-hx + 2f * hx * i / 6f, 0f, -hz + 2f * hz * j / 8f));
+                    high = Mathf.Max(high, terrain.SampleHeight(w) + terrain.transform.position.y);
+                }
+            float lift = high + 0.03f - holder.TransformPoint(new Vector3(0f, top, 0f)).y;
+            if (lift > 0f) holder.position += Vector3.up * Mathf.Min(lift, 0.6f);
+
+            var td = terrain.terrainData;
+            int res = td.detailResolution, layers = td.detailPrototypes.Length;
+            Vector3 size = td.size, origin = terrain.transform.position;
+            int x0 = res, x1 = -1, z0 = res, z1 = -1;
+            foreach (var c in new[] { new Vector3(-hx - margin, 0f, -hz - margin), new Vector3(hx + margin, 0f, -hz - margin),
+                                      new Vector3(-hx - margin, 0f, hz + margin), new Vector3(hx + margin, 0f, hz + margin) })
+            {
+                Vector3 w = holder.TransformPoint(c) - origin;
+                int cx = Mathf.FloorToInt(w.x / size.x * res), cz = Mathf.FloorToInt(w.z / size.z * res);
+                x0 = Mathf.Min(x0, cx); x1 = Mathf.Max(x1, cx); z0 = Mathf.Min(z0, cz); z1 = Mathf.Max(z1, cz);
+            }
+            x0 = Mathf.Clamp(x0, 0, res - 1); x1 = Mathf.Clamp(x1, 0, res - 1); z0 = Mathf.Clamp(z0, 0, res - 1); z1 = Mathf.Clamp(z1, 0, res - 1);
+            int wdt = x1 - x0 + 1, hgt = z1 - z0 + 1;
+            if (wdt <= 0 || hgt <= 0) return;
+            int cleared = 0;
+            for (int l = 0; l < layers; l++)
+            {
+                var d = td.GetDetailLayer(x0, z0, wdt, hgt, l);
+                for (int r = 0; r < hgt; r++)
+                    for (int c = 0; c < wdt; c++)
+                    {
+                        Vector3 wp = origin + new Vector3((x0 + c + 0.5f) / res * size.x, 0f, (z0 + r + 0.5f) / res * size.z);
+                        Vector3 lp = holder.InverseTransformPoint(wp);
+                        if (Mathf.Abs(lp.x) <= hx + margin && Mathf.Abs(lp.z) <= hz + margin && d[r, c] != 0) { d[r, c] = 0; cleared++; }
+                    }
+                td.SetDetailLayer(x0, z0, l, d);
+            }
+            EditorUtility.SetDirty(td);
+            Debug.Log($"[Ranch] wash pad: lifted {Mathf.Max(0f, lift):0.00} m, ground cover cleared in {cleared} cells");
+        }
+
         /// <summary>A prop marked inBarn stands on the barn floor; its position is in the barn model's own
         /// coordinates (x right, y back, front door at -y), like the stalls in barn.json. A prop with no model
         /// is only a station at something already modeled (the hay station is the barn's stacked bales).</summary>
@@ -858,6 +906,7 @@ namespace Ranch.EditorTools
                     var st = go.AddComponent<Ranch.RanchStation>();
                     st.kind = Ranch.RanchStation.Kind.Wash;
                     st.reach = 3.0f;
+                    SeatWashPad(holder);
                     break;
                 }
                 case "grain":
