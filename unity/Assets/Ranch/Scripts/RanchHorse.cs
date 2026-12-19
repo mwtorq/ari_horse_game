@@ -51,6 +51,25 @@ namespace Ranch
         Renderer[] skins;
 
         string WildKey => "ranch_wild_" + gameObject.name;
+        string StallKey => "ranch_stall_" + gameObject.name;
+        /// <summary>Number of this horse's stall in the barn, or 0 when it has none.</summary>
+        public int StallNumber { get; private set; }
+        float roamRadius;
+
+        /// <summary>The horse was left in this stall: it is the horse's own from now on.</summary>
+        public void TakeStall(RanchStall stall)
+        {
+            StallNumber = stall.number;
+            RanchStore.SetInt(StallKey, stall.number);
+            if (wild && Tamed && !AtRanch)
+            {
+                AtRanch = true;                                   // a stall is a home at the ranch
+                RanchStore.SetInt(WildKey, 1);
+            }
+            RanchStore.Flush();
+            home = stall.transform.position;
+            homeRadius = 0.8f;
+        }
 
         /// <summary>True when this wild horse was brought home in an earlier game.</summary>
         public bool LoadTamed()
@@ -268,8 +287,20 @@ namespace Ranch
             foreach (var j in jumps) found.AddRange(j.GetComponentsInChildren<Collider>());
             rails = found.ToArray();
             ApplyCoat();
-            heading = transform.eulerAngles.y;
             if (home == Vector3.zero) home = transform.position;
+            roamRadius = homeRadius;
+            // A horse with a stall starts the day in it.
+            StallNumber = RanchStore.GetInt(StallKey, 0);
+            var ownStall = StallNumber > 0 && Tamed && AtRanch ? RanchStall.Numbered(StallNumber) : null;
+            if (ownStall != null)
+            {
+                body.enabled = false;
+                transform.SetPositionAndRotation(ownStall.transform.position + Vector3.up * 0.1f, ownStall.transform.rotation);
+                body.enabled = true;
+                home = ownStall.transform.position;
+                homeRadius = 0.8f;
+            }
+            heading = transform.eulerAngles.y;
             safeSpot = transform.position + Vector3.up * 0.2f;
             restUntil = Time.time + Random.Range(3f, 7f);
             layerMask = ~0;
@@ -293,6 +324,7 @@ namespace Ranch
             Gait = 0;
             steer = 0f;
             home = transform.position;
+            if (roamRadius > 0f) homeRadius = roamRadius;
             restUntil = Time.time + Random.Range(6f, 12f);
         }
 
@@ -441,7 +473,7 @@ namespace Ranch
                 if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
                 if (Time.time < restUntil) return;
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
-                toTrough = Tamed && AtRanch && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
+                toTrough = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
                 if (toTrough)
                 {
                     Vector3 side = trough.transform.position - transform.position;
