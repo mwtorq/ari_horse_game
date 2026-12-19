@@ -227,6 +227,20 @@ namespace Ranch
             mount = null;
             h.Dismount();
             SeatRider(null);
+            // Left in a stall, the horse takes it as its own (unless another horse already has it).
+            var stall = RanchStall.Near(h.transform.position, 1.9f);
+            if (stall != null)
+            {
+                string who = h.Needs != null ? h.Needs.displayName : "The horse";
+                RanchHorse owner = null;
+                foreach (var other in horses) if (other != null && other != h && other.StallNumber == stall.number) owner = other;
+                if (owner != null) Say("Stall " + stall.number + " belongs to " + (owner.Needs != null ? owner.Needs.displayName : "another horse") + ".");
+                else
+                {
+                    h.TakeStall(stall);
+                    Say(who + " has stall " + stall.number + " now, and will be waiting here.");
+                }
+            }
             // Step down on the horse's left, the side riders use, or the right if that is blocked.
             Vector3 side = -h.transform.right;
             Vector3 from = h.transform.position + Vector3.up * 1.0f;

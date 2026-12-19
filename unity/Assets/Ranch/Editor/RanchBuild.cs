@@ -185,6 +185,20 @@ namespace Ranch.EditorTools
                 cam.transform.LookAt(at + Vector3.up * 1.0f);
                 Render(cam, Path.Combine(dir, $"ranch-wild-{herd.gameObject.name.ToLowerInvariant()}.png"), 1280, 720);
             }
+            // The barn: the open doorway from outside, and the aisle and stalls from just inside.
+            var barnGo = GameObject.Find("Barn");
+            if (barnGo != null)
+            {
+                Transform b = barnGo.transform;
+                cam.fieldOfView = 55f;
+                cam.transform.position = b.TransformPoint(new Vector3(-5f, 2.6f, 17f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 2.2f, 6f)));
+                Render(cam, Path.Combine(dir, "ranch-barn-door.png"), 1280, 720);
+                cam.fieldOfView = 70f;
+                cam.transform.position = b.TransformPoint(new Vector3(0f, 1.9f, 7f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
+                Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
+            }
             // One view of the care props and one of each practice jump.
             var stations = UnityEngine.Object.FindObjectsByType<Ranch.RanchStation>(FindObjectsSortMode.None);
             if (stations.Length > 0)
