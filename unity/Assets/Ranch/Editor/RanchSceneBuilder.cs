@@ -98,6 +98,10 @@ namespace Ranch.EditorTools
                     Debug.LogWarning("[Ranch] horse model missing: " + horse.model);
             }
 
+            // People are a separate stream (unity/Assets/People); a fault there must not stop the ranch build.
+            try { BuildPeople(world); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] people skipped: " + e); }
+
             // The wider world is built by its own code when that code is present (unity/Assets/World).
             var worldBuilder = AppDomain.CurrentDomain.GetAssemblies()
                 .Select(asm => asm.GetType("World.EditorTools.WorldBuilder")).FirstOrDefault(t => t != null);
@@ -527,6 +531,63 @@ namespace Ranch.EditorTools
         }
 
         // ------------------------------------------------------------------ care props and jumps
+        // prefab, Blender x, Blender y, facing (0 looks down the lane toward the gate), talking
+        static readonly (string prefab, float x, float y, float rot, bool talk)[] PeopleSpots =
+        {
+            ("Townsfolk_Frank", -7.0f, 17.0f, 20f, false),
+            ("Townsfolk_Mary", -8.0f, 18.6f, -40f, false),
+            ("Townsfolk_Rosa", 11.4f, 4.4f, -70f, true),
+            ("Townsfolk_Juan", 12.5f, 3.9f, 110f, true),
+            ("Townsfolk_Ray", 3.4f, 14.0f, -60f, true),
+            ("Townsfolk_Mark", 4.5f, 14.5f, 120f, true),
+            ("Townsfolk_Gary", 13.0f, 31.0f, 10f, false),
+            ("Background_Female_Adult_04", 1.6f, 2.0f, 15f, false),
+            ("Background_Male_Adult_05", -3.0f, 8.0f, -20f, false),
+            ("Background_Female_Adult_08", 14.0f, 29.6f, 190f, true),
+            ("Background_Male_Adult_13", 20.0f, 28.0f, 30f, false),
+            ("Background_Female_Adult_13", 6.0f, 24.0f, 0f, false),
+            ("Background_Wood_Male_01", -2.0f, 30.0f, -30f, false),
+        };
+
+        static void BuildPeople(Transform parent)
+        {
+            People.EditorTools.PeopleBuilder.EnsureBuilt();
+            string dir = People.EditorTools.PeopleBuilder.PrefabDir;
+
+            // The rider figure is hidden until the player mounts; RanchPlayer seats it on the horse.
+            var riderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/Rider.prefab");
+            var player = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
+            if (riderPrefab != null && player != null)
+            {
+                var rider = (GameObject)PrefabUtility.InstantiatePrefab(riderPrefab);
+                rider.name = "Rider";
+                player.riderFigure = rider.transform;
+                player.riderAnchor = rider.transform.Find("SeatAnchor");
+                rider.SetActive(false);
+            }
+            else Debug.LogWarning("[Ranch] rider prefab or player missing");
+
+            var group = new GameObject("People").transform;
+            group.SetParent(parent, false);
+            int placed = 0;
+            foreach (var spot in PeopleSpots)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{dir}/{spot.prefab}.prefab");
+                if (prefab == null) { Debug.LogWarning("[Ranch] person prefab missing: " + spot.prefab); continue; }
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                var pos = B2U(spot.x, spot.y, 0f);
+                pos.y = GroundY(pos);
+                go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, -spot.rot, 0f));
+                var cap = go.AddComponent<CapsuleCollider>();
+                cap.center = new Vector3(0f, 0.88f, 0f);
+                cap.height = 1.76f;
+                cap.radius = 0.26f;
+                go.AddComponent<Ranch.RanchPerson>().talking = spot.talk;
+                placed++;
+            }
+            Debug.Log($"[Ranch] people placed: {placed} of {PeopleSpots.Length}");
+        }
+
         static void BuildProp(PropSpec p, Transform parent)
         {
             if (!File.Exists(Path.GetFullPath($"{Art}/Models/{p.model}.fbx"))) { Debug.LogWarning("[Ranch] prop model missing: " + p.model); return; }

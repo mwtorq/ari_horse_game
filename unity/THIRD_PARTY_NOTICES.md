@@ -8,6 +8,10 @@ Every asset here is free and may be published in this public repository. The bar
 
 Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The original download is not committed.
 
+## People (riders, townsfolk, background people)
+
+See [`Assets/People/LICENSES.md`](Assets/People/LICENSES.md): MakeHuman assets are CC0 and Microsoft Rocketbox avatars are MIT.
+
 ## Akhal-Teke horse — CC BY 4.0 (credit required)
 
 `Assets/Ranch/Art/Models/AkhalTekeHorse.fbx` and `Assets/Ranch/Art/Textures/akhal_*` are based on "Akhal-Teke Stallion — Rigged & Animated 3D Model" (https://sketchfab.com/3d-models/akhal-teke-stallion-rigged-animated-3d-model-3d6e93ffd4154c308ee2e35cfde3bc42) by Animal Animator (https://sketchfab.com/animalanimator), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).

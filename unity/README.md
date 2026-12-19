@@ -24,6 +24,8 @@ Care: each horse has Fed, Water and Coat levels that run down as time passes (fa
 
 In the editor use WASD and hold the right mouse button to look.
 
+People: the rider figure sits in the saddle while you ride (walking stays first person). Townsfolk and background people from `Assets/People` stand around the ranch; `RanchSceneBuilder.BuildPeople` places them and CI saves `ranch-rider-*` and `ranch-person-*` screenshots.
+
 ## Regenerating the art
 
 Everything is generated from the CC0 textures already committed under `Assets/Ranch/Art/Textures`. See `THIRD_PARTY_NOTICES.md`. The scripts run with Blender, or with plain Python after `pip install bpy numpy pillow scipy`.
