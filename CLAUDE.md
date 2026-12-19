@@ -2,6 +2,8 @@
 
 The full history, decisions and verbatim user prompts are in [`docs/build-handoff.md`](docs/build-handoff.md). Read it before design, art, CI or engine work. When an instruction from the user is newer than that file, the newer instruction wins.
 
+**Mandatory context for every revision:** re-read [`docs/request-backlog.md`](docs/request-backlog.md) (every bug, request and ban, by B-ID) and [`docs/game-design-42.md`](docs/game-design-42.md) (the 42-point design checklist) before each change. Don't do vignette-only work that ignores the rest of the game.
+
 ## What we are building
 
 - **A Horse Chapter** (display name "Horse Game" for now): a native **3D iOS game for iPhone and iPad**, character and horse driven. Ride, care, show, race, plus quests. Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
@@ -32,7 +34,7 @@ The full history, decisions and verbatim user prompts are in [`docs/build-handof
 - Give a token and cost estimate before starting new work: input and output tokens by phase, cached tokens as a subset of input with the assumed cached share, per-million rates, and an illustrative USD cost with a range. Never call it "Copilot credits."
 - End answers with an honest confidence note, such as "(confidence: 70% ± 10%)".
 - Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept. Label previews honestly (for example, "Blender preview, not a Unity screenshot").
-- Track every new ask and bug in the request backlog, and update its rows as work progresses. Don't drop open items when priorities shift.
+- Track every new ask and bug in `docs/request-backlog.md` with a new B-ID, and update its rows as work progresses. Move a row to Done only after the user confirms it live. Don't drop open items when priorities shift.
 - Don't re-ask decisions already made. Report what changed in the game, not which agents ran.
 - Propose alternatives when there is a real choice. Be token-conservative, but don't skip steps that cause rework.
 - "Stop" or "Pause everything" means everything; resume only when told.

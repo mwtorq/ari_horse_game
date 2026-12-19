@@ -1,0 +1,253 @@
+> **About this file.** Copied from the old Cursor Project store (Dec 2026). "Steve" in Source and Detail columns is an old nickname; read each credit as "the user," and never address the user by a name. Links to `bc-…` agents, `internal/` and `media/` paths, `preferences.md` and `world-map-guide.md` point to the old store and are not in this repo. Status text predates the Unity move and the Nov 29 "Stop"; update rows rather than trusting them.
+
+# Request & bug backlog
+
+Central list of **every** addition, bug fix, graphics complaint, feature, and requirement Steve (or the user) sent to this Project orchestrator or any child/subagent/worker. Tracker tasks link here; do not drop one-offs when priority shifts.
+
+## Mandatory context for every revision
+
+**Steve requires that every revision keep both of these in mind — not vignette-only work:**
+
+1. **This file** (`docs/request-backlog.md`) — all open bugs, graphics bars, distribution rules, and one-offs.
+2. **[game-design-42.md](./game-design-42.md)** — the full 42-point design checklist (economy, care, shows, town, map, daily schedule, townsfolk, gaits).
+
+Do **not** ship a pass that only fixes one prop/character vignette while ignoring the rest of the world or the checklist. Re-read both documents at the start of each turn.
+
+Coverage proof for this rebuild: [`internal/backlog-rebuild-coverage.md`](../internal/backlog-rebuild-coverage.md).
+
+---
+
+## Graphics / realism mandate (current bar)
+
+Standing bar for iOS + web playable graphics. **Repeated by Steve many times** — none of these may be dropped:
+
+| Mandate | Detail | Repeated |
+|---------|--------|----------|
+| Immersive **3D** on iOS | SceneKit/Metal/RealityKit — **not** SpriteKit 2D. “I TOLD YOU 3D FROM THE BEGINNING.” | Orchestrator + [iOS immersive 3D](bc-4bf980ce-08f5-52c7-8b70-e0270ae574b3) |
+| Lush **REALISTIC** Horse Tales / storyboard quality | **Hard ship gate** (Steve: “It hasn't been” definitive — enforce). Match HT emerald valley + storyboards. Soft painterly light, vibrant greens/sky. No prototype pass counts as progress. | Many rejections v2–v14 |
+| **world-map-render.png style = whole game** | Steve: overall look/graphic styling of concept-art `world-map-render.png` is what the WHOLE game should follow. Ship bar with HT hard gate. | Steve 2026-11-27 23:03 |
+| **Ride and Rescue** proportions | Connected graceful horse/rider; **not chunky**; ranch neutrals — **not pink**; never say “Barbie Closet.” | Orchestrator + Playable 3D |
+| **Vast world, not vignette** | Entire ranch/barn/meadow/trails/town-path/lighting realistic end-to-end. “This is a vast world in this game.” | 2026-11-27 |
+| **Full game-design-42 every revision** | Keep entire checklist in mind; no vignette-only scope. | 2026-11-27 + this rebuild |
+| **This backlog every revision** | Mandatory context alongside game-design-42. | Steve / coordinator 2026-11-27 |
+| **Hinged connected stall gates** | Real door panels on posts (open/closed) — not floating rails. | Steve direct → iOS 3D |
+| **Horse + rider match storyboards** | Re-open concept-art before editing; not mannequins / Roblox / KayKit chibi. | Steve direct |
+| **No Minecraft / blocky** | Ban rectangular grass, cuboid props as hero look, voxel lawn, chunky faceted ground. | Repeated |
+| **No bubbly / cartoon prototypes** | Ban sphere-blob trees, soft plastic/chibi props, unrealistic stylized cute as hero look. | Steve 2026-11-27 |
+| **No pond-green / green-water ground** | Dry matte turf; no glossy/wet/streaky meadow; no shiny pond green. | Repeated (“ground is absurd”, “green water”) |
+| Bare minimum = **browser web-3d look**; target = HT + storyboards | Port web HorseModel/Avatar as hero meshes; then upgrade env/materials. | iOS 3D v11+ |
+| Prove with **full-frame screenshots** + refresh **SideStore IPA** | Project store `media/`; no strip proofs; CI green. | Ongoing |
+| **No web publish** unless Steve asks again | Primary distribution = native iOS (SideStore + App Store). | 2026-11-26+ |
+| **No idle** while Open backlog rows exist | Workers chain turns continuously until Done / user confirm. Violated again 2026-11-27 ~30–45+ min — never wait for a kick. | Steve |
+| Spend real time — **no shallow passes** | Rejected: lighting tweaks, atlas strips, primitive SceneKit polish. | Repeated |
+
+Active owner for the current graphics bar: **B9** → [iOS immersive 3D](bc-4bf980ce-08f5-52c7-8b70-e0270ae574b3) · AHG-43 · [#36](https://github.com/mwtorq/ari_horse_game/pull/36).
+
+---
+
+## Design scope pointer
+
+Canonical numbered design (do **not** duplicate each of the 42 as separate backlog rows unless also filed later as a bug/addition):
+
+→ **[docs/game-design-42.md](./game-design-42.md)**  
+World layout + mer-horse/scuba rules: **[docs/world-map-guide.md](./world-map-guide.md)** + sketch `media/concept-art/world-map-guide.jpg`.  
+Abbreviated systems note: `internal/web-3d-game-feature-list.md`, `internal/emerald-pasture-deep-systems.md`.  
+Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `preferences.md`.
+
+---
+
+## Open
+
+| ID | Title | Status | Source | Date | Detail | Related |
+|----|-------|--------|--------|------|--------|---------|
+| B9 | iOS immersive 3D / lush realism overhaul | open (in progress) | Orchestrator + [iOS immersive 3D](bc-4bf980ce-08f5-52c7-8b70-e0270ae574b3) | 2026-11-27 | Full-world HT + storyboard realism; SceneKit/Metal; reject 2D #35 and early SceneKit primitives. Gates + horse/rider required **inside** vast-world scope. **#36 → main**; continue on [#42](https://github.com/mwtorq/ari_horse_game/pull/42) — densify tip ~`8c0b0ca` build ~78166 (push hold while B113 packaging). | AHG-43 · AHG-48 · [#36](https://github.com/mwtorq/ari_horse_game/pull/36) · [#42](https://github.com/mwtorq/ari_horse_game/pull/42) · media `ios3d-v14-*` |
+| B11 | Hinged connected stall gates | open (under B9) — Dutch doors in #42 tip | Steve → orchestrator → iOS 3D | 2026-11-27 | “Stall gates aren't even connected gates.” Real hinged door panels on posts, not floating rails. Cross-ref B9. #42: Dutch stall/pasture/barn top leaf + race paddock + jump in-gate hinged. Needs Steve live confirm. | #36 · [#42](https://github.com/mwtorq/ari_horse_game/pull/42) · `ios3d-v14-gate.png` |
+| B12 | Horse + rider match storyboards / realism | open (under B9) | Steve → orchestrator → iOS 3D | 2026-11-27 | “Horse and rider are not at all realistic. Look at the storyboards again.” Fashion/Ride-and-Rescue proportions; seated astride; web HorseModel/Avatar product line. Cross-ref B9. | #36 · concept-art/ |
+| B13 | Vast-world realism (not vignette-only) | open (standing / under B9) | Steve orchestrator | 2026-11-27 | Entire game world realistic (pasture, barn, trails, town path, lighting). Cross-ref game-design-42 + B9. | #36 |
+| B14 | No Minecraft / blocky / rectangular grass | open (standing ban) | Steve orchestrator + iOS 3D | 2026-11-26→27 | Hard ban: Minecraft/Roblox lawn, prism grass, cuboid hero props, voxel ground. Repeated. | B9 proofs |
+| B15 | No pond-green / green-water ground | open (standing ban) | Steve orchestrator + iOS 3D | 2026-11-27 | “Ground is absurd”; “looks like green water.” Dry matte photo turf; roughness ≥0.95; no wet streaks. | B9 · `ios3d-v12e-*` |
+| B16 | Keep full game-design-42 + this backlog on every revision | open (standing process) | Steve orchestrator | 2026-11-27 | Mandatory dual context; not vignette-only. See header. | game-design-42.md |
+| B17 | SideStore IPA always downloadable for Steve | open (ongoing ops) | Orchestrator + [CI/SideStore ops](bc-f1cb7f34-c334-5735-972b-aedffb02da5e) (was [SideStore IPA download](bc-f7f66bc9-5aa2-5607-b29f-69620d4751f8)) | 2026-11-26+ | Keep `media/horse-game-latest-sidestore.ipa` from green **immersive** CI; **event-driven**. | AHG-40; latest **1.2.0 / 190**; refresh gate + CI fail thin IPAs when Models present; see [sidestore-ipa-ops.md](./sidestore-ipa-ops.md) |
+| B38 | AHG-11 Horse Tales concept-art mix still awaiting Steve OK | awaiting confirm | [Horse Tales art style](bc-9bd7de00-652f-5a7e-a1ed-38fbc6cdc630) | 2026-11-12+ | Parent #7 merged; Context art mix still needs user OK. | AHG-11 For Review |
+| B106 | World map layout from Steve sketch | open (in progress) — densify toward world-map-render | Steve orchestrator + [world-map-guide.jpg](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/media/concept-art/world-map-guide.jpg) | 2026-11-27 | Hub-and-spoke; compass SW/SE/NE/NW; beaches except busy city; **VAST** (`WORLD_HALF` 3600 + interlocked tiles). #39 merged; continue densify playable map toward [world-map-render.png](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/media/concept-art/world-map-render.png) look (hold overview). Spec: [world-map-guide.md](./world-map-guide.md). | AHG-49 · B107–B112 · [#39](https://github.com/mwtorq/ari_horse_game/pull/39) merged |
+| B107 | Bigger, smoother racetrack | open (in progress) | Steve orchestrator 2026-11-27 | 2026-11-27 | Larger oval (rx78/rz40), wider dirt ribbon, denser rails, smoother lap tracking. Landed in #39; keep polishing until user OK. | world-map-guide.md · AHG-49 |
+| B108 | Scuba gear at Mark’s equipment shop | open (in progress) | Steve orchestrator 2026-11-27 | 2026-11-27 | Scuba at Mark’s; enables deeper underwater swimming. Landed in #39; densify mer/beach until user OK. | Mark · B106 · AHG-49 |
+| B109 | Mer-horses: underwater-only + kelp trust | open (in progress) | Steve orchestrator 2026-11-27 | 2026-11-27 | Mer-horses spawn/tame underwater only; kelp/mer treats; horse+unicorn+mermaid with **four equine legs** (not hippocampus) — [mer-horse-example.png](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/media/concept-art/mer-horse-example.png). | B106 · B110 · AHG-49 · #39 merged |
+| B110 | Treat shop: mer treats only after owning mer-horse | open (in progress) | Steve orchestrator 2026-11-27 | 2026-11-27 | Mary’s kelp/mer treats hidden until player owns a mer-horse. Landed in #39; keep until user OK. | Mary · B109 · AHG-49 |
+| B111 | Secret cave passageway → underwater city | open (in progress) | Steve orchestrator 2026-11-27 + sketch | 2026-11-27 | Cave near pine forest teleports to underwater city (and back). Landed in #39; densify cave/NW until user OK. | B106 · AHG-49 |
+| B112 | Underwater NPCs: merfolk + mer-horses only | open (in progress) | Steve orchestrator 2026-11-27 | 2026-11-27 | Marina / Nereus / Coralyn + mer-horse herds; no land townsfolk residents. Landed in #39; densify lagoon until user OK. | B106 · B109 · AHG-49 |
+| B120 | Wire densify into the NYC opening and a 3D world map before the next IPA | in progress (3D worldmap + full washers + 45k tips queued) | await post-raise IPA screenshots |
+| B121 | Simulator screenshots from the GitHub Mac runner now | in progress (await raise-push screenshots: worldmap tips+washers, ranch HT, opening) | after next green IPA |
+| B119 | Next IPA must be judgeable: shows densify work from all four streams, not a stripped build | open (in progress) | Steve → orchestrator | 2026-11-29 | “Ipa needs to be judgeable” / “I'm expecting a lot from the next copy I look at.” Loaders stay on; all four streams' local shards are copied via the store into the combined branch; a pre-push content manifest is required; stop and ask before dropping visible content. | AHG-51 · AHG-52 · prefs |
+| B113 | One combined SideStore IPA from all latest densify tips | in progress (run 46307803199 green; rebundling HT store materials + opening exposure follow-up) | Steve → orchestrator | 2026-11-29 | #1243/#1257 hung (Swift bloat). After the data-files conversion, #1259 and #1261 failed on compile errors (~303, then more). The next single push includes all four streams' shards (see B119). Download to `media/horse-game-latest-sidestore.ipa` when green. | AHG-51 · [#46](https://github.com/mwtorq/ari_horse_game/pull/46) |
+| B118 | Move generated densify content out of Swift into bundled data files so the IPA compiles | in progress (HTDS bins + washer audit; worldmap washers shipped; tip/washer caps in manifest) | packaging tip after 46308571453 |
+| B117 | IPA packaging: SideStore only, no App Store job | open (fix pending push) | Steve → orchestrator | 2026-11-29 | “Sidestore only.” #1259 (push) skipped App Store correctly. #1260 (pull_request twin) ran it, because the guard checked `ref_name`, which is `46/merge` on PR events (it was a no-op skip with no compile). Hardened guards plus removal of the PR trigger ship with the next push. | prefs · AHG-51 |
+| B116 | Keep request-backlog current: new asks + progress/completions | open (standing process) | Steve → orchestrator | 2026-11-29 | “new ASKS PLUS as things are worked/completed” — log every new ask immediately; update rows when worked/done. | prefs · this file |
+| B114 | Stop queuing / cancel-looping IPA Actions | open (ops rule) | Steve → orchestrator | 2026-11-29 | “STOP WASTING GH TOKENS” / “stop queueing IPA” / “You’re pushing builds still.” One packaging run; densify PR syncs trigger same workflow — no push flood while packaging in flight. | prefs · AHG-51 |
+| B115 | Work / densify without IPA pushes | open (ops rule) | Steve → orchestrator | 2026-11-29 | “Work. No ipa pushes.” Local densify OK; zero git push until packaging IPA lands, then resume pushes. | prefs · AHG-48–50 · AHG-11 |
+
+---
+
+## Awaiting live confirm
+
+| ID | Title | Status | Source | Date | Detail | Related |
+|----|-------|--------|--------|------|--------|---------|
+| B1 | Seven gaits work (walk/trot/canter/gallop/piaffe/passage/pirouette) | awaiting confirm | Steve → [Playable 3D](bc-93542873-8f05-56a1-8f43-c3ead97e1fb9); rejected D5 | 2026-11-26 | Gaits must work in free play; dressage must not break working gaits; collected any gait; pirouette at canter. | AHG-30 / #26 → main (also #17, #23) |
+| B2 | Barn door bars — back door by wash room | awaiting confirm | Steve → Playable 3D; clarified wash-room back door | 2026-11-26 | Delete bars on barn door **in the back by the wash room** (not only front). First pass D7 rejected. | AHG-36 / #31 → main |
+| B3 | Girl hair glitchy / wrong — make normal | awaiting confirm | Steve → Playable 3D; rejected D6 | 2026-11-26 | FrontSide/crown fix on main; needs live confirm. | AHG-30 / #26 → main |
+| B10 | iOS opening sequence — full interactive prologue | open (post-merge polish) — **no IPA churn**; ship polish PR | Steve → orchestrator → [iOS opening](bc-38cddcc0-bbc9-56a2-9787-80cfffb27e28) | 2026-11-26 | Interactive prologue (+ B95). [#34](https://github.com/mwtorq/ari_horse_game/pull/34)+[#37](https://github.com/mwtorq/ari_horse_game/pull/37) **MERGED** → main. Continue polish on `cursor/ios-opening-polish-7e28` (B54 drive hatchback). No empty pulse. Leave `latest` IPA for B17/#36 ops. | AHG-42 · #34 · #37 · polish branch |
+| B18 | Fix main CI / SideStore after merges | awaiting **Steve** merge | Orchestrator → [CI build failures](bc-f1cb7f34-c334-5735-972b-aedffb02da5e) | 2026-11-26 | **#33** Steve-ready @ `324c340` (`clean` + CI green). Immersive thin-IPA fail + PR trigger for immersive base included. | AHG-38 · [#33](https://github.com/mwtorq/ari_horse_game/pull/33) · [sidestore-ipa-ops.md](./sidestore-ipa-ops.md) |
+
+---
+
+## Done (brief)
+
+### Distribution / infra
+
+| ID | Title | Landed | Source | Date |
+|----|-------|--------|--------|------|
+| B19 | Repo on `ari_horse_game`; `main`/`ongoing`; IPA CI from dog_show | #1–#5 | Orchestrator + [IPA CI setup](bc-c8bf3f08-80ca-56e6-8259-380a63a5db09) | 2026-11-10/11 |
+| B20 | SideStore IPA on every push; App Store when secrets present | #3/#4 | Steve “every push” + IPA CI | 2026-11-11 |
+| B21 | Bundle ID `com.timberwilde.horse_game`; display name Horse Game | prefs | Orchestrator | 2026-11-10 |
+| B5 | Full native iOS game — 100% feature parity | #28 + #29 | Steve “FULL GAME” / “100%” → [iOS distribution](bc-959b6a72-75a2-579b-ae8f-fb703e20ee64) | 2026-11-26 |
+| B6 | iOS graphics overhaul (R&R proportions, ranch neutrals, HT) | #29 | Orchestrator | 2026-11-26 |
+| B40 | Provide SideStore IPA download into media/ | AHG-40 | [SideStore IPA download](bc-f7f66bc9-5aa2-5607-b29f-69620d4751f8) | 2026-11-26 |
+| B41 | Stop publishing web horse-3d-play unless asked | prefs | Steve “stop publishing web-based” | 2026-11-26 |
+| B7 | Central accounts/profiles DB (SMTP/MFA/Apple hooks) | #32 → main | Steve → [Central accounts](bc-e578550f-ac93-5540-a1d6-a721af9da823) | 2026-11-26 |
+| B8 | horse-accounts deploy (Gmail SMTP + EMAIL_VERIFY_BASE_URL) | Live (private URL, not recorded here) | AHG-37/AHG-39 | 2026-11-26 |
+| B42 | Central backlog tracking process (“DO NOT LOSE TRACK”) | this file + AHG-33 | Steve orchestrator | 2026-11-26 |
+| B43 | Workers must re-read backlog; show agent link per row; no idle | prefs/rules | Steve | 2026-11-26 |
+| B44 | Remove “Barbie Closet” phrasing; say Ride and Rescue + ranch neutrals | prefs | Steve | 2026-11-26 |
+
+### Concept art / onboarding (early)
+
+| ID | Title | Landed | Source | Date |
+|----|-------|--------|--------|------|
+| B22 | Character + horse creator (male/female, Morgan, names, tack W/E) | concept + game | Orchestrator + [Character horse concepts](bc-ba3fe518-bc70-5b8d-8026-83a31b2cada8) | 2026-11-11 |
+| B23 | Unlock all outfits/colors/tack/Morgan at start | prefs | Steve repeated “unlock” | 2026-11-11 |
+| B24 | Hair/clothes composites; drop shoes-options, starter-tack, tack-catalog, bald | prefs + workers | Steve + [Shoes options removal](bc-a8ab322a-d366-5344-9e1c-69bfb1a3c984) | 2026-11-11 |
+| B25 | NYC opening storyboards (couch, pink phone, age-5 video, Mom/Nina farm) | concept + B10 port | Steve; Mom calls (not Uncle Hal) | 2026-11-11; corr. Nov 26 |
+| B26 | Chromebook: gallery HTTPS / Context paths; “rebublish” spelling; no public gallery | gallery live | Steve + [Concept art gallery](bc-c5e0c2a0-e480-5d39-a474-b201d0bf828c) | 2026-11-11/12 |
+| B27 | Art direction → Horse Tales Emerald Valley Ranch (from Schleich / “more realistic”) | #7 + AHG-10/11 | Steve photo + [Horse Tales art](bc-9bd7de00-652f-5a7e-a1ed-38fbc6cdc630) + [Realistic concept art](bc-818d8e36-76d5-5e5e-85be-6aa80d0605ae) | 2026-11-12 |
+| B28 | Keep old concept sheets when adding new; show latest unless told | prefs | Steve | 2026-11-12 |
+| B29 | Address coordinator as Steve | prefs | “your name is now steve” | 2026-11-11 |
+
+### Web 3D playable — systems & early requests
+
+| ID | Title | Landed | Source | Date |
+|----|-------|--------|--------|------|
+| B30 | Browser-playable immersive 3D with proper physics + private publish URL | horse-3d-play + #8 | Steve → [Playable 3D](bc-93542873-8f05-56a1-8f43-c3ead97e1fb9) | 2026-11-25 |
+| B31 | Ride controls: ←→ steer; ↑↓ gaits halt→gallop; mouse look only; Space jump; canter feel | live web | Steve | 2026-11-25 |
+| B32 | Ride and Rescue body proportions (not chunky; ignore pink theme) | multiple PRs | Steve + Barbie person/horse photo | 2026-11-25/26 |
+| B33 | Full 42-point design list implemented as deep systems slice | emerald-pasture systems | Steve → Playable 3D (msg listing) | 2026-11-26 |
+| B34 | Farm name on profile (default Emerald Pasture); title “A Horse Chapter” pending | web profiles | Playable 3D / prefs | 2026-11-26 |
+| B35 | Wild herd size ~5–10 randomized | web | Steve | 2026-11-26 |
+| B36 | Tame binds: E pet, F feed, M mount, D dismount | web | Steve | 2026-11-26 |
+| B37 | Barn adopt-tamed sign + stall assign; tack room / bareback | #13 area | Steve | 2026-11-26 |
+| B45 | Jumping: rails fall on hit; improve jump feel | shows | Steve | 2026-11-26 |
+| B46 | Rosa shop: auto-open door + horses in stalls | web | Steve | 2026-11-26 |
+| B47 | Enter stores; talk to NPCs; tips; farther neighbor farms | web | Steve | 2026-11-26 |
+| B48 | Open stall doors; food room grab/feed; hose→trough; map/stats/quests cycle | web | Steve | 2026-11-26 |
+| B49 | Stall backs; house→barn path end door; pasture fenced; pasture sign in barn | web | Steve bug list | 2026-11-26 |
+| B50 | Water only in contained ponds/beaches — no overflow | web | Steve (repeated) | 2026-11-26 |
+| B51 | Hay with food; old hay room → wash rack bath | web | Steve | 2026-11-26 |
+| B52 | Town closer; stores look different; fix turn-while-riding; L3 open shop; 24m=24h | web | Steve bug list | 2026-11-26 |
+| B53 | Wheelbarrow less glitchy; watering can + well for crops; remove garden signs | web | Steve | 2026-11-26 |
+| B54 | Car ride to farm needs much better graphics | opening/travel | Steve | 2026-11-26 |
+| B55 | Human must move realistically; house more realistic | web | Steve | 2026-11-26 |
+| B56 | Gate on path to town / arena; level-unlock teleports | #13 | Steve | 2026-11-26 |
+| B57 | See food in trough when filled; trough fill/deplete with drink | web | Steve | 2026-11-26 |
+| B58 | Longer mane; graphics more like R&R photo | web | Steve | 2026-11-26 |
+| B59 | Start at level 1 — do **not** auto level-3 everyone | #10 follow-up | Steve correction | 2026-11-26 |
+| B60 | Full art redo (not polish); “GRAPHICS ARE NO DIFFERENT” until obvious | #12/#19 engine | Steve repeated | 2026-11-26 |
+| B61 | Watering horse broken — fix trough/hose | web | Steve | 2026-11-26 |
+| B62 | Dressage moves in free play; collected any gait; pirouette at canter | #14/#15/#17 | Steve | 2026-11-26 |
+| B63 | Natural horse eyes (not huge blue Barbie); then slightly bigger | #14/#16 | Steve | 2026-11-26 |
+| B64 | How to mow? Add mower; grass grows | #18 | Steve | 2026-11-26 |
+| D1 | Mower costs **10 coins** | #18 | Steve | 2026-11-26 |
+| D2 | Yard trough water stays inside basin | #20 | Steve | 2026-11-26 |
+| D3 | Hay/grain hold max **5** | #21 | Steve | 2026-11-26 |
+| D4 | Stall auto-care machine at Mark’s — L3 / **225 coins** | #22 | Steve → [Stall auto care](bc-3b3afb56-5654-5308-8f74-562601c4e219) | 2026-11-26 |
+| D5 | Smooth seven gaits (first pass) | #23 — **rejected** → B1 | Steve | 2026-11-26 |
+| D6 | Hair fix (first pass) | #24 — **rejected** → B3 | Steve | 2026-11-26 |
+| D7 | Barn door bars remove (first pass) | #25 — **rejected** → B2 | Steve | 2026-11-26 |
+| B4 | Town unlocks at L1; visit all; fast travel after discovery | #27 → main | Steve → [Town unlock](bc-bdadddfd-a1e9-5a4a-ac66-8bf45392d5f6) | 2026-11-26 |
+| B65 | Less glitchy overall / smoother run | ongoing passes | Steve “make less glitchy” | 2026-11-25/26 |
+| B66 | Locale-varying sound | systems | Steve 42-list | 2026-11-26 |
+| B70 | Windows HTTPS play link (not localhost / Try Live only) | horse-3d-play URL | Steve → Playable 3D | 2026-11-25 |
+| B71 | Chromebook on-screen controls matching gait/steer | web | Steve / Playable 3D | 2026-11-25 |
+| B72 | English starter tack: saddle + bridle + martingale | web | Steve early | 2026-11-25 |
+| B73 | Starting economy: 5 XP; coins 50→100→**350** | web | Steve | 2026-11-26 |
+| B74 | Clickable expandable map; shops look like real shops (not boxes); horse-selling shop = barn | web | Steve | 2026-11-26 |
+| B75 | Dismounted: run/jump; near-horse mount/brush/lead; grain grab→feed; E interact; faster character | web | Steve | 2026-11-26 |
+| B76 | More clothes at Ray’s (normal + show clothes) | web | Steve | 2026-11-26 |
+| B77 | People stats then revise: delete human energy; stamina drains if run too long (still walk/jump) | web | Steve | 2026-11-26 |
+| B78 | Seasons start spring; auto-sleep at midnight | web | Steve | 2026-11-26 |
+| B79 | First horse sex: mare / stallion / gelding | creator | Steve | 2026-11-26 |
+| B80 | Sell plants/resources to shop owners; backpack inventory tab | web | Steve | 2026-11-26 |
+| B81 | Rosa: beginner horse 275 coins; 5–10 for sale rotate ~3d; EXP horses 55–300 EXP rotate ~5d | web | Steve | 2026-11-26 |
+| B82 | Farm stand closed sign when closed; **no apartments** (overrides 42-list apartments) | web | Steve | 2026-11-26 |
+| B83 | Outdoor arena corner skew fix; easier exit from water; show grounds farther from home | web | Steve | 2026-11-26 |
+| B84 | Fix pathways (edges/gaps); fix house steps / enter house | web | Steve | 2026-11-26 |
+| B85 | Barrel racing broken → T=fast-turn in barrels only; race countdown from 3; bigger track | #9 area | Steve → Playable 3D | 2026-11-26 |
+| B86 | Junk-to-find requirement lowered to **4** | quests | Steve | 2026-11-26 |
+| B87 | Don’t require completing all quests for L3 — keep quests; still start L1 (cross-ref B59) | progression | Steve | 2026-11-26 |
+| B88 | Opening phone video was upside-down — fix | opening | Steve → Playable 3D | 2026-11-26 |
+| B89 | Wash-rack bathe visuals / mane-tail change / stuck-after-bath; “bathe” button then cancelled | care | Steve (partial cancel) | 2026-11-26 |
+| B90 | Stall horses may move inside but cannot leave | barn AI | Steve | 2026-11-26 |
+| B91 | Barn signs straight | barn | Steve | 2026-11-26 |
+
+### iOS graphics engine path (superseded / canceled)
+
+| ID | Title | Landed | Source | Date |
+|----|-------|--------|--------|------|
+| B67 | iOS graphics substantially worse than browser — blocky/Minecraft; enhance engine | #35 then **canceled** → B9 3D pivot | Steve → [iOS graphics engine](bc-e7d7857a-fff2-5d0b-a8ae-b09c9128d3f2) · AHG-41 | 2026-11-26/27 |
+| B68 | Bare minimum = browser graphics; target = refs; SPEND TIME; screenshots | into B9 | Steve | 2026-11-27 |
+| B69 | Rejected IPA 1.0.0 / #36 early look — “complete letdown”; full rewrite | B9 continues | Steve | 2026-11-27 |
+| B92 | iOS 3D rejection series v2–v14 (blob bushes→Minecraft lawn→green water→gates/storyboards); **v14 Steve: “vastly insufficient / not at all to scope / not at all realistic / too blocky”** | under B9 | [iOS immersive 3D](bc-4bf980ce-08f5-52c7-8b70-e0270ae574b3) | 2026-11-27 |
+| B93 | Port web HorseModel + fashion Avatar (plaid/helmet) as iOS hero; ban KayKit/chibi | under B9 | iOS 3D v11+ | 2026-11-27 |
+| B94 | Seated-astride mount required (no standing/T-pose/swords/floating limbs) | under B9 | iOS 3D v7–v10 | 2026-11-27 |
+
+### Orchestrator inventory merge (concept / infra detail)
+
+| ID | Title | Landed | Source | Date |
+|----|-------|--------|--------|------|
+| B95 | Opening beat 1: turn phone so screen faces camera | storyboards / B10 | Steve orchestrator | 2026-11-11 |
+| B96 | Long Western boots: **one heel only** | prefs / concept | Steve | 2026-11-11 |
+| B97 | Schleich Horse Club Adventures look → later “too AI-like” → Horse Tales (cross-ref B27) | concept iterations | Steve | 2026-11-11/12 |
+| B98 | Secure login + email validation + **MFA** on central profiles | accounts (#32 / horse-accounts) | Steve (beyond B7 scaffold) | 2026-11-26 |
+| B99 | Generate app secrets; SMTP/Gmail values; Resend (or other) email path; app-password help | B8 / secrets | Steve | 2026-11-26 |
+| B100 | PR #32 merge conflicts + “backlog isn’t updated” ops | resolved | Steve | 2026-11-26 |
+| B101 | No product iOS version floor; same Apple team/secrets pattern as dog_show | prefs / CI | Steve | 2026-11-10 |
+| B102 | Core fantasy: ride/care/show/race + quests; character- and horse-driven | prefs / design | Steve | 2026-11-10/11 |
+| B103 | Gallery: auto-rebublish / latest-only / publish-dialog friction on Chromebook | gallery prefs | Steve (cross-ref B26) | 2026-11-11 |
+| B104 | Boy hair: pretty short + short ponytail (**no bald**) | prefs / B24 | Steve | 2026-11-11 |
+| B105 | Rebuild complete request-backlog from all chats (this file) | AHG-44 | Steve: “Request-backlog is incomplete…” | 2026-11-27 |
+
+### World map + mer-horse (Steve sketch 2026-11-27)
+
+| ID | Title | Landed | Source | Date |
+|----|-------|--------|--------|------|
+| B106 | World map layout from sketch (no labels; town for shops; beaches except busy city **NE**; desert **SW** / tundra **SE** / busy city **NE** / underwater **NW**) | awaiting confirm — web-3d PR `cursor/world-map-mer-horse-26a6` | Steve orchestrator + `media/concept-art/world-map-guide.jpg` · [world-map-guide.md](./world-map-guide.md) | 2026-11-27 |
+| B107 | Bigger, smoother racetrack | awaiting confirm — same PR | Steve orchestrator | 2026-11-27 |
+| B108 | Scuba at Mark’s | awaiting confirm — same PR | Steve orchestrator | 2026-11-27 |
+| B109 | Mer-horses underwater-only + kelp trust; four equine legs + horn + fluke (not front-only) | awaiting confirm — same PR | Steve orchestrator + `media/concept-art/mer-horse-example.png` | 2026-11-27 |
+| B110 | Treat shop mer treats only after owning mer-horse | awaiting confirm — same PR | Steve orchestrator | 2026-11-27 |
+| B111 | Cave secret passageway → underwater | awaiting confirm — same PR | Steve orchestrator + sketch | 2026-11-27 |
+| B112 | Underwater NPCs: merfolk + mer-horses | awaiting confirm — same PR | Steve orchestrator | 2026-11-27 |
+
+Cross-ref only (same complaints, kept for audit — do not merge away): B14↔B67 Minecraft; B15↔ground water / B50 overflow; B11/B12↔Steve stall-gate + storyboard quotes; B1↔D5; B2↔D7; B3↔D6; B85↔AHG-13; B70–B91 Playable 3D; B92–B94 iOS workers; B95–B105 orchestrator inventory ([Mine orchestrator user requests](bc-38c2746a-c790-539e-858e-f990656ca713)); B106–B112 world map / mer-horse ([world-map-guide.md](./world-map-guide.md)). Game-design-42 items D-001–D-042 remain pointer-only in [game-design-42.md](./game-design-42.md) — not duplicated as Open B-rows.
+
+---
+
+## Rules
+
+- Every new one-off bug/request: add a row here **and** a tracked task before starting other work.
+- **New asks + progress:** add rows for new asks immediately; update Status/Detail as work proceeds and when completed (Steve 2026-11-29).
+- Always fill **Source** with orchestrator and/or live agent link (`bc-…`).
+- **Every worker must re-read this file and [game-design-42.md](./game-design-42.md)** at the start of each turn.
+- **No idle** while any Open row is assigned to you — keep working until Done / awaiting confirm.
+- Priority shifts do not cancel open rows unless Steve says cancel.
+- When fixed and Steve confirms live, move to Done.
+- Prefer completeness: if two messages might be the same request, keep both with a cross-ref rather than merging away detail.
+- Do **not** re-list all 42 design points as separate Open rows; point to game-design-42.md unless Steve filed them again as bugs/additions (then give them B-ids as above).
