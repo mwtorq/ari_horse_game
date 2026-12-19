@@ -687,9 +687,10 @@
  },
  {
   "file": "Ambient/Ranch/bed_day_01.ogg",
-  "source": "466072",
-  "start": 1,
-  "length": 71.0
+  "source": "570492",
+  "start": 0,
+  "length": 27.5,
+  "note": "v4: replaced 466072 (engine drone 70/105 Hz + insect buzz)"
  },
  {
   "file": "Ambient/Forest/bed_day_01.ogg",

@@ -69,9 +69,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [horse munching.wav](https://freesound.org/s/527432/) | bruno.auzet | `Horse/Eat/chew` |
 | [horse snort.wav](https://freesound.org/s/538697/) | bruno.auzet | `Horse/Voice/snort` |
 | [Walking through puddle](https://freesound.org/s/553238/) | NachtmahrTV | `Foot/Water/walk`, `Hoof/Water/walk (layer)` |
-| [Ambiance_Natural_Forest_Birds_Wind_Loop_Stereo.wav](https://freesound.org/s/570492/) | Nox_Sound | `Ambient/Forest/bed_day` |
+| [Ambiance_Natural_Forest_Birds_Wind_Loop_Stereo.wav](https://freesound.org/s/570492/) | Nox_Sound | `Ambient/Forest/bed_day`, `Ambient/Ranch/bed_day` (ranch copy band-limited to 90 Hz to 7.5 kHz and quieter) |
 | [clatter of hooves 2.wav](https://freesound.org/s/571312/) | maciejadach | `Hoof/Stone/trot`, `Hoof/Wood/walk (layer)` |
 | [SFX - Horse - Walk.wav](https://freesound.org/s/581833/) | MrFizzywig | `Hoof/Dirt/walk`, `Hoof/Gravel/walk (layer)`, `Hoof/Water/walk (layer)` |
 | [SFX - Horse - Trot.wav](https://freesound.org/s/581834/) | MrFizzywig | `Hoof/Dirt/trot` |
 | [Horse steps on grass](https://freesound.org/s/813383/) | Luisa_Sanchez | `Hoof/Grass/walk (layer)` |
-| [BIRDS IN COUNTRYSIDE – 1](https://freesound.org/s/466072/) | SamuelGremaud | `Ambient/Ranch/bed_day` (high-passed at 130 Hz, highs softened) |
