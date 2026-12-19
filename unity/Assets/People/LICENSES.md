@@ -84,7 +84,7 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 
 - Files: `Art/Models/RB_*.fbx`, `Art/Animations/RB_*.fbx` and the `RB_*` textures.
 - Source: [github.com/microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`.
-- Avatars: Female_Adult_04, Female_Adult_08, Female_Adult_13, Male_Adult_05, Male_Adult_13, Wood_Male_01 (unchanged FBX; textures re-encoded at 1024).
+- Avatars: Female_Adult_04, Female_Adult_08, Female_Adult_13, Male_Adult_05, Male_Adult_13, Wood_Male_01; town plaza extras Female_Child_01, Male_Child_01, Female_Adult_02, Female_Adult_11, Female_Adult_15, Male_Adult_02, Male_Adult_08, Male_Adult_17 (unchanged FBX; textures re-encoded at 1024).
 - Clips: f/m_idle_neutral_01, f/m_walk_neutral_01 (in place), f/m_gestic_talk_neutral_01. Unity retargets them to every person through the Humanoid rig.
 - The MIT license text, which must stay with these files, is in `Art/ROCKETBOX_LICENSE.md`:
 

@@ -138,6 +138,7 @@ namespace People.EditorTools
                 var wander = go.AddComponent<PersonWander>();
                 wander.radius = p.wander;
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
+                CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
             }
@@ -150,6 +151,7 @@ namespace People.EditorTools
                 info.role = p.role;
                 info.place = p.place;
                 SetAnimator(go, MerController(p.model));
+                CullWhenSmall(go);
                 var w = go.AddComponent<MerWander>();
                 if (p.wander > 0f) w.radius = p.wander;
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{p.model}.prefab");
@@ -290,6 +292,17 @@ namespace People.EditorTools
             var b = talk.AddTransition(idle); b.AddCondition(AnimatorConditionMode.IfNot, 0f, "Talking"); b.duration = 0.3f; b.hasExitTime = false;
             npcCtrls[path] = ctrl;
             return ctrl;
+        }
+
+        /// <summary>
+        /// One-level LOD group: the person stops rendering below 1.5% of screen height (about 100 m away on a phone),
+        /// so a busy town costs nothing from across the map. The player rider never gets one.
+        /// </summary>
+        static void CullWhenSmall(GameObject go)
+        {
+            var lg = go.AddComponent<LODGroup>();
+            lg.SetLODs(new[] { new LOD(0.015f, go.GetComponentsInChildren<Renderer>(true)) });
+            lg.RecalculateBounds();
         }
 
         static AnimatorController MerController(string model)
