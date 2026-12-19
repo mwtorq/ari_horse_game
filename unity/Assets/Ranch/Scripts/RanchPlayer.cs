@@ -51,6 +51,9 @@ namespace Ranch
         /// <summary>True while the player is on a horse.</summary>
         public bool Riding => mount != null;
 
+        /// <summary>Other screens' buttons (the ranch repairs) say here when a touch is theirs, so it does not move the player.</summary>
+        public static System.Func<Vector2, bool> ExtraOver;
+
         // Care
         RanchStation[] stations;
         RanchStation nearStation;
@@ -378,6 +381,8 @@ namespace Ranch
         {
             if (LookButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
+            if (ExtraOver != null)
+                foreach (System.Func<Vector2, bool> f in ExtraOver.GetInvocationList()) if (f(gui)) return true;
             if (quests != null && quests.Over(gui)) return true;
             if (show != null && show.Over(gui)) return true;
             if (race != null && race.Over(gui)) return true;

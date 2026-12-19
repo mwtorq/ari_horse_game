@@ -34,6 +34,9 @@ No attribution is required. It is recorded here for provenance.
 | white_planks_clean | white paint (`paint_white_diff.jpg`), barn boards (`barn_planks_diff.jpg`), shutters | [polyhaven.com/a/white_planks_clean](https://polyhaven.com/a/white_planks_clean) |
 | weathered_plank_siding | porch boards | [polyhaven.com/a/weathered_plank_siding](https://polyhaven.com/a/weathered_plank_siding) |
 | corrugated_iron | barn roof | [polyhaven.com/a/corrugated_iron](https://polyhaven.com/a/corrugated_iron) |
+| wood_planks_grey | bare weathered wood under peeling paint, loose boards (`boards_grey_*`, part of `fence_worn`, `siding_worn`, `trim_worn`, `barn_red_worn`), rundown ranch (B190, `Tools/blender/build_rundown.py`) | [polyhaven.com/a/wood_planks_grey](https://polyhaven.com/a/wood_planks_grey) |
+| rust_coarse_01 | rust on the old pump, barrels, nails and the rusted barn roof (`rust_*`, part of `roof_rust_diff.jpg`) | [polyhaven.com/a/rust_coarse_01](https://polyhaven.com/a/rust_coarse_01) |
+| green_rough_planks | worn shutters (`shutter_worn_*`) | [polyhaven.com/a/green_rough_planks](https://polyhaven.com/a/green_rough_planks) |
 | roof_slates_02 | house roof | [polyhaven.com/a/roof_slates_02](https://polyhaven.com/a/roof_slates_02) |
 | red_brick | chimney | [polyhaven.com/a/red_brick](https://polyhaven.com/a/red_brick) |
 | stony_dirt_path | foundations | [polyhaven.com/a/stony_dirt_path](https://polyhaven.com/a/stony_dirt_path) |

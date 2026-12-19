@@ -407,8 +407,8 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false,
-  "normalScale": 0.5
- },
+   "normalScale": 0.5
+  },
   {
    "name": "akhal_eye",
    "base": "Textures/akhal_eye_diff.jpg",
@@ -612,6 +612,244 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
+  },
+  {
+   "name": "fence_worn",
+   "base": "Textures/fence_worn_diff.jpg",
+   "normal": "Textures/boards_grey_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "house_siding_worn",
+   "base": "Textures/siding_worn_diff.jpg",
+   "normal": "Textures/boards_grey_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "trim_worn",
+   "base": "Textures/trim_worn_diff.jpg",
+   "normal": "Textures/boards_grey_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "barn_red_worn",
+   "base": "Textures/barn_red_worn_diff.jpg",
+   "normal": "Textures/planks_white_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "roof_rust",
+   "base": "Textures/roof_rust_diff.jpg",
+   "normal": "Textures/corrugated_iron_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.16,
+   "metallic": 0.1,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "roof_slate_worn",
+   "base": "Textures/roof_slates_diff.jpg",
+   "normal": "Textures/roof_slates_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.5,
+    0.53,
+    0.47
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "shutter_worn",
+   "base": "Textures/shutter_worn_diff.jpg",
+   "normal": "Textures/shutter_worn_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "rust",
+   "base": "Textures/rust_diff.jpg",
+   "normal": "Textures/rust_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0.25,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "pump_rust",
+   "base": "Textures/rust_diff.jpg",
+   "normal": "Textures/rust_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.78,
+    0.7,
+    0.66
+   ],
+   "smoothness": 0.22,
+   "metallic": 0.3,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "trough_rust",
+   "base": "Textures/roof_rust_diff.jpg",
+   "normal": "Textures/corrugated_iron_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.3,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "boards_grey",
+   "base": "Textures/boards_grey_diff.jpg",
+   "normal": "Textures/boards_grey_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "rubber_old",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.06,
+    0.06,
+    0.065
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "mud_wet",
+   "base": "Textures/terrain_path_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.42,
+    0.36,
+    0.3
+   ],
+   "smoothness": 0.72,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "weeds_dry",
+   "base": "Textures/ground_tuft_atlas.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.86,
+    0.78,
+    0.5
+   ],
+   "smoothness": 0.0,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.3,
+   "instancing": true
   }
  ],
  "terrain": [
