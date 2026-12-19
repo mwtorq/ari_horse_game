@@ -7,7 +7,8 @@ These rebuild everything in `unity/Assets/People/Art` and `Data`. The Unity side
 - `Rider_F.fbx`, `Rider_M.fbx`: the player. Every onboarding option from `docs/build-handoff.md` section 2 is its own skinned mesh on one rig. `RiderAppearance` (runtime) turns the worn ones on and hides skin under clothes.
   - Shirts: red plaid, blue plaid, tee with a rearing horse, sweater with a horse. Pants: Western jeans, English jods, jean shorts. Shoes: short English boots, long Western boots. Girl hair: long, short bob, wavy long, wavy bob, braid, pigtails, ponytail, bun. Boy hair: pretty short, short ponytail. Hair colours: brown, black, blonde. Skin: white, black.
   - Clips: `Idle` and `RideSit` (Western seat, hands at the horn). Walk comes from Rocketbox.
-- `Townsfolk_<Name>.fbx`: Frank, Rosa, Juan, Mary, Gary, Ray, Mark (game-design-42 items 30 to 36).
+- `Townsfolk_<Name>.fbx`: shopkeepers Frank, Rosa, Juan, Mary, Gary, Ray, Mark (game-design-42 items 30 to 36); farm owners Heather, Arianna, Liz (37); show hosts Bob (racetrack), Abby (dressage), Hilary (jumping), Olivia (barrels) (38); stablehands Danny, Joe, Addie, Caroline (39).
+  - Outfits can take half of a combined MakeHuman suit (`'female_casualsuit01:bottom'`) and reuse a texture already in `Art/Textures` (the riders' plaid and denim). `boots='over'` tucks breeches into tall boots.
 - `RB_*.fbx`: Microsoft Rocketbox background people and the idle, walk and talk clips.
 
 ## Setup
@@ -38,4 +39,6 @@ python3 -I unity/Tools/people/preview.py -- $P/Art/Models/Rider_F.fbx $P out.png
 - Call `People.EditorTools.PeopleBuilder.EnsureBuilt()` before loading prefabs. It writes `Assets/People/Prefabs/` and `Assets/People/Generated/` (both git-ignored).
 - `Prefabs/Rider.prefab` (female, default outfit), `Rider_F.prefab`, `Rider_M.prefab`: face +Z, 1 unit = 1 m, root at the feet. Child `SeatAnchor` marks the seat contact point in the RideSit pose. Animator states `Idle`, `Walk`, `RideSit`; parameters `Speed` (float) and `Riding` (bool).
 - `Prefabs/Townsfolk_<Name>.prefab` and `Background_<Name>.prefab`: states `Idle`, `Walk`, `Talk`; parameters `Speed` and `Talking`. `PersonInfo` holds the name and role.
+- Every townsfolk and background prefab has `People.PersonWander`: it idles, then strolls within `radius` metres of where it was placed (shopkeepers 2.5, hosts 4, farm owners 6, stablehands 7, background 10), and stands still while the animator bool `Talking` is on. It does nothing more than 120 m from the main camera.
+- Farm owners and show hosts: `People.EditorTools.CastPlacer.PlaceWorldCast(parent)` places them at their farms and venues from `Data/cast_spots.json` (world coordinates). Call it after the world is built. Stablehands have `place = "ranch"` there and are left to the ranch scene. `PersonInfo.place` says where each person belongs.
 - Change the look at runtime: `GetComponent<People.RiderAppearance>().Set("shirt", "horseTee")` (also `pants`, `shoes`, `hair`, `hairColor`, `skin`).
