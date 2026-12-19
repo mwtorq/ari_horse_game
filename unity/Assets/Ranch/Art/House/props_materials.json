@@ -1,0 +1,616 @@
+{
+ "materials": [
+  {
+   "name": "hp_sofa_02_0",
+   "base": "House/Textures/sofa_02_0_diff.jpg",
+   "normal": "House/Textures/sofa_02_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.456,
+   "metallic": 0.004,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_ArmChair_01_0",
+   "base": "House/Textures/ArmChair_01_0_diff.jpg",
+   "normal": "House/Textures/ArmChair_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.365,
+   "metallic": 0.005,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_Rockingchair_01_0",
+   "base": "House/Textures/Rockingchair_01_0_diff.jpg",
+   "normal": "House/Textures/Rockingchair_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.54,
+   "metallic": 0.005,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_Ottoman_01_0",
+   "base": "House/Textures/Ottoman_01_0_diff.jpg",
+   "normal": "House/Textures/Ottoman_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.487,
+   "metallic": 0.005,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_side_table_01_0",
+   "base": "House/Textures/side_table_01_0_diff.jpg",
+   "normal": "House/Textures/side_table_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.488,
+   "metallic": 0.026,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_oil_lamp_0",
+   "base": "House/Textures/vintage_oil_lamp_0_diff.jpg",
+   "normal": "House/Textures/vintage_oil_lamp_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.726,
+   "metallic": 0.142,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_oil_lamp_1",
+   "base": "House/Textures/vintage_oil_lamp_2_diff.jpg",
+   "normal": "House/Textures/vintage_oil_lamp_3_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.57,
+   "metallic": 0.33,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_oil_lamp_2",
+   "base": "House/Textures/vintage_oil_lamp_4_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.5,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wooden_bookshelf_worn_0",
+   "base": "House/Textures/wooden_bookshelf_worn_0_diff.jpg",
+   "normal": "House/Textures/wooden_bookshelf_worn_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.277,
+   "metallic": 0.013,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_grandfather_clock_01_0",
+   "base": "House/Textures/vintage_grandfather_clock_01_0_diff.jpg",
+   "normal": "House/Textures/vintage_grandfather_clock_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.426,
+   "metallic": 0.135,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_grandfather_clock_01_1",
+   "base": "House/Textures/vintage_grandfather_clock_01_0_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.426,
+   "metallic": 0.135,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_dining_table_0",
+   "base": "House/Textures/dining_table_0_diff.jpg",
+   "normal": "House/Textures/dining_table_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.332,
+   "metallic": 0.005,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_painted_wooden_chair_01_0",
+   "base": "House/Textures/painted_wooden_chair_01_0_diff.jpg",
+   "normal": "House/Textures/painted_wooden_chair_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.479,
+   "metallic": 0.005,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_painted_wooden_cabinet_0",
+   "base": "House/Textures/painted_wooden_cabinet_0_diff.jpg",
+   "normal": "House/Textures/painted_wooden_cabinet_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.309,
+   "metallic": 0.015,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_electric_stove_0",
+   "base": "House/Textures/electric_stove_0_diff.jpg",
+   "normal": "House/Textures/electric_stove_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.606,
+   "metallic": 0.339,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_electric_stove_1",
+   "base": "House/Textures/electric_stove_0_diff.jpg",
+   "normal": "House/Textures/electric_stove_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.606,
+   "metallic": 0.339,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_pot_enamel_01_0",
+   "base": "House/Textures/pot_enamel_01_0_diff.jpg",
+   "normal": "House/Textures/pot_enamel_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.725,
+   "metallic": 0.008,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wall_clock_0",
+   "base": "House/Textures/wall_clock_0_diff.jpg",
+   "normal": "House/Textures/wall_clock_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.629,
+   "metallic": 0.438,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wall_clock_1",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "smoothness": 0.85,
+   "metallic": 0.002,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 0.4
+  },
+  {
+   "name": "hp_lantern_chandelier_01_0",
+   "base": "House/Textures/lantern_chandelier_01_0_diff.jpg",
+   "normal": "House/Textures/lantern_chandelier_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.473,
+   "metallic": 0.787,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_lantern_chandelier_01_1",
+   "base": "House/Textures/lantern_chandelier_01_2_diff.jpg",
+   "normal": "House/Textures/lantern_chandelier_01_3_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.003,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_lantern_chandelier_01_2",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.8,
+    0.733,
+    0.553
+   ],
+   "smoothness": 0.5,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_painted_wooden_bench_0",
+   "base": "House/Textures/painted_wooden_bench_0_diff.jpg",
+   "normal": "House/Textures/painted_wooden_bench_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.294,
+   "metallic": 0.004,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_painted_wooden_shelves_0",
+   "base": "House/Textures/painted_wooden_shelves_0_diff.jpg",
+   "normal": "House/Textures/painted_wooden_shelves_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.285,
+   "metallic": 0.005,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_GothicBed_01_0",
+   "base": "House/Textures/GothicBed_01_0_diff.jpg",
+   "normal": "House/Textures/GothicBed_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.485,
+   "metallic": 0.007,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_painted_wooden_nightstand_0",
+   "base": "House/Textures/painted_wooden_nightstand_0_diff.jpg",
+   "normal": "House/Textures/painted_wooden_nightstand_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.283,
+   "metallic": 0.006,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_wooden_drawer_01_0",
+   "base": "House/Textures/vintage_wooden_drawer_01_0_diff.jpg",
+   "normal": "House/Textures/vintage_wooden_drawer_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.358,
+   "metallic": 0.039,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_ornate_mirror_01_0",
+   "base": "House/Textures/ornate_mirror_01_0_diff.jpg",
+   "normal": "House/Textures/ornate_mirror_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.705,
+   "metallic": 0.724,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_day_bed_0",
+   "base": "House/Textures/vintage_day_bed_0_diff.jpg",
+   "normal": "House/Textures/vintage_day_bed_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.34,
+   "metallic": 0.039,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_GothicCommode_01_0",
+   "base": "House/Textures/GothicCommode_01_0_diff.jpg",
+   "normal": "House/Textures/GothicCommode_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.643,
+   "metallic": 0.006,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_hanging_picture_frame_01_0",
+   "base": "House/Textures/hanging_picture_frame_01_0_diff.jpg",
+   "normal": "House/Textures/hanging_picture_frame_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.542,
+   "metallic": 0.057,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_hanging_picture_frame_01_1",
+   "base": "House/Textures/hanging_picture_frame_01_2_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.702,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_hanging_picture_frame_01_2",
+   "base": "House/Textures/hanging_picture_frame_01_0_diff.jpg",
+   "normal": "House/Textures/hanging_picture_frame_01_3_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.542,
+   "metallic": 0.057,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_ClassicNightstand_01_0",
+   "base": "House/Textures/ClassicNightstand_01_0_diff.jpg",
+   "normal": "House/Textures/ClassicNightstand_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.549,
+   "metallic": 0.004,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  }
+ ]
+}

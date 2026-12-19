@@ -15,7 +15,7 @@ namespace Ranch.EditorTools
     /// Generates the M1 ranch scene, URP pipeline and grading from the data in Assets/Ranch/Art and Assets/Ranch/Data.
     /// Layout coordinates are Blender space (Z up); B2U applies the same axis change Unity uses for Blender FBX files.
     /// </summary>
-    public static class RanchSceneBuilder
+    public static partial class RanchSceneBuilder
     {
         public const string ScenePath = Gen + "/Ranch.unity";
         const string Art = "Assets/Ranch/Art";
@@ -84,7 +84,10 @@ namespace Ranch.EditorTools
             BuildVolume();
 
             var world = new GameObject("Ranch").transform;
-            AddMeshColliders(Place("House", layout.house, world));
+            var house = Place("House", layout.house, world);
+            AddMeshColliders(house);
+            try { BuildHouseInside(house); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] house inside skipped: " + e); }
             var barn = Place("Barn", layout.barn, world);
             AddMeshColliders(barn);
             try { BuildBarnInside(barn); }
