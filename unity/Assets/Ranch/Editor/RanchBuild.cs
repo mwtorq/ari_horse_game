@@ -273,7 +273,6 @@ namespace Ranch.EditorTools
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.SplashScreen.show = false;
-            SetAppIcon();
             PlayerSettings.SplashScreen.showUnityLogo = false;
             EditorUserBuildSettings.iOSXcodeBuildConfig = XcodeBuildConfig.Release;
         }
