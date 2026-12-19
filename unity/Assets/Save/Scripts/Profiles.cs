@@ -35,6 +35,9 @@ namespace Saves
     public class ProfileData
     {
         public int version = 1;
+        /// <summary>A copy of the profile's card, so the profile can be rebuilt if the list is ever lost.</summary>
+        public string playerName = "", farmName = "";
+        public float playSeconds;
         public List<FloatEntry> floats = new List<FloatEntry>();
         public List<IntEntry> ints = new List<IntEntry>();
     }
@@ -72,6 +75,7 @@ namespace Saves
             index = ReadJson<ProfileIndex>(IndexPath) ?? new ProfileIndex();
             if (index.profiles == null) index.profiles = new List<ProfileInfo>();
             index.profiles.RemoveAll(p => p == null || string.IsNullOrEmpty(p.id));
+            Recover();
             if (index.profiles.Count == 0)
             {
                 var first = NewInfo("Rider", DefaultFarm);
@@ -84,6 +88,35 @@ namespace Saves
             Open(last);
         }
 
+        /// <summary>Profile files that the list does not name (the list was lost or damaged) come back as profiles.</summary>
+        static void Recover()
+        {
+            try
+            {
+                if (!Directory.Exists(Folder)) return;
+                foreach (var file in Directory.GetFiles(Folder, "*.json"))
+                {
+                    string id = Path.GetFileNameWithoutExtension(file);
+                    if (id == "index" || Find(id) != null) continue;
+                    var data = ReadJson<ProfileData>(file);
+                    if (data == null) continue;
+                    index.profiles.Add(new ProfileInfo
+                    {
+                        id = id,
+                        playerName = Clean(data.playerName, "Rider"),
+                        farmName = Clean(data.farmName, DefaultFarm),
+                        playSeconds = data.playSeconds,
+                        createdUtc = Now(),
+                        lastPlayedUtc = Now(),
+                        named = true,
+                    });
+                    indexDirty = true;
+                    Debug.Log("Save: recovered profile " + id);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("Save: profile recovery skipped: " + e.Message); }
+        }
+
         public static ProfileInfo Find(string id) => index.profiles.Find(p => p.id == id);
 
         public static ProfileInfo Create(string playerName, string farmName)
@@ -92,7 +125,7 @@ namespace Saves
             p.named = true;
             index.profiles.Add(p);
             indexDirty = true;
-            WriteJson(DataPath(p.id), new ProfileData());
+            WriteJson(DataPath(p.id), new ProfileData { playerName = p.playerName, farmName = p.farmName });
             Flush();
             return p;
         }
@@ -103,6 +136,7 @@ namespace Saves
             p.farmName = Clean(farmName, DefaultFarm);
             p.named = true;
             indexDirty = true;
+            if (p == Active) dataDirty = true;      // the data file keeps a copy of the names
             Flush();
         }
 
@@ -143,6 +177,7 @@ namespace Saves
             index.profiles.Remove(p);
             TryDelete(DataPath(p.id));
             TryDelete(DataPath(p.id) + ".tmp");
+            TryDelete(DataPath(p.id) + ".bak");
             indexDirty = true;
             if (index.profiles.Count == 0)
             {
@@ -197,7 +232,7 @@ namespace Saves
 
         public static void SetFloat(string key, float value)
         {
-            if (Frozen) return;
+            if (Frozen || float.IsNaN(value) || float.IsInfinity(value)) return;
             if (floats.TryGetValue(key, out float old) && old == value) return;
             floats[key] = value;
             dataDirty = true;
@@ -217,7 +252,7 @@ namespace Saves
             if (index == null) return;
             if (dataDirty && Active != null)
             {
-                var data = new ProfileData();
+                var data = new ProfileData { playerName = Active.playerName, farmName = Active.farmName, playSeconds = Active.playSeconds };
                 foreach (var kv in floats) data.floats.Add(new FloatEntry { k = kv.Key, v = kv.Value });
                 foreach (var kv in ints) data.ints.Add(new IntEntry { k = kv.Key, v = kv.Value });
                 if (WriteJson(DataPath(Active.id), data)) dataDirty = false;
@@ -251,7 +286,8 @@ namespace Saves
         static T ReadJson<T>(string path) where T : class
         {
             // A save interrupted between writing the new file and swapping it in leaves only the .tmp copy.
-            foreach (var p in new[] { path, path + ".tmp" })
+            // A damaged file falls back to the copy kept from the save before.
+            foreach (var p in new[] { path, path + ".tmp", path + ".bak" })
             {
                 try
                 {
@@ -271,7 +307,12 @@ namespace Saves
                 Directory.CreateDirectory(Folder);
                 string tmp = path + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(obj));
-                if (File.Exists(path)) File.Delete(path);
+                if (File.Exists(path))
+                {
+                    string bak = path + ".bak";
+                    if (File.Exists(bak)) File.Delete(bak);
+                    File.Move(path, bak);
+                }
                 File.Move(tmp, path);
                 return true;
             }
