@@ -55,7 +55,7 @@ namespace Saves
             // The character creator (B225) runs on the first run and at the start of every new game or profile.
             if (p != null && (!p.named || (opening && !Creator.CreatorLook.Done))) { OpenCreator(true); return; }
             if (opening) { StartStory(greeting); return; }
-            else if (showTitle) Show(Screen.Title);
+            else if (showTitle) { Breadcrumb.Mark("title screen"); Show(Screen.Title); }
             else Hide();
             if (!string.IsNullOrEmpty(greeting)) Say(greeting);
         }
@@ -86,6 +86,7 @@ namespace Saves
 
         void Hide()
         {
+            Breadcrumb.Mark("playing");
             CloseKeyboard();
             screen = Screen.Hidden;
             GUIUtility.keyboardControl = 0;
@@ -99,6 +100,7 @@ namespace Saves
         /// <summary>The opening story: controls stay off, but the world runs for the flight in.</summary>
         void StartStory(string greeting)
         {
+            Breadcrumb.Mark("opening story");
             Show(Screen.Story);
             Time.timeScale = 1f;
             OpeningStory.Play(() =>
@@ -111,6 +113,7 @@ namespace Saves
         /// <summary>The character creator. With names it ends in the opening story; without, back to the menu.</summary>
         void OpenCreator(bool withNames)
         {
+            Breadcrumb.Mark("character creator");
             Show(Screen.Creator);
             var p = Profiles.Active;
             Creator.CharacterCreator.Open(withNames, p != null && p.named && p.playerName != "Rider" ? p.playerName : "",
@@ -118,6 +121,7 @@ namespace Saves
                 {
                     if (withNames)
                     {
+                        Breadcrumb.Mark("saving names after the creator");
                         Profiles.Rename(Profiles.Active, who, farm);
                         StartStory("Welcome to " + farm + ".");
                     }
@@ -222,6 +226,13 @@ namespace Saves
             if (GUI.Button(half, "Change look", button)) OpenCreator(false);
             half.x = b.x + b.width * 0.52f;
             if (GUI.Button(half, "Watch story", button)) StartStory(null);
+            if (Breadcrumb.LastCrash != null)
+            {
+                // B233: where the last session ended, so a crash on the user's device can be reported exactly.
+                float cy = b.y + row * 1.5f;
+                GUI.Label(new Rect(r.x, cy, r.width, Mathf.Max(row * 1.6f, r.yMax - cy)),
+                    "Last time the game closed during: " + Breadcrumb.LastCrash, small);
+            }
         }
 
         void DrawProfiles(Rect r, SaveDirector d)
