@@ -12,19 +12,19 @@ namespace Creator.EditorTools
     /// </summary>
     public static class CreatorSetup
     {
-        const string Tex = "Assets/Ranch/Art/Textures/";
+        const string Tex = "Assets/Ranch/Art/Textures/", MorganTex = "Assets/Breeds/Art/Textures/";
 
         // Same order as CreatorLook.Coats: bay, tan, black, brown, chestnut, white.
         // (texture, coat tint, mane and tail tint). A mane tint is never exactly white, so a change back
         // always overwrites the last one.
         static readonly (string tex, Color tint, Color hair)[] Coats =
         {
-            ("akhal_coat_diff.jpg", new Color(0.9f, 0.82f, 0.78f), new Color(0.32f, 0.3f, 0.29f)),   // bay: darker, black-brown mane and tail
-            ("akhal_coat_palomino.jpg", new Color(0.97f, 0.9f, 0.78f), new Color(0.99f, 0.97f, 0.92f)),
-            ("akhal_coat_black.jpg", Color.white, new Color(0.5f, 0.5f, 0.5f)),
-            ("akhal_coat_diff.jpg", new Color(0.62f, 0.56f, 0.54f), new Color(0.98f, 0.98f, 0.98f)),
-            ("akhal_coat_chestnut.jpg", Color.white, new Color(1f, 0.8f, 0.65f)),
-            ("akhal_coat_gray.jpg", new Color(1.12f, 1.12f, 1.1f), new Color(0.95f, 0.95f, 0.95f)),
+            (Tex + "akhal_coat_diff.jpg", new Color(0.9f, 0.82f, 0.78f), new Color(0.32f, 0.3f, 0.29f)),   // bay: darker, black-brown mane and tail
+            (Tex + "akhal_coat_palomino.jpg", new Color(0.97f, 0.9f, 0.78f), new Color(0.99f, 0.97f, 0.92f)),
+            (MorganTex + "akhal_coat_morgan_black.jpg", Color.white, new Color(0.5f, 0.5f, 0.5f)),
+            (Tex + "akhal_coat_diff.jpg", new Color(0.62f, 0.56f, 0.54f), new Color(0.98f, 0.98f, 0.98f)),
+            (MorganTex + "akhal_coat_morgan_chestnut.jpg", Color.white, new Color(1f, 0.8f, 0.65f)),
+            (Tex + "akhal_coat_gray.jpg", new Color(1.12f, 1.12f, 1.1f), new Color(0.95f, 0.95f, 0.95f)),
         };
 
         public static void Install(RanchPlayer player, GameObject riderF)
@@ -51,7 +51,7 @@ namespace Creator.EditorTools
             int found = 0;
             for (int i = 0; i < n; i++)
             {
-                string path = Tex + Coats[i].tex;
+                string path = Coats[i].tex;
                 look.coatTextures[i] = File.Exists(Path.GetFullPath(path)) ? AssetDatabase.LoadAssetAtPath<Texture2D>(path) : null;
                 if (look.coatTextures[i] != null) found++;
                 look.coatTints[i] = Coats[i].tint;
@@ -59,6 +59,13 @@ namespace Creator.EditorTools
             }
             foreach (var h in Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
                 if (!h.wild && h.gameObject.name == look.starterObjectName) look.starter = h;
+            // The starter is a Morgan (user, Nov 10): the breeds thread's Morgan shape on the Akhal-Teke body.
+            // PlayerLook puts the creator's coats back at run time. Full-size holder so the rider stays full size.
+            if (look.starter != null)
+            {
+                Vector3 keep = look.starter.transform.localScale;
+                if (Breeds.EditorTools.BreedSetup.Apply(look.starter, "Morgan")) look.starter.transform.localScale = keep;
+            }
             Debug.Log($"[Creator] installed: boy rider {(riderM != null ? "yes" : "no")}, coats {found}/{n}, starter {(look.starter != null ? look.starter.name : "found at run time")}");
         }
     }
