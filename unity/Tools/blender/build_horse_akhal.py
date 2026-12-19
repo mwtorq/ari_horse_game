@@ -6,8 +6,8 @@ The download itself is not committed.
 
 The source is film weight (about 160k triangles) and has only a trot, a gallop and a standing chew. This
 script reduces the meshes for phones and derives a Walk from the trot: the fore legs move so the feet land
-one at a time in the walk's order, the reach is shortened, and the body is re-seated on the lowest hoof
-every frame so there is no moment with all four feet in the air.
+one at a time in the walk's order, the neck is steadied, and the body is re-seated on the lowest hoof
+every frame so there is no moment with all four feet in the air. Unity plays it at about half speed.
 """
 import bpy, sys, os, json
 import numpy as np
@@ -179,7 +179,10 @@ def make_walk():
             m = front[src][b.name] if b.name in fore else body[src][b.name]
             loc, rot, scl = m.decompose()
             if b.name in means:
-                rot = means[b.name].slerp(rot, 0.72 if b.name in legs else 0.6)
+                # Legs keep their full reach: pulling them toward the average pose left them half bent and
+                # the whole horse crouched. Only the neck is steadied; the walk comes from timing and pace.
+                if b.name not in legs:
+                    rot = means[b.name].slerp(rot, 0.6)
             b.rotation_mode = 'QUATERNION'
             b.location, b.rotation_quaternion, b.scale = loc, rot, scl
         bpy.context.view_layer.update()

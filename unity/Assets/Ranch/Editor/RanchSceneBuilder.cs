@@ -36,7 +36,8 @@ namespace Ranch.EditorTools
         [Serializable] class CameraSpec { public float[] pos, target; public float fovY; }
         [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
         [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
-        [Serializable] class HorseSpec { public string model, data; public float[] pos; public float rot, seatY; }
+        [Serializable] class HorseSpec { public string model, name, data; public float[] pos; public float rot, seatY; }
+        [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; }
         [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
         [Serializable] class FenceSpec { public string kind; public float[] flat; }
         [Serializable] class Layout
@@ -46,6 +47,7 @@ namespace Ranch.EditorTools
             public SunSpec sun;
             public Placement house, barn;
             public HorseSpec[] horses;
+            public PropSpec[] props;
             public FenceSpec[] fences;
             public Placement[] trees, shrubs;
             public DetailSpec[] details;
@@ -86,6 +88,7 @@ namespace Ranch.EditorTools
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
             foreach (var f in layout.fences) BuildFence(f, world);
+            foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
             foreach (var horse in layout.horses ?? new HorseSpec[0])
             {
                 if (!string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
@@ -95,11 +98,33 @@ namespace Ranch.EditorTools
                     Debug.LogWarning("[Ranch] horse model missing: " + horse.model);
             }
 
+            // People are a separate stream (unity/Assets/People); a fault there must not stop the ranch build.
+            try { BuildPeople(world); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] people skipped: " + e); }
+
             // The wider world is built by its own code when that code is present (unity/Assets/World).
             var worldBuilder = AppDomain.CurrentDomain.GetAssemblies()
                 .Select(asm => asm.GetType("World.EditorTools.WorldBuilder")).FirstOrDefault(t => t != null);
             var worldBuild = worldBuilder?.GetMethod("Build", new[] { typeof(UnityEngine.SceneManagement.Scene) });
-            if (worldBuild != null) worldBuild.Invoke(null, new object[] { scene });
+            if (worldBuild != null)
+            {
+                worldBuild.Invoke(null, new object[] { scene });
+                // With the world present the ranch edge no longer applies: the world has its own walls at
+                // the map edge (about 3900 m), and the view has to reach across it.
+                foreach (var pl in UnityEngine.Object.FindObjectsByType<Ranch.RanchPlayer>(FindObjectsSortMode.None))
+                {
+                    pl.boundsCenter = Vector3.zero;
+                    pl.boundsRadius = 5500f;
+                }
+                foreach (var hs in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
+                {
+                    hs.boundsCenter = Vector3.zero;
+                    hs.boundsRadius = 5500f;
+                }
+                foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.farClipPlane = 3000f;
+                RenderSettings.fogStartDistance = 300f;
+                RenderSettings.fogEndDistance = 2600f;
+            }
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -523,6 +548,114 @@ namespace Ranch.EditorTools
             player.boundsCenter = B2U(2f, 10f, 0f);
         }
 
+        // ------------------------------------------------------------------ care props and jumps
+        // prefab, Blender x, Blender y, facing (0 looks down the lane toward the gate), talking
+        static readonly (string prefab, float x, float y, float rot, bool talk)[] PeopleSpots =
+        {
+            ("Townsfolk_Frank", -7.0f, 17.0f, 20f, false),
+            ("Townsfolk_Mary", -8.0f, 18.6f, -40f, false),
+            ("Townsfolk_Rosa", 11.4f, 4.4f, -70f, true),
+            ("Townsfolk_Juan", 12.5f, 3.9f, 110f, true),
+            ("Townsfolk_Ray", 3.4f, 14.0f, -60f, true),
+            ("Townsfolk_Mark", 4.5f, 14.5f, 120f, true),
+            ("Townsfolk_Gary", 13.0f, 31.0f, 10f, false),
+            ("Background_Female_Adult_04", 1.6f, 2.0f, 15f, false),
+            ("Background_Male_Adult_05", -3.0f, 8.0f, -20f, false),
+            ("Background_Female_Adult_08", 14.0f, 29.6f, 190f, true),
+            ("Background_Male_Adult_13", 20.0f, 28.0f, 30f, false),
+            ("Background_Female_Adult_13", 6.0f, 24.0f, 0f, false),
+            ("Background_Wood_Male_01", -2.0f, 30.0f, -30f, false),
+        };
+
+        static void BuildPeople(Transform parent)
+        {
+            People.EditorTools.PeopleBuilder.EnsureBuilt();
+            string dir = People.EditorTools.PeopleBuilder.PrefabDir;
+
+            // The rider figure is hidden until the player mounts; RanchPlayer seats it on the horse.
+            var riderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/Rider.prefab");
+            var player = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
+            if (riderPrefab != null && player != null)
+            {
+                var rider = (GameObject)PrefabUtility.InstantiatePrefab(riderPrefab);
+                rider.name = "Rider";
+                player.riderFigure = rider.transform;
+                player.riderAnchor = rider.transform.Find("SeatAnchor");
+                rider.SetActive(false);
+            }
+            else Debug.LogWarning("[Ranch] rider prefab or player missing");
+
+            var group = new GameObject("People").transform;
+            group.SetParent(parent, false);
+            int placed = 0;
+            foreach (var spot in PeopleSpots)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{dir}/{spot.prefab}.prefab");
+                if (prefab == null) { Debug.LogWarning("[Ranch] person prefab missing: " + spot.prefab); continue; }
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                var pos = B2U(spot.x, spot.y, 0f);
+                pos.y = GroundY(pos);
+                go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, -spot.rot, 0f));
+                var cap = go.AddComponent<CapsuleCollider>();
+                cap.center = new Vector3(0f, 0.88f, 0f);
+                cap.height = 1.76f;
+                cap.radius = 0.26f;
+                go.AddComponent<Ranch.RanchPerson>().talking = spot.talk;
+                placed++;
+            }
+            Debug.Log($"[Ranch] people placed: {placed} of {PeopleSpots.Length}");
+        }
+
+        static void BuildProp(PropSpec p, Transform parent)
+        {
+            if (!File.Exists(Path.GetFullPath($"{Art}/Models/{p.model}.fbx"))) { Debug.LogWarning("[Ranch] prop model missing: " + p.model); return; }
+            var holder = Spawn(p.model, p.pos[0], p.pos[1], p.rot, 1f, parent);
+            var go = holder.gameObject;
+            switch (p.kind)
+            {
+                case "trough":
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 0.31f, 0f);
+                    box.size = new Vector3(1.9f, 0.62f, 0.78f);
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Trough;
+                    var water = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("TroughWater"), holder);
+                    water.transform.localPosition = new Vector3(0f, 0.2f, 0f);
+                    st.water = water.transform;
+                    break;
+                }
+                case "pump":
+                {
+                    var cap = go.AddComponent<CapsuleCollider>();
+                    cap.center = new Vector3(0f, 0.65f, 0f);
+                    cap.radius = 0.16f;
+                    cap.height = 1.3f;
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Pump;
+                    st.reach = 2.0f;
+                    break;
+                }
+                case "hay":
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 0.36f, -0.3f);
+                    box.size = new Vector3(2.1f, 0.72f, 1.15f);
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Hay;
+                    st.reach = 2.6f;
+                    break;
+                }
+                case "jump":
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 0.39f, 0f);
+                    box.size = new Vector3(3.3f, 0.78f, 0.14f);
+                    break;
+                }
+            }
+        }
+
         // ------------------------------------------------------------------ horse
         [Serializable] class HorseClipSpeeds { public float Walk = 1f, Trot = 1.35f, Gallop = 3.7f; }
         [Serializable] class HorseData { public HorseClipSpeeds clipSpeeds = new HorseClipSpeeds(); }
@@ -563,6 +696,7 @@ namespace Ranch.EditorTools
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
             var sm = ctrl.layers[0].stateMachine;
             var move = ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
             tree.blendType = BlendTreeType.Simple1D;
@@ -577,7 +711,7 @@ namespace Ranch.EditorTools
             kids[1].timeScale = Mathf.Clamp(gaits[1] / Mathf.Max(0.1f, cs.Walk), 0.8f, 1.6f);
             kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.8f, 1.9f);
             // Clips that already move at a real pace (several strides per clip) only need a small correction.
-            if (cs.Walk > 1.1f) kids[1].timeScale = Mathf.Clamp(gaits[1] / cs.Walk, 0.7f, 1.4f);
+            if (cs.Walk > 1.1f) kids[1].timeScale = Mathf.Clamp(gaits[1] / cs.Walk, 0.45f, 1.4f);
             kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
             kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
             tree.children = kids;
@@ -594,6 +728,24 @@ namespace Ranch.EditorTools
                 back.hasExitTime = false;
                 back.duration = 0.5f;
                 back.AddCondition(AnimatorConditionMode.IfNot, 0f, "Graze");
+            }
+
+            var jump = HorseClip(h.model, "JumpRun");
+            if (jump != null)
+            {
+                // The jump clip is squeezed to the time the horse is actually in the air.
+                var leap = sm.AddState("Jump");
+                leap.motion = jump;
+                leap.speed = Mathf.Max(1f, jump.length / 0.95f);
+                var up = sm.AddAnyStateTransition(leap);
+                up.hasExitTime = false;
+                up.duration = 0.08f;
+                up.canTransitionToSelf = false;
+                up.AddCondition(AnimatorConditionMode.If, 0f, "Jump");
+                var down = leap.AddTransition(move);
+                down.hasExitTime = true;
+                down.exitTime = 0.9f;
+                down.duration = 0.12f;
             }
 
             var model = inst.gameObject;
@@ -622,6 +774,10 @@ namespace Ranch.EditorTools
             horse.seat = seat;
             horse.home = holder.position;
             horse.gaitSpeeds = gaits;
+            horse.boundsCenter = B2U(2f, 10f, 0f);
+            horse.boundsRadius = 240f;
+            var needs = holder.gameObject.AddComponent<Ranch.HorseNeeds>();
+            needs.displayName = string.IsNullOrEmpty(h.name) ? "Horse" : h.name;
 
             idle.SampleAnimation(model, 0f);
         }

@@ -120,19 +120,78 @@ namespace Ranch.EditorTools
                 // Mid-stride poses prove the clips drive the skeleton, not just that they imported.
                 var animator = horse.GetComponentInChildren<Animator>();
                 if (animator == null) continue;
-                AnimationMode.StartAnimationMode();
-                foreach (string gait in new[] { "Walk", "Trot", "Gallop" })
+                // Step the Animator itself: clip sampling left the horse in its rest pose in earlier runs.
+                string[] gaits = { "walk", "trot", "gallop" };
+                int[] gaitIndex = { 1, 2, 4 };
+                for (int g = 0; g < gaits.Length; g++)
                 {
-                    var clip = RanchSceneBuilder.HorseClip(horse.gameObject.name, gait);
-                    if (clip == null) continue;
-                    AnimationMode.BeginSampling();
-                    AnimationMode.SampleAnimationClip(animator.gameObject, clip, clip.length * 0.3f);
-                    AnimationMode.EndSampling();
+                    try
+                    {
+                        animator.Rebind();
+                        animator.SetFloat("Speed", horse.gaitSpeeds[gaitIndex[g]]);
+                        animator.Update(0f);
+                        animator.Update(0.37f);
+                    }
+                    catch (Exception e) { Debug.LogWarning("[Ranch] gait pose failed: " + e.Message); }
                     cam.transform.position = t.position + t.right * 5.0f + Vector3.up * 1.3f + t.forward * 0.2f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
-                    Render(cam, Path.Combine(dir, $"ranch-{name}-{gait.ToLowerInvariant()}.png"), 960, 540);
+                    Render(cam, Path.Combine(dir, $"ranch-{name}-{gaits[g]}.png"), 960, 540);
                 }
-                AnimationMode.StopAnimationMode();
+            }
+            // The rider in the saddle of each horse, and the people standing on the ranch.
+            var playerRig = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
+            if (playerRig != null && playerRig.riderFigure != null)
+            {
+                foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
+                {
+                    Transform t = horse.transform;
+                    playerRig.SeatRider(horse.seat);
+                    var ra = playerRig.riderFigure.GetComponent<Animator>();
+                    try
+                    {
+                        if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                    }
+                    catch (Exception e) { Debug.LogWarning("[Ranch] rider pose failed: " + e.Message); }
+                    string name = horse.gameObject.name.ToLowerInvariant();
+                    cam.fieldOfView = 38f;
+                    cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.7f + t.forward * 1.2f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                    Render(cam, Path.Combine(dir, $"ranch-rider-{name}-side.png"), 1280, 720);
+                    cam.transform.position = t.position + t.forward * 4.8f + Vector3.up * 1.8f + t.right * 0.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                    Render(cam, Path.Combine(dir, $"ranch-rider-{name}-front.png"), 1280, 720);
+                }
+                playerRig.SeatRider(null);
+            }
+            var persons = UnityEngine.Object.FindObjectsByType<Ranch.RanchPerson>(FindObjectsSortMode.InstanceID);
+            for (int i = 0; i < persons.Length; i++)
+            {
+                Transform t = persons[i].transform;
+                cam.fieldOfView = 40f;
+                cam.transform.position = t.position + t.forward * 3.4f + t.right * 0.8f + Vector3.up * 1.5f;
+                cam.transform.LookAt(t.position + Vector3.up * 1.0f);
+                Render(cam, Path.Combine(dir, $"ranch-person-{persons[i].gameObject.name.ToLowerInvariant()}.png"), 960, 540);
+            }
+            // One view of the care props and one of each practice jump.
+            var stations = UnityEngine.Object.FindObjectsByType<Ranch.RanchStation>(FindObjectsSortMode.None);
+            if (stations.Length > 0)
+            {
+                Vector3 mid = Vector3.zero;
+                foreach (var st in stations) mid += st.transform.position;
+                mid /= stations.Length;
+                cam.fieldOfView = 45f;
+                cam.transform.position = mid + new Vector3(5.5f, 2.6f, 6.5f);
+                cam.transform.LookAt(mid + Vector3.up * 0.5f);
+                Render(cam, Path.Combine(dir, "ranch-care-props.png"), 1280, 720);
+            }
+            var jumpRail = GameObject.Find("JumpRail");
+            if (jumpRail != null)
+            {
+                Transform j = jumpRail.transform;
+                cam.fieldOfView = 40f;
+                cam.transform.position = j.position + j.forward * 6f + j.right * 2.5f + Vector3.up * 1.5f;
+                cam.transform.LookAt(j.position + Vector3.up * 0.6f);
+                Render(cam, Path.Combine(dir, "ranch-jump.png"), 1280, 720);
             }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;

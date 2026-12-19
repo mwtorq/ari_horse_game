@@ -18,7 +18,13 @@ The CI build needs three repository secrets: `UNITY_LICENSE` (the contents of a 
 
 The app opens on the concept frame. One finger anywhere on the screen moves you: push up or down to walk (further to jog), left or right to turn. Two fingers together drag the camera, and the button in the top right flips that drag direction. The ground, house, barn, fences and near trees are solid, the porch steps can be climbed, and the paddock gate swings open as you walk or ride up to it.
 
-Two horses live in the paddock, a paint horse with a Western saddle and a bay Akhal-Teke ridden bareback. Each has a physics body: it grazes or stands, wanders on its own and is stopped by fences like you are. Walk up to one and press Ride. In the saddle, left and right steer, a push up or down (or the Faster and Slower buttons) steps through halt, walk, trot, canter and gallop, and Get off puts you back on the ground. In the editor use WASD and hold the right mouse button to look.
+Two horses live in the paddock, a paint horse with a Western saddle and a bay Akhal-Teke ridden bareback. Each has a physics body: it grazes or stands, wanders on its own and is stopped by fences like you are. Walk up to one and press Ride. In the saddle, left and right steer, a push up or down (or the Faster and Slower buttons) steps through halt, walk, trot, canter and gallop, and Get off puts you back on the ground. Jump is available from a trot or faster, and there are two practice jumps in the paddock. Horses are turned back at the edge of the built land, and anything that falls below the ground is put back on the last good spot.
+
+Care: each horse has Fed, Water and Coat levels that run down as time passes (faster with work) and are saved on the device. Take hay from the hay stack and press Feed hay next to a horse, pump water at the hand pump to fill the trough (a thirsty horse walks over and drinks by itself), and press Brush next to a horse. A hungry or thirsty horse will not gallop.
+
+In the editor use WASD and hold the right mouse button to look.
+
+People: the rider figure sits in the saddle while you ride (walking stays first person). Townsfolk and background people from `Assets/People` stand around the ranch; `RanchSceneBuilder.BuildPeople` places them and CI saves `ranch-rider-*` and `ranch-person-*` screenshots.
 
 ## Regenerating the art
 
@@ -30,6 +36,7 @@ python3 Tools/blender/derive_art.py Assets/Ranch/Art            # foliage atlase
 python3 Tools/blender/make_data.py Assets/Ranch/Data            # layout, terrain height, splat and ground cover density
 python3 Tools/blender/build_horse.py <unzipped Sketchfab download> Assets/Ranch/Art   # paint horse FBX, textures, Trot clip
 python3 Tools/blender/build_horse_akhal.py <unzipped Sketchfab download> Assets/Ranch/Art   # Akhal-Teke FBX, textures, Walk clip
+python3 Tools/blender/build_props.py Assets/Ranch/Art            # trough, pump, hay stack, practice jump
 python3 Tools/blender/build_env.py -- Assets/Ranch/Art          # buildings, fences, trees, shrubs, ground cover meshes
 python3 Tools/blender/preview.py -- Assets/Ranch/Art Assets/Ranch/Data /tmp/preview.png   # optional local Cycles preview
 ```
@@ -49,3 +56,5 @@ No horse model is committed. A replacement must be free and licensed for redistr
 Layout coordinates are Blender space (meters, Z up). Unity maps them with `(x, y, z) → (-x, z, -y)`.
 
 CI status: runs are tracked in the pull request for this branch. Each run also force-pushes its editor render to the `ci-screenshots` branch (`ranch-editor.png`).
+
+CI note: Unity runs are grouped per branch, so a merge into `ongoing` no longer cancels a feature branch run in flight.

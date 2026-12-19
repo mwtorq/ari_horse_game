@@ -10,8 +10,9 @@ on:
       - 'unity/**'
   workflow_dispatch:
 
+# One run per branch: a merge into ongoing must not cancel a feature branch's run (and the reverse).
 concurrency:
-  group: unity-ios
+  group: unity-ios-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -54,7 +55,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: unity/Library
-          key: unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('unity/Assets/Ranch/Art/**') }}
+          key: unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('unity/Assets/**/*.fbx', 'unity/Assets/**/*.png', 'unity/Assets/**/*.jpg', 'unity/Assets/**/*.wav', 'unity/Assets/**/*.ogg') }}
           restore-keys: |
             unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
 

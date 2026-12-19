@@ -10,6 +10,9 @@ namespace Ranch
     public class RanchPlayer : MonoBehaviour
     {
         public Transform view;
+        [Tooltip("The rider figure, shown in the saddle while riding.")]
+        public Transform riderFigure;
+        public Transform riderAnchor;
         public float eyeHeight = 1.62f;
         public float walkSpeed = 2.6f;
         public float runSpeed = 6.0f;
@@ -20,7 +23,7 @@ namespace Ranch
         public float acceleration = 14f;
         public float braking = 20f;
         public Vector3 boundsCenter;
-        public float boundsRadius = 125f;
+        public float boundsRadius = 240f;
 
         CharacterController body;
         float yaw, pitch, fallSpeed;
@@ -34,16 +37,27 @@ namespace Ranch
         // Riding
         RanchHorse[] horses;
         RanchHorse nearHorse, mount;
+
+        // Care
+        RanchStation[] stations;
+        RanchStation nearStation;
+        bool carryingHay;
+        string notice = "";
+        float noticeUntil, busyUntil;
+        Texture2D white;
         float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
         bool gaitLatch, afterLook;
         readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
         Vector3 camVelocity;
+        Vector3 safeSpot;
+        float safeAt;
         GUIStyle hintStyle, buttonStyle;
 
         void Start()
         {
             body = GetComponent<CharacterController>();
             body.minMoveDistance = 0f;
+            safeSpot = transform.position + Vector3.up * 0.2f;
             if (view == null && Camera.main != null) view = Camera.main.transform;
             if (view != null)
             {
@@ -54,6 +68,14 @@ namespace Ranch
             dragScene = PlayerPrefs.GetInt("ranch_look_drag_scene", 1) == 1;
             ApplyLook();
             horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
+            stations = FindObjectsByType<RanchStation>(FindObjectsSortMode.None);
+            white = Texture2D.whiteTexture;
+        }
+
+        void Say(string text)
+        {
+            notice = text;
+            noticeUntil = Time.time + 3.5f;
         }
 
         void Update()
@@ -123,6 +145,20 @@ namespace Ranch
             flat.y = 0f;
             float over = flat.magnitude - boundsRadius;
             if (over > 0f) body.Move(-flat.normalized * over);
+            // Safety net: falling below the land puts you back on the last good ground.
+            if (transform.position.y < safeSpot.y - 40f)
+            {
+                body.enabled = false;
+                transform.position = safeSpot;
+                body.enabled = true;
+                fallSpeed = 0f;
+                velocity = Vector3.zero;
+            }
+            else if (body.isGrounded && over < -2f && Time.time > safeAt)
+            {
+                safeSpot = transform.position + Vector3.up * 0.2f;
+                safeAt = Time.time + 3f;
+            }
 
             if (view != null && (hasMoved || look.sqrMagnitude > 0f))
             {
@@ -138,6 +174,17 @@ namespace Ranch
         void FindNearHorse()
         {
             nearHorse = null;
+            nearStation = null;
+            if (stations != null)
+            {
+                foreach (var st in stations)
+                {
+                    if (st == null || st.kind == RanchStation.Kind.Trough) continue;
+                    Vector3 d = st.transform.position - transform.position;
+                    d.y = 0f;
+                    if (d.magnitude < st.reach) nearStation = st;
+                }
+            }
             float best = 3.2f;
             if (horses == null) return;
             foreach (var h in horses)
@@ -159,6 +206,26 @@ namespace Ranch
             rideYaw = 0f;
             ridePitch = 14f;
             if (view != null) view.SetParent(null, true);
+            SeatRider(h.seat);
+        }
+
+        /// <summary>Puts the rider figure on a horse's seat (its seat anchor on the seat point), or hides it.</summary>
+        public void SeatRider(Transform seat)
+        {
+            if (riderFigure == null) return;
+            if (seat == null)
+            {
+                riderFigure.SetParent(null, true);
+                riderFigure.gameObject.SetActive(false);
+                return;
+            }
+            riderFigure.SetParent(seat, false);
+            riderFigure.localRotation = Quaternion.identity;
+            riderFigure.localScale = Vector3.one;
+            riderFigure.localPosition = riderAnchor != null ? -riderAnchor.localPosition : new Vector3(0f, -0.86f, 0f);
+            riderFigure.gameObject.SetActive(true);
+            var anim = riderFigure.GetComponent<Animator>();
+            if (anim != null) anim.SetBool("Riding", true);
         }
 
         void DismountHorse()
@@ -166,6 +233,7 @@ namespace Ranch
             RanchHorse h = mount;
             mount = null;
             h.Dismount();
+            SeatRider(null);
             // Step down on the horse's left, the side riders use, or the right if that is blocked.
             Vector3 side = -h.transform.right;
             Vector3 from = h.transform.position + Vector3.up * 1.0f;
@@ -195,6 +263,8 @@ namespace Ranch
                 gaitLatch = true;
             }
             else if (gaitLatch && Mathf.Abs(move.y) < 0.3f) gaitLatch = false;
+
+            if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
 
             // Camera rides behind and above; a drag swings it around the horse and it drifts back when moving.
             float dpi = Screen.dpi > 1f ? Screen.dpi : 326f;
@@ -229,8 +299,73 @@ namespace Ranch
         bool OverButton(Vector2 gui)
         {
             if (LookButtonRect().Contains(gui)) return true;
-            if (mount != null) return ActionRect(0).Contains(gui) || ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui);
-            return nearHorse != null && ActionRect(0).Contains(gui);
+            if (mount == null && nearHorse == null && nearStation == null) return false;
+            for (int i = 0; i < 4; i++) if (ActionRect(i).Contains(gui)) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------ care
+        void UseStation(RanchStation st)
+        {
+            if (st.kind == RanchStation.Kind.Hay)
+            {
+                carryingHay = true;
+                Say("You picked up an armful of hay. Take it to a horse.");
+            }
+            else if (st.kind == RanchStation.Kind.Pump)
+            {
+                RanchStation trough = null;
+                foreach (var other in stations) if (other != null && other.kind == RanchStation.Kind.Trough) trough = other;
+                if (trough == null) return;
+                if (trough.level > 0.97f) { Say("The trough is full."); return; }
+                trough.Fill(0.34f);
+                busyUntil = Time.time + 0.8f;
+                Say(trough.level > 0.97f ? "The trough is full." : "Pumping water into the trough...");
+            }
+        }
+
+        void FeedHorse(RanchHorse h)
+        {
+            carryingHay = false;
+            h.Needs.Feed(0.5f);
+            h.Eat(6f);
+            Say(h.Needs.displayName + " is eating the hay.");
+        }
+
+        void BrushHorse(RanchHorse h)
+        {
+            h.Needs.Brush(0.34f);
+            busyUntil = Time.time + 1.0f;
+            Say(h.Needs.coat > 0.97f ? h.Needs.displayName + "'s coat is clean and shining." : "Brushing " + h.Needs.displayName + "...");
+        }
+
+        void DrawNeeds(RanchHorse h)
+        {
+            if (h == null || h.Needs == null || white == null) return;
+            float u = Mathf.Max(18f, Screen.height * 0.035f);
+            float x = u * 1.2f, y = u * 1.2f, w = u * 9f;
+            GUI.color = new Color(0f, 0f, 0f, 0.38f);
+            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * 5.6f), white);
+            if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
+            GUI.color = Color.white;
+            GUI.Label(new Rect(x, y, w, u * 1.2f), h.Needs.displayName, label);
+            string[] names = { "Fed", "Water", "Coat" };
+            float[] values = { h.Needs.hunger, h.Needs.thirst, h.Needs.coat };
+            label.fontStyle = FontStyle.Normal;
+            for (int i = 0; i < 3; i++)
+            {
+                float ry = y + u * (1.4f + i * 1.25f);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(x, ry, u * 3.2f, u), names[i], label);
+                var bar = new Rect(x + u * 3.4f, ry + u * 0.25f, w - u * 3.4f, u * 0.5f);
+                GUI.color = new Color(1f, 1f, 1f, 0.25f);
+                GUI.DrawTexture(bar, white);
+                float v = Mathf.Clamp01(values[i]);
+                GUI.color = v < 0.25f ? new Color(0.86f, 0.33f, 0.24f) : v < 0.5f ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
+                GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * v, bar.height), white);
+            }
+            GUI.color = Color.white;
         }
 
         void ApplyLook()
@@ -340,7 +475,14 @@ namespace Ranch
             buttonStyle.fontSize = Mathf.Max(14, Screen.height / 26);
             if (mount != null)
             {
-                if (GUI.Button(ActionRect(2), "Faster", buttonStyle)) mount.StepGait(1);
+                if (GUI.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump()) Say("Pick up a trot or faster to jump.");
+                if (GUI.Button(ActionRect(2), "Faster", buttonStyle))
+                {
+                    int before = mount.Gait;
+                    mount.StepGait(1);
+                    if (mount.Gait == before && mount.Gait < RanchHorse.GaitNames.Length - 1)
+                        Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to gallop.");
+                }
                 if (GUI.Button(ActionRect(1), "Slower", buttonStyle)) mount.StepGait(-1);
                 if (GUI.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
@@ -354,7 +496,34 @@ namespace Ranch
             }
             else if (nearHorse != null)
             {
-                if (GUI.Button(ActionRect(0), "Ride", buttonStyle)) MountHorse(nearHorse);
+                bool busy = Time.time < busyUntil;
+                if (GUI.Button(ActionRect(0), "Ride", buttonStyle)) { MountHorse(nearHorse); GUI.color = Color.white; return; }
+                if (nearHorse.Needs != null)
+                {
+                    GUI.enabled = !busy;
+                    if (GUI.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
+                    GUI.enabled = true;
+                    if (carryingHay && GUI.Button(ActionRect(2), "Feed hay", buttonStyle)) FeedHorse(nearHorse);
+                }
+            }
+            else if (nearStation != null)
+            {
+                GUI.enabled = Time.time >= busyUntil;
+                string what = nearStation.kind == RanchStation.Kind.Hay ? (carryingHay ? "Hay in hand" : "Take hay") : "Pump water";
+                if (GUI.Button(ActionRect(0), what, buttonStyle) && !(nearStation.kind == RanchStation.Kind.Hay && carryingHay)) UseStation(nearStation);
+                GUI.enabled = true;
+            }
+            DrawNeeds(mount != null ? mount : nearHorse);
+
+            if (Time.time < noticeUntil && notice.Length > 0)
+            {
+                if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                hintStyle.fontSize = Mathf.Max(14, Screen.height / 28);
+                var nr = new Rect(0f, Screen.height * 0.74f, Screen.width, Screen.height * 0.1f);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                GUI.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, hintStyle);
+                GUI.color = Color.white;
+                GUI.Label(nr, notice, hintStyle);
             }
 
             if (hintAlpha > 0.01f)

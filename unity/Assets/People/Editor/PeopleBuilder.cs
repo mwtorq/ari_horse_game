@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace People.EditorTools
+{
+    /// <summary>
+    /// Builds URP materials, animator controllers and prefabs for the people from Data/people_unity.json.
+    /// Call <see cref="EnsureBuilt"/> before loading Assets/People/Prefabs/*.prefab (CI generates them;
+    /// Prefabs/ and Generated/ are git-ignored).
+    ///   Prefabs/Rider.prefab (female default), Rider_F.prefab, Rider_M.prefab
+    ///   Prefabs/Townsfolk_&lt;Name&gt;.prefab (Frank, Rosa, Juan, Mary, Gary, Ray, Mark)
+    ///   Prefabs/Background_&lt;Name&gt;.prefab (Rocketbox)
+    /// Riders face +Z, 1 unit = 1 m, root at the feet. Child "SeatAnchor" is the seat contact point in the
+    /// RideSit pose. Animator states Idle, Walk, RideSit; parameters Speed (float) and Riding (bool).
+    /// Townsfolk: Idle, Walk, Talk; parameters Speed (float) and Talking (bool).
+    /// </summary>
+    public static class PeopleBuilder
+    {
+        public const string Root = "Assets/People";
+        const string Art = Root + "/Art";
+        const string Gen = Root + "/Generated";
+        public const string PrefabDir = Root + "/Prefabs";
+
+        [Serializable] class Variant { public string id, baseMap; }
+        [Serializable] class MatSpec
+        {
+            public string model, name, baseMap, normalMap;
+            public float[] color;
+            public float smoothness, alphaClip;
+            public bool doubleSided, transparent, hairTint;
+            public Variant[] variants;
+        }
+        [Serializable] class KV { public string key, value; }
+        [Serializable] class Opt { public string category, id, material; public string[] meshes, materialOn; }
+        [Serializable] class Piece { public string name; public string[] hiders; }
+        [Serializable] class Cond { public string mesh; public string[] by; }
+        [Serializable] class Rider
+        {
+            public string model, sex;
+            public float[] seatAnchor;
+            public KV[] defaults;
+            public Opt[] options;
+            public Piece[] bodyPieces;
+            public Cond[] conditionalHide;
+        }
+        [Serializable] class Person { public string name, role, sex, model; }
+        [Serializable] class Anim { public string id, model; }
+        [Serializable] class HairColor { public string id; public float[] color; }
+        [Serializable] class Data
+        {
+            public HairColor[] hairColors;
+            public MatSpec[] materials;
+            public Rider[] riders;
+            public Person[] townsfolk, background;
+            public Anim[] animations;
+        }
+
+        [MenuItem("People/Rebuild Prefabs")]
+        public static void RebuildMenu() => EnsureBuilt(true);
+
+        /// <summary>Builds the people prefabs if they are missing (or always, with force).</summary>
+        public static void EnsureBuilt(bool force = false)
+        {
+            if (!force && File.Exists(PrefabDir + "/Rider.prefab")) return;
+            var json = File.ReadAllText(Root + "/Data/people_unity.json");
+            var data = JsonUtility.FromJson<Data>(json);
+            npcCtrls.Clear();
+            Folder(Root, "Generated"); Folder(Gen, "Materials"); Folder(Root, "Prefabs");
+
+            var mats = new Dictionary<string, Material>();
+            var variants = new Dictionary<string, Material>();
+            foreach (var s in data.materials)
+            {
+                mats[s.model + "|" + s.name] = CreateMaterial(s, s.baseMap, $"{s.model}__{s.name}");
+                if (s.variants != null)
+                    foreach (var v in s.variants)
+                        variants[s.model + "|" + s.name + "|" + v.id] = CreateMaterial(s, v.baseMap, $"{s.model}__{s.name}__{v.id}");
+            }
+
+            foreach (var r in data.riders)
+            {
+                string tag = r.sex == "female" ? "F" : "M";
+                var ctrl = RiderController(r.model, tag);
+                var go = Instantiate(r.model, mats);
+                var app = go.AddComponent<RiderAppearance>();
+                app.options = r.options.Select(o => new OutfitOption
+                    { category = o.category, id = o.id, material = o.material, meshes = o.meshes, materialOn = o.materialOn }).ToArray();
+                app.bodyPieces = r.bodyPieces.Select(p => new BodyPiece { name = p.name, hiders = p.hiders }).ToArray();
+                app.conditionalHide = (r.conditionalHide ?? new Cond[0]).Select(c => new ConditionalHide { mesh = c.mesh, by = c.by }).ToArray();
+                app.materials = data.materials.Where(m => m.model == r.model)
+                    .Select(m => new NamedMaterial { id = m.name, material = mats[m.model + "|" + m.name] }).ToArray();
+                var skin = data.materials.FirstOrDefault(m => m.model == r.model && m.name == "M_Skin");
+                app.skins = skin == null ? new NamedMaterial[0] : skin.variants
+                    .Select(v => new NamedMaterial { id = v.id, material = variants[r.model + "|M_Skin|" + v.id] }).ToArray();
+                app.hairColors = data.hairColors.Select(h => new NamedColor { id = h.id, color = ToColor(h.color) }).ToArray();
+                foreach (var kv in r.defaults)
+                {
+                    switch (kv.key)
+                    {
+                        case "shirt": app.shirt = kv.value; break;
+                        case "pants": app.pants = kv.value; break;
+                        case "shoes": app.shoes = kv.value; break;
+                        case "hair": app.hair = kv.value; break;
+                        case "hairColor": app.hairColor = kv.value; break;
+                        case "skin": app.skin = kv.value; break;
+                    }
+                }
+                app.Apply();
+                var seat = new GameObject("SeatAnchor").transform;
+                seat.SetParent(go.transform, false);
+                if (r.seatAnchor != null && r.seatAnchor.Length == 3)
+                    seat.localPosition = new Vector3(r.seatAnchor[0], r.seatAnchor[1], r.seatAnchor[2]);
+                SetAnimator(go, ctrl);
+                var path = $"{PrefabDir}/{r.model}.prefab";
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+                if (tag == "F") PrefabUtility.SaveAsPrefabAsset(go, PrefabDir + "/Rider.prefab");
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+
+            foreach (var p in data.townsfolk.Concat(data.background))
+            {
+                bool bg = p.role == "background";
+                var go = Instantiate(p.model, mats);
+                var info = go.AddComponent<PersonInfo>();
+                info.displayName = bg ? "" : p.name;
+                info.role = p.role;
+                SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
+                PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[People] built {data.riders.Length} riders, {data.townsfolk.Length} townsfolk, {data.background.Length} background people");
+        }
+
+        static void Folder(string parent, string name)
+        {
+            if (!AssetDatabase.IsValidFolder(parent + "/" + name)) AssetDatabase.CreateFolder(parent, name);
+        }
+
+        static Color ToColor(float[] c) =>
+            c == null || c.Length < 3 ? Color.white : new Color(c[0], c[1], c[2], c.Length > 3 ? c[3] : 1f);
+
+        static Texture2D Tex(string file) =>
+            string.IsNullOrEmpty(file) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/Textures/{file}");
+
+        static Material CreateMaterial(MatSpec s, string baseMap, string assetName)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = assetName };
+            var col = ToColor(s.color);
+            if (s.hairTint) col = new Color(0.33f, 0.21f, 0.13f, 1f); // brown until RiderAppearance tints it
+            m.SetColor("_BaseColor", col);
+            var t = Tex(baseMap);
+            if (t) m.SetTexture("_BaseMap", t);
+            var n = Tex(s.normalMap);
+            if (n)
+            {
+                m.SetTexture("_BumpMap", n);
+                m.SetFloat("_BumpScale", 1f);
+                m.EnableKeyword("_NORMALMAP");
+            }
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Smoothness", s.smoothness);
+            if (s.doubleSided)
+            {
+                m.SetFloat("_Cull", (float)CullMode.Off);
+                m.doubleSidedGI = true;
+            }
+            if (s.alphaClip > 0f)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", s.alphaClip);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+            if (s.transparent)
+            {
+                m.SetFloat("_Surface", 1f);
+                m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)RenderQueue.Transparent;
+            }
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
+            return m;
+        }
+
+        static GameObject Instantiate(string model, Dictionary<string, Material> mats)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            if (src == null) throw new Exception("[People] missing model " + model);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+            go.name = model;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    string key = model + "|" + (shared[i] ? shared[i].name : "");
+                    if (mats.TryGetValue(key, out var mat)) shared[i] = mat;
+                    else Debug.LogWarning($"[People] no material spec for '{key}'");
+                }
+                r.sharedMaterials = shared;
+                if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = false;
+                r.shadowCastingMode = ShadowCastingMode.On;
+            }
+            return go;
+        }
+
+        static AnimationClip Clip(string fbxModel, string suffix, string folder = "Models")
+        {
+            var clips = AssetDatabase.LoadAllAssetsAtPath($"{Art}/{folder}/{fbxModel}.fbx").OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__")).ToArray();
+            var c = suffix == null ? clips.FirstOrDefault() : clips.FirstOrDefault(x => x.name.EndsWith(suffix));
+            if (c == null) Debug.LogWarning($"[People] no clip '{suffix}' in {fbxModel} (has: {string.Join(", ", clips.Select(x => x.name))})");
+            return c;
+        }
+
+        static AnimationClip RB(string id) => Clip("RB_" + id, null, "Animations");
+
+        static AnimatorController RiderController(string model, string tag)
+        {
+            var path = $"{Gen}/{model}.controller";
+            AssetDatabase.DeleteAsset(path);
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Riding", AnimatorControllerParameterType.Bool);
+            var sm = ctrl.layers[0].stateMachine;
+            var idle = sm.AddState("Idle"); idle.motion = Clip(model, "Idle");
+            var walk = sm.AddState("Walk"); walk.motion = RB(tag + "_Walk");
+            var ride = sm.AddState("RideSit"); ride.motion = Clip(model, "RideSit");
+            sm.defaultState = idle;
+            WalkTransitions(idle, walk);
+            var toRide = sm.AddAnyStateTransition(ride);
+            toRide.AddCondition(AnimatorConditionMode.If, 0f, "Riding");
+            toRide.canTransitionToSelf = false; toRide.duration = 0.25f; toRide.hasExitTime = false;
+            var off = ride.AddTransition(idle);
+            off.AddCondition(AnimatorConditionMode.IfNot, 0f, "Riding");
+            off.duration = 0.25f; off.hasExitTime = false;
+            return ctrl;
+        }
+
+        static readonly Dictionary<string, AnimatorController> npcCtrls = new Dictionary<string, AnimatorController>();
+
+        static AnimatorController NpcController(string tag, string model, bool named)
+        {
+            var path = $"{Gen}/Npc_{tag}.controller";
+            if (npcCtrls.TryGetValue(path, out var cached) && cached != null) return cached;
+            AssetDatabase.DeleteAsset(path);
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Talking", AnimatorControllerParameterType.Bool);
+            var sm = ctrl.layers[0].stateMachine;
+            var idle = sm.AddState("Idle"); idle.motion = RB(tag + "_Idle");
+            var walk = sm.AddState("Walk"); walk.motion = RB(tag + "_Walk");
+            var talk = sm.AddState("Talk"); talk.motion = RB(tag + "_Talk");
+            sm.defaultState = idle;
+            WalkTransitions(idle, walk);
+            var t = idle.AddTransition(talk); t.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); t.duration = 0.3f; t.hasExitTime = false;
+            var b = talk.AddTransition(idle); b.AddCondition(AnimatorConditionMode.IfNot, 0f, "Talking"); b.duration = 0.3f; b.hasExitTime = false;
+            npcCtrls[path] = ctrl;
+            return ctrl;
+        }
+
+        static void WalkTransitions(AnimatorState idle, AnimatorState walk)
+        {
+            var a = idle.AddTransition(walk);
+            a.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed"); a.duration = 0.2f; a.hasExitTime = false;
+            var b = walk.AddTransition(idle);
+            b.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed"); b.duration = 0.2f; b.hasExitTime = false;
+        }
+
+        static void SetAnimator(GameObject go, RuntimeAnimatorController ctrl)
+        {
+            var animator = go.GetComponent<Animator>();
+            if (animator == null) animator = go.AddComponent<Animator>();
+            animator.runtimeAnimatorController = ctrl;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+        }
+    }
+}
