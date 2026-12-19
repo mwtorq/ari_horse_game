@@ -176,8 +176,15 @@ path.save(os.path.join(TEX, "terrain_path_diff.jpg"), quality=90)
 # The terrain shader reads smoothness from the diffuse alpha, and on iOS a texture without alpha is
 # compressed with alpha 1, which turns the ground into a gray mirror of the sky at low angles (B189).
 # So the terrain layers use RGBA copies with a low, matte smoothness in the alpha.
+# Without the false sheen the bare ground read as a dark olive band beyond the grass blades, so the two grass
+# layers are also lifted most of the way to the blade color.
+BLADE_RGB = (0.64, 0.76, 0.38)
 for _key, _alpha in (("grass", 13), ("path", 20), ("dry", 13)):
     _im = Image.open(os.path.join(TEX, f"terrain_{_key}_diff.jpg")).convert("RGB")
+    if _key != "path":
+        _a = np.asarray(_im, dtype=np.float32) / 255.0
+        _gain = 1.0 + 0.65 * (np.array(BLADE_RGB) / _a.reshape(-1, 3).mean(0) - 1.0)
+        _im = Image.fromarray((np.clip(_a * _gain, 0, 1) * 255 + 0.5).astype(np.uint8))
     _im.putalpha(_alpha)
     _im.save(os.path.join(TEX, f"terrain_{_key}_matte.png"), optimize=True)
 

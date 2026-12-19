@@ -1,0 +1,65 @@
+using System.IO;
+using Ranch;
+using UnityEditor;
+using UnityEngine;
+
+namespace Creator.EditorTools
+{
+    /// <summary>
+    /// Scene-build step for the character creator (B225): adds the boy rider figure next to the girl one and
+    /// puts PlayerLook on the player with the starter Morgan's coats (textures from Tools/blender/coat_variants.py).
+    /// Called from RanchSceneBuilder.BuildPeople once the rider figure exists.
+    /// </summary>
+    public static class CreatorSetup
+    {
+        const string Tex = "Assets/Ranch/Art/Textures/";
+
+        // Same order as CreatorLook.Coats: bay, tan, black, brown, chestnut, white.
+        // (texture, coat tint, mane and tail tint). A mane tint is never exactly white, so a change back
+        // always overwrites the last one.
+        static readonly (string tex, Color tint, Color hair)[] Coats =
+        {
+            ("akhal_coat_diff.jpg", Color.white, new Color(0.99f, 0.99f, 0.99f)),
+            ("akhal_coat_palomino.jpg", new Color(0.97f, 0.9f, 0.78f), new Color(0.99f, 0.97f, 0.92f)),
+            ("akhal_coat_black.jpg", Color.white, new Color(0.5f, 0.5f, 0.5f)),
+            ("akhal_coat_diff.jpg", new Color(0.62f, 0.56f, 0.54f), new Color(0.98f, 0.98f, 0.98f)),
+            ("akhal_coat_chestnut.jpg", Color.white, new Color(1f, 0.8f, 0.65f)),
+            ("akhal_coat_gray.jpg", new Color(1.12f, 1.12f, 1.1f), new Color(0.95f, 0.95f, 0.95f)),
+        };
+
+        public static void Install(RanchPlayer player, GameObject riderF)
+        {
+            if (player == null) { Debug.LogWarning("[Creator] no player"); return; }
+            GameObject riderM = null;
+            var mPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(People.EditorTools.PeopleBuilder.PrefabDir + "/Rider_M.prefab");
+            if (mPrefab != null)
+            {
+                riderM = (GameObject)PrefabUtility.InstantiatePrefab(mPrefab);
+                riderM.name = "RiderM";
+                riderM.SetActive(false);
+            }
+            else Debug.LogWarning("[Creator] Rider_M prefab missing");
+
+            var look = player.GetComponent<PlayerLook>();
+            if (look == null) look = player.gameObject.AddComponent<PlayerLook>();
+            look.riderF = riderF;
+            look.riderM = riderM;
+            int n = Coats.Length;
+            look.coatTextures = new Texture2D[n];
+            look.coatTints = new Color[n];
+            look.hairTints = new Color[n];
+            int found = 0;
+            for (int i = 0; i < n; i++)
+            {
+                string path = Tex + Coats[i].tex;
+                look.coatTextures[i] = File.Exists(Path.GetFullPath(path)) ? AssetDatabase.LoadAssetAtPath<Texture2D>(path) : null;
+                if (look.coatTextures[i] != null) found++;
+                look.coatTints[i] = Coats[i].tint;
+                look.hairTints[i] = Coats[i].hair;
+            }
+            foreach (var h in Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
+                if (!h.wild && h.gameObject.name == look.starterObjectName) look.starter = h;
+            Debug.Log($"[Creator] installed: boy rider {(riderM != null ? "yes" : "no")}, coats {found}/{n}, starter {(look.starter != null ? look.starter.name : "found at run time")}");
+        }
+    }
+}
