@@ -26,6 +26,8 @@ jobs:
     name: Unity export (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    permissions:
+      contents: write   # only for the ci-screenshots branch below
     steps:
       - uses: actions/checkout@v6
 
@@ -83,6 +85,29 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Artifact downloads need a signed-in browser and a storage host that changes per run. Keeping the latest
+      # render on a one-commit branch makes it readable at a stable raw URL for review. Never fails the build.
+      - name: Publish screenshot to the ci-screenshots branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          shot="build/screenshots/ranch-editor.png"
+          if [ ! -f "$shot" ]; then echo "no screenshot to publish"; exit 0; fi
+          tmp="$(mktemp -d)"
+          cp build/screenshots/*.png "$tmp/"
+          printf 'Unity editor render of the ranch scene.\n\nrun: %s\ncommit: %s\nbranch: %s\n' "$GITHUB_RUN_ID" "$SRC_SHA" "$SRC_REF" > "$tmp/README.md"
+          cd "$tmp"
+          git init -q
+          git checkout -q --orphan ci-screenshots
+          git add ./*.png README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+
       - name: Pack Xcode project
         run: |
           sudo chown -R "$(id -u):$(id -g)" build
@@ -103,6 +128,8 @@ jobs:
     needs: export
     runs-on: macos-15
     timeout-minutes: 60
+    permissions:
+      contents: write   # only for the unity-dev-latest prerelease below
     steps:
       - name: Use Xcode 26
         run: |
@@ -165,3 +192,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+      # A fixed download address for the newest dev IPA (artifact hosts change per run).
+      - name: Publish IPA to the unity-dev-latest prerelease
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          cp "$IPA" AHorseChapter-dev-unsigned.ipa
+          notes="Newest unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID, branch $SRC_REF, commit $SRC_SHA."
+          if gh release view unity-dev-latest >/dev/null 2>&1; then
+            gh release edit unity-dev-latest --prerelease --notes "$notes"
+          else
+            gh release create unity-dev-latest --prerelease --target "$SRC_SHA" --title "Unity dev build (latest)" --notes "$notes"
+          fi
+          gh release upload unity-dev-latest AHorseChapter-dev-unsigned.ipa --clobber

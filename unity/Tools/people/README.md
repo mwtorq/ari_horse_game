@@ -1,0 +1,41 @@
+# People build scripts
+
+These rebuild everything in `unity/Assets/People/Art` and `Data`. The Unity side (`Assets/People/Editor/PeopleBuilder.cs`) turns that into materials, animator controllers and prefabs at build time. Licenses: `Assets/People/LICENSES.md`.
+
+## What gets built
+
+- `Rider_F.fbx`, `Rider_M.fbx`: the player. Every onboarding option from `docs/build-handoff.md` section 2 is its own skinned mesh on one rig. `RiderAppearance` (runtime) turns the worn ones on and hides skin under clothes.
+  - Shirts: red plaid, blue plaid, tee with a rearing horse, sweater with a horse. Pants: Western jeans, English jods, jean shorts. Shoes: short English boots, long Western boots. Girl hair: long, short bob, wavy long, wavy bob, braid, pigtails, ponytail, bun. Boy hair: pretty short, short ponytail. Hair colours: brown, black, blonde. Skin: white, black.
+  - Clips: `Idle` and `RideSit` (Western seat, hands at the horn). Walk comes from Rocketbox.
+- `Townsfolk_<Name>.fbx`: Frank, Rosa, Juan, Mary, Gary, Ray, Mark (game-design-42 items 30 to 36).
+- `RB_*.fbx`: Microsoft Rocketbox background people and the idle, walk and talk clips.
+
+## Setup
+
+- Python 3 with `pip install bpy numpy pillow` (Blender 5.x as a module).
+- MPFB2 source: `git clone https://github.com/makehumancommunity/mpfb2` (use `src/mpfb`).
+- MakeHuman CC0 asset packs, unzipped into one data folder: makehuman_system_assets, skins01, hair01, shirts01, pants01, shoes01 from [the asset pack page](https://static.makehumancommunity.org/assets/assetpacks/index.html).
+- Microsoft Rocketbox: `git clone --filter=blob:none --sparse https://github.com/microsoft/Microsoft-Rocketbox`, then sparse-add the avatars and clips listed in `prep_rocketbox.py`.
+
+Always run Python with `-I`: MPFB ships a `types.py` that hides the standard library one.
+
+## Commands
+
+```bash
+P=unity/Assets/People
+for s in f m; do python3 -I unity/Tools/people/build_player.py -- $s <mpfb2>/src/mpfb <mh_data> build/people; done
+cp build/people/Models/Rider_*.fbx $P/Art/Models/
+python3 -I unity/Tools/people/make_textures.py build/people <mh_data> $P
+python3 -I unity/Tools/people/build_townsfolk.py -- <mpfb2>/src/mpfb <mh_data> $P
+python3 -I unity/Tools/people/prep_rocketbox.py <Microsoft-Rocketbox> $P
+python3 -I unity/Tools/people/make_unity_data.py $P
+# preview (Blender, not Unity):
+python3 -I unity/Tools/people/preview.py -- $P/Art/Models/Rider_F.fbx $P out.png RideSit shirt=horseTee hair=braid hairColor=blonde
+```
+
+## Unity interface (for the ranch scene)
+
+- Call `People.EditorTools.PeopleBuilder.EnsureBuilt()` before loading prefabs. It writes `Assets/People/Prefabs/` and `Assets/People/Generated/` (both git-ignored).
+- `Prefabs/Rider.prefab` (female, default outfit), `Rider_F.prefab`, `Rider_M.prefab`: face +Z, 1 unit = 1 m, root at the feet. Child `SeatAnchor` marks the seat contact point in the RideSit pose. Animator states `Idle`, `Walk`, `RideSit`; parameters `Speed` (float) and `Riding` (bool).
+- `Prefabs/Townsfolk_<Name>.prefab` and `Background_<Name>.prefab`: states `Idle`, `Walk`, `Talk`; parameters `Speed` and `Talking`. `PersonInfo` holds the name and role.
+- Change the look at runtime: `GetComponent<People.RiderAppearance>().Set("shirt", "horseTee")` (also `pants`, `shoes`, `hair`, `hairColor`, `skin`).

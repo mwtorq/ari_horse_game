@@ -29,10 +29,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Cheap Linux gate: the macOS jobs below only run when the native Swift app changed. Unity work
+  # (unity/, its workflow) and docs have nothing for them to build, and macOS minutes are precious.
+  # Manual runs (workflow_dispatch) always build.
+  changes:
+    name: Native app changed?
+    runs-on: ubuntu-latest
+    outputs:
+      native: ${{ steps.filter.outputs.native }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          native=true
+          base=""
+          if [ "$EVENT" = "pull_request" ]; then base="$PR_BASE"; fi
+          if [ "$EVENT" = "push" ]; then base="$PUSH_BEFORE"; fi
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            if [ "$EVENT" = "pull_request" ]; then range="$base...HEAD"; else range="$base..HEAD"; fi
+            files="$(git diff --name-only "$range")"
+            echo "$files"
+            if ! echo "$files" | grep -Eq '^(HorseGame/|HorseGame\.xcodeproj/|scripts/|ExportOptions\.plist$)'; then
+              native=false
+            fi
+          fi
+          echo "native=$native" >> "$GITHUB_OUTPUT"
+          echo "native=$native"
+
   ios:
     name: iOS (SideStore IPA)
-    # Unity-only PRs (unity/ + unity-ios.yml) have their own workflow; head_ref is empty on push/dispatch.
-    if: ${{ !startsWith(github.head_ref, 'cursor/unity-') }}
+    needs: changes
+    if: ${{ needs.changes.outputs.native == 'true' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
@@ -112,8 +145,8 @@ jobs:
 
   ios-appstore:
     name: iOS (App Store IPA)
-    # Unity-only PRs (unity/ + unity-ios.yml) have their own workflow; head_ref is empty on push/dispatch.
-    if: ${{ !startsWith(github.head_ref, 'cursor/unity-') }}
+    needs: changes
+    if: ${{ needs.changes.outputs.native == 'true' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6

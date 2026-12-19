@@ -6,7 +6,7 @@ which is the same mapping Unity applies to Blender FBX exports.
 
 Run: python3 make_data.py <out_dir>
 Writes layout.json, terrain_height.bytes (uint16), terrain_splat.bytes (uint8 x3),
-grass_density.bytes (uint8 x2). Raster rows/cols are stored in Unity terrain order.
+grass_density.bytes (uint8 x3: lawn, tall grass, wildflowers). Raster rows/cols are stored in Unity terrain order.
 """
 import json, math, os, random, sys
 import numpy as np
@@ -17,9 +17,9 @@ os.makedirs(OUT, exist_ok=True)
 TERRAIN_SIZE = 600.0
 TERRAIN_HEIGHT = 60.0
 HEIGHT_RES = 513
-SPLAT_RES = 512
+SPLAT_RES = 1024
 DETAIL_RES = 1024
-GRASS_RADIUS = 150.0
+GRASS_RADIUS = 110.0
 
 
 def rot(px, py, deg):
@@ -32,62 +32,108 @@ def place(local, center, deg):
     return [center[0] + x, center[1] + y]
 
 
-HOUSE = {"pos": [-11.0, 30.0], "rot": 30.0}
-BARN = {"pos": [28.0, 46.0], "rot": -20.0}
-house_steps = place((0, -7.1), HOUSE["pos"], HOUSE["rot"])
-barn_door = place((0, -9.0), BARN["pos"], BARN["rot"])
+HOUSE = {"pos": [-12.5, 25.0], "rot": 30.0}
+BARN = {"pos": [20.0, 41.0], "rot": -42.0}
+CAMERA = {"pos": [0.4, -9.0, 2.0], "target": [0.9, 30.0, 3.0], "fovY": 40.0}
+house_steps = place((0, -7.4), HOUSE["pos"], HOUSE["rot"])
+barn_door = place((0, -8.6), BARN["pos"], BARN["rot"])
 
+# (points, half width in meters). The lane runs from under the camera to the porch steps and forks through the
+# paddock gate to the barn doors, as in the concept frame.
+GATE_A, GATE_B = [2.0, 5.3], [4.75, 2.98]
+gate_mid = [(GATE_A[0] + GATE_B[0]) / 2, (GATE_A[1] + GATE_B[1]) / 2]
 paths = [
-    [[0.6, -9.0], [0.0, 0.0], [-1.0, 7.0], [-3.5, 13.0], [-7.0, 17.5], house_steps],
-    [[-1.0, 7.5], [3.0, 14.0], [9.0, 22.0], [16.0, 30.0], [barn_door[0] - 1.0, barn_door[1] - 3.0], barn_door],
+    {"points": [[0.2, -16.0], [0.3, -6.0], [0.0, -1.0], [-1.2, 4.0], [-3.4, 9.5], [-6.0, 13.5], house_steps], "half": 1.55},
+    {"points": [[0.2, -2.0], [1.6, 1.4], gate_mid, [6.0, 8.5], [9.5, 16.0], [12.5, 24.0],
+                [barn_door[0] - 0.8, barn_door[1] - 3.5], barn_door], "half": 1.2},
 ]
 
 fences = [
-    # paddock front with gate (right foreground), then along the barn lane
-    {"kind": "board", "points": [[22.0, 5.0], [9.2, 6.6]]},
-    {"kind": "gate", "points": [[9.2, 6.6], [5.6, 7.1]]},
-    {"kind": "board", "points": [[5.6, 7.1], [2.4, 7.6], [5.0, 13.0], [10.5, 20.0], [17.5, 28.5], [22.0, 33.0]]},
-    {"kind": "board", "points": [[30.0, 37.5], [44.0, 34.0], [52.0, 26.0]]},
-    {"kind": "board", "points": [[22.0, 5.0], [36.0, 4.0]]},
-    # left side of the lane toward the house
-    {"kind": "picket", "points": [[-2.6, 5.5], [-9.0, 6.8], [-15.0, 8.8]]},
-    # house yard picket fence
-    {"kind": "picket", "points": [place((-6.5, -8.6), HOUSE["pos"], HOUSE["rot"]), place((-1.2, -8.6), HOUSE["pos"], HOUSE["rot"])]},
-    {"kind": "picket", "points": [place((1.2, -8.6), HOUSE["pos"], HOUSE["rot"]), place((6.5, -8.6), HOUSE["pos"], HOUSE["rot"])]},
-    # background pasture lines
-    {"kind": "board", "points": [[-30.0, 52.0], [-6.0, 50.0], [14.0, 52.0]]},
-    {"kind": "board", "points": [[-60.0, 70.0], [-28.0, 66.0]]},
-    {"kind": "board", "points": [[44.0, 34.0], [70.0, 40.0], [92.0, 60.0]]},
+    # paddock: the gate sits right of the lane, the rail runs on toward the camera on the right and back to a
+    # corner on the left, then away along the barn lane
+    {"kind": "board", "points": [[16.6, -7.0], [12.0, -3.1], GATE_B]},
+    {"kind": "gate", "points": [GATE_B, GATE_A]},
+    {"kind": "board", "points": [GATE_A, [-0.6, 7.5], [1.2, 13.5], [4.2, 20.5], [7.0, 27.5], [8.5, 33.0]]},
+    {"kind": "board", "points": [[16.6, -7.0], [30.0, 4.0], [38.0, 20.0], [36.0, 31.0]]},
+    # picket fence in the left foreground and around the house yard
+    {"kind": "picket", "points": [[-3.7, 2.4], [-7.6, 3.9], [-11.6, 5.6], [-15.5, 7.6], [-19.0, 10.4]]},
+    {"kind": "picket", "points": [place((-9.5, -9.4), HOUSE["pos"], HOUSE["rot"]), place((-1.3, -9.4), HOUSE["pos"], HOUSE["rot"])]},
+    {"kind": "picket", "points": [place((1.3, -9.4), HOUSE["pos"], HOUSE["rot"]), place((7.5, -9.4), HOUSE["pos"], HOUSE["rot"]),
+                                  place((7.5, -3.0), HOUSE["pos"], HOUSE["rot"])]},
+    # pasture lines behind the yard and out over the hills
+    {"kind": "board", "points": [[-4.0, 46.0], [6.0, 47.5], [14.0, 52.0]]},
+    {"kind": "board", "points": [[-34.0, 58.0], [-10.0, 62.0], [10.0, 66.0], [34.0, 62.0], [58.0, 66.0]]},
+    {"kind": "board", "points": [[-70.0, 92.0], [-36.0, 86.0], [-6.0, 92.0], [26.0, 88.0]]},
+    {"kind": "board", "points": [[36.0, 31.0], [48.0, 36.0], [70.0, 40.0], [92.0, 60.0]]},
 ]
 
-trees = [
-    {"model": "Tree02", "pos": [-7.5, 4.0], "rot": 20, "scale": 2.9},
-    {"model": "Tree01", "pos": [-26.0, 40.0], "rot": 80, "scale": 2.6},
-    {"model": "Tree02", "pos": [-1.0, 48.0], "rot": 140, "scale": 2.0},
-    {"model": "Tree01", "pos": [10.0, 74.0], "rot": 10, "scale": 3.0},
-    {"model": "Tree02", "pos": [17.0, 60.0], "rot": 200, "scale": 2.3},
-    {"model": "Tree01", "pos": [42.0, 54.0], "rot": 300, "scale": 2.7},
-    {"model": "Tree02", "pos": [52.0, 72.0], "rot": 45, "scale": 2.6},
-    {"model": "Tree01", "pos": [-40.0, 18.0], "rot": 120, "scale": 2.8},
-]
 rng = random.Random(11)
-for i in range(64):
-    a = math.radians(rng.uniform(-80, 80) + 90)
-    r = rng.uniform(85, 280)
-    trees.append({"model": rng.choice(["Tree01Far", "Tree02Far"]), "pos": [r * math.cos(a), r * math.sin(a)],
-                  "rot": rng.uniform(0, 360), "scale": rng.uniform(2.4, 3.4)})
+trees = [
+    {"model": "TreeHero", "pos": [-6.2, 2.0], "rot": 20, "scale": 1.0},
+    # behind and beside the house
+    {"model": "TreeB", "pos": [-31.0, 33.0], "rot": 80, "scale": 1.05},
+    {"model": "TreeA", "pos": [-25.0, 47.0], "rot": 10, "scale": 1.1},
+    # two big round trees right of center, smaller ones by the house; the gap between shows the fields
+    {"model": "TreeB", "pos": [6.0, 70.0], "rot": 140, "scale": 1.3},
+    {"model": "TreeA", "pos": [15.5, 64.0], "rot": 200, "scale": 1.15},
+    {"model": "TreeC", "pos": [-19.0, 84.0], "rot": 300, "scale": 1.2},
+    {"model": "TreeA", "pos": [-27.0, 92.0], "rot": 45, "scale": 1.1},
+    # right of the barn
+    {"model": "TreeB", "pos": [42.0, 50.0], "rot": 120, "scale": 1.2},
+    {"model": "TreeA", "pos": [51.0, 38.0], "rot": 250, "scale": 1.1},
+    {"model": "TreeC", "pos": [33.0, 62.0], "rot": 15, "scale": 1.1},
+]
 
-shrubs = [{"pos": place(p, HOUSE["pos"], HOUSE["rot"]), "rot": rng.uniform(0, 360), "scale": rng.uniform(2.2, 3.0)}
-          for p in [(-4.6, -6.7), (-3.2, -6.8), (3.2, -6.8), (4.6, -6.7), (-5.6, -2.0), (5.8, -1.0), (-6.0, -8.0)]]
+
+def treeline(p0, p1, n, jitter=5.0, scale=(1.0, 1.5)):
+    for i in range(n):
+        t = (i + rng.uniform(0.15, 0.85)) / n
+        trees.append({"model": rng.choice(["TreeFarA", "TreeFarB"]),
+                      "pos": [p0[0] + (p1[0] - p0[0]) * t + rng.uniform(-jitter, jitter), p0[1] + (p1[1] - p0[1]) * t + rng.uniform(-jitter, jitter)],
+                      "rot": rng.uniform(0, 360), "scale": rng.uniform(*scale)})
+
+
+# hedgerows along the field edges and the wooded ridges behind them
+treeline((-120, 96), (-30, 112), 11)
+treeline((-22, 118), (70, 104), 12)
+treeline((62, 78), (150, 112), 10)
+treeline((-170, 150), (-40, 176), 15, 8, (1.3, 1.9))
+treeline((-40, 172), (120, 158), 18, 8, (1.3, 1.9))
+treeline((110, 150), (240, 190), 12, 8, (1.3, 1.9))
+treeline((-230, 230), (0, 262), 22, 12, (1.6, 2.3))
+treeline((0, 258), (240, 240), 22, 12, (1.6, 2.3))
+treeline((-90, 40), (-150, 110), 8, 6)
+treeline((75, 20), (140, 70), 8, 6)
+
+shrubs = []
+for i, (px, py, model, sc) in enumerate([(-4.9, -6.9, "ShrubBloom", 1.25), (-3.0, -7.1, "ShrubGreen", 1.0), (-1.7, -7.3, "ShrubBloom", 0.95),
+                                         (1.8, -7.3, "ShrubBloom", 1.0), (3.2, -7.1, "ShrubGreen", 1.2), (5.0, -6.9, "ShrubBloom", 1.15),
+                                         (-6.6, -4.2, "ShrubGreen", 1.5), (6.9, -3.6, "ShrubGreen", 1.35), (-8.6, -6.0, "ShrubBloom", 1.1),
+                                         (-10.0, -2.4, "ShrubGreen", 1.3)]):
+    shrubs.append({"model": model, "pos": place((px, py), HOUSE["pos"], HOUSE["rot"]), "rot": rng.uniform(0, 360), "scale": sc})
+for (x, y, model, sc) in [(-4.6, 3.4, "ShrubBloom", 0.8), (-12.5, 6.9, "ShrubGreen", 1.0), (9.5, 34.5, "ShrubGreen", 1.2), (-0.2, 8.6, "ShrubGreen", 0.7)]:
+    shrubs.append({"model": model, "pos": [x, y], "rot": rng.uniform(0, 360), "scale": sc})
+
+DETAILS = [
+    {"model": "GrassLawn", "minW": 0.85, "maxW": 1.35, "minH": 0.7, "maxH": 1.25},
+    {"model": "GrassTall", "minW": 0.8, "maxW": 1.3, "minH": 0.65, "maxH": 1.2},
+    {"model": "Wildflowers", "minW": 0.8, "maxW": 1.2, "minH": 0.75, "maxH": 1.15},
+]
 
 layout = {
     "terrain": {"size": TERRAIN_SIZE, "height": TERRAIN_HEIGHT, "heightRes": HEIGHT_RES,
-                "splatRes": SPLAT_RES, "detailRes": DETAIL_RES, "grassDistance": 70.0},
-    "camera": {"pos": [0.8, -9.0, 1.7], "target": [3.0, 30.0, 3.4], "fovY": 40.0},
-    "sun": {"dir": [0.55, 0.45, -0.70], "intensity": 2.4, "color": [1.0, 0.96, 0.88]},
+                "splatRes": SPLAT_RES, "detailRes": DETAIL_RES, "grassDistance": 85.0},
+    "camera": CAMERA,
+    "sun": {"dir": [0.36, 0.74, -0.57], "intensity": 1.0, "color": [1.0, 0.955, 0.87]},
     "house": HOUSE, "barn": BARN,
-    "horse": {"pos": [4.6, 1.8], "rot": -78.0, "walkTo": [9.0, 3.2]},
-    "fences": fences, "trees": trees, "shrubs": shrubs, "paths": paths,
+    "fences": fences, "trees": trees, "shrubs": shrubs, "paths": paths, "details": DETAILS,
+    # The paint horse stands just right of the gate, side on to the opening view; the Akhal-Teke is deeper in the paddock.
+    "horses": [
+        {"model": "PaintHorse", "name": "Paint", "data": "horse_paint", "pos": [9.5, 7.0], "rot": 80.0, "seatY": 1.5},
+        {"model": "AkhalTekeHorse", "name": "Akhal-Teke", "data": "horse_akhal", "pos": [17.0, 13.0], "rot": -150.0, "seatY": 1.42},
+    ],
+    # Care props and practice jumps in the paddock.
+    "props": [{"model": "WaterTrough", "kind": "trough", "pos": [13.0, 9.0], "rot": 20.0}, {"model": "WaterPump", "kind": "pump", "pos": [14.7, 9.9], "rot": 110.0}, {"model": "HayStack", "kind": "hay", "pos": [7.4, 13.6], "rot": -25.0}, {"model": "JumpRail", "kind": "jump", "pos": [21.0, 6.5], "rot": 60.0}, {"model": "JumpRail", "kind": "jump", "pos": [26.5, 17.0], "rot": 100.0}],
 }
 # JsonUtility cannot read nested arrays, so Unity reads the flattened copy.
 for f_ in fences:
@@ -137,33 +183,75 @@ def footprint_mask(X, Y, center, deg, hw, hd):
 def heights(res):
     X, Y = grid(res)
     r = np.hypot(X - 5, Y - 25)
-    hills = smoothstep(75, 230, r) * (6 + 16 * value_noise(X, Y, 55, 1) + 6 * value_noise(X, Y, 23, 2))
-    roll = 0.5 * (value_noise(X, Y, 18, 3) - 0.5) * smoothstep(12, 40, r)
-    h = 1.0 + hills + roll
+    # level yard, then long low swells and wooded ridges like the fields behind the farm in the concept
+    swell = smoothstep(55, 150, r) * (3.0 + 5.0 * value_noise(X, Y, 70, 1))
+    ridge = smoothstep(120, 280, r) * (4 + 15 * value_noise(X, Y, 95, 8) + 5 * value_noise(X, Y, 31, 2))
+    roll = 0.45 * (value_noise(X, Y, 20, 3) - 0.5) * smoothstep(14, 45, r)
+    h = 1.0 + swell + ridge + roll
     return np.clip(h, 0, TERRAIN_HEIGHT - 1)
 
 
 H = heights(HEIGHT_RES)
 (np.round(H[::-1, ::-1] / TERRAIN_HEIGHT * 65535).astype("<u2")).tofile(os.path.join(OUT, "terrain_height.bytes"))
 
+
+def path_field(X, Y):
+    """0..1 dirt weight: wide lane with ragged, grass-nibbled edges and a faint grassy crown down the middle."""
+    w = np.zeros(X.shape)
+    for p in paths:
+        d = seg_dist(X, Y, p["points"])
+        edge = p["half"] * (0.84 + 0.34 * value_noise(X, Y, 2.6, 4) + 0.12 * value_noise(X, Y, 0.9, 12))
+        lane = 1 - smoothstep(edge - 0.35, edge + 0.55, d)
+        crown = smoothstep(0.62, 0.85, value_noise(X, Y, 1.7, 9)) * (1 - smoothstep(0.25, 0.75, d)) * 0.75
+        w = np.maximum(w, lane * (1 - crown))
+    return np.clip(w, 0, 1)
+
+
+def path_dist(X, Y):
+    return np.min([seg_dist(X, Y, p["points"]) - p["half"] for p in paths], axis=0)
+
+
+def fence_dist(X, Y):
+    return np.min([seg_dist(X, Y, f_["points"]) for f_ in fences], axis=0)
+
+
 X, Y = grid(SPLAT_RES)
-pd = np.min([seg_dist(X, Y, p) for p in paths], axis=0)
-edge = 1.1 + 0.5 * value_noise(X, Y, 3, 4)
-path = 1 - smoothstep(edge, edge + 0.9, pd)
-dry = np.clip(smoothstep(0.55, 0.8, value_noise(X, Y, 40, 5)) * 0.6 + smoothstep(90, 200, np.hypot(X, Y - 20)) * 0.3, 0, 1) * (1 - path)
-grass = np.clip(1 - path - dry, 0, 1)
-splat = np.stack([grass, path, dry], -1)[::-1, ::-1]
+path = path_field(X, Y)
+# worn dirt in the gateway and at the barn doors
+path = np.maximum(path, 0.8 * (1 - smoothstep(1.2, 3.2, np.hypot(X - barn_door[0], Y - barn_door[1]))))
+tone = smoothstep(0.3, 0.72, 0.6 * value_noise(X, Y, 26, 5) + 0.4 * value_noise(X, Y, 7, 13))
+lawn2 = tone * (1 - path)
+grass = np.clip(1 - path - lawn2, 0, 1)
+splat = np.stack([grass, path, lawn2], -1)[::-1, ::-1]
 (np.round(splat * 255).astype(np.uint8)).tofile(os.path.join(OUT, "terrain_splat.bytes"))
 
 X, Y = grid(DETAIL_RES)
-pd = np.min([seg_dist(X, Y, p) for p in paths], axis=0)
+pd = path_dist(X, Y)
+fd = fence_dist(X, Y)
 near = np.hypot(X - 2, Y - 10) < GRASS_RADIUS
-blocked = footprint_mask(X, Y, HOUSE["pos"], HOUSE["rot"], 6.0, 7.5) | footprint_mask(X, Y, BARN["pos"], BARN["rot"], 11.0, 9.5)
+blocked = footprint_mask(X, Y, HOUSE["pos"], HOUSE["rot"], 9.4, 7.0) | footprint_mask(X, Y, BARN["pos"], BARN["rot"], 11.0, 9.5)
 n = value_noise(X, Y, 6, 6)
+n2 = value_noise(X, Y, 2.2, 14)
 rnd = np.random.default_rng(7).random(X.shape)
+rnd2 = np.random.default_rng(8).random(X.shape)
 open_ground = near & ~blocked
-g = np.where(open_ground, np.floor(smoothstep(1.4, 3.2, pd) * (1.2 + 1.6 * n) + rnd * 0.9), 0)
-fl = np.where(open_ground & (pd > 2.5) & (rnd > 0.965) & (n > 0.55), 1, 0)
-dens = np.stack([g, fl], -1).clip(0, 4)[::-1, ::-1].astype(np.uint8)
+# cover thins out toward the lane over a ragged meter or so, never a hard cell-aligned edge
+on_grass = smoothstep(-0.2, 1.5, pd + 0.7 * (n2 - 0.5)) * (rnd2 < smoothstep(-0.4, 1.0, pd)).astype(float)
+# short lawn fuzz everywhere off the lane
+lawn = np.where(open_ground, np.floor(on_grass * (2.1 + 1.2 * n) + rnd * 0.8), 0)
+# long grass where a mower cannot reach: fence lines, the tree foot, the lane shoulders and the rough foreground corners
+hero = np.hypot(X - trees[0]["pos"][0], Y - trees[0]["pos"][1])
+rough = (1 - smoothstep(0.25, 0.95, fd)) * 1.6
+rough += (1 - smoothstep(0.8, 2.4, hero)) * 1.2
+rough += (1 - smoothstep(0.1, 0.9, pd)) * smoothstep(0.55, 0.8, n2) * 0.7
+rough += smoothstep(0.66, 0.86, n) * smoothstep(8, 20, np.hypot(X - 14, Y - 6)) * 0.8      # paddock tussocks
+rough += (1 - smoothstep(3.5, 7.5, np.hypot((X + 5.5) / 1.4, Y + 3.0))) * 0.8             # left foreground bank
+rough += (1 - smoothstep(1.5, 4.0, np.hypot(X - 8.5, Y + 4.0))) * 0.8                      # right foreground by the rail
+tall = np.where(open_ground, np.floor(on_grass * rough + rnd * 0.75), 0)
+# wildflowers: the bank under the big tree and along the picket fence, a few strays elsewhere
+bank = (1 - smoothstep(3.0, 7.0, np.hypot((X + 5.5) / 1.4, Y + 3.0)))
+flo = bank * 0.9 + (1 - smoothstep(0.3, 1.2, fd)) * (X < -2) * 0.9 + (n2 > 0.8) * (n > 0.5) * 0.3
+fl = np.where(open_ground & (pd > 0.5), np.floor(flo * 0.9 + rnd * 0.62), 0)
+dens = np.stack([lawn, tall, fl], -1).clip(0, 6)[::-1, ::-1].astype(np.uint8)
 dens.tofile(os.path.join(OUT, "grass_density.bytes"))
-print("terrain h range", H.min(), H.max(), "grass clumps", int(g.sum()), "flowers", int(fl.sum()))
+print("terrain h range", H.min(), H.max(), "lawn", int(lawn.sum()), "tall", int(tall.sum()), "flowers", int(fl.sum()))

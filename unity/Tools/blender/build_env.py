@@ -1,6 +1,8 @@
 """Builds the ranch environment meshes and exports them as FBX for Unity.
 
-Run: blender -b --python build_env.py -- <polyhaven_dir> <unity_art_dir>
+Run: blender -b --python build_env.py -- <unity_art_dir>     (or: python3 build_env.py -- <unity_art_dir> with the bpy wheel)
+Trees, shrubs and ground tufts are generated here (trunk tubes, a dark canopy core and alpha-tested leaf cards that
+use the atlases from derive_art.py), so the script needs no downloaded models.
 Models face -Y (Blender front), which lands on Unity +Z with default FBX axes.
 Material names are the contract with RanchSceneBuilder.cs (it assigns URP materials by name).
 """
@@ -8,7 +10,7 @@ import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-PH, ART = argv[0], argv[1]
+ART = argv[-1]
 MODELS = os.path.join(ART, "Models")
 os.makedirs(MODELS, exist_ok=True)
 
@@ -68,7 +70,7 @@ class Mesh:
         if n.z < 0:
             n = -n
         a, b = Vector((x0, 0, z0)), Vector((x1, 0, z1))
-        prof = [a, b, b - n * t, a - n * t]
+        prof = [a + n * t, b + n * t, b, a]      # the slab sits on top of the wall/gable volume, never inside it
         self.prism(mat, [(p.x, p.z) for p in prof], y0, y1)
 
     def finish(self, collection=None):
@@ -158,6 +160,27 @@ def framed_x_panel(mesh, cx, y, z0, w, h, panel_mat, inset=0.04):
         mesh.beam("trim_white", (cx - s * (w / 2 - tw), fy, z0 + tw), (cx + s * (w / 2 - tw), fy, z0 + h - tw), 0.06, tw)
 
 
+
+
+def gambrel_z(x):
+    ax = abs(x)
+    if ax <= knee[0]:
+        return ridge + (knee[1] - ridge) * ax / knee[0]
+    return knee[1] + (WALL - knee[1]) * (ax - knee[0]) / (hw - knee[0])
+
+
+# board-and-batten relief: real geometry so the siding catches light instead of reading as a flat red card
+BAT = 0.42
+x = -hw + BAT / 2
+while x < hw:
+    top = gambrel_z(x) - 0.12
+    for y in (-hl, hl):
+        m.box("barn_red", (x, y + (-0.02 if y < 0 else 0.02), top / 2), (0.07, 0.05, top))
+    x += BAT
+y = -hl + BAT / 2
+while y < hl:
+    m.box("barn_red", (-hw - 0.02, y, WALL / 2), (0.05, 0.07, WALL))
+    y += BAT
 for s in (-1, 1):
     framed_x_panel(m, s * 1.1, -hl, 0.0, 2.2, 4.0, "barn_red")
 framed_x_panel(m, 0, -hl, 5.5, 1.6, 1.6, "barn_red")
@@ -223,6 +246,15 @@ for dx in (-0.86, 0.86):
 m.box("trim_white", (lx0 + 2.3, ly0 - 0.06, 2.6), (1.84, 0.06, 0.12))
 for y in (-2.0, 2.0):
     window(m, (lx1, y, 1.9), 0.8, 0.8, 'X', 1)
+y = ly0 + BAT / 2
+while y < ly1:
+    m.box("barn_red", (lx1 + 0.02, y, lz_lo / 2), (0.05, 0.07, lz_lo))
+    y += BAT
+x = lx0 + BAT / 2
+while x < lx1:
+    top = lz_hi + (lz_lo - lz_hi) * (x - lx0) / (lx1 - lx0) - 0.1
+    m.box("barn_red", (x, ly0 - 0.02, top / 2), (0.07, 0.05, top))
+    x += BAT
 for sy in (ly0, ly1):
     m.box("trim_white", (lx1 - 0.06, sy + (0.06 if sy == ly0 else -0.06), lz_lo / 2), (0.16, 0.16, lz_lo))
 barn = m.finish()
@@ -299,6 +331,22 @@ for sx in (-1, 1):
     window(m, (sx * hw, 0, 7.2), 0.7, 0.9, 'X', sx)
 m.box("brick", (3.4, 0.6, 8.6), (0.8, 0.6, 3.6))
 m.box("brick", (3.4, 0.6, 10.45), (0.95, 0.75, 0.15))
+# one-story side wing on -X with its own gable roof
+wx0, wx1, wd, wwall, wridge = -hw - 3.6, -hw, 2.6, 3.3, 4.7
+m.box("house_siding", ((wx0 + wx1) / 2, 0.4, (0.7 + wwall) / 2), (wx1 - wx0, wd * 2, wwall - 0.7))
+m.box("foundation", ((wx0 + wx1) / 2, 0.4, 0.1), (wx1 - wx0 + 0.1, wd * 2 + 0.1, 1.2))
+for s in (-1, 1):
+    m.beam("roof_slate", ((wx0 + wx1) / 2 - 0.15, 0.4 + s * (wd + 0.35), wwall - 0.2), ((wx0 + wx1) / 2 - 0.15, 0.4, wridge), wx1 - wx0 + 0.3, 0.14)
+m.prism("house_siding", [(0.4 - wd, wwall), (0.4 + wd, wwall), (0.4, wridge - 0.1)], wx0 + 0.02, wx0 + 0.12)
+bm = m.bm
+bm.verts.ensure_lookup_table()
+for v in bm.verts[-6:]:
+    x, y = v.co.x, v.co.y
+    v.co.x, v.co.y = y, x
+window(m, (wx0, 0.4, 2.3), 0.9, 1.3, 'X', -1, shutters=True)
+window(m, ((wx0 + wx1) / 2, 0.4 - wd, 2.3), 0.9, 1.3, 'Y', -1, shutters=True)
+for sy in (-1, 1):
+    m.box("trim_white", (wx0 + 0.05, 0.4 + sy * (wd - 0.05), (wwall + 0.7) / 2), (0.16, 0.16, wwall - 0.7))
 house = m.finish()
 export([house], "House")
 clear()
@@ -345,146 +393,225 @@ for i in range(n):
 export([m.finish()], "FencePicket")
 clear()
 
-# ------------------------------------------------------------------ grass clumps
-rng = random.Random(3)
+# ------------------------------------------------------------------ generated foliage
+class Raw:
+    """Vertex/face lists with explicit UVs and normals (the box-projected Mesh class would overwrite them)."""
+
+    def __init__(self, name):
+        self.name, self.v, self.n, self.f, self.uv, self.mi, self.mats = name, [], [], [], [], [], []
+
+    def mat(self, name):
+        if name not in self.mats:
+            self.mats.append(name)
+        return self.mats.index(name)
+
+    def quad(self, mat, pts, normals, uvs):
+        b = len(self.v)
+        self.v += [tuple(p) for p in pts]
+        self.n += [tuple(n) for n in normals]
+        self.f.append((b, b + 1, b + 2, b + 3))
+        self.uv.append(list(uvs))
+        self.mi.append(self.mat(mat))
+
+    def tube(self, mat, pts, radii, sides, vscale=1.4):
+        idx = self.mat(mat)
+        rings, dist = [], 0.0
+        ref = Vector((0.31, 0.95, 0.07)).normalized()
+        for k, p in enumerate(pts):
+            d = (pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]).normalized()
+            u = d.cross(ref).normalized()
+            w = d.cross(u).normalized()
+            if k:
+                dist += (p - pts[k - 1]).length
+            b = len(self.v)
+            for i in range(sides + 1):
+                a = i / sides * math.tau
+                nrm = u * math.cos(a) + w * math.sin(a)
+                self.v.append(tuple(p + nrm * radii[k]))
+                self.n.append(tuple(nrm))
+            rings.append((b, dist))
+        for (b0, d0), (b1, d1) in zip(rings[:-1], rings[1:]):
+            for i in range(sides):
+                self.f.append((b0 + i, b0 + i + 1, b1 + i + 1, b1 + i))
+                u0, u1 = i / sides * 2, (i + 1) / sides * 2
+                self.uv.append([(u0, d0 / vscale), (u1, d0 / vscale), (u1, d1 / vscale), (u0, d1 / vscale)])
+                self.mi.append(idx)
+
+    def blob(self, mat, center, radius, squash=1.0, seed=0):
+        """Lumpy low-poly ball: the shaded core that keeps sky from showing through the leaf cards."""
+        idx = self.mat(mat)
+        bmx = bmesh.new()
+        bmesh.ops.create_icosphere(bmx, subdivisions=1, radius=1.0)
+        r_ = random.Random(seed)
+        b = len(self.v)
+        for vert in bmx.verts:
+            d = vert.co.normalized()
+            k = radius * r_.uniform(0.82, 1.12)
+            self.v.append((center[0] + d.x * k, center[1] + d.y * k, center[2] + d.z * k * squash))
+            self.n.append(tuple(d))
+        for face in bmx.faces:
+            self.f.append(tuple(b + vv.index for vv in face.verts))
+            self.uv.append([(0.5, 0.5)] * len(face.verts))
+            self.mi.append(idx)
+        bmx.free()
+
+    def finish(self):
+        me = bpy.data.meshes.new(self.name)
+        me.from_pydata(self.v, [], self.f)
+        uvl = me.uv_layers.new(name="UVMap")
+        loop_n = []
+        li = 0
+        for poly, uvs, mi in zip(me.polygons, self.uv, self.mi):
+            poly.material_index = mi
+            poly.use_smooth = True
+            for k, vi in enumerate(poly.vertices):
+                uvl.data[li].uv = uvs[k]
+                loop_n.append(self.n[vi])
+                li += 1
+        me.normals_split_custom_set(loop_n)
+        for m_ in self.mats:
+            me.materials.append(bpy.data.materials.get(m_) or bpy.data.materials.new(m_))
+        ob = bpy.data.objects.new(self.name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        print("RESULT mesh", self.name, "tris", sum(len(f) - 2 for f in self.f))
+        return ob
 
 
-def blades(mesh, n, radius, hmin, hmax, flower_cols=0):
-    idx = mesh.mi("grass_blades")
-    uv = mesh.bm.loops.layers.uv.get("UVMap") or mesh.bm.loops.layers.uv.new("UVMap")
-    for b in range(n):
-        a = rng.uniform(0, math.tau)
-        r = radius * math.sqrt(rng.random())
-        base = Vector((r * math.cos(a), r * math.sin(a), 0))
-        h = rng.uniform(hmin, hmax)
-        lean = Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(0.06, 0.22) * h
-        face_dir = rng.uniform(0, math.tau)
-        side = Vector((math.cos(face_dir), math.sin(face_dir), 0))
-        w = rng.uniform(0.007, 0.013)
-        col = rng.randrange(4)
-        u0, u1 = col / 8, (col + 1) / 8
-        segs = 3
-        rows = []
-        for s in range(segs + 1):
-            t = s / segs
-            c = base + lean * (t * t) + Vector((0, 0, h * t))
-            ww = w * (1 - t) + 0.002
-            rows.append((mesh.bm.verts.new(c - side * ww), mesh.bm.verts.new(c + side * ww), t))
-        for (a0, a1, t0), (b0, b1, t1) in zip(rows[:-1], rows[1:]):
-            f = mesh.bm.faces.new((a0, a1, b1, b0))
-            f.material_index = idx
-            for l, (uu, vv) in zip(f.loops, ((u0, t0), (u1, t0), (u1, t1), (u0, t1))):
-                l[uv].uv = (uu, vv)
-        if flower_cols:
-            top = rows[-1][0].co
-            fc = 4 + rng.randrange(flower_cols)
-            fu0, fu1 = fc / 8 + 0.01, (fc + 1) / 8 - 0.01
-            ctr = mesh.bm.verts.new(top + Vector((0, 0, 0.01)))
-            ring = [mesh.bm.verts.new(top + Vector((0.035 * math.cos(k * math.tau / 5), 0.035 * math.sin(k * math.tau / 5), 0.012))) for k in range(5)]
-            for k in range(5):
-                f = mesh.bm.faces.new((ctr, ring[k], ring[(k + 1) % 5]))
-                f.material_index = idx
-                for l in f.loops:
-                    l[uv].uv = ((fu0 + fu1) / 2, 0.9)
-
-
-for name, n, rad, hmin, hmax, fl in (("GrassClump", 16, 0.28, 0.12, 0.36, 0), ("Wildflowers", 12, 0.28, 0.16, 0.4, 3)):
-    m = Mesh(name)
-    blades(m, n, rad, hmin, hmax, fl)
-    me = bpy.data.meshes.new(name)
-    m.bm.to_mesh(me)
-    m.bm.free()
-    me.materials.append(bpy.data.materials.get("grass_blades") or bpy.data.materials.new("grass_blades"))
-    ob = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(ob)
-    for p in me.polygons:
-        p.use_smooth = True
-    export([ob], name)
-    clear()
-
-
-# ------------------------------------------------------------------ trees + shrub (Poly Haven, CC0)
-def tree(src, out, keep, scale_leaf, leaf_ratio, branch_ratio, trunk_ratio):
-    bpy.ops.import_scene.gltf(filepath=os.path.join(PH, "models", src, src + ".gltf"))
-    o = [x for x in bpy.data.objects if x.type == 'MESH'][0]
-    for x in list(bpy.data.objects):
-        if x.type != 'MESH':
-            bpy.data.objects.remove(x, do_unlink=True)
-    bpy.context.view_layer.objects.active = o
-    o.select_set(True)
-    o.parent = None
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    bmx = bmesh.new()
-    bmx.from_mesh(o.data)
-    mats = [mm.name for mm in o.data.materials]
-    li = [i for i, n_ in enumerate(mats) if n_.endswith("_leaves")][0]
-    rr = random.Random(7)
-    seen, kill = set(), []
-    bmx.faces.ensure_lookup_table()
-    for f in bmx.faces:
-        if f.material_index != li or f.index in seen:
-            continue
-        stack, isl = [f], []
-        seen.add(f.index)
-        while stack:
-            c = stack.pop()
-            isl.append(c)
-            for e in c.edges:
-                for g in e.link_faces:
-                    if g.index not in seen and g.material_index == li:
-                        seen.add(g.index)
-                        stack.append(g)
-        if rr.random() < keep:
-            vs = {v for fc in isl for v in fc.verts}
-            cen = sum((v.co for v in vs), Vector()) / len(vs)
-            for v in vs:
-                v.co = cen + (v.co - cen) * scale_leaf
-        else:
-            kill.extend(isl)
-    bmesh.ops.delete(bmx, geom=kill, context='FACES')
-    bmx.to_mesh(o.data)
-    bmx.free()
-    bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.separate(type='MATERIAL')
-    bpy.ops.object.mode_set(mode='OBJECT')
-    parts = [x for x in bpy.data.objects if x.type == 'MESH']
-    for p in parts:
-        mn = p.data.materials[0].name
-        ratio = leaf_ratio if mn.endswith("_leaves") else branch_ratio if mn.endswith("_branches") else trunk_ratio
-        d = p.modifiers.new("d", 'DECIMATE')
-        d.ratio = ratio
-        bpy.context.view_layer.objects.active = p
-        bpy.ops.object.modifier_apply(modifier="d")
-        base = mn.replace(src, "").strip("_") or "bark"
-        p.data.materials[0].name = f"{out.lower()}_{base}"
+def export_raw(raw):
+    ob = raw.finish()
     bpy.ops.object.select_all(action='DESELECT')
-    for p in parts:
-        p.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]
-    bpy.ops.object.join()
-    t = bpy.context.object
-    t.name = out
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    export([t], out)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, raw.name + ".fbx"), use_selection=True,
+                             apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
+                             object_types={'MESH'}, mesh_smooth_type='OFF', use_mesh_modifiers=False,
+                             path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
     clear()
-    for mm in list(bpy.data.materials):
-        bpy.data.materials.remove(mm)
 
 
-tree("island_tree_02", "Tree02", 0.42, 1.9, 0.14, 0.10, 0.25)
-tree("island_tree_01", "Tree01", 0.36, 1.9, 0.14, 0.08, 0.25)
-tree("island_tree_02", "Tree02Far", 0.16, 2.4, 0.1, 0.03, 0.1)
-tree("island_tree_01", "Tree01Far", 0.14, 2.5, 0.1, 0.025, 0.1)
+def atlas_uv(tile, cols, rows, inset=0.004):
+    c, r = tile % cols, tile // cols
+    u0, u1 = c / cols + inset, (c + 1) / cols - inset
+    v1, v0 = 1 - r / rows - inset, 1 - (r + 1) / rows + inset
+    return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
 
-bpy.ops.import_scene.gltf(filepath=os.path.join(PH, "models", "shrub_04", "shrub_04.gltf"))
-o = [x for x in bpy.data.objects if x.type == 'MESH'][0]
-o.parent = None
-bpy.context.view_layer.objects.active = o
-o.select_set(True)
-bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-d = o.modifiers.new("d", 'DECIMATE')
-d.ratio = 0.25
-bpy.ops.object.modifier_apply(modifier="d")
-o.data.materials[0].name = "shrub"
-o.name = "Shrub"
-export([o], "Shrub")
+
+def rand_dir(r_):
+    z = r_.uniform(-1, 1)
+    a = r_.uniform(0, math.tau)
+    s_ = math.sqrt(1 - z * z)
+    return Vector((s_ * math.cos(a), s_ * math.sin(a), z))
+
+
+def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias=0.3):
+    """One alpha-tested leaf cluster. The quad faces roughly outward; its shading normal follows the crown so
+    the canopy lights as one soft volume instead of as flat cards."""
+    n = (out + rand_dir(r_) * tilt).normalized()
+    a = n.cross(Vector((0, 0, 1)))
+    if a.length < 1e-3:
+        a = Vector((1, 0, 0))
+    a.normalize()
+    b = n.cross(a).normalized()
+    roll = r_.uniform(0, math.tau)
+    a, b = a * math.cos(roll) + b * math.sin(roll), b * math.cos(roll) - a * math.sin(roll)
+    h = size / 2
+    pts = [center - a * h - b * h, center + a * h - b * h, center + a * h + b * h, center - a * h + b * h]
+    normals = [((p - crown_c).normalized() * 0.7 + out * 0.3 + Vector((0, 0, up_bias))).normalized() for p in pts]
+    raw.quad(mat, pts, normals, atlas_uv(r_.choice(tiles), 2, 2))
+
+
+def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74):
+    total = sum(r * r for _, r in puffs)
+    for i, (c, r) in enumerate(puffs):
+        if core:
+            raw.blob("canopy_core", c, r * core, 0.9, seed=r_.randrange(1 << 30))
+        want = max(6, int(cards * r * r / total))
+        made = tries = 0
+        while made < want and tries < want * 12:
+            tries += 1
+            d = rand_dir(r_)
+            p = c + d * r * r_.uniform(0.86, 1.06)
+            if flat_bottom is not None and p.z < flat_bottom:
+                continue
+            if any((p - c2).length < r2 * 0.72 for j, (c2, r2) in enumerate(puffs) if j != i):
+                continue
+            leaf_card(raw, mat, r_, p, d, crown_c, size * r_.uniform(0.8, 1.25), (0, 1, 2, 3))
+            made += 1
+
+
+def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True):
+    r_ = random.Random(seed)
+    raw = Raw(name)
+    crown_c = Vector((lean[0], lean[1], height - crown_h / 2))
+    fork = Vector((lean[0] * 0.35, lean[1] * 0.35, (height - crown_h) + crown_h * 0.12))
+    # trunk: flared root, slight sweep
+    tp, tr = [], []
+    for k in range(7):
+        t = k / 6
+        sway = Vector((math.sin(t * 2.1 + seed) * 0.18, math.cos(t * 1.7 + seed) * 0.14, 0)) * trunk_r * 2 * t
+        tp.append(Vector((fork.x * t, fork.y * t, fork.z * t - 0.25 * (1 - t))) + sway)
+        tr.append(trunk_r * (1.75 - 0.75 * min(1, t * 4)) * (1 - 0.3 * t))
+    raw.tube("bark", tp, tr, sides)
+    puffs = []
+    for i in range(n_puffs):
+        d = rand_dir(r_)
+        d.z = abs(d.z) * 0.9 - 0.25 if i else 1.0           # first puff is the crown top
+        d.normalize()
+        pr = crown_r * r_.uniform(0.36, 0.52)
+        k = r_.uniform(0.72, 1.0)
+        c = crown_c + Vector((d.x * (crown_r - pr) * k, d.y * (crown_r - pr) * k, d.z * (crown_h / 2 - pr * 0.8) * k))
+        puffs.append((c, pr))
+    if limbs:
+        for c, pr in puffs:
+            mid = fork.lerp(c, 0.5) + Vector((0, 0, 0.12 * (c - fork).length))
+            pts = [fork.lerp(mid, t) .lerp(mid.lerp(c, t), t) for t in (0, 0.25, 0.5, 0.75, 1.0)]
+            r0 = trunk_r * r_.uniform(0.42, 0.6)
+            raw.tube("bark", pts, [r0 * (1 - 0.8 * t) + 0.03 for t in (0, 0.25, 0.5, 0.75, 1.0)], max(5, sides - 2))
+    canopy(raw, r_, "leaf_cards", puffs, cards, card, crown_c, flat_bottom=height - crown_h * 1.02)
+    export_raw(raw)
+
+
+def make_shrub(name, seed, radius, height, mat, cards):
+    r_ = random.Random(seed)
+    raw = Raw(name)
+    c0 = Vector((0, 0, height * 0.5))
+    puffs = [(Vector((0, 0, height * 0.55)), radius * 0.62)]
+    for i in range(5):
+        a = i / 5 * math.tau + r_.uniform(-0.3, 0.3)
+        puffs.append((Vector((math.cos(a) * radius * 0.5, math.sin(a) * radius * 0.5, height * r_.uniform(0.32, 0.5))),
+                      radius * r_.uniform(0.42, 0.56)))
+    canopy(raw, r_, mat, puffs, cards, radius * 0.62, c0, flat_bottom=0.08)
+    export_raw(raw)
+
+
+def make_tuft(name, seed, width, height, tiles, quads=3, bend=0.25):
+    """Crossed alpha-tested grass cards. Normals point up so tufts take the same light as the lawn under them."""
+    r_ = random.Random(seed)
+    raw = Raw(name)
+    up = (0, 0, 1)
+    for q in range(quads):
+        a = q / quads * math.pi + r_.uniform(-0.2, 0.2)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        side = Vector((-d.y, d.x, 0)) * bend * height * r_.uniform(-1, 1)
+        off = Vector((r_.uniform(-0.1, 0.1), r_.uniform(-0.1, 0.1), 0)) * width
+        h = height * r_.uniform(0.8, 1.1)
+        w = width / 2 * r_.uniform(0.85, 1.1)
+        pts = [off - d * w, off + d * w, off + d * w + side + Vector((0, 0, h)), off - d * w + side + Vector((0, 0, h))]
+        c, r = tiles[q % len(tiles)] % 4, tiles[q % len(tiles)] // 4
+        u0, u1, v0, v1 = c / 4 + 0.004, (c + 1) / 4 - 0.004, 1 - (r + 1) / 2 + 0.004, 1 - r / 2 - 0.004
+        raw.quad("ground_tufts", pts, [up] * 4, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    export_raw(raw)
+
+
+#          name        seed  height crownR crownH trunkR puffs cards card
+make_tree("TreeHero",   3,   12.0,  6.0,   9.0,   0.37,  16,  2800, 1.2, sides=10, lean=(0.8, -0.6))
+make_tree("TreeA",      11,  11.0,  5.4,   8.2,   0.48,  12,  1300, 1.5)
+make_tree("TreeB",      27,  12.5,  6.0,   9.6,   0.56,  13,  1400, 1.55, lean=(-0.6, 0.3))
+make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(0.4, -0.5))
+make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
+make_tree("TreeFarB",   63,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
+make_shrub("ShrubGreen", 5, 1.05, 1.25, "leaf_cards", 190)
+make_shrub("ShrubBloom", 8, 1.0, 1.15, "bloom_cards", 190)
+make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1))
+make_tuft("GrassTall", 2, 0.72, 0.36, (2, 3, 0))
+make_tuft("Wildflowers", 3, 0.66, 0.44, (4, 5, 6, 7))
