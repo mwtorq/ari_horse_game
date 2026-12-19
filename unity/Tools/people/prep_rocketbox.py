@@ -2,14 +2,17 @@
 
   python3 -I prep_rocketbox.py <Microsoft-Rocketbox checkout> <unity/Assets/People>
 
-Models are copied unchanged. Their 2048 TGA textures are re-encoded at 1024 (JPG colour, PNG for
+Models are copied unchanged. Their 2048 TGA textures are re-encoded at 1024 (normals 512) (JPG colour, PNG for
 alpha and normals) to keep the repo and the iPhone build small.
 """
 import json, os, re, shutil, sys, glob
 from PIL import Image
 RB, PEOPLE = sys.argv[1], sys.argv[2]
 BACKGROUND = ['Adults/Female_Adult_04', 'Adults/Female_Adult_08', 'Adults/Female_Adult_13',
-              'Adults/Male_Adult_05', 'Adults/Male_Adult_13', 'Professions/Wood_Male_01']
+              'Adults/Male_Adult_05', 'Adults/Male_Adult_13', 'Professions/Wood_Male_01',
+              # town extras (Dec 19): two children and six more adults in everyday clothes, for the plaza
+              'Children/Female_Child_01', 'Children/Male_Child_01', 'Adults/Female_Adult_02', 'Adults/Female_Adult_11',
+              'Adults/Female_Adult_15', 'Adults/Male_Adult_02', 'Adults/Male_Adult_08', 'Adults/Male_Adult_17']
 CLIPS = {  # clip name in the game -> Rocketbox file
     'F_Idle': 'all_animations_max_motextr_static/f_idle_neutral_01.max.fbx',
     'M_Idle': 'all_animations_max_motextr_static/m_idle_neutral_01.max.fbx',
@@ -37,7 +40,7 @@ for rel in BACKGROUND:
         n = t.replace('_color.tga', '_normal.tga')
         if os.path.exists(n):
             nf = f'RB_{base}_nor.png'
-            Image.open(n).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(os.path.join(TEX, nf), optimize=True)
+            Image.open(n).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(TEX, nf), optimize=True)
             s['normal'] = nf
         if alpha: s.update(alphaClip=0.4, doubleSided=True)
         spec[base] = s

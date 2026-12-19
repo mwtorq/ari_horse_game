@@ -4438,6 +4438,384 @@
    "transparent": false,
    "hairTint": false,
    "variants": []
+  },
+  {
+   "model": "RB_Female_Child_01",
+   "name": "cf001_body",
+   "baseMap": "RB_cf001_body_col.jpg",
+   "normalMap": "RB_cf001_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Child_01",
+   "name": "cf001_head",
+   "baseMap": "RB_cf001_head_col.jpg",
+   "normalMap": "RB_cf001_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Child_01",
+   "name": "cm001_body",
+   "baseMap": "RB_cm001_body_col.jpg",
+   "normalMap": "RB_cm001_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Child_01",
+   "name": "cm001_head",
+   "baseMap": "RB_cm001_head_col.jpg",
+   "normalMap": "RB_cm001_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_02",
+   "name": "f002_body",
+   "baseMap": "RB_f002_body_col.jpg",
+   "normalMap": "RB_f002_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_02",
+   "name": "f002_head",
+   "baseMap": "RB_f002_head_col.jpg",
+   "normalMap": "RB_f002_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_02",
+   "name": "f002_opacity",
+   "baseMap": "RB_f002_opacity_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_11",
+   "name": "f011_body",
+   "baseMap": "RB_f011_body_col.jpg",
+   "normalMap": "RB_f011_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_11",
+   "name": "f011_head",
+   "baseMap": "RB_f011_head_col.jpg",
+   "normalMap": "RB_f011_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_11",
+   "name": "f011_opacity",
+   "baseMap": "RB_f011_opacity_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_15",
+   "name": "f018_body",
+   "baseMap": "RB_f018_body_col.jpg",
+   "normalMap": "RB_f018_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_15",
+   "name": "f018_head",
+   "baseMap": "RB_f018_head_col.jpg",
+   "normalMap": "RB_f018_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Female_Adult_15",
+   "name": "f018_opacity",
+   "baseMap": "RB_f018_opacity_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_02",
+   "name": "m003_body",
+   "baseMap": "RB_m003_body_col.jpg",
+   "normalMap": "RB_m003_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_02",
+   "name": "m003_head",
+   "baseMap": "RB_m003_head_col.jpg",
+   "normalMap": "RB_m003_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_02",
+   "name": "m003_opacity",
+   "baseMap": "RB_m003_opacity_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_08",
+   "name": "m014_body",
+   "baseMap": "RB_m014_body_col.jpg",
+   "normalMap": "RB_m014_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_08",
+   "name": "m014_head",
+   "baseMap": "RB_m014_head_col.jpg",
+   "normalMap": "RB_m014_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_08",
+   "name": "m014_opacity",
+   "baseMap": "RB_m014_opacity_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_17",
+   "name": "m022_body",
+   "baseMap": "RB_m022_body_col.jpg",
+   "normalMap": "RB_m022_body_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Male_Adult_17",
+   "name": "m022_head",
+   "baseMap": "RB_m022_head_col.jpg",
+   "normalMap": "RB_m022_head_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
   }
  ],
  "riders": [
@@ -5196,6 +5574,70 @@
    "role": "background",
    "sex": "male",
    "model": "RB_Wood_Male_01",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Female_Child_01",
+   "role": "background",
+   "sex": "female",
+   "model": "RB_Female_Child_01",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Male_Child_01",
+   "role": "background",
+   "sex": "male",
+   "model": "RB_Male_Child_01",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Female_Adult_02",
+   "role": "background",
+   "sex": "female",
+   "model": "RB_Female_Adult_02",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Female_Adult_11",
+   "role": "background",
+   "sex": "female",
+   "model": "RB_Female_Adult_11",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Female_Adult_15",
+   "role": "background",
+   "sex": "female",
+   "model": "RB_Female_Adult_15",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Male_Adult_02",
+   "role": "background",
+   "sex": "male",
+   "model": "RB_Male_Adult_02",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Male_Adult_08",
+   "role": "background",
+   "sex": "male",
+   "model": "RB_Male_Adult_08",
+   "place": "town",
+   "wander": 10.0
+  },
+  {
+   "name": "Male_Adult_17",
+   "role": "background",
+   "sex": "male",
+   "model": "RB_Male_Adult_17",
    "place": "town",
    "wander": 10.0
   }

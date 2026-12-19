@@ -7,8 +7,9 @@ namespace People.EditorTools
 {
     /// <summary>
     /// Places the people who live away from the ranch and town (farm owners, show hosts) at their spots on the
-    /// world map, from Data/cast_spots.json. Spots are world coordinates (same frame as the world's props.json);
-    /// each person is dropped onto whatever collider is below (terrain or floor) and given a PersonWander radius.
+    /// world map, from Data/cast_spots.json. Each spot is an offset (dx, dz) from its place's centre in
+    /// Assets/World/Data/world.json "places" (farm_heather, dressage, town, ...), so when the world thread moves a
+    /// place its people go with it; <see cref="Spots"/> returns them resolved to world x, z. Each person is dropped onto whatever collider is below (terrain or floor) and given a PersonWander radius.
     /// Entries whose place is "ranch" (the stablehands) are skipped here: the ranch scene places those.
     /// Call after the world and ranch geometry exist:  People.EditorTools.CastPlacer.PlaceWorldCast(parent)
     /// </summary>
@@ -16,7 +17,9 @@ namespace People.EditorTools
     {
         const string SpotsFile = PeopleBuilder.Root + "/Data/cast_spots.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float x, z, yaw, wander; }
+        const string WorldFile = "Assets/World/Data/world.json";
+
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander; [NonSerialized] public float x, z; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -24,7 +27,25 @@ namespace People.EditorTools
         {
             var path = Path.GetFullPath(SpotsFile);
             if (!File.Exists(path)) { Debug.LogWarning("[People] no cast_spots.json"); return new Spot[0]; }
-            return JsonUtility.FromJson<SpotFile>(File.ReadAllText(path)).spots ?? new Spot[0];
+            var spots = JsonUtility.FromJson<SpotFile>(File.ReadAllText(path)).spots ?? new Spot[0];
+            string world = File.Exists(WorldFile) ? File.ReadAllText(WorldFile) : "";
+            int at = world.IndexOf("\"places\"", StringComparison.Ordinal);
+            string places = at >= 0 ? world.Substring(at) : "";
+            foreach (var s in spots)
+            {
+                s.x = s.dx; s.z = s.dz;
+                if (s.place == "ranch" || places.Length == 0) continue;
+                // "farm_heather": [470.0, 930.0]  (a bare number such as "townR": 64.0 is a radius, not a centre)
+                var m = System.Text.RegularExpressions.Regex.Match(places,
+                    "\"" + System.Text.RegularExpressions.Regex.Escape(s.place) + "\"\\s*:\\s*\\[\\s*(-?[0-9.eE+-]+)\\s*,\\s*(-?[0-9.eE+-]+)");
+                if (m.Success)
+                {
+                    s.x += float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                    s.z += float.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
+                }
+                else Debug.LogWarning($"[People] place '{s.place}' not in world.json; {s.prefab} uses its offset as world x, z");
+            }
+            return spots;
         }
 
         public static int PlaceWorldCast(Transform parent)
