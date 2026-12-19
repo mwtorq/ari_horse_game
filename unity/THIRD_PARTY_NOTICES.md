@@ -4,7 +4,7 @@ Every asset here is free and may be published in this public repository. The bar
 
 ## Paint horse — CC BY 4.0 (credit required)
 
-`Assets/Ranch/Art/Models/PaintHorse.fbx` and `Assets/Ranch/Art/Textures/horse_*.jpg` are based on "Horse" (https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9) by henrysteve973 (https://sketchfab.com/henrysteve973), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+`Assets/Ranch/Art/Models/PaintHorse.fbx`, `Assets/Ranch/Art/Textures/horse_*.jpg` and the app icon `Assets/Ranch/Icon/app_icon.png` (a render of the model) are based on "Horse" (https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9) by henrysteve973 (https://sketchfab.com/henrysteve973), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 
 Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The original download is not committed.
 

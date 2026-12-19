@@ -131,6 +131,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 | B161 | Barn needs to be accessible | built, not yet confirmed | User → coordinator | 2026-12-19 | "barn needs to be accessible". The barn is now a shell: open doorway with the sliding doors stood open, ramp, center aisle, six stalls with plank partitions, bars and hinged gates (open), two lamps; walk or ride in. Covers B11 visually (gates do not swing yet). | branch claude/project-thread-ldgvdj |
 | B162 | Stall choice for horses (B37) | built, not yet confirmed | Ranch thread | 2026-12-19 | Ride a horse into a stall and get off: the stall is its own, saved per profile, and it starts later games there. A stall that has an owner is refused. A tamed wild horse left in a stall counts as brought home. | branch claude/project-thread-ldgvdj |
 | B163 | Estimates as limit percentages, not dollars | done (rule) | User → coordinator | 2026-12-19 | "instead of showing estimates in $, show them in 5 hr, weekly all model, and weekly Fable/etc. percentages". In docs/preferences.md and CLAUDE.md. | |
+| B164 | App icon: blue background with the paint horse | built, awaiting approval | User → coordinator | 2026-12-19 | "update app icon to be blue and an image of the paint horse", "blue background". Rendered in Blender from our CC BY paint horse model (natural colors) over a blue gradient; `unity/Assets/Ranch/Icon/app_icon.png`, set as the default icon in RanchBuild. | branch claude/project-thread-ldgvdj |
 
 ---
 
