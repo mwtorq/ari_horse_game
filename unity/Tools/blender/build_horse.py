@@ -59,108 +59,49 @@ def use(action):
         arm.animation_data.action_slot = action.slots[0]
 
 
-def hoof_low():
-    return min((arm.matrix_world @ arm.pose.bones[h].head).z for h in HOOVES)
+# ---------------------------------------------------------------- gaits (see gait_synth.py)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gait_synth as gs
 
+ROOT = "BN_Root_01_01"
+TOPS = tuple([b.name for b in arm.data.bones if key in b.name and side in b.name][0]
+             for key, side in (("Clavicle", "_L_"), ("Clavicle", "_R_"), ("Thing", "_L_"), ("Thing", "_R_")))
+SWAY = ("Hair", "Tail")
+authored_walk = actions["Walk"]
+# Walk: the download's walk lets the fore hooves slide and float (they cover less ground than the hind).
+# Rebuilt with four even beats, every hoof planted 62% of the stride, a longer fore reach and the body
+# solved onto the planted hooves.
+actions["Walk"] = gs.synth(arm, authored_walk, "WalkBuilt", HOOVES, TOPS, ROOT, frames=26,
+                           offsets=[0.25, 0.75, 0.0, 0.5], duty=[0.62] * 4, gain=(1.45, 1.2), trunk=0.5, keep=SWAY)
+# Trot: the download has none. Diagonal pairs land together, planted 44% of the stride, longer reach.
+actions["Trot"] = gs.synth(arm, authored_walk, "Trot", HOOVES, TOPS, ROOT, frames=17,
+                           offsets=[0.0, 0.5, 0.5, 0.0], duty=[0.44] * 4, gain=(1.7, 1.4), trunk=0.3, keep=SWAY)
+# Canter: three beats from the four-beat gallop (the second hind lands with the first fore), shorter reach.
+gallop_stance = gs.source_stance(arm, actions["Gallop"], HOOVES)
+actions["Canter"] = gs.synth(arm, actions["Gallop"], "Canter", HOOVES, TOPS, ROOT, frames=15,
+                             offsets=gs.canter_offsets(gallop_stance), gain=(0.85, 0.85), trunk=0.9, ground=False,
+                             keep=SWAY)
+bpy.data.actions.remove(authored_walk)
+actions["Walk"].name = "Walk"
 
-def phase(samples):
-    n = len(samples)
-    c = np.sum(np.array(samples) * np.exp(-2j * np.pi * np.arange(n) / n))
-    return (np.angle(c) / (2 * np.pi)) % 1.0
-
-
-def make_trot():
-    walk = actions["Walk"]
-    n = int(walk.frame_range[1])                      # frame n repeats frame 0
-    bones = arm.pose.bones
-    use(walk)
-    basis = []                                        # [frame][bone] -> (loc, quat, scale)
-    ground, reach = [], {h: [] for h in HOOVES}
-    for f in range(n):
-        sc.frame_set(f)
-        basis.append({b.name: b.matrix_basis.copy() for b in bones})
-        ground.append(hoof_low())
-        root = arm.matrix_world @ bones["BN_Root_01_01"].head
-        for h in HOOVES:
-            reach[h].append(((arm.matrix_world @ bones[h].head) - root).y)
-    floor = float(np.median(ground))
-    ph = {h: phase(reach[h]) for h in HOOVES}
-    # Fore legs move so each lands with the opposite hind leg (LF with RH, RF with LH).
-    want = ((ph[HOOVES[3]] - ph[HOOVES[0]]) % 1.0 + (ph[HOOVES[2]] - ph[HOOVES[1]]) % 1.0) / 2.0
-    shift = int(round(want * n)) % n                  # a later phase is an earlier sample
-    print("RESULT trot phases", {k[-6:]: round(v, 3) for k, v in ph.items()}, "fore shift frames", shift)
-
-    def mean_quat(name):
-        qs = [basis[f][name].to_quaternion() for f in range(n)]
-        acc = np.zeros(4)
-        for q in qs:
-            v = np.array(q)
-            acc += v if np.dot(v, np.array(qs[0])) >= 0 else -v
-        return Quaternion(acc / np.linalg.norm(acc))
-
-    legs = [b.name for b in bones if any(k in b.name for k in FORE + HIND)]
-    necks = [b.name for b in bones if any(k in b.name for k in NECK)]
-    fore = [b.name for b in bones if any(k in b.name for k in FORE)]
-    means = {nm: mean_quat(nm) for nm in legs + necks}
-
-    trot = bpy.data.actions.new("Trot")
-    use(trot)
-    for f in range(n + 1):
-        src = f % n
-        for b in bones:
-            m = basis[(src + shift) % n if b.name in fore else src][b.name]
-            loc, rot, scl = m.decompose()
-            if b.name in means:
-                gain = 1.38 if b.name in legs else 0.4
-                rot = means[b.name].slerp(rot, gain) if gain <= 1.0 else Quaternion(
-                    (means[b.name].rotation_difference(rot)).axis, (means[b.name].rotation_difference(rot)).angle * gain) @ means[b.name]
-            b.rotation_mode = 'QUATERNION'
-            b.location, b.rotation_quaternion, b.scale = loc, rot, scl
-        bpy.context.view_layer.update()
-        # Re-seat the body so the lowest hoof is on the ground, which also gives the trot its bounce.
-        lift = floor - hoof_low()
-        rootb = bones["BN_Root_01_01"]
-        world = arm.matrix_world @ rootb.matrix
-        world.translation.z += lift
-        rootb.matrix = arm.matrix_world.inverted() @ world
-        bpy.context.view_layer.update()
-        for b in bones:
-            b.keyframe_insert("location", frame=f)
-            b.keyframe_insert("rotation_quaternion", frame=f)
-            b.keyframe_insert("scale", frame=f)
-    actions["Trot"] = trot
-    # Report the result so a bad shift shows up in the log.
-    reach = {h: [] for h in HOOVES}
-    for f in range(n):
-        sc.frame_set(f)
-        root = arm.matrix_world @ bones["BN_Root_01_01"].head
-        for h in HOOVES:
-            reach[h].append(((arm.matrix_world @ bones[h].head) - root).y)
-    print("RESULT trot phases after", {k[-6:]: round(phase(v), 3) for k, v in reach.items()},
-          "stride m", {k[-6:]: round(max(v) - min(v), 2) for k, v in reach.items()})
-
-
-make_trot()
-
-# Stride speeds, so Unity can play each clip at the pace of the ground under it.
-speeds = {}
-for nm in ("Walk", "Trot", "Gallop"):
-    a = actions[nm]
-    use(a)
-    n = int(a.frame_range[1])
-    ys, zs = [], []
-    for f in range(n + 1):
-        sc.frame_set(f)
-        root = arm.matrix_world @ arm.pose.bones["BN_Root_01_01"].head
-        p = arm.matrix_world @ arm.pose.bones[HOOVES[2]].head
-        ys.append((p - root).y)
-        zs.append(p.z)
-    ys, zs = np.array(ys), np.array(zs)
-    down = zs < zs.min() + 0.2 * (zs.max() - zs.min())
-    v = np.gradient(ys) * sc.render.fps
-    speeds[nm] = round(float(abs(np.mean(v[down]))), 2)
+speeds = {nm: round(gs.measure(arm, actions[nm], HOOVES), 2) for nm in ("Walk", "Trot", "Canter", "Gallop")}
 print("RESULT stance speeds m/s", speeds)
-json.dump({"clipSpeeds": speeds}, open(os.path.join(ART, "..", "Data", "horse_paint.json"), "w"), indent=1)
+
+# The download's jump clip carries its own rise and fall. Find when every hoof is off the ground.
+jump = actions["JumpRun"]
+gs.use(arm, jump)
+n = int(jump.frame_range[1])
+air = []
+for f in range(n + 1):
+    sc.frame_set(f)
+    air.append(min((arm.matrix_world @ arm.pose.bones[h].head).z for h in HOOVES) > 0.12)
+start, length = gs._longest_run(np.array(air[:-1]))
+jump_speed = round(gs.measure(arm, jump, HOOVES), 2)
+jump_info = {"clip": "JumpRun", "start": 0.27, "takeoff": round(start / sc.render.fps, 3),
+             "air": round(length / sc.render.fps, 3), "length": round(n / sc.render.fps, 3), "speed": jump_speed}
+print("RESULT jump", jump_info)
+json.dump({"clipSpeeds": speeds, "jump": jump_info, "gaits": [0, 1.4, 3.2, 5.6, 9.0]},
+          open(os.path.join(ART, "..", "Data", "horse_paint.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- materials and textures
 RENAME = {"Horse": "horse_coat", "Hair": "horse_hair", "Saddle": "horse_tack", "Horseshoe": "horse_shoe", "Cornea": "horse_eye"}

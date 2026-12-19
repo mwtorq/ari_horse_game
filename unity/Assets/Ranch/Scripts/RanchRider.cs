@@ -88,8 +88,8 @@ namespace Ranch
                 Vector3 now = seat.parent.InverseTransformPoint(back.position);
                 Vector3 delta = now - backRest;
                 delta.x = 0f;
-                delta.y = Mathf.Clamp(delta.y, -0.25f, 0.25f);
-                delta.z = Mathf.Clamp(delta.z, -0.2f, 0.2f);
+                delta.y = Mathf.Clamp(delta.y, -0.4f, 2.5f);     // a jump lifts the back well over a meter
+                delta.z = Mathf.Clamp(delta.z, -0.5f, 0.5f);
                 seat.localPosition = seatRest + delta * follow;
                 backSpeed = (now.y - lastBackY) / dt;
                 lastBackY = now.y;

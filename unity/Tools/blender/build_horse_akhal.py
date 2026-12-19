@@ -49,7 +49,21 @@ meshes = [o for o in bpy.data.objects if o.type == 'MESH']
 before = sum(tri_count(o) for o in meshes)
 for o in meshes:
     if o.data.shape_keys:
-        o.shape_key_clear()                # facial morphs are not used in the game
+        # The download's morphs hold the mouth shut and shape the face (target_0 is fully on). Clearing
+        # them left the bare base mesh: a gaping mouth. Bake the mix as it stands on the first frame.
+        keys = o.data.shape_keys.key_blocks
+        n = len(o.data.vertices)
+        base = np.empty(n * 3)
+        keys[0].data.foreach_get("co", base)
+        mix = base.copy()
+        for kb in keys[1:]:
+            co = np.empty(n * 3)
+            kb.data.foreach_get("co", co)
+            mix += kb.value * (co - base)
+        print("RESULT face morphs baked", [(kb.name, round(kb.value, 2)) for kb in keys])
+        o.shape_key_clear()
+        o.data.vertices.foreach_set("co", mix)
+        o.data.update()
 # The body arrives as two pieces (a 16-bit index limit in the download). Join and weld them so thinning
 # does not open a crack along the cut.
 coat = [o for o in meshes if o.data.materials and o.data.materials[0].name == "Akhal_Teke_Baked_Mat"]
@@ -66,19 +80,51 @@ bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
 bm.to_mesh(body_obj.data)
 bm.free()
 
-for o in [o for o in bpy.data.objects if o.type == 'MESH']:
-    target = {"Akhal_Teke_Baked_Mat": 26000, "Horse_Eye_Mat": 600, "Horse_Tongue_Mat": 1500}.get(
-        o.data.materials[0].name if o.data.materials else "", 0)
+HEAD_KEYS = ("head", "jaw", "lip", "nostril", "lid", "brow", "cheek", "ear", "eye", "chin", "tongue", "neck_05")
+
+
+def thin(o, group, remove):
+    """Removes about `remove` triangles from the part of the mesh in vertex group `group`."""
     n = tri_count(o)
-    if target and n > target * 1.2:
-        bpy.ops.object.select_all(action='DESELECT')
-        o.select_set(True)
-        bpy.context.view_layer.objects.active = o
-        mod = o.modifiers.new("lighten", 'DECIMATE')
-        mod.ratio = target / n
-        while o.modifiers[0] != mod:       # the armature modifier stays last and unapplied
-            bpy.ops.object.modifier_move_up(modifier=mod.name)
-        bpy.ops.object.modifier_apply(modifier=mod.name)
+    if remove <= 0:
+        return
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    mod = o.modifiers.new("lighten", 'DECIMATE')
+    mod.ratio = max(0.05, (n - remove) / n)
+    if group:
+        mod.vertex_group = group
+        mod.vertex_group_factor = 1.0
+    while o.modifiers[0] != mod:           # the armature modifier stays last and unapplied
+        bpy.ops.object.modifier_move_up(modifier=mod.name)
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+    matname = o.data.materials[0].name if o.data.materials else ""
+    if matname == "Akhal_Teke_Baked_Mat":
+        # The head holds almost half the triangles and shows every lost one, so it is thinned gently and
+        # the body takes most of the cut. (One even cut over the whole mesh crumpled the face.)
+        head_groups = {g.index for g in o.vertex_groups if any(k in g.name for k in HEAD_KEYS)}
+        gh, gb = o.vertex_groups.new(name="thin_head"), o.vertex_groups.new(name="thin_body")
+        hv, bv = [], []
+        for v in o.data.vertices:
+            w = sum(g.weight for g in v.groups if g.group in head_groups)
+            (hv if w > 0.5 else bv).append(v.index)
+        gh.add(hv, 1.0, 'REPLACE')
+        gb.add(bv, 1.0, 'REPLACE')
+        n0 = tri_count(o)
+        head_tris = int(n0 * len(hv) / max(1, len(hv) + len(bv)))
+        thin(o, "thin_body", (n0 - head_tris) - 24000)
+        thin(o, "thin_head", tri_count(o) - 24000 - 26000)
+        for gname in ("thin_head", "thin_body"):
+            o.vertex_groups.remove(o.vertex_groups[gname])
+        print("RESULT coat triangles", n0, "->", tri_count(o), "head share before", head_tris)
+    else:
+        target = {"Horse_Eye_Mat": 900, "Horse_Tongue_Mat": 1500}.get(matname, 0)
+        if target and tri_count(o) > target * 1.2:
+            thin(o, "", tri_count(o) - target)
     if o.data.materials and o.data.materials[0].name == "Akhal_Teke_Baked_Mat":
         bpy.context.view_layer.objects.active = o
         if o.data.has_custom_normals:      # stale split normals shade as flat patches
@@ -109,118 +155,40 @@ def use(action):
         arm.animation_data.action_slot = action.slots[0]
 
 
-def at(t):
-    f = int(np.floor(t))
-    sc.frame_set(f, subframe=float(t - f))
+# ---------------------------------------------------------------- gaits (see gait_synth.py)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gait_synth as gs
 
+TOPS = ("DEF-scapula.L_59", "DEF-scapula.R_67", "DEF-femur.L_80", "DEF-femur.R_85")   # LF RF LH RH
+SWAY = ("tail", "mane", "hair")
+trot_stride = float(actions["Trot"].frame_range[1]) / STRIDES
+gallop_stride = float(actions["Gallop"].frame_range[1]) / STRIDES
 
-def hoof_low():
-    return min((arm.matrix_world @ arm.pose.bones[h].head).z for h in HOOVES)
+# Walk: four beats (hind, same-side fore, other hind, other fore), each hoof planted for 62% of the stride,
+# a shorter reach than the trot, and the body's height and pitch solved onto the planted hooves.
+actions["Walk"] = gs.synth(arm, actions["Trot"], "Walk", HOOVES, TOPS, ROOT, stride=trot_stride, frames=26,
+                           offsets=[0.25, 0.75, 0.0, 0.5], duty=[0.62] * 4, gain=(0.72, 0.72), trunk=0.4, keep=SWAY)
+# Canter: three beats from the four-beat gallop (the second hind lands with the first fore), shorter reach.
+gallop_stance = gs.source_stance(arm, actions["Gallop"], HOOVES, stride=gallop_stride)
+actions["Canter"] = gs.synth(arm, actions["Gallop"], "Canter", HOOVES, TOPS, ROOT, stride=gallop_stride, frames=15,
+                             offsets=gs.canter_offsets(gallop_stance), gain=(0.85, 0.85), trunk=0.9, ground=False,
+                             keep=SWAY)
+actions["Jump"], jump_times = gs.make_jump(arm, actions["Gallop"], "Jump", HOOVES, ROOT, stride=gallop_stride)
 
-
-def reach_samples(n, length):
-    out = {h: [] for h in HOOVES}
-    for i in range(n):
-        at(i * length / n)
-        root = arm.matrix_world @ arm.pose.bones[ROOT].head
-        for h in HOOVES:
-            out[h].append(((arm.matrix_world @ arm.pose.bones[h].head) - root).y)
-    return out
-
-
-def phase(samples, cycles):
-    v = np.array(samples) - np.mean(samples)
-    n = len(v)
-    c = np.sum(v * np.exp(-2j * np.pi * cycles * np.arange(n) / n))
-    return (np.angle(c) / (2 * np.pi)) % 1.0
-
-
-def make_walk():
-    trot = actions["Trot"]
-    length = float(trot.frame_range[1])               # frames for STRIDES strides; the last repeats the first
-    stride = length / STRIDES
-    n = 72                                            # output frames, 18 per stride
-    bones = arm.pose.bones
-    use(trot)
-    ph = {h: phase(v, STRIDES) for h, v in reach_samples(96, length).items()}
-    lf, rf, lh, rh = (ph[h] for h in HOOVES)
-    # Walk order: each fore foot follows the hind foot on its own side by about a fifth of a stride.
-    lag = -0.22
-    want = (((lh + lag) - lf) % 1.0 + ((rh + lag) - rf) % 1.0) / 2.0
-    shift = want * stride                             # a later phase is an earlier sample
-    print("RESULT trot phases", [round(x, 3) for x in (lf, rf, lh, rh)], "fore shift frames", round(shift, 2))
-
-    fore = [b.name for b in bones if any(k in b.name for k in FORE)]
-    legs = [b.name for b in bones if any(k in b.name for k in FORE + HIND)]
-    necks = [b.name for b in bones if any(k in b.name for k in NECK)]
-    body, front, ground = [], [], []
-    for f in range(n):
-        at(f * length / n)
-        body.append({b.name: b.matrix_basis.copy() for b in bones})
-        ground.append(hoof_low())
-        at((f * length / n + shift) % length)
-        front.append({nm: bones[nm].matrix_basis.copy() for nm in fore})
-    floor = float(np.percentile(ground, 20))
-
-    def mean_quat(frames, name):
-        qs = [fr[name].to_quaternion() for fr in frames]
-        acc = np.zeros(4)
-        for q in qs:
-            v = np.array(q)
-            acc += v if np.dot(v, np.array(qs[0])) >= 0 else -v
-        return Quaternion(acc / np.linalg.norm(acc))
-
-    means = {nm: mean_quat(front if nm in fore else body, nm) for nm in legs + necks}
-    walk = bpy.data.actions.new("Walk")
-    use(walk)
-    for f in range(n + 1):
-        src = f % n
-        for b in bones:
-            m = front[src][b.name] if b.name in fore else body[src][b.name]
-            loc, rot, scl = m.decompose()
-            if b.name in means:
-                # Legs keep their full reach: pulling them toward the average pose left them half bent and
-                # the whole horse crouched. Only the neck is steadied; the walk comes from timing and pace.
-                if b.name not in legs:
-                    rot = means[b.name].slerp(rot, 0.6)
-            b.rotation_mode = 'QUATERNION'
-            b.location, b.rotation_quaternion, b.scale = loc, rot, scl
-        bpy.context.view_layer.update()
-        rootb = bones[ROOT]
-        world = arm.matrix_world @ rootb.matrix
-        world.translation.z += floor - hoof_low()
-        rootb.matrix = arm.matrix_world.inverted() @ world
-        bpy.context.view_layer.update()
-        for b in bones:
-            b.keyframe_insert("location", frame=f)
-            b.keyframe_insert("rotation_quaternion", frame=f)
-            b.keyframe_insert("scale", frame=f)
-    actions["Walk"] = walk
-    after_ph = {h: phase(v, STRIDES) for h, v in reach_samples(n, n).items()}
-    print("RESULT walk phases", [round(after_ph[h], 3) for h in HOOVES])
-
-
-make_walk()
-
-# Stride speeds, so Unity can play each clip at the pace of the ground under it.
-speeds = {}
-for nm in ("Walk", "Trot", "Gallop"):
-    a = actions[nm]
-    use(a)
-    n = int(a.frame_range[1])
-    ys, zs = [], []
-    for f in range(n + 1):
-        sc.frame_set(f)
-        root = arm.matrix_world @ arm.pose.bones[ROOT].head
-        p = arm.matrix_world @ arm.pose.bones[HOOVES[2]].head
-        ys.append((p - root).y)
-        zs.append(p.z)
-    ys, zs = np.array(ys), np.array(zs)
-    down = zs < zs.min() + 0.2 * (zs.max() - zs.min())
-    v = np.gradient(ys) * sc.render.fps
-    speeds[nm] = round(float(abs(np.mean(v[down]))), 2)
+# Ground speed each clip really covers, so Unity plays it at the pace of the ground under it.
+speeds = {
+    "Walk": gs.measure(arm, actions["Walk"], HOOVES),
+    "Trot": gs.measure(arm, actions["Trot"], HOOVES, strides=STRIDES),
+    "Canter": gs.measure(arm, actions["Canter"], HOOVES),
+    "Gallop": gs.measure(arm, actions["Gallop"], HOOVES, strides=STRIDES),
+}
+speeds = {k: round(v, 2) for k, v in speeds.items()}
 print("RESULT stance speeds m/s", speeds)
-json.dump({"clipSpeeds": speeds}, open(os.path.join(ART, "..", "Data", "horse_akhal.json"), "w"), indent=1)
+json.dump({"clipSpeeds": speeds,
+           "jump": {"clip": "Jump", "start": 0.0, "takeoff": jump_times[0], "air": jump_times[1],
+                    "length": jump_times[2], "speed": speeds["Gallop"]},
+           "gaits": [0, 1.75, 3.5, 5.2, 8.8]},
+          open(os.path.join(ART, "..", "Data", "horse_akhal.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- materials and textures
 RENAME = {"Akhal_Teke_Baked_Mat": "akhal_coat", "Horse_Eye_Mat": "akhal_eye", "Horse_Hair_Mat": "akhal_hair",
@@ -262,6 +230,100 @@ mat("akhal_mouth", base="Textures/akhal_mouth_diff.jpg", smoothness=0.5)
 mj["materials"] = list(M.values())
 json.dump(mj, open(mj_path, "w"), indent=1)
 
+# ---------------------------------------------------------------- saddle
+def add_saddle():
+    """The Akhal-Teke download is bareback. This refits the paint horse's saddle (same CC BY 4.0 credit as
+    PaintHorse.fbx, which must be built first) to this horse's back and binds it to the spine under it."""
+    paint = os.path.join(MODELS, "PaintHorse.fbx")
+    if not os.path.exists(paint):
+        print("RESULT saddle skipped: build PaintHorse.fbx first")
+        return
+    objs0, acts0, arms0 = set(bpy.data.objects), set(bpy.data.actions), set(bpy.data.armatures)
+    bpy.ops.import_scene.fbx(filepath=paint)
+    new = [o for o in bpy.data.objects if o not in objs0]
+    for act in [x for x in bpy.data.actions if x not in acts0]:
+        bpy.data.actions.remove(act)
+    def has(o, prefix):
+        return o.type == 'MESH' and any(m and m.name.startswith(prefix) for m in o.data.materials)
+
+    def world_points(o):
+        return np.array([list(o.matrix_world @ v.co) for v in o.data.vertices])
+
+    tack_obs = [o for o in new if has(o, "horse_tack")]
+    coat_obs = [o for o in new if has(o, "horse_coat")]
+    if not tack_obs or not coat_obs:
+        print("RESULT saddle skipped: no tack or coat mesh in PaintHorse.fbx")
+        return
+    src = max(tack_obs, key=lambda o: world_points(o)[:, 1].mean())     # the saddle, not the bridle (head is -Y)
+    paint_body = world_points(coat_obs[0])
+    mw = src.matrix_world.copy()
+
+    def profile(points, yc):
+        """Top of the back, half width of the barrel and belly height at the cross-section y = yc."""
+        sl = points[np.abs(points[:, 1] - yc) < 0.12]
+        top = sl[np.abs(sl[:, 0]) < 0.08][:, 2].max()
+        body = sl[sl[:, 2] > 0.75]
+        belly = body[np.abs(body[:, 0]) < 0.1][:, 2].min()
+        half = np.abs(body[np.abs(body[:, 2] - (top - 0.4)) < 0.08][:, 0]).max()
+        return top, half, belly
+
+    bm = bmesh.new()
+    bm.from_mesh(src.data)
+    me = bpy.data.meshes.new("AkhalSaddle")
+    bm.to_mesh(me)
+    bm.free()
+    sad = np.array([list(mw @ v.co) for v in me.vertices])
+    yc_p = float((sad[:, 1].min() + sad[:, 1].max()) / 2.0)
+    top_p, half_p, belly_p = profile(paint_body, yc_p)
+
+    arm.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
+    coat_ob = max((o for o in bpy.data.objects if o.type == 'MESH' and o not in new), key=lambda o: len(o.data.vertices))
+    body = np.array([list(coat_ob.matrix_world @ v.co) for v in coat_ob.data.vertices])
+    print("RESULT saddle fits", coat_ob.name, body.shape)
+    # Same place between the fore and hind hooves as on the paint horse.
+    shoes = [o for o in new if has(o, "horse_shoe")]
+    mid_p = float(world_points(shoes[0])[:, 1].mean()) if shoes else 0.035
+    hoof_y = [(arm.matrix_world @ arm.data.bones[h].head_local).y for h in HOOVES]
+    yc_a = float(np.mean(hoof_y)) + (yc_p - mid_p)
+    top_a, half_a, belly_a = profile(body, yc_a)
+    sx = half_a / half_p
+    sz = (top_a - belly_a) / (top_p - belly_p)
+    fit = sad.copy()
+    fit[:, 0] = sad[:, 0] * sx
+    fit[:, 1] = sad[:, 1] - yc_p + yc_a
+    fit[:, 2] = top_a + (sad[:, 2] - top_p) * np.where(sad[:, 2] < top_p, sz, 1.0) - 0.015
+    for v, co in zip(me.vertices, fit):
+        v.co = co
+    tack = [m for m in src.data.materials if m and m.name.startswith("horse_tack")][0]
+    tack.name = "horse_tack"
+    me.materials.clear()
+    me.materials.append(tack)
+    for poly in me.polygons:
+        poly.material_index = 0
+        poly.use_smooth = True
+    ob = bpy.data.objects.new("AkhalSaddle", me)
+    sc.collection.objects.link(ob)
+    spine = [b for b in arm.data.bones if "spine" in b.name]
+    centre = np.array([0.0, yc_a, top_a])
+    bone = min(spine, key=lambda b: np.linalg.norm(np.array(arm.matrix_world @ ((b.head_local + b.tail_local) / 2.0)) - centre))
+    grp = ob.vertex_groups.new(name=bone.name)
+    grp.add(list(range(len(me.vertices))), 1.0, 'REPLACE')
+    ob.parent = arm
+    mod = ob.modifiers.new("Armature", 'ARMATURE')
+    mod.object = arm
+    for o in new:
+        bpy.data.objects.remove(o, do_unlink=True)
+    for a2 in [x for x in bpy.data.armatures if x not in arms0]:
+        bpy.data.armatures.remove(a2)
+    arm.data.pose_position = 'POSE'
+    bpy.context.view_layer.update()
+    print("RESULT saddle", len(me.polygons), "faces on", bone.name, "centre y %.2f" % yc_a, "back top %.2f" % top_a,
+          "seat top %.2f" % float(fit[np.abs(fit[:, 0]) < 0.06][:, 2].max()), "scale x %.2f z %.2f" % (sx, sz))
+
+
+add_saddle()
+
 # ---------------------------------------------------------------- export
 use(actions["Idle"])
 sc.frame_set(0)
@@ -274,4 +336,4 @@ bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, NAME + ".fbx"), use_selec
                          bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
                          bake_anim_use_all_bones=True, bake_anim_force_startend_keying=True, bake_anim_step=1.0,
                          bake_anim_simplify_factor=0.0, path_mode='STRIP', embed_textures=False)
-print("RESULT export", NAME, "tris", after, "clips", sorted(actions), "bytes", os.path.getsize(os.path.join(MODELS, NAME + ".fbx")))
+print("RESULT export", NAME, "tris", sum(tri_count(o) for o in bpy.data.objects if o.type == 'MESH'), "clips", sorted(actions), "bytes", os.path.getsize(os.path.join(MODELS, NAME + ".fbx")))
