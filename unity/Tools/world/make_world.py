@@ -813,6 +813,24 @@ for x, z, p, s, r in trees[::3]:
     u, v = int((x + HALF) / (2 * HALF) * MAP_PX), int((HALF - z) / (2 * HALF) * MAP_PX)
     if 0 <= u < MAP_PX and 0 <= v < MAP_PX:
         px[u, v] = (12, 26, 12) if p in (5, 6) else ((150, 90, 30) if p == 7 else (40, 70, 25))
+# roads, the town and the show grounds drawn on top, so the map reads as a map
+from PIL import ImageDraw as _MapDraw
+_d = _MapDraw.Draw(im)
+def _uv(x, z):
+    return ((x + HALF) / (2 * HALF) * MAP_PX, (HALF - z) / (2 * HALF) * MAP_PX)
+for _w, _c in ((5, (112, 96, 70)), (3, (226, 204, 156))):
+    for rd in ROADS:
+        _d.line([_uv(x, z) for x, z in rd["pts"]], fill=_c, width=_w, joint="curve")
+_u, _v = _uv(*P["town"])
+_r = 64 / (2 * HALF) * MAP_PX
+_d.ellipse((_u - _r, _v - _r, _u + _r, _v + _r), fill=(196, 186, 170), outline=(96, 84, 70))
+for _k in ("dressage", "jump", "barrel", "racetrack"):
+    _u, _v = _uv(*P[_k])
+    _r = (58 if _k == "racetrack" else 30) / (2 * HALF) * MAP_PX
+    _d.rectangle((_u - _r, _v - _r * 0.6, _u + _r, _v + _r * 0.6), fill=(214, 190, 140), outline=(110, 86, 60))
+for _k in [k for k in P if k.startswith("farm_")]:
+    _u, _v = _uv(*P[_k])
+    _d.rectangle((_u - 4, _v - 3, _u + 4, _v + 3), fill=(150, 52, 40), outline=(60, 30, 24))
 im.save(os.path.join(OUT, "..", "Art", "Textures", "world_map.jpg"), quality=86)
 if PREVIEW:
     im.resize((1300, 1300), Image.LANCZOS).save(PREVIEW)
