@@ -1938,7 +1938,8 @@
     7.0
    ],
    "rot": 80.0,
-   "seatY": 1.5
+   "seatY": 1.5,
+   "name": "Paint"
   },
   {
    "model": "AkhalTekeHorse",
@@ -1948,7 +1949,55 @@
     13.0
    ],
    "rot": -150.0,
-   "seatY": 1.42
+   "seatY": 1.42,
+   "name": "Akhal-Teke"
+  }
+ ],
+ "props": [
+  {
+   "model": "WaterTrough",
+   "kind": "trough",
+   "pos": [
+    13.0,
+    9.0
+   ],
+   "rot": 20.0
+  },
+  {
+   "model": "WaterPump",
+   "kind": "pump",
+   "pos": [
+    14.7,
+    9.9
+   ],
+   "rot": 110.0
+  },
+  {
+   "model": "HayStack",
+   "kind": "hay",
+   "pos": [
+    7.4,
+    13.6
+   ],
+   "rot": -25.0
+  },
+  {
+   "model": "JumpRail",
+   "kind": "jump",
+   "pos": [
+    21.0,
+    6.5
+   ],
+   "rot": 60.0
+  },
+  {
+   "model": "JumpRail",
+   "kind": "jump",
+   "pos": [
+    26.5,
+    17.0
+   ],
+   "rot": 100.0
   }
  ]
 }

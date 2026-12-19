@@ -129,9 +129,11 @@ layout = {
     "fences": fences, "trees": trees, "shrubs": shrubs, "paths": paths, "details": DETAILS,
     # The paint horse stands just right of the gate, side on to the opening view; the Akhal-Teke is deeper in the paddock.
     "horses": [
-        {"model": "PaintHorse", "data": "horse_paint", "pos": [9.5, 7.0], "rot": 80.0, "seatY": 1.5},
-        {"model": "AkhalTekeHorse", "data": "horse_akhal", "pos": [17.0, 13.0], "rot": -150.0, "seatY": 1.42},
+        {"model": "PaintHorse", "name": "Paint", "data": "horse_paint", "pos": [9.5, 7.0], "rot": 80.0, "seatY": 1.5},
+        {"model": "AkhalTekeHorse", "name": "Akhal-Teke", "data": "horse_akhal", "pos": [17.0, 13.0], "rot": -150.0, "seatY": 1.42},
     ],
+    # Care props and practice jumps in the paddock.
+    "props": [{"model": "WaterTrough", "kind": "trough", "pos": [13.0, 9.0], "rot": 20.0}, {"model": "WaterPump", "kind": "pump", "pos": [14.7, 9.9], "rot": 110.0}, {"model": "HayStack", "kind": "hay", "pos": [7.4, 13.6], "rot": -25.0}, {"model": "JumpRail", "kind": "jump", "pos": [21.0, 6.5], "rot": 60.0}, {"model": "JumpRail", "kind": "jump", "pos": [26.5, 17.0], "rot": 100.0}],
 }
 # JsonUtility cannot read nested arrays, so Unity reads the flattened copy.
 for f_ in fences:

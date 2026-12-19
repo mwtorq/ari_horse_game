@@ -134,6 +134,27 @@ namespace Ranch.EditorTools
                 }
                 AnimationMode.StopAnimationMode();
             }
+            // One view of the care props and one of each practice jump.
+            var stations = UnityEngine.Object.FindObjectsByType<Ranch.RanchStation>(FindObjectsSortMode.None);
+            if (stations.Length > 0)
+            {
+                Vector3 mid = Vector3.zero;
+                foreach (var st in stations) mid += st.transform.position;
+                mid /= stations.Length;
+                cam.fieldOfView = 45f;
+                cam.transform.position = mid + new Vector3(5.5f, 2.6f, 6.5f);
+                cam.transform.LookAt(mid + Vector3.up * 0.5f);
+                Render(cam, Path.Combine(dir, "ranch-care-props.png"), 1280, 720);
+            }
+            var jumpRail = GameObject.Find("JumpRail");
+            if (jumpRail != null)
+            {
+                Transform j = jumpRail.transform;
+                cam.fieldOfView = 40f;
+                cam.transform.position = j.position + j.forward * 6f + j.right * 2.5f + Vector3.up * 1.5f;
+                cam.transform.LookAt(j.position + Vector3.up * 0.6f);
+                Render(cam, Path.Combine(dir, "ranch-jump.png"), 1280, 720);
+            }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;
         }
