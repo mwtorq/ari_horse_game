@@ -421,7 +421,7 @@ namespace World.EditorTools
                 var lamp = lampGo.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(1f, 0.86f, 0.62f);
-                lamp.intensity = 9f;
+                lamp.intensity = 3f;                 // lit per pixel once URP additional lights are on (ranch thread)
                 lamp.range = 9f;
                 lamp.shadows = LightShadows.None;
                 return;
