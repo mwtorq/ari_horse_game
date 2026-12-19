@@ -179,7 +179,7 @@ namespace Opening
             {
                 Grip();
                 Vector3 pr = phone.right, pu = phone.up, back = -phone.forward;   // phone.forward points out of the screen
-                float hw = 0.05f;
+                float hw = 0.042f;   // palms against the phone's sides (half width 0.038)
                 Vector3 sideL = -pr, sideR = pr;
                 // Which hand is which depends on how the phone faces the rider: put each hand on its own side.
                 if (Vector3.Dot(sideL, right) > 0f) { sideL = pr; sideR = -pr; }

@@ -222,7 +222,7 @@ namespace Opening
                     look = PhoneHome + up * 0.12f + r * 0.08f; fov = 48f; break;
                 case Shot.PhoneClose:
                     // Beside her left cheek, looking down at the phone in her hands.
-                    pos = HeadPos - r * 0.24f - f * 0.04f + up * 0.02f;
+                    pos = HeadPos - r * 0.30f - f * 0.12f + up * 0.05f;   // far enough that her cheek isn't in frame
                     look = PhoneHome + up * 0.01f; fov = 40f; break;
                 default: // Face: in front and to the left, low, the face lit by the phone and lamp
                     pos = seat + f * 1.25f - r * 0.6f + up * 0.62f;

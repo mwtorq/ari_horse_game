@@ -90,6 +90,10 @@ namespace Opening.EditorTools
                 // Stand the screen a little prouder of the case (0.6 mm in the model) so the two never z-fight.
                 var st = set.phoneScreen.transform;
                 st.position += pivot.forward * 0.0008f;
+                // The model's screen quad faces into the case (its normals were flipped once too often), so it was
+                // culled and only the pink case showed. Draw it from both sides; its UVs read right from the front.
+                var sm = set.phoneScreen.sharedMaterial;
+                if (sm != null && sm.HasProperty("_Cull")) { sm.SetFloat("_Cull", (float)CullMode.Off); EditorUtility.SetDirty(sm); }
             }
             foreach (var r in pivot.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
 
