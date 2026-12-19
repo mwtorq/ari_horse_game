@@ -1,0 +1,117 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// Your bed in the ranch house. On foot beside it a Sleep button shows; from 6 PM on (or before 5 AM) it
+    /// fades to black, sleeps through to 6:30 the next morning, and you wake standing beside the bed. The
+    /// horses get hungrier and thirstier overnight, so morning starts with feeding.
+    /// </summary>
+    public class RanchBed : MonoBehaviour
+    {
+        /// <summary>Where you wake (world space) and which way you face (Unity yaw, degrees).</summary>
+        public Vector3 wakeSpot;
+        public float wakeYaw;
+        public float reach = 2.2f;
+
+        RanchPlayer player;
+        GUIStyle buttonStyle, textStyle;
+        string note = "";
+        float noteUntil, fade;
+        bool sleeping;
+
+        void Update()
+        {
+            if (player == null) player = FindFirstObjectByType<RanchPlayer>();
+        }
+
+        bool Near => player != null && !player.Riding && !sleeping &&
+                     (player.transform.position - transform.position).sqrMagnitude < reach * reach;
+
+        static Rect ButtonRect()
+        {
+            // Same place as the player's first action button (bottom right).
+            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float w = h * 2.3f;
+            return new Rect(Screen.width - w - h * 0.5f, Screen.height - h * 1.25f - h * 0.3f, w, h);
+        }
+
+        void OnGUI()
+        {
+            if (buttonStyle == null)
+            {
+                buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+                textStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+            }
+            buttonStyle.fontSize = Mathf.Max(14, Screen.height / 26);
+            textStyle.fontSize = Mathf.Max(15, Screen.height / 28);
+            if (Near)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (GUI.Button(ButtonRect(), "Sleep", buttonStyle)) TrySleep();
+            }
+            if (fade > 0.001f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, fade);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            }
+            if (Time.time < noteUntil && note.Length > 0)
+            {
+                var r = new Rect(Screen.width * 0.15f, Screen.height * 0.3f, Screen.width * 0.7f, Screen.height * 0.16f);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
+                GUI.color = Color.white;
+                GUI.Label(r, note, textStyle);
+            }
+            GUI.color = Color.white;
+        }
+
+        void Say(string text, float seconds = 3.5f)
+        {
+            note = text;
+            noteUntil = Time.time + seconds;
+        }
+
+        void TrySleep()
+        {
+            var clock = RanchClock.Instance;
+            if (clock == null) { Say("You rest for a moment."); return; }
+            if (!clock.Night) { Say("It's still daytime. You can go to bed after 6 PM."); return; }
+            StartCoroutine(Sleep(clock));
+        }
+
+        IEnumerator Sleep(RanchClock clock)
+        {
+            sleeping = true;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { fade = t; yield return null; }
+            fade = 1f;
+            float hours = clock.SleepUntilMorning();
+            // The night passes for the horses too: one game hour is one real minute of their needs.
+            foreach (var needs in FindObjectsByType<HorseNeeds>(FindObjectsSortMode.None))
+                if (needs != null) needs.Tick(hours * 60f, 0f);
+            WakeUp();
+            Say("Good morning! " + clock.Label + ".\nThe horses will be hungry and thirsty.", 5f);
+            yield return new WaitForSeconds(1.2f);
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / 1.5f) { fade = t; yield return null; }
+            fade = 0f;
+            sleeping = false;
+        }
+
+        void WakeUp()
+        {
+            if (player == null) return;
+            var body = player.GetComponent<CharacterController>();
+            if (body != null) body.enabled = false;
+            player.transform.position = wakeSpot;
+            if (body != null) body.enabled = true;
+            // RanchPlayer keeps its view direction in a private field; turn it if it's there.
+            try
+            {
+                var f = typeof(RanchPlayer).GetField("yaw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (f != null) f.SetValue(player, wakeYaw);
+            }
+            catch (System.Exception) { }
+        }
+    }
+}

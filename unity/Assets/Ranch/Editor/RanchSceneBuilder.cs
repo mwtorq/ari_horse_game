@@ -87,6 +87,8 @@ namespace Ranch.EditorTools
             var world = new GameObject("Ranch").transform;
             var house = Place("House", layout.house, world);
             AddMeshColliders(house);
+            try { BuildHouseInside(house); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] house inside skipped: " + e); }
             var barn = Place("Barn", layout.barn, world);
             AddMeshColliders(barn);
             ranchBarn = barn;
