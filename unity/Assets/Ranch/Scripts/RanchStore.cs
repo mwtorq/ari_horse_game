@@ -10,11 +10,13 @@ namespace Ranch
     /// </summary>
     public static class RanchStore
     {
-        public static Func<string, float, float> GetFloat = PlayerPrefs.GetFloat;
-        public static Action<string, float> SetFloat = PlayerPrefs.SetFloat;
-        public static Func<string, int, int> GetInt = PlayerPrefs.GetInt;
-        public static Action<string, int> SetInt = PlayerPrefs.SetInt;
+        public static Func<string, float, float> GetFloat = (k, d) => PlayerPrefs.GetFloat(k, d);
+        public static Action<string, float> SetFloat = (k, v) => PlayerPrefs.SetFloat(k, v);
+        public static Func<string, int, int> GetInt = (k, d) => PlayerPrefs.GetInt(k, d);
+        public static Action<string, int> SetInt = (k, v) => PlayerPrefs.SetInt(k, v);
+        // Lambdas rather than method groups: the PlayerPrefs calls are engine (extern) methods, and a delegate
+        // made straight from one is not safe under IL2CPP on iOS.
         /// <summary>Write what is pending to disk now (on pause, after a milestone).</summary>
-        public static Action Flush = PlayerPrefs.Save;
+        public static Action Flush = () => PlayerPrefs.Save();
     }
 }
