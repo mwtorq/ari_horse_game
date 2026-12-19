@@ -31,6 +31,20 @@ namespace Ranch
             return Land(p.x, p.z, out float y) ? Mathf.Max(0f, -y) : 0f;
         }
 
+        /// <summary>
+        /// Depth for someone at or near the surface. The world reports no water over the hidden sea city (so people
+        /// can walk in it), which made a surface swimmer drop to its floor; near the surface the sea bed counts.
+        /// </summary>
+        public static float SurfaceDepth(Vector3 p)
+        {
+            float d = Depth(p);
+            if (d > 0f || p.y > 1f || p.y < -DiveLimit - 4f) return d;
+            return Land(p.x, p.z, out float y) && y < -SwimDepth - 0.5f ? -y : d;
+        }
+
+        /// <summary>How far under the surface a diver with the scuba set can go (B108).</summary>
+        public const float DiveLimit = 14f;
+
         /// <summary>Height of the terrain under a point; false where there is none.</summary>
         static bool Land(float x, float z, out float y)
         {

@@ -166,7 +166,7 @@ namespace Ranch
             if (move.y < 0f) speed *= 0.6f;                                  // backing up is slower
             if (Time.time < RanchWallet.BoostUntil) speed *= 1.2f;           // trail snack
             // Water: wading slows you; past swimming depth you float at the surface and swim.
-            float sea = RanchWater.Depth(transform.position);
+            float sea = RanchWater.SurfaceDepth(transform.position);
             bool swim = sea > RanchWater.SwimDepth;
             body.slopeLimit = sea > RanchWater.WadeDepth ? 80f : 50f;      // a steep bank must not trap a swimmer
             speed = swim ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
@@ -177,10 +177,15 @@ namespace Ranch
             if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
             fallSpeed -= 18f * dt;
             Vector3 before = transform.position;
+            if (!swim) { diveDepth = 0f; diveDir = 0; }
             if (swim)
             {
                 // Chest at the surface (the sea is at height 0), with a slow bob; never down to the sea bed.
-                float level = -SwimChest + Mathf.Sin(Time.time * 2.2f) * 0.04f;
+                // With the scuba set (B108) the Dive and Up buttons take the swimmer under, down to the sea bed
+                // or the dive limit, whichever comes first.
+                float deepest = Mathf.Max(0f, Mathf.Min(RanchWater.DiveLimit, sea - SwimChest - 0.4f));
+                diveDepth = Mathf.Clamp(diveDepth + diveDir * 1.6f * dt, 0f, deepest);
+                float level = -SwimChest - diveDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
             }
             Swimming = swim;
@@ -392,6 +397,7 @@ namespace Ranch
             if (LookButtonRect().Contains(gui)) return true;
             if (RanchMap.Available && MapButtonRect().Contains(gui)) return true;
             if (inWater && WaterButtonRect().Contains(gui)) return true;
+            if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && NameButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
@@ -677,6 +683,9 @@ namespace Ranch
         // "Exit water" (B236): shown while wading or swimming, on foot or riding; puts you on the nearest shore.
         bool inWater;
         float waterCheckAt;
+        float diveDepth;          // meters under the surface swim level
+        int diveDir;              // +1 while Dive is held, -1 while Up is held
+        bool hasScuba;
 
         static Rect WaterButtonRect()
         {
@@ -726,12 +735,21 @@ namespace Ranch
             {
                 waterCheckAt = Time.time + 0.3f;
                 Vector3 spot = mount != null ? mount.transform.position : transform.position;
-                inWater = RanchWater.Depth(spot) > RanchWater.WadeDepth || (spot.y < -0.6f && RanchMap.Available);   // below sea level out in the world
+                inWater = RanchWater.SurfaceDepth(spot) > RanchWater.WadeDepth;
+                hasScuba = RanchWallet.Count("scuba") > 0;
             }
             if (inWater)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 if (GUI.Button(WaterButtonRect(), "Exit water", buttonStyle)) { ExitWater(); GUI.color = Color.white; return; }
+            }
+            // Scuba (B108): on foot, swimming, with the set from Mark's Equipment. Hold to go down or come up.
+            if (Event.current.type == EventType.Repaint) diveDir = 0;
+            if (mount == null && Swimming && hasScuba)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (GUI.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;
+                if (diveDepth > 0.05f && GUI.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
             }
             buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.8f);
