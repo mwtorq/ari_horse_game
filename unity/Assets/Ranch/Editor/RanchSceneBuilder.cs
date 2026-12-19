@@ -699,7 +699,8 @@ namespace Ranch.EditorTools
             var specs = (layout.horses ?? new HorseSpec[0])
                 .Where(h => h.pos != null && File.Exists(Path.GetFullPath($"{Art}/Models/{h.model}.fbx"))).ToArray();
             if (specs.Length == 0) return new RanchHerd[0];
-            var light = specs.OrderBy(h => new FileInfo(Path.GetFullPath($"{Art}/Models/{h.model}.fbx")).Length).ToArray();
+            // The paint horse is half the triangles of the Akhal-Teke, so it makes up most of each herd.
+            var light = specs.OrderBy(h => h.model.Contains("Akhal") ? 1 : 0).ToArray();
             var rng = new System.Random(4217);
             var root = new GameObject("WildHerds").transform;
             root.SetParent(parent, false);
@@ -737,6 +738,7 @@ namespace Ranch.EditorTools
                     horse.gameObject.name = $"Wild{k + 1}_{i + 1}";
                     horse.wild = true;
                     horse.coatTint = coat.tint;
+                    horse.SetTack(false);                                   // no saddle or shoes in the wild
                     horse.ranchHome = B2U(specs[0].pos[0], specs[0].pos[1], 0f);
                     float size = kinds[i % kinds.Length] == "colt" || kinds[i % kinds.Length] == "filly" ? 0.9f : 0.96f + (float)rng.NextDouble() * 0.08f;
                     horse.transform.localScale = Vector3.one * size;

@@ -46,6 +46,19 @@ No attribution is required. It is recorded here for provenance.
 | coast_sand_01 | world terrain (coast) | [polyhaven.com/a/coast_sand_01](https://polyhaven.com/a/coast_sand_01) |
 | aerial_rocks_02 | world terrain (rock) | [polyhaven.com/a/aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
 | snow_02 | world terrain (tundra) | [polyhaven.com/a/snow_02](https://polyhaven.com/a/snow_02) |
+| castle_wall_slates | world town walls | [polyhaven.com/a/castle_wall_slates](https://polyhaven.com/a/castle_wall_slates) |
+| plastered_wall_02 | world town and farm walls | [polyhaven.com/a/plastered_wall_02](https://polyhaven.com/a/plastered_wall_02) |
+| clay_roof_tiles_02 | world town roofs | [polyhaven.com/a/clay_roof_tiles_02](https://polyhaven.com/a/clay_roof_tiles_02) |
+| wood_planks | world buildings (timber) | [polyhaven.com/a/wood_planks](https://polyhaven.com/a/wood_planks) |
+| cobblestone_floor_01 | world town streets | [polyhaven.com/a/cobblestone_floor_01](https://polyhaven.com/a/cobblestone_floor_01) |
+| weathered_peeling_timber | world farm buildings | [polyhaven.com/a/weathered_peeling_timber](https://polyhaven.com/a/weathered_peeling_timber) |
+| modular_fort_01 (model) | world town wall pieces | [polyhaven.com/a/modular_fort_01](https://polyhaven.com/a/modular_fort_01) |
+| horse_statue_01 (model) | world town square statue | [polyhaven.com/a/horse_statue_01](https://polyhaven.com/a/horse_statue_01) |
+| street_lamp_01 (model) | world town street lamps | [polyhaven.com/a/street_lamp_01](https://polyhaven.com/a/street_lamp_01) |
+
+## Caladea Bold font — Apache License 2.0
+
+Used only to draw the lettering baked into the world's sign texture (`Assets/World`); the font file itself is not shipped. Source: [fonts.google.com/specimen/Caladea](https://fonts.google.com/specimen/Caladea).
 
 ## Freesound sounds — CC0 1.0 (public domain)
 
