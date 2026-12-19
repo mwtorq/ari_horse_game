@@ -41,6 +41,8 @@ namespace Ranch
         RanchHorse[] horses;
         RanchHorse nearHorse, mount;
         RanchShop shop;
+        bool swam;
+        float swimNoteAt;
         /// <summary>True while the player is on a horse.</summary>
         public bool Riding => mount != null;
 
@@ -79,6 +81,13 @@ namespace Ranch
             horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
             stations = FindObjectsByType<RanchStation>(FindObjectsSortMode.None);
             white = Texture2D.whiteTexture;
+        }
+
+        /// <summary>Counts an event toward today's tasks and shows the reward if it finished one.</summary>
+        public void Did(string what)
+        {
+            string note = RanchTasks.Report(what);
+            if (note.Length > 0) Say(note);
         }
 
         void Say(string text)
@@ -294,8 +303,12 @@ namespace Ranch
             if (mount.JumpsTaken != jumpsSeen)
             {
                 jumpsSeen = mount.JumpsTaken;
-                Say(mount.LastJumpClean ? "Clean jump!  " + RanchWallet.Earn(10, 5) : mount.LastJumpError > 0f ? "Rail down: took off too early." : "Rail down: took off too late.");
+                string jumpNote = mount.LastJumpClean ? "Clean jump!  " + RanchWallet.Earn(10, 5) : mount.LastJumpError > 0f ? "Rail down: took off too early." : "Rail down: took off too late.";
+                string taskNote = mount.LastJumpClean ? RanchTasks.Report("jump") : "";
+                Say(taskNote.Length > 0 ? taskNote : jumpNote);
             }
+            if (mount.Swimming && !swam) { swam = true; Did("swim"); }
+            else if (!mount.Swimming && swam && Time.time > swimNoteAt) { swam = false; swimNoteAt = Time.time + 20f; }
             if (mount.TryAdopt())
                 Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " has a home at your ranch now.  " + RanchWallet.Earn(60, 40));
             if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
@@ -356,6 +369,7 @@ namespace Ranch
                 trough.Fill(0.34f);
                 busyUntil = Time.time + 0.8f;
                 Say(trough.level > 0.97f ? "The trough is full." : "Pumping water into the trough...");
+                Did("water");
             }
         }
 
@@ -365,6 +379,7 @@ namespace Ranch
             h.Needs.Feed(0.5f);
             h.Eat(6f);
             Say(h.Needs.displayName + " is eating the hay.  " + RanchWallet.Earn(0, 2));
+            Did("feed");
         }
 
         void BrushHorse(RanchHorse h)
@@ -373,6 +388,7 @@ namespace Ranch
             h.Needs.Brush(RanchWallet.Count("brush") > 0 ? 0.68f : 0.34f);
             busyUntil = Time.time + 1.0f;
             Say(h.Needs.coat > 0.97f ? h.Needs.displayName + "'s coat is clean and shining." + (wasDull ? "  " + RanchWallet.Earn(0, 3) : "") : "Brushing " + h.Needs.displayName + "...");
+            if (wasDull && h.Needs.coat > 0.97f) Did("brush");
         }
 
         /// <summary>Coming at a jump: a marker runs down the bar as the rails get closer. Press Jump while it is
@@ -589,6 +605,7 @@ namespace Ranch
                             {
                                 nearHorse.Befriend(0.125f, 0.5f);
                                 Say(nearHorse.Trust >= 0.5f ? who + " is calm with you now. Hay would win it over." : who + " lets you stroke its neck.");
+                                Did("pet");
                             }
                             else Say(carryingHay ? who + " is eyeing the hay." : who + " is calm, but wants more than a pat. Bring hay from the barn.");
                         }
@@ -627,6 +644,7 @@ namespace Ranch
                         if (nearHorse.Needs != null) nearHorse.Needs.Feed(0.2f);
                         Say(name + " crunches the treat.");
                     }
+                    Did("treat");
                 }
             }
             else if (nearStation != null)

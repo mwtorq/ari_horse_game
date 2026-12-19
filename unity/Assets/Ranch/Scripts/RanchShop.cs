@@ -21,6 +21,7 @@ namespace Ranch
         readonly List<Shop> shops = new List<Shop>();
         RanchPlayer player;
         Shop near, open;
+        bool tasksOpen;
         float lookAt = 1f, nearAt;
         string said = "";
         float saidUntil;
@@ -69,6 +70,12 @@ namespace Ranch
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.3f, h);
         }
 
+        static Rect TasksButtonRect()
+        {
+            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            return new Rect((Screen.width - h * 3.2f) / 2f, Screen.height * 0.012f + Mathf.Max(13, Screen.height / 30) * 1.9f, h * 3.2f, h);
+        }
+
         static Rect PanelRect()
         {
             float w = Mathf.Min(Screen.width * 0.7f, Screen.height * 1.25f), h = Screen.height * 0.66f;
@@ -78,7 +85,8 @@ namespace Ranch
         /// <summary>True when a touch at this GUI point belongs to the shop screens, so it does not move the player.</summary>
         public bool Over(Vector2 gui)
         {
-            if (open != null) return true;
+            if (open != null || tasksOpen) return true;
+            if (TasksButtonRect().Contains(gui)) return true;
             return near != null && ShopButtonRect().Contains(gui);
         }
 
@@ -104,11 +112,41 @@ namespace Ranch
             GUI.color = Color.white;
             GUI.Label(tr, top, title);
 
+            // Today's tasks: a small button under the coins, and a list when pressed.
+            if (open == null)
+            {
+                var today = RanchTasks.Today();
+                int done = 0;
+                foreach (var t in today) if (RanchTasks.Done(t)) done++;
+                GUI.color = new Color(1f, 1f, 1f, 0.8f);
+                if (GUI.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", button)) tasksOpen = !tasksOpen;
+                GUI.color = Color.white;
+                if (tasksOpen)
+                {
+                    Rect q = PanelRect();
+                    q.height = u * 12.5f;
+                    q.y = TasksButtonRect().yMax + u * 0.4f;
+                    GUI.color = new Color(0f, 0f, 0f, 0.78f);
+                    GUI.DrawTexture(q, Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                    GUI.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Today's tasks", title);
+                    float ty = q.y + u * 2.6f;
+                    foreach (var t in today)
+                    {
+                        string state = RanchTasks.Done(t) ? "done" : t.need > 1 ? $"{RanchTasks.Progress(t)}/{t.need}" : "to do";
+                        GUI.Label(new Rect(q.x + u, ty, q.width - u * 2f, u * 2.2f), $"{t.text}  ({state})   {t.coins} coins, {t.xp} XP", label);
+                        ty += u * 2.3f;
+                    }
+                    if (GUI.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
+                    return;
+                }
+            }
+
             if (near == null) return;
             if (open == null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(ShopButtonRect(), "Shop", button)) { open = near; said = ""; }
+                if (GUI.Button(ShopButtonRect(), "Shop", button)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
                 GUI.color = Color.white;
                 return;
             }
