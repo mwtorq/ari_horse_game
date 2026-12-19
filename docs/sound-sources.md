@@ -5,9 +5,11 @@ Free sounds that may be committed to this public repo: CC0, or CC-BY with credit
 
 ## Use first
 
+Prefer modern recordings at 44.1 kHz or more, ideally 24-bit; check the spectrum reaches past 10 kHz and the hiss sits 40 dB or more below the hits. In use now: MrFizzywig, swiftoid, maciejadach, skitchscharff, tedluberg, SGAK, Luisa_Sanchez (hooves); Fission9, aglinder, PMarcy, NachtmahrTV (steps); Kubuzz, foxen10, bruno.auzet, o_ciz, black_trillium, ohmypro (voice, chewing); richwise, Garuda1982, Nox_Sound (stereo beds).
+
 | Source | License | What it gives us | Notes |
 |---|---|---|---|
-| Craig Smith, "Red Lib" and "SSE" libraries on Freesound (user `craigsmith`) | CC0 | Real horses recorded for film: walking, trotting and galloping on stone, cobblestone, pavement, a wooden bridge, dirt, soft ground and in water; horses in tall grass; breath and snort; classic whinnies; trotting in a stable; bridle jingle. Also foley props and vintage ambiences. | Packs: [Vintage Animals - Horses 1](https://freesound.org/people/craigsmith/packs/27162), [Horses 3](https://freesound.org/people/craigsmith/packs/27164), [SSE Vintage Animals 1](https://freesound.org/people/craigsmith/packs/37701). Long takes: we cut single hoof strikes and vocals from them. Some takes are marked "some distortion": skip those. |
+| Craig Smith, "Red Lib" and "SSE" libraries on Freesound (user `craigsmith`) | CC0 | **Dropped Dec 19 for fidelity:** vintage tape, band-limited and hissy; sounded grainy on device. Use only for distant or radio-style sounds. | Packs: 27162, 27164, 37701. |
 | Freesound, filtered to CC0 (and CC-BY 4.0 with credit) | CC0 / CC-BY | Ambience beds (pasture with birds, forest, surf, desert wind, snow wind, town square, city traffic, underwater), boots on each surface, gate creaks, hand pumps, hay, brushes, saddle leather, bit jingles. | Check each sound's license on its own page. Never use CC-BY-NC or Sampling+. |
 | [Kenney "RPG Audio"](https://www.kenney.nl/assets/rpg-audio) | CC0 | Clothing foley, footsteps, creaks, small handling sounds. | Game-ready and clean; good for UI and small actions, less so for hooves. |
 | [OpenGameArt "Footsteps on different surfaces"](https://opengameart.org/content/footsteps-on-different-surfaces) (congusbongus) | CC-BY 3.0 | Boots on hard floor, grass, gravel, metal, tile, water, wood. | Credit needed. |

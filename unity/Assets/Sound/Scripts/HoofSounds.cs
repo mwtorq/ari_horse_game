@@ -16,6 +16,15 @@ namespace GameSound
     public class HoofSounds : MonoBehaviour
     {
         public static readonly string[] GaitClass = { "walk", "walk", "trot", "canter", "gallop" };
+        // When a surface has no clips for a gait, the nearest gait on the same surface is used first.
+        static readonly string[][] GaitFallback =
+        {
+            new[] { "walk", "trot", "canter", "gallop" },
+            new[] { "walk", "trot", "canter", "gallop" },
+            new[] { "trot", "walk", "canter", "gallop" },
+            new[] { "canter", "gallop", "trot", "walk" },
+            new[] { "gallop", "canter", "trot", "walk" },
+        };
         // Loudness by gait: halt, walk, trot, canter, gallop.
         public static readonly float[] GaitVolume = { 0.45f, 0.55f, 0.75f, 0.88f, 1f };
         // Strides per second at each gait's usual speed, and that speed (m/s), for the timer fallback.
@@ -170,8 +179,7 @@ namespace GameSound
             Vector3 pos = HoofPosition(hoof);
             Surface s = SurfaceProbe.At(pos);
             LastSurface = s;
-            string cls = GaitClass[gait];
-            var clip = SoundBank.PickFirst(SoundBank.SurfaceKeys("Hoof", s, cls, "walk", "trot", "canter", "gallop"));
+            var clip = SoundBank.PickFirst(SoundBank.SurfaceKeys("Hoof", s, GaitFallback[gait]));
             bool fore = hoof == LeftFore || hoof == RightFore;
             float v = volume * GaitVolume[gait] * (fore ? 1f : 0.9f);
             if (!shod && SurfaceRules.Softness(s) < 0.3f) v *= 0.7f;      // a bare hoof rings less on hard ground
