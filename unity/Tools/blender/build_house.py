@@ -432,7 +432,10 @@ for i in range(3):
 # Ground floor boards over the foundation, tile in the kitchen; upstairs slab with the stair hole.
 STAIR_X = (0.07, 1.04)
 STAIR_Y0, STAIR_Y1 = -1.2, 2.58
-HOLE_Y0 = -0.7
+# The stair hole starts just before the first step: the upstairs floor is only 3.1 m over the ground floor, so
+# any slab over the stairs leaves less than 2 m of headroom and stops the player (B191: "can't go all the way
+# up the steps").
+HOLE_Y0 = STAIR_Y0 - 0.15
 house.span("ip_floor_old", (-ix, -iy, FL - 0.06), (-HX, iy, FL))
 house.span("ip_floor_old", (-HX, -iy, FL - 0.06), (HX, iy, FL))
 house.span("ip_tile", (HX, -iy, FL - 0.06), (ix, iy, FL))
@@ -447,7 +450,7 @@ def slab(mat_top, x0, x1, y0, y1):
     house.span(mat_top, (x0, y0, GC + 0.02), (x1, y1, UF))
 
 
-# upstairs floor in pieces around the stair hole (x 0.05..1.1, y -0.7..2.58)
+# upstairs floor in pieces around the stair hole (x 0.05..1.1, y HOLE_Y0..2.58)
 slab("ip_floor_oak", -ix, -HX, -iy, 1.0)
 slab("ip_floor_oak", -ix, -HX, 1.0, iy)
 slab("ip_floor_oak", -HX, STAIR_X[0] - 0.02, -iy, iy)
