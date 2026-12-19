@@ -66,7 +66,7 @@ namespace Ranch.EditorTools
             mi.isReadable = false;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
-            if (IsHorse(assetPath))
+            if (IsAnimated(assetPath))
             {
                 mi.animationType = ModelImporterAnimationType.Generic;
                 mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -83,7 +83,7 @@ namespace Ranch.EditorTools
 
         void OnPreprocessAnimation()
         {
-            if (!IsHorse(assetPath)) return;
+            if (!IsAnimated(assetPath)) return;
             var mi = (ModelImporter)assetImporter;
             var clips = mi.defaultClipAnimations;
             foreach (var c in clips)
@@ -97,5 +97,6 @@ namespace Ranch.EditorTools
         }
 
         static bool IsHorse(string path) => path.StartsWith(ArtRoot) && path.EndsWith("Horse.fbx");
+        static bool IsAnimated(string path) => IsHorse(path) || (path.StartsWith(ArtRoot) && path.EndsWith("BarnCat.fbx"));
     }
 }

@@ -27,6 +27,8 @@ namespace Ranch.EditorTools
             {
                 Screenshot(scene, shot, 1920, 1080);
                 HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
+                try { Creator.EditorTools.CreatorShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // B225
+                catch (Exception e) { Debug.LogWarning("[Creator] shots failed: " + e); }
                 EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
                 RanchSceneBuilder.RundownShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720));
             }
@@ -202,6 +204,17 @@ namespace Ranch.EditorTools
                 cam.transform.position = b.TransformPoint(new Vector3(0f, 1.9f, 7f));
                 cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
                 Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
+            }
+            // The barn cats, each in its own coat (set here because screenshots never run Start).
+            var catShots = UnityEngine.Object.FindObjectsByType<Ranch.RanchCat>(FindObjectsSortMode.None);
+            for (int ci = 0; ci < catShots.Length; ci++)
+            {
+                catShots[ci].Apply();
+                Transform ct = catShots[ci].transform;
+                cam.fieldOfView = 40f;
+                cam.transform.position = ct.position + ct.forward * 1.5f + ct.right * 0.6f + Vector3.up * 0.55f;
+                cam.transform.LookAt(ct.position + Vector3.up * 0.22f);
+                Render(cam, Path.Combine(dir, $"ranch-cat-{ci + 1}.png"), 1280, 720);
             }
             // The care stations at the back of the barn aisle: trough, pump and the hay bales.
             if (barnGo != null && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStation>() != null)

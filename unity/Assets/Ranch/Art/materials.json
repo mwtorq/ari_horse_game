@@ -867,6 +867,57 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
+  },
+  {
+   "name": "cat_coat",
+   "base": "Textures/cat_coat_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "cat_eye",
+   "base": "Textures/cat_coat_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.7,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "cat_fur",
+   "base": "Textures/cat_fur_atlas.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.35,
+   "instancing": false
   }
  ],
  "terrain": [
