@@ -799,6 +799,15 @@ namespace Ranch.EditorTools
             float lift = high + 0.03f - holder.TransformPoint(new Vector3(0f, top, 0f)).y;
             if (lift > 0f) holder.position += Vector3.up * Mathf.Min(lift, 0.6f);
 
+            int cleared = ClearGroundCover(holder, hx, hz, margin);
+            Debug.Log($"[Ranch] wash pad: lifted {Mathf.Max(0f, lift):0.00} m, ground cover cleared in {cleared} cells");
+        }
+
+        /// <summary>Clears the terrain's grass and flowers in a box of half sizes hx, hz (plus margin) around the
+        /// holder, in its own frame, so nothing grows through a pad or a bed. Returns the cells cleared.</summary>
+        static int ClearGroundCover(Transform holder, float hx, float hz, float margin)
+        {
+            if (terrain == null) return 0;
             var td = terrain.terrainData;
             int res = td.detailResolution, layers = td.detailPrototypes.Length;
             Vector3 size = td.size, origin = terrain.transform.position;
@@ -812,7 +821,7 @@ namespace Ranch.EditorTools
             }
             x0 = Mathf.Clamp(x0, 0, res - 1); x1 = Mathf.Clamp(x1, 0, res - 1); z0 = Mathf.Clamp(z0, 0, res - 1); z1 = Mathf.Clamp(z1, 0, res - 1);
             int wdt = x1 - x0 + 1, hgt = z1 - z0 + 1;
-            if (wdt <= 0 || hgt <= 0) return;
+            if (wdt <= 0 || hgt <= 0) return 0;
             int cleared = 0;
             for (int l = 0; l < layers; l++)
             {
@@ -827,7 +836,7 @@ namespace Ranch.EditorTools
                 td.SetDetailLayer(x0, z0, l, d);
             }
             EditorUtility.SetDirty(td);
-            Debug.Log($"[Ranch] wash pad: lifted {Mathf.Max(0f, lift):0.00} m, ground cover cleared in {cleared} cells");
+            return cleared;
         }
 
         /// <summary>A prop marked inBarn stands on the barn floor; its position is in the barn model's own
@@ -907,6 +916,39 @@ namespace Ranch.EditorTools
                     st.kind = Ranch.RanchStation.Kind.Wash;
                     st.reach = 3.0f;
                     SeatWashPad(holder);
+                    break;
+                }
+                case "garden":
+                {
+                    // Kitchen garden (Tools/blender/build_garden.py, backlog B247): six raised beds in two rows. Each
+                    // bed gets a carrot crop and a lettuce crop, hidden until planted (Backlog.Garden shows and grows them).
+                    float low = float.MaxValue;
+                    foreach (float x in new[] { -2.3f, 0f, 2.3f })
+                        foreach (float z in new[] { -1.05f, 1.05f })
+                            low = Mathf.Min(low, GroundY(holder.TransformPoint(new Vector3(x, 0f, z))));
+                    if (low < float.MaxValue) holder.position = new Vector3(holder.position.x, low, holder.position.z);
+                    int n = 0;
+                    foreach (float by in new[] { -0.8f, 0.8f })
+                        foreach (float bx in new[] { -1.6f, 0f, 1.6f })
+                        {
+                            var bed = new GameObject("GardenBed" + n++).transform;
+                            bed.SetParent(holder, false);
+                            bed.localPosition = new Vector3(-bx, 0.37f, -by);        // the soil top, in the model's frame
+                            var col = go.AddComponent<BoxCollider>();
+                            col.center = new Vector3(-bx, 0.225f, -by);
+                            col.size = new Vector3(1.26f, 0.45f, 0.48f);
+                            foreach (var crop in new[] { "GardenCarrots", "GardenLettuce" })
+                            {
+                                if (!File.Exists(Path.GetFullPath($"{Art}/Models/{crop}.fbx"))) continue;
+                                var c = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(crop), bed);
+                                c.name = crop;
+                                c.transform.localPosition = Vector3.zero;
+                                c.transform.localRotation = Quaternion.identity;
+                                c.SetActive(false);
+                            }
+                        }
+                    int cleared = ClearGroundCover(holder, 2.6f, 1.35f, 0.35f);
+                    Debug.Log($"[Ranch] garden: {n} beds, ground cover cleared in {cleared} cells");
                     break;
                 }
                 case "grain":

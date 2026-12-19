@@ -24,6 +24,10 @@ namespace Ranch
         static readonly Item Mower = new Item { id = "mower", name = "Push reel mower", what = "mow the tall grass on the ranch; it grows back in 3 days (keeps)", price = 10, pack = 1 };
         // Scuba set (backlog B108): RanchWallet.Count("scuba") > 0 lets the swimmer dive (read by the ranch swimming code).
         static readonly Item Scuba = new Item { id = "scuba", name = "Scuba set", what = "mask, fins and air tank: dive below the surface of the sea (keeps)", price = 400, pack = 1 };
+        // Kitchen garden (Backlog.Garden, design point 12 "plant", backlog B247): seeds and a watering can.
+        static readonly Item CarrotSeeds = new Item { id = "seed_carrot", name = "Carrot seeds", what = "plants one garden bed; 3 watered days to 4 carrots (horse treats)", price = 6, pack = 1 };
+        static readonly Item LettuceSeeds = new Item { id = "seed_lettuce", name = "Lettuce seeds", what = "plants one garden bed; 2 watered days to 6 heads Frank buys", price = 8, pack = 1 };
+        static readonly Item WateringCan = new Item { id = "can", name = "Watering can", what = "waters 6 garden beds; fill it at the pump (keeps)", price = 15, pack = 1 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
         /// <summary>A shop with its own screen (Backlog.HorseDealer for Rosa's Horse Sales): true when it opened.</summary>
@@ -43,7 +47,7 @@ namespace Ranch
         static Item[] ItemsFor(string shop)
         {
             if (shop.Contains("Treat")) return new[] { Treats, Snack };
-            if (shop.Contains("Garden")) return new[] { Carrots };
+            if (shop.Contains("Garden")) return new[] { Carrots, CarrotSeeds, LettuceSeeds, WateringCan };
             if (shop.Contains("Tack")) return new[] { Brush };
             if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba };
             return new Item[0];
@@ -181,7 +185,7 @@ namespace Ranch
             }
             foreach (var it in open.items)
             {
-                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba") && RanchWallet.Count(it.id) > 0;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can") && RanchWallet.Count(it.id) > 0;
                 string have = it.id == "treat" ? $"   (you have {RanchWallet.Count("treat")})" : "";
                 GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
                 GUI.enabled = !owned && RanchWallet.Coins >= it.price;

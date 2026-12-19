@@ -128,6 +128,9 @@ No attribution is required. It is recorded here for provenance.
 | wicker_basket_02 (model) | house furniture, `Models/H_wicker_basket_02.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
 | garden_hose_wall_mounted_01 (model) | hose reel on the wash rack, part of `Models/WashRack.fbx` (textures 512 px, by `Tools/blender/build_washrack.py`) | [polyhaven.com/a/garden_hose_wall_mounted_01](https://polyhaven.com/a/garden_hose_wall_mounted_01) |
 | wooden_bucket_01 (model) | bucket on the wash rack, part of `Models/WashRack.fbx` (reduced to 3k triangles, textures 512 px) | [polyhaven.com/a/wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) |
+| planter_box_02 (model) | the six raised beds of the kitchen garden, part of `Models/GardenBeds.fbx` (reduced to 2.6k triangles each, textures 512 px, by `Tools/blender/build_garden.py`) | [polyhaven.com/a/planter_box_02](https://polyhaven.com/a/planter_box_02) |
+| watering_can_metal_01 (model) | watering can by the garden beds, part of `Models/GardenBeds.fbx` (reduced to 2.4k triangles, textures 512 px) | [polyhaven.com/a/watering_can_metal_01](https://polyhaven.com/a/watering_can_metal_01) |
+| farm_soil (texture) | soil in the garden beds (`Textures/garden_soil_*.jpg`, 512 px) | [polyhaven.com/a/farm_soil](https://polyhaven.com/a/farm_soil) |
 | brushed_concrete (texture) | wash rack pad, `Textures/wash_concrete_*.jpg` (512 px) | [polyhaven.com/a/brushed_concrete](https://polyhaven.com/a/brushed_concrete) |
 | House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decal (grime) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
