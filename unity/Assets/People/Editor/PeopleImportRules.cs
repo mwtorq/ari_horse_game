@@ -9,18 +9,24 @@ namespace People.EditorTools
     {
         const string ArtRoot = "Assets/People/Art/";
 
+        // Bump when these rules change so a cached Library reimports the people art.
+        public override uint GetVersion() => 2;
+
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(ArtRoot)) return;
             var ti = (TextureImporter)assetImporter;
             string file = Path.GetFileNameWithoutExtension(assetPath);
             ti.mipmapEnabled = true;
-            ti.maxTextureSize = 2048;
             ti.anisoLevel = 2;
+            ti.textureCompression = TextureImporterCompression.Compressed;
+            // Memory caps: the whole cast loads with the one scene, and 2048 maps closed the app
+            // at launch on iPad (build 50459208362). Color 1024, normal 512, small face parts 512.
+            ti.maxTextureSize = SmallPart(file) ? 512 : 1024;
             if (file.EndsWith("_nor"))
             {
                 ti.textureType = TextureImporterType.NormalMap;
-                ti.maxTextureSize = 1024;
+                ti.maxTextureSize = 512;
                 return;
             }
             if (assetPath.EndsWith(".png"))
@@ -30,6 +36,9 @@ namespace People.EditorTools
             }
             if (file.StartsWith("Print_")) ti.wrapMode = TextureWrapMode.Clamp;
         }
+
+        static bool SmallPart(string file) =>
+            file.Contains("Eyebrow") || file.Contains("Eyelash") || file.Contains("_Eyes") || file.Contains("Teeth") || file.Contains("Tongue");
 
         void OnPreprocessModel()
         {
