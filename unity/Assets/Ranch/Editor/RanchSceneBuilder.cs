@@ -95,6 +95,12 @@ namespace Ranch.EditorTools
                     Debug.LogWarning("[Ranch] horse model missing: " + horse.model);
             }
 
+            // The wider world is built by its own code when that code is present (unity/Assets/World).
+            var worldBuilder = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(asm => asm.GetType("World.EditorTools.WorldBuilder")).FirstOrDefault(t => t != null);
+            var worldBuild = worldBuilder?.GetMethod("Build", new[] { typeof(UnityEngine.SceneManagement.Scene) });
+            if (worldBuild != null) worldBuild.Invoke(null, new object[] { scene });
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
