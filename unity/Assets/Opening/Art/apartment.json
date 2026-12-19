@@ -1,0 +1,860 @@
+{
+ "materials": [
+  {
+   "name": "Apt_Floor",
+   "color": [
+    0.92,
+    0.86,
+    0.8,
+    1
+   ],
+   "baseMap": "Apt_Parquet_col.jpg",
+   "normalMap": "Apt_Parquet_nor.jpg",
+   "msMap": "Apt_Parquet_ms.png",
+   "aoMap": "",
+   "smoothness": 0.42,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Brick",
+   "color": [
+    0.86,
+    0.8,
+    0.78,
+    1
+   ],
+   "baseMap": "Apt_Brick_col.jpg",
+   "normalMap": "Apt_Brick_nor.jpg",
+   "msMap": "Apt_Brick_ms.png",
+   "aoMap": "",
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Wall",
+   "color": [
+    0.93,
+    0.89,
+    0.84,
+    1
+   ],
+   "baseMap": "Apt_Plaster_col.jpg",
+   "normalMap": "Apt_Plaster_nor.jpg",
+   "msMap": "Apt_Plaster_ms.png",
+   "aoMap": "",
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Ceiling",
+   "color": [
+    0.97,
+    0.96,
+    0.94,
+    1
+   ],
+   "baseMap": "Apt_Plaster_col.jpg",
+   "normalMap": "Apt_Plaster_nor.jpg",
+   "msMap": "Apt_Plaster_ms.png",
+   "aoMap": "",
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_SofaFabric",
+   "color": [
+    0.74,
+    0.66,
+    0.57,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_PillowFabric",
+   "color": [
+    0.62,
+    0.36,
+    0.24,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_PillowFabric2",
+   "color": [
+    0.88,
+    0.85,
+    0.78,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Curtain",
+   "color": [
+    0.9,
+    0.86,
+    0.78,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": true,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Rug",
+   "color": [
+    0.55,
+    0.47,
+    0.42,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.0,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_TrimPaint",
+   "color": [
+    0.9,
+    0.89,
+    0.86,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.55,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_WindowFrame",
+   "color": [
+    0.07,
+    0.075,
+    0.08,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.5,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Glass",
+   "color": [
+    0.75,
+    0.82,
+    0.88,
+    0.07
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.97,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": true,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_LegWood",
+   "color": [
+    0.23,
+    0.14,
+    0.08,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.5,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Radiator",
+   "color": [
+    0.86,
+    0.85,
+    0.82,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.6,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_LampBase",
+   "color": [
+    0.7,
+    0.64,
+    0.56,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.75,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_LampShade",
+   "color": [
+    1.0,
+    0.86,
+    0.66,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "emission": [
+    1.2,
+    0.864,
+    0.504
+   ],
+   "transparent": false,
+   "doubleSided": true,
+   "alphaClip": 0.0,
+   "unlit": true
+  },
+  {
+   "name": "Apt_CityView",
+   "color": [
+    0.58,
+    0.58,
+    0.66,
+    1
+   ],
+   "baseMap": "Apt_CityView_col.jpg",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.0,
+   "metallic": 0.0,
+   "emission": [
+    0.55,
+    0.55,
+    0.55
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0,
+   "unlit": true
+  },
+  {
+   "name": "PH_side_table_01",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_side_table_01_col.jpg",
+   "normalMap": "PH_side_table_01_nor.jpg",
+   "msMap": "PH_side_table_01_ms.png",
+   "aoMap": "PH_side_table_01_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_modern_coffee_table_01",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_modern_coffee_table_01_col.jpg",
+   "normalMap": "PH_modern_coffee_table_01_nor.jpg",
+   "msMap": "PH_modern_coffee_table_01_ms.png",
+   "aoMap": "",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_potted_plant_02_pot",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_potted_plant_02_pot_col.jpg",
+   "normalMap": "PH_potted_plant_02_pot_nor.jpg",
+   "msMap": "PH_potted_plant_02_pot_ms.png",
+   "aoMap": "",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_potted_plant_02_leaves",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_potted_plant_02_leaves_col.jpg",
+   "normalMap": "PH_potted_plant_02_leaves_nor.jpg",
+   "msMap": "PH_potted_plant_02_leaves_ms.png",
+   "aoMap": "",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": true,
+   "alphaClip": 0.4
+  },
+  {
+   "name": "PH_potted_plant_04",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_potted_plant_04_col.jpg",
+   "normalMap": "PH_potted_plant_04_nor.jpg",
+   "msMap": "PH_potted_plant_04_ms.png",
+   "aoMap": "PH_potted_plant_04_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_hanging_picture_frame_01_glass",
+   "color": [
+    0.9,
+    0.92,
+    0.95,
+    0.12
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.95,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": true,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_hanging_picture_frame_01_artwork",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_hanging_picture_frame_01_artwork_col.jpg",
+   "normalMap": "",
+   "msMap": "PH_hanging_picture_frame_01_artwork_ms.png",
+   "aoMap": "",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_hanging_picture_frame_01",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_hanging_picture_frame_01_col.jpg",
+   "normalMap": "PH_hanging_picture_frame_01_nor.jpg",
+   "msMap": "PH_hanging_picture_frame_01_ms.png",
+   "aoMap": "PH_hanging_picture_frame_01_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_standing_picture_frame_01_glass",
+   "color": [
+    0.9,
+    0.92,
+    0.95,
+    0.12
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.95,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": true,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_standing_picture_frame_01_artwork",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_standing_picture_frame_01_artwork_col.jpg",
+   "normalMap": "PH_standing_picture_frame_01_artwork_nor.jpg",
+   "msMap": "PH_standing_picture_frame_01_artwork_ms.png",
+   "aoMap": "",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_standing_picture_frame_01",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_standing_picture_frame_01_col.jpg",
+   "normalMap": "PH_standing_picture_frame_01_nor.jpg",
+   "msMap": "PH_standing_picture_frame_01_ms.png",
+   "aoMap": "PH_standing_picture_frame_01_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_cardboard_box_01",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_cardboard_box_01_col.jpg",
+   "normalMap": "PH_cardboard_box_01_nor.jpg",
+   "msMap": "PH_cardboard_box_01_ms.png",
+   "aoMap": "PH_cardboard_box_01_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_cardboard_box_01_001",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_cardboard_box_01_001_col.jpg",
+   "normalMap": "PH_cardboard_box_01_001_nor.jpg",
+   "msMap": "PH_cardboard_box_01_001_ms.png",
+   "aoMap": "PH_cardboard_box_01_001_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_cardboard_box_01_002",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_cardboard_box_01_002_col.jpg",
+   "normalMap": "PH_cardboard_box_01_002_nor.jpg",
+   "msMap": "PH_cardboard_box_01_002_ms.png",
+   "aoMap": "PH_cardboard_box_01_002_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Phone_Case",
+   "color": [
+    0.96,
+    0.63,
+    0.73,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.38,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Phone_Screen",
+   "color": [
+    0.01,
+    0.01,
+    0.012,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.92,
+   "metallic": 0.0,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Phone_Lens",
+   "color": [
+    0.02,
+    0.02,
+    0.025,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.9,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  }
+ ],
+ "markers": {
+  "seat": [
+   0.87,
+   0.47,
+   0.51
+  ],
+  "facing": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "lamp": [
+   1.81,
+   1.01,
+   0.5
+  ],
+  "window": [
+   -0.6,
+   1.665,
+   -2.3
+  ],
+  "windowLightDir": [
+   -0.214,
+   -0.4708,
+   0.8559
+  ],
+  "camOts": [
+   1.42,
+   1.32,
+   1.46
+  ],
+  "camOtsLook": [
+   0.55,
+   0.92,
+   -0.24
+  ],
+  "camWide": [
+   -2.2,
+   1.75,
+   2.95
+  ],
+  "camWideLook": [
+   0.67,
+   0.9,
+   -0.09
+  ],
+  "camWindow": [
+   -0.85,
+   1.5,
+   -1.3
+  ],
+  "camWindowLook": [
+   -1.2,
+   2.1,
+   -8.3
+  ],
+  "roomMin": [
+   -2.7,
+   0.0,
+   -2.5
+  ],
+  "roomMax": [
+   2.7,
+   2.95,
+   3.4
+  ]
+ },
+ "phone": {
+  "width": 0.076,
+  "height": 0.156,
+  "thickness": 0.012
+ }
+}

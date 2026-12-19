@@ -135,9 +135,68 @@ mat("horse_coat", base="Textures/horse_coat_diff.jpg", normal="Textures/horse_co
 mat("horse_hair", base="Textures/horse_hair_diff.jpg", normal="Textures/horse_hair_nor.jpg", smoothness=0.25, cull="off")
 mat("horse_tack", base="Textures/horse_tack_diff.jpg", normal="Textures/horse_tack_nor.jpg", smoothness=0.3)
 mat("horse_shoe", base="Textures/horse_shoe_diff.jpg", smoothness=0.45, metallic=0.6)
-mat("horse_eye", color=[0.03, 0.02, 0.02], smoothness=0.9)
+mat("horse_eye", color=[0.022, 0.013, 0.008], smoothness=0.75)
 mj["materials"] = list(M.values())
 json.dump(mj, open(mj_path, "w"), indent=1)
+
+# ---------------------------------------------------------------- eyes (B200)
+# The source lays flat forelock and lash cards over the eyes, and paints the skin around each eye a cold
+# gray-black, so the eye reads as a dark smudge. Clear the hair cards near the eyes and warm that skin patch
+# to a neutral dark brown; white hair around it is left alone.
+import bmesh
+from PIL import ImageDraw, ImageFilter
+EYE_BONES = ("BN_L_Eye_017_016", "BN_R_Eye_020_019")
+eyes_rest = [arm.matrix_world @ arm.data.bones[n].head_local for n in EYE_BONES]
+EYE_CLEAR, PATCH_R0, PATCH_R1, PATCH_MIX, PATCH_COL = 0.17, 0.10, 0.17, 0.45, (0.075, 0.05, 0.04)
+
+
+def eye_dist(o, co):
+    w = o.matrix_world @ co
+    return min((w - e).length for e in eyes_rest)
+
+
+coat_path = os.path.join(TEX, "horse_coat_diff.jpg")
+coat = Image.open(coat_path).convert("RGB")
+CW = coat.size[0]
+near_img = Image.new("L", coat.size, 0)
+draw = ImageDraw.Draw(near_img)
+for o in bpy.data.objects:
+    if o.type != 'MESH':
+        continue
+    names = [m.name if m else "" for m in o.data.materials]
+    if "horse_hair" in names:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        kill = [v for v in bm.verts if eye_dist(o, v.co) < EYE_CLEAR]
+        print("RESULT eye hair verts removed", len(kill))
+        bmesh.ops.delete(bm, geom=kill, context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
+    if "horse_coat" in names and o.data.uv_layers:
+        uv = o.data.uv_layers.active.data
+        ci = names.index("horse_coat")
+        for poly in o.data.polygons:
+            if poly.material_index != ci:
+                continue
+            ds = [eye_dist(o, o.data.vertices[v].co) for v in poly.vertices]
+            if min(ds) > PATCH_R1:
+                continue
+            # 255 inside the inner radius, fading to 0 at the outer one (per face, then blurred).
+            t = 1.0 - min(1.0, max(0.0, (sum(ds) / len(ds) - PATCH_R0) / (PATCH_R1 - PATCH_R0)))
+            pts = [(uv[li].uv.x % 1.0 * CW, (1.0 - uv[li].uv.y % 1.0) * CW) for li in poly.loop_indices]
+            draw.polygon(pts, fill=int(255 * t * t * (3 - 2 * t)))
+near = np.asarray(near_img.filter(ImageFilter.GaussianBlur(CW / 700.0)), dtype=np.float32) / 255.0
+rgb = np.asarray(coat, dtype=np.float32) / 255.0
+lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+lum = lin @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+dark = 1.0 - np.clip((lum - 0.07) / (0.15 - 0.07), 0.0, 1.0)
+dark = dark * dark * (3 - 2 * dark)
+fac = (near * dark * PATCH_MIX)[..., None]
+tint = np.array(PATCH_COL, dtype=np.float32)[None, None, :] * (0.55 + np.clip(lum / 0.25, 0, 1.6) * 0.70)[..., None]
+lin = lin * (1 - fac) + tint * fac
+out = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.clip(lin, 0, 1) ** (1 / 2.4) - 0.055)
+Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(coat_path, quality=90)
+print("RESULT eye patch texels", int((fac > 0.02).sum()))
 
 # ---------------------------------------------------------------- export
 use(actions["Idle"])

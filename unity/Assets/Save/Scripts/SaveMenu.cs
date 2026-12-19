@@ -12,7 +12,7 @@ namespace Saves
     /// </summary>
     public class SaveMenu : MonoBehaviour
     {
-        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story }
+        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story, Creator }
 
         Screen screen = Screen.Hidden;
         bool naming;                // Name screen: true = first run (rename the active profile), false = new profile
@@ -52,8 +52,9 @@ namespace Saves
         void Ready(bool showTitle, string greeting, bool opening)
         {
             var p = Profiles.Active;
-            if (p != null && !p.named) { BeginName(true); }
-            else if (opening) { StartStory(greeting); return; }
+            // The character creator (B225) runs on the first run and at the start of every new game or profile.
+            if (p != null && (!p.named || (opening && !Creator.CreatorLook.Done))) { OpenCreator(true); return; }
+            if (opening) { StartStory(greeting); return; }
             else if (showTitle) Show(Screen.Title);
             else Hide();
             if (!string.IsNullOrEmpty(greeting)) Say(greeting);
@@ -107,6 +108,23 @@ namespace Saves
             });
         }
 
+        /// <summary>The character creator. With names it ends in the opening story; without, back to the menu.</summary>
+        void OpenCreator(bool withNames)
+        {
+            Show(Screen.Creator);
+            var p = Profiles.Active;
+            Creator.CharacterCreator.Open(withNames, p != null && p.named && p.playerName != "Rider" ? p.playerName : "",
+                p != null ? p.farmName : Profiles.DefaultFarm, (who, farm) =>
+                {
+                    if (withNames)
+                    {
+                        Profiles.Rename(Profiles.Active, who, farm);
+                        StartStory("Welcome to " + farm + ".");
+                    }
+                    else Show(Screen.Title);
+                });
+        }
+
         void BeginName(bool firstRun)
         {
             naming = firstRun;
@@ -158,7 +176,7 @@ namespace Saves
                 GUI.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
                 return;
             }
-            if (d.Player == null || screen == Screen.Story) return;
+            if (d.Player == null || screen == Screen.Story || screen == Screen.Creator) return;
 
             if (screen == Screen.Hidden)
             {
@@ -200,7 +218,10 @@ namespace Saves
             b.y += row * 1.25f;
             if (GUI.Button(b, "Profiles", button)) Show(Screen.Profiles);
             b.y += row * 1.25f;
-            if (GUI.Button(b, "Watch the story", button)) StartStory(null);
+            Rect half = new Rect(b.x, b.y, b.width * 0.48f, b.height);
+            if (GUI.Button(half, "Change look", button)) OpenCreator(false);
+            half.x = b.x + b.width * 0.52f;
+            if (GUI.Button(half, "Watch story", button)) StartStory(null);
         }
 
         void DrawProfiles(Rect r, SaveDirector d)
@@ -235,7 +256,7 @@ namespace Saves
             GUI.EndScrollView();
 
             Rect b = new Rect(r.x + r.width * 0.05f, r.yMax - row * 1.2f, r.width * 0.43f, row);
-            if (GUI.Button(b, "New profile", button)) BeginName(false);
+            if (GUI.Button(b, "New profile", button)) d.Play(Profiles.Create("Rider", Profiles.DefaultFarm), null, true);   // the creator asks the names
             b.x = r.x + r.width * 0.52f;
             if (GUI.Button(b, "Back", button)) Show(Screen.Title);
         }

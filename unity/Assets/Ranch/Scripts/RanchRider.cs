@@ -100,7 +100,7 @@ namespace Ranch
 
             // Posting trot: the rider rises out of the saddle on every other beat of the trot and sits on the
             // one between, with the legs opening at hip and knee so the feet stay where they were.
-            bool trotting = horse.Gait == 2 && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
+            bool trotting = horse.Gait == 2 && !Breeds.HorseBreed.Racks(horse) && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
             if (back == null || seat.parent == null) seat.localPosition = seatRest;
             if (lastBackSpeed < 0f && backSpeed >= 0f && Time.time - beatAt > 0.2f)
             {

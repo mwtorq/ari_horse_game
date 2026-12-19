@@ -15,7 +15,7 @@ namespace Ranch.EditorTools
     /// Generates the M1 ranch scene, URP pipeline and grading from the data in Assets/Ranch/Art and Assets/Ranch/Data.
     /// Layout coordinates are Blender space (Z up); B2U applies the same axis change Unity uses for Blender FBX files.
     /// </summary>
-    public static class RanchSceneBuilder
+    public static partial class RanchSceneBuilder
     {
         public const string ScenePath = Gen + "/Ranch.unity";
         const string Art = "Assets/Ranch/Art";
@@ -65,6 +65,7 @@ namespace Ranch.EditorTools
         public static string Build()
         {
             HorseControllers.Clear();
+            RundownReset();
             Materials.Clear();
             Prefabs.Clear();
             if (AssetDatabase.IsValidFolder(Gen)) AssetDatabase.DeleteAsset(Gen);
@@ -84,16 +85,30 @@ namespace Ranch.EditorTools
             BuildVolume();
 
             var world = new GameObject("Ranch").transform;
-            AddMeshColliders(Place("House", layout.house, world));
+            var house = Place("House", layout.house, world);
+            AddMeshColliders(house);
+            try { BuildHouseInside(house); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] house inside skipped: " + e); }
             var barn = Place("Barn", layout.barn, world);
             AddMeshColliders(barn);
             ranchBarn = barn;
             try { BuildBarnInside(barn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn inside skipped: " + e); }
+            try { BuildCats(barn); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] barn cats skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
-            foreach (var f in layout.fences) BuildFence(f, world);
+            for (int fi = 0; fi < layout.fences.Length; fi++)
+            {
+                int first = world.childCount;
+                BuildFence(layout.fences[fi], world);
+                try { RundownFence(fi, layout.fences[fi], world, first); }
+                catch (Exception e) { Debug.LogWarning("[Ranch] rundown fence skipped: " + e); }
+            }
             foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
+            // The run-down start (B190): broken and worn versions of the house, barn, fences and yard, each a repair spot.
+            try { RundownHouse(house, world); RundownBarn(barn, world); RundownYard(world); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] rundown skipped: " + e); }
             foreach (var horse in layout.horses ?? new HorseSpec[0])
             {
                 if (!string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
@@ -144,6 +159,18 @@ namespace Ranch.EditorTools
                 RenderSettings.fogStartDistance = 300f;
                 RenderSettings.fogEndDistance = 2600f;
             }
+
+            try { RundownFinish(); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
+
+            // The opening story's apartment (unity/Assets/Opening): its prefab, plus CI screenshots of it.
+            try
+            {
+                var opening = AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(asm => asm.GetType("Opening.EditorTools.OpeningSetBuilder")).FirstOrDefault(t => t != null);
+                opening?.GetMethod("BuildAndShoot", Type.EmptyTypes)?.Invoke(null, null);
+            }
+            catch (Exception e) { Debug.LogWarning("[Ranch] opening set skipped: " + e); }
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -679,6 +706,7 @@ namespace Ranch.EditorTools
                 player.riderFigure = rider.transform;
                 player.riderAnchor = rider.transform.Find("SeatAnchor");
                 rider.SetActive(false);
+                Creator.EditorTools.CreatorSetup.Install(player, rider);   // character creator (B225): boy figure and picks
             }
             else Debug.LogWarning("[Ranch] rider prefab or player missing");
 
@@ -704,6 +732,55 @@ namespace Ranch.EditorTools
         }
 
         static Transform ranchBarn;
+
+        /// <summary>Two barn cats (B209): a gray one on the hay bales and a ginger one on a feed barrel, each
+        /// washing a paw. Spots are in the barn model's own coordinates like the stalls (x right, y back, z up).</summary>
+        static void BuildCats(Transform barn)
+        {
+            if (!File.Exists(Path.GetFullPath($"{Art}/Models/BarnCat.fbx"))) return;
+            var clip = AssetDatabase.LoadAllAssetsAtPath($"{Art}/Models/BarnCat.fbx").OfType<AnimationClip>()
+                .FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+            AnimatorController ctrl = null;
+            if (clip != null)
+            {
+                ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/BarnCat.controller");
+                ctrl.AddParameter(new AnimatorControllerParameter { name = "Pace", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                var state = ctrl.layers[0].stateMachine.AddState("Groom");
+                state.motion = clip;
+                state.speedParameterActive = true;
+                state.speedParameter = "Pace";
+            }
+            // name, x, y, z, facing (degrees, 0 = toward the front door), coat texture, fur texture, pace, size
+            var cats = new (string name, float x, float y, float z, float face, string coat, string fur, float pace, float size)[]
+            {
+                ("Gray barn cat", -3.42f, 7.36f, 0.2f + 0.72f, 35f, "", "", 1f, 1f),
+                ("Ginger barn cat", 3.0f, 7.35f, 0.2f + 0.87f, -30f, "Textures/cat_coat_ginger.jpg", "Textures/cat_fur_ginger_atlas.png", 0.82f, 0.92f),
+            };
+            int n = 0;
+            foreach (var c in cats)
+            {
+                var holder = new GameObject(c.name).transform;
+                holder.SetParent(barn, false);
+                holder.localPosition = new Vector3(-c.x, c.z, -c.y);
+                // The model faces Unity +Z; the barn's front door is at local +Z.
+                holder.localRotation = Quaternion.Euler(0f, c.face, 0f);
+                holder.localScale = Vector3.one * c.size;
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("BarnCat"), holder);
+                inst.transform.localPosition = Vector3.zero;
+                var an = inst.GetComponent<Animator>();
+                if (an == null) an = inst.AddComponent<Animator>();
+                an.runtimeAnimatorController = ctrl;
+                an.applyRootMotion = false;
+                an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                var cat = holder.gameObject.AddComponent<Ranch.RanchCat>();
+                cat.coat = Tex(c.coat);
+                cat.fur = Tex(c.fur);
+                cat.pace = c.pace;
+                cat.startAt = n * 0.37f;
+                n++;
+            }
+            Debug.Log($"[Ranch] barn cats: {n}, clip {(clip != null ? clip.name : "none")}");
+        }
 
         /// <summary>A prop marked inBarn stands on the barn floor; its position is in the barn model's own
         /// coordinates (x right, y back, front door at -y), like the stalls in barn.json. A prop with no model
@@ -812,14 +889,28 @@ namespace Ranch.EditorTools
         static readonly Dictionary<string, AnimatorController> HorseControllers = new Dictionary<string, AnimatorController>();
 
         // Coats for herd horses: a multiplier on the model's own coat, and a plain name for it.
-        static readonly (string name, Color tint)[] PaintCoats =
+        // Each has a name, a coat texture made by Tools/blender/coat_variants.py ("" = the model's own), a tint
+        // on it and a tint for mane and tail. Every wild horse draws one at random when a new game starts.
+        static readonly (string name, string tex, Color tint, Color hair)[] PaintCoats =
         {
-            ("Pinto", Color.white), ("Dark pinto", new Color(0.6f, 0.5f, 0.44f)), ("Dun pinto", new Color(0.92f, 0.84f, 0.68f)),
-            ("Smoky pinto", new Color(0.5f, 0.49f, 0.5f)), ("Red pinto", new Color(0.95f, 0.72f, 0.6f)),
+            ("Pinto", "", Color.white, Color.white),
+            ("Dark pinto", "", new Color(0.6f, 0.5f, 0.44f), new Color(0.7f, 0.65f, 0.6f)),
+            ("Black pinto", "Textures/horse_coat_piebald.jpg", Color.white, new Color(0.45f, 0.45f, 0.45f)),
+            ("Bay", "Textures/horse_coat_bay.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),
+            ("Dark bay", "Textures/horse_coat_bay.jpg", new Color(0.66f, 0.6f, 0.58f), new Color(0.25f, 0.24f, 0.24f)),
+            ("Chestnut", "Textures/horse_coat_chestnut.jpg", Color.white, new Color(0.85f, 0.6f, 0.45f)),
+            ("Black", "Textures/horse_coat_black.jpg", Color.white, new Color(0.22f, 0.22f, 0.22f)),
+            ("Buckskin", "Textures/horse_coat_palomino.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),
+            ("Dun", "Textures/horse_coat_buckskin.jpg", Color.white, new Color(0.4f, 0.36f, 0.33f)),
         };
-        static readonly (string name, Color tint)[] AkhalCoats =
+        static readonly (string name, string tex, Color tint, Color hair)[] AkhalCoats =
         {
-            ("Bay", Color.white), ("Dark bay", new Color(0.62f, 0.56f, 0.54f)), ("Buckskin", new Color(1f, 0.94f, 0.74f)),
+            ("Bay", "", Color.white, Color.white),
+            ("Dark bay", "", new Color(0.62f, 0.56f, 0.54f), Color.white),
+            ("Black", "Textures/akhal_coat_black.jpg", Color.white, new Color(0.5f, 0.5f, 0.5f)),
+            ("Chestnut", "Textures/akhal_coat_chestnut.jpg", Color.white, new Color(1f, 0.8f, 0.65f)),
+            ("Palomino", "Textures/akhal_coat_palomino.jpg", Color.white, Color.white),
+            ("Gray", "Textures/akhal_coat_gray.jpg", Color.white, new Color(0.8f, 0.8f, 0.8f)),
         };
 
         /// <summary>Three wild herds of five to seven. They are built parked out on the land; RanchHerd moves
@@ -852,9 +943,14 @@ namespace Ranch.EditorTools
                 {
                     // Mostly the lighter model; one of the other in each herd.
                     var src = i == 2 && specs.Length > 1 ? light[light.Length - 1] : light[0];
+                    // Breeds (Assets/Breeds): each wild horse is a breed built on one of the two models.
+                    string breed = Breeds.EditorTools.BreedSetup.WildBreed(k, i);
+                    var breedSrc = specs.FirstOrDefault(sp => sp.model == Breeds.EditorTools.BreedSetup.ModelFor(breed));
+                    if (breedSrc != null) src = breedSrc;
                     bool akhal = src.model.Contains("Akhal");
                     var coats = akhal ? AkhalCoats : PaintCoats;
-                    var coat = coats[rng.Next(coats.Length)];
+                    int pick = rng.Next(coats.Length);
+                    var coat = coats[pick];
                     float a = i * 137.5f * Mathf.Deg2Rad, r = i == 0 ? 0f : 4.5f + 2.6f * Mathf.Sqrt(i);
                     string label = coat.name + " " + kinds[i % kinds.Length];
                     if (!used.Add(label)) label = (akhal ? "Tall " : "Young ") + label.ToLowerInvariant();
@@ -868,10 +964,17 @@ namespace Ranch.EditorTools
                     horse.gameObject.name = $"Wild{k + 1}_{i + 1}";
                     horse.wild = true;
                     horse.coatTint = coat.tint;
+                    horse.coatTextures = coats.Select(c => Tex(c.tex)).ToArray();
+                    horse.coatTints = coats.Select(c => c.tint).ToArray();
+                    horse.hairTints = coats.Select(c => c.hair).ToArray();
+                    horse.coatNames = coats.Select(c => c.name).ToArray();
+                    horse.coatIndex = pick;
+                    horse.kind = kinds[i % kinds.Length];
                     horse.SetTack(false);                                   // no saddle or shoes in the wild
                     horse.ranchHome = B2U(specs[0].pos[0], specs[0].pos[1], 0f);
                     float size = kinds[i % kinds.Length] == "colt" || kinds[i % kinds.Length] == "filly" ? 0.9f : 0.96f + (float)rng.NextDouble() * 0.08f;
                     horse.transform.localScale = Vector3.one * size;
+                    Breeds.EditorTools.BreedSetup.Apply(horse, breed);
                     // Many horses: animate and skin only what the camera can see.
                     foreach (var an in horse.GetComponentsInChildren<Animator>(true)) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                     foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;

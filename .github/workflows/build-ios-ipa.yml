@@ -11,12 +11,12 @@ name: Build iOS (App Store IPA)
 # - SIDESTORE_SKIP_IPA_PACKAGE: PR tips default to compile/archive-only (no fat zip)
 #   while store IPA refreshes are paused; push to main/ongoing still packages.
 #   Override with repo var SIDESTORE_SKIP_IPA_PACKAGE=0|1 or workflow_dispatch input.
+# Turned off for pushes and pull requests on Dec 19, 2026 (B125, user: "Yes, turn off"): this builds the old
+# Swift/SceneKit app, which is no longer the download, and it used Mac minutes on every push. It can still be
+# started by hand from the Actions tab. To turn it back on, restore:
+#   push: {branches: [main, ongoing]}
+#   pull_request: {branches: [main, ongoing]}
 on:
-  push:
-    branches: [main, ongoing]
-  pull_request:
-    # Include immersive base so stacked #37 (opening-on-3d) still gets SideStore CI
-    branches: [main, ongoing, cursor/ios-immersive-3d-74b3]
   workflow_dispatch:
     inputs:
       skip_sidestore_ipa:

@@ -1,71 +1,97 @@
-# Horse Game (`ari_horse_game`)
+# A Horse Chapter
 
-Native iOS game (**SceneKit + Swift**, Metal-backed) for **iPhone and iPad**. Immersive 3D ranch free-roam is the play path — not SpriteKit 2D atlases. Browser Three.js under `web-3d-game/` remains a separate prototype / parity reference; **do not publish** unless asked.
+**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad**. You inherit your great-grandmother's rundown ranch, care for and ride your horses, tame wild ones, compete in shows and explore a large world with a town, farms, a city, a desert, a tundra and a hidden city under the sea.
 
-- **Display name:** Horse Game (temporary)
-- **Bundle ID:** `com.timberwilde.horse_game`
-- **Deployment target:** iOS 17.0
-- **Version:** 1.2.0 (build 130 — Horse Tales v6 authored GLB/OBJ meshes)
+A Horse Chapter is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](unity/) folder. Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
 
-## Native play (v1.2 — Horse Tales realism)
+- **Bundle ID:** `com.timberwilde.ahorsechapter`
+- **Engine:** Unity `6000.3.29f1`, Universal Render Pipeline (fallback: Godot 4)
+- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop)
 
-- Title → full creator → NYC opening → Emerald Pasture **3D** free-roam
-- Full graphics rewrite: dense lofted Morgan, fashion rider, textured meadow/barn interior, Horse Tales soft sun + cool shadows
-- Ride and Rescue proportions, ranch neutrals (not pink)
-- Full systems: care, shops, shows, wild tame, mower, auto-care, discovery fast travel, day clock, quests
-- Track remaining gaps: Project store `docs/ios-parity-gaps.md`
+Status as of December 19, 2026: in active development. Most of the features below are built and in the dev download, but many still await an on-device check.
 
-No web publishes from this track.
+## Download the dev build
 
-## Browser 3D ride (`web-3d-game/`)
+The latest build of the `ongoing` branch is published to the prerelease **[`unity-dev-latest`](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest)** as `AHorseChapter-dev-unsigned.ipa`. Install it with SideStore. The release notes name the GitHub Actions run that built it.
 
-Separate Three.js slice (not the iOS performance path):
+Feature-branch builds go to `unity-dev-preview`, and the world map branch goes to `unity-dev-world`. Use those only for testing a branch.
 
-```bash
-cd web-3d-game && npm install && npm run dev
-```
+## What's in the game
 
-## Central accounts API (`accounts-api/`) — B7 scaffold
+**Start and saves**
+- Title screen with Continue, New game and Profiles. Name your rider and farm; several profiles per device.
+- Opening story: New York City, a phone call about Great-Grandma Nina's farm, photos then and now, and a fly-in over the real world to the ranch. Skippable.
+- Coins, XP (levels to 50), items, horses and progress save per profile.
 
-Cross-device profiles / GameSave sync API (email+password, email verify, TOTP MFA, Postgres/PGlite). See `accounts-api/README.md`. Not a horse-3d-play publish.
+**The ranch**
+- Walk the ranch in first person: farmhouse, gambrel barn, fences, gates that swing open, paddock, trees and wildflower meadows.
+- Walk-in barn with six stalls, bedding, water buckets, a storage bay and lamps. Dismount in a free stall to give a horse its stall.
+- In progress: a rundown ranch you repair, and a walk-in ranch house with an interior.
 
-```bash
-cd accounts-api && npm install && ALLOW_DEV_AUTH=1 npm run smoke
-```
+**Horses and riding**
+- Two horses: a paint horse with a Western saddle and an Akhal-Teke. Each has its own gaits (walk, trot, posting trot, canter, gallop) with planted hooves.
+- One finger moves (and steers while riding), two fingers move the camera.
+- Jumping with a timing bar and rails that fall, practice jumps in the paddock.
+- Sprint with an energy bar that drains and recharges.
+- Lead a horse on foot and turn it out to graze.
+- Wild herds near the ranch: calm a horse, feed it, ride it home and it stays.
+- Horse talents (speed and jumping) that grow with work.
+- Wading and swimming in the sea.
 
-## Branches
+**Care**
+- Fed, Water and Coat levels that run down over time and faster with work. Hay from the hay stack, the hand pump and trough, and brushing. A hungry or thirsty horse won't gallop.
 
-- `main` — default / release
-- `ongoing` — day-to-day working branch
-- Prefs: PRs ideally **`ongoing` → `main`**; agent feature branches may PR **`cursor/…` → `main`** for review
+**Shows, town and people**
+- Jumping show round at the jump ring, a timed race lap at the racetrack and a barrel round at the barrel pen, with ribbons, coins and XP.
+- Shops you can walk into, with treats, carrots and a brush to buy.
+- Three daily tasks, and one daily favor from each named townsperson.
+- Townsfolk, stablehands, show hosts and merfolk who walk around, greet you and look at you as you pass.
 
-## CI: iOS IPAs
+**World**
+- A large world around the ranch, laid out from the user's map: country town, four neighbor farms, dressage arena, jump ring, racetrack, barrel pen, beach, mine, cave, a city in the northeast, desert in the southwest, tundra in the southeast, and a hidden underwater city in the northwest.
+- In progress: a world map screen with places revealed as you discover them, and a country-town look for the town.
 
-Workflow: [`.github/workflows/build-ios-ipa.yml`](.github/workflows/build-ios-ipa.yml) (mirror of dog_show / jrtca-results iOS jobs; **macos-15** GitHub-hosted runners; no self-hosted Mac).
+**Sound**
+- Hoof beats and footsteps that match the ground, horse breathing and voice, tack, gate, pump and hay sounds, and background sound per region. See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
 
-| Job | Artifact | When |
-|---|---|---|
-| **iOS (SideStore IPA)** | `ios-sidestore` → `releases/horse-game-*-sidestore.ipa` + `ios-build-note.txt` | Every push to `main`/`ongoing`, PRs to `main`, `workflow_dispatch` |
-| **iOS (App Store IPA)** | `ios-appstore` → `releases/horse-game-*-appstore.ipa` + `ios-appstore-note.txt` | Same triggers **only if** signing secrets are present; otherwise skips cleanly |
+The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 
-### GitHub Actions secrets (App Store job only)
+## Repository layout
 
-Same names/flow as dog_show_results_app:
+| Path | What it is |
+|---|---|
+| [`unity/`](unity/) | **The game.** Unity project; the scene is generated at build time. See [`unity/README.md`](unity/README.md). |
+| `unity/Assets/Ranch/` | Ranch, horses, riding, care, barn, shops, tasks, shows |
+| `unity/Assets/World/` | The world map: land, sea, town, farms, city, regions |
+| `unity/Assets/People/` | Rider, townsfolk and merfolk models and behavior |
+| `unity/Assets/Sound/` | Sound system |
+| `unity/Assets/Save/`, `unity/Assets/Opening/` | Profiles and saves; the opening story |
+| `unity/Tools/` | Blender and Python scripts that build the art and data |
+| [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md) | License of every asset in the game |
+| [`docs/`](docs/) | Build handoff, request backlog, 42-point design, preferences, world map guide |
+| `concept-art-gallery/`, `media/` | Concept art the game is judged against |
+| `HorseGame/` | **Legacy** Swift/SceneKit app (old bundle ID `com.timberwilde.horse_game`). Kept for reference. |
+| `web-3d-game/` | **Legacy** Three.js prototype. Reference only; never published. |
+| `accounts-api/` | Scaffold for cross-device accounts and cloud saves (not yet wired to the Unity game) |
 
-- `APP_STORE_CONNECT_API_KEY`
-- `APP_STORE_CONNECT_API_KEY_ID`
-- `APP_STORE_CONNECT_ISSUER_ID`
-- `BUILD_CERTIFICATE_BASE64`
-- `P12_PASSWORD`
-- `BUILD_PROVISION_PROFILE_BASE64`
+## How builds work
 
-`BUILD_PROVISION_PROFILE_BASE64` must be an App Store distribution profile for **`com.timberwilde.horse_game`**.
+The workflow [`.github/workflows/unity-ios.yml`](.github/workflows/unity-ios.yml) runs on pushes that touch `unity/**`:
 
-### Local packaging (on macOS)
+1. **Unity export (Linux):** game-ci generates the scene, renders CI screenshots (pushed to the `ci-screenshots` branch) and exports the iOS Xcode project.
+2. **Unsigned IPA (macOS):** archives the Xcode project with signing off and packages the SideStore IPA.
+3. **Publish:** builds of `ongoing` replace the IPA on `unity-dev-latest`.
 
-```bash
-./scripts/package-ios-sidestore.sh  # unsigned SideStore IPA
-./scripts/package-ios-appstore.sh   # needs cert + profile imported
-```
+A full run takes about 20 to 26 minutes. It needs the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`.
 
-Artifacts land in `releases/`.
+Rules for CI (from [`CLAUDE.md`](CLAUDE.md)): one IPA run at a time, put `[skip ci]` on work-in-progress and docs-only commits, and build only the SideStore IPA unless asked otherwise. The older [`build-ios-ipa.yml`](.github/workflows/build-ios-ipa.yml) builds the legacy SceneKit app.
+
+## Branches and pull requests
+
+- `main`: default branch. Every change needs a PR.
+- `ongoing`: working branch. Feature branches open PRs into `ongoing`; then `ongoing` is merged into `main`.
+- The user merges into `main`. No force-pushes to either branch.
+
+## Working on this repo
+
+Read [`CLAUDE.md`](CLAUDE.md) first. It holds the standing rules (realism bar, free assets only, no copyrighted reference art or private horse files in the repo, secrets by name only) and points to the full history in [`docs/build-handoff.md`](docs/build-handoff.md).
