@@ -59,12 +59,6 @@ jobs:
           restore-keys: |
             unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
 
-      # Shown small in the corner of the game, so a tester can tell which build is installed.
-      - name: Write the build stamp
-        run: |
-          mkdir -p unity/Assets/Ranch/Resources
-          echo "run $GITHUB_RUN_ID  ${GITHUB_SHA::7}  $GITHUB_REF_NAME" > unity/Assets/Ranch/Resources/build_stamp.txt
-
       - name: Generate scene and export Xcode project
         uses: game-ci/unity-builder@v5
         env:
@@ -213,7 +207,7 @@ jobs:
         run: |
           if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
           cp "$IPA" AHorseChapter-dev-unsigned.ipa
-          notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ). The same run id shows in the bottom-left corner of the game."
+          notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
           else

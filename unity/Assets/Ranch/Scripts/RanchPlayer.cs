@@ -447,24 +447,8 @@ namespace Ranch
             return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
         }
 
-        string stamp;
-
-        void DrawStamp()
-        {
-            if (stamp == null)
-            {
-                var t = Resources.Load<TextAsset>("build_stamp");
-                stamp = t != null ? t.text.Trim() : "local build";
-            }
-            var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(10, Screen.height / 60), alignment = TextAnchor.LowerLeft };
-            GUI.color = new Color(1f, 1f, 1f, 0.55f);
-            GUI.Label(new Rect(Screen.width * 0.03f, Screen.height - style.fontSize * 2.2f, Screen.width * 0.6f, style.fontSize * 1.8f), stamp, style);
-            GUI.color = Color.white;
-        }
-
         void OnGUI()
         {
-            DrawStamp();
             if (buttonStyle == null)
             {
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
