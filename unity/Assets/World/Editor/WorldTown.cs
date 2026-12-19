@@ -28,7 +28,9 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; }
+        [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
+        [Serializable] class Sea { public float x, z, r, y; }
 
         struct Spec
         {
@@ -76,11 +78,41 @@ namespace World.EditorTools
             { "lamp", new Spec(Tex + "street_lamp_01_diff.jpg", Tex + "street_lamp_01_nor.jpg", Color.white, 0.4f, 0.6f) },
             { "lamp_glass", new Spec(null, null, C(0.92f, 0.88f, 0.74f), 0.8f, 0f, 0.35f) },
             { "lamp_bulb", new Spec(null, null, C(1f, 0.92f, 0.7f), 0.5f, 0f, 0.8f) },
+            // pass 3 landmarks: mine, cave mouth, city
+            // the hidden mer-city
+            { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
+            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.62f) },
+            { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
+            { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
+            { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
+            { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
+            // shop interiors (B172)
+            { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
+            { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
+            { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },
+            { "g_clay", new Spec(null, null, C(0.62f, 0.33f, 0.20f), 0.1f) },
+            { "g_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
+            { "g_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
+            { "g_leather", new Spec(null, null, C(0.30f, 0.17f, 0.09f), 0.3f) },
+            { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
+            { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
+            { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
+            { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
+            { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
+            { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
+            { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", null, Color.white, 0.82f, 0.1f) },
+            { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
+            { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
+            { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
+            { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
         };
 
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
         static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
         static readonly Dictionary<string, Mesh> SignMeshes = new Dictionary<string, Mesh>();
+        static readonly Dictionary<string, float[]> ModelBoxes = new Dictionary<string, float[]>();
+        [Serializable] class BoxSet { public string m; public float[] b; }
+        [Serializable] class BoxFile { public BoxSet[] models; }
 
         public static void Build(Transform holder, Terrain ranchTerrain)
         {
@@ -91,6 +123,11 @@ namespace World.EditorTools
             if (!File.Exists(json)) { Debug.LogWarning("[World] no props.json, town and farms left out"); return; }
             var file = JsonUtility.FromJson<PropFile>(File.ReadAllText(json));
             if (!AssetDatabase.IsValidFolder(Gen + "/Meshes")) AssetDatabase.CreateFolder(Gen, "Meshes");
+            ModelBoxes.Clear();
+            string boxJson = Path.GetFullPath(Data + "/colliders.json");
+            if (File.Exists(boxJson))
+                foreach (var set in JsonUtility.FromJson<BoxFile>(File.ReadAllText(boxJson)).models ?? new BoxSet[0])
+                    ModelBoxes[set.m] = set.b;
 
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
@@ -107,7 +144,7 @@ namespace World.EditorTools
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;
                 if (p.c >= 0) ApplySign(inst, p.c);
-                AddColliders(inst, p.col);
+                AddColliders(inst, p.col, p.m);
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
                     if (r.GetComponentInParent<WorldSpin>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
@@ -139,6 +176,45 @@ namespace World.EditorTools
                     moved++;
                 }
                 Debug.Log($"[World] townsfolk moved into town: {moved} of {file.people.Length}");
+            }
+
+            // The sea: depth API for wading and swimming, the underwater look, the mer-city's walkable floor, and an
+            // unseen wall around the mer-city so nobody walks off into the open sea bed.
+            var seaComp = holder.gameObject.AddComponent<WorldSea>();
+            if (file.sea != null && file.sea.r > 0f)
+            {
+                seaComp.cityCenter = new Vector3(file.sea.x, 0f, file.sea.z);
+                seaComp.cityRadius = file.sea.r + 4f;
+                var ring = new GameObject("MerCity Bounds").transform;
+                ring.SetParent(parent, false);
+                const int segs = 36;
+                float segLen = 2f * Mathf.PI * file.sea.r / segs + 1f;
+                for (int i = 0; i < segs; i++)
+                {
+                    float a = 2f * Mathf.PI * i / segs;
+                    var wall = new GameObject("Wall").transform;
+                    wall.SetParent(ring, false);
+                    wall.position = new Vector3(file.sea.x + Mathf.Cos(a) * file.sea.r, file.sea.y + 15f, file.sea.z + Mathf.Sin(a) * file.sea.r);
+                    wall.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+                    var wc = wall.gameObject.AddComponent<BoxCollider>();
+                    wc.size = new Vector3(1f, 34f, segLen);
+                }
+            }
+            if (file.portals != null)
+            {
+                foreach (var pt in file.portals)
+                {
+                    var go = new GameObject("Cave Passage");
+                    go.transform.SetParent(parent, false);
+                    go.transform.position = new Vector3(pt.x, pt.y, pt.z);
+                    var trig = go.AddComponent<BoxCollider>();
+                    trig.isTrigger = true;
+                    trig.size = new Vector3(pt.sx, pt.sy, pt.sz);
+                    var portal = go.AddComponent<WorldPortal>();
+                    portal.target = new Vector3(pt.tx, pt.ty, pt.tz);
+                    portal.targetYaw = pt.yaw;
+                }
+                Debug.Log($"[World] cave passages: {file.portals.Length}");
             }
 
             // Keep-clear zones for wild herds (ranch thread calls World.WorldZones.WildOk by reflection).
@@ -190,6 +266,24 @@ namespace World.EditorTools
             }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
+            if (key == "m_kelp")
+            {
+                m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
+                m.doubleSidedGI = true;
+            }
+            if (s.tint.a < 0.99f)
+            {
+                // see-through glass (shop windows): URP Lit, transparent surface
+                m.SetFloat("_Surface", 1f);
+                m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.DisableKeyword("_ALPHATEST_ON");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
             if (s.emit > 0f)
             {
                 m.EnableKeyword("_EMISSION");
@@ -277,9 +371,36 @@ namespace World.EditorTools
             }
         }
 
-        static void AddColliders(GameObject inst, int kind)
+        static void AddColliders(GameObject inst, int kind, string model)
         {
             if (kind <= 0) return;
+            if (kind == 5)
+            {
+                // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the
+                // model's own space. A warm lamp inside so the room is not a dark hole.
+                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null);
+                if (first == null || !ModelBoxes.TryGetValue(model, out var b))
+                {
+                    Debug.LogWarning("[World] no collider boxes for '" + model + "'; left without colliders");
+                    return;
+                }
+                for (int i = 0; i + 5 < b.Length; i += 6)
+                {
+                    var box = first.gameObject.AddComponent<BoxCollider>();
+                    box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
+                    box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
+                }
+                var lampGo = new GameObject("ShopLamp");
+                lampGo.transform.SetParent(first.transform, false);
+                lampGo.transform.localPosition = new Vector3(0f, 2.3f, 0.6f);
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.86f, 0.62f);
+                lamp.intensity = 9f;
+                lamp.range = 9f;
+                lamp.shadows = LightShadows.None;
+                return;
+            }
             if (kind == 4)
             {
                 // Gate: solid piers each side, open archway 3.5 m wide in the middle.

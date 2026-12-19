@@ -1,0 +1,149 @@
+using UnityEngine;
+
+namespace World
+{
+    /// <summary>
+    /// The sea, for movement and for the camera.
+    ///
+    /// Movement (ranch thread, by reflection): <see cref="DepthAt"/> gives the depth of water over the ground at a
+    /// point (0 on land). Wade from <see cref="WadeDepth"/>, swim at the surface from <see cref="SwimDepth"/>.
+    /// Inside the hidden mer-city (reached through the cave) it returns 0, because there the sea floor is the
+    /// street and walking on it is right.
+    ///
+    /// Camera: when the view dips below the surface the scene turns to underwater light: thick blue-green haze,
+    /// no sky, dimmer and bluer sun. Restored when the camera comes back up.
+    /// </summary>
+    public class WorldSea : MonoBehaviour
+    {
+        public const float SeaLevel = 0f;
+        public const float WadeDepth = 0.35f;      // knee deep: slow down, splash
+        public const float SwimDepth = 1.25f;      // chest deep for a horse: swim at the surface from here
+
+        [Tooltip("Center (x, z) and radius of the mer-city, where the sea floor is walkable")]
+        public Vector3 cityCenter;
+        public float cityRadius = 0f;
+        public Color hazeShallow = new Color(0.10f, 0.42f, 0.48f);
+        public Color hazeDeep = new Color(0.02f, 0.16f, 0.24f);
+
+        static WorldSea instance;
+        static WorldSea Instance
+        {
+            get
+            {
+                if (instance == null) instance = FindFirstObjectByType<WorldSea>();
+                return instance;
+            }
+        }
+
+        /// <summary>True inside the mer-city, where walking on the sea floor is intended.</summary>
+        public static bool InMerCity(Vector3 worldPos)
+        {
+            var s = Instance;
+            if (s == null || s.cityRadius <= 0f) return false;
+            float dx = worldPos.x - s.cityCenter.x, dz = worldPos.z - s.cityCenter.z;
+            return dx * dx + dz * dz < s.cityRadius * s.cityRadius;
+        }
+
+        /// <summary>Ground height (world y) under a point, or a deep sea floor where no land tile exists.</summary>
+        public static float GroundAt(Vector3 worldPos)
+        {
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 o = t.transform.position, sz = t.terrainData.size;
+                if (worldPos.x < o.x || worldPos.z < o.z || worldPos.x > o.x + sz.x || worldPos.z > o.z + sz.z) continue;
+                return t.SampleHeight(worldPos) + o.y;
+            }
+            return -40f;
+        }
+
+        /// <summary>Depth of sea water over the ground at a point, in meters; 0 on land and inside the mer-city.</summary>
+        public static float DepthAt(Vector3 worldPos)
+        {
+            if (InMerCity(worldPos)) return 0f;
+            return Mathf.Max(0f, SeaLevel - GroundAt(worldPos));
+        }
+
+        // ------------------------------------------------------------------ underwater look
+        bool under;
+        bool savedFog;
+        FogMode savedMode;
+        Color savedFogColor, savedBack, savedSun, savedSky, savedEq, savedGround;
+        float savedDensity, savedSunIntensity;
+        CameraClearFlags savedClear;
+        Camera cam;
+        Light sun;
+
+        void LateUpdate()
+        {
+            if (cam == null) cam = Camera.main;
+            if (cam == null) return;
+            float y = cam.transform.position.y;
+            // only where there is water over the camera: below sea level and over the sea bed, not in a cellar
+            bool now = y < SeaLevel - 0.05f && GroundAt(cam.transform.position) < SeaLevel - 0.3f;
+            if (now != under) Apply(cam, now);
+            if (under) Tune(SeaLevel - y);
+        }
+
+        void OnDisable()
+        {
+            if (under && cam != null) Apply(cam, false);
+        }
+
+        /// <summary>Turns the underwater look on or off for a camera (also used by the editor screenshots).</summary>
+        public void Apply(Camera c, bool on)
+        {
+            if (on == under) return;
+            under = on;
+            cam = c;
+            if (sun == null) sun = RenderSettings.sun;
+            if (on)
+            {
+                savedFog = RenderSettings.fog;
+                savedMode = RenderSettings.fogMode;
+                savedFogColor = RenderSettings.fogColor;
+                savedDensity = RenderSettings.fogDensity;
+                savedClear = c.clearFlags;
+                savedBack = c.backgroundColor;
+                savedSky = RenderSettings.ambientSkyColor;
+                savedEq = RenderSettings.ambientEquatorColor;
+                savedGround = RenderSettings.ambientGroundColor;
+                if (sun != null) { savedSun = sun.color; savedSunIntensity = sun.intensity; }
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.Exponential;
+                c.clearFlags = CameraClearFlags.SolidColor;
+                Tune(SeaLevel - c.transform.position.y);
+            }
+            else
+            {
+                RenderSettings.fog = savedFog;
+                RenderSettings.fogMode = savedMode;
+                RenderSettings.fogColor = savedFogColor;
+                RenderSettings.fogDensity = savedDensity;
+                c.clearFlags = savedClear;
+                c.backgroundColor = savedBack;
+                RenderSettings.ambientSkyColor = savedSky;
+                RenderSettings.ambientEquatorColor = savedEq;
+                RenderSettings.ambientGroundColor = savedGround;
+                if (sun != null) { sun.color = savedSun; sun.intensity = savedSunIntensity; }
+            }
+        }
+
+        void Tune(float depth)
+        {
+            float k = Mathf.Clamp01(depth / 25f);
+            Color haze = Color.Lerp(hazeShallow, hazeDeep, k);
+            RenderSettings.fogColor = haze;
+            RenderSettings.fogDensity = Mathf.Lerp(0.045f, 0.022f, k);       // murkier near the surface chop, clearer deep
+            if (cam != null) cam.backgroundColor = haze;
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.30f, 0.62f, 0.68f), new Color(0.12f, 0.34f, 0.46f), k);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.20f, 0.46f, 0.50f), new Color(0.08f, 0.26f, 0.36f), k);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.10f, 0.26f, 0.28f), new Color(0.04f, 0.14f, 0.20f), k);
+            if (sun != null)
+            {
+                sun.color = Color.Lerp(new Color(0.62f, 0.92f, 0.95f), new Color(0.35f, 0.70f, 0.85f), k);
+                sun.intensity = savedSunIntensity * Mathf.Lerp(0.75f, 0.4f, k);
+            }
+        }
+    }
+}
