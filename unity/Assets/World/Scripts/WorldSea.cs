@@ -23,7 +23,7 @@ namespace World
         public Vector3 cityCenter;
         public float cityRadius = 0f;
         public Color hazeShallow = new Color(0.10f, 0.42f, 0.48f);
-        public Color hazeDeep = new Color(0.02f, 0.16f, 0.24f);
+        public Color hazeDeep = new Color(0.05f, 0.30f, 0.40f);
 
         static WorldSea instance;
         static WorldSea Instance
@@ -134,15 +134,15 @@ namespace World
             float k = Mathf.Clamp01(depth / 25f);
             Color haze = Color.Lerp(hazeShallow, hazeDeep, k);
             RenderSettings.fogColor = haze;
-            RenderSettings.fogDensity = Mathf.Lerp(0.045f, 0.022f, k);       // murkier near the surface chop, clearer deep
+            RenderSettings.fogDensity = Mathf.Lerp(0.045f, 0.014f, k);       // murkier near the surface chop, clearer deep
             if (cam != null) cam.backgroundColor = haze;
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.30f, 0.62f, 0.68f), new Color(0.12f, 0.34f, 0.46f), k);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.20f, 0.46f, 0.50f), new Color(0.08f, 0.26f, 0.36f), k);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.10f, 0.26f, 0.28f), new Color(0.04f, 0.14f, 0.20f), k);
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.30f, 0.62f, 0.68f), new Color(0.22f, 0.52f, 0.62f), k);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.20f, 0.46f, 0.50f), new Color(0.16f, 0.42f, 0.52f), k);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.10f, 0.26f, 0.28f), new Color(0.10f, 0.26f, 0.32f), k);
             if (sun != null)
             {
                 sun.color = Color.Lerp(new Color(0.62f, 0.92f, 0.95f), new Color(0.35f, 0.70f, 0.85f), k);
-                sun.intensity = savedSunIntensity * Mathf.Lerp(0.75f, 0.4f, k);
+                sun.intensity = savedSunIntensity * Mathf.Lerp(0.75f, 0.6f, k);
             }
         }
     }
