@@ -171,21 +171,28 @@ namespace Creator
 
         void Finish()
         {
+            // Breadcrumbs (B233): the last one shows on the next launch if the app is closed here.
             if (look != null)
             {
+                Saves.Breadcrumb.Mark("creator: put figure away");
                 UnstageFigure();
                 if (withNames)
                 {
+                    Saves.Breadcrumb.Mark("creator: name horse");
                     var h = look.Starter;
                     if (h != null && h.Needs != null && horseName.Trim().Length > 0) h.Needs.Rename(horseName);
                 }
+                Saves.Breadcrumb.Mark("creator: apply rider");
                 look.ApplyRider();
+                Saves.Breadcrumb.Mark("creator: apply horse");
                 look.ApplyHorse();
             }
             // A profile from before the creator that only changes its look keeps both of its horses.
             if (!withNames && !CreatorLook.Done) RanchStore.SetInt(PlayerLook.OwnedKey, 1);
             CreatorLook.Done = true;
+            Saves.Breadcrumb.Mark("creator: ownership");
             if (look != null) look.ApplyOwnership();
+            Saves.Breadcrumb.Mark("creator: close keyboard and camera");
             CloseKeyboard();
             if (cam != null)
             {
@@ -193,6 +200,7 @@ namespace Creator
                 cam.localPosition = camLocalPos;
                 cam.localRotation = camLocalRot;
             }
+            Saves.Breadcrumb.Mark("creator: done");
             var done = onDone;
             onDone = null;
             Destroy(gameObject);
