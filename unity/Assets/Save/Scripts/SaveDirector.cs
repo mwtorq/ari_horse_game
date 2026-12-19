@@ -83,6 +83,8 @@ namespace Saves
             {
                 spotAt = Time.unscaledTime + 4f;
                 SaveSpot();
+                var at = Player.transform.position;
+                Breadcrumb.Refresh("at " + Mathf.RoundToInt(at.x) + "," + Mathf.RoundToInt(at.z));
             }
             if (Time.unscaledTime > flushAt)
             {
