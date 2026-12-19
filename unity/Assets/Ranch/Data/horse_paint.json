@@ -1,0 +1,7 @@
+{
+ "clipSpeeds": {
+  "Walk": 0.97,
+  "Trot": 1.35,
+  "Gallop": 3.66
+ }
+}

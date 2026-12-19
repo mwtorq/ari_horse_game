@@ -98,12 +98,12 @@ jobs:
           shot="build/screenshots/ranch-editor.png"
           if [ ! -f "$shot" ]; then echo "no screenshot to publish"; exit 0; fi
           tmp="$(mktemp -d)"
-          cp "$shot" "$tmp/ranch-editor.png"
+          cp build/screenshots/*.png "$tmp/"
           printf 'Unity editor render of the ranch scene.\n\nrun: %s\ncommit: %s\nbranch: %s\n' "$GITHUB_RUN_ID" "$SRC_SHA" "$SRC_REF" > "$tmp/README.md"
           cd "$tmp"
           git init -q
           git checkout -q --orphan ci-screenshots
-          git add ranch-editor.png README.md
+          git add ./*.png README.md
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots

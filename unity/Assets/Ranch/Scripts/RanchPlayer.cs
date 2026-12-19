@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Ranch
 {
     /// <summary>
-    /// First-person walk around the ranch. The lower left of the screen is a floating move stick; a drag
-    /// anywhere else turns the view (a corner button flips the drag direction). Keyboard and mouse work in the editor (WASD, hold right mouse button to look).
+    /// First-person walk around the ranch. One finger anywhere is a floating stick: up and down walks, left
+    /// and right turns. Two fingers drag the camera (a corner button flips the drag direction). Keyboard and mouse work in the editor (WASD, hold right mouse button to look).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class RanchPlayer : MonoBehaviour
@@ -16,6 +16,7 @@ namespace Ranch
         public float lookDegreesPerInch = 105f;
         /// <summary>True: the scene follows the finger, like dragging a photo. False: the view turns toward the drag.</summary>
         public bool dragScene = true;
+        public float turnDegreesPerSecond = 130f;
         public float acceleration = 14f;
         public float braking = 20f;
         public Vector3 boundsCenter;
@@ -29,7 +30,14 @@ namespace Ranch
         float bobPhase, bobAmount, baseEye = -1f;
         bool hasMoved;
         float hintAlpha = 1f;
-        Texture2D ringTex, knobTex;
+
+        // Riding
+        RanchHorse[] horses;
+        RanchHorse nearHorse, mount;
+        float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
+        bool gaitLatch, afterLook;
+        readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
+        Vector3 camVelocity;
         GUIStyle hintStyle, buttonStyle;
 
         void Start()
@@ -43,9 +51,8 @@ namespace Ranch
                 pitch = e.x > 180f ? e.x - 360f : e.x;
             }
             dragScene = PlayerPrefs.GetInt("ranch_look_drag_scene", 1) == 1;
-            ringTex = Disc(128, 0.80f, 1.00f);
-            knobTex = Disc(96, 0.00f, 1.00f);
             ApplyLook();
+            horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
         }
 
         void Update()
@@ -56,6 +63,8 @@ namespace Ranch
             ReadKeyboardAndMouse(ref move, ref look);
 
             float dt = Time.deltaTime;
+            if (mount != null) { UpdateRiding(move, look, dt); return; }
+            FindNearHorse();
 
             // Look: finger travel in inches, a little faster for quick flicks, lightly smoothed.
             float dpi = Screen.dpi > 1f ? Screen.dpi : 326f;
@@ -81,12 +90,16 @@ namespace Ranch
 
             // Move: dead zone, then walk up to 60% push and ease into a run by full push.
             const float dead = 0.12f;
-            float raw = Mathf.Clamp01(move.magnitude);
+            // One finger does it all: up and down walks, left and right turns you.
+            float turn = Mathf.Sign(move.x) * Mathf.Clamp01((Mathf.Abs(move.x) - dead) / (1f - dead));
+            float raw = Mathf.Clamp01(Mathf.Abs(move.y));
             float push = Mathf.Clamp01((raw - dead) / (1f - dead));
-            if (push > 0.05f) hasMoved = true;
+            if (push > 0.05f || Mathf.Abs(turn) > 0.05f) hasMoved = true;
+            yaw += turn * Mathf.Abs(turn) * turnDegreesPerSecond * dt;
+            ApplyLook();
             float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
-            if (move.y < -0.3f) speed *= 0.7f;                               // backing up is slower
-            Vector3 wish = push > 0.001f ? (transform.forward * move.y + transform.right * move.x).normalized * speed : Vector3.zero;
+            if (move.y < 0f) speed *= 0.6f;                                  // backing up is slower
+            Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
 
@@ -120,53 +133,166 @@ namespace Ranch
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }
 
+        // ------------------------------------------------------------------ riding
+        void FindNearHorse()
+        {
+            nearHorse = null;
+            float best = 3.2f;
+            if (horses == null) return;
+            foreach (var h in horses)
+            {
+                if (h == null) continue;
+                Vector3 to = h.transform.position - transform.position;
+                to.y = 0f;
+                if (to.magnitude < best) { best = to.magnitude; nearHorse = h; }
+            }
+        }
+
+        void MountHorse(RanchHorse h)
+        {
+            mount = h;
+            h.Mount();
+            body.enabled = false;
+            velocity = Vector3.zero;
+            hasMoved = true;
+            rideYaw = 0f;
+            ridePitch = 14f;
+            if (view != null) view.SetParent(null, true);
+        }
+
+        void DismountHorse()
+        {
+            RanchHorse h = mount;
+            mount = null;
+            h.Dismount();
+            // Step down on the horse's left, the side riders use, or the right if that is blocked.
+            Vector3 side = -h.transform.right;
+            Vector3 from = h.transform.position + Vector3.up * 1.0f;
+            if (Physics.SphereCast(from, 0.3f, side, out _, 1.6f, ~0, QueryTriggerInteraction.Ignore)) side = -side;
+            Vector3 spot = h.transform.position + side * 1.5f + Vector3.up * 0.3f;
+            transform.position = spot;
+            yaw = h.transform.eulerAngles.y;
+            pitch = 4f;
+            body.enabled = true;
+            fallSpeed = 0f;
+            if (view != null)
+            {
+                view.SetParent(transform, true);
+                view.localPosition = new Vector3(0f, eyeHeight, 0f);
+                baseEye = eyeHeight;
+            }
+            ApplyLook();
+        }
+
+        void UpdateRiding(Vector2 move, Vector2 look, float dt)
+        {
+            // Stick left and right steers. A push up or down steps one gait, then needs a release.
+            mount.Steer(Mathf.Abs(move.x) > 0.15f ? move.x : 0f);
+            if (!gaitLatch && Mathf.Abs(move.y) > 0.65f && Mathf.Abs(move.y) > Mathf.Abs(move.x))
+            {
+                mount.StepGait(move.y > 0f ? 1 : -1);
+                gaitLatch = true;
+            }
+            else if (gaitLatch && Mathf.Abs(move.y) < 0.3f) gaitLatch = false;
+
+            // Camera rides behind and above; a drag swings it around the horse and it drifts back when moving.
+            float dpi = Screen.dpi > 1f ? Screen.dpi : 326f;
+            Vector2 inches = look / dpi;
+            float sign = dragScene ? -1f : 1f;
+            rideYaw += inches.x * 90f * sign;
+            ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, -4f, 55f);
+            if (look.sqrMagnitude < 0.01f && lookFinger < 0 && mount.Speed > 0.5f)
+                rideYaw = Mathf.LerpAngle(rideYaw, 0f, 1f - Mathf.Exp(-0.9f * dt));
+
+            transform.position = mount.transform.position;
+            if (view == null) return;
+            Vector3 focus = (mount.seat != null ? mount.seat.position : mount.transform.position + Vector3.up * 1.6f) + Vector3.up * 0.45f;
+            Quaternion orbit = Quaternion.Euler(ridePitch, mount.transform.eulerAngles.y + rideYaw, 0f);
+            float dist = rideDistance + mount.Speed * 0.12f;
+            Vector3 back = orbit * Vector3.back;
+            if (Physics.SphereCast(focus, 0.25f, back, out RaycastHit hit, dist, ~0, QueryTriggerInteraction.Ignore) &&
+                !hit.collider.transform.IsChildOf(mount.transform))
+                dist = Mathf.Max(1.2f, hit.distance);
+            Vector3 want = focus + back * dist;
+            view.position = Vector3.SmoothDamp(view.position, want, ref camVelocity, 0.12f);
+            view.rotation = Quaternion.LookRotation(focus - view.position, Vector3.up);
+        }
+
+        Rect ActionRect(int slot)
+        {
+            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float w = h * 2.3f;
+            return new Rect(Screen.width - w - h * 0.5f, Screen.height - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
+        }
+
+        bool OverButton(Vector2 gui)
+        {
+            if (LookButtonRect().Contains(gui)) return true;
+            if (mount != null) return ActionRect(0).Contains(gui) || ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui);
+            return nearHorse != null && ActionRect(0).Contains(gui);
+        }
+
         void ApplyLook()
         {
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             if (view != null) view.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
+        /// <summary>One finger anywhere is the move stick. Two fingers together drag the camera.</summary>
         void ReadTouches(ref Vector2 move, ref Vector2 look)
         {
-            bool moveSeen = false, lookSeen = false;
+            int active = 0, only = -1;
+            Vector2 onlyPos = Vector2.zero, delta = Vector2.zero;
+            bool onlyBegan = false;
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch t = Input.GetTouch(i);
                 bool ended = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
-                if (t.phase == TouchPhase.Began)
+                if (t.phase == TouchPhase.Began && OverButton(new Vector2(t.position.x, Screen.height - t.position.y)))
+                    buttonFingers.Add(t.fingerId);
+                if (buttonFingers.Contains(t.fingerId))
                 {
-                    Vector2 gui = new Vector2(t.position.x, Screen.height - t.position.y);
-                    if (LookButtonRect().Contains(gui)) continue;
-                    // Walk stick: lower left of the screen only. Everywhere else drags the view.
-                    if (t.position.x < Screen.width * 0.4f && t.position.y < Screen.height * 0.7f && moveFinger < 0)
-                    {
-                        moveFinger = t.fingerId;
-                        stickOrigin = stickNow = t.position;
-                    }
-                    else if (lookFinger < 0)
-                    {
-                        lookFinger = t.fingerId;
-                    }
+                    if (ended) buttonFingers.Remove(t.fingerId);
+                    continue;
                 }
-                if (t.fingerId == moveFinger)
-                {
-                    if (ended) { moveFinger = -1; continue; }
-                    moveSeen = true;
-                    stickNow = t.position;
-                    Vector2 off = stickNow - stickOrigin;
-                    float r = StickRadius();
-                    if (off.magnitude > r) stickOrigin = stickNow - off.normalized * r;
-                }
-                else if (t.fingerId == lookFinger)
-                {
-                    if (ended) { lookFinger = -1; continue; }
-                    lookSeen = true;
-                    look += t.deltaPosition;
-                }
+                if (ended) continue;
+                active++;
+                only = t.fingerId;
+                onlyPos = t.position;
+                onlyBegan = t.phase == TouchPhase.Began;
+                delta += t.deltaPosition;
             }
-            if (!moveSeen) moveFinger = -1;
-            if (!lookSeen) lookFinger = -1;
-            if (moveFinger >= 0) move += Vector2.ClampMagnitude((stickNow - stickOrigin) / StickRadius(), 1f);
+            if (Input.touchCount == 0) buttonFingers.Clear();
+
+            if (active >= 2)
+            {
+                // Camera: both fingers drag together. Walking pauses until one finger is down again.
+                look += delta / active;
+                moveFinger = -1;
+                lookFinger = 1;
+                afterLook = true;
+                return;
+            }
+            lookFinger = -1;
+            if (active == 0)
+            {
+                moveFinger = -1;
+                afterLook = false;
+                return;
+            }
+            if (moveFinger != only)
+            {
+                // A finger left over from a camera drag does not start walking; a fresh touch does.
+                if (afterLook && !onlyBegan) return;
+                moveFinger = only;
+                stickOrigin = stickNow = onlyPos;
+            }
+            afterLook = false;
+            stickNow = onlyPos;
+            Vector2 off = stickNow - stickOrigin;
+            float r = StickRadius();
+            if (off.magnitude > r) stickOrigin = stickNow - off.normalized * r;
+            move += Vector2.ClampMagnitude((stickNow - stickOrigin) / r, 1f);
         }
 
         void ReadKeyboardAndMouse(ref Vector2 move, ref Vector2 look)
@@ -209,16 +335,27 @@ namespace Ranch
                 PlayerPrefs.Save();
             }
 
-            if (moveFinger >= 0 && ringTex != null)
+            GUI.color = new Color(1f, 1f, 1f, 0.9f);
+            buttonStyle.fontSize = Mathf.Max(14, Screen.height / 26);
+            if (mount != null)
             {
-                float r = StickRadius();
-                Vector2 knob = stickOrigin + Vector2.ClampMagnitude(stickNow - stickOrigin, r);
-                GUI.color = new Color(1f, 1f, 1f, 0.45f);
-                GUI.DrawTexture(new Rect(stickOrigin.x - r, Screen.height - stickOrigin.y - r, r * 2f, r * 2f), ringTex);
-                float kr = r * 0.42f;
-                GUI.color = new Color(1f, 1f, 1f, 0.6f);
-                GUI.DrawTexture(new Rect(knob.x - kr, Screen.height - knob.y - kr, kr * 2f, kr * 2f), knobTex);
+                if (GUI.Button(ActionRect(2), "Faster", buttonStyle)) mount.StepGait(1);
+                if (GUI.Button(ActionRect(1), "Slower", buttonStyle)) mount.StepGait(-1);
+                if (GUI.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
+                if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                hintStyle.fontSize = Mathf.Max(16, Screen.height / 22);
+                var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
+                string gait = RanchHorse.GaitNames[mount.Gait];
+                GUI.color = new Color(0f, 0f, 0f, 0.55f);
+                GUI.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
+                GUI.color = Color.white;
+                GUI.Label(gr, gait, hintStyle);
             }
+            else if (nearHorse != null)
+            {
+                if (GUI.Button(ActionRect(0), "Ride", buttonStyle)) MountHorse(nearHorse);
+            }
+
             if (hintAlpha > 0.01f)
             {
                 if (hintStyle == null)
@@ -227,34 +364,13 @@ namespace Ranch
                 }
                 hintStyle.fontSize = Mathf.Max(14, Screen.height / 26);
                 var rect = new Rect(0f, Screen.height * 0.86f, Screen.width, Screen.height * 0.1f);
-                const string hint = "Lower left: walk     Anywhere else: drag to look";
+                const string hint = "One finger: move and turn     Two fingers: look around";
                 GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
                 GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
                 GUI.color = new Color(1f, 1f, 1f, hintAlpha);
                 GUI.Label(rect, hint, hintStyle);
             }
             GUI.color = Color.white;
-        }
-
-        /// <summary>Soft white disc or ring with alpha, drawn once at start.</summary>
-        static Texture2D Disc(int size, float inner, float outer)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[size * size];
-            float half = size * 0.5f;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float d = Mathf.Sqrt((x + 0.5f - half) * (x + 0.5f - half) + (y + 0.5f - half) * (y + 0.5f - half)) / half;
-                    float a = Mathf.Clamp01((outer - d) * half * 0.5f);
-                    if (inner > 0f) a *= Mathf.Clamp01((d - inner) * half * 0.5f);
-                    px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(false, true);
-            return tex;
         }
     }
 }

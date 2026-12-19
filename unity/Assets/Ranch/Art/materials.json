@@ -305,6 +305,91 @@
    "cull": "off",
    "alphaClip": 0.3,
    "instancing": true
+  },
+  {
+   "name": "horse_coat",
+   "base": "Textures/horse_coat_diff.jpg",
+   "normal": "Textures/horse_coat_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.32,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "horse_hair",
+   "base": "Textures/horse_hair_diff.jpg",
+   "normal": "Textures/horse_hair_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "horse_tack",
+   "base": "Textures/horse_tack_diff.jpg",
+   "normal": "Textures/horse_tack_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "horse_shoe",
+   "base": "Textures/horse_shoe_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.6,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "horse_eye",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.03,
+    0.02,
+    0.02
+   ],
+   "smoothness": 0.9,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
   }
  ],
  "terrain": [

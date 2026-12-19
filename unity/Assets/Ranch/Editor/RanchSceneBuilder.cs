@@ -517,41 +517,104 @@ namespace Ranch.EditorTools
         }
 
         // ------------------------------------------------------------------ horse
+        [Serializable] class HorseClipSpeeds { public float Walk = 1f, Trot = 1.35f, Gallop = 3.7f; }
+        [Serializable] class HorseData { public HorseClipSpeeds clipSpeeds = new HorseClipSpeeds(); }
+
+        public static AnimationClip HorseClip(string model, string name)
+        {
+            return AssetDatabase.LoadAllAssetsAtPath($"{Art}/Models/{model}.fbx").OfType<AnimationClip>()
+                .FirstOrDefault(c => !c.name.StartsWith("__preview__") && (c.name == name || c.name.EndsWith("|" + name)));
+        }
+
         static void BuildHorse(HorseSpec h, Transform parent)
         {
             var holder = Spawn(h.model, h.pos[0], h.pos[1], h.rot, 1f, parent);
+            var inst = holder.GetChild(0);
+            // The model hangs under a pivot so slope tilt and turn lean do not fight the import rotation.
+            var tilt = new GameObject("Tilt").transform;
+            tilt.SetParent(holder, false);
+            inst.SetParent(tilt, false);
+
             var fbx = $"{Art}/Models/{h.model}.fbx";
-            var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>()
-                .Where(c => !c.name.StartsWith("__preview__")).ToArray();
-            var idle = clips.FirstOrDefault(c => c.name.EndsWith("Idle"));
-            var walk = clips.FirstOrDefault(c => c.name.EndsWith("Walk"));
-            Debug.Log("[Ranch] horse clips: " + string.Join(", ", clips.Select(c => c.name)));
+            var names = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__")).Select(c => c.name).ToArray();
+            Debug.Log("[Ranch] horse clips: " + string.Join(", ", names));
+            AnimationClip idle = HorseClip(h.model, "Idle"), walk = HorseClip(h.model, "Walk"), trot = HorseClip(h.model, "Trot"),
+                gallop = HorseClip(h.model, "Gallop"), eat = HorseClip(h.model, "Eat");
+            if (idle == null || walk == null || gallop == null) throw new Exception("[Ranch] horse is missing Idle, Walk or Gallop");
+            if (trot == null) trot = walk;
 
+            var data = new HorseData();
+            string dataPath = Path.GetFullPath(Data + "/horse_paint.json");
+            if (File.Exists(dataPath)) data = JsonUtility.FromJson<HorseData>(File.ReadAllText(dataPath));
+            var cs = data.clipSpeeds;
+
+            // Gait ground speeds: halt, walk, trot, canter, gallop. Each clip plays at the pace that keeps the
+            // hooves from sliding at its own speed, within what still looks like a horse.
+            float[] gaits = { 0f, 1.5f, 3.0f, 5.6f, 9.5f };
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(Gen + "/Horse.controller");
+            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
             var sm = ctrl.layers[0].stateMachine;
-            var sIdle = sm.AddState("Idle");
-            sIdle.motion = idle;
-            var sWalk = sm.AddState("Walk");
-            sWalk.motion = walk;
-            sm.defaultState = sIdle;
+            var move = ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
+            tree.blendType = BlendTreeType.Simple1D;
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(idle, 0f);
+            tree.AddChild(walk, gaits[1]);
+            tree.AddChild(trot, gaits[2]);
+            tree.AddChild(gallop, gaits[3]);
+            tree.AddChild(gallop, gaits[4]);
+            var kids = tree.children;
+            kids[1].timeScale = Mathf.Clamp(gaits[1] / Mathf.Max(0.1f, cs.Walk), 0.8f, 1.6f);
+            kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.8f, 1.9f);
+            kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
+            kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
+            tree.children = kids;
+            sm.defaultState = move;
+            if (eat != null)
+            {
+                var graze = sm.AddState("Graze");
+                graze.motion = eat;
+                var to = move.AddTransition(graze);
+                to.hasExitTime = false;
+                to.duration = 0.6f;
+                to.AddCondition(AnimatorConditionMode.If, 0f, "Graze");
+                var back = graze.AddTransition(move);
+                back.hasExitTime = false;
+                back.duration = 0.5f;
+                back.AddCondition(AnimatorConditionMode.IfNot, 0f, "Graze");
+            }
 
-            var model = holder.GetChild(0).gameObject;
+            var model = inst.gameObject;
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
             animator.runtimeAnimatorController = ctrl;
             animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = true;
 
-            var loop = holder.gameObject.AddComponent<Ranch.HorseWalkLoop>();
-            var walkTo = h.walkTo != null && h.walkTo.Length >= 2 ? h.walkTo : h.pos;
-            var a = B2U(h.pos[0], h.pos[1], 0f);
-            var b = B2U(walkTo[0], walkTo[1], 0f);
-            a.y = GroundY(a);
-            b.y = GroundY(b);
-            loop.pointA = a;
-            loop.pointB = b;
+            // Physics body: fences, buildings, trees and the ground stop it like they stop the player.
+            var body = holder.gameObject.AddComponent<CharacterController>();
+            body.height = 1.7f;
+            body.radius = 0.45f;
+            body.center = new Vector3(0f, 0.9f, 0f);
+            body.stepOffset = 0.35f;
+            body.slopeLimit = 45f;
+            body.skinWidth = 0.05f;
 
-            if (walk) walk.SampleAnimation(model, 0.42f);
+            var seat = new GameObject("Seat").transform;
+            seat.SetParent(tilt, false);
+            seat.localPosition = new Vector3(0f, 1.5f, -0.05f);
+
+            var horse = holder.gameObject.AddComponent<Ranch.RanchHorse>();
+            horse.model = tilt;
+            horse.seat = seat;
+            horse.home = holder.position;
+            horse.gaitSpeeds = gaits;
+
+            idle.SampleAnimation(model, 0f);
         }
     }
 }

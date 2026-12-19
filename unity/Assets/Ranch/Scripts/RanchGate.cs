@@ -14,6 +14,7 @@ namespace Ranch
         Quaternion closed;
         Collider blocker;
         Transform player;
+        RanchHorse[] horses;
         bool open;
         float amount;
 
@@ -30,6 +31,15 @@ namespace Ranch
             Vector3 to = player.position - midpoint;
             to.y = 0f;
             float d = to.magnitude;
+            // A ridden horse opens the gate too; the camera trails well behind it.
+            if (horses == null) horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
+            foreach (var h in horses)
+            {
+                if (h == null || !h.Ridden) continue;
+                Vector3 th = h.transform.position + h.transform.forward * 1.2f - midpoint;
+                th.y = 0f;
+                d = Mathf.Min(d, th.magnitude);
+            }
             if (d < openDistance) open = true;
             else if (d > closeDistance) open = false;
 

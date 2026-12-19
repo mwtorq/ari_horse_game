@@ -16,7 +16,9 @@ The CI build needs three repository secrets: `UNITY_LICENSE` (the contents of a 
 
 ## Playing
 
-The app opens on the concept frame. Drag in the lower left of the screen to walk (push the stick further to jog) and drag anywhere else to look around. The button in the top right flips the look direction between dragging the scene and turning the view. The ground, house, barn, fences and near trees are solid, the porch steps can be climbed, and the paddock gate swings open as you walk up to it. In the editor use WASD and hold the right mouse button to look.
+The app opens on the concept frame. One finger anywhere on the screen moves you: push up or down to walk (further to jog), left or right to turn. Two fingers together drag the camera, and the button in the top right flips that drag direction. The ground, house, barn, fences and near trees are solid, the porch steps can be climbed, and the paddock gate swings open as you walk or ride up to it.
+
+The paint horse in the paddock has a physics body: it grazes and wanders on its own and is stopped by fences like you are. Walk up to it and press Ride. In the saddle, left and right steer, a push up or down (or the Faster and Slower buttons) steps through halt, walk, trot, canter and gallop, and Get off puts you back on the ground. In the editor use WASD and hold the right mouse button to look.
 
 ## Regenerating the art
 
@@ -26,6 +28,7 @@ Everything is generated from the CC0 textures already committed under `Assets/Ra
 cd unity
 python3 Tools/blender/derive_art.py Assets/Ranch/Art            # foliage atlases, recolored terrain and paint, materials.json
 python3 Tools/blender/make_data.py Assets/Ranch/Data            # layout, terrain height, splat and ground cover density
+python3 Tools/blender/build_horse.py <unzipped Sketchfab download> Assets/Ranch/Art   # paint horse FBX, textures, Trot clip
 python3 Tools/blender/build_env.py -- Assets/Ranch/Art          # buildings, fences, trees, shrubs, ground cover meshes
 python3 Tools/blender/preview.py -- Assets/Ranch/Art Assets/Ranch/Data /tmp/preview.png   # optional local Cycles preview
 ```
