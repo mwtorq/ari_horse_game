@@ -188,6 +188,9 @@ namespace Opening
             // The farm's spots set their look on the first frame; the photos come after it.
             yield return null;
             yield return FarmPhotos();
+            // Free what the menus and the creator left behind before the apartment's art loads (iPad memory).
+            yield return Resources.UnloadUnusedAssets();
+            GC.Collect();
 
             var player = FindFirstObjectByType<RanchPlayer>();
             if (camera3d != null)
@@ -509,6 +512,10 @@ namespace Opening
             return b;
         }
 
+        static bool LowMemory =>
+            SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 4096 ||
+            SystemInfo.deviceModel != null && SystemInfo.deviceModel.StartsWith("iPad");
+
         RenderTexture Snap(Vector3 pos, Quaternion rot)
         {
             var go = new GameObject("Photo camera");
@@ -521,8 +528,12 @@ namespace Opening
                 c.fieldOfView = 46f;
                 var data = c.GetUniversalAdditionalCameraData();
                 data.renderPostProcessing = true;
-                data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-                var rt = new RenderTexture(1280, 960, 24, RenderTextureFormat.ARGB32) { name = "Farm photo" };
+                // Small and cheap: the photos are thumbnails and one full-screen view. Smaller still on devices
+                // with 4 GB or less (the iPads that were closing the app).
+                bool low = LowMemory;
+                data.antialiasing = low ? AntialiasingMode.None : AntialiasingMode.FastApproximateAntialiasing;
+                int pw = low ? 640 : 1024, ph = low ? 480 : 768;
+                var rt = new RenderTexture(pw, ph, 16, RenderTextureFormat.ARGB32) { name = "Farm photo" };
                 rt.Create();
                 var request = new RenderPipeline.StandardRequest { destination = rt };
                 if (RenderPipeline.SupportsRenderRequest(c, request)) RenderPipeline.SubmitRenderRequest(c, request);
