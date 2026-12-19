@@ -213,6 +213,6 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
           else
-            gh release create "$tag" --prerelease --target "$SRC_SHA" --title "$title" --notes "$notes"
+            gh release create "$tag" --prerelease --title "$title" --notes "$notes"
           fi
           gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber
