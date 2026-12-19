@@ -1,4 +1,5 @@
 using System;
+using Opening;
 using UnityEngine;
 
 namespace Saves
@@ -10,7 +11,7 @@ namespace Saves
     /// </summary>
     public class SaveMenu : MonoBehaviour
     {
-        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete }
+        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story }
 
         Screen screen = Screen.Hidden;
         bool naming;                // Name screen: true = first run (rename the active profile), false = new profile
@@ -28,11 +29,12 @@ namespace Saves
         public bool Open => screen != Screen.Hidden;
 
         /// <summary>Called by the save director once the ranch has loaded.</summary>
-        public void SceneReady(bool showTitle, string greeting)
+        public void SceneReady(bool showTitle, string greeting, bool opening)
         {
             paused = false;
             var p = Profiles.Active;
             if (p != null && !p.named) { BeginName(true); }
+            else if (opening) { StartStory(greeting); return; }
             else if (showTitle) Show(Screen.Title);
             else Hide();
             if (!string.IsNullOrEmpty(greeting)) Say(greeting);
@@ -70,6 +72,18 @@ namespace Saves
             Time.timeScale = savedScale;
             var d = SaveDirector.Instance;
             if (d != null && d.Player != null) d.Player.enabled = true;
+        }
+
+        /// <summary>The opening story: controls stay off, but the world runs for the flight in.</summary>
+        void StartStory(string greeting)
+        {
+            Show(Screen.Story);
+            Time.timeScale = 1f;
+            OpeningStory.Play(() =>
+            {
+                Hide();
+                if (!string.IsNullOrEmpty(greeting)) Say(greeting);
+            });
         }
 
         void BeginName(bool firstRun)
@@ -120,7 +134,7 @@ namespace Saves
                 GUI.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
                 return;
             }
-            if (d.Player == null) return;
+            if (d.Player == null || screen == Screen.Story) return;
 
             if (screen == Screen.Hidden)
             {
@@ -225,13 +239,12 @@ namespace Saves
                 if (naming)
                 {
                     Profiles.Rename(Profiles.Active, who, farm);
-                    Hide();
-                    Say("Welcome to " + farm + ".");
+                    StartStory("Welcome to " + farm + ".");
                 }
                 else
                 {
                     var p = Profiles.Create(who, farm);
-                    d.Play(p, "Welcome to " + farm + ".");
+                    d.Play(p, "Welcome to " + farm + ".", true);
                 }
             }
             if (!naming)

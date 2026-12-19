@@ -22,6 +22,8 @@ namespace Saves
         public bool Loading { get; private set; }
         /// <summary>Show the title screen when the scene comes up (true at launch, false after a switch).</summary>
         bool titleOnLoad = true;
+        /// <summary>Play the opening story when the scene comes up (a new profile or a new game).</summary>
+        bool openingOnLoad;
         string welcome;
         float spotAt, flushAt, played;
         SaveMenu menu;
@@ -56,8 +58,9 @@ namespace Saves
             Profiles.Frozen = false;
             RestoreSpot();
             spotAt = Time.unscaledTime + 4f;
-            menu.SceneReady(titleOnLoad, welcome);
+            menu.SceneReady(titleOnLoad, welcome, openingOnLoad);
             titleOnLoad = false;
+            openingOnLoad = false;
             welcome = null;
         }
 
@@ -90,9 +93,10 @@ namespace Saves
         void OnApplicationQuit() { SaveNow(); }
 
         /// <summary>Opens another profile (or the same one after a new game) and reloads the ranch.</summary>
-        public void Play(ProfileInfo p, string greeting)
+        public void Play(ProfileInfo p, string greeting, bool opening = false)
         {
             if (Loading) return;
+            openingOnLoad = opening;
             if (p != Profiles.Active)
             {
                 SaveNow();
@@ -107,6 +111,7 @@ namespace Saves
             if (Loading) return;
             played = 0f;
             Profiles.ResetActive();
+            openingOnLoad = true;
             Reload("A new chapter begins at " + Profiles.Active.farmName + ".");
         }
 
