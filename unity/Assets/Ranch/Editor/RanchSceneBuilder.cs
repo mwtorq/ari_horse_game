@@ -81,9 +81,9 @@ namespace Ranch.EditorTools
             BuildVolume();
 
             var world = new GameObject("Ranch").transform;
-            Place("House", layout.house, world);
-            Place("Barn", layout.barn, world);
-            foreach (var t in layout.trees) Place(t.model, t, world);
+            AddMeshColliders(Place("House", layout.house, world));
+            AddMeshColliders(Place("Barn", layout.barn, world));
+            foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
             foreach (var f in layout.fences) BuildFence(f, world);
             // The horse is optional: the scene builds without one until a freely licensed model is added.
@@ -270,8 +270,40 @@ namespace Ranch.EditorTools
             return holder;
         }
 
-        static void Place(string model, Placement p, Transform parent) =>
+        static Transform Place(string model, Placement p, Transform parent) =>
             Spawn(model, p.pos[0], p.pos[1], p.rot, p.scale, parent);
+
+        // ------------------------------------------------------------------ colliders for walking
+        static void AddMeshColliders(Transform holder)
+        {
+            foreach (var mf in holder.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var mc = mf.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+            }
+        }
+
+        /// <summary>Near trees get a trunk capsule (radius in model meters; the holder's scale applies). Far trees are out of reach.</summary>
+        static void AddTrunkCollider(Transform holder, string model)
+        {
+            float radius = model == "TreeHero" ? 0.6f : model == "TreeA" ? 0.65f : model == "TreeB" ? 0.75f : model == "TreeC" ? 0.55f : 0f;
+            if (radius <= 0f) return;
+            var cap = holder.gameObject.AddComponent<CapsuleCollider>();
+            cap.direction = 1;
+            cap.radius = radius;
+            cap.height = 5f;
+            cap.center = new Vector3(0f, 2.5f, 0f);
+        }
+
+        /// <summary>Fence models run along Blender +X from their origin, which is Unity local -X.</summary>
+        static BoxCollider AddRailCollider(Transform holder, float length, float height)
+        {
+            var box = holder.gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(-length / 2f, height / 2f, 0f);
+            box.size = new Vector3(length, height, 0.22f);
+            return box;
+        }
 
         static void BuildFence(FenceSpec f, Transform parent)
         {
@@ -280,7 +312,10 @@ namespace Ranch.EditorTools
             if (f.kind == "gate")
             {
                 var d = pts[1] - pts[0];
-                Spawn("FenceGate", pts[0].x, pts[0].y, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 1f, parent);
+                var gate = Spawn("FenceGate", pts[0].x, pts[0].y, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 1f, parent);
+                var gateBox = AddRailCollider(gate, 3.6f, 1.4f);
+                var swing = gate.gameObject.AddComponent<Ranch.RanchGate>();
+                swing.midpoint = gate.TransformPoint(gateBox.center);
                 return;
             }
             string model = f.kind == "picket" ? "FencePicket" : "FenceBoard";
@@ -297,6 +332,7 @@ namespace Ranch.EditorTools
                     var p = Vector2.Lerp(a, b, (float)i / k);
                     var h = Spawn(model, p.x, p.y, ang, 1f, parent);
                     h.localScale = new Vector3(len / k / seg, 1f, 1f);
+                    AddRailCollider(h, seg, f.kind == "picket" ? 1.2f : 1.4f);
                 }
             }
             var end = pts[pts.Count - 1];
@@ -460,6 +496,24 @@ namespace Ranch.EditorTools
             data.antialiasingQuality = AntialiasingQuality.High;
             go.AddComponent<AudioListener>();
             go.AddComponent<Ranch.RanchBootstrap>();
+
+            // The camera rides on a walking rig. It keeps the concept pose in the saved scene (and the CI screenshot);
+            // RanchPlayer raises it to eye height once the player first moves.
+            var rig = new GameObject("Player");
+            var feet = go.transform.position;
+            feet.y = GroundY(feet);
+            rig.transform.position = feet;
+            var body = rig.AddComponent<CharacterController>();
+            body.height = 1.75f;
+            body.radius = 0.3f;
+            body.center = new Vector3(0f, 0.9f, 0f);
+            body.stepOffset = 0.35f;
+            body.slopeLimit = 50f;
+            body.skinWidth = 0.04f;
+            go.transform.SetParent(rig.transform, true);
+            var player = rig.AddComponent<Ranch.RanchPlayer>();
+            player.view = go.transform;
+            player.boundsCenter = B2U(2f, 10f, 0f);
         }
 
         // ------------------------------------------------------------------ horse

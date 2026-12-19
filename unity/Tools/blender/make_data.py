@@ -226,8 +226,10 @@ blocked = footprint_mask(X, Y, HOUSE["pos"], HOUSE["rot"], 9.4, 7.0) | footprint
 n = value_noise(X, Y, 6, 6)
 n2 = value_noise(X, Y, 2.2, 14)
 rnd = np.random.default_rng(7).random(X.shape)
+rnd2 = np.random.default_rng(8).random(X.shape)
 open_ground = near & ~blocked
-on_grass = smoothstep(0.0, 0.7, pd)
+# cover thins out toward the lane over a ragged meter or so, never a hard cell-aligned edge
+on_grass = smoothstep(-0.2, 1.5, pd + 0.7 * (n2 - 0.5)) * (rnd2 < smoothstep(-0.4, 1.0, pd)).astype(float)
 # short lawn fuzz everywhere off the lane
 lawn = np.where(open_ground, np.floor(on_grass * (2.1 + 1.2 * n) + rnd * 0.8), 0)
 # long grass where a mower cannot reach: fence lines, the tree foot, the lane shoulders and the rough foreground corners

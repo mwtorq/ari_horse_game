@@ -14,6 +14,10 @@ The scene is **generated at build time**, so no hand-made `.unity` or `.meta` fi
 
 The CI build needs three repository secrets: `UNITY_LICENSE` (the contents of a Unity Personal `.ulf` file), `UNITY_EMAIL` and `UNITY_PASSWORD`.
 
+## Playing
+
+The app opens on the concept frame. Drag on the left half of the screen to walk (push the stick to its edge to jog) and drag on the right half to look around. The ground, house, barn, fences and near trees are solid, the porch steps can be climbed, and the paddock gate swings open as you walk up to it. In the editor use WASD and hold the right mouse button to look.
+
 ## Regenerating the art
 
 Everything is generated from the CC0 textures already committed under `Assets/Ranch/Art/Textures`. See `THIRD_PARTY_NOTICES.md`. The scripts run with Blender, or with plain Python after `pip install bpy numpy pillow scipy`.
