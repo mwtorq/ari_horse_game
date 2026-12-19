@@ -22,9 +22,9 @@ namespace Ranch
 
         void Awake()
         {
-            hunger = PlayerPrefs.GetFloat(Key("hunger"), hunger);
-            thirst = PlayerPrefs.GetFloat(Key("thirst"), thirst);
-            coat = PlayerPrefs.GetFloat(Key("coat"), coat);
+            hunger = RanchStore.GetFloat(Key("hunger"), hunger);
+            thirst = RanchStore.GetFloat(Key("thirst"), thirst);
+            coat = RanchStore.GetFloat(Key("coat"), coat);
         }
 
         /// <summary>Work makes a horse hungrier, thirstier and dustier: effort is 0 at rest, 1 at a gallop.</summary>
@@ -47,11 +47,11 @@ namespace Ranch
         void Save()
         {
             saveAt = Time.unscaledTime + 15f;
-            PlayerPrefs.SetFloat(Key("hunger"), hunger);
-            PlayerPrefs.SetFloat(Key("thirst"), thirst);
-            PlayerPrefs.SetFloat(Key("coat"), coat);
+            RanchStore.SetFloat(Key("hunger"), hunger);
+            RanchStore.SetFloat(Key("thirst"), thirst);
+            RanchStore.SetFloat(Key("coat"), coat);
         }
 
-        void OnApplicationPause(bool paused) { if (paused) { Save(); PlayerPrefs.Save(); } }
+        void OnApplicationPause(bool paused) { if (paused) { Save(); RanchStore.Flush(); } }
     }
 }

@@ -56,7 +56,7 @@ namespace Ranch
         public bool LoadTamed()
         {
             if (!wild) return true;
-            bool was = PlayerPrefs.GetInt(WildKey, 0) == 1;
+            bool was = RanchStore.GetInt(WildKey, 0) == 1;
             Tamed = was;
             AtRanch = was;
             Trust = was ? 1f : 0f;
@@ -107,8 +107,8 @@ namespace Ranch
             d.y = 0f;
             if (d.magnitude > 45f) return false;
             AtRanch = true;
-            PlayerPrefs.SetInt(WildKey, 1);
-            PlayerPrefs.Save();
+            RanchStore.SetInt(WildKey, 1);
+            RanchStore.Flush();
             return true;
         }
 

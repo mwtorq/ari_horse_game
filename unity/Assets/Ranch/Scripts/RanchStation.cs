@@ -18,7 +18,7 @@ namespace Ranch
 
         void Awake()
         {
-            if (kind == Kind.Trough) level = PlayerPrefs.GetFloat("ranch_trough_" + gameObject.name, level);
+            if (kind == Kind.Trough) level = RanchStore.GetFloat("ranch_trough_" + gameObject.name, level);
         }
 
         void Update()
@@ -37,7 +37,7 @@ namespace Ranch
         void SetLevel(float value)
         {
             level = Mathf.Clamp01(value);
-            PlayerPrefs.SetFloat("ranch_trough_" + gameObject.name, level);
+            RanchStore.SetFloat("ranch_trough_" + gameObject.name, level);
         }
     }
 }
