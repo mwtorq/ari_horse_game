@@ -482,7 +482,7 @@ namespace Ranch
             if (Ridden || Time.time >= seaAt)
             {
                 seaAt = Time.time + 0.4f;
-                sea = RanchWater.Depth(transform.position);
+                sea = RanchWater.SurfaceDepth(transform.position);
             }
             Swimming = sea > RanchWater.SwimDepth && !Jumping;
             // In the water a steep bank must not trap the horse: it can climb out anywhere short of a wall.
