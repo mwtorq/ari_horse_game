@@ -43,8 +43,8 @@ namespace Ranch
         }
 
         /// <summary>
-        /// 3 GB devices: the world grows grass on each terrain tile the rider nears (World.WorldGrass). Smaller
-        /// maps and a shorter reach keep that from filling memory on the ride to town (B233). By reflection,
+        /// 3 GB devices: the world grows grass on each terrain tile the rider nears (World.WorldGrass). That grass is
+        /// switched off there until the world releases it behind the rider (B233). By reflection,
         /// because the world is another part of the game; it reads these fields when it grows a tile.
         /// </summary>
         static void FitWorldGrass()
@@ -55,6 +55,9 @@ namespace Ranch
                 if (type == null) return;
                 foreach (var g in FindObjectsByType(type, FindObjectsInactive.Include, FindObjectsSortMode.None))
                 {
+                    // No world grass at all for now: it is grown per tile and never released, and the 9th-gen
+                    // iPad was closed by iOS on the ride to town. The ranch's own grass stays.
+                    type.GetField("prototypes")?.SetValue(g, new GameObject[0]);
                     type.GetField("detailRes")?.SetValue(g, 256);
                     type.GetField("drawDistance")?.SetValue(g, 45f);
                     type.GetField("reach")?.SetValue(g, 70f);
