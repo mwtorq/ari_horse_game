@@ -215,6 +215,24 @@ namespace Opening.EditorTools
                     stage.Update(0f);
                     Render(cam, Path.Combine(dir, "opening-" + s.ToString().ToLowerInvariant() + ".png"), 1600, 900);
                 }
+                // Lighting check for the skin: the face again with only the window light, then with only the lamp.
+                stage.Go(OpeningStage.Shot.Face, 0f); stage.Update(0f);
+                if (stage.rider != null) stage.rider.Pose(0f);
+                var sunL = RenderSettings.sun;
+                if (stage.lamp != null) stage.lamp.enabled = false;
+                Render(cam, Path.Combine(dir, "opening-diag-windowonly.png"), 800, 450);
+                if (stage.lamp != null) stage.lamp.enabled = true;
+                if (sunL != null) sunL.enabled = false;
+                Render(cam, Path.Combine(dir, "opening-diag-lamponly.png"), 800, 450);
+                if (sunL != null) sunL.enabled = true;
+                if (stage.rider != null)
+                    foreach (var r in stage.rider.GetComponentsInChildren<Renderer>())
+                        foreach (var m in r.sharedMaterials)
+                            if (m != null)
+                                Debug.Log($"[Opening] rider mat {r.name}/{m.name} shader={m.shader.name} base={(m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap") ? m.GetTexture("_BaseMap").name : "none")} col={(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString() : "-")} smooth={(m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : -1f)} emis={m.IsKeywordEnabled("_EMISSION")} probes={r.lightProbeUsage}");
+                foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.enabled) Debug.Log($"[Opening] light {l.name} {l.type} int={l.intensity} col={l.color} range={l.range} pos={l.transform.position}");
+                Debug.Log($"[Opening] ambient {RenderSettings.ambientMode} sky={RenderSettings.ambientSkyColor} probe0={RenderSettings.ambientProbe[0, 0]:F3} refl={RenderSettings.reflectionIntensity}");
             }
             catch (Exception e) { Debug.LogWarning("[Opening] shots failed: " + e); }
             finally

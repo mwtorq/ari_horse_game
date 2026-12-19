@@ -23,8 +23,13 @@ namespace Opening
         Transform anchor, hips, spine, chest, neck, head;
         Transform thighL, calfL, footL, thighR, calfR, footR;
         Transform armL, foreL, handL, armR, foreR, handR;
+        Transform midL, midR, thumbL, thumbR;
         Vector3 faceLocal;
         bool ready;
+        HumanPoseHandler poser;
+        HumanPose hp;
+        Transform[] bodyBones;
+        float[] fingerWant;                // per muscle: NaN = leave, else the value for a grip on the phone
 
         public void Setup(Transform anchorChild)
         {
@@ -52,6 +57,67 @@ namespace Opening
                     calfR != null && footR != null && armL != null && foreL != null && handL != null && armR != null &&
                     foreR != null && handR != null;
             if (!ready) Debug.LogWarning("[Opening] rider is missing humanoid bones; couch pose skipped");
+            midL = anim.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
+            midR = anim.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            thumbL = anim.GetBoneTransform(HumanBodyBones.LeftThumbProximal);
+            thumbR = anim.GetBoneTransform(HumanBodyBones.RightThumbProximal);
+            SetupGrip();
+        }
+
+        /// <summary>Finger muscles for holding a phone: fingers curled behind it, together, thumbs out over the screen.</summary>
+        void SetupGrip()
+        {
+            try
+            {
+                poser = new HumanPoseHandler(anim.avatar, anim.transform);
+                var names = HumanTrait.MuscleName;
+                fingerWant = new float[names.Length];
+                int set = 0;
+                for (int i = 0; i < names.Length; i++)
+                {
+                    string n = names[i];
+                    float v = float.NaN;
+                    bool finger = n.Contains("Index") || n.Contains("Middle") || n.Contains("Ring") || n.Contains("Little");
+                    if (n.Contains("Thumb"))
+                        v = n.Contains("Spread") ? 0.15f : n.Contains("1") ? 0.25f : 0.35f;
+                    else if (finger && n.Contains("Spread")) v = -0.35f;
+                    else if (finger && n.Contains("Stretched"))
+                    {
+                        float k = n.Contains("Index") ? 0.75f : n.Contains("Middle") ? 0.9f : n.Contains("Ring") ? 1f : 1.05f;
+                        v = (n.Contains("1") ? -0.45f : n.Contains("2") ? -0.55f : -0.4f) * k;
+                    }
+                    fingerWant[i] = v;
+                    if (!float.IsNaN(v)) set++;
+                }
+                var bones = new System.Collections.Generic.List<Transform>();
+                for (int b = 0; b < (int)HumanBodyBones.LastBone; b++)
+                {
+                    var hb = (HumanBodyBones)b;
+                    string bn = hb.ToString();
+                    if (bn.Contains("Thumb") || bn.Contains("Index") || bn.Contains("Middle") || bn.Contains("Ring") || bn.Contains("Little")) continue;
+                    var t = anim.GetBoneTransform(hb);
+                    if (t != null) bones.Add(t);
+                }
+                bodyBones = bones.ToArray();
+                if (set == 0) { poser = null; Debug.LogWarning("[Opening] no finger muscles found; hands stay open"); }
+            }
+            catch (System.Exception e) { poser = null; Debug.LogWarning("[Opening] finger grip off: " + e.Message); }
+        }
+
+        /// <summary>Curls the fingers (local rotations only); every other bone and the root are put back as they were.</summary>
+        void Grip()
+        {
+            if (poser == null) return;
+            var pos = new Vector3[bodyBones.Length];
+            var rot = new Quaternion[bodyBones.Length];
+            for (int i = 0; i < bodyBones.Length; i++) { pos[i] = bodyBones[i].localPosition; rot[i] = bodyBones[i].localRotation; }
+            Vector3 rp = transform.position; Quaternion rr = transform.rotation;
+            poser.GetHumanPose(ref hp);
+            for (int i = 0; i < fingerWant.Length && i < hp.muscles.Length; i++)
+                if (!float.IsNaN(fingerWant[i])) hp.muscles[i] = fingerWant[i];
+            poser.SetHumanPose(ref hp);
+            transform.SetPositionAndRotation(rp, rr);
+            for (int i = 0; i < bodyBones.Length; i++) { bodyBones[i].localPosition = pos[i]; bodyBones[i].localRotation = rot[i]; }
         }
 
         /// <summary>Plays the seated clip (Riding on) and steps it so the pose is in place, then poses once.</summary>
@@ -107,22 +173,24 @@ namespace Opening
             Leg(thighL, calfL, footL, footBase - right * 0.1f + f * shift * 0.02f, hipC + f * 1f + up * 0.6f - right * 0.04f);
             Leg(thighR, calfR, footR, footBase + right * 0.12f - f * 0.03f, hipC + f * 1f + up * 0.6f + right * 0.04f);
 
-            // Hands on the phone's long edges, a little behind its face.
+            // Both hands hold the lower half of the phone: wrists below and behind its bottom corners, fingers
+            // pointing up its sides and curled round the back, thumbs over the screen.
             if (phone != null)
             {
+                Grip();
                 Vector3 pr = phone.right, pu = phone.up, back = -phone.forward;   // phone.forward points out of the screen
-                float hw = 0.042f;
-                Vector3 tl = phone.position - pr * hw - pu * 0.012f + back * 0.01f;
-                Vector3 tr = phone.position + pr * hw - pu * 0.02f + back * 0.01f;
+                float hw = 0.05f;
+                Vector3 sideL = -pr, sideR = pr;
                 // Which hand is which depends on how the phone faces the rider: put each hand on its own side.
-                if (Vector3.Dot(tl - tr, right) > 0f) { var x = tl; tl = tr; tr = x; }
-                Vector3 elbowL = armL.position - right * 0.35f - up * 0.45f - f * 0.05f;
-                Vector3 elbowR = armR.position + right * 0.35f - up * 0.45f - f * 0.05f;
+                if (Vector3.Dot(sideL, right) > 0f) { sideL = pr; sideR = -pr; }
+                Vector3 tl = phone.position + sideL * hw - pu * 0.06f + back * 0.03f;
+                Vector3 tr = phone.position + sideR * hw - pu * 0.065f + back * 0.03f;
+                Vector3 elbowL = armL.position - right * 0.3f - up * 0.5f - f * 0.05f;
+                Vector3 elbowR = armR.position + right * 0.3f - up * 0.5f - f * 0.05f;
                 Limb(armL, foreL, handL, tl, elbowL);
                 Limb(armR, foreR, handR, tr, elbowR);
-                // Palms toward the phone: turn each hand so its back faces outward.
-                AimHand(handL, foreL, phone.position, -right);
-                AimHand(handR, foreR, phone.position, right);
+                AimHand(handL, midL, thumbL, pu * 0.85f - sideL * 0.3f + back * 0.25f, phone.forward - sideL * 0.4f);
+                AimHand(handR, midR, thumbR, pu * 0.85f - sideR * 0.3f + back * 0.25f, phone.forward - sideR * 0.4f);
 
                 if (head != null && lookAtPhone > 0f)
                 {
@@ -152,16 +220,19 @@ namespace Opening
 
         void Limb(Transform a, Transform b, Transform c, Vector3 target, Vector3 pole) => TwoBone(a, b, c, target, pole);
 
-        static void AimHand(Transform hand, Transform fore, Vector3 toward, Vector3 outward)
+        /// <summary>Points the hand (wrist to middle knuckle) along `along`, then rolls it so the thumb side faces `thumbSide`.</summary>
+        static void AimHand(Transform hand, Transform mid, Transform thumb, Vector3 along, Vector3 thumbSide)
         {
-            // Keep the hand along the forearm; only roll it so the palm side faces the phone.
-            Vector3 along = (hand.position - fore.position).normalized;
-            Vector3 palmWant = Vector3.ProjectOnPlane(toward - hand.position, along);
-            if (palmWant.sqrMagnitude < 1e-6f) return;
-            Vector3 outNow = Vector3.ProjectOnPlane(outward, along);
-            if (outNow.sqrMagnitude < 1e-6f) return;
-            float roll = Vector3.SignedAngle(-outNow, palmWant, along);
-            hand.rotation = Quaternion.AngleAxis(roll * 0.5f, along) * hand.rotation;
+            if (mid == null) return;
+            Vector3 now = mid.position - hand.position;
+            if (now.sqrMagnitude < 1e-8f || along.sqrMagnitude < 1e-8f) return;
+            along.Normalize();
+            hand.rotation = Quaternion.FromToRotation(now.normalized, along) * hand.rotation;
+            if (thumb == null) return;
+            Vector3 tNow = Vector3.ProjectOnPlane(thumb.position - hand.position, along);
+            Vector3 tWant = Vector3.ProjectOnPlane(thumbSide, along);
+            if (tNow.sqrMagnitude < 1e-8f || tWant.sqrMagnitude < 1e-8f) return;
+            hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(tNow, tWant, along), along) * hand.rotation;
         }
 
         /// <summary>Two-bone IK: a (upper) -> b (lower) -> c (end) reaching target, bending toward pole.</summary>

@@ -17,6 +17,7 @@ namespace Opening
         public CouchRider rider;
         public Transform phone;
         public Light lamp, glow;
+        readonly System.Collections.Generic.List<Material> ownMats = new System.Collections.Generic.List<Material>();
         public Camera cam;
         readonly GameObject root;
         readonly Material screenMat;
@@ -65,7 +66,7 @@ namespace Opening
             lamp = lampGo.AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.74f, 0.5f);
-            lamp.intensity = 2.6f;
+            lamp.intensity = 1.5f;
             lamp.range = 6.5f;
             lamp.shadows = LightShadows.None;
 
@@ -101,6 +102,19 @@ namespace Opening
             if (look != null) look.Apply();
             foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
             {
+                // Close up, the hair cards' cut-out shows the scalp through gaps: a lower cutoff fills them in.
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || !m.name.Contains("Hair") || !m.HasProperty("_Cutoff")) continue;
+                    var c = new Material(m) { name = m.name + " (close)" };
+                    c.SetFloat("_Cutoff", Mathf.Min(m.GetFloat("_Cutoff"), 0.18f));
+                    ownMats.Add(c);
+                    mats[i] = c; changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
                 r.shadowCastingMode = ShadowCastingMode.On;
                 if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
             }
@@ -156,6 +170,8 @@ namespace Opening
             }
             if (cam != null) { cam.nearClipPlane = camNear; cam.farClipPlane = camFar; cam.fieldOfView = camFov; }
             Kill(screenMat);
+            foreach (var m in ownMats) Kill(m);
+            ownMats.Clear();
             Kill(root);
         }
 
