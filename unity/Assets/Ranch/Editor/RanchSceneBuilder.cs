@@ -651,14 +651,21 @@ namespace Ranch.EditorTools
                     var box = go.AddComponent<BoxCollider>();
                     box.center = new Vector3(0f, 0.39f, 0f);
                     box.size = new Vector3(3.3f, 0.78f, 0.14f);
+                    go.AddComponent<Ranch.RanchJump>();
                     break;
                 }
             }
         }
 
         // ------------------------------------------------------------------ horse
-        [Serializable] class HorseClipSpeeds { public float Walk = 1f, Trot = 1.35f, Gallop = 3.7f; }
-        [Serializable] class HorseData { public HorseClipSpeeds clipSpeeds = new HorseClipSpeeds(); }
+        [Serializable] class HorseClipSpeeds { public float Walk = 1.3f, Trot = 3f, Canter = 5f, Gallop = 5f; }
+        [Serializable] class HorseJump { public string clip = "JumpRun"; public float start, takeoff = 1f, air = 0.4f, length = 2f, speed = 5f; }
+        [Serializable] class HorseData
+        {
+            public HorseClipSpeeds clipSpeeds = new HorseClipSpeeds();
+            public HorseJump jump = new HorseJump();
+            public float[] gaits;
+        }
 
         public static AnimationClip HorseClip(string model, string name)
         {
@@ -689,14 +696,16 @@ namespace Ranch.EditorTools
             if (File.Exists(dataPath)) data = JsonUtility.FromJson<HorseData>(File.ReadAllText(dataPath));
             var cs = data.clipSpeeds;
 
-            // Gait ground speeds: halt, walk, trot, canter, gallop. Each clip plays at the pace that keeps the
-            // hooves from sliding at its own speed, within what still looks like a horse.
-            float[] gaits = { 0f, 1.5f, 3.0f, 5.6f, 9.5f };
+            // Gait ground speeds: halt, walk, trot, canter, gallop, from the horse's data file. Each gait has
+            // its own clip, played at exactly the pace that covers the ground at that speed, so hooves do not
+            // slide and legs do not whirl.
+            float[] gaits = data.gaits != null && data.gaits.Length == 5 ? data.gaits : new[] { 0f, 1.4f, 3.2f, 5.6f, 9f };
+            var canter = HorseClip(h.model, "Canter");
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/{h.model}.controller");
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
-            ctrl.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter(new AnimatorControllerParameter { name = "JumpRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             var sm = ctrl.layers[0].stateMachine;
             var move = ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
             tree.blendType = BlendTreeType.Simple1D;
@@ -705,16 +714,15 @@ namespace Ranch.EditorTools
             tree.AddChild(idle, 0f);
             tree.AddChild(walk, gaits[1]);
             tree.AddChild(trot, gaits[2]);
-            tree.AddChild(gallop, gaits[3]);
+            tree.AddChild(canter != null ? canter : gallop, gaits[3]);
             tree.AddChild(gallop, gaits[4]);
             var kids = tree.children;
-            kids[1].timeScale = Mathf.Clamp(gaits[1] / Mathf.Max(0.1f, cs.Walk), 0.8f, 1.6f);
-            kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.8f, 1.9f);
-            // Clips that already move at a real pace (several strides per clip) only need a small correction.
-            if (cs.Walk > 1.1f) kids[1].timeScale = Mathf.Clamp(gaits[1] / cs.Walk, 0.45f, 1.4f);
-            kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
-            kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.8f, 2.7f);
+            kids[1].timeScale = Mathf.Clamp(gaits[1] / Mathf.Max(0.1f, cs.Walk), 0.6f, 2.2f);
+            kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.6f, 2.2f);
+            kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, canter != null ? cs.Canter : cs.Gallop), 0.6f, 2.2f);
+            kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.6f, 2.2f);
             tree.children = kids;
+            Debug.Log($"[Ranch] {h.model} gait speeds {string.Join(", ", gaits)}; clip pace x{kids[1].timeScale:0.00}, x{kids[2].timeScale:0.00}, x{kids[3].timeScale:0.00}, x{kids[4].timeScale:0.00}");
             sm.defaultState = move;
             if (eat != null)
             {
@@ -730,23 +738,20 @@ namespace Ranch.EditorTools
                 back.AddCondition(AnimatorConditionMode.IfNot, 0f, "Graze");
             }
 
-            var jump = HorseClip(h.model, "JumpRun");
+            // The jump clip carries its own rise and landing. RanchHorse starts it and sets its pace.
+            var jump = HorseClip(h.model, string.IsNullOrEmpty(data.jump.clip) ? "JumpRun" : data.jump.clip);
             if (jump != null)
             {
-                // The jump clip is squeezed to the time the horse is actually in the air.
                 var leap = sm.AddState("Jump");
                 leap.motion = jump;
-                leap.speed = Mathf.Max(1f, jump.length / 0.95f);
-                var up = sm.AddAnyStateTransition(leap);
-                up.hasExitTime = false;
-                up.duration = 0.08f;
-                up.canTransitionToSelf = false;
-                up.AddCondition(AnimatorConditionMode.If, 0f, "Jump");
+                leap.speedParameter = "JumpRate";
+                leap.speedParameterActive = true;
                 var down = leap.AddTransition(move);
                 down.hasExitTime = true;
                 down.exitTime = 0.9f;
-                down.duration = 0.12f;
+                down.duration = 0.1f;
             }
+            else Debug.LogWarning("[Ranch] no jump clip for " + h.model);
 
             var model = inst.gameObject;
             var animator = model.GetComponent<Animator>();
@@ -776,6 +781,11 @@ namespace Ranch.EditorTools
                 .Where(b => b.name.ToLowerInvariant().Contains("spine")).ToArray();
             horse.backBone = spineBones.Length > 0 ? spineBones[Mathf.Min(1, spineBones.Length - 1)] : null;
             horse.riderLegSpread = h.legSpread > 0f ? h.legSpread : 13f;
+            horse.jumpClipSpeed = data.jump.speed;
+            horse.jumpStart = data.jump.start * data.jump.length;
+            horse.jumpTakeoff = data.jump.takeoff;
+            horse.jumpAir = data.jump.air;
+            horse.jumpLength = data.jump.length;
             horse.home = holder.position;
             horse.gaitSpeeds = gaits;
             horse.boundsCenter = B2U(2f, 10f, 0f);

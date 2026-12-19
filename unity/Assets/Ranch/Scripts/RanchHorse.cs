@@ -51,19 +51,55 @@ namespace Ranch
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int TurnId = Animator.StringToHash("Turn");
         static readonly int GrazeId = Animator.StringToHash("Graze");
-        static readonly int JumpId = Animator.StringToHash("Jump");
 
-        public float jumpSpeed = 6.4f;      // clears about 1.1 m
+        static readonly int JumpRateId = Animator.StringToHash("JumpRate");
+
+        // The jump is a clip that carries its own rise, tuck and landing (times in seconds at the clip's own
+        // pace, set by the scene builder from the horse's data file). The body stays on the ground track and
+        // passes the rails while the clip is in the air; there is no second, physical hop on top.
+        public float jumpClipSpeed = 5f, jumpStart = 0f, jumpTakeoff = 1f, jumpAir = 0.4f, jumpLength = 2f;
         public bool Airborne { get; private set; }
+        public bool Jumping { get; private set; }
+        float jumpClock, jumpRate, jumpPace;
+        Collider[] rails = new Collider[0];
 
-        /// <summary>Jump from a trot or faster. Returns false when the horse is too slow or already in the air.</summary>
+        /// <summary>Distance before a jump at which takeoff puts the middle of the flight over the rails.</summary>
+        public float JumpDistance => jumpClipSpeed * (jumpTakeoff - jumpStart + jumpAir * 0.5f);
+
+        /// <summary>Jump from a trot or faster. Returns false when the horse is too slow or already jumping.</summary>
         public bool Jump()
         {
-            if (Airborne || !body.isGrounded || Speed < 2.4f) return false;
-            fallSpeed = jumpSpeed;
-            Airborne = true;
-            if (animator != null) animator.SetTrigger(JumpId);
+            if (Jumping || animator == null || !body.isGrounded || Speed < gaitSpeeds[2] * 0.8f) return false;
+            Jumping = true;
+            jumpPace = Mathf.Clamp(Speed, jumpClipSpeed * 0.9f, jumpClipSpeed * 1.35f);
+            jumpRate = jumpPace / Mathf.Max(0.1f, jumpClipSpeed);
+            jumpClock = jumpStart;
+            animator.SetFloat(JumpRateId, jumpRate);
+            animator.CrossFadeInFixedTime("Jump", 0.12f, 0, jumpStart);
+            foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, true);
             return true;
+        }
+
+        void UpdateJump(float dt)
+        {
+            if (!Jumping)
+            {
+                // Coming at a jump: take off by itself when the rails reach takeoff distance.
+                if (Ridden && Gait >= 2 && Speed >= gaitSpeeds[2] * 0.8f &&
+                    Physics.Raycast(transform.position + Vector3.up * 0.45f, transform.forward, out RaycastHit ahead,
+                        JumpDistance, layerMask, QueryTriggerInteraction.Ignore) &&
+                    ahead.collider.GetComponentInParent<RanchJump>() != null && ahead.distance > JumpDistance - 1.6f)
+                    Jump();
+                return;
+            }
+            jumpClock += dt * jumpRate;
+            Airborne = jumpClock >= jumpTakeoff && jumpClock <= jumpTakeoff + jumpAir;
+            if (jumpClock >= jumpLength * 0.9f)
+            {
+                Jumping = false;
+                Airborne = false;
+                foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, false);
+            }
         }
 
         void Start()
@@ -74,6 +110,10 @@ namespace Ranch
             Needs = GetComponent<HorseNeeds>();
             foreach (var st in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
                 if (st.kind == RanchStation.Kind.Trough) trough = st;
+            var jumps = FindObjectsByType<RanchJump>(FindObjectsSortMode.None);
+            var found = new System.Collections.Generic.List<Collider>();
+            foreach (var j in jumps) found.AddRange(j.GetComponentsInChildren<Collider>());
+            rails = found.ToArray();
             heading = transform.eulerAngles.y;
             if (home == Vector3.zero) home = transform.position;
             safeSpot = transform.position + Vector3.up * 0.2f;
@@ -131,7 +171,8 @@ namespace Ranch
             }
 
             // Speed eases toward the gait; horses pick up pace slower than they pull up.
-            float want = gaitSpeeds[Gait];
+            UpdateJump(dt);
+            float want = Jumping ? jumpPace : gaitSpeeds[Gait];
             float rate = want > Speed ? 2.6f : 4.2f;
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
 
@@ -146,7 +187,8 @@ namespace Ranch
             float step = Speed * dt;
             Vector3 chest = transform.position + Vector3.up * 1.0f + fwd * (chestAhead - bodyRadius);
             if (Speed > 0.05f && Physics.SphereCast(chest, bodyRadius * 0.8f, fwd, out RaycastHit hit, step + 0.35f, layerMask,
-                    QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform) && !(hit.collider is TerrainCollider))
+                    QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform) && !(hit.collider is TerrainCollider) &&
+                !(Jumping && hit.collider.GetComponentInParent<RanchJump>() != null))
             {
                 Speed = Mathf.MoveTowards(Speed, 0f, 14f * dt);
                 step = Mathf.Min(step, Mathf.Max(0f, hit.distance - 0.3f));
@@ -154,7 +196,7 @@ namespace Ranch
                 if (!Ridden) wandering = false;
             }
 
-            if (body.isGrounded && fallSpeed < 0f) { fallSpeed = -2f; Airborne = false; }
+            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
             fallSpeed -= 18f * dt;
             Vector3 before = transform.position;
             body.Move(fwd * step + Vector3.up * fallSpeed * dt);
@@ -201,6 +243,7 @@ namespace Ranch
                 Speed = 0f;
                 Gait = 0;
                 Airborne = false;
+                Jumping = false;
             }
             else if (body.isGrounded && over < -2f && Time.time > safeAt)
             {
@@ -220,9 +263,7 @@ namespace Ranch
             {
                 want = -Mathf.Atan2(a.point.y - b.point.y, 1.8f) * Mathf.Rad2Deg;
             }
-            // In the air the body follows the arc: nose up on the way up, down on the way to landing.
-            if (Airborne) want = -Mathf.Atan2(fallSpeed, Mathf.Max(3f, Speed)) * Mathf.Rad2Deg * 0.55f;
-            pitchTilt = Mathf.Lerp(pitchTilt, Mathf.Clamp(want, -24f, 24f), 1f - Mathf.Exp(-(Airborne ? 12f : 6f) * dt));
+            pitchTilt = Mathf.Lerp(pitchTilt, Mathf.Clamp(want, -24f, 24f), 1f - Mathf.Exp(-6f * dt));
             float wantLean = -steer * Mathf.InverseLerp(3f, 11f, Speed) * 9f;
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-4f * dt));
             model.localRotation = Quaternion.Euler(pitchTilt, 0f, lean);
