@@ -110,18 +110,18 @@ T = P["town"]
 ROADS = [
     {"pts": [[300, 18], [400, 26], [T[0] - 66, T[1]]], "w": 3.2},                                   # ranch gate -> town
     {"pts": [[T[0], T[1] + 66], [520, 400], [480, 700], P["farm_heather"]], "w": 2.8},
-    {"pts": [[T[0] + 50, T[1] + 45], [900, 420], [1150, 600], P["farm_arianna"]], "w": 2.8},
+    {"pts": [[690, 35], [760, 150], [900, 420], [1150, 600], P["farm_arianna"]], "w": 2.8},          # east-gate fork
     {"pts": [[T[0], T[1] - 66], [520, -350], [460, -650], P["farm_liz"]], "w": 2.8},
-    {"pts": [[T[0] + 50, T[1] - 45], [880, -380], [1120, -620], P["farm_willow"]], "w": 2.8},
-    {"pts": [[T[0] + 66, T[1]], [800, 40], [960, 40], P["dressage"]], "w": 3.0},
-    {"pts": [[960, 40], P["jump"]], "w": 3.0},
-    {"pts": [[-160, 300], [-300, 260], [-440, 230]], "w": 2.8},                                        # ranch west -> track
-    {"pts": [[-150, -300], [-260, -320], [P["barrel"][0] + 30, P["barrel"][1]]], "w": 2.6},
+    {"pts": [[690, 35], [760, -90], [880, -380], [1120, -620], P["farm_willow"]], "w": 2.8},
+    {"pts": [[T[0] + 66, T[1]], [690, 35], [800, 40], [960, 40], [1012, 96], [1030, 117]], "w": 3.0},    # to the dressage gate (A end)
+    {"pts": [[960, 40], [990, -30], [1007, -69]], "w": 3.0},                                           # to the jump ring gate
+    {"pts": [[-300, 196], [-380, 212], [-456, 211]], "w": 2.8},                                        # ranch west -> track
+    {"pts": [[-150, -300], [-260, -330], [-370, -366], [-420, -360]], "w": 2.6},                       # to the barrel pen gate
     {"pts": [P["farm_heather"], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
     {"pts": [P["farm_arianna"], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 300, P["city"][1] - 300]], "w": 3.0},
     {"pts": [P["farm_willow"], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
     {"pts": [P["farm_liz"], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550]], "w": 2.6},
-    {"pts": [[-1150, -650], [-900, -500], [-600, -400], [-300, -300]], "w": 2.4},                     # coast lane
+    {"pts": [[-1150, -650], [-900, -500], [-600, -400], [-480, -372], [-420, -360]], "w": 2.4},        # coast lane
 ]
 
 # ------------------------------------------------------------------ masks
@@ -264,7 +264,24 @@ for name, c, r, fall in pads:
     d = np.hypot(X - c[0], Z - c[1])
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
 d_town = np.hypot(X - P["town"][0], Z - P["town"][1])
-W[L["path"]] += (1 - smoothstep(P["townR"] - 6, P["townR"] + 4, d_town)) * 4.0     # packed town streets (pass 2 paves)
+inside = 1 - smoothstep(P["townR"] - 4, P["townR"] + 2, d_town)
+tx_, tz_ = np.abs(X - P["town"][0]), np.abs(Z - P["town"][1])
+streets = np.maximum(1 - smoothstep(3.0, 4.2, np.minimum(tx_, tz_)) * 1.0, 0) * (1 - smoothstep(70, 74, d_town))
+streets = np.maximum(streets, (1 - smoothstep(2.6, 3.8, np.abs(d_town - 36.5))) * inside)       # ring street
+streets = np.maximum(streets, 1 - smoothstep(17, 19, d_town))                                    # plaza
+W[L["path"]] += streets * 6.0
+W[L["meadow"]] += inside * 1.5                                                                   # mown yards and gardens
+W[L["grass"]] *= 1 - inside * 0.5
+# Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
+def rect(c, hx, hz, soft=1.5):
+    return (1 - smoothstep(hx - soft, hx + soft, np.abs(X - c[0]))) * (1 - smoothstep(hz - soft, hz + soft, np.abs(Z - c[1])))
+ARENAS = {"dressage": (11.5, 31.5), "jump": (22, 37), "barrel": (19, 26)}
+for k, (hx, hz) in ARENAS.items():
+    W[L["sand"]] += rect(P[k], hx, hz) * 12.0
+rx_, rz_ = P["racetrackR"]
+el = np.hypot((X - P["racetrack"][0]) / rx_, (Z - P["racetrack"][1]) / rz_)
+track_band = 1 - smoothstep(5.0, 6.5, np.abs(el - 1) * (rx_ + rz_) / 2)
+W[L["path"]] += track_band * 10.0
 W /= W.sum(axis=0, keepdims=True)
 
 # ------------------------------------------------------------------ trees
@@ -359,6 +376,206 @@ Wc = np.stack([ndimage.map_coordinates(W[k], np.meshgrid(cc, cc, indexing="ij"),
 Wc /= Wc.sum(axis=-1, keepdims=True)
 deflate(os.path.join(OUT, "splat.bin"), np.round(Wc * 255).astype(np.uint8))
 deflate(os.path.join(OUT, "trees.bin"), trees.astype("<f4"))
+
+# ------------------------------------------------------------------ props: town, farms, venues, signposts
+# Placements for WorldBuilder (Assets/World/Data/props.json). Unity coords; yaw r in degrees turns the model's +Z
+# (its front) toward (sin r, cos r). Models come from Tools/world/build_town_art.py; "ranch:" models are the
+# ranch's generated prefabs. col: 0 none, 1 box collider per mesh, 2 mesh collider.
+def ground(x, z):
+    fi, fj = (z + HALF) / D, (x + HALF) / D
+    i, j = int(np.clip(fi, 0, N - 2)), int(np.clip(fj, 0, N - 2))
+    a, b = fi - i, fj - j
+    return float(h[i, j] * (1 - a) * (1 - b) + h[i, j + 1] * (1 - a) * b + h[i + 1, j] * a * (1 - b) + h[i + 1, j + 1] * a * b)
+
+def yaw_to(dx, dz):
+    return math.degrees(math.atan2(dx, dz))
+
+props, sign_texts = [], []
+def put(m, x, z, r=0.0, s=1.0, col=1, dy=0.0, cell=-1, y=None):
+    sc = [s, s, s] if not isinstance(s, (list, tuple)) else list(s)
+    props.append({"m": m, "x": round(x, 3), "y": round((ground(x, z) if y is None else y) + dy, 3), "z": round(z, 3),
+                  "r": round(r % 360, 2), "s": [round(v, 4) for v in sc], "col": col, "c": cell})
+
+def cell(text):
+    if text not in sign_texts:
+        sign_texts.append(text)
+    return sign_texts.index(text)
+
+def local(c, yaw, lx, lz):
+    """Point at (lx, lz) in a frame at c whose +Z faces yaw."""
+    a = math.radians(yaw)
+    return c[0] + lx * math.cos(a) + lz * math.sin(a), c[1] - lx * math.sin(a) + lz * math.cos(a)
+
+MI = 1609.344
+def miles(a, b):
+    d = math.hypot(b[0] - a[0], b[1] - a[1]) * 1.12 / MI          # roads wind a little
+    return "%.1f mi" % max(0.1, round(d, 1))
+
+def signpost(x, z, boards):
+    """boards: [(name, (dest x, z), (aim x, z) or None)] -- each arrow points at aim (the road's next bend)."""
+    put("Signpost", x, z, r=0, col=1)
+    for k, (name, dest, aim) in enumerate(boards):
+        ax, az = aim if aim else dest
+        yaw = yaw_to(ax - x, az - z) - 90.0       # board's arrow tip is its local +X
+        put("SignBoard", x, z, r=yaw, col=0, dy=2.35 - 0.33 * k, cell=cell(name + "|" + miles((x, z), dest)))
+
+# --- town: stone wall ring with 4 gates and towers, plaza with fountain, clock tower, shops and homes
+C = P["town"]
+RW, SIDES = P["townR"] - 2.0, 32
+seg = 2 * RW * math.sin(math.pi / SIDES)
+base_y = ground(*C)
+for k in range(SIDES):
+    th = 2 * math.pi * k / SIDES
+    cx, cz = C[0] + RW * math.cos(th), C[1] + RW * math.sin(th)
+    tang = (-math.sin(th), math.cos(th))
+    yaw = yaw_to(*tang)
+    if k % 8 == 0:                                   # gate side: arch in the middle, short walls each side
+        put("FortGate", cx, cz, r=yaw, s=[1.0, 0.85, 1.0], col=2, y=base_y - 0.2)
+        for sgn in (-1, 1):
+            fl = (seg - 7.41) / 2
+            off = (7.41 + fl) / 2 * sgn
+            put("FortWallShort", cx + tang[0] * off, cz + tang[1] * off, r=yaw, s=[1.0, 0.75, (fl + 0.3) / 7.41], col=1, y=base_y - 0.2)
+    else:
+        put("FortWall", cx, cz, r=yaw, s=[1.0, 0.75, (seg + 0.35) / 14.82], col=1, y=base_y - 0.2)
+for k in range(SIDES):
+    if k % 8 in (1, 7) or k % 8 == 4:   # towers flank each gate, and one at each diagonal
+        th = 2 * math.pi * (k + (0.5 if k % 8 == 7 else -0.5 if k % 8 == 1 else 0.0)) / SIDES
+        if k % 8 == 4:
+            th = 2 * math.pi * (k - 0.5) / SIDES
+        put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
+            col=2, y=base_y - 0.3)
+put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.04)
+put("Fountain", C[0], C[1], col=2, y=base_y + 0.04)
+for k in range(8):                                   # street lamps around the plaza
+    th = 2 * math.pi * (k + 0.5) / 8
+    put("StreetLamp", C[0] + 15.5 * math.cos(th), C[1] + 15.5 * math.sin(th), r=math.degrees(-th) + 90, col=1, y=base_y + 0.04)
+SHOPS = ["Frank's Garden Center", "Rosa's Horse Sales", "Juan's Breeding Barn", "Mary's Treats",
+         "Gary's Tack Shop", "Ray's Clothing", "Mark's Equipment"]
+shop_doors = []
+ring1 = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+rng_t = np.random.default_rng(77)
+for i, deg in enumerate(ring1):
+    th = math.radians(deg)
+    x, z = C[0] + 27 * math.cos(th), C[1] + 27 * math.sin(th)
+    face = yaw_to(C[0] - x, C[1] - z)
+    if i == 1:
+        put("ClockTower", x, z, r=face, col=1, y=base_y)
+        continue
+    name = SHOPS[i if i < 1 else i - 1]
+    put("Shop%d" % (1 + (i % 3)), x, z, r=face, col=1, y=base_y)
+    sx, sz = local((x, z), face, 0.0, 5.08)
+    put("ShopSign", sx, sz, r=face, col=0, y=base_y + 3.35, cell=cell(name))
+    dx, dz = local((x, z), face, 0.0, 6.5)
+    shop_doors.append({"name": name, "x": round(dx, 2), "z": round(dz, 2), "y": round(base_y, 2), "face": round(face, 1)})
+for q in range(4):
+    for deg in (16, 30, 45, 60, 74):
+        th = math.radians(q * 90 + deg)
+        x, z = C[0] + 46.5 * math.cos(th), C[1] + 46.5 * math.sin(th)
+        face = yaw_to(C[0] - x, C[1] - z)
+        put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-3, 3)), col=1, y=base_y)
+signpost(C[0] + 9.5, C[1] - 9.5, [("Your Ranch", P["ranch"], (C[0] - 80, C[1])),
+                                    ("Heather's Farm", P["farm_heather"], (C[0], C[1] + 80)),
+                                    ("Liz's Farm", P["farm_liz"], (C[0], C[1] - 80)),
+                                    ("Show Grounds", P["dressage"], (C[0] + 80, C[1])),
+                                    ("Arianna's Farm", P["farm_arianna"], (C[0] + 80, C[1]))])
+
+# --- signposts at forks and exits
+signpost(318, 26, [("Town", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
+signpost(-318, 207, [("Racetrack", P["racetrack"], (-380, 214)), ("Your Ranch", P["ranch"], (-276, 184))])
+signpost(-140, -318, [("Barrel Pen", P["barrel"], (-260, -330)), ("Beach", (-1150, -650), (-260, -330)),
+                      ("Your Ranch", P["ranch"], (-118, -264))])
+signpost(696, 44, [("Arianna's Farm", P["farm_arianna"], (760, 150)), ("Show Grounds", P["dressage"], (800, 40)),
+                   ("Willow's Farm", P["farm_willow"], (760, -90)), ("Town", C, (C[0] + 66, C[1]))])
+signpost(-432, -372, [("Beach", (-1150, -650), (-480, -372)), ("Barrel Pen", P["barrel"], (-420, -352)),
+                      ("Your Ranch", P["ranch"], (-370, -366))])
+signpost(966, 50, [("Dressage Arena", P["dressage"], (1012, 96)), ("Jump Ring", P["jump"], (990, -30)),
+                   ("Town", C, (800, 40))])
+signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (200, 1150)), ("Town", C, (520, 400))])
+signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["mine"], (1650, 1100)), ("City", P["city"], (1650, 1100)),
+                                                                ("Town", C, (1150, 600))])
+signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1700, -1300)), ("Town", C, (1120, -620))])
+signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (-300, -1250)), ("Town", C, (460, -650))])
+
+# --- neighbor farms: house, barn, a silo or windmill, a rail paddock and haystacks (frame faces the road in)
+FARMS = [("farm_heather", "Heather's Farm", (520, 400 + 300), "Windmill"), ("farm_arianna", "Arianna's Farm", (1150, 600), "Silo"),
+         ("farm_liz", "Liz's Farm", (460, -650), "Silo"), ("farm_willow", "Willow's Farm", (1120, -620), "Windmill")]
+def fence_line(a, b, model="FenceRail", seglen=3.0, gap=None):
+    L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+    n = max(1, int(round(L_ / seglen)))
+    ux, uz = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_
+    yaw = yaw_to(ux, uz) - 90.0                 # segment runs along its local X
+    for i in range(n):
+        t0 = (i + 0.5) * L_ / n
+        if gap and gap[0] <= t0 <= gap[1]:
+            continue
+        put(model, a[0] + ux * t0, a[1] + uz * t0, r=yaw, s=[L_ / n / seglen, 1, 1], col=1)
+for key, name, came_from, tall in FARMS:
+    F = P[key]
+    face = yaw_to(came_from[0] - F[0], came_from[1] - F[1])
+    put("ranch:House", *local(F, face, -16, 6), r=face + 180 + 15, col=2)
+    put("ranch:Barn", *local(F, face, 18, -4), r=face - 90, col=2)
+    tx_, tz_ = local(F, face, 30, -16)
+    put(tall, tx_, tz_, r=face + 30, col=1)
+    for k, (lx, lz) in enumerate([(9, -18), (12, -20), (10.5, -22.5)]):
+        put("ranch:HayStack", *local(F, face, lx, lz), r=face + 40 * k, s=1.3, col=1)
+    pc = local(F, face, -8, -34)
+    corners = [local(pc, face, -20, -13), local(pc, face, 20, -13), local(pc, face, 20, 13), local(pc, face, -20, 13)]
+    for i in range(4):
+        fence_line(corners[i], corners[(i + 1) % 4], gap=(17, 23) if i == 2 else None)
+    put("FarmSign", *local(F, face, 4, 34), r=face, col=1, cell=cell(name))
+
+# --- show grounds: dressage arena (20 x 60), jump ring (40 x 70, one course), barrel pen (cloverleaf)
+Dc = P["dressage"]
+for (a, b) in [((-10, -30), (-10, 30)), ((-10, 30), (10, 30)), ((10, 30), (10, -30)), ((10, -30), (-10, -30))]:
+    pa, pb = (Dc[0] + a[0], Dc[1] + a[1]), (Dc[0] + b[0], Dc[1] + b[1])
+    fence_line(pa, pb, model="ArenaBoard", seglen=2.0, gap=(8.6, 11.4) if a == (10, -30) else None)
+for L_, (lx, lz) in zip("AKEHCMBF", [(0, -31.5), (-11.5, -24), (-11.5, 0), (-11.5, 24), (0, 31.5), (11.5, 24), (11.5, 0), (11.5, -24)]):
+    put("ArenaLetter", Dc[0] + lx, Dc[1] + lz, r=yaw_to(-lx, -lz), col=1, cell=cell("#" + L_))
+put("JudgeBox", Dc[0], Dc[1] + 36, r=180, col=1)
+Jc = P["jump"]
+jc = [(-20, -35), (20, -35), (20, 35), (-20, 35)]
+for i in range(4):
+    a, b = jc[i], jc[(i + 1) % 4]
+    fence_line((Jc[0] + a[0], Jc[1] + a[1]), (Jc[0] + b[0], Jc[1] + b[1]), gap=(30, 38) if i == 3 else None)
+for m, lx, lz, r in [("JumpVertical", -8, -20, 90), ("JumpOxer", 8, -10, 90), ("JumpVertical", 10, 14, 60),
+                     ("JumpOxer", -6, 22, 0), ("JumpVertical", -11, 4, 0), ("JumpOxer", 2, 2, 135)]:
+    put(m, Jc[0] + lx, Jc[1] + lz, r=r, col=0)
+Bc = P["barrel"]
+bcn = [(-17.5, -25), (17.5, -25), (17.5, 25), (-17.5, 25)]
+for i in range(4):
+    a, b = bcn[i], bcn[(i + 1) % 4]
+    fence_line((Bc[0] + a[0], Bc[1] + a[1]), (Bc[0] + b[0], Bc[1] + b[1]), gap=(14, 21) if i == 0 else None)
+for lx, lz in [(-8, 4), (8, 4), (0, 18)]:
+    put("Barrel", Bc[0] + lx, Bc[1] + lz, col=1)
+
+# --- racetrack: white inner and outer rails around the dirt oval, a grandstand on the south side
+Rc, (rx_, rz_) = P["racetrack"], P["racetrackR"]
+for off, gapdeg in ((-6.5, (350, 10)), (6.5, (-12, 12))):
+    ax_, az_ = rx_ + off, rz_ + off
+    n = int(2 * math.pi * math.sqrt((ax_ ** 2 + az_ ** 2) / 2) / 3.0)
+    pts = [(Rc[0] + ax_ * math.cos(2 * math.pi * i / n), Rc[1] + az_ * math.sin(2 * math.pi * i / n)) for i in range(n + 1)]
+    for i in range(n):
+        deg = 360.0 * (i + 0.5) / n
+        lo, hi = gapdeg
+        if (lo <= deg <= hi) or (lo < 0 and deg >= 360 + lo) or (lo > hi and (deg >= lo or deg <= hi)):
+            continue
+        (x0, z0), (x1, z1) = pts[i], pts[i + 1]
+        Ls = math.hypot(x1 - x0, z1 - z0)
+        put("TrackRail", (x0 + x1) / 2, (z0 + z1) / 2, r=yaw_to(x1 - x0, z1 - z0) - 90, s=[Ls / 3.0, 1, 1], col=1)
+put("Grandstand", Rc[0], Rc[1] - rz_ - 15, r=0, col=2)
+
+# Lanes across the ranch tile from its drive (Unity (0, 16)) to the three world road heads. WorldTown paints them
+# into the ranch terrain at build time (dirt layer, grass cleared). Routed clear of the ranch trees and fences.
+LANES = [[[0, 16], [60, 20], [130, 14], [210, 18], [270, 14], [306, 18]],
+         [[0, 16], [-12, 32], [-30, 46], [-80, 50], [-132, 48], [-205, 116], [-276, 184], [-306, 196]],
+         [[0, 16], [-24, 20], [-52, -4], [-88, -4], [-112, -16], [-156, -64], [-158, -96], [-164, -118], [-162, -134], [-148, -150], [-146, -166], [-140, -178], [-140, -212], [-116, -236], [-118, -264], [-150, -306]]]
+# Zones where wild herds must not appear (World.WorldZones.WildOk at runtime): every establishment and road.
+zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fall in pads]
+road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
+            [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
+json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "zones": zones, "roads": road_flat,
+           "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
+print("props", len(props), "signs", len(sign_texts))
 
 meta = {
     "tile": TILE, "tiles": TILES, "half": HALF, "heightRes": RES + 1, "splatRes": SPLAT_RES,

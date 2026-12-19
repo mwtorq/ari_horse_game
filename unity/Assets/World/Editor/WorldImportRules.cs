@@ -53,7 +53,7 @@ namespace World.EditorTools
             mi.importCameras = false;
             mi.importLights = false;
             mi.importBlendShapes = false;
-            mi.isReadable = false;
+            mi.isReadable = assetPath.Contains("/Models/Town/");     // sign meshes are copied with new UVs per sign
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;

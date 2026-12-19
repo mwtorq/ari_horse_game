@@ -124,6 +124,8 @@ namespace World.EditorTools
             grassGrower = AddGrass(holder);
             BuildWater(holder);
             BuildEdges(holder);
+            try { WorldTown.Build(holder, ranchTerrain); }
+            catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
             AssetDatabase.SaveAssets();
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
@@ -565,7 +567,15 @@ namespace World.EditorTools
             {
                 var views = new (string name, Vector2 from, Vector2 to, float eye)[]
                 {
+                    ("world-ranch-lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
+                    ("world-signpost", new Vector2(309f, 21f), new Vector2(330f, 28f), 1.9f),
                     ("world-road-to-town", new Vector2(330f, 18f), new Vector2(560f, 30f), 1.7f),
+                    ("world-town-gate", new Vector2(462f, 31f), new Vector2(560f, 30f), 1.8f),
+                    ("world-town-plaza", new Vector2(546f, 17f), new Vector2(568f, 42f), 1.8f),
+                    ("world-town-air", new Vector2(470f, -80f), new Vector2(560f, 30f), 85f),
+                    ("world-farm-heather", new Vector2(500f, 840f), new Vector2(470f, 930f), 2.2f),
+                    ("world-show-grounds", new Vector2(985f, 40f), new Vector2(1030f, 60f), 14f),
+                    ("world-racetrack", new Vector2(-520f, 110f), new Vector2(-520f, 210f), 12f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
                     ("world-farm-fields", new Vector2(300f, 600f), new Vector2(470f, 930f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
@@ -577,7 +587,7 @@ namespace World.EditorTools
                 foreach (var v in views)
                 {
                     var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
-                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + v.eye * 0.6f, v.to.y);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     var near = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)
