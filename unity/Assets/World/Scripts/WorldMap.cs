@@ -8,6 +8,8 @@ namespace World
     /// Place names show once their spot is uncovered; the sea city shows only after it has been entered (B151).
     /// The HUD (ranch thread) opens it with <see cref="Toggle"/>; while <see cref="IsOpen"/> the game should not
     /// read movement input. What is uncovered is kept through Ranch.RanchStore when it is there (per profile).
+    /// Places the player has reached are remembered too: tapping one on the map travels there (B240), with the
+    /// horse when riding. The sea city can be traveled to only after it has been found.
     /// </summary>
     public class WorldMap : MonoBehaviour
     {
@@ -21,7 +23,9 @@ namespace World
         public float nearSpan = 2400f;             // width of the zoomed view (m)
 
         public const int Cells = 64;               // fog grid; one cell is about 122 m
-        const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city";
+        const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city", PlacesKey = "world_map_places";
+        public float findRadius = 110f;            // a place counts as found within this distance
+        public float findRadiusWide = 300f;        // ... or this, for whole regions (forest, desert, city ...)
 
         public static bool IsOpen { get; private set; }
         /// <summary>True when the scene has a map to show (the HUD draws its Map button only then).</summary>
@@ -43,6 +47,10 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
+        int found;                                 // bit i: places[i] has been reached
+        int picked = -1;                           // place chosen on the map, waiting for "Travel"
+        string toast;
+        float toastUntil, fadeUntil;
         GUIStyle title, label, button;
 
         // Save hooks: Ranch.RanchStore by reflection (other assembly, set per profile), else PlayerPrefs.
@@ -82,6 +90,21 @@ namespace World
             }
             foundSeaCity = getInt(FoundKey, 0) != 0;
             Reveal(Vector3.zero, startRadius);
+            found = getInt(PlacesKey, -1);
+            if (found < 0)
+            {
+                // first run with travel: what the map already names counts as found
+                found = 0;
+                for (int i = 0; i < places.Length && i < 30; i++)
+                    if (!places[i].hidden && Seen(places[i].x, places[i].z)) found |= 1 << i;
+                dirtySave = true;
+            }
+            for (int i = 0; i < places.Length && i < 30; i++)
+            {
+                var pl = places[i];
+                if (pl.hidden && foundSeaCity) found |= 1 << i;
+                if (pl.x * pl.x + pl.z * pl.z < 1f) found |= 1 << i;          // home
+            }
 
             fog = new Texture2D(Cells, Cells, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             fogPixels = new Color32[Cells * Cells];
@@ -119,6 +142,149 @@ namespace World
                 setInt(Key + w, bits);
             }
             setInt(FoundKey, foundSeaCity ? 1 : 0);
+            setInt(PlacesKey, found);
+        }
+
+        bool Found(int i) => i >= 0 && i < 30 && (found & (1 << i)) != 0;
+
+        static bool Wide(string name) =>
+            name == "Forest" || name == "Dark Forest" || name == "Desert" || name == "Tundra" || name == "City" || name == "Beach";
+
+        void FindPlaces(Vector3 p)
+        {
+            for (int i = 0; i < places.Length && i < 30; i++)
+            {
+                if (Found(i)) continue;
+                var pl = places[i];
+                bool here;
+                if (pl.hidden) here = foundSeaCity;
+                else
+                {
+                    float r = Wide(pl.name) ? findRadiusWide : findRadius, dx = pl.x - p.x, dz = pl.z - p.z;
+                    here = dx * dx + dz * dz < r * r;
+                }
+                if (!here) continue;
+                found |= 1 << i;
+                dirtySave = true;
+                toast = "You found " + (pl.name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? pl.name : Article(pl.name)) +
+                        ". You can travel here from the map now.";
+                toastUntil = Time.unscaledTime + 6f;
+                Save();
+            }
+        }
+
+        static string Article(string name) =>
+            name.Contains("'s ") || name == "Town" || name.StartsWith("Your ") ? name : "the " + name;
+
+        // ------------------------------------------------------------------ travel
+        /// <summary>A clear, dry, fairly level spot of open ground at or near a place.</summary>
+        bool ArrivalSpot(Place pl, out Vector3 spot, out float yaw)
+        {
+            yaw = 0f;
+            // a place reached through a passage (cave, sea city): arrive where the passage lets you out
+            foreach (var portal in FindObjectsByType<WorldPortal>(FindObjectsSortMode.None))
+            {
+                float dx = portal.target.x - pl.x, dz = portal.target.z - pl.z;
+                if (dx * dx + dz * dz > 100f * 100f) continue;
+                spot = portal.target;
+                yaw = portal.targetYaw;
+                return true;
+            }
+            bool any = false;
+            float bestScore = float.MaxValue;
+            spot = Vector3.zero;
+            for (int ring = 0; ring <= 10; ring++)
+            {
+                int steps = ring == 0 ? 1 : 10;
+                for (int k = 0; k < steps; k++)
+                {
+                    float a = (k + ring * 0.37f) / steps * Mathf.PI * 2f, r = ring * 7f;
+                    var from = new Vector3(pl.x + Mathf.Cos(a) * r, 900f, pl.z + Mathf.Sin(a) * r);
+                    if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1400f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (!(hit.collider is TerrainCollider)) continue;            // a roof, a rock, a fence
+                    if (hit.normal.y < 0.92f) continue;                          // too steep to stand on
+                    if (hit.point.y < WorldSea.SeaLevel + 0.6f) continue;        // in the water
+                    bool blocked = false;
+                    foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.2f, 1.3f, ~0, QueryTriggerInteraction.Ignore))
+                        if (!(c is TerrainCollider)) { blocked = true; break; }
+                    if (blocked) continue;
+                    float score = hit.point.y + r * 0.08f;                      // low ground near the middle
+                    if (score >= bestScore) continue;
+                    bestScore = score;
+                    spot = hit.point + Vector3.up * 0.3f;
+                    any = true;
+                }
+                if (any && ring >= 3) break;
+            }
+            return any;
+        }
+
+        void TravelTo(int i)
+        {
+            if (!Found(i)) return;
+            var pl = places[i];
+            if (!ArrivalSpot(pl, out Vector3 spot, out float yaw))
+            {
+                toast = "No clear ground to arrive on there.";
+                toastUntil = Time.unscaledTime + 4f;
+                return;
+            }
+            bool moved = false;
+            try
+            {
+                // Ranch.RanchPlayer lives in another assembly: a ridden horse is placed (the rider goes with it),
+                // on foot the player is, and a horse on the lead rope comes along.
+                foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                {
+                    var t = mb.GetType();
+                    if (t.FullName != "Ranch.RanchPlayer") continue;
+                    const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance |
+                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                    var mount = t.GetProperty("Mount", F)?.GetValue(mb) as Component;
+                    var led = t.GetField("leading", F)?.GetValue(mb) as Component;
+                    if (mount != null) { PutHorse(mount, spot, yaw); moved = true; }
+                    else
+                    {
+                        MovePlayer(mb.transform, spot, yaw);
+                        moved = true;
+                        if (led != null) PutHorse(led, spot + Quaternion.Euler(0f, yaw, 0f) * new Vector3(1.8f, 0f, -1.2f), yaw);
+                    }
+                    break;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[World] travel: " + e.Message); }
+            if (!moved)
+            {
+                var v = Viewer();
+                var body = v != null ? v.GetComponentInParent<CharacterController>() : null;
+                if (body == null) body = FindFirstObjectByType<CharacterController>();
+                if (body != null) { MovePlayer(body.transform, spot, yaw); moved = true; }
+            }
+            if (!moved) return;
+            Physics.SyncTransforms();
+            Reveal(spot, revealRadius);
+            fadeUntil = Time.unscaledTime + 0.7f;
+            toast = "You are at " + Article(pl.name) + ".";
+            toastUntil = Time.unscaledTime + 4f;
+            picked = -1;
+            Close();
+        }
+
+        static void PutHorse(Component horse, Vector3 spot, float yaw)
+        {
+            var m = horse.GetType().GetMethod("PlaceAt", new[] { typeof(Vector3) });
+            if (m != null) m.Invoke(horse, new object[] { spot });
+            else MovePlayer(horse.transform, spot, yaw);
+            horse.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        static void MovePlayer(Transform who, Vector3 spot, float yaw)
+        {
+            var body = who.GetComponent<CharacterController>();
+            bool was = body != null && body.enabled;
+            if (body != null) body.enabled = false;                 // a CharacterController ignores position changes while on
+            who.SetPositionAndRotation(spot, Quaternion.Euler(0f, yaw, 0f));
+            if (body != null) body.enabled = was;
         }
 
         void OnApplicationPause(bool paused) { if (paused) Save(); }
@@ -139,6 +305,7 @@ namespace World
             if (v == null) return;
             Reveal(v.position, revealRadius);
             if (!foundSeaCity && WorldSea.InMerCity(v.position)) { foundSeaCity = true; dirtySave = true; }
+            FindPlaces(v.position);
         }
 
         void Reveal(Vector3 p, float radius)
@@ -169,8 +336,25 @@ namespace World
 
         void OnGUI()
         {
-            if (!IsOpen || !loaded || map == null) return;
+            if (!loaded) return;
             GUI.depth = -50;                                      // above the HUD
+            if (pixel != null && Time.unscaledTime < fadeUntil)
+            {
+                GUI.color = new Color(0f, 0f, 0f, Mathf.Clamp01((fadeUntil - Time.unscaledTime) / 0.5f));
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), pixel);
+                GUI.color = Color.white;
+            }
+            if (!IsOpen && toast != null && Time.unscaledTime < toastUntil)
+            {
+                float tu = Mathf.Max(14f, Screen.height / 26f);
+                var ts = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true, fontSize = Mathf.RoundToInt(tu * 0.85f) };
+                var tr = new Rect(Screen.width * 0.14f, Screen.height * 0.2f, Screen.width * 0.72f, tu * 2.6f);
+                GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.72f);
+                GUI.DrawTexture(tr, pixel);
+                GUI.color = Color.white;
+                GUI.Label(tr, toast, ts);
+            }
+            if (!IsOpen || map == null) { picked = -1; return; }
             if (fogDirty)
             {
                 // texture row 0 is the bottom = south, the same as cell row 0
@@ -199,7 +383,7 @@ namespace World
             GUI.color = Color.white;
 
             float bar = u * 2.6f;
-            float side = Mathf.Min(area.width, area.height - bar - u * 0.4f);
+            float side = Mathf.Min(area.width, area.height - bar - u * 2.8f);
             var box = new Rect(area.x + (area.width - side) / 2f, area.y + bar, side, side);
 
             // the part of the world on screen: everything, or a square around the viewer
@@ -215,15 +399,28 @@ namespace World
             Vector2 ToScreen(float x, float z) =>
                 new Vector2(box.x + (x - x0) / span * box.width, box.y + (1f - (z - z0) / span) * box.height);
 
-            foreach (var p in places)
+            for (int pi = 0; pi < places.Length; pi++)
             {
-                if (p.hidden ? !foundSeaCity : !Seen(p.x, p.z)) continue;
+                var p = places[pi];
+                bool can = Found(pi);
+                if (p.hidden ? !foundSeaCity : !(can || Seen(p.x, p.z))) continue;
                 if (p.x < x0 || p.x > x0 + span || p.z < z0 || p.z > z0 + span) continue;
                 var s = ToScreen(p.x, p.z);
-                float d = u * 0.22f;
+                float d = u * (can ? 0.34f : 0.2f);
+                if (can)
+                {
+                    // a found place is a button: tap it, then "Travel"
+                    float hitR = u * 1.3f;
+                    if (GUI.Button(new Rect(s.x - hitR, s.y - hitR, 2f * hitR, 2f * hitR), GUIContent.none, GUIStyle.none)) picked = pi;
+                    if (picked == pi)
+                    {
+                        GUI.color = Color.white;
+                        GUI.DrawTexture(new Rect(s.x - d - 4f, s.y - d - 4f, 2f * d + 8f, 2f * d + 8f), pixel);
+                    }
+                }
                 GUI.color = new Color(0f, 0f, 0f, 0.85f);
                 GUI.DrawTexture(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f), pixel);
-                GUI.color = new Color(1f, 0.92f, 0.55f, 1f);
+                GUI.color = can ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.72f, 0.72f, 0.7f, 1f);
                 GUI.DrawTexture(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), pixel);
                 var r = new Rect(s.x - u * 6f, s.y + d, u * 12f, u * 0.9f);
                 GUI.color = new Color(0f, 0f, 0f, 0.8f);
@@ -249,6 +446,20 @@ namespace World
             if (GUI.Button(new Rect(box.xMax - bw, area.y + u * 0.3f, bw, bh), "Close", button)) Close();
             if (GUI.Button(new Rect(box.xMax - 2f * bw - u * 0.4f, area.y + u * 0.3f, bw, bh), whole ? "Nearby" : "Whole world", button))
                 whole = !whole;
+
+            // travel bar under the map: what to do, or the chosen place and its button
+            var hint = new Rect(box.x, box.yMax, box.width, u * 2.4f);
+            GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.78f);
+            GUI.DrawTexture(hint, pixel);
+            GUI.color = Color.white;
+            if (Found(picked) && picked < places.Length)
+            {
+                float tw = u * 9f;
+                GUI.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].name, title);
+                if (GUI.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), "Travel here", button))
+                    TravelTo(picked);
+            }
+            else GUI.Label(hint, "Tap a gold place you have found to travel there", label);
         }
     }
 }
