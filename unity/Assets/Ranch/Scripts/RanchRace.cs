@@ -1,0 +1,204 @@
+using System;
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// Two timed shows at the world's venues (design points 10, 19): a lap of the racetrack and a cloverleaf
+    /// round of the barrel pen. The world leaves markers in the scene: "RaceStart" (on the finish line, facing
+    /// the way of travel), "RaceCenter", "BarrelStart" (the pen gate) and "Barrel 1" to "Barrel 3". Ride up to
+    /// a start marker and a button starts the clock. Ribbons by time; the first run of a day pays in full,
+    /// later runs that day a quarter of the coins; the best time is kept per profile.
+    /// </summary>
+    public class RanchRace : MonoBehaviour
+    {
+        enum Kind { None, Race, Barrels }
+
+        const float RaceHalfX = 58f, RaceHalfZ = 34f;      // the oval's centerline (world thread's figures)
+
+        RanchPlayer player;
+        Transform raceStart, raceCenter, barrelStart;
+        readonly Transform[] barrels = new Transform[3];
+        float lookAt = 4f, startedAt, bannerUntil, turned, lastAngle, travel;
+        readonly float[] around = new float[3], lastBarrelAngle = new float[3];
+        readonly bool[] circled = new bool[3], inReach = new bool[3];
+        Kind running = Kind.None, offer = Kind.None;
+        bool away;
+        string banner = "";
+        GUIStyle title, button;
+
+        static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;
+        static string Id(Kind k) => k == Kind.Race ? "race" : "barrel";
+        public static float Best(string id) => RanchStore.GetFloat("ranch_show_" + id + "_best", 0f);
+
+        void Start() { player = GetComponent<RanchPlayer>(); }
+
+        static Transform Marker(string name)
+        {
+            var go = GameObject.Find(name);
+            return go != null ? go.transform : null;
+        }
+
+        void FindMarkers()
+        {
+            raceStart = Marker("RaceStart");
+            raceCenter = Marker("RaceCenter");
+            barrelStart = Marker("BarrelStart");
+            for (int i = 0; i < 3; i++) barrels[i] = Marker("Barrel " + (i + 1));
+        }
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+        static float AngleAbout(Vector3 center, Vector3 p) => Mathf.Atan2(p.x - center.x, p.z - center.z) * Mathf.Rad2Deg;
+
+        void Update()
+        {
+            if (raceStart == null && barrelStart == null && Time.time > lookAt) { lookAt = Time.time + 10f; FindMarkers(); }
+            RanchHorse mount = player != null ? player.Mount : null;
+            Vector3 at = transform.position;
+            offer = Kind.None;
+            if (running == Kind.None)
+            {
+                if (mount == null) return;
+                if (raceStart != null && raceCenter != null && Flat(at, raceStart.position) < 16f) offer = Kind.Race;
+                else if (barrelStart != null && barrels[0] != null && barrels[1] != null && barrels[2] != null && Flat(at, barrelStart.position) < 9f) offer = Kind.Barrels;
+                return;
+            }
+            if (mount == null) { Stop("You got off: the run is over."); return; }
+            float clock = Time.time - startedAt;
+            if (running == Kind.Race)
+            {
+                if (clock > 150f || Flat(at, raceCenter.position) > 170f) { Stop("The lap was not finished."); return; }
+                // Count the way round the oval, only while on the track (not across the infield).
+                float angle = AngleAbout(raceCenter.position, at);
+                float step = Mathf.DeltaAngle(lastAngle, angle) * travel;
+                lastAngle = angle;
+                Vector3 d = at - raceCenter.position;
+                float oval = Mathf.Sqrt(d.x * d.x / (RaceHalfX * RaceHalfX) + d.z * d.z / (RaceHalfZ * RaceHalfZ));
+                if (oval > 0.72f) turned = Mathf.Max(0f, turned + step);
+                if (turned > 180f) away = true;
+                if (away && turned >= 350f && Flat(at, raceStart.position) < 22f) Finish(clock);
+            }
+            else
+            {
+                if (clock > 180f || Flat(at, barrelStart.position) > 120f) { Stop("The round was not finished."); return; }
+                int done = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    float angle = AngleAbout(barrels[i].position, at);
+                    bool reach = Flat(at, barrels[i].position) < 10f;
+                    if (reach && inReach[i] && !circled[i])
+                    {
+                        around[i] += Mathf.DeltaAngle(lastBarrelAngle[i], angle);
+                        if (Mathf.Abs(around[i]) >= 270f) circled[i] = true;
+                    }
+                    else if (!reach && !circled[i]) around[i] = 0f;      // a turn has to be made in one go
+                    inReach[i] = reach;
+                    lastBarrelAngle[i] = angle;
+                    if (circled[i]) done++;
+                }
+                if (Flat(at, barrelStart.position) > 14f) away = true;
+                if (done == 3 && away && Flat(at, barrelStart.position) < 7f) Finish(clock);
+            }
+        }
+
+        void Begin(Kind kind)
+        {
+            running = kind;
+            startedAt = Time.time;
+            away = false;
+            turned = 0f;
+            for (int i = 0; i < 3; i++) { around[i] = 0f; circled[i] = false; inReach[i] = false; }
+            if (kind == Kind.Race)
+            {
+                lastAngle = AngleAbout(raceCenter.position, transform.position);
+                // Which way round: the start marker faces the way of travel.
+                Vector3 radial = raceStart.position - raceCenter.position;
+                travel = Vector3.Cross(radial, raceStart.forward).y >= 0f ? 1f : -1f;
+                banner = "One lap of the track, the way the start line faces. Go!";
+            }
+            else banner = "Turn once around each of the three barrels, then back out through the gate. Go!";
+            bannerUntil = Time.time + 5f;
+        }
+
+        void Stop(string why)
+        {
+            running = Kind.None;
+            banner = why;
+            bannerUntil = Time.time + 5f;
+        }
+
+        void Finish(float seconds)
+        {
+            Kind kind = running;
+            running = Kind.None;
+            float blue = kind == Kind.Race ? 33f : 45f, red = kind == Kind.Race ? 39f : 56f, yellow = kind == Kind.Race ? 50f : 72f;
+            int place = seconds <= blue ? 0 : seconds <= red ? 1 : seconds <= yellow ? 2 : 3;
+            string ribbon = new[] { "Blue ribbon!", "Red ribbon.", "Yellow ribbon.", "No ribbon this time." }[place];
+            int coins = new[] { 80, 50, 30, 10 }[place], xp = new[] { 40, 25, 15, 5 }[place];
+            string id = Id(kind), key = "ranch_show_" + id + "_" + Day;
+            int runs = RanchStore.GetInt(key, 0);
+            RanchStore.SetInt(key, runs + 1);
+            if (runs > 0) coins /= 4;
+            float best = Best(id);
+            bool isBest = best <= 0f || seconds < best;
+            if (isBest) RanchStore.SetFloat("ranch_show_" + id + "_best", seconds);
+            string pay = RanchWallet.Earn(coins, xp);
+            RanchStore.Flush();
+            banner = $"{(kind == Kind.Race ? "Lap" : "Barrel round")}: {seconds:0.0} seconds.  {ribbon}" + (isBest ? "  A new best!" : "") + "\n" + pay;
+            bannerUntil = Time.time + 9f;
+        }
+
+        static Rect StartRect()
+        {
+            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
+        }
+
+        /// <summary>True when a touch at this GUI point belongs to the start button, so it does not steer the horse.</summary>
+        public bool Over(Vector2 gui) => offer != Kind.None && running == Kind.None && StartRect().Contains(gui);
+
+        void OnGUI()
+        {
+            if (running == Kind.None && offer == Kind.None && Time.time >= bannerUntil) return;
+            if (title == null)
+            {
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            }
+            int u = Mathf.Max(13, Screen.height / 30);
+            title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
+
+            if (running != Kind.None)
+            {
+                float clock = Time.time - startedAt;
+                string what;
+                if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% round";
+                else
+                {
+                    int done = 0;
+                    foreach (bool c in circled) if (c) done++;
+                    what = $"Barrel round  {clock:0.0} s     Barrels {done}/3" + (done == 3 ? "     Back to the gate!" : "");
+                }
+                Shadowed(new Rect(Screen.width * 0.2f, Screen.height * 0.2f, Screen.width * 0.6f, u * 2f), what);
+            }
+            else if (offer != Kind.None)
+            {
+                float best = Best(Id(offer));
+                string text = (offer == Kind.Race ? "Start race lap" : "Start barrel round") + (best > 0f ? $" (best {best:0.0} s)" : "");
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (GUI.Button(StartRect(), text, button)) Begin(offer);
+                GUI.color = Color.white;
+            }
+            if (Time.time < bannerUntil)
+                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.27f, Screen.width * 0.7f, u * 5f), banner);
+        }
+
+        void Shadowed(Rect r, string text)
+        {
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, title);
+            GUI.color = Color.white;
+            GUI.Label(r, text, title);
+        }
+    }
+}

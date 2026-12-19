@@ -362,6 +362,7 @@ namespace Ranch
 
         public void Dismount()
         {
+            Sprinting = false;
             Ridden = false;
             Gait = 0;
             steer = 0f;
@@ -376,7 +377,23 @@ namespace Ranch
         /// <summary>Top gait right now: a hungry or thirsty horse will canter but not gallop.</summary>
         public int MaxGait => Needs != null && !Needs.Fit ? gaitSpeeds.Length - 2 : gaitSpeeds.Length - 1;
 
-        public void StepGait(int delta) { Gait = Mathf.Clamp(Gait + delta, 0, MaxGait); }
+        public void StepGait(int delta) { Gait = Mathf.Clamp(Gait + delta, 0, MaxGait); if (delta < 0) Sprinting = false; }
+
+        /// <summary>Sprint energy, 1 (fresh) to 0 (blown). A sprint spends it in about 12 seconds; it comes back
+        /// quickly standing or walking, slowly at a trot, and hardly at all while still galloping.</summary>
+        public float Stamina { get; private set; } = 1f;
+        public bool Sprinting { get; private set; }
+        public const float SprintPace = 1.3f, SprintSeconds = 12f;
+
+        /// <summary>Flat out, or back to a gallop. Needs a fit horse with some energy left; goes straight up to a gallop.</summary>
+        public bool Sprint(bool on)
+        {
+            if (!on) { Sprinting = false; return true; }
+            if (!Ridden || Swimming || Stamina < 0.2f || MaxGait < gaitSpeeds.Length - 1) return false;
+            Gait = MaxGait;
+            Sprinting = true;
+            return true;
+        }
 
         /// <summary>Head down to eat for a few seconds (hand feeding).</summary>
         public void Eat(float seconds)
@@ -410,6 +427,19 @@ namespace Ranch
             {
                 want *= Needs.SpeedFactor;
                 if (Ridden && Gait == gaitSpeeds.Length - 1) Needs.TrainSpeed(dt * 0.0003f);      // about ten minutes of gallop for two points
+            }
+            // Sprint: faster than a gallop while the energy lasts; then the horse drops back by itself.
+            if (Sprinting && (!Ridden || Swimming || Gait < gaitSpeeds.Length - 1)) Sprinting = false;
+            if (Sprinting)
+            {
+                if (!Jumping) want *= SprintPace;
+                Stamina = Mathf.Max(0f, Stamina - dt / SprintSeconds);
+                if (Stamina <= 0f) Sprinting = false;
+            }
+            else
+            {
+                float rest = Gait <= 1 ? 10f : Gait == 2 ? 22f : 60f;          // seconds for a full recharge
+                Stamina = Mathf.Min(1f, Stamina + dt / rest);
             }
             // Water: wading slows the horse; past swimming depth it floats with its back at the surface and swims.
             if (Ridden || Time.time >= seaAt)
@@ -469,6 +499,9 @@ namespace Ranch
                 // The pace the horse means to go, not the measured one: frame-to-frame noise in the measured
                 // speed made the blend between standing and walking flicker, which read as twitching.
                 animator.SetFloat(SpeedId, Speed, 0.1f, dt);
+                // Past a gallop the stride quickens with the pace, so the hooves do not slide.
+                float top = gaitSpeeds[gaitSpeeds.Length - 1];
+                animator.speed = Jumping ? 1f : Mathf.Clamp(Speed / Mathf.Max(0.1f, top), 1f, 1.4f);
                 animator.SetFloat(TurnId, Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, grazing && Speed < 0.05f);
             }
