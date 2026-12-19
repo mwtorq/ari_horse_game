@@ -36,7 +36,7 @@ namespace Ranch.EditorTools
         [Serializable] class CameraSpec { public float[] pos, target; public float fovY; }
         [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
         [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
-        [Serializable] class HorseSpec { public string model, name, data; public float[] pos; public float rot, seatY; }
+        [Serializable] class HorseSpec { public string model, name, data; public float[] pos; public float rot, seatY, legSpread; }
         [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; }
         [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
         [Serializable] class FenceSpec { public string kind; public float[] flat; }
@@ -772,6 +772,10 @@ namespace Ranch.EditorTools
             var horse = holder.gameObject.AddComponent<Ranch.RanchHorse>();
             horse.model = tilt;
             horse.seat = seat;
+            var spineBones = tilt.GetComponentsInChildren<Transform>(true)
+                .Where(b => b.name.ToLowerInvariant().Contains("spine")).ToArray();
+            horse.backBone = spineBones.Length > 0 ? spineBones[Mathf.Min(1, spineBones.Length - 1)] : null;
+            horse.riderLegSpread = h.legSpread > 0f ? h.legSpread : 13f;
             horse.home = holder.position;
             horse.gaitSpeeds = gaits;
             horse.boundsCenter = B2U(2f, 10f, 0f);

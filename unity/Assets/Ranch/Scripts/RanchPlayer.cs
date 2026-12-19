@@ -206,26 +206,17 @@ namespace Ranch
             rideYaw = 0f;
             ridePitch = 14f;
             if (view != null) view.SetParent(null, true);
-            SeatRider(h.seat);
+            SeatRider(h);
         }
 
         /// <summary>Puts the rider figure on a horse's seat (its seat anchor on the seat point), or hides it.</summary>
-        public void SeatRider(Transform seat)
+        public void SeatRider(RanchHorse h)
         {
             if (riderFigure == null) return;
-            if (seat == null)
-            {
-                riderFigure.SetParent(null, true);
-                riderFigure.gameObject.SetActive(false);
-                return;
-            }
-            riderFigure.SetParent(seat, false);
-            riderFigure.localRotation = Quaternion.identity;
-            riderFigure.localScale = Vector3.one;
-            riderFigure.localPosition = riderAnchor != null ? -riderAnchor.localPosition : new Vector3(0f, -0.86f, 0f);
-            riderFigure.gameObject.SetActive(true);
-            var anim = riderFigure.GetComponent<Animator>();
-            if (anim != null) anim.SetBool("Riding", true);
+            var rider = riderFigure.GetComponent<RanchRider>();
+            if (rider == null) rider = riderFigure.gameObject.AddComponent<RanchRider>();
+            rider.anchor = riderAnchor;
+            if (h == null) rider.Stand(); else rider.Sit(h);
         }
 
         void DismountHorse()

@@ -13,7 +13,9 @@ on:
 # One run per branch: a merge into ongoing must not cancel a feature branch's run (and the reverse).
 concurrency:
   group: unity-ios-${{ github.ref }}
-  cancel-in-progress: true
+  # On ongoing the run in flight always finishes (merges arrive faster than a build takes; a cancelled
+  # run saves no cache and publishes no IPA). Newer merges wait and only the newest waiting one builds.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/ongoing' }}
 
 permissions:
   contents: read
@@ -194,8 +196,9 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-      # A fixed download address for the newest dev IPA (artifact hosts change per run).
-      - name: Publish IPA to the unity-dev-latest prerelease
+      # Fixed download addresses (artifact hosts change per run). Only builds of `ongoing` replace the
+      # tester's download (unity-dev-latest); builds of any other branch go to unity-dev-preview.
+      - name: Publish IPA to a prerelease
         if: github.event_name == 'push'
         continue-on-error: true
         env:
@@ -204,11 +207,12 @@ jobs:
           SRC_SHA: ${{ github.sha }}
           SRC_REF: ${{ github.ref_name }}
         run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
           cp "$IPA" AHorseChapter-dev-unsigned.ipa
-          notes="Newest unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID, branch $SRC_REF, commit $SRC_SHA."
-          if gh release view unity-dev-latest >/dev/null 2>&1; then
-            gh release edit unity-dev-latest --prerelease --notes "$notes"
+          notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
           else
-            gh release create unity-dev-latest --prerelease --target "$SRC_SHA" --title "Unity dev build (latest)" --notes "$notes"
+            gh release create "$tag" --prerelease --title "$title" --notes "$notes"
           fi
-          gh release upload unity-dev-latest AHorseChapter-dev-unsigned.ipa --clobber
+          gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber
