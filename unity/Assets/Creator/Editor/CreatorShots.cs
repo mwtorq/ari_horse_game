@@ -62,7 +62,6 @@ namespace Creator.EditorTools
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
                     Render(cam, Path.Combine(dir, $"creator-coat-{CreatorLook.Coats[c]}.png"), 960, 540);
                 }
-            }
                 // What the creator screen shows behind its panel (the panel is drawn in by hand later):
                 // the old aim (subject under the panel) and the new one, on the You and Horse pages.
                 foreach (var k in new[] { "sex", "coat" }) CreatorLook.Set(k, "");
