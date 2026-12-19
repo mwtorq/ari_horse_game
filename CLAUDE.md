@@ -22,6 +22,8 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - One IPA run in flight at a time; let it finish. No cancel-and-redispatch loops.
   - Put `[skip ci]` in work-in-progress commits, including docs-only PRs (a PR to `main` or `ongoing` triggers the macOS workflow).
   - Before pushing again after a CI failure, report the exact error.
+  - Whenever you tell the user a build time or ETA, give the linked GitHub Actions run ID with it (user rule, Dec 19, 2026). The run ID is also in the release notes of each download.
+  - Only builds of `ongoing` publish to the `unity-dev-latest` download; feature-branch builds go to `unity-dev-preview`.
   - Don't build IPAs whose visuals fail the realism gate unless the user asks for one. An IPA handed over must include the latest work from every stream.
 
 ## Assets, licenses and secrets

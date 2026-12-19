@@ -1938,7 +1938,8 @@
     7.0
    ],
    "rot": 80.0,
-   "seatY": 1.5,
+   "seatY": 1.58,
+   "legSpread": 14.0,
    "name": "Paint"
   },
   {
@@ -1949,7 +1950,8 @@
     13.0
    ],
    "rot": -150.0,
-   "seatY": 1.42,
+   "seatY": 1.52,
+   "legSpread": 13.0,
    "name": "Akhal-Teke"
   }
  ],

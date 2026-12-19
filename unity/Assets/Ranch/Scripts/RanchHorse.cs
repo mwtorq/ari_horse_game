@@ -14,6 +14,10 @@ namespace Ranch
 
         public Transform model;
         public Transform seat;
+        [Tooltip("Spine bone under the saddle; the rider's seat follows it.")]
+        public Transform backBone;
+        [Tooltip("Degrees the rider's thighs open to wrap this horse's barrel.")]
+        public float riderLegSpread = 13f;
         public Vector3 home;
         public float homeRadius = 14f;
         /// <summary>Ground speed of each gait in meters per second: halt, walk, trot, canter, gallop.</summary>

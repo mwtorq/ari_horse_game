@@ -145,7 +145,7 @@ namespace Ranch.EditorTools
                 foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
                 {
                     Transform t = horse.transform;
-                    playerRig.SeatRider(horse.seat);
+                    playerRig.SeatRider(horse);
                     var ra = playerRig.riderFigure.GetComponent<Animator>();
                     try
                     {
