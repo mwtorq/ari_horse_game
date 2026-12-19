@@ -69,7 +69,11 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [horse munching.wav](https://freesound.org/s/527432/) | bruno.auzet | `Horse/Eat/chew` |
 | [horse snort.wav](https://freesound.org/s/538697/) | bruno.auzet | `Horse/Voice/snort` |
 | [Walking through puddle](https://freesound.org/s/553238/) | NachtmahrTV | `Foot/Water/walk`, `Hoof/Water/walk (layer)` |
-| [Ambiance_Natural_Forest_Birds_Wind_Loop_Stereo.wav](https://freesound.org/s/570492/) | Nox_Sound | `Ambient/Forest/bed_day`, `Ambient/Ranch/bed_day` (ranch copy band-limited to 90 Hz to 7.5 kHz and quieter) |
+| [Blackbird 252.wav](https://freesound.org/s/116791/) | nigelcoop | `Ambient/Ranch/spot_day` (calls cut out, background gated) |
+| [White-crowned Sparrow Chirp](https://freesound.org/s/695297/) | Zott820 | `Ambient/Ranch/spot_day` (gated) |
+| [Blackbird song, solo](https://freesound.org/s/725332/) | Sacha.Julien | `Ambient/Forest/spot_day` (gated) |
+| [Blackbird (isolated)](https://freesound.org/s/811988/) | richwise | `Ambient/Ranch/spot_day`, `Ambient/Forest/spot_day` (gated) |
+| [Crow Caw](https://freesound.org/s/813115/) | qubodup | `Ambient/Ranch/spot_day`, `Ambient/Forest/spot_day` |
 | [clatter of hooves 2.wav](https://freesound.org/s/571312/) | maciejadach | `Hoof/Stone/trot`, `Hoof/Wood/walk (layer)` |
 | [SFX - Horse - Walk.wav](https://freesound.org/s/581833/) | MrFizzywig | `Hoof/Dirt/walk`, `Hoof/Gravel/walk (layer)`, `Hoof/Water/walk (layer)` |
 | [SFX - Horse - Trot.wav](https://freesound.org/s/581834/) | MrFizzywig | `Hoof/Dirt/trot` |

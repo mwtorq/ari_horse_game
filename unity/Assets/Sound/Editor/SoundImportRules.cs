@@ -12,7 +12,7 @@ namespace GameSound.EditorTools
     public class SoundImportRules : AssetPostprocessor
     {
         // Bump when the rules change so cached imports (the CI Library cache) are redone.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessAudio()
         {
@@ -20,9 +20,11 @@ namespace GameSound.EditorTools
             var importer = (AudioImporter)assetImporter;
             bool ambient = assetPath.Contains("/Resources/Sound/Ambient/");
             bool oneShot = assetPath.EndsWith(".wav", System.StringComparison.OrdinalIgnoreCase);
-            importer.forceToMono = !ambient;
+            // Ambient spot calls (birds, crows) are short mono one-shots; only beds and loops stay stereo and streamed.
+            bool bed = ambient && !oneShot;
+            importer.forceToMono = !bed;
             var s = importer.defaultSampleSettings;
-            if (oneShot && !ambient)
+            if (oneShot)
             {
                 s.compressionFormat = AudioCompressionFormat.PCM;
                 s.loadType = AudioClipLoadType.DecompressOnLoad;
@@ -31,11 +33,11 @@ namespace GameSound.EditorTools
             {
                 s.compressionFormat = AudioCompressionFormat.Vorbis;
                 s.quality = 0.85f;
-                s.loadType = ambient ? AudioClipLoadType.Streaming : AudioClipLoadType.CompressedInMemory;
+                s.loadType = bed ? AudioClipLoadType.Streaming : AudioClipLoadType.CompressedInMemory;
             }
             s.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
             importer.defaultSampleSettings = s;
-            importer.loadInBackground = ambient;
+            importer.loadInBackground = bed;
         }
     }
 }

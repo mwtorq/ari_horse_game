@@ -686,16 +686,101 @@
   "length": 58.0
  },
  {
-  "file": "Ambient/Ranch/bed_day_01.ogg",
-  "source": "570492",
-  "start": 0,
-  "length": 27.5,
-  "note": "v4: replaced 466072 (engine drone 70/105 Hz + insect buzz)"
+  "file": "Ambient/Ranch/spot_day_01.wav",
+  "source": "116791",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 54.25,
+  "length": 1.78
  },
  {
-  "file": "Ambient/Forest/bed_day_01.ogg",
-  "source": "570492",
-  "start": 0,
-  "length": 27.5
+  "file": "Ambient/Ranch/spot_day_02.wav",
+  "source": "116791",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 70.88,
+  "length": 1.2
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_03.wav",
+  "source": "116791",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 165.71,
+  "length": 1.7
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_04.wav",
+  "source": "695297",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 0.0,
+  "length": 2.05
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_05.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 27.27,
+  "length": 1.8
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_06.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 46.79,
+  "length": 2.09
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_07.wav",
+  "source": "813115",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 0.0,
+  "length": 0.632
+ },
+ {
+  "file": "Ambient/Forest/spot_day_01.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 17.96,
+  "length": 1.99
+ },
+ {
+  "file": "Ambient/Forest/spot_day_02.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 22.59,
+  "length": 2.45
+ },
+ {
+  "file": "Ambient/Forest/spot_day_03.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 37.79,
+  "length": 2.15
+ },
+ {
+  "file": "Ambient/Forest/spot_day_04.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 49.13,
+  "length": 2.34
+ },
+ {
+  "file": "Ambient/Forest/spot_day_05.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 40.58,
+  "length": 1.63
+ },
+ {
+  "file": "Ambient/Forest/spot_day_06.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 55.6,
+  "length": 1.7
+ },
+ {
+  "file": "Ambient/Forest/spot_day_07.wav",
+  "source": "813115",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 0.0,
+  "length": 0.632
  }
 ]
