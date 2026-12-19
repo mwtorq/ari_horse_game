@@ -3,7 +3,6 @@
 
 Run: python3 -I build_house_decals.py <unity_art_dir>
 Writes House/Textures/decal_*.png (RGBA):
-  decal_stain    a brown water stain with a darker tide line (ceilings, under windows)
   decal_grime    soft dirt and soot (corners, along the floor, over the fireplace)
 """
 import math, os, random, sys
@@ -43,16 +42,6 @@ def save(name, rgb, alpha):
     img.save(os.path.join(TEX, name + ".png"))
     print("RESULT decal", name)
 
-
-# water stain: pale brown wash with a darker tide line
-n = noise(S, 48, seed=2)
-d = radial(S, 1.0) + (n - 0.5) * 0.5
-wash = np.clip((d - 0.15) * 2.0, 0, 1)
-tide = np.exp(-((d - 0.17) / 0.035) ** 2)
-inner = np.exp(-((d - 0.42) / 0.03) ** 2) * 0.5
-alpha = wash * 0.42 + tide * 0.7 + inner * 0.4
-col = np.dstack([np.full((S, S), 128.0), np.full((S, S), 96.0), np.full((S, S), 60.0)]) * (0.9 + 0.2 * n[..., None])
-save("decal_stain", col, alpha * (radial(S, 0.3) > 0.01))
 
 # grime / soot: soft dark cloud, darker in the middle
 n = noise(S, 40, seed=3)

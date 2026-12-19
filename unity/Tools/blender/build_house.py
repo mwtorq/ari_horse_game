@@ -32,7 +32,7 @@ TILE = {"trim_white": (1.2, False), "house_siding": (2.4, True), "roof_slate": (
         "ip_wall_white": (2.5, False), "ip_wallpaper": (2.5, False), "ip_ceiling": (2.5, False), "ip_trim": (1.2, False),
         "ip_stair": (1.2, True), "ip_cabinet": (1.2, True), "ip_counter": (1.0, True), "ip_planks": (2.0, True),
         "ip_beadboard": (1.0, False), "ip_rug": (0.9, False), "ip_runner": (0.6, False), "ip_porcelain": (1.0, False),
-        "ip_chrome": (1.0, False), "ip_firebox": (1.0, False), "ip_ember": (1.0, False), "ip_towel": (0.5, False),
+        "ip_chrome": (1.0, False), "ip_firebox": (1.0, False), "ip_ember": (1.0, False), "ip_lampglass": (1.0, False), "ip_towel": (0.5, False),
         "ip_quilt": (0.7, False), "ip_floor_planks": (2.0, True), "ip_seat": (1.0, False)}
 
 
@@ -638,9 +638,19 @@ for k in range(4):                                                              
     house.cyl("metal_dark", (-HX + e + 0.07, -3.2 + k * 0.25, FL + 1.68), 0.015, 0.015, 0.12, sides=6, axis='X')
 house.span("ip_counter", (-HX + e + 0.005, -3.35, FL + 1.6), (-HX + e + 0.03, -2.35, FL + 1.76))
 
+# ------------------------------------------------------------------ ceiling lights
+# Old flush-mount ceiling lights: a brass cap and a frosted glass bowl. The lamp sits in the bowl, pointing down.
+CEILING_LIGHTS = [(0.0, -2.0, GC), (-3.0, 0.4, GC), (3.0, 2.7, GC), (-7.0, WY, 3.08), (-0.5, 0.5, UC), (3.1, 0.0, UC),
+                  (-3.1, -1.3, UC), (-3.1, 2.3, UC)]
+for (x, y, z) in CEILING_LIGHTS:
+    house.cyl("ip_chrome", (x, y, z - 0.015), 0.2, 0.2, 0.03, sides=20)
+    house.cyl("ip_lampglass", (x, y, z - 0.07), 0.17, 0.19, 0.08, sides=20)       # frosted bowl, straight side
+    house.cyl("ip_lampglass", (x, y, z - 0.14), 0.07, 0.17, 0.06, sides=20)       # and its rounded bottom
+    house.cyl("ip_chrome", (x, y, z - 0.175), 0.02, 0.03, 0.025, sides=10)        # brass finial
+
 # ------------------------------------------------------------------ rugs
 house.span("ip_rug", (-4.25, -0.15, FL), (-1.75, 2.35, FL + 0.012))                              # living room
-house.span("ip_runner", (2.3, -1.7, UF), (3.4, 1.7, UF + 0.012))                                # bedroom, beside the bed
+house.span("ip_rug", (2.3, -1.7, UF), (3.4, 1.7, UF + 0.012))                                   # bedroom, beside the bed
 house.span("ip_rug", (-4.3, -2.9, UF), (-2.0, -0.6, UF + 0.012))                                 # Nina's room
 house.span("ip_runner", (-0.95, -3.2, UF), (-0.1, 2.9, UF + 0.012))                              # upstairs hall
 house.span("ip_rug", (2.0, -2.2, FL), (4.3, -0.2, FL + 0.012))                                   # under the table
@@ -653,12 +663,10 @@ GZ = (FL + GC) / 2
 UZ = (UF + UC) / 2
 D = house.decal
 D("ip_decal_grime", (CHX, fy - 0.5, 2.0), "-y", 0.9, 0.6)                         # soot over the firebox
-D("ip_decal_stain", (-1.8, iy - 0.02, 2.4), "-y", 0.55, 0.7)                        # faded, under the old window
 D("ip_decal_grime", (0.0, -iy + 0.02, FL + 0.16), "+y", 1.4, 0.3)                   # scuffs by the front door
 D("ip_decal_grime", (4.68, iy - 0.02, FL + 1.2), "-y", 0.8, 0.7)                    # behind the stove
 D("ip_decal_grime", (ix - 0.02, -1.6, FL + 0.18), "-x", 1.2, 0.32)                  # by the kitchen door
 D("ip_decal_grime", (-7.4, wy_in1 - 0.02, FL + 0.3), "-y", 1.6, 0.5)               # mudroom, behind the boots
-D("ip_decal_stain", (-3.3, -1.6, UC - 0.005), "-z", 1.0, 0.9)                       # Nina's ceiling, old and dry
 D("ip_decal_grime", (-3.35, iy - 0.03, UF + 0.2), "-y", 0.9, 0.35)                  # bathroom floor line
 
 # a quilt over the bed (the model's bedding is plain white)
@@ -769,13 +777,14 @@ IP = [
     ("ip_floor_planks", tex("old_planks_02_diff.jpg"), tex("old_planks_02_nor.jpg"), [0.95, 0.92, 0.88], 0.1),
     ("ip_beadboard", "Textures/planks_white_diff.jpg", "Textures/planks_white_nor.jpg", [0.97, 0.97, 0.95], 0.3),
     ("ip_rug", tex("fabric_pattern_05_diff.jpg"), tex("fabric_pattern_05_nor.jpg"), [0.85, 0.55, 0.45], 0.02),
-    ("ip_runner", tex("quatrefoil_jacquard_fabric_diff.jpg"), tex("quatrefoil_jacquard_fabric_nor.jpg"), [0.9, 0.7, 0.6], 0.05),
+    ("ip_runner", tex("quatrefoil_jacquard_fabric_diff.jpg"), tex("quatrefoil_jacquard_fabric_nor.jpg"), [0.66, 0.58, 0.52], 0.05),
     ("ip_towel", tex("fabric_pattern_05_diff.jpg"), "", [0.95, 0.97, 1.0], 0.02),
     ("ip_porcelain", "", "", [0.9, 0.89, 0.85], 0.75),
     ("ip_seat", "", "", [0.93, 0.92, 0.88], 0.55),
     ("ip_chrome", "", "", [0.8, 0.8, 0.82], 0.85),
     ("ip_firebox", "", "", [0.05, 0.045, 0.04], 0.05),
     ("ip_ember", "", "", [1.0, 0.42, 0.1], 0.1),
+    ("ip_lampglass", "", "", [0.97, 0.94, 0.86], 0.6),
 ]
 specs = []
 for (name, base, nrm, color, smooth) in IP:
@@ -784,12 +793,13 @@ for (name, base, nrm, color, smooth) in IP:
          "cull": "off" if name == "ip_porcelain" else "back", "alphaClip": 0.0, "instancing": False, "alpha": 1.0}
     if name == "ip_ember":
         s["emission"] = [3.0, 1.1, 0.25]
+    if name == "ip_lampglass":
+        s["emission"] = [1.6, 1.3, 0.95]
     specs.append(s)
 specs.append({"name": "window_glass", "base": "", "normal": "", "metallicGloss": "", "occlusion": "",
               "color": [0.68, 0.74, 0.74], "smoothness": 0.9, "metallic": 0.0, "cull": "off", "alphaClip": 0.0,
               "instancing": False, "alpha": 0.2})                                   # old glass
-for (name, img, clip, alpha, cull) in (("ip_decal_stain", "decal_stain.png", 0.0, 0.98, "back"),
-                                       ("ip_decal_grime", "decal_grime.png", 0.0, 0.98, "back")):
+for (name, img, clip, alpha, cull) in (("ip_decal_grime", "decal_grime.png", 0.0, 0.98, "back"),):
     specs.append({"name": name, "base": tex(img), "normal": "", "metallicGloss": "", "occlusion": "",
                   "color": [1.0, 1.0, 1.0], "smoothness": 0.05, "metallic": 0.0, "cull": cull, "alphaClip": clip,
                   "instancing": False, "alpha": alpha})
@@ -863,20 +873,21 @@ props = [
     P("wooden_crate_01", -7.6, wy_in0 + 0.3, FL, -3),
 ]
 
-def L(x, y, z, intensity, rng, warm=True):
-    return {"pos": [x, y, z], "intensity": intensity, "range": rng,
+def L(x, y, z, intensity, rng, warm=True, down=True):
+    # down: a ceiling bowl light, shining downward only (a spot in Unity, so the ceiling gets no hot spot)
+    return {"pos": [x, y, z], "intensity": intensity, "range": rng, "down": down,
             "color": [1.0, 0.82, 0.6] if warm else [1.0, 0.93, 0.84]}
 
 lamps = [
-    L(0.0, -2.0, GC - 0.25, 2.2, 5.0),                    # hall
-    L(-3.0, 0.4, GC - 0.4, 2.6, 6.0),                     # living room
-    L(3.15, -1.2, GC - 0.6, 3.0, 6.0),                    # kitchen, in the chandelier
-    L(3.0, 2.7, GC - 0.3, 1.8, 4.0, False),               # over the sink
-    L(-7.0, WY, 2.85, 1.6, 4.0),                          # mudroom
-    L(-0.5, 0.5, UC - 0.3, 2.0, 5.0),                     # upstairs hall
-    L(3.1, 0.0, UC - 0.4, 2.6, 6.0),                      # your bedroom
-    L(-3.1, -1.3, UC - 0.4, 2.2, 5.0),                    # Nina's room
-    L(-3.1, 2.3, UC - 0.3, 2.0, 4.0, False),              # bathroom
+    L(0.0, -2.0, GC - 0.2, 2.2, 5.0),                     # hall
+    L(-3.0, 0.4, GC - 0.2, 2.6, 6.0),                     # living room
+    L(3.15, -1.2, GC - 0.6, 3.0, 6.0, down=False),        # kitchen, in the chandelier
+    L(3.0, 2.7, GC - 0.2, 1.8, 4.0, False),               # over the sink
+    L(-7.0, WY, 3.08 - 0.2, 1.6, 4.0),                    # mudroom
+    L(-0.5, 0.5, UC - 0.2, 2.0, 5.0),                     # upstairs hall
+    L(3.1, 0.0, UC - 0.2, 2.6, 6.0),                      # your bedroom
+    L(-3.1, -1.3, UC - 0.2, 2.2, 5.0),                    # Nina's room
+    L(-3.1, 2.3, UC - 0.2, 2.0, 4.0, False),              # bathroom
 ]
 data = {
     "floor": FL, "upstairs": UF,

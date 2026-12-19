@@ -120,7 +120,7 @@ No attribution is required. It is recorded here for provenance.
 | wooden_broom (model) | house furniture, `Models/H_wooden_broom.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wooden_broom](https://polyhaven.com/a/wooden_broom) |
 | vintage_suitcase (model) | house furniture, `Models/H_vintage_suitcase.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) |
 | wicker_basket_02 (model) | house furniture, `Models/H_wicker_basket_02.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
-| House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decals (grime, stain) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
+| House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decal (grime) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
 ## Caladea Bold font — Apache License 2.0
 

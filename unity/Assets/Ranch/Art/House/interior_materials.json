@@ -331,9 +331,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.9,
-    0.7,
-    0.6
+    0.66,
+    0.58,
+    0.52
    ],
    "smoothness": 0.05,
    "metallic": 0.0,
@@ -456,6 +456,29 @@
    ]
   },
   {
+   "name": "ip_lampglass",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.97,
+    0.94,
+    0.86
+   ],
+   "smoothness": 0.6,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0,
+   "emission": [
+    1.6,
+    1.3,
+    0.95
+   ]
+  },
+  {
    "name": "window_glass",
    "base": "",
    "normal": "",
@@ -472,24 +495,6 @@
    "alphaClip": 0.0,
    "instancing": false,
    "alpha": 0.2
-  },
-  {
-   "name": "ip_decal_stain",
-   "base": "House/Textures/decal_stain.png",
-   "normal": "",
-   "metallicGloss": "",
-   "occlusion": "",
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "smoothness": 0.05,
-   "metallic": 0.0,
-   "cull": "back",
-   "alphaClip": 0.0,
-   "instancing": false,
-   "alpha": 0.98
   },
   {
    "name": "ip_decal_grime",
