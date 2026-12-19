@@ -414,6 +414,10 @@ namespace Ranch
                 hay++;
                 Say(hay == 1 && grain == 0 ? "You picked up an armful of hay. Take it to a horse." : "Hay in hand: " + hay + (grain > 0 ? ", grain: " + grain : "") + ".");
             }
+            else if (st.kind == RanchStation.Kind.Wash)
+            {
+                Say("Lead or ride a horse onto the wash rack, get off, and wash it here.");
+            }
             else if (st.kind == RanchStation.Kind.Grain)
             {
                 if (hay + grain >= CarryMax) { Say("Your arms are full (" + CarryMax + " at most)."); return; }
@@ -449,6 +453,34 @@ namespace Ranch
             h.Eat(4f);
             Say(h.Needs.displayName + " is eating the grain.  " + RanchWallet.Earn(0, 2));
             Did("feed");
+        }
+
+        /// <summary>A horse was washed at the wash rack (Backlog.HorseWash darkens its coat while it dries).</summary>
+        public static System.Action<RanchHorse> Washed;
+
+        /// <summary>The wash rack the horse is standing on, or null.</summary>
+        RanchStation WashRackAt(RanchHorse h)
+        {
+            if (stations == null || h == null) return null;
+            foreach (var st in stations)
+            {
+                if (st == null || st.kind != RanchStation.Kind.Wash) continue;
+                Vector3 d = h.transform.position - st.transform.position;
+                if (Mathf.Abs(d.y) > 2f) continue;
+                d.y = 0f;
+                if (d.magnitude < st.reach) return st;
+            }
+            return null;
+        }
+
+        void WashHorse(RanchHorse h)
+        {
+            bool wasDull = h.Needs.coat <= 0.97f;
+            h.Needs.Brush(1f);
+            busyUntil = Time.time + 2.5f;
+            Say(h.Needs.displayName + " is hosed down and scrubbed clean." + (wasDull ? "  " + RanchWallet.Earn(0, 4) : ""));
+            if (Washed != null) Washed(h);
+            Did("wash");
         }
 
         void BrushHorse(RanchHorse h)
@@ -802,7 +834,8 @@ namespace Ranch
                 else if (nearHorse.Needs != null)
                 {
                     GUI.enabled = !busy;
-                    if (GUI.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
+                    if (WashRackAt(nearHorse) != null) { if (GUI.Button(ActionRect(1), "Wash", buttonStyle)) WashHorse(nearHorse); }
+                    else if (GUI.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
                     GUI.enabled = true;
                     if (grain > 0 && GUI.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
                     else if (grain == 0 && carryingHay && GUI.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
@@ -839,6 +872,7 @@ namespace Ranch
                 GUI.enabled = Time.time >= busyUntil;
                 bool full = hay + grain >= CarryMax;
                 string what = nearStation.kind == RanchStation.Kind.Hay ? (full ? "Hands full" : hay > 0 ? "Take hay (" + hay + "/" + CarryMax + ")" : "Take hay")
+                    : nearStation.kind == RanchStation.Kind.Wash ? "Wash rack"
                     : nearStation.kind == RanchStation.Kind.Grain ? (full ? "Hands full" : grain > 0 ? "Take grain (" + grain + "/" + CarryMax + ")" : "Take grain")
                     : "Pump water";
                 bool feedStation = nearStation.kind == RanchStation.Kind.Hay || nearStation.kind == RanchStation.Kind.Grain;

@@ -1977,6 +1977,16 @@
    "inBarn": true
   },
   {
+   "model": "WashRack",
+   "kind": "wash",
+   "pos": [
+    0.0,
+    9.9
+   ],
+   "rot": 90.0,
+   "inBarn": true
+  },
+  {
    "model": "",
    "kind": "grain",
    "pos": [

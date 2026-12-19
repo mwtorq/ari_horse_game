@@ -843,6 +843,23 @@ namespace Ranch.EditorTools
                     st.reach = 2.6f;
                     break;
                 }
+                case "wash":
+                {
+                    // Wash rack behind the barn (Tools/blender/build_washrack.py): walkable pad and two tie posts.
+                    var pad = go.AddComponent<BoxCollider>();
+                    pad.center = new Vector3(0f, -0.5f, 0f);
+                    pad.size = new Vector3(3.3f, 0.76f, 4.6f);
+                    foreach (float x in new[] { -1.2f, 1.2f })
+                    {
+                        var post = go.AddComponent<BoxCollider>();
+                        post.center = new Vector3(x, 0.63f, -1.95f);
+                        post.size = new Vector3(0.16f, 2.2f, 0.16f);
+                    }
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Wash;
+                    st.reach = 3.0f;
+                    break;
+                }
                 case "grain":
                 {
                     // The barn's lidded feed barrels (build_env.py) hold the free grain (design point 13).
