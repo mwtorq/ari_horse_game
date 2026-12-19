@@ -17,6 +17,18 @@ namespace Ranch
         /// slowest, about four days.</summary>
         public float hungerMinutes = 36f, thirstMinutes = 30f, coatMinutes = 96f;
 
+        /// <summary>What the horse is good at (design point 16), each 0 to 1 and shown as a bar. Every horse
+        /// starts somewhere different (set from its name) and gets better with work: galloping builds speed,
+        /// clean jumps build jumping. Kept per horse like the needs.</summary>
+        [Range(0f, 1f)] public float speed = -1f;
+        [Range(0f, 1f)] public float jumping = -1f;
+        /// <summary>Top pace at canter and gallop: 6 percent under the breed's figure for a green horse, 6 over for a trained one.</summary>
+        public float SpeedFactor => 0.94f + 0.12f * Mathf.Clamp01(speed);
+        /// <summary>Width of the clean-takeoff window: a trained jumper forgives more.</summary>
+        public float JumpFactor => 0.85f + 0.4f * Mathf.Clamp01(jumping);
+        public void TrainSpeed(float amount) { speed = Mathf.Clamp01(speed + amount); }
+        public void TrainJumping(float amount) { jumping = Mathf.Clamp01(jumping + amount); Save(); }
+
         float saveAt;
         string Key(string what) => "ranch_need_" + gameObject.name + "_" + what;
 
@@ -25,6 +37,12 @@ namespace Ranch
             hunger = RanchStore.GetFloat(Key("hunger"), hunger);
             thirst = RanchStore.GetFloat(Key("thirst"), thirst);
             coat = RanchStore.GetFloat(Key("coat"), coat);
+            // Starting talents differ by horse and stay the same every game: taken from the name.
+            int h = 23;
+            foreach (char c in gameObject.name) h = h * 31 + c;
+            float a = ((uint)h % 1000u) / 1000f, b = ((uint)(h * 7 + 13) % 1000u) / 1000f;
+            speed = RanchStore.GetFloat(Key("speed"), 0.25f + 0.35f * a);
+            jumping = RanchStore.GetFloat(Key("jumping"), 0.25f + 0.35f * b);
         }
 
         /// <summary>Work makes a horse hungrier, thirstier and dustier: effort is 0 at rest, 1 at a gallop.</summary>
@@ -50,6 +68,8 @@ namespace Ranch
             RanchStore.SetFloat(Key("hunger"), hunger);
             RanchStore.SetFloat(Key("thirst"), thirst);
             RanchStore.SetFloat(Key("coat"), coat);
+            RanchStore.SetFloat(Key("speed"), speed);
+            RanchStore.SetFloat(Key("jumping"), jumping);
         }
 
         void OnApplicationPause(bool paused) { if (paused) { Save(); RanchStore.Flush(); } }
