@@ -36,7 +36,8 @@ namespace Ranch.EditorTools
         [Serializable] class CameraSpec { public float[] pos, target; public float fovY; }
         [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
         [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
-        [Serializable] class HorseSpec { public float[] pos, walkTo; public float rot; }
+        [Serializable] class HorseSpec { public string model; public float[] pos, walkTo; public float rot; }
+        [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
         [Serializable] class FenceSpec { public string kind; public float[] flat; }
         [Serializable] class Layout
         {
@@ -47,6 +48,7 @@ namespace Ranch.EditorTools
             public HorseSpec horse;
             public FenceSpec[] fences;
             public Placement[] trees, shrubs;
+            public DetailSpec[] details;
         }
 
         static Vector3 B2U(float x, float y, float z) => new Vector3(-x, z, -y);
@@ -73,7 +75,7 @@ namespace Ranch.EditorTools
             foreach (var spec in mats.materials) Materials[spec.name] = CreateMaterial(spec);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            BuildTerrain(layout.terrain, mats.terrain);
+            BuildTerrain(layout.terrain, mats.terrain, layout.details ?? new DetailSpec[0]);
             BuildLighting(layout.sun);
             BuildCamera(layout.camera);
             BuildVolume();
@@ -82,9 +84,15 @@ namespace Ranch.EditorTools
             Place("House", layout.house, world);
             Place("Barn", layout.barn, world);
             foreach (var t in layout.trees) Place(t.model, t, world);
-            foreach (var s in layout.shrubs) { s.model = "Shrub"; Place("Shrub", s, world); }
+            foreach (var s in layout.shrubs) Place(s.model, s, world);
             foreach (var f in layout.fences) BuildFence(f, world);
-            BuildHorse(layout.horse, world);
+            // The horse is optional: the scene builds without one until a freely licensed model is added.
+            var horse = layout.horse;
+            if (horse != null && !string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
+                File.Exists(Path.GetFullPath($"{Art}/Models/{horse.model}.fbx")))
+                BuildHorse(horse, world);
+            else
+                Debug.Log("[Ranch] no horse model in this build");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -148,17 +156,17 @@ namespace Ranch.EditorTools
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.value = TonemappingMode.Neutral;
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.value = 0.25f;
-            color.contrast.value = 10f;
-            color.saturation.value = 14f;
-            color.colorFilter.value = new Color(1f, 0.985f, 0.95f);
+            color.postExposure.value = 0f;
+            color.contrast.value = 9f;
+            color.saturation.value = 12f;
+            color.colorFilter.value = new Color(1f, 0.99f, 0.96f);
             color.hueShift.overrideState = false;
             var wb = profile.Add<WhiteBalance>(true);
-            wb.temperature.value = 6f;
+            wb.temperature.value = 4f;
             wb.tint.value = 0f;
             var bloom = profile.Add<Bloom>(true);
             bloom.threshold.value = 1.05f;
-            bloom.intensity.value = 0.25f;
+            bloom.intensity.value = 0.12f;
             bloom.scatter.value = 0.6f;
             var vig = profile.Add<Vignette>(true);
             vig.intensity.value = 0.16f;
@@ -215,6 +223,7 @@ namespace Ranch.EditorTools
                 m.SetFloat("_AlphaClip", 1f);
                 m.SetFloat("_Cutoff", s.alphaClip);
                 m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)RenderQueue.AlphaTest;
             }
             m.enableInstancing = s.instancing;
@@ -295,7 +304,7 @@ namespace Ranch.EditorTools
         }
 
         // ------------------------------------------------------------------ terrain
-        static void BuildTerrain(TerrainSpec t, TerrainLayerSpec[] layers)
+        static void BuildTerrain(TerrainSpec t, TerrainLayerSpec[] layers, DetailSpec[] details)
         {
             var td = new TerrainData();
             td.heightmapResolution = t.heightRes;
@@ -318,7 +327,7 @@ namespace Ranch.EditorTools
                     normalMapTexture = Tex(layers[i].normal),
                     tileSize = new Vector2(layers[i].tile, layers[i].tile),
                     normalScale = 1f,
-                    smoothness = 0.05f,
+                    smoothness = 0f,
                     metallic = 0f,
                 };
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
@@ -334,18 +343,27 @@ namespace Ranch.EditorTools
                         a[r, c, k] = splatRaw[(r * sr + c) * ch + k] / 255f;
             td.SetAlphamaps(0, 0, a);
 
+            // Ground cover: one density byte per cell per layer, in the order of layout.details.
             td.SetDetailResolution(t.detailRes, 32);
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
-            td.detailPrototypes = new[] { GrassPrototype("GrassClump"), GrassPrototype("Wildflowers") };
-            var detailRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/grass_density.bytes"));
-            int dr = t.detailRes;
-            for (int layer = 0; layer < 2; layer++)
+            int layerCount = details.Length;
+            if (layerCount > 0)
             {
-                var d = new int[dr, dr];
-                for (int r = 0; r < dr; r++)
-                    for (int c = 0; c < dr; c++)
-                        d[r, c] = detailRaw[(r * dr + c) * 2 + layer];
-                td.SetDetailLayer(0, 0, layer, d);
+                var protos = new DetailPrototype[layerCount];
+                for (int i = 0; i < layerCount; i++) protos[i] = GrassPrototype(details[i]);
+                td.detailPrototypes = protos;
+                var detailRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/grass_density.bytes"));
+                int dr = t.detailRes;
+                if (detailRaw.Length != dr * dr * layerCount)
+                    throw new Exception($"[Ranch] grass_density.bytes is {detailRaw.Length} bytes, expected {dr * dr * layerCount}");
+                for (int layer = 0; layer < layerCount; layer++)
+                {
+                    var d = new int[dr, dr];
+                    for (int r = 0; r < dr; r++)
+                        for (int c = 0; c < dr; c++)
+                            d[r, c] = detailRaw[(r * dr + c) * layerCount + layer];
+                    td.SetDetailLayer(0, 0, layer, d);
+                }
             }
             AssetDatabase.CreateAsset(td, Gen + "/RanchTerrain.asset");
 
@@ -364,19 +382,19 @@ namespace Ranch.EditorTools
             terrain.shadowCastingMode = ShadowCastingMode.On;
         }
 
-        static DetailPrototype GrassPrototype(string model) => new DetailPrototype
+        static DetailPrototype GrassPrototype(DetailSpec d) => new DetailPrototype
         {
-            prototype = Prefab(model),
+            prototype = Prefab(d.model),
             usePrototypeMesh = true,
             renderMode = DetailRenderMode.VertexLit,
             useInstancing = true,
-            minWidth = 0.8f,
-            maxWidth = 1.3f,
-            minHeight = 0.75f,
-            maxHeight = 1.35f,
+            minWidth = d.minW > 0f ? d.minW : 0.8f,
+            maxWidth = d.maxW > 0f ? d.maxW : 1.3f,
+            minHeight = d.minH > 0f ? d.minH : 0.75f,
+            maxHeight = d.maxH > 0f ? d.maxH : 1.25f,
             noiseSpread = 0.4f,
             healthyColor = Color.white,
-            dryColor = new Color(0.92f, 0.9f, 0.8f),
+            dryColor = new Color(0.95f, 0.94f, 0.86f),
         };
 
         // ------------------------------------------------------------------ light, sky, camera
@@ -388,34 +406,36 @@ namespace Ranch.EditorTools
             light.color = new Color(sun.color[0], sun.color[1], sun.color[2]);
             light.intensity = sun.intensity;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = 0.8f;
+            light.shadowStrength = 0.85f;
             go.transform.rotation = Quaternion.LookRotation(B2U(sun.dir[0], sun.dir[1], sun.dir[2]).normalized);
             RenderSettings.sun = light;
 
-            var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_partly_cloudy_2k.hdr");
+            var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_2k.hdr");
             var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
             if (cube) sky.SetTexture("_Tex", cube);
             else Debug.LogWarning("[Ranch] sky cubemap failed to import");
-            sky.SetFloat("_Exposure", 1.15f);
+            sky.SetFloat("_Exposure", 0.7f);
             sky.SetFloat("_Rotation", 0f);
             AssetDatabase.CreateAsset(sky, Gen + "/Materials/RanchSky.mat");
             RenderSettings.skybox = sky;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.60f, 0.70f, 0.86f);
-            RenderSettings.ambientEquatorColor = new Color(0.56f, 0.60f, 0.54f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.30f, 0.24f);
+            // Sun and fill are balanced so sunlit white paint lands just under clipping before the Neutral tonemap.
+            // (The first M1 render used a sun of 2.4 with a bright fill, which washed the whole frame out.)
+            RenderSettings.ambientSkyColor = new Color(0.40f, 0.48f, 0.62f);
+            RenderSettings.ambientEquatorColor = new Color(0.33f, 0.36f, 0.33f);
+            RenderSettings.ambientGroundColor = new Color(0.17f, 0.17f, 0.12f);
             if (cube)
             {
                 RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
                 RenderSettings.customReflectionTexture = cube;
-                RenderSettings.reflectionIntensity = 0.8f;
+                RenderSettings.reflectionIntensity = 0.55f;
             }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.74f, 0.82f, 0.92f);
-            RenderSettings.fogStartDistance = 110f;
-            RenderSettings.fogEndDistance = 950f;
+            RenderSettings.fogColor = new Color(0.72f, 0.83f, 0.95f);
+            RenderSettings.fogStartDistance = 90f;
+            RenderSettings.fogEndDistance = 900f;
         }
 
         static void BuildCamera(CameraSpec c)
@@ -439,8 +459,8 @@ namespace Ranch.EditorTools
         // ------------------------------------------------------------------ horse
         static void BuildHorse(HorseSpec h, Transform parent)
         {
-            var holder = Spawn("SleipnerHorse", h.pos[0], h.pos[1], h.rot, 1f, parent);
-            var fbx = $"{Art}/Models/SleipnerHorse.fbx";
+            var holder = Spawn(h.model, h.pos[0], h.pos[1], h.rot, 1f, parent);
+            var fbx = $"{Art}/Models/{h.model}.fbx";
             var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>()
                 .Where(c => !c.name.StartsWith("__preview__")).ToArray();
             var idle = clips.FirstOrDefault(c => c.name.EndsWith("Idle"));
@@ -463,8 +483,9 @@ namespace Ranch.EditorTools
             animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
 
             var loop = holder.gameObject.AddComponent<Ranch.HorseWalkLoop>();
+            var walkTo = h.walkTo != null && h.walkTo.Length >= 2 ? h.walkTo : h.pos;
             var a = B2U(h.pos[0], h.pos[1], 0f);
-            var b = B2U(h.walkTo[0], h.walkTo[1], 0f);
+            var b = B2U(walkTo[0], walkTo[1], 0f);
             a.y = GroundY(a);
             b.y = GroundY(b);
             loop.pointA = a;

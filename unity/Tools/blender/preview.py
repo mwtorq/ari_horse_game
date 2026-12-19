@@ -60,10 +60,27 @@ def make_material(name):
         mix.inputs[7].default_value = (*col, 1)
         nt.links.new(mix.outputs[2], p.inputs["Base Color"])
         if spec.get("alphaClip"):
-            nt.links.new(tex.outputs["Alpha"], p.inputs["Alpha"])
-            m.blend_method = 'CLIP'
+            cut = nt.nodes.new("ShaderNodeMath")
+            cut.operation = 'GREATER_THAN'
+            cut.inputs[1].default_value = spec["alphaClip"]
+            nt.links.new(tex.outputs["Alpha"], cut.inputs[0])
+            nt.links.new(cut.outputs[0], p.inputs["Alpha"])
     else:
         p.inputs["Base Color"].default_value = (*col, 1)
+    if spec.get("cull") == "off" and not spec.get("normal"):
+        # URP Lit does not flip normals on back faces. Cycles does, which would turn half the foliage cards dark,
+        # so undo the flip to keep the preview faithful to Unity.
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        sign = nt.nodes.new("ShaderNodeMath")
+        sign.operation = 'MULTIPLY_ADD'
+        sign.inputs[1].default_value = -2.0
+        sign.inputs[2].default_value = 1.0
+        nt.links.new(geo.outputs["Backfacing"], sign.inputs[0])
+        flip = nt.nodes.new("ShaderNodeVectorMath")
+        flip.operation = 'SCALE'
+        nt.links.new(geo.outputs["Normal"], flip.inputs[0])
+        nt.links.new(sign.outputs[0], flip.inputs["Scale"])
+        nt.links.new(flip.outputs["Vector"], p.inputs["Normal"])
     if spec.get("normal"):
         nt_ = nt.nodes.new("ShaderNodeTexImage")
         nt_.image = image(spec["normal"], True)
@@ -130,10 +147,9 @@ for poly in me.polygons:
 ter = bpy.data.objects.new("Terrain", me)
 scene.collection.objects.link(ter)
 splat = np.fromfile(os.path.join(DATA, "terrain_splat.bytes"), np.uint8).reshape(T["splatRes"], T["splatRes"], 3)[::-1, ::-1]
-simg = bpy.data.images.new("splat", T["splatRes"], T["splatRes"])
-simg.pixels = np.concatenate([splat / 255.0, np.ones(splat.shape[:2] + (1,))], -1).astype(np.float32).ravel()
-simg.colorspace_settings.name = 'Non-Color'
-simg.pack()
+simg = bpy.data.images.new("splat", T["splatRes"], T["splatRes"], alpha=False, float_buffer=True, is_data=True)
+simg.pixels.foreach_set(np.concatenate([splat / 255.0, np.ones(splat.shape[:2] + (1,))], -1).astype(np.float32).ravel())
+simg.update()
 tm = bpy.data.materials.new("terrain_pv")
 tm.use_nodes = True
 nt = tm.node_tree
@@ -186,36 +202,39 @@ for f in L["fences"]:
 for t in L["trees"]:
     instance(t["model"], *t["pos"], t["rot"], t["scale"])
 for s in L["shrubs"]:
-    instance("Shrub", *s["pos"], s["rot"], s["scale"])
-hx, hy = L["horse"]["pos"]
-hcol, hobjs = import_model("SleipnerHorse")
-harm = [o for o in hobjs if o.type == 'ARMATURE'][0]
-holder = bpy.data.objects.new("horse_holder", None)
-holder.location = (hx, hy, height(hx, hy))
-holder.rotation_euler = (0, 0, math.radians(L["horse"]["rot"]))
-scene.collection.objects.link(holder)
-for o in hobjs:
-    if o.parent is None:
-        o.parent = holder
-scene.collection.children.link(hcol)
-if harm.animation_data is None:
-    harm.animation_data_create()
-walk = [a for a in bpy.data.actions if "Walk" in a.name]
-if walk:
-    harm.animation_data.action = walk[0]
+    instance(s["model"], *s["pos"], s["rot"], s["scale"])
+HORSE = L.get("horse")  # optional: the scene has no horse until a freely licensed model is added
+if HORSE and os.path.exists(os.path.join(ART, "Models", HORSE["model"] + ".fbx")):
+    hx, hy = HORSE["pos"]
+    hcol, hobjs = import_model(HORSE["model"])
+    holder = bpy.data.objects.new("horse_holder", None)
+    holder.location = (hx, hy, height(hx, hy))
+    holder.rotation_euler = (0, 0, math.radians(HORSE["rot"]))
+    scene.collection.objects.link(holder)
+    for o in hobjs:
+        if o.parent is None:
+            o.parent = holder
+    scene.collection.children.link(hcol)
+    arms = [o for o in hobjs if o.type == 'ARMATURE']
+    walk = [a for a in bpy.data.actions if "Walk" in a.name]
+    if arms and walk:
+        if arms[0].animation_data is None:
+            arms[0].animation_data_create()
+        arms[0].animation_data.action = walk[0]
 scene.frame_set(10)
 
-# grass: instance clumps on a point cloud built from the density raster, only near the camera
+# ground cover: instance the detail meshes on point clouds built from the density raster, only near the camera
 D = T["detailRes"]
-g = np.fromfile(os.path.join(DATA, "grass_density.bytes"), np.uint8).reshape(D, D, 2)[::-1, ::-1]
+NL = len(L["details"])
+g = np.fromfile(os.path.join(DATA, "grass_density.bytes"), np.uint8).reshape(D, D, NL)[::-1, ::-1]
 dres = g.shape[0]
 cam = L["camera"]
 cx, cy = cam["pos"][0], cam["pos"][1]
 fwd = Vector((cam["target"][0] - cx, cam["target"][1] - cy, 0)).normalized()
 rng = np.random.default_rng(5)
 cell = S / dres
-pts_g, pts_f = [], []
-ii, jj = np.nonzero(g[:, :, 0] + g[:, :, 1])
+layer_pts = [[] for _ in range(NL)]
+ii, jj = np.nonzero(g.sum(-1))
 for i, j in zip(ii, jj):
     x = -S / 2 + (j + 0.5) * cell
     y = -S / 2 + (i + 0.5) * cell
@@ -223,12 +242,11 @@ for i, j in zip(ii, jj):
     dist = math.hypot(dx, dy)
     if dist > T["grassDistance"] or (dx * fwd.x + dy * fwd.y) < dist * 0.78:
         continue
-    for k in range(int(g[i, j, 0])):
-        px_, py_ = x + rng.uniform(-cell / 2, cell / 2), y + rng.uniform(-cell / 2, cell / 2)
-        pts_g.append((px_, py_, height(px_, py_)))
-    if g[i, j, 1]:
-        pts_f.append((x, y, height(x, y)))
-print("RESULT preview grass points", len(pts_g), len(pts_f))
+    for k in range(NL):
+        for _ in range(int(g[i, j, k])):
+            px_, py_ = x + rng.uniform(-cell / 2, cell / 2), y + rng.uniform(-cell / 2, cell / 2)
+            layer_pts[k].append((px_, py_, height(px_, py_)))
+print("RESULT preview ground cover points", [len(p_) for p_ in layer_pts])
 
 
 def scatter(points, model):
@@ -246,22 +264,25 @@ def scatter(points, model):
     inst = tree.nodes.new("GeometryNodeInstanceOnPoints")
     info = tree.nodes.new("GeometryNodeObjectInfo"); info.inputs["Object"].default_value = src; info.transform_space = 'RELATIVE'
     rv = tree.nodes.new("FunctionNodeRandomValue"); rv.data_type = 'FLOAT_VECTOR'
-    rv.inputs["Min"].default_value = (0, 0, 0); rv.inputs["Max"].default_value = (0, 0, 6.283)
+    vv = [i for i in rv.inputs if i.type == 'VECTOR']
+    vv[0].default_value = (0, 0, 0); vv[1].default_value = (0, 0, 6.283)
     sc = tree.nodes.new("FunctionNodeRandomValue"); sc.data_type = 'FLOAT'
-    sc.inputs[2].default_value = 0.8; sc.inputs[3].default_value = 1.3
+    fl = [i for i in sc.inputs if i.type == 'VALUE' and i.name in ('Min', 'Max')]  # index-free: socket order differs by Blender version
+    fl[0].default_value = 0.8; fl[1].default_value = 1.3
     tree.links.new(gi.outputs[0], inst.inputs["Points"])
     tree.links.new(info.outputs["Geometry"], inst.inputs["Instance"])
-    tree.links.new(rv.outputs[0], inst.inputs["Rotation"])
-    tree.links.new(sc.outputs[1], inst.inputs["Scale"])
+    tree.links.new([o for o in rv.outputs if o.type == 'VECTOR'][0], inst.inputs["Rotation"])
+    tree.links.new([o for o in sc.outputs if o.type == 'VALUE'][0], inst.inputs["Scale"])
     tree.links.new(inst.outputs[0], go.inputs[0])
     mod.node_group = tree
     src.hide_render = True
+    po.visible_shadow = False    # Unity terrain details cast no shadows
     scene.collection.children.link(col)
 
 
-scatter(pts_g, "GrassClump")
-if pts_f:
-    scatter(pts_f, "Wildflowers")
+for spec_, pts_ in zip(L["details"], layer_pts):
+    if pts_:
+        scatter(pts_, spec_["model"])
 
 # sky, sun, camera
 world = bpy.data.worlds.new("w")
@@ -269,7 +290,7 @@ scene.world = world
 world.use_nodes = True
 wn = world.node_tree
 env = wn.nodes.new("ShaderNodeTexEnvironment")
-env.image = bpy.data.images.load(os.path.join(ART, "Sky", "sky_partly_cloudy_2k.hdr"))
+env.image = bpy.data.images.load(os.path.join(ART, "Sky", "sky_farm_2k.hdr"))
 mp = wn.nodes.new("ShaderNodeMapping")
 mp.inputs["Rotation"].default_value = (0, 0, math.radians(L.get("skyRotation", 0)))
 tc = wn.nodes.new("ShaderNodeTexCoord")
@@ -280,7 +301,7 @@ wn.nodes["Background"].inputs["Strength"].default_value = 0.9
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", 'SUN'))
 d = Vector(L["sun"]["dir"]).normalized()
 sun.rotation_euler = (-d).to_track_quat('Z', 'Y').to_euler()
-sun.data.energy = L["sun"]["intensity"] * 1.6
+sun.data.energy = L["sun"]["intensity"] * 4.0   # Unity intensity 1.0 (no 1/pi in its Lambert) at this preview exposure
 sun.data.color = L["sun"]["color"]
 sun.data.angle = math.radians(1.5)
 scene.collection.objects.link(sun)
@@ -297,8 +318,10 @@ scene.render.engine = 'CYCLES'
 scene.cycles.samples = SAMPLES
 scene.cycles.use_denoising = True
 scene.render.resolution_x, scene.render.resolution_y = 1280, 720
-scene.view_settings.view_transform = 'AgX'
-scene.view_settings.look = 'AgX - Punchy'
+scene.cycles.transparent_max_bounces = 512   # many stacked alpha cards; too low a limit renders them black
+# Standard view: closest to Unity's Neutral tonemap, so colors tuned here carry over
+scene.view_settings.view_transform = 'Standard'
+scene.view_settings.exposure = L.get('previewExposure', -0.6)
 scene.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
 print("RESULT preview", OUT)

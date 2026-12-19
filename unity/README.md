@@ -1,6 +1,6 @@
 # A Horse Chapter — Unity 6 (Milestone 1)
 
-This folder holds a Unity 6.3 LTS (`6000.3.29f1`) project that uses URP. It is separate from the Swift app in `HorseGame/`. Milestone 1 builds one ranch scene, modeled on `concept-art-gallery/nyc-opening/04a-farm-fifteen-years-ago.jpg`: the tacked Sleipner horse looping between idle and walk, instanced terrain grass, a farmhouse, a gambrel barn, white fences and trees. It has a fixed camera and a color-graded URP volume.
+This folder holds a Unity 6.3 LTS (`6000.3.29f1`) project that uses URP. It is separate from the Swift app in `HorseGame/`. Milestone 1 builds one ranch scene, modeled on `concept-art-gallery/nyc-opening/04a-farm-fifteen-years-ago.jpg`: a farmhouse, a board-and-batten gambrel barn, white fences and a gate, a dirt lane, leafy trees and shrubs, and instanced lawn, long grass and wildflowers. There is no horse in the scene yet (the concept frame has none); the generator places one when `layout.json` names a horse model that exists. It has a fixed camera and a color-graded URP volume.
 
 ## How it builds
 
@@ -16,21 +16,28 @@ The CI build needs three repository secrets: `UNITY_LICENSE` (the contents of a 
 
 ## Regenerating the art
 
-The inputs come from Poly Haven (CC0) plus the shared-store Sleipner horse working file. See `THIRD_PARTY_NOTICES.md`.
-
-### Horse model (supplied privately)
-
-The Sleipner Free Library Licence does not allow the horse model or its textures in a public repository, so they are not committed. Before building, copy `Assets/Ranch/Art/Models/SleipnerHorse.fbx` and `Assets/Ranch/Art/Textures/sleipner_*` from the private backup in the Project store (`internal/licensed-assets-backup/unity/`) into the same paths under `unity/`. `.gitignore` keeps them out of commits. CI needs the same files supplied as a private artifact or secret before the Unity job can import the horse.
+Everything is generated from the CC0 textures already committed under `Assets/Ranch/Art/Textures`. See `THIRD_PARTY_NOTICES.md`. The scripts run with Blender, or with plain Python after `pip install bpy numpy pillow scipy`.
 
 ```bash
-cd unity/Tools/blender
-python3 make_data.py ../../Assets/Ranch/Data                    # layout, terrain, grass density
-blender -b --python build_env.py -- <polyhaven_dir> ../../Assets/Ranch/Art
-blender -b <horse _work.blend> --python build_horse.py -- ../../Assets/Ranch/Art
-python3 prep_textures.py <polyhaven_dir> <horse_textures_dir> ../../Assets/Ranch/Art
-blender -b --python preview.py -- ../../Assets/Ranch/Art ../../Assets/Ranch/Data /tmp/preview.png   # optional local Cycles preview
+cd unity
+python3 Tools/blender/derive_art.py Assets/Ranch/Art            # foliage atlases, recolored terrain and paint, materials.json
+python3 Tools/blender/make_data.py Assets/Ranch/Data            # layout, terrain height, splat and ground cover density
+python3 Tools/blender/build_env.py -- Assets/Ranch/Art          # buildings, fences, trees, shrubs, ground cover meshes
+python3 Tools/blender/preview.py -- Assets/Ranch/Art Assets/Ranch/Data /tmp/preview.png   # optional local Cycles preview
 ```
+
+`prep_sky.py` made `Sky/sky_farm_2k.hdr` from the Poly Haven HDRI and only needs re-running if the sky changes.
+
+The preview is a composition and color check, not a Unity screenshot. Label it that way wherever it is shown.
+
+### Trees and ground cover
+
+Trees are a bark tube trunk with limbs, a dark low-poly core, and a few thousand alpha-tested leaf cards whose normals follow the crown, so the canopy lights as one full volume (about 6,600 triangles for the big foreground tree, about 700 for a far tree). Lawn, long grass and wildflowers are crossed alpha-tested cards drawn by the terrain as instanced details. Their normals point up so they take the same light as the turf under them.
+
+### Horse
+
+No horse model is committed. A replacement must be free and licensed for redistribution in a public repository. To add one, export it as `Assets/Ranch/Art/Models/<Name>Horse.fbx` with clips whose names end in `Idle` and `Walk`, add its materials to `materials.json`, and add `"horse": {"model": "<Name>Horse", "pos": [x, y], "rot": deg, "walkTo": [x, y]}` to the layout in `make_data.py`.
 
 Layout coordinates are Blender space (meters, Z up). Unity maps them with `(x, y, z) → (-x, z, -y)`.
 
-CI status: runs are tracked in PR #50 (retry after the UNITY_PASSWORD secret fix).
+CI status: runs are tracked in the pull request for this branch.
