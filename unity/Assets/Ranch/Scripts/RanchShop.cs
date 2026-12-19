@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// Coins and level at the top of the screen, and buying at the town shops. The world map leaves a
+    /// "ShopDoor &lt;shop name&gt;" marker at each shop door; on foot near one, a Shop button opens that shop's
+    /// list. Shops with nothing built yet say so instead of selling placeholders.
+    /// </summary>
+    public class RanchShop : MonoBehaviour
+    {
+        class Item { public string id, name, what; public int price, pack; }
+        class Shop { public string name; public Vector3 at; public Item[] items; }
+
+        static readonly Item Carrots = new Item { id = "treat", name = "Bunch of carrots", what = "3 treats for a horse", price = 12, pack = 3 };
+        static readonly Item Treats = new Item { id = "treat", name = "Horse treats", what = "8 treats for a horse", price = 28, pack = 8 };
+        static readonly Item Snack = new Item { id = "snack", name = "Trail snack", what = "you walk and run faster for 3 minutes", price = 20, pack = 1 };
+        static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
+
+        readonly List<Shop> shops = new List<Shop>();
+        RanchPlayer player;
+        Shop near, open;
+        bool tasksOpen;
+        float lookAt = 1f, nearAt;
+        string said = "";
+        float saidUntil;
+        GUIStyle label, button, title;
+
+        void Start() { player = GetComponent<RanchPlayer>(); RanchWallet.Begin(); }
+
+        static Item[] ItemsFor(string shop)
+        {
+            if (shop.Contains("Treat")) return new[] { Treats, Snack };
+            if (shop.Contains("Garden")) return new[] { Carrots };
+            if (shop.Contains("Tack")) return new[] { Brush };
+            return new Item[0];
+        }
+
+        void FindShops()
+        {
+            shops.Clear();
+            foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (!t.name.StartsWith("ShopDoor ")) continue;
+                string n = t.name.Substring(9);
+                shops.Add(new Shop { name = n, at = t.position, items = ItemsFor(n) });
+            }
+        }
+
+        void Update()
+        {
+            if (lookAt > 0f && Time.time > lookAt) { lookAt = shops.Count > 0 ? 0f : Time.time + 10f; if (shops.Count == 0) FindShops(); }
+            if (Time.time < nearAt) return;
+            nearAt = Time.time + 0.3f;
+            near = null;
+            if (player != null && player.Riding) { open = null; return; }
+            float best = 8.5f * 8.5f;
+            foreach (var s in shops)
+            {
+                float d = (s.at - transform.position).sqrMagnitude;
+                if (d < best) { best = d; near = s; }
+            }
+            if (open != null && open != near) open = null;
+        }
+
+        static Rect ShopButtonRect()
+        {
+            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.3f, h);
+        }
+
+        static Rect TasksButtonRect()
+        {
+            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            return new Rect((Screen.width - h * 3.2f) / 2f, Screen.height * 0.012f + Mathf.Max(13, Screen.height / 30) * 1.9f, h * 3.2f, h);
+        }
+
+        static Rect PanelRect()
+        {
+            float w = Mathf.Min(Screen.width * 0.7f, Screen.height * 1.25f), h = Screen.height * 0.66f;
+            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+        }
+
+        /// <summary>True when a touch at this GUI point belongs to the shop screens, so it does not move the player.</summary>
+        public bool Over(Vector2 gui)
+        {
+            if (open != null || tasksOpen) return true;
+            if (TasksButtonRect().Contains(gui)) return true;
+            return near != null && ShopButtonRect().Contains(gui);
+        }
+
+        void OnGUI()
+        {
+            if (label == null)
+            {
+                label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            }
+            int u = Mathf.Max(13, Screen.height / 30);
+            label.fontSize = u; title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
+
+            // Coins and level, top center.
+            int level = RanchWallet.Level;
+            string top = level >= RanchWallet.MaxLevel
+                ? $"Coins {RanchWallet.Coins}     Level {level}"
+                : $"Coins {RanchWallet.Coins}     Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
+            var tr = new Rect(Screen.width * 0.25f, Screen.height * 0.012f, Screen.width * 0.5f, u * 1.7f);
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.Label(new Rect(tr.x + 2f, tr.y + 2f, tr.width, tr.height), top, title);
+            GUI.color = Color.white;
+            GUI.Label(tr, top, title);
+
+            // Today's tasks: a small button under the coins, and a list when pressed.
+            if (open == null)
+            {
+                var today = RanchTasks.Today();
+                int done = 0;
+                foreach (var t in today) if (RanchTasks.Done(t)) done++;
+                GUI.color = new Color(1f, 1f, 1f, 0.8f);
+                if (GUI.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", button)) tasksOpen = !tasksOpen;
+                GUI.color = Color.white;
+                if (tasksOpen)
+                {
+                    Rect q = PanelRect();
+                    q.height = u * 12.5f;
+                    q.y = TasksButtonRect().yMax + u * 0.4f;
+                    GUI.color = new Color(0f, 0f, 0f, 0.78f);
+                    GUI.DrawTexture(q, Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                    GUI.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Today's tasks", title);
+                    float ty = q.y + u * 2.6f;
+                    foreach (var t in today)
+                    {
+                        string state = RanchTasks.Done(t) ? "done" : t.need > 1 ? $"{RanchTasks.Progress(t)}/{t.need}" : "to do";
+                        GUI.Label(new Rect(q.x + u, ty, q.width - u * 2f, u * 2.2f), $"{t.text}  ({state})   {t.coins} coins, {t.xp} XP", label);
+                        ty += u * 2.3f;
+                    }
+                    if (GUI.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
+                    return;
+                }
+            }
+
+            if (near == null) return;
+            if (open == null)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (GUI.Button(ShopButtonRect(), "Shop", button)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
+                GUI.color = Color.white;
+                return;
+            }
+
+            Rect p = PanelRect();
+            GUI.color = new Color(0f, 0f, 0f, 0.78f);
+            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            float pad = u * 0.9f, row = u * 3.1f, y = p.y + pad;
+            GUI.Label(new Rect(p.x, y, p.width, u * 2f), open.name, title);
+            y += u * 2.4f;
+            if (open.items.Length == 0)
+            {
+                title.wordWrap = true;
+                GUI.Label(new Rect(p.x + pad, y, p.width - pad * 2f, row * 2f), "Nothing for sale here yet. This shop opens in a later build.", title);
+                title.wordWrap = false;
+            }
+            foreach (var it in open.items)
+            {
+                bool owned = it.id == "brush" && RanchWallet.Count("brush") > 0;
+                string have = it.id == "treat" ? $"   (you have {RanchWallet.Count("treat")})" : "";
+                GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
+                GUI.enabled = !owned && RanchWallet.Coins >= it.price;
+                if (GUI.Button(new Rect(p.xMax - pad - p.width * 0.3f, y + row * 0.1f, p.width * 0.3f, row * 0.8f), owned ? "Owned" : $"Buy  {it.price}", button))
+                    Buy(it);
+                GUI.enabled = true;
+                y += row * 1.1f;
+            }
+            if (Time.time < saidUntil) GUI.Label(new Rect(p.x, p.yMax - row * 2.3f, p.width, row), said, title);
+            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - row - pad * 0.5f, p.width * 0.3f, row * 0.85f), "Close", button)) open = null;
+        }
+
+        void Buy(Item it)
+        {
+            if (!RanchWallet.Spend(it.price)) { said = "Not enough coins."; saidUntil = Time.time + 3f; return; }
+            if (it.id == "snack") RanchWallet.BoostUntil = Time.time + 180f;
+            else RanchWallet.Add(it.id, it.pack);
+            said = it.id == "snack" ? "You feel quick on your feet." : "Bought: " + it.name + ".";
+            saidUntil = Time.time + 3f;
+        }
+    }
+}
