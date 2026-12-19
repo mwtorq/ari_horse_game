@@ -84,7 +84,13 @@ namespace Opening.EditorTools
             set.phone = pivot;
             var screen = pivot.Find("PhoneScreen");
             set.phoneScreen = screen != null ? screen.GetComponent<Renderer>() : null;
-            if (set.phoneScreen != null) { set.phoneScreen.shadowCastingMode = ShadowCastingMode.Off; }
+            if (set.phoneScreen != null)
+            {
+                set.phoneScreen.shadowCastingMode = ShadowCastingMode.Off;
+                // Stand the screen a little prouder of the case (0.6 mm in the model) so the two never z-fight.
+                var st = set.phoneScreen.transform;
+                st.position += pivot.forward * 0.0008f;
+            }
             foreach (var r in pivot.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
 
             var m = file.markers;

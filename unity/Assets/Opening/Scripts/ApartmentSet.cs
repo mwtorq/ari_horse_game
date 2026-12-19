@@ -10,8 +10,10 @@ namespace Opening
     public class ApartmentSet : MonoBehaviour
     {
         public const string ResourcePath = "OpeningGen/ApartmentSet";
-        /// <summary>Far outside the playable world (its edge walls are near 3900 m) and past the far clip.</summary>
-        public static readonly Vector3 Place = new Vector3(9000f, 40f, 9000f);
+        /// <summary>High in the sky over the map centre, well clear of anything in the world. Kept near the
+        /// origin on purpose: at 9000 m out, float precision (about 1 mm) made the close-ups shimmer and the
+        /// phone screen z-fight with its case. The camera's far clip is cut to 60 m while the set is shown.</summary>
+        public static readonly Vector3 Place = new Vector3(0f, 900f, 0f);
 
         public Vector3 seat, facing = Vector3.back, lamp, window, windowLightDir = new Vector3(-0.25f, -0.55f, 1f);
         public Vector3 camOts, camOtsLook, camWide, camWideLook, camWindow, camWindowLook;

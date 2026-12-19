@@ -36,6 +36,11 @@ namespace Opening
         public Shot current = Shot.Wide;
         public float phoneFacesCamera = 1f;      // 1: screen toward the camera; 0: toward the rider's eyes
         public Color screenColor = new Color(0.35f, 0.42f, 0.5f);
+        /// <summary>What the phone shows: the story draws its phone UI into this each frame (uiOn), and the 3D
+        /// screen glows with it, so the picture sits on the phone itself instead of floating over it.</summary>
+        public RenderTexture screenRT;
+        public bool uiOn;
+        static readonly int BaseMap = Shader.PropertyToID("_BaseMap"), EmissionMap = Shader.PropertyToID("_EmissionMap");
         public float handheld = 1f;
 
         public static OpeningStage Create(Camera camera, Transform riderSource)
@@ -58,6 +63,8 @@ namespace Opening
                 set.phoneScreen.sharedMaterial = screenMat;
                 screenMat.EnableKeyword("_EMISSION");
                 screenMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                screenRT = new RenderTexture(400, 864, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Phone screen", useMipMap = false, antiAliasing = 1 };
+                screenRT.Create();
             }
 
             var lampGo = new GameObject("Lamp light");
@@ -84,6 +91,7 @@ namespace Opening
             {
                 camNear = cam.nearClipPlane; camFar = cam.farClipPlane; camFov = cam.fieldOfView;
                 cam.nearClipPlane = 0.03f;
+                cam.farClipPlane = 60f;      // the room and the city plate only; nothing of the world far below
             }
             Update(0f);
         }
@@ -198,6 +206,7 @@ namespace Opening
             }
             if (cam != null) { cam.nearClipPlane = camNear; cam.farClipPlane = camFar; cam.fieldOfView = camFov; }
             Kill(screenMat);
+            if (screenRT != null) { screenRT.Release(); Kill(screenRT); screenRT = null; }
             foreach (var m in ownMats) Kill(m);
             ownMats.Clear();
             Kill(root);
@@ -281,7 +290,14 @@ namespace Opening
                 cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(l - p));
                 cam.fieldOfView = Mathf.Lerp(fromFov, toFov, e);
             }
-            if (screenMat != null) screenMat.SetColor(EmissionColor, screenColor * 0.9f);
+            if (screenMat != null)
+            {
+                bool show = uiOn && screenRT != null;
+                screenMat.SetTexture(BaseMap, show ? screenRT : null);
+                screenMat.SetTexture(EmissionMap, show ? screenRT : null);
+                screenMat.SetColor(BaseColor, show ? new Color(0.03f, 0.03f, 0.03f, 1f) : new Color(0.01f, 0.01f, 0.012f, 1f));
+                screenMat.SetColor(EmissionColor, show ? Color.white * 0.95f : screenColor * 0.9f);
+            }
             if (glow != null && phone != null)
             {
                 glow.color = Color.Lerp(screenColor, Color.white, 0.3f);
