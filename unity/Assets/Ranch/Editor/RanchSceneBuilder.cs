@@ -812,14 +812,28 @@ namespace Ranch.EditorTools
         static readonly Dictionary<string, AnimatorController> HorseControllers = new Dictionary<string, AnimatorController>();
 
         // Coats for herd horses: a multiplier on the model's own coat, and a plain name for it.
-        static readonly (string name, Color tint)[] PaintCoats =
+        // Each has a name, a coat texture made by Tools/blender/coat_variants.py ("" = the model's own), a tint
+        // on it and a tint for mane and tail. Every wild horse draws one at random when a new game starts.
+        static readonly (string name, string tex, Color tint, Color hair)[] PaintCoats =
         {
-            ("Pinto", Color.white), ("Dark pinto", new Color(0.6f, 0.5f, 0.44f)), ("Dun pinto", new Color(0.92f, 0.84f, 0.68f)),
-            ("Smoky pinto", new Color(0.5f, 0.49f, 0.5f)), ("Red pinto", new Color(0.95f, 0.72f, 0.6f)),
+            ("Pinto", "", Color.white, Color.white),
+            ("Dark pinto", "", new Color(0.6f, 0.5f, 0.44f), new Color(0.7f, 0.65f, 0.6f)),
+            ("Black pinto", "Textures/horse_coat_piebald.jpg", Color.white, new Color(0.45f, 0.45f, 0.45f)),
+            ("Bay", "Textures/horse_coat_bay.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),
+            ("Dark bay", "Textures/horse_coat_bay.jpg", new Color(0.66f, 0.6f, 0.58f), new Color(0.25f, 0.24f, 0.24f)),
+            ("Chestnut", "Textures/horse_coat_chestnut.jpg", Color.white, new Color(0.85f, 0.6f, 0.45f)),
+            ("Black", "Textures/horse_coat_black.jpg", Color.white, new Color(0.22f, 0.22f, 0.22f)),
+            ("Buckskin", "Textures/horse_coat_palomino.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),
+            ("Dun", "Textures/horse_coat_buckskin.jpg", Color.white, new Color(0.4f, 0.36f, 0.33f)),
         };
-        static readonly (string name, Color tint)[] AkhalCoats =
+        static readonly (string name, string tex, Color tint, Color hair)[] AkhalCoats =
         {
-            ("Bay", Color.white), ("Dark bay", new Color(0.62f, 0.56f, 0.54f)), ("Buckskin", new Color(1f, 0.94f, 0.74f)),
+            ("Bay", "", Color.white, Color.white),
+            ("Dark bay", "", new Color(0.62f, 0.56f, 0.54f), Color.white),
+            ("Black", "Textures/akhal_coat_black.jpg", Color.white, new Color(0.5f, 0.5f, 0.5f)),
+            ("Chestnut", "Textures/akhal_coat_chestnut.jpg", Color.white, new Color(1f, 0.8f, 0.65f)),
+            ("Palomino", "Textures/akhal_coat_palomino.jpg", Color.white, Color.white),
+            ("Gray", "Textures/akhal_coat_gray.jpg", Color.white, new Color(0.8f, 0.8f, 0.8f)),
         };
 
         /// <summary>Three wild herds of five to seven. They are built parked out on the land; RanchHerd moves
@@ -854,7 +868,8 @@ namespace Ranch.EditorTools
                     var src = i == 2 && specs.Length > 1 ? light[light.Length - 1] : light[0];
                     bool akhal = src.model.Contains("Akhal");
                     var coats = akhal ? AkhalCoats : PaintCoats;
-                    var coat = coats[rng.Next(coats.Length)];
+                    int pick = rng.Next(coats.Length);
+                    var coat = coats[pick];
                     float a = i * 137.5f * Mathf.Deg2Rad, r = i == 0 ? 0f : 4.5f + 2.6f * Mathf.Sqrt(i);
                     string label = coat.name + " " + kinds[i % kinds.Length];
                     if (!used.Add(label)) label = (akhal ? "Tall " : "Young ") + label.ToLowerInvariant();
@@ -868,6 +883,12 @@ namespace Ranch.EditorTools
                     horse.gameObject.name = $"Wild{k + 1}_{i + 1}";
                     horse.wild = true;
                     horse.coatTint = coat.tint;
+                    horse.coatTextures = coats.Select(c => Tex(c.tex)).ToArray();
+                    horse.coatTints = coats.Select(c => c.tint).ToArray();
+                    horse.hairTints = coats.Select(c => c.hair).ToArray();
+                    horse.coatNames = coats.Select(c => c.name).ToArray();
+                    horse.coatIndex = pick;
+                    horse.kind = kinds[i % kinds.Length];
                     horse.SetTack(false);                                   // no saddle or shoes in the wild
                     horse.ranchHome = B2U(specs[0].pos[0], specs[0].pos[1], 0f);
                     float size = kinds[i % kinds.Length] == "colt" || kinds[i % kinds.Length] == "filly" ? 0.9f : 0.96f + (float)rng.NextDouble() * 0.08f;
