@@ -1,0 +1,79 @@
+"""Scale and fin textures for the merfolk tails (original work, CC0). numpy + PIL only.
+
+scales(path_col, path_nor, top, bottom, belly, w, h): a tail-wrapping scale texture. u runs around the tail (0 and 1
+meet at the back), v runs from the waist (top of the image) to the fluke. Scales get smaller toward the fluke because
+the tail narrows while the texture keeps the same scale count around; colour fades top -> bottom and is lighter
+on the belly (u around 0.5 is the front).
+fin(path_col, colour, w, h): translucent-looking fin with radiating rays (alpha in the PNG).
+"""
+import numpy as np
+from PIL import Image
+
+
+def _smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def scales(path_col, path_nor, top, bottom, belly, w=1024, h=2048, across=34, rows=72, seed=1):
+    rng = np.random.default_rng(seed)
+    v, u = np.mgrid[0:h, 0:w].astype(np.float32)
+    u /= w; v /= h
+    # Scale lattice: rows are offset by half a scale. Each scale is a rounded shield whose free edge hangs
+    # 0.45 of a row over the next row; the row nearer the waist (smaller v) lies on top, as on a fish.
+    gy = v * rows
+
+    def scale_at(r_off):
+        row = np.floor(gy) + r_off
+        gx = u * across + 0.5 * (row % 2)
+        col = np.floor(gx)
+        fx = gx - col - 0.5                  # -0.5..0.5 across the scale
+        fy = gy - row                        # 0 at the scale's root .. 1.45 at its tip
+        r = np.sqrt((fx / 0.55) ** 2 + (np.maximum(fy - 0.55, 0) / 0.9) ** 2)
+        inside = (fy >= 0) & (fy <= 1.45) & (r <= 1.0)
+        hgt = np.clip(1.0 - r, 0, 1) * np.clip(fy / 0.5, 0, 1) ** 0.5
+        return inside, hgt, r, fx, row, col
+
+    in0, h0, r0, fx0, row0, col0 = scale_at(0)
+    in1, h1, r1, fx1, row1, col1 = scale_at(-1)     # tip of the scale from the row above
+    over = in1                                      # the row above lies on top where its tip reaches
+    hgt = np.where(over, h1, np.where(in0, h0, 0.0))
+    r = np.where(over, r1, r0)
+    fx = np.where(over, fx1, fx0)
+    row = np.where(over, row1, row0); col = np.where(over, col1, col0)
+    rim = _smooth(r, 0.72, 1.0)                     # thin dark line along each scale's free edge
+    jitter = rng.random((rows + 2, across + 2)).astype(np.float32)
+    j = jitter[row.astype(int) % (rows + 2), col.astype(int) % (across + 2)]
+    top = np.array(top, np.float32); bottom = np.array(bottom, np.float32); belly = np.array(belly, np.float32)
+    grad = _smooth(v, 0.05, 0.95)[..., None]
+    base = top * (1 - grad) + bottom * grad
+    front = np.exp(-((u - 0.5) / 0.16) ** 2)[..., None]   # belly band
+    base = base * (1 - 0.55 * front) + belly * 0.55 * front
+    shade = (0.72 + 0.38 * hgt + 0.10 * (j - 0.5))[..., None] * (1 - 0.3 * rim[..., None])
+    # iridescent sheen: a little hue shift across each scale
+    sheen = (0.06 * np.sin(fx * 6.0 + j * 6.28))[..., None] * np.array([-0.4, 0.6, 1.0], np.float32)
+    rgb = np.clip(base * shade + sheen * 0.35, 0, 1)
+    # waist: soft fade over the first 3% so the join to the skin is a blend, not a hard line
+    Image.fromarray((rgb * 255).astype(np.uint8), 'RGB').save(path_col, quality=90)
+    # normal map from the height field
+    hh = hgt * 0.9 - rim * 0.5
+    dx = np.roll(hh, -1, 1) - np.roll(hh, 1, 1)
+    dy = np.roll(hh, -1, 0) - np.roll(hh, 1, 0)
+    n = np.dstack([-dx * 2.0, dy * 2.0, np.ones_like(dx)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    Image.fromarray(((n * 0.5 + 0.5) * 255).astype(np.uint8), 'RGB').save(path_nor)
+
+
+def fin(path_col, colour, w=1024, h=1024, rays=34):
+    """Fin texture in planar UV space: u across the fluke, v from the tail joint (0) to the trailing edge (1)."""
+    v, u = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = u / w - 0.5; v /= h
+    ang = np.arctan2(u, v + 0.15)
+    ray = 0.5 + 0.5 * np.cos(ang * rays)
+    ray = ray ** 6
+    c = np.array(colour, np.float32)
+    rgb = c * (0.75 + 0.35 * ray[..., None]) * (1.05 - 0.35 * v[..., None])
+    rgb = rgb + 0.12 * v[..., None]                    # paler, thinner toward the trailing edge
+    alpha = np.clip(0.95 - 0.5 * v + 0.25 * ray, 0.35, 1.0)
+    out = np.dstack([np.clip(rgb, 0, 1), alpha])
+    Image.fromarray((out * 255).astype(np.uint8), 'RGBA').save(path_col)

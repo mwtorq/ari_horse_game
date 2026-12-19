@@ -132,8 +132,99 @@ hw, hl = W / 2, L / 2
 knee, ridge = (3.9, 7.6), 9.0
 m = Mesh("Barn")
 prof = [(-hw, 0.0), (hw, 0.0), (hw, WALL), (knee[0], knee[1]), (0.0, ridge), (-knee[0], knee[1]), (-hw, WALL)]
-m.prism("barn_red", prof, -hl, hl)
+# The barn is a shell you can walk and ride into: walls with thickness, an open doorway in the front gable
+# (the sliding doors stand open to either side), a center aisle and three stalls down each side.
+T = 0.16                       # wall thickness
+DW, DH = 2.2, 4.0              # doorway half width and height
+FL = 0.2                       # floor height above the ground
+m.prism("barn_red", prof, hl - T, hl)                                               # back gable
+m.prism("barn_red", [(-hw, DH), (hw, DH), (hw, WALL), (knee[0], knee[1]), (0.0, ridge), (-knee[0], knee[1]), (-hw, WALL)],
+        -hl, -hl + T)                                                               # front gable over the door
+for s in (-1, 1):
+    m.box("barn_red", (s * (hw + DW) / 2, -hl + T / 2, DH / 2), (hw - DW, T, DH))   # front, beside the door
+    m.box("barn_red", (s * (hw - T / 2), 0, WALL / 2), (T, L, WALL))                # side walls
+    m.box("porch_wood", (s * (hw - T - 0.015), 0, WALL / 2), (0.03, L - 2 * T, WALL))   # raw board lining inside
+m.box("porch_wood", (0, hl - T - 0.015, WALL / 2), (W - 2 * T, 0.03, WALL))
 m.box("foundation", (0, 0, -0.15), (W + 0.12, L + 0.12, 0.7))
+m.beam("foundation", (0, -hl - 1.9, -0.06), (0, -hl + 0.05, FL - 0.045), 2 * DW, 0.09)   # ramp up to the floor
+
+# Stalls: plank partitions and fronts, posts, and a hinged gate standing open into each stall.
+STALL_Y = (-6.0, -2.0, 2.0)                     # start of each stall along the aisle; each is 4 m long
+STALL_D = hw - T - DW                           # depth from the aisle to the wall
+stalls = []
+for s in (-1, 1):
+    for y0 in STALL_Y + (STALL_Y[-1] + 4.0,):
+        m.box("porch_wood", (s * (DW + STALL_D / 2), y0, FL + 0.75), (STALL_D, 0.08, 1.5))          # partition
+        m.box("porch_wood", (s * DW, y0, FL + 1.15), (0.16, 0.16, 2.3))                             # aisle post
+        for z in (1.72, 1.96, 2.2):
+            m.box("metal_dark", (s * (DW + STALL_D / 2), y0, FL + z), (STALL_D, 0.03, 0.03))        # bars above
+    for y0 in STALL_Y:
+        gate_y = y0 + 1.5                                                                           # hinge post
+        m.box("porch_wood", (s * DW, gate_y, FL + 1.15), (0.14, 0.14, 2.3))
+        m.box("porch_wood", (s * DW, (gate_y + y0 + 4.0) / 2, FL + 0.7), (0.08, y0 + 4.0 - gate_y, 1.4))   # front wall
+        for z in (1.62, 1.86, 2.1):
+            m.box("metal_dark", (s * DW, (gate_y + y0 + 4.0) / 2, FL + z), (0.03, y0 + 4.0 - gate_y, 0.03))
+        # The gate: a framed, braced leaf on two strap hinges, swung open against the front wall inside.
+        gx0, gx1, gy = DW + 0.1, DW + 1.36, gate_y - 0.12
+        for z in (0.32, 1.38):
+            m.box("porch_wood", (s * (gx0 + gx1) / 2, gy, FL + z), (gx1 - gx0, 0.05, 0.12))
+        for gx in (gx0 + 0.06, gx1 - 0.06):
+            m.box("porch_wood", (s * gx, gy, FL + 0.85), (0.12, 0.05, 1.18))
+        m.box("porch_wood", (s * (gx0 + gx1) / 2, gy + 0.03, FL + 0.85), (gx1 - gx0 - 0.2, 0.03, 0.96))   # boards
+        m.beam("porch_wood", (s * (gx0 + 0.1), gy - 0.03, FL + 0.36), (s * (gx1 - 0.1), gy - 0.03, FL + 1.34), 0.04, 0.1)
+        for z in (0.45, 1.25):
+            m.box("metal_dark", (s * (gx0 + 0.12), gy - 0.035, FL + z), (0.34, 0.02, 0.05))               # strap hinges
+        stalls.append({"x": round(s * (DW + STALL_D / 2), 3), "y": round(y0 + 2.2, 3), "z": FL})
+# Inside detail: straw bedding and a hung water bucket in every stall, tie beams overhead, and a storage bay
+# across the back (stacked bales, feed barrels, a tack board with pegs, fork and broom).
+def round_part(mesh, mat, c, r_bottom, r_top, depth, sides=12):
+    r = bmesh.ops.create_cone(mesh.bm, cap_ends=True, segments=sides, radius1=r_bottom, radius2=r_top, depth=depth)
+    bmesh.ops.translate(mesh.bm, verts=r["verts"], vec=Vector(c))
+    idx = mesh.mi(mat)
+    for f in {f for v in r["verts"] for f in v.link_faces}:
+        f.material_index = idx
+
+_rb = random.Random(7)
+for s in (-1, 1):
+    for y0 in STALL_Y:
+        cx = s * (DW + 0.06 + STALL_D / 2)
+        m.box("hay", (cx, y0 + 2.0, FL + 0.03), (STALL_D - 0.14, 3.8, 0.06))                         # bedding
+        for _ in range(4):                                                                           # banked heaps
+            m.box("hay", (cx + _rb.uniform(-0.8, 0.8), y0 + _rb.uniform(1.0, 3.3), FL + _rb.uniform(0.06, 0.1)),
+                  (_rb.uniform(0.9, 1.6), _rb.uniform(0.8, 1.4), 0.08), rz=_rb.uniform(0, 3.1),
+                  ry=_rb.uniform(-0.03, 0.03))
+        bx, by = s * (hw - T - 0.24), y0 + 3.55                                                      # water bucket
+        round_part(m, "trough_rim", (bx, by, FL + 0.95), 0.125, 0.155, 0.27)
+        round_part(m, "trough_water", (bx, by, FL + 1.082), 0.14, 0.14, 0.01)
+        m.box("metal_dark", (s * (hw - T - 0.06), by, FL + 1.12), (0.06, 0.04, 0.05))                # wall hook
+for y in (-6.0, -2.0, 2.0, 6.0):
+    m.box("porch_wood", (0, y, WALL - 0.14), (W - 2 * T, 0.2, 0.26))                                # tie beams
+    for s in (-1, 1):
+        m.beam("porch_wood", (s * (hw - T), y, WALL - 1.1), (s * (hw - T - 1.0), y, WALL - 0.2), 0.14, 0.14)   # knee braces
+BL_, BW_, BH_ = 1.0, 0.46, 0.36
+for i, (bx, by, lvl, turn) in enumerate([(-4.75, 7.5, 0, 0), (-3.7, 7.52, 0, 0), (-4.7, 7.0, 0, 0), (-3.66, 7.02, 0, 0),
+                                         (-4.72, 7.5, 1, 0), (-3.68, 7.5, 1, 0), (-4.2, 7.02, 1, 0), (-4.3, 7.48, 2, 0),
+                                         (-2.75, 7.3, 0, 1)]):
+    rz = (math.pi / 2 if turn else 0.0) + _rb.uniform(-0.06, 0.06)
+    c = Vector((bx, by, FL + BH_ / 2 + lvl * BH_))
+    m.box("hay", c, (BL_, BW_, BH_), rz=rz)
+    for off in (-0.28, 0.28):
+        m.box("hay_twine", c + Matrix.Rotation(rz, 3, 'Z') @ Vector((off, 0, 0)), (0.012, BW_ + 0.012, BH_ + 0.012), rz=rz)
+for bx in (3.0, 3.75):                                                                               # feed barrels, lidded
+    round_part(m, "trough_rim", (bx, 7.35, FL + 0.42), 0.27, 0.3, 0.84, sides=16)
+    round_part(m, "metal_dark", (bx, 7.35, FL + 0.855), 0.32, 0.32, 0.03, sides=16)
+m.box("porch_wood", (4.5, hl - T - 0.05, FL + 1.75), (1.3, 0.04, 0.2))                               # tack board
+for dx in (-0.45, 0.0, 0.45):
+    m.box("metal_dark", (4.5 + dx, hl - T - 0.12, FL + 1.75), (0.03, 0.12, 0.03))
+    m.box("door_dark", (4.5 + dx, hl - T - 0.15, FL + 1.38), (0.035, 0.02, 0.75))                    # hanging lead ropes
+m.beam("porch_wood", (1.6, 7.45, FL), (1.75, 7.8, FL + 1.6), 0.035, 0.035)                           # hay fork
+for dx in (-0.07, 0.0, 0.07):
+    m.beam("metal_dark", (1.6 + dx, 7.45, FL), (1.6 + dx * 1.2, 7.33, FL + 0.3), 0.012, 0.012)
+m.beam("porch_wood", (1.1, 7.4, FL + 0.08), (1.2, 7.8, FL + 1.5), 0.03, 0.03)                        # broom
+m.box("hay", (1.1, 7.38, FL + 0.08), (0.34, 0.07, 0.16))
+import json as _json
+with open(os.path.join(ART, "..", "Data", "barn.json"), "w") as f:
+    _json.dump({"floor": FL, "door": [0.0, -hl], "stalls": stalls}, f, indent=1)
 ov, t = 0.45, 0.14
 for s in (-1, 1):
     eave = (s * (hw + 0.45), WALL - 0.45 * (knee[1] - WALL) / (hw - knee[0]))
@@ -175,16 +266,17 @@ x = -hw + BAT / 2
 while x < hw:
     top = gambrel_z(x) - 0.12
     for y in (-hl, hl):
-        m.box("barn_red", (x, y + (-0.02 if y < 0 else 0.02), top / 2), (0.07, 0.05, top))
+        low = DH if y < 0 and abs(x) < DW else 0.0                  # nothing across the open doorway
+        m.box("barn_red", (x, y + (-0.02 if y < 0 else 0.02), (top + low) / 2), (0.07, 0.05, top - low))
     x += BAT
 y = -hl + BAT / 2
 while y < hl:
     m.box("barn_red", (-hw - 0.02, y, WALL / 2), (0.05, 0.07, WALL))
     y += BAT
 for s in (-1, 1):
-    framed_x_panel(m, s * 1.1, -hl, 0.0, 2.2, 4.0, "barn_red")
+    framed_x_panel(m, s * (DW + 1.15), -hl - 0.06, 0.0, 2.2, 4.0, "barn_red")      # sliding doors, open
 framed_x_panel(m, 0, -hl, 5.5, 1.6, 1.6, "barn_red")
-m.box("trim_white", (0, -hl - 0.2, 4.25), (5.0, 0.12, 0.14))
+m.box("trim_white", (0, -hl - 0.2, 4.25), (9.2, 0.12, 0.14))                     # door track
 
 
 def window(mesh, c, w, h, normal_axis, sgn, glass="glass", shutters=False):

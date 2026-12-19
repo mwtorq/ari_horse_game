@@ -1,0 +1,401 @@
+using System;
+using System.Collections;
+using Opening;
+using UnityEngine;
+
+namespace Saves
+{
+    /// <summary>
+    /// The title and profile screens: Continue, New game and Profiles at launch; name your rider and farm on
+    /// the first run; pick, add or delete profiles; and a small Menu button while playing. The game holds
+    /// still (time stopped, controls off) while any of these screens is up.
+    /// </summary>
+    public class SaveMenu : MonoBehaviour
+    {
+        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story }
+
+        Screen screen = Screen.Hidden;
+        bool naming;                // Name screen: true = first run (rename the active profile), false = new profile
+        string nameField = "", farmField = "";
+        ProfileInfo toDelete;
+        Vector2 listScroll;
+        string notice = "";
+        float noticeUntil;
+        float savedScale = 1f;
+        bool paused;
+
+        GUIStyle title, body, button, small, field;
+        Texture2D shade;
+
+        public bool Open => screen != Screen.Hidden;
+
+        /// <summary>Called by the save director once the ranch has loaded.</summary>
+        public void SceneReady(bool showTitle, string greeting, bool opening)
+        {
+            paused = false;
+            screen = Screen.Hidden;
+            StopAllCoroutines();
+            StartCoroutine(ReadySoon(showTitle, greeting, opening));
+        }
+
+        // Wait until every object in the scene has started (and drawn a frame) before stopping time and
+        // taking the controls away.
+        IEnumerator ReadySoon(bool showTitle, string greeting, bool opening)
+        {
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var d = SaveDirector.Instance;
+            if (d == null || d.Player == null) yield break;
+            Ready(showTitle, greeting, opening);
+        }
+
+        void Ready(bool showTitle, string greeting, bool opening)
+        {
+            var p = Profiles.Active;
+            if (p != null && !p.named) { BeginName(true); }
+            else if (opening) { StartStory(greeting); return; }
+            else if (showTitle) Show(Screen.Title);
+            else Hide();
+            if (!string.IsNullOrEmpty(greeting)) Say(greeting);
+        }
+
+        void Say(string text)
+        {
+            notice = text;
+            noticeUntil = Time.unscaledTime + 4f;
+        }
+
+        void Show(Screen s)
+        {
+            if (s != Screen.Name) CloseKeyboard();
+            screen = s;
+            if (!paused)
+            {
+                paused = true;
+                savedScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+                Time.timeScale = 0f;
+                var d = SaveDirector.Instance;
+                if (d != null)
+                {
+                    if (d.Player != null) d.Player.enabled = false;
+                    d.SaveNow();
+                }
+            }
+        }
+
+        void Hide()
+        {
+            CloseKeyboard();
+            screen = Screen.Hidden;
+            GUIUtility.keyboardControl = 0;
+            if (!paused) return;
+            paused = false;
+            Time.timeScale = savedScale;
+            var d = SaveDirector.Instance;
+            if (d != null && d.Player != null) d.Player.enabled = true;
+        }
+
+        /// <summary>The opening story: controls stay off, but the world runs for the flight in.</summary>
+        void StartStory(string greeting)
+        {
+            Show(Screen.Story);
+            Time.timeScale = 1f;
+            OpeningStory.Play(() =>
+            {
+                Hide();
+                if (!string.IsNullOrEmpty(greeting)) Say(greeting);
+            });
+        }
+
+        void BeginName(bool firstRun)
+        {
+            naming = firstRun;
+            var p = Profiles.Active;
+            nameField = firstRun && p != null && p.named ? p.playerName : "";
+            farmField = Profiles.DefaultFarm;
+            Show(Screen.Name);
+        }
+
+        // ------------------------------------------------------------------ drawing
+
+        void Styles()
+        {
+            float h = UnityEngine.Screen.height;
+            if (title == null)
+            {
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                body = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, wordWrap = true };
+                button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+                field = new GUIStyle(GUI.skin.textField) { alignment = TextAnchor.MiddleLeft };
+                shade = new Texture2D(1, 1);
+                shade.SetPixel(0, 0, new Color(0.05f, 0.07f, 0.05f, 0.72f));
+                shade.Apply();
+            }
+            title.fontSize = Mathf.Max(22, (int)(h / 13f));
+            body.fontSize = Mathf.Max(14, (int)(h / 30f));
+            small.fontSize = Mathf.Max(13, (int)(h / 34f));
+            button.fontSize = Mathf.Max(14, (int)(h / 26f));
+            field.fontSize = Mathf.Max(14, (int)(h / 26f));
+            field.padding = new RectOffset(12, 12, 6, 6);
+        }
+
+        void OnGUI()
+        {
+            var d = SaveDirector.Instance;
+            if (d == null) return;
+            Styles();
+            GUI.depth = -10;
+            Rect safe = SafeRect();
+
+            if (d.Loading)
+            {
+                var was = GUI.color;
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Texture2D.whiteTexture);
+                GUI.color = was;
+                var p = Profiles.Active;
+                GUI.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
+                return;
+            }
+            if (d.Player == null || screen == Screen.Story) return;
+
+            if (screen == Screen.Hidden)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.8f);
+                if (GUI.Button(MenuButtonRect(safe), "Menu", button)) Show(Screen.Title);
+                GUI.color = Color.white;
+                DrawNotice(safe);
+                return;
+            }
+
+            GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), shade);
+            Rect panel = Center(safe, Mathf.Min(0.9f, 1.25f * safe.height / Mathf.Max(1f, safe.width)), 0.9f);
+            switch (screen)
+            {
+                case Screen.Title: DrawTitle(panel, d); break;
+                case Screen.Profiles: DrawProfiles(panel, d); break;
+                case Screen.Name: DrawName(panel, d); break;
+                case Screen.ConfirmNew: DrawConfirmNew(panel, d); break;
+                case Screen.ConfirmDelete: DrawConfirmDelete(panel, d); break;
+            }
+            DrawNotice(safe);
+        }
+
+        void DrawTitle(Rect r, SaveDirector d)
+        {
+            var p = Profiles.Active;
+            float row = RowHeight();
+            float y = r.y + r.height * 0.06f;
+            GUI.Label(new Rect(r.x, y, r.width, row * 1.6f), "A Horse Chapter", title);
+            y += row * 1.7f;
+            GUI.Label(new Rect(r.x, y, r.width, row), p.playerName + "  ·  " + p.farmName, body);
+            y += row * 0.9f;
+            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds), body);
+            y += row * 1.3f;
+            Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
+            if (GUI.Button(b, "Continue", button)) Hide();
+            b.y += row * 1.25f;
+            if (GUI.Button(b, "New game", button)) Show(Screen.ConfirmNew);
+            b.y += row * 1.25f;
+            if (GUI.Button(b, "Profiles", button)) Show(Screen.Profiles);
+        }
+
+        void DrawProfiles(Rect r, SaveDirector d)
+        {
+            float row = RowHeight();
+            float y = r.y + r.height * 0.03f;
+            GUI.Label(new Rect(r.x, y, r.width, row * 1.2f), "Profiles", title);
+            y += row * 1.4f;
+
+            var all = Profiles.All;
+            float listH = r.yMax - y - row * 1.6f;
+            Rect view = new Rect(r.x, y, r.width, listH);
+            Rect content = new Rect(0, 0, r.width - 24f, Mathf.Max(listH, all.Count * row * 1.2f));
+            listScroll = GUI.BeginScrollView(view, listScroll, content);
+            for (int i = 0; i < all.Count; i++)
+            {
+                var p = all[i];
+                float ry = i * row * 1.2f;
+                bool active = p == Profiles.Active;
+                string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds);
+                GUI.Label(new Rect(8f, ry, content.width * 0.56f, row * 1.1f), label, small);
+                Rect pb = new Rect(content.width * 0.58f, ry + row * 0.05f, content.width * 0.22f, row);
+                if (GUI.Button(pb, active ? "Resume" : "Play", button))
+                {
+                    if (active) Hide();
+                    else d.Play(p, "Welcome back to " + p.farmName + ".");
+                }
+                pb.x += content.width * 0.23f;
+                pb.width = content.width * 0.19f;
+                if (GUI.Button(pb, "Delete", button)) { toDelete = p; Show(Screen.ConfirmDelete); }
+            }
+            GUI.EndScrollView();
+
+            Rect b = new Rect(r.x + r.width * 0.05f, r.yMax - row * 1.2f, r.width * 0.43f, row);
+            if (GUI.Button(b, "New profile", button)) BeginName(false);
+            b.x = r.x + r.width * 0.52f;
+            if (GUI.Button(b, "Back", button)) Show(Screen.Title);
+        }
+
+        void DrawName(Rect r, SaveDirector d)
+        {
+            float row = RowHeight();
+            float y = r.y + r.height * 0.04f;
+            GUI.Label(new Rect(r.x, y, r.width, row * 1.3f), naming ? "Welcome to the ranch" : "New profile", title);
+            y += row * 1.5f;
+            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Your name", body);
+            y += row * 0.85f;
+            Rect f = new Rect(r.x + r.width * 0.15f, y, r.width * 0.7f, row);
+            nameField = Field(f, nameField, 1, "Your name");
+            y += row * 1.3f;
+            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Farm name", body);
+            y += row * 0.85f;
+            f.y = y;
+            farmField = Field(f, farmField, 2, "Farm name");
+            y += row * 1.5f;
+
+            Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
+            if (!naming) b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
+            if (GUI.Button(b, naming ? "Start playing" : "Create and play", button))
+            {
+                string who = Profiles.Clean(nameField, "Rider"), farm = Profiles.Clean(farmField, Profiles.DefaultFarm);
+                if (naming)
+                {
+                    Profiles.Rename(Profiles.Active, who, farm);
+                    StartStory("Welcome to " + farm + ".");
+                }
+                else
+                {
+                    var p = Profiles.Create(who, farm);
+                    d.Play(p, "Welcome to " + farm + ".", true);
+                }
+            }
+            if (!naming)
+            {
+                b.x = r.x + r.width * 0.52f;
+                if (GUI.Button(b, "Back", button)) Show(Screen.Profiles);
+            }
+        }
+
+        void DrawConfirmNew(Rect r, SaveDirector d)
+        {
+            var p = Profiles.Active;
+            float row = RowHeight();
+            float y = r.y + r.height * 0.1f;
+            GUI.Label(new Rect(r.x, y, r.width, row * 1.3f), "Start over?", title);
+            y += row * 1.5f;
+            GUI.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2.6f),
+                "A new game on " + p.farmName + " starts from the beginning. Your horses' care, the troughs, the wild horses you brought home and where you are will all go back to the start. Your name and farm stay.", body);
+            y += row * 3f;
+            Rect b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
+            if (GUI.Button(b, "Start over", button)) d.StartOver();
+            b.x = r.x + r.width * 0.52f;
+            if (GUI.Button(b, "Keep playing", button)) Show(Screen.Title);
+        }
+
+        void DrawConfirmDelete(Rect r, SaveDirector d)
+        {
+            float row = RowHeight();
+            float y = r.y + r.height * 0.1f;
+            if (toDelete == null) { Show(Screen.Profiles); return; }
+            GUI.Label(new Rect(r.x, y, r.width, row * 1.3f), "Delete profile?", title);
+            y += row * 1.5f;
+            GUI.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2f),
+                toDelete.playerName + " and " + toDelete.farmName + " will be removed from this device. This can't be undone.", body);
+            y += row * 2.4f;
+            Rect b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
+            if (GUI.Button(b, "Delete", button))
+            {
+                bool wasActive = toDelete == Profiles.Active;
+                Profiles.Delete(toDelete);
+                toDelete = null;
+                if (wasActive) d.Play(Profiles.Active, null);   // the ranch reloads with another profile
+                else Show(Screen.Profiles);
+            }
+            b.x = r.x + r.width * 0.52f;
+            if (GUI.Button(b, "Cancel", button)) { toDelete = null; Show(Screen.Profiles); }
+        }
+
+        void DrawNotice(Rect safe)
+        {
+            if (Time.unscaledTime >= noticeUntil || notice.Length == 0) return;
+            var nr = new Rect(safe.x, safe.y + safe.height * 0.16f, safe.width, safe.height * 0.1f);
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, body);
+            GUI.color = Color.white;
+            GUI.Label(nr, notice, body);
+        }
+
+        // ------------------------------------------------------------------ typing
+
+        TouchScreenKeyboard keyboard;
+        int typing;                 // which field the on-screen keyboard is filling: 1 name, 2 farm
+
+        /// <summary>A name box. On a phone or tablet a tap opens the system keyboard directly (IMGUI's own text
+        /// editing is not used there); elsewhere it is an ordinary text field.</summary>
+        string Field(Rect r, string value, int id, string hint)
+        {
+            if (!TouchScreenKeyboard.isSupported) return GUI.TextField(r, value, 24, field);
+            if (keyboard != null && typing == id)
+            {
+                if (keyboard.status == TouchScreenKeyboard.Status.Visible || keyboard.status == TouchScreenKeyboard.Status.Done)
+                    value = Trim24(keyboard.text);
+                if (keyboard.status != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
+            }
+            string shown = value.Length > 0 ? value : hint;
+            if (GUI.Button(r, shown + (typing == id ? "|" : ""), field))
+            {
+                if (keyboard != null && keyboard.active) keyboard.active = false;
+                keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
+                typing = keyboard != null ? id : 0;
+            }
+            return value;
+        }
+
+        static string Trim24(string s)
+        {
+            s = s ?? "";
+            return s.Length > 24 ? s.Substring(0, 24) : s;
+        }
+
+        void CloseKeyboard()
+        {
+            if (keyboard != null && keyboard.active) keyboard.active = false;
+            keyboard = null;
+            typing = 0;
+        }
+
+        // ------------------------------------------------------------------ layout
+
+        static float RowHeight() => Mathf.Max(36f, UnityEngine.Screen.height * 0.085f);
+
+        /// <summary>The part of the screen clear of the notch and home bar, in GUI coordinates.</summary>
+        static Rect SafeRect()
+        {
+            Rect s = UnityEngine.Screen.safeArea;
+            return new Rect(s.x, UnityEngine.Screen.height - s.yMax, s.width, s.height);
+        }
+
+        static Rect Center(Rect area, float wFrac, float hFrac)
+        {
+            float w = area.width * Mathf.Clamp01(wFrac), h = area.height * Mathf.Clamp01(hFrac);
+            return new Rect(area.x + (area.width - w) * 0.5f, area.y + (area.height - h) * 0.5f, w, h);
+        }
+
+        /// <summary>Top left, the same height as the look button on the right.</summary>
+        static Rect MenuButtonRect(Rect safe)
+        {
+            float h = Mathf.Max(30f, UnityEngine.Screen.height * 0.075f);
+            return new Rect(safe.x + h * 0.5f, Mathf.Max(safe.y, h * 0.5f), h * 2.4f, h);
+        }
+
+        static string PlayTime(float seconds)
+        {
+            int min = Mathf.FloorToInt(seconds / 60f);
+            if (min < 1) return "just started";
+            if (min < 60) return min + " min";
+            return (min / 60) + " h " + (min % 60) + " min";
+        }
+    }
+}

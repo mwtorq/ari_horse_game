@@ -47,6 +47,7 @@ namespace Ranch
         Texture2D white;
         float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
         bool gaitLatch, afterLook;
+        int jumpsSeen;
         readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
         Vector3 camVelocity;
         Vector3 safeSpot;
@@ -199,6 +200,7 @@ namespace Ranch
         void MountHorse(RanchHorse h)
         {
             mount = h;
+            jumpsSeen = h.JumpsTaken;
             h.Mount();
             body.enabled = false;
             velocity = Vector3.zero;
@@ -225,6 +227,20 @@ namespace Ranch
             mount = null;
             h.Dismount();
             SeatRider(null);
+            // Left in a stall, the horse takes it as its own (unless another horse already has it).
+            var stall = RanchStall.Near(h.transform.position, 1.9f);
+            if (stall != null)
+            {
+                string who = h.Needs != null ? h.Needs.displayName : "The horse";
+                RanchHorse owner = null;
+                foreach (var other in horses) if (other != null && other != h && other.StallNumber == stall.number) owner = other;
+                if (owner != null) Say("Stall " + stall.number + " belongs to " + (owner.Needs != null ? owner.Needs.displayName : "another horse") + ".");
+                else
+                {
+                    h.TakeStall(stall);
+                    Say(who + " has stall " + stall.number + " now, and will be waiting here.");
+                }
+            }
             // Step down on the horse's left, the side riders use, or the right if that is blocked.
             Vector3 side = -h.transform.right;
             Vector3 from = h.transform.position + Vector3.up * 1.0f;
@@ -255,6 +271,11 @@ namespace Ranch
             }
             else if (gaitLatch && Mathf.Abs(move.y) < 0.3f) gaitLatch = false;
 
+            if (mount.JumpsTaken != jumpsSeen)
+            {
+                jumpsSeen = mount.JumpsTaken;
+                Say(mount.LastJumpClean ? "Clean jump!" : mount.LastJumpError > 0f ? "Rail down: took off too early." : "Rail down: took off too late.");
+            }
             if (mount.TryAdopt())
                 Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " has a home at your ranch now.");
             if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
@@ -330,6 +351,31 @@ namespace Ranch
             h.Needs.Brush(0.34f);
             busyUntil = Time.time + 1.0f;
             Say(h.Needs.coat > 0.97f ? h.Needs.displayName + "'s coat is clean and shining." : "Brushing " + h.Needs.displayName + "...");
+        }
+
+        /// <summary>Coming at a jump: a marker runs down the bar as the rails get closer. Press Jump while it is
+        /// in the green part for a clean jump; outside it a rail comes down.</summary>
+        void DrawJumpTiming()
+        {
+            if (mount == null || mount.JumpAhead == null || mount.Jumping || white == null) return;
+            const float far = 9f, near = -2.4f;                             // meters from the ideal takeoff shown on the bar
+            float off = mount.JumpAheadDistance - mount.JumpDistance;
+            if (off > far) return;
+            float w = Screen.width * 0.42f, h = Mathf.Max(14f, Screen.height * 0.028f);
+            var bar = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.16f, w, h);
+            GUI.color = new Color(0f, 0f, 0f, 0.45f);
+            GUI.DrawTexture(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), white);
+            GUI.color = new Color(1f, 1f, 1f, 0.3f);
+            GUI.DrawTexture(bar, white);
+            // The bar reads left to right as far to near; the green zone is the clean takeoff window.
+            float X(float meters) => bar.x + bar.width * Mathf.InverseLerp(far, near, meters);
+            GUI.color = new Color(0.45f, 0.8f, 0.4f, 0.95f);
+            GUI.DrawTexture(new Rect(X(RanchHorse.CleanWindow), bar.y, X(-RanchHorse.CleanWindow) - X(RanchHorse.CleanWindow), bar.height), white);
+            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(X(Mathf.Clamp(off, near, far)) - h * 0.14f, bar.y - h * 0.3f, h * 0.28f, bar.height + h * 0.6f), white);
+            if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            hintStyle.fontSize = Mathf.Max(13, Screen.height / 34);
+            GUI.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
         }
 
         void DrawNeeds(RanchHorse h)
@@ -482,6 +528,7 @@ namespace Ranch
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to gallop.");
                 }
                 if (GUI.Button(ActionRect(1), "Slower", buttonStyle)) mount.StepGait(-1);
+                DrawJumpTiming();
                 if (GUI.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Screen.height / 22);

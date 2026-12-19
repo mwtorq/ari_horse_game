@@ -1350,7 +1350,7 @@ def main():
     for k, (name, w, d, e, wall, roof, shop, sh) in enumerate(specs):
         clear()
         export([house(name, w, d, e, wall, roof, shop, sh, seed=k)], name)
-    # The seven shops are enterable (B160): one model each, stocked by trade, with collider boxes for WorldTown.
+    # The seven shops are enterable (B172): one model each, stocked by trade, with collider boxes for WorldTown.
     looks = [(6.0, "t_plaster", "t_roof_clay", "t_green"), (6.2, "t_plaster_ochre", "t_roof_slate", None),
              (5.9, "t_plaster_rose", "t_roof_clay", "t_blue")]
     shops = [("Frank", "garden"), ("Rosa", "sales"), ("Juan", "breeding"), ("Mary", "treats"), ("Gary", "tack"),

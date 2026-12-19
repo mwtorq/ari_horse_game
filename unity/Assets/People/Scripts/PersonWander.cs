@@ -1,0 +1,163 @@
+using UnityEngine;
+
+namespace People
+{
+    /// <summary>
+    /// Idle-and-stroll behaviour for townsfolk, show hosts, farm owners, stablehands and background people.
+    /// The person stands for a while, then walks to a random free spot within <see cref="radius"/> of home,
+    /// turns, and stands again. Walking feeds the animator's Speed parameter (Idle/Walk states from PeopleBuilder).
+    /// A person who is talking (animator bool "Talking"), or whose radius is 0, stays put.
+    /// Far from the camera nothing is updated, so a town full of people costs little.
+    /// </summary>
+    public class PersonWander : MonoBehaviour
+    {
+        [Tooltip("Metres from the home spot this person strolls. 0 = stand still.")]
+        public float radius = 4f;
+        public float walkSpeed = 1.15f;
+        public Vector2 idleSeconds = new Vector2(4f, 12f);
+        [Tooltip("No updates beyond this distance from the main camera.")]
+        public float activeDistance = 120f;
+
+        Vector3 home, target;
+        float wait, yawHome;
+        bool walking, hasTalking;
+        Animator anim;
+        static readonly int SpeedId = Animator.StringToHash("Speed");
+        static readonly int TalkingId = Animator.StringToHash("Talking");
+        static readonly RaycastHit[] Hits = new RaycastHit[8];
+
+        void Start()
+        {
+            anim = GetComponent<Animator>();
+            if (anim != null && anim.runtimeAnimatorController != null)
+                foreach (var p in anim.parameters)
+                    if (p.nameHash == TalkingId) hasTalking = true;
+            home = transform.position;
+            yawHome = transform.eulerAngles.y;
+            // Different people should not all start walking on the same frame.
+            wait = Random.Range(0.5f, idleSeconds.y);
+        }
+
+        /// <summary>Move the home spot (e.g. after placing the person by script).</summary>
+        public void SetHome(Vector3 p, float yaw)
+        {
+            home = p;
+            yawHome = yaw;
+            transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
+            walking = false;
+        }
+
+        bool Talking() => hasTalking && anim.GetBool(TalkingId);
+
+        void Update()
+        {
+            var cam = Camera.main;
+            if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            if (radius <= 0.05f || Talking())
+            {
+                SetSpeed(0f);
+                return;
+            }
+
+            if (!walking)
+            {
+                SetSpeed(0f);
+                wait -= Time.deltaTime;
+                if (wait > 0f) return;
+                if (PickTarget(out target)) walking = true;
+                else wait = 2f;
+                return;
+            }
+
+            var to = target - transform.position;
+            to.y = 0f;
+            float dist = to.magnitude;
+            if (dist < 0.25f)
+            {
+                walking = false;
+                wait = Random.Range(idleSeconds.x, idleSeconds.y);
+                // Back home, face the way the person was placed (at the shop counter, the arena, the yard).
+                if ((home - transform.position).sqrMagnitude < 1f) transform.rotation = Quaternion.Euler(0f, yawHome, 0f);
+                return;
+            }
+
+            var dir = to / dist;
+            var want = Quaternion.LookRotation(dir, Vector3.up);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, 240f * Time.deltaTime);
+            // Only walk once roughly facing the way; a person turns before stepping off.
+            float facing = Vector3.Dot(transform.forward, dir);
+            float speed = facing > 0.7f ? walkSpeed : 0f;
+            var next = transform.position + transform.forward * speed * Time.deltaTime;
+            if (speed > 0f && Blocked(transform.position, transform.forward, 0.5f))
+            {
+                walking = false;
+                wait = Random.Range(1f, 3f);
+                SetSpeed(0f);
+                return;
+            }
+            if (Ground(next, out float y)) next.y = y;
+            transform.position = next;
+            SetSpeed(speed);
+        }
+
+        void SetSpeed(float s)
+        {
+            if (anim != null && anim.runtimeAnimatorController != null) anim.SetFloat(SpeedId, s, 0.15f, Time.deltaTime);
+        }
+
+        bool PickTarget(out Vector3 p)
+        {
+            // Every few strolls, head back to the home spot.
+            if (Random.value < 0.35f && (home - transform.position).sqrMagnitude > 1f)
+            {
+                p = home;
+                return true;
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                var c = Random.insideUnitCircle * radius;
+                var q = home + new Vector3(c.x, 0f, c.y);
+                var d = q - transform.position;
+                d.y = 0f;
+                if (d.magnitude < 1f) continue;
+                if (!Ground(q, out float y)) continue;
+                if (Mathf.Abs(y - home.y) > 1.2f) continue;   // no wandering up banks or down into ditches
+                q.y = y;
+                if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
+                p = q;
+                return true;
+            }
+            p = home;
+            return false;
+        }
+
+        bool Mine(Collider c) => c != null && c.transform.IsChildOf(transform);
+
+        bool Blocked(Vector3 from, Vector3 dir, float dist)
+        {
+            int n = Physics.SphereCastNonAlloc(from + Vector3.up * 0.9f, 0.3f, dir, Hits, dist, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = Hits[i].collider;
+                if (Mine(c) || c is TerrainCollider) continue;
+                return true;
+            }
+            return false;
+        }
+
+        bool Ground(Vector3 at, out float y)
+        {
+            y = at.y;
+            int n = Physics.RaycastNonAlloc(at + Vector3.up * 3f, Vector3.down, Hits, 8f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            for (int i = 0; i < n; i++)
+            {
+                if (Mine(Hits[i].collider)) continue;
+                if (Hits[i].point.y > best) best = Hits[i].point.y;
+            }
+            if (float.IsNegativeInfinity(best)) return false;
+            y = best;
+            return true;
+        }
+    }
+}

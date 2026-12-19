@@ -51,18 +51,69 @@ namespace Ranch
         Renderer[] skins;
 
         string WildKey => "ranch_wild_" + gameObject.name;
+        string StallKey => "ranch_stall_" + gameObject.name;
+        /// <summary>Number of this horse's stall in the barn, or 0 when it has none.</summary>
+        public int StallNumber { get; private set; }
+        float roamRadius;
+
+        /// <summary>The horse was left in this stall: it is the horse's own from now on.</summary>
+        public void TakeStall(RanchStall stall)
+        {
+            StallNumber = stall.number;
+            RanchStore.SetInt(StallKey, stall.number);
+            if (wild && Tamed && !AtRanch)
+            {
+                AtRanch = true;                                   // a stall is a home at the ranch
+                RanchStore.SetInt(WildKey, 1);
+            }
+            RanchStore.Flush();
+            home = stall.transform.position;
+            homeRadius = 0.8f;
+        }
 
         /// <summary>True when this wild horse was brought home in an earlier game.</summary>
         public bool LoadTamed()
         {
             if (!wild) return true;
-            bool was = PlayerPrefs.GetInt(WildKey, 0) == 1;
+            bool was = RanchStore.GetInt(WildKey, 0) == 1;
             Tamed = was;
             AtRanch = was;
             Trust = was ? 1f : 0f;
             SetTack(was);
             if (was) herd = null;
+            else if (RanchStore.GetInt(TameKey, 0) == 1)
+            {
+                // Tamed in an earlier session but not ridden home yet: it still trusts you and has left its herd.
+                Tamed = true;
+                Trust = 1f;
+                SetTack(true);
+                herd = null;
+                homeRadius = 10f;
+            }
             return was;
+        }
+
+        string TameKey => "ranch_tame_" + gameObject.name;
+
+        /// <summary>Where a tamed horse that is not home yet was last seen, if it was saved.</summary>
+        public bool LooseSpot(out Vector3 spot, out float yaw)
+        {
+            spot = Vector3.zero;
+            yaw = RanchStore.GetFloat(TameKey + "_yaw", 0f);
+            if (!Tamed || AtRanch || RanchStore.GetInt(TameKey + "_spot", 0) != 1) return false;
+            spot = new Vector3(RanchStore.GetFloat(TameKey + "_x", 0f), 0f, RanchStore.GetFloat(TameKey + "_z", 0f));
+            return true;
+        }
+
+        float looseSaveAt;
+
+        void SaveLooseSpot()
+        {
+            looseSaveAt = Time.unscaledTime + 5f;
+            RanchStore.SetInt(TameKey + "_spot", 1);
+            RanchStore.SetFloat(TameKey + "_x", transform.position.x);
+            RanchStore.SetFloat(TameKey + "_z", transform.position.z);
+            RanchStore.SetFloat(TameKey + "_yaw", transform.eulerAngles.y);
         }
 
         /// <summary>Petting builds trust up to half; hay takes it the rest of the way.</summary>
@@ -97,6 +148,9 @@ namespace Ranch
             Trust = 1f;
             herd = null;
             homeRadius = 10f;
+            RanchStore.SetInt(TameKey, 1);
+            SaveLooseSpot();
+            RanchStore.Flush();
         }
 
         /// <summary>Ridden to the ranch: it has a home now, also in later games.</summary>
@@ -107,8 +161,8 @@ namespace Ranch
             d.y = 0f;
             if (d.magnitude > 45f) return false;
             AtRanch = true;
-            PlayerPrefs.SetInt(WildKey, 1);
-            PlayerPrefs.Save();
+            RanchStore.SetInt(WildKey, 1);
+            RanchStore.Flush();
             return true;
         }
 
@@ -165,9 +219,30 @@ namespace Ranch
         public float JumpDistance => jumpClipSpeed * (jumpTakeoff - jumpStart + jumpAir * 0.5f);
 
         /// <summary>Jump from a trot or faster. Returns false when the horse is too slow or already jumping.</summary>
+        /// <summary>The jump the ridden horse is coming at (within 16 m, straight ahead), or null.</summary>
+        public RanchJump JumpAhead { get; private set; }
+        /// <summary>Meters to that jump's rails.</summary>
+        public float JumpAheadDistance { get; private set; }
+        /// <summary>How far from the ideal takeoff point a clean jump may start, in meters.</summary>
+        public const float CleanWindow = 0.9f;
+        /// <summary>Counts jumps taken at a RanchJump; LastJumpClean and LastJumpError describe the latest.</summary>
+        public int JumpsTaken { get; private set; }
+        public bool LastJumpClean { get; private set; }
+        /// <summary>Meters from the ideal takeoff: positive took off too early, negative too late.</summary>
+        public float LastJumpError { get; private set; }
+        RanchJump knockAt;
+
         public bool Jump()
         {
             if (Jumping || animator == null || !body.isGrounded || Speed < gaitSpeeds[2] * 0.8f) return false;
+            if (JumpAhead != null)
+            {
+                // Takeoff too far out or too close in and a rail comes down.
+                LastJumpError = JumpAheadDistance - JumpDistance;
+                LastJumpClean = Mathf.Abs(LastJumpError) <= CleanWindow;
+                knockAt = LastJumpClean ? null : JumpAhead;
+                JumpsTaken++;
+            }
             Jumping = true;
             jumpPace = Mathf.Clamp(Speed, jumpClipSpeed * 0.9f, jumpClipSpeed * 1.35f);
             jumpRate = jumpPace / Mathf.Max(0.1f, jumpClipSpeed);
@@ -182,16 +257,28 @@ namespace Ranch
         {
             if (!Jumping)
             {
-                // Coming at a jump: take off by itself when the rails reach takeoff distance.
+                // Coming at a jump: the rider picks the takeoff (the player's timing bar). Left too late, the
+                // horse takes off by itself, close in, and brings a rail down.
+                JumpAhead = null;
                 if (Ridden && Gait >= 2 && Speed >= gaitSpeeds[2] * 0.8f &&
                     Physics.Raycast(transform.position + Vector3.up * 0.45f, transform.forward, out RaycastHit ahead,
-                        JumpDistance, layerMask, QueryTriggerInteraction.Ignore) &&
-                    ahead.collider.GetComponentInParent<RanchJump>() != null && ahead.distance > JumpDistance - 1.6f)
-                    Jump();
+                        16f, layerMask, QueryTriggerInteraction.Ignore))
+                {
+                    JumpAhead = ahead.collider.GetComponentInParent<RanchJump>();
+                    JumpAheadDistance = ahead.distance;
+                    if (JumpAhead != null && ahead.distance < JumpDistance - CleanWindow - 0.15f && ahead.distance > JumpDistance - 2.4f)
+                        Jump();
+                }
                 return;
             }
             jumpClock += dt * jumpRate;
             Airborne = jumpClock >= jumpTakeoff && jumpClock <= jumpTakeoff + jumpAir;
+            if (knockAt != null && jumpClock >= jumpTakeoff + jumpAir * (LastJumpError > 0f ? 0.8f : 0.35f))
+            {
+                // Early takeoff: the hind legs catch it coming down. Late: the fore legs hit it going up.
+                knockAt.Knock(transform.forward, Speed);
+                knockAt = null;
+            }
             if (jumpClock >= jumpLength * 0.9f)
             {
                 Jumping = false;
@@ -235,8 +322,20 @@ namespace Ranch
             foreach (var j in jumps) found.AddRange(j.GetComponentsInChildren<Collider>());
             rails = found.ToArray();
             ApplyCoat();
-            heading = transform.eulerAngles.y;
             if (home == Vector3.zero) home = transform.position;
+            roamRadius = homeRadius;
+            // A horse with a stall starts the day in it.
+            StallNumber = RanchStore.GetInt(StallKey, 0);
+            var ownStall = StallNumber > 0 && Tamed && AtRanch ? RanchStall.Numbered(StallNumber) : null;
+            if (ownStall != null)
+            {
+                body.enabled = false;
+                transform.SetPositionAndRotation(ownStall.transform.position + Vector3.up * 0.1f, ownStall.transform.rotation);
+                body.enabled = true;
+                home = ownStall.transform.position;
+                homeRadius = 0.8f;
+            }
+            heading = transform.eulerAngles.y;
             safeSpot = transform.position + Vector3.up * 0.2f;
             restUntil = Time.time + Random.Range(3f, 7f);
             layerMask = ~0;
@@ -260,6 +359,7 @@ namespace Ranch
             Gait = 0;
             steer = 0f;
             home = transform.position;
+            if (roamRadius > 0f) homeRadius = roamRadius;
             restUntil = Time.time + Random.Range(6f, 12f);
         }
 
@@ -287,6 +387,7 @@ namespace Ranch
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             if (!Ridden) Wander();
+            if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
             if (Needs != null && Tamed)
             {
                 Needs.Tick(dt, Mathf.InverseLerp(0f, gaitSpeeds[gaitSpeeds.Length - 1], Speed));
@@ -408,7 +509,7 @@ namespace Ranch
                 if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
                 if (Time.time < restUntil) return;
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
-                toTrough = Tamed && AtRanch && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
+                toTrough = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
                 if (toTrough)
                 {
                     Vector3 side = trough.transform.position - transform.position;

@@ -85,7 +85,10 @@ namespace Ranch.EditorTools
 
             var world = new GameObject("Ranch").transform;
             AddMeshColliders(Place("House", layout.house, world));
-            AddMeshColliders(Place("Barn", layout.barn, world));
+            var barn = Place("Barn", layout.barn, world);
+            AddMeshColliders(barn);
+            try { BuildBarnInside(barn); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] barn inside skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
             foreach (var f in layout.fences) BuildFence(f, world);
@@ -126,6 +129,15 @@ namespace Ranch.EditorTools
                     hs.boundsRadius = 5500f;
                 }
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.farClipPlane = 3000f;
+                // Farm owners and show hosts stand at their places in the world (people thread's placer).
+                try
+                {
+                    var placer = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("People.EditorTools.CastPlacer")).FirstOrDefault(t => t != null);
+                    var place = placer?.GetMethod("PlaceWorldCast", new[] { typeof(Transform) });
+                    if (place != null) place.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] world cast skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
@@ -310,6 +322,41 @@ namespace Ranch.EditorTools
 
         static Transform Place(string model, Placement p, Transform parent) =>
             Spawn(model, p.pos[0], p.pos[1], p.rot, p.scale, parent);
+
+        [Serializable] class BarnStall { public float x, y, z; }
+        [Serializable] class BarnData { public float floor; public float[] door; public BarnStall[] stalls; }
+
+        /// <summary>Stall markers and two lamps inside the barn, from the barn generator's data file (Blender
+        /// model coordinates: x right, y back, z up; the model's front faces -y).</summary>
+        static void BuildBarnInside(Transform barn)
+        {
+            string path = Path.GetFullPath(Data + "/barn.json");
+            if (!File.Exists(path)) return;
+            var data = JsonUtility.FromJson<BarnData>(File.ReadAllText(path));
+            int n = 0;
+            foreach (var st in data.stalls ?? new BarnStall[0])
+            {
+                var go = new GameObject("Stall " + (++n));
+                go.transform.SetParent(barn, false);
+                go.transform.localPosition = new Vector3(-st.x, st.z, -st.y);
+                // A stalled horse stands facing the aisle.
+                go.transform.localRotation = Quaternion.LookRotation(new Vector3(st.x > 0f ? 1f : -1f, 0f, 0f));
+                go.AddComponent<Ranch.RanchStall>().number = n;
+            }
+            foreach (float along in new[] { -3.6f, 3.6f })
+            {
+                var lamp = new GameObject("BarnLamp");
+                lamp.transform.SetParent(barn, false);
+                lamp.transform.localPosition = new Vector3(0f, 3.5f, along);
+                var light = lamp.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.color = new Color(1f, 0.86f, 0.66f);
+                light.intensity = 1.6f;
+                light.range = 9f;
+                light.shadows = LightShadows.None;
+            }
+            Debug.Log($"[Ranch] barn: {n} stalls");
+        }
 
         // ------------------------------------------------------------------ colliders for walking
         static void AddMeshColliders(Transform holder)
@@ -571,6 +618,11 @@ namespace Ranch.EditorTools
             ("Background_Male_Adult_13", 20.0f, 28.0f, 30f, false),
             ("Background_Female_Adult_13", 6.0f, 24.0f, 0f, false),
             ("Background_Wood_Male_01", -2.0f, 30.0f, -30f, false),
+            // Stablehands (people thread, place "ranch"): around the barn and the paddock.
+            ("Townsfolk_Danny", 15.9f, 31.2f, 150f, false),           // either side of the barn doorway
+            ("Townsfolk_Joe", 10.6f, 35.8f, -160f, false),
+            ("Townsfolk_Addie", 10.5f, 11.5f, -100f, false),
+            ("Townsfolk_Caroline", 18.0f, 12.5f, 60f, false),
         };
 
         static void BuildPeople(Transform parent)
@@ -657,7 +709,23 @@ namespace Ranch.EditorTools
                     var box = go.AddComponent<BoxCollider>();
                     box.center = new Vector3(0f, 0.39f, 0f);
                     box.size = new Vector3(3.3f, 0.78f, 0.14f);
-                    go.AddComponent<Ranch.RanchJump>();
+                    var jump = go.AddComponent<Ranch.RanchJump>();
+                    // Standards and two loose poles in place of the one-piece model, so the top rail can fall.
+                    if (File.Exists(Path.GetFullPath($"{Art}/Models/JumpStandards.fbx")) && File.Exists(Path.GetFullPath($"{Art}/Models/JumpPole.fbx")))
+                    {
+                        UnityEngine.Object.DestroyImmediate(holder.GetChild(0).gameObject);
+                        var stands = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("JumpStandards"), holder);
+                        stands.transform.localPosition = Vector3.zero;
+                        var poles = new List<Transform>();
+                        foreach (float height in new[] { 0.72f, 0.42f })
+                        {
+                            var pole = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("JumpPole"), holder);
+                            pole.transform.localPosition = new Vector3(0f, height, 0f);
+                            pole.name = "Pole";
+                            poles.Add(pole.transform);
+                        }
+                        jump.poles = poles.ToArray();
+                    }
                     break;
                 }
             }

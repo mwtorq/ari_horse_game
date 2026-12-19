@@ -32,9 +32,16 @@ for model, r in m['riders'].items():
                     for c, opts in r['options'].items() for i, o in opts.items()],
         'bodyPieces': [{'name': n, 'hiders': h} for n, h in r['bodyPieces'].items()],
         'conditionalHide': [{'mesh': k, 'by': v} for k, v in r.get('conditionalHide', {}).items()]})
+# stroll radius (m) by job: shopkeepers stay near their door, hosts by their arena, hands and passers-by roam more
+WANDER = {'stablehand': 7.0, 'farm owner': 6.0, 'background': 10.0}
+def wander(role): return WANDER.get(role, 4.0 if 'host' in role else 2.5)
 for n, t in m.get('townsfolk', {}).items():
-    u['townsfolk'].append({'name': n, 'role': t['role'], 'sex': t['sex'], 'model': t['model']})
+    u['townsfolk'].append({'name': n, 'role': t['role'], 'sex': t['sex'], 'model': t['model'],
+                          'place': t.get('place', 'town'), 'wander': wander(t['role'])})
 for n, t in m.get('background', {}).items():
-    u['background'].append({'name': n, 'role': 'background', 'sex': t['sex'], 'model': t['model']})
+    u['background'].append({'name': n, 'role': 'background', 'sex': t['sex'], 'model': t['model'],
+                           'place': 'town', 'wander': wander('background')})
+u['merfolk'] = [{'name': n, 'role': t['role'], 'sex': t['sex'], 'model': t['model'], 'place': t.get('place', 'underwater'),
+                 'wander': 12.0} for n, t in m.get('merfolk', {}).items()]
 json.dump(u, open(os.path.join(PEOPLE, 'Data', 'people_unity.json'), 'w'), indent=1)
-print('RESULT materials', len(u['materials']), 'riders', len(u['riders']), 'townsfolk', len(u['townsfolk']), 'background', len(u['background']))
+print('RESULT materials', len(u['materials']), 'riders', len(u['riders']), 'townsfolk', len(u['townsfolk']), 'background', len(u['background']), 'merfolk', len(u['merfolk']))

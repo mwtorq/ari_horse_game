@@ -185,6 +185,20 @@ namespace Ranch.EditorTools
                 cam.transform.LookAt(at + Vector3.up * 1.0f);
                 Render(cam, Path.Combine(dir, $"ranch-wild-{herd.gameObject.name.ToLowerInvariant()}.png"), 1280, 720);
             }
+            // The barn: the open doorway from outside, and the aisle and stalls from just inside.
+            var barnGo = GameObject.Find("Barn");
+            if (barnGo != null)
+            {
+                Transform b = barnGo.transform;
+                cam.fieldOfView = 55f;
+                cam.transform.position = b.TransformPoint(new Vector3(-5f, 2.6f, 17f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 2.2f, 6f)));
+                Render(cam, Path.Combine(dir, "ranch-barn-door.png"), 1280, 720);
+                cam.fieldOfView = 70f;
+                cam.transform.position = b.TransformPoint(new Vector3(0f, 1.9f, 7f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
+                Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
+            }
             // One view of the care props and one of each practice jump.
             var stations = UnityEngine.Object.FindObjectsByType<Ranch.RanchStation>(FindObjectsSortMode.None);
             if (stations.Length > 0)
@@ -208,6 +222,31 @@ namespace Ranch.EditorTools
             }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;
+        }
+
+        /// <summary>App icon: the paint horse on blue (Assets/Ranch/Icon/app_icon.png, a render of our own model).</summary>
+        static void SetAppIcon()
+        {
+            const string iconPath = "Assets/Ranch/Icon/app_icon.png";
+            try
+            {
+                var ti = AssetImporter.GetAtPath(iconPath) as TextureImporter;
+                if (ti == null) { Debug.LogWarning("[Ranch] app icon missing: " + iconPath); return; }
+                if (ti.textureCompression != TextureImporterCompression.Uncompressed || ti.mipmapEnabled || ti.npotScale != TextureImporterNPOTScale.None)
+                {
+                    ti.textureCompression = TextureImporterCompression.Uncompressed;
+                    ti.mipmapEnabled = false;
+                    ti.npotScale = TextureImporterNPOTScale.None;
+                    ti.alphaSource = TextureImporterAlphaSource.None;
+                    ti.SaveAndReimport();
+                }
+                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath);
+                if (icon == null) { Debug.LogWarning("[Ranch] app icon did not load"); return; }
+                // The default icon is what every platform, iOS included, scales its icon sizes from.
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+                Debug.Log("[Ranch] app icon set: " + icon.width + "x" + icon.height);
+            }
+            catch (Exception e) { Debug.LogWarning("[Ranch] app icon not set: " + e.Message); }
         }
 
         static void ConfigurePlayer()
@@ -235,6 +274,7 @@ namespace Ranch.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
+            SetAppIcon();
             EditorUserBuildSettings.iOSXcodeBuildConfig = XcodeBuildConfig.Release;
         }
 

@@ -35,7 +35,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 ## Working with the user
 
 - Never address the user by a name, and don't ask for one. Use American English.
-- Give a token and cost estimate before starting new work: input and output tokens by phase, cached tokens as a subset of input with the assumed cached share, per-million rates, and an illustrative USD cost with a range. Never call it "Copilot credits."
+- Give an estimate before starting new work, as percentages with ranges of the 5-hour limit, the weekly all-models limit and the weekly per-model limit (user rule, Dec 19, 2026; no dollar figures). Token counts may be added as the basis. Never call it "Copilot credits."
 - End answers with an honest confidence note, such as "(confidence: 70% ± 10%)".
 - Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept. Label previews honestly (for example, "Blender preview, not a Unity screenshot").
 - Track every new ask and bug in `docs/request-backlog.md` with a new B-ID, and update its rows as work progresses. Move a row to Done only after the user confirms it live. Don't drop open items when priorities shift.

@@ -1,0 +1,93 @@
+{
+ "_note": "World coordinates (same frame as Assets/World/Data/props.json). place=ranch entries are placed by the ranch scene.",
+ "spots": [
+  {
+   "prefab": "Townsfolk_Heather",
+   "place": "farm_heather",
+   "x": 472,
+   "z": 922,
+   "yaw": 180,
+   "wander": 6
+  },
+  {
+   "prefab": "Townsfolk_Arianna",
+   "place": "farm_arianna",
+   "x": 1312,
+   "z": 712,
+   "yaw": -110,
+   "wander": 6
+  },
+  {
+   "prefab": "Townsfolk_Liz",
+   "place": "farm_liz",
+   "x": 431,
+   "z": -868,
+   "yaw": 19,
+   "wander": 6
+  },
+  {
+   "prefab": "Townsfolk_Abby",
+   "place": "dressage",
+   "x": 1034,
+   "z": 184,
+   "yaw": 180,
+   "wander": 4
+  },
+  {
+   "prefab": "Townsfolk_Hilary",
+   "place": "jump",
+   "x": 1012,
+   "z": -64,
+   "yaw": 90,
+   "wander": 4
+  },
+  {
+   "prefab": "Townsfolk_Bob",
+   "place": "racetrack",
+   "x": -512,
+   "z": 166,
+   "yaw": 0,
+   "wander": 4
+  },
+  {
+   "prefab": "Townsfolk_Olivia",
+   "place": "barrel",
+   "x": -424,
+   "z": -350,
+   "yaw": 0,
+   "wander": 4
+  },
+  {
+   "prefab": "Townsfolk_Danny",
+   "place": "ranch",
+   "x": 0,
+   "z": 0,
+   "yaw": 0,
+   "wander": 7
+  },
+  {
+   "prefab": "Townsfolk_Joe",
+   "place": "ranch",
+   "x": 0,
+   "z": 0,
+   "yaw": 0,
+   "wander": 7
+  },
+  {
+   "prefab": "Townsfolk_Addie",
+   "place": "ranch",
+   "x": 0,
+   "z": 0,
+   "yaw": 0,
+   "wander": 7
+  },
+  {
+   "prefab": "Townsfolk_Caroline",
+   "place": "ranch",
+   "x": 0,
+   "z": 0,
+   "yaw": 0,
+   "wander": 7
+  }
+ ]
+}
