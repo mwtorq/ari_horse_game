@@ -1,10 +1,9 @@
-# A Horse Chapter (`ari_horse_game`)
+# A Horse Chapter
 
-A realistic 3D horse ranch game for **iPhone and iPad**. You inherit your great-grandmother's rundown ranch, care for and ride your horses, tame wild ones, compete in shows and explore a large world with a town, farms, a city, a desert, a tundra and a hidden city under the sea.
+**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad**. You inherit your great-grandmother's rundown ranch, care for and ride your horses, tame wild ones, compete in shows and explore a large world with a town, farms, a city, a desert, a tundra and a hidden city under the sea.
 
-The game is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](unity/) folder. Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
+A Horse Chapter is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](unity/) folder. Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
 
-- **Display name:** Horse Game (for now)
 - **Bundle ID:** `com.timberwilde.ahorsechapter`
 - **Engine:** Unity `6000.3.29f1`, Universal Render Pipeline (fallback: Godot 4)
 - **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop)
