@@ -30,14 +30,14 @@
 - In chat, say “rebublish” (not “republish”) when talking about publishing the concept gallery. (2026-11-11)
 - SideStore IPA builds on every push; App Store IPA skips cleanly until signing secrets are present. (2026-11-11)
 - Primary distribution is native **iOS** (iPhone + iPad) via SideStore + App Store. **Immersive 3D** on device (SceneKit/Metal/RealityKit) — not SpriteKit 2D. Steve required 3D from the beginning; 2D SpriteKit was a mistake. **100% feature parity** required on iOS — no cut-down demos. **Do not publish** the web horse-3d-play app unless the user explicitly asks again. (2026-11-26)
-- Track every one-off bug/request in [request-backlog.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/request-backlog.md) plus a tracked task; never drop open items when priority shifts. Workers re-read that backlog each turn and stick to their assigned IDs. (2026-11-26)
+- Track every one-off bug/request in [request-backlog.md](./request-backlog.md) plus a tracked task; never drop open items when priority shifts. Workers re-read that backlog each turn and stick to their assigned IDs. (2026-11-26)
 - Do not use the phrase “Barbie Closet” for art direction; say **Ride and Rescue** proportions + ranch neutrals. (2026-11-26)
-- No idle workers while [request-backlog](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/request-backlog.md) items are open — keep assigned workers turning until their rows are done. (2026-11-26)
+- No idle workers while [request-backlog](./request-backlog.md) items are open — keep assigned workers turning until their rows are done. (2026-11-26)
 - Playable graphics: horse/rider body **proportions inspired by Barbie Horse Adventures: Ride and Rescue** (connected parts; **not chunky**); ranch neutrals — **not** that game’s pink theme. Reference image may still be `barbie-person-and-horse.webp`. (2026-11-26)
-- Deep 3D game scope: canonical numbered list in [game-design-42.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/game-design-42.md) (recovered from Playable 3D worker); abbreviated note also in `internal/web-3d-game-feature-list.md`. (2026-11-27)
-- Every revision (iOS, web, graphics, systems) must keep the entire game-design-42 checklist AND the full [request-backlog.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/request-backlog.md) in scope — not vignette-only or single-bug tunnel vision. (2026-11-27)
+- Deep 3D game scope: canonical numbered list in [game-design-42.md](./game-design-42.md) (recovered from Playable 3D worker); abbreviated note also in `internal/web-3d-game-feature-list.md`. (2026-11-27)
+- Every revision (iOS, web, graphics, systems) must keep the entire game-design-42 checklist AND the full [request-backlog.md](./request-backlog.md) in scope — not vignette-only or single-bug tunnel vision. (2026-11-27)
 - REALISTIC is a hard ship gate (not aspirational): no blocky/bubbly/cartoon/KayKit/prototype pass counts as progress. HT + storyboard only. Steve: “It hasn't been” definitive — enforce strictly. (2026-11-27)
-- Playable world must match [world-map-render.png](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/media/concept-art/world-map-render.png) realism (“that is great. Now the world just needs to be similarly realistic.”). (2026-11-27)
+- Playable world must match [world-map-render.png](../media/concept-art/world-map-render.jpg) realism (“that is great. Now the world just needs to be similarly realistic.”). (2026-11-27)
 - Whole-game graphic styling must follow the world-map-render look (painterly stylized overview: soft lighting, lush greens, clear biome silhouettes) — Steve 2026-11-27 23:03.
 - Venue scale: racetrack/show grounds must not dwarf town hub; overall landmark scale more appropriate relative to town (Steve 2026-11-27 23:07; reaffirmed 23:17 scale still off).
 - Racetrack is grass/meadow, not desert sand/dirt; desert stays SW separate — desert should just be desert (plain dunes), not a circular/ringed blob (Steve 2026-11-27 23:17–23:20).
@@ -54,7 +54,7 @@
 - Densify commit style: batch 250+ tips per commit (hard floor ≥250; never push below 250). Report text must say "250+ tips/batch". Still NO IDLE between batches. Steve 2026-11-29 (supersedes 100+ from 2026-11-28).
 - NO IDLE does not mean constant commits — keep working continuously; push only on batch boundaries. Steve 2026-11-28.
 - Split backlog across workers by track (realism/#36, world-map/mer, opening, CI/IPA); do not re-ask Steve to confirm splits. (2026-11-27)
-- World layout: [world-map-guide.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/world-map-guide.md) + sketch — desert SW, tundra SE, busy city NE, underwater NW; no on-map labels; beaches except busy city; mer-horses/scuba/cave. (2026-11-27)
+- World layout: [world-map-guide.md](./world-map-guide.md) + sketch — desert SW, tundra SE, busy city NE, underwater NW; no on-map labels; beaches except busy city; mer-horses/scuba/cave. (2026-11-27)
 - 3D game must include NYC opening (Mom calls; great-grandma Nina; farm inheritance) and precise character/NPC look from concept storyboards; farm name on profile (default Emerald Pasture). Spec: `internal/character-appearance-spec-3d.md`. (2026-11-26)
 - Web 3D working title: “A Horse Chapter” (pending); default farm “Emerald Pasture”; profiles auto-save progress. Live: private web app (URL not recorded here). (2026-11-26)
 - 3D ride controls: Left/Right steer; Up Halt→Walk→Trot→Canter→Gallop; Down steps down; mouse look only; Space jump; canter physics must feel correct. Live: private web app (URL not recorded here). (2026-11-25)
