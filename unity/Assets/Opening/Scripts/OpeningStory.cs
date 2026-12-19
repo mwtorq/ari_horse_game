@@ -187,12 +187,14 @@ namespace Opening
             SaveCamera();
             // The farm's spots set their look on the first frame; the photos come after it.
             yield return null;
+            Crumb("opening: farm photos");
             yield return FarmPhotos();
             // Free what the menus and the creator left behind before the apartment's art loads (iPad memory).
             yield return Resources.UnloadUnusedAssets();
             GC.Collect();
 
             var player = FindFirstObjectByType<RanchPlayer>();
+            Crumb("opening: apartment");
             if (camera3d != null)
             {
                 try { stage = OpeningStage.Create(camera3d, player != null ? player.riderFigure : null); }
@@ -510,6 +512,13 @@ namespace Opening
             Bounds b = rs[0].bounds;
             foreach (var r in rs) if (r.enabled && r.gameObject.activeInHierarchy) b.Encapsulate(r.bounds);
             return b;
+        }
+
+        /// <summary>Crash marker for the saves thread's Saves.Breadcrumb (by reflection, so this builds without it).</summary>
+        static void Crumb(string step)
+        {
+            try { Type.GetType("Saves.Breadcrumb, Assembly-CSharp")?.GetMethod("Mark", new[] { typeof(string) })?.Invoke(null, new object[] { step }); }
+            catch (Exception) { }
         }
 
         static bool LowMemory =>
