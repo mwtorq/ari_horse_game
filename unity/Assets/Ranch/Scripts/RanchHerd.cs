@@ -61,6 +61,12 @@ namespace Ranch
                     home++;
                     continue;
                 }
+                if (h.Tamed && h.LooseSpot(out Vector3 spot, out float yaw))
+                {
+                    // Tamed last time but left out on the land: it waits where you left it.
+                    Put(h, spot, yaw);
+                    continue;
+                }
                 Put(h, ground + (i == 0 ? Vector3.zero : slots[i]), UnityEngine.Random.Range(0f, 360f));
             }
         }
