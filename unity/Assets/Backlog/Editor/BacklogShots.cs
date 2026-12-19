@@ -7,7 +7,8 @@ namespace Backlog.EditorTools
 {
     /// <summary>
     /// CI stills for the backlog thread's additions, written next to the ranch screenshot:
-    /// ranch-wash-rack-before.png / -after.png (the wash rack hidden, then shown, from the same camera).
+    /// ranch-wash-rack-*-before.png / -after.png (the wash rack hidden, then shown, from the same camera) and
+    /// ranch-mower.png.
     /// </summary>
     public static class BacklogShots
     {
@@ -42,6 +43,36 @@ namespace Backlog.EditorTools
                 }
             }
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); }
+            MowerShot(dir, render);
+        }
+
+        /// <summary>ranch-mower.png: the push reel mower (B245) standing on the grass in front of the house.
+        /// Only the model; the terrain is not cut here, because the build ships this terrain.</summary>
+        static void MowerShot(string dir, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            var prefab = Resources.Load<GameObject>("Backlog/ReelMower");
+            var house = GameObject.Find("House");
+            var terrain = Terrain.activeTerrain;
+            if (cam == null || prefab == null || house == null || terrain == null) return;
+            var keepPos = cam.transform.position;
+            var keepRot = cam.transform.rotation;
+            GameObject m = null;
+            try
+            {
+                Vector3 at = house.transform.position + house.transform.forward * 9f + house.transform.right * 3f;
+                at.y = terrain.SampleHeight(at) + terrain.transform.position.y;
+                m = UnityEngine.Object.Instantiate(prefab, at, Quaternion.LookRotation(house.transform.right, Vector3.up));
+                Vector3 eye = at - house.transform.right * 1.6f + house.transform.forward * 1.3f + Vector3.up * 1.15f;
+                cam.transform.position = eye;
+                cam.transform.LookAt(at + Vector3.up * 0.35f);
+                render(cam, Path.Combine(dir, "ranch-mower.png"));
+            }
+            finally
+            {
+                if (m != null) UnityEngine.Object.DestroyImmediate(m);
+                cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            }
         }
     }
 }
