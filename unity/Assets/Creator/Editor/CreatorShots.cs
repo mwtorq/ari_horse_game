@@ -63,6 +63,30 @@ namespace Creator.EditorTools
                     Render(cam, Path.Combine(dir, $"creator-coat-{CreatorLook.Coats[c]}.png"), 960, 540);
                 }
             }
+                // What the creator screen shows behind its panel (the panel is drawn in by hand later):
+                // the old aim (subject under the panel) and the new one, on the You and Horse pages.
+                foreach (var k in new[] { "sex", "coat" }) CreatorLook.Set(k, "");
+                look.ApplyRider();
+                look.ApplyHorse();
+                var st = new CreatorStage(look);
+                var fig = look.Figure;
+                st.PlaceFigure(fig);
+                var fa = fig != null ? fig.GetComponent<Animator>() : null;
+                try { if (fa != null) { fa.Rebind(); fa.SetBool("Riding", false); fa.Update(0f); fa.Update(0.3f); } } catch (Exception) { }
+                cam.fieldOfView = 40f;
+                float aspect = 2160f / 1620f;                      // the user's iPad
+                cam.aspect = aspect;
+                st.Aim(cam, false, 0f, 8f, -0.42f);
+                Render(cam, Path.Combine(dir, "creator-screen-you-before.png"), 1080, 810);
+                st.Aim(cam, false, 0f, 8f, 0.42f);
+                Render(cam, Path.Combine(dir, "creator-screen-you.png"), 1080, 810);
+                st.PlaceHorse();
+                st.Aim(cam, true, 0f, 8f, 0.42f);
+                Render(cam, Path.Combine(dir, "creator-screen-horse.png"), 1080, 810);
+                st.RestoreHorse();
+                cam.ResetAspect();
+                if (fig != null) fig.SetActive(false);
+            }
             finally
             {
                 foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes", "coat", "tackColor" }) CreatorLook.Set(k, "");
