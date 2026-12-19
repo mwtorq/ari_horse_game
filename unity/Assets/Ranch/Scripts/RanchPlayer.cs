@@ -41,6 +41,7 @@ namespace Ranch
         RanchHorse[] horses;
         RanchHorse nearHorse, mount;
         RanchShop shop;
+        RanchQuests quests;
         bool swam;
         float swimNoteAt;
         /// <summary>True while the player is on a horse.</summary>
@@ -68,6 +69,8 @@ namespace Ranch
             body.minMoveDistance = 0f;
             shop = GetComponent<RanchShop>();
             if (shop == null) shop = gameObject.AddComponent<RanchShop>();
+            quests = GetComponent<RanchQuests>();
+            if (quests == null) quests = gameObject.AddComponent<RanchQuests>();
             safeSpot = transform.position + Vector3.up * 0.2f;
             if (view == null && Camera.main != null) view = Camera.main.transform;
             if (view != null)
@@ -87,7 +90,9 @@ namespace Ranch
         public void Did(string what)
         {
             string note = RanchTasks.Report(what);
+            string favor = RanchQuests.Report(what);
             if (note.Length > 0) Say(note);
+            else if (favor.Length > 0) Say(favor);
         }
 
         void Say(string text)
@@ -228,6 +233,7 @@ namespace Ranch
 
         void MountHorse(RanchHorse h)
         {
+            if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             mount = h;
             jumpsSeen = h.JumpsTaken;
             h.Mount();
@@ -250,26 +256,42 @@ namespace Ranch
             if (h == null) rider.Stand(); else rider.Sit(h);
         }
 
+        /// <summary>Left in a stall (ridden or led there), the horse takes it as its own, unless another
+        /// horse already has it. True when the horse is standing in a stall.</summary>
+        bool SettleInStall(RanchHorse h)
+        {
+            var stall = RanchStall.Near(h.transform.position, 1.9f);
+            if (stall == null) return false;
+            string who = h.Needs != null ? h.Needs.displayName : "The horse";
+            RanchHorse owner = null;
+            foreach (var other in horses) if (other != null && other != h && other.StallNumber == stall.number) owner = other;
+            if (owner != null) Say("Stall " + stall.number + " belongs to " + (owner.Needs != null ? owner.Needs.displayName : "another horse") + ".");
+            else
+            {
+                h.TakeStall(stall);
+                Say(who + " has stall " + stall.number + " now, and will be waiting here.");
+            }
+            return true;
+        }
+
+        RanchHorse leading;
+
+        void LetGo()
+        {
+            RanchHorse h = leading;
+            leading = null;
+            if (h == null || h.Leader != transform) return;
+            h.Lead(null);
+            if (!SettleInStall(h)) Say((h.Needs != null ? h.Needs.displayName : "The horse") + " is turned out here.");
+        }
+
         void DismountHorse()
         {
             RanchHorse h = mount;
             mount = null;
             h.Dismount();
             SeatRider(null);
-            // Left in a stall, the horse takes it as its own (unless another horse already has it).
-            var stall = RanchStall.Near(h.transform.position, 1.9f);
-            if (stall != null)
-            {
-                string who = h.Needs != null ? h.Needs.displayName : "The horse";
-                RanchHorse owner = null;
-                foreach (var other in horses) if (other != null && other != h && other.StallNumber == stall.number) owner = other;
-                if (owner != null) Say("Stall " + stall.number + " belongs to " + (owner.Needs != null ? owner.Needs.displayName : "another horse") + ".");
-                else
-                {
-                    h.TakeStall(stall);
-                    Say(who + " has stall " + stall.number + " now, and will be waiting here.");
-                }
-            }
+            SettleInStall(h);
             // Step down on the horse's left, the side riders use, or the right if that is blocked.
             Vector3 side = -h.transform.right;
             Vector3 from = h.transform.position + Vector3.up * 1.0f;
@@ -347,8 +369,9 @@ namespace Ranch
         {
             if (LookButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
-            if (mount == null && nearHorse == null && nearStation == null) return false;
-            for (int i = 0; i < 4; i++) if (ActionRect(i).Contains(gui)) return true;
+            if (quests != null && quests.Over(gui)) return true;
+            if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
+            for (int i = 0; i < 5; i++) if (ActionRect(i).Contains(gui)) return true;
             return false;
         }
 
@@ -555,6 +578,9 @@ namespace Ranch
 
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
             buttonStyle.fontSize = Mathf.Max(14, Screen.height / 26);
+            // A horse on the lead: the button stays up wherever you walk.
+            if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
+            if (leading != null && mount == null && GUI.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
             if (mount != null)
             {
                 if (GUI.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump()) Say("Pick up a trot or faster to jump.");
@@ -626,6 +652,13 @@ namespace Ranch
                     if (GUI.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
                     GUI.enabled = true;
                     if (carryingHay && GUI.Button(ActionRect(2), "Feed hay", buttonStyle)) FeedHorse(nearHorse);
+                }
+                // Lead a horse of your own on foot: to a stall, to the trough, or out to grass.
+                if (leading == null && nearHorse.Tamed && nearHorse.Leader == null && GUI.Button(ActionRect(4), "Lead", buttonStyle))
+                {
+                    leading = nearHorse;
+                    nearHorse.Lead(transform);
+                    Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " follows you. Let go in a stall or out at grass.");
                 }
                 int treats = RanchWallet.Count("treat");
                 if (treats > 0 && nearHorse != null && GUI.Button(ActionRect(3), "Treat (" + treats + ")", buttonStyle))

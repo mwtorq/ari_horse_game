@@ -70,3 +70,5 @@ Water: `RanchWater` asks the world map how deep the sea is (`World.WorldSea.Dept
 Trees: `build_env.py` grows each tree from a trunk, limbs at different heights and compass directions, and flattened leaf masses at the limb ends, so crowns are uneven and open underneath. Each leaf card is shaded by the mass it belongs to.
 
 Coins, XP and tasks: `RanchWallet` keeps coins, XP (levels to 50) and bought items through `RanchStore`, so they save per profile. `RanchShop` (added to the player at start) draws the coins line and the Tasks button, and opens a shop list on foot near any `ShopDoor <name>` marker the world map places. `RanchTasks` picks three tasks a day by calendar date; game code reports events with `RanchPlayer.Did("jump")` and the like.
+
+Daily favors: `RanchQuests` (also added to the player) finds every named person by the people system's `PersonInfo` marker and offers one favor a day each through a Talk button; `RanchPlayer.Did(...)` feeds the same events to tasks and favors.
