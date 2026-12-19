@@ -232,14 +232,29 @@ def set_uv_rect(ob, mat, u0, v0, u1, v1, axis_u, axis_v, flip_back=False):
             uvl[li].uv = (u0 + (u1 - u0) * t, v0 + (v1 - v0) * (c[axis_v] - b0) / (b1 - b0))
 
 
-def export(obs, name):
+def soften(ob, angle=38.0):
+    """Round surfaces shade smooth; edges sharper than `angle` degrees stay crisp (export with smooth=True)."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    lim = math.radians(angle)
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:
+        e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0.0) > lim)
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
+
+
+def export(obs, name, smooth=False):
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = obs[0]
     bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, name + ".fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
-                             object_types={'MESH', 'EMPTY'}, mesh_smooth_type='FACE', use_mesh_modifiers=True,
+                             object_types={'MESH', 'EMPTY'}, mesh_smooth_type='EDGE' if smooth else 'FACE', use_mesh_modifiers=True,
                              path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs if o.type == 'MESH')
     print("RESULT model", name, "tris", tris)
@@ -1149,7 +1164,7 @@ def city_block():
 
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
-def _dome(m, mat, c, r, h, segs=20, rings=7, r_in=0.0):
+def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
     """Half-ellipsoid shell of quads (outside faces), base radius r, height h, optional open top of radius r_in."""
     bm = m.bm
     rows = []
@@ -1173,10 +1188,10 @@ def _dome(m, mat, c, r, h, segs=20, rings=7, r_in=0.0):
 
 def mer_dome():
     m = Mesh("MerDome")
-    m.cyl("m_stone", (0, 0, -0.5), 5.4, 0.9, sides=20, r1=5.1)                       # footing
-    m.cyl("m_stone", (0, 0, 0.3), 4.8, 3.0, sides=20)
-    m.cyl("m_shell", (0, 0, 3.3), 5.15, 0.35, sides=20)                              # cornice
-    _dome(m, "m_shell", (0, 0, 3.65), 4.9, 4.2)
+    m.cyl("m_stone", (0, 0, -0.5), 5.4, 0.9, sides=32, r1=5.1)                       # footing
+    m.cyl("m_stone", (0, 0, 0.3), 4.8, 3.0, sides=32)
+    m.cyl("m_shell", (0, 0, 3.3), 5.15, 0.35, sides=32)                              # cornice
+    _dome(m, "m_mosaic", (0, 0, 3.65), 4.9, 4.2)                                    # tiled like fish scales
     m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=12, r1=0.3)                       # pearl finial
     m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=12, r1=0.05)
     # arched doorway on the front (-Y): dark recess with a shell surround
@@ -1232,12 +1247,12 @@ def mer_arch():
     for sx in (-1, 1):
         m.box("m_stone", (sx * 3.0, 0, -0.1), (1.6, 1.6, 0.6))
         m.cyl("m_shell", (sx * 3.0, 0, 0.2), 0.6, 4.6, sides=14, r1=0.54)
-    n = 12
-    for k in range(n):                                                               # round arch of stone blocks
-        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
-        p0 = (3.0 * math.cos(a0), 0, 4.8 + 3.0 * math.sin(a0))
-        p1 = (3.0 * math.cos(a1), 0, 4.8 + 3.0 * math.sin(a1))
-        m.beam("m_stone" if k % 2 else "m_shell", p0, p1, 0.9, 1.1)
+    n = 13
+    for k in range(n):                                                               # round arch of wedge-cut stones
+        a0, a1 = math.pi * k / n + 0.012, math.pi * (k + 1) / n - 0.012
+        ring = [(2.5 * math.cos(a0), 4.8 + 2.5 * math.sin(a0)), (3.5 * math.cos(a0), 4.8 + 3.5 * math.sin(a0)),
+                (3.5 * math.cos(a1), 4.8 + 3.5 * math.sin(a1)), (2.5 * math.cos(a1), 4.8 + 2.5 * math.sin(a1))]
+        m.prism("m_stone" if k % 2 else "m_shell", ring, 'y', -0.55, 0.55)
     m.cyl("m_glow", (0, 0, 7.5), 0.3, 0.45, sides=10, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
     return m.finish()
 
@@ -1311,20 +1326,24 @@ def kelp():
 
 
 def coral():
+    """A coral head: round branching arms (tapered, smooth), two brain-coral mounds and a rock foot."""
     import random
     rnd = random.Random(11)
     m = Mesh("Coral")
     def branch(p, d, L, r, depth):
-        q = (p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L)
-        m.beam("m_coral", p, q, r * 2)
+        d = Vector(d).normalized()
+        q = Vector(p) + d * L
+        m.cyl("m_coral", p, r, L * 1.04, sides=7, r1=r * 0.74, cap=depth == 0, rot=d.to_track_quat('Z', 'Y').to_matrix().to_4x4())
         if depth == 0:
             return
         for _ in range(rnd.randint(2, 3)):
-            v = Vector((d[0] + rnd.uniform(-0.7, 0.7), d[1] + rnd.uniform(-0.7, 0.7), d[2] + rnd.uniform(0.1, 0.6))).normalized()
-            branch(q, v, L * 0.72, r * 0.72, depth - 1)
+            v = Vector((d[0] + rnd.uniform(-1.2, 1.2), d[1] + rnd.uniform(-1.2, 1.2), d[2] + rnd.uniform(0.0, 0.5)))
+            branch(tuple(q), v, L * 0.72, r * 0.74, depth - 1)
     for k in range(3):
-        branch((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), -0.2), (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), 1), 0.8, 0.11, 3)
-    m.cyl("m_stone", (0, 0, -0.3), 0.9, 0.35, sides=10, r1=0.6)
+        branch((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), -0.2), (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), 1), 0.8, 0.13, 3)
+    _dome(m, "m_coral", (0.75, -0.35, -0.12), 0.42, 0.34, segs=12, rings=4)
+    _dome(m, "m_coral", (-0.6, 0.55, -0.12), 0.3, 0.26, segs=12, rings=4)
+    _dome(m, "m_stone", (0, 0, -0.3), 1.0, 0.42, segs=12, rings=4)
     return m.finish()
 
 
@@ -1411,7 +1430,10 @@ def main():
                      ("MerColumnBroken", lambda: mer_column(True)), ("MerArch", mer_arch), ("MerPlaza", mer_plaza),
                      ("MerLamp", mer_lamp), ("Kelp", kelp), ("Coral", coral)]:
         clear()
-        export([fn()], name)
+        ob = fn()
+        if name != "Kelp":                       # kelp blades are single faces; everything else is round stone and shell
+            soften(ob)
+        export([ob], name, smooth=name != "Kelp")
 
 
 main()
