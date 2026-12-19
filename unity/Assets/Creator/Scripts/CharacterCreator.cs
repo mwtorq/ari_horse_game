@@ -25,13 +25,10 @@ namespace Creator
         string playerName = "", horseName = "", farmName = "";
 
         PlayerLook look;
-        Transform cam, camParent;
-        Vector3 camLocalPos;
-        Quaternion camLocalRot;
-        Camera camera;
+        Camera camera, mainCam;      // the creator's own camera; the game camera is off while it shows
+        bool mainWas;
+        CreatorStage stageSet;
         float orbitYaw, orbitPitch = 8f;
-        Vector3 stage;               // where the rider stands while being designed (not riding)
-        Vector3 stageFacing;
         bool staged;
         Animator figureAnim;
         AnimatorUpdateMode figureMode;
@@ -59,20 +56,23 @@ namespace Creator
             var h = look.Starter;
             if (h != null && h.Needs != null && h.Needs.Named) horseName = h.Needs.displayName;
             var p = look.Player;
-            cam = p.view != null ? p.view : (Camera.main != null ? Camera.main.transform : null);
-            if (cam != null)
+            var viewT = p.view != null ? p.view : (Camera.main != null ? Camera.main.transform : null);
+            mainCam = viewT != null ? viewT.GetComponent<Camera>() : null;
+            var go = new GameObject("CreatorCamera");
+            go.transform.SetParent(transform, false);
+            camera = go.AddComponent<Camera>();
+            if (mainCam != null)
             {
-                camera = cam.GetComponent<Camera>();
-                camParent = cam.parent;
-                camLocalPos = cam.localPosition;
-                camLocalRot = cam.localRotation;
-                cam.SetParent(null, true);
+                camera.CopyFrom(mainCam);
+                camera.depth = mainCam.depth + 5f;
+                mainWas = mainCam.enabled;
+                mainCam.enabled = false;
             }
-            Vector3 fwd = p.transform.forward;
-            fwd.y = 0f;
-            fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
-            stage = Ground(p.transform.position + fwd * 2.4f, p.transform.position.y);
-            stageFacing = -fwd;
+            camera.fieldOfView = 40f;
+            camera.nearClipPlane = 0.05f;
+            camera.rect = new Rect(0f, 0f, 1f, 1f);
+            camera.targetTexture = null;
+            stageSet = new CreatorStage(look);
             Saves.Breadcrumb.Mark("creator: page You");
             StageFigure();
         }
@@ -84,25 +84,15 @@ namespace Creator
 
         // ------------------------------------------------------------------ the rider on show
 
-        static Vector3 Ground(Vector3 at, float fallbackY)
-        {
-            var from = new Vector3(at.x, at.y + 3f, at.z);
-            if (Physics.Raycast(from, Vector3.down, out var hit, 8f, ~0, QueryTriggerInteraction.Ignore)) return hit.point;
-            return new Vector3(at.x, fallbackY, at.z);
-        }
-
         /// <summary>Shows the current figure: on the horse when riding, otherwise standing on the stage.</summary>
         void StageFigure()
         {
             UnstageFigure();
             var fig = look.Figure;
             if (fig == null) return;
-            if (!look.Player.Riding)
+            if (!stageSet.Riding)
             {
-                fig.transform.SetParent(null, true);
-                fig.transform.SetPositionAndRotation(stage, Quaternion.LookRotation(stageFacing));
-                fig.transform.localScale = Vector3.one;
-                fig.SetActive(true);
+                stageSet.PlaceFigure(fig);
                 staged = true;
             }
             figureAnim = fig.GetComponent<Animator>();
@@ -129,43 +119,9 @@ namespace Creator
 
         void LateUpdate()
         {
-            if (cam == null || look == null) return;
-            Vector3 target;
-            float dist, height;
-            Vector3 baseDir;
-            var horse = look.Starter;
-            if (step == Step.Horse && horse != null)
-            {
-                target = horse.transform.position + Vector3.up * 1.15f;
-                baseDir = horse.transform.right;
-                dist = 6.2f;
-                height = 0.35f;
-            }
-            else
-            {
-                var fig = look.Figure;
-                bool riding = look.Player.Riding && look.Player.Mount != null;
-                Vector3 at = fig != null ? fig.transform.position : stage;
-                target = at + Vector3.up * (riding ? 0.6f : 0.95f);
-                baseDir = riding ? look.Player.Mount.transform.right : stageFacing;
-                dist = riding ? 4.6f : 2.7f;
-                height = riding ? 0.4f : 0.15f;
-            }
-            baseDir.y = 0f;
-            if (baseDir.sqrMagnitude < 0.01f) baseDir = Vector3.forward;
-            Quaternion orbit = Quaternion.Euler(orbitPitch, orbitYaw, 0f);
-            Vector3 dir = orbit * baseDir.normalized;
-            Vector3 eye = target + dir * dist + Vector3.up * height;
-            // Keep walls (the barn, the house) from coming between the camera and what it shows.
-            if (Physics.Linecast(target, eye, out var hit, ~0, QueryTriggerInteraction.Ignore))
-                eye = hit.point + (target - eye).normalized * 0.2f;
-            // Put the subject in the open part of the screen, left of the panel.
-            float aspect = camera != null ? camera.aspect : 1.6f;
-            float fov = camera != null ? camera.fieldOfView : 60f;
-            float halfW = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * Vector3.Distance(eye, target) * aspect;
-            Vector3 right = Vector3.Cross(Vector3.up, (target - eye)).normalized;
-            Vector3 aim = target + right * (-halfW * 0.44f);
-            cam.SetPositionAndRotation(eye, Quaternion.LookRotation(aim - eye));
+            if (camera == null || stageSet == null) return;
+            bool portrait = Screen.width < Screen.height;
+            stageSet.Aim(camera, step == Step.Horse, orbitYaw, orbitPitch, portrait ? 0f : 0.42f);
         }
 
         // ------------------------------------------------------------------ closing
@@ -195,12 +151,8 @@ namespace Creator
             if (look != null) { look.ApplyOwnership(); look.DropUnused(); }
             Saves.Breadcrumb.Mark("creator: close keyboard and camera");
             CloseKeyboard();
-            if (cam != null)
-            {
-                cam.SetParent(camParent, false);
-                cam.localPosition = camLocalPos;
-                cam.localRotation = camLocalRot;
-            }
+            if (stageSet != null) stageSet.RestoreHorse();
+            if (mainCam != null) mainCam.enabled = mainWas;
             Saves.Breadcrumb.Mark("creator: done");
             var done = onDone;
             onDone = null;
@@ -298,6 +250,7 @@ namespace Creator
             CloseKeyboard();
             step = s;
             Saves.Breadcrumb.Mark("creator: page " + s);
+            if (stageSet != null) { if (s == Step.Horse) stageSet.PlaceHorse(); else stageSet.RestoreHorse(); }
             orbitYaw = 0f;
             orbitPitch = 8f;
         }
