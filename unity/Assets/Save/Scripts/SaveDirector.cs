@@ -95,6 +95,7 @@ namespace Saves
         {
             SaveSpot();
             Profiles.AddPlayTime(played);
+            Profiles.RefreshCard();
             played = 0f;
             Profiles.Flush();
         }

@@ -324,17 +324,24 @@ namespace Ranch.EditorTools
             Spawn(model, p.pos[0], p.pos[1], p.rot, p.scale, parent);
 
         [Serializable] class BarnStall { public float x, y, z; }
-        [Serializable] class BarnData { public float floor; public float[] door; public BarnStall[] stalls; }
+        [Serializable] class BarnGate { public float x, y, z; public int side; }
+        [Serializable] class BarnData { public float floor; public float[] door; public BarnStall[] stalls; public BarnGate[] gates; }
 
         /// <summary>Stall markers and two lamps inside the barn, from the barn generator's data file (Blender
         /// model coordinates: x right, y back, z up; the model's front faces -y).</summary>
-        static void BuildBarnInside(Transform barn)
+        static void BuildBarnInside(Transform barn) { BuildBarnInside(barn, true); }
+
+        /// <summary>For the world's farm barns, which reuse the ranch barn model: the same swinging stall
+        /// gates and one lamp, but no stall markers (only the ranch's own barn keeps your horses).</summary>
+        public static void BuildFarmBarnInside(Transform barn) { BuildBarnInside(barn, false); }
+
+        static void BuildBarnInside(Transform barn, bool home)
         {
             string path = Path.GetFullPath(Data + "/barn.json");
             if (!File.Exists(path)) return;
             var data = JsonUtility.FromJson<BarnData>(File.ReadAllText(path));
             int n = 0;
-            foreach (var st in data.stalls ?? new BarnStall[0])
+            foreach (var st in home ? data.stalls ?? new BarnStall[0] : new BarnStall[0])
             {
                 var go = new GameObject("Stall " + (++n));
                 go.transform.SetParent(barn, false);
@@ -343,7 +350,27 @@ namespace Ranch.EditorTools
                 go.transform.localRotation = Quaternion.LookRotation(new Vector3(st.x > 0f ? 1f : -1f, 0f, 0f));
                 go.AddComponent<Ranch.RanchStall>().number = n;
             }
-            foreach (float along in new[] { -3.6f, 3.6f })
+            // A hinged gate on each stall's post: shut until you (or a horse) come up to it, then it swings into the stall.
+            int gates = 0;
+            if (File.Exists(Path.GetFullPath($"{Art}/Models/StallGate.fbx")))
+            {
+                foreach (var g in data.gates ?? new BarnGate[0])
+                {
+                    var hinge = new GameObject("StallGate " + (++gates));
+                    hinge.transform.SetParent(barn, false);
+                    hinge.transform.localPosition = new Vector3(-g.x, g.z, -g.y);
+                    var leaf = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("StallGate"), hinge.transform);
+                    leaf.transform.localPosition = Vector3.zero;
+                    var swing = hinge.AddComponent<Ranch.RanchGate>();
+                    swing.openAngle = g.side > 0 ? -88f : 88f;      // the closed leaf runs along +Z; the stall is on the wall side
+                    swing.openDistance = 1.7f;
+                    swing.closeDistance = 2.0f;
+                    swing.swingsPerSecond = 1.2f;
+                    swing.anyHorse = true;
+                    swing.midpoint = hinge.transform.TransformPoint(new Vector3(0f, 0f, 0.72f));
+                }
+            }
+            foreach (float along in home ? new[] { -5.2f, 0f, 5.2f } : new[] { 0f })
             {
                 var lamp = new GameObject("BarnLamp");
                 lamp.transform.SetParent(barn, false);
@@ -351,11 +378,11 @@ namespace Ranch.EditorTools
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = new Color(1f, 0.86f, 0.66f);
-                light.intensity = 1.6f;
-                light.range = 9f;
+                light.intensity = 4.5f;         // the first build's aisle read as nearly black
+                light.range = home ? 12f : 16f;
                 light.shadows = LightShadows.None;
             }
-            Debug.Log($"[Ranch] barn: {n} stalls");
+            if (home) Debug.Log($"[Ranch] barn: {n} stalls, {gates} gates");
         }
 
         // ------------------------------------------------------------------ colliders for walking

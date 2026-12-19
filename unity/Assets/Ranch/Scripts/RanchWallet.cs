@@ -1,0 +1,71 @@
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// Coins (common) and XP (harder to get), levels up to 50, and the few things bought so far. Everything is
+    /// kept through RanchStore, so it is saved with the player's profile.
+    /// </summary>
+    public static class RanchWallet
+    {
+        public const int MaxLevel = 50;
+        const string CoinsKey = "ranch_coins", XpKey = "ranch_xp", StartKey = "ranch_wallet_started";
+
+        public static int Coins => RanchStore.GetInt(CoinsKey, 0);
+        public static int Xp => RanchStore.GetInt(XpKey, 0);
+
+        /// <summary>XP needed in all to reach a level: 0, 50, 150, 300, 500, ... (each level costs 50 more).</summary>
+        public static int XpFor(int level) { level = Mathf.Clamp(level, 1, MaxLevel); return 25 * level * (level - 1); }
+
+        public static int Level
+        {
+            get
+            {
+                int xp = Xp, level = 1;
+                while (level < MaxLevel && xp >= XpFor(level + 1)) level++;
+                return level;
+            }
+        }
+
+        /// <summary>New profiles start with a little money for treats.</summary>
+        public static void Begin()
+        {
+            if (RanchStore.GetInt(StartKey, 0) != 0) return;
+            RanchStore.SetInt(StartKey, 1);
+            RanchStore.SetInt(CoinsKey, Coins + 50);
+            RanchStore.Flush();
+        }
+
+        /// <summary>Adds coins and XP. Returns a short "+10 coins, +5 XP" note (and the level reached, if any).</summary>
+        public static string Earn(int coins, int xp)
+        {
+            int before = Level;
+            if (coins != 0) RanchStore.SetInt(CoinsKey, Mathf.Max(0, Coins + coins));
+            if (xp != 0) RanchStore.SetInt(XpKey, Mathf.Max(0, Xp + xp));
+            RanchStore.Flush();
+            string note = coins > 0 && xp > 0 ? $"+{coins} coins, +{xp} XP" : coins > 0 ? $"+{coins} coins" : xp > 0 ? $"+{xp} XP" : "";
+            int after = Level;
+            if (after > before) note += $"  Level {after}!";
+            return note;
+        }
+
+        public static bool Spend(int coins)
+        {
+            if (coins > Coins) return false;
+            RanchStore.SetInt(CoinsKey, Coins - coins);
+            RanchStore.Flush();
+            return true;
+        }
+
+        public static int Count(string item) => RanchStore.GetInt("ranch_inv_" + item, 0);
+
+        public static void Add(string item, int n)
+        {
+            RanchStore.SetInt("ranch_inv_" + item, Mathf.Max(0, Count(item) + n));
+            RanchStore.Flush();
+        }
+
+        /// <summary>Time.time until which the walker's snack boost lasts (not saved; it is a few minutes).</summary>
+        public static float BoostUntil;
+    }
+}

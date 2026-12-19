@@ -164,6 +164,19 @@ jobs:
             ccache-ios-${{ github.ref_name }}-
             ccache-ios-
 
+      # Third attempt at B149: Unity compiles the generated C++ in a build script of the GameAssembly target
+      # (its own il2cpp builder), not through Xcode's compiler settings, so ccache never sees it. That builder
+      # keeps its object files in an "artifacts" folder next to the build products and reuses the ones whose
+      # source did not change, so the folder is kept from run to run. DerivedData gets a fixed path for that.
+      - name: Restore generated-code objects
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/dd/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/IntermediateBuildFilesPath/Unity-iPhone.build/Release-iphoneos/artifacts
+          key: il2cpp-objs-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            il2cpp-objs-${{ github.ref_name }}-
+            il2cpp-objs-
+
       - name: Set up compiler cache
         run: |
           if ! command -v ccache >/dev/null; then HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ccache || true; fi
@@ -177,6 +190,8 @@ jobs:
                 echo 'export CCACHE_DIR="$HOME/Library/Caches/ccache"'
                 echo 'export CCACHE_MAXSIZE=3G'
                 echo 'export CCACHE_DEPEND_MODE=true'
+                echo 'export CCACHE_NOHASHDIR=true'
+                echo "export CCACHE_BASEDIR=\"$GITHUB_WORKSPACE\""
                 echo 'export CCACHE_SLOPPINESS=modules,include_file_mtime,include_file_ctime,time_macros,pch_defines,clang_index_store,system_headers,ivfsoverlay'
                 echo "exec \"$CCACHE_BIN\" \"$REAL\" \"\$@\""
               } > "$RUNNER_TEMP/cc/$tool"
@@ -196,11 +211,13 @@ jobs:
           cd "$BUILD_NAME"
           CACHE_ARGS=()
           if [ "$USE_CCACHE" = "1" ]; then
-            CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
+            CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CPLUSPLUS="$RUNNER_TEMP/cc/clang++" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
           fi
           # Diagnostic for B149: how the generated code is compiled inside this project.
-          grep -n -i "il2cpp" Unity-iPhone.xcodeproj/project.pbxproj | cut -c1-900 | head -40 || true
-          ls | head -40
+          grep -n "shellScript" Unity-iPhone.xcodeproj/project.pbxproj | cut -c1-1800 | head -6 || true
+          DD="$RUNNER_TEMP/dd"
+          OBJS="$DD/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/IntermediateBuildFilesPath/Unity-iPhone.build/Release-iphoneos/artifacts"
+          echo "Generated-code objects restored: $(du -sh "$OBJS" 2>/dev/null | cut -f1 || echo none)"
           START=$(date +%s)
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
@@ -208,6 +225,7 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
+            -derivedDataPath "$DD" \
             -quiet \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -221,14 +239,15 @@ jobs:
             echo "- Time: ${SECS} s"
             if [ "$USE_CCACHE" = "1" ]; then
               echo '```'
-              CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20
+              CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s -v | head -40
               echo '```'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$USE_CCACHE" = "1" ]; then CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20; fi
           echo "Xcode archive took ${SECS} s"
-          find "$HOME/Library/Developer/Xcode/DerivedData" -maxdepth 7 -iname "*il2cpp*" 2>/dev/null | head -20 || true
-          du -sh "$HOME/Library/Developer/Xcode/DerivedData"/* 2>/dev/null | head -5 || true
+          echo "Generated-code objects after build: $(du -sh "$OBJS" 2>/dev/null | cut -f1 || echo none)"
+          find "$DD" -maxdepth 10 -type d \( -name artifacts -o -iname "*il2cpp*" \) 2>/dev/null | head -10 || true
+          du -sh "$DD"/Build/Intermediates.noindex/ArchiveIntermediates/*/BuildProductsPath/*/* 2>/dev/null | sort -h | tail -8 || true
 
       - name: Package SideStore IPA
         run: |

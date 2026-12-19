@@ -191,7 +191,7 @@ namespace Saves
             y += row * 1.7f;
             GUI.Label(new Rect(r.x, y, r.width, row), p.playerName + "  ·  " + p.farmName, body);
             y += row * 0.9f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds), body);
+            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p), body);
             y += row * 1.3f;
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
             if (GUI.Button(b, "Continue", button)) Hide();
@@ -220,7 +220,7 @@ namespace Saves
                 var p = all[i];
                 float ry = i * row * 1.2f;
                 bool active = p == Profiles.Active;
-                string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds);
+                string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds) + Wallet(p);
                 GUI.Label(new Rect(8f, ry, content.width * 0.56f, row * 1.1f), label, small);
                 Rect pb = new Rect(content.width * 0.58f, ry + row * 0.05f, content.width * 0.22f, row);
                 if (GUI.Button(pb, active ? "Resume" : "Play", button))
@@ -391,6 +391,8 @@ namespace Saves
             float h = Mathf.Max(30f, UnityEngine.Screen.height * 0.075f);
             return new Rect(safe.x + h * 0.5f, Mathf.Max(safe.y, h * 0.5f), h * 2.4f, h);
         }
+
+        static string Wallet(ProfileInfo p) => p.coins > 0 || p.xp > 0 ? "  ·  " + p.coins + " coins  ·  " + p.xp + " XP" : "";
 
         static string PlayTime(float seconds)
         {

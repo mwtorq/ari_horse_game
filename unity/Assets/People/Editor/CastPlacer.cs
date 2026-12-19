@@ -19,7 +19,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander; [NonSerialized] public float x, z; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy; [NonSerialized] public float x, z; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -63,7 +63,7 @@ namespace People.EditorTools
                 if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + s.prefab); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                 var pos = new Vector3(s.x, 0f, s.z);
-                pos.y = GroundY(pos);
+                pos.y = s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos);
                 go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, s.yaw, 0f));
                 var cap = go.AddComponent<CapsuleCollider>();
                 cap.center = new Vector3(0f, 0.88f, 0f);
@@ -71,10 +71,26 @@ namespace People.EditorTools
                 cap.radius = 0.26f;
                 var w = go.GetComponent<PersonWander>();
                 if (w != null) w.radius = s.wander;
+                var mw = go.GetComponent<MerWander>();
+                if (mw != null)
+                {
+                    mw.radius = s.wander;
+                    mw.heightRange = Mathf.Clamp(s.dy - 0.8f, 0.3f, mw.heightRange);   // never down into the sea floor
+                }
                 placed++;
             }
             Debug.Log($"[People] world cast placed: {placed} of {total}");
             return placed;
+        }
+
+        /// <summary>Sea floor under p from World.WorldSea.GroundAt (looked up by name, so People does not depend on World
+        /// at compile time); falls back to the highest collider below.</summary>
+        static float SeaFloorY(Vector3 p)
+        {
+            var t = Type.GetType("World.WorldSea, Assembly-CSharp");
+            var m = t?.GetMethod("GroundAt", new[] { typeof(Vector3) });
+            if (m != null) return (float)m.Invoke(null, new object[] { p });
+            return GroundY(p);
         }
 
         static float GroundY(Vector3 p)
