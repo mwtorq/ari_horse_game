@@ -41,7 +41,7 @@ namespace People
             if (strideSpeed > 0f && anim != null && anim.isHuman)
             {
                 var hips = anim.GetBoneTransform(HumanBodyBones.Hips);
-                float hip = hips != null ? (hips.position.y - transform.position.y) / Mathf.Max(0.01f, transform.lossyScale.y) : 0f;
+                float hip = hips != null ? (hips.position.y - transform.position.y) : 0f;
                 if (hip > 0.3f) walkSpeed = strideSpeed * hip / strideHip;
             }
             home = transform.position;

@@ -257,7 +257,7 @@ namespace People.EditorTools
         // people play these: their rest pose has bent elbows and knees, and Unity's Humanoid retargeting from the
         // straight Rocketbox rest turned that into a crouch with arms pushed forward.
         static AnimationClip MH(string id) => Clip("MH_" + id, null, "Animations");
-        static AnimationClip Anim(string model, string id) => model.StartsWith("RB_") ? RB(id) : MH(id);
+        static AnimationClip NpcClip(string model, string id) => model.StartsWith("RB_") ? RB(id) : MH(id);
 
         static AnimatorController RiderController(string model, string tag)
         {
@@ -292,9 +292,9 @@ namespace People.EditorTools
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Talking", AnimatorControllerParameterType.Bool);
             var sm = ctrl.layers[0].stateMachine;
-            var idle = sm.AddState("Idle"); idle.motion = Anim(model, tag + "_Idle");
-            var walk = sm.AddState("Walk"); walk.motion = Anim(model, tag + "_Walk");
-            var talk = sm.AddState("Talk"); talk.motion = Anim(model, tag + "_Talk");
+            var idle = sm.AddState("Idle"); idle.motion = NpcClip(model, tag + "_Idle");
+            var walk = sm.AddState("Walk"); walk.motion = NpcClip(model, tag + "_Walk");
+            var talk = sm.AddState("Talk"); talk.motion = NpcClip(model, tag + "_Talk");
             sm.defaultState = idle;
             WalkTransitions(idle, walk);
             var t = idle.AddTransition(talk); t.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); t.duration = 0.3f; t.hasExitTime = false;
