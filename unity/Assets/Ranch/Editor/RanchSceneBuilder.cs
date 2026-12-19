@@ -753,7 +753,7 @@ namespace Ranch.EditorTools
             // name, x, y, z, facing (degrees, 0 = toward the front door), coat texture, fur texture, pace, size
             var cats = new (string name, float x, float y, float z, float face, string coat, string fur, float pace, float size)[]
             {
-                ("Gray barn cat", -3.68f, 7.42f, 0.2f + 0.72f, 25f, "", "", 1f, 1f),
+                ("Gray barn cat", -3.42f, 7.36f, 0.2f + 0.72f, 35f, "", "", 1f, 1f),
                 ("Ginger barn cat", 3.0f, 7.35f, 0.2f + 0.87f, -30f, "Textures/cat_coat_ginger.jpg", "Textures/cat_fur_ginger_atlas.png", 0.82f, 0.92f),
             };
             int n = 0;
