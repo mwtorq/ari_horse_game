@@ -28,7 +28,7 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; }
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -51,6 +51,16 @@ namespace World.EditorTools
             { "t_plaster", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.95f, 0.80f, 0.55f)) },
             { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
+            // country-town look (B198): painted lap siding in five colors, brick, white trim, shingle roofs
+            { "t_siding", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.95f, 0.94f, 0.90f), 0.1f) },
+            { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
+            { "t_siding_sage", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.62f, 0.70f, 0.58f), 0.1f) },
+            { "t_siding_blue", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.58f, 0.68f, 0.78f), 0.1f) },
+            { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
+            { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
+            { "t_trim", new Spec(null, null, C(0.93f, 0.93f, 0.90f), 0.15f) },
+            { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
+            { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
             { "t_roof_clay", new Spec(Tex + "town_roof_clay_diff.jpg", Tex + "town_roof_clay_nor.jpg", Color.white, 0.1f) },
             { "t_roof_slate", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.64f, 0.70f), 0.14f) },
@@ -175,6 +185,17 @@ namespace World.EditorTools
                     d.rotation = Quaternion.Euler(0f, mk.face, 0f);
                 }
                 Debug.Log($"[World] show markers: {file.markers.Length}");
+            }
+
+            // The player's map (B197): painted map texture, place names, cloud that clears as the player travels.
+            {
+                var mapTex = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex.Replace("/Town/", "/") + "world_map.jpg");
+                if (mapTex == null) Debug.LogWarning("[World] world_map.jpg not found; the map button will show nothing");
+                var wm = holder.gameObject.AddComponent<WorldMap>();
+                wm.map = mapTex;
+                wm.half = file.half > 0f ? file.half : 3900f;
+                wm.places = file.mapPlaces ?? new WorldMap.Place[0];
+                Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
             }
 
             // The townsfolk the ranch build placed on the ranch move to their shop doors and the plaza (B158).
