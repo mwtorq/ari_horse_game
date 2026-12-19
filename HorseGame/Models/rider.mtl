@@ -1,0 +1,6 @@
+# v11b web Avatar — prefer rider.usdz; OBJ fallback skin/cloth tint
+newmtl mat
+Kd 0.78 0.58 0.45
+Ks 0.05 0.05 0.05
+Ns 12
+illum 2

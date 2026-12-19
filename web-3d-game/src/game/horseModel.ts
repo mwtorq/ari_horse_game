@@ -284,7 +284,32 @@ function paintGeo(g: THREE.BufferGeometry, color: number, k = 1) {
 
 type GaitSpec = { freq: number; duty: number; aF: number; aH: number; kF: number; kH: number; off: [number, number, number, number]; lift: number; pitch: number; nod: number };
 
-/** Leg order: LF, RF, LH, RH */
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+const HALT_SPEC: GaitSpec = { freq: 0, duty: 1, aF: 0, aH: 0, kF: 0, kH: 0, off: [0, 0, 0, 0], lift: 0, pitch: 0, nod: 0 };
+
+function copySpec(s: GaitSpec): GaitSpec {
+  return { ...s, off: [s.off[0], s.off[1], s.off[2], s.off[3]] };
+}
+
+function lerpSpec(a: GaitSpec, b: GaitSpec, t: number): GaitSpec {
+  const u = smooth(Math.min(1, Math.max(0, t)));
+  const L = (x: number, y: number) => x + (y - x) * u;
+  return {
+    freq: L(a.freq, b.freq),
+    duty: L(a.duty, b.duty),
+    aF: L(a.aF, b.aF),
+    aH: L(a.aH, b.aH),
+    kF: L(a.kF, b.kF),
+    kH: L(a.kH, b.kH),
+    off: [L(a.off[0], b.off[0]), L(a.off[1], b.off[1]), L(a.off[2], b.off[2]), L(a.off[3], b.off[3])],
+    lift: L(a.lift, b.lift),
+    pitch: L(a.pitch, b.pitch),
+    nod: L(a.nod, b.nod),
+  };
+}
+
+/** Leg order: LF, RF, LH, RH — free-play gaits: walk/trot/canter/gallop + passage/piaffe/pirouette */
 function gaitSpec(g: HorseGait, lead: Lead, move: DressageMove): GaitSpec {
   const L = lead === "left";
   let s: GaitSpec;
@@ -306,28 +331,31 @@ function gaitSpec(g: HorseGait, lead: Lead, move: DressageMove): GaitSpec {
         : { freq: 2.2, duty: 0.3, aF: 0.62, aH: 0.55, kF: 1.75, kH: 1.25, off: [0.38, 0.5, 0.0, 0.1], lift: 0.07, pitch: 0.06, nod: 0.07 };
       break;
     default:
-      s = { freq: 0, duty: 1, aF: 0, aH: 0, kF: 0, kH: 0, off: [0, 0, 0, 0], lift: 0, pitch: 0, nod: 0 };
+      s = copySpec(HALT_SPEC);
   }
   if (move === "collected" && g !== "halt") {
+    s = copySpec(s);
     s.aF *= 0.7;
     s.aH *= 0.7;
     s.kF *= 1.25;
     s.kH *= 1.2;
     s.freq *= 0.9;
   } else if (move === "passage") {
+    // Elevated trot tempi — keep diagonal offsets so blend from working trot is small
     s = { freq: 1.0, duty: 0.34, aF: 0.2, aH: 0.16, kF: 1.95, kH: 1.3, off: [0.0, 0.5, 0.5, 0.0], lift: 0.07, pitch: 0.01, nod: 0.02 };
   } else if (move === "piaffe") {
     s = { freq: 1.12, duty: 0.42, aF: 0.06, aH: 0.05, kF: 1.85, kH: 1.25, off: [0.0, 0.5, 0.5, 0.0], lift: 0.04, pitch: -0.03, nod: 0.015 };
   } else if (move === "pirouette") {
+    // Canter-family: shrink canter stride, keep lead offsets
+    s = copySpec(s);
     s.aF = 0.22;
     s.aH = 0.08;
     s.freq = 1.45;
     s.kF *= 1.2;
+    s.lift = Math.min(s.lift, 0.035);
   }
   return s;
 }
-
-const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export class HorseModel {
   readonly root = new THREE.Group();
@@ -373,14 +401,21 @@ export class HorseModel {
   /** world-space hand targets for the reins (set by the game when ridden) */
   handTarget: THREE.Vector3 | null = null;
   gaitPhase = 0;
+  /** Cross-fade gait footfall specs so ↑↓ / dressage don't snap legs */
+  private animKey = "halt|left|none";
+  private animFrom = copySpec(HALT_SPEC);
+  private animTo = copySpec(HALT_SPEC);
+  private animSpec = copySpec(HALT_SPEC);
+  private animBlend = 1;
 
   constructor(coatId: string, breed = "morgan", tack: string | null = null) {
     this.coat = coatDef(coatId);
     this.breed = breed;
     const shape = breedShape(breed);
-    this.crestK = shape.crest;
+    this.crestK = shape.crest * 1.18;
     this.root.add(this.body);
-    this.root.scale.setScalar(shape.height);
+    // OBVIOUS fashion-horse silhouette: slightly taller / finer than stock Morgan box proportions
+    this.root.scale.set(shape.height * 0.98, shape.height * 1.06, shape.height * 0.96);
     this.body.add(this.coatGroup, this.tackGroup, this.styleGroup);
     this.root.add(this.reinsGroup);
     this.neck = joint(this.body, 0.66, 1.3, 0, "neck");
@@ -401,20 +436,108 @@ export class HorseModel {
     });
   }
 
+  /**
+   * Mer-horse look (Steve example): full horse with **four equine legs**, unicorn horn,
+   * and a mermaid/fish fluke trailing from the dock — not a hippocampus (front-legs-only).
+   * Soft tapered meshes — not bubbly cartoon blobs.
+   */
+  applyMerForm() {
+    // Keep all four legs visible (front + hind). Never hide hindquarters.
+    for (const leg of this.legs) {
+      leg.upper.visible = true;
+      leg.mid.visible = true;
+      leg.fet.visible = true;
+    }
+
+    // Golden spiral unicorn horn (forehead)
+    const hornMat = new THREE.MeshStandardMaterial({ color: 0xd4b45a, roughness: 0.32, metalness: 0.55 });
+    const hornGroup = new THREE.Group();
+    hornGroup.name = "merHorn";
+    hornGroup.position.set(0.12, 0.22, 0);
+    hornGroup.rotation.z = -0.55;
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      const r0 = 0.048 - t * 0.036;
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.72, r0, 0.1, 12), hornMat);
+      seg.position.set(0, 0.05 + i * 0.09, 0);
+      seg.rotation.y = i * 0.55;
+      seg.castShadow = true;
+      hornGroup.add(seg);
+    }
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.06, 10), hornMat);
+    tip.position.set(0, 0.52, 0);
+    tip.castShadow = true;
+    hornGroup.add(tip);
+    this.head.add(hornGroup);
+
+    // Iridescent fish midsection + fluke trailing behind the dock (hind legs remain)
+    const scaleMat = new THREE.MeshStandardMaterial({
+      color: 0xa8d4e0,
+      roughness: 0.42,
+      metalness: 0.28,
+      side: THREE.DoubleSide,
+    });
+    const flukeMat = new THREE.MeshStandardMaterial({
+      color: this.coat.mane,
+      roughness: 0.48,
+      metalness: 0.18,
+      side: THREE.DoubleSide,
+    });
+    const goldEdge = new THREE.MeshStandardMaterial({ color: 0xc9a84a, roughness: 0.4, metalness: 0.45 });
+    const flukeRoot = joint(this.body, -0.92, 0.92, 0, "merFluke");
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 0.55, 16), scaleMat);
+    mid.rotation.z = Math.PI / 2;
+    mid.position.set(-0.28, -0.02, 0);
+    mid.castShadow = true;
+    flukeRoot.add(mid);
+    const taper = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.14, 0.5, 14), flukeMat);
+    taper.rotation.z = Math.PI / 2;
+    taper.position.set(-0.72, -0.06, 0);
+    taper.castShadow = true;
+    flukeRoot.add(taper);
+    for (const side of [-1, 1] as const) {
+      const blade = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 10), flukeMat);
+      blade.scale.set(0.32, 0.1, 1.2);
+      blade.position.set(-1.02, -0.04, side * 0.2);
+      blade.rotation.y = side * 0.38;
+      blade.castShadow = true;
+      flukeRoot.add(blade);
+      const edge = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 6, 20, Math.PI), goldEdge);
+      edge.scale.set(1.1, 0.35, 1);
+      edge.position.set(-1.05, -0.04, side * 0.2);
+      edge.rotation.set(Math.PI / 2, side * 0.2, side * 0.4);
+      flukeRoot.add(edge);
+    }
+  }
+
   private buildMaterials() {
     const c = this.coat;
     this.coatMat = coatMaterial(c.body);
-    // Integrator: hide plastic sheen — hide reads as toy Barbie plastic at ranch distance
-    this.coatMat.roughness = Math.max(this.coatMat.roughness, 0.62);
+    // Horse Tales matte-satin — kill plastic specular at ranch distance
+    this.coatMat.roughness = Math.max(this.coatMat.roughness, 0.95);
     this.coatMat.metalness = 0;
+    if ("clearcoat" in this.coatMat) (this.coatMat as THREE.MeshPhysicalMaterial).clearcoat = 0;
+    if ("sheen" in this.coatMat) (this.coatMat as THREE.MeshPhysicalMaterial).sheen = 0;
+    this.coatMat.envMapIntensity = 0.08;
     this.coatPlain = this.coatMat.clone();
     this.coatPlain.vertexColors = false;
     this.pointsMat = this.coatPlain.clone();
     this.pointsMat.color.set(c.points ?? c.body);
     this.sockMat = this.coatPlain.clone();
     this.sockMat.color.set(0xf6f2ea);
-    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.58, metalness: 0.02 });
-    this.hairMat = new THREE.MeshStandardMaterial({ color: c.mane, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
+    this.hoofMat = new THREE.MeshStandardMaterial({ color: c.hoof, roughness: 0.72, metalness: 0 });
+    this.hairMat = new THREE.MeshStandardMaterial({
+      color: c.mane,
+      roughness: 0.94,
+      metalness: 0,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+      envMapIntensity: 0.04,
+      // Dense overlapping mane locks — offset to kill z-fight flicker
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
     this.decoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
   }
 
@@ -549,8 +672,6 @@ export class HorseModel {
       let midRest = 0;
       // limbs start 0.1 above the joint, buried in the body, so the flank bump blends them in
       const fade = (g: THREE.BufferGeometry, k: number) => (c.points !== null ? pointsFade(g, -0.2, -0.5, c.body, c.points, k) : tint(g, k));
-      // Joint blends always use coat color so knees/hocks don't read as white toy balls
-      const blend = this.coatMat;
       if (front) {
         mesh(
           fade(
@@ -578,16 +699,16 @@ export class HorseModel {
           upper,
         ).position.y = 0.1;
         mid = joint(upper, 0, -0.5, 0, "knee");
-        // Integrator: bury joint — no doll ball-knees (was reading as articulated toy)
-        const knee = mesh(tint(new THREE.SphereGeometry(0.038, 28, 20), 0.94), blend, mid);
-        knee.scale.set(0.72, 0.85, 0.62);
-        knee.position.y = 0.02;
+        // OBVIOUS pass: zero ball-joints — continuous limb loft only (no doll spheres)
         mesh(
-          tint(limb(0.35, smoothProfile([[0, 0.047], [0.15, 0.04], [0.45, 0.033], [0.75, 0.034], [1, 0.037]], 14), { radial: 42, flatten: 0.82 }), 0.94),
+          tint(
+            limb(0.36, smoothProfile([[0, 0.05], [0.12, 0.044], [0.35, 0.036], [0.65, 0.034], [1, 0.038]], 16), { radial: 48, flatten: 0.8 }),
+            0.94,
+          ),
           skin,
           mid,
-        ).position.y = 0.02;
-        len = 1.0;
+        ).position.y = 0.01;
+        len = 1.05;
       } else {
         rest = -0.255;
         midRest = 0.255;
@@ -619,27 +740,28 @@ export class HorseModel {
         ).position.y = 0.1;
         mid = joint(upper, 0, -0.517, 0, "hock");
         mid.rotation.z = midRest;
-        const hock = mesh(tint(new THREE.SphereGeometry(0.04, 28, 20), 0.94), blend, mid);
-        hock.scale.set(0.74, 0.88, 0.6);
-        hock.position.y = 0.015;
-        const point = mesh(tint(new THREE.SphereGeometry(0.028, 22, 16), 0.94), blend, mid);
-        point.position.set(-0.035, 0.025, 0);
-        point.scale.set(0.65, 1.15, 0.55);
         mesh(
-          tint(limb(0.4, smoothProfile([[0, 0.048], [0.15, 0.04], [0.45, 0.034], [0.75, 0.035], [1, 0.038]], 14), { radial: 42, flatten: 0.84 }), 0.94),
+          tint(
+            limb(0.42, smoothProfile([[0, 0.052], [0.12, 0.044], [0.4, 0.036], [0.7, 0.035], [1, 0.039]], 16), { radial: 48, flatten: 0.82 }),
+            0.94,
+          ),
           skin,
           mid,
-        ).position.y = 0.02;
-        len = 1.05;
+        ).position.y = 0.01;
+        len = 1.12;
       }
-      const fetY = front ? -0.33 : -0.38;
+      const fetY = front ? -0.35 : -0.4;
       if (sock) {
         const s = mesh(limb(0.16, smoothProfile([[0, 0.035], [0.18, 0.0405], [1, 0.0415]], 8), { radial: 30, flatten: 0.88 }), this.sockMat, mid);
         s.position.y = fetY + 0.16;
       }
       const fet = joint(mid, 0, fetY, 0, "fetlock");
-      const fb = mesh(new THREE.SphereGeometry(0.032, 20, 16), lowerMat, fet);
-      fb.scale.set(0.95, 0.82, 0.78);
+      // Soft fetlock swelling via short limb — still no sphere
+      mesh(
+        tint(limb(0.05, smoothProfile([[0, 0.038], [0.5, 0.042], [1, 0.036]], 6), { radial: 28, flatten: 0.88 }), 0.95),
+        lowerMat,
+        fet,
+      ).position.y = 0.02;
       const pastern = mesh(limb(0.095, smoothProfile([[0, 0.036], [0.5, 0.032], [1, 0.039]], 8), { radial: 26, flatten: 0.9 }), lowerMat, fet);
       pastern.rotation.z = 0.32;
       const hoof = mesh(this.hoofGeo(), this.hoofMat, fet);
@@ -875,6 +997,16 @@ export class HorseModel {
     }
     // Natural head scale (no doll enlargement)
     this.head.scale.setScalar(1.0);
+    // OBVIOUS ranch marking: bold cream star + stripe (reads across the paddock)
+    {
+      const blaze = new THREE.MeshStandardMaterial({ color: 0xf3ebe0, roughness: 0.62 });
+      const star = mesh(new THREE.SphereGeometry(0.048, 18, 14), blaze, this.head);
+      star.scale.set(0.5, 1.2, 0.32);
+      star.position.copy(this.headDrape(0.2, 0, 0.014));
+      const strip = mesh(new THREE.SphereGeometry(0.036, 14, 12), blaze, this.head);
+      strip.scale.set(0.32, 0.5, 1.85);
+      strip.position.copy(this.headDrape(0.4, 0, 0.01));
+    }
     // ears: lofted leaf cups with inner lining, tips curl forward
     const earMat = new THREE.MeshStandardMaterial({ color: 0x2c201b, roughness: 0.85 });
     this.ears = [];
@@ -1017,19 +1149,20 @@ export class HorseModel {
     const fB = L * 0.972;
     const natural = style === "natural";
     const plaited = style === "braided" || style === "ribbons";
-    const NS = natural ? 52 : style === "rosettes" ? 34 : 20;
+    // Dense flowing locks — soft volume, not jagged plane sheets
+    const NS = natural ? 84 : style === "rosettes" ? 40 : 24;
     const station = (k: number) => fA + ((fB - fA) * k) / (NS - 1);
 
-    // crest ridge: fuller hair mass at the root of the mane
+    // Soft crest mass (smaller + rounder — HARD BAN sharp jagged ridge plane)
     {
       const rings: Ring[] = [];
-      for (let k = 0; k <= 44; k++) {
-        const fc = fA + ((fB - fA) * k) / 44;
-        const p = this.neckSurf(fc, 0.0, -0.004);
-        rings.push({ c: p, rx: natural ? 0.062 : 0.036, ry: natural ? 0.04 : 0.024, n: 2.15 });
+      for (let k = 0; k <= 56; k++) {
+        const fc = fA + ((fB - fA) * k) / 56;
+        const p = this.neckSurf(fc, 0.0, -0.003);
+        rings.push({ c: p, rx: natural ? 0.048 : 0.03, ry: natural ? 0.032 : 0.02, n: 2.4 });
       }
       const ridge = mesh(
-        loft(rings, { radial: 24, side: v(0, 0, 1), subdiv: 3, shade: (i, a) => (0.72 + 0.1 * Math.sin(i * 0.5)) * (a < 0 ? 1 : 0.95 + 0.05 * Math.sin(a)) }),
+        loft(rings, { radial: 28, side: v(0, 0, 1), subdiv: 4, shade: (i, a) => (0.7 + 0.12 * Math.sin(i * 0.45)) * (a < 0 ? 1 : 0.94 + 0.06 * Math.sin(a)) }),
         this.hairMat,
         this.neck,
       );
@@ -1051,16 +1184,17 @@ export class HorseModel {
       if (natural || style === "rosettes") {
         const layers: { p0: number; p1: number; ex: number; w: number }[] = natural
           ? [
-              { p0: -0.05, p1: 0.55, ex: 0.012, w: 0.026 },
-              { p0: -0.03, p1: 0.85, ex: 0.022, w: 0.032 },
-              { p0: -0.01, p1: 1.2, ex: 0.038, w: 0.038 },
-              { p0: 0.02, p1: 1.55, ex: 0.055, w: 0.042 },
-              { p0: 0.06, p1: 1.95, ex: 0.085, w: 0.046 },
-              { p0: 0.1, p1: 2.35, ex: 0.12, w: 0.05 },
-              { p0: 0.16, p1: 2.65, ex: 0.155, w: 0.048 },
-              { p0: 0.0, p1: -0.85, ex: 0.03, w: 0.034 },
-              { p0: 0.06, p1: -1.15, ex: 0.048, w: 0.032 },
-              { p0: 0.12, p1: -1.4, ex: 0.065, w: 0.028 },
+              { p0: -0.06, p1: 0.7, ex: 0.02, w: 0.034 },
+              { p0: -0.04, p1: 1.05, ex: 0.035, w: 0.042 },
+              { p0: -0.02, p1: 1.45, ex: 0.055, w: 0.05 },
+              { p0: 0.02, p1: 1.85, ex: 0.08, w: 0.056 },
+              { p0: 0.06, p1: 2.25, ex: 0.11, w: 0.06 },
+              { p0: 0.12, p1: 2.7, ex: 0.15, w: 0.064 },
+              { p0: 0.18, p1: 3.05, ex: 0.2, w: 0.06 },
+              { p0: 0.22, p1: 3.35, ex: 0.24, w: 0.055 },
+              { p0: 0.0, p1: -1.0, ex: 0.045, w: 0.042 },
+              { p0: 0.08, p1: -1.35, ex: 0.07, w: 0.04 },
+              { p0: 0.14, p1: -1.65, ex: 0.095, w: 0.036 },
             ]
           : [
               { p0: 0, p1: 0.75, ex: 0.015, w: 0.03 },
@@ -1072,7 +1206,7 @@ export class HorseModel {
           const pts = this.maneLock(fc + (rnd() - 0.5) * 0.45, ly.p0, p1, 0.004 + 0.005 * (layers.length - li - 1) * 0.65, ly.ex * lf * (0.85 + 0.45 * rnd()), 0.006 + 0.01 * rnd(), rnd() * 6);
           const jit = 0.86 + 0.24 * rnd();
           hairParts[gi]!.push({
-            g: ribbon(pts, ly.w * (0.88 + 0.38 * rnd()), 0.0072, { side: this.neckFrame(fc).tan, radial: 12, taper: 0.08, tone: [0.66, 1.16], jitter: jit, swell: 0.34, root: 0.42 }),
+            g: ribbon(pts, ly.w * (0.72 + 0.28 * rnd()), 0.0058, { side: this.neckFrame(fc).tan, radial: 16, taper: 0.06, tone: [0.66, 1.16], jitter: jit, swell: 0.28, root: 0.38 }),
           });
         });
         if (style === "rosettes" && k % 3 === 1) {
@@ -1308,7 +1442,7 @@ export class HorseModel {
     const c = new THREE.Color(this.coat.body).lerp(new THREE.Color(0x6a5a44), dirt * 0.35);
     for (const m of [this.coatMat, this.coatPlain]) {
       m.color.copy(c);
-      m.roughness = 0.52 - shine * 0.18 + dirt * 0.28;
+      m.roughness = Math.max(0.88, 0.9 - shine * 0.06 + dirt * 0.12);
       m.metalness = 0;
     }
   }
@@ -1583,7 +1717,22 @@ export class HorseModel {
     const ease = (o: THREE.Object3D, key: "x" | "y" | "z", target: number, k = 14) => {
       o.rotation[key] += (target - o.rotation[key]) * Math.min(1, dt * k);
     };
-    const s = gaitSpec(d.gait, d.lead, d.move);
+    const key = `${d.gait}|${d.lead}|${d.move}`;
+    if (key !== this.animKey) {
+      const next = gaitSpec(d.gait, d.lead, d.move);
+      // Keep LF foot phase continuous when footfall offsets jump (canter↔trot etc.)
+      this.phase = (this.phase + this.animSpec.off[0]! - next.off[0]! + 1) % 1;
+      this.animFrom = copySpec(this.animSpec);
+      this.animTo = next;
+      this.animBlend = 0;
+      this.animKey = key;
+    }
+    // ~0.3s ease between gait / dressage specs — kills hitchy offset snaps
+    this.animBlend = Math.min(1, this.animBlend + dt / 0.3);
+    this.animSpec = this.animBlend >= 1 ? copySpec(this.animTo) : lerpSpec(this.animFrom, this.animTo, this.animBlend);
+    const s = this.animSpec;
+    const blending = this.animBlend < 0.999;
+    const legK = blending ? 11 : 15;
     const moving = d.gait !== "halt" || d.move === "piaffe" || d.move === "pirouette";
     let bodyY = 0;
     let pitch = 0;
@@ -1603,16 +1752,16 @@ export class HorseModel {
       });
       this.legs.forEach((l, i) => {
         const p = poses[i]!;
-        ease(l.upper, "z", l.rest + p.up, 16);
-        ease(l.mid, "z", l.midRest + p.mid, 16);
-        ease(l.fet, "z", p.fet, 16);
+        ease(l.upper, "z", l.rest + p.up, 14);
+        ease(l.mid, "z", l.midRest + p.mid, 14);
+        ease(l.fet, "z", p.fet, 14);
         l.inStance = false;
       });
       pitch = take ? 0.38 * (j / 0.3) : land ? -0.28 * Math.sin(((j - 0.68) / 0.32) * Math.PI) : 0.38 - ((j - 0.3) / 0.38) * 0.55;
       bodyY = take ? 0.05 : 0;
       ease(this.neck, "z", take ? -0.25 : land ? 0.15 : -0.35, 10);
     } else if (moving) {
-      const cad = s.freq * (d.gait === "halt" ? 1 : Math.min(1.25, Math.max(0.8, 0.85 + d.speed * 0.02)));
+      const cad = s.freq * (d.gait === "halt" ? 1 : Math.min(1.2, Math.max(0.82, 0.88 + d.speed * 0.018)));
       this.phase = (this.phase + cad * dt) % 1;
       this.gaitPhase = this.phase;
       let drop = 0;
@@ -1620,9 +1769,9 @@ export class HorseModel {
       this.legs.forEach((l, i) => {
         const u = (this.phase + s.off[i]! + 1) % 1;
         const p = this.legPose(l, u, s, i);
-        ease(l.upper, "z", l.rest + p.up, 26);
-        ease(l.mid, "z", l.midRest + p.mid, 26);
-        ease(l.fet, "z", p.fet, 26);
+        ease(l.upper, "z", l.rest + p.up, legK);
+        ease(l.mid, "z", l.midRest + p.mid, legK);
+        ease(l.fet, "z", p.fet, legK);
         if (p.stance) {
           drop += l.len * (1 - Math.cos(p.up));
           stanceN++;
@@ -1630,16 +1779,17 @@ export class HorseModel {
       });
       bodyY = -(stanceN ? drop / stanceN : 0);
       const ph = this.phase * Math.PI * 2;
-      if (d.gait === "trot" || d.move === "passage" || d.move === "piaffe") bodyY += s.lift * Math.max(0, Math.cos(ph * 2));
-      else if (d.gait === "canter" || d.gait === "gallop") {
+      const dressTrot = d.move === "passage" || d.move === "piaffe";
+      if (d.gait === "trot" || dressTrot) bodyY += s.lift * Math.max(0, Math.cos(ph * 2));
+      else if (d.gait === "canter" || d.gait === "gallop" || d.move === "pirouette") {
         bodyY += s.lift * Math.max(0, Math.sin(ph - 0.6));
         pitch = Math.sin(ph + 0.4) * s.pitch;
       } else bodyY += s.lift * Math.cos(ph * 2);
       // head nod (walk/canter) and steady frame (trot)
       const nod = Math.sin(ph * (d.gait === "walk" ? 2 : 1) + 0.6) * s.nod;
       const collect = d.move === "none" ? 0 : 0.18;
-      ease(this.neck, "z", (d.gait === "gallop" ? -0.28 : d.gait === "canter" ? -0.12 : -0.05) + nod + collect, 12);
-      ease(this.head, "z", -0.92 + (d.move === "none" ? 0 : -0.25) - nod * 0.4, 12);
+      ease(this.neck, "z", (d.gait === "gallop" ? -0.28 : d.gait === "canter" || d.move === "pirouette" ? -0.12 : -0.05) + nod + collect, blending ? 8 : 11);
+      ease(this.head, "z", -0.92 + (d.move === "none" ? 0 : -0.25) - nod * 0.4, blending ? 8 : 11);
     } else {
       // halt: settle square, idle life
       this.legs.forEach((l) => {
@@ -1662,8 +1812,8 @@ export class HorseModel {
       bodyY -= 0.0;
       pitch += 0.12;
     }
-    this.body.position.y += (bodyY - this.body.position.y) * Math.min(1, dt * 22);
-    ease(this.body, "z", pitch, 10);
+    this.body.position.y += (bodyY - this.body.position.y) * Math.min(1, dt * (blending ? 12 : 16));
+    ease(this.body, "z", pitch, blending ? 7 : 10);
     ease(this.body, "x", -d.turn * (d.gait === "halt" ? 0 : d.gait === "walk" ? 0.03 : 0.1), 6);
     ease(this.neck, "y", d.turn * 0.35, 6);
     // ears: forward when moving, flick at rest
@@ -1681,25 +1831,27 @@ export class HorseModel {
       l.lo.rotation.x = l.s * (1.15 - this.blinkK * 0.3);
     }
     if (this.blinkT < 0) this.blinkT = 2.5 + Math.random() * 4;
-    // tail
+    // tail — ease only (no hard high-freq flicks that read as jitter)
     const gallop = d.gait === "gallop" || d.gait === "canter";
     this.tail.forEach((g, i) => {
       if (i === 0) {
         ease(g, "z", d.gait === "gallop" ? -0.75 : d.gait === "canter" ? -0.45 : moving ? -0.18 : 0.0, 5);
         return;
       }
-      const swish = Math.sin(t * (moving ? 3 : 1.4) - i * 0.6) * (moving ? 0.07 : 0.12) + (Math.sin(t * 0.23) > 0.85 ? Math.sin(t * 9 - i) * 0.35 : 0);
-      ease(g, "x", swish, 10);
+      const swish =
+        Math.sin(t * (moving ? 2.2 : 1.2) - i * 0.6) * (moving ? 0.06 : 0.09) +
+        Math.sin(t * 0.55 - i * 0.4) * (moving ? 0.025 : 0.04);
+      ease(g, "x", swish, 7);
       ease(g, "z", (gallop ? -0.05 : -0.03) - (i === 1 ? 0.1 : 0), 6);
     });
-    // mane sway
-    const sway = moving ? Math.sin(this.phase * Math.PI * 4) * (gallop ? 0.2 : 0.08) : Math.sin(t * 1.3) * 0.03;
+    // mane sway — ease into targets (was hard-assigning rotation.x → pop on gait phase jumps)
+    const sway = moving ? Math.sin(this.phase * Math.PI * 2) * (gallop ? 0.14 : 0.06) : Math.sin(t * 1.1) * 0.025;
     const stream = d.gait === "gallop" ? -0.14 : d.gait === "canter" ? -0.08 : 0;
     this.mane.forEach((m, i) => {
-      m.rotation.x = sway * (0.35 + (i % 3) * 0.15);
+      ease(m, "x", sway * (0.35 + (i % 3) * 0.15), 8);
       ease(m, "z", stream, 5);
     });
-    if (this.forelock) this.forelock.rotation.x = sway * 0.35;
+    if (this.forelock) ease(this.forelock, "x", sway * 0.3, 8);
     this.updateReins();
   }
 

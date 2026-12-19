@@ -1,0 +1,8 @@
+{
+  "version": "12",
+  "importedAt": "2026-11-27T21:00:00.000Z",
+  "primaryArt": "web-parity-bake",
+  "models": ["morgan", "rider", "meadow_clump", "tree", "cloud_puff"],
+  "formats": ["usdz", "glb", "obj"],
+  "note": "v12 terrain-first: soft painted meadow + soft dirt blend; HARD BAN rectangular/prism grass. Matte coat WIP. No KayKit."
+}

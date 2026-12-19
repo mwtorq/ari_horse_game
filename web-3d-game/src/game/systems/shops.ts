@@ -14,6 +14,10 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "lemonade", name: "Pink Lemonade (for you)", price: 9, shop: "treat", kind: "consumable", desc: "Full stamina refill.", effect: "player_stamina" },
   { id: "gallop_elixir", name: "Gallop Elixir", price: 40, shop: "treat", kind: "boost", desc: "Horse runs 15% faster for 2 game hours.", effect: "horse_speed", level: 5 },
   { id: "jump_elixir", name: "Spring-Step Elixir", price: 40, shop: "treat", kind: "boost", desc: "Higher jumps for 2 game hours.", effect: "horse_jump", level: 6 },
+  /** Mer-horse treats — hidden in Mary’s shop until the player owns a mer-horse (B110) */
+  { id: "kelp", name: "Fresh Kelp", price: 12, shop: "treat", kind: "horse_food", desc: "Mer-horse favorite. Builds trust underwater and keeps them healthy.", effect: "kelp" },
+  { id: "mermaid_treat", name: "Sea Pearl Treat", price: 22, shop: "treat", kind: "horse_food", desc: "Special mer-horse treat. Big trust + happiness boost.", effect: "mermaid_treat" },
+  { id: "coral_crunch", name: "Coral Crunch", price: 18, shop: "treat", kind: "horse_food", desc: "Crunchy reef snack for mer-horses only.", effect: "coral_crunch" },
 
   // ---------- Gary — tack ----------
   { id: "english_brown", name: "English — brown", price: 0, shop: null, kind: "tack", desc: "Brown English saddle, navy quilted pad, bridle + martingale.", color: 0x1e2a4a },
@@ -59,12 +63,15 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "practice_jumps", name: "Practice Jumps (×3)", price: 90, shop: "equipment", kind: "upgrade", desc: "Schooling jumps appear in your home arena.", effect: "upgrade_jumps" },
   { id: "barrel_set", name: "Barrel Set", price: 80, shop: "equipment", kind: "upgrade", desc: "Cloverleaf barrels in your home arena.", effect: "upgrade_barrels" },
   { id: "auto_waterer", name: "Automatic Waterers", price: 220, shop: "equipment", kind: "upgrade", desc: "Stall horses get thirsty 3× slower.", effect: "upgrade_waterer", level: 4 },
+  { id: "auto_care", name: "Barn Auto-Care System", price: 225, shop: "equipment", kind: "upgrade", desc: "One barn machine: auto grain, hay, and water for every horse in a stall. Unlocks at level 3.", effect: "upgrade_autocare", level: 3 },
   { id: "stall_comfort", name: "Comfort Stall Mats", price: 180, shop: "equipment", kind: "upgrade", desc: "Horses wake happier and rested.", effect: "upgrade_comfort", level: 3 },
   { id: "ranch_lights", name: "Ranch Lights", price: 120, shop: "equipment", kind: "upgrade", desc: "Lanterns light the barn yard at night.", effect: "upgrade_lights" },
   { id: "pasture_shelter", name: "Pasture Shelter", price: 200, shop: "equipment", kind: "upgrade", desc: "Turned-out horses gain extra happiness.", effect: "upgrade_shelter", level: 5 },
   { id: "horse_trailer", name: "Horse Trailer", price: 650, shop: "equipment", kind: "upgrade", desc: "Haul to the far show grounds (Highland & Riverside).", effect: "upgrade_trailer", level: 7 },
   { id: "pickaxe", name: "Pickaxe", price: 60, shop: "equipment", kind: "tool", desc: "Needed to mine gems and chip crystals." },
   { id: "axe", name: "Hatchet", price: 40, shop: "equipment", kind: "tool", desc: "Gather twice the firewood." },
+  { id: "lawn_mower", name: "Push Mower", price: 10, shop: "equipment", kind: "tool", desc: "Cut tall ranch grass (E while on foot). Yields Cut Grass for hay. Grass grows back overnight." },
+  { id: "scuba_gear", name: "Scuba Gear", price: 280, shop: "equipment", kind: "tool", desc: "Dive deep to the underwater city. Wear it to swim beyond the reef.", level: 2 },
 
   // ---------- Frank — plants ----------
   { id: "seed_clover", name: "Clover Seeds", price: 8, shop: "plant", kind: "seed", desc: "Fast crop (2 game hrs). Sells for 18.", sell: 18 },
@@ -80,8 +87,9 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "big_plant", name: "Bigger-Plant Elixir", price: 40, shop: "plant", kind: "boost", desc: "Giant plant: double harvest." },
 
   // ---------- resources & crops (not sold in shops; sold to NPCs) ----------
-  { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay. Optional — makes your horse a bit faster today.", effect: "hay" },
-  { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room.", effect: "grain" },
+  { id: "cut_grass", name: "Cut Grass", price: 0, shop: null, kind: "resource", desc: "Fresh clippings from the mower. Feed as hay substitute or sell to Mark.", sell: 4 },
+  { id: "hay_flake", name: "Hay Flake", price: 0, shop: null, kind: "horse_food", desc: "Free hay from the barn loft (hold up to 5). Makes your horse a bit faster today.", effect: "hay" },
+  { id: "grain_scoop", name: "Grain Scoop", price: 0, shop: null, kind: "horse_food", desc: "Free grain from the feed room (hold up to 5).", effect: "grain" },
   { id: "water_bucket", name: "Water Bucket", price: 0, shop: null, kind: "horse_food", desc: "Free well water.", effect: "water" },
   { id: "apple", name: "Orchard Apple", price: 0, shop: null, kind: "horse_food", desc: "Fresh apple — your horse loves it.", effect: "apple", sell: 4 },
   { id: "wood", name: "Firewood", price: 0, shop: null, kind: "resource", desc: "Mark buys firewood.", sell: 6 },
@@ -105,7 +113,7 @@ export const BUYERS: Record<ShopId, string[]> = {
   // Frank — plants you grew + wild herbs
   plant: ["crop_clover", "crop_carrot", "crop_wheat", "crop_strawberry", "crop_sunflower", "crop_rose", "herb"],
   // Mark — lumber and mined gems
-  equipment: ["wood", "crystal", "ruby", "sapphire", "emerald"],
+  equipment: ["wood", "cut_grass", "crystal", "ruby", "sapphire", "emerald"],
   // Mary — forage and orchard finds for her kitchen
   treat: ["mushroom", "apple", "crop_carrot", "herb"],
   // Gary — shells and sparkly stones for fancy tack
@@ -117,7 +125,7 @@ export const BUYERS: Record<ShopId, string[]> = {
 
 export const BUYER_BLURB: Partial<Record<ShopId, string>> = {
   plant: "Frank buys plants you've grown and wild herbs.",
-  equipment: "Mark buys firewood and gems from the mines.",
+  equipment: "Mark buys firewood, cut grass, and gems from the mines.",
   treat: "Mary buys mushrooms, apples, carrots, and herbs.",
   tack: "Gary buys shells and gems to dress up his tack.",
   clothes: "Ray buys seashells for jewelry.",
@@ -155,8 +163,20 @@ export const SHOP_LABELS: Record<ShopId, string> = {
   breeder: "Juan’s Breeding Barn",
 };
 
-export function itemsForShop(shop: ShopId): ShopItem[] {
-  return SHOP_ITEMS.filter((i) => i.shop === shop);
+const MER_TREAT_IDS = new Set(["kelp", "mermaid_treat", "coral_crunch"]);
+
+/** True when the player owns at least one mer-horse (not merely unlocked by quest). */
+export function ownsMerHorse(horses: { owned?: boolean; merHorse?: boolean }[]): boolean {
+  return horses.some((h) => h.owned && h.merHorse);
+}
+
+export function itemsForShop(shop: ShopId, opts?: { ownsMerHorse?: boolean }): ShopItem[] {
+  return SHOP_ITEMS.filter((i) => {
+    if (i.shop !== shop) return false;
+    // B110: Mary’s mer treats appear only after owning a mer-horse
+    if (shop === "treat" && MER_TREAT_IDS.has(i.id) && !opts?.ownsMerHorse) return false;
+    return true;
+  });
 }
 
 export function itemById(id: string): ShopItem | undefined {

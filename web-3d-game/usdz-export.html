@@ -1,0 +1,71 @@
+<!doctype html>
+<html><body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { USDZExporter } from "three/examples/jsm/exporters/USDZExporter.js";
+
+window.__ready = false;
+window.__error = null;
+window.convert = async (horseB64, riderB64) => {
+  const fromB64 = (b64) => {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  };
+  const toB64 = (buf) => {
+    const bytes = new Uint8Array(buf);
+    let s = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) s += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    return btoa(s);
+  };
+  const loader = new GLTFLoader();
+  const exporter = new USDZExporter();
+  const prep = (scene) => {
+    scene.traverse((obj) => {
+      if (!obj.isMesh) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (let i = 0; i < mats.length; i++) {
+        const m = mats[i];
+        if (!m) continue;
+        if (m.isMeshBasicMaterial) {
+          const std = new THREE.MeshStandardMaterial({
+            color: m.color?.clone?.() ?? new THREE.Color(0xffffff),
+            map: m.map ?? null,
+            transparent: m.transparent,
+            opacity: m.opacity,
+            side: m.side,
+            roughness: 0.72,
+            metalness: 0.02,
+            vertexColors: !!obj.geometry?.attributes?.color,
+          });
+          mats[i] = std;
+        } else if (obj.geometry?.attributes?.color) {
+          m.vertexColors = true;
+          m.needsUpdate = true;
+        }
+      }
+      obj.material = Array.isArray(obj.material) ? mats : mats[0];
+    });
+  };
+  const one = async (ab) => {
+    const gltf = await loader.parseAsync(ab, "");
+    prep(gltf.scene);
+    const usdz = await exporter.parseAsync(gltf.scene, {
+      maxTextureSize: 1024,
+      includeAnchoringProperties: false,
+      onlyVisible: true,
+      quickLookCompatible: true,
+    });
+    return toB64(usdz);
+  };
+  return {
+    horse: await one(fromB64(horseB64)),
+    rider: await one(fromB64(riderB64)),
+  };
+};
+window.__ready = true;
+</script>
+</body></html>

@@ -1,0 +1,35 @@
+{
+  "version": 7,
+  "importedAt": "2026-11-27T18:02:42.298Z",
+  "primaryArt": "cc0-imported",
+  "models": [
+    "morgan",
+    "rider",
+    "meadow_clump",
+    "tree",
+    "cloud_puff"
+  ],
+  "barnKit": [
+    "wall-wood",
+    "wall-wood-block",
+    "wall-wood-half",
+    "wall-wood-doorway-square",
+    "wall-wood-corner",
+    "planks",
+    "planks-half",
+    "planks-opening",
+    "stall",
+    "stall-bench",
+    "roof-gable",
+    "roof",
+    "fence"
+  ],
+  "atlases": [
+    "grass_blade_atlas.png"
+  ],
+  "formats": [
+    "glb",
+    "obj"
+  ],
+  "note": "v7 CC0 game-ready meshes — Quaternius horse, KayKit rider, Kenney barn kit. bake-ios-models.mjs is fallback only."
+}

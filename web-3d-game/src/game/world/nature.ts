@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Textures } from "../materials.ts";
-import type { WorldBuilder } from "./builders.ts";
-import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, pondK } from "./layout.ts";
+import { beveledBoxGeo, softRailGeo, taperedPostGeo, type WorldBuilder } from "./builders.ts";
+import { CORE_HALF, L, REGIONS, WATER_LEVEL, WORLD_HALF, beachEdgeK, inBusyCity, pondK, underwaterCliffK, underwaterK } from "./layout.ts";
 import { TERRAIN_SEGS, TERRAIN_SIZE, heightAt } from "./terrain.ts";
 
 /** Shared wind uniform for grass/foliage sway */
 export const windUniform = { value: 0 };
+/** 0.22 mowed short … 1.0 full meadow — driven by PlayerState.lawnHeight */
+export const grassHeightUniform = { value: 1 };
 
 export type SkyRig = {
   update: (hour: number, focus: THREE.Vector3, season?: "spring" | "summer" | "fall" | "winter") => void;
@@ -111,8 +113,8 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     }
   });
 
-  // Warm ranch daylight — cream sky bounce + golden meadow ground
-  const hemi = new THREE.HemisphereLight(0xfff0e0, 0xa8b060, 1.2);
+  // Warm ranch daylight — cream sky bounce + ochre meadow ground (not lime)
+  const hemi = new THREE.HemisphereLight(0xfff0e0, 0xb8a868, 1.2);
   scene.add(hemi);
   const ambient = new THREE.AmbientLight(0xfff6ea, 0.42);
   scene.add(ambient);
@@ -139,7 +141,7 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
   scene.add(sun);
   scene.add(sun.target);
 
-  const fog = new THREE.Fog(0xe8eef4, 95, 480);
+  const fog = new THREE.Fog(0xe8eef4, 180, 1600);
   scene.fog = fog;
   scene.background = null;
 
@@ -162,7 +164,7 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     sun.color.set(day > 0.5 ? 0xfff2e0 : 0xffb898).lerp(new THREE.Color(0x8890c0), 1 - day);
     hemi.intensity = 0.4 + day * 0.86;
     hemi.color.set(0xe8f2ff).lerp(new THREE.Color(0x4a5288), 1 - day);
-    hemi.groundColor.set(0x90c878).lerp(new THREE.Color(0x1a2030), 1 - day);
+    hemi.groundColor.set(0xb8a868).lerp(new THREE.Color(0x1a2030), 1 - day);
     ambient.intensity = 0.22 + day * 0.28;
     fill.intensity = 0.18 + day * 0.36;
     scene.environmentIntensity = 0.2 + day * 0.42;
@@ -183,20 +185,20 @@ export function buildSky(scene: THREE.Scene, wb: WorldBuilder): SkyRig {
     skyUniforms.horizon.value.lerp(new THREE.Color(seasonTint), seasonMix * 0.65);
     if (season === "winter") {
       hemi.groundColor.lerp(new THREE.Color(0xc8d8e8), 0.35 * day);
-      fog.near = 75;
-      fog.far = 420;
+      fog.near = 140;
+      fog.far = 1200;
     } else if (season === "fall") {
       hemi.groundColor.lerp(new THREE.Color(0xc49050), 0.22 * day);
-      fog.near = 80;
-      fog.far = 440;
+      fog.near = 160;
+      fog.far = 1500;
     } else if (season === "summer") {
-      hemi.groundColor.lerp(new THREE.Color(0x7aba48), 0.14 * day);
-      fog.near = 100;
-      fog.far = 500;
+      hemi.groundColor.lerp(new THREE.Color(0x9aba58), 0.14 * day);
+      fog.near = 200;
+      fog.far = 1800;
     } else {
-      hemi.groundColor.lerp(new THREE.Color(0x98d070), 0.12 * day);
-      fog.near = 95;
-      fog.far = 480;
+      hemi.groundColor.lerp(new THREE.Color(0xa8b868), 0.12 * day);
+      fog.near = 180;
+      fog.far = 1600;
     }
     cloudMat.color.set(0xffffff).lerp(new THREE.Color(0xffc8a0), (1 - THREE.MathUtils.smoothstep(elev, 0.05, 0.4)) * day).multiplyScalar(0.35 + day * 0.65);
     sky.position.copy(focus);
@@ -211,20 +213,30 @@ export function buildTerrain(wb: WorldBuilder) {
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position!;
   const colors = new Float32Array(pos.count * 3);
-  // Golden-sage ranch ground — soft blends, not neon Minecraft green
-  const gA = new THREE.Color(0x8cbc68);
-  const gB = new THREE.Color(0x6aaa58);
-  const gDry = new THREE.Color(0xc4b878);
-  const gGold = new THREE.Color(0xc8b060);
-  const forest = new THREE.Color(0x4a8a52);
-  const dirt = new THREE.Color(0xc8a878);
+  // Painterly ranch meadow — ochre / sage / cream (never flat lime Minecraft green)
+  const gA = new THREE.Color(0x9aaa58);
+  const gB = new THREE.Color(0x7a9450);
+  const gDry = new THREE.Color(0xd0bc78);
+  const gGold = new THREE.Color(0xd8b858);
+  const gSage = new THREE.Color(0x6a8860);
+  const gCream = new THREE.Color(0xc8c890);
+  /** Normal pine forest floor — bright olive (clearly lighter than dark forest) */
+  const forest = new THREE.Color(0x5a9058);
+  /** Dark forest floor — near-black green (unmistakable vs normal) */
+  const woods = new THREE.Color(0x1a3020);
+  /** Mid-spoke meadow — soft emerald like the overview (matte, not pond-green) */
+  const meadowRich = new THREE.Color(0x6a9458);
+  const dirt = new THREE.Color(0xc4a070);
   const dirtSoft = new THREE.Color(0xb89868);
-  const sand = new THREE.Color(0xf4e2b8);
-  const wetSand = new THREE.Color(0xd0bc98);
+  const sand = new THREE.Color(0xf0c878);
+  const sandDeep = new THREE.Color(0xd4a050);
+  const wetSand = new THREE.Color(0xc8b090);
   const rock = new THREE.Color(0x96928c);
-  const snow = new THREE.Color(0xf4f6fa);
-  const woods = new THREE.Color(0x3a7642);
-  const prairie = new THREE.Color(0xd0cc80);
+  const snow = new THREE.Color(0xf2f6fa);
+  const ice = new THREE.Color(0xd8e8f4);
+  const prairie = new THREE.Color(0xd8c878);
+  const reef = new THREE.Color(0x6a9888);
+  const cityStone = new THREE.Color(0xa89888);
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -235,13 +247,39 @@ export function buildTerrain(wb: WorldBuilder) {
     tmp.copy(gA).lerp(gB, nz);
     const fine = Math.sin(x * 0.61 + Math.cos(z * 0.47) * 1.7) * Math.cos(z * 0.53 - x * 0.19) * 0.5 + 0.5;
     const patch = Math.sin(x * 0.029 + 1.3) * Math.sin(z * 0.034 - 0.6);
-    tmp.lerp(gDry, Math.max(0, patch) * 0.28);
-    tmp.lerp(gGold, Math.max(0, -patch) * 0.12 + fine * 0.06);
-    tmp.multiplyScalar(0.93 + fine * 0.12);
+    const goldWash = Math.sin(x * 0.011 + 0.4) * Math.cos(z * 0.013 - 0.8);
+    tmp.lerp(gDry, Math.max(0, patch) * 0.42);
+    tmp.lerp(gGold, Math.max(0, -patch) * 0.28 + fine * 0.14 + Math.max(0, goldWash) * 0.22);
+    tmp.lerp(gSage, Math.max(0, -goldWash) * 0.18);
+    tmp.lerp(gCream, fine * 0.1);
+    tmp.multiplyScalar(0.9 + fine * 0.16);
+    // Hub spokes — light woodland wash (Steve: some forest cover, not bare lawn, not wall-to-wall)
+    {
+      const cheb = Math.max(Math.abs(x), Math.abs(z));
+      if (cheb > 55 && cheb < 900) {
+        const mk = THREE.MathUtils.smoothstep(cheb - 55, 0, 60) * (1 - THREE.MathUtils.smoothstep(cheb, 720, 900));
+        const clump = Math.sin(x * 0.018) * Math.cos(z * 0.016);
+        if (clump > -0.15) {
+          tmp.lerp(meadowRich, mk * (0.22 + nz * 0.1));
+          tmp.lerp(forest, mk * (0.2 + Math.max(0, clump) * 0.18));
+        }
+      }
+    }
+    // Named forest floors — normal = bright olive; dark = near-black (unmistakable)
+    {
+      const fd = Math.hypot(x - L.forest.x, z - L.forest.z);
+      if (fd < L.forest.r + 18) tmp.lerp(forest, THREE.MathUtils.smoothstep(L.forest.r + 18 - fd, 0, 22) * 0.88);
+      const dd = Math.hypot(x - L.darkForest.x, z - L.darkForest.z);
+      if (dd < L.darkForest.r + 18) {
+        tmp.lerp(woods, THREE.MathUtils.smoothstep(L.darkForest.r + 18 - dd, 0, 22) * 0.95);
+        tmp.lerp(new THREE.Color(0x0e1c14), THREE.MathUtils.smoothstep(L.darkForest.r - dd, 0, 40) * 0.35);
+      }
+      const cd = Math.hypot(x - L.caves.x, z - L.caves.z);
+      if (cd < 48) tmp.lerp(rock, THREE.MathUtils.smoothstep(48 - cd, 0, 22) * 0.35);
+    }
     const core = Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20;
     if (core) {
       if (h > 1.6) tmp.lerp(gDry, Math.min(1, (h - 1.6) / 3));
-      if (Math.hypot(x - L.forest.x, z - L.forest.z) < L.forest.r + 8) tmp.lerp(forest, 0.7);
       if (h > 4) tmp.lerp(rock, Math.min(1, (h - 4) / 3));
     } else {
       if (x < -200 && z > -290 && z < 30) tmp.lerp(woods, 0.55);
@@ -251,11 +289,45 @@ export function buildTerrain(wb: WorldBuilder) {
       if (h > 46) tmp.lerp(snow, Math.min(1, (h - 46) / 8));
       if (h < 0.6 && pondK(x, z) > 0) tmp.lerp(wetSand, 0.55);
     }
-    // beach
-    if (z > 98 && x < 0 && h < 2) {
-      const k = THREE.MathUtils.smoothstep(z, 100, 108);
-      tmp.lerp(sand, k);
-      if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.6);
+    // Desert (SW) — strong golden dunes (Steve: desert must stay clearly visible)
+    {
+      const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
+      if (dd < L.desert.r * 1.65) {
+        const k = THREE.MathUtils.smoothstep(L.desert.r * 1.65 - dd, 0, 90);
+        tmp.lerp(sand, k * 0.98);
+        tmp.lerp(sandDeep, k * (0.35 + 0.4 * (Math.sin(x * 0.05) * 0.5 + 0.5)));
+        tmp.lerp(new THREE.Color(0xe8c070), k * 0.18);
+      }
+    }
+    // Tundra (SE) — snow / ice wash with wider meadow→snow feather
+    {
+      const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
+      if (td < L.tundra.r * 1.5) {
+        const k = THREE.MathUtils.smoothstep(L.tundra.r * 1.5 - td, 0, 65);
+        tmp.lerp(snow, k * 0.94);
+        if (h > 8) tmp.lerp(ice, Math.min(1, (h - 8) / 10) * k);
+      }
+    }
+    // Busy city pavement (NE — no beach)
+    if (inBusyCity(x, z)) tmp.lerp(cityStone, 0.72);
+    // Mer-city cliff rim — rocky walls hide the basin (not an obvious turquoise lagoon)
+    {
+      const uck = underwaterCliffK(x, z);
+      if (uck > 0.05) tmp.lerp(rock, uck * 0.85);
+      const uk = underwaterK(x, z);
+      // Reef colors only deep inside the hidden bowl (cave/scuba), not as a surface landmark
+      if (uk > 0.35) {
+        tmp.lerp(wetSand, 0.35 + uk * 0.3);
+        tmp.lerp(reef, uk * 0.45);
+      }
+    }
+    // Beaches on all edges except busy city / mer-city cliff
+    {
+      const bk = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2));
+      if (bk > 0.05) {
+        tmp.lerp(sand, bk);
+        if (h < WATER_LEVEL + 0.25) tmp.lerp(wetSand, 0.55);
+      }
     }
     // Barn / house dirt apron — soft radial falloff (no hard rectangle cut)
     const yard = Math.max(Math.abs(x) / 18, Math.abs(z + 4) / 22);
@@ -273,23 +345,23 @@ export function buildTerrain(wb: WorldBuilder) {
   const map = Textures.grass.clone();
   map.needsUpdate = true;
   map.anisotropy = 16;
-  // Slightly larger repeat so painterly blobs blend instead of tiling as noisy pixels
-  map.repeat.set(TERRAIN_SIZE * 0.18, TERRAIN_SIZE * 0.18);
+  // Soft painterly repeat — large washes, not noisy pixel tiles
+  map.repeat.set(TERRAIN_SIZE * 0.12, TERRAIN_SIZE * 0.12);
   const m = new THREE.Mesh(
     geo,
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.88,
+      roughness: 0.96, // B15: dry matte turf — never pond-green gloss
       metalness: 0,
       map,
-      color: 0xffffff,
-      envMapIntensity: 0.35,
+      color: 0xf2e8c8, // warm cream tint over vertex colors — kills lime flatness
+      envMapIntensity: 0.22,
     }),
   );
   m.receiveShadow = true;
   wb.group.add(m);
 
-  wb.surface("sand", 2, (x, z) => z > 102 && x < 0 && heightAt(x, z) < 2);
+  wb.surface("sand", 2, (x, z) => beachEdgeK(x, z) > 0.35 && heightAt(x, z) < 2);
   wb.surface("stone", 2, (x, z) => {
     const h = heightAt(x, z);
     return Math.max(Math.abs(x), Math.abs(z)) < CORE_HALF + 20 ? h > 4.5 || (x > 110 && x < 150 && z > 5 && z < 35) : h > 26;
@@ -364,9 +436,9 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
     posA.setX(i, posA.getX(i) * Math.max(0.1, 1 - Math.pow(t, 1.8) * 0.9));
   }
   const mat = new THREE.MeshStandardMaterial({
-    // Golden-sage blades — obvious vs prior neon Minecraft green
-    color: 0xb8c060,
-    roughness: 0.8,
+    // Golden ranch blades — cream-ochre meadow, not lime
+    color: 0xc8b850,
+    roughness: 0.82,
     side: THREE.DoubleSide,
     transparent: true,
     alphaTest: 0.08,
@@ -374,17 +446,20 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.wind = windUniform;
+    sh.uniforms.grassHeight = grassHeightUniform;
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform float wind;\nvarying float vBladeY;")
+      .replace("#include <common>", "#include <common>\nuniform float wind;\nuniform float grassHeight;\nvarying float vBladeY;")
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
-         vBladeY = position.y;
+         float gh = max(0.18, grassHeight);
+         transformed.y *= gh;
+         vBladeY = position.y * gh;
          #ifdef USE_INSTANCING
          vec4 ip = instanceMatrix * vec4(0.0,0.0,0.0,1.0);
          float sway = sin(wind*1.6 + ip.x*0.35 + ip.z*0.27) * 0.2 + sin(wind*3.1 + ip.x) * 0.055;
-         transformed.x += sway * position.y * position.y * 3.0;
-         transformed.z += sway * 0.5 * position.y * position.y * 3.0;
+         transformed.x += sway * transformed.y * transformed.y * 3.0;
+         transformed.z += sway * 0.5 * transformed.y * transformed.y * 3.0;
          #endif`,
       );
     sh.fragmentShader = sh.fragmentShader
@@ -397,10 +472,10 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
          diffuseColor.rgb *= mix(0.6, 1.14, smoothstep(0.0, 0.5, vBladeY));`,
       );
   };
-  const count = 36000;
-  // Ranch yard gets a thicker carpet: ~55% of blades land within the inner ranch square
+  const count = 52000;
+  // Ranch yard gets a thick carpet: ~65% of blades land within the inner ranch square
   const sampleXZ = (extent: number): [number, number] => {
-    const e = Math.random() < 0.55 ? 0.42 : 1;
+    const e = Math.random() < 0.65 ? 0.38 : 1;
     return [(Math.random() - 0.5) * extent * e, (Math.random() - 0.5) * extent * e];
   };
   const mesh = new THREE.InstancedMesh(blade, mat, count);
@@ -418,7 +493,8 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
     dummy.scale.set(s, s * (0.85 + Math.random() * 0.55), s);
     dummy.updateMatrix();
     mesh.setMatrixAt(n, dummy.matrix);
-    color.setHSL(0.16 + Math.random() * 0.06, 0.42 + Math.random() * 0.12, 0.42 + Math.random() * 0.14);
+    // Golden / cream / sage blades
+    color.setHSL(0.12 + Math.random() * 0.08, 0.45 + Math.random() * 0.18, 0.4 + Math.random() * 0.16);
     mesh.setColorAt(n, color);
     n++;
   }
@@ -427,7 +503,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(mesh);
 
   // Crossed second layer for denser coverage without hard silhouettes
-  const cross = new THREE.InstancedMesh(blade, mat, Math.floor(count * 0.5));
+  const cross = new THREE.InstancedMesh(blade, mat, Math.floor(count * 0.65));
   let cn = 0;
   const crossCap = cross.count;
   for (let tries = 0; tries < crossCap * 3 && cn < crossCap; tries++) {
@@ -441,7 +517,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
     dummy.scale.set(s * 0.92, s * (0.78 + Math.random() * 0.48), s * 0.92);
     dummy.updateMatrix();
     cross.setMatrixAt(cn, dummy.matrix);
-    color.setHSL(0.17 + Math.random() * 0.05, 0.4 + Math.random() * 0.1, 0.4 + Math.random() * 0.12);
+    color.setHSL(0.13 + Math.random() * 0.07, 0.42 + Math.random() * 0.14, 0.38 + Math.random() * 0.14);
     cross.setColorAt(cn, color);
     cn++;
   }
@@ -450,7 +526,7 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   wb.group.add(cross);
 
   // Wildflowers: small patches of one or two colors, with stems — natural meadow accents (no pink)
-  const FLOWERS = 3200;
+  const FLOWERS = 4800;
   const fGeo = new THREE.SphereGeometry(0.075, 16, 12);
   fGeo.scale(1, 0.62, 1);
   const stemGeo = new THREE.CylinderGeometry(0.008, 0.012, 1, 6, 1);
@@ -515,18 +591,21 @@ export function buildGrass(wb: WorldBuilder, avoid: (x: number, z: number) => bo
   buildBushes(wb, avoid);
 }
 
-/** Low soft shrub clumps + grass tufts for denser organic ranch edges */
+/** Low soft shrub clumps + grass tufts — fill empty flat green at a glance */
 function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
-  const tuft = lumpyCrown(18, 12, 2.4);
+  const tuft = lumpyCrown(20, 14, 2.4);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide });
-  const count = 2200;
+  const count = 6400;
   const mesh = new THREE.InstancedMesh(tuft, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   let n = 0;
-  for (let tries = 0; tries < count * 5 && n < count; tries++) {
-    const near = Math.random() < 0.62;
-    const extent = near ? 58 : 160;
+  for (let tries = 0; tries < count * 6 && n < count; tries++) {
+    // Bias hard toward ranch core so empty flat green disappears at first glance
+    const roll = Math.random();
+    const near = roll < 0.72;
+    const mid = roll < 0.9;
+    const extent = near ? 52 : mid ? 95 : 170;
     const x = (Math.random() - 0.5) * extent * 2;
     const z = (Math.random() - 0.5) * extent * 2;
     if (avoid(x, z)) continue;
@@ -534,11 +613,12 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
     if (h < WATER_LEVEL + 0.2) continue;
     dummy.position.set(x, h - 0.02, z);
     dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
-    const s = 0.14 + Math.random() * 0.22;
-    dummy.scale.set(s * (0.9 + Math.random() * 0.4), s * (0.55 + Math.random() * 0.45), s * (0.9 + Math.random() * 0.4));
+    const s = 0.16 + Math.random() * 0.28;
+    dummy.scale.set(s * (0.9 + Math.random() * 0.45), s * (0.5 + Math.random() * 0.55), s * (0.9 + Math.random() * 0.45));
     dummy.updateMatrix();
     mesh.setMatrixAt(n, dummy.matrix);
-    color.setHSL(0.15 + Math.random() * 0.07, 0.4 + Math.random() * 0.15, 0.38 + Math.random() * 0.16);
+    // Golden grass tufts — blatant ochre / cream meadow clumps
+    color.setHSL(0.1 + Math.random() * 0.08, 0.48 + Math.random() * 0.2, 0.4 + Math.random() * 0.18);
     mesh.setColorAt(n, color);
     n++;
   }
@@ -546,37 +626,69 @@ function buildGrassTufts(wb: WorldBuilder, avoid: (x: number, z: number) => bool
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   wb.group.add(mesh);
+
+  // Second denser clump layer (smaller) — carpet the yard
+  const micro = lumpyCrown(14, 10, 4.1);
+  const microCount = 4200;
+  const microMesh = new THREE.InstancedMesh(micro, mat, microCount);
+  let mn = 0;
+  for (let tries = 0; tries < microCount * 5 && mn < microCount; tries++) {
+    const extent = Math.random() < 0.8 ? 48 : 110;
+    const x = (Math.random() - 0.5) * extent * 2;
+    const z = (Math.random() - 0.5) * extent * 2;
+    if (avoid(x, z)) continue;
+    const h = heightAt(x, z);
+    if (h < WATER_LEVEL + 0.2) continue;
+    dummy.position.set(x, h - 0.01, z);
+    dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+    const s = 0.08 + Math.random() * 0.14;
+    dummy.scale.set(s * 1.2, s * (0.6 + Math.random() * 0.5), s * 1.2);
+    dummy.updateMatrix();
+    microMesh.setMatrixAt(mn, dummy.matrix);
+    color.setHSL(0.14 + Math.random() * 0.06, 0.4 + Math.random() * 0.15, 0.36 + Math.random() * 0.14);
+    microMesh.setColorAt(mn, color);
+    mn++;
+  }
+  microMesh.count = mn;
+  microMesh.receiveShadow = true;
+  wb.group.add(microMesh);
 }
 
 function buildBushes(wb: WorldBuilder, avoid: (x: number, z: number) => boolean) {
   const lump = lumpyCrown(28, 20, 5.1);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, map: Textures.leaf, envMapIntensity: 0.3 });
-  const count = 480;
+  const count = 1100;
   const mesh = new THREE.InstancedMesh(lump, mat, count);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   let n = 0;
   // Prefer fence-line / yard edges for a denser organic ranch silhouette
-  for (let tries = 0; tries < count * 6 && n < count; tries++) {
+  for (let tries = 0; tries < count * 7 && n < count; tries++) {
     let x: number;
     let z: number;
-    if (Math.random() < 0.55) {
+    if (Math.random() < 0.62) {
       const edge = Math.floor(Math.random() * 4);
       const t = (Math.random() - 0.5) * 100;
-      const o = 48 + Math.random() * 6;
+      const o = 46 + Math.random() * 10;
       if (edge === 0) {
         x = t;
-        z = -o + (Math.random() - 0.5) * 4;
+        z = -o + (Math.random() - 0.5) * 6;
       } else if (edge === 1) {
         x = t;
-        z = o + (Math.random() - 0.5) * 4;
+        z = o + (Math.random() - 0.5) * 6;
       } else if (edge === 2) {
-        x = -o + (Math.random() - 0.5) * 4;
+        x = -o + (Math.random() - 0.5) * 6;
         z = t;
       } else {
-        x = o + (Math.random() - 0.5) * 4;
+        x = o + (Math.random() - 0.5) * 6;
         z = t;
       }
+    } else if (Math.random() < 0.55) {
+      // Clumps around house / barn / pasture edges (not on pads)
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 16 + Math.random() * 28;
+      x = Math.cos(ang) * rad;
+      z = Math.sin(ang) * rad - 4;
     } else {
       x = (Math.random() - 0.5) * 200;
       z = (Math.random() - 0.5) * 200;
@@ -587,12 +699,12 @@ function buildBushes(wb: WorldBuilder, avoid: (x: number, z: number) => boolean)
     if (h < WATER_LEVEL + 0.25) continue;
     dummy.position.set(x, h + 0.15 + Math.random() * 0.2, z);
     dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
-    const s = 0.35 + Math.random() * 0.55;
-    dummy.scale.set(s * 1.15, s * (0.7 + Math.random() * 0.35), s * 1.15);
+    const s = 0.38 + Math.random() * 0.65;
+    dummy.scale.set(s * 1.2, s * (0.65 + Math.random() * 0.4), s * 1.2);
     dummy.updateMatrix();
     mesh.setMatrixAt(n, dummy.matrix);
     // Dusty olive–sage bushes
-    color.setHSL(0.22 + Math.random() * 0.06, 0.35 + Math.random() * 0.15, 0.32 + Math.random() * 0.12);
+    color.setHSL(0.2 + Math.random() * 0.08, 0.32 + Math.random() * 0.18, 0.3 + Math.random() * 0.14);
     mesh.setColorAt(n, color);
     n++;
     if (s > 0.65) wb.collider(x, h + 0.4, z, 0.35 * s, 0.4, 0.35 * s);
@@ -688,10 +800,13 @@ const CANOPY_NEAR: number[][] = [
 const CANOPY_MID: number[][] = CANOPY_NEAR.slice(0, 8);
 const CANOPY_FAR: number[][] = CANOPY_NEAR.slice(0, 5);
 
-/** Instanced trees: multi-lump deciduous canopies + layered pines, each with a trunk collider */
+export type TreeBiome = "normal" | "dark" | "wild";
+
+/** Instanced trees: multi-lump deciduous canopies + layered pines, each with a trunk collider.
+ *  `biome: "dark"` → taller/narrower silhouette + near-black canopy (vs bright olive normal forest). */
 export function buildTrees(
   wb: WorldBuilder,
-  spots: { x: number; z: number; pine: boolean; s: number }[],
+  spots: { x: number; z: number; pine: boolean; s: number; biome?: TreeBiome }[],
 ) {
   const trunkNear = bentTrunk(24, 6);
   const trunkFar = bentTrunk(14, 3);
@@ -699,6 +814,7 @@ export function buildTrees(
   const crownLod = [lumpyCrown(48, 34, 0.4), lumpyCrown(36, 26, 1.9), lumpyCrown(28, 20, 3.1)];
   const pineLod = [pineTier(44, 12), pineTier(32, 8), pineTier(24, 4)];
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a5a40, roughness: 0.92, map: Textures.bark });
+  const darkTrunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95, map: Textures.bark });
   const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, envMapIntensity: 0.35, map: Textures.leaf });
   leafMat.onBeforeCompile = (sh) => {
     sh.uniforms.wind = windUniform;
@@ -720,53 +836,74 @@ export function buildTrees(
     const lod = dist <= CORE_HALF + 20 ? 0 : dist <= CORE_HALF + 150 ? 1 : 2;
     const far = lod > 0;
     const canopy = lod === 0 ? CANOPY_NEAR : lod === 1 ? CANOPY_MID : CANOPY_FAR;
-    const pineTiers = lod === 0 ? 5 : 4;
+    const basePineTiers = lod === 0 ? 5 : 4;
     const decid = tile.filter((s) => !s.pine);
     const pines = tile.filter((s) => s.pine);
-    const trunks = new THREE.InstancedMesh(lod === 0 ? trunkNear : trunkFar, trunkMat, tile.length);
+    const darkHeavy = tile.filter((s) => s.biome === "dark").length > tile.length * 0.4;
+    const trunks = new THREE.InstancedMesh(lod === 0 ? trunkNear : trunkFar, darkHeavy ? darkTrunkMat : trunkMat, tile.length);
     const crowns = new THREE.InstancedMesh(crownLod[lod]!, leafMat, Math.max(1, decid.length * canopy.length));
-    const pineLayers = new THREE.InstancedMesh(pineLod[lod]!, leafMat, Math.max(1, pines.length * pineTiers));
+    // Dark forest: extra pine tiers for taller spire silhouette
+    const maxPineTiers = basePineTiers + 2;
+    const pineLayers = new THREE.InstancedMesh(pineLod[lod]!, leafMat, Math.max(1, pines.length * maxPineTiers));
     let ti = 0;
     let ci = 0;
     let pi = 0;
     for (const s of tile) {
+      const dark = s.biome === "dark";
       const y = heightAt(s.x, s.z);
+      // Dark forest: taller, narrower trunks (spire silhouette vs rounded normal grove)
+      const trunkScale = dark ? s.s * 1.25 : s.s;
       d.position.set(s.x, y - 0.1, s.z);
       d.rotation.set(0, Math.random() * Math.PI * 2, 0);
-      d.scale.setScalar(s.s);
+      d.scale.set(dark ? trunkScale * 0.85 : trunkScale, trunkScale * (dark ? 1.35 : 1), dark ? trunkScale * 0.85 : trunkScale);
       d.updateMatrix();
       trunks.setMatrixAt(ti++, d.matrix);
       d.rotation.set(0, 0, 0);
       if (s.pine) {
+        const pineTiers = dark ? basePineTiers + 2 : basePineTiers;
+        const heightSpan = dark ? 5.2 : 3.8;
         for (let k = 0; k < pineTiers; k++) {
           const t = k / (pineTiers - 1);
-          d.position.set(s.x, y + (1.8 + k * (3.8 / (pineTiers - 1))) * s.s, s.z);
-          const w = s.s * (1.3 - t * 0.9);
+          d.position.set(s.x, y + (1.8 + k * (heightSpan / (pineTiers - 1))) * s.s * (dark ? 1.15 : 1), s.z);
+          // Dark: tighter cone (narrower tiers); normal: fuller crown
+          const w = s.s * (dark ? 1.05 - t * 0.95 : 1.3 - t * 0.9) * (dark ? 0.85 : 1);
           d.rotation.set(0, Math.random() * Math.PI * 2, 0);
-          d.scale.set(w, s.s * 1.05, w);
+          d.scale.set(w, s.s * (dark ? 1.2 : 1.05), w);
           d.updateMatrix();
           pineLayers.setMatrixAt(pi, d.matrix);
-          const pineHue = currentSeason === "winter" ? 0.38 : currentSeason === "fall" ? 0.28 : 0.36;
-          pineLayers.setColorAt(pi++, c.setHSL(pineHue + Math.random() * 0.03, currentSeason === "winter" ? 0.25 : 0.5, 0.24 + t * 0.1 + Math.random() * 0.02));
+          if (dark) {
+            // Near-black / deep spruce — unmistakable vs bright normal pines
+            const lit = 0.08 + t * 0.06 + Math.random() * 0.02;
+            pineLayers.setColorAt(pi++, c.setHSL(0.33 + Math.random() * 0.02, 0.35, lit));
+          } else {
+            // Bright olive–sage pine canopy
+            const pineHue = currentSeason === "winter" ? 0.38 : currentSeason === "fall" ? 0.28 : 0.34;
+            pineLayers.setColorAt(pi++, c.setHSL(pineHue + Math.random() * 0.03, currentSeason === "winter" ? 0.25 : 0.48, 0.32 + t * 0.14 + Math.random() * 0.03));
+          }
         }
       } else {
         const hueJit = (Math.random() - 0.5) * 0.03;
         for (const [ox, oy, oz, sc] of canopy) {
           const jx = (Math.random() - 0.5) * 0.2;
           const jz = (Math.random() - 0.5) * 0.2;
-          d.position.set(s.x + (ox! + jx) * s.s, y + oy! * s.s, s.z + (oz! + jz) * s.s);
-          const squash = 0.9 + Math.random() * 0.12;
+          const liftY = dark ? oy! * 1.15 : oy!;
+          d.position.set(s.x + (ox! + jx) * s.s * (dark ? 0.85 : 1), y + liftY * s.s, s.z + (oz! + jz) * s.s * (dark ? 0.85 : 1));
+          const squash = dark ? 1.05 + Math.random() * 0.08 : 0.9 + Math.random() * 0.12;
           d.rotation.set(0, Math.random() * Math.PI * 2, 0);
-          d.scale.set(s.s * sc! * 1.15, s.s * sc! * squash, s.s * sc! * 1.15);
+          const scx = s.s * sc! * (dark ? 0.95 : 1.15);
+          d.scale.set(scx, s.s * sc! * squash * (dark ? 1.2 : 1), scx);
           d.updateMatrix();
           crowns.setMatrixAt(ci, d.matrix);
-          // higher lumps catch more sun: lighter on top, deeper green low
           const lift = (oy! - 2.4) * 0.05;
-          // Dusty olive–gold canopy (clearly not neon Minecraft green)
-          const hue = (currentSeason === "fall" ? 0.08 + Math.random() * 0.08 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.18 + Math.random() * 0.05 : 0.2 + Math.random() * 0.05) + hueJit;
-          const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.72 : 0.42;
-          const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.48 : 0.44 + Math.random() * 0.1) + lift;
-          crowns.setColorAt(ci++, c.setHSL(hue, sat, lit));
+          if (dark) {
+            crowns.setColorAt(ci++, c.setHSL(0.32 + hueJit, 0.28, 0.1 + lift * 0.4 + Math.random() * 0.03));
+          } else {
+            // Bright dusty olive–gold canopy (normal forest)
+            const hue = (currentSeason === "fall" ? 0.08 + Math.random() * 0.08 : currentSeason === "winter" ? 0.55 + Math.random() * 0.05 : currentSeason === "summer" ? 0.18 + Math.random() * 0.05 : 0.22 + Math.random() * 0.05) + hueJit;
+            const sat = currentSeason === "winter" ? 0.15 : currentSeason === "fall" ? 0.72 : 0.45;
+            const lit = (currentSeason === "winter" ? 0.72 : currentSeason === "fall" ? 0.48 : 0.48 + Math.random() * 0.1) + lift;
+            crowns.setColorAt(ci++, c.setHSL(hue, sat, lit));
+          }
         }
       }
       wb.collider(s.x, y + 1.2, s.z, 0.32 * s.s, 1.2, 0.32 * s.s);
@@ -837,7 +974,7 @@ export function buildRocks(wb: WorldBuilder, spots: { x: number; z: number; s: n
   }
 }
 
-/** Locked region gates: barrier fence + sign + E-to-travel when unlocked. */
+/** Region landmarks: barriers start open (level 1). E tips discovery / fast travel after find. */
 export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
   const out = new Map<string, THREE.Group>();
   for (const r of REGIONS) {
@@ -856,11 +993,60 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
       nz = -nz;
     }
     // face the sign toward the approaching player (ranch side)
-    const sign = wb.signBoard(`${r.name} — closed`, mx + nx * 1.4, mz + nz * 1.4, Math.atan2(nx, nz), r.requirement);
+    const sign = wb.signBoard(`${r.name} — open`, mx + nx * 1.4, mz + nz * 1.4, Math.atan2(nx, nz), "Ride or walk in to discover");
     wb.group.remove(sign);
     grp.add(sign);
     wb.colliders[wb.colliders.length - 1]!.tag = `gate_${r.id}`;
-    // Ranch-side interact: locked toast, or teleport once the level/quest unlocks
+    // Trail milestones + lantern post flanking the gate (light road clutter)
+    {
+      const gy = heightAt(mx, mz);
+      for (const side of [-1, 1] as const) {
+        const sx = mx + (dx / len) * side * (len * 0.35) - nx * 0.6;
+        const sz = mz + (dz / len) * side * (len * 0.35) - nz * 0.6;
+        const stone = new THREE.Mesh(beveledBoxGeo(0.45, 0.7, 0.3, 0.04, 2), wb.mat(0xb0a898, 0.9));
+        stone.position.set(sx, gy + 0.35, sz);
+        stone.castShadow = true;
+        grp.add(stone);
+      }
+      const lx = mx - nx * 2.0;
+      const lz = mz - nz * 2.0;
+      const ly = heightAt(lx, lz);
+      const post = new THREE.Mesh(taperedPostGeo(2.0, 0.05, 0.07, 8), wb.mat(0x6a4a32, 0.9));
+      post.position.set(lx, ly + 1.0, lz);
+      post.castShadow = true;
+      grp.add(post);
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffc878, emissiveIntensity: 0.55 }),
+      );
+      lamp.position.set(lx, ly + 2.05, lz);
+      grp.add(lamp);
+      const rail = new THREE.Mesh(softRailGeo(0.8, 0.03, 6), wb.mat(0x6a4a32, 0.85));
+      rail.position.set(lx + nx * 0.35, ly + 1.5, lz + nz * 0.35);
+      grp.add(rail);
+      // Hitch post + water can at the gate apron
+      const hx = mx + nx * 1.6 + (dx / len) * 1.2;
+      const hz = mz + nz * 1.6 + (dz / len) * 1.2;
+      const hy = heightAt(hx, hz);
+      const hitch = new THREE.Mesh(taperedPostGeo(1.3, 0.05, 0.07, 8), wb.mat(0xf0ebe2, 0.55));
+      hitch.position.set(hx, hy + 0.65, hz);
+      hitch.castShadow = true;
+      grp.add(hitch);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 12), wb.mat(0x8a9088, 0.4, { metalness: 0.55 }));
+      ring.position.set(hx, hy + 1.15, hz);
+      ring.rotation.y = Math.atan2(nx, nz);
+      grp.add(ring);
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.28, 10), wb.mat(0x8a9aa8, 0.45, { metalness: 0.35 }));
+      can.position.set(hx - nx * 0.45, hy + 0.16, hz - nz * 0.45);
+      can.castShadow = true;
+      grp.add(can);
+      // Folded saddle blanket draped on the hitch
+      const blanket = new THREE.Mesh(beveledBoxGeo(0.45, 0.08, 0.55, 0.02, 2), wb.mat(0xa85a38, 0.75));
+      blanket.position.set(hx + nx * 0.15, hy + 1.05, hz + nz * 0.15);
+      blanket.rotation.y = Math.atan2(nx, nz);
+      blanket.castShadow = true;
+      grp.add(blanket);
+    }
     wb.interact({
       id: `region_gate_${r.id}`,
       kind: "region_gate",
@@ -868,7 +1054,7 @@ export function buildGates(wb: WorldBuilder): Map<string, THREE.Group> {
       z: mz + nz * 2.2,
       y: heightAt(mx, mz) + 1.1,
       r: 2.8,
-      label: `Gate — ${r.name}`,
+      label: `${r.name} — open`,
       data: { region: r.id, travel: r.id },
     });
     out.set(r.id, grp);

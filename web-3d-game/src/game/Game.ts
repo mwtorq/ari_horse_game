@@ -3,7 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { GameAudio, Locale } from "./audio.ts";
 import { Avatar, dressFromLook, type AvatarMode } from "./avatar.ts";
 import { HorseModel, type DressageMove, type HorseGait, type Lead } from "./horseModel.ts";
-import type { Input } from "./input.ts";
+import type { ActionCmd, Input } from "./input.ts";
 import { Menus } from "./menus.ts";
 import { Physics, type Mover } from "./physics.ts";
 import { ShowRun, showRewards } from "./showRuntime.ts";
@@ -46,11 +46,15 @@ import { knockRails, tickFenceRails, type JumpCourse } from "./world/courses.ts"
 import { FAST_TRAVEL, L, REGIONS, WILDS, WORLD_HALF } from "./world/layout.ts";
 import { heightAt, isWater, waterDepth } from "./world/terrain.ts";
 import { buildWorld, DEBRIS_SPOTS, type Courses, type World } from "./world/world.ts";
+import { grassHeightUniform } from "./world/nature.ts";
 
 const GAITS: HorseGait[] = ["halt", "walk", "trot", "canter", "gallop"];
 const GAIT_SPEED = [0, 1.7, 3.7, 6.6, 10.8];
 const GAIT_TURN = [1.9, 1.7, 1.45, 1.2, 0.85];
 const CAN_FULL = 4;
+/** Max hay flakes / grain scoops you can carry from the barn */
+const HAY_CARRY_MAX = 5;
+const GRAIN_CARRY_MAX = 5;
 /** trust % needed before a wild horse will let you mount */
 const WILD_MOUNT = 40;
 /** trust % needed before the barn Adopt sign will take them into a stall */
@@ -164,6 +168,8 @@ export class Game {
   private sprayTo = new THREE.Vector3();
   private carry: { kind: string; obj: THREE.Object3D } | null = null;
   private later: { t: number; fn: () => void }[] = [];
+  /** countdown to refresh stall feeders/troughs when Barn Auto-Care is owned */
+  private autoCareVisT = 0;
   private runOn = false;
   private brushProp: THREE.Object3D | null = null;
   private brushT = 0;
@@ -315,11 +321,14 @@ export class Game {
       this.physics.setTagEnabled(`gate_${r.id}`, !open);
     }
     w.places.setStandOpen(!!p.stand?.open);
+    grassHeightUniform.value = p.lawnHeight ?? 1;
   }
 
+  /** Physical visit is free from level 1 — barriers stay open. Fast travel still needs discovery. */
   regionOpen(id: string) {
     const r = REGIONS.find((x) => x.id === id);
-    return !r || this.p.level >= r.level || this.p.grants.includes(id);
+    if (!r) return true;
+    return this.p.level >= r.level || this.p.grants.includes(id);
   }
 
   /** Tack set for a horse mesh — null = bareback */
@@ -332,6 +341,7 @@ export class Game {
   private makeActor(rec: HorseRecord): HorseActor {
     const model = new HorseModel(rec.coat, rec.breed, this.horseTackId(rec));
     model.setStyle(rec.mane, rec.tail);
+    if (rec.merHorse) model.applyMerForm();
     this.scene.add(model.root);
     const a: HorseActor = {
       rec,
@@ -690,8 +700,11 @@ export class Game {
     const az = this.pos.z + moveDir.z * 1.6;
     const depthAhead = waterDepth(ax, az);
     const towardShore = depthAhead < depth - 0.12 || depthAhead < 0.85;
-    this.swimming = depth > 1.05 && !(towardShore && depthAhead < 0.95);
-    let max = this.swimming ? 2.4 : sprint ? 7.4 : 3.3;
+    const hasScuba = invQty(this.p, "scuba_gear") > 0;
+    // Scuba unlocks deep underwater city swimming (B108)
+    const scubaDeep = hasScuba && depth > 1.05;
+    this.swimming = (depth > 1.05 || scubaDeep) && !(towardShore && depthAhead < 0.95 && !scubaDeep);
+    let max = this.swimming ? (hasScuba ? 3.2 : 2.4) : sprint ? 7.4 : 3.3;
     if (depth > 0.35 && towardShore) max = Math.max(max, 4.6);
     if (buffActive(this.p, "player_speed")) max *= 1.3;
     if (buffActive(this.p, "player_sprint") && sprint) max *= 1.15;
@@ -747,33 +760,40 @@ export class Game {
       this.jumpCharge = -1;
     } else {
       let gaitKey = false;
+      let gaitToast: string | null = null;
       for (const c of cmds.ride) {
         if (c === "up") {
-          a.gait = Math.min(cap, a.gait + 1);
+          const next = Math.min(cap, a.gait + 1);
+          if (next === a.gait && a.gait < 4) gaitToast = "Horse needs care for a faster gait";
+          a.gait = next;
           gaitKey = true;
+          gaitToast = gaitToast ?? GAITS[a.gait]![0]!.toUpperCase() + GAITS[a.gait]!.slice(1);
         } else if (c === "down") {
           a.gait = Math.max(0, a.gait - 1);
           gaitKey = true;
+          gaitToast = GAITS[a.gait]![0]!.toUpperCase() + GAITS[a.gait]!.slice(1);
         } else if (c === "halt") {
           a.gait = 0;
           gaitKey = true;
+          gaitToast = "Halt";
         } else if (c === "leadLeft" || c === "leadRight") {
           const lead: Lead = c === "leadLeft" ? "left" : "right";
           if (a.gait === 0) a.gait = 1;
           else if (a.gait < 3) a.gait = Math.min(cap, 3);
           a.lead = lead;
           gaitKey = true;
+          gaitToast = `${lead[0]!.toUpperCase()}${lead.slice(1)} lead`;
         }
       }
+      if (gaitToast) this.ui.toast(gaitToast);
       if (a.gait > cap) a.gait = cap;
-      // Working gaits always win on ↑↓/W/S/H/lead:
+      // Working gaits win on ↑↓/W/S/H/lead:
       // - collected stays (modifier on any gait)
-      // - passage/piaffe/pirouette drop so they never trap you off canter/gallop
+      // - passage / piaffe / pirouette clear so they don't fight the new gait
       if (gaitKey && (a.move === "passage" || a.move === "piaffe" || a.move === "pirouette")) {
         a.move = "none";
-        // snap out of locked tempi so canter/gallop are felt immediately
-        a.speed = Math.max(a.speed, GAIT_SPEED[a.gait]! * speedFactor(h) * 0.7);
       }
+      // Pirouette is canter-family only; passage/piaffe need working trot
       if (a.move === "pirouette" && a.gait !== 3) a.move = "none";
       if ((a.move === "passage" || a.move === "piaffe") && a.gait !== 2) a.move = "none";
     }
@@ -781,7 +801,7 @@ export class Game {
     const swim = depth > 1.25;
     let target = GAIT_SPEED[a.gait]! * speedFactor(h);
     if (buffActive(this.p, "horse_speed")) target *= 1.15;
-    // Collected shortens the *current* gait (any). Passage/piaffe are trot tempi; pirouette is canter.
+    // Collected shortens the *current* gait (any). Passage/piaffe = trot tempi; pirouette = canter-family.
     if (a.move === "collected") target *= 0.7;
     else if (a.move === "passage") target = Math.min(target, 1.6);
     else if (a.move === "piaffe") target = Math.min(target, 0.15);
@@ -794,7 +814,12 @@ export class Game {
     } else this.sprint = Math.min(100, this.sprint + dt * 7);
     if (swim) target = Math.min(target, 2.6);
     const airborne = a.airT > 0;
-    if (!airborne) a.speed += (target - a.speed) * Math.min(1, dt * (target > a.speed ? 1.6 : 2.6));
+    // Gentler speed catch-up so gait / dressage changes don't hitch the horse forward
+    if (!airborne) {
+      const up = target > a.speed;
+      const rate = a.move === "piaffe" || a.move === "pirouette" ? (up ? 1.05 : 1.55) : up ? 1.35 : 2.05;
+      a.speed += (target - a.speed) * Math.min(1, dt * rate);
+    }
     // steering
     this.fastTurnT = Math.max(0, this.fastTurnT - dt);
     const raceTurn =
@@ -1203,31 +1228,58 @@ export class Game {
             this.fastTurnT = 0.9;
           }
           break;
-        case "dress1":
-        case "dress2":
-        case "dress3":
-        case "dress4": {
+        case "gait1":
+        case "gait2":
+        case "gait3":
+        case "gait4":
+        case "gait5":
+        case "gait6":
+        case "gait7": {
           const a = this.activeActor();
           if (this.mode !== "ride" || !a) break;
-          const mv: DressageMove = (["collected", "passage", "piaffe", "pirouette"] as const)[Number(act.slice(-1)) - 1]!;
-          // Toggle off — restore working gait feel
-          if (a.move === mv) {
-            a.move = "none";
-            this.ui.toast("Working gaits");
+          const n = Number(act.slice(-1));
+          const cap = Math.min(careGaitCap(a.rec), this.show && !this.show.allowGallop ? 3 : 4);
+          // 1–4 working · 5 passage · 6 piaffe · 7 pirouette
+          if (n >= 1 && n <= 4) {
+            const want = Math.min(n, cap);
+            if (want < n) {
+              this.ui.toast(n >= 4 ? "Too tired for gallop — feed / rest first" : "Horse needs care before that gait", "warn");
+            }
+            a.gait = want;
+            a.move = a.move === "collected" ? "collected" : "none";
+            a.speed = Math.max(a.speed, GAIT_SPEED[a.gait]! * speedFactor(a.rec) * 0.55);
+            this.ui.toast(GAITS[a.gait]![0]!.toUpperCase() + GAITS[a.gait]!.slice(1));
             break;
           }
-          // Never force gait down (that stole canter). Require the matching gait instead.
-          if (mv === "pirouette" && a.gait !== 3) {
-            this.ui.toast("Pirouette needs canter — ↑ to canter first");
+          if (n === 5 || n === 6) {
+            // Passage / piaffe — auto-select trot (user asked these as numbered free-play gaits)
+            if (cap < 2) {
+              this.ui.toast("Horse needs care before dressage tempi", "warn");
+              break;
+            }
+            a.gait = 2;
+            const mv: DressageMove = n === 5 ? "passage" : "piaffe";
+            a.move = a.move === mv ? "none" : mv;
+            this.ui.toast(a.move === "none" ? "Trot" : n === 5 ? "Passage" : "Piaffe");
             break;
           }
-          if ((mv === "passage" || mv === "piaffe") && a.gait !== 2) {
-            this.ui.toast(`${mv[0]!.toUpperCase()}${mv.slice(1)} needs trot — ↑/↓ to trot first`);
+          if (n === 7) {
+            if (cap < 3) {
+              this.ui.toast("Horse needs care before canter / pirouette", "warn");
+              break;
+            }
+            a.gait = 3;
+            a.move = a.move === "pirouette" ? "none" : "pirouette";
+            this.ui.toast(a.move === "none" ? "Canter" : "Pirouette");
             break;
           }
-          // Collected: any gait (including canter/gallop). Others: gait already correct.
-          a.move = mv;
-          this.ui.toast(mv[0]!.toUpperCase() + mv.slice(1));
+          break;
+        }
+        case "collected": {
+          const a = this.activeActor();
+          if (this.mode !== "ride" || !a || a.gait < 1) break;
+          a.move = a.move === "collected" ? "none" : "collected";
+          this.ui.toast(a.move === "collected" ? "Collected" : "Working");
           break;
         }
         case "map":
@@ -1269,19 +1321,34 @@ export class Game {
     const a = this.nearestHorse(3.2);
     if (!a) return this.ui.toast("Stand next to a horse to feed it (F).", "warn");
     if (a.rec.wild) return this.tame(a);
-    const order: [string, FoodKind][] = [
-      ["hay_flake", "hay"],
-      ["grain_scoop", "grain"],
-      ["crop_carrot", "carrot"],
-      ["carrot", "carrot"],
-      ["apple", "apple"],
-      ["power_grain", "power_grain"],
-      ["energy_mash", "energy_mash"],
-      ["horse_treat", "treat"],
-      ["sugar", "sugar"],
-    ];
+    const order: [string, FoodKind][] = a.rec.merHorse
+      ? [
+          ["kelp", "kelp"],
+          ["mermaid_treat", "mermaid_treat"],
+          ["coral_crunch", "coral_crunch"],
+          ["horse_treat", "treat"],
+          ["hay_flake", "hay"],
+          ["grain_scoop", "grain"],
+        ]
+      : [
+          ["hay_flake", "hay"],
+          ["cut_grass", "hay"],
+          ["grain_scoop", "grain"],
+          ["crop_carrot", "carrot"],
+          ["carrot", "carrot"],
+          ["apple", "apple"],
+          ["power_grain", "power_grain"],
+          ["energy_mash", "energy_mash"],
+          ["horse_treat", "treat"],
+          ["sugar", "sugar"],
+        ];
     const pick = order.find(([id]) => invQty(this.p, id) > 0);
-    if (!pick) return this.ui.toast("No food in your bag — take hay or grain in the barn (E).", "warn");
+    if (!pick) {
+      return this.ui.toast(
+        a.rec.merHorse ? "Mer-horses need kelp or mer treats." : "No food in your bag — take hay or grain in the barn (E).",
+        "warn",
+      );
+    }
     takeItem(this.p, pick[0]);
     const msg = feedHorse(a.rec, pick[1]);
     this.audio.nicker();
@@ -1352,6 +1419,10 @@ export class Game {
   /** Pet a wild horse — builds trust so you can mount and eventually adopt them */
   petWild(a: HorseActor) {
     if (a.pos.distanceTo(this.pos) > 3.2) return this.ui.toast(`Walk closer to pet ${a.rec.name}.`, "warn");
+    if (a.rec.merHorse) {
+      const deep = waterDepth(a.pos.x, a.pos.z) > 1.4 || Math.hypot(a.pos.x - L.underwater.x, a.pos.z - L.underwater.z) < L.underwater.r;
+      if (!deep) return this.ui.toast(`${a.rec.name} is a mer-horse — approach them underwater.`, "warn");
+    }
     const maxWalk = a.rec.tier >= 3 ? 2.4 : a.rec.tier === 2 ? 3.0 : 3.5;
     if (this.moveSpeed > maxWalk) return this.ui.toast("Slow down — walk calmly to pet a wild horse.", "warn");
     const raw = 8 + a.rec.stats.calmness * 0.1;
@@ -1402,7 +1473,32 @@ export class Game {
     if (a.pos.distanceTo(this.pos) > 3.5) return this.ui.toast(`Walk closer to feed ${a.rec.name}.`, "warn");
     const maxRun = a.rec.tier >= 3 ? 2.6 : a.rec.tier === 2 ? 3.2 : 4;
     if (this.moveSpeed > maxRun) return this.ui.toast("Approach slowly — don't run at a wild horse.", "warn");
-    const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar", "hay_flake", "grain_scoop"];
+    // Mer-horses: tame only underwater (B109)
+    if (a.rec.merHorse) {
+      const deep = waterDepth(a.pos.x, a.pos.z) > 1.4 || Math.hypot(a.pos.x - L.underwater.x, a.pos.z - L.underwater.z) < L.underwater.r;
+      if (!deep) return this.ui.toast(`${a.rec.name} is a mer-horse — they can only be tamed underwater.`, "warn");
+      const merFoods = ["kelp", "mermaid_treat", "coral_crunch"];
+      const mf = merFoods.find((id) => invQty(this.p, id) > 0);
+      if (!mf) return this.ui.toast("Mer-horses want kelp or mer treats (gather kelp underwater, or buy from Mary once you own one).", "warn");
+      takeItem(this.p, mf);
+      const raw = 14 + a.rec.stats.calmness * 0.18 + (mf === "mermaid_treat" ? 12 : mf === "coral_crunch" ? 8 : 6);
+      const gain = raw * wildTrustScale(a.rec);
+      const before = a.rec.bonded;
+      a.rec.bonded = Math.min(100, a.rec.bonded + gain);
+      a.rec.needs.hunger = Math.min(100, a.rec.needs.hunger + 14);
+      a.rec.needs.happiness = Math.min(100, a.rec.needs.happiness + 12);
+      this.audio.nicker();
+      const trust = Math.round(a.rec.bonded);
+      if (before < WILD_ADOPT && a.rec.bonded >= WILD_ADOPT) {
+        this.ui.toast(`${a.rec.name} is ready to adopt — use the Adopt sign in the barn aisle.`, "good", 5000);
+      } else {
+        this.ui.toast(`${a.rec.name} trusts you more (${trust}%). Keep offering kelp underwater.`, "good");
+      }
+      this.msgs(bump(this.p, "feed"));
+      this.requestSave();
+      return;
+    }
+    const foods = ["horse_treat", "apple", "carrot", "crop_carrot", "sugar", "hay_flake", "cut_grass", "grain_scoop"];
     const f = foods.find((id) => invQty(this.p, id) > 0);
     if (!f) return this.ui.toast("Wild horses like treats, apples, carrots, hay, or grain.", "warn");
     takeItem(this.p, f);
@@ -1523,7 +1619,7 @@ export class Game {
       const r = it.r + (riding ? 1.6 : 0);
       if (d > r || d >= bd) continue;
       if (it.kind === "debris" && this.p.debrisCleared.includes(it.id)) continue;
-      if (it.kind === "resource" || it.kind === "apple_tree") if (this.p.harvestedToday.includes(String(it.data?.node ?? it.id))) continue;
+      if (it.kind === "resource" || it.kind === "apple_tree" || it.kind === "kelp") if (this.p.harvestedToday.includes(String(it.data?.node ?? it.id))) continue;
       if (it.kind === "trailer" && !this.p.upgrades.includes("upgrade_trailer")) continue;
       if (Math.abs(heightAt(it.x, it.z) + 1 - this.pos.y) > 4 && it.kind !== "npc") continue;
       bd = d;
@@ -1537,21 +1633,25 @@ export class Game {
     const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate"];
     if (riding && footOnly.includes(it.kind)) return `Dismount (halt + D) to: ${it.label}`;
     if (it.kind === "ranch_gate") {
-      if (this.p.level < 2 && !this.p.grants.includes("town")) return `E — Town road (Lv 2)`;
-      return this.world.places.isTownGateOpen() ? `E — Travel to Willow Creek` : `E — Open the town gate`;
+      const TOWN_LVL = 1;
+      if (this.p.level < TOWN_LVL && !this.p.grants.includes("town")) return `E — Town road (Lv ${TOWN_LVL})`;
+      if (!this.world.places.isTownGateOpen()) return `E — Open the town gate`;
+      return this.p.explored.includes("town") ? `E — Fast travel to Willow Creek` : `E — Close the town gate`;
     }
     if (it.kind === "region_gate") {
       const rid = String(it.data?.region ?? "");
+      const spotId = String(it.data?.travel ?? rid);
       const r = REGIONS.find((x) => x.id === rid);
       if (r && !this.regionOpen(rid)) return `E — ${r.name} locked (${r.requirement})`;
-      return `E — Enter ${r?.name ?? "area"}`;
+      if (this.p.explored.includes(spotId)) return `E — Fast travel to ${r?.name ?? "area"}`;
+      return `E — ${r?.name ?? "Area"} is open — ride or walk in to discover`;
     }
     return `E — ${it.label}`;
   }
 
   interact(it: Interactable) {
     const riding = this.mode === "ride";
-    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate"];
+    const footOnly = ["watering_can", "farm_stand", "bed", "wardrobe", "fireplace", "plot", "debris", "resource", "apple_tree", "mailbox", "hay", "grain", "well", "tack_rack", "wash", "stall", "stall_door", "feeder", "stall_trough", "hose", "ranch_gate", "adopt_board", "pasture_gate", "region_gate", "arena_gate", "cave_passage", "kelp"];
     if (riding && footOnly.includes(it.kind)) return this.ui.toast("Dismount first (halt, then D).", "warn");
     const p = this.p;
     switch (it.kind) {
@@ -1577,16 +1677,22 @@ export class Game {
         return this.ui.toast("Got the watering can! Fill it at the little well by the garden.", "good");
       case "farm_stand":
         return this.menus.farmStand();
-      case "hay":
-        if (invQty(p, "hay_flake") >= 6) return this.ui.toast("Your arms are full of hay.");
-        addItem(p, "hay_flake", 2);
+      case "hay": {
+        const have = invQty(p, "hay_flake");
+        if (have >= HAY_CARRY_MAX) return this.ui.toast(`Your arms are full of hay (${HAY_CARRY_MAX} max).`);
+        const take = Math.min(2, HAY_CARRY_MAX - have);
+        addItem(p, "hay_flake", take);
         this.audio.pick();
-        return this.ui.toast("Took 2 hay flakes. Press F next to your horse.", "good");
-      case "grain":
-        if (invQty(p, "grain_scoop") >= 6) return this.ui.toast("You have plenty of grain.");
-        addItem(p, "grain_scoop", 2);
+        return this.ui.toast(`Took ${take} hay flake${take === 1 ? "" : "s"} (${have + take}/${HAY_CARRY_MAX}). Press F next to your horse.`, "good");
+      }
+      case "grain": {
+        const have = invQty(p, "grain_scoop");
+        if (have >= GRAIN_CARRY_MAX) return this.ui.toast(`You have plenty of grain (${GRAIN_CARRY_MAX} max).`);
+        const take = Math.min(2, GRAIN_CARRY_MAX - have);
+        addItem(p, "grain_scoop", take);
         this.audio.pick();
-        return this.ui.toast("Scooped 2 grain. Press F next to your horse.", "good");
+        return this.ui.toast(`Scooped ${take} grain (${have + take}/${GRAIN_CARRY_MAX}). Press F next to your horse.`, "good");
+      }
       case "trough": {
         const yt = this.world.barn.yardTrough;
         if (this.hose.held) {
@@ -1621,31 +1727,67 @@ export class Game {
       case "stall_door":
         return this.toggleStallDoor(Number(it.data?.index ?? 0), it);
       case "ranch_gate": {
-        const TOWN_LVL = 2;
+        const TOWN_LVL = 1;
         if (p.level < TOWN_LVL && !p.grants.includes("town")) {
           return this.ui.toast(`Town road unlocks at level ${TOWN_LVL} (you’re Lv ${p.level}).`, "warn");
         }
-        // Open → travel; closed → open the leaves (second press travels)
+        // Closed → open leaves. Open + discovered → fast travel. Open + not found → tip / close.
         if (this.world.places.isTownGateOpen()) {
-          if (!p.explored.includes("town")) p.explored.push("town");
+          if (!p.explored.includes("town")) {
+            return this.ui.toast("Ride east into Willow Creek to discover it — then you can fast travel.", "info");
+          }
           const err = this.fastTravel("town");
           if (err) return this.ui.toast(err, "warn");
           return;
         }
         const open = this.world.places.toggleTownGate();
         this.physics.setTagEnabled("ranch_gate_town", !open);
-        it.label = "Travel to Willow Creek (or close gate)";
+        it.label = p.explored.includes("town") ? "Fast travel to Willow Creek (or close gate)" : "Town gate";
         this.audio.door();
-        return this.ui.toast("Town gate open — press E again to travel, or ride west.", "good");
+        return this.ui.toast(
+          p.explored.includes("town")
+            ? "Town gate open — press E to fast travel, or ride east."
+            : "Town gate open — ride east to Willow Creek to discover it.",
+          "good",
+        );
+      }
+      case "cave_passage": {
+        const dest = String(it.data?.dest ?? "underwater");
+        if (dest === "underwater") {
+          this.teleportPlayer(L.underwater.x, L.underwater.z + 18);
+          markExplored(p, "underwater");
+          markExplored(p, "caves");
+          this.ui.toast("You slip through the secret cave into the underwater city.", "good", 4000);
+        } else {
+          this.teleportPlayer(L.caves.x - 8, L.caves.z);
+          markExplored(p, "caves");
+          this.ui.toast("You climb back through the cave to the pine forest.", "good", 3500);
+        }
+        this.requestSave();
+        return;
+      }
+      case "kelp": {
+        if (p.harvestedToday.includes(it.id)) return this.ui.toast("You already gathered from this kelp bed today.");
+        addItem(p, "kelp", 2);
+        p.harvestedToday.push(it.id);
+        this.audio.pick();
+        this.msgs(bump(p, "gather_herb"));
+        this.requestSave();
+        return this.ui.toast("Gathered fresh kelp — mer-horses love it.", "good");
       }
       case "region_gate": {
         const rid = String(it.data?.region ?? "");
         const spotId = String(it.data?.travel ?? rid);
+        const r = REGIONS.find((x) => x.id === rid);
         if (!this.regionOpen(rid)) {
-          const r = REGIONS.find((x) => x.id === rid);
           return this.ui.toast(r ? `${r.name} locked — ${r.requirement}.` : "This gate is locked.", "warn");
         }
-        if (!p.explored.includes(spotId)) p.explored.push(spotId);
+        if (!p.explored.includes(spotId)) {
+          return this.ui.toast(
+            `${r?.name ?? "This place"} is open — ride or walk in to discover it. Fast travel unlocks after.`,
+            "info",
+          );
+        }
         const err = this.fastTravel(spotId);
         if (err) return this.ui.toast(err, "warn");
         return;
@@ -1947,7 +2089,7 @@ export class Game {
   }
 
   private carryingFood() {
-    return ["grain_scoop", "hay_flake", "crop_carrot", "carrot", "apple", "power_grain", "energy_mash", "horse_treat", "sugar"].some((id) => invQty(this.p, id) > 0);
+    return ["grain_scoop", "hay_flake", "cut_grass", "crop_carrot", "carrot", "apple", "power_grain", "energy_mash", "horse_treat", "sugar"].some((id) => invQty(this.p, id) > 0);
   }
 
   private syncActions() {
@@ -1955,14 +2097,18 @@ export class Game {
     if (this.show) return this.ui.setActions([]);
     if (this.mode === "ride") {
       this.ui.setTouchRiding(true);
-      // Free-play dressage: all four moves available outside the show
       const a = this.activeActor();
       const mv = a?.move ?? "none";
+      const g = a?.gait ?? 0;
       return this.ui.setActions([
-        { id: "dress1", label: "1 Collect", on: mv === "collected" },
-        { id: "dress2", label: "2 Passage", on: mv === "passage" },
-        { id: "dress3", label: "3 Piaffe", on: mv === "piaffe" },
-        { id: "dress4", label: "4 Pirouette", on: mv === "pirouette" },
+        { id: "gait1", label: "1 Walk", on: g === 1 && mv === "none" },
+        { id: "gait2", label: "2 Trot", on: g === 2 && mv === "none" },
+        { id: "gait3", label: "3 Canter", on: g === 3 && mv === "none" },
+        { id: "gait4", label: "4 Gallop", on: g === 4 && mv === "none" },
+        { id: "gait5", label: "5 Passage", on: mv === "passage" },
+        { id: "gait6", label: "6 Piaffe", on: mv === "piaffe" },
+        { id: "gait7", label: "7 Pirouette", on: mv === "pirouette" },
+        { id: "collected", label: "0 Collect", on: mv === "collected" },
         { id: "dismount", label: "Dismount (D)" },
       ]);
     }
@@ -2032,26 +2178,68 @@ export class Game {
       case "water":
         this.waterNearest();
         break;
-      case "dress1":
-      case "dress2":
-      case "dress3":
-      case "dress4":
-        this.handleActions([id]);
+      case "gait1":
+      case "gait2":
+      case "gait3":
+      case "gait4":
+      case "gait5":
+      case "gait6":
+      case "gait7":
+      case "collected":
+        this.handleActions([id as ActionCmd]);
         break;
     }
     this.syncActions();
   }
 
+  /** Ranch yard mowing: Push Mower from Mark, on foot, grass tall enough */
+  private canMow(): boolean {
+    if (this.mode !== "foot") return false;
+    if (invQty(this.p, "lawn_mower") <= 0) return false;
+    if ((this.p.lawnHeight ?? 1) < 0.38) return false;
+    if (Math.abs(this.pos.x) > L.ranchFence - 2 || Math.abs(this.pos.z) > L.ranchFence - 2) return false;
+    if (this.world.barn.insideTest(this.pos.x, this.pos.z) || this.world.house.insideTest(this.pos.x, this.pos.z)) return false;
+    return true;
+  }
+
+  private doMow() {
+    if (!this.canMow()) {
+      if (invQty(this.p, "lawn_mower") <= 0) return this.ui.toast("Buy a Push Mower at Mark's Equipment in town.", "warn");
+      if ((this.p.lawnHeight ?? 1) < 0.38) return this.ui.toast("The grass is already short — it grows back overnight.", "warn");
+      return this.ui.toast("Mow the ranch yard grass while on foot.", "warn");
+    }
+    const before = this.p.lawnHeight ?? 1;
+    this.p.lawnHeight = Math.max(0.22, before - 0.32);
+    grassHeightUniform.value = this.p.lawnHeight;
+    const qty = before > 0.75 ? 3 : 2;
+    addItem(this.p, "cut_grass", qty);
+    bumpStrength(this.p, 0.6);
+    this.audio.pick();
+    this.requestSave();
+    const short = this.p.lawnHeight <= 0.25;
+    return this.ui.toast(
+      short
+        ? `Mowed the lawn short — got ${qty} Cut Grass. Feed horses or sell to Mark. Grows back overnight.`
+        : `Cut a swath — got ${qty} Cut Grass. Press E again to keep mowing.`,
+      "good",
+    );
+  }
+
   /** What E would do on foot: nearby world prompt, else pet a wild / brush owned */
-  private eTarget(): "prompt" | "brush" | "pet" | null {
+  private eTarget(): "prompt" | "brush" | "pet" | "mow" | null {
     if (this.current) return "prompt";
     if (this.mode !== "foot") return null;
     const h = this.nearestHorse(3.2);
-    if (!h) return null;
-    if (h.rec.wild) return "pet";
-    if (!h.rec.owned) return null;
-    if (h.state === "stall" && h.rec.stallIndex !== null && !this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z)) return null;
-    return "brush";
+    if (h) {
+      if (h.rec.wild) return "pet";
+      if (h.rec.owned) {
+        if (h.state === "stall" && h.rec.stallIndex !== null && !this.world.barn.stalls[h.rec.stallIndex]!.inside(this.pos.x, this.pos.z)) {
+          /* outside closed stall — fall through */
+        } else return "brush";
+      }
+    }
+    if (this.canMow()) return "mow";
+    return null;
   }
 
   private useE() {
@@ -2059,6 +2247,7 @@ export class Game {
     if (t === "prompt") this.interact(this.current!);
     else if (t === "pet") this.doAction("pet");
     else if (t === "brush") this.doAction("brush");
+    else if (t === "mow") this.doMow();
   }
 
   private showBrush() {
@@ -2108,12 +2297,28 @@ export class Game {
     this.audio.door();
   }
 
+  /** Keep stall troughs full and feeders stocked when Barn Auto-Care is installed. */
+  private syncAutoCareVisuals(dt: number) {
+    if (!this.p.upgrades.includes("upgrade_autocare")) return;
+    this.autoCareVisT -= dt;
+    if (this.autoCareVisT > 0) return;
+    this.autoCareVisT = 2.2;
+    for (const a of this.horses.values()) {
+      if (!a.rec.owned || a.rec.stallIndex === null || a.rec.inPasture) continue;
+      const s = this.world.barn.stalls[a.rec.stallIndex];
+      if (!s) continue;
+      if (s.getWater() < 0.85) s.setWater(1);
+      s.setFeed(true, a.rec.hayToday ? "hay" : "grain");
+    }
+  }
+
   fillFeeder(idx: number) {
     const a = this.stallHorse(idx);
     if (!a) return this.ui.toast(`Stall ${idx + 1} is empty — nobody to feed here.`);
     const order: [string, FoodKind][] = [
       ["grain_scoop", "grain"],
       ["hay_flake", "hay"],
+      ["cut_grass", "hay"],
       ["crop_carrot", "carrot"],
       ["carrot", "carrot"],
       ["apple", "apple"],
@@ -2216,6 +2421,7 @@ export class Game {
       this.later = this.later.filter((l) => l.t > 0);
       for (const l of due) l.fn();
     }
+    this.syncAutoCareVisuals(dt);
     this.updateHose();
     this.updateBrush(dt);
     this.updateBath(dt);
@@ -2522,6 +2728,8 @@ export class Game {
     const before = seasonOf(Math.max(1, this.p.clock.dayIndex - 1));
     const report = newDay(this.p);
     for (const pl of this.p.plots) pl.watered = false;
+    // Meadow grows overnight after a mow
+    this.p.lawnHeight = Math.min(1, (this.p.lawnHeight ?? 1) + 0.38);
     this.syncHorses();
     this.syncResources();
     this.syncCrops();
@@ -2586,7 +2794,16 @@ export class Game {
       const r = REGIONS.find((rg) => x > rg.rect.x0 && x < rg.rect.x1 && z > rg.rect.z0 && z < rg.rect.z1);
       if (r) {
         name = r.name;
-        loc = r.id === "beach" ? "beach" : r.id === "forest" ? "forest" : r.id === "caves" || r.id === "mines" ? "cave" : r.id === "show_grounds" || r.id === "racetrack" ? "show" : "farm";
+        loc =
+          r.id === "beach" || r.id === "underwater"
+            ? "beach"
+            : r.id === "forest" || r.id === "dark_forest"
+              ? "forest"
+              : r.id === "caves" || r.id === "mines"
+                ? "cave"
+                : r.id === "show_grounds" || r.id === "racetrack"
+                  ? "show"
+                  : "farm";
         if (markExplored(this.p, r.id)) {
           this.ui.toast(`Discovered ${r.name}! +20 XP`, "good");
           this.msgs(addXp(this.p, 20));
@@ -2667,6 +2884,9 @@ export class Game {
     } else if (!prompt && this.mode === "foot" && act && act.pos.distanceTo(this.pos) < 3 && act.state !== "stall" && act.state !== "pasture")
       prompt = `E brush · F feed · M mount ${act.rec.name} · L ${act.state === "led" ? "stop leading" : "lead"}`;
     if (!prompt && this.mode === "ride" && act && act.speed < 0.6) prompt = "D — dismount";
+    if (!prompt && this.canMow()) prompt = "E — Mow the grass (Push Mower)";
+    else if (!prompt && this.mode === "foot" && invQty(this.p, "lawn_mower") > 0 && (this.p.lawnHeight ?? 1) < 0.38 && Math.abs(this.pos.x) < L.ranchFence && Math.abs(this.pos.z) < L.ranchFence && !this.world.barn.insideTest(this.pos.x, this.pos.z) && !this.world.house.insideTest(this.pos.x, this.pos.z))
+      prompt = "Lawn is short — grass grows back overnight";
     this.ui.prompt(prompt);
     this.drawMinimap();
   }
@@ -2758,8 +2978,9 @@ export class Game {
   fastTravel(id: string): string | null {
     const spot = FAST_TRAVEL.find((s) => s.id === id);
     if (!spot) return "Unknown place.";
-    if (!spot.starter && !this.p.explored.includes(spot.id)) return "Explore there on foot first, then you can travel back.";
-    if (spot.region && !this.regionOpen(spot.region)) return "That area is still locked.";
+    if (!spot.starter && !this.p.explored.includes(spot.id)) {
+      return "Discover that place by riding or walking there first, then you can fast travel back.";
+    }
     if (this.show) return "Finish the show first.";
     if (this.mode === "ride") {
       const a = this.activeActor();
@@ -2784,8 +3005,9 @@ export class Game {
     return null;
   }
 
+  /** Starter spots + places the player has physically discovered */
   travelUnlocked() {
-    return FAST_TRAVEL.filter((s) => (s.starter || this.p.explored.includes(s.id)) && (!s.region || this.regionOpen(s.region)));
+    return FAST_TRAVEL.filter((s) => s.starter || this.p.explored.includes(s.id));
   }
 
   /** Expose for menus */

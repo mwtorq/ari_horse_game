@@ -1,0 +1,568 @@
+{
+ "materials": [
+  {
+   "name": "barn_red",
+   "base": "Textures/planks_white_diff.jpg",
+   "normal": "Textures/planks_white_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.62,
+    0.13,
+    0.1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "trim_white",
+   "base": "Textures/planks_white_diff.jpg",
+   "normal": "Textures/planks_white_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    0.98,
+    0.95
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "house_siding",
+   "base": "Textures/planks_white_diff.jpg",
+   "normal": "Textures/planks_white_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.97,
+    0.96,
+    0.92
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "fence_white",
+   "base": "Textures/planks_white_diff.jpg",
+   "normal": "Textures/planks_white_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.98,
+    0.97,
+    0.94
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "porch_wood",
+   "base": "Textures/planks_weathered_diff.jpg",
+   "normal": "Textures/planks_weathered_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.85,
+    0.82,
+    0.78
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "roof_metal",
+   "base": "Textures/corrugated_iron_diff.jpg",
+   "normal": "Textures/corrugated_iron_nor.jpg",
+   "metallicGloss": "Textures/corrugated_iron_ms.png",
+   "occlusion": "",
+   "color": [
+    0.82,
+    0.84,
+    0.86
+   ],
+   "smoothness": 0.5,
+   "metallic": 1.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "roof_slate",
+   "base": "Textures/roof_slates_diff.jpg",
+   "normal": "Textures/roof_slates_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.62,
+    0.64,
+    0.68
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "brick",
+   "base": "Textures/red_brick_diff.jpg",
+   "normal": "Textures/red_brick_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.9,
+    0.75,
+    0.7
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "foundation",
+   "base": "Textures/stone_base_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.75,
+    0.73,
+    0.7
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "glass",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.12,
+    0.16,
+    0.2
+   ],
+   "smoothness": 0.9,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "shutter_green",
+   "base": "Textures/planks_white_diff.jpg",
+   "normal": "Textures/planks_white_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.13,
+    0.28,
+    0.17
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "door_dark",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.08,
+    0.06,
+    0.05
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "metal_dark",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "smoothness": 0.5,
+   "metallic": 0.8,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "grass_blades",
+   "base": "Textures/grass_blade_atlas.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree02_bark",
+   "base": "Textures/tree02_bark_diff.jpg",
+   "normal": "Textures/tree02_bark_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree02_leaves",
+   "base": "Textures/tree02_leaves_diff.jpg",
+   "normal": "Textures/tree02_leaves_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree02_branches",
+   "base": "Textures/tree02_branches_diff.jpg",
+   "normal": "Textures/tree02_branches_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree02far_bark",
+   "base": "Textures/tree02_bark_diff.jpg",
+   "normal": "Textures/tree02_bark_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree02far_leaves",
+   "base": "Textures/tree02_leaves_diff.jpg",
+   "normal": "Textures/tree02_leaves_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree02far_branches",
+   "base": "Textures/tree02_branches_diff.jpg",
+   "normal": "Textures/tree02_branches_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree01_bark",
+   "base": "Textures/tree01_bark_diff.jpg",
+   "normal": "Textures/tree01_bark_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree01_leaves",
+   "base": "Textures/tree01_leaves_diff.jpg",
+   "normal": "Textures/tree01_leaves_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree01_branches",
+   "base": "Textures/tree01_branches_diff.jpg",
+   "normal": "Textures/tree01_branches_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree01far_bark",
+   "base": "Textures/tree01_bark_diff.jpg",
+   "normal": "Textures/tree01_bark_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree01far_leaves",
+   "base": "Textures/tree01_leaves_diff.jpg",
+   "normal": "Textures/tree01_leaves_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "tree01far_branches",
+   "base": "Textures/tree01_branches_diff.jpg",
+   "normal": "Textures/tree01_branches_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "shrub",
+   "base": "Textures/shrub_diff.jpg",
+   "normal": "Textures/shrub_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": true
+  },
+  {
+   "name": "coat_B",
+   "base": "Textures/sleipner_coat_diff.jpg",
+   "normal": "Textures/sleipner_coat_nor.jpg",
+   "metallicGloss": "Textures/sleipner_coat_ms.png",
+   "occlusion": "Textures/sleipner_coat_ao.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tail_hair",
+   "base": "Textures/sleipner_hair.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.4,
+   "instancing": false
+  },
+  {
+   "name": "tack_leather",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.16,
+    0.075,
+    0.03
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_pad",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.05,
+    0.07,
+    0.16
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_metal",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.75,
+    0.75,
+    0.73
+   ],
+   "smoothness": 0.65,
+   "metallic": 0.9,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  }
+ ],
+ "terrain": [
+  {
+   "key": "grass",
+   "base": "Textures/terrain_grass_diff.jpg",
+   "normal": "Textures/terrain_grass_nor.jpg",
+   "tile": 3.0
+  },
+  {
+   "key": "path",
+   "base": "Textures/terrain_path_diff.jpg",
+   "normal": "Textures/terrain_path_nor.jpg",
+   "tile": 3.0
+  },
+  {
+   "key": "dry",
+   "base": "Textures/terrain_dry_diff.jpg",
+   "normal": "Textures/terrain_grass_nor.jpg",
+   "tile": 4.0
+  }
+ ]
+}

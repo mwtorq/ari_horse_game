@@ -23,7 +23,7 @@ import {
 } from "./systems/playerState.ts";
 import { formatPlayTime } from "./systems/profiles.ts";
 import { MAIN_QUESTS, SIDE_QUESTS, npcQuestFor, questProgressText } from "./systems/quests.ts";
-import { backpackCategory, BREED_TIERS, BUYER_BLURB, BUYERS, itemById, itemsForShop, SHOP_LABELS, standable, standPrice } from "./systems/shops.ts";
+import { backpackCategory, BREED_TIERS, BUYER_BLURB, BUYERS, itemById, itemsForShop, ownsMerHorse, SHOP_LABELS, standable, standPrice } from "./systems/shops.ts";
 import type { HorseRecord, ManeStyle, ShopId, TailStyle } from "./systems/types.ts";
 import { button, el } from "./ui.ts";
 import type { Interactable } from "./world/builders.ts";
@@ -90,7 +90,7 @@ export class Menus {
         el("div", "coins-line", `🪙 ${p.coins} coins · Level ${p.level}`, body);
         el("h3", "", "Buy", body);
         const list = el("div", "item-list", "", body);
-        for (const item of itemsForShop(id)) {
+        for (const item of itemsForShop(id, { ownsMerHorse: ownsMerHorse(p.horses) })) {
           const owned =
             (item.kind === "tack" && p.ownedTack.includes(item.id)) ||
             (item.kind === "outfit" && p.ownedOutfits.includes(item.id)) ||
@@ -102,8 +102,9 @@ export class Menus {
           el("div", "item-name", item.name, info);
           el("div", "item-desc", item.desc, info);
           const locked = (item.level ?? 0) > p.level;
-          const label = owned ? "Owned" : locked ? `Lv ${item.level}` : `${item.price} 🪙`;
+          const label = owned ? "Owned" : locked ? `Need Lv ${item.level}` : `${item.price} 🪙`;
           const b = button(label, () => {
+            if (locked) return this.ui.toast(`Reach level ${item.level} to buy ${item.name}.`, "warn");
             if (p.coins < item.price) return this.ui.toast("Not enough coins.", "warn");
             addCoins(p, -item.price);
             if (item.kind === "tack") p.ownedTack.push(item.id);
@@ -112,6 +113,7 @@ export class Menus {
               p.upgrades.push(item.effect!);
               this.g.applyRanchState();
               if (item.effect === "upgrade_paint") this.ui.toast("Great-Grandma Nina's barn is red again!", "good", 5000);
+              if (item.effect === "upgrade_autocare") this.ui.toast("Barn Auto-Care is online — stalled horses get grain, hay, and water automatically.", "good", 5500);
             } else addItem(p, item.id);
             this.g.audio.coin();
             this.g.msgs(bump(p, "buy_any"));
@@ -777,7 +779,7 @@ export class Menus {
       el("p", "", "Show Grounds (a longer ride south of the ranch): Show Jumping, Dressage, Barrel Racing. Bob's Racetrack is past the shows. One entry per class per day.", body);
       el("p", "", "With a horse trailer you can haul to the Highland Classic and Riverside Fairgrounds for bigger prizes.", body);
       el("h3", "", "Town requests", body);
-      el("p", "", "Talk to townsfolk (E) for daily jobs. Some unlock new areas.", body);
+      el("p", "", "Talk to townsfolk (E) for daily jobs. Ride or walk to discover places — then fast travel unlocks.", body);
       el("h3", "", "Your ribbons", body);
       const rib = p.ribbons.slice(-8).reverse();
       if (!rib.length) el("p", "", "No ribbons yet.", body);
@@ -954,7 +956,7 @@ export class Menus {
           this.ui.closeModal();
         }, "btn primary"));
       } else {
-        el("span", "travel-need", spot.region && !g.regionOpen(spot.region) ? "Locked" : "Not found yet", row);
+        el("span", "travel-need", "Not found yet — ride or walk there first", row);
       }
     }
     const c = el("canvas", "big-map", "", body);
@@ -1135,11 +1137,13 @@ export class Menus {
         "pre",
         "controls",
         `On foot: WASD / arrows move · Shift run · E interact / pet wild · mouse drag look · wheel zoom
+Mow: buy Push Mower at Mark's Equipment · E on ranch yard grass (on foot) · Cut Grass feeds as hay or sells to Mark · grows overnight
 Wild: E pet · F feed · M mount (40% trust) · barn Adopt sign (70% trust → stall)
 Horse: M mount · D dismount (halted) · L lead · F feed · R water · B brush
-Riding: ↑ / ↓ (W / S) change gait · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
+Riding: ↑ / ↓ (W / S) walk → trot → canter → gallop · ← / → (A / D) steer · Z / C canter lead · Space hold+release jump
         Shift sprint (gallop) · T fast turn (barrel / flat race)
-        Free ride dressage: 1 collected (any gait) · 2 passage / 3 piaffe (trot) · 4 pirouette (canter); ↑↓ always restore working gaits
+        Free-play gaits (keys): 1 walk · 2 trot · 3 canter · 4 gallop · 5 passage · 6 piaffe · 7 pirouette
+        0 / 8 collected (any gait); ↑↓ clear passage/piaffe/pirouette
 Menus: J quests · I bag · N map · V camera · Esc pause`,
         body,
       );

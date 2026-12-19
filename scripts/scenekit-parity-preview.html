@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SceneKit parity — Emerald Pasture immersive 3D</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #b8d8f0; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #tag {
+      position: absolute; left: 16px; top: 14px; z-index: 2;
+      font: 600 14px Georgia, serif; color: #1f2e28;
+      background: rgba(239,230,212,.88); padding: 8px 12px; border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="tag">Horse Game · SceneKit parity · ranch neutrals</div>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/node_modules/three/build/three.module.js"
+    }
+  }
+  </script>
+  <script type="module">
+import * as THREE from "three";
+
+const params = new URLSearchParams(location.search);
+const shot = params.get("shot") || "pasture";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb8d8f0);
+scene.fog = new THREE.Fog(0xb8d8f0, 45, 110);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const sun = new THREE.DirectionalLight(0xfff5e0, 1.35);
+sun.position.set(18, 28, 12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0xcfe4f5, 0.55));
+scene.add(new THREE.HemisphereLight(0xdceeff, 0x7a9470, 0.45));
+
+const R = {
+  meadow: 0x9aaa58, sage: 0x7a9470, cream: 0xefe6d4, terracotta: 0xa05a38,
+  wood: 0x7f6040, woodLight: 0xb08458, bark: 0x6e5038, dirt: 0xb99569,
+  bay: 0x8c4729, mane: 0x141210, accent: 0x2e7a61, sand: 0xe0cfa2,
+};
+
+function mat(color, rough = 0.55, metal = 0.04) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+}
+
+// Ground
+const ground = new THREE.Mesh(new THREE.CircleGeometry(70, 64), mat(R.meadow, 0.92, 0));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+function box(w, h, d, color, x, y, z, rough = 0.65) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, rough));
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+
+function cyl(r, h, color, x, y, z, rough = 0.7) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), mat(color, rough));
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+
+function sphere(r, color, x, y, z, sx = 1, sy = 1, sz = 1, rough = 0.45) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), mat(color, rough));
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  m.castShadow = true;
+  scene.add(m);
+  return m;
+}
+
+// Barn (SceneKit RanchSCNWorld proportions)
+box(8, 4.2, 12, R.terracotta, -8, 2.1, -4);
+box(9.2, 0.35, 13.2, R.bark, -8, 4.5, -4, 0.8);
+for (let i = 0; i < 5; i++) box(1.4, 1.2, 0.08, R.woodLight, -8 - 3 + i * 1.5, 0.7, 2.0);
+
+// House
+box(5.5, 3.4, 6.5, R.cream, 6, 1.7, -10);
+box(6.4, 0.3, 7.4, R.terracotta, 6, 3.7, -10);
+box(4, 0.12, 1.8, R.woodLight, 6, 0.08, -6.4);
+
+// Pasture fence ring
+const fenceR = 8;
+for (let i = 0; i < 24; i++) {
+  const a0 = (i / 24) * Math.PI * 2;
+  const a1 = ((i + 1) / 24) * Math.PI * 2;
+  const x0 = Math.cos(a0) * fenceR, z0 = Math.sin(a0) * fenceR;
+  const x1 = Math.cos(a1) * fenceR, z1 = Math.sin(a1) * fenceR;
+  cyl(0.08, 1.15, R.wood, x0, 0.55, z0);
+  const rail = box(fenceR * 2 * Math.sin(Math.PI / 24) * 1.05, 0.08, 0.06, R.woodLight, (x0 + x1) / 2, 0.75, (z0 + z1) / 2);
+  rail.rotation.y = Math.atan2(x1 - x0, z1 - z0);
+}
+
+// Trees
+[[-18, 8], [16, 10], [-14, -16], [20, -6]].forEach(([x, z], i) => {
+  cyl(0.18, 2.4, R.bark, x, 1.2, z);
+  sphere(1.5 + (i % 3) * 0.15, i % 2 ? R.sage : R.meadow, x, 2.8, z, 1.2, 0.95, 1.15, 0.85);
+});
+
+// Pond
+cyl(2.4, 0.08, 0x478cb8, 10, 0.04, 6, 0.2);
+
+// Slender Morgan (Ride and Rescue proportions — matches Horse3DNode)
+const horse = new THREE.Group();
+const bodyMat = mat(R.bay, 0.38, 0.05);
+const maneMat = mat(R.mane, 0.55, 0.02);
+const barrel = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.05, 8, 16), bodyMat);
+barrel.rotation.z = Math.PI / 2;
+barrel.castShadow = true;
+horse.add(barrel);
+const chest = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), bodyMat);
+chest.scale.set(0.85, 0.95, 1.15);
+chest.position.set(0.38, 0.02, 0);
+horse.add(chest);
+const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), bodyMat);
+haunch.scale.set(0.9, 1.0, 1.1);
+haunch.position.set(-0.42, 0.02, 0);
+horse.add(haunch);
+const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.55, 6, 12), bodyMat);
+neck.position.set(0.52, 0.28, 0);
+neck.rotation.z = -0.85;
+horse.add(neck);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), bodyMat);
+head.scale.set(1.35, 0.85, 0.7);
+head.position.set(0.78, 0.48, 0);
+horse.add(head);
+const muzzle = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 4, 10), bodyMat);
+muzzle.rotation.z = Math.PI / 2;
+muzzle.position.set(0.96, 0.46, 0);
+horse.add(muzzle);
+[-0.07, 0.07].forEach((z) => {
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), mat(0x141414, 0.9, 0));
+  eye.position.set(0.86, 0.52, z);
+  horse.add(eye);
+});
+const mane = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.48, 4, 10), maneMat);
+mane.position.set(0.55, 0.42, 0);
+mane.rotation.z = -0.4;
+horse.add(mane);
+const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.55, 4, 10), maneMat);
+tail.position.set(-0.62, 0.05, 0);
+tail.rotation.z = 0.55;
+horse.add(tail);
+[[0.32, 0.12], [0.32, -0.12], [-0.35, 0.12], [-0.35, -0.12]].forEach(([x, z]) => {
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 4, 10), bodyMat);
+  upper.position.set(x, -0.3, z);
+  horse.add(upper);
+  const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.38, 4, 10), bodyMat);
+  lower.position.set(x, -0.72, z);
+  horse.add(lower);
+  const hoof = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), mat(0x1f1f1f, 0.9, 0));
+  hoof.scale.set(1.1, 0.55, 1.3);
+  hoof.position.set(x, -0.94, z + 0.01);
+  horse.add(hoof);
+});
+const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.32), mat(0x6b4229, 0.55));
+saddle.position.set(0.02, 0.28, 0);
+horse.add(saddle);
+
+// Rider (fashion proportions)
+const rider = new THREE.Group();
+const skin = mat(0xf2d1b8, 0.48);
+const shirt = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 6, 12), mat(0x9e3833, 0.55));
+shirt.position.set(0, 0.3, 0);
+rider.add(shirt);
+const pants = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.32, 6, 12), mat(0xb89e73, 0.6));
+pants.position.set(0, 0.02, 0);
+rider.add(pants);
+const headR = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), skin);
+headR.position.set(0, 0.58, 0);
+rider.add(headR);
+const hair = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), mat(0x593a24, 0.62));
+hair.scale.set(1.05, 1.15, 1.0);
+hair.position.set(0, 0.62, -0.01);
+rider.add(hair);
+rider.position.set(0.02, 0.36, 0);
+horse.add(rider);
+horse.position.set(0, 0.95, 0);
+scene.add(horse);
+
+// Path
+box(2.2, 0.04, 18, R.dirt, -1, 0.02, -6, 0.85);
+
+function placeCamera() {
+  if (shot === "barn") {
+    camera.position.set(-2.5, 3.2, 9.5);
+    camera.lookAt(-8, 2.0, -2);
+    document.getElementById("tag").textContent = "Barn · immersive SceneKit parity";
+  } else if (shot === "ride") {
+    camera.position.set(-3.2, 2.4, 4.2);
+    camera.lookAt(0.4, 1.3, 0);
+    horse.rotation.y = 0.55;
+    document.getElementById("tag").textContent = "Ride · Ride and Rescue proportions";
+  } else {
+    camera.position.set(7.5, 4.8, 14);
+    camera.lookAt(-1, 1.2, -2);
+    document.getElementById("tag").textContent = "Pasture · Emerald Pasture immersive 3D";
+  }
+}
+placeCamera();
+
+function frame() {
+  // subtle living motion
+  const t = performance.now() * 0.001;
+  horse.position.y = 0.95 + Math.sin(t * 2.2) * 0.015;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+window.__ready = true;
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+  </script>
+</body>
+</html>

@@ -1,4 +1,16 @@
-import { BUILD_PADS, CORE_HALF, L, WATER_LEVEL, WORLD_HALF, pondK, type FlatZone } from "./layout.ts";
+import {
+  BUILD_PADS,
+  CORE_HALF,
+  L,
+  WATER_LEVEL,
+  WORLD_HALF,
+  beachEdgeK,
+  inBusyCity,
+  pondK,
+  underwaterCliffK,
+  underwaterK,
+  type FlatZone,
+} from "./layout.ts";
 
 function smooth01(t: number) {
   const c = Math.min(1, Math.max(0, t));
@@ -63,11 +75,36 @@ export function heightAt(x: number, z: number): number {
       (7.5 +
         (Math.sin(x * 0.0085 + 0.7) * Math.cos(z * 0.0072 - 0.4) * 7 + Math.sin(x * 0.019 - z * 0.013) * 3 + Math.cos(z * 0.023 + x * 0.004) * 2.2) * 0.55);
   }
-  // Northern mountain range
+  // Northern mountain range (beyond underwater city)
   const mz = smooth01((-z + L.mountainsZ) / 140);
   if (mz > 0) {
     const ridge = 1 - Math.abs(Math.sin(x * 0.0105 + Math.sin(z * 0.01) * 1.3));
     h += mz * (16 + ridge * 40 + Math.sin(x * 0.031 + z * 0.02) * 6);
+  }
+
+  // Desert dunes (SW) — long rolling ridges; must read clearly on the vast map
+  const dd = Math.hypot(x - L.desert.x, z - L.desert.z);
+  if (dd < L.desert.r * 1.55) {
+    const dk = smooth01(1 - dd / (L.desert.r * 1.55));
+    const ridge =
+      Math.sin(x * 0.028 + z * 0.012) * 5.2 +
+      Math.cos(z * 0.033 - x * 0.018) * 3.4 +
+      Math.sin((x + z) * 0.055) * 2.0;
+    h += dk * (2.0 + Math.max(0, ridge));
+  }
+
+  // Tundra plateau + foothills (SE)
+  const td = Math.hypot(x - L.tundra.x, z - L.tundra.z);
+  if (td < L.tundra.r * 1.4) {
+    const tk = smooth01(1 - td / (L.tundra.r * 1.4));
+    const peak = Math.max(0, 1 - td / (L.tundra.r * 0.55));
+    h += tk * (2.8 + Math.sin(x * 0.022) * 2.2 + peak * peak * 14);
+  }
+
+  // Busy city pad stays elevated (NE — no beach)
+  if (inBusyCity(x, z)) {
+    const ck = smooth01(1 - Math.hypot(x - L.busyCity.x, z - L.busyCity.z) / (L.busyCity.r + 30));
+    h = h * (1 - ck * 0.7) + ck * 1.55;
   }
 
   // Dry land never dips below the water line — water only sits in ponds and the sea
@@ -77,19 +114,26 @@ export function heightAt(x: number, z: number): number {
   const pk = pondK(x, z);
   if (pk > 0) h = h * (1 - pk) + pk * -1.7;
 
-  // Beach slope down into the ocean
-  // coastline bends south-west beyond the old map so the sea doesn't end in a straight edge
-  const coastX = -20 - Math.max(0, z - 150) * 0.55 + Math.sin(z * 0.025) * Math.min(12, Math.max(0, z - 150) * 0.2);
-  const beachK = smooth01((z - 100) / 26) * smooth01((coastX - x) / 20 + 0.5);
-  h = h * (1 - beachK) + beachK * (0.15 - smooth01((z - L.oceanZ + 6) / 10) * 1.8);
+  // Underwater mer-city — tiny hidden basin (mostly cave access; no NW crater landmark)
+  const uk = underwaterK(x, z);
+  if (uk > 0) h = h * (1 - uk) + uk * -2.2;
+  // Soft rock notch only — Steve 23:26: NW cave still too big
+  const uck = underwaterCliffK(x, z);
+  if (uck > 0) h += uck * (2.0 + Math.sin(x * 0.05) * 0.5);
 
-  // Cave cliff rising east of the caves
-  const cliff = smooth01((x - 132) / 6) * smooth01(1 - Math.abs(z - L.caves.z) / 30) * smooth01((190 - x) / 25);
-  h += cliff * 7;
+  // Beaches on all map edges except busy city — and not through the mer-city cliff rim
+  const beachK = beachEdgeK(x, z) * (1 - Math.min(1, underwaterCliffK(x, z) * 2 + underwaterK(x, z)));
+  if (beachK > 0) {
+    h = h * (1 - beachK) + beachK * (0.12 - smooth01(beachK) * 1.85);
+  }
 
-  // Edge of world berm
+  // Cave cliff framing the secret passage — soft/low so mouth stays modest
+  const cliff = smooth01((x - (L.caves.x + 8)) / 5) * smooth01(1 - Math.abs(z - L.caves.z) / 22) * smooth01((L.caves.x + 45 - x) / 20);
+  h += cliff * 4.2;
+
+  // Edge of world berm — leave beach edges open
   const edge = cheb - (WORLD_HALF - 14);
-  if (edge > 0 && !(z > 120 && x < 40)) h += edge * 1.2;
+  if (edge > 0 && beachK < 0.35 && !inBusyCity(x, z)) h += edge * 1.2;
 
   const mask = padMask(x, z);
   return h * mask;
@@ -104,7 +148,8 @@ export function waterDepth(x: number, z: number): number {
 }
 
 export const TERRAIN_SIZE = WORLD_HALF * 2;
-export const TERRAIN_SEGS = 480;
+/** Keep heightfield resolution reasonable as WORLD_HALF grows */
+export const TERRAIN_SEGS = 640;
 
 /**
  * Heights for Rapier's heightfield: (nrows+1)*(ncols+1) column-major,

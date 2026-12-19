@@ -6,16 +6,19 @@ import {
   createBeginnerMarketHorse,
   createMarketHorse,
   createStarterHorse,
+  createMerHorse,
   createWildHorse,
   createXpHorse,
   firstEmptyStall,
+  autoCareStallHorse,
+  isStalled,
   rollXpHorseCosts,
   tickNeeds,
 } from "./horses.ts";
 import { STABLEHANDS } from "./npcs.ts";
 import { issueTrailTasks, questTarget } from "./quests.ts";
 import { BREED_TIERS, SEED_GROW_MIN, itemById } from "./shops.ts";
-import { WILD_SPOTS } from "../world/layout.ts";
+import { MER_WILD_SPOTS, WILD_SPOTS } from "../world/layout.ts";
 import type { CounterKey, CropPlot, HorseRecord, InventoryItem, PersonStats, QuestState, ShowKind, Stablehand } from "./types.ts";
 
 export const MAX_LEVEL = 50;
@@ -34,6 +37,8 @@ export type PlayerState = {
   /** 1 = inherited run-down, 0 = restored */
   weathered: number;
   debrisCleared: string[];
+  /** 0.22 freshly mowed … 1.0 tall meadow (visual grass blades) */
+  lawnHeight: number;
   playSeconds: number;
   coins: number;
   xp: number;
@@ -129,6 +134,7 @@ export function createNewPlayer(opts: Partial<NewGameOpts> = {}): PlayerState {
     introDone: false,
     weathered: 1,
     debrisCleared: [],
+    lawnHeight: 1,
     playSeconds: 0,
     coins: 350,
     xp: 30,
@@ -241,6 +247,17 @@ export function refreshWild(p: PlayerState) {
       p.horses.push(
         createWildHorse(spawned, rng, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }),
       );
+      spawned++;
+    }
+  }
+  // Mer-horses — underwater herds only (B109)
+  for (let h = 0; h < MER_WILD_SPOTS.length; h++) {
+    const s = MER_WILD_SPOTS[h]!;
+    const size = 2 + Math.floor(rng() * 3);
+    for (let k = 0; k < size; k++) {
+      const ang = rng() * Math.PI * 2;
+      const r = 2 + rng() * Math.min(12, s.r * 0.5);
+      p.horses.push(createMerHorse(spawned, rng, { x: s.x + Math.cos(ang) * r, z: s.z + Math.sin(ang) * r }));
       spawned++;
     }
   }
@@ -431,6 +448,14 @@ export function newDay(p: PlayerState): DayReport {
     report.push(`A foal was born! ${f.foal.name} is in stall ${stall + 1}.`);
   }
   p.pendingFoals = p.pendingFoals.filter((f) => !due.includes(f) || !p.horses.includes(f.foal));
+  // Barn Auto-Care System — one machine covers every stalled horse (grain + hay + water)
+  if (p.upgrades.includes("upgrade_autocare")) {
+    let cared = 0;
+    for (const h of ownedHorses(p)) {
+      if (autoCareStallHorse(h)) cared++;
+    }
+    if (cared) report.push(`Barn Auto-Care fed, hayed, and watered ${cared} stalled horse${cared === 1 ? "" : "s"}.`);
+  }
   // stablehands work the morning shift
   const hired = p.stablehands.filter((s) => s.hired);
   for (const s of hired) {
@@ -469,10 +494,13 @@ export function newDay(p: PlayerState): DayReport {
 export function tickWorld(p: PlayerState, realDt: number): { rolled: boolean } {
   const rolled = p.clock.tick(realDt);
   const gameHours = realDt / 60;
-  const autoWater = p.upgrades.includes("upgrade_waterer");
+  const autoCare = p.upgrades.includes("upgrade_autocare");
+  const autoWater = autoCare || p.upgrades.includes("upgrade_waterer");
   for (const h of p.horses) {
     if (!h.owned) continue;
-    tickNeeds(h, gameHours, autoWater && h.stallIndex !== null && !h.inPasture);
+    const stalled = isStalled(h);
+    tickNeeds(h, gameHours, autoWater && stalled);
+    if (autoCare && stalled) autoCareStallHorse(h);
     if (h.inPasture && p.upgrades.includes("upgrade_shelter")) h.needs.happiness = Math.min(100, h.needs.happiness + gameHours * 1.5);
   }
   growPlots(p, realDt);
@@ -601,6 +629,8 @@ export function hydrate(data: Record<string, unknown>): PlayerState {
   }
   if (!p.xpMarket) p.xpMarket = [];
   if (p.xpMarketDay === undefined) p.xpMarketDay = -1;
+  if (typeof p.lawnHeight !== "number" || Number.isNaN(p.lawnHeight)) p.lawnHeight = 1;
+  p.lawnHeight = Math.min(1, Math.max(0.22, p.lawnHeight));
   // Migrate older Rosa stock (daily 4-horse list / cheap XP mounts)
   if (!p.market?.length || p.market.length < 5 || !p.market.some((h) => h.listPrice != null)) p.marketDay = 0;
   if (!p.xpMarket.length || p.xpMarket.length !== 3 || p.xpMarket.some((h) => (h.xpCost ?? 0) < 55)) p.xpMarketDay = -1;

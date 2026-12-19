@@ -52,6 +52,8 @@ export type HorseRecord = {
   /** home meadow for wild horses (world coords); ignored when owned */
   homeX?: number;
   homeZ?: number;
+  /** Mer-horse — horse + unicorn + mermaid; tame only underwater */
+  merHorse?: boolean;
   mane: ManeStyle;
   tail: TailStyle;
   /** fanciness from grooming/styling today (0–100) */

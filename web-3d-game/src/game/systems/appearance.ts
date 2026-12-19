@@ -230,6 +230,10 @@ export const COATS: Record<string, CoatDef> = {
   paint: { label: "Paint", body: 0x8a4a26, shade: 0x6a3a1e, mane: 0x2a1e18, points: null, hoof: 0x6a5a50, face: "blaze", socks: [true, true, true, true], paint: true },
   cream: { label: "Cream", body: 0xe8d5bc, shade: 0xd4c0a4, mane: 0xf5ecd8, points: null, hoof: 0x8a7a6a, face: "none", socks: [false, false, false, false] },
   lesson_brown: { label: "Old brown", body: 0x6a4428, shade: 0x543420, mane: 0x2a1c14, points: 0x2a1c14, hoof: 0x3a2e28, face: "none", socks: [false, false, false, false] },
+  /** Mer-horse coats — soft sea-toned, not cartoon candy */
+  mer_pearl: { label: "Sea Pearl", body: 0xd8c8b0, shade: 0xb8a890, mane: 0x6a8a98, points: null, hoof: 0x5a6a70, face: "star", socks: [false, false, false, false] },
+  mer_tide: { label: "Tide Bay", body: 0x6a5a48, shade: 0x4a3a30, mane: 0x3a6878, points: 0x2a3a40, hoof: 0x3a4a50, face: "blaze", socks: [true, false, true, false] },
+  mer_reef: { label: "Reef Grey", body: 0x8a9098, shade: 0x6a7078, mane: 0x4a8890, points: null, hoof: 0x4a5058, face: "snip", socks: [false, true, false, true] },
 };
 export const MORGAN_COATS = ["morgan_tan", "morgan_black", "morgan_brown", "morgan_white", "morgan_bay"] as const;
 export const MARKET_COATS = ["morgan_bay", "morgan_brown", "chestnut", "palomino", "dappleGrey", "buckskin", "paint", "morgan_black", "cream", "morgan_tan", "morgan_white"];
@@ -246,6 +250,7 @@ export const BREEDS: Record<string, BreedShape> = {
   thoroughbred: { label: "Thoroughbred", height: 1.06, neck: 1.08, crest: 0.95, leg: 1.08, body: 1.02, tailSet: 0.6, dish: 0 },
   quarter: { label: "Quarter Horse", height: 1.0, neck: 0.95, crest: 1.1, leg: 0.97, body: 1.04, tailSet: 0.5, dish: 0 },
   paint: { label: "Paint Horse", height: 1.0, neck: 0.98, crest: 1.08, leg: 0.98, body: 1.03, tailSet: 0.5, dish: 0 },
+  merhorse: { label: "Mer-Horse", height: 0.98, neck: 1.04, crest: 1.12, leg: 1.0, body: 0.97, tailSet: 0.9, dish: 0.6 },
 };
 
 export function breedShape(id: string): BreedShape {
