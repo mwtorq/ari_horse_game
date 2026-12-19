@@ -1,0 +1,69 @@
+> **About this file.** Copied from the old Cursor Project store (Dec 2026) and left as written apart from two private app URLs. It is a dated log, so **later entries override earlier ones**, and several entries are superseded: SpriteKit (now Unity 6.3 URP, after SceneKit), `ongoing` → `main` PRs (PRs now go to `main`), the `com.timberwilde.horse_game` bundle ID and signing profile (now `com.timberwilde.ahorsechapter`), "SideStore IPA on every push" (now one IPA run at a time, SideStore only), and the densify and no-idle rules (paused since the Nov 29 "Stop"). "Steve" is an old nickname: read it as "the user." Paths under `/cursor/stores/…`, `internal/` and `media/` point to the old store. See [`/CLAUDE.md`](../CLAUDE.md) for the current rules.
+
+# Preferences
+
+- Do not address the user as Steve; do not ask for a name (corrected 2026-11-27).
+- Store all game code in https://github.com/mwtorq/ari_horse_game. (2026-11-10)
+- Default branch is `main`; working branch is `ongoing`. All PRs are `ongoing` → `main`. (2026-11-11)
+- iOS app bundle ID is `com.timberwilde.ahorsechapter` (replaces `com.timberwilde.horse_game`, whose underscore is invalid). (2026-11-29)
+- IPA CI was mirrored from dog_show_results_app workflow YAML pasted into chat (repo itself not readable to agents). Reference: https://github.com/mwtorq/dog_show_results_app. (2026-11-11)
+- Game stack: SpriteKit + Swift for a custom, highly interactive, graphical native iOS game. (2026-11-10)
+- App display name is `Horse Game` for now (expected to change). (2026-11-10)
+- No minimum iOS version floor from the product side; use a practical modern deployment target for SpriteKit. (2026-11-10)
+- Signing: same Apple team / App Store Connect API secrets pattern as dog_show_results_app. Secret names: `APP_STORE_CONNECT_API_KEY`, `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `BUILD_PROVISION_PROFILE_BASE64`. Profile must match `com.timberwilde.horse_game`. (2026-11-11)
+- Game fantasy (v1 scope): ride, care, show, race, and quests. (2026-11-10)
+- Gameplay is character- and horse-driven. (2026-11-11)
+- Onboarding: design a male or female character, then a starting Morgan; name the player and the horse. (2026-11-11)
+- Character shirts: red long-sleeve plaid; blue long-sleeve plaid; tee with rearing horse; sweater with a horse. Pants: Western jeans; English jods; blue jean shorts. Shoes: short English boots; long Western boots (one heel only). Dedicated shoes-options sheets are dropped; shoes remain via people-options-all composite / clothing sheets as applicable. Prefer separate/all composites; drop pants-shoes-options sheets. (2026-11-11)
+- Girl hair: long past shoulders; short bob; wavy long; wavy bob; braid; pigtails; ponytail; bun. Boy hair: pretty short; short ponytail (no bald). Colors include brown, black, blonde. Use girls/boys hair sheets only; drop generic hair-options and hair-options-all-on-person. (2026-11-11)
+- Skin: white; black. (2026-11-11)
+- Morgan colors: tan, black, brown, white, bay, and similar — all unlocked at game start. (2026-11-11)
+- Unlock all items: every outfit, hair, skin, Morgan color, and tack option is available from the start. Prefer the first Western/English tack concept set; drop starter-tack-parts and tack-catalog sheets. (2026-11-11)
+- Art direction: match Horse Tales Emerald Valley Ranch painterly stylized-3D look (bright soft lighting, no harsh black outlines, vibrant saturated greens/sky blues, soft cool shadows, simplified clean textures, graceful stylized horses, semi-cartoon expressive humans, chunky charming environment assets). Reference stored under `media/concept-art/references/horse-tales-emerald-valley-ranch.jpg`. Prefer first Western/English tack set (`*-accepted.jpg`). (2026-11-12)
+- Story start (after character/horse design): New York City, USA; over-the-shoulder of the player on a couch with the bustling city outside; rubbery pastel-pink phone turned so the screen faces the camera; watching a childhood (age 5) video of riding an old lesson horse at great-grandma Nina’s farm; Mom texts that Nina passed and left the farm, showing photos of the farm 15 years ago then run-down now. (2026-11-11)
+- When graphics are requested or created, show them in this chat window for acceptance. (2026-11-11)
+- Gallery: keep earlier concept sheets and add new versions alongside them (do not hide/remove older versions when adding new style sheets). (2026-11-12)
+- Prefer one composite for all people options and one composite for all horse/tack options. (2026-11-11)
+- Chromebook cannot render chat/store image artifacts (“failed to load artifact”). Primary viewing is HTTPS links under the private gallery (URL not recorded here) — always paste direct image URLs plus the gallery home when art updates. (2026-11-11)
+- Chromebook / iteration viewing: when Try Live is unavailable, open JPGs from Project Agent Store / Context (confirmed working). Agents always paste absolute paths under `/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/media/concept-art/`. Keep gallery private; rebublish only when asked. Never make the gallery public. (2026-11-12)
+- On concept-art update: write images to Project store `media/concept-art/`, paste absolute Context paths for review. Call publish-app only when the user asks to rebublish. Never ask the user to say rebublish. (2026-11-12)
+- In chat, say “rebublish” (not “republish”) when talking about publishing the concept gallery. (2026-11-11)
+- SideStore IPA builds on every push; App Store IPA skips cleanly until signing secrets are present. (2026-11-11)
+- Primary distribution is native **iOS** (iPhone + iPad) via SideStore + App Store. **Immersive 3D** on device (SceneKit/Metal/RealityKit) — not SpriteKit 2D. Steve required 3D from the beginning; 2D SpriteKit was a mistake. **100% feature parity** required on iOS — no cut-down demos. **Do not publish** the web horse-3d-play app unless the user explicitly asks again. (2026-11-26)
+- Track every one-off bug/request in [request-backlog.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/request-backlog.md) plus a tracked task; never drop open items when priority shifts. Workers re-read that backlog each turn and stick to their assigned IDs. (2026-11-26)
+- Do not use the phrase “Barbie Closet” for art direction; say **Ride and Rescue** proportions + ranch neutrals. (2026-11-26)
+- No idle workers while [request-backlog](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/request-backlog.md) items are open — keep assigned workers turning until their rows are done. (2026-11-26)
+- Playable graphics: horse/rider body **proportions inspired by Barbie Horse Adventures: Ride and Rescue** (connected parts; **not chunky**); ranch neutrals — **not** that game’s pink theme. Reference image may still be `barbie-person-and-horse.webp`. (2026-11-26)
+- Deep 3D game scope: canonical numbered list in [game-design-42.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/game-design-42.md) (recovered from Playable 3D worker); abbreviated note also in `internal/web-3d-game-feature-list.md`. (2026-11-27)
+- Every revision (iOS, web, graphics, systems) must keep the entire game-design-42 checklist AND the full [request-backlog.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/request-backlog.md) in scope — not vignette-only or single-bug tunnel vision. (2026-11-27)
+- REALISTIC is a hard ship gate (not aspirational): no blocky/bubbly/cartoon/KayKit/prototype pass counts as progress. HT + storyboard only. Steve: “It hasn't been” definitive — enforce strictly. (2026-11-27)
+- Playable world must match [world-map-render.png](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/media/concept-art/world-map-render.png) realism (“that is great. Now the world just needs to be similarly realistic.”). (2026-11-27)
+- Whole-game graphic styling must follow the world-map-render look (painterly stylized overview: soft lighting, lush greens, clear biome silhouettes) — Steve 2026-11-27 23:03.
+- Venue scale: racetrack/show grounds must not dwarf town hub; overall landmark scale more appropriate relative to town (Steve 2026-11-27 23:07; reaffirmed 23:17 scale still off).
+- Racetrack is grass/meadow, not desert sand/dirt; desert stays SW separate — desert should just be desert (plain dunes), not a circular/ringed blob (Steve 2026-11-27 23:17–23:20).
+- Never drop desert (SW dunes) or other checklist biomes from playable/overview (Steve 2026-11-27 23:07: desert was lost).
+- Absolute: every element of Steve’s original prototype map must stay on every revision — already told; reaffirmed 2026-11-27 23:08.
+- Map overview revisions: minimal delta from last accepted world-map-render.png — don’t stray far; it was pretty good (Steve 2026-11-27 23:08). Steve said “Better” on mainland/desert/venue direction 23:24 — hold course, no regression to island/circle desert.
+- NW cave must not dominate the overview — keep it present but subtler (Steve 2026-11-27 23:10; reaffirmed 23:26 “too big”).
+- World is mainland (drive from NYC), not an island — contiguous land, not fully ocean-surrounded (Steve 2026-11-27 23:13).
+- Beaches (except busy city) and underwater/mer must never drop off playable or overview (Steve 2026-11-27 23:14: were lost).
+- World must be VAST / enormous — enlarge expanse so all farms, arenas, biomes, city, underwater fit without crowding; do not enlarge town hub. Multiple interlocked map pieces OK if that makes the world larger. Keep all requested map elements; never let them drop off playable layout or overview when expanding. Cave farther from farm; some forest cover between farms/town/paths (not bare open grass; not wall-to-wall). Normal forest vs dark forest must be visually distinct (canopy color/density). Mer-city/underwater more hidden — mostly accessible by cave. Show venues: one dressage, one jump, one barrel, one racetrack (not two jumps). (Steve 2026-11-27 22:42–23:02)
+- No idle while Open request-backlog items exist — workers must chain turns continuously. Steve 2026-11-27: violated repeatedly (incl. opening saying it wouldn’t stop then stopping); never wait for a kick; orchestrator 3-min auto-kick armed.
+- Merging open PRs must never stand down backlog workers or pause densify; restack onto main and keep turning. Corrected 2026-11-28 after merge halt.
+- Absolute: NO IDLE as long as any request-backlog item is Open — merges, CI, stand-downs, and “workers quit” never pause densify. Reaffirmed 2026-11-28.
+- Densify commit style: batch 250+ tips per commit (hard floor ≥250; never push below 250). Report text must say "250+ tips/batch". Still NO IDLE between batches. Steve 2026-11-29 (supersedes 100+ from 2026-11-28).
+- NO IDLE does not mean constant commits — keep working continuously; push only on batch boundaries. Steve 2026-11-28.
+- Split backlog across workers by track (realism/#36, world-map/mer, opening, CI/IPA); do not re-ask Steve to confirm splits. (2026-11-27)
+- World layout: [world-map-guide.md](/cursor/stores/bc-9e7705bc-82f5-435d-9c29-81ef356d8cc8/docs/world-map-guide.md) + sketch — desert SW, tundra SE, busy city NE, underwater NW; no on-map labels; beaches except busy city; mer-horses/scuba/cave. (2026-11-27)
+- 3D game must include NYC opening (Mom calls; great-grandma Nina; farm inheritance) and precise character/NPC look from concept storyboards; farm name on profile (default Emerald Pasture). Spec: `internal/character-appearance-spec-3d.md`. (2026-11-26)
+- Web 3D working title: “A Horse Chapter” (pending); default farm “Emerald Pasture”; profiles auto-save progress. Live: private web app (URL not recorded here). (2026-11-26)
+- 3D ride controls: Left/Right steer; Up Halt→Walk→Trot→Canter→Gallop; Down steps down; mouse look only; Space jump; canter physics must feel correct. Live: private web app (URL not recorded here). (2026-11-25)
+- Web/iOS graphics: full rewrite when upgrading look — not subtle polish. Less blocky; Ride and Rescue–inspired proportions; ranch neutrals (not pink). Prove with before/after. Subtle passes fail. (2026-11-26)
+- iOS graphics bar: bare minimum = browser-equivalent quality; target = lush REALISTIC immersive 3D matching original storyboards + Horse Tales Emerald Valley Ranch + Ride and Rescue proportions (ranch neutrals, not pink). SceneKit/Metal/RealityKit — not SpriteKit 2D. Spend real time — no shallow passes. (2026-11-27)
+- iOS graphics: vast full game world must be realistic end-to-end (Horse Tales + storyboards), not vignettes. Gates + horse/rider required inside that. Avoid churn; ban block/pond ground (2026-11-27).
+- Do not compile/refresh SideStore IPAs while playable visuals fail the HT ship gate — Steve called out IPA churn as wasteful (2026-11-27 23:47). Resume IPA only when he asks or the gate passes. User asked for IPA again 2026-11-29 (all four densify PRs via gh workflow + download).
+- Absolute: stop wasting GitHub Actions tokens/minutes — no densify PR push flood, no IPA cancel/re-dispatch loops; one SideStore IPA run at a time until it finishes. (2026-11-29)
+- While a packaging IPA is in flight: densify may continue locally with zero git pushes; no IPA dispatch/cancel/re-run. Resume densify pushes only after the IPA lands. (2026-11-29)
+- Request-backlog: log every new ask immediately, and update rows as work progresses and completes — not only at rebuild time. (2026-11-29)
+- IPA packaging runs build SideStore only; do not run the App Store job. (2026-11-29)
+- Every IPA handed to the user must be judgeable: it shows the latest densify work from all streams, never a stripped compile-only build. (2026-11-29)

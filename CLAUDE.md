@@ -4,11 +4,13 @@ The full history, decisions and verbatim user prompts are in [`docs/build-handof
 
 **Mandatory context for every revision:** re-read [`docs/request-backlog.md`](docs/request-backlog.md) (every bug, request and ban, by B-ID) and [`docs/game-design-42.md`](docs/game-design-42.md) (the 42-point design checklist) before each change. Don't do vignette-only work that ignores the rest of the game.
 
+Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and the 14 map elements that must stay) before world or map work, and [`docs/preferences.md`](docs/preferences.md) (the user's dated preference log, in which later entries override earlier ones) before art, onboarding or CI work.
+
 ## What we are building
 
 - **A Horse Chapter** (display name "Horse Game" for now): a native **3D iOS game for iPhone and iPad**, character and horse driven. Ride, care, show, race, plus quests. Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
 - **Look:** REALISTIC is a hard ship gate. Judge against the realistic concept art (Unity Milestone 1 target: the "farm fifteen years ago" storyboard frame). Never blocky, voxel, Minecraft-like, bubbly or chibi; matte dry turf, not wet or pond-green ground; hinged stall gates on posts; rider sits astride.
-- **World:** vast, made of interlocked pieces if needed. Compass: desert SW, tundra SE, city NE, underwater city NW. Keep every element of the user's map. Town hub stays its current size.
+- **World:** vast, made of interlocked pieces if needed. Compass: desert SW, tundra SE, city NE, underwater city NW. Keep every element of the user's map (see `docs/world-map-guide.md`). Town hub stays its current size.
 - **Engine direction:** Unity 6.3 LTS (`6000.3.29f1`) with URP, Milestone 1 on PR #50 (`unity/` folder). Fallback is Godot 4. The Swift/SceneKit app in `HorseGame/` is the current shipping app until Unity passes the user's 70% judgment. The web build in `web-3d-game/` is a parity reference only; **do not publish it**.
 
 ## Build and distribution
