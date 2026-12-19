@@ -58,3 +58,5 @@ Layout coordinates are Blender space (meters, Z up). Unity maps them with `(x, y
 CI status: runs are tracked in the pull request for this branch. Each run also force-pushes its editor render to the `ci-screenshots` branch (`ranch-editor.png`).
 
 CI note: Unity runs are grouped per branch, so a merge into `ongoing` no longer cancels a feature branch run in flight.
+
+Gaits: `Tools/blender/gait_synth.py` builds each horse's missing gaits from its own clips (per-leg timing, planted hooves, body solved onto them) and measures the ground speed every clip covers; the data files `Assets/Ranch/Data/horse_*.json` carry clip speeds, gait speeds and jump timings, and the scene builder plays each gait at exactly its ground pace. Build `PaintHorse.fbx` before `AkhalTekeHorse.fbx` (the Akhal-Teke borrows the saddle). Jumps: a ridden horse at a trot or faster takes off by itself at the right distance from a `RanchJump`.

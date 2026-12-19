@@ -1,7 +1,23 @@
 {
  "clipSpeeds": {
-  "Walk": 1.92,
-  "Trot": 2.69,
-  "Gallop": 5.79
- }
+  "Walk": 1.68,
+  "Trot": 3.34,
+  "Canter": 4.58,
+  "Gallop": 6.96
+ },
+ "jump": {
+  "clip": "Jump",
+  "start": 0.0,
+  "takeoff": 0.3,
+  "air": 0.64,
+  "length": 1.25,
+  "speed": 6.96
+ },
+ "gaits": [
+  0,
+  1.75,
+  3.5,
+  5.2,
+  8.8
+ ]
 }

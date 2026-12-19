@@ -20,6 +20,8 @@ Changes made: meshes reduced from about 162k to about 31k triangles, facial morp
 
 The Sleipner horse used in the first Milestone 1 run was removed: its licence does not allow publishing the files in a repository. Any further model must be free and licensed for redistribution in a public repo, and must be recorded here before it is committed.
 
+The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
+
 ## Poly Haven — CC0 1.0 (public domain)
 
 No attribution is required. It is recorded here for provenance.
