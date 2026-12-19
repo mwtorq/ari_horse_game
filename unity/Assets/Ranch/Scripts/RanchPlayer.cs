@@ -43,6 +43,7 @@ namespace Ranch
         RanchShop shop;
         RanchQuests quests;
         RanchShow show;
+        RanchRace race;
         /// <summary>The horse being ridden, or null on foot.</summary>
         public RanchHorse Mount => mount;
         bool swam;
@@ -76,6 +77,8 @@ namespace Ranch
             if (quests == null) quests = gameObject.AddComponent<RanchQuests>();
             show = GetComponent<RanchShow>();
             if (show == null) show = gameObject.AddComponent<RanchShow>();
+            race = GetComponent<RanchRace>();
+            if (race == null) race = gameObject.AddComponent<RanchRace>();
             safeSpot = transform.position + Vector3.up * 0.2f;
             if (view == null && Camera.main != null) view = Camera.main.transform;
             if (view != null)
@@ -377,6 +380,7 @@ namespace Ranch
             if (shop != null && shop.Over(gui)) return true;
             if (quests != null && quests.Over(gui)) return true;
             if (show != null && show.Over(gui)) return true;
+            if (race != null && race.Over(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             for (int i = 0; i < 5; i++) if (ActionRect(i).Contains(gui)) return true;
             return false;

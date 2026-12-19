@@ -73,4 +73,4 @@ Coins, XP and tasks: `RanchWallet` keeps coins, XP (levels to 50) and bought ite
 
 Daily favors: `RanchQuests` (also added to the player) finds every named person by the people system's `PersonInfo` marker and offers one favor a day each through a Talk button; `RanchPlayer.Did(...)` feeds the same events to tasks and favors.
 
-Leading and shows: `RanchHorse.Lead(Transform)` puts a horse on a lead behind the player (null lets it go and turns it out there). `RanchShow` (added to the player) runs the 90 second jumping round beside the jump ring's host, found with `RanchQuests.PersonWithRole("jumping host")`.
+Leading and shows: `RanchHorse.Lead(Transform)` puts a horse on a lead behind the player (null lets it go and turns it out there). `RanchShow` (added to the player) runs the 90 second jumping round beside the jump ring's host, found with `RanchQuests.PersonWithRole("jumping host")`. `RanchRace` runs the timed race lap and barrel round on the world's markers (`RaceStart`, `RaceCenter`, `BarrelStart`, `Barrel 1` to `Barrel 3`). Horse talents (speed, jumping) live in `HorseNeeds`.
