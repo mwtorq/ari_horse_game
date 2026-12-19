@@ -88,12 +88,14 @@ def polygon_mask(pts):
 # ------------------------------------------------------------------ places (Unity x east, z north)
 P = {
     "ranch": [0.0, 0.0],
-    "town": [560.0, 30.0], "townR": 64.0,
-    "farm_heather": [470.0, 930.0], "farm_arianna": [1320.0, 720.0],
-    "farm_liz": [430.0, -880.0], "farm_willow": [1300.0, -780.0],
-    "dressage": [1030.0, 150.0], "jump": [1030.0, -70.0],
-    "racetrack": [-520.0, 210.0], "racetrackR": [58.0, 34.0],
-    "barrel": [-420.0, -330.0],
+    # B175: everything a rider visits daily sits within about a minute's gallop (11.5 m/s) of the ranch; the
+    # wilderness and the far regions stay vast beyond that ring.
+    "town": [440.0, 30.0], "townR": 64.0,
+    "farm_heather": [400.0, 520.0], "farm_arianna": [860.0, 470.0],
+    "farm_liz": [390.0, -520.0], "farm_willow": [860.0, -460.0],
+    "dressage": [650.0, 140.0], "jump": [650.0, -80.0],
+    "racetrack": [-455.0, 208.0], "racetrackR": [58.0, 34.0],
+    "barrel": [-235.0, -395.0],
     "forest": [-420.0, 1450.0], "darkForest": [1750.0, 1500.0],
     "cave": [-1055.0, 1930.0], "underwater": [-1750.0, 2350.0],
     "mercity": [-2300.0, 2500.0],          # hidden: deep sea floor (about 35 m down), reached only through the cave (B151)
@@ -102,34 +104,48 @@ P = {
 }
 
 # Ocean on the west and north-west (the render's bay), mainland everywhere else (drive from NYC).
-OCEAN = [(-HALF - 50, -1150), (-2400, -1260), (-1750, -1030), (-1380, -720), (-1170, -260), (-1090, 300),
+OCEAN = [(-HALF - 50, -1150), (-2400, -1260), (-1750, -1030), (-1200, -820), (-640, -640), (-500, -400), (-640, -120), (-800, 300),
          (-1160, 820), (-1310, 1260), (-1230, 1680), (-1060, 1950), (-1240, 2260), (-1520, 2520), (-1380, 2920),
          (-1560, 3300), (-1820, HALF + 50), (-HALF - 50, HALF + 50)]
-
-# Dirt roads: town hub to every spoke, plus the long rides out to the far regions.
-T = P["town"]
-ROADS = [
-    {"pts": [[300, 18], [400, 26], [T[0] - 66, T[1]]], "w": 3.2},                                   # ranch gate -> town
-    {"pts": [[T[0], T[1] + 66], [520, 400], [480, 700], P["farm_heather"]], "w": 2.8},
-    {"pts": [[690, 35], [760, 150], [900, 420], [1150, 600], P["farm_arianna"]], "w": 2.8},          # east-gate fork
-    {"pts": [[T[0], T[1] - 66], [520, -350], [460, -650], P["farm_liz"]], "w": 2.8},
-    {"pts": [[690, 35], [760, -90], [880, -380], [1120, -620], P["farm_willow"]], "w": 2.8},
-    {"pts": [[T[0] + 66, T[1]], [690, 35], [800, 40], [960, 40], [1012, 96], [1030, 117]], "w": 3.0},    # to the dressage gate (A end)
-    {"pts": [[960, 40], [990, -30], [1007, -69]], "w": 3.0},                                           # to the jump ring gate
-    {"pts": [[-300, 196], [-380, 212], [-456, 211]], "w": 2.8},                                        # ranch west -> track
-    {"pts": [[-150, -300], [-260, -330], [-370, -366], [-420, -360]], "w": 2.6},                       # to the barrel pen gate
-    {"pts": [P["farm_heather"], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
-    {"pts": [P["farm_arianna"], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 300, P["city"][1] - 300]], "w": 3.0},
-    {"pts": [P["farm_willow"], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
-    {"pts": [P["farm_liz"], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550]], "w": 2.6},
-    {"pts": [[-1150, -650], [-900, -500], [-600, -400], [-480, -372], [-420, -360]], "w": 2.4},        # coast lane
-]
 
 # ------------------------------------------------------------------ masks
 ocean = polygon_mask(OCEAN)
 sd = ndimage.distance_transform_edt(~ocean).astype(np.float32) * D - ndimage.distance_transform_edt(ocean).astype(np.float32) * D
 sd += fbm(700, 3, seed=1) * 150 + fbm(160, 2, seed=2) * 30          # ragged, natural shoreline
 land = sd > 0
+
+# The beach the coast lane runs to: the nearest shore west-south-west of the barrel pen.
+def _shore(x, z, dx, dz):
+    n_ = math.hypot(dx, dz)
+    for t_ in range(0, 1500, 4):
+        px_, pz_ = x + dx / n_ * t_, z + dz / n_ * t_
+        if sd[int((pz_ + HALF) / D), int((px_ + HALF) / D)] < 14:
+            return [round(px_, 1), round(pz_, 1)]
+    raise SystemExit("no shore found")
+P["beach"] = _shore(-300.0, -432.0, -1.0, 0.0)
+BEACH = P["beach"]
+print("shore margin (m)", {k_: int(sd[int((P[k_][1] + HALF) / D), int((P[k_][0] + HALF) / D)]) for k_ in ("racetrack", "barrel", "farm_liz", "town")})
+print("beach", BEACH, "from the south gate %.0f m" % math.hypot(BEACH[0] + 150, BEACH[1] + 300))
+
+# Dirt roads: town hub to every spoke, plus the long rides out to the far regions.
+T = P["town"]
+FORK = [570, 35]                                                                                     # east of town
+ROADS = [
+    {"pts": [[300, 18], [340, 22], [T[0] - 66, T[1]]], "w": 3.2},                                   # ranch gate -> town
+    {"pts": [[T[0], T[1] + 66], [430, 250], [410, 400], P["farm_heather"]], "w": 2.8},
+    {"pts": [FORK, [585, 200], [680, 340], [780, 420], P["farm_arianna"]], "w": 2.8},               # east-gate fork
+    {"pts": [[T[0], T[1] - 66], [430, -250], [410, -400], P["farm_liz"]], "w": 2.8},
+    {"pts": [FORK, [585, -190], [680, -330], [780, -410], P["farm_willow"]], "w": 2.8},
+    {"pts": [[T[0] + 66, T[1]], FORK, [600, 40], [632, 86], [650, 107]], "w": 3.0},                 # to the dressage gate (A end)
+    {"pts": [[600, 40], [612, -40], [627, -79]], "w": 3.0},                                          # to the jump ring gate
+    {"pts": [[-300, 196], [-345, 205], [-391, 209]], "w": 2.8},                                      # ranch west -> track
+    {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425]], "w": 2.6},                     # to the barrel pen gate
+    {"pts": [P["farm_heather"], [330, 850], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
+    {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 300, P["city"][1] - 300]], "w": 3.0},
+    {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
+    {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550]], "w": 2.6},
+    {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
+]
 
 desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(-20, 40, sd)
 tundra = blob(*P["tundra"], 1050, 330, seed=6, soft=180)
@@ -214,11 +230,15 @@ e_blur = ndimage.gaussian_filter(edge_h, 60 / D)
 edge_h = edge_h * (1 - smoothstep(0, 90, out_d)) + e_blur * smoothstep(0, 90, out_d)
 wb = smoothstep(0, 360, out_d)
 h = edge_h * (1 - wb) + h * wb
-# The stitch above tilts the land out to 360 m from the ranch, which reaches the town: level the town again so
-# every building sits on its floor (shop floors were 0.3 m under the ground on the east side, 0.6 m above on the west).
-d_tn = np.hypot(X - P["town"][0], Z - P["town"][1])
-w_tn = 1 - smoothstep(74, 112, d_tn)
-h = h * (1 - w_tn) + float(h[int((P["town"][1] + HALF) / D), int((P["town"][0] + HALF) / D)]) * w_tn
+# The stitch above tilts the land out to 360 m from the ranch, which reaches the town, the near farms and the
+# venues: level each of them again so every building sits on its floor and every arena is flat.
+for name, c, r, fall in pads:
+    if name in ("city", "mine", "cave", "mercity"):
+        continue
+    r0, r1 = (74, 112) if name == "town" else (r * 0.9, r + fall * 0.7)
+    d_p = np.hypot(X - c[0], Z - c[1])
+    w_p = 1 - smoothstep(r0, r1, d_p)
+    h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -237,6 +257,8 @@ for c in [P["farm_heather"], P["farm_arianna"], P["farm_liz"], P["farm_willow"],
     for _ in range(9):
         fx, fz = c[0] + fr.uniform(-380, 380), c[1] + fr.uniform(-320, 320)
         if np.hypot(fx - P["town"][0], fz - P["town"][1]) < 160 or (abs(fx) < 340 and abs(fz) < 340):
+            continue
+        if any(np.hypot(fx - P[v_][0], fz - P[v_][1]) < 150 for v_ in ("dressage", "jump", "racetrack", "barrel")):
             continue
         field_centers.append((fx, fz, fr.uniform(40, 95), fr.uniform(30, 70), fr.uniform(0, 3.14), fr.integers(0, 2)))
 for fx, fz, a_, b_, ang, kind in field_centers:
@@ -514,25 +536,25 @@ signpost(C[0] + 9.5, C[1] - 9.5, [("Your Ranch", P["ranch"], (C[0] - 80, C[1])),
                                     ("Arianna's Farm", P["farm_arianna"], (C[0] + 80, C[1]))])
 
 # --- signposts at forks and exits
-signpost(318, 26, [("Town", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
-signpost(-318, 207, [("Racetrack", P["racetrack"], (-380, 214)), ("Your Ranch", P["ranch"], (-276, 184))])
-signpost(-140, -318, [("Barrel Pen", P["barrel"], (-260, -330)), ("Beach", (-1150, -650), (-260, -330)),
+signpost(318, 28, [("Town", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
+signpost(-318, 207, [("Racetrack", P["racetrack"], (-345, 205)), ("Your Ranch", P["ranch"], (-276, 184))])
+signpost(-140, -318, [("Barrel Pen", P["barrel"], (-170, -360)), ("Beach", P["beach"], (-170, -360)),
                       ("Your Ranch", P["ranch"], (-118, -264))])
-signpost(696, 44, [("Arianna's Farm", P["farm_arianna"], (760, 150)), ("Show Grounds", P["dressage"], (800, 40)),
-                   ("Willow's Farm", P["farm_willow"], (760, -90)), ("Town", C, (C[0] + 66, C[1]))])
-signpost(-432, -372, [("Beach", (-1150, -650), (-480, -372)), ("Barrel Pen", P["barrel"], (-420, -352)),
-                      ("Your Ranch", P["ranch"], (-370, -366))])
-signpost(966, 50, [("Dressage Arena", P["dressage"], (1012, 96)), ("Jump Ring", P["jump"], (990, -30)),
-                   ("Town", C, (800, 40))])
-signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (200, 1150)), ("Town", C, (520, 400))])
-signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["mine"], (1650, 1100)), ("City", P["city"], (1650, 1100)),
-                                                                ("Town", C, (1150, 600))])
-signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1700, -1300)), ("Town", C, (1120, -620))])
-signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (-300, -1250)), ("Town", C, (460, -650))])
+signpost(576, 45, [("Arianna's Farm", P["farm_arianna"], (585, 200)), ("Show Grounds", P["dressage"], (600, 40)),
+                   ("Willow's Farm", P["farm_willow"], (585, -190)), ("Town", C, (C[0] + 66, C[1]))])
+signpost(-247, -437, [("Beach", P["beach"], (-300, -432)), ("Barrel Pen", P["barrel"], (-235, -417)),
+                      ("Your Ranch", P["ranch"], (-185, -431))])
+signpost(608, 52, [("Dressage Arena", P["dressage"], (632, 86)), ("Jump Ring", P["jump"], (612, -40)),
+                   ("Town", C, (570, 35))])
+signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (330, 850)), ("Town", C, (410, 400))])
+signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["mine"], (1250, 800)), ("City", P["city"], (1250, 800)),
+                                                                ("Town", C, (780, 420))])
+signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1300, -850)), ("Town", C, (780, -410))])
+signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (150, -900)), ("Town", C, (410, -400))])
 
 # --- neighbor farms: house, barn, a silo or windmill, a rail paddock and haystacks (frame faces the road in)
-FARMS = [("farm_heather", "Heather's Farm", (520, 400 + 300), "Windmill"), ("farm_arianna", "Arianna's Farm", (1150, 600), "Silo"),
-         ("farm_liz", "Liz's Farm", (460, -650), "Silo"), ("farm_willow", "Willow's Farm", (1120, -620), "Windmill")]
+FARMS = [("farm_heather", "Heather's Farm", (410, 400), "Windmill"), ("farm_arianna", "Arianna's Farm", (780, 420), "Silo"),
+         ("farm_liz", "Liz's Farm", (410, -400), "Silo"), ("farm_willow", "Willow's Farm", (780, -410), "Windmill")]
 def fence_line(a, b, model="FenceRail", seglen=3.0, gap=None):
     L_ = math.hypot(b[0] - a[0], b[1] - a[1])
     n = max(1, int(round(L_ / seglen)))
