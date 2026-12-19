@@ -37,6 +37,13 @@ No attribution is required. It is recorded here for provenance.
 | stony_dirt_path | foundations | [polyhaven.com/a/stony_dirt_path](https://polyhaven.com/a/stony_dirt_path) |
 | leafy_grass | terrain lawn layers (recolored; untouched copies kept as `terrain_*_src.jpg`) | [polyhaven.com/a/leafy_grass](https://polyhaven.com/a/leafy_grass) |
 | grass_path_2 | terrain dirt lane (recolored; untouched copy kept as `terrain_path_src.jpg`) | [polyhaven.com/a/grass_path_2](https://polyhaven.com/a/grass_path_2) |
+| sparse_grass | world terrain (plains) | [polyhaven.com/a/sparse_grass](https://polyhaven.com/a/sparse_grass) |
+| withered_grass | world terrain (dry grass) | [polyhaven.com/a/withered_grass](https://polyhaven.com/a/withered_grass) |
+| forest_leaves_04 | world terrain (forest floor) | [polyhaven.com/a/forest_leaves_04](https://polyhaven.com/a/forest_leaves_04) |
+| sand_01 | world terrain (desert) | [polyhaven.com/a/sand_01](https://polyhaven.com/a/sand_01) |
+| coast_sand_01 | world terrain (coast) | [polyhaven.com/a/coast_sand_01](https://polyhaven.com/a/coast_sand_01) |
+| aerial_rocks_02 | world terrain (rock) | [polyhaven.com/a/aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
+| snow_02 | world terrain (tundra) | [polyhaven.com/a/snow_02](https://polyhaven.com/a/snow_02) |
 
 ## Craig Smith sound library (Freesound user craigsmith) — CC0 1.0 (public domain)
 
