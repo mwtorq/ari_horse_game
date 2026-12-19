@@ -319,6 +319,11 @@ rx_, rz_ = P["racetrackR"]
 el = np.hypot((X - P["racetrack"][0]) / rx_, (Z - P["racetrack"][1]) / rz_)
 track_band = 1 - smoothstep(5.0, 6.5, np.abs(el - 1) * (rx_ + rz_) / 2)
 W[L["path"]] += track_band * 10.0
+# Sea bed: sand, never turf (the mer-city floor and the shallows showed grass through the water).
+on_land = smoothstep(-8, -1, sd)
+for k_ in ("grass", "meadow", "forest", "field"):
+    W[L[k_]] *= on_land
+W[L["beach"]] += (1 - on_land) * 3.0
 W /= W.sum(axis=0, keepdims=True)
 
 # ------------------------------------------------------------------ trees
