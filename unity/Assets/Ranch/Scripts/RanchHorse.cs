@@ -165,9 +165,30 @@ namespace Ranch
         public float JumpDistance => jumpClipSpeed * (jumpTakeoff - jumpStart + jumpAir * 0.5f);
 
         /// <summary>Jump from a trot or faster. Returns false when the horse is too slow or already jumping.</summary>
+        /// <summary>The jump the ridden horse is coming at (within 16 m, straight ahead), or null.</summary>
+        public RanchJump JumpAhead { get; private set; }
+        /// <summary>Meters to that jump's rails.</summary>
+        public float JumpAheadDistance { get; private set; }
+        /// <summary>How far from the ideal takeoff point a clean jump may start, in meters.</summary>
+        public const float CleanWindow = 0.9f;
+        /// <summary>Counts jumps taken at a RanchJump; LastJumpClean and LastJumpError describe the latest.</summary>
+        public int JumpsTaken { get; private set; }
+        public bool LastJumpClean { get; private set; }
+        /// <summary>Meters from the ideal takeoff: positive took off too early, negative too late.</summary>
+        public float LastJumpError { get; private set; }
+        RanchJump knockAt;
+
         public bool Jump()
         {
             if (Jumping || animator == null || !body.isGrounded || Speed < gaitSpeeds[2] * 0.8f) return false;
+            if (JumpAhead != null)
+            {
+                // Takeoff too far out or too close in and a rail comes down.
+                LastJumpError = JumpAheadDistance - JumpDistance;
+                LastJumpClean = Mathf.Abs(LastJumpError) <= CleanWindow;
+                knockAt = LastJumpClean ? null : JumpAhead;
+                JumpsTaken++;
+            }
             Jumping = true;
             jumpPace = Mathf.Clamp(Speed, jumpClipSpeed * 0.9f, jumpClipSpeed * 1.35f);
             jumpRate = jumpPace / Mathf.Max(0.1f, jumpClipSpeed);
@@ -182,16 +203,28 @@ namespace Ranch
         {
             if (!Jumping)
             {
-                // Coming at a jump: take off by itself when the rails reach takeoff distance.
+                // Coming at a jump: the rider picks the takeoff (the player's timing bar). Left too late, the
+                // horse takes off by itself, close in, and brings a rail down.
+                JumpAhead = null;
                 if (Ridden && Gait >= 2 && Speed >= gaitSpeeds[2] * 0.8f &&
                     Physics.Raycast(transform.position + Vector3.up * 0.45f, transform.forward, out RaycastHit ahead,
-                        JumpDistance, layerMask, QueryTriggerInteraction.Ignore) &&
-                    ahead.collider.GetComponentInParent<RanchJump>() != null && ahead.distance > JumpDistance - 1.6f)
-                    Jump();
+                        16f, layerMask, QueryTriggerInteraction.Ignore))
+                {
+                    JumpAhead = ahead.collider.GetComponentInParent<RanchJump>();
+                    JumpAheadDistance = ahead.distance;
+                    if (JumpAhead != null && ahead.distance < JumpDistance - CleanWindow - 0.15f && ahead.distance > JumpDistance - 2.4f)
+                        Jump();
+                }
                 return;
             }
             jumpClock += dt * jumpRate;
             Airborne = jumpClock >= jumpTakeoff && jumpClock <= jumpTakeoff + jumpAir;
+            if (knockAt != null && jumpClock >= jumpTakeoff + jumpAir * (LastJumpError > 0f ? 0.8f : 0.35f))
+            {
+                // Early takeoff: the hind legs catch it coming down. Late: the fore legs hit it going up.
+                knockAt.Knock(transform.forward, Speed);
+                knockAt = null;
+            }
             if (jumpClock >= jumpLength * 0.9f)
             {
                 Jumping = false;

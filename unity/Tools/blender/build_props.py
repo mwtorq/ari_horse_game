@@ -191,6 +191,23 @@ for h in (0.42, 0.72):
         m.tube("jump_white" if i % 2 == 0 else "jump_red", (x0, 0, h), (x1, 0, h), 0.05, sides=12, cap=(i in (0, segs - 1)))
 export(m.finish())
 
+# The same jump in parts, so a rail can come down: the standards with their cups, and one pole.
+m = Mesh("JumpStandards")
+for sx in (-SPAN / 2, SPAN / 2):
+    m.box("jump_white", (sx, 0, 0.75), (0.1, 0.1, 1.5), tile=1.5)
+    m.box("jump_white", (sx, 0, 0.03), (0.12, 0.9, 0.06), tile=1.5)
+    for h in (0.42, 0.72):
+        m.box("pump_iron", (sx * (1 - 0.07 / (SPAN / 2)), 0, h - 0.05), (0.06, 0.14, 0.03))
+export(m.finish())
+
+m = Mesh("JumpPole")          # lies along X through its own origin
+segs = 7
+for i in range(segs):
+    x0 = -SPAN / 2 + 0.06 + (SPAN - 0.12) * i / segs
+    x1 = -SPAN / 2 + 0.06 + (SPAN - 0.12) * (i + 1) / segs
+    m.tube("jump_white" if i % 2 == 0 else "jump_red", (x0, 0, 0), (x1, 0, 0), 0.05, sides=12, cap=(i in (0, segs - 1)))
+export(m.finish())
+
 # ---------------------------------------------------------------- hay texture
 src = Image.open(os.path.join(TEX, "terrain_dry_src.jpg")).convert("RGB").resize((1024, 1024), Image.LANCZOS)
 a = np.asarray(src).astype(np.float32) / 255.0

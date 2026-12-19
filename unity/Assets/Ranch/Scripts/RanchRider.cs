@@ -16,7 +16,10 @@ namespace Ranch
         Transform seat, back, thighL, thighR, calfL, calfR, spine, pelvis;
         Vector3 backRest, seatRest;
         Animator anim;
-        float lean, bounce, lastBackY;
+        float lean, bounce, lastBackY, post, lastBackSpeed;
+        bool rising;
+        int beat;
+        float beatAt;
         bool hasBones;
 
         void FindBones()
@@ -95,19 +98,57 @@ namespace Ranch
                 lastBackY = now.y;
             }
 
+            // Posting trot: the rider rises out of the saddle on every other beat of the trot and sits on the
+            // one between, with the legs opening at hip and knee so the feet stay where they were.
+            bool trotting = horse.Gait == 2 && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
+            if (back == null || seat.parent == null) seat.localPosition = seatRest;
+            if (lastBackSpeed < 0f && backSpeed >= 0f && Time.time - beatAt > 0.2f)
+            {
+                beatAt = Time.time;
+                // The back has just bottomed out and starts up: one beat of the trot.
+                beat++;
+                rising = trotting && beat % 2 == 0;
+            }
+            if (!trotting) rising = false;
+            lastBackSpeed = backSpeed;
+            post = Mathf.MoveTowards(post, rising ? 1f : 0f, dt / (rising ? 0.13f : 0.17f));
+            float up = Mathf.SmoothStep(0f, 1f, post);
+            if (up > 0.001f)
+            {
+                seat.localPosition += Vector3.up * (0.085f * up);
+                Extend(thighL, calfL, 15f * up);
+                Extend(thighR, calfR, 15f * up);
+            }
+
             // Legs wrap the barrel.
             Spread(thighL, calfL);
             Spread(thighR, calfR);
 
             // Upper body: forward with pace, back when slowing, and a little give against the back's motion.
             float pace = Mathf.InverseLerp(0f, horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
-            float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f);
+            float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f) + 7f * up;
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-5f * dt));
-            bounce = Mathf.Lerp(bounce, Mathf.Clamp(-backSpeed * 9f, -7f, 7f), 1f - Mathf.Exp(-14f * dt));
+            // A posting rider takes the trot in the legs, so the upper body stays quieter than when sitting.
+            float give = trotting ? 3.5f : 9f;
+            bounce = Mathf.Lerp(bounce, Mathf.Clamp(-backSpeed * give, -7f, 7f), 1f - Mathf.Exp(-14f * dt));
             if (spine != null)
                 spine.rotation = Quaternion.AngleAxis(lean + bounce, transform.right) * spine.rotation;
             if (pelvis != null)
                 pelvis.rotation = Quaternion.AngleAxis(-bounce * 0.5f, transform.right) * pelvis.rotation;
+        }
+
+        /// <summary>Opens the hip so the knee drops (the body has risen) while the lower leg keeps its line.</summary>
+        void Extend(Transform thigh, Transform calf, float degrees)
+        {
+            if (thigh == null || calf == null) return;
+            Vector3 right = transform.right;
+            Vector3 leg = calf.position - thigh.position;
+            // Which way round lowers the knee.
+            Vector3 probe = Quaternion.AngleAxis(1f, right) * leg;
+            float sign = probe.y < leg.y ? 1f : -1f;
+            Quaternion calfKeep = calf.rotation;
+            thigh.rotation = Quaternion.AngleAxis(sign * degrees, right) * thigh.rotation;
+            calf.rotation = calfKeep;
         }
 
         void Spread(Transform thigh, Transform calf)
