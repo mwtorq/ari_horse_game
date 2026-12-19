@@ -40,4 +40,4 @@ No horse model is committed. A replacement must be free and licensed for redistr
 
 Layout coordinates are Blender space (meters, Z up). Unity maps them with `(x, y, z) → (-x, z, -y)`.
 
-CI status: runs are tracked in the pull request for this branch.
+CI status: runs are tracked in the pull request for this branch. Each run also force-pushes its editor render to the `ci-screenshots` branch (`ranch-editor.png`).

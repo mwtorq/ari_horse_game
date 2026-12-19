@@ -26,6 +26,8 @@ jobs:
     name: Unity export (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    permissions:
+      contents: write   # only for the ci-screenshots branch below
     steps:
       - uses: actions/checkout@v6
 
@@ -82,6 +84,29 @@ jobs:
           path: build/screenshots/
           if-no-files-found: warn
           retention-days: 14
+
+      # Artifact downloads need a signed-in browser and a storage host that changes per run. Keeping the latest
+      # render on a one-commit branch makes it readable at a stable raw URL for review. Never fails the build.
+      - name: Publish screenshot to the ci-screenshots branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          shot="build/screenshots/ranch-editor.png"
+          if [ ! -f "$shot" ]; then echo "no screenshot to publish"; exit 0; fi
+          tmp="$(mktemp -d)"
+          cp "$shot" "$tmp/ranch-editor.png"
+          printf 'Unity editor render of the ranch scene.\n\nrun: %s\ncommit: %s\nbranch: %s\n' "$GITHUB_RUN_ID" "$SRC_SHA" "$SRC_REF" > "$tmp/README.md"
+          cd "$tmp"
+          git init -q
+          git checkout -q --orphan ci-screenshots
+          git add ranch-editor.png README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
 
       - name: Pack Xcode project
         run: |

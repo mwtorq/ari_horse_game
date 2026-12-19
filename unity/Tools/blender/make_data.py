@@ -124,7 +124,7 @@ layout = {
     "terrain": {"size": TERRAIN_SIZE, "height": TERRAIN_HEIGHT, "heightRes": HEIGHT_RES,
                 "splatRes": SPLAT_RES, "detailRes": DETAIL_RES, "grassDistance": 85.0},
     "camera": CAMERA,
-    "sun": {"dir": [0.50, 0.52, -0.69], "intensity": 1.0, "color": [1.0, 0.955, 0.87]},
+    "sun": {"dir": [0.36, 0.74, -0.57], "intensity": 1.0, "color": [1.0, 0.955, 0.87]},
     "house": HOUSE, "barn": BARN,
     "fences": fences, "trees": trees, "shrubs": shrubs, "paths": paths, "details": DETAILS,
 }

@@ -199,7 +199,7 @@ def tuft(size, n, hmin, hmax, spread, flowers=None, base=GRASS_RGB):
             y = s4 - h * t
             w = w0 * (1 - t) ** 0.8 + 1
             pl.append((x - w, y)); pr.append((x + w, y))
-        tipc = [min(255, int(v * k * 1.22 + 10)) for v in base]
+        tipc = [min(255, int(v * k * 1.1 + 6)) for v in base]
         rootc = [int(v * k * 0.82) for v in base]     # roots stay close to the turf color so tufts melt into the lawn
         for s in range(segs):
             t = (s + 0.5) / segs
@@ -237,7 +237,7 @@ recolor(load("planks_white_diff.jpg"), (236, 232, 224), sat=0.45, contrast=0.6).
 planks = np.asarray(load("planks_white_diff.jpg")).astype(np.float32) / 255.0
 lum = planks.mean(-1, keepdims=True)
 lum = (lum - lum.mean()) * 1.5 + 0.56
-red = np.clip(lum * np.array([1.0, 0.26, 0.21], np.float32) * 1.0, 0, 1)
+red = np.clip(lum * np.array([1.0, 0.31, 0.27], np.float32) * 0.98, 0, 1)
 yy, xx = np.mgrid[0:red.shape[0], 0:red.shape[1]]
 streak = ndimage.gaussian_filter(np.random.default_rng(4).random(red.shape[:2]), (60, 3))
 streak = (streak - streak.min()) / (streak.max() - streak.min())
@@ -261,6 +261,11 @@ def mat(name, **kw):
 mat("barn_red", base="Textures/barn_planks_diff.jpg", normal="Textures/planks_white_nor.jpg", color=[1, 1, 1], smoothness=0.12)
 for nm, col in (("trim_white", [1.0, 1.0, 0.99]), ("fence_white", [1.0, 0.995, 0.98]), ("house_siding", [1.0, 0.995, 0.975])):
     mat(nm, base="Textures/paint_white_diff.jpg", normal="Textures/planks_white_nor.jpg", color=col, smoothness=0.22)
+mat("roof_metal", base="Textures/corrugated_iron_diff.jpg", normal="Textures/corrugated_iron_nor.jpg",
+    color=[0.86, 0.87, 0.88], smoothness=0.3, metallic=0.1)   # painted tin: a mirror-metal roof reflected near-black in Unity
+mat("shutter_green", base="Textures/planks_white_diff.jpg", normal="Textures/planks_white_nor.jpg", color=[0.24, 0.44, 0.29], smoothness=0.3)
+mat("glass", color=[0.22, 0.30, 0.38], smoothness=0.85)
+mat("door_dark", color=[0.17, 0.13, 0.10], smoothness=0.1)
 mat("leaf_cards", base="Textures/foliage_leaf_atlas.png", cull="off", alphaClip=0.38, instancing=True, smoothness=0.12)
 mat("bloom_cards", base="Textures/foliage_bloom_atlas.png", cull="off", alphaClip=0.38, instancing=True, smoothness=0.1)
 mat("canopy_core", color=[0.06, 0.11, 0.035], smoothness=0.0, instancing=True)

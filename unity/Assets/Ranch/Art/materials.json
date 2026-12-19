@@ -89,15 +89,15 @@
    "name": "roof_metal",
    "base": "Textures/corrugated_iron_diff.jpg",
    "normal": "Textures/corrugated_iron_nor.jpg",
-   "metallicGloss": "Textures/corrugated_iron_ms.png",
+   "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.82,
-    0.84,
-    0.86
+    0.86,
+    0.87,
+    0.88
    ],
-   "smoothness": 0.5,
-   "metallic": 1.0,
+   "smoothness": 0.3,
+   "metallic": 0.1,
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
@@ -160,11 +160,11 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.12,
-    0.16,
-    0.2
+    0.22,
+    0.3,
+    0.38
    ],
-   "smoothness": 0.9,
+   "smoothness": 0.85,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -177,11 +177,11 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.13,
-    0.28,
-    0.17
+    0.24,
+    0.44,
+    0.29
    ],
-   "smoothness": 0.35,
+   "smoothness": 0.3,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -194,9 +194,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.08,
-    0.06,
-    0.05
+    0.17,
+    0.13,
+    0.1
    ],
    "smoothness": 0.1,
    "metallic": 0.0,

@@ -297,7 +297,13 @@ tc = wn.nodes.new("ShaderNodeTexCoord")
 wn.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
 wn.links.new(mp.outputs["Vector"], env.inputs["Vector"])
 wn.links.new(env.outputs["Color"], wn.nodes["Background"].inputs["Color"])
-wn.nodes["Background"].inputs["Strength"].default_value = 0.9
+# The sky lights the scene at 0.9 but is shown to the camera at Unity's skybox exposure (1.35 at this view exposure).
+lp = wn.nodes.new("ShaderNodeLightPath")
+st = wn.nodes.new("ShaderNodeMapRange")
+st.inputs["To Min"].default_value = 0.9
+st.inputs["To Max"].default_value = 2.05
+wn.links.new(lp.outputs["Is Camera Ray"], st.inputs["Value"])
+wn.links.new(st.outputs["Result"], wn.nodes["Background"].inputs["Strength"])
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", 'SUN'))
 d = Vector(L["sun"]["dir"]).normalized()
 sun.rotation_euler = (-d).to_track_quat('Z', 'Y').to_euler()

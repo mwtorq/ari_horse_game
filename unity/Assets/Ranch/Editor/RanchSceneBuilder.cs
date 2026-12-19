@@ -318,6 +318,11 @@ namespace Ranch.EditorTools
                     h[r, c] = BitConverter.ToUInt16(raw, (r * n + c) * 2) / 65535f;
             td.SetHeights(0, 0, h);
 
+            // The TerrainData must be an asset BEFORE its layers and splat weights are set. The splat textures are
+            // sub-assets; set on an in-memory TerrainData they are dropped when the scene is saved and reopened, and
+            // the whole terrain falls back to the first layer (this is why the lane rendered as grass).
+            AssetDatabase.CreateAsset(td, Gen + "/RanchTerrain.asset");
+
             var tl = new TerrainLayer[layers.Length];
             for (int i = 0; i < layers.Length; i++)
             {
@@ -332,8 +337,8 @@ namespace Ranch.EditorTools
                 };
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
             }
-            td.terrainLayers = tl;
             td.alphamapResolution = t.splatRes;
+            td.terrainLayers = tl;
             var splatRaw = File.ReadAllBytes(Path.GetFullPath(Data + "/terrain_splat.bytes"));
             int sr = t.splatRes, ch = layers.Length;
             var a = new float[sr, sr, ch];
@@ -365,7 +370,8 @@ namespace Ranch.EditorTools
                     td.SetDetailLayer(0, 0, layer, d);
                 }
             }
-            AssetDatabase.CreateAsset(td, Gen + "/RanchTerrain.asset");
+            EditorUtility.SetDirty(td);
+            AssetDatabase.SaveAssets();
 
             var go = Terrain.CreateTerrainGameObject(td);
             go.name = "Terrain";
@@ -414,7 +420,7 @@ namespace Ranch.EditorTools
             var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
             if (cube) sky.SetTexture("_Tex", cube);
             else Debug.LogWarning("[Ranch] sky cubemap failed to import");
-            sky.SetFloat("_Exposure", 0.7f);
+            sky.SetFloat("_Exposure", 1.35f);
             sky.SetFloat("_Rotation", 0f);
             AssetDatabase.CreateAsset(sky, Gen + "/Materials/RanchSky.mat");
             RenderSettings.skybox = sky;
@@ -422,9 +428,9 @@ namespace Ranch.EditorTools
             RenderSettings.ambientMode = AmbientMode.Trilight;
             // Sun and fill are balanced so sunlit white paint lands just under clipping before the Neutral tonemap.
             // (The first M1 render used a sun of 2.4 with a bright fill, which washed the whole frame out.)
-            RenderSettings.ambientSkyColor = new Color(0.40f, 0.48f, 0.62f);
-            RenderSettings.ambientEquatorColor = new Color(0.33f, 0.36f, 0.33f);
-            RenderSettings.ambientGroundColor = new Color(0.17f, 0.17f, 0.12f);
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.74f);
+            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.47f, 0.44f);
+            RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.18f);
             if (cube)
             {
                 RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
@@ -434,8 +440,8 @@ namespace Ranch.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.72f, 0.83f, 0.95f);
-            RenderSettings.fogStartDistance = 90f;
-            RenderSettings.fogEndDistance = 900f;
+            RenderSettings.fogStartDistance = 150f;
+            RenderSettings.fogEndDistance = 1400f;
         }
 
         static void BuildCamera(CameraSpec c)
