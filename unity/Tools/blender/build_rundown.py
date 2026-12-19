@@ -64,26 +64,27 @@ bare = (grey - grey.mean()) * 0.8 + np.array((0.6, 0.58, 0.55))   # sun-bleached
 grime = np.clip(noise(1024, 60, 500, 7) * 0.35 + 0.5, 0, 1)[..., None]   # faint dirt in long vertical streaks
 
 
-def peeled(paint, cover, seed, tint=(0.9, 0.88, 0.82), dirt=0.1):
+def peeled(paint, cover, seed, tint=(0.9, 0.88, 0.82), dirt=0.1, under=None):
     m, edge = peel_mask(cover, seed)
     p = paint * np.array(tint) * (1 - dirt * grime)
-    out = p * (1 - m) + bare * m
+    out = p * (1 - m) + (bare if under is None else under) * m
     return out * (1 - 0.14 * edge)
 
 
 white = own("paint_white_diff.jpg")
 save(peeled(white, 0.3, 11), "fence_worn_diff.jpg")
 save(peeled(white, 0.14, 21, tint=(0.88, 0.85, 0.78), dirt=0.14), "siding_worn_diff.jpg")
-save(peeled(white, 0.22, 31, tint=(0.88, 0.85, 0.78)), "trim_worn_diff.jpg")
+save(peeled(white, 0.34, 31, tint=(0.78, 0.75, 0.68), dirt=0.2), "trim_worn_diff.jpg")
 red = own("barn_planks_diff.jpg")
 lum = red.mean(axis=2, keepdims=True)
-faded = (red * 0.55 + lum * 0.45) * np.array((0.92, 0.86, 0.84))                       # sun-faded, less saturated
-save(peeled(faded, 0.2, 41, tint=(1, 1, 1), dirt=0.25), "barn_red_worn_diff.jpg")
+faded = (red * 0.45 + lum * 0.55) * np.array((0.9, 0.84, 0.82))                       # sun-faded, less saturated
+old_wood = (grey - grey.mean()) * 1.1 + np.array((0.33, 0.3, 0.27))   # dark, rain-stained barn boards
+save(peeled(faded * 0.9, 0.4, 41, tint=(1, 1, 1), dirt=0.3, under=old_wood), "barn_red_worn_diff.jpg")   # much of the red is gone
 rust = poly("rust_coarse_01")
 iron = own("corrugated_iron_diff.jpg")
-rm = np.clip((noise(1024, 40, 160, 51) * 0.6 + noise(1024, 10, 60, 52) * 0.4 - 0.15) / 0.9 + 0.35, 0, 1) ** 1.5
-rm = rm[..., None]                                             # soft rust bleeding down the corrugations
-aged = iron * np.array((0.72, 0.7, 0.66))                      # dull, dirty galvanizing
+rm = np.clip((noise(1024, 160, 40, 51) * 0.6 + noise(1024, 60, 10, 52) * 0.4 - 0.15) / 0.9 + 0.55, 0, 1) ** 1.3
+rm = rm[..., None]                                             # soft rust bleeding along the corrugations (image x)
+aged = iron * np.array((0.56, 0.55, 0.52))                      # dull, dirty galvanizing
 save(aged * (1 - rm) + rust * rm, "roof_rust_diff.jpg")
 save(rust, "rust_diff.jpg")
 save(poly("rust_coarse_01", "nor"), "rust_nor.jpg")
@@ -406,13 +407,13 @@ bpy.context.view_layer.objects.active = barn
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 for slot in barn.material_slots:
     base = slot.material.name.split(".")[0]
-    rename = {"roof_metal": "roof_rust", "barn_red": "barn_red_worn", "trim_white": "trim_worn"}.get(base, base)
+    rename = {"roof_metal": "roof_rust", "barn_red": "barn_red_worn", "trim_white": "trim_worn", "glass": "glass_dirty"}.get(base, base)
     slot.material = bpy.data.materials.get(rename) or bpy.data.materials.new(rename)
 roof_i = [i for i, s in enumerate(barn.material_slots) if s.material.name == "roof_rust"][0]
 
 # split the roof off (a copy keeps the UVs), cut ragged holes through it with a boolean, then join it back
 def is_roof(c, mi):
-    return mi == roof_i and abs(c.x) < 6.4 and c.z > 4.3
+    return mi == roof_i and c.z > 2.4 and not (abs(c.x) < 1.2 and abs(c.y) < 1.2)   # every roof but the cupola
 
 
 roof = barn.copy()
@@ -427,7 +428,24 @@ for ob, keep_roof in ((barn, False), (roof, True)):
     bm.to_mesh(ob.data)
     bm.free()
 
-HOLES = [(-1.9, 4.6, 1.15), (2.5, -3.6, 1.0), (-4.6, -5.2, 0.8), (1.3, 6.3, 0.6), (4.7, 2.4, 0.65), (-2.8, -1.2, 0.45)]
+# Barn.fbx projects the roof UVs straight down, which smears the sheet texture on the steep slopes. Lay them out
+# along each slope instead (corrugations run down the roof), so the rust reads.
+bm = bmesh.new()
+bm.from_mesh(roof.data)
+uvl = bm.loops.layers.uv[0] if len(bm.loops.layers.uv) else bm.loops.layers.uv.new("UVMap")
+for f in bm.faces:
+    n = f.normal
+    t = n.cross(Vector((0, 1, 0)))
+    if t.length < 0.2:
+        t = Vector((1, 0, 0))
+    t.normalize()
+    for l in f.loops:
+        l[uvl].uv = (l.vert.co.dot(t) / 2.0, l.vert.co.y / 2.0)   # image x (the corrugations) runs down the slope
+bm.to_mesh(roof.data)
+bm.free()
+
+HOLES = [(-1.9, 4.6, 1.35), (2.5, -3.6, 1.2), (-4.6, -5.2, 1.0), (1.3, 6.3, 0.7), (4.7, 2.4, 0.75), (-2.8, -1.2, 0.6),
+         (-4.9, 1.8, 0.7), (2.9, 1.0, 0.5), (-0.9, -6.4, 0.55), (7.4, -1.5, 0.9), (9.0, 2.6, 0.6)]   # last two: lean-to
 cut = Mesh("cutters")
 cut.mi("roof_rust")
 for (hx, hy, hr) in HOLES:
@@ -437,7 +455,7 @@ for (hx, hy, hr) in HOLES:
         a = 2 * math.pi * i / n
         r = hr * float(rng.uniform(0.55, 1.15))
         ring.append((hx + r * math.cos(a), hy + 1.3 * r * math.sin(a)))
-    lo = [cut.bm.verts.new((x, y, 3.0)) for x, y in ring]
+    lo = [cut.bm.verts.new((x, y, 2.0)) for x, y in ring]
     hi = [cut.bm.verts.new((x, y, 11.0)) for x, y in ring]
     cut.bm.faces.new(lo[::-1]); cut.bm.faces.new(hi)
     for i in range(n):
@@ -448,6 +466,76 @@ mod.operation, mod.solver, mod.object = 'DIFFERENCE', 'EXACT', cutter
 bpy.context.view_layer.objects.active = roof
 bpy.ops.object.modifier_apply(modifier="holes")
 bpy.data.objects.remove(cutter, do_unlink=True)
+
+# missing boards: ragged slots through the -X side wall and the lean-to's outer wall, and battens torn off
+def is_wall(c, mi):
+    name = barn.material_slots[mi].material.name
+    return name in ("barn_red_worn", "porch_wood") and c.z < 4.5 and (c.x < -5.2 or c.x > 9.9)
+
+
+walls = barn.copy()
+walls.data = barn.data.copy()
+walls.name = "walls"
+bpy.context.scene.collection.objects.link(walls)
+for ob, keep in ((barn, False), (walls, True)):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    gone = [f for f in bm.faces if is_wall(f.calc_center_median(), f.material_index) != keep]
+    bmesh.ops.delete(bm, geom=gone, context='FACES')
+    bm.to_mesh(ob.data)
+    bm.free()
+bm = bmesh.new()
+bm.from_mesh(walls.data)
+seen, torn = set(), []
+for f in bm.faces:
+    if f in seen:
+        continue
+    part, stack = set(), [f]
+    while stack:
+        g = stack.pop()
+        if g in part:
+            continue
+        part.add(g)
+        for e in g.edges:
+            stack.extend(e.link_faces)
+    seen |= part
+    vs = {v for g in part for v in g.verts}
+    ys = [v.co.y for v in vs]
+    if 0.05 < max(ys) - min(ys) < 0.1 and rng.random() < 0.3:          # a batten
+        torn.extend(part)
+bmesh.ops.delete(bm, geom=list(set(torn)), context='FACES')
+bm.to_mesh(walls.data)
+bm.free()
+slots = Mesh("slots")
+slots.mi("barn_red_worn")
+for side_x, ys in ((-5.5, (-6.6, -3.4, -0.6, 0.4, 3.3, 6.4, 7.2)), (10.1, (-5.6, -3.9, -0.7, 1.0, 2.9))):
+    for y in ys:
+        w = float(rng.uniform(0.16, 0.34))
+        z0, z1 = float(rng.uniform(0.25, 0.9)), float(rng.uniform(1.5, 3.0 if side_x < 0 else 2.4))
+        jag = [float(rng.uniform(-0.12, 0.12)) for _ in range(2)]
+        prof = [(y - w / 2, z0 + jag[0]), (y + w / 2, z0 - jag[0]), (y + w / 2, z1 + jag[1]), (y - w / 2, z1 - jag[1])]
+        lo = [slots.bm.verts.new((side_x - 0.4, py, pz)) for py, pz in prof]
+        hi = [slots.bm.verts.new((side_x + 0.4, py, pz)) for py, pz in prof]
+        slots.bm.faces.new(lo[::-1]); slots.bm.faces.new(hi)
+        for i in range(4):
+            slots.bm.faces.new((lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]))
+slot_ob = slots.finish()
+mod = walls.modifiers.new("slots", 'BOOLEAN')
+mod.operation, mod.solver, mod.object = 'DIFFERENCE', 'EXACT', slot_ob
+bpy.context.view_layer.objects.active = walls
+bpy.ops.object.modifier_apply(modifier="slots")
+bpy.data.objects.remove(slot_ob, do_unlink=True)
+
+# the left sliding door has jumped its track: dropped at one end and leaning out from the wall
+bm = bmesh.new()
+bm.from_mesh(barn.data)
+door = {v for f in bm.faces if -4.55 < f.calc_center_median().x < -2.15 and -8.35 < f.calc_center_median().y < -7.95
+        and f.calc_center_median().z < 4.1 for v in f.verts}
+piv = Vector((-2.25, -8.1, 0.0))
+bmesh.ops.transform(bm, verts=list(door), matrix=Matrix.Translation(piv + Vector((0, -0.32, 0))) @
+                    Matrix.Rotation(math.radians(-11), 4, 'Y') @ Matrix.Rotation(math.radians(-9), 4, 'X') @ Matrix.Translation(-piv))
+bm.to_mesh(barn.data)
+bm.free()
 
 # purlins showing through the holes, torn sheet edges curling up, and what fell in on the aisle floor
 hw, knee, ridge, WALL = 5.5, (3.9, 7.6), 9.0, 4.6
@@ -462,6 +550,8 @@ def roof_z(x):
 
 d = Mesh("damage")
 for (hx, hy, hr) in HOLES:
+    if abs(hx) > 5.5:
+        continue                                   # lean-to holes: no purlin model there
     for px in (hx - hr * 0.45, hx + hr * 0.4):
         z = roof_z(px) - 0.09
         d.box("boards_grey", (px, hy, z), (0.09, hr * 2.6 + 0.6, 0.14))
@@ -477,7 +567,7 @@ for (fx, fy) in ((-1.6, 4.3), (1.4, -3.9)):                                     
         d.beam("boards_grey", a - dv / 2, a + dv / 2, 0.12, 0.03)
 dmg = d.finish()
 
-for o in (roof, dmg):
+for o in (roof, walls, dmg):
     o.select_set(True)
 barn.select_set(True)
 bpy.context.view_layer.objects.active = barn
@@ -512,6 +602,7 @@ mat("rust", base="Textures/rust_diff.jpg", normal="Textures/rust_nor.jpg", smoot
 mat("pump_rust", base="Textures/rust_diff.jpg", normal="Textures/rust_nor.jpg", color=[0.78, 0.7, 0.66], smoothness=0.22, metallic=0.3)
 mat("trough_rust", base="Textures/roof_rust_diff.jpg", normal="Textures/corrugated_iron_nor.jpg", smoothness=0.25, metallic=0.3)
 mat("boards_grey", base="Textures/boards_grey_diff.jpg", normal="Textures/boards_grey_nor.jpg", smoothness=0.1, instancing=True)
+mat("glass_dirty", color=[0.11, 0.115, 0.1], smoothness=0.3)
 mat("rubber_old", color=[0.035, 0.035, 0.038], smoothness=0.1)
 mat("mud_wet", base="Textures/terrain_path_diff.jpg", color=[0.42, 0.36, 0.3], smoothness=0.72)
 mat("weeds_dry", base="Textures/ground_tuft_atlas.png", color=[0.86, 0.78, 0.5], smoothness=0.0, cull="off", alphaClip=0.3, instancing=True)
