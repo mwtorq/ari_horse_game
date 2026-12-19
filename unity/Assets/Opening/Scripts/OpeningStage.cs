@@ -216,11 +216,13 @@ namespace Opening
                 case Shot.Wide:
                     pos = set.W(set.camWide); look = set.W(set.camWideLook); fov = 50f; break;
                 case Shot.OverShoulder:
-                    // Behind the left shoulder: head on the left of the frame, phone and window beyond.
-                    pos = seat + up * 0.86f - f * 0.62f - r * 0.32f;
-                    look = PhoneHome + up * 0.16f + r * 0.10f; fov = 48f; break;
+                    // Behind the left shoulder, placed from where her head really is (she leans back into the
+                    // cushions, so a spot fixed to the seat ended up inside her head).
+                    pos = HeadPos - f * 0.40f - r * 0.30f + up * 0.10f;
+                    look = PhoneHome + up * 0.12f + r * 0.08f; fov = 48f; break;
                 case Shot.PhoneClose:
-                    pos = seat + up * 0.80f - f * 0.22f - r * 0.20f;
+                    // Beside her left cheek, looking down at the phone in her hands.
+                    pos = HeadPos - r * 0.24f - f * 0.04f + up * 0.02f;
                     look = PhoneHome + up * 0.01f; fov = 40f; break;
                 default: // Face: in front and to the left, low, the face lit by the phone and lamp
                     pos = seat + f * 1.25f - r * 0.6f + up * 0.62f;
@@ -252,6 +254,8 @@ namespace Opening
             PlacePhone(t);
             if (cam != null)
             {
+                // Shots framed on her head follow it as the pose settles.
+                if (current == Shot.OverShoulder || current == Shot.PhoneClose) { Frame(current, out toPos, out toLook, out toFov); }
                 float u = Mathf.Clamp01((Time.unscaledTime - moveStart) / moveSecs);
                 float e = u * u * (3f - 2f * u);
                 Vector3 p = Vector3.Lerp(fromPos, toPos, e), l = Vector3.Lerp(fromLook, toLook, e);
@@ -259,6 +263,18 @@ namespace Opening
                 float k = handheld * (current == Shot.PhoneClose ? 0.4f : 1f);
                 p += new Vector3(Mathf.Sin(t * 0.53f) * 0.008f, Mathf.Sin(t * 0.71f + 1f) * 0.006f, Mathf.Sin(t * 0.37f + 2f) * 0.006f) * k;
                 l += new Vector3(Mathf.Sin(t * 0.41f + 3f) * 0.01f, Mathf.Sin(t * 0.63f) * 0.008f, 0f) * k;
+                // Never inside her head, not even halfway through a move between shots.
+                if (rider != null)
+                {
+                    Vector3 hc = HeadPos - Vector3.up * 0.06f;
+                    Vector3 v = p - hc;
+                    const float keep = 0.30f;
+                    if (v.sqrMagnitude < keep * keep)
+                    {
+                        if (v.sqrMagnitude < 1e-6f) v = -Fwd;
+                        p = hc + v.normalized * keep;
+                    }
+                }
                 cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(l - p));
                 cam.fieldOfView = Mathf.Lerp(fromFov, toFov, e);
             }
