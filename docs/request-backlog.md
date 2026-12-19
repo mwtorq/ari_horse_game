@@ -245,7 +245,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 | B70 | Windows HTTPS play link (not localhost / Try Live only) | horse-3d-play URL | Steve → Playable 3D | 2026-11-25 |
 | B71 | Chromebook on-screen controls matching gait/steer | web | Steve / Playable 3D | 2026-11-25 |
 | B72 | English starter tack: saddle + bridle + martingale | web | Steve early | 2026-11-25 |
-| B73 | Starting economy: 5 XP; coins 50→100→**350** | web | Steve | 2026-11-26 |
+| B73 | Starting economy: 5 XP; coins 50→100→**350** | web; Unity: RanchWallet.Begin gives 350 coins and 5 XP to each new profile and new game (built, not yet confirmed) | Steve | 2026-11-26 |
 | B74 | Clickable expandable map; shops look like real shops (not boxes); horse-selling shop = barn | web | Steve | 2026-11-26 |
 | B75 | Dismounted: run/jump; near-horse mount/brush/lead; grain grab→feed; E interact; faster character | web | Steve | 2026-11-26 |
 | B76 | More clothes at Ray’s (normal + show clothes) | web | Steve | 2026-11-26 |
