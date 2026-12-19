@@ -1,0 +1,619 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace World.EditorTools
+{
+    /// <summary>
+    /// World map pass 2: the walled town (stone wall, gates, fountain plaza, clock tower, shops and homes), the four
+    /// neighbor farms, the show grounds, the racetrack and the signposts. Placements come from
+    /// Assets/World/Data/props.json (Tools/world/make_world.py); models from Assets/World/Art/Models/Town
+    /// (Tools/world/build_town_art.py). Also paints dirt lanes across the ranch tile to the three world road heads.
+    /// </summary>
+    public static class WorldTown
+    {
+        const string Root = "Assets/World";
+        const string Gen = Root + "/Generated";
+        const string Art = Root + "/Art";
+        const string Data = Root + "/Data";
+        const string Tex = Art + "/Textures/Town/";
+        const string RanchTex = "Assets/Ranch/Art/Textures/";
+        const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
+        const int SignCols = 4, SignRows = 16;
+
+        [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
+        [Serializable] class Shop { public string name; public float x, y, z, face; }
+        [Serializable] class Lane { public float[] flat; }
+        [Serializable] class Zone { public float x, z, r; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; }
+        [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
+        [Serializable] class Sea { public float x, z, r, y; }
+
+        struct Spec
+        {
+            public string tex, nor;
+            public Color tint;
+            public float smooth, metal, emit;
+            public Spec(string tex, string nor, Color tint, float smooth = 0.06f, float metal = 0f, float emit = 0f)
+            {
+                this.tex = tex; this.nor = nor; this.tint = tint; this.smooth = smooth; this.metal = metal; this.emit = emit;
+            }
+        }
+
+        static Color C(float r, float g, float b) => new Color(r, g, b);
+
+        // Material names are the contract with Tools/world/build_town_art.py.
+        static readonly Dictionary<string, Spec> Specs = new Dictionary<string, Spec>
+        {
+            { "t_plaster", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
+            { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.95f, 0.80f, 0.55f)) },
+            { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
+            // country-town look (B198): painted lap siding in five colors, brick, white trim, shingle roofs
+            { "t_siding", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.95f, 0.94f, 0.90f), 0.1f) },
+            { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
+            { "t_siding_sage", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.62f, 0.70f, 0.58f), 0.1f) },
+            { "t_siding_blue", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.58f, 0.68f, 0.78f), 0.1f) },
+            { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
+            { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
+            { "t_trim", new Spec(null, null, C(0.93f, 0.93f, 0.90f), 0.15f) },
+            { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
+            { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
+            { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
+            { "t_roof_clay", new Spec(Tex + "town_roof_clay_diff.jpg", Tex + "town_roof_clay_nor.jpg", Color.white, 0.1f) },
+            { "t_roof_slate", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.64f, 0.70f), 0.14f) },
+            { "t_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", Color.white) },
+            { "t_cobble", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", Color.white, 0.1f) },
+            { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
+            { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
+            { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
+            { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
+            { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
+            { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
+            { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
+            { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
+            { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },
+            { "t_green", new Spec(null, null, C(0.14f, 0.32f, 0.18f), 0.2f) },
+            { "t_drum", new Spec(null, null, C(0.14f, 0.28f, 0.52f), 0.35f, 0.3f) },
+            { "t_sail", new Spec(null, null, C(0.86f, 0.83f, 0.74f), 0.05f) },
+            { "fort_wall", new Spec(Tex + "modular_fort_01_wall_diff.jpg", Tex + "modular_fort_01_wall_nor.jpg", Color.white) },
+            { "fort_trim", new Spec(Tex + "modular_fort_01_trim_diff.jpg", Tex + "modular_fort_01_trim_nor.jpg", Color.white) },
+            { "fort_plaster", new Spec(Tex + "modular_fort_01_plaster_diff.jpg", Tex + "modular_fort_01_plaster_nor.jpg", Color.white) },
+            { "statue", new Spec(Tex + "horse_statue_01_diff.jpg", Tex + "horse_statue_01_nor.jpg", C(0.42f, 0.30f, 0.18f), 0.55f, 0.85f) },
+            { "statue_base", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", Color.white) },
+            { "lamp", new Spec(Tex + "street_lamp_01_diff.jpg", Tex + "street_lamp_01_nor.jpg", Color.white, 0.4f, 0.6f) },
+            { "lamp_glass", new Spec(null, null, C(0.92f, 0.88f, 0.74f), 0.8f, 0f, 0.35f) },
+            { "lamp_bulb", new Spec(null, null, C(1f, 0.92f, 0.7f), 0.5f, 0f, 0.8f) },
+            // pass 3 landmarks: mine, cave mouth, city
+            // the hidden mer-city
+            { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
+            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.62f) },
+            { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
+            { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
+            { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
+            { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
+            // shop interiors (B172)
+            { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
+            { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
+            { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },
+            { "g_clay", new Spec(null, null, C(0.62f, 0.33f, 0.20f), 0.1f) },
+            { "g_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
+            { "g_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
+            { "g_leather", new Spec(null, null, C(0.30f, 0.17f, 0.09f), 0.3f) },
+            { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
+            { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
+            { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
+            { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
+            { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
+            { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
+            { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", null, Color.white, 0.82f, 0.1f) },
+            { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
+            { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
+            { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
+            { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
+        };
+
+        static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
+        static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
+        static readonly Dictionary<string, Mesh> SignMeshes = new Dictionary<string, Mesh>();
+        static readonly Dictionary<string, float[]> ModelBoxes = new Dictionary<string, float[]>();
+        [Serializable] class BoxSet { public string m; public float[] b; }
+        [Serializable] class BoxFile { public BoxSet[] models; }
+
+        public static void Build(Transform holder, Terrain ranchTerrain)
+        {
+            Mats.Clear();
+            Prefabs.Clear();
+            SignMeshes.Clear();
+            string json = Path.GetFullPath(Data + "/props.json");
+            if (!File.Exists(json)) { Debug.LogWarning("[World] no props.json, town and farms left out"); return; }
+            var file = JsonUtility.FromJson<PropFile>(File.ReadAllText(json));
+            if (!AssetDatabase.IsValidFolder(Gen + "/Meshes")) AssetDatabase.CreateFolder(Gen, "Meshes");
+            ModelBoxes.Clear();
+            string boxJson = Path.GetFullPath(Data + "/colliders.json");
+            if (File.Exists(boxJson))
+                foreach (var set in JsonUtility.FromJson<BoxFile>(File.ReadAllText(boxJson)).models ?? new BoxSet[0])
+                    ModelBoxes[set.m] = set.b;
+
+            var parent = new GameObject("Places").transform;
+            parent.SetParent(holder, false);
+            int placed = 0, missing = 0;
+            foreach (var p in file.props)
+            {
+                var prefab = PrefabFor(p.m);
+                if (prefab == null) { missing++; continue; }
+                var h = new GameObject(p.m.Replace("ranch:", "")).transform;
+                h.SetParent(parent, false);
+                h.position = new Vector3(p.x, p.y, p.z);
+                h.rotation = Quaternion.Euler(0f, p.r, 0f);
+                if (p.s != null && p.s.Length == 3) h.localScale = new Vector3(p.s[0], p.s[1], p.s[2]);
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
+                inst.transform.localPosition = Vector3.zero;
+                if (p.c >= 0) ApplySign(inst, p.c);
+                AddColliders(inst, p.col, p.m);
+                if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
+                foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                    if (r.GetComponentInParent<WorldSpin>() == null)
+                        GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
+                placed++;
+            }
+
+            // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
+            if (file.shops != null)
+            {
+                foreach (var s in file.shops)
+                {
+                    var d = new GameObject("ShopDoor " + s.name).transform;
+                    d.SetParent(parent, false);
+                    d.position = new Vector3(s.x, s.y, s.z);
+                    d.rotation = Quaternion.Euler(0f, s.face, 0f);
+                }
+            }
+
+            // Named markers for the ranch thread's shows: RaceStart, RaceCenter, BarrelStart, Barrel 1-3.
+            if (file.markers != null)
+            {
+                foreach (var mk in file.markers)
+                {
+                    var d = new GameObject(mk.name).transform;
+                    d.SetParent(parent, false);
+                    d.position = new Vector3(mk.x, mk.y, mk.z);
+                    d.rotation = Quaternion.Euler(0f, mk.face, 0f);
+                }
+                Debug.Log($"[World] show markers: {file.markers.Length}");
+            }
+
+            // The player's map (B197): painted map texture, place names, cloud that clears as the player travels.
+            {
+                var mapTex = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex.Replace("/Town/", "/") + "world_map.jpg");
+                if (mapTex == null) Debug.LogWarning("[World] world_map.jpg not found; the map button will show nothing");
+                var wm = holder.gameObject.AddComponent<WorldMap>();
+                wm.map = mapTex;
+                wm.half = file.half > 0f ? file.half : 3900f;
+                wm.places = file.mapPlaces ?? new WorldMap.Place[0];
+                Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
+            }
+
+            // The townsfolk the ranch build placed on the ranch move to their shop doors and the plaza (B158).
+            if (file.people != null)
+            {
+                int moved = 0;
+                var all = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+                foreach (var who in file.people)
+                {
+                    var person = all.FirstOrDefault(t => t.name == who.name && t.parent != null && t.parent.name == "People");
+                    if (person == null) continue;
+                    person.SetPositionAndRotation(new Vector3(who.x, who.y, who.z), Quaternion.Euler(0f, who.face, 0f));
+                    moved++;
+                }
+                Debug.Log($"[World] townsfolk moved into town: {moved} of {file.people.Length}");
+            }
+
+            // The sea: depth API for wading and swimming, the underwater look, the mer-city's walkable floor, and an
+            // unseen wall around the mer-city so nobody walks off into the open sea bed.
+            var seaComp = holder.gameObject.AddComponent<WorldSea>();
+            if (file.sea != null && file.sea.r > 0f)
+            {
+                seaComp.cityCenter = new Vector3(file.sea.x, 0f, file.sea.z);
+                seaComp.cityRadius = file.sea.r + 4f;
+                var ring = new GameObject("MerCity Bounds").transform;
+                ring.SetParent(parent, false);
+                const int segs = 36;
+                float segLen = 2f * Mathf.PI * file.sea.r / segs + 1f;
+                for (int i = 0; i < segs; i++)
+                {
+                    float a = 2f * Mathf.PI * i / segs;
+                    var wall = new GameObject("Wall").transform;
+                    wall.SetParent(ring, false);
+                    wall.position = new Vector3(file.sea.x + Mathf.Cos(a) * file.sea.r, file.sea.y + 15f, file.sea.z + Mathf.Sin(a) * file.sea.r);
+                    wall.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+                    var wc = wall.gameObject.AddComponent<BoxCollider>();
+                    wc.size = new Vector3(1f, 34f, segLen);
+                }
+            }
+            if (file.portals != null)
+            {
+                foreach (var pt in file.portals)
+                {
+                    var go = new GameObject("Cave Passage");
+                    go.transform.SetParent(parent, false);
+                    go.transform.position = new Vector3(pt.x, pt.y, pt.z);
+                    var trig = go.AddComponent<BoxCollider>();
+                    trig.isTrigger = true;
+                    trig.size = new Vector3(pt.sx, pt.sy, pt.sz);
+                    var portal = go.AddComponent<WorldPortal>();
+                    portal.target = new Vector3(pt.tx, pt.ty, pt.tz);
+                    portal.targetYaw = pt.yaw;
+                }
+                Debug.Log($"[World] cave passages: {file.portals.Length}");
+            }
+
+            // Keep-clear zones for wild herds (ranch thread calls World.WorldZones.WildOk by reflection).
+            var zones = holder.gameObject.AddComponent<WorldZones>();
+            if (file.zones != null) zones.places = file.zones.Select(z => new Vector3(z.x, z.r, z.z)).ToArray();
+            if (file.roads != null)
+            {
+                var pts = new List<Vector2>();
+                var starts = new List<int>();
+                foreach (var rd in file.roads)
+                {
+                    if (rd.flat == null) continue;
+                    starts.Add(pts.Count);
+                    for (int i = 0; i + 1 < rd.flat.Length; i += 2) pts.Add(new Vector2(rd.flat[i], rd.flat[i + 1]));
+                }
+                zones.roadPoints = pts.ToArray();
+                zones.roadStarts = starts.ToArray();
+            }
+
+            if (ranchTerrain != null && file.lanes != null)
+            {
+                try { PaintLanes(ranchTerrain, file.lanes); }
+                catch (Exception e) { Debug.LogWarning("[World] ranch lanes not painted: " + e); }
+            }
+            Debug.Log($"[World] places: {placed} props placed, {missing} left out (model missing), {file.signs?.Length ?? 0} sign texts");
+        }
+
+        // ------------------------------------------------------------------ materials and prefabs
+        static Material Mat(string key)
+        {
+            if (Mats.TryGetValue(key, out var cached)) return cached;
+            if (!Specs.TryGetValue(key, out var s))
+            {
+                Debug.LogWarning("[World] no town material spec for '" + key + "'");
+                Mats[key] = null;
+                return null;
+            }
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            m.SetColor("_BaseColor", s.tint);
+            var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
+            if (t != null) m.SetTexture("_BaseMap", t);
+            else if (!string.IsNullOrEmpty(s.tex)) Debug.LogWarning("[World] town texture missing: " + s.tex);
+            var n = string.IsNullOrEmpty(s.nor) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.nor);
+            if (n != null)
+            {
+                m.SetTexture("_BumpMap", n);
+                m.SetFloat("_BumpScale", 1f);
+                m.EnableKeyword("_NORMALMAP");
+            }
+            m.SetFloat("_Smoothness", s.smooth);
+            m.SetFloat("_Metallic", s.metal);
+            if (key == "m_kelp")
+            {
+                m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
+                m.doubleSidedGI = true;
+            }
+            if (s.tint.a < 0.99f)
+            {
+                // see-through glass (shop windows): URP Lit, transparent surface
+                m.SetFloat("_Surface", 1f);
+                m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.DisableKeyword("_ALPHATEST_ON");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (s.emit > 0f)
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", s.tint * s.emit);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
+            m.enableInstancing = true;
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/Town_{key}.mat");
+            Mats[key] = m;
+            return m;
+        }
+
+        static GameObject PrefabFor(string model)
+        {
+            if (Prefabs.TryGetValue(model, out var cached)) return cached;
+            GameObject prefab = null;
+            if (model.StartsWith("ranch:"))
+            {
+                prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RanchPrefabs + model.Substring(6) + ".prefab");
+                if (prefab == null) Debug.LogWarning("[World] ranch prefab missing: " + model);
+            }
+            else
+            {
+                var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/Town/{model}.fbx");
+                if (src == null) Debug.LogWarning("[World] town model missing: " + model);
+                else
+                {
+                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                    foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                    {
+                        var shared = r.sharedMaterials;
+                        for (int i = 0; i < shared.Length; i++)
+                        {
+                            string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
+                            shared[i] = Mat(key) ?? shared[i];
+                        }
+                        r.sharedMaterials = shared;
+                    }
+                    PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    if (model == "Windmill")
+                    {
+                        var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");
+                        if (sails != null) sails.gameObject.AddComponent<WorldSpin>();
+                    }
+                    prefab = PrefabUtility.SaveAsPrefabAsset(inst, $"{Gen}/Prefabs/Town_{model}.prefab");
+                    UnityEngine.Object.DestroyImmediate(inst);
+                }
+            }
+            Prefabs[model] = prefab;
+            return prefab;
+        }
+
+        /// <summary>Sign faces share one atlas of 4 x 16 cells; each sign gets a mesh copy whose text faces map to its cell.</summary>
+        static void ApplySign(GameObject inst, int cell)
+        {
+            foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var r = mf.GetComponent<Renderer>();
+                if (r == null || mf.sharedMesh == null) continue;
+                var mats = r.sharedMaterials;
+                for (int sub = 0; sub < mats.Length; sub++)
+                {
+                    if (mats[sub] == null || mats[sub].name != "Town_t_sign") continue;
+                    string key = mf.sharedMesh.name + "_" + cell;
+                    if (!SignMeshes.TryGetValue(key, out var mesh))
+                    {
+                        mesh = UnityEngine.Object.Instantiate(mf.sharedMesh);
+                        mesh.name = key;
+                        var uv = mesh.uv;
+                        var seen = new HashSet<int>();
+                        int col = cell % SignCols, row = cell / SignCols;
+                        foreach (int vi in mesh.GetTriangles(sub))
+                        {
+                            if (!seen.Add(vi)) continue;
+                            var u = uv[vi];
+                            uv[vi] = new Vector2((col + Mathf.Clamp01(u.x)) / SignCols, 1f - (row + 1f - Mathf.Clamp01(u.y)) / SignRows);
+                        }
+                        mesh.uv = uv;
+                        AssetDatabase.CreateAsset(mesh, $"{Gen}/Meshes/{key}.asset");
+                        SignMeshes[key] = mesh;
+                    }
+                    mf.sharedMesh = mesh;
+                    break;
+                }
+            }
+        }
+
+        static System.Reflection.MethodInfo farmBarnFit;
+        static bool farmBarnLooked;
+
+        /// <summary>Farm barns are the ranch's walk-in barn: the ranch thread's builder adds its stall gates and lamp.</summary>
+        static void FitFarmBarn(Transform barn)
+        {
+            if (!farmBarnLooked)
+            {
+                farmBarnLooked = true;
+                foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    var t = asm.GetType("Ranch.EditorTools.RanchSceneBuilder");
+                    if (t == null) continue;
+                    farmBarnFit = t.GetMethod("BuildFarmBarnInside", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static,
+                                              null, new[] { typeof(Transform) }, null);
+                    break;
+                }
+                if (farmBarnFit == null) Debug.LogWarning("[World] RanchSceneBuilder.BuildFarmBarnInside not found; farm barns stay bare");
+            }
+            if (farmBarnFit == null) return;
+            try { farmBarnFit.Invoke(null, new object[] { barn }); }
+            catch (Exception e) { Debug.LogWarning("[World] farm barn fit failed: " + (e.InnerException ?? e).Message); }
+        }
+
+        static void AddColliders(GameObject inst, int kind, string model)
+        {
+            if (kind <= 0) return;
+            if (kind == 5)
+            {
+                // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the
+                // model's own space. A warm lamp inside so the room is not a dark hole.
+                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null);
+                if (first == null || !ModelBoxes.TryGetValue(model, out var b))
+                {
+                    Debug.LogWarning("[World] no collider boxes for '" + model + "'; left without colliders");
+                    return;
+                }
+                for (int i = 0; i + 5 < b.Length; i += 6)
+                {
+                    var box = first.gameObject.AddComponent<BoxCollider>();
+                    box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
+                    box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
+                }
+                var lampGo = new GameObject("ShopLamp");
+                lampGo.transform.SetParent(first.transform, false);
+                lampGo.transform.localPosition = new Vector3(0f, 2.3f, 0.6f);
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.86f, 0.62f);
+                lamp.intensity = 3f;                 // lit per pixel once URP additional lights are on (ranch thread)
+                lamp.range = 9f;
+                lamp.shadows = LightShadows.None;
+                return;
+            }
+            if (kind == 4)
+            {
+                // Gate: solid piers each side, open archway 3.5 m wide in the middle.
+                foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (mf.sharedMesh == null) continue;
+                    var gb = mf.sharedMesh.bounds;
+                    bool alongX = gb.size.x > gb.size.z;
+                    float len = alongX ? gb.size.x : gb.size.z, pier = Mathf.Max(0.3f, len / 2f - 1.75f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        var pierBox = mf.gameObject.AddComponent<BoxCollider>();
+                        float off = side * (1.75f + pier / 2f);
+                        pierBox.center = gb.center + (alongX ? new Vector3(off, 0f, 0f) : new Vector3(0f, 0f, off));
+                        pierBox.size = alongX ? new Vector3(pier, gb.size.y, gb.size.z) : new Vector3(gb.size.x, gb.size.y, pier);
+                    }
+                }
+                return;
+            }
+            if (kind == 3)
+            {
+                // A jump the horses take by themselves (ranch thread's contract): Ranch.RanchJump on the jump with a
+                // rail-sized box collider under it. Added by reflection so the world code needs no ranch assembly.
+                var jumpType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Ranch.RanchJump")).FirstOrDefault(t => t != null);
+                var holder = inst.transform.parent != null ? inst.transform.parent.gameObject : inst;
+                if (jumpType == null) { Debug.LogWarning("[World] Ranch.RanchJump not found; jump left without a collider"); return; }
+                // Same shape as the ranch's own jump: collider and marker on one object.
+                var rail = holder.AddComponent<BoxCollider>();
+                rail.center = new Vector3(0f, 0.39f, 0f);
+                rail.size = new Vector3(3.3f, 0.78f, 0.14f);
+                holder.AddComponent(jumpType);
+                return;
+            }
+            foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null) continue;
+                if (kind == 2)
+                {
+                    var mc = mf.gameObject.AddComponent<MeshCollider>();
+                    mc.sharedMesh = mf.sharedMesh;
+                }
+                else
+                {
+                    var box = mf.gameObject.AddComponent<BoxCollider>();
+                    box.center = mf.sharedMesh.bounds.center;
+                    box.size = mf.sharedMesh.bounds.size;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ lanes across the ranch tile
+        static List<Vector2> Smooth(float[] flat, float step)
+        {
+            var pts = new List<Vector2>();
+            for (int i = 0; i + 1 < flat.Length; i += 2) pts.Add(new Vector2(flat[i], flat[i + 1]));
+            var o = new List<Vector2>();
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                Vector2 p0 = pts[Mathf.Max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Mathf.Min(i + 2, pts.Count - 1)];
+                int n = Mathf.Max(2, Mathf.CeilToInt((p2 - p1).magnitude / step));
+                for (int k = 0; k < n; k++)
+                {
+                    float t = k / (float)n, t2 = t * t, t3 = t2 * t;
+                    o.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3));
+                }
+            }
+            o.Add(pts[pts.Count - 1]);
+            return o;
+        }
+
+        /// <summary>
+        /// Dirt lanes from the ranch drive to the world road heads at the ranch tile's edge: blends the ranch terrain's
+        /// own path layer in along each lane (soft, slightly ragged edges) and clears the grass tufts on it.
+        /// </summary>
+        static void PaintLanes(Terrain ranch, Lane[] lanes)
+        {
+            var td = ranch.terrainData;
+            var layers = td.terrainLayers;
+            int path = -1;
+            for (int i = 0; i < layers.Length; i++)
+            {
+                if (layers[i] == null) continue;
+                string n = (layers[i].name + " " + (layers[i].diffuseTexture ? layers[i].diffuseTexture.name : "")).ToLowerInvariant();
+                if (n.Contains("path")) { path = i; break; }
+            }
+            if (path < 0) { Debug.LogWarning("[World] ranch terrain has no path layer; lanes not painted"); return; }
+
+            int ar = td.alphamapResolution;
+            Vector3 origin = ranch.transform.position, size = td.size;
+            float cell = size.x / ar;
+            var dist = new float[ar, ar];
+            for (int r = 0; r < ar; r++) for (int c = 0; c < ar; c++) dist[r, c] = 1e9f;
+            const float reach = 5.5f;
+            int rad = Mathf.CeilToInt(reach / cell);
+            foreach (var lane in lanes)
+            {
+                if (lane.flat == null || lane.flat.Length < 4) continue;
+                foreach (var p in Smooth(lane.flat, 0.5f))
+                {
+                    float fc = (p.x - origin.x) / cell - 0.5f, fr = (p.y - origin.z) / cell - 0.5f;
+                    int c0 = Mathf.RoundToInt(fc), r0 = Mathf.RoundToInt(fr);
+                    for (int r = Mathf.Max(0, r0 - rad); r <= Mathf.Min(ar - 1, r0 + rad); r++)
+                    {
+                        for (int c = Mathf.Max(0, c0 - rad); c <= Mathf.Min(ar - 1, c0 + rad); c++)
+                        {
+                            float dx = (c - fc) * cell, dz = (r - fr) * cell;
+                            float d = Mathf.Sqrt(dx * dx + dz * dz);
+                            if (d < dist[r, c]) dist[r, c] = d;
+                        }
+                    }
+                }
+            }
+
+            var a = td.GetAlphamaps(0, 0, ar, ar);
+            int L = a.GetLength(2);
+            var w = new float[ar, ar];
+            for (int r = 0; r < ar; r++)
+            {
+                for (int c = 0; c < ar; c++)
+                {
+                    if (dist[r, c] > reach) continue;
+                    float wx = origin.x + (c + 0.5f) * cell, wz = origin.z + (r + 0.5f) * cell;
+                    float ragged = (Mathf.PerlinNoise(wx * 0.31f + 40f, wz * 0.31f + 40f) - 0.5f) * 1.5f
+                                 + (Mathf.PerlinNoise(wx * 1.3f, wz * 1.3f) - 0.5f) * 0.5f;
+                    float lane = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.2f, 3.7f, dist[r, c] + ragged));
+                    if (lane <= 0f) continue;
+                    w[r, c] = lane;
+                    float target = Mathf.Max(a[r, c, path], lane * 0.96f);
+                    float others = 0f;
+                    for (int k = 0; k < L; k++) if (k != path) others += a[r, c, k];
+                    float scale = others > 1e-5f ? (1f - target) / others : 0f;
+                    for (int k = 0; k < L; k++) a[r, c, k] = k == path ? target : a[r, c, k] * scale;
+                }
+            }
+            td.SetAlphamaps(0, 0, a);
+
+            int dr = td.detailResolution, cleared = 0;
+            int dl = td.detailPrototypes != null ? td.detailPrototypes.Length : 0;
+            for (int layer = 0; layer < dl; layer++)
+            {
+                var d = td.GetDetailLayer(0, 0, dr, dr, layer);
+                for (int r = 0; r < dr; r++)
+                {
+                    int ra = Mathf.Min(ar - 1, r * ar / dr);
+                    for (int c = 0; c < dr; c++)
+                    {
+                        if (d[r, c] == 0) continue;
+                        if (w[ra, Mathf.Min(ar - 1, c * ar / dr)] > 0.3f) { d[r, c] = 0; cleared++; }
+                    }
+                }
+                td.SetDetailLayer(0, 0, layer, d);
+            }
+            EditorUtility.SetDirty(td);
+            Debug.Log($"[World] painted {lanes.Length} lanes across the ranch tile ({cleared} grass cells cleared)");
+        }
+    }
+}

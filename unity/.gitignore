@@ -13,7 +13,7 @@
 .vs/
 .idea/
 
-# Sleipner horse: licensed, supplied privately (see README)
+# Safety net: the Sleipner horse was dropped (its licence forbids publishing the files). Never commit it.
 /Assets/Ranch/Art/Models/SleipnerHorse.fbx
 /Assets/Ranch/Art/Models/SleipnerHorse.fbx.meta
 /Assets/Ranch/Art/Textures/sleipner_*

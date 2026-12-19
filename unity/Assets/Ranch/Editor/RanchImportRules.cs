@@ -38,14 +38,21 @@ namespace Ranch.EditorTools
             {
                 ti.sRGBTexture = false;
             }
-            if (file == "grass_blade_atlas")
+            if (file.EndsWith("_atlas"))
             {
+                // Alpha-tested foliage cards: keep leaf coverage in the lower mips so far trees stay full.
                 ti.wrapMode = TextureWrapMode.Clamp;
-                ti.maxTextureSize = 256;
-            }
-            if (file == "sleipner_hair")
-            {
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
                 ti.alphaIsTransparency = true;
+                ti.mipMapsPreserveCoverage = true;
+                ti.alphaTestReferenceValue = 0.35f;
+                ti.anisoLevel = 2;
+            }
+            if (file.EndsWith("_src"))
+            {
+                // Untouched source photos kept for Tools/blender/derive_art.py; not used by any material.
+                ti.maxTextureSize = 32;
+                ti.mipmapEnabled = false;
             }
         }
 
@@ -89,6 +96,6 @@ namespace Ranch.EditorTools
             mi.clipAnimations = clips;
         }
 
-        static bool IsHorse(string path) => path.StartsWith(ArtRoot) && path.EndsWith("SleipnerHorse.fbx");
+        static bool IsHorse(string path) => path.StartsWith(ArtRoot) && path.EndsWith("Horse.fbx");
     }
 }

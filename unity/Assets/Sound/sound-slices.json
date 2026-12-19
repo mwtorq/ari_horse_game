@@ -1,0 +1,786 @@
+[
+ {
+  "file": "Hoof/Grass/gallop_01.wav",
+  "source": "463962",
+  "start": 8.82,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Grass/gallop_02.wav",
+  "source": "463962",
+  "start": 10.944,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Grass/gallop_03.wav",
+  "source": "463962",
+  "start": 11.489,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Grass/gallop_04.wav",
+  "source": "463962",
+  "start": 12.033,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Grass/gallop_05.wav",
+  "source": "463962",
+  "start": 23.496,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Grass/gallop_06.wav",
+  "source": "463962",
+  "start": 24.014,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/walk_01.wav",
+  "source": "581833",
+  "start": 2.936,
+  "length": 0.102
+ },
+ {
+  "file": "Hoof/Dirt/walk_02.wav",
+  "source": "581833",
+  "start": 4.267,
+  "length": 0.117
+ },
+ {
+  "file": "Hoof/Dirt/walk_03.wav",
+  "source": "581833",
+  "start": 5.228,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/walk_04.wav",
+  "source": "581833",
+  "start": 6.85,
+  "length": 0.098
+ },
+ {
+  "file": "Hoof/Dirt/walk_05.wav",
+  "source": "581833",
+  "start": 7.828,
+  "length": 0.085
+ },
+ {
+  "file": "Hoof/Dirt/walk_06.wav",
+  "source": "581833",
+  "start": 8.23,
+  "length": 0.12
+ },
+ {
+  "file": "Hoof/Dirt/trot_01.wav",
+  "source": "581834",
+  "start": 2.328,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/trot_02.wav",
+  "source": "581834",
+  "start": 7.127,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/trot_03.wav",
+  "source": "581834",
+  "start": 9.517,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/trot_04.wav",
+  "source": "581834",
+  "start": 10.33,
+  "length": 0.109
+ },
+ {
+  "file": "Hoof/Dirt/trot_05.wav",
+  "source": "581834",
+  "start": 12.724,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/trot_06.wav",
+  "source": "581834",
+  "start": 13.794,
+  "length": 0.085
+ },
+ {
+  "file": "Hoof/Dirt/canter_01.wav",
+  "source": "467749",
+  "start": 1.855,
+  "length": 0.062
+ },
+ {
+  "file": "Hoof/Dirt/canter_02.wav",
+  "source": "467749",
+  "start": 2.598,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/canter_03.wav",
+  "source": "467749",
+  "start": 3.341,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/canter_04.wav",
+  "source": "467749",
+  "start": 4.084,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/canter_05.wav",
+  "source": "467749",
+  "start": 4.827,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Dirt/canter_06.wav",
+  "source": "467749",
+  "start": 5.57,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Stone/walk_01.wav",
+  "source": "182504",
+  "start": 6.508,
+  "length": 0.105
+ },
+ {
+  "file": "Hoof/Stone/walk_02.wav",
+  "source": "182504",
+  "start": 6.999,
+  "length": 0.065
+ },
+ {
+  "file": "Hoof/Stone/walk_03.wav",
+  "source": "182504",
+  "start": 8.86,
+  "length": 0.08
+ },
+ {
+  "file": "Hoof/Stone/walk_04.wav",
+  "source": "182504",
+  "start": 10.132,
+  "length": 0.06
+ },
+ {
+  "file": "Hoof/Stone/trot_01.wav",
+  "source": "571312",
+  "start": 2.47,
+  "length": 0.117
+ },
+ {
+  "file": "Hoof/Stone/trot_02.wav",
+  "source": "571312",
+  "start": 3.496,
+  "length": 0.062
+ },
+ {
+  "file": "Hoof/Stone/trot_03.wav",
+  "source": "571312",
+  "start": 4.259,
+  "length": 0.068
+ },
+ {
+  "file": "Hoof/Stone/trot_04.wav",
+  "source": "571312",
+  "start": 4.765,
+  "length": 0.077
+ },
+ {
+  "file": "Hoof/Stone/trot_05.wav",
+  "source": "571312",
+  "start": 6.28,
+  "length": 0.085
+ },
+ {
+  "file": "Hoof/Stone/gallop_01.wav",
+  "source": "204961",
+  "start": 18.28,
+  "length": 0.148
+ },
+ {
+  "file": "Hoof/Stone/gallop_02.wav",
+  "source": "204961",
+  "start": 18.789,
+  "length": 0.16
+ },
+ {
+  "file": "Hoof/Stone/gallop_03.wav",
+  "source": "204961",
+  "start": 52.764,
+  "length": 0.16
+ },
+ {
+  "file": "Hoof/Stone/gallop_04.wav",
+  "source": "204961",
+  "start": 53.733,
+  "length": 0.16
+ },
+ {
+  "file": "Hoof/Stone/gallop_05.wav",
+  "source": "204961",
+  "start": 54.316,
+  "length": 0.16
+ },
+ {
+  "file": "Hoof/Stone/gallop_06.wav",
+  "source": "204961",
+  "start": 61.669,
+  "length": 0.16
+ },
+ {
+  "file": "Hoof/Grass/walk_01.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.102,
+  "layers": [
+   "813383",
+   "521587"
+  ]
+ },
+ {
+  "file": "Hoof/Grass/walk_02.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.139,
+  "layers": [
+   "813383",
+   "521587"
+  ]
+ },
+ {
+  "file": "Hoof/Grass/walk_03.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.102,
+  "layers": [
+   "813383",
+   "521587"
+  ]
+ },
+ {
+  "file": "Hoof/Grass/walk_04.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.139,
+  "layers": [
+   "813383",
+   "521587"
+  ]
+ },
+ {
+  "file": "Hoof/Grass/walk_05.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.102,
+  "layers": [
+   "813383",
+   "521587"
+  ]
+ },
+ {
+  "file": "Hoof/Grass/walk_06.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.139,
+  "layers": [
+   "813383",
+   "521587"
+  ]
+ },
+ {
+  "file": "Hoof/Gravel/walk_01.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.102,
+  "layers": [
+   "581833",
+   "521588"
+  ]
+ },
+ {
+  "file": "Hoof/Gravel/walk_02.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.117,
+  "layers": [
+   "581833",
+   "521588"
+  ]
+ },
+ {
+  "file": "Hoof/Gravel/walk_03.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.064,
+  "layers": [
+   "581833",
+   "521588"
+  ]
+ },
+ {
+  "file": "Hoof/Gravel/walk_04.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.098,
+  "layers": [
+   "581833",
+   "521588"
+  ]
+ },
+ {
+  "file": "Hoof/Gravel/walk_05.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.085,
+  "layers": [
+   "581833",
+   "521588"
+  ]
+ },
+ {
+  "file": "Hoof/Gravel/walk_06.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.12,
+  "layers": [
+   "581833",
+   "521588"
+  ]
+ },
+ {
+  "file": "Hoof/Wood/walk_01.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.079,
+  "layers": [
+   "571312",
+   "399309"
+  ]
+ },
+ {
+  "file": "Hoof/Wood/walk_02.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.117,
+  "layers": [
+   "571312",
+   "399309"
+  ]
+ },
+ {
+  "file": "Hoof/Wood/walk_03.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.102,
+  "layers": [
+   "571312",
+   "399309"
+  ]
+ },
+ {
+  "file": "Hoof/Wood/walk_04.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.068,
+  "layers": [
+   "571312",
+   "399309"
+  ]
+ },
+ {
+  "file": "Hoof/Wood/walk_05.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.077,
+  "layers": [
+   "571312",
+   "399309"
+  ]
+ },
+ {
+  "file": "Hoof/Wood/walk_06.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.085,
+  "layers": [
+   "571312",
+   "399309"
+  ]
+ },
+ {
+  "file": "Hoof/Water/walk_01.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.121,
+  "layers": [
+   "553238",
+   "581833"
+  ]
+ },
+ {
+  "file": "Hoof/Water/walk_02.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.089,
+  "layers": [
+   "553238",
+   "581833"
+  ]
+ },
+ {
+  "file": "Hoof/Water/walk_03.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.121,
+  "layers": [
+   "553238",
+   "581833"
+  ]
+ },
+ {
+  "file": "Hoof/Water/walk_05.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.121,
+  "layers": [
+   "553238",
+   "581833"
+  ]
+ },
+ {
+  "file": "Hoof/Water/walk_06.wav",
+  "source": "layer",
+  "start": 0,
+  "length": 0.089,
+  "layers": [
+   "553238",
+   "581833"
+  ]
+ },
+ {
+  "file": "Foot/Gravel/walk_01.wav",
+  "source": "521588",
+  "start": 0.08,
+  "length": 0.55
+ },
+ {
+  "file": "Foot/Gravel/walk_02.wav",
+  "source": "521588",
+  "start": 0.84,
+  "length": 0.55
+ },
+ {
+  "file": "Foot/Gravel/walk_03.wav",
+  "source": "521588",
+  "start": 1.53,
+  "length": 0.55
+ },
+ {
+  "file": "Foot/Gravel/walk_04.wav",
+  "source": "521588",
+  "start": 2.2,
+  "length": 0.535
+ },
+ {
+  "file": "Foot/Grass/walk_01.wav",
+  "source": "521587",
+  "start": 0.11,
+  "length": 0.092
+ },
+ {
+  "file": "Foot/Grass/walk_02.wav",
+  "source": "521587",
+  "start": 0.813,
+  "length": 0.098
+ },
+ {
+  "file": "Foot/Grass/walk_03.wav",
+  "source": "521587",
+  "start": 1.503,
+  "length": 0.12
+ },
+ {
+  "file": "Foot/Grass/walk_04.wav",
+  "source": "521587",
+  "start": 2.283,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Grass/walk_05.wav",
+  "source": "521587",
+  "start": 3.061,
+  "length": 0.135
+ },
+ {
+  "file": "Foot/Grass/walk_06.wav",
+  "source": "521587",
+  "start": 3.814,
+  "length": 0.083
+ },
+ {
+  "file": "Foot/Wood/walk_01.wav",
+  "source": "399309",
+  "start": 0.57,
+  "length": 0.08
+ },
+ {
+  "file": "Foot/Wood/walk_02.wav",
+  "source": "399309",
+  "start": 33.558,
+  "length": 0.075
+ },
+ {
+  "file": "Foot/Wood/walk_03.wav",
+  "source": "399309",
+  "start": 35.298,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Wood/walk_04.wav",
+  "source": "399309",
+  "start": 38.74,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Wood/walk_05.wav",
+  "source": "399309",
+  "start": 47.48,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Wood/walk_06.wav",
+  "source": "399309",
+  "start": 50.834,
+  "length": 0.062
+ },
+ {
+  "file": "Foot/Dirt/walk_01.wav",
+  "source": "264469",
+  "start": 4.6,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Dirt/walk_02.wav",
+  "source": "264469",
+  "start": 9.663,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Dirt/walk_03.wav",
+  "source": "264469",
+  "start": 11.821,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Dirt/walk_04.wav",
+  "source": "264469",
+  "start": 12.8,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Dirt/walk_05.wav",
+  "source": "264469",
+  "start": 18.072,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Dirt/walk_06.wav",
+  "source": "264469",
+  "start": 20.44,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Water/walk_01.wav",
+  "source": "553238",
+  "start": 4.774,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Water/walk_02.wav",
+  "source": "553238",
+  "start": 7.406,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Water/walk_04.wav",
+  "source": "553238",
+  "start": 10.354,
+  "length": 0.06
+ },
+ {
+  "file": "Foot/Water/walk_05.wav",
+  "source": "553238",
+  "start": 11.735,
+  "length": 0.06
+ },
+ {
+  "file": "Horse/Voice/whinny_01.wav",
+  "source": "347036",
+  "start": 1.25,
+  "length": 2.65
+ },
+ {
+  "file": "Horse/Voice/whinny_02.wav",
+  "source": "149024",
+  "start": 3.3,
+  "length": 3.594
+ },
+ {
+  "file": "Horse/Voice/snort_01.wav",
+  "source": "538697",
+  "start": 0.25,
+  "length": 0.7
+ },
+ {
+  "file": "Horse/Voice/snort_02.wav",
+  "source": "538697",
+  "start": 1.55,
+  "length": 0.7
+ },
+ {
+  "file": "Horse/Voice/snort_03.wav",
+  "source": "538697",
+  "start": 7.85,
+  "length": 0.85
+ },
+ {
+  "file": "Horse/Voice/snort_04.wav",
+  "source": "538697",
+  "start": 9.25,
+  "length": 0.7
+ },
+ {
+  "file": "Horse/Voice/snort_05.wav",
+  "source": "475483",
+  "start": 0.0,
+  "length": 0.58
+ },
+ {
+  "file": "Horse/Voice/blow_01.wav",
+  "source": "397236",
+  "start": 0.38,
+  "length": 0.57
+ },
+ {
+  "file": "Horse/Voice/blow_02.wav",
+  "source": "397236",
+  "start": 1.9,
+  "length": 0.5
+ },
+ {
+  "file": "Horse/Voice/blow_03.wav",
+  "source": "400702",
+  "start": 6.2,
+  "length": 0.8
+ },
+ {
+  "file": "Horse/Eat/chew_01.ogg",
+  "source": "527432",
+  "start": 10,
+  "length": 58.0
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_01.wav",
+  "source": "116791",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 54.25,
+  "length": 1.78
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_02.wav",
+  "source": "116791",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 70.88,
+  "length": 1.2
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_03.wav",
+  "source": "116791",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 165.71,
+  "length": 1.7
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_04.wav",
+  "source": "695297",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 0.0,
+  "length": 2.05
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_05.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 27.27,
+  "length": 1.8
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_06.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 46.79,
+  "length": 2.09
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_07.wav",
+  "source": "813115",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 0.0,
+  "length": 0.632
+ },
+ {
+  "file": "Ambient/Forest/spot_day_01.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 17.96,
+  "length": 1.99
+ },
+ {
+  "file": "Ambient/Forest/spot_day_02.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 22.59,
+  "length": 2.45
+ },
+ {
+  "file": "Ambient/Forest/spot_day_03.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 37.79,
+  "length": 2.15
+ },
+ {
+  "file": "Ambient/Forest/spot_day_04.wav",
+  "source": "725332",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 49.13,
+  "length": 2.34
+ },
+ {
+  "file": "Ambient/Forest/spot_day_05.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 40.58,
+  "length": 1.63
+ },
+ {
+  "file": "Ambient/Forest/spot_day_06.wav",
+  "source": "811988",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 55.6,
+  "length": 1.7
+ },
+ {
+  "file": "Ambient/Forest/spot_day_07.wav",
+  "source": "813115",
+  "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
+  "start": 0.0,
+  "length": 0.632
+ }
+]

@@ -1,0 +1,116 @@
+// Sea surface for the world map. Shades from turquoise shallows to deep blue using a baked sea-depth map in
+// world space (no camera depth texture needed), with two scrolling ripple layers, sky reflection, sun glint
+// and a soft shore line. Deep water is opaque, so nothing below it shows from land.
+Shader "World/Water"
+{
+    Properties
+    {
+        _RippleTex ("Ripple normals (raw)", 2D) = "bump" {}
+        _DepthTex ("Sea depth (R, 0..40 m)", 2D) = "white" {}
+        _Shallow ("Shallow color", Color) = (0.22, 0.62, 0.62, 1)
+        _Deep ("Deep color", Color) = (0.02, 0.16, 0.30, 1)
+        _WorldRect ("World rect x0, z0, size", Vector) = (-3900, -3900, 7800, 0)
+        _Tiling ("Ripple tiling (1/m)", Float) = 0.03
+        _Speed ("Ripple speed", Float) = 0.015
+        _Glint ("Sun glint", Float) = 2.5
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent-10" "RenderPipeline" = "UniversalPipeline" }
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D(_RippleTex); SAMPLER(sampler_RippleTex);
+            TEXTURE2D(_DepthTex); SAMPLER(sampler_DepthTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _RippleTex_ST;
+                float4 _DepthTex_ST;
+                half4 _Shallow;
+                half4 _Deep;
+                float4 _WorldRect;
+                float _Tiling;
+                float _Speed;
+                float _Glint;
+            CBUFFER_END
+
+            struct Attributes { float4 positionOS : POSITION; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                half fogFactor : TEXCOORD1;
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o;
+                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                o.positionCS = p.positionCS;
+                o.positionWS = p.positionWS;
+                o.fogFactor = ComputeFogFactor(p.positionCS.z);
+                return o;
+            }
+
+            half3 Ripple(float2 uv)
+            {
+                half3 c = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, uv).xyz;
+                return c * 2.0h - 1.0h;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float2 uvw = (i.positionWS.xz - _WorldRect.xy) / _WorldRect.z;
+                float inside = step(0.0, uvw.x) * step(uvw.x, 1.0) * step(0.0, uvw.y) * step(uvw.y, 1.0);
+                float depth = lerp(40.0, SAMPLE_TEXTURE2D(_DepthTex, sampler_DepthTex, saturate(uvw)).r * 40.0, inside);
+
+                float t = _Time.y * _Speed;
+                float2 xz = i.positionWS.xz * _Tiling;
+                half3 n1 = Ripple(xz + float2(t, t * 0.6));
+                half3 n2 = Ripple(xz * 2.3 + float2(-t * 0.8, t * 1.1));
+                half3 nt = normalize(half3(n1.xy + n2.xy, n1.z * n2.z));
+
+                float3 toCam = _WorldSpaceCameraPos - i.positionWS;
+                float dist = length(toCam);
+                float3 V = toCam / max(dist, 1e-3);
+                // Far ripples average out; flatten them so the horizon does not shimmer.
+                half flat = saturate(dist / 2500.0);
+                float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), flat * 0.8));
+
+                Light sun = GetMainLight();
+                half ndv = saturate(dot(N, V));
+                half fres = 0.03h + 0.97h * pow(1.0h - ndv, 5.0h);
+                half3 refl = GlossyEnvironmentReflection(reflect(-V, N), 0.08h, 1.0h);
+                half3 ambient = SampleSH(float3(0, 1, 0));
+                half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
+                half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / 16.0)) * lightIn;
+                half3 H = normalize(sun.direction + V);
+                half3 glint = sun.color * pow(saturate(dot(N, H)), 350.0h) * _Glint;
+
+                half3 col = lerp(body, refl, fres) + glint;
+                // soft shore: a pale wet band where the water is a few centimeters deep
+                half shore = 1.0h - saturate(depth / 0.5);
+                col = lerp(col, half3(0.86h, 0.88h, 0.84h) * lightIn, shore * 0.35h);
+                half alpha = saturate(0.45h + depth / 3.0h);
+                alpha = max(alpha, fres);
+                alpha *= saturate(depth * 6.0);
+                col = MixFog(col, i.fogFactor);
+                return half4(col, alpha);
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}

@@ -26,6 +26,7 @@ namespace Ranch.EditorTools
             try
             {
                 Screenshot(scene, shot, 1920, 1080);
+                HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
             }
             catch (Exception e)
             {
@@ -58,7 +59,11 @@ namespace Ranch.EditorTools
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             var cam = Camera.main;
             if (cam == null) throw new Exception("no MainCamera in " + scenePath);
+            Render(cam, outPath, width, height);
+        }
 
+        static void Render(Camera cam, string outPath, int width, int height)
+        {
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
             for (int pass = 0; pass < 2; pass++)
@@ -91,6 +96,158 @@ namespace Ranch.EditorTools
             Debug.Log($"[Ranch] screenshot {width}x{height} -> {full} ({SystemInfo.graphicsDeviceType})");
         }
 
+        /// <summary>Two close-ups of every horse, to check the import, scale and materials.</summary>
+        static void HorseShots(string scenePath, string dir)
+        {
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var cam = Camera.main;
+            if (cam == null) return;
+            Vector3 keepPos = cam.transform.position;
+            Quaternion keepRot = cam.transform.rotation;
+            float keepFov = cam.fieldOfView;
+            cam.fieldOfView = 38f;
+            foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
+            {
+                if (horse.wild) continue;                    // herd horses get one group picture below
+                Transform t = horse.transform;
+                string name = horse.gameObject.name.ToLowerInvariant();
+                var views = new[] { new Vector3(-4.6f, 1.5f, 1.6f), new Vector3(4.6f, 1.6f, 2.6f) };
+                for (int i = 0; i < views.Length; i++)
+                {
+                    cam.transform.position = t.position + t.right * views[i].x + Vector3.up * views[i].y + t.forward * views[i].z;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    Render(cam, Path.Combine(dir, $"ranch-{name}-{i + 1}.png"), 1280, 720);
+                }
+                // Mid-stride poses prove the clips drive the skeleton, not just that they imported.
+                var animator = horse.GetComponentInChildren<Animator>();
+                if (animator == null) continue;
+                // Step the Animator itself: clip sampling left the horse in its rest pose in earlier runs.
+                string[] gaits = { "walk", "trot", "gallop" };
+                int[] gaitIndex = { 1, 2, 4 };
+                for (int g = 0; g < gaits.Length; g++)
+                {
+                    try
+                    {
+                        animator.Rebind();
+                        animator.SetFloat("Speed", horse.gaitSpeeds[gaitIndex[g]]);
+                        animator.Update(0f);
+                        animator.Update(0.37f);
+                    }
+                    catch (Exception e) { Debug.LogWarning("[Ranch] gait pose failed: " + e.Message); }
+                    cam.transform.position = t.position + t.right * 5.0f + Vector3.up * 1.3f + t.forward * 0.2f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    Render(cam, Path.Combine(dir, $"ranch-{name}-{gaits[g]}.png"), 960, 540);
+                }
+            }
+            // The rider in the saddle of each horse, and the people standing on the ranch.
+            var playerRig = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
+            if (playerRig != null && playerRig.riderFigure != null)
+            {
+                foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
+                {
+                    if (horse.wild) continue;                    // herd horses get one group picture below
+                    Transform t = horse.transform;
+                    playerRig.SeatRider(horse);
+                    var ra = playerRig.riderFigure.GetComponent<Animator>();
+                    try
+                    {
+                        if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                    }
+                    catch (Exception e) { Debug.LogWarning("[Ranch] rider pose failed: " + e.Message); }
+                    string name = horse.gameObject.name.ToLowerInvariant();
+                    cam.fieldOfView = 38f;
+                    cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.7f + t.forward * 1.2f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                    Render(cam, Path.Combine(dir, $"ranch-rider-{name}-side.png"), 1280, 720);
+                    cam.transform.position = t.position + t.forward * 4.8f + Vector3.up * 1.8f + t.right * 0.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                    Render(cam, Path.Combine(dir, $"ranch-rider-{name}-front.png"), 1280, 720);
+                }
+                playerRig.SeatRider(null);
+            }
+            var persons = UnityEngine.Object.FindObjectsByType<Ranch.RanchPerson>(FindObjectsSortMode.InstanceID);
+            for (int i = 0; i < persons.Length; i++)
+            {
+                Transform t = persons[i].transform;
+                cam.fieldOfView = 40f;
+                cam.transform.position = t.position + t.forward * 3.4f + t.right * 0.8f + Vector3.up * 1.5f;
+                cam.transform.LookAt(t.position + Vector3.up * 1.0f);
+                Render(cam, Path.Combine(dir, $"ranch-person-{persons[i].gameObject.name.ToLowerInvariant()}.png"), 960, 540);
+            }
+            // Each wild herd where it was built (the game moves it to a random open spot at start).
+            foreach (var herd in UnityEngine.Object.FindObjectsByType<Ranch.RanchHerd>(FindObjectsSortMode.None))
+            {
+                foreach (var m in herd.members) if (m != null) m.ApplyCoat();
+                if (herd.members.Length == 0 || herd.members[0] == null) continue;
+                Vector3 at = herd.members[0].transform.position;            // the lead stands on the ground
+                cam.fieldOfView = 42f;
+                cam.transform.position = at + new Vector3(15f, 3.2f, 13f);
+                cam.transform.LookAt(at + Vector3.up * 1.0f);
+                Render(cam, Path.Combine(dir, $"ranch-wild-{herd.gameObject.name.ToLowerInvariant()}.png"), 1280, 720);
+            }
+            // The barn: the open doorway from outside, and the aisle and stalls from just inside.
+            // The ranch's own barn is the one with stalls in it; the world's farms reuse the same model.
+            var anyStall = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStall>();
+            var barnGo = anyStall != null && anyStall.transform.parent != null ? anyStall.transform.parent.gameObject : GameObject.Find("Barn");
+            if (barnGo != null)
+            {
+                Transform b = barnGo.transform;
+                cam.fieldOfView = 55f;
+                cam.transform.position = b.TransformPoint(new Vector3(-5f, 2.6f, 17f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 2.2f, 6f)));
+                Render(cam, Path.Combine(dir, "ranch-barn-door.png"), 1280, 720);
+                cam.fieldOfView = 70f;
+                cam.transform.position = b.TransformPoint(new Vector3(0f, 1.9f, 7f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
+                Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
+            }
+            // The care stations at the back of the barn aisle: trough, pump and the hay bales.
+            if (barnGo != null && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStation>() != null)
+            {
+                Transform b = barnGo.transform;
+                cam.fieldOfView = 62f;
+                cam.transform.position = b.TransformPoint(new Vector3(-1.2f, 1.9f, -1.5f));
+                cam.transform.LookAt(b.TransformPoint(new Vector3(1.6f, 0.7f, -7.4f)));
+                Render(cam, Path.Combine(dir, "ranch-care-props.png"), 1280, 720);
+            }
+            var jumpRail = GameObject.Find("JumpRail");
+            if (jumpRail != null)
+            {
+                Transform j = jumpRail.transform;
+                cam.fieldOfView = 40f;
+                cam.transform.position = j.position + j.forward * 6f + j.right * 2.5f + Vector3.up * 1.5f;
+                cam.transform.LookAt(j.position + Vector3.up * 0.6f);
+                Render(cam, Path.Combine(dir, "ranch-jump.png"), 1280, 720);
+            }
+            cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            cam.fieldOfView = keepFov;
+        }
+
+        /// <summary>App icon: the paint horse on blue (Assets/Ranch/Icon/app_icon.png, a render of our own model).</summary>
+        static void SetAppIcon()
+        {
+            const string iconPath = "Assets/Ranch/Icon/app_icon.png";
+            try
+            {
+                var ti = AssetImporter.GetAtPath(iconPath) as TextureImporter;
+                if (ti == null) { Debug.LogWarning("[Ranch] app icon missing: " + iconPath); return; }
+                if (ti.textureCompression != TextureImporterCompression.Uncompressed || ti.mipmapEnabled || ti.npotScale != TextureImporterNPOTScale.None)
+                {
+                    ti.textureCompression = TextureImporterCompression.Uncompressed;
+                    ti.mipmapEnabled = false;
+                    ti.npotScale = TextureImporterNPOTScale.None;
+                    ti.alphaSource = TextureImporterAlphaSource.None;
+                    ti.SaveAndReimport();
+                }
+                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath);
+                if (icon == null) { Debug.LogWarning("[Ranch] app icon did not load"); return; }
+                // The default icon is what every platform, iOS included, scales its icon sizes from.
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+                Debug.Log("[Ranch] app icon set: " + icon.width + "x" + icon.height);
+            }
+            catch (Exception e) { Debug.LogWarning("[Ranch] app icon not set: " + e.Message); }
+        }
+
         static void ConfigurePlayer()
         {
             var ios = NamedBuildTarget.iOS;
@@ -116,6 +273,7 @@ namespace Ranch.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
+            SetAppIcon();
             EditorUserBuildSettings.iOSXcodeBuildConfig = XcodeBuildConfig.Release;
         }
 

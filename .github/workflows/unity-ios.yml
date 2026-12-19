@@ -10,9 +10,12 @@ on:
       - 'unity/**'
   workflow_dispatch:
 
+# One run per branch: a merge into ongoing must not cancel a feature branch's run (and the reverse).
 concurrency:
-  group: unity-ios
-  cancel-in-progress: true
+  group: unity-ios-${{ github.ref }}
+  # On ongoing the run in flight always finishes (merges arrive faster than a build takes; a cancelled
+  # run saves no cache and publishes no IPA). Newer merges wait and only the newest waiting one builds.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/ongoing' }}
 
 permissions:
   contents: read
@@ -26,6 +29,8 @@ jobs:
     name: Unity export (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    permissions:
+      contents: write   # only for the ci-screenshots branch below
     steps:
       - uses: actions/checkout@v6
 
@@ -52,7 +57,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: unity/Library
-          key: unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('unity/Assets/Ranch/Art/**') }}
+          key: unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('unity/Assets/**/*.fbx', 'unity/Assets/**/*.png', 'unity/Assets/**/*.jpg', 'unity/Assets/**/*.wav', 'unity/Assets/**/*.ogg') }}
           restore-keys: |
             unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
 
@@ -83,6 +88,29 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Artifact downloads need a signed-in browser and a storage host that changes per run. Keeping the latest
+      # render on a one-commit branch makes it readable at a stable raw URL for review. Never fails the build.
+      - name: Publish screenshot to the ci-screenshots branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          shot="build/screenshots/ranch-editor.png"
+          if [ ! -f "$shot" ]; then echo "no screenshot to publish"; exit 0; fi
+          tmp="$(mktemp -d)"
+          cp build/screenshots/*.png "$tmp/"
+          printf 'Unity editor render of the ranch scene.\n\nrun: %s\ncommit: %s\nbranch: %s\n' "$GITHUB_RUN_ID" "$SRC_SHA" "$SRC_REF" > "$tmp/README.md"
+          cd "$tmp"
+          git init -q
+          git checkout -q --orphan ci-screenshots
+          git add ./*.png README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+
       - name: Pack Xcode project
         run: |
           sudo chown -R "$(id -u):$(id -g)" build
@@ -103,6 +131,8 @@ jobs:
     needs: export
     runs-on: macos-15
     timeout-minutes: 60
+    permissions:
+      contents: write   # only for the unity-dev-latest prerelease below
     steps:
       - name: Use Xcode 26
         run: |
@@ -122,22 +152,87 @@ jobs:
         with:
           name: xcode-project
 
+      # Compiler cache for the Mac side (B149). Unity writes the generated C++ afresh every run, so Xcode's
+      # own incremental build never applies; ccache keys on file content instead, and most of the engine
+      # and game code is byte-identical from run to run. If ccache cannot handle a file it simply compiles it.
+      - name: Restore compiler cache
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-ios-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-ios-${{ github.ref_name }}-
+            ccache-ios-
+
+      # B149 result: the generated C# code is compiled by a script phase of the GameAssembly target (its own
+      # il2cpp builder), not through Xcode's compiler settings, so ccache sees only 54 files. Keeping that
+      # builder's object folder between runs was tried too (runs 50482257256, 50485184900, 50489907160: 1.2 GB
+      # restored, archive still 359 to 363 s), also with content-derived file times, and saved nothing, so
+      # that cache was taken out again.
+      - name: Set up compiler cache
+        run: |
+          if ! command -v ccache >/dev/null; then HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ccache || true; fi
+          mkdir -p "$RUNNER_TEMP/cc"
+          if command -v ccache >/dev/null; then
+            CCACHE_BIN="$(command -v ccache)"
+            for tool in clang clang++; do
+              REAL="$(xcrun -f $tool)"
+              {
+                echo '#!/bin/sh'
+                echo 'export CCACHE_DIR="$HOME/Library/Caches/ccache"'
+                echo 'export CCACHE_MAXSIZE=3G'
+                echo 'export CCACHE_DEPEND_MODE=true'
+                echo 'export CCACHE_NOHASHDIR=true'
+                echo "export CCACHE_BASEDIR=\"$GITHUB_WORKSPACE\""
+                echo 'export CCACHE_SLOPPINESS=modules,include_file_mtime,include_file_ctime,time_macros,pch_defines,clang_index_store,system_headers,ivfsoverlay'
+                echo "exec \"$CCACHE_BIN\" \"$REAL\" \"\$@\""
+              } > "$RUNNER_TEMP/cc/$tool"
+              chmod +x "$RUNNER_TEMP/cc/$tool"
+            done
+            ccache --version | head -1
+            CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -z >/dev/null || true
+            echo "USE_CCACHE=1" >> "$GITHUB_ENV"
+          else
+            echo "ccache is not available; building without it." >&2
+            echo "USE_CCACHE=0" >> "$GITHUB_ENV"
+          fi
+
       - name: Archive unsigned
         run: |
           tar -xzf xcode-project.tgz
           cd "$BUILD_NAME"
+          CACHE_ARGS=()
+          if [ "$USE_CCACHE" = "1" ]; then
+            CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CPLUSPLUS="$RUNNER_TEMP/cc/clang++" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
+          fi
+          DD="$RUNNER_TEMP/dd"
+          START=$(date +%s)
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
             -scheme Unity-iPhone \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
+            -derivedDataPath "$DD" \
             -quiet \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
+            "${CACHE_ARGS[@]}" \
             archive
+          SECS=$(( $(date +%s) - START ))
+          {
+            echo "### Xcode archive"
+            echo "- Time: ${SECS} s"
+            if [ "$USE_CCACHE" = "1" ]; then
+              echo '```'
+              CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s -v | head -40
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$USE_CCACHE" = "1" ]; then CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20; fi
+          echo "Xcode archive took ${SECS} s"
 
       - name: Package SideStore IPA
         run: |
@@ -165,3 +260,24 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+      # Fixed download addresses (artifact hosts change per run). Only builds of `ongoing` replace the
+      # tester's download (unity-dev-latest); builds of any other branch go to unity-dev-preview.
+      - name: Publish IPA to a prerelease
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; elif [ "$SRC_REF" = "claude/project-thread-1uj8tj" ]; then tag=unity-dev-world; title="Unity dev build (world map preview)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
+          cp "$IPA" AHorseChapter-dev-unsigned.ipa
+          notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
+          else
+            gh release create "$tag" --prerelease --title "$title" --notes "$notes"
+          fi
+          gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber

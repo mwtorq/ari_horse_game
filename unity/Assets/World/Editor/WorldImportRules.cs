@@ -1,0 +1,63 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace World.EditorTools
+{
+    /// <summary>Import settings for the world map art (Tools/world output and Poly Haven CC0 ground textures).</summary>
+    public class WorldImportRules : AssetPostprocessor
+    {
+        const string ArtRoot = "Assets/World/Art/";
+
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(ArtRoot)) return;
+            var ti = (TextureImporter)assetImporter;
+            string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            ti.mipmapEnabled = true;
+            ti.maxTextureSize = 2048;
+            ti.anisoLevel = 4;
+            if (file.EndsWith("_nor"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+            }
+            else if (file.EndsWith("_depth"))
+            {
+                // Sea depth over the world, read by the water shader in world space: linear, exact, clamped.
+                ti.sRGBTexture = false;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.mipmapEnabled = false;
+                ti.maxTextureSize = 1024;
+            }
+            else if (file.EndsWith("_ripple"))
+            {
+                // Raw tangent-space ripple normals; the water shader unpacks them itself.
+                ti.sRGBTexture = false;
+                ti.wrapMode = TextureWrapMode.Repeat;
+            }
+            if (file.EndsWith("_atlas"))
+            {
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.alphaIsTransparency = true;
+                ti.mipMapsPreserveCoverage = true;
+                ti.alphaTestReferenceValue = 0.4f;
+                ti.anisoLevel = 2;
+            }
+        }
+
+        void OnPreprocessModel()
+        {
+            if (!assetPath.StartsWith(ArtRoot)) return;
+            var mi = (ModelImporter)assetImporter;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.importBlendShapes = false;
+            mi.isReadable = assetPath.Contains("/Models/Town/");     // sign meshes are copied with new UVs per sign
+            mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            mi.animationType = ModelImporterAnimationType.None;
+            mi.importAnimation = false;
+        }
+    }
+}

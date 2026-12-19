@@ -1,0 +1,311 @@
+{
+ "_note": "Each spot is an offset (dx, dz, metres) from its place's centre in Assets/World/Data/world.json \"places\", so people move with their farm, venue or town. Ranch spots are placed by the ranch scene. dy is height above the floor (sea floor for mercity, via World.WorldSea.GroundAt); 0 stands on the ground.",
+ "spots": [
+  {
+   "prefab": "Townsfolk_Heather",
+   "place": "farm_heather",
+   "dx": 2.0,
+   "dz": -8.0,
+   "yaw": 180,
+   "wander": 6,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Arianna",
+   "place": "farm_arianna",
+   "dx": -8.0,
+   "dz": -8.0,
+   "yaw": -110,
+   "wander": 6,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Liz",
+   "place": "farm_liz",
+   "dx": 1.0,
+   "dz": 12.0,
+   "yaw": 19,
+   "wander": 6,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Abby",
+   "place": "dressage",
+   "dx": 4.0,
+   "dz": 34.0,
+   "yaw": 180,
+   "wander": 4,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Hilary",
+   "place": "jump",
+   "dx": -18.0,
+   "dz": 6.0,
+   "yaw": 90,
+   "wander": 4,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Bob",
+   "place": "racetrack",
+   "dx": 8.0,
+   "dz": -44.0,
+   "yaw": 0,
+   "wander": 4,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Olivia",
+   "place": "barrel",
+   "dx": -4.0,
+   "dz": -20.0,
+   "yaw": 0,
+   "wander": 4,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Danny",
+   "place": "ranch",
+   "dx": 0,
+   "dz": 0,
+   "yaw": 0,
+   "wander": 7,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Joe",
+   "place": "ranch",
+   "dx": 0,
+   "dz": 0,
+   "yaw": 0,
+   "wander": 7,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Addie",
+   "place": "ranch",
+   "dx": 0,
+   "dz": 0,
+   "yaw": 0,
+   "wander": 7,
+   "dy": 0
+  },
+  {
+   "prefab": "Townsfolk_Caroline",
+   "place": "ranch",
+   "dx": 0,
+   "dz": 0,
+   "yaw": 0,
+   "wander": 7,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Child_01",
+   "place": "town",
+   "dx": 0.6,
+   "dz": 6.8,
+   "yaw": -160.0,
+   "wander": 8,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Child_01",
+   "place": "town",
+   "dx": -5.7,
+   "dz": 4.4,
+   "yaw": 142.7,
+   "wander": 8,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_02",
+   "place": "town",
+   "dx": 0.7,
+   "dz": -7.7,
+   "yaw": 9.8,
+   "wander": 10,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_11",
+   "place": "town",
+   "dx": 3.0,
+   "dz": 13.1,
+   "yaw": -152.1,
+   "wander": 10,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_15",
+   "place": "town",
+   "dx": -1.5,
+   "dz": -12.8,
+   "yaw": 21.7,
+   "wander": 10,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_02",
+   "place": "town",
+   "dx": 4.9,
+   "dz": -4.6,
+   "yaw": -31.8,
+   "wander": 10,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_08",
+   "place": "town",
+   "dx": -9.0,
+   "dz": -7.0,
+   "yaw": 67.1,
+   "wander": 10,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_17",
+   "place": "town",
+   "dx": -6.6,
+   "dz": 1.1,
+   "yaw": 114.5,
+   "wander": 10,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_04",
+   "place": "city",
+   "dx": 22,
+   "dz": -22,
+   "yaw": 45,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_05",
+   "place": "city",
+   "dx": -22,
+   "dz": 22,
+   "yaw": -135,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_08",
+   "place": "city",
+   "dx": 25,
+   "dz": -10,
+   "yaw": 90,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_13",
+   "place": "city",
+   "dx": -25,
+   "dz": 10,
+   "yaw": -90,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_13",
+   "place": "city",
+   "dx": 96,
+   "dz": -22,
+   "yaw": 0,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_02",
+   "place": "city",
+   "dx": 52,
+   "dz": 22,
+   "yaw": 180,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_02",
+   "place": "city",
+   "dx": -52,
+   "dz": -22,
+   "yaw": 0,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_08",
+   "place": "city",
+   "dx": -96,
+   "dz": 22,
+   "yaw": 180,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_11",
+   "place": "city",
+   "dx": 22,
+   "dz": 52,
+   "yaw": 90,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_17",
+   "place": "city",
+   "dx": -22,
+   "dz": 96,
+   "yaw": -90,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_15",
+   "place": "city",
+   "dx": 22,
+   "dz": -96,
+   "yaw": 90,
+   "wander": 3,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Child_01",
+   "place": "city",
+   "dx": -22,
+   "dz": -52,
+   "yaw": -90,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Mer_Marina",
+   "place": "mercity",
+   "dx": 10,
+   "dz": 4,
+   "yaw": 0,
+   "wander": 9,
+   "dy": 3.0
+  },
+  {
+   "prefab": "Mer_Nereus",
+   "place": "mercity",
+   "dx": -14,
+   "dz": 12,
+   "yaw": 0,
+   "wander": 9,
+   "dy": 2.5
+  },
+  {
+   "prefab": "Mer_Coralyn",
+   "place": "mercity",
+   "dx": 3,
+   "dz": -20,
+   "yaw": 0,
+   "wander": 9,
+   "dy": 3.5
+  }
+ ]
+}

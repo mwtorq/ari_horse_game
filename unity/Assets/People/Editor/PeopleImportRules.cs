@@ -1,0 +1,89 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace People.EditorTools
+{
+    /// <summary>Import settings for everything under Assets/People/Art (Tools/people output).</summary>
+    public class PeopleImportRules : AssetPostprocessor
+    {
+        const string ArtRoot = "Assets/People/Art/";
+
+        // Bump when these rules change so a cached Library reimports the people art.
+        public override uint GetVersion() => 3;
+
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(ArtRoot)) return;
+            var ti = (TextureImporter)assetImporter;
+            string file = Path.GetFileNameWithoutExtension(assetPath);
+            ti.mipmapEnabled = true;
+            ti.anisoLevel = 2;
+            ti.textureCompression = TextureImporterCompression.Compressed;
+            // Memory caps: the whole cast loads with the one scene, and 2048 maps closed the app
+            // at launch on iPad (build 50459208362). Color 1024, normal 512, small face parts 512.
+            ti.maxTextureSize = SmallPart(file) ? 512 : 1024;
+            if (file.EndsWith("_nor"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.maxTextureSize = 512;
+                return;
+            }
+            if (assetPath.EndsWith(".png"))
+            {
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.alphaIsTransparency = true;
+            }
+            if (file.StartsWith("Print_")) ti.wrapMode = TextureWrapMode.Clamp;
+        }
+
+        static bool SmallPart(string file) =>
+            file.Contains("Eyebrow") || file.Contains("Eyelash") || file.Contains("_Eyes") || file.Contains("Teeth") || file.Contains("Tongue");
+
+        void OnPreprocessModel()
+        {
+            if (!assetPath.StartsWith(ArtRoot)) return;
+            var mi = (ModelImporter)assetImporter;
+            string file = Path.GetFileNameWithoutExtension(assetPath);
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.importBlendShapes = false;
+            mi.isReadable = false;
+            mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            // Merfolk have a tail instead of legs, so no Humanoid avatar: Generic, with their own Idle and Swim clips.
+            bool mer = file.StartsWith("Mer_");
+            mi.animationType = mer ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.Human;
+            mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            bool hasClips = mer || file.StartsWith("Rider_") || file.StartsWith("Townsfolk_") || assetPath.Contains("/Animations/");
+            mi.importAnimation = hasClips;
+            mi.resampleCurves = true;
+            mi.animationCompression = ModelImporterAnimationCompression.Optimal;
+        }
+
+        void OnPreprocessAnimation()
+        {
+            if (!assetPath.StartsWith(ArtRoot)) return;
+            var mi = (ModelImporter)assetImporter;
+            var clips = mi.defaultClipAnimations;
+            string file = Path.GetFileNameWithoutExtension(assetPath);
+            // The walk clips carry their forward travel on the root. Baking it into the pose made people stride ahead
+            // and snap back every cycle; left as root motion it is dropped (applyRootMotion is off) and PersonWander moves them.
+            bool travels = file.EndsWith("_Walk");
+            foreach (var c in clips)
+            {
+                // Blender takes arrive as "Rider|Rider|Idle"; keep the last part
+                int bar = c.name.LastIndexOf('|');
+                if (bar >= 0) c.name = c.name.Substring(bar + 1);
+                c.loopTime = true;
+                c.lockRootRotation = true;
+                c.lockRootHeightY = true;
+                c.lockRootPositionXZ = !travels;
+                c.keepOriginalOrientation = true;
+                c.keepOriginalPositionY = true;
+                c.keepOriginalPositionXZ = true;
+            }
+            mi.clipAnimations = clips;
+        }
+    }
+}

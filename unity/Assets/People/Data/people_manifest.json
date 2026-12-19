@@ -1,0 +1,2300 @@
+{
+ "hairColors": {
+  "brown": [
+   0.24,
+   0.15,
+   0.09
+  ],
+  "black": [
+   0.035,
+   0.03,
+   0.028
+  ],
+  "blonde": [
+   0.78,
+   0.62,
+   0.38
+  ]
+ },
+ "riders": {
+  "Rider_F": {
+   "sex": "female",
+   "bodyPieces": {
+    "Body_00": [],
+    "Body_01": [
+     "Pants_Jeans"
+    ],
+    "Body_02": [
+     "Shirt_Button"
+    ],
+    "Body_03": [
+     "Shirt_Tee"
+    ],
+    "Body_04": [
+     "Pants_Jeans",
+     "Pants_Shorts"
+    ],
+    "Body_05": [
+     "Pants_Jeans",
+     "Shirt_Button"
+    ],
+    "Body_06": [
+     "Pants_Jeans",
+     "Shirt_Tee"
+    ],
+    "Body_07": [
+     "Pants_Jeans",
+     "Shoes_Western"
+    ],
+    "Body_08": [
+     "Shirt_Button",
+     "Shirt_Tee"
+    ],
+    "Body_09": [
+     "Shoes_English",
+     "Shoes_Western"
+    ],
+    "Body_10": [
+     "Pants_Jeans",
+     "Shirt_Button",
+     "Shirt_Tee"
+    ]
+   },
+   "options": {
+    "shirt": {
+     "redPlaid": {
+      "meshes": [
+       "Shirt_Button"
+      ],
+      "material": "M_Shirt_RedPlaid",
+      "materialOn": [
+       "Shirt_Button"
+      ]
+     },
+     "bluePlaid": {
+      "meshes": [
+       "Shirt_Button"
+      ],
+      "material": "M_Shirt_BluePlaid",
+      "materialOn": [
+       "Shirt_Button"
+      ]
+     },
+     "horseTee": {
+      "meshes": [
+       "Shirt_Tee",
+       "Print_Tee"
+      ],
+      "material": "M_Shirt_HorseTee",
+      "materialOn": [
+       "Shirt_Tee"
+      ]
+     },
+     "horseSweater": {
+      "meshes": [
+       "Shirt_Sweater",
+       "Print_Sweater"
+      ],
+      "material": "M_Shirt_HorseSweater",
+      "materialOn": [
+       "Shirt_Sweater"
+      ]
+     }
+    },
+    "pants": {
+     "westernJeans": {
+      "meshes": [
+       "Pants_Jeans"
+      ],
+      "material": "M_Pants_Jeans",
+      "materialOn": [
+       "Pants_Jeans"
+      ]
+     },
+     "englishJods": {
+      "meshes": [
+       "Pants_Jods"
+      ],
+      "material": "M_Pants_Jods",
+      "materialOn": [
+       "Pants_Jods"
+      ]
+     },
+     "jeanShorts": {
+      "meshes": [
+       "Pants_Shorts"
+      ],
+      "material": "M_Pants_Shorts",
+      "materialOn": [
+       "Pants_Shorts"
+      ]
+     }
+    },
+    "shoes": {
+     "shortEnglishBoots": {
+      "meshes": [
+       "Shoes_English"
+      ],
+      "material": "M_Shoes_English",
+      "materialOn": [
+       "Shoes_English"
+      ]
+     },
+     "longWesternBoots": {
+      "meshes": [
+       "Shoes_Western",
+       "Shoes_WesternShaft"
+      ],
+      "material": "M_Shoes_Western",
+      "materialOn": [
+       "Shoes_Western",
+       "Shoes_WesternShaft"
+      ]
+     }
+    },
+    "hair": {
+     "long": {
+      "meshes": [
+       "Hair_long"
+      ],
+      "material": "M_Hair_long",
+      "materialOn": [
+       "Hair_long"
+      ]
+     },
+     "shortBob": {
+      "meshes": [
+       "Hair_shortBob"
+      ],
+      "material": "M_Hair_shortBob",
+      "materialOn": [
+       "Hair_shortBob"
+      ]
+     },
+     "wavyLong": {
+      "meshes": [
+       "Hair_wavyLong"
+      ],
+      "material": "M_Hair_wavyLong",
+      "materialOn": [
+       "Hair_wavyLong"
+      ]
+     },
+     "wavyBob": {
+      "meshes": [
+       "Hair_wavyBob"
+      ],
+      "material": "M_Hair_wavyBob",
+      "materialOn": [
+       "Hair_wavyBob"
+      ]
+     },
+     "braid": {
+      "meshes": [
+       "Hair_braid"
+      ],
+      "material": "M_Hair_braid",
+      "materialOn": [
+       "Hair_braid"
+      ]
+     },
+     "pigtails": {
+      "meshes": [
+       "Hair_pigtails"
+      ],
+      "material": "M_Hair_pigtails",
+      "materialOn": [
+       "Hair_pigtails"
+      ]
+     },
+     "ponytail": {
+      "meshes": [
+       "Hair_ponytail"
+      ],
+      "material": "M_Hair_ponytail",
+      "materialOn": [
+       "Hair_ponytail"
+      ]
+     },
+     "bun": {
+      "meshes": [
+       "Hair_bun"
+      ],
+      "material": "M_Hair_bun",
+      "materialOn": [
+       "Hair_bun"
+      ]
+     }
+    }
+   },
+   "conditionalHide": {
+    "Shoes_WesternShaft": [
+     "Pants_Jeans",
+     "Pants_Jods"
+    ]
+   },
+   "defaults": {
+    "shirt": "redPlaid",
+    "pants": "westernJeans",
+    "shoes": "longWesternBoots",
+    "hair": "ponytail",
+    "hairColor": "brown",
+    "skin": "white"
+   },
+   "seatAnchorUnity": [
+    0.0,
+    0.8558368682861328,
+    0.04027583450078964
+   ]
+  },
+  "Rider_M": {
+   "sex": "male",
+   "bodyPieces": {
+    "Body_00": [],
+    "Body_01": [
+     "Pants_Jeans"
+    ],
+    "Body_02": [
+     "Pants_Shorts"
+    ],
+    "Body_03": [
+     "Shirt_Button"
+    ],
+    "Body_04": [
+     "Shoes_Western"
+    ],
+    "Body_05": [
+     "Pants_Jeans",
+     "Pants_Shorts"
+    ],
+    "Body_06": [
+     "Pants_Jeans",
+     "Shirt_Button"
+    ],
+    "Body_07": [
+     "Pants_Jeans",
+     "Shirt_Tee"
+    ],
+    "Body_08": [
+     "Pants_Jeans",
+     "Shoes_Western"
+    ],
+    "Body_09": [
+     "Shirt_Button",
+     "Shirt_Tee"
+    ],
+    "Body_10": [
+     "Shoes_English",
+     "Shoes_Western"
+    ],
+    "Body_11": [
+     "Pants_Jeans",
+     "Shirt_Button",
+     "Shirt_Tee"
+    ]
+   },
+   "options": {
+    "shirt": {
+     "redPlaid": {
+      "meshes": [
+       "Shirt_Button"
+      ],
+      "material": "M_Shirt_RedPlaid",
+      "materialOn": [
+       "Shirt_Button"
+      ]
+     },
+     "bluePlaid": {
+      "meshes": [
+       "Shirt_Button"
+      ],
+      "material": "M_Shirt_BluePlaid",
+      "materialOn": [
+       "Shirt_Button"
+      ]
+     },
+     "horseTee": {
+      "meshes": [
+       "Shirt_Tee",
+       "Print_Tee"
+      ],
+      "material": "M_Shirt_HorseTee",
+      "materialOn": [
+       "Shirt_Tee"
+      ]
+     },
+     "horseSweater": {
+      "meshes": [
+       "Shirt_Sweater",
+       "Print_Sweater"
+      ],
+      "material": "M_Shirt_HorseSweater",
+      "materialOn": [
+       "Shirt_Sweater"
+      ]
+     }
+    },
+    "pants": {
+     "westernJeans": {
+      "meshes": [
+       "Pants_Jeans"
+      ],
+      "material": "M_Pants_Jeans",
+      "materialOn": [
+       "Pants_Jeans"
+      ]
+     },
+     "englishJods": {
+      "meshes": [
+       "Pants_Jods"
+      ],
+      "material": "M_Pants_Jods",
+      "materialOn": [
+       "Pants_Jods"
+      ]
+     },
+     "jeanShorts": {
+      "meshes": [
+       "Pants_Shorts"
+      ],
+      "material": "M_Pants_Shorts",
+      "materialOn": [
+       "Pants_Shorts"
+      ]
+     }
+    },
+    "shoes": {
+     "shortEnglishBoots": {
+      "meshes": [
+       "Shoes_English"
+      ],
+      "material": "M_Shoes_English",
+      "materialOn": [
+       "Shoes_English"
+      ]
+     },
+     "longWesternBoots": {
+      "meshes": [
+       "Shoes_Western",
+       "Shoes_WesternShaft"
+      ],
+      "material": "M_Shoes_Western",
+      "materialOn": [
+       "Shoes_Western",
+       "Shoes_WesternShaft"
+      ]
+     }
+    },
+    "hair": {
+     "prettyShort": {
+      "meshes": [
+       "Hair_prettyShort"
+      ],
+      "material": "M_Hair_prettyShort",
+      "materialOn": [
+       "Hair_prettyShort"
+      ]
+     },
+     "shortPonytail": {
+      "meshes": [
+       "Hair_shortPonytail"
+      ],
+      "material": "M_Hair_shortPonytail",
+      "materialOn": [
+       "Hair_shortPonytail"
+      ]
+     }
+    }
+   },
+   "conditionalHide": {
+    "Shoes_WesternShaft": [
+     "Pants_Jeans",
+     "Pants_Jods"
+    ]
+   },
+   "defaults": {
+    "shirt": "redPlaid",
+    "pants": "westernJeans",
+    "shoes": "longWesternBoots",
+    "hair": "prettyShort",
+    "hairColor": "brown",
+    "skin": "white"
+   },
+   "seatAnchorUnity": [
+    0.0,
+    0.9085900187492371,
+    0.04498482123017311
+   ]
+  }
+ },
+ "materials": {
+  "Rider_F": {
+   "M_Skin": {
+    "base": "RiderF_Skin_white_col.jpg",
+    "smoothness": 0.38,
+    "variants": {
+     "white": "RiderF_Skin_white_col.jpg",
+     "black": "RiderF_Skin_black_col.jpg"
+    }
+   },
+   "M_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_Eyes": {
+    "base": "RiderF_Eyes_col.png",
+    "smoothness": 0.85
+   },
+   "M_Eyebrows": {
+    "base": "RiderF_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Eyelashes": {
+    "base": "RiderF_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Hair_long": {
+    "base": "RiderF_Hair_long_col.png",
+    "normal": "RiderF_Hair_long_nor.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_shortBob": {
+    "base": "RiderF_Hair_shortBob_col.png",
+    "normal": "RiderF_Hair_shortBob_nor.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_wavyLong": {
+    "base": "RiderF_Hair_wavyLong_col.png",
+    "normal": null,
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_wavyBob": {
+    "base": "RiderF_Hair_wavyBob_col.png",
+    "normal": "RiderF_Hair_wavyBob_nor.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_braid": {
+    "base": "RiderF_Hair_braid_col.png",
+    "normal": null,
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_pigtails": {
+    "base": "RiderF_Hair_pigtails_col.png",
+    "normal": null,
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_ponytail": {
+    "base": "RiderF_Hair_ponytail_col.png",
+    "normal": null,
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_bun": {
+    "base": "RiderF_Hair_bun_col.png",
+    "normal": null,
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Shirt_RedPlaid": {
+    "base": "RiderF_Shirt_RedPlaid_col.jpg",
+    "normal": "RiderF_Shirt_Button_nor.png",
+    "smoothness": 0.18
+   },
+   "M_Shirt_BluePlaid": {
+    "base": "RiderF_Shirt_BluePlaid_col.jpg",
+    "normal": "RiderF_Shirt_Button_nor.png",
+    "smoothness": 0.18
+   },
+   "M_Shirt_HorseTee": {
+    "base": "RiderF_Shirt_HorseTee_col.jpg",
+    "smoothness": 0.15
+   },
+   "M_Shirt_HorseSweater": {
+    "base": "RiderF_Shirt_HorseSweater_col.jpg",
+    "smoothness": 0.1
+   },
+   "M_Print_RearingHorse": {
+    "base": "Print_RearingHorse_col.png",
+    "alphaClip": 0.5,
+    "smoothness": 0.1
+   },
+   "M_Print_HorseHead": {
+    "base": "Print_HorseHead_col.png",
+    "alphaClip": 0.5,
+    "smoothness": 0.05
+   },
+   "M_Pants_Jeans": {
+    "base": "RiderF_Pants_Jeans_col.jpg",
+    "normal": "RiderF_Pants_Jeans_nor.png",
+    "smoothness": 0.2
+   },
+   "M_Pants_Jods": {
+    "base": "RiderF_Pants_Jods_col.jpg",
+    "smoothness": 0.15
+   },
+   "M_Pants_Shorts": {
+    "base": "RiderF_Pants_Shorts_col.jpg",
+    "normal": "RiderF_Pants_Shorts_nor.png",
+    "smoothness": 0.2
+   },
+   "M_Shoes_English": {
+    "base": "RiderF_Shoes_English_col.jpg",
+    "normal": "RiderF_Shoes_English_nor.png",
+    "smoothness": 0.45
+   },
+   "M_Shoes_Western": {
+    "base": "RiderF_Shoes_Western_col.jpg",
+    "normal": null,
+    "smoothness": 0.45
+   }
+  },
+  "Rider_M": {
+   "M_Skin": {
+    "base": "RiderM_Skin_white_col.jpg",
+    "smoothness": 0.38,
+    "variants": {
+     "white": "RiderM_Skin_white_col.jpg",
+     "black": "RiderM_Skin_black_col.jpg"
+    }
+   },
+   "M_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_Eyes": {
+    "base": "RiderM_Eyes_col.png",
+    "smoothness": 0.85
+   },
+   "M_Eyebrows": {
+    "base": "RiderM_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Eyelashes": {
+    "base": "RiderM_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Hair_prettyShort": {
+    "base": "RiderM_Hair_prettyShort_col.png",
+    "normal": null,
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Hair_shortPonytail": {
+    "base": "RiderM_Hair_shortPonytail_col.png",
+    "normal": null,
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "hairTint": true
+   },
+   "M_Shirt_RedPlaid": {
+    "base": "RiderM_Shirt_RedPlaid_col.jpg",
+    "normal": "RiderM_Shirt_Button_nor.png",
+    "smoothness": 0.18
+   },
+   "M_Shirt_BluePlaid": {
+    "base": "RiderM_Shirt_BluePlaid_col.jpg",
+    "normal": "RiderM_Shirt_Button_nor.png",
+    "smoothness": 0.18
+   },
+   "M_Shirt_HorseTee": {
+    "base": "RiderM_Shirt_HorseTee_col.jpg",
+    "smoothness": 0.15
+   },
+   "M_Shirt_HorseSweater": {
+    "base": "RiderM_Shirt_HorseSweater_col.jpg",
+    "smoothness": 0.1
+   },
+   "M_Print_RearingHorse": {
+    "base": "Print_RearingHorse_col.png",
+    "alphaClip": 0.5,
+    "smoothness": 0.1
+   },
+   "M_Print_HorseHead": {
+    "base": "Print_HorseHead_col.png",
+    "alphaClip": 0.5,
+    "smoothness": 0.05
+   },
+   "M_Pants_Jeans": {
+    "base": "RiderM_Pants_Jeans_col.jpg",
+    "normal": "RiderM_Pants_Jeans_nor.png",
+    "smoothness": 0.2
+   },
+   "M_Pants_Jods": {
+    "base": "RiderM_Pants_Jods_col.jpg",
+    "smoothness": 0.15
+   },
+   "M_Pants_Shorts": {
+    "base": "RiderM_Pants_Shorts_col.jpg",
+    "normal": "RiderM_Pants_Shorts_nor.png",
+    "smoothness": 0.2
+   },
+   "M_Shoes_English": {
+    "base": "RiderM_Shoes_English_col.jpg",
+    "normal": "RiderM_Shoes_English_nor.png",
+    "smoothness": 0.45
+   },
+   "M_Shoes_Western": {
+    "base": "RiderM_Shoes_Western_col.jpg",
+    "normal": null,
+    "smoothness": 0.45
+   }
+  },
+  "Townsfolk_Frank": {
+   "M_Frank_Skin": {
+    "base": "Frank_Skin_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Frank_Hair": {
+    "base": "Frank_Hair_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.55,
+     0.53,
+     0.5,
+     1
+    ]
+   },
+   "M_Frank_male_worksuit01": {
+    "base": "Frank_male_worksuit01_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Frank_shoes03": {
+    "base": "Frank_shoes03_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Frank_fedora01": {
+    "base": "Frank_fedora01_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Rosa": {
+   "M_Rosa_Skin": {
+    "base": "Rosa_Skin_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Rosa_Hair": {
+    "base": "Rosa_Hair_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.16,
+     0.1,
+     0.07,
+     1
+    ]
+   },
+   "M_Rosa_toigo_fisherman_sweater": {
+    "base": "Rosa_toigo_fisherman_sweater_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Rosa_cortu_cargo_pants": {
+    "base": "Rosa_cortu_cargo_pants_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Rosa_toigo_ankle_boots_female": {
+    "base": "Rosa_toigo_ankle_boots_female_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Juan": {
+   "M_Juan_Skin": {
+    "base": "Juan_Skin_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Juan_Hair": {
+    "base": "Juan_Hair_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.04,
+     0.035,
+     0.03,
+     1
+    ]
+   },
+   "M_Juan_male_casualsuit03": {
+    "base": "Juan_male_casualsuit03_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Juan_toigo_ankle_boots_male": {
+    "base": "Juan_toigo_ankle_boots_male_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Juan_fedora_cocked": {
+    "base": "Juan_fedora_cocked_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Mary": {
+   "M_Mary_Skin": {
+    "base": "Mary_Skin_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Mary_Hair": {
+    "base": "Mary_Hair_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.6,
+     0.45,
+     0.33,
+     1
+    ]
+   },
+   "M_Mary_female_elegantsuit01": {
+    "base": "Mary_female_elegantsuit01_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Mary_toigo_flats": {
+    "base": "Mary_toigo_flats_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Gary": {
+   "M_Gary_Skin": {
+    "base": "Gary_Skin_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Gary_Hair": {
+    "base": "Gary_Hair_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.42,
+     0.3,
+     0.2,
+     1
+    ]
+   },
+   "M_Gary_male_casualsuit05": {
+    "base": "Gary_male_casualsuit05_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Gary_toigo_ankle_boots_male": {
+    "base": "Gary_toigo_ankle_boots_male_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Ray": {
+   "M_Ray_Skin": {
+    "base": "Ray_Skin_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Ray_Hair": {
+    "base": "Ray_Hair_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.04,
+     0.035,
+     0.03,
+     1
+    ]
+   },
+   "M_Ray_namuhekam_male_polo_shirt": {
+    "base": "Ray_namuhekam_male_polo_shirt_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Ray_toigo_wool_pants": {
+    "base": "Ray_toigo_wool_pants_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Ray_shoes04": {
+    "base": "Ray_shoes04_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Mark": {
+   "M_Mark_Skin": {
+    "base": "Mark_Skin_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Mark_Hair": {
+    "base": "Mark_Hair_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.04,
+     0.035,
+     0.03,
+     1
+    ]
+   },
+   "M_Mark_male_casualsuit01": {
+    "base": "Mark_male_casualsuit01_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Mark_shoes02": {
+    "base": "Mark_shoes02_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "RB_Female_Adult_04": {
+   "f004_body": {
+    "base": "RB_f004_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f004_body_nor.png"
+   },
+   "f004_head": {
+    "base": "RB_f004_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f004_head_nor.png"
+   },
+   "f004_opacity": {
+    "base": "RB_f004_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Female_Adult_08": {
+   "f008_body": {
+    "base": "RB_f008_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f008_body_nor.png"
+   },
+   "f008_head": {
+    "base": "RB_f008_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f008_head_nor.png"
+   },
+   "f008_opacity": {
+    "base": "RB_f008_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Female_Adult_13": {
+   "f019_body": {
+    "base": "RB_f019_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f019_body_nor.png"
+   },
+   "f019_head": {
+    "base": "RB_f019_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f019_head_nor.png"
+   },
+   "f019_opacity": {
+    "base": "RB_f019_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Male_Adult_05": {
+   "m009_body": {
+    "base": "RB_m009_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m009_body_nor.png"
+   },
+   "m009_head": {
+    "base": "RB_m009_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m009_head_nor.png"
+   },
+   "m009_opacity": {
+    "base": "RB_m009_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Male_Adult_13": {
+   "m010_body": {
+    "base": "RB_m010_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m010_body_nor.png"
+   },
+   "m010_head": {
+    "base": "RB_m010_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m010_head_nor.png"
+   }
+  },
+  "RB_Wood_Male_01": {
+   "m110_body": {
+    "base": "RB_m110_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m110_body_nor.png"
+   },
+   "m110_head": {
+    "base": "RB_m110_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m110_head_nor.png"
+   }
+  },
+  "Townsfolk_Liz": {
+   "M_Liz_Skin": {
+    "base": "Cast_Skin_middleage_caucasian_female_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Liz_Hair": {
+    "base": "Cast_Hair_bob01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.62,
+     0.58,
+     0.52,
+     1
+    ]
+   },
+   "M_Liz_female_elegantsuit01_top": {
+    "base": "RiderF_Shirt_BluePlaid_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Liz_female_casualsuit01_bottom": {
+    "base": "RiderF_Pants_Jeans_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Liz_toigo_ankle_boots_female": {
+    "base": "Cast_toigo_ankle_boots_female_5c381f_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Abby": {
+   "M_Abby_Skin": {
+    "base": "Cast_Skin_middleage_asian_female_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Abby_Hair": {
+    "base": "Cast_Hair_elvs_reverse_french_braid_bun_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.16,
+     0.1,
+     0.07,
+     1
+    ]
+   },
+   "M_Abby_female_elegantsuit01_top": {
+    "base": "Cast_female_elegantsuit01_212942_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Abby_toigo_wool_pants": {
+    "base": "Cast_toigo_wool_pants_e6e3d9_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Abby_culturalibre_heroine_boots_1": {
+    "base": "Cast_culturalibre_heroine_boots_1_0d0b0a_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Heather": {
+   "M_Heather_Skin": {
+    "base": "Cast_Skin_toigo_light_skin_female_freckles_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Heather_Hair": {
+    "base": "Cast_Hair_long01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.36,
+     0.17,
+     0.09,
+     1
+    ]
+   },
+   "M_Heather_toigo_fisherman_sweater": {
+    "base": "Cast_toigo_fisherman_sweater_c7b899_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Heather_female_casualsuit01_bottom": {
+    "base": "RiderF_Pants_Jeans_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Heather_toigo_ankle_boots_female": {
+    "base": "Cast_toigo_ankle_boots_female_52331f_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Hilary": {
+   "M_Hilary_Skin": {
+    "base": "Cast_Skin_young_caucasian_female_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Hilary_Hair": {
+    "base": "Cast_Hair_ponytail01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.8,
+     0.66,
+     0.42,
+     1
+    ]
+   },
+   "M_Hilary_female_elegantsuit01_top": {
+    "base": "Cast_female_elegantsuit01_ededeb_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Hilary_toigo_wool_pants": {
+    "base": "RiderF_Pants_Jods_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Hilary_culturalibre_heroine_boots_1": {
+    "base": "Cast_culturalibre_heroine_boots_1_0d0b0a_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Arianna": {
+   "M_Arianna_Skin": {
+    "base": "Cast_Skin_young_african_female_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Arianna_Hair": {
+    "base": "Cast_Hair_ponytail01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.04,
+     0.035,
+     0.03,
+     1
+    ]
+   },
+   "M_Arianna_toigo_basic_tucked_t-shirt": {
+    "base": "Cast_toigo_basic_tucked_t-shirt_7a8c6b_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Arianna_cortu_cargo_pants": {
+    "base": "Cast_cortu_cargo_pants_807054_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Arianna_toigo_ankle_boots_female": {
+    "base": "Cast_toigo_ankle_boots_female_422917_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Bob": {
+   "M_Bob_Skin": {
+    "base": "Cast_Skin_middleage_african_male_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Bob_Hair": {
+    "base": "Cast_Hair_short03_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.2,
+     0.19,
+     0.18,
+     1
+    ]
+   },
+   "M_Bob_male_elegantsuit01": {
+    "base": "Cast_male_elegantsuit01_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Bob_shoes01": {
+    "base": "Cast_shoes01_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Bob_fedora01": {
+    "base": "Cast_fedora01_6b665e_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Olivia": {
+   "M_Olivia_Skin": {
+    "base": "Cast_Skin_onlytheghosts_young_eurasian_female_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Olivia_Hair": {
+    "base": "Cast_Hair_culturalibre_hair_01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.55,
+     0.38,
+     0.2,
+     1
+    ]
+   },
+   "M_Olivia_female_elegantsuit01_top": {
+    "base": "RiderF_Shirt_RedPlaid_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Olivia_female_casualsuit01_bottom": {
+    "base": "RiderF_Pants_Jeans_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Olivia_toigo_ankle_boots_female": {
+    "base": "Cast_toigo_ankle_boots_female_664024_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Olivia_fedora_cocked": {
+    "base": "Cast_fedora_cocked_998059_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Danny": {
+   "M_Danny_Skin": {
+    "base": "Cast_Skin_young_caucasian_male_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Danny_Hair": {
+    "base": "Cast_Hair_short02_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.4,
+     0.27,
+     0.16,
+     1
+    ]
+   },
+   "M_Danny_elvs_crude_t-shirt_male": {
+    "base": "Cast_elvs_crude_t-shirt_male_66735c_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Danny_male_casualsuit02_bottom": {
+    "base": "RiderM_Pants_Jeans_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Danny_toigo_ankle_boots_male": {
+    "base": "Cast_toigo_ankle_boots_male_4c301c_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Joe": {
+   "M_Joe_Skin": {
+    "base": "Cast_Skin_young_african_male_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Joe_Hair": {
+    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.04,
+     0.035,
+     0.03,
+     1
+    ]
+   },
+   "M_Joe_toigo_basic_tucked_t-shirt": {
+    "base": "Cast_toigo_basic_tucked_t-shirt_8c4c33_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Joe_cortu_cargo_pants": {
+    "base": "Cast_cortu_cargo_pants_4c4c3d_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Joe_toigo_ankle_boots_male": {
+    "base": "Cast_toigo_ankle_boots_male_3d2617_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Addie": {
+   "M_Addie_Skin": {
+    "base": "Cast_Skin_toigo_light_skin_female_ginger_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Addie_Hair": {
+    "base": "Cast_Hair_braid01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.45,
+     0.2,
+     0.1,
+     1
+    ]
+   },
+   "M_Addie_joepal_crude_t-shirt_female": {
+    "base": "Cast_joepal_crude_t-shirt_female_73292e_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Addie_female_casualsuit01_bottom": {
+    "base": "RiderF_Pants_Jeans_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Addie_toigo_ankle_boots_female": {
+    "base": "Cast_toigo_ankle_boots_female_4c301c_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Townsfolk_Caroline": {
+   "M_Caroline_Skin": {
+    "base": "Cast_Skin_young_asian_female_col.jpg",
+    "smoothness": 0.38
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Caroline_Hair": {
+    "base": "Cast_Hair_toigo_blunt_bob_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.35,
+    "color": [
+     0.04,
+     0.035,
+     0.03,
+     1
+    ]
+   },
+   "M_Caroline_toigo_basic_tucked_t-shirt": {
+    "base": "Cast_toigo_basic_tucked_t-shirt_8099b2_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Caroline_cortu_cargo_pants": {
+    "base": "Cast_cortu_cargo_pants_595e45_col.jpg",
+    "smoothness": 0.2
+   },
+   "M_Caroline_toigo_ankle_boots_female": {
+    "base": "Cast_toigo_ankle_boots_female_3d2617_col.jpg",
+    "smoothness": 0.2
+   }
+  },
+  "Mer_Marina": {
+   "M_Marina_Skin": {
+    "base": "Cast_Skin_young_caucasian_female_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Marina_Hair": {
+    "base": "Cast_Hair_long01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.45,
+    "color": [
+     0.62,
+     0.36,
+     0.16,
+     1
+    ]
+   },
+   "M_Marina_skalldyrssuppe_tube_top_funky_colors": {
+    "base": "Cast_skalldyrssuppe_tube_top_funky_colors_1f6b6b_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_Marina_Tail": {
+    "base": "Mer_Marina_Scales_col.jpg",
+    "normal": "Mer_Marina_Scales_nor.png",
+    "smoothness": 0.62
+   },
+   "M_Marina_Fin": {
+    "base": "Mer_Marina_Fin_col.png",
+    "alphaClip": 0.0,
+    "transparent": false,
+    "doubleSided": true,
+    "smoothness": 0.55
+   }
+  },
+  "Mer_Nereus": {
+   "M_Nereus_Skin": {
+    "base": "Cast_Skin_middleage_african_male_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_Eyebrows": {
+    "base": "NPC_Eyebrows_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Nereus_Hair": {
+    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.45,
+    "color": [
+     0.05,
+     0.045,
+     0.04,
+     1
+    ]
+   },
+   "M_Nereus_Tail": {
+    "base": "Mer_Nereus_Scales_col.jpg",
+    "normal": "Mer_Nereus_Scales_nor.png",
+    "smoothness": 0.62
+   },
+   "M_Nereus_Fin": {
+    "base": "Mer_Nereus_Fin_col.png",
+    "alphaClip": 0.0,
+    "transparent": false,
+    "doubleSided": true,
+    "smoothness": 0.55
+   }
+  },
+  "Mer_Coralyn": {
+   "M_Coralyn_Skin": {
+    "base": "Cast_Skin_young_asian_female_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_NPC_Eyes": {
+    "base": "NPC_Eyes_col.jpg",
+    "smoothness": 0.85
+   },
+   "M_NPC_Cornea": {
+    "base": null,
+    "color": [
+     1,
+     1,
+     1,
+     0.06
+    ],
+    "transparent": true,
+    "smoothness": 0.96
+   },
+   "M_NPC_EyebrowsF": {
+    "base": "NPC_EyebrowsF_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_NPC_Eyelashes": {
+    "base": "NPC_Eyelashes_col.png",
+    "alphaClip": 0.3,
+    "doubleSided": true,
+    "smoothness": 0.2
+   },
+   "M_Coralyn_Hair": {
+    "base": "Cast_Hair_culturalibre_hair_01_col.png",
+    "alphaClip": 0.4,
+    "doubleSided": true,
+    "smoothness": 0.45,
+    "color": [
+     0.08,
+     0.06,
+     0.05,
+     1
+    ]
+   },
+   "M_Coralyn_skalldyrssuppe_tube_top_funky_colors": {
+    "base": "Cast_skalldyrssuppe_tube_top_funky_colors_bf5c4c_col.jpg",
+    "smoothness": 0.45
+   },
+   "M_Coralyn_Tail": {
+    "base": "Mer_Coralyn_Scales_col.jpg",
+    "normal": "Mer_Coralyn_Scales_nor.png",
+    "smoothness": 0.62
+   },
+   "M_Coralyn_Fin": {
+    "base": "Mer_Coralyn_Fin_col.png",
+    "alphaClip": 0.0,
+    "transparent": false,
+    "doubleSided": true,
+    "smoothness": 0.55
+   }
+  },
+  "RB_Female_Child_01": {
+   "cf001_body": {
+    "base": "RB_cf001_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_cf001_body_nor.png"
+   },
+   "cf001_head": {
+    "base": "RB_cf001_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_cf001_head_nor.png"
+   }
+  },
+  "RB_Male_Child_01": {
+   "cm001_body": {
+    "base": "RB_cm001_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_cm001_body_nor.png"
+   },
+   "cm001_head": {
+    "base": "RB_cm001_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_cm001_head_nor.png"
+   }
+  },
+  "RB_Female_Adult_02": {
+   "f002_body": {
+    "base": "RB_f002_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f002_body_nor.png"
+   },
+   "f002_head": {
+    "base": "RB_f002_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f002_head_nor.png"
+   },
+   "f002_opacity": {
+    "base": "RB_f002_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Female_Adult_11": {
+   "f011_body": {
+    "base": "RB_f011_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f011_body_nor.png"
+   },
+   "f011_head": {
+    "base": "RB_f011_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f011_head_nor.png"
+   },
+   "f011_opacity": {
+    "base": "RB_f011_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Female_Adult_15": {
+   "f018_body": {
+    "base": "RB_f018_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f018_body_nor.png"
+   },
+   "f018_head": {
+    "base": "RB_f018_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f018_head_nor.png"
+   },
+   "f018_opacity": {
+    "base": "RB_f018_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Male_Adult_02": {
+   "m003_body": {
+    "base": "RB_m003_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m003_body_nor.png"
+   },
+   "m003_head": {
+    "base": "RB_m003_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m003_head_nor.png"
+   },
+   "m003_opacity": {
+    "base": "RB_m003_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Male_Adult_08": {
+   "m014_body": {
+    "base": "RB_m014_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m014_body_nor.png"
+   },
+   "m014_head": {
+    "base": "RB_m014_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m014_head_nor.png"
+   },
+   "m014_opacity": {
+    "base": "RB_m014_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": true
+   }
+  },
+  "RB_Male_Adult_17": {
+   "m022_body": {
+    "base": "RB_m022_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m022_body_nor.png"
+   },
+   "m022_head": {
+    "base": "RB_m022_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m022_head_nor.png"
+   }
+  }
+ },
+ "townsfolk": {
+  "Frank": {
+   "role": "gardener",
+   "sex": "male",
+   "model": "Townsfolk_Frank"
+  },
+  "Rosa": {
+   "role": "horse seller",
+   "place": "town",
+   "sex": "female",
+   "model": "Townsfolk_Rosa"
+  },
+  "Juan": {
+   "role": "horse breeder",
+   "sex": "male",
+   "model": "Townsfolk_Juan"
+  },
+  "Mary": {
+   "role": "treat shop",
+   "sex": "female",
+   "model": "Townsfolk_Mary"
+  },
+  "Gary": {
+   "role": "tack shop",
+   "sex": "male",
+   "model": "Townsfolk_Gary"
+  },
+  "Ray": {
+   "role": "clothes shop",
+   "place": "town",
+   "sex": "male",
+   "model": "Townsfolk_Ray"
+  },
+  "Mark": {
+   "role": "equipment shop",
+   "sex": "male",
+   "model": "Townsfolk_Mark"
+  },
+  "Liz": {
+   "role": "farm owner",
+   "place": "farm_liz",
+   "sex": "female",
+   "model": "Townsfolk_Liz"
+  },
+  "Abby": {
+   "role": "dressage host",
+   "place": "dressage",
+   "sex": "female",
+   "model": "Townsfolk_Abby"
+  },
+  "Heather": {
+   "role": "farm owner",
+   "place": "farm_heather",
+   "sex": "female",
+   "model": "Townsfolk_Heather"
+  },
+  "Hilary": {
+   "role": "jumping host",
+   "place": "jump",
+   "sex": "female",
+   "model": "Townsfolk_Hilary"
+  },
+  "Arianna": {
+   "role": "farm owner",
+   "place": "farm_arianna",
+   "sex": "female",
+   "model": "Townsfolk_Arianna"
+  },
+  "Bob": {
+   "role": "racetrack host",
+   "place": "racetrack",
+   "sex": "male",
+   "model": "Townsfolk_Bob"
+  },
+  "Olivia": {
+   "role": "barrel racing host",
+   "place": "barrel",
+   "sex": "female",
+   "model": "Townsfolk_Olivia"
+  },
+  "Danny": {
+   "role": "stablehand",
+   "place": "ranch",
+   "sex": "male",
+   "model": "Townsfolk_Danny"
+  },
+  "Joe": {
+   "role": "stablehand",
+   "place": "ranch",
+   "sex": "male",
+   "model": "Townsfolk_Joe"
+  },
+  "Addie": {
+   "role": "stablehand",
+   "place": "ranch",
+   "sex": "female",
+   "model": "Townsfolk_Addie"
+  },
+  "Caroline": {
+   "role": "stablehand",
+   "place": "ranch",
+   "sex": "female",
+   "model": "Townsfolk_Caroline"
+  }
+ },
+ "background": {
+  "Female_Adult_04": {
+   "model": "RB_Female_Adult_04",
+   "sex": "female"
+  },
+  "Female_Adult_08": {
+   "model": "RB_Female_Adult_08",
+   "sex": "female"
+  },
+  "Female_Adult_13": {
+   "model": "RB_Female_Adult_13",
+   "sex": "female"
+  },
+  "Male_Adult_05": {
+   "model": "RB_Male_Adult_05",
+   "sex": "male"
+  },
+  "Male_Adult_13": {
+   "model": "RB_Male_Adult_13",
+   "sex": "male"
+  },
+  "Wood_Male_01": {
+   "model": "RB_Wood_Male_01",
+   "sex": "male"
+  },
+  "Female_Child_01": {
+   "model": "RB_Female_Child_01",
+   "sex": "female"
+  },
+  "Male_Child_01": {
+   "model": "RB_Male_Child_01",
+   "sex": "male"
+  },
+  "Female_Adult_02": {
+   "model": "RB_Female_Adult_02",
+   "sex": "female"
+  },
+  "Female_Adult_11": {
+   "model": "RB_Female_Adult_11",
+   "sex": "female"
+  },
+  "Female_Adult_15": {
+   "model": "RB_Female_Adult_15",
+   "sex": "female"
+  },
+  "Male_Adult_02": {
+   "model": "RB_Male_Adult_02",
+   "sex": "male"
+  },
+  "Male_Adult_08": {
+   "model": "RB_Male_Adult_08",
+   "sex": "male"
+  },
+  "Male_Adult_17": {
+   "model": "RB_Male_Adult_17",
+   "sex": "male"
+  }
+ },
+ "animations": {
+  "F_Idle": "RB_F_Idle",
+  "M_Idle": "RB_M_Idle",
+  "F_Walk": "RB_F_Walk",
+  "M_Walk": "RB_M_Walk",
+  "F_Talk": "RB_F_Talk",
+  "M_Talk": "RB_M_Talk"
+ },
+ "merfolk": {
+  "Marina": {
+   "role": "merfolk",
+   "place": "underwater",
+   "sex": "female",
+   "model": "Mer_Marina"
+  },
+  "Nereus": {
+   "role": "merfolk",
+   "place": "underwater",
+   "sex": "male",
+   "model": "Mer_Nereus"
+  },
+  "Coralyn": {
+   "role": "merfolk",
+   "place": "underwater",
+   "sex": "female",
+   "model": "Mer_Coralyn"
+  }
+ }
+}

@@ -1,0 +1,680 @@
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// A horse with a physics body. Loose, it grazes and wanders near home. Ridden, it takes steering and gait
+    /// requests from the rider. It collides with the ground, fences, buildings and trees in both cases, and the
+    /// animator blends idle, walk, trot, canter and gallop from the real ground speed.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class RanchHorse : MonoBehaviour
+    {
+        public static readonly string[] GaitNames = { "Halt", "Walk", "Trot", "Canter", "Gallop" };
+
+        public Transform model;
+        public Transform seat;
+        [Tooltip("Spine bone under the saddle; the rider's seat follows it.")]
+        public Transform backBone;
+        [Tooltip("Degrees the rider's thighs open to wrap this horse's barrel.")]
+        public float riderLegSpread = 13f;
+        public Vector3 home;
+        public float homeRadius = 14f;
+        /// <summary>Ground speed of each gait in meters per second: halt, walk, trot, canter, gallop.</summary>
+        public float[] gaitSpeeds = { 0f, 1.7f, 3.8f, 6.6f, 11.5f };
+        /// <summary>The built part of the ranch: the horse is turned back at this circle and never leaves it.</summary>
+        public Vector3 boundsCenter;
+        public float boundsRadius = 240f;
+        public bool AtEdge { get; private set; }
+        public float chestAhead = 1.0f;
+        public float bodyRadius = 0.5f;
+
+        public int Gait { get; private set; }
+        public float Speed { get; private set; }
+        public bool Ridden { get; private set; }
+        /// <summary>True while the horse is afloat in deep water.</summary>
+        public bool Swimming { get; private set; }
+        const float SwimBack = 1.42f;                 // height of the back above the hooves
+        float sea, seaAt;
+
+        public HorseNeeds Needs { get; private set; }
+
+        [Header("Wild horses")]
+        [Tooltip("Born wild: lives in a herd until it trusts the player enough to be ridden.")]
+        public bool wild;
+        [Tooltip("Coat color multiplier, so herd horses do not all look alike.")]
+        public Color coatTint = Color.white;
+        [Tooltip("Where this horse lives once it has been brought home to the ranch.")]
+        public Vector3 ranchHome;
+        [System.NonSerialized] public RanchHerd herd;
+        /// <summary>0 (bolts from you) to 1 (lets you ride). Petting gets it half way, feeding the rest.</summary>
+        public float Trust { get; private set; }
+        public bool Tamed { get; private set; } = true;
+        public bool AtRanch { get; private set; } = true;
+        float fleeUntil;
+        Renderer[] skins;
+
+        string WildKey => "ranch_wild_" + gameObject.name;
+        string StallKey => "ranch_stall_" + gameObject.name;
+        /// <summary>Number of this horse's stall in the barn, or 0 when it has none.</summary>
+        public int StallNumber { get; private set; }
+        float roamRadius;
+
+        /// <summary>The horse was left in this stall: it is the horse's own from now on.</summary>
+        public void TakeStall(RanchStall stall)
+        {
+            StallNumber = stall.number;
+            RanchStore.SetInt(StallKey, stall.number);
+            if (wild && Tamed && !AtRanch)
+            {
+                AtRanch = true;                                   // a stall is a home at the ranch
+                RanchStore.SetInt(WildKey, 1);
+            }
+            RanchStore.Flush();
+            home = stall.transform.position;
+            homeRadius = 0.8f;
+        }
+
+        /// <summary>True when this wild horse was brought home in an earlier game.</summary>
+        public bool LoadTamed()
+        {
+            if (!wild) return true;
+            bool was = RanchStore.GetInt(WildKey, 0) == 1;
+            Tamed = was;
+            AtRanch = was;
+            Trust = was ? 1f : 0f;
+            SetTack(was);
+            if (was) herd = null;
+            else if (RanchStore.GetInt(TameKey, 0) == 1)
+            {
+                // Tamed in an earlier session but not ridden home yet: it still trusts you and has left its herd.
+                Tamed = true;
+                Trust = 1f;
+                SetTack(true);
+                herd = null;
+                homeRadius = 10f;
+            }
+            return was;
+        }
+
+        string TameKey => "ranch_tame_" + gameObject.name;
+
+        /// <summary>Where a tamed horse that is not home yet was last seen, if it was saved.</summary>
+        public bool LooseSpot(out Vector3 spot, out float yaw)
+        {
+            spot = Vector3.zero;
+            yaw = RanchStore.GetFloat(TameKey + "_yaw", 0f);
+            if (!Tamed || AtRanch || RanchStore.GetInt(TameKey + "_spot", 0) != 1) return false;
+            spot = new Vector3(RanchStore.GetFloat(TameKey + "_x", 0f), 0f, RanchStore.GetFloat(TameKey + "_z", 0f));
+            return true;
+        }
+
+        float looseSaveAt;
+
+        void SaveLooseSpot()
+        {
+            looseSaveAt = Time.unscaledTime + 5f;
+            RanchStore.SetInt(TameKey + "_spot", 1);
+            RanchStore.SetFloat(TameKey + "_x", transform.position.x);
+            RanchStore.SetFloat(TameKey + "_z", transform.position.z);
+            RanchStore.SetFloat(TameKey + "_yaw", transform.eulerAngles.y);
+        }
+
+        /// <summary>Petting builds trust up to half; hay takes it the rest of the way.</summary>
+        public void Befriend(float amount, float cap)
+        {
+            if (Trust < cap) Trust = Mathf.Min(cap, Trust + amount);
+        }
+
+        /// <summary>Saddle, bridle and shoes: a wild horse wears none until it is tamed.</summary>
+        public void SetTack(bool on)
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                if (mats.Length == 0) continue;
+                bool allTack = true;
+                foreach (var m in mats)
+                {
+                    string n = m != null ? m.name.ToLowerInvariant() : "";
+                    if (!n.Contains("tack") && !n.Contains("shoe")) allTack = false;
+                }
+                if (allTack) r.gameObject.SetActive(on);
+            }
+        }
+
+        /// <summary>First ride: the horse leaves its herd for good.</summary>
+        public void Tame()
+        {
+            if (Tamed) return;
+            SetTack(true);
+            Tamed = true;
+            Trust = 1f;
+            herd = null;
+            homeRadius = 10f;
+            RanchStore.SetInt(TameKey, 1);
+            SaveLooseSpot();
+            RanchStore.Flush();
+        }
+
+        /// <summary>Ridden to the ranch: it has a home now, also in later games.</summary>
+        public bool TryAdopt()
+        {
+            if (!wild || !Tamed || AtRanch) return false;
+            Vector3 d = transform.position - ranchHome;
+            d.y = 0f;
+            if (d.magnitude > 45f) return false;
+            AtRanch = true;
+            RanchStore.SetInt(WildKey, 1);
+            RanchStore.Flush();
+            return true;
+        }
+
+        /// <summary>Something rushed the herd: canter to a place away from it.</summary>
+        public void Startle(Vector3 to)
+        {
+            if (Ridden) return;
+            wanderGoal = to;
+            wandering = true;
+            grazing = false;
+            toTrough = false;
+            fleeUntil = Time.time + 7f;
+            Trust = Mathf.Max(0f, Trust - 0.15f);
+        }
+
+        /// <summary>Far-away herd horses stop thinking and animating, and farther yet are not drawn.</summary>
+        public void SetDetail(bool awake, bool shown)
+        {
+            if (Ridden) return;
+            enabled = awake;
+            if (animator != null) animator.enabled = awake;
+            if (skins != null) foreach (var r in skins) if (r != null) r.enabled = shown;
+        }
+
+        CharacterController body;
+        Animator animator;
+        RanchStation trough;
+        Vector3 finalGoal;
+        bool viaDoor;
+        bool toTrough;
+        Vector3 safeSpot;
+        float safeAt;
+        float eatUntil;
+        float heading, steer, fallSpeed, lean, pitchTilt;
+        float restUntil;
+        Vector3 wanderGoal;
+        bool wandering, grazing;
+        int layerMask;
+
+        static readonly int SpeedId = Animator.StringToHash("Speed");
+        static readonly int TurnId = Animator.StringToHash("Turn");
+        static readonly int GrazeId = Animator.StringToHash("Graze");
+
+        static readonly int JumpRateId = Animator.StringToHash("JumpRate");
+
+        // The jump is a clip that carries its own rise, tuck and landing (times in seconds at the clip's own
+        // pace, set by the scene builder from the horse's data file). The body stays on the ground track and
+        // passes the rails while the clip is in the air; there is no second, physical hop on top.
+        public float jumpClipSpeed = 5f, jumpStart = 0f, jumpTakeoff = 1f, jumpAir = 0.4f, jumpLength = 2f;
+        public bool Airborne { get; private set; }
+        public bool Jumping { get; private set; }
+        float jumpClock, jumpRate, jumpPace;
+        Collider[] rails = new Collider[0];
+
+        /// <summary>Distance before a jump at which takeoff puts the middle of the flight over the rails.</summary>
+        public float JumpDistance => jumpClipSpeed * (jumpTakeoff - jumpStart + jumpAir * 0.5f);
+
+        /// <summary>Jump from a trot or faster. Returns false when the horse is too slow or already jumping.</summary>
+        /// <summary>The jump the ridden horse is coming at (within 16 m, straight ahead), or null.</summary>
+        public RanchJump JumpAhead { get; private set; }
+        /// <summary>Meters to that jump's rails.</summary>
+        public float JumpAheadDistance { get; private set; }
+        /// <summary>How far from the ideal takeoff point a clean jump may start, in meters.</summary>
+        public const float CleanWindow = 0.9f;
+        /// <summary>This horse's own window: wider for a trained jumper (HorseNeeds.jumping).</summary>
+        public float JumpWindow => CleanWindow * (Needs != null ? Needs.JumpFactor : 1f);
+        /// <summary>Counts jumps taken at a RanchJump; LastJumpClean and LastJumpError describe the latest.</summary>
+        public int JumpsTaken { get; private set; }
+        public bool LastJumpClean { get; private set; }
+        /// <summary>Meters from the ideal takeoff: positive took off too early, negative too late.</summary>
+        public float LastJumpError { get; private set; }
+        RanchJump knockAt;
+
+        public bool Jump()
+        {
+            if (Jumping || animator == null || !body.isGrounded || Speed < gaitSpeeds[2] * 0.8f) return false;
+            if (JumpAhead != null)
+            {
+                // Takeoff too far out or too close in and a rail comes down.
+                LastJumpError = JumpAheadDistance - JumpDistance;
+                LastJumpClean = Mathf.Abs(LastJumpError) <= JumpWindow;
+                if (LastJumpClean && Ridden && Needs != null) Needs.TrainJumping(0.012f);
+                knockAt = LastJumpClean ? null : JumpAhead;
+                JumpsTaken++;
+            }
+            Jumping = true;
+            jumpPace = Mathf.Clamp(Speed, jumpClipSpeed * 0.9f, jumpClipSpeed * 1.35f);
+            jumpRate = jumpPace / Mathf.Max(0.1f, jumpClipSpeed);
+            jumpClock = jumpStart;
+            animator.SetFloat(JumpRateId, jumpRate);
+            animator.CrossFadeInFixedTime("Jump", 0.12f, 0, jumpStart);
+            foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, true);
+            return true;
+        }
+
+        void UpdateJump(float dt)
+        {
+            if (!Jumping)
+            {
+                // Coming at a jump: the rider picks the takeoff (the player's timing bar). Left too late, the
+                // horse takes off by itself, close in, and brings a rail down.
+                JumpAhead = null;
+                if (Ridden && Gait >= 2 && Speed >= gaitSpeeds[2] * 0.8f &&
+                    Physics.Raycast(transform.position + Vector3.up * 0.45f, transform.forward, out RaycastHit ahead,
+                        16f, layerMask, QueryTriggerInteraction.Ignore))
+                {
+                    JumpAhead = ahead.collider.GetComponentInParent<RanchJump>();
+                    JumpAheadDistance = ahead.distance;
+                    if (JumpAhead != null && ahead.distance < JumpDistance - JumpWindow - 0.15f && ahead.distance > JumpDistance - 2.4f)
+                        Jump();
+                }
+                return;
+            }
+            jumpClock += dt * jumpRate;
+            Airborne = jumpClock >= jumpTakeoff && jumpClock <= jumpTakeoff + jumpAir;
+            if (knockAt != null && jumpClock >= jumpTakeoff + jumpAir * (LastJumpError > 0f ? 0.8f : 0.35f))
+            {
+                // Early takeoff: the hind legs catch it coming down. Late: the fore legs hit it going up.
+                knockAt.Knock(transform.forward, Speed);
+                knockAt = null;
+            }
+            if (jumpClock >= jumpLength * 0.9f)
+            {
+                Jumping = false;
+                Airborne = false;
+                foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, false);
+            }
+        }
+
+        /// <summary>Tints the coat materials of this horse only (herd horses share models and materials).</summary>
+        public void ApplyCoat()
+        {
+            skins = GetComponentsInChildren<Renderer>(true);
+            if (coatTint != Color.white)
+            {
+                var block = new MaterialPropertyBlock();
+                foreach (var r in skins)
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        if (mats[i] == null || !mats[i].name.ToLowerInvariant().Contains("coat")) continue;
+                        r.GetPropertyBlock(block, i);
+                        Color c = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : Color.white;
+                        block.SetColor("_BaseColor", c * coatTint);
+                        r.SetPropertyBlock(block, i);
+                    }
+                }
+            }
+        }
+
+        void Start()
+        {
+            body = GetComponent<CharacterController>();
+            body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
+            animator = GetComponentInChildren<Animator>();
+            Needs = GetComponent<HorseNeeds>();
+            foreach (var st in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
+                if (st.kind == RanchStation.Kind.Trough) trough = st;
+            var jumps = FindObjectsByType<RanchJump>(FindObjectsSortMode.None);
+            var found = new System.Collections.Generic.List<Collider>();
+            foreach (var j in jumps) found.AddRange(j.GetComponentsInChildren<Collider>());
+            rails = found.ToArray();
+            ApplyCoat();
+            if (home == Vector3.zero) home = transform.position;
+            roamRadius = homeRadius;
+            // A horse with a stall starts the day in it.
+            StallNumber = RanchStore.GetInt(StallKey, 0);
+            var ownStall = StallNumber > 0 && Tamed && AtRanch ? RanchStall.Numbered(StallNumber) : null;
+            if (ownStall != null)
+            {
+                body.enabled = false;
+                transform.SetPositionAndRotation(ownStall.transform.position + Vector3.up * 0.1f, ownStall.transform.rotation);
+                body.enabled = true;
+                home = ownStall.transform.position;
+                homeRadius = 0.8f;
+            }
+            heading = transform.eulerAngles.y;
+            safeSpot = transform.position + Vector3.up * 0.2f;
+            restUntil = Time.time + Random.Range(3f, 7f);
+            layerMask = ~0;
+        }
+
+        // ---------------------------------------------------------------- rider
+        public void Mount()
+        {
+            Ridden = true;
+            Tame();
+            fleeUntil = 0f;
+            wandering = false;
+            grazing = false;
+            Gait = 0;
+            steer = 0f;
+        }
+
+        public void Dismount()
+        {
+            Sprinting = false;
+            Ridden = false;
+            Gait = 0;
+            steer = 0f;
+            home = transform.position;
+            if (roamRadius > 0f) homeRadius = roamRadius;
+            restUntil = Time.time + Random.Range(6f, 12f);
+        }
+
+        /// <summary>Rider input: steer is -1 (left) to 1 (right).</summary>
+        public void Steer(float amount) { steer = Mathf.Clamp(amount, -1f, 1f); }
+
+        /// <summary>Top gait right now: a hungry or thirsty horse will canter but not gallop.</summary>
+        public int MaxGait => Needs != null && !Needs.Fit ? gaitSpeeds.Length - 2 : gaitSpeeds.Length - 1;
+
+        public void StepGait(int delta) { Gait = Mathf.Clamp(Gait + delta, 0, MaxGait); if (delta < 0) Sprinting = false; }
+
+        /// <summary>Sprint energy, 1 (fresh) to 0 (blown). A sprint spends it in about 12 seconds; it comes back
+        /// quickly standing or walking, slowly at a trot, and hardly at all while still galloping.</summary>
+        public float Stamina { get; private set; } = 1f;
+        public bool Sprinting { get; private set; }
+        public const float SprintPace = 1.3f, SprintSeconds = 12f;
+
+        /// <summary>Flat out, or back to a gallop. Needs a fit horse with some energy left; goes straight up to a gallop.</summary>
+        public bool Sprint(bool on)
+        {
+            if (!on) { Sprinting = false; return true; }
+            if (!Ridden || Swimming || Stamina < 0.2f || MaxGait < gaitSpeeds.Length - 1) return false;
+            Gait = MaxGait;
+            Sprinting = true;
+            return true;
+        }
+
+        /// <summary>Head down to eat for a few seconds (hand feeding).</summary>
+        public void Eat(float seconds)
+        {
+            if (Ridden) return;
+            wandering = false;
+            grazing = true;
+            eatUntil = Time.time + seconds;
+            restUntil = Mathf.Max(restUntil, eatUntil + 2f);
+        }
+
+        // ---------------------------------------------------------------- update
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            if (Ridden) Leader = null;
+            else if (Leader != null) Follow();
+            else Wander();
+            if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
+            if (Needs != null && Tamed)
+            {
+                Needs.Tick(dt, Mathf.InverseLerp(0f, gaitSpeeds[gaitSpeeds.Length - 1], Speed));
+                if (Gait > MaxGait) Gait = MaxGait;
+            }
+
+            // Speed eases toward the gait; horses pick up pace slower than they pull up.
+            UpdateJump(dt);
+            float want = Jumping ? jumpPace : gaitSpeeds[Gait];
+            if (Needs != null && Tamed && Gait >= 3 && !Jumping)
+            {
+                want *= Needs.SpeedFactor;
+                if (Ridden && Gait == gaitSpeeds.Length - 1) Needs.TrainSpeed(dt * 0.0003f);      // about ten minutes of gallop for two points
+            }
+            // Sprint: faster than a gallop while the energy lasts; then the horse drops back by itself.
+            if (Sprinting && (!Ridden || Swimming || Gait < gaitSpeeds.Length - 1)) Sprinting = false;
+            if (Sprinting)
+            {
+                if (!Jumping) want *= SprintPace;
+                Stamina = Mathf.Max(0f, Stamina - dt / SprintSeconds);
+                if (Stamina <= 0f) Sprinting = false;
+            }
+            else
+            {
+                float rest = Gait <= 1 ? 10f : Gait == 2 ? 22f : 60f;          // seconds for a full recharge
+                Stamina = Mathf.Min(1f, Stamina + dt / rest);
+            }
+            // Water: wading slows the horse; past swimming depth it floats with its back at the surface and swims.
+            if (Ridden || Time.time >= seaAt)
+            {
+                seaAt = Time.time + 0.4f;
+                sea = RanchWater.Depth(transform.position);
+            }
+            Swimming = sea > RanchWater.SwimDepth && !Jumping;
+            if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
+            float rate = want > Speed ? 2.6f : 4.2f;
+            if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
+            Speed = Mathf.MoveTowards(Speed, want, rate * dt);
+
+            // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
+            float turnRate = Mathf.Lerp(75f, 38f, Mathf.InverseLerp(1.5f, 11f, Speed));
+            if (Speed < 0.3f) turnRate = 40f;
+            heading += steer * turnRate * dt;
+            transform.rotation = Quaternion.Euler(0f, heading, 0f);
+
+            // The body is long: stop the chest at fences before the controller capsule gets there.
+            Vector3 fwd = transform.forward;
+            float step = Speed * dt;
+            Vector3 chest = transform.position + Vector3.up * 1.0f + fwd * (chestAhead - bodyRadius);
+            if (Speed > 0.05f && Physics.SphereCast(chest, bodyRadius * 0.8f, fwd, out RaycastHit hit, step + 0.35f, layerMask,
+                    QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform) && !(hit.collider is TerrainCollider) &&
+                !(Jumping && hit.collider.GetComponentInParent<RanchJump>() != null))
+            {
+                Speed = Mathf.MoveTowards(Speed, 0f, 14f * dt);
+                step = Mathf.Min(step, Mathf.Max(0f, hit.distance - 0.3f));
+                if (Ridden && Speed < 0.4f) Gait = 0;
+                if (!Ridden) wandering = false;
+            }
+
+            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
+            fallSpeed -= 18f * dt;
+            if (Swimming)
+            {
+                // The sea is at height 0. Hold the back at the surface with a slow bob; the sea bed stops the
+                // body while the water is still shallow enough to stand in.
+                float level = -SwimBack + Mathf.Sin(Time.time * 1.8f) * 0.05f;
+                fallSpeed = Mathf.Clamp((level - transform.position.y) * 3f, -2.5f, 2.5f);
+            }
+            Vector3 before = transform.position;
+            body.Move(fwd * step + Vector3.up * fallSpeed * dt);
+            Vector3 moved = transform.position - before;
+            moved.y = 0f;
+            float real = moved.magnitude / dt;
+            // Only a horse that is already moving can be stalled by an obstacle. From a standstill the first
+            // steps are tiny, and treating them as "blocked" would hold the horse at zero forever.
+            if (Speed > 0.8f && real < Speed * 0.4f) Speed = Mathf.MoveTowards(Speed, Mathf.Max(real, 0.6f), 10f * dt);
+
+            KeepOnRanch(dt);
+            TiltToGround(dt);
+
+            if (animator != null)
+            {
+                // The pace the horse means to go, not the measured one: frame-to-frame noise in the measured
+                // speed made the blend between standing and walking flicker, which read as twitching.
+                animator.SetFloat(SpeedId, Speed, 0.1f, dt);
+                // Past a gallop the stride quickens with the pace, so the hooves do not slide.
+                float top = gaitSpeeds[gaitSpeeds.Length - 1];
+                animator.speed = Jumping ? 1f : Mathf.Clamp(Speed / Mathf.Max(0.1f, top), 1f, 1.4f);
+                animator.SetFloat(TurnId, Speed > 0.3f ? steer : 0f, 0.2f, dt);
+                animator.SetBool(GrazeId, grazing && Speed < 0.05f);
+            }
+        }
+
+        void KeepOnRanch(float dt)
+        {
+            // Edge of the built land: push back inside, slow down, and turn the horse along the edge.
+            Vector3 flat = transform.position - boundsCenter;
+            flat.y = 0f;
+            float over = flat.magnitude - boundsRadius;
+            AtEdge = over > -4f && Vector3.Dot(transform.forward, flat.normalized) > 0.2f;
+            if (over > 0f)
+            {
+                body.Move(-flat.normalized * over);
+                Speed = Mathf.Min(Speed, gaitSpeeds[1]);
+                if (Gait > 1) Gait = 1;
+                float side = Vector3.Dot(transform.right, flat.normalized) > 0f ? -1f : 1f;
+                heading += side * 120f * dt;
+            }
+            // Safety net: anything that ever drops below the land goes back to where it lives.
+            if (transform.position.y < home.y - 40f || float.IsNaN(transform.position.y))
+            {
+                body.enabled = false;
+                transform.position = safeSpot;
+                body.enabled = true;
+                fallSpeed = 0f;
+                Speed = 0f;
+                Gait = 0;
+                Airborne = false;
+                Jumping = false;
+            }
+            else if (body.isGrounded && over < -2f && Time.time > safeAt)
+            {
+                safeSpot = transform.position + Vector3.up * 0.2f;      // last good ground, refreshed every few seconds
+                safeAt = Time.time + 3f;
+            }
+        }
+
+        void TiltToGround(float dt)
+        {
+            if (model == null) return;
+            bool afloat = Swimming && !body.isGrounded;
+            // Pitch with the slope under the fore and hind feet, and lean a little into turns at speed.
+            Vector3 p = transform.position + Vector3.up * 1.5f;
+            float want = 0f;
+            if (!afloat && Physics.Raycast(p + transform.forward * 0.9f, Vector3.down, out RaycastHit a, 4f, layerMask, QueryTriggerInteraction.Ignore) &&
+                Physics.Raycast(p - transform.forward * 0.9f, Vector3.down, out RaycastHit b, 4f, layerMask, QueryTriggerInteraction.Ignore))
+            {
+                want = -Mathf.Atan2(a.point.y - b.point.y, 1.8f) * Mathf.Rad2Deg;
+            }
+            pitchTilt = Mathf.Lerp(pitchTilt, Mathf.Clamp(want, -24f, 24f), 1f - Mathf.Exp(-6f * dt));
+            float wantLean = -steer * Mathf.InverseLerp(3f, 11f, Speed) * 9f;
+            lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-4f * dt));
+            model.localRotation = Quaternion.Euler(pitchTilt, 0f, lean);
+        }
+
+        // ---------------------------------------------------------------- loose behavior
+        /// <summary>Who is leading this horse on foot, or null.</summary>
+        public Transform Leader { get; private set; }
+
+        /// <summary>Take the horse on a lead (it walks behind that person), or let it go with null. Where it
+        /// is let go becomes the middle of its turnout: it grazes around that spot.</summary>
+        public void Lead(Transform who)
+        {
+            if (who == null && Leader != null)
+            {
+                home = transform.position;
+                homeRadius = Mathf.Max(roamRadius, 10f);
+                wandering = false;
+                grazing = true;
+                restUntil = Time.time + 5f;
+                Gait = 0;
+                steer = 0f;
+            }
+            Leader = who;
+            if (who != null) { wandering = false; grazing = false; fleeUntil = 0f; }
+        }
+
+        void Follow()
+        {
+            Vector3 to = Leader.position - transform.position;
+            float climb = Mathf.Abs(to.y);
+            to.y = 0f;
+            float gap = to.magnitude;
+            // The lead rope is short: the horse stops a step behind you, and the rope slips if you get far ahead.
+            if (gap > 28f || climb > 6f) { Lead(null); return; }
+            if (gap < 2.3f) { Gait = 0; steer = 0f; return; }
+            float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float off = Mathf.DeltaAngle(heading, want);
+            steer = Mathf.MoveTowards(steer, Mathf.Clamp(off / 35f, -1f, 1f), 4f * Time.deltaTime);
+            // Walk beside a walking person, trot to keep up with a run, and wait for the turn when facing away.
+            Gait = Mathf.Abs(off) > 100f && gap < 5f ? 1 : gap > 9f ? 3 : gap > 4.2f ? 2 : 1;
+        }
+
+        void Wander()
+        {
+            if (!wandering)
+            {
+                Gait = 0;
+                steer = 0f;
+                // A herd horse whose place has moved on does not finish its nap first.
+                Vector3 gap = home - transform.position;
+                gap.y = 0f;
+                if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
+                if (Time.time < restUntil) return;
+                // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
+                toTrough = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
+                if (toTrough)
+                {
+                    Vector3 side = trough.transform.position - transform.position;
+                    side.y = 0f;
+                    wanderGoal = trough.transform.position - side.normalized * 1.55f;
+                }
+                else
+                {
+                    Vector2 r = Random.insideUnitCircle * homeRadius;
+                    wanderGoal = home + new Vector3(r.x, 0f, r.y);
+                }
+                // The trough is in the barn: in or out goes by way of the doorway, not at the walls.
+                finalGoal = wanderGoal;
+                var barn = RanchBarn.Home;
+                viaDoor = barn != null && barn.Contains(transform.position) != barn.Contains(finalGoal);
+                if (viaDoor) wanderGoal = barn.DoorOutside;
+                wandering = true;
+                grazing = false;
+                return;
+            }
+            Vector3 to = wanderGoal - transform.position;
+            to.y = 0f;
+            bool fleeing = Time.time < fleeUntil;
+            if (viaDoor && to.magnitude < 2f)
+            {
+                viaDoor = false;
+                wanderGoal = finalGoal;
+                if (toTrough && trough != null)
+                {
+                    Vector3 side = trough.transform.position - transform.position;
+                    side.y = 0f;
+                    wanderGoal = trough.transform.position - side.normalized * 1.55f;
+                }
+                return;
+            }
+            // The gentle steering below turns in about two meters, so a loose horse counts as arrived a little
+            // sooner than that (it used to circle a goal it could not turn onto).
+            if (to.magnitude < (toTrough ? 1.2f : 2.4f))
+            {
+                wandering = false;
+                fleeUntil = 0f;
+                if (toTrough && trough != null && trough.level > 0.05f)
+                {
+                    float sip = Mathf.Min(0.3f, trough.level);
+                    trough.Take(sip);
+                    Needs.Drink(sip * 2f);
+                    grazing = true;                                   // head down at the water
+                    restUntil = Time.time + 8f;
+                    toTrough = false;
+                    return;
+                }
+                grazing = Random.value < 0.7f;
+                restUntil = Time.time + Random.Range(7f, 16f);
+                return;
+            }
+            float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float off = Mathf.DeltaAngle(heading, want);
+            // A loose horse ambles: it comes round in a wide, unhurried arc instead of snapping onto its line.
+            float limit = fleeing || toTrough ? 1f : 0.55f;
+            float aim = Mathf.Clamp(off / 60f, -limit, limit);
+            steer = Mathf.MoveTowards(steer, aim, (fleeing ? 3f : 0.9f) * Time.deltaTime);
+            // Walk; trot to catch up with the herd; canter when startled.
+            Gait = fleeing ? 3 : herd != null && to.magnitude > 14f ? 2 : 1;
+        }
+    }
+}

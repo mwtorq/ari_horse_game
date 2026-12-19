@@ -1,13 +1,56 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Ranch
 {
+    /// <summary>
+    /// Start-up settings. Also fits the game's memory load to the device: an iPad draws far more pixels than a
+    /// phone (up to 5.6 million against 3 million) and many iPads have less memory, so a build that starts on
+    /// an iPhone can be closed by iOS at launch on an iPad. Large screens render at a reduced scale, and
+    /// devices with little memory also load textures at half size.
+    /// </summary>
     public class RanchBootstrap : MonoBehaviour
     {
+        const int LowMemoryMb = 4500;          // 3 GB and 4 GB devices
+        const float PixelBudget = 3.1e6f;      // an iPhone Pro Max at full size; larger screens scale down to this
+        const float LowPixelBudget = 2.2e6f;
+
+        static bool LowMemory => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= LowMemoryMb;
+
+        // Runs before the first scene (and its textures) load, so the smaller textures are what gets loaded.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+        static void FitTextures()
+        {
+            try
+            {
+                if (LowMemory) QualitySettings.globalTextureMipmapLimit = 1;
+                Debug.Log($"[Ranch] device memory {SystemInfo.systemMemorySize} MB, texture limit {QualitySettings.globalTextureMipmapLimit}");
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] texture fit skipped: " + e.Message); }
+        }
+
         void Awake()
         {
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
+            FitRendering();
+        }
+
+        static void FitRendering()
+        {
+            try
+            {
+                var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                if (urp == null) return;
+                float pixels = Mathf.Max(1f, (float)Screen.width * Screen.height);
+                float budget = LowMemory ? LowPixelBudget : PixelBudget;
+                float scale = Mathf.Clamp(Mathf.Sqrt(budget / pixels), 0.55f, 1f);
+                urp.renderScale = scale;
+                if (LowMemory || pixels > PixelBudget * 1.2f) urp.msaaSampleCount = 2;
+                Debug.Log($"[Ranch] screen {Screen.width}x{Screen.height}, render scale {scale:0.00}, MSAA {urp.msaaSampleCount}");
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] render fit skipped: " + e.Message); }
         }
     }
 }
