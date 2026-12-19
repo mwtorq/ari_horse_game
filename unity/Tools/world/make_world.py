@@ -267,7 +267,12 @@ for fx, fz, a_, b_, ang, kind in field_centers:
     lz = -(X - fx) * sa + (Z - fz) * ca
     m = (1 - smoothstep(a_ - 3, a_ + 3, np.abs(lx))) * (1 - smoothstep(b_ - 3, b_ + 3, np.abs(lz)))
     fields = np.maximum(fields, m * (1.0 if kind else 0.55))
-fields *= (1 - forest) * (1 - dark) * (1 - desert) * (1 - tundra) * smoothstep(60, 140, sd)
+# Yards stay yards: no crop plots and no hedgerow trees on any pad (trees stood inside the farm barns).
+pad_clear = np.ones((N, N), np.float32)
+for name, c, r, fall in pads:
+    if name != "mercity":
+        pad_clear *= smoothstep(r, r + 15, np.hypot(X - c[0], Z - c[1]))
+fields *= (1 - forest) * (1 - dark) * (1 - desert) * (1 - tundra) * smoothstep(60, 140, sd) * pad_clear
 # Golden grain fields (kind 1) cover their plots fully; kind 0 plots are green crops (meadow layer).
 gold = smoothstep(0.7, 0.95, fields)
 greenc = smoothstep(0.35, 0.5, fields) * (1 - gold)
@@ -390,7 +395,7 @@ for fx, fz, a_, b_, ang, kind in field_centers:
             i_, j_ = int((wz + HALF) / D), int((wx + HALF) / D)
             if not (0 <= i_ < N and 0 <= j_ < N) or clear[i_, j_] < 0.5 and fields[i_, j_] < 0.05:
                 continue
-            if road_d[i_, j_] < 8 or sd[i_, j_] < 20:
+            if road_d[i_, j_] < 8 or sd[i_, j_] < 20 or pad_clear[i_, j_] < 0.5:
                 continue
             proto = [PI["TreeFarA"], PI["TreeFarB"], PI["TreeC"], PI["AutumnA"]][hr.integers(0, 4)]
             trees.append((wx, wz, proto, hr.uniform(0.75, 1.15), hr.uniform(0, 360)))
