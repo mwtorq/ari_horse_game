@@ -395,7 +395,7 @@ for name, c in CAST.items():
         m = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
         o.data.materials.clear(); o.data.materials.append(m); mats[mname] = spec
     sk = pc.mhmat_textures(MHDATA, pc.asset_rel(MHDATA, c['skin'], 'mhmat'))
-    setm(body, f'M_{name}_Skin', {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 2048), 'smoothness': 0.45})
+    setm(body, f'M_{name}_Skin', {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 1024), 'smoothness': 0.45})
     ey = pc.mhmat_textures(MHDATA, 'eyes/materials/brown.mhmat')
     setm(eyes, 'M_NPC_Eyes', {'base': tex_out(ey['diffuseTexture'], 'NPC_Eyes', 512), 'smoothness': 0.85})
     setm(cornea, 'M_NPC_Cornea', {'base': None, 'color': [1, 1, 1, 0.06], 'transparent': True, 'smoothness': 0.96})

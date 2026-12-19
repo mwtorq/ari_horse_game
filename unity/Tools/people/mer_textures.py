@@ -15,7 +15,7 @@ def _smooth(x, a, b):
     return t * t * (3 - 2 * t)
 
 
-def scales(path_col, path_nor, top, bottom, belly, w=1024, h=2048, across=34, rows=72, seed=1):
+def scales(path_col, path_nor, top, bottom, belly, w=512, h=1024, across=34, rows=72, seed=1):
     rng = np.random.default_rng(seed)
     v, u = np.mgrid[0:h, 0:w].astype(np.float32)
     u /= w; v /= h

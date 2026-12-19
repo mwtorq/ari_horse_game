@@ -2,7 +2,7 @@
 
   python3 -I prep_rocketbox.py <Microsoft-Rocketbox checkout> <unity/Assets/People>
 
-Models are copied unchanged. Their 2048 TGA textures are re-encoded at 1024 (JPG colour, PNG for
+Models are copied unchanged. Their 2048 TGA textures are re-encoded at 1024 (normals 512) (JPG colour, PNG for
 alpha and normals) to keep the repo and the iPhone build small.
 """
 import json, os, re, shutil, sys, glob
@@ -40,7 +40,7 @@ for rel in BACKGROUND:
         n = t.replace('_color.tga', '_normal.tga')
         if os.path.exists(n):
             nf = f'RB_{base}_nor.png'
-            Image.open(n).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(os.path.join(TEX, nf), optimize=True)
+            Image.open(n).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(TEX, nf), optimize=True)
             s['normal'] = nf
         if alpha: s.update(alphaClip=0.4, doubleSided=True)
         spec[base] = s

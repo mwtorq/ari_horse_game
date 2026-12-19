@@ -117,11 +117,11 @@ for tag in ('F', 'M'):
     mats = {}
     def nrm(key):
         n = src[key].get('normalmapTexture')
-        return save_png(fit(load(n).convert('RGB'), 1024), f'{P}{key[:-1]}_nor.png') if n else None
+        return save_png(fit(load(n).convert('RGB'), 512), f'{P}{key[:-1]}_nor.png') if n else None
     # skin variants (the game swaps M_Skin's base map)
     skins = {}
     for k in ('white', 'black'):
-        im = fit(load(src[f'Skin{tag}_{k}']['diffuseTexture']).convert('RGB'), 2048)
+        im = fit(load(src[f'Skin{tag}_{k}']['diffuseTexture']).convert('RGB'), 1024)
         skins[k] = save_rgb(np.asarray(im, np.float32) / 255, f'{P}Skin_{k}_col.jpg')
     mats['M_Skin'] = {'base': skins['white'], 'smoothness': 0.38, 'variants': skins}
     mats['M_Cornea'] = {'base': None, 'color': [1, 1, 1, 0.06], 'transparent': True, 'smoothness': 0.96}
@@ -142,7 +142,7 @@ for tag in ('F', 'M'):
         mats[mname] = {'base': save_png(img, f'{P}{mesh}_col.png'), 'normal': nrm(f'{mesh}{tag}'),
                        'alphaClip': 0.4 if has_alpha else None, 'doubleSided': True, 'smoothness': 0.35, 'hairTint': True}
     # shirts
-    btn = load(src[f'Shirt_Button{tag}']['diffuseTexture']).convert('RGB'); btn = fit(btn, 2048)
+    btn = load(src[f'Shirt_Button{tag}']['diffuseTexture']).convert('RGB'); btn = fit(btn, 1024)
     sh = shading(btn, blur=5, mean_to=0.95); h, w = sh.shape
     for kind, mname in (('red', 'M_Shirt_RedPlaid'), ('blue', 'M_Shirt_BluePlaid')):
         arr = plaid(w, h, kind, 22 if tag == 'F' else 34) * sh[..., None]
@@ -159,7 +159,7 @@ for tag in ('F', 'M'):
     mats['M_Print_HorseHead'] = {'base': save_png(hp.draw(hp.HEAD, 512, (232, 220, 192, 255), scale=0.9), 'Print_HorseHead_col.png'),
                                  'alphaClip': 0.5, 'smoothness': 0.05}
     # pants
-    j = fit(load(src[f'Pants_Jeans{tag}']['diffuseTexture']).convert('RGB'), 2048)
+    j = fit(load(src[f'Pants_Jeans{tag}']['diffuseTexture']).convert('RGB'), 1024)
     mats['M_Pants_Jeans'] = {'base': save_rgb(np.asarray(j, np.float32) / 255, f'{P}Pants_Jeans_col.jpg'), 'normal': nrm(f'Pants_Jeans{tag}'), 'smoothness': 0.2}
     jo = fit(load(src[f'Pants_Jods{tag}']['diffuseTexture']).convert('RGB'), 1024)
     mats['M_Pants_Jods'] = {'base': save_rgb(tint(shading(jo, 1, 0.95), [0.8, 0.69, 0.5]), f'{P}Pants_Jods_col.jpg'), 'smoothness': 0.15}
