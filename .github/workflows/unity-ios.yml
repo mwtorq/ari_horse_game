@@ -164,19 +164,11 @@ jobs:
             ccache-ios-${{ github.ref_name }}-
             ccache-ios-
 
-      # Third attempt at B149: Unity compiles the generated C++ in a build script of the GameAssembly target
-      # (its own il2cpp builder), not through Xcode's compiler settings, so ccache never sees it. That builder
-      # keeps its object files in an "artifacts" folder next to the build products and reuses the ones whose
-      # source did not change, so the folder is kept from run to run. DerivedData gets a fixed path for that.
-      - name: Restore generated-code objects
-        uses: actions/cache@v6
-        with:
-          path: ${{ runner.temp }}/dd/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/IntermediateBuildFilesPath/Unity-iPhone.build/Release-iphoneos/artifacts
-          key: il2cpp-objs-${{ github.ref_name }}-${{ github.run_id }}
-          restore-keys: |
-            il2cpp-objs-${{ github.ref_name }}-
-            il2cpp-objs-
-
+      # B149 result: the generated C# code is compiled by a script phase of the GameAssembly target (its own
+      # il2cpp builder), not through Xcode's compiler settings, so ccache sees only 54 files. Keeping that
+      # builder's object folder between runs was tried too (runs 50482257256, 50485184900, 50489907160: 1.2 GB
+      # restored, archive still 359 to 363 s), also with content-derived file times, and saved nothing, so
+      # that cache was taken out again.
       - name: Set up compiler cache
         run: |
           if ! command -v ccache >/dev/null; then HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ccache || true; fi
@@ -213,33 +205,7 @@ jobs:
           if [ "$USE_CCACHE" = "1" ]; then
             CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CPLUSPLUS="$RUNNER_TEMP/cc/clang++" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
           fi
-          # Diagnostic for B149: how the generated code is compiled inside this project.
-          grep -n "shellScript" Unity-iPhone.xcodeproj/project.pbxproj | cut -c1-1800 | head -6 || true
           DD="$RUNNER_TEMP/dd"
-          OBJS="$DD/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/IntermediateBuildFilesPath/Unity-iPhone.build/Release-iphoneos/artifacts"
-          echo "Generated-code objects restored: $(du -sh "$OBJS" 2>/dev/null | cut -f1 || echo none)"
-          # B149 try 4: the restored objects were not reused (359 s against 360 s in run 50482257256). The
-          # generated code arrives from the Linux job with new file times every run, and the IL2CPP builder
-          # looks at file times first. Give every file a time derived from its contents, so an unchanged
-          # file looks unchanged and a changed one never does.
-          python3 - <<'PY' || true
-          import hashlib, os
-          n = 0
-          for d, _, fs in os.walk("Il2CppOutputProject"):
-              for f in fs:
-                  p = os.path.join(d, f)
-                  if os.path.islink(p):
-                      continue
-                  try:
-                      with open(p, "rb") as fh:
-                          h = hashlib.sha1(fh.read()).digest()
-                      t = 1500000000 + int.from_bytes(h[:4], "big") % 100000000
-                      os.utime(p, (t, t))
-                      n += 1
-                  except OSError:
-                      pass
-          print("content-stamped files:", n)
-          PY
           START=$(date +%s)
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
@@ -267,10 +233,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$USE_CCACHE" = "1" ]; then CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20; fi
           echo "Xcode archive took ${SECS} s"
-          echo "Generated-code objects after build: $(du -sh "$OBJS" 2>/dev/null | cut -f1 || echo none)"
-          ls -la "$OBJS"/arm64 2>/dev/null | head -30 || true
-          for f in "$OBJS"/arm64/*.log "$OBJS"/arm64/buildstate/*.log; do [ -f "$f" ] && { echo "== $f"; tail -12 "$f" | cut -c1-400; }; done || true
-          du -sh "$DD"/Build/Intermediates.noindex/ArchiveIntermediates/*/BuildProductsPath/*/* 2>/dev/null | sort -h | tail -8 || true
 
       - name: Package SideStore IPA
         run: |

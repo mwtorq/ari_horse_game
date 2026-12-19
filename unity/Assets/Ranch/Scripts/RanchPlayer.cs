@@ -438,7 +438,7 @@ namespace Ranch
             // The bar reads left to right as far to near; the green zone is the clean takeoff window.
             float X(float meters) => bar.x + bar.width * Mathf.InverseLerp(far, near, meters);
             GUI.color = new Color(0.45f, 0.8f, 0.4f, 0.95f);
-            GUI.DrawTexture(new Rect(X(RanchHorse.CleanWindow), bar.y, X(-RanchHorse.CleanWindow) - X(RanchHorse.CleanWindow), bar.height), white);
+            GUI.DrawTexture(new Rect(X(mount.JumpWindow), bar.y, X(-mount.JumpWindow) - X(mount.JumpWindow), bar.height), white);
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(X(Mathf.Clamp(off, near, far)) - h * 0.14f, bar.y - h * 0.3f, h * 0.28f, bar.height + h * 0.6f), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
@@ -452,13 +452,19 @@ namespace Ranch
             float u = Mathf.Max(18f, Screen.height * 0.035f);
             float x = u * 1.2f, y = u * 1.2f, w = u * 9f;
             GUI.color = new Color(0f, 0f, 0f, 0.38f);
-            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * 5.6f), white);
+            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (h.Tamed ? 8.1f : 5.6f)), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
             GUI.color = Color.white;
             GUI.Label(new Rect(x, y, w, u * 1.2f), h.Needs.displayName, label);
             string[] names = { "Fed", "Water", "Coat" };
             float[] values = { h.Needs.hunger, h.Needs.thirst, h.Needs.coat };
+            if (h.Tamed)
+            {
+                // What this horse is good at: steady blue bars that grow with work, under the three needs.
+                names = new[] { "Fed", "Water", "Coat", "Speed", "Jumping" };
+                values = new[] { h.Needs.hunger, h.Needs.thirst, h.Needs.coat, h.Needs.speed, h.Needs.jumping };
+            }
             if (!h.Tamed)
             {
                 names = new[] { "Trust" };
@@ -474,7 +480,7 @@ namespace Ranch
                 GUI.color = new Color(1f, 1f, 1f, 0.25f);
                 GUI.DrawTexture(bar, white);
                 float v = Mathf.Clamp01(values[i]);
-                GUI.color = v < 0.25f ? new Color(0.86f, 0.33f, 0.24f) : v < 0.5f ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
+                GUI.color = i >= 3 ? new Color(0.45f, 0.66f, 0.92f) : v < 0.25f ? new Color(0.86f, 0.33f, 0.24f) : v < 0.5f ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
                 GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * v, bar.height), white);
             }
             GUI.color = Color.white;

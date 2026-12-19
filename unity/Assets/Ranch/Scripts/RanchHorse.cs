@@ -229,6 +229,8 @@ namespace Ranch
         public float JumpAheadDistance { get; private set; }
         /// <summary>How far from the ideal takeoff point a clean jump may start, in meters.</summary>
         public const float CleanWindow = 0.9f;
+        /// <summary>This horse's own window: wider for a trained jumper (HorseNeeds.jumping).</summary>
+        public float JumpWindow => CleanWindow * (Needs != null ? Needs.JumpFactor : 1f);
         /// <summary>Counts jumps taken at a RanchJump; LastJumpClean and LastJumpError describe the latest.</summary>
         public int JumpsTaken { get; private set; }
         public bool LastJumpClean { get; private set; }
@@ -243,7 +245,8 @@ namespace Ranch
             {
                 // Takeoff too far out or too close in and a rail comes down.
                 LastJumpError = JumpAheadDistance - JumpDistance;
-                LastJumpClean = Mathf.Abs(LastJumpError) <= CleanWindow;
+                LastJumpClean = Mathf.Abs(LastJumpError) <= JumpWindow;
+                if (LastJumpClean && Ridden && Needs != null) Needs.TrainJumping(0.012f);
                 knockAt = LastJumpClean ? null : JumpAhead;
                 JumpsTaken++;
             }
@@ -270,7 +273,7 @@ namespace Ranch
                 {
                     JumpAhead = ahead.collider.GetComponentInParent<RanchJump>();
                     JumpAheadDistance = ahead.distance;
-                    if (JumpAhead != null && ahead.distance < JumpDistance - CleanWindow - 0.15f && ahead.distance > JumpDistance - 2.4f)
+                    if (JumpAhead != null && ahead.distance < JumpDistance - JumpWindow - 0.15f && ahead.distance > JumpDistance - 2.4f)
                         Jump();
                 }
                 return;
@@ -403,6 +406,11 @@ namespace Ranch
             // Speed eases toward the gait; horses pick up pace slower than they pull up.
             UpdateJump(dt);
             float want = Jumping ? jumpPace : gaitSpeeds[Gait];
+            if (Needs != null && Tamed && Gait >= 3 && !Jumping)
+            {
+                want *= Needs.SpeedFactor;
+                if (Ridden && Gait == gaitSpeeds.Length - 1) Needs.TrainSpeed(dt * 0.0003f);      // about ten minutes of gallop for two points
+            }
             // Water: wading slows the horse; past swimming depth it floats with its back at the surface and swims.
             if (Ridden || Time.time >= seaAt)
             {
