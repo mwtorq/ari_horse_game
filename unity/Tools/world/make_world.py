@@ -630,6 +630,15 @@ for off, gapdeg in ((-6.5, (350, 10)), (6.5, (-12, 12))):
         put("TrackRail", (x0 + x1) / 2, (z0 + z1) / 2, r=yaw_to(x1 - x0, z1 - z0) - 90, s=[Ls / 3.0, 1, 1], col=1)
 put("Grandstand", Rc[0], Rc[1] - rz_ - 15, r=0, col=2)
 
+# Named empty markers for the ranch thread's timed shows (race and barrel rounds): face = yaw of the marker's forward.
+def marker(name, x, z, face=0.0):
+    return {"name": name, "x": round(x, 2), "y": round(ground(x, z), 2), "z": round(z, 2), "face": face}
+markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
+           marker("RaceCenter", Rc[0], Rc[1]),
+           marker("BarrelStart", Bc[0], Bc[1] - 25.0, 0.0),        # the pen's gate (south side), facing in
+           marker("Barrel 1", Bc[0] + 8, Bc[1] + 4), marker("Barrel 2", Bc[0] - 8, Bc[1] + 4),
+           marker("Barrel 3", Bc[0], Bc[1] + 18)]
+
 # Lanes across the ranch tile from its drive (Unity (0, 16)) to the three world road heads. WorldTown paints them
 # into the ranch terrain at build time (dirt layer, grass cleared). Routed clear of the ranch trees and fences.
 LANES = [[[0, 16], [60, 20], [130, 14], [210, 18], [270, 14], [306, 18]],
@@ -738,7 +747,7 @@ zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fal
 road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
 json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
-           "portals": portals, "sea": sea,
+           "portals": portals, "sea": sea, "markers": markers,
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
