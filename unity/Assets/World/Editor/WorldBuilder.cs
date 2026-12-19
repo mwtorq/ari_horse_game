@@ -335,9 +335,9 @@ namespace World.EditorTools
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
                 tileSize = new Vector2(art.tile, art.tile),
                 normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
-                // Smoothness lives in each texture's alpha (prep_world_textures.py), which URP terrain and its
-                // distant basemap both read; a JPG's solid alpha made the first build's ground look wet.
-                smoothness = 1f,
+                // Matte ground. In URP a diffuse texture with an alpha channel locks this to 1 and takes the smoothness
+                // from that alpha (prep_world_textures.py writes 0.03 to 0.12 there), so this value only matters without alpha.
+                smoothness = 0f,
                 metallic = 0f,
             };
             if (tl.diffuseTexture == null) Debug.LogWarning("[World] missing ground texture " + art.diff);
