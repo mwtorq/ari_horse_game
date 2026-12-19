@@ -206,26 +206,17 @@ namespace Ranch
             rideYaw = 0f;
             ridePitch = 14f;
             if (view != null) view.SetParent(null, true);
-            SeatRider(h.seat);
+            SeatRider(h);
         }
 
         /// <summary>Puts the rider figure on a horse's seat (its seat anchor on the seat point), or hides it.</summary>
-        public void SeatRider(Transform seat)
+        public void SeatRider(RanchHorse h)
         {
             if (riderFigure == null) return;
-            if (seat == null)
-            {
-                riderFigure.SetParent(null, true);
-                riderFigure.gameObject.SetActive(false);
-                return;
-            }
-            riderFigure.SetParent(seat, false);
-            riderFigure.localRotation = Quaternion.identity;
-            riderFigure.localScale = Vector3.one;
-            riderFigure.localPosition = riderAnchor != null ? -riderAnchor.localPosition : new Vector3(0f, -0.86f, 0f);
-            riderFigure.gameObject.SetActive(true);
-            var anim = riderFigure.GetComponent<Animator>();
-            if (anim != null) anim.SetBool("Riding", true);
+            var rider = riderFigure.GetComponent<RanchRider>();
+            if (rider == null) rider = riderFigure.gameObject.AddComponent<RanchRider>();
+            rider.anchor = riderAnchor;
+            if (h == null) rider.Stand(); else rider.Sit(h);
         }
 
         void DismountHorse()
@@ -456,8 +447,24 @@ namespace Ranch
             return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
         }
 
+        string stamp;
+
+        void DrawStamp()
+        {
+            if (stamp == null)
+            {
+                var t = Resources.Load<TextAsset>("build_stamp");
+                stamp = t != null ? t.text.Trim() : "local build";
+            }
+            var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(10, Screen.height / 60), alignment = TextAnchor.LowerLeft };
+            GUI.color = new Color(1f, 1f, 1f, 0.55f);
+            GUI.Label(new Rect(Screen.width * 0.03f, Screen.height - style.fontSize * 2.2f, Screen.width * 0.6f, style.fontSize * 1.8f), stamp, style);
+            GUI.color = Color.white;
+        }
+
         void OnGUI()
         {
+            DrawStamp();
             if (buttonStyle == null)
             {
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
