@@ -123,34 +123,6 @@ namespace Opening
                     mats[i] = c; changed = true;
                 }
                 if (changed) r.sharedMaterials = mats;
-                // And under the hair cards, a solid copy of them, so no scalp shows through the gaps.
-                if (changed && r is SkinnedMeshRenderer hairR && hairR.sharedMesh != null)
-                {
-                    var under = new GameObject(r.name + " (under)");
-                    under.transform.SetParent(r.transform.parent, false);
-                    under.transform.localPosition = r.transform.localPosition;
-                    under.transform.localRotation = r.transform.localRotation;
-                    under.transform.localScale = r.transform.localScale;
-                    var u = under.AddComponent<SkinnedMeshRenderer>();
-                    u.sharedMesh = hairR.sharedMesh;
-                    u.bones = hairR.bones;
-                    u.rootBone = hairR.rootBone;
-                    u.updateWhenOffscreen = true;
-                    var um = new Material[mats.Length];
-                    for (int i = 0; i < mats.Length; i++)
-                    {
-                        if (mats[i] == null) continue;
-                        var c = new Material(mats[i]) { name = mats[i].name + " (under)" };
-                        if (c.HasProperty("_Cutoff")) c.SetFloat("_Cutoff", 0.02f);
-                        if (c.HasProperty("_BaseColor")) c.SetColor("_BaseColor", c.GetColor("_BaseColor") * 0.85f);
-                        if (c.HasProperty("_Smoothness")) c.SetFloat("_Smoothness", 0.15f);
-                        c.renderQueue = Mathf.Max(0, c.renderQueue - 1);   // drawn first, so the cards win the depth ties
-                        ownMats.Add(c);
-                        um[i] = c;
-                    }
-                    u.sharedMaterials = um;
-                    u.shadowCastingMode = ShadowCastingMode.Off;
-                }
                 r.shadowCastingMode = ShadowCastingMode.On;
                 if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
             }
