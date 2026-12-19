@@ -72,3 +72,5 @@ Trees: `build_env.py` grows each tree from a trunk, limbs at different heights a
 Coins, XP and tasks: `RanchWallet` keeps coins, XP (levels to 50) and bought items through `RanchStore`, so they save per profile. `RanchShop` (added to the player at start) draws the coins line and the Tasks button, and opens a shop list on foot near any `ShopDoor <name>` marker the world map places. `RanchTasks` picks three tasks a day by calendar date; game code reports events with `RanchPlayer.Did("jump")` and the like.
 
 Daily favors: `RanchQuests` (also added to the player) finds every named person by the people system's `PersonInfo` marker and offers one favor a day each through a Talk button; `RanchPlayer.Did(...)` feeds the same events to tasks and favors.
+
+Leading and shows: `RanchHorse.Lead(Transform)` puts a horse on a lead behind the player (null lets it go and turns it out there). `RanchShow` (added to the player) runs the 90 second jumping round beside the jump ring's host, found with `RanchQuests.PersonWithRole("jumping host")`.
