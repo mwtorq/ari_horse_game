@@ -1,4 +1,4 @@
-"""The New York apartment for the opening story (B191): room, window with the city outside, a modern couch,
+"""The New York apartment for the opening story (B205): room, window with the city outside, a modern couch,
 Poly Haven CC0 furniture, and the pastel-pink phone.
 
 Run (pip bpy 5.3):

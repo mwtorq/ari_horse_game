@@ -11,7 +11,7 @@ using UnityEngine.Rendering.Universal;
 namespace Opening
 {
     /// <summary>
-    /// The story that starts a new game (B10, B191). New York City at dusk: you're curled on the couch in your
+    /// The story that starts a new game (B10, B205). New York City at dusk: you're curled on the couch in your
     /// apartment, watching an old video on your pink phone of yourself at five on Great-Grandma Nina's lesson
     /// horse. Mom calls with the news that Nina has died and left you the farm, and that the town out there has
     /// always been a little like another world. She sends photos of the farm then and now, rendered from the
