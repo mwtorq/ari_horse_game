@@ -199,6 +199,8 @@ namespace Saves
             if (GUI.Button(b, "New game", button)) Show(Screen.ConfirmNew);
             b.y += row * 1.25f;
             if (GUI.Button(b, "Profiles", button)) Show(Screen.Profiles);
+            b.y += row * 1.25f;
+            if (GUI.Button(b, "Watch the story", button)) StartStory(null);
         }
 
         void DrawProfiles(Rect r, SaveDirector d)

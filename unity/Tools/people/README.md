@@ -10,7 +10,8 @@ These rebuild everything in `unity/Assets/People/Art` and `Data`. The Unity side
 - `Townsfolk_<Name>.fbx`: shopkeepers Frank, Rosa, Juan, Mary, Gary, Ray, Mark (game-design-42 items 30 to 36); farm owners Heather, Arianna, Liz (37); show hosts Bob (racetrack), Abby (dressage), Hilary (jumping), Olivia (barrels) (38); stablehands Danny, Joe, Addie, Caroline (39).
   - Outfits can take half of a combined MakeHuman suit (`'female_casualsuit01:bottom'`) and reuse a texture already in `Art/Textures` (the riders' plaid and denim). `boots='over'` tucks breeches into tall boots.
 - `Mer_<Name>.fbx`: merfolk Marina, Nereus, Coralyn (`build_merfolk.py`): MakeHuman top, procedural scaled tail and fluke on new `tail_01..06` bones (leg bones removed, so they import as Generic), clips `Idle` (treading water) and `Swim` (prone, tail strokes). Tail textures from `mer_textures.py`.
-- `RB_*.fbx`: Microsoft Rocketbox background people and the idle, walk and talk clips.
+- `RB_*.fbx`: Microsoft Rocketbox background people and the idle, walk and talk clips. The clips are re-exported by `fix_rb_clips.py` so their rest pose is a Rocketbox model's bind pose (the originals rest on their first frame, which Unity's Humanoid took as the reference pose).
+- `Animations/MH_*.fbx`: the same clips retargeted onto the MakeHuman skeleton by `retarget_mh.py` (Rosa for F, Frank for M), matching every limb direction per frame. MakeHuman townsfolk and riders play these; Rocketbox people play `RB_*`. The walk clips keep their forward travel as root motion (dropped), and `PersonWander` scales walk speed by hip height (F 1.222 m/s at 0.923 m hips, M 1.012 m/s at 0.895 m) so feet don't slide.
 
 ## Setup
 
@@ -31,6 +32,13 @@ python3 -I unity/Tools/people/make_textures.py build/people <mh_data> $P
 python3 -I unity/Tools/people/build_townsfolk.py -- <mpfb2>/src/mpfb <mh_data> $P
 python3 -I unity/Tools/people/build_merfolk.py -- <mpfb2>/src/mpfb <mh_data> $P
 python3 -I unity/Tools/people/prep_rocketbox.py <Microsoft-Rocketbox> $P
+A=<Microsoft-Rocketbox>/Assets/Animations; M=$P/Art/Models; N=$P/Art/Animations
+for c in "F_Idle static/f_idle_neutral_01 Female_Adult_04 Rosa" "F_Walk xy/f_walk_neutral_01 Female_Adult_04 Rosa" "F_Talk static/f_gestic_talk_neutral_01 Female_Adult_04 Rosa" \
+         "M_Idle static/m_idle_neutral_01 Male_Adult_05 Frank" "M_Walk xy/m_walk_neutral_01 Male_Adult_05 Frank" "M_Talk static/m_gestic_talk_neutral_01 Male_Adult_05 Frank"; do
+  set -- $c
+  python3 -I unity/Tools/people/fix_rb_clips.py -- $A/all_animations_max_motextr_$2.max.fbx $M/RB_$3.fbx $N/RB_$1.fbx
+  python3 -I unity/Tools/people/retarget_mh.py -- $N/RB_$1.fbx $M/Townsfolk_$4.fbx $N/MH_$1.fbx
+done
 python3 -I unity/Tools/people/make_unity_data.py $P
 # preview (Blender, not Unity):
 python3 -I unity/Tools/people/preview.py -- $P/Art/Models/Rider_F.fbx $P out.png RideSit shirt=horseTee hair=braid hairColor=blonde
@@ -42,6 +50,6 @@ python3 -I unity/Tools/people/preview.py -- $P/Art/Models/Rider_F.fbx $P out.png
 - `Prefabs/Rider.prefab` (female, default outfit), `Rider_F.prefab`, `Rider_M.prefab`: face +Z, 1 unit = 1 m, root at the feet. Child `SeatAnchor` marks the seat contact point in the RideSit pose. Animator states `Idle`, `Walk`, `RideSit`; parameters `Speed` (float) and `Riding` (bool).
 - `Prefabs/Townsfolk_<Name>.prefab` and `Background_<Name>.prefab`: states `Idle`, `Walk`, `Talk`; parameters `Speed` and `Talking`. `PersonInfo` holds the name and role.
 - Every townsfolk and background prefab has `People.PersonWander`: it idles, then strolls within `radius` metres of where it was placed (shopkeepers 2.5, hosts 4, farm owners 6, stablehands 7, background 10), and stands still while the animator bool `Talking` is on. It does nothing more than 120 m from the main camera.
-- Farm owners and show hosts: `People.EditorTools.CastPlacer.PlaceWorldCast(parent)` places them at their farms and venues from `Data/cast_spots.json` (world coordinates). Call it after the world is built. Stablehands have `place = "ranch"` there and are left to the ranch scene. `PersonInfo.place` says where each person belongs.
+- Farm owners, show hosts and the 8 town plaza people: `People.EditorTools.CastPlacer.PlaceWorldCast(parent)` places them from `Data/cast_spots.json`, where each spot is an offset (dx, dz) from its place centre in `Assets/World/Data/world.json` "places", so they follow the world when places move. Call it after the world is built. Stablehands have `place = "ranch"` there and are left to the ranch scene. `PersonInfo.place` says where each person belongs.
 - `Prefabs/Mer_<Name>.prefab`: states `Idle`, `Swim`, float `Speed`; `People.MerWander` hovers and swims to points within 12 m (and 2.5 m up or down) of where it is placed. Place them in the underwater city.
 - Change the look at runtime: `GetComponent<People.RiderAppearance>().Set("shirt", "horseTee")` (also `pants`, `shoes`, `hair`, `hairColor`, `skin`).
