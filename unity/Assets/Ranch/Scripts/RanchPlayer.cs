@@ -42,6 +42,9 @@ namespace Ranch
         RanchHorse nearHorse, mount;
         RanchShop shop;
         RanchQuests quests;
+        RanchShow show;
+        /// <summary>The horse being ridden, or null on foot.</summary>
+        public RanchHorse Mount => mount;
         bool swam;
         float swimNoteAt;
         /// <summary>True while the player is on a horse.</summary>
@@ -71,6 +74,8 @@ namespace Ranch
             if (shop == null) shop = gameObject.AddComponent<RanchShop>();
             quests = GetComponent<RanchQuests>();
             if (quests == null) quests = gameObject.AddComponent<RanchQuests>();
+            show = GetComponent<RanchShow>();
+            if (show == null) show = gameObject.AddComponent<RanchShow>();
             safeSpot = transform.position + Vector3.up * 0.2f;
             if (view == null && Camera.main != null) view = Camera.main.transform;
             if (view != null)
@@ -327,7 +332,8 @@ namespace Ranch
                 jumpsSeen = mount.JumpsTaken;
                 string jumpNote = mount.LastJumpClean ? "Clean jump!  " + RanchWallet.Earn(10, 5) : mount.LastJumpError > 0f ? "Rail down: took off too early." : "Rail down: took off too late.";
                 string taskNote = mount.LastJumpClean ? RanchTasks.Report("jump") : "";
-                Say(taskNote.Length > 0 ? taskNote : jumpNote);
+                string favorNote = mount.LastJumpClean ? RanchQuests.Report("jump") : "";
+                Say(taskNote.Length > 0 ? taskNote : favorNote.Length > 0 ? favorNote : jumpNote);
             }
             if (mount.Swimming && !swam) { swam = true; Did("swim"); }
             else if (!mount.Swimming && swam && Time.time > swimNoteAt) { swam = false; swimNoteAt = Time.time + 20f; }
@@ -370,6 +376,7 @@ namespace Ranch
             if (LookButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
             if (quests != null && quests.Over(gui)) return true;
+            if (show != null && show.Over(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             for (int i = 0; i < 5; i++) if (ActionRect(i).Contains(gui)) return true;
             return false;

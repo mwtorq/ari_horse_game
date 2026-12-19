@@ -1,0 +1,123 @@
+using System;
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// The jumping show at the jump ring (design points 10, 11, 19). Ride up to the ring's host and a button
+    /// starts a 90 second round: every jump in the ring counts, clean ones for most, and a rail down for
+    /// little. The round pays coins and XP by score and remembers your best. The first round of a day pays in
+    /// full; later rounds that day pay a quarter of the coins, so the ring is a show and not a coin machine.
+    /// </summary>
+    public class RanchShow : MonoBehaviour
+    {
+        public const float RoundSeconds = 90f;
+        const float StartReach = 45f, LeaveReach = 110f;
+
+        RanchPlayer player;
+        Transform host;
+        float lookAt = 3f, endAt, bannerUntil;
+        bool running, nearHost;
+        int score, clean, rails, jumpsSeen;
+        string banner = "";
+        GUIStyle title, button;
+
+        static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;
+        public static int Best => RanchStore.GetInt("ranch_show_jump_best", 0);
+
+        void Start() { player = GetComponent<RanchPlayer>(); }
+
+        void Update()
+        {
+            if (host == null && Time.time > lookAt)
+            {
+                lookAt = Time.time + 8f;
+                host = RanchQuests.PersonWithRole("jumping host");
+            }
+            RanchHorse mount = player != null ? player.Mount : null;
+            float gap = host != null ? Vector3.Distance(host.position, transform.position) : float.MaxValue;
+            nearHost = mount != null && gap < StartReach;
+            if (!running) return;
+            if (mount == null) { Finish("You got off: the round is over."); return; }
+            if (gap > LeaveReach) { Finish("You left the ring: the round is over."); return; }
+            if (mount.JumpsTaken != jumpsSeen)
+            {
+                jumpsSeen = mount.JumpsTaken;
+                if (mount.LastJumpClean) { clean++; score += 10; }
+                else { rails++; score += 2; }
+            }
+            if (Time.time >= endAt) Finish("");
+        }
+
+        void Begin()
+        {
+            running = true;
+            score = clean = rails = 0;
+            jumpsSeen = player.Mount.JumpsTaken;
+            endAt = Time.time + RoundSeconds;
+            banner = "Jump as many fences as you can. Clean jumps score most.";
+            bannerUntil = Time.time + 5f;
+        }
+
+        void Finish(string why)
+        {
+            running = false;
+            string ribbon = score >= 90 ? "Blue ribbon!" : score >= 60 ? "Red ribbon." : score >= 30 ? "Yellow ribbon." : "No ribbon this time.";
+            string key = "ranch_show_jump_" + Day;
+            int rounds = RanchStore.GetInt(key, 0);
+            RanchStore.SetInt(key, rounds + 1);
+            bool best = score > Best;
+            if (best) RanchStore.SetInt("ranch_show_jump_best", score);
+            int coins = Mathf.Min(150, score);
+            if (rounds > 0) coins /= 4;
+            string pay = score > 0 ? RanchWallet.Earn(coins, score / 2) : "";
+            RanchStore.Flush();
+            banner = (why.Length > 0 ? why + "  " : "") + $"Score {score}: {clean} clean, {rails} rails down.  {ribbon}" + (best && score > 0 ? "  A new best!" : "") + (pay.Length > 0 ? "\n" + pay : "");
+            bannerUntil = Time.time + 9f;
+        }
+
+        static Rect StartRect()
+        {
+            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
+        }
+
+        /// <summary>True when a touch at this GUI point belongs to the show button, so it does not steer the horse.</summary>
+        public bool Over(Vector2 gui) => nearHost && !running && StartRect().Contains(gui);
+
+        void OnGUI()
+        {
+            if (!running && !nearHost && Time.time >= bannerUntil) return;
+            if (title == null)
+            {
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            }
+            int u = Mathf.Max(13, Screen.height / 30);
+            title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
+
+            if (running)
+            {
+                int left = Mathf.Max(0, Mathf.CeilToInt(endAt - Time.time));
+                Shadowed(new Rect(Screen.width * 0.2f, Screen.height * 0.2f, Screen.width * 0.6f, u * 2f),
+                    $"Jumping round  {left / 60}:{left % 60:00}     Score {score}     Rails down {rails}");
+            }
+            else if (nearHost)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (GUI.Button(StartRect(), Best > 0 ? $"Start jumping round (best {Best})" : "Start jumping round", button)) Begin();
+                GUI.color = Color.white;
+            }
+            if (Time.time < bannerUntil)
+                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.27f, Screen.width * 0.7f, u * 5f), banner);
+        }
+
+        void Shadowed(Rect r, string text)
+        {
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, title);
+            GUI.color = Color.white;
+            GUI.Label(r, text, title);
+        }
+    }
+}
