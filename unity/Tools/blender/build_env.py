@@ -151,7 +151,7 @@ m.beam("foundation", (0, -hl - 1.9, -0.06), (0, -hl + 0.05, FL - 0.045), 2 * DW,
 # Stalls: plank partitions and fronts, posts, and a hinged gate standing open into each stall.
 STALL_Y = (-6.0, -2.0, 2.0)                     # start of each stall along the aisle; each is 4 m long
 STALL_D = hw - T - DW                           # depth from the aisle to the wall
-stalls = []
+stalls, gates = [], []
 for s in (-1, 1):
     for y0 in STALL_Y + (STALL_Y[-1] + 4.0,):
         m.box("porch_wood", (s * (DW + STALL_D / 2), y0, FL + 0.75), (STALL_D, 0.08, 1.5))          # partition
@@ -164,16 +164,8 @@ for s in (-1, 1):
         m.box("porch_wood", (s * DW, (gate_y + y0 + 4.0) / 2, FL + 0.7), (0.08, y0 + 4.0 - gate_y, 1.4))   # front wall
         for z in (1.62, 1.86, 2.1):
             m.box("metal_dark", (s * DW, (gate_y + y0 + 4.0) / 2, FL + z), (0.03, y0 + 4.0 - gate_y, 0.03))
-        # The gate: a framed, braced leaf on two strap hinges, swung open against the front wall inside.
-        gx0, gx1, gy = DW + 0.1, DW + 1.36, gate_y - 0.12
-        for z in (0.32, 1.38):
-            m.box("porch_wood", (s * (gx0 + gx1) / 2, gy, FL + z), (gx1 - gx0, 0.05, 0.12))
-        for gx in (gx0 + 0.06, gx1 - 0.06):
-            m.box("porch_wood", (s * gx, gy, FL + 0.85), (0.12, 0.05, 1.18))
-        m.box("porch_wood", (s * (gx0 + gx1) / 2, gy + 0.03, FL + 0.85), (gx1 - gx0 - 0.2, 0.03, 0.96))   # boards
-        m.beam("porch_wood", (s * (gx0 + 0.1), gy - 0.03, FL + 0.36), (s * (gx1 - 0.1), gy - 0.03, FL + 1.34), 0.04, 0.1)
-        for z in (0.45, 1.25):
-            m.box("metal_dark", (s * (gx0 + 0.12), gy - 0.035, FL + z), (0.34, 0.02, 0.05))               # strap hinges
+        # The gate is its own model (StallGate.fbx, below) so it can swing: the builder hangs one on each hinge post.
+        gates.append({"x": round(s * DW, 3), "y": round(gate_y - 0.07, 3), "z": FL, "side": s})
         stalls.append({"x": round(s * (DW + STALL_D / 2), 3), "y": round(y0 + 2.2, 3), "z": FL})
 # Inside detail: straw bedding and a hung water bucket in every stall, tie beams overhead, and a storage bay
 # across the back (stacked bales, feed barrels, a tack board with pegs, fork and broom).
@@ -224,7 +216,7 @@ m.beam("porch_wood", (1.1, 7.4, FL + 0.08), (1.2, 7.8, FL + 1.5), 0.03, 0.03)   
 m.box("hay", (1.1, 7.38, FL + 0.08), (0.34, 0.07, 0.16))
 import json as _json
 with open(os.path.join(ART, "..", "Data", "barn.json"), "w") as f:
-    _json.dump({"floor": FL, "door": [0.0, -hl], "stalls": stalls}, f, indent=1)
+    _json.dump({"floor": FL, "door": [0.0, -hl], "stalls": stalls, "gates": gates}, f, indent=1)
 ov, t = 0.45, 0.14
 for s in (-1, 1):
     eave = (s * (hw + 0.45), WALL - 0.45 * (knee[1] - WALL) / (hw - knee[0]))
@@ -351,6 +343,22 @@ for sy in (ly0, ly1):
     m.box("trim_white", (lx1 - 0.06, sy + (0.06 if sy == ly0 else -0.06), lz_lo / 2), (0.16, 0.16, lz_lo))
 barn = m.finish()
 export([barn], "Barn")
+clear()
+
+# Stall gate: a framed, braced leaf on two strap hinges. The hinge is at the origin and the closed leaf runs
+# along -Y (Unity +Z) across the stall opening; RanchGate swings it about the hinge.
+g = Mesh("StallGate")
+g0, g1 = 0.08, 1.36                                   # leaf start and end along the opening
+for z in (0.32, 1.38):
+    g.box("porch_wood", (0, -(g0 + g1) / 2, z), (0.05, g1 - g0, 0.12))
+for gy_ in (g0 + 0.06, g1 - 0.06):
+    g.box("porch_wood", (0, -gy_, 0.85), (0.05, 0.12, 1.18))
+g.box("porch_wood", (0.03, -(g0 + g1) / 2, 0.85), (0.03, g1 - g0 - 0.2, 0.96))                      # boards
+g.beam("porch_wood", (-0.03, -(g0 + 0.1), 0.36), (-0.03, -(g1 - 0.1), 1.34), 0.04, 0.1)             # brace
+for z in (0.45, 1.25):
+    g.box("metal_dark", (-0.035, -(g0 + 0.14), z), (0.02, 0.4, 0.05))                               # strap hinges
+g.box("metal_dark", (-0.04, -(g1 - 0.1), 0.95), (0.03, 0.16, 0.04))                                 # latch
+export([g.finish()], "StallGate")
 clear()
 
 # ------------------------------------------------------------------ house

@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Ranch
 {
-    /// <summary>Swings the paddock gate open on its hinge post when the player walks up, and shut behind them.</summary>
+    /// <summary>Swings a gate open on its hinge post when the player walks or rides up, and shut behind them.
+    /// Stall gates also open for a loose horse (anyHorse).</summary>
     public class RanchGate : MonoBehaviour
     {
         public float openAngle = 85f;
@@ -10,6 +11,7 @@ namespace Ranch
         public float closeDistance = 7.5f;
         public float swingsPerSecond = 0.9f;
         public Vector3 midpoint;
+        public bool anyHorse;
 
         Quaternion closed;
         Collider blocker;
@@ -35,8 +37,8 @@ namespace Ranch
             if (horses == null) horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
             foreach (var h in horses)
             {
-                if (h == null || !h.Ridden) continue;
-                Vector3 th = h.transform.position + h.transform.forward * 1.2f - midpoint;
+                if (h == null || (!h.Ridden && !anyHorse)) continue;
+                Vector3 th = h.transform.position + (h.Ridden ? h.transform.forward * 1.2f : Vector3.zero) - midpoint;
                 th.y = 0f;
                 d = Mathf.Min(d, th.magnitude);
             }

@@ -324,7 +324,8 @@ namespace Ranch.EditorTools
             Spawn(model, p.pos[0], p.pos[1], p.rot, p.scale, parent);
 
         [Serializable] class BarnStall { public float x, y, z; }
-        [Serializable] class BarnData { public float floor; public float[] door; public BarnStall[] stalls; }
+        [Serializable] class BarnGate { public float x, y, z; public int side; }
+        [Serializable] class BarnData { public float floor; public float[] door; public BarnStall[] stalls; public BarnGate[] gates; }
 
         /// <summary>Stall markers and two lamps inside the barn, from the barn generator's data file (Blender
         /// model coordinates: x right, y back, z up; the model's front faces -y).</summary>
@@ -343,6 +344,26 @@ namespace Ranch.EditorTools
                 go.transform.localRotation = Quaternion.LookRotation(new Vector3(st.x > 0f ? 1f : -1f, 0f, 0f));
                 go.AddComponent<Ranch.RanchStall>().number = n;
             }
+            // A hinged gate on each stall's post: shut until you (or a horse) come up to it, then it swings into the stall.
+            int gates = 0;
+            if (File.Exists(Path.GetFullPath($"{Art}/Models/StallGate.fbx")))
+            {
+                foreach (var g in data.gates ?? new BarnGate[0])
+                {
+                    var hinge = new GameObject("StallGate " + (++gates));
+                    hinge.transform.SetParent(barn, false);
+                    hinge.transform.localPosition = new Vector3(-g.x, g.z, -g.y);
+                    var leaf = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("StallGate"), hinge.transform);
+                    leaf.transform.localPosition = Vector3.zero;
+                    var swing = hinge.AddComponent<Ranch.RanchGate>();
+                    swing.openAngle = g.side > 0 ? -88f : 88f;      // the closed leaf runs along +Z; the stall is on the wall side
+                    swing.openDistance = 1.7f;
+                    swing.closeDistance = 2.0f;
+                    swing.swingsPerSecond = 1.2f;
+                    swing.anyHorse = true;
+                    swing.midpoint = hinge.transform.TransformPoint(new Vector3(0f, 0f, 0.72f));
+                }
+            }
             foreach (float along in new[] { -3.6f, 3.6f })
             {
                 var lamp = new GameObject("BarnLamp");
@@ -355,7 +376,7 @@ namespace Ranch.EditorTools
                 light.range = 9f;
                 light.shadows = LightShadows.None;
             }
-            Debug.Log($"[Ranch] barn: {n} stalls");
+            Debug.Log($"[Ranch] barn: {n} stalls, {gates} gates");
         }
 
         // ------------------------------------------------------------------ colliders for walking
