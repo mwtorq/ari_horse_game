@@ -792,7 +792,7 @@ namespace Ranch.EditorTools
             Transform holder;
             if (bare)
             {
-                holder = new GameObject(p.kind == "hay" ? "HayStack" : p.kind).transform;
+                holder = new GameObject(p.kind == "hay" ? "HayStack" : p.kind == "grain" ? "GrainBin" : p.kind).transform;
                 holder.SetParent(parent, false);
             }
             else holder = Spawn(p.model, p.inBarn ? 0f : p.pos[0], p.inBarn ? 0f : p.pos[1], p.rot, 1f, parent);
@@ -841,6 +841,14 @@ namespace Ranch.EditorTools
                     var st = go.AddComponent<Ranch.RanchStation>();
                     st.kind = Ranch.RanchStation.Kind.Hay;
                     st.reach = 2.6f;
+                    break;
+                }
+                case "grain":
+                {
+                    // The barn's lidded feed barrels (build_env.py) hold the free grain (design point 13).
+                    var st = go.AddComponent<Ranch.RanchStation>();
+                    st.kind = Ranch.RanchStation.Kind.Grain;
+                    st.reach = 2.2f;
                     break;
                 }
                 case "jump":

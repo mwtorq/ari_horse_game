@@ -17,6 +17,7 @@ namespace Ranch
         Collider blocker;
         Transform player;
         RanchHorse[] horses;
+        int roster = -1;
         bool open;
         float amount;
 
@@ -34,7 +35,7 @@ namespace Ranch
             to.y = 0f;
             float d = to.magnitude;
             // A ridden horse opens the gate too; the camera trails well behind it.
-            if (horses == null) horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
+            if (horses == null || roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
             foreach (var h in horses)
             {
                 if (h == null || (!h.Ridden && !anyHorse)) continue;

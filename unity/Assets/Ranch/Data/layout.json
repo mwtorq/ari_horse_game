@@ -1978,6 +1978,16 @@
   },
   {
    "model": "",
+   "kind": "grain",
+   "pos": [
+    3.375,
+    6.95
+   ],
+   "rot": 0.0,
+   "inBarn": true
+  },
+  {
+   "model": "",
    "kind": "hay",
    "pos": [
     -4.0,

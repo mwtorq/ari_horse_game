@@ -39,6 +39,7 @@ namespace Ranch
 
         // Riding
         RanchHorse[] horses;
+        int roster;
         RanchHorse nearHorse, mount;
         RanchShop shop;
         RanchQuests quests;
@@ -57,7 +58,12 @@ namespace Ranch
         // Care
         RanchStation[] stations;
         RanchStation nearStation;
-        bool carryingHay;
+        /// <summary>Armfuls of hay and scoops of grain in hand (design point 13, backlog D3): at most 5 in all.</summary>
+        public const int CarryMax = 5;
+        int hay, grain;
+        bool carryingHay => hay > 0;                     // read by the sound system (Sound.RanchLink)
+        public int HayHeld => hay;
+        public int GrainHeld => grain;
         string notice = "";
         float noticeUntil, busyUntil;
         Texture2D white;
@@ -235,6 +241,7 @@ namespace Ranch
                 }
             }
             float best = 3.2f;
+            if (roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
             if (horses == null) return;
             foreach (var h in horses)
             {
@@ -403,8 +410,15 @@ namespace Ranch
         {
             if (st.kind == RanchStation.Kind.Hay)
             {
-                carryingHay = true;
-                Say("You picked up an armful of hay. Take it to a horse.");
+                if (hay + grain >= CarryMax) { Say("Your arms are full (" + CarryMax + " at most)."); return; }
+                hay++;
+                Say(hay == 1 && grain == 0 ? "You picked up an armful of hay. Take it to a horse." : "Hay in hand: " + hay + (grain > 0 ? ", grain: " + grain : "") + ".");
+            }
+            else if (st.kind == RanchStation.Kind.Grain)
+            {
+                if (hay + grain >= CarryMax) { Say("Your arms are full (" + CarryMax + " at most)."); return; }
+                grain++;
+                Say("Grain in hand: " + grain + (hay > 0 ? ", hay: " + hay : "") + ". Grain is the main feed; hay is extra.");
             }
             else if (st.kind == RanchStation.Kind.Pump)
             {
@@ -421,10 +435,19 @@ namespace Ranch
 
         void FeedHorse(RanchHorse h)
         {
-            carryingHay = false;
+            hay = Mathf.Max(0, hay - 1);
             h.Needs.Feed(0.5f);
             h.Eat(6f);
             Say(h.Needs.displayName + " is eating the hay.  " + RanchWallet.Earn(0, 2));
+            Did("feed");
+        }
+
+        void FeedGrain(RanchHorse h)
+        {
+            grain = Mathf.Max(0, grain - 1);
+            h.Needs.Feed(0.6f);
+            h.Eat(4f);
+            Say(h.Needs.displayName + " is eating the grain.  " + RanchWallet.Earn(0, 2));
             Did("feed");
         }
 
@@ -768,7 +791,7 @@ namespace Ranch
                         GUI.enabled = true;
                         if (carryingHay && GUI.Button(ActionRect(1), "Feed hay", buttonStyle))
                         {
-                            carryingHay = false;
+                            hay = Mathf.Max(0, hay - 1);
                             nearHorse.Befriend(0.5f, 1f);
                             nearHorse.Eat(6f);
                             Say(nearHorse.Trust >= 0.999f ? who + " eats from your hand. It will let you ride.  " + RanchWallet.Earn(40, 25) : who + " takes the hay. Stroke it some more.");
@@ -781,7 +804,8 @@ namespace Ranch
                     GUI.enabled = !busy;
                     if (GUI.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
                     GUI.enabled = true;
-                    if (carryingHay && GUI.Button(ActionRect(2), "Feed hay", buttonStyle)) FeedHorse(nearHorse);
+                    if (grain > 0 && GUI.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
+                    else if (grain == 0 && carryingHay && GUI.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
                 }
                 // Lead a horse of your own on foot: to a stall, to the trough, or out to grass.
                 if (leading == null && nearHorse.Tamed && nearHorse.Leader == null && GUI.Button(ActionRect(4), "Lead", buttonStyle))
@@ -813,8 +837,12 @@ namespace Ranch
             else if (nearStation != null)
             {
                 GUI.enabled = Time.time >= busyUntil;
-                string what = nearStation.kind == RanchStation.Kind.Hay ? (carryingHay ? "Hay in hand" : "Take hay") : "Pump water";
-                if (GUI.Button(ActionRect(0), what, buttonStyle) && !(nearStation.kind == RanchStation.Kind.Hay && carryingHay)) UseStation(nearStation);
+                bool full = hay + grain >= CarryMax;
+                string what = nearStation.kind == RanchStation.Kind.Hay ? (full ? "Hands full" : hay > 0 ? "Take hay (" + hay + "/" + CarryMax + ")" : "Take hay")
+                    : nearStation.kind == RanchStation.Kind.Grain ? (full ? "Hands full" : grain > 0 ? "Take grain (" + grain + "/" + CarryMax + ")" : "Take grain")
+                    : "Pump water";
+                bool feedStation = nearStation.kind == RanchStation.Kind.Hay || nearStation.kind == RanchStation.Kind.Grain;
+                if (GUI.Button(ActionRect(0), what, buttonStyle) && !(feedStation && full)) UseStation(nearStation);
                 GUI.enabled = true;
             }
             DrawNeeds(mount != null ? mount : nearHorse);

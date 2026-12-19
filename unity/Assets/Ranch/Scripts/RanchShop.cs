@@ -22,6 +22,9 @@ namespace Ranch
         static readonly Item Paint = new Item { id = "paint", name = "Can of paint", what = "white, red or green: for the fences, barn and house", price = 14, pack = 1 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
+        /// <summary>A shop with its own screen (Backlog.HorseDealer for Rosa's Horse Sales): true when it opened.</summary>
+        public static event System.Func<string, bool> OpenSpecial;
+
         readonly List<Shop> shops = new List<Shop>();
         RanchPlayer player;
         Shop near, open;
@@ -153,7 +156,7 @@ namespace Ranch
             if (open == null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(ShopButtonRect(), "Shop", button)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
+                if (GUI.Button(ShopButtonRect(), "Shop", button) && !Special(near.name)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
                 GUI.color = Color.white;
                 return;
             }
@@ -184,6 +187,14 @@ namespace Ranch
             }
             if (Time.time < saidUntil) GUI.Label(new Rect(p.x, p.yMax - row * 2.3f, p.width, row), said, title);
             if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - row - pad * 0.5f, p.width * 0.3f, row * 0.85f), "Close", button)) open = null;
+        }
+
+        bool Special(string shop)
+        {
+            if (OpenSpecial == null) return false;
+            foreach (System.Func<string, bool> f in OpenSpecial.GetInvocationList())
+                if (f(shop)) { tasksOpen = false; return true; }
+            return false;
         }
 
         void Buy(Item it)
