@@ -14,11 +14,13 @@ namespace People.EditorTools
     /// Call <see cref="EnsureBuilt"/> before loading Assets/People/Prefabs/*.prefab (CI generates them;
     /// Prefabs/ and Generated/ are git-ignored).
     ///   Prefabs/Rider.prefab (female default), Rider_F.prefab, Rider_M.prefab
-    ///   Prefabs/Townsfolk_&lt;Name&gt;.prefab (Frank, Rosa, Juan, Mary, Gary, Ray, Mark)
+    ///   Prefabs/Townsfolk_&lt;Name&gt;.prefab (shopkeepers Frank, Rosa, Juan, Mary, Gary, Ray, Mark; farm owners Heather,
+    ///   Arianna, Liz; show hosts Bob, Abby, Hilary, Olivia; stablehands Danny, Joe, Addie, Caroline)
     ///   Prefabs/Background_&lt;Name&gt;.prefab (Rocketbox)
     /// Riders face +Z, 1 unit = 1 m, root at the feet. Child "SeatAnchor" is the seat contact point in the
     /// RideSit pose. Animator states Idle, Walk, RideSit; parameters Speed (float) and Riding (bool).
-    /// Townsfolk: Idle, Walk, Talk; parameters Speed (float) and Talking (bool).
+    /// Townsfolk: Idle, Walk, Talk; parameters Speed (float) and Talking (bool). Each has a PersonWander (idle, then
+    /// short strolls within its radius of where it is placed; stands still while Talking).
     /// </summary>
     public static class PeopleBuilder
     {
@@ -49,7 +51,7 @@ namespace People.EditorTools
             public Piece[] bodyPieces;
             public Cond[] conditionalHide;
         }
-        [Serializable] class Person { public string name, role, sex, model; }
+        [Serializable] class Person { public string name, role, sex, model, place; public float wander; }
         [Serializable] class Anim { public string id, model; }
         [Serializable] class HairColor { public string id; public float[] color; }
         [Serializable] class Data
@@ -130,6 +132,10 @@ namespace People.EditorTools
                 var info = go.AddComponent<PersonInfo>();
                 info.displayName = bg ? "" : p.name;
                 info.role = p.role;
+                info.place = p.place;
+                // Idle and short strolls around where the scene puts them (radius from people_unity.json).
+                var wander = go.AddComponent<PersonWander>();
+                wander.radius = p.wander;
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);

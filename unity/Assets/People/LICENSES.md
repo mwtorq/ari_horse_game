@@ -4,7 +4,7 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 
 ## MakeHuman / MPFB2: CC0 1.0 (public domain)
 
-- Files: `Art/Models/Rider_F.fbx`, `Rider_M.fbx`, `Townsfolk_*.fbx` and the `Rider*`, `NPC_*`, `Frank_*`, `Rosa_*`, `Juan_*`, `Mary_*`, `Gary_*`, `Ray_*`, `Mark_*` textures.
+- Files: `Art/Models/Rider_F.fbx`, `Rider_M.fbx`, `Townsfolk_*.fbx` and the `Rider*`, `NPC_*`, `Frank_*`, `Rosa_*`, `Juan_*`, `Mary_*`, `Gary_*`, `Ray_*`, `Mark_*` and `Cast_*` textures (Cast_ files are shared by the farm owners, show hosts and stablehands).
 - Made with [MPFB2](https://github.com/makehumancommunity/mpfb2) (GPL code; the code is not included here, only its output) and MakeHuman asset packs downloaded from [static.makehumancommunity.org/assets/assetpacks](https://static.makehumancommunity.org/assets/assetpacks/index.html). Only the packs marked CC0 were used: makehuman_system_assets, skins01, hair01, shirts01, pants01, shoes01. MakeHuman states its core assets and exports are CC0 ([license page](https://static.makehumancommunity.org/about/license.html)).
 - Changes: bodies shaped with MakeHuman sliders (Ride and Rescue proportions: slender, long legs), clothes refit, combined suits split into tops and bottoms, skin split by what clothes cover, the boot shaft split from the foot, decimated for iPhone, an Idle and a RideSit pose added, and textures recoloured (plaid, jods, boots, hair made tintable).
 - No attribution is required. The authors are listed for provenance:
@@ -56,6 +56,19 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 | young_african_male | makehuman_system | makehuman_system_assets | CC0 |
 | young_caucasian_female | makehuman_system | makehuman_system_assets | CC0 |
 | young_caucasian_male | makehuman_system | makehuman_system_assets | CC0 |
+| bob01 | makehuman_system | makehuman_system_assets | CC0 |
+| culturalibre_hair_05 | culturalibre | hair01 | CC0 |
+| culturalibre_heroine_boots_1 | culturalibre | shoes01 | CC0 |
+| elvs_reverse_french_braid_bun | Elvaerwyn | hair01 | CC0 |
+| male_elegantsuit01 | makehuman_system | makehuman_system_assets | CC0 |
+| middleage_african_male | makehuman_system | makehuman_system_assets | CC0 |
+| middleage_asian_female | makehuman_system | makehuman_system_assets | CC0 |
+| onlytheghosts_young_eurasian_female | OnlyTheGhosts | skins01 | CC0 |
+| short03 | makehuman_system | makehuman_system_assets | CC0 |
+| toigo_basic_tucked_t-shirt | MargaretToigo | shirts01 | CC0 |
+| toigo_light_skin_female_freckles | MargaretToigo | skins01 | CC0 |
+| toigo_light_skin_female_ginger | MargaretToigo | skins01 | CC0 |
+| young_asian_female | makehuman_system | makehuman_system_assets | CC0 |
 | eyebrow001 | makehuman_system | makehuman_system_assets | CC0 |
 | eyebrow010 | makehuman_system | makehuman_system_assets | CC0 |
 | eyelashes01 | makehuman_system | makehuman_system_assets | CC0 |
