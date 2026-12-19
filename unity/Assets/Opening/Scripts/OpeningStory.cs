@@ -568,6 +568,17 @@ namespace Opening
 
         static string StarterHorseName()
         {
+            // The one starter horse named in the character creator (Creator.PlayerLook.StarterName), read by
+            // name so the opening does not depend on the creator being present.
+            try
+            {
+                var look = Type.GetType("Creator.PlayerLook, Assembly-CSharp");
+                var f = look?.GetField("StarterName", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                var pr = f == null ? look?.GetProperty("StarterName", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static) : null;
+                string n = f != null ? f.GetValue(null) as string : pr?.GetValue(null) as string;
+                if (!string.IsNullOrEmpty(n)) return n;
+            }
+            catch (Exception) { }
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.InstanceID))
                 if (h != null && !h.wild && h.Needs != null && !string.IsNullOrEmpty(h.Needs.displayName)) return h.Needs.displayName;
             return null;
