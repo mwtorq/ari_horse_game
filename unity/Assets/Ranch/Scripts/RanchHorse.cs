@@ -40,6 +40,7 @@ namespace Ranch
         void Start()
         {
             body = GetComponent<CharacterController>();
+            body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
             animator = GetComponentInChildren<Animator>();
             heading = transform.eulerAngles.y;
             if (home == Vector3.zero) home = transform.position;
@@ -109,7 +110,9 @@ namespace Ranch
             Vector3 moved = transform.position - before;
             moved.y = 0f;
             float real = moved.magnitude / dt;
-            if (real < Speed * 0.5f) Speed = Mathf.MoveTowards(Speed, real, 10f * dt);
+            // Only a horse that is already moving can be stalled by an obstacle. From a standstill the first
+            // steps are tiny, and treating them as "blocked" would hold the horse at zero forever.
+            if (Speed > 0.8f && real < Speed * 0.4f) Speed = Mathf.MoveTowards(Speed, Mathf.Max(real, 0.6f), 10f * dt);
 
             TiltToGround(dt);
 

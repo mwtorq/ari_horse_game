@@ -43,6 +43,7 @@ namespace Ranch
         void Start()
         {
             body = GetComponent<CharacterController>();
+            body.minMoveDistance = 0f;
             if (view == null && Camera.main != null) view = Camera.main.transform;
             if (view != null)
             {
