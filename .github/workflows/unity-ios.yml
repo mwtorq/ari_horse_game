@@ -10,8 +10,9 @@ on:
       - 'unity/**'
   workflow_dispatch:
 
+# One run per branch: a merge into ongoing must not cancel a feature branch's run (and the reverse).
 concurrency:
-  group: unity-ios
+  group: unity-ios-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

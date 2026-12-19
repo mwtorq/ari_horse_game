@@ -10,6 +10,9 @@ namespace Ranch
     public class RanchPlayer : MonoBehaviour
     {
         public Transform view;
+        [Tooltip("The rider figure, shown in the saddle while riding.")]
+        public Transform riderFigure;
+        public Transform riderAnchor;
         public float eyeHeight = 1.62f;
         public float walkSpeed = 2.6f;
         public float runSpeed = 6.0f;
@@ -203,6 +206,26 @@ namespace Ranch
             rideYaw = 0f;
             ridePitch = 14f;
             if (view != null) view.SetParent(null, true);
+            SeatRider(h.seat);
+        }
+
+        /// <summary>Puts the rider figure on a horse's seat (its seat anchor on the seat point), or hides it.</summary>
+        public void SeatRider(Transform seat)
+        {
+            if (riderFigure == null) return;
+            if (seat == null)
+            {
+                riderFigure.SetParent(null, true);
+                riderFigure.gameObject.SetActive(false);
+                return;
+            }
+            riderFigure.SetParent(seat, false);
+            riderFigure.localRotation = Quaternion.identity;
+            riderFigure.localScale = Vector3.one;
+            riderFigure.localPosition = riderAnchor != null ? -riderAnchor.localPosition : new Vector3(0f, -0.86f, 0f);
+            riderFigure.gameObject.SetActive(true);
+            var anim = riderFigure.GetComponent<Animator>();
+            if (anim != null) anim.SetBool("Riding", true);
         }
 
         void DismountHorse()
@@ -210,6 +233,7 @@ namespace Ranch
             RanchHorse h = mount;
             mount = null;
             h.Dismount();
+            SeatRider(null);
             // Step down on the horse's left, the side riders use, or the right if that is blocked.
             Vector3 side = -h.transform.right;
             Vector3 from = h.transform.position + Vector3.up * 1.0f;
