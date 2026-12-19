@@ -446,33 +446,73 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
     for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
         solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
-    # counter across the room, shelves on the back and side walls
-    cy = 2.3
-    solid("t_wood_old", (0, cy, FLOOR + 0.48), (4.4, 0.62, 0.96))
-    m.box("t_wood", (0, cy, FLOOR + 0.99), (4.7, 0.8, 0.06))
-    m.box("t_iron", (-1.5, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                                   # till
-    m.box("t_iron", (-1.5, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
-    yb = hd - WT - 0.2
-    def shelf(c0, c1, depth_dir):
-        """Shelf unit between two floor points; returns [(point, along unit vector, usable length, board z)]."""
-        a, b = Vector((c0[0], c0[1], 0)), Vector((c1[0], c1[1], 0))
-        L = (b - a).length
-        u = (b - a) / L
-        mid = (a + b) / 2
-        ang = math.atan2(u.y, u.x)
-        for t in (0, 0.5, 1):
-            pt = a + u * (L * t)
-            m.box("t_wood_old", (pt.x, pt.y, FLOOR + 1.15), (0.06, 0.4, 2.3), rot=(0, 0, ang))
-        rows = []
-        for z in (0.35, 0.95, 1.5, 2.05):
-            m.box("t_wood", (mid.x, mid.y, FLOOR + z), (L, 0.4, 0.04), rot=(0, 0, ang))
-            rows.append((a, u, L, FLOOR + z + 0.02))
-        cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
-        return rows
-    rows = shelf((-3.9, yb), (3.9, yb), 1)
-    for sx in (-1, 1):
-        rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), 3.6), sx)
-    stock_shop(m, theme or "garden", rows, hw, hd, seed, cols)
+    if theme == "home":
+        # a lived-in room instead of a shop floor (B211): table and chairs, bed, wardrobe, brick hearth, rug, shelf
+        quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
+        m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
+        tx, ty = -2.2, 0.9
+        solid("t_wood", (tx, ty, FLOOR + 0.74), (1.6, 0.9, 0.06))                                    # table top
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.box("t_wood_old", (tx + sx * 0.7, ty + sy * 0.36, FLOOR + 0.36), (0.07, 0.07, 0.72))
+        for cx_, cy_, back in ((tx - 0.45, ty - 0.75, -1), (tx + 0.45, ty - 0.75, -1), (tx - 0.45, ty + 0.75, 1), (tx + 0.45, ty + 0.75, 1)):
+            m.box("t_wood_old", (cx_, cy_, FLOOR + 0.44), (0.42, 0.42, 0.05))                        # chair seat
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    m.box("t_wood_old", (cx_ + sx * 0.18, cy_ + sy * 0.18, FLOOR + 0.21), (0.045, 0.045, 0.42))
+            m.box("t_wood_old", (cx_, cy_ + back * 0.2, FLOOR + 0.72), (0.42, 0.04, 0.5))            # chair back
+        m.cyl("g_clay", (tx, ty, FLOOR + 0.77), 0.13, 0.1, sides=12, r1=0.16)                         # bowl
+        m.cyl("g_cream", (tx + 0.45, ty + 0.1, FLOOR + 0.77), 0.05, 0.16, sides=10)                   # jug
+        cols.append((tx, ty, FLOOR + 0.4, 1.7, 2.0, 0.8))
+        bx, by = hw - WT - 0.75, hd - WT - 1.05                                                       # bed in the back corner
+        solid("t_wood_old", (bx, by, FLOOR + 0.2), (1.4, 2.0, 0.4))
+        m.box("g_cream", (bx, by, FLOOR + 0.47), (1.32, 1.92, 0.16))
+        m.box(quilt, (bx, by - 0.3, FLOOR + 0.56), (1.36, 1.3, 0.06))
+        m.box("t_white", (bx, by + 0.72, FLOOR + 0.6), (0.9, 0.36, 0.12))
+        m.box("t_wood_old", (bx, by + 1.0, FLOOR + 0.55), (1.4, 0.06, 1.1))                           # headboard
+        solid("t_wood_old", (-hw + WT + 0.35, hd - WT - 0.75, FLOOR + 1.0), (0.6, 1.2, 2.0))          # wardrobe
+        m.box("t_wood", (-hw + WT + 0.66, hd - WT - 0.75, FLOOR + 1.0), (0.02, 0.02, 1.8))
+        # brick hearth on the back wall with a dark firebox and a mantel
+        hy = hd - WT - 0.3
+        solid("t_brick", (-0.3, hy, FLOOR + 1.41), (1.7, 0.6, CEIL - FLOOR))
+        m.box("c_dark", (-0.3, hy - 0.31, FLOOR + 0.45), (0.9, 0.04, 0.8))
+        m.box("t_wood", (-0.3, hy - 0.36, FLOOR + 1.25), (1.9, 0.22, 0.07))
+        m.cyl("g_gold", (-0.8, hy - 0.36, FLOOR + 1.29), 0.04, 0.2, sides=8)                          # candlestick
+        m.box("g_black", (0.1, hy - 0.36, FLOOR + 1.38), (0.3, 0.03, 0.22))                           # framed picture
+        # a low shelf with jars by the side wall, a bench by the door
+        sx_ = hw - WT - 0.22
+        solid("t_wood_old", (sx_, -1.6, FLOOR + 0.45), (0.4, 1.8, 0.9))
+        for k_ in range(5):
+            m.cyl(("g_clay", "g_cream", "g_tan")[k_ % 3], (sx_, -2.3 + k_ * 0.35, FLOOR + 0.9), 0.08, 0.2, sides=10)
+        solid("t_wood", (-hw + WT + 0.3, -3.0, FLOOR + 0.24), (0.45, 1.5, 0.48))
+    else:
+        # counter across the room, shelves on the back and side walls
+        cy = 2.3
+        solid("t_wood_old", (0, cy, FLOOR + 0.48), (4.4, 0.62, 0.96))
+        m.box("t_wood", (0, cy, FLOOR + 0.99), (4.7, 0.8, 0.06))
+        m.box("t_iron", (-1.5, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                                   # till
+        m.box("t_iron", (-1.5, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
+        yb = hd - WT - 0.2
+        def shelf(c0, c1, depth_dir):
+            """Shelf unit between two floor points; returns [(point, along unit vector, usable length, board z)]."""
+            a, b = Vector((c0[0], c0[1], 0)), Vector((c1[0], c1[1], 0))
+            L = (b - a).length
+            u = (b - a) / L
+            mid = (a + b) / 2
+            ang = math.atan2(u.y, u.x)
+            for t in (0, 0.5, 1):
+                pt = a + u * (L * t)
+                m.box("t_wood_old", (pt.x, pt.y, FLOOR + 1.15), (0.06, 0.4, 2.3), rot=(0, 0, ang))
+            rows = []
+            for z in (0.35, 0.95, 1.5, 2.05):
+                m.box("t_wood", (mid.x, mid.y, FLOOR + z), (L, 0.4, 0.04), rot=(0, 0, ang))
+                rows.append((a, u, L, FLOOR + z + 0.02))
+            cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
+            return rows
+        rows = shelf((-3.9, yb), (3.9, yb), 1)
+        for sx in (-1, 1):
+            rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), 3.6), sx)
+        stock_shop(m, theme or "garden", rows, hw, hd, seed, cols)
     # a lantern under the middle beam
     m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
     m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
@@ -1398,15 +1438,18 @@ def main():
              ("House3", 7.6, 9.0, 5.6, "t_siding_sage", "t_roof_slate", False, "t_white"),
              ("House4", 9.0, 9.8, 6.1, "t_siding_blue", "t_roof_brown", False, "t_white"),
              ]
+    boxes = []
     for k, (name, w, d, e, wall, roof, shop, sh) in enumerate(specs):
+        # Homes are enterable too (B211): the shop shell (9 x 10 m) with a furnished room instead of a shop floor.
         clear()
-        export([house(name, w, d, e, wall, roof, shop, sh, seed=k)], name)
+        ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme="home")
+        export([ob], name)
+        boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # The seven shops are enterable (B172): one model each, stocked by trade, with collider boxes for WorldTown.
     looks = [(6.0, "t_siding", "t_roof_green", "t_green"), (6.2, "t_siding_red", "t_roof_slate", None),
              (5.9, "t_siding_cream", "t_roof_brown", "t_blue")]
     shops = [("Frank", "garden"), ("Rosa", "sales"), ("Juan", "breeding"), ("Mary", "treats"), ("Gary", "tack"),
              ("Ray", "clothing"), ("Mark", "equipment")]
-    boxes = []
     for k, (first, theme) in enumerate(shops):
         e, wall, roof, sh = looks[k % 3]
         clear()

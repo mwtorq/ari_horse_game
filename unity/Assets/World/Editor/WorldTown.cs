@@ -477,6 +477,7 @@ namespace World.EditorTools
         static void AddColliders(GameObject inst, int kind, string model)
         {
             if (kind <= 0) return;
+            if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B211)
             if (kind == 5)
             {
                 // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the
@@ -500,7 +501,7 @@ namespace World.EditorTools
                 var lamp = lampGo.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(1f, 0.86f, 0.62f);
-                lamp.intensity = 3f;                 // lit per pixel once URP additional lights are on (ranch thread)
+                lamp.intensity = model.StartsWith("Shop_") ? 3f : 2.2f;                 // lit per pixel once URP additional lights are on (ranch thread)
                 lamp.range = 9f;
                 lamp.shadows = LightShadows.None;
                 return;
