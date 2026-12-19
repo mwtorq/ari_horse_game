@@ -1,0 +1,601 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace World.EditorTools
+{
+    /// <summary>
+    /// Builds the vast mainland around the ranch: 13 x 13 terrain tiles of 600 m (the ranch's own terrain is the
+    /// center tile and is left alone), the coast and sea, region ground (desert, tundra, beaches, forests, fields,
+    /// roads) and about 140,000 trees with far billboards. Data comes from Tools/world/make_world.py.
+    /// Called by RanchSceneBuilder through reflection after the ranch is built and before the scene is saved.
+    /// Unity space: +X east, +Z north, sea level y = 0.
+    /// </summary>
+    public static class WorldBuilder
+    {
+        const string Root = "Assets/World";
+        const string Gen = Root + "/Generated";
+        const string Data = Root + "/Data";
+        const string Art = Root + "/Art";
+        const string RanchArt = "Assets/Ranch/Art";
+        const string RanchMats = "Assets/Ranch/Generated/Materials";
+
+        [Serializable] class Place { public string name; public float x, z; }
+        [Serializable] class Meta
+        {
+            public float tile, half, floor, heightScale, seaLevel;
+            public int tiles, heightRes, splatRes, treeCount;
+            public string[] layers, protos;
+            public Place[] placeList;
+        }
+
+        // Ground layers: texture base name, tile size (m). grass and path reuse the ranch's own ground so the
+        // tiles blend into the ranch with no seam in look.
+        static readonly Dictionary<string, (string diff, string nor, float tile)> LayerArt = new Dictionary<string, (string, string, float)>
+        {
+            ["grass"] = (RanchArt + "/Textures/terrain_grass_diff.jpg", RanchArt + "/Textures/terrain_grass_nor.jpg", 3.4f),
+            ["path"] = (RanchArt + "/Textures/terrain_path_diff.jpg", RanchArt + "/Textures/terrain_path_nor.jpg", 3.0f),
+            ["meadow"] = (Art + "/Textures/world_meadow_diff.jpg", Art + "/Textures/world_meadow_nor.jpg", 4.5f),
+            ["field"] = (Art + "/Textures/world_field_diff.jpg", Art + "/Textures/world_field_nor.jpg", 5.0f),
+            ["forest"] = (Art + "/Textures/world_forest_diff.jpg", Art + "/Textures/world_forest_nor.jpg", 4.0f),
+            ["sand"] = (Art + "/Textures/world_sand_diff.jpg", Art + "/Textures/world_sand_nor.jpg", 6.0f),
+            ["beach"] = (Art + "/Textures/world_beach_diff.jpg", Art + "/Textures/world_beach_nor.jpg", 5.0f),
+            ["rock"] = (Art + "/Textures/world_rock_diff.jpg", Art + "/Textures/world_rock_nor.jpg", 16.0f),
+            ["snow"] = (Art + "/Textures/world_snow_diff.jpg", Art + "/Textures/world_snow_nor.jpg", 6.0f),
+        };
+
+        const float TreeDistance = 2600f;
+        static Meta meta;
+        static int N;                 // global height samples per side
+        static ushort[] hq;           // global heights, rows = z (south to north), cols = x (west to east)
+        static Terrain ranchTerrain;
+
+        public static void Build(Scene scene)
+        {
+            try
+            {
+                BuildWorld(scene);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[World] world build failed, the ranch scene is kept without it: " + e);
+            }
+        }
+
+        static void BuildWorld(Scene scene)
+        {
+            var started = DateTime.Now;
+            ShaderUtil.allowAsyncCompilation = false;
+            string shots = ShotDir();
+            meta = JsonUtility.FromJson<Meta>(File.ReadAllText(Path.GetFullPath(Data + "/world.json")));
+            N = meta.tiles * (meta.heightRes - 1) + 1;
+            ranchTerrain = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None).FirstOrDefault();
+
+            // "Before" frame from the same overview camera, with only the ranch in the scene.
+            TryShot(() => Overview(shots + "/world-overview-before.png"));
+
+            if (AssetDatabase.IsValidFolder(Gen)) AssetDatabase.DeleteAsset(Gen);
+            AssetDatabase.CreateFolder(Root, "Generated");
+            AssetDatabase.CreateFolder(Gen, "Tiles");
+            AssetDatabase.CreateFolder(Gen, "Layers");
+            AssetDatabase.CreateFolder(Gen, "Materials");
+            AssetDatabase.CreateFolder(Gen, "Prefabs");
+
+            hq = DecodeHeights(Inflate(Data + "/height.bin"));
+            byte[] splat = Inflate(Data + "/splat.bin");
+            float[] trees = ToFloats(Inflate(Data + "/trees.bin"));
+            var layers = meta.layers.Select(MakeLayer).ToArray();
+            var protos = meta.protos.Select(MakeTreePrefab).ToArray();
+
+            var terrainMat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
+            AssetDatabase.CreateAsset(terrainMat, Gen + "/Materials/WorldTerrain.mat");
+
+            var holder = new GameObject("World").transform;
+            int T = meta.tiles, center = T / 2;
+            var grid = new Terrain[T, T];
+            grid[center, center] = ranchTerrain;
+            var byTile = BucketTrees(trees);
+            int made = 0, skipped = 0, placed = 0;
+            for (int tz = 0; tz < T; tz++)
+            {
+                for (int tx = 0; tx < T; tx++)
+                {
+                    if (tx == center && tz == center) continue;
+                    if (TileMaxHeight(tx, tz) < -16f) { skipped++; continue; }   // open sea: the water is opaque there
+                    var t = BuildTile(tx, tz, splat, layers, protos, byTile[tx, tz], terrainMat, holder);
+                    grid[tx, tz] = t;
+                    placed += t.terrainData.treeInstanceCount;
+                    made++;
+                }
+            }
+            for (int tz = 0; tz < T; tz++)
+                for (int tx = 0; tx < T; tx++)
+                    if (grid[tx, tz] != null)
+                        grid[tx, tz].SetNeighbors(tx > 0 ? grid[tx - 1, tz] : null, tz < T - 1 ? grid[tx, tz + 1] : null,
+                            tx < T - 1 ? grid[tx + 1, tz] : null, tz > 0 ? grid[tx, tz - 1] : null);
+
+            BuildWater(holder);
+            BuildEdges(holder);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
+
+            TryShot(() => Overview(shots + "/world-overview.png"));
+            TryShot(() => GroundShots(shots));
+            _ = scene;
+        }
+
+        // ------------------------------------------------------------------ data
+        static byte[] Inflate(string assetPath)
+        {
+            // zlib stream from Python: skip the 2-byte header; DeflateStream ignores the trailing checksum.
+            var raw = File.ReadAllBytes(Path.GetFullPath(assetPath));
+            using var input = new MemoryStream(raw, 2, raw.Length - 2);
+            using var inflater = new DeflateStream(input, CompressionMode.Decompress);
+            using var output = new MemoryStream();
+            inflater.CopyTo(output);
+            return output.ToArray();
+        }
+
+        static ushort[] DecodeHeights(byte[] b)
+        {
+            var h = new ushort[N * N];
+            for (int r = 0; r < N; r++)
+            {
+                int acc = 0;
+                for (int c = 0; c < N; c++)
+                {
+                    int i = r * N + c;
+                    acc = (acc + (b[i * 2] | (b[i * 2 + 1] << 8))) & 0xFFFF;
+                    h[i] = (ushort)acc;
+                }
+            }
+            return h;
+        }
+
+        static float[] ToFloats(byte[] b)
+        {
+            var f = new float[b.Length / 4];
+            Buffer.BlockCopy(b, 0, f, 0, f.Length * 4);
+            return f;
+        }
+
+        static float H(int r, int c) => meta.floor + hq[r * N + c] / 65535f * meta.heightScale;
+
+        /// <summary>World ground height (m) at x, z from the global raster; the ranch tile asks the ranch terrain.</summary>
+        public static float GroundAt(float x, float z)
+        {
+            float half = meta.tile / 2f;
+            if (ranchTerrain != null && Mathf.Abs(x) < half && Mathf.Abs(z) < half)
+                return ranchTerrain.SampleHeight(new Vector3(x, 0, z)) + ranchTerrain.transform.position.y;
+            float d = meta.tile / (meta.heightRes - 1);
+            float fc = Mathf.Clamp((x + meta.half) / d, 0, N - 1.001f), fr = Mathf.Clamp((z + meta.half) / d, 0, N - 1.001f);
+            int c = (int)fc, r = (int)fr;
+            float u = fc - c, v = fr - r;
+            return Mathf.Lerp(Mathf.Lerp(H(r, c), H(r, c + 1), u), Mathf.Lerp(H(r + 1, c), H(r + 1, c + 1), u), v);
+        }
+
+        static float TileMaxHeight(int tx, int tz)
+        {
+            int res = meta.heightRes - 1;
+            ushort max = 0;
+            for (int r = tz * res; r <= (tz + 1) * res; r += 4)
+                for (int c = tx * res; c <= (tx + 1) * res; c += 4)
+                    max = Math.Max(max, hq[r * N + c]);
+            return meta.floor + max / 65535f * meta.heightScale;
+        }
+
+        static List<int>[,] BucketTrees(float[] t)
+        {
+            int T = meta.tiles;
+            var b = new List<int>[T, T];
+            for (int i = 0; i < T; i++)
+                for (int j = 0; j < T; j++)
+                    b[i, j] = new List<int>();
+            for (int k = 0; k + 4 < t.Length; k += 5)
+            {
+                int tx = Mathf.FloorToInt((t[k] + meta.half) / meta.tile), tz = Mathf.FloorToInt((t[k + 1] + meta.half) / meta.tile);
+                if (tx >= 0 && tz >= 0 && tx < T && tz < T) b[tx, tz].Add(k);
+            }
+            treeData = t;
+            return b;
+        }
+
+        static float[] treeData;
+
+        // ------------------------------------------------------------------ tiles
+        static Terrain BuildTile(int tx, int tz, byte[] splat, TerrainLayer[] layers, GameObject[] protos, List<int> trees,
+            Material terrainMat, Transform holder)
+        {
+            int res = meta.heightRes - 1, sres = meta.splatRes, S = meta.tiles * sres, L = layers.Length;
+            float x0 = -meta.half + tx * meta.tile, z0 = -meta.half + tz * meta.tile;
+            var td = new TerrainData();
+            td.heightmapResolution = meta.heightRes;
+            td.size = new Vector3(meta.tile, meta.heightScale, meta.tile);
+            var h = new float[res + 1, res + 1];
+            for (int r = 0; r <= res; r++)
+                for (int c = 0; c <= res; c++)
+                    h[r, c] = hq[(tz * res + r) * N + tx * res + c] / 65535f;
+            td.SetHeights(0, 0, h);
+            td.baseMapResolution = 128;
+            // The TerrainData must be an asset before its layers and splat weights are set (see RanchSceneBuilder).
+            AssetDatabase.CreateAsset(td, $"{Gen}/Tiles/T{tx:D2}_{tz:D2}.asset");
+
+            // Only the ground layers this tile uses, so most tiles draw in one 4-layer pass.
+            var sum = new float[L];
+            var peak = new int[L];
+            for (int r = 0; r < sres; r++)
+                for (int c = 0; c < sres; c++)
+                {
+                    int g = ((tz * sres + r) * S + tx * sres + c) * L;
+                    for (int k = 0; k < L; k++)
+                    {
+                        int w = splat[g + k];
+                        sum[k] += w;
+                        if (w > peak[k]) peak[k] = w;
+                    }
+                }
+            var used = Enumerable.Range(0, L).Where(k => peak[k] > 12).OrderByDescending(k => sum[k]).Take(8).OrderBy(k => k).ToArray();
+            if (used.Length == 0) used = new[] { 0 };
+            td.alphamapResolution = sres;
+            td.terrainLayers = used.Select(k => layers[k]).ToArray();
+            var a = new float[sres, sres, used.Length];
+            for (int r = 0; r < sres; r++)
+                for (int c = 0; c < sres; c++)
+                {
+                    int g = ((tz * sres + r) * S + tx * sres + c) * L;
+                    float tot = 0f;
+                    for (int u = 0; u < used.Length; u++) tot += splat[g + used[u]];
+                    if (tot <= 0f) { a[r, c, 0] = 1f; continue; }
+                    for (int u = 0; u < used.Length; u++) a[r, c, u] = splat[g + used[u]] / tot;
+                }
+            td.SetAlphamaps(0, 0, a);
+
+            // Trees: prototypes for the kinds that grow here, instances in tile-normalized coordinates.
+            var kinds = trees.Select(k => (int)treeData[k + 2]).Distinct().OrderBy(k => k).ToList();
+            td.treePrototypes = kinds.Select(k => new TreePrototype { prefab = protos[k], bendFactor = 0f }).ToArray();
+            var inst = new TreeInstance[trees.Count];
+            for (int i = 0; i < trees.Count; i++)
+            {
+                int k = trees[i];
+                float s = treeData[k + 3];
+                inst[i] = new TreeInstance
+                {
+                    position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
+                    prototypeIndex = kinds.IndexOf((int)treeData[k + 2]),
+                    widthScale = s,
+                    heightScale = s * UnityEngine.Random.Range(0.92f, 1.08f),
+                    rotation = treeData[k + 4] * Mathf.Deg2Rad,
+                    color = Color.white,
+                    lightmapColor = Color.white,
+                };
+            }
+            td.SetTreeInstances(inst, true);
+            EditorUtility.SetDirty(td);
+
+            var go = Terrain.CreateTerrainGameObject(td);
+            go.name = $"World Tile {tx:D2},{tz:D2}";
+            go.transform.SetParent(holder, false);
+            go.transform.position = new Vector3(x0, meta.floor, z0);
+            var t = go.GetComponent<Terrain>();
+            t.materialTemplate = terrainMat;
+            t.drawInstanced = true;
+            t.heightmapPixelError = 6f;
+            t.basemapDistance = 220f;
+            t.treeDistance = TreeDistance;
+            t.treeBillboardDistance = TreeDistance;
+            t.treeLODBiasMultiplier = 1f;
+            t.detailObjectDistance = 0f;
+            t.shadowCastingMode = ShadowCastingMode.On;
+            t.groupingID = 7;
+            return t;
+        }
+
+        static TerrainLayer MakeLayer(string key)
+        {
+            var art = LayerArt[key];
+            var tl = new TerrainLayer
+            {
+                diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.diff),
+                normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
+                tileSize = new Vector2(art.tile, art.tile),
+                normalScale = 1f,
+                smoothness = key == "snow" ? 0.25f : 0f,
+                metallic = 0f,
+            };
+            if (tl.diffuseTexture == null) Debug.LogWarning("[World] missing ground texture " + art.diff);
+            AssetDatabase.CreateAsset(tl, $"{Gen}/Layers/{key}.terrainlayer");
+            return tl;
+        }
+
+        // ------------------------------------------------------------------ trees
+        static Material RanchMat(string name)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>($"{RanchMats}/{name}.mat");
+            if (m == null) Debug.LogWarning("[World] ranch material missing: " + name);
+            return m;
+        }
+
+        static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
+
+        static Material Cutout(string name, string tex, float clip, Color tint, bool cullOff)
+        {
+            if (Mats.TryGetValue(name, out var cached)) return cached;
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+            m.SetColor("_BaseColor", tint);
+            var t = string.IsNullOrEmpty(tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(tex);
+            if (t) m.SetTexture("_BaseMap", t);
+            m.SetFloat("_Smoothness", 0.08f);
+            m.SetFloat("_Metallic", 0f);
+            if (cullOff)
+            {
+                m.SetFloat("_Cull", (float)CullMode.Off);
+                m.doubleSidedGI = true;
+            }
+            if (clip > 0f)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", clip);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+            m.enableInstancing = true;
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{name}.mat");
+            Mats[name] = m;
+            return m;
+        }
+
+        static Material MatFor(string key, bool autumn)
+        {
+            switch (key)
+            {
+                case "leaf_cards":
+                    return autumn ? Cutout("leaf_autumn", Art + "/Textures/world_leaf_autumn_atlas.png", 0.38f, Color.white, true) : RanchMat("leaf_cards");
+                case "bark":
+                case "canopy_core":
+                    return RanchMat(key);
+                case "needle_cards":
+                    return Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true);
+                case "pine_core":
+                    return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
+                case "impostor":
+                    return Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true);
+            }
+            Debug.LogWarning("[World] no material for " + key);
+            return null;
+        }
+
+        static GameObject Model(string path, bool autumn)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (src == null) throw new Exception("[World] missing model " + path);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                    shared[i] = MatFor(shared[i] ? shared[i].name.Split(' ')[0] : "", autumn) ?? shared[i];
+                r.sharedMaterials = shared;
+                r.shadowCastingMode = ShadowCastingMode.On;
+            }
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            return inst;
+        }
+
+        /// <summary>Tree prefab with a full mesh near and a billboard far, then culled.</summary>
+        static GameObject MakeTreePrefab(string kind)
+        {
+            bool autumn = kind == "AutumnA";
+            bool pine = kind.StartsWith("Pine");
+            string meshPath = pine ? $"{Art}/Models/{kind}.fbx" : $"{RanchArt}/Models/{(autumn ? "TreeFarA" : kind)}.fbx";
+            var root = new GameObject(kind);
+            var near = Model(meshPath, autumn);
+            near.name = "LOD0";
+            near.transform.SetParent(root.transform, false);
+            var far = Model($"{Art}/Models/Imp_{kind}.fbx", false);
+            far.name = "LOD1";
+            far.transform.SetParent(root.transform, false);
+            foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            var lod = root.AddComponent<LODGroup>();
+            lod.fadeMode = LODFadeMode.None;
+            lod.SetLODs(new[]
+            {
+                new LOD(0.10f, near.GetComponentsInChildren<Renderer>()),
+                new LOD(0.0006f, far.GetComponentsInChildren<Renderer>()),
+            });
+            lod.RecalculateBounds();
+            var cap = root.AddComponent<CapsuleCollider>();
+            cap.direction = 1;
+            cap.radius = pine ? 0.4f : 0.5f;
+            cap.height = 6f;
+            cap.center = new Vector3(0f, 3f, 0f);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{kind}.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        // ------------------------------------------------------------------ sea + edges
+        static void BuildWater(Transform holder)
+        {
+            var sh = Shader.Find("World/Water");
+            if (sh == null) { Debug.LogError("[World] World/Water shader missing"); return; }
+            var m = new Material(sh) { name = "WorldWater" };
+            m.SetTexture("_RippleTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_water_ripple.png"));
+            m.SetTexture("_DepthTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_water_depth.png"));
+            m.SetVector("_WorldRect", new Vector4(-meta.half, -meta.half, 2 * meta.half, 0));
+            AssetDatabase.CreateAsset(m, Gen + "/Materials/WorldWater.mat");
+
+            // The open sea lies west and north-west; the quad runs out past the map edge to the horizon.
+            float x0 = -16000f, x1 = -700f, z0 = -1600f, z1 = 16000f;
+            var mesh = new Mesh { name = "Sea" };
+            int n = 16;
+            var v = new List<Vector3>();
+            var tri = new List<int>();
+            for (int j = 0; j <= n; j++)
+                for (int i = 0; i <= n; i++)
+                    v.Add(new Vector3(Mathf.Lerp(x0, x1, i / (float)n), meta.seaLevel, Mathf.Lerp(z0, z1, j / (float)n)));
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                {
+                    int a = j * (n + 1) + i;
+                    tri.AddRange(new[] { a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2 });
+                }
+            mesh.SetVertices(v);
+            mesh.SetTriangles(tri, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, Gen + "/Sea.asset");
+            var go = new GameObject("Sea");
+            go.transform.SetParent(holder, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = m;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
+        static void BuildEdges(Transform holder)
+        {
+            // Invisible walls at the map edge, so riders cannot leave the land.
+            float h = meta.half, tall = 1200f;
+            var edges = new GameObject("World Edge").transform;
+            edges.SetParent(holder, false);
+            void Wall(string name, Vector3 c, Vector3 size)
+            {
+                var g = new GameObject(name);
+                g.transform.SetParent(edges, false);
+                g.transform.position = c;
+                g.AddComponent<BoxCollider>().size = size;
+            }
+            Wall("North", new Vector3(0, 0, h + 5), new Vector3(2 * h + 20, tall, 10));
+            Wall("South", new Vector3(0, 0, -h - 5), new Vector3(2 * h + 20, tall, 10));
+            Wall("East", new Vector3(h + 5, 0, 0), new Vector3(10, tall, 2 * h + 20));
+            Wall("West", new Vector3(-h - 5, 0, 0), new Vector3(10, tall, 2 * h + 20));
+        }
+
+        // ------------------------------------------------------------------ screenshots
+        static string ShotDir()
+        {
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-ranchScreenshot") return Path.GetDirectoryName(Path.GetFullPath(args[i + 1]));
+            return Path.GetFullPath("../build/screenshots");
+        }
+
+        static void TryShot(Action a)
+        {
+            try { a(); }
+            catch (Exception e) { Debug.LogWarning("[World] screenshot failed: " + e); }
+        }
+
+        static Camera ShotCamera(float fov, float far)
+        {
+            var go = new GameObject("World Shot Camera");
+            var cam = go.AddComponent<Camera>();
+            cam.fieldOfView = fov;
+            cam.nearClipPlane = 0.5f;
+            cam.farClipPlane = far;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            var data = cam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            return cam;
+        }
+
+        /// <summary>High oblique view over the whole map from the south, framed like world-map-render.jpg.</summary>
+        static void Overview(string path)
+        {
+            var cam = ShotCamera(46f, 30000f);
+            bool fog = RenderSettings.fog;
+            float lodBias = QualitySettings.lodBias;
+            float shadowDist = QualitySettings.shadowDistance;
+            var terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            var keep = terrains.Select(t => (t.treeDistance, t.heightmapPixelError, t.basemapDistance)).ToArray();
+            try
+            {
+                RenderSettings.fog = false;
+                QualitySettings.lodBias = 6f;
+                foreach (var t in terrains) { t.treeDistance = 30000f; t.heightmapPixelError = 2f; t.basemapDistance = 30000f; }
+                cam.transform.position = new Vector3(350f, 5600f, -5200f);
+                cam.transform.LookAt(new Vector3(350f, 0f, 350f));
+                Render(cam, path, 1920, 1080);
+            }
+            finally
+            {
+                RenderSettings.fog = fog;
+                QualitySettings.lodBias = lodBias;
+                QualitySettings.shadowDistance = shadowDist;
+                for (int i = 0; i < terrains.Length; i++)
+                    (terrains[i].treeDistance, terrains[i].heightmapPixelError, terrains[i].basemapDistance) = keep[i];
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Eye-level frames in each region, to judge the ground, trees and sea up close.</summary>
+        static void GroundShots(string dir)
+        {
+            var cam = ShotCamera(55f, 3500f);
+            try
+            {
+                var views = new (string name, Vector2 from, Vector2 to, float eye)[]
+                {
+                    ("world-road-to-town", new Vector2(330f, 18f), new Vector2(560f, 30f), 1.7f),
+                    ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
+                    ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
+                    ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
+                    ("world-desert", new Vector2(-1350f, -1700f), new Vector2(-2150f, -2250f), 1.7f),
+                    ("world-tundra", new Vector2(1700f, -1650f), new Vector2(2500f, -2500f), 1.7f),
+                    ("world-north-view", new Vector2(560f, 200f), new Vector2(560f, 3000f), 40f),
+                };
+                foreach (var v in views)
+                {
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + v.eye * 0.6f, v.to.y);
+                    cam.transform.position = p;
+                    cam.transform.rotation = Quaternion.LookRotation(q - p);
+                    Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        static void Render(Camera cam, string outPath, int width, int height)
+        {
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            rt.Create();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var request = new RenderPipeline.StandardRequest { destination = rt };
+                if (RenderPipeline.SupportsRenderRequest(cam, request))
+                    RenderPipeline.SubmitRenderRequest(cam, request);
+                else
+                {
+                    cam.targetTexture = rt;
+                    cam.Render();
+                    cam.targetTexture = null;
+                }
+            }
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+            File.WriteAllBytes(outPath, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+            rt.Release();
+            Debug.Log("[World] screenshot -> " + outPath);
+        }
+    }
+}
