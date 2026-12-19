@@ -55,6 +55,12 @@ No attribution is required. It is recorded here for provenance.
 | modular_fort_01 (model) | world town wall pieces | [polyhaven.com/a/modular_fort_01](https://polyhaven.com/a/modular_fort_01) |
 | horse_statue_01 (model) | world town square statue | [polyhaven.com/a/horse_statue_01](https://polyhaven.com/a/horse_statue_01) |
 | street_lamp_01 (model) | world town street lamps | [polyhaven.com/a/street_lamp_01](https://polyhaven.com/a/street_lamp_01) |
+| asphalt_02 | world city streets | [polyhaven.com/a/asphalt_02](https://polyhaven.com/a/asphalt_02) |
+| concrete_wall_004 | world city walls | [polyhaven.com/a/concrete_wall_004](https://polyhaven.com/a/concrete_wall_004) |
+| brick_wall_006 | world city walls | [polyhaven.com/a/brick_wall_006](https://polyhaven.com/a/brick_wall_006) |
+| rectangular_facade_tiles | world city facades | [polyhaven.com/a/rectangular_facade_tiles](https://polyhaven.com/a/rectangular_facade_tiles) |
+| concrete_pavement | world city pavement | [polyhaven.com/a/concrete_pavement](https://polyhaven.com/a/concrete_pavement) |
+| rock_face_01 (model and its textures) | world cave mouth rock | [polyhaven.com/a/rock_face_01](https://polyhaven.com/a/rock_face_01) |
 
 ## Caladea Bold font — Apache License 2.0
 
