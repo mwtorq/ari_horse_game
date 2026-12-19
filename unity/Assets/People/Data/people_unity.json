@@ -5389,7 +5389,7 @@
    "sex": "male",
    "model": "Townsfolk_Frank",
    "place": "town",
-   "wander": 2.5
+   "wander": 0.0
   },
   {
    "name": "Rosa",
@@ -5397,7 +5397,7 @@
    "sex": "female",
    "model": "Townsfolk_Rosa",
    "place": "town",
-   "wander": 2.5
+   "wander": 0.0
   },
   {
    "name": "Juan",
@@ -5405,7 +5405,7 @@
    "sex": "male",
    "model": "Townsfolk_Juan",
    "place": "town",
-   "wander": 2.5
+   "wander": 0.0
   },
   {
    "name": "Mary",
@@ -5413,7 +5413,7 @@
    "sex": "female",
    "model": "Townsfolk_Mary",
    "place": "town",
-   "wander": 2.5
+   "wander": 0.0
   },
   {
    "name": "Gary",
@@ -5421,7 +5421,7 @@
    "sex": "male",
    "model": "Townsfolk_Gary",
    "place": "town",
-   "wander": 2.5
+   "wander": 0.0
   },
   {
    "name": "Ray",
@@ -5429,7 +5429,7 @@
    "sex": "male",
    "model": "Townsfolk_Ray",
    "place": "town",
-   "wander": 2.5
+   "wander": 0.0
   },
   {
    "name": "Mark",
@@ -5437,7 +5437,7 @@
    "sex": "male",
    "model": "Townsfolk_Mark",
    "place": "town",
-   "wander": 2.5
+   "wander": 0.0
   },
   {
    "name": "Liz",

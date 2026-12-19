@@ -34,7 +34,7 @@ for model, r in m['riders'].items():
         'conditionalHide': [{'mesh': k, 'by': v} for k, v in r.get('conditionalHide', {}).items()]})
 # stroll radius (m) by job: shopkeepers stay near their door, hosts by their arena, hands and passers-by roam more
 WANDER = {'stablehand': 7.0, 'farm owner': 6.0, 'background': 10.0}
-def wander(role): return WANDER.get(role, 4.0 if 'host' in role else 2.5)
+def wander(role): return WANDER.get(role, 4.0 if 'host' in role else 0.0)   # shopkeepers stay behind their counters (no pathfinding in shops)
 for n, t in m.get('townsfolk', {}).items():
     u['townsfolk'].append({'name': n, 'role': t['role'], 'sex': t['sex'], 'model': t['model'],
                           'place': t.get('place', 'town'), 'wander': wander(t['role'])})
