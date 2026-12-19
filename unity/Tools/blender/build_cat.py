@@ -78,7 +78,7 @@ a = np.asarray(coat, dtype=np.float32) / 255.0
 lum, sat = a.mean(2), a.max(2) - a.min(2)
 gray = (1 - np.clip((sat - 0.06) / 0.08, 0, 1))[..., None]           # the pelt is gray; eyes, nose and pads are not
 mean = float(np.median(lum[lum > 0.08]))
-ginger = np.array((0.80, 0.47, 0.21), dtype=np.float32)[None, None, :] * (np.clip(lum / mean, 0, 2.2)[..., None] ** 0.8)
+ginger = np.array((0.60, 0.39, 0.22), dtype=np.float32)[None, None, :] * (np.clip(lum / mean, 0, 2.2)[..., None] ** 0.8)
 Image.fromarray((np.clip(ginger * gray + a * (1 - gray), 0, 1) * 255 + 0.5).astype(np.uint8)).save(
     os.path.join(TEX, "cat_coat_ginger.jpg"), quality=90)
 fur = Image.open(os.path.join(SRC, "textures", "Material_93_baseColor.png")).convert("RGBA")
@@ -86,7 +86,7 @@ fur.save(os.path.join(TEX, "cat_fur_atlas.png"))
 f = np.asarray(fur, dtype=np.float32) / 255.0                       # tufts and whiskers, in the ginger coat's color
 fl = f[..., :3].mean(2)
 fmean = float(np.median(fl[f[..., 3] > 0.5])) if (f[..., 3] > 0.5).any() else 0.3
-f[..., :3] = np.clip(np.array((0.80, 0.47, 0.21), dtype=np.float32)[None, None, :] * (np.clip(fl / fmean, 0.3, 2.2)[..., None] ** 0.8), 0, 1)
+f[..., :3] = np.clip(np.array((0.60, 0.39, 0.22), dtype=np.float32)[None, None, :] * (np.clip(fl / fmean, 0.3, 2.2)[..., None] ** 0.8), 0, 1)
 Image.fromarray((f * 255 + 0.5).astype(np.uint8)).save(os.path.join(TEX, "cat_fur_ginger_atlas.png"))
 
 mj_path = os.path.join(ART, "materials.json")
