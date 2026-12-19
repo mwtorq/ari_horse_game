@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace Ranch
 {
-    /// <summary>A place where care work happens: the hay stack, the hand pump or the water trough.</summary>
+    /// <summary>A place where care work happens: the hay stack, the grain bin (Backlog), the hand pump or the water trough.</summary>
     public class RanchStation : MonoBehaviour
     {
-        public enum Kind { Hay, Pump, Trough }
+        public enum Kind { Hay, Pump, Trough, Grain }
 
         public Kind kind;
         public float reach = 2.4f;

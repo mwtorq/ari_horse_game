@@ -10,6 +10,8 @@ namespace Ranch
     [RequireComponent(typeof(CharacterController))]
     public class RanchHorse : MonoBehaviour
     {
+        /// <summary>Goes up when horses are added at run time (Backlog.HorseDealer), so cached horse lists refresh.</summary>
+        public static int Roster;
         public static readonly string[] GaitNames = { "Halt", "Walk", "Trot", "Canter", "Gallop" };
 
         public Transform model;
