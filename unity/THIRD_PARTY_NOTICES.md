@@ -126,6 +126,9 @@ No attribution is required. It is recorded here for provenance.
 | wooden_broom (model) | house furniture, `Models/H_wooden_broom.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wooden_broom](https://polyhaven.com/a/wooden_broom) |
 | vintage_suitcase (model) | house furniture, `Models/H_vintage_suitcase.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) |
 | wicker_basket_02 (model) | house furniture, `Models/H_wicker_basket_02.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
+| garden_hose_wall_mounted_01 (model) | hose reel on the wash rack, part of `Models/WashRack.fbx` (textures 512 px, by `Tools/blender/build_washrack.py`) | [polyhaven.com/a/garden_hose_wall_mounted_01](https://polyhaven.com/a/garden_hose_wall_mounted_01) |
+| wooden_bucket_01 (model) | bucket on the wash rack, part of `Models/WashRack.fbx` (reduced to 3k triangles, textures 512 px) | [polyhaven.com/a/wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) |
+| brushed_concrete (texture) | wash rack pad, `Textures/wash_concrete_*.jpg` (512 px) | [polyhaven.com/a/brushed_concrete](https://polyhaven.com/a/brushed_concrete) |
 | House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decal (grime) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
 ## Caladea Bold font — Apache License 2.0

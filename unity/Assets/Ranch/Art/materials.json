@@ -918,6 +918,108 @@
    "cull": "off",
    "alphaClip": 0.35,
    "instancing": false
+  },
+  {
+   "name": "wash_concrete",
+   "base": "Textures/wash_concrete_diff.jpg",
+   "normal": "Textures/wash_concrete_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    0.99,
+    0.96
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "wash_drain",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.16,
+    0.16,
+    0.15
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.6,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "wash_rope",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.7,
+    0.6,
+    0.43
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "wash_hose_reel",
+   "base": "Textures/wash_hose_reel_diff.jpg",
+   "normal": "Textures/wash_hose_reel_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "wash_hose",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.15,
+    0.3,
+    0.14
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "wash_bucket",
+   "base": "Textures/wash_bucket_diff.jpg",
+   "normal": "Textures/wash_bucket_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
   }
  ],
  "terrain": [
