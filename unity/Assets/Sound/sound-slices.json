@@ -1,0 +1,455 @@
+[
+ {
+  "file": "Hoof/Stone/walk_01.ogg",
+  "source": "479701",
+  "start": 16.139,
+  "length": 0.125
+ },
+ {
+  "file": "Hoof/Stone/walk_02.ogg",
+  "source": "479701",
+  "start": 17.688,
+  "length": 0.123
+ },
+ {
+  "file": "Hoof/Stone/walk_03.ogg",
+  "source": "479701",
+  "start": 18.095,
+  "length": 0.32
+ },
+ {
+  "file": "Hoof/Stone/walk_04.ogg",
+  "source": "479701",
+  "start": 19.857,
+  "length": 0.267
+ },
+ {
+  "file": "Hoof/Stone/walk_05.ogg",
+  "source": "479701",
+  "start": 22.256,
+  "length": 0.202
+ },
+ {
+  "file": "Hoof/Stone/walk_06.ogg",
+  "source": "479701",
+  "start": 23.01,
+  "length": 0.225
+ },
+ {
+  "file": "Hoof/Stone/gallop_01.ogg",
+  "source": "479769",
+  "start": 6.353,
+  "length": 0.14
+ },
+ {
+  "file": "Hoof/Stone/gallop_02.ogg",
+  "source": "479769",
+  "start": 10.286,
+  "length": 0.174
+ },
+ {
+  "file": "Hoof/Stone/gallop_03.ogg",
+  "source": "479769",
+  "start": 11.046,
+  "length": 0.2
+ },
+ {
+  "file": "Hoof/Stone/gallop_04.ogg",
+  "source": "479769",
+  "start": 11.632,
+  "length": 0.175
+ },
+ {
+  "file": "Hoof/Stone/gallop_05.ogg",
+  "source": "479769",
+  "start": 12.102,
+  "length": 0.096
+ },
+ {
+  "file": "Hoof/Stone/gallop_06.ogg",
+  "source": "479769",
+  "start": 16.086,
+  "length": 0.121
+ },
+ {
+  "file": "Hoof/Gravel/walk_01.ogg",
+  "source": "479693",
+  "start": 7.536,
+  "length": 0.229
+ },
+ {
+  "file": "Hoof/Gravel/walk_02.ogg",
+  "source": "479693",
+  "start": 11.003,
+  "length": 0.106
+ },
+ {
+  "file": "Hoof/Gravel/walk_03.ogg",
+  "source": "479693",
+  "start": 17.357,
+  "length": 0.188
+ },
+ {
+  "file": "Hoof/Gravel/walk_05.ogg",
+  "source": "479693",
+  "start": 19.642,
+  "length": 0.132
+ },
+ {
+  "file": "Hoof/Gravel/walk_06.ogg",
+  "source": "479693",
+  "start": 26.605,
+  "length": 0.3
+ },
+ {
+  "file": "Hoof/Wood/gallop_03.ogg",
+  "source": "479700",
+  "start": 5.098,
+  "length": 0.22
+ },
+ {
+  "file": "Hoof/Wood/gallop_04.ogg",
+  "source": "479700",
+  "start": 6.367,
+  "length": 0.207
+ },
+ {
+  "file": "Hoof/Wood/gallop_05.ogg",
+  "source": "479700",
+  "start": 7.652,
+  "length": 0.113
+ },
+ {
+  "file": "Hoof/Wood/gallop_06.ogg",
+  "source": "479700",
+  "start": 8.169,
+  "length": 0.098
+ },
+ {
+  "file": "Hoof/Dirt/trot_01.ogg",
+  "source": "675422",
+  "start": 13.25,
+  "length": 0.133
+ },
+ {
+  "file": "Hoof/Dirt/trot_02.ogg",
+  "source": "675422",
+  "start": 13.843,
+  "length": 0.101
+ },
+ {
+  "file": "Hoof/Dirt/trot_03.ogg",
+  "source": "675422",
+  "start": 14.421,
+  "length": 0.15
+ },
+ {
+  "file": "Hoof/Dirt/trot_04.ogg",
+  "source": "675422",
+  "start": 14.998,
+  "length": 0.24
+ },
+ {
+  "file": "Hoof/Dirt/trot_05.ogg",
+  "source": "675422",
+  "start": 15.87,
+  "length": 0.177
+ },
+ {
+  "file": "Hoof/Dirt/trot_06.ogg",
+  "source": "675422",
+  "start": 26.08,
+  "length": 0.141
+ },
+ {
+  "file": "Hoof/Dirt/walk_01.ogg",
+  "source": "479779",
+  "start": 0.634,
+  "length": 0.134
+ },
+ {
+  "file": "Hoof/Dirt/walk_02.ogg",
+  "source": "479779",
+  "start": 2.888,
+  "length": 0.3
+ },
+ {
+  "file": "Hoof/Dirt/walk_03.ogg",
+  "source": "479779",
+  "start": 6.438,
+  "length": 0.13
+ },
+ {
+  "file": "Hoof/Dirt/walk_04.ogg",
+  "source": "479779",
+  "start": 7.357,
+  "length": 0.112
+ },
+ {
+  "file": "Hoof/Dirt/walk_05.ogg",
+  "source": "479779",
+  "start": 8.09,
+  "length": 0.219
+ },
+ {
+  "file": "Hoof/Dirt/walk_06.ogg",
+  "source": "479779",
+  "start": 8.877,
+  "length": 0.112
+ },
+ {
+  "file": "Hoof/Dirt/gallop_01.ogg",
+  "source": "479698",
+  "start": 1.514,
+  "length": 0.198
+ },
+ {
+  "file": "Hoof/Dirt/gallop_02.ogg",
+  "source": "479698",
+  "start": 5.253,
+  "length": 0.117
+ },
+ {
+  "file": "Hoof/Dirt/gallop_03.ogg",
+  "source": "479698",
+  "start": 7.283,
+  "length": 0.123
+ },
+ {
+  "file": "Hoof/Dirt/gallop_04.ogg",
+  "source": "479698",
+  "start": 9.884,
+  "length": 0.136
+ },
+ {
+  "file": "Hoof/Dirt/gallop_05.ogg",
+  "source": "479698",
+  "start": 11.152,
+  "length": 0.169
+ },
+ {
+  "file": "Hoof/Dirt/gallop_06.ogg",
+  "source": "479698",
+  "start": 12.225,
+  "length": 0.2
+ },
+ {
+  "file": "Hoof/Grass/walk_01.ogg",
+  "source": "479704",
+  "start": 3.546,
+  "length": 0.128
+ },
+ {
+  "file": "Hoof/Grass/walk_02.ogg",
+  "source": "479704",
+  "start": 4.022,
+  "length": 0.299
+ },
+ {
+  "file": "Hoof/Grass/walk_03.ogg",
+  "source": "479704",
+  "start": 4.805,
+  "length": 0.11
+ },
+ {
+  "file": "Hoof/Grass/walk_04.ogg",
+  "source": "479704",
+  "start": 5.354,
+  "length": 0.152
+ },
+ {
+  "file": "Hoof/Grass/walk_05.ogg",
+  "source": "479704",
+  "start": 5.832,
+  "length": 0.194
+ },
+ {
+  "file": "Hoof/Grass/walk_06.ogg",
+  "source": "479704",
+  "start": 6.816,
+  "length": 0.158
+ },
+ {
+  "file": "Hoof/Grass/gallop_01.ogg",
+  "source": "479694",
+  "start": 4.023,
+  "length": 0.2
+ },
+ {
+  "file": "Hoof/Grass/gallop_02.ogg",
+  "source": "479694",
+  "start": 10.159,
+  "length": 0.123
+ },
+ {
+  "file": "Hoof/Grass/gallop_03.ogg",
+  "source": "479694",
+  "start": 12.275,
+  "length": 0.2
+ },
+ {
+  "file": "Hoof/Grass/gallop_04.ogg",
+  "source": "479694",
+  "start": 12.701,
+  "length": 0.172
+ },
+ {
+  "file": "Hoof/Grass/gallop_05.ogg",
+  "source": "479694",
+  "start": 15.017,
+  "length": 0.147
+ },
+ {
+  "file": "Hoof/Grass/gallop_06.ogg",
+  "source": "479694",
+  "start": 16.001,
+  "length": 0.2
+ },
+ {
+  "file": "Hoof/Water/walk_01.ogg",
+  "source": "479696",
+  "start": 1.814,
+  "length": 0.198
+ },
+ {
+  "file": "Hoof/Water/walk_02.ogg",
+  "source": "479696",
+  "start": 2.766,
+  "length": 0.334
+ },
+ {
+  "file": "Hoof/Water/walk_03.ogg",
+  "source": "479696",
+  "start": 11.213,
+  "length": 0.117
+ },
+ {
+  "file": "Hoof/Water/walk_04.ogg",
+  "source": "479696",
+  "start": 11.905,
+  "length": 0.139
+ },
+ {
+  "file": "Hoof/Water/walk_05.ogg",
+  "source": "479696",
+  "start": 12.683,
+  "length": 0.166
+ },
+ {
+  "file": "Hoof/Straw/trot_01.ogg",
+  "source": "675423",
+  "start": 7.683,
+  "length": 0.24
+ },
+ {
+  "file": "Hoof/Straw/trot_02.ogg",
+  "source": "675423",
+  "start": 13.715,
+  "length": 0.189
+ },
+ {
+  "file": "Hoof/Straw/trot_03.ogg",
+  "source": "675423",
+  "start": 14.647,
+  "length": 0.155
+ },
+ {
+  "file": "Hoof/Straw/trot_04.ogg",
+  "source": "675423",
+  "start": 15.308,
+  "length": 0.24
+ },
+ {
+  "file": "Hoof/Straw/trot_05.ogg",
+  "source": "675423",
+  "start": 31.419,
+  "length": 0.24
+ },
+ {
+  "file": "Hoof/Straw/trot_06.ogg",
+  "source": "675423",
+  "start": 39.093,
+  "length": 0.24
+ },
+ {
+  "file": "Horse/Voice/whinny_01.ogg",
+  "source": "675418",
+  "start": 0.53,
+  "length": 1.74
+ },
+ {
+  "file": "Horse/Voice/whinny_02.ogg",
+  "source": "675418",
+  "start": 3.41,
+  "length": 2.13
+ },
+ {
+  "file": "Horse/Voice/whinny_03.ogg",
+  "source": "675418",
+  "start": 7.29,
+  "length": 1.7
+ },
+ {
+  "file": "Horse/Voice/snort_01.ogg",
+  "source": "479705",
+  "start": 7.99,
+  "length": 0.86
+ },
+ {
+  "file": "Horse/Voice/snort_02.ogg",
+  "source": "479705",
+  "start": 8.9,
+  "length": 0.62
+ },
+ {
+  "file": "Horse/Voice/snort_03.ogg",
+  "source": "479705",
+  "start": 9.5,
+  "length": 0.74
+ },
+ {
+  "file": "Horse/Voice/snort_04.ogg",
+  "source": "479705",
+  "start": 20.13,
+  "length": 1.01
+ },
+ {
+  "file": "Ambient/Ranch/bed_day_01.ogg",
+  "source": "675016",
+  "start": 5,
+  "length": 63.0,
+  "loop": true
+ },
+ {
+  "file": "Ambient/Wind/loop_01.ogg",
+  "source": "438886",
+  "start": 3.6,
+  "length": 20.9,
+  "loop": true
+ },
+ {
+  "file": "Horse/Breath/calm_01.ogg",
+  "source": "479705",
+  "start": 0.3,
+  "length": 6.5,
+  "loop": true
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_01.ogg",
+  "source": "479616",
+  "start": 2.5,
+  "length": 2.3
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_02.ogg",
+  "source": "479616",
+  "start": 6.7,
+  "length": 1.5
+ },
+ {
+  "file": "Ambient/Ranch/spot_day_03.ogg",
+  "source": "479616",
+  "start": 10.7,
+  "length": 1.9
+ }
+]

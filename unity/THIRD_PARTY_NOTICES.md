@@ -37,3 +37,26 @@ No attribution is required. It is recorded here for provenance.
 | stony_dirt_path | foundations | [polyhaven.com/a/stony_dirt_path](https://polyhaven.com/a/stony_dirt_path) |
 | leafy_grass | terrain lawn layers (recolored; untouched copies kept as `terrain_*_src.jpg`) | [polyhaven.com/a/leafy_grass](https://polyhaven.com/a/leafy_grass) |
 | grass_path_2 | terrain dirt lane (recolored; untouched copy kept as `terrain_path_src.jpg`) | [polyhaven.com/a/grass_path_2](https://polyhaven.com/a/grass_path_2) |
+
+## Craig Smith sound library (Freesound user craigsmith) — CC0 1.0 (public domain)
+
+No attribution is required; recorded here for provenance. Files under `unity/Assets/Sound/Resources/Sound/` were cut from the high-quality Freesound previews of these recordings (single hoof strikes, single calls, seamless loops), high-passed at 40 Hz and peak- or loudness-normalized. Exact cut times are in `unity/Assets/Sound/sound-slices.json`.
+
+| Recording | Used as |
+|---|---|
+| [G56-31-Light Outdoor Wind.wav](https://freesound.org/people/craigsmith/sounds/438886/) | 1 file: `Ambient/Wind/loop` |
+| [R30-40-Western Meadow Lark Calls.wav](https://freesound.org/people/craigsmith/sounds/479616/) | 3 files: `Ambient/Ranch/spot` |
+| [R13-21-Horse on Gravel.wav](https://freesound.org/people/craigsmith/sounds/479693/) | 5 files: `Hoof/Gravel/walk` |
+| [R13-22-Horse Runs on Soft Ground.wav](https://freesound.org/people/craigsmith/sounds/479694/) | 6 files: `Hoof/Grass/gallop` |
+| [R13-24-Horse in Water Then Land.wav](https://freesound.org/people/craigsmith/sounds/479696/) | 5 files: `Hoof/Water/walk` |
+| [R13-26-Horse Muffled Hooves on Dirt.wav](https://freesound.org/people/craigsmith/sounds/479698/) | 6 files: `Hoof/Dirt/gallop` |
+| [R13-28-Horse on Rickety Wooden Bridge.wav](https://freesound.org/people/craigsmith/sounds/479700/) | 4 files: `Hoof/Wood/gallop` |
+| [R13-29-Horse with Slow Pace on Stone.wav](https://freesound.org/people/craigsmith/sounds/479701/) | 6 files: `Hoof/Stone/walk` |
+| [R13-32-Horse in Tall Grass.wav](https://freesound.org/people/craigsmith/sounds/479704/) | 6 files: `Hoof/Grass/walk` |
+| [R13-33-Horse Breath and Snort.wav](https://freesound.org/people/craigsmith/sounds/479705/) | 5 files: `Horse/Breath/calm`, `Horse/Voice/snort` |
+| [R14-38-Horse Gallops on Cobblestone.wav](https://freesound.org/people/craigsmith/sounds/479769/) | 6 files: `Hoof/Stone/gallop` |
+| [R19-21-Horse Walks By.wav](https://freesound.org/people/craigsmith/sounds/479779/) | 6 files: `Hoof/Dirt/walk` |
+| [S31-30 Barnyard bg.wav](https://freesound.org/people/craigsmith/sounds/675016/) | 1 file: `Ambient/Ranch/bed` |
+| [S01-07_Classic horse whinny.wav](https://freesound.org/people/craigsmith/sounds/675418/) | 3 files: `Horse/Voice/whinny` |
+| [S01-01_Horse trots in on hard dirt; stops; trotting out.wav](https://freesound.org/people/craigsmith/sounds/675422/) | 6 files: `Hoof/Dirt/trot` |
+| [S15-16 Horse trots in stable; movement in background.wav](https://freesound.org/people/craigsmith/sounds/675423/) | 6 files: `Hoof/Straw/trot` |

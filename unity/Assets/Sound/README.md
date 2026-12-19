@@ -59,6 +59,15 @@ Loops must loop cleanly.
 Surfaces: `Grass`, `DryGrass`, `Dirt`, `Mud`, `Gravel`, `Sand`, `Snow`, `Ice`, `Water`, `Wood`, `Straw`, `Stone`,
 `Concrete`, `Metal`.
 
+## First sample set (Dec 19, 2026)
+
+75 files cut from Craig Smith's CC0 field recordings of real horses (see `unity/THIRD_PARTY_NOTICES.md`;
+cut times in `sound-slices.json`): hoof strikes on grass (walk, gallop), dirt (walk, trot, gallop), stone
+(walk, gallop), gravel (walk), wood (gallop), stable straw (trot) and water (walk); whinnies, snorts and calm
+breathing; a ranch barnyard bed, meadowlark calls and light wind. Not yet covered: player footsteps, tack,
+eating and drinking, action sounds, hard breathing, and the other regions. `Editor/SoundImportRules.cs` imports
+them as mono Vorbis (one-shots decompressed on load, ambience streamed).
+
 ## Licenses
 
 Only CC0 or CC-BY sounds go in this public repo, and every file is listed with its source, author and license

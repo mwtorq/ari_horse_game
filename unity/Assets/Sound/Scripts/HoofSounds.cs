@@ -171,7 +171,7 @@ namespace GameSound
             Surface s = SurfaceProbe.At(pos);
             LastSurface = s;
             string cls = GaitClass[gait];
-            var clip = SoundBank.PickFirst(SoundBank.SurfaceKeys("Hoof", s, cls, "walk"));
+            var clip = SoundBank.PickFirst(SoundBank.SurfaceKeys("Hoof", s, cls, "walk", "trot", "canter", "gallop"));
             bool fore = hoof == LeftFore || hoof == RightFore;
             float v = volume * GaitVolume[gait] * (fore ? 1f : 0.9f);
             if (!shod && SurfaceRules.Softness(s) < 0.3f) v *= 0.7f;      // a bare hoof rings less on hard ground
