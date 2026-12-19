@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Opening;
 using UnityEngine;
 
@@ -32,6 +33,24 @@ namespace Saves
         public void SceneReady(bool showTitle, string greeting, bool opening)
         {
             paused = false;
+            screen = Screen.Hidden;
+            StopAllCoroutines();
+            StartCoroutine(ReadySoon(showTitle, greeting, opening));
+        }
+
+        // Wait until every object in the scene has started (and drawn a frame) before stopping time and
+        // taking the controls away.
+        IEnumerator ReadySoon(bool showTitle, string greeting, bool opening)
+        {
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var d = SaveDirector.Instance;
+            if (d == null || d.Player == null) yield break;
+            Ready(showTitle, greeting, opening);
+        }
+
+        void Ready(bool showTitle, string greeting, bool opening)
+        {
             var p = Profiles.Active;
             if (p != null && !p.named) { BeginName(true); }
             else if (opening) { StartStory(greeting); return; }
@@ -48,6 +67,7 @@ namespace Saves
 
         void Show(Screen s)
         {
+            if (s != Screen.Name) CloseKeyboard();
             screen = s;
             if (!paused)
             {
@@ -65,6 +85,7 @@ namespace Saves
 
         void Hide()
         {
+            CloseKeyboard();
             screen = Screen.Hidden;
             GUIUtility.keyboardControl = 0;
             if (!paused) return;
@@ -129,7 +150,10 @@ namespace Saves
 
             if (d.Loading)
             {
-                GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), shade);
+                var was = GUI.color;
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Texture2D.whiteTexture);
+                GUI.color = was;
                 var p = Profiles.Active;
                 GUI.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
                 return;
@@ -223,12 +247,12 @@ namespace Saves
             GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Your name", body);
             y += row * 0.85f;
             Rect f = new Rect(r.x + r.width * 0.15f, y, r.width * 0.7f, row);
-            nameField = GUI.TextField(f, nameField, 24, field);
+            nameField = Field(f, nameField, 1, "Your name");
             y += row * 1.3f;
             GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Farm name", body);
             y += row * 0.85f;
             f.y = y;
-            farmField = GUI.TextField(f, farmField, 24, field);
+            farmField = Field(f, farmField, 2, "Farm name");
             y += row * 1.5f;
 
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
@@ -301,6 +325,45 @@ namespace Saves
             GUI.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, body);
             GUI.color = Color.white;
             GUI.Label(nr, notice, body);
+        }
+
+        // ------------------------------------------------------------------ typing
+
+        TouchScreenKeyboard keyboard;
+        int typing;                 // which field the on-screen keyboard is filling: 1 name, 2 farm
+
+        /// <summary>A name box. On a phone or tablet a tap opens the system keyboard directly (IMGUI's own text
+        /// editing is not used there); elsewhere it is an ordinary text field.</summary>
+        string Field(Rect r, string value, int id, string hint)
+        {
+            if (!TouchScreenKeyboard.isSupported) return GUI.TextField(r, value, 24, field);
+            if (keyboard != null && typing == id)
+            {
+                if (keyboard.status == TouchScreenKeyboard.Status.Visible || keyboard.status == TouchScreenKeyboard.Status.Done)
+                    value = Trim24(keyboard.text);
+                if (keyboard.status != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
+            }
+            string shown = value.Length > 0 ? value : hint;
+            if (GUI.Button(r, shown + (typing == id ? "|" : ""), field))
+            {
+                if (keyboard != null && keyboard.active) keyboard.active = false;
+                keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
+                typing = keyboard != null ? id : 0;
+            }
+            return value;
+        }
+
+        static string Trim24(string s)
+        {
+            s = s ?? "";
+            return s.Length > 24 ? s.Substring(0, 24) : s;
+        }
+
+        void CloseKeyboard()
+        {
+            if (keyboard != null && keyboard.active) keyboard.active = false;
+            keyboard = null;
+            typing = 0;
         }
 
         // ------------------------------------------------------------------ layout

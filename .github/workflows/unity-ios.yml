@@ -198,6 +198,9 @@ jobs:
           if [ "$USE_CCACHE" = "1" ]; then
             CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
           fi
+          # Diagnostic for B149: how the generated code is compiled inside this project.
+          grep -n -i "il2cpp" Unity-iPhone.xcodeproj/project.pbxproj | cut -c1-900 | head -40 || true
+          ls | head -40
           START=$(date +%s)
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
@@ -224,6 +227,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$USE_CCACHE" = "1" ]; then CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20; fi
           echo "Xcode archive took ${SECS} s"
+          find "$HOME/Library/Developer/Xcode/DerivedData" -maxdepth 7 -iname "*il2cpp*" 2>/dev/null | head -20 || true
+          du -sh "$HOME/Library/Developer/Xcode/DerivedData"/* 2>/dev/null | head -5 || true
 
       - name: Package SideStore IPA
         run: |

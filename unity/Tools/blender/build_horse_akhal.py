@@ -310,8 +310,72 @@ def add_saddle():
     grp = ob.vertex_groups.new(name=bone.name)
     grp.add(list(range(len(me.vertices))), 1.0, 'REPLACE')
     ob.parent = arm
+    # no parent inverse here: the saddle fit below was tuned with the armature scale applied
     mod = ob.modifiers.new("Armature", 'ARMATURE')
     mod.object = arm
+    # Bridle: the paint horse's headstall carried onto this head by landmarks (poll, eyes, muzzle tip) and
+    # bound to the head bone.
+    try:
+        import tack_fit
+        p_arm = [o for o in new if o.type == 'ARMATURE'][0]
+        p_arm.data.pose_position = 'REST'
+        bpy.context.view_layer.update()
+
+        def joint(a, key):
+            b = [x for x in a.data.bones if key in x.name][0]
+            return np.array(a.matrix_world @ b.head_local)
+
+        bridle_src = min(tack_obs, key=lambda o: world_points(o)[:, 1].mean())
+        if bridle_src is src:
+            raise RuntimeError("no separate bridle mesh")
+        p_frame = tack_fit.head_frame(world_points(coat_obs[0]), np.vstack([world_points(o) for o in new if has(o, "horse_eye")]),
+                                      (joint(p_arm, "L_Ear_00") + joint(p_arm, "R_Ear_00")) / 2.0,
+                                      (joint(p_arm, "L_Nose") + joint(p_arm, "R_Nose")) / 2.0)
+        mine = [o for o in bpy.data.objects if o.type == 'MESH' and o not in new and o is not ob]
+        eyes = np.vstack([world_points(o) for o in mine if any(m and "eye" in m.name.lower() for m in o.data.materials)])
+        mouth = [o for o in mine if any(m and "mouth" in m.name.lower() for m in o.data.materials)][0]
+        a_frame = tack_fit.head_frame(body, eyes, (joint(arm, "ear_01.L") + joint(arm, "ear_01.R")) / 2.0,
+                                      world_points(mouth).mean(axis=0))
+        bme = bridle_src.data.copy()
+        bme.name = "AkhalBridle"
+        carried = tack_fit.carry(world_points(bridle_src), p_frame, a_frame)
+        for v, co in zip(bme.vertices, carried):
+            v.co = co
+        bme.materials.clear()
+        bme.materials.append(tack)
+        for poly in bme.polygons:
+            poly.material_index = 0
+            poly.use_smooth = True
+        bob = bpy.data.objects.new("AkhalBridle", bme)
+        sc.collection.objects.link(bob)
+        # Each bridle vertex moves with the skin under it: weights copied from the nearest coat vertex
+        # (the skull is not one bone on this rig, so one rigid bone left the straps floating off the face).
+        from mathutils import kdtree
+        tree = kdtree.KDTree(len(coat_ob.data.vertices))
+        for i, co in enumerate(body):
+            tree.insert(co, i)
+        tree.balance()
+        names = {g.index: g.name for g in coat_ob.vertex_groups}
+        groups = {}
+        for vi, co in enumerate(carried):
+            _, near, _ = tree.find(co)
+            for g in coat_ob.data.vertices[near].groups:
+                if g.weight > 0.01:
+                    nm = names[g.group]
+                    if nm not in groups:
+                        groups[nm] = bob.vertex_groups.new(name=nm)
+                    groups[nm].add([vi], g.weight, 'REPLACE')
+        head_bone = max(groups, key=lambda nm: sum(1 for v in bme.vertices for g in v.groups if bob.vertex_groups[g.group].name == nm))
+        class _B: name = head_bone
+        head_bone = _B
+        bob.parent = arm
+        bob.matrix_parent_inverse = arm.matrix_world.inverted()
+        bmod = bob.modifiers.new("Armature", 'ARMATURE')
+        bmod.object = arm
+        print("RESULT bridle", len(bme.polygons), "faces on", head_bone.name, "head length %.2f -> %.2f width %.2f -> %.2f" %
+              (p_frame["length"], a_frame["length"], p_frame["width"], a_frame["width"]))
+    except Exception as e:
+        print("RESULT bridle skipped:", e)
     for o in new:
         bpy.data.objects.remove(o, do_unlink=True)
     for a2 in [x for x in bpy.data.armatures if x not in arms0]:

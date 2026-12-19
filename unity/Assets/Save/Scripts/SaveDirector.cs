@@ -1,3 +1,4 @@
+using System.Collections;
 using Ranch;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -32,12 +33,21 @@ namespace Saves
         static void Boot()
         {
             if (Instance != null) return;
-            Profiles.Load();
-            RanchStore.GetFloat = Profiles.GetFloat;
-            RanchStore.SetFloat = Profiles.SetFloat;
-            RanchStore.GetInt = Profiles.GetInt;
-            RanchStore.SetInt = Profiles.SetInt;
-            RanchStore.Flush = Profiles.Flush;
+            try
+            {
+                Profiles.Load();
+                RanchStore.GetFloat = (k, d) => Profiles.GetFloat(k, d);
+                RanchStore.SetFloat = (k, v) => Profiles.SetFloat(k, v);
+                RanchStore.GetInt = (k, d) => Profiles.GetInt(k, d);
+                RanchStore.SetInt = (k, v) => Profiles.SetInt(k, v);
+                RanchStore.Flush = () => Profiles.Flush();
+            }
+            catch (System.Exception e)
+            {
+                // Saves are never worth a game that will not start: play on with the old on-device store.
+                Debug.LogError("Save: could not open profiles, playing without them: " + e);
+                return;
+            }
 
             var go = new GameObject("Save");
             DontDestroyOnLoad(go);
@@ -124,7 +134,22 @@ namespace Saves
             Profiles.Frozen = true;
             Player = null;
             Time.timeScale = 1f;
-            var op = SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+            StartCoroutine(ReloadRanch(SceneManager.GetActiveScene().buildIndex));
+        }
+
+        // The ranch and world are large. Loading a fresh copy while the old one is still up would hold both in
+        // memory at once, more than an iPad allows, so unload first (into an empty scene), free memory, then load.
+        IEnumerator ReloadRanch(int index)
+        {
+            yield return null;                                       // let this frame's screens finish
+            var old = SceneManager.GetActiveScene();
+            var blank = SceneManager.CreateScene("Loading " + Time.frameCount);
+            SceneManager.SetActiveScene(blank);
+            var unload = SceneManager.UnloadSceneAsync(old);
+            if (unload != null) while (!unload.isDone) yield return null;
+            yield return Resources.UnloadUnusedAssets();
+            System.GC.Collect();
+            var op = SceneManager.LoadSceneAsync(index, LoadSceneMode.Single);
             if (op == null) { Loading = false; Profiles.Frozen = false; }
         }
 
