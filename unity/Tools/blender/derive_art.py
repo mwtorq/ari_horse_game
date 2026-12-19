@@ -173,6 +173,13 @@ lawn2 = recolor(keep_source("terrain_dry_diff.jpg"), (128, 146, 72), sat=0.8, co
 lawn2.save(os.path.join(TEX, "terrain_dry_diff.jpg"), quality=90)
 path = recolor(keep_source("terrain_path_diff.jpg"), (228, 196, 150), sat=0.8, contrast=0.8)
 path.save(os.path.join(TEX, "terrain_path_diff.jpg"), quality=90)
+# The terrain shader reads smoothness from the diffuse alpha, and on iOS a texture without alpha is
+# compressed with alpha 1, which turns the ground into a gray mirror of the sky at low angles (B189).
+# So the terrain layers use RGBA copies with a low, matte smoothness in the alpha.
+for _key, _alpha in (("grass", 13), ("path", 20), ("dry", 13)):
+    _im = Image.open(os.path.join(TEX, f"terrain_{_key}_diff.jpg")).convert("RGB")
+    _im.putalpha(_alpha)
+    _im.save(os.path.join(TEX, f"terrain_{_key}_matte.png"), optimize=True)
 
 
 # ---------------------------------------------------------------- ground tufts (lawn, tall grass, wildflowers)
@@ -273,9 +280,9 @@ mat("bark", base="Textures/tree02_bark_diff.jpg", normal="Textures/tree02_bark_n
 mat("ground_tufts", base="Textures/ground_tuft_atlas.png", cull="off", alphaClip=0.3, instancing=True, smoothness=0.0)
 mj["materials"] = list(M.values())
 mj["terrain"] = [
-    {"key": "grass", "base": "Textures/terrain_grass_diff.jpg", "normal": "Textures/terrain_grass_nor.jpg", "tile": 3.4},
-    {"key": "path", "base": "Textures/terrain_path_diff.jpg", "normal": "Textures/terrain_path_nor.jpg", "tile": 3.0},
-    {"key": "dry", "base": "Textures/terrain_dry_diff.jpg", "normal": "Textures/terrain_grass_nor.jpg", "tile": 5.3},
+    {"key": "grass", "base": "Textures/terrain_grass_matte.png", "normal": "Textures/terrain_grass_nor.jpg", "tile": 3.4},
+    {"key": "path", "base": "Textures/terrain_path_matte.png", "normal": "Textures/terrain_path_nor.jpg", "tile": 3.0},
+    {"key": "dry", "base": "Textures/terrain_dry_matte.png", "normal": "Textures/terrain_grass_nor.jpg", "tile": 5.3},
 ]
 json.dump(mj, open(mj_path, "w"), indent=1)
 print("materials", len(mj["materials"]))

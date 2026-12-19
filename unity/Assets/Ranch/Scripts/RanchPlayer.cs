@@ -115,6 +115,8 @@ namespace Ranch
             Vector2 look = Vector2.zero;
             ReadTouches(ref move, ref look);
             ReadKeyboardAndMouse(ref move, ref look);
+            // The world map covers the screen: touches belong to it, not to walking or the camera.
+            if (RanchMap.IsOpen) { move = Vector2.zero; look = Vector2.zero; }
 
             float dt = Time.deltaTime;
             if (mount != null) { UpdateRiding(move, look, dt); return; }
@@ -377,6 +379,7 @@ namespace Ranch
         bool OverButton(Vector2 gui)
         {
             if (LookButtonRect().Contains(gui)) return true;
+            if (RanchMap.Available && MapButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
             if (quests != null && quests.Over(gui)) return true;
             if (show != null && show.Over(gui)) return true;
@@ -578,11 +581,25 @@ namespace Ranch
             return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
         }
 
+        static Rect MapButtonRect()
+        {
+            Rect look = LookButtonRect();
+            float w = look.height * 2.2f;
+            return new Rect(look.x - w - look.height * 0.4f, look.y, w, look.height);
+        }
+
         void OnGUI()
         {
+            if (RanchMap.IsOpen) return;
             if (buttonStyle == null)
             {
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            }
+            if (RanchMap.Available)
+            {
+                buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
+                GUI.color = new Color(1f, 1f, 1f, 0.8f);
+                if (GUI.Button(MapButtonRect(), "Map", buttonStyle)) { RanchMap.Toggle(); GUI.color = Color.white; return; }
             }
             buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.8f);

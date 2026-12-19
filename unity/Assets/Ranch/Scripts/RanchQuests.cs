@@ -166,6 +166,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            if (RanchMap.IsOpen) return;
             if (near == null && open == null) return;
             if (label == null)
             {
