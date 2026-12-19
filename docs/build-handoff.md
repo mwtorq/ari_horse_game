@@ -342,10 +342,9 @@ These are the user's words (Nov 10), with corrections:
   - Default branch: `main`. Working branch: `ongoing`.
   - User (Nov 10): "Use main as the default branch; use ongoing as the working branch. All PR should be committed to ongoing to be merged to main."
 - **Practice since Nov 26:**
-  - Agent feature branches (`cursor/<name>-<suffix>`) PR directly into **`main`**, as the README says.
-  - `ongoing` is stale: its last merge was #7 on Nov 26.
-  - The user's global rule says PRs go to `dev` unless noted. There is no `dev` branch, so PRs go to `main`.
-  - Open new work as `cursor/...` → `main` unless the user restores `ongoing` → `main`.
+  - From Nov 26 to Dec 18, agent feature branches (`cursor/<name>-<suffix>`) PR'd directly into `main` and `ongoing` went stale (its last merge was #7 on Nov 26).
+  - **Dec 19, 2026: the user restored `ongoing` as the working branch.** It was synced to `main` with a merge commit (tree identical to `main`; the six ongoing-only Horse Tales v9 to v12 concept-sheet commits stay in history but were not carried forward). Open PRs #51 and #52 were retargeted to `ongoing`.
+  - Open new work as a feature branch → `ongoing`; the user merges `ongoing` → `main`.
 - **Top-level layout on `main`:**
   - `HorseGame/` (Swift/SceneKit app) and `HorseGame.xcodeproj`
   - `web-3d-game/` (Three.js)
@@ -483,7 +482,7 @@ gh workflow run "Build iOS (App Store IPA)" --repo mwtorq/ari_horse_game --ref <
    - **Never call it "Copilot credits."** No daily, weekly or monthly forecasts unless asked.
 2. **End every answer with a confidence footnote**, for example "(confidence: 70% ± 10%)". Don't invent it; widen the ± when unsure.
 3. **No repo-wide search or grep**; it has been very slow. Read specific files, or use `git show`, `git log --all` and `git rev-list`.
-4. **PRs go to the `dev` branch unless noted.** Here there is no `dev`, so PRs go to `main`.
+4. **PRs go to the `dev` branch unless noted.** Here there is no `dev`; PRs go to `ongoing`, which merges to `main`.
 5. **Propose alternatives before implementing** when there's a real choice. Propose commits and PRs when changes need merging.
 6. **Be conservative with tokens**, but comprehensive: don't skip steps that cause rework.
 7. **On Auto, never use Grok models.**
@@ -533,7 +532,7 @@ gh workflow run "Build iOS (App Store IPA)" --repo mwtorq/ari_horse_game --ref <
 
 | PR | Branch → base | Note |
 |---|---|---|
-| [#50](https://github.com/mwtorq/ari_horse_game/pull/50) | `cursor/unity-m1-ranch-ea5a` → `main` | Unity M1; current direction |
+| [#50](https://github.com/mwtorq/ari_horse_game/pull/50) | `cursor/unity-m1-ranch-ea5a` → `main` | Unity M1; current direction. **Merged Dec 19**; follow-up look pass is #52 → `ongoing` |
 | [#49](https://github.com/mwtorq/ari_horse_game/pull/49) | `cursor/ranch-soft-stream-100-5cd5` → `cursor/combined-densify-ipa-now` | SceneKit ranch densify to 100% |
 | [#48](https://github.com/mwtorq/ari_horse_game/pull/48) | `cursor/ranch-washer-soft-ready-5cd5` → combined | SceneKit fix |
 | [#47](https://github.com/mwtorq/ari_horse_game/pull/47) | `cursor/ranch-buildworld-freeze-5cd5` → combined | SceneKit launch-freeze fix |

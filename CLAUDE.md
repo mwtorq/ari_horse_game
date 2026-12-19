@@ -20,7 +20,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - **SideStore unsigned IPA only** for packaging runs. Don't run the App Store job unless asked.
 - **Actions minutes are precious** (macOS bills 10x Linux on a private repo):
   - One IPA run in flight at a time; let it finish. No cancel-and-redispatch loops.
-  - Put `[skip ci]` in work-in-progress commits, including docs-only PRs (a PR to `main` triggers the macOS workflow).
+  - Put `[skip ci]` in work-in-progress commits, including docs-only PRs (a PR to `main` or `ongoing` triggers the macOS workflow).
   - Before pushing again after a CI failure, report the exact error.
   - Don't build IPAs whose visuals fail the realism gate unless the user asks for one. An IPA handed over must include the latest work from every stream.
 
@@ -45,5 +45,6 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 
 ## Repo and PRs
 
-- `main` is the default branch and the PR target (there is no `dev`; `ongoing` is stale). The user merges.
+- `main` is the default branch. **`ongoing` is the working branch** (restored Dec 19, 2026): open every feature PR from its own branch into `ongoing`, then the user merges `ongoing` into `main`. There is no `dev`. The user merges.
+- Protection: `main` requires a PR for every change, with no force-push or deletion. `ongoing` blocks force-push and deletion, so update it only with fast-forwards or merges.
 - Keep exclusive files per work track; don't fight another stream's files.
