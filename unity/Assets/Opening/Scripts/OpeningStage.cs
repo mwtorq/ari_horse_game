@@ -73,8 +73,8 @@ namespace Opening
             glowGo.transform.SetParent(root.transform, false);
             glow = glowGo.AddComponent<Light>();
             glow.type = LightType.Point;
-            glow.intensity = 0.5f;
-            glow.range = 1.1f;
+            glow.intensity = 0.05f;
+            glow.range = 0.7f;
             glow.shadows = LightShadows.None;
 
             if (riderSource != null) rider = SeatRider(riderSource);
@@ -179,7 +179,7 @@ namespace Opening
                 return h != null ? h.position + Vector3.up * 0.06f : Seat + Vector3.up * 0.72f - Fwd * 0.08f;
             }
         }
-        public Vector3 PhoneHome => Seat + Vector3.up * 0.40f + Fwd * 0.34f + Right * 0.03f;
+        public Vector3 PhoneHome => Seat + Vector3.up * 0.44f + Fwd * 0.22f + Right * 0.02f;
 
         void Frame(Shot s, out Vector3 pos, out Vector3 look, out float fov)
         {
@@ -237,11 +237,11 @@ namespace Opening
                 cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(l - p));
                 cam.fieldOfView = Mathf.Lerp(fromFov, toFov, e);
             }
-            if (screenMat != null) screenMat.SetColor(EmissionColor, screenColor * 1.3f);
+            if (screenMat != null) screenMat.SetColor(EmissionColor, screenColor * 0.9f);
             if (glow != null && phone != null)
             {
                 glow.color = Color.Lerp(screenColor, Color.white, 0.3f);
-                glow.transform.position = phone.position + phone.forward * 0.12f;
+                glow.transform.position = phone.position + phone.forward * 0.3f;
             }
         }
 

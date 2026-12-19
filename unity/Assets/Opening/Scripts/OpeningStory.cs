@@ -214,7 +214,7 @@ namespace Opening
             stage.screenColor = new Color(0.52f, 0.62f, 0.42f);
             yield return Say("", "I watch it whenever I miss the smell of hay.", 3.6f);
             stage.Go(OpeningStage.Shot.PhoneClose, 3f);
-            yield return Say("Great-Grandma Nina (video)", "Heels down, sweetheart! Look at you go!", 4.2f);
+            yield return Say("Great-Grandma Nina (video)", string.IsNullOrEmpty(horse) ? "Heels down, sweetheart! Look at you go!" : "Heels down, sweetheart! Look at you go! " + horse + " knows the way.", 4.2f);
             if (skip) { yield return Finish(farm); yield break; }
 
             // 3. Mom calls. It has to be answered.
@@ -243,7 +243,7 @@ namespace Opening
             yield return Say("Mom", "She was ninety-eight, and she talked about you right up to the end. Her little rider.", 5f);
             stage.Go(OpeningStage.Shot.OverShoulder, 2.4f);
             yield return Say("Mom", "Honey… she left you the farm. " + farm + ". All of it.", 4.6f);
-            if (!string.IsNullOrEmpty(horse)) yield return Say("Mom", "And " + horse + " is still in the barn. Waiting for you.", 4.4f);
+            if (!string.IsNullOrEmpty(horse)) yield return Say("Mom", "And Nana's horse, " + horse + ", is still there in the barn. Waiting for you.", 4.6f);
             yield return Say(me, "Me? The whole farm?", 3f);
             if (skip) { yield return Finish(farm); yield break; }
             // The town is not quite like anywhere else (a hint only; what is out there stays a secret).
@@ -318,6 +318,7 @@ namespace Opening
             SetPhone(Phone.Call);
             yield return Say("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.", 5f);
             yield return Say("Mom", "Honey… she left you the farm. " + farm + ". All of it.", 4.6f);
+            if (!string.IsNullOrEmpty(horse)) yield return Say("Mom", "And Nana's horse, " + horse + ", is still there in the barn. Waiting for you.", 4.6f);
             yield return Say("Mom", "Nina always said that town was like stepping into another world. You'll see for yourself.", 5f);
             if (skip) { yield return Finish(farm); yield break; }
             SetPhone(Phone.Messages);

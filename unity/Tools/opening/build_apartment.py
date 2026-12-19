@@ -214,7 +214,7 @@ def tex_set(name, src, size_ms=1024):
     return base, nor, ms
 
 b, n, s = tex_set('Parquet', 'herringbone_parquet', 2048)
-M_FLOOR = new_mat('Apt_Floor', (0.92, 0.86, 0.80, 1), 0.45, base=b, nor=n, ms=s)
+M_FLOOR = new_mat('Apt_Floor', (0.92, 0.86, 0.80, 1), 0.58, base=b, nor=n, ms=s)
 b, n, s = tex_set('Brick', 'red_brick_03')
 M_BRICK = new_mat('Apt_Brick', (0.86, 0.80, 0.78, 1), 0.85, base=b, nor=n, ms=s)
 b, n, s = tex_set('Plaster', 'beige_wall_001')
@@ -238,7 +238,8 @@ M_GLASS = new_mat('Apt_Glass', (0.75, 0.82, 0.88, 0.07), 0.03, transparent=True)
 M_WOOD = new_mat('Apt_LegWood', (0.23, 0.14, 0.08, 1), 0.5)
 M_RAD = new_mat('Apt_Radiator', (0.86, 0.85, 0.82, 1), 0.4)
 M_LAMPBASE = new_mat('Apt_LampBase', (0.70, 0.64, 0.56, 1), 0.25)
-M_SHADE = new_mat('Apt_LampShade', (0.98, 0.93, 0.84, 1), 0.9, emission=(1.0, 0.72, 0.42), emission_strength=1.2, double=True)
+M_SHADE = new_mat('Apt_LampShade', (1.0, 0.86, 0.66, 1), 0.9, emission=(1.0, 0.72, 0.42), emission_strength=1.2, double=True)
+MATS['Apt_LampShade']['unlit'] = True    # a glowing linen shade: flat warm light in Unity
 city = copy_tex(CITY, 'Apt_CityView_col')
 # Dusk outside: the plate is darker than the photo so the lamp-lit room reads brighter than the sky.
 M_CITY = new_mat('Apt_CityView', (0.58, 0.58, 0.66, 1), 1.0, base=city, emission=(1, 1, 1), emission_strength=0.55)

@@ -139,6 +139,8 @@ namespace Opening.EditorTools
                 m.SetColor("_BaseColor", c);
                 var t0 = Tex(s.baseMap);
                 if (t0) m.SetTexture("_BaseMap", t0);
+                // Seen from either side (the FBX axis change mirrors flat plates).
+                m.SetFloat("_Cull", (float)CullMode.Off);
                 AssetDatabase.CreateAsset(m, $"{MatDir}/{s.name}.mat");
                 return m;
             }
@@ -149,7 +151,7 @@ namespace Opening.EditorTools
             var n = Tex(s.normalMap);
             if (n) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
             var ms = Tex(s.msMap);
-            if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 1f); }
+            if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", Mathf.Clamp01(s.smoothness)); }
             else m.SetFloat("_Smoothness", s.smoothness);
             m.SetFloat("_Metallic", s.metallic);
             var ao = Tex(s.aoMap);

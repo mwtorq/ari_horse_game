@@ -16,7 +16,7 @@ namespace Opening
         public Vector3 forward = Vector3.back;
         public float floorY;
         [Range(0f, 1f)] public float lookAtPhone = 1f;
-        public float recline = 14f;
+        public float recline = 16f;
         public bool animate = true;        // a slow breath and small shifts while playing
 
         Animator anim;
@@ -89,8 +89,15 @@ namespace Opening
             float shift = animate ? Mathf.Sin(t * 0.23f) * 0.5f + Mathf.Sin(t * 0.61f + 1.3f) * 0.5f : 0f;
 
             // Back into the cushions; a slow breath in the chest.
-            if (spine != null) spine.rotation = Quaternion.AngleAxis(-recline * 0.6f, right) * spine.rotation;
-            if (chest != null && chest != spine) chest.rotation = Quaternion.AngleAxis(-recline * 0.4f + breath * 0.8f, right) * chest.rotation;
+            // Set the torso's lean outright (whatever the riding clip had): hips-to-head tipped back by `recline`.
+            if (spine != null)
+            {
+                Vector3 torso = (head.position - spine.position).normalized;
+                Vector3 want = Quaternion.AngleAxis(-recline, right) * up;    // +angle about right tips up toward forward
+                Vector3 tSide = Vector3.ProjectOnPlane(torso, right), wSide = Vector3.ProjectOnPlane(want, right);
+                if (tSide.sqrMagnitude > 1e-6f) spine.rotation = Quaternion.FromToRotation(tSide.normalized, wSide.normalized) * spine.rotation;
+            }
+            if (chest != null && chest != spine) chest.rotation = Quaternion.AngleAxis(breath * 0.8f, right) * chest.rotation;
 
             // Feet on the floor in front of the couch, knees together, a little apart at the ankles.
             Vector3 hipC = (thighL.position + thighR.position) * 0.5f;

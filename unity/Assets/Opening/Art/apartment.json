@@ -12,7 +12,7 @@
    "normalMap": "Apt_Parquet_nor.jpg",
    "msMap": "Apt_Parquet_ms.png",
    "aoMap": "",
-   "smoothness": 0.55,
+   "smoothness": 0.42,
    "metallic": 0.0,
    "emission": [
     0,
@@ -348,9 +348,9 @@
   {
    "name": "Apt_LampShade",
    "color": [
-    0.98,
-    0.93,
-    0.84,
+    1.0,
+    0.86,
+    0.66,
     1
    ],
    "baseMap": "",
@@ -366,7 +366,8 @@
    ],
    "transparent": false,
    "doubleSided": true,
-   "alphaClip": 0.0
+   "alphaClip": 0.0,
+   "unlit": true
   },
   {
    "name": "Apt_CityView",
