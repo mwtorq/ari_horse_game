@@ -187,6 +187,15 @@ namespace Opening
             SaveCamera();
             // The farm's spots set their look on the first frame; the photos come after it.
             yield return null;
+            // Devices with about 3 GB (the 9th-gen iPad) close the app while the 3D apartment loads on top of the
+            // whole world, so they get the painted opening: same story and lines, no live photos, no 3D set.
+            if (VeryLowMemory)
+            {
+                Crumb("opening: painted (low memory)");
+                Debug.Log($"[Opening] {SystemInfo.systemMemorySize} MB: painted opening");
+                yield return RunPanels(me, farm, horse);
+                yield break;
+            }
             Crumb("opening: farm photos");
             yield return FarmPhotos();
             // Free what the menus and the creator left behind before the apartment's art loads (iPad memory).
@@ -520,6 +529,8 @@ namespace Opening
             try { Type.GetType("Saves.Breadcrumb, Assembly-CSharp")?.GetMethod("Mark", new[] { typeof(string) })?.Invoke(null, new object[] { step }); }
             catch (Exception) { }
         }
+
+        static bool VeryLowMemory => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3500;
 
         static bool LowMemory =>
             SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 4096 ||
