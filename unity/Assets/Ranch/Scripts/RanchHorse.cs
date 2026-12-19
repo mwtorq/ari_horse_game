@@ -81,7 +81,39 @@ namespace Ranch
             Trust = was ? 1f : 0f;
             SetTack(was);
             if (was) herd = null;
+            else if (RanchStore.GetInt(TameKey, 0) == 1)
+            {
+                // Tamed in an earlier session but not ridden home yet: it still trusts you and has left its herd.
+                Tamed = true;
+                Trust = 1f;
+                SetTack(true);
+                herd = null;
+                homeRadius = 10f;
+            }
             return was;
+        }
+
+        string TameKey => "ranch_tame_" + gameObject.name;
+
+        /// <summary>Where a tamed horse that is not home yet was last seen, if it was saved.</summary>
+        public bool LooseSpot(out Vector3 spot, out float yaw)
+        {
+            spot = Vector3.zero;
+            yaw = RanchStore.GetFloat(TameKey + "_yaw", 0f);
+            if (!Tamed || AtRanch || RanchStore.GetInt(TameKey + "_spot", 0) != 1) return false;
+            spot = new Vector3(RanchStore.GetFloat(TameKey + "_x", 0f), 0f, RanchStore.GetFloat(TameKey + "_z", 0f));
+            return true;
+        }
+
+        float looseSaveAt;
+
+        void SaveLooseSpot()
+        {
+            looseSaveAt = Time.unscaledTime + 5f;
+            RanchStore.SetInt(TameKey + "_spot", 1);
+            RanchStore.SetFloat(TameKey + "_x", transform.position.x);
+            RanchStore.SetFloat(TameKey + "_z", transform.position.z);
+            RanchStore.SetFloat(TameKey + "_yaw", transform.eulerAngles.y);
         }
 
         /// <summary>Petting builds trust up to half; hay takes it the rest of the way.</summary>
@@ -116,6 +148,9 @@ namespace Ranch
             Trust = 1f;
             herd = null;
             homeRadius = 10f;
+            RanchStore.SetInt(TameKey, 1);
+            SaveLooseSpot();
+            RanchStore.Flush();
         }
 
         /// <summary>Ridden to the ranch: it has a home now, also in later games.</summary>
@@ -352,6 +387,7 @@ namespace Ranch
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             if (!Ridden) Wander();
+            if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
             if (Needs != null && Tamed)
             {
                 Needs.Tick(dt, Mathf.InverseLerp(0f, gaitSpeeds[gaitSpeeds.Length - 1], Speed));
