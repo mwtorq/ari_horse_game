@@ -92,6 +92,8 @@ namespace Ranch.EditorTools
             ranchBarn = barn;
             try { BuildBarnInside(barn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn inside skipped: " + e); }
+            try { BuildCats(barn); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] barn cats skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
             for (int fi = 0; fi < layout.fences.Length; fi++)
@@ -717,6 +719,55 @@ namespace Ranch.EditorTools
         }
 
         static Transform ranchBarn;
+
+        /// <summary>Two barn cats (B209): a gray one on the hay bales and a ginger one on a feed barrel, each
+        /// washing a paw. Spots are in the barn model's own coordinates like the stalls (x right, y back, z up).</summary>
+        static void BuildCats(Transform barn)
+        {
+            if (!File.Exists(Path.GetFullPath($"{Art}/Models/BarnCat.fbx"))) return;
+            var clip = AssetDatabase.LoadAllAssetsAtPath($"{Art}/Models/BarnCat.fbx").OfType<AnimationClip>()
+                .FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+            AnimatorController ctrl = null;
+            if (clip != null)
+            {
+                ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/BarnCat.controller");
+                ctrl.AddParameter(new AnimatorControllerParameter { name = "Pace", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                var state = ctrl.layers[0].stateMachine.AddState("Groom");
+                state.motion = clip;
+                state.speedParameterActive = true;
+                state.speedParameter = "Pace";
+            }
+            // name, x, y, z, facing (degrees, 0 = toward the front door), coat texture, fur texture, pace, size
+            var cats = new (string name, float x, float y, float z, float face, string coat, string fur, float pace, float size)[]
+            {
+                ("Gray barn cat", -3.68f, 7.42f, 0.2f + 0.72f, 25f, "", "", 1f, 1f),
+                ("Ginger barn cat", 3.0f, 7.35f, 0.2f + 0.87f, -30f, "Textures/cat_coat_ginger.jpg", "Textures/cat_fur_ginger_atlas.png", 0.82f, 0.92f),
+            };
+            int n = 0;
+            foreach (var c in cats)
+            {
+                var holder = new GameObject(c.name).transform;
+                holder.SetParent(barn, false);
+                holder.localPosition = new Vector3(-c.x, c.z, -c.y);
+                // The model faces Unity +Z; the barn's front door is at local +Z.
+                holder.localRotation = Quaternion.Euler(0f, c.face, 0f);
+                holder.localScale = Vector3.one * c.size;
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("BarnCat"), holder);
+                inst.transform.localPosition = Vector3.zero;
+                var an = inst.GetComponent<Animator>();
+                if (an == null) an = inst.AddComponent<Animator>();
+                an.runtimeAnimatorController = ctrl;
+                an.applyRootMotion = false;
+                an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                var cat = holder.gameObject.AddComponent<Ranch.RanchCat>();
+                cat.coat = Tex(c.coat);
+                cat.fur = Tex(c.fur);
+                cat.pace = c.pace;
+                cat.startAt = n * 0.37f;
+                n++;
+            }
+            Debug.Log($"[Ranch] barn cats: {n}, clip {(clip != null ? clip.name : "none")}");
+        }
 
         /// <summary>A prop marked inBarn stands on the barn floor; its position is in the barn model's own
         /// coordinates (x right, y back, front door at -y), like the stalls in barn.json. A prop with no model
