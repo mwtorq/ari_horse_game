@@ -3,28 +3,34 @@ using UnityEngine;
 namespace Ranch
 {
     /// <summary>
-    /// First-person walk around the ranch. Left half of the screen is a floating move stick, the right half
-    /// drags the view. Keyboard and mouse work in the editor (WASD, hold right mouse button to look).
+    /// First-person walk around the ranch. The lower left of the screen is a floating move stick; a drag
+    /// anywhere else turns the view (a corner button flips the drag direction). Keyboard and mouse work in the editor (WASD, hold right mouse button to look).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class RanchPlayer : MonoBehaviour
     {
         public Transform view;
         public float eyeHeight = 1.62f;
-        public float walkSpeed = 1.7f;
-        public float runSpeed = 4.4f;
-        public float lookDegreesPerInch = 60f;
+        public float walkSpeed = 2.6f;
+        public float runSpeed = 6.0f;
+        public float lookDegreesPerInch = 105f;
+        /// <summary>True: the scene follows the finger, like dragging a photo. False: the view turns toward the drag.</summary>
+        public bool dragScene = true;
+        public float acceleration = 14f;
+        public float braking = 20f;
         public Vector3 boundsCenter;
         public float boundsRadius = 125f;
 
         CharacterController body;
         float yaw, pitch, fallSpeed;
         int moveFinger = -1, lookFinger = -1;
-        Vector2 stickOrigin, stickNow;
+        Vector2 stickOrigin, stickNow, lookSmoothed;
+        Vector3 velocity;
+        float bobPhase, bobAmount, baseEye = -1f;
         bool hasMoved;
         float hintAlpha = 1f;
         Texture2D ringTex, knobTex;
-        GUIStyle hintStyle;
+        GUIStyle hintStyle, buttonStyle;
 
         void Start()
         {
@@ -36,6 +42,7 @@ namespace Ranch
                 yaw = e.y;
                 pitch = e.x > 180f ? e.x - 360f : e.x;
             }
+            dragScene = PlayerPrefs.GetInt("ranch_look_drag_scene", 1) == 1;
             ringTex = Disc(128, 0.80f, 1.00f);
             knobTex = Disc(96, 0.00f, 1.00f);
             ApplyLook();
@@ -48,19 +55,54 @@ namespace Ranch
             ReadTouches(ref move, ref look);
             ReadKeyboardAndMouse(ref move, ref look);
 
+            float dt = Time.deltaTime;
+
+            // Look: finger travel in inches, a little faster for quick flicks, lightly smoothed.
             float dpi = Screen.dpi > 1f ? Screen.dpi : 326f;
-            yaw += look.x / dpi * lookDegreesPerInch;
-            pitch = Mathf.Clamp(pitch - look.y / dpi * lookDegreesPerInch, -65f, 70f);
+            Vector2 inches = look / dpi;
+            float flick = dt > 0f ? inches.magnitude / dt : 0f;            // inches per second
+            inches *= Mathf.Lerp(1f, 1.6f, Mathf.InverseLerp(1.5f, 7f, flick));
+            lookSmoothed = Vector2.Lerp(lookSmoothed, inches, 1f - Mathf.Exp(-45f * dt));
+            if (dragScene)
+            {
+                // What is under the finger roughly stays under it, with a boost so a full turn takes two swipes.
+                Camera cam = view != null ? view.GetComponent<Camera>() : null;
+                float fov = cam != null ? cam.fieldOfView : 50f;
+                float perInch = fov / Mathf.Max(1f, Screen.height / dpi) * 2.2f;
+                yaw -= lookSmoothed.x * perInch;
+                pitch = Mathf.Clamp(pitch + lookSmoothed.y * perInch * 0.8f, -65f, 70f);
+            }
+            else
+            {
+                yaw += lookSmoothed.x * lookDegreesPerInch;
+                pitch = Mathf.Clamp(pitch - lookSmoothed.y * lookDegreesPerInch * 0.8f, -65f, 70f);
+            }
             ApplyLook();
 
-            float push = Mathf.Clamp01(move.magnitude);
+            // Move: dead zone, then walk up to 60% push and ease into a run by full push.
+            const float dead = 0.12f;
+            float raw = Mathf.Clamp01(move.magnitude);
+            float push = Mathf.Clamp01((raw - dead) / (1f - dead));
             if (push > 0.05f) hasMoved = true;
-            float speed = push < 0.75f ? walkSpeed * (push / 0.75f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.75f) / 0.25f);
-            Vector3 dir = push > 0.001f ? (transform.forward * move.y + transform.right * move.x).normalized : Vector3.zero;
+            float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
+            if (move.y < -0.3f) speed *= 0.7f;                               // backing up is slower
+            Vector3 wish = push > 0.001f ? (transform.forward * move.y + transform.right * move.x).normalized * speed : Vector3.zero;
+            float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
+            velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
 
             if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
-            fallSpeed -= 18f * Time.deltaTime;
-            body.Move((dir * speed + Vector3.up * fallSpeed) * Time.deltaTime);
+            fallSpeed -= 18f * dt;
+            Vector3 before = transform.position;
+            body.Move((velocity + Vector3.up * fallSpeed) * dt);
+            // Sliding along a fence should not leave stored speed pushing into it.
+            Vector3 moved = transform.position - before;
+            moved.y = 0f;
+            if (dt > 0f && moved.magnitude / dt < velocity.magnitude * 0.5f) velocity = moved / dt;
+
+            // Subtle step bob so walking does not feel like gliding.
+            float pace = velocity.magnitude;
+            bobAmount = Mathf.MoveTowards(bobAmount, pace > 0.3f && body.isGrounded ? 1f : 0f, dt * 4f);
+            bobPhase += dt * Mathf.Lerp(7f, 12f, Mathf.InverseLerp(walkSpeed, runSpeed, pace));
 
             // Stay on the built part of the ranch.
             Vector3 flat = transform.position - boundsCenter;
@@ -71,7 +113,8 @@ namespace Ranch
             if (view != null && (hasMoved || look.sqrMagnitude > 0f))
             {
                 Vector3 lp = view.localPosition;
-                lp.y = Mathf.MoveTowards(lp.y, eyeHeight, Time.deltaTime * 0.9f);
+                baseEye = Mathf.MoveTowards(baseEye < 0f ? lp.y : baseEye, eyeHeight, Time.deltaTime * 0.9f);
+                lp.y = baseEye + Mathf.Sin(bobPhase) * 0.022f * bobAmount;
                 view.localPosition = lp;
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
@@ -92,7 +135,10 @@ namespace Ranch
                 bool ended = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
                 if (t.phase == TouchPhase.Began)
                 {
-                    if (t.position.x < Screen.width * 0.5f && moveFinger < 0)
+                    Vector2 gui = new Vector2(t.position.x, Screen.height - t.position.y);
+                    if (LookButtonRect().Contains(gui)) continue;
+                    // Walk stick: lower left of the screen only. Everywhere else drags the view.
+                    if (t.position.x < Screen.width * 0.4f && t.position.y < Screen.height * 0.7f && moveFinger < 0)
                     {
                         moveFinger = t.fingerId;
                         stickOrigin = stickNow = t.position;
@@ -107,12 +153,15 @@ namespace Ranch
                     if (ended) { moveFinger = -1; continue; }
                     moveSeen = true;
                     stickNow = t.position;
+                    Vector2 off = stickNow - stickOrigin;
+                    float r = StickRadius();
+                    if (off.magnitude > r) stickOrigin = stickNow - off.normalized * r;
                 }
                 else if (t.fingerId == lookFinger)
                 {
                     if (ended) { lookFinger = -1; continue; }
                     lookSeen = true;
-                    if (t.phase == TouchPhase.Moved) look += t.deltaPosition;
+                    look += t.deltaPosition;
                 }
             }
             if (!moveSeen) moveFinger = -1;
@@ -136,10 +185,30 @@ namespace Ranch
             }
         }
 
-        static float StickRadius() => Mathf.Max(40f, Screen.height * 0.12f);
+        static float StickRadius() => Mathf.Max(40f, (Screen.dpi > 1f ? Screen.dpi : 326f) * 0.42f);
+
+        static Rect LookButtonRect()
+        {
+            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            float w = h * 4.6f;
+            return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
+        }
 
         void OnGUI()
         {
+            if (buttonStyle == null)
+            {
+                buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            }
+            buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
+            GUI.color = new Color(1f, 1f, 1f, 0.8f);
+            if (GUI.Button(LookButtonRect(), dragScene ? "Look: drag the scene" : "Look: turn the view", buttonStyle))
+            {
+                dragScene = !dragScene;
+                PlayerPrefs.SetInt("ranch_look_drag_scene", dragScene ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+
             if (moveFinger >= 0 && ringTex != null)
             {
                 float r = StickRadius();
@@ -158,7 +227,7 @@ namespace Ranch
                 }
                 hintStyle.fontSize = Mathf.Max(14, Screen.height / 26);
                 var rect = new Rect(0f, Screen.height * 0.86f, Screen.width, Screen.height * 0.1f);
-                const string hint = "Left thumb: walk     Right thumb: look around";
+                const string hint = "Lower left: walk     Anywhere else: drag to look";
                 GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
                 GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
                 GUI.color = new Color(1f, 1f, 1f, hintAlpha);

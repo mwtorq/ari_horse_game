@@ -16,7 +16,7 @@ The CI build needs three repository secrets: `UNITY_LICENSE` (the contents of a 
 
 ## Playing
 
-The app opens on the concept frame. Drag on the left half of the screen to walk (push the stick to its edge to jog) and drag on the right half to look around. The ground, house, barn, fences and near trees are solid, the porch steps can be climbed, and the paddock gate swings open as you walk up to it. In the editor use WASD and hold the right mouse button to look.
+The app opens on the concept frame. Drag in the lower left of the screen to walk (push the stick further to jog) and drag anywhere else to look around. The button in the top right flips the look direction between dragging the scene and turning the view. The ground, house, barn, fences and near trees are solid, the porch steps can be climbed, and the paddock gate swings open as you walk up to it. In the editor use WASD and hold the right mouse button to look.
 
 ## Regenerating the art
 

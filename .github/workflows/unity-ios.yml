@@ -128,6 +128,8 @@ jobs:
     needs: export
     runs-on: macos-15
     timeout-minutes: 60
+    permissions:
+      contents: write   # only for the unity-dev-latest prerelease below
     steps:
       - name: Use Xcode 26
         run: |
@@ -190,3 +192,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+      # A fixed download address for the newest dev IPA (artifact hosts change per run).
+      - name: Publish IPA to the unity-dev-latest prerelease
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          cp "$IPA" AHorseChapter-dev-unsigned.ipa
+          notes="Newest unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID, branch $SRC_REF, commit $SRC_SHA."
+          if gh release view unity-dev-latest >/dev/null 2>&1; then
+            gh release edit unity-dev-latest --prerelease --notes "$notes"
+          else
+            gh release create unity-dev-latest --prerelease --target "$SRC_SHA" --title "Unity dev build (latest)" --notes "$notes"
+          fi
+          gh release upload unity-dev-latest AHorseChapter-dev-unsigned.ipa --clobber
