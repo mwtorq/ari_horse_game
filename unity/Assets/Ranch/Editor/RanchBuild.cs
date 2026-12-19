@@ -31,6 +31,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Creator] shots failed: " + e); }
                 EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
                 RanchSceneBuilder.RundownShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720));
+                try { RanchSceneBuilder.NoticeBoardShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B235
+                catch (Exception e) { Debug.LogWarning("[Ranch] notice board shots failed: " + e); }
             }
             catch (Exception e)
             {

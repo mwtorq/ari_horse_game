@@ -1,0 +1,267 @@
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// Town championships (B235). Every 2 to 5 game days (RanchClock: 24 real minutes a day) one of the show
+    /// events holds a championship: the jumping round, the race lap or the barrel round. It opens at a set hour
+    /// between 9 AM and 1 PM and stays open for six game hours. The notice board on the town plaza
+    /// (RanchNoticeBoard) announces the next one. While it is open, any normal round at that venue is a
+    /// championship entry; the three rival riders' results are fixed per championship. Placing pays once per
+    /// championship (a better place later pays the difference): 1st 250 coins and 5 gems, 2nd 100 coins and
+    /// 1 gem, 3rd 40 coins. The schedule is worked out from a per-profile seed, so nothing but the seed and the
+    /// best place reached is saved. Dressage joins the rotation once a dressage show exists.
+    /// Sits on the player (added by the scene builder).
+    /// </summary>
+    public class RanchChampionship : MonoBehaviour
+    {
+        public const float OpenHours = 6f;
+        const float BoardReach = 7f;
+        static readonly string[] Venues = { "jump", "race", "barrel" };
+        static readonly string[] Rivals = { "Heather", "Arianna", "Liz", "Willow" };
+        static readonly int[] PrizeCoins = { 250, 100, 40, 0 };
+        static readonly int[] PrizeGems = { 5, 1, 0, 0 };
+
+        public struct Event
+        {
+            public int index, day;
+            public float hour;
+            public string venue;
+            public bool Open(int d, float h) => d == day && h >= hour && h < hour + OpenHours;
+            public bool Over(int d, float h) => d > day || (d == day && h >= hour + OpenHours);
+        }
+
+        RanchPlayer player;
+        GUIStyle title, body;
+        Transform board;
+        float lookAt = 2f;
+        bool nearBoard;
+
+        // ---------------------------------------------------------------- schedule
+
+        static int Seed
+        {
+            get
+            {
+                int s = RanchStore.GetInt("ranch_champ_seed", 0);
+                if (s == 0)
+                {
+                    s = Random.Range(1, int.MaxValue);
+                    RanchStore.SetInt("ranch_champ_seed", s);
+                    RanchStore.Flush();
+                }
+                return s;
+            }
+        }
+
+        static uint Hash(int seed, int i, int salt)
+        {
+            unchecked
+            {
+                uint h = (uint)seed * 2654435761u ^ (uint)(i * 40503 + salt * 9176 + 17);
+                h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; h ^= h >> 16;
+                return h;
+            }
+        }
+
+        static readonly System.Collections.Generic.List<Event> cache = new System.Collections.Generic.List<Event>();
+        static int cacheSeed;
+
+        public static Event Get(int index)
+        {
+            int seed = Seed;
+            if (seed != cacheSeed) { cache.Clear(); cacheSeed = seed; }
+            while (cache.Count <= index)
+            {
+                int i = cache.Count;
+                int day = i == 0 ? 2 + (int)(Hash(seed, 0, 1) % 2u)                      // the first one on day 2 or 3
+                                 : cache[i - 1].day + 2 + (int)(Hash(seed, i, 1) % 4u);    // then every 2 to 5 days
+                // A different venue from the last one.
+                int v = (int)(Hash(seed, i, 2) % (uint)Venues.Length);
+                if (i > 0 && Venues[v] == cache[i - 1].venue) v = (v + 1 + (int)(Hash(seed, i, 3) % (uint)(Venues.Length - 1))) % Venues.Length;
+                cache.Add(new Event { index = i, day = day, hour = 9f + Hash(seed, i, 4) % 5u, venue = Venues[v] });
+            }
+            return cache[index];
+        }
+
+        static int Today => RanchClock.Instance != null ? RanchClock.Instance.day : 1;
+        static float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 8f;
+
+        /// <summary>The championship that is open now, or else the next one to come.</summary>
+        public static Event Current()
+        {
+            int d = Today; float h = Hour;
+            for (int i = 0; i < 100000; i++)
+            {
+                var e = Get(i);
+                if (!e.Over(d, h)) return e;
+            }
+            return Get(0);
+        }
+
+        /// <summary>The last championship that has closed, if any (index -1 when none has).</summary>
+        public static Event Previous()
+        {
+            var c = Current();
+            return c.index > 0 ? Get(c.index - 1) : new Event { index = -1 };
+        }
+
+        public static string VenueName(string v) => v == "jump" ? "Jumping" : v == "race" ? "Racetrack lap" : "Barrel racing";
+        public static string VenuePlace(string v) => v == "jump" ? "the jump ring" : v == "race" ? "the racetrack" : "the barrel pen";
+        static bool LowerWins(string v) => v != "jump";
+
+        public static string HourText(float h)
+        {
+            int hh = Mathf.FloorToInt(h) % 24;
+            int h12 = hh % 12 == 0 ? 12 : hh % 12;
+            return $"{h12} {(hh < 12 ? "AM" : "PM")}";
+        }
+
+        /// <summary>"Open now until 3 PM", "Today at 10 AM", "Tomorrow at 9 AM" or "Day 12 at 11 AM".</summary>
+        public static string WhenText(Event e)
+        {
+            int d = Today;
+            if (e.Open(d, Hour)) return "Open now until " + HourText(e.hour + OpenHours);
+            if (e.day == d) return "Today, " + HourText(e.hour) + " to " + HourText(e.hour + OpenHours);
+            if (e.day == d + 1) return "Tomorrow (day " + e.day + "), " + HourText(e.hour) + " to " + HourText(e.hour + OpenHours);
+            return "Day " + e.day + " (in " + (e.day - d) + " days), " + HourText(e.hour) + " to " + HourText(e.hour + OpenHours);
+        }
+
+        /// <summary>The three rivals' results, best first: seconds for the race and barrels, points for jumping.</summary>
+        public static void Field(Event e, out string[] names, out float[] marks)
+        {
+            int seed = Seed;
+            names = new string[3]; marks = new float[3];
+            int skip = (int)(Hash(seed, e.index, 5) % (uint)Rivals.Length);
+            for (int k = 0, n = 0; k < Rivals.Length && n < 3; k++) if (k != skip) names[n++] = Rivals[k];
+            for (int k = 0; k < 3; k++)
+            {
+                float r = (Hash(seed, e.index, 10 + k) % 1000u) / 1000f;
+                // About a blue-ribbon ride for the winner, a little slower (or lower) for the others.
+                if (e.venue == "race") marks[k] = 31.5f + r * 2.5f + k * 2.2f;
+                else if (e.venue == "barrel") marks[k] = 42f + r * 3.5f + k * 3f;
+                else marks[k] = Mathf.Round(96f - r * 12f - k * 12f);
+            }
+            System.Array.Sort(marks, names);
+            if (!LowerWins(e.venue)) { System.Array.Reverse(marks); System.Array.Reverse(names); }
+        }
+
+        static string Mark(string venue, float m) => venue == "jump" ? $"{m:0} points" : $"{m:0.0} s";
+
+        static string PlaceText(int place) => place == 0 ? "1st" : place == 1 ? "2nd" : place == 2 ? "3rd" : "4th";
+
+        static string Key(Event e) => "ranch_champ_place_" + e.index;
+        /// <summary>Best place reached in this championship (0 = 1st), or -1 when not entered.</summary>
+        public static int BestPlace(Event e) => RanchStore.GetInt(Key(e), 0) - 1;
+
+        static string PrizeText(int place)
+        {
+            if (PrizeCoins[place] <= 0) return "no prize";
+            return PrizeGems[place] > 0 ? $"{PrizeCoins[place]} coins and {PrizeGems[place]} gem{(PrizeGems[place] > 1 ? "s" : "")}" : $"{PrizeCoins[place]} coins";
+        }
+
+        /// <summary>Called by RanchShow and RanchRace when a round ends. Returns a line for the result banner, or
+        /// "" when no championship is open at that venue.</summary>
+        public static string Report(string venue, float mark)
+        {
+            var e = Current();
+            if (e.venue != venue || !e.Open(Today, Hour)) return "";
+            Field(e, out string[] names, out float[] marks);
+            bool lower = LowerWins(venue);
+            int place = 0;
+            foreach (float m in marks) if (lower ? m <= mark : m >= mark) place++;
+            int before = BestPlace(e);
+            string head = $"Championship: {PlaceText(place)} place.";
+            if (place == 0) head = "Championship won! 1st place.";
+            else head += $"  {names[0]} leads with {Mark(venue, marks[0])}.";
+            if (before >= 0 && place >= before)
+                return head + (before < 3 ? $"  You already placed {PlaceText(before)}." : "  Try again while it is open.");
+            int coins = PrizeCoins[Mathf.Min(place, 3)] - (before >= 0 ? PrizeCoins[Mathf.Min(before, 3)] : 0);
+            int gems = PrizeGems[Mathf.Min(place, 3)] - (before >= 0 ? PrizeGems[Mathf.Min(before, 3)] : 0);
+            RanchStore.SetInt(Key(e), place + 1);
+            string pay = coins > 0 ? RanchWallet.Earn(coins, 0) : "";
+            if (gems > 0) pay += (pay.Length > 0 ? ", " : "") + RanchWallet.EarnGems(gems);
+            RanchStore.Flush();
+            return head + (pay.Length > 0 ? "  " + pay : place >= 3 ? "  Try again while it is open." : "");
+        }
+
+        // ---------------------------------------------------------------- notice board and HUD
+
+        void Start() { player = GetComponent<RanchPlayer>(); }
+
+        void Update()
+        {
+            if (board == null && Time.time > lookAt)
+            {
+                lookAt = Time.time + 10f;
+                var b = RanchNoticeBoard.Instance;
+                if (b != null) board = b.transform;
+            }
+            if (board == null) { nearBoard = false; return; }
+            Vector3 d = board.position - transform.position; d.y = 0f;
+            nearBoard = d.sqrMagnitude < BoardReach * BoardReach;
+        }
+
+        /// <summary>The notice text: the championship open now or next, the field and the prizes, and the last result.</summary>
+        public static string Notice()
+        {
+            var e = Current();
+            Field(e, out string[] names, out float[] marks);
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"{VenueName(e.venue)} Championship at {VenuePlace(e.venue)}\n");
+            sb.Append(WhenText(e)).Append('\n');
+            sb.Append($"Prizes: 1st {PrizeText(0)}, 2nd {PrizeText(1)}, 3rd {PrizeText(2)}\n");
+            sb.Append("Riders entered: ");
+            for (int k = 0; k < 3; k++) sb.Append(k > 0 ? ", " : "").Append($"{names[k]} {Mark(e.venue, marks[k])}");
+            sb.Append('\n');
+            int best = BestPlace(e);
+            if (best >= 0) sb.Append($"Your best so far: {PlaceText(best)} place\n");
+            else if (e.Open(Today, Hour)) sb.Append("Ride to " + VenuePlace(e.venue) + " and start a round: it counts as your entry.\n");
+            else sb.Append("When it opens, any round you ride there counts as your entry.\n");
+            var p = Previous();
+            if (p.index >= 0)
+            {
+                int pb = BestPlace(p);
+                sb.Append($"Last: {VenueName(p.venue)} on day {p.day}, " + (pb == 0 ? "you won!" : pb > 0 ? $"you placed {PlaceText(pb)}." : "you did not ride."));
+            }
+            return sb.ToString();
+        }
+
+        void OnGUI()
+        {
+            if (RanchMap.IsOpen) return;
+            if (title == null)
+            {
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                body = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, wordWrap = true };
+            }
+            int u = Mathf.Max(13, Screen.height / 30);
+            title.fontSize = Mathf.RoundToInt(u * 1.2f); body.fontSize = u;
+
+            if (nearBoard)
+            {
+                float w = Mathf.Min(Screen.width * 0.62f, Screen.height * 1.15f), h = u * 12.5f;
+                var r = new Rect((Screen.width - w) / 2f, Screen.height * 0.2f, w, h);
+                GUI.color = new Color(0f, 0f, 0f, 0.62f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(r.x, r.y + u * 0.4f, r.width, u * 1.8f), "Town notice board", title);
+                GUI.Label(new Rect(r.x + u, r.y + u * 2.4f, r.width - u * 2f, r.height - u * 2.6f), Notice(), body);
+                return;
+            }
+
+            // While one is open, a small line under the coins says so.
+            var e = Current();
+            if (e.Open(Today, Hour) && BestPlace(e) != 0)
+            {
+                string line = $"{VenueName(e.venue)} Championship open until {HourText(e.hour + OpenHours)} at {VenuePlace(e.venue)}";
+                var lr = new Rect(Screen.width * 0.2f, Screen.height * 0.012f + u * 1.9f + Mathf.Max(30f, Screen.height * 0.075f) + u * 0.3f, Screen.width * 0.6f, u * 1.5f);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                GUI.Label(new Rect(lr.x + 2f, lr.y + 2f, lr.width, lr.height), line, title);
+                GUI.color = new Color(1f, 0.9f, 0.55f);
+                GUI.Label(lr, line, title);
+                GUI.color = Color.white;
+            }
+        }
+    }
+}

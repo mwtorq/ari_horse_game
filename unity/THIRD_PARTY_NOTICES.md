@@ -179,3 +179,7 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 `Assets/Ranch/Art/Models/BarnCat.fbx`, `Assets/Ranch/Art/Textures/cat_coat_*.jpg` and `cat_fur_*_atlas.png` / `cat_fur_atlas.png` are based on "Animated cat" (https://sketchfab.com/3d-models/animated-cat-dfda55ca3d494fcabf96d020b1256447) by xman (https://sketchfab.com/xaviersroseborough), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 
 Changes: scaled to life size and re-exported by `Tools/blender/build_cat.py`; a ginger coat was derived from the gray one. The download itself is not in this repository.
+
+## Town notice board (B235)
+
+`Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering is rendered with the DejaVu Serif fonts (Bitstream Vera license, free to use; no font files are in this repository). The live lines on the poster use Unity's built-in LegacyRuntime font.
