@@ -1,155 +1,155 @@
 {
- "_note": "World coordinates (same frame as Assets/World/Data/props.json). place=ranch entries are placed by the ranch scene.",
+ "_note": "Each spot is an offset (dx, dz, metres) from its place's centre in Assets/World/Data/world.json \"places\", so people move with their farm, venue or town. Ranch spots are placed by the ranch scene.",
  "spots": [
   {
    "prefab": "Townsfolk_Heather",
    "place": "farm_heather",
-   "x": 472,
-   "z": 922,
+   "dx": 2.0,
+   "dz": -8.0,
    "yaw": 180,
    "wander": 6
   },
   {
    "prefab": "Townsfolk_Arianna",
    "place": "farm_arianna",
-   "x": 1312,
-   "z": 712,
+   "dx": -8.0,
+   "dz": -8.0,
    "yaw": -110,
    "wander": 6
   },
   {
    "prefab": "Townsfolk_Liz",
    "place": "farm_liz",
-   "x": 431,
-   "z": -868,
+   "dx": 1.0,
+   "dz": 12.0,
    "yaw": 19,
    "wander": 6
   },
   {
    "prefab": "Townsfolk_Abby",
    "place": "dressage",
-   "x": 1034,
-   "z": 184,
+   "dx": 4.0,
+   "dz": 34.0,
    "yaw": 180,
    "wander": 4
   },
   {
    "prefab": "Townsfolk_Hilary",
    "place": "jump",
-   "x": 1012,
-   "z": -64,
+   "dx": -18.0,
+   "dz": 6.0,
    "yaw": 90,
    "wander": 4
   },
   {
    "prefab": "Townsfolk_Bob",
    "place": "racetrack",
-   "x": -512,
-   "z": 166,
+   "dx": 8.0,
+   "dz": -44.0,
    "yaw": 0,
    "wander": 4
   },
   {
    "prefab": "Townsfolk_Olivia",
    "place": "barrel",
-   "x": -424,
-   "z": -350,
+   "dx": -4.0,
+   "dz": -20.0,
    "yaw": 0,
    "wander": 4
   },
   {
    "prefab": "Townsfolk_Danny",
    "place": "ranch",
-   "x": 0,
-   "z": 0,
+   "dx": 0,
+   "dz": 0,
    "yaw": 0,
    "wander": 7
   },
   {
    "prefab": "Townsfolk_Joe",
    "place": "ranch",
-   "x": 0,
-   "z": 0,
+   "dx": 0,
+   "dz": 0,
    "yaw": 0,
    "wander": 7
   },
   {
    "prefab": "Townsfolk_Addie",
    "place": "ranch",
-   "x": 0,
-   "z": 0,
+   "dx": 0,
+   "dz": 0,
    "yaw": 0,
    "wander": 7
   },
   {
    "prefab": "Townsfolk_Caroline",
    "place": "ranch",
-   "x": 0,
-   "z": 0,
+   "dx": 0,
+   "dz": 0,
    "yaw": 0,
    "wander": 7
   },
   {
    "prefab": "Background_Female_Child_01",
    "place": "town",
-   "x": 560.6,
-   "z": 36.8,
+   "dx": 0.6,
+   "dz": 6.8,
    "yaw": -160.0,
    "wander": 8
   },
   {
    "prefab": "Background_Male_Child_01",
    "place": "town",
-   "x": 554.3,
-   "z": 34.4,
+   "dx": -5.7,
+   "dz": 4.4,
    "yaw": 142.7,
    "wander": 8
   },
   {
    "prefab": "Background_Female_Adult_02",
    "place": "town",
-   "x": 560.7,
-   "z": 22.3,
+   "dx": 0.7,
+   "dz": -7.7,
    "yaw": 9.8,
    "wander": 10
   },
   {
    "prefab": "Background_Female_Adult_11",
    "place": "town",
-   "x": 563.0,
-   "z": 43.1,
+   "dx": 3.0,
+   "dz": 13.1,
    "yaw": -152.1,
    "wander": 10
   },
   {
    "prefab": "Background_Female_Adult_15",
    "place": "town",
-   "x": 558.5,
-   "z": 17.2,
+   "dx": -1.5,
+   "dz": -12.8,
    "yaw": 21.7,
    "wander": 10
   },
   {
    "prefab": "Background_Male_Adult_02",
    "place": "town",
-   "x": 564.9,
-   "z": 25.4,
+   "dx": 4.9,
+   "dz": -4.6,
    "yaw": -31.8,
    "wander": 10
   },
   {
    "prefab": "Background_Male_Adult_08",
    "place": "town",
-   "x": 551.0,
-   "z": 23.0,
+   "dx": -9.0,
+   "dz": -7.0,
    "yaw": 67.1,
    "wander": 10
   },
   {
    "prefab": "Background_Male_Adult_17",
    "place": "town",
-   "x": 553.4,
-   "z": 31.1,
+   "dx": -6.6,
+   "dz": 1.1,
    "yaw": 114.5,
    "wander": 10
   }
