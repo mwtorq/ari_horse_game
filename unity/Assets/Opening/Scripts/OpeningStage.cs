@@ -66,7 +66,7 @@ namespace Opening
             lamp = lampGo.AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.74f, 0.5f);
-            lamp.intensity = 1.5f;
+            lamp.intensity = 1.0f;
             lamp.range = 6.5f;
             lamp.shadows = LightShadows.None;
 
@@ -115,6 +115,34 @@ namespace Opening
                     mats[i] = c; changed = true;
                 }
                 if (changed) r.sharedMaterials = mats;
+                // And under the hair cards, a solid copy of them, so no scalp shows through the gaps.
+                if (changed && r is SkinnedMeshRenderer hairR && hairR.sharedMesh != null)
+                {
+                    var under = new GameObject(r.name + " (under)");
+                    under.transform.SetParent(r.transform.parent, false);
+                    under.transform.localPosition = r.transform.localPosition;
+                    under.transform.localRotation = r.transform.localRotation;
+                    under.transform.localScale = r.transform.localScale;
+                    var u = under.AddComponent<SkinnedMeshRenderer>();
+                    u.sharedMesh = hairR.sharedMesh;
+                    u.bones = hairR.bones;
+                    u.rootBone = hairR.rootBone;
+                    u.updateWhenOffscreen = true;
+                    var um = new Material[mats.Length];
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        if (mats[i] == null) continue;
+                        var c = new Material(mats[i]) { name = mats[i].name + " (under)" };
+                        if (c.HasProperty("_Cutoff")) c.SetFloat("_Cutoff", 0.02f);
+                        if (c.HasProperty("_BaseColor")) c.SetColor("_BaseColor", c.GetColor("_BaseColor") * 0.85f);
+                        if (c.HasProperty("_Smoothness")) c.SetFloat("_Smoothness", 0.15f);
+                        c.renderQueue = Mathf.Max(0, c.renderQueue - 1);   // drawn first, so the cards win the depth ties
+                        ownMats.Add(c);
+                        um[i] = c;
+                    }
+                    u.sharedMaterials = um;
+                    u.shadowCastingMode = ShadowCastingMode.Off;
+                }
                 r.shadowCastingMode = ShadowCastingMode.On;
                 if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
             }
@@ -136,9 +164,9 @@ namespace Opening
             ambEq = RenderSettings.ambientEquatorColor; ambGround = RenderSettings.ambientGroundColor;
             reflInt = RenderSettings.reflectionIntensity; fog = RenderSettings.fog;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.20f, 0.21f, 0.28f);
-            RenderSettings.ambientEquatorColor = new Color(0.17f, 0.15f, 0.15f);
-            RenderSettings.ambientGroundColor = new Color(0.09f, 0.07f, 0.06f);
+            RenderSettings.ambientSkyColor = new Color(0.30f, 0.30f, 0.36f);
+            RenderSettings.ambientEquatorColor = new Color(0.25f, 0.22f, 0.21f);
+            RenderSettings.ambientGroundColor = new Color(0.13f, 0.11f, 0.09f);
             RenderSettings.reflectionIntensity = 0.18f;
             RenderSettings.fog = false;
 
@@ -152,7 +180,7 @@ namespace Opening
                 sun.enabled = true;
                 sun.transform.rotation = Quaternion.LookRotation(set.Dir(set.windowLightDir));
                 sun.color = new Color(0.62f, 0.68f, 0.95f);
-                sun.intensity = 0.55f;
+                sun.intensity = 0.32f;   // dusk sky light, not sun: the face was blown out against a dark room at 0.55
                 sun.shadows = LightShadows.Soft;
                 sun.shadowStrength = 0.9f;
             }
