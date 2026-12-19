@@ -257,11 +257,43 @@ def clear():
 
 
 # ------------------------------------------------------------------ buildings
-def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0):
+FLOOR, CEIL, WT = 0.18, 3.0, 0.25          # enterable shops: floor height, ceiling height, wall thickness
+DOOR_W, DOOR_H = 1.5, 2.45
+
+
+def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None):
+    """A half-timbered house. With shop=True the ground floor is a hollow room with an open doorway, see-through
+    shop windows, a counter, shelves and goods (theme); returns (object, collider boxes) instead of the object."""
     m = Mesh(name)
     hw, hd = w / 2, d / 2
-    m.box("t_stone", (0, 0, 0.3), (w + 0.12, d + 0.12, 0.9))                       # plinth, sunk 0.15
-    m.box(wall, (0, 0, 0.75 + (eave - 0.75) / 2), (w, d, eave - 0.75))
+    cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
+    def solid(mat, c, sz):
+        m.box(mat, c, sz)
+        cols.append((*c, *sz))
+    if not shop:
+        m.box("t_stone", (0, 0, 0.3), (w + 0.12, d + 0.12, 0.9))                   # plinth, sunk 0.15
+        m.box(wall, (0, 0, 0.75 + (eave - 0.75) / 2), (w, d, eave - 0.75))
+    else:
+        solid("t_stone", (0, 0, FLOOR / 2 - 0.2), (w + 0.12, d + 0.12, FLOOR + 0.4 - 0.02))      # footing under the floor
+        m.box("t_wood", (0, 0, FLOOR - 0.01), (w - 2 * WT, d - 2 * WT, 0.04))                       # plank floor
+        solid(wall, (0, 0, CEIL + (eave - CEIL) / 2), (w, d, eave - CEIL))                          # upper floor, solid
+        hgt = CEIL - FLOOR
+        zc = FLOOR + hgt / 2
+        solid(wall, (0, hd - WT / 2, zc), (w, WT, hgt))                                             # back wall
+        for sx in (-1, 1):
+            solid(wall, (sx * (hw - WT / 2), 0, zc), (WT, d - 2 * WT, hgt))                         # side walls
+        # front wall around the doorway and the two shop windows (openings 2.0 x 1.6 at x = -+3, z 1.15..2.75)
+        yf = -hd + WT / 2
+        for sx in (-1, 1):
+            seg = hw - DOOR_W / 2
+            cols.append((sx * (DOOR_W / 2 + seg / 2), yf, zc, seg, WT, hgt))                        # one collider per side
+            m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, WT, 1.15 - FLOOR))
+            m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, WT, CEIL - 2.75))
+            m.box(wall, (sx * (hw - 0.25), yf, 1.95), (0.5, WT, 1.6))
+            m.box(wall, (sx * (DOOR_W / 2 + (2.0 - DOOR_W / 2) / 2), yf, 1.95), (2.0 - DOOR_W / 2, WT, 1.6))
+        solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
+        for x in (-2.8, 0, 2.8):                                                                    # ceiling beams
+            m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
     pitch = math.radians(42)
     rise = hd * math.tan(pitch)
     gable = [(-hd, eave), (hd, eave), (0, eave + rise)]
@@ -279,8 +311,14 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0):
     m.box("t_stone", (cx, hd * 0.3, eave + rise * 1.2 + 1.45), (0.9, 0.9, 0.14))
     # half-timbering on the long facades
     T, out = 0.18, 0.04
+    lowz = 0.28 if shop else 0.82
     for y in (-hd - out, hd + out):
-        for z in (0.82, 3.15, eave - 0.1):
+        for z in (lowz, 3.15, eave - 0.1):
+            if shop and z == lowz and y < 0:                                       # leave the doorway clear
+                for sx in (-1, 1):
+                    seg = hw - DOOR_W / 2 - 0.1
+                    m.box("t_timber", (sx * (DOOR_W / 2 + 0.1 + seg / 2), y, z), (seg, T, T))
+                continue
             m.box("t_timber", (0, y, z), (w + 0.1, T, T))
         nx = max(2, int(w / 1.6))
         for i in range(nx + 1):
@@ -290,17 +328,17 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0):
             x0, x1 = -hw + i * w / nx, -hw + (i + 1) * w / nx
             m.beam("t_timber", (x0, y, 3.2), (x1, y, eave - 0.15), 0.14)
     for x in (-hw - out, hw + out):
-        for z in (0.82, 3.15, eave - 0.1):
+        for z in (lowz, 3.15, eave - 0.1):
             m.box("t_timber", (x, 0, z), (T, d + 0.1, T))
     for x in (-hw, hw):
         for y in (-hd, hd):
-            m.box("t_timber", (x, y, 0.75 + (eave - 0.75) / 2), (0.24, 0.24, eave - 0.75))
+            m.box("t_timber", (x, y, lowz + (eave - lowz) / 2), (0.24, 0.24, eave - lowz))
 
-    def window(x, y, z, ww, wh, facing, shut=True):
+    def window(x, y, z, ww, wh, facing, shut=True, pane="t_glass"):
         """facing: -1 front (-Y), +1 back (+Y), 'x-' or 'x+' gable ends."""
         if facing in (-1, 1):
             yy = y + facing * 0.05
-            m.box("t_glass", (x, yy, z), (ww, 0.04, wh))
+            m.box(pane, (x, yy, z), (ww, 0.04, wh))
             for dz in (-wh / 2, wh / 2):
                 m.box("t_timber", (x, yy + facing * 0.03, z + dz), (ww + 0.2, 0.1, 0.12))
             for dx in (-ww / 2, ww / 2):
@@ -329,24 +367,148 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0):
         if i == door_i:
             continue
         if shop:
-            window(x, -hd, 1.95, min(2.0, w / nwin - 0.7), 1.6, -1, shut=False)
+            window(x, -hd, 1.95, 2.0, 1.6, -1, shut=False, pane="t_pane")
         else:
             window(x, -hd, 2.0, 0.9, 1.2, -1)
-        window(x, hd, 2.0, 0.9, 1.2, 1)
+        if not shop:
+            window(x, hd, 2.0, 0.9, 1.2, 1)
     for x, f in ((-hw, 'x-'), (hw, 'x+')):
-        window(x, 0, 2.0, 0.8, 1.1, f)
+        if not shop:
+            window(x, 0, 2.0, 0.8, 1.1, f)
         window(x, 0, eave + 0.8, 0.7, 0.9, f)
-    # door with a stone step and a small canopy
     dx = xs[door_i]
-    m.box("t_wood", (dx, -hd - 0.05, 0.75 + 1.15), (1.2, 0.08, 2.3))
-    m.box("t_timber", (dx, -hd - 0.08, 0.75 + 2.35), (1.5, 0.14, 0.16))
+    if not shop:
+        # door with a stone step and a small canopy
+        m.box("t_wood", (dx, -hd - 0.05, 0.75 + 1.15), (1.2, 0.08, 2.3))
+        m.box("t_timber", (dx, -hd - 0.08, 0.75 + 2.35), (1.5, 0.14, 0.16))
+        for s_ in (-1, 1):
+            m.box("t_timber", (dx + s_ * 0.68, -hd - 0.08, 0.75 + 1.15), (0.14, 0.14, 2.4))
+        m.box("t_stone", (dx, -hd - 0.45, 0.62), (1.7, 0.8, 0.22))
+        m.box("t_iron", (dx + 0.4, -hd - 0.1, 1.85), (0.05, 0.06, 0.05))
+        return m.finish()
+    # open doorway: frame, the door leaf swung in against the wall, a low stone step
+    m.box("t_timber", (0, -hd - 0.08, FLOOR + DOOR_H + 0.08), (DOOR_W + 0.3, 0.14, 0.16))
     for s_ in (-1, 1):
-        m.box("t_timber", (dx + s_ * 0.68, -hd - 0.08, 0.75 + 1.15), (0.14, 0.14, 2.4))
-    m.box("t_stone", (dx, -hd - 0.45, 0.62), (1.7, 0.8, 0.22))
-    m.box("t_iron", (dx + 0.4, -hd - 0.1, 1.85), (0.05, 0.06, 0.05))
-    if shop:
-        m.box("t_roof_slate", (0, -hd - 0.55, 3.0), (w * 0.9, 1.2, 0.08), rot=(math.radians(-14), 0, 0))
-    return m.finish()
+        m.box("t_timber", (s_ * (DOOR_W / 2 + 0.07), -hd - 0.08, FLOOR + DOOR_H / 2), (0.14, 0.14, DOOR_H))
+    m.box("t_wood", (-DOOR_W / 2 - 0.02, -hd + WT + 0.66, FLOOR + 1.15), (0.07, 1.3, 2.3))
+    solid("t_stone", (0, -hd - 0.5, -0.06), (2.1, 1.0, 0.3))                                       # step, top at 0.09
+    m.box("t_roof_slate", (0, -hd - 0.55, 3.05), (w * 0.9, 1.2, 0.08), rot=(math.radians(-14), 0, 0))
+    # counter across the room, shelves on the back and side walls
+    cy = 2.3
+    solid("t_wood_old", (0, cy, FLOOR + 0.48), (4.4, 0.62, 0.96))
+    m.box("t_wood", (0, cy, FLOOR + 0.99), (4.7, 0.8, 0.06))
+    m.box("t_iron", (-1.5, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                                   # till
+    m.box("t_iron", (-1.5, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
+    yb = hd - WT - 0.2
+    def shelf(c0, c1, depth_dir):
+        """Shelf unit between two floor points; returns [(point, along unit vector, usable length, board z)]."""
+        a, b = Vector((c0[0], c0[1], 0)), Vector((c1[0], c1[1], 0))
+        L = (b - a).length
+        u = (b - a) / L
+        mid = (a + b) / 2
+        ang = math.atan2(u.y, u.x)
+        for t in (0, 0.5, 1):
+            pt = a + u * (L * t)
+            m.box("t_wood_old", (pt.x, pt.y, FLOOR + 1.15), (0.06, 0.4, 2.3), rot=(0, 0, ang))
+        rows = []
+        for z in (0.35, 0.95, 1.5, 2.05):
+            m.box("t_wood", (mid.x, mid.y, FLOOR + z), (L, 0.4, 0.04), rot=(0, 0, ang))
+            rows.append((a, u, L, FLOOR + z + 0.02))
+        cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
+        return rows
+    rows = shelf((-3.9, yb), (3.9, yb), 1)
+    for sx in (-1, 1):
+        rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), 3.6), sx)
+    stock_shop(m, theme or "garden", rows, hw, hd, seed, cols)
+    # a lantern under the middle beam
+    m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
+    m.box("lamp_bulb", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
+    return m.finish(), cols
+
+
+def stock_shop(m, theme, rows, hw, hd, seed, cols):
+    """Goods on the shelves and a few floor displays, by shop theme."""
+    import random
+    rnd = random.Random(100 + seed)
+    def jar(p, col, r=0.09, h=0.24):
+        m.cyl(col, (p.x, p.y, p.z), r, h, sides=10)
+        m.cyl("t_wood_old", (p.x, p.y, p.z + h), r * 0.8, 0.03, sides=10)
+    def box_(p, col, sx=0.3, sy=0.26, sz=0.2):
+        m.box(col, (p.x, p.y, p.z + sz / 2), (sx, sy, sz), rot=(0, 0, rnd.uniform(-0.15, 0.15)))
+    def sack(p, col="g_tan"):
+        m.cyl(col, (p.x, p.y, p.z), 0.17, 0.36, sides=10, r1=0.13)
+    def pot(p):
+        m.cyl("g_clay", (p.x, p.y, p.z), 0.1, 0.16, sides=10, r1=0.13)
+        m.cyl("t_green", (p.x, p.y, p.z + 0.14), 0.14, 0.24, sides=8, r1=0.04)
+    def bucket(p, col):
+        m.cyl(col, (p.x, p.y, p.z), 0.12, 0.26, sides=12, r1=0.16)
+    def folded(p, col):
+        for k in range(rnd.randint(2, 4)):
+            m.box(col[k % len(col)], (p.x, p.y, p.z + 0.035 + k * 0.07), (0.34, 0.28, 0.065))
+    def helmet(p, col="g_black"):
+        m.cyl(col, (p.x, p.y, p.z), 0.13, 0.15, sides=12, r1=0.07)
+        m.box(col, (p.x, p.y - 0.12, p.z + 0.03), (0.2, 0.1, 0.02))
+    def boots(p):
+        for dx in (-0.08, 0.08):
+            m.cyl("g_leather", (p.x + dx, p.y, p.z), 0.055, 0.34, sides=8)
+            m.box("g_leather", (p.x + dx, p.y - 0.07, p.z + 0.04), (0.1, 0.2, 0.08))
+    def bottle(p, col):
+        m.cyl(col, (p.x, p.y, p.z), 0.045, 0.2, sides=8)
+        m.cyl(col, (p.x, p.y, p.z + 0.2), 0.02, 0.08, sides=6)
+    def rolled(p, col):
+        m.cyl(col, (p.x - 0.17, p.y, p.z + 0.1), 0.1, 0.34, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    def trophy(p):
+        m.cyl("g_gold", (p.x, p.y, p.z), 0.07, 0.04, sides=10)
+        m.cyl("g_gold", (p.x, p.y, p.z + 0.04), 0.02, 0.1, sides=6)
+        m.cyl("g_gold", (p.x, p.y, p.z + 0.14), 0.05, 0.14, sides=10, r1=0.09)
+    def ledger(p, col):
+        for k in range(rnd.randint(3, 6)):
+            m.box(col[k % len(col)], (p.x - 0.14 + k * 0.055, p.y, p.z + 0.14), (0.045, 0.2, 0.28))
+    cols3 = ["t_red", "t_blue", "t_green", "g_cream", "g_tan"]
+    T = {
+        "garden": [lambda p: sack(p), lambda p: pot(p), lambda p: pot(p), lambda p: bucket(p, "t_green"), lambda p: box_(p, "g_tan"),
+                   lambda p: bottle(p, "t_green"), lambda p: sack(p, "g_cream")],
+        "sales": [lambda p: ledger(p, cols3), lambda p: trophy(p), lambda p: rolled(p, "t_red"), lambda p: box_(p, "g_leather"),
+                  lambda p: rolled(p, "t_blue"), lambda p: helmet(p)],
+        "breeding": [lambda p: ledger(p, cols3), lambda p: trophy(p), lambda p: bottle(p, "g_cream"), lambda p: jar(p, "g_cream"),
+                     lambda p: box_(p, "g_cream"), lambda p: bucket(p, "t_blue")],
+        "treats": [lambda p: jar(p, "t_red"), lambda p: jar(p, "g_orange"), lambda p: jar(p, "g_gold"), lambda p: jar(p, "t_green"),
+                   lambda p: box_(p, "g_orange", 0.3, 0.26, 0.14), lambda p: sack(p, "g_cream"), lambda p: jar(p, "g_cream", 0.11, 0.3)],
+        "tack": [lambda p: rolled(p, "g_leather"), lambda p: folded(p, ["t_blue", "t_red", "g_cream"]), lambda p: helmet(p),
+                 lambda p: box_(p, "g_leather"), lambda p: bucket(p, "g_black"), lambda p: boots(p), lambda p: rolled(p, "t_green")],
+        "clothing": [lambda p: folded(p, ["t_red", "g_cream", "t_blue"]), lambda p: folded(p, ["t_green", "g_tan", "g_cream"]),
+                     lambda p: helmet(p), lambda p: boots(p), lambda p: folded(p, ["t_blue", "g_black"]), lambda p: helmet(p, "g_leather")],
+        "equipment": [lambda p: bucket(p, "t_blue"), lambda p: bucket(p, "t_red"), lambda p: box_(p, "g_tan"), lambda p: rolled(p, "g_black"),
+                      lambda p: bottle(p, "t_blue"), lambda p: jar(p, "g_black", 0.1, 0.42), lambda p: box_(p, "t_green", 0.36, 0.26, 0.26)],
+    }[theme]
+    for a, u, L, z in rows:
+        t = 0.3
+        while t < L - 0.25:
+            if abs(t - L / 2) > 0.2 and rnd.random() < 0.88:
+                pt = a + u * t
+                T[rnd.randrange(len(T))](Vector((pt.x, pt.y, z)))
+            t += rnd.uniform(0.38, 0.5)
+    # floor displays in the two front corners and on the counter
+    fl = FLOOR + 0.02
+    for sx in (-1, 1):
+        base = Vector((sx * (hw - 1.1), -hd + 1.2, fl))
+        if theme in ("garden", "treats", "breeding"):
+            for k, (ox, oy, oz) in enumerate([(0, 0, 0), (0.36, 0.05, 0), (0.18, 0.3, 0), (0.18, 0.12, 0.36)]):
+                sack(base + Vector((ox * sx, oy, oz)), "g_tan" if k % 2 else "g_cream")
+        elif theme in ("tack", "sales"):
+            # saddle stand: a trestle with a saddle-shaped pad over it
+            m.box("t_wood_old", (base.x, base.y, fl + 0.45), (0.9, 0.08, 0.9))
+            m.cyl("t_wood", (base.x - 0.5, base.y, fl + 0.95), 0.16, 1.0, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+            m.cyl("g_leather", (base.x - 0.3, base.y, fl + 0.97), 0.2, 0.6, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+            m.box("g_leather", (base.x, base.y, fl + 0.85), (0.5, 0.5, 0.05))
+        else:
+            m.cyl("t_wood_old", (base.x, base.y, fl), 0.34, 0.8, sides=14)                # barrel with stock in it
+            for k in range(5):
+                m.cyl("t_wood", (base.x + 0.15 * math.cos(k * 1.3), base.y + 0.15 * math.sin(k * 1.3), fl + 0.5), 0.02, 1.0, sides=6)
+        cols.append((base.x, base.y, fl + 0.5, 0.9, 0.9, 1.0))
+    ctr = Vector((1.0, 2.3, FLOOR + 1.02))
+    for k in range(3):
+        T[k % len(T)](ctr + Vector((k * 0.5, 0, 0)))
 
 
 def clock_tower():
@@ -996,12 +1158,29 @@ def main():
              ("House2", 8.6, 9.6, 6.0, "t_plaster_ochre", "t_roof_slate", False, None),
              ("House3", 7.6, 9.0, 5.6, "t_plaster_rose", "t_roof_clay", False, "t_blue"),
              ("House4", 9.0, 9.8, 6.1, "t_plaster", "t_roof_slate", False, "t_red"),
-             ("Shop1", 9.0, 10.0, 6.0, "t_plaster", "t_roof_clay", True, "t_green"),
-             ("Shop2", 9.0, 10.0, 6.2, "t_plaster_ochre", "t_roof_slate", True, None),
-             ("Shop3", 9.0, 10.0, 5.9, "t_plaster_rose", "t_roof_clay", True, "t_blue")]
+             ]
     for k, (name, w, d, e, wall, roof, shop, sh) in enumerate(specs):
         clear()
         export([house(name, w, d, e, wall, roof, shop, sh, seed=k)], name)
+    # The seven shops are enterable (B160): one model each, stocked by trade, with collider boxes for WorldTown.
+    looks = [(6.0, "t_plaster", "t_roof_clay", "t_green"), (6.2, "t_plaster_ochre", "t_roof_slate", None),
+             (5.9, "t_plaster_rose", "t_roof_clay", "t_blue")]
+    shops = [("Frank", "garden"), ("Rosa", "sales"), ("Juan", "breeding"), ("Mary", "treats"), ("Gary", "tack"),
+             ("Ray", "clothing"), ("Mark", "equipment")]
+    boxes = []
+    for k, (first, theme) in enumerate(shops):
+        e, wall, roof, sh = looks[k % 3]
+        clear()
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme=theme)
+        export([ob], "Shop_" + first)
+        # Blender (x, y, z) -> Unity local (-x, z, -y); sizes swap y and z
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
+    for old in ("Shop1", "Shop2", "Shop3"):
+        for ext in (".fbx", ".fbx.meta"):
+            pth = os.path.join(MODELS, old + ext)
+            if os.path.exists(pth):
+                os.remove(pth)
 
     builders = [("ClockTower", clock_tower), ("PlazaCobble", plaza), ("Silo", silo), ("FenceRail", fence_rail),
                 ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),

@@ -275,6 +275,9 @@ streets = np.maximum(1 - smoothstep(3.0, 4.2, np.minimum(tx_, tz_)) * 1.0, 0) * 
 streets = np.maximum(streets, (1 - smoothstep(2.6, 3.8, np.abs(d_town - 36.5))) * inside)       # ring street
 streets = np.maximum(streets, 1 - smoothstep(17, 19, d_town))                                    # plaza
 W[L["path"]] += streets * 6.0
+for deg_ in (22.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5):         # bare earth under and around the shops (no grass indoors)
+    sx_, sz_ = P["town"][0] + 27 * math.cos(math.radians(deg_)), P["town"][1] + 27 * math.sin(math.radians(deg_))
+    W[L["path"]] += (1 - smoothstep(6.5, 8.5, np.hypot(X - sx_, Z - sz_))) * 12.0
 W[L["meadow"]] += inside * 1.5                                                                   # mown yards and gardens
 W[L["grass"]] *= 1 - inside * 0.5
 # Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
@@ -468,11 +471,12 @@ for i, deg in enumerate(ring1):
         put("ClockTower", x, z, r=face, col=1, y=base_y)
         continue
     name = SHOPS[i if i < 1 else i - 1]
-    put("Shop%d" % (1 + (i % 3)), x, z, r=face, col=1, y=base_y)
+    put("Shop_" + name.split("'")[0], x, z, r=face, col=5, y=base_y)        # col 5: enterable, boxes from colliders.json
     sx, sz = local((x, z), face, 0.0, 5.08)
     put("ShopSign", sx, sz, r=face, col=0, y=base_y + 3.35, cell=cell(name))
     dx, dz = local((x, z), face, 0.0, 6.5)
-    shop_doors.append({"name": name, "x": round(dx, 2), "z": round(dz, 2), "y": round(base_y, 2), "face": round(face, 1)})
+    shop_doors.append({"name": name, "x": round(dx, 2), "z": round(dz, 2), "y": round(base_y, 2), "face": round(face, 1),
+                       "cx": x, "cz": z})
 for q in range(4):
     for deg in (16, 30, 45, 60, 74):
         th = math.radians(q * 90 + deg)
@@ -485,8 +489,10 @@ KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsf
 people = []
 for sd in shop_doors:
     first = sd["name"].split("'")[0]
-    px, pz = local((sd["x"], sd["z"]), sd["face"], 1.6, 0.7)           # beside the door, clear of the shop's collider
-    people.append({"name": KEEPERS[first], "x": round(px, 2), "z": round(pz, 2), "y": round(ground(px, pz) + 0.02, 2), "face": sd["face"]})
+    px, pz = local((sd["cx"], sd["cz"]), sd["face"], 0.0, -3.45)       # inside, behind the counter, facing the door
+    people.append({"name": KEEPERS[first], "x": round(px, 2), "z": round(pz, 2), "y": round(base_y + 0.2, 2), "face": sd["face"]})
+for sd in shop_doors:
+    del sd["cx"], sd["cz"]
 for nm, ang, rad, turn in [("Background_Female_Adult_04", 200, 7.5, 0), ("Background_Male_Adult_05", 215, 8.2, 150),
                            ("Background_Female_Adult_08", 20, 9.0, 0), ("Background_Male_Adult_13", 110, 12.5, 40),
                            ("Background_Female_Adult_13", 290, 11.0, -30), ("Background_Wood_Male_01", 335, 13.5, 0)]:

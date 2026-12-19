@@ -580,6 +580,8 @@ namespace World.EditorTools
                     ("world-jump-ring", new Vector2(1012f, -100f), new Vector2(1036f, -64f), 1.9f),
                     ("world-racetrack", new Vector2(-520f, 110f), new Vector2(-520f, 210f), 12f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
+                    ("world-shop-door", new Vector2(574.3f, 35.9f), new Vector2(588.1f, 41.6f), 1.7f),
+                    ("world-shop-inside", new Vector2(581.6f, 38.9f), new Vector2(588.1f, 41.6f), 1.75f),
                     ("world-mine", new Vector2(2134f, 2003f), new Vector2(2131f, 2065f), 2.2f),
                     ("world-cave", new Vector2(-1072f, 1924f), new Vector2(-1114f, 1930f), 2f),
                     ("world-city", new Vector2(2420f, 2330f), new Vector2(2850f, 2750f), 30f),
