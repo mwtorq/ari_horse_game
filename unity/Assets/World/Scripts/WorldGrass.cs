@@ -109,12 +109,12 @@ namespace World
                     float g = Weight(a, ri, ci, grass), m = Weight(a, ri, ci, meadow), f = Weight(a, ri, ci, field);
                     float bare = Weight(a, ri, ci, path) * 1.6f + Weight(a, ri, ci, sand) + Weight(a, ri, ci, beach) +
                                  Weight(a, ri, ci, rock) + Weight(a, ri, ci, snow) + Weight(a, ri, ci, forest) * 0.6f;
-                    float green = Mathf.Clamp01((g + m + f * 0.8f) * (1f - Mathf.Clamp01(bare)));
+                    float green = Mathf.Clamp01((g + m + f * 0.25f) * (1f - Mathf.Clamp01(bare)));
                     uint h = (uint)(r * 73856093) ^ (uint)(c * 19349663) ^ (uint)(t.GetInstanceID() * 83492791);
                     h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
                     float rnd = (h & 0xFFFF) / 65535f;
                     lawn[r, c] = Mathf.RoundToInt(green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f));
-                    tall[r, c] = Mathf.RoundToInt(green * (m * 7f + f * 9f + g * 1.5f) * (0.6f + 0.8f * rnd));
+                    tall[r, c] = Mathf.RoundToInt(green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd));
                     bloom[r, c] = rnd > 0.82f ? Mathf.RoundToInt(green * m * 3f) : 0;
                 }
             }

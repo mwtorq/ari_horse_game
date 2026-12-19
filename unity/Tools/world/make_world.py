@@ -239,15 +239,23 @@ for fx, fz, a_, b_, ang, kind in field_centers:
     m = (1 - smoothstep(a_ - 3, a_ + 3, np.abs(lx))) * (1 - smoothstep(b_ - 3, b_ + 3, np.abs(lz)))
     fields = np.maximum(fields, m * (1.0 if kind else 0.55))
 fields *= (1 - forest) * (1 - dark) * (1 - desert) * (1 - tundra) * smoothstep(60, 140, sd)
-W[L["field"]] = fields * 1.6
+# Golden grain fields (kind 1) cover their plots fully; kind 0 plots are green crops (meadow layer).
+gold = smoothstep(0.7, 0.95, fields)
+greenc = smoothstep(0.35, 0.5, fields) * (1 - gold)
+W[L["field"]] = gold * 8.0 + greenc * 0.6
+W[L["grass"]] *= 1 - 0.95 * np.maximum(gold, greenc)
+W[L["meadow"]] = W[L["meadow"]] * (1 - gold) + greenc * 5.0
 W[L["meadow"]] += (fields > 0) * (fields < 0.7) * 0.0
 W[L["forest"]] = np.clip(forest * 1.3 + dark * 1.6 + north * 0.9, 0, 1.6) * (1 - desert)
 W[L["sand"]] = desert * 3.0
+dcore = smoothstep(0.12, 0.55, desert)
+W[L["grass"]] *= (1 - dcore) * (1 - 0.9 * smoothstep(0.2, 0.6, tundra))
+W[L["meadow"]] *= (1 - dcore) * (1 - smoothstep(0.2, 0.6, tundra))
 beach = (1 - smoothstep(30, 60 + 25 * fbm(120, 2, seed=32), sd)) * (1 - cliffs * smoothstep(10, 30, sd))
 W[L["beach"]] = np.where(sd < 4, 3.0, beach * 3.0)
 rock = smoothstep(26, 40, slope) + cliffs * smoothstep(12, 30, sd) * smoothstep(14, 26, slope) * 2
-W[L["rock"]] = rock * 3.0
-snow = np.maximum(tundra * smoothstep(0.2, 0.7, tundra), smoothstep(210, 300, h + 25 * n1))
+W[L["rock"]] = rock * 3.0 * (1 - 0.75 * tundra)
+snow = np.maximum(tundra * smoothstep(0.2, 0.7, tundra), smoothstep(165, 250, h + 25 * n1))
 W[L["snow"]] = snow * 3.5 * (1 - smoothstep(34, 48, slope) * 0.7)
 W[L["path"]] = road * 6.0 + city * 0.0
 for name, c, r, fall in pads:
@@ -366,8 +374,9 @@ json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
 from PIL import Image
 WD = 1024
 cw = np.linspace(0, N - 1, WD)
+# Image top row is v = 1 = north, so flip rows (array row 0 is south).
 dep = ndimage.map_coordinates(np.clip(-h, 0, 40) / 40.0, np.meshgrid(cw, cw, indexing="ij"), order=1)
-Image.fromarray(np.uint8(np.round(dep * 255))).convert("RGB").save(os.path.join(OUT, "..", "Art", "Textures", "world_water_depth.png"))
+Image.fromarray(np.uint8(np.round(dep[::-1] * 255))).convert("RGB").save(os.path.join(OUT, "..", "Art", "Textures", "world_water_depth.png"))
 NW = 512
 fr = np.fft.fftfreq(NW)
 KX, KY = np.meshgrid(fr, fr)

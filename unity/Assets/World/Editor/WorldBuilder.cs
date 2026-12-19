@@ -570,7 +570,7 @@ namespace World.EditorTools
                     ("world-farm-fields", new Vector2(300f, 600f), new Vector2(470f, 930f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
-                    ("world-desert", new Vector2(-1800f, -1900f), new Vector2(-2400f, -2600f), 1.7f),
+                    ("world-desert", new Vector2(-1980f, -2060f), new Vector2(-2400f, -2600f), 1.7f),
                     ("world-tundra", new Vector2(1900f, -1900f), new Vector2(2700f, -2700f), 1.7f),
                     ("world-north-view", new Vector2(560f, 200f), new Vector2(560f, 3000f), 40f),
                 };
