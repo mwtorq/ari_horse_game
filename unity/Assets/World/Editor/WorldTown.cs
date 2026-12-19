@@ -28,7 +28,7 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; }
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -175,6 +175,17 @@ namespace World.EditorTools
                     d.rotation = Quaternion.Euler(0f, mk.face, 0f);
                 }
                 Debug.Log($"[World] show markers: {file.markers.Length}");
+            }
+
+            // The player's map (B197): painted map texture, place names, cloud that clears as the player travels.
+            {
+                var mapTex = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex.Replace("/Town/", "/") + "world_map.jpg");
+                if (mapTex == null) Debug.LogWarning("[World] world_map.jpg not found; the map button will show nothing");
+                var wm = holder.gameObject.AddComponent<WorldMap>();
+                wm.map = mapTex;
+                wm.half = file.half > 0f ? file.half : 3900f;
+                wm.places = file.mapPlaces ?? new WorldMap.Place[0];
+                Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
             }
 
             // The townsfolk the ranch build placed on the ranch move to their shop doors and the plaza (B158).

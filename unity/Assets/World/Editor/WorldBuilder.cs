@@ -316,7 +316,9 @@ namespace World.EditorTools
             t.materialTemplate = terrainMat;
             t.drawInstanced = true;
             t.heightmapPixelError = 6f;
-            t.basemapDistance = 220f;
+            // No far-ground basemap: beyond this distance Unity swaps the layers for one baked picture, and that picture
+            // drew gray-white at low view angles (B189). Fog ends well inside 3 km, so the swap never shows now.
+            t.basemapDistance = 3000f;
             t.treeDistance = TreeDistance;
             t.treeBillboardDistance = TreeDistance;
             t.treeLODBiasMultiplier = 1f;

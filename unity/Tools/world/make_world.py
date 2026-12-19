@@ -636,6 +636,14 @@ put("Grandstand", Rc[0], Rc[1] - rz_ - 15, r=0, col=2)
 # Named empty markers for the ranch thread's timed shows (race and barrel rounds): face = yaw of the marker's forward.
 def marker(name, x, z, face=0.0):
     return {"name": name, "x": round(x, 2), "y": round(ground(x, z), 2), "z": round(z, 2), "face": face}
+# Names on the player's map (shown once that part of the map is uncovered). The sea city is flagged hidden: it is
+# drawn only after the player has been inside it.
+map_places = [{"name": n, "x": float(P[k][0]), "z": float(P[k][1]), "hidden": k == "mercity"} for n, k in [
+    ("Your Ranch", "ranch"), ("Town", "town"), ("Heather's Farm", "farm_heather"), ("Arianna's Farm", "farm_arianna"),
+    ("Liz's Farm", "farm_liz"), ("Willow's Farm", "farm_willow"), ("Dressage Arena", "dressage"), ("Jump Ring", "jump"),
+    ("Racetrack", "racetrack"), ("Barrel Pen", "barrel"), ("Beach", "beach"), ("Forest", "forest"),
+    ("Dark Forest", "darkForest"), ("Cave", "cave"), ("Gem Mine", "mine"), ("City", "city"), ("Desert", "desert"),
+    ("Tundra", "tundra"), ("Sea City", "mercity")]]
 markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
            marker("RaceCenter", Rc[0], Rc[1]),
            marker("BarrelStart", Bc[0], Bc[1] - 25.0, 0.0),        # the pen's gate (south side), facing in
@@ -750,7 +758,7 @@ zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fal
 road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
 json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
-           "portals": portals, "sea": sea, "markers": markers,
+           "portals": portals, "sea": sea, "markers": markers, "mapPlaces": map_places, "half": float(HALF),
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
@@ -786,22 +794,26 @@ ln = np.sqrt(nx * nx + ny * ny + nz * nz)
 nrm = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
 Image.fromarray(np.uint8(np.round(nrm * 255))).save(os.path.join(OUT, "..", "Art", "Textures", "world_water_ripple.png"))
 
+# The player's world map (Assets/World/Art/Textures/world_map.jpg, north up) and the preview are the same painting:
+# ground colors by layer with soft relief, sea by depth (flat beyond 30 m, so the hidden sea city leaves no trace),
+# and a dot per third tree.
+MAP_PX = 2048
+col = np.array([[0.36, 0.52, 0.20], [0.50, 0.58, 0.26], [0.55, 0.45, 0.32], [0.80, 0.70, 0.30],
+                [0.22, 0.28, 0.14], [0.86, 0.74, 0.50], [0.90, 0.84, 0.66], [0.48, 0.46, 0.44], [0.95, 0.96, 0.98]])
+rgb = np.tensordot(np.moveaxis(W, 0, -1), col, axes=1)
+ls = np.clip(0.75 + (-gx * 0.6 + gy * 0.6) * 1.2, 0.35, 1.3)[..., None]
+rgb = rgb * ls
+water = (h < 0)[..., None]
+deep = np.clip(-h / 30, 0, 1)[..., None]
+rgb = np.where(water, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
+img = np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)    # north up
+im = Image.fromarray(img).resize((MAP_PX, MAP_PX), Image.LANCZOS)
+px = im.load()
+for x, z, p, s, r in trees[::3]:
+    u, v = int((x + HALF) / (2 * HALF) * MAP_PX), int((HALF - z) / (2 * HALF) * MAP_PX)
+    if 0 <= u < MAP_PX and 0 <= v < MAP_PX:
+        px[u, v] = (12, 26, 12) if p in (5, 6) else ((150, 90, 30) if p == 7 else (40, 70, 25))
+im.save(os.path.join(OUT, "..", "Art", "Textures", "world_map.jpg"), quality=86)
 if PREVIEW:
-    from PIL import Image
-    col = np.array([[0.36, 0.52, 0.20], [0.50, 0.58, 0.26], [0.55, 0.45, 0.32], [0.80, 0.70, 0.30],
-                    [0.22, 0.28, 0.14], [0.86, 0.74, 0.50], [0.90, 0.84, 0.66], [0.48, 0.46, 0.44], [0.95, 0.96, 0.98]])
-    rgb = np.tensordot(np.moveaxis(W, 0, -1), col, axes=1)
-    ls = np.clip(0.75 + (-gx * 0.6 + gy * 0.6) * 1.2, 0.35, 1.3)[..., None]
-    rgb = rgb * ls
-    water = (h < 0)[..., None]
-    deep = np.clip(-h / 30, 0, 1)[..., None]
-    rgb = np.where(water, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
-    img = np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)    # north up
-    im = Image.fromarray(img).resize((1300, 1300), Image.LANCZOS)
-    px = im.load()
-    for x, z, p, s, r in trees[::3]:
-        u, v = int((x + HALF) / (2 * HALF) * 1300), int((HALF - z) / (2 * HALF) * 1300)
-        if 0 <= u < 1300 and 0 <= v < 1300:
-            px[u, v] = (12, 26, 12) if p in (5, 6) else ((150, 90, 30) if p == 7 else (40, 70, 25))
-    im.save(PREVIEW)
+    im.resize((1300, 1300), Image.LANCZOS).save(PREVIEW)
     print("preview", PREVIEW)
