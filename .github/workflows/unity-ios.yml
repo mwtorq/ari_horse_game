@@ -1,0 +1,167 @@
+name: Unity iOS (SideStore IPA)
+
+# Unity 6 project in unity/. The Linux job generates the ranch scene, saves an editor screenshot and
+# exports the Xcode project with game-ci (cheap minutes). The macOS job only archives that project
+# unsigned and zips the SideStore IPA. One run in flight; a newer push cancels the older run.
+# Secrets: UNITY_LICENSE (.ulf contents), UNITY_EMAIL, UNITY_PASSWORD.
+on:
+  push:
+    paths:
+      - 'unity/**'
+  workflow_dispatch:
+
+concurrency:
+  group: unity-ios
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UNITY_VERSION: 6000.3.29f1
+  BUILD_NAME: AHorseChapter
+
+jobs:
+  export:
+    name: Unity export (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$UNITY_LICENSE" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$UNITY_EMAIL" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$UNITY_PASSWORD" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see unity/README.md)"
+            exit 1
+          fi
+
+      - name: Free disk space for the Unity image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/cache@v6
+        with:
+          path: unity/Library
+          key: unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('unity/Assets/Ranch/Art/**') }}
+          restore-keys: |
+            unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
+
+      - name: Generate scene and export Xcode project
+        uses: game-ci/unity-builder@v5
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: iOS
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-ios-4
+          buildMethod: Ranch.EditorTools.RanchBuild.BuildIOS
+          buildsPath: build
+          buildName: ${{ env.BUILD_NAME }}
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png
+
+      - name: Upload ranch screenshot
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ranch-screenshot
+          path: build/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Pack Xcode project
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build
+          du -sh "build/iOS/$BUILD_NAME"
+          tar -C build/iOS -czf xcode-project.tgz "$BUILD_NAME"
+          ls -la xcode-project.tgz
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: xcode-project
+          path: xcode-project.tgz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  ipa:
+    name: Unsigned IPA (macOS)
+    needs: export
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Use Xcode 26
+        run: |
+          XCODE_APP=""
+          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
+            if [ -d "$c" ]; then XCODE_APP="$c"; break; fi
+          done
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 26 is not installed on this runner." >&2
+            ls /Applications | grep -i xcode || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: xcode-project
+
+      - name: Archive unsigned
+        run: |
+          tar -xzf xcode-project.tgz
+          cd "$BUILD_NAME"
+          xcodebuild \
+            -project Unity-iPhone.xcodeproj \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            archive
+
+      - name: Package SideStore IPA
+        run: |
+          APP="$(find "$RUNNER_TEMP/ranch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          if [ -z "$APP" ]; then echo "No .app in archive" >&2; exit 1; fi
+          BID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+          if [ "$BID" != "com.timberwilde.ahorsechapter" ]; then echo "Unexpected bundle id $BID" >&2; exit 1; fi
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          IPA="$BUILD_NAME-${GITHUB_RUN_NUMBER}-unsigned.ipa"
+          (cd dist && zip -qry "$IPA" Payload)
+          BYTES="$(stat -f%z "dist/$IPA")"
+          {
+            echo "### Unity SideStore IPA"
+            echo "- File: \`$IPA\`"
+            echo "- Size: $BYTES bytes ($(( BYTES / 1048576 )) MiB)"
+            echo "- Bundle ID: \`$BID\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "IPA=dist/$IPA" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unity-sidestore-ipa
+          path: ${{ env.IPA }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
