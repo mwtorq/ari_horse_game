@@ -177,6 +177,8 @@ jobs:
                 echo 'export CCACHE_DIR="$HOME/Library/Caches/ccache"'
                 echo 'export CCACHE_MAXSIZE=3G'
                 echo 'export CCACHE_DEPEND_MODE=true'
+                echo 'export CCACHE_NOHASHDIR=true'
+                echo "export CCACHE_BASEDIR=\"$GITHUB_WORKSPACE\""
                 echo 'export CCACHE_SLOPPINESS=modules,include_file_mtime,include_file_ctime,time_macros,pch_defines,clang_index_store,system_headers,ivfsoverlay'
                 echo "exec \"$CCACHE_BIN\" \"$REAL\" \"\$@\""
               } > "$RUNNER_TEMP/cc/$tool"
@@ -196,7 +198,7 @@ jobs:
           cd "$BUILD_NAME"
           CACHE_ARGS=()
           if [ "$USE_CCACHE" = "1" ]; then
-            CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
+            CACHE_ARGS=(CC="$RUNNER_TEMP/cc/clang" CPLUSPLUS="$RUNNER_TEMP/cc/clang++" CXX="$RUNNER_TEMP/cc/clang++" LD="$(xcrun -f clang)" LDPLUSPLUS="$(xcrun -f clang++)" COMPILER_INDEX_STORE_ENABLE=NO)
           fi
           # Diagnostic for B149: how the generated code is compiled inside this project.
           grep -n -i "il2cpp" Unity-iPhone.xcodeproj/project.pbxproj | cut -c1-900 | head -40 || true
@@ -221,7 +223,7 @@ jobs:
             echo "- Time: ${SECS} s"
             if [ "$USE_CCACHE" = "1" ]; then
               echo '```'
-              CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s | head -20
+              CCACHE_DIR="$HOME/Library/Caches/ccache" ccache -s -v | head -40
               echo '```'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
