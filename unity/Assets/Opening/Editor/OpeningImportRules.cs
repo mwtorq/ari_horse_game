@@ -6,6 +6,8 @@ namespace Opening.EditorTools
     public class OpeningImportRules : AssetPostprocessor
     {
         const string ArtRoot = "Assets/Opening/Art/";
+        // Bump whenever these rules change: CI keeps the Library between builds.
+        public override uint GetVersion() => 2;
 
         void OnPreprocessTexture()
         {
@@ -20,6 +22,15 @@ namespace Opening.EditorTools
             ti.maxTextureSize = big ? 2048 : 1024;
             if (file.EndsWith("_nor")) ti.textureType = TextureImporterType.NormalMap;
             else if (file.EndsWith("_ms") || file.EndsWith("_ao")) ti.sRGBTexture = false;
+            // On iPhone and iPad, half size and ASTC: the set is only on screen for the opening, and the iPad
+            // was closing the app around the time it loads (B232/B166 pattern).
+            ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+            {
+                name = "iPhone", overridden = true,
+                maxTextureSize = file.Contains("CityView") ? 2048 : big ? 1024 : 512,   // the city fills the window shot
+                format = TextureImporterFormat.ASTC_6x6,
+                compressionQuality = 50,
+            });
             if (file.Contains("CityView"))
             {
                 ti.wrapMode = UnityEngine.TextureWrapMode.Clamp;
