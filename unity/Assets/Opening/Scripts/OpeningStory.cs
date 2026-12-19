@@ -816,21 +816,22 @@ namespace Opening
                     GL.PopMatrix();
                     RenderTexture.active = prev;
                     stage.uiOn = true;
-                    if (s3.width > 4f && s3.height > 4f) return s3;
+                    if (s3.width > 4f && s3.height > 4f)
+                    {
+                        // Also straight over the screen on the display: drawing into the texture did not show
+                        // on the user's device, and this sits exactly on the screen while it faces the camera.
+                        PhoneStyles(s3);
+                        GUI.color = new Color(1f, 1f, 1f, on);
+                        PhoneContent(s3, false);
+                        GUI.color = was;
+                        return s3;
+                    }
                     if (phone != Phone.Ringing && !replyShown) return Rect.zero;
                 }
                 else if (s3.width > 4f && s3.height > 4f)
                 {
                     PhoneStyles(s3);
-                    if (onRT)
-                    {
-                        // Input only: the same controls in the same order, invisible, over the screen's rectangle.
-                        var was = GUI.color;
-                        GUI.color = new Color(1f, 1f, 1f, 0f);
-                        PhoneContent(s3, false);
-                        GUI.color = was;
-                    }
-                    else PhoneContent(s3, false);
+                    PhoneContent(s3, false);
                     return s3;
                 }
                 // Out of view or edge-on (the face shot): nothing to read, and nothing to tap unless it rings.

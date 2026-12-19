@@ -79,7 +79,7 @@ namespace Opening
                     float v = float.NaN;
                     bool finger = n.Contains("Index") || n.Contains("Middle") || n.Contains("Ring") || n.Contains("Little");
                     if (n.Contains("Thumb"))
-                        v = n.Contains("Spread") ? 0.15f : n.Contains("1") ? 0.25f : 0.35f;
+                        v = n.Contains("Spread") ? -0.2f : n.Contains("1") ? 0.1f : 0.2f;
                     else if (finger && n.Contains("Spread")) v = -0.35f;
                     else if (finger && n.Contains("Stretched"))
                     {
@@ -183,14 +183,15 @@ namespace Opening
                 Vector3 sideL = -pr, sideR = pr;
                 // Which hand is which depends on how the phone faces the rider: put each hand on its own side.
                 if (Vector3.Dot(sideL, right) > 0f) { sideL = pr; sideR = -pr; }
-                Vector3 tl = phone.position + sideL * hw - pu * 0.06f + back * 0.03f;
-                Vector3 tr = phone.position + sideR * hw - pu * 0.065f + back * 0.03f;
+                Vector3 tl = phone.position + sideL * (hw - 0.005f) - pu * 0.075f + back * 0.035f;
+                Vector3 tr = phone.position + sideR * (hw - 0.005f) - pu * 0.078f + back * 0.035f;
                 Vector3 elbowL = armL.position - right * 0.3f - up * 0.5f - f * 0.05f;
                 Vector3 elbowR = armR.position + right * 0.3f - up * 0.5f - f * 0.05f;
                 Limb(armL, foreL, handL, tl, elbowL);
                 Limb(armR, foreR, handR, tr, elbowR);
-                AimHand(handL, midL, thumbL, pu * 0.85f - sideL * 0.3f + back * 0.25f, phone.forward - sideL * 0.4f);
-                AimHand(handR, midR, thumbR, pu * 0.85f - sideR * 0.3f + back * 0.25f, phone.forward - sideR * 0.4f);
+                // Fingers up the back of the phone, thumbs along its outer edges: nothing crosses the screen.
+                AimHand(handL, midL, thumbL, pu * 0.9f - sideL * 0.15f + back * 0.35f, sideL * 0.7f + phone.forward * 0.3f);
+                AimHand(handR, midR, thumbR, pu * 0.9f - sideR * 0.15f + back * 0.35f, sideR * 0.7f + phone.forward * 0.3f);
 
                 if (head != null && lookAtPhone > 0f)
                 {
