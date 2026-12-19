@@ -10,7 +10,7 @@ namespace People.EditorTools
     /// world map, from Data/cast_spots.json. Each spot is an offset (dx, dz) from its place's centre in
     /// Assets/World/Data/world.json "places" (farm_heather, dressage, town, ...), so when the world thread moves a
     /// place its people go with it; <see cref="Spots"/> returns them resolved to world x, z. Each person is dropped onto whatever collider is below (terrain or floor) and given a PersonWander radius.
-    /// Entries whose place is "ranch" (the stablehands) are skipped here: the ranch scene places those.
+    /// Entries whose place is "ranch" are skipped here: the ranch scene places those. (The stablehands moved to town, by Mark's Equipment, Dec 19.)
     /// Call after the world and ranch geometry exist:  People.EditorTools.CastPlacer.PlaceWorldCast(parent)
     /// </summary>
     public static class CastPlacer

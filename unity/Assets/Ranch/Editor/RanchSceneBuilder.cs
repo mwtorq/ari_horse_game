@@ -684,11 +684,7 @@ namespace Ranch.EditorTools
             ("Background_Male_Adult_13", 20.0f, 28.0f, 30f, false),
             ("Background_Female_Adult_13", 6.0f, 24.0f, 0f, false),
             ("Background_Wood_Male_01", -2.0f, 30.0f, -30f, false),
-            // Stablehands (people thread, place "ranch"): around the barn and the paddock.
-            ("Townsfolk_Danny", 15.9f, 31.2f, 150f, false),           // either side of the barn doorway
-            ("Townsfolk_Joe", 10.6f, 35.8f, -160f, false),
-            ("Townsfolk_Addie", 10.5f, 11.5f, -100f, false),
-            ("Townsfolk_Caroline", 18.0f, 12.5f, 60f, false),
+            // The stablehands (Danny, Joe, Addie, Caroline) stand in town now; the people track places them (B230).
         };
 
         static void BuildPeople(Transform parent)

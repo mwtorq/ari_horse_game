@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -26,7 +27,7 @@ namespace Ranch.EditorTools
         [Serializable] class HouseProp { public string model; public float[] pos; public float yaw; public bool solid; public float[] tilt; }
         [Serializable] class HousePropSize { public string model; public float[] size; }
         [Serializable] class HousePropSizes { public HousePropSize[] items; }
-        [Serializable] class HouseLamp { public float[] pos, color; public float intensity, range; }
+        [Serializable] class HouseLamp { public float[] pos, color; public float intensity, range; public bool down; }
         [Serializable] class HouseFire { public float[] pos; }
         [Serializable] class HouseDoorSpec { public float[] pos; public float yaw, open; }
         [Serializable] class HouseBedSpec { public float[] pos, wake; public float wakeYaw; }
@@ -152,6 +153,14 @@ namespace Ranch.EditorTools
                 go.transform.localPosition = L(l.pos);
                 var light = go.AddComponent<Light>();
                 light.type = LightType.Point;
+                if (l.down)
+                {
+                    // A ceiling bowl: light goes down and out, none straight up onto the ceiling.
+                    light.type = LightType.Spot;
+                    light.spotAngle = 150f;
+                    light.innerSpotAngle = 80f;
+                    go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                }
                 light.color = new Color(l.color[0], l.color[1], l.color[2]);
                 light.intensity = l.intensity;
                 light.range = l.range;
@@ -216,6 +225,7 @@ namespace Ranch.EditorTools
 
             var rh = house.gameObject.AddComponent<Ranch.RanchHouse>();
             rh.inside = inside.gameObject;
+            rh.lamps = lights.GetComponentsInChildren<Light>(true).Where(x => x.name == "HouseLamp").ToArray();
             var mins = new List<Vector3>();
             var maxs = new List<Vector3>();
             foreach (var room in data.rooms ?? new HouseRoom[0])

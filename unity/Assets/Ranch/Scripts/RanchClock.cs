@@ -134,7 +134,7 @@ namespace Ranch
             Color night = new Color(0.05f, 0.07f, 0.13f);
             Color warm = new Color(1f, 0.78f, 0.6f);
             float inside = Mathf.Clamp01(Indoor);
-            float amb = Mathf.Lerp(1f, 0.62f, inside);
+            float amb = Mathf.Lerp(1f, 0.78f, inside);
             RenderSettings.ambientSkyColor = Tint(Color.Lerp(night * 1.6f, Color.Lerp(baseSky, baseSky * warm, lowSun * 0.5f), day01), inside, amb);
             RenderSettings.ambientEquatorColor = Tint(Color.Lerp(night, Color.Lerp(baseEquator, baseEquator * warm, lowSun * 0.6f), day01), inside, amb);
             RenderSettings.ambientGroundColor = Tint(Color.Lerp(night * 0.5f, baseGround, day01), inside, amb);

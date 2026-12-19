@@ -439,7 +439,7 @@ namespace World.EditorTools
         /// <summary>
         /// Build-time check that a person (radius 0.3) and a horse (radius 0.45) can walk from the street through each
         /// shop doorway to the counter: steps along the door axis, finds the ground, and reports anything solid in the
-        /// way with its name and size. Written to the build log (B211: "I can't go in the places in town").
+        /// way with its name and size. Written to the build log (B212: "I can't go in the places in town").
         /// </summary>
         static void ProbeShopDoors()
         {
@@ -477,7 +477,7 @@ namespace World.EditorTools
         static void AddColliders(GameObject inst, int kind, string model)
         {
             if (kind <= 0) return;
-            if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B211)
+            if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)
             {
                 // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the

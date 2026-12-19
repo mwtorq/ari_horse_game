@@ -14,6 +14,10 @@ namespace Ranch
         public GameObject inside;
         public float showDistance = 70f;
         public float indoorNear = 0.05f;
+        /// <summary>The house lamps: turned low in daylight, full at night.</summary>
+        public Light[] lamps = new Light[0];
+        public float dayLampLevel = 0.35f;
+        float[] lampBase;
 
         /// <summary>True while the camera is in one of the rooms.</summary>
         public static bool CameraInside { get; private set; }
@@ -43,11 +47,26 @@ namespace Ranch
             cam.nearClipPlane = inRoom ? indoorNear : outdoorNear;
             indoor = Mathf.MoveTowards(indoor, inRoom ? 1f : 0f, Time.deltaTime * 1.5f);
             RanchClock.Indoor = indoor;
+            DimLamps();
             if (inside != null)
             {
                 bool show = inRoom || (p - transform.position).sqrMagnitude < showDistance * showDistance;
                 if (inside.activeSelf != show) inside.SetActive(show);
             }
+        }
+
+        void DimLamps()
+        {
+            if (lamps == null || lamps.Length == 0) return;
+            if (lampBase == null || lampBase.Length != lamps.Length)
+            {
+                lampBase = new float[lamps.Length];
+                for (int i = 0; i < lamps.Length; i++) lampBase[i] = lamps[i] != null ? lamps[i].intensity : 0f;
+            }
+            var clock = RanchClock.Instance;
+            float level = clock != null ? Mathf.Lerp(1f, dayLampLevel, clock.Daylight) : 1f;
+            for (int i = 0; i < lamps.Length; i++)
+                if (lamps[i] != null) lamps[i].intensity = lampBase[i] * level;
         }
 
         void OnDisable()

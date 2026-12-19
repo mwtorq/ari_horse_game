@@ -312,7 +312,7 @@ W[L["path"]] += streets * 6.0
 for deg_ in (22.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5):         # bare earth under and around the shops (no grass indoors)
     sx_, sz_ = P["town"][0] + 27 * math.cos(math.radians(deg_)), P["town"][1] + 27 * math.sin(math.radians(deg_))
     W[L["path"]] += (1 - smoothstep(6.5, 8.5, np.hypot(X - sx_, Z - sz_))) * 12.0
-for q_ in range(4):                                                    # and under the homes, which are enterable too (B211)
+for q_ in range(4):                                                    # and under the homes, which are enterable too (B212)
     for deg_ in (16, 30, 45, 60, 74):
         th_ = math.radians(q_ * 90 + deg_)
         sx_, sz_ = P["town"][0] + 46.5 * math.cos(th_), P["town"][1] + 46.5 * math.sin(th_)

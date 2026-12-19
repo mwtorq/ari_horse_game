@@ -447,7 +447,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
         solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
     if theme == "home":
-        # a lived-in room instead of a shop floor (B211): table and chairs, bed, wardrobe, brick hearth, rug, shelf
+        # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
         m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
         tx, ty = -2.2, 0.9
@@ -1440,7 +1440,7 @@ def main():
              ]
     boxes = []
     for k, (name, w, d, e, wall, roof, shop, sh) in enumerate(specs):
-        # Homes are enterable too (B211): the shop shell (9 x 10 m) with a furnished room instead of a shop floor.
+        # Homes are enterable too (B212): the shop shell (9 x 10 m) with a furnished room instead of a shop floor.
         clear()
         ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme="home")
         export([ob], name)

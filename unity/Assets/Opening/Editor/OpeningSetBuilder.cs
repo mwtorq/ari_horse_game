@@ -84,7 +84,13 @@ namespace Opening.EditorTools
             set.phone = pivot;
             var screen = pivot.Find("PhoneScreen");
             set.phoneScreen = screen != null ? screen.GetComponent<Renderer>() : null;
-            if (set.phoneScreen != null) { set.phoneScreen.shadowCastingMode = ShadowCastingMode.Off; }
+            if (set.phoneScreen != null)
+            {
+                set.phoneScreen.shadowCastingMode = ShadowCastingMode.Off;
+                // Stand the screen a little prouder of the case (0.6 mm in the model) so the two never z-fight.
+                var st = set.phoneScreen.transform;
+                st.position += pivot.forward * 0.0008f;
+            }
             foreach (var r in pivot.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
 
             var m = file.markers;
@@ -199,6 +205,8 @@ namespace Opening.EditorTools
             Vector3 keepPos = cam.transform.position; Quaternion keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
             Transform keepParent = cam.transform.parent;
             cam.transform.SetParent(null, true);
+            try { FarmPhotoShots(cam, dir); }
+            catch (Exception e) { Debug.LogWarning("[Opening] farm photo shots failed: " + e); }
             var stage = OpeningStage.Create(cam, riderSrc);
             if (stage == null) { cam.transform.SetParent(keepParent, true); return; }
             try
@@ -241,6 +249,41 @@ namespace Opening.EditorTools
                 cam.transform.SetParent(keepParent, true);
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
+            }
+        }
+
+        /// <summary>Mom's two farm photos as the story takes them (OpeningStory.PhotoPose): the ranch repaired
+        /// ("fifteen years ago") and as run down as the game starts, as opening-photo-then/now.png.</summary>
+        static void FarmPhotoShots(Camera cam, string dir)
+        {
+            if (!OpeningStory.PhotoPose(out var pos, out var rot)) { Debug.LogWarning("[Opening] no barn/house for the farm photos"); return; }
+            var spots = UnityEngine.Object.FindObjectsByType<Ranch.RanchRepairSpot>(FindObjectsSortMode.None);
+            var sun = RenderSettings.sun;
+            Color sunColor = sun != null ? sun.color : Color.white;
+            float sunInt = sun != null ? sun.intensity : 1f;
+            float fov = cam.fieldOfView;
+            cam.transform.SetPositionAndRotation(pos, rot);
+            cam.fieldOfView = 46f;
+            Debug.Log($"[Opening] farm photo pose {pos} looking {rot.eulerAngles}, {spots.Length} repair spots");
+            try
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    bool repaired = i == 0;
+                    foreach (var s in spots) s.Show(repaired);
+                    if (sun != null)
+                    {
+                        sun.color = repaired ? new Color(1f, 0.88f, 0.7f) : new Color(0.86f, 0.88f, 0.92f);
+                        sun.intensity = sunInt * (repaired ? 1.05f : 0.8f);
+                    }
+                    Render(cam, Path.Combine(dir, repaired ? "opening-photo-then.png" : "opening-photo-now.png"), 1280, 960);
+                }
+            }
+            finally
+            {
+                foreach (var s in spots) s.Show(s.Fixed);
+                if (sun != null) { sun.color = sunColor; sun.intensity = sunInt; }
+                cam.fieldOfView = fov;
             }
         }
 
