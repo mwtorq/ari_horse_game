@@ -232,11 +232,14 @@ def set_uv_rect(ob, mat, u0, v0, u1, v1, axis_u, axis_v, flip_back=False):
             uvl[li].uv = (u0 + (u1 - u0) * t, v0 + (v1 - v0) * (c[axis_v] - b0) / (b1 - b0))
 
 
-def soften(ob, angle=38.0):
-    """Round surfaces shade smooth; edges sharper than `angle` degrees stay crisp (export with smooth=True)."""
+def soften(ob, angle=38.0, recalc=False):
+    """Round surfaces shade smooth; edges sharper than `angle` degrees stay crisp (export with smooth=True).
+    recalc: face the welded solids outward (prism() makes loose faces that finish() cannot orient)."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    if recalc:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     lim = math.radians(angle)
     for f in bm.faces:
         f.smooth = True
@@ -1432,7 +1435,7 @@ def main():
         clear()
         ob = fn()
         if name != "Kelp":                       # kelp blades are single faces; everything else is round stone and shell
-            soften(ob)
+            soften(ob, recalc=name == "MerArch")
         export([ob], name, smooth=name != "Kelp")
 
 
