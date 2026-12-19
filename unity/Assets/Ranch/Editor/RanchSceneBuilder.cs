@@ -26,7 +26,7 @@ namespace Ranch.EditorTools
         {
             public string name, @base, normal, metallicGloss, occlusion, cull;
             public float[] color;
-            public float smoothness, metallic, alphaClip;
+            public float smoothness, metallic, alphaClip, normalScale;
             public bool instancing;
         }
         [Serializable] class TerrainLayerSpec { public string key, @base, normal; public float tile; }
@@ -172,7 +172,11 @@ namespace Ranch.EditorTools
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
             SetBool(so, "m_UseSRPBatcher", true);
-            SetInt(so, "m_AdditionalLightsRenderingMode", 0);
+            // Lamps (the barn's, and any the world adds) are lit per pixel, at most two on one object and
+            // without shadows. They were switched off before, which is why the barn aisle stayed dark.
+            SetInt(so, "m_AdditionalLightsRenderingMode", 1);
+            SetInt(so, "m_AdditionalLightsPerObjectLimit", 2);
+            SetBool(so, "m_AdditionalLightShadowsSupported", false);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GraphicsSettings.defaultRenderPipeline = urp;
@@ -245,7 +249,7 @@ namespace Ranch.EditorTools
             if (nrm)
             {
                 m.SetTexture("_BumpMap", nrm);
-                m.SetFloat("_BumpScale", 1f);
+                m.SetFloat("_BumpScale", s.normalScale > 0f ? s.normalScale : 1f);
                 m.EnableKeyword("_NORMALMAP");
             }
             var ms = Tex(s.metallicGloss);
@@ -378,7 +382,7 @@ namespace Ranch.EditorTools
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = new Color(1f, 0.86f, 0.66f);
-                light.intensity = 4.5f;         // the first build's aisle read as nearly black
+                light.intensity = 6f;
                 light.range = home ? 12f : 16f;
                 light.shadows = LightShadows.None;
             }

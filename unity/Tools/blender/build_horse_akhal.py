@@ -206,6 +206,8 @@ def tex(src, dst, size, mode="RGB", quality=90):
 
 
 tex("Akhal_Teke_Baked_Mat_baseColor.jpeg", "akhal_coat_diff.jpg", 2048)
+# After this script, run soften_coat.py (see its header): it fades the painted-in rib streaks from
+# akhal_coat_diff.jpg, starting from the download's texture.
 tex("Akhal_Teke_Baked_Mat_normal.jpeg", "akhal_coat_nor.jpg", 2048, quality=92)
 tex("Horse_Eye_Mat_baseColor.jpeg", "akhal_eye_diff.jpg", 256)
 tex("Horse_Hair_Mat_baseColor.png", "akhal_hair_atlas.png", 1024, mode="RGBA")
@@ -223,7 +225,9 @@ def mat(name, **kw):
     M[name] = spec
 
 
-mat("akhal_coat", base="Textures/akhal_coat_diff.jpg", normal="Textures/akhal_coat_nor.jpg", smoothness=0.42)
+# The download's normal map carves every rib and muscle; at full strength with a glossy coat the horse
+# read as starved. Half strength and a duller coat keep the shape without the gaunt look.
+mat("akhal_coat", base="Textures/akhal_coat_diff.jpg", normal="Textures/akhal_coat_nor.jpg", smoothness=0.26, normalScale=0.5)
 mat("akhal_eye", base="Textures/akhal_eye_diff.jpg", smoothness=0.9)
 mat("akhal_hair", base="Textures/akhal_hair_atlas.png", smoothness=0.3, cull="off", alphaClip=0.4)
 mat("akhal_mouth", base="Textures/akhal_mouth_diff.jpg", smoothness=0.5)

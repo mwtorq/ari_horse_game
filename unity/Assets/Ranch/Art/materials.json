@@ -402,12 +402,13 @@
     1,
     1
    ],
-   "smoothness": 0.42,
+   "smoothness": 0.26,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
-   "instancing": false
-  },
+   "instancing": false,
+  "normalScale": 0.5
+ },
   {
    "name": "akhal_eye",
    "base": "Textures/akhal_eye_diff.jpg",
