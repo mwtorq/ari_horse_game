@@ -125,6 +125,8 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 | B152 | Riding out from the ranch reaches no landmarks, only trees: build the town, farms and venues, add signposts at road forks and horizon landmarks; nearest ones reachable in a short ride | in progress (world map thread, pass 2) | User → coordinator | 2026-12-19 | “not reaching any adjacent landmarks besides more trees even after moving for a long time” |
 | B157 | A stone blocks the way into town at the gate | fix built, awaiting user check (world map thread): gate sunk so its sill is under the street, archway collider opened, towers moved clear | User → coordinator | 2026-12-19 | “there is a stone in the way to enter town from the "gate"” |
 | B158 | Townsfolk still stand at the ranch; move them into the town | fix built, awaiting user check (world map thread): 7 shopkeepers at their shop doors, 6 background people on the plaza | User → coordinator | 2026-12-19 | “townsfolk still at the ranch” |
+| B159 | Jump timing bar and rails that fall (design 11, B45) | built, not yet confirmed | Ranch thread, from the user's "continue with expanding things, adding features, and making improvements" | 2026-12-19 | Coming at a jump a bar shows the takeoff window; Jump pressed in the green is clean, outside it (or left to the horse, which takes off late) the top rail falls and is reset after 12 s. Ranch jumps are now standards plus two loose poles. | branch claude/project-thread-ldgvdj |
+| B160 | Posting trot | built, not yet confirmed | Ranch thread (open part of B143) | 2026-12-19 | Rider rises on every other beat of the trot, hips and knees open so the feet stay put, quieter upper body. | branch claude/project-thread-ldgvdj |
 
 ---
 

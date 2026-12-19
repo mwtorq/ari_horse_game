@@ -126,6 +126,15 @@ namespace Ranch.EditorTools
                     hs.boundsRadius = 5500f;
                 }
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.farClipPlane = 3000f;
+                // Farm owners and show hosts stand at their places in the world (people thread's placer).
+                try
+                {
+                    var placer = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("People.EditorTools.CastPlacer")).FirstOrDefault(t => t != null);
+                    var place = placer?.GetMethod("PlaceWorldCast", new[] { typeof(Transform) });
+                    if (place != null) place.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] world cast skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
@@ -571,6 +580,11 @@ namespace Ranch.EditorTools
             ("Background_Male_Adult_13", 20.0f, 28.0f, 30f, false),
             ("Background_Female_Adult_13", 6.0f, 24.0f, 0f, false),
             ("Background_Wood_Male_01", -2.0f, 30.0f, -30f, false),
+            // Stablehands (people thread, place "ranch"): around the barn and the paddock.
+            ("Townsfolk_Danny", 16.5f, 36.5f, 150f, false),
+            ("Townsfolk_Joe", 23.5f, 36.0f, -160f, false),
+            ("Townsfolk_Addie", 10.5f, 11.5f, -100f, false),
+            ("Townsfolk_Caroline", 18.0f, 12.5f, 60f, false),
         };
 
         static void BuildPeople(Transform parent)
@@ -657,7 +671,23 @@ namespace Ranch.EditorTools
                     var box = go.AddComponent<BoxCollider>();
                     box.center = new Vector3(0f, 0.39f, 0f);
                     box.size = new Vector3(3.3f, 0.78f, 0.14f);
-                    go.AddComponent<Ranch.RanchJump>();
+                    var jump = go.AddComponent<Ranch.RanchJump>();
+                    // Standards and two loose poles in place of the one-piece model, so the top rail can fall.
+                    if (File.Exists(Path.GetFullPath($"{Art}/Models/JumpStandards.fbx")) && File.Exists(Path.GetFullPath($"{Art}/Models/JumpPole.fbx")))
+                    {
+                        UnityEngine.Object.DestroyImmediate(holder.GetChild(0).gameObject);
+                        var stands = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("JumpStandards"), holder);
+                        stands.transform.localPosition = Vector3.zero;
+                        var poles = new List<Transform>();
+                        foreach (float height in new[] { 0.72f, 0.42f })
+                        {
+                            var pole = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("JumpPole"), holder);
+                            pole.transform.localPosition = new Vector3(0f, height, 0f);
+                            pole.name = "Pole";
+                            poles.Add(pole.transform);
+                        }
+                        jump.poles = poles.ToArray();
+                    }
                     break;
                 }
             }
