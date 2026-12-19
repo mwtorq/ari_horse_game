@@ -316,9 +316,7 @@ namespace World.EditorTools
             t.materialTemplate = terrainMat;
             t.drawInstanced = true;
             t.heightmapPixelError = 6f;
-            // No far-ground basemap: beyond this distance Unity swaps the layers for one baked picture, and that picture
-            // drew gray-white at low view angles (B189). Fog ends well inside 3 km, so the swap never shows now.
-            t.basemapDistance = 3000f;
+            t.basemapDistance = 220f;
             t.treeDistance = TreeDistance;
             t.treeBillboardDistance = TreeDistance;
             t.treeLODBiasMultiplier = 1f;
@@ -337,8 +335,8 @@ namespace World.EditorTools
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
                 tileSize = new Vector2(art.tile, art.tile),
                 normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
-                // Fully matte ground. With any smoothness the distant basemap mirrored the sky at grazing angles, so far
-                // grassland beyond 220 m looked gray-white from the ranch (user: "the color is gray?"). Dry turf has no sheen.
+                // Matte ground. In URP a diffuse texture with an alpha channel locks this to 1 and takes the smoothness
+                // from that alpha (prep_world_textures.py writes 0.03 to 0.12 there), so this value only matters without alpha.
                 smoothness = 0f,
                 metallic = 0f,
             };
