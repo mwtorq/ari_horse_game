@@ -206,6 +206,8 @@ def tex(src, dst, size, mode="RGB", quality=90):
 
 
 tex("Akhal_Teke_Baked_Mat_baseColor.jpeg", "akhal_coat_diff.jpg", 2048)
+# After this script, run soften_coat.py (see its header): it fades the painted-in rib streaks from
+# akhal_coat_diff.jpg, starting from the download's texture.
 tex("Akhal_Teke_Baked_Mat_normal.jpeg", "akhal_coat_nor.jpg", 2048, quality=92)
 tex("Horse_Eye_Mat_baseColor.jpeg", "akhal_eye_diff.jpg", 256)
 tex("Horse_Hair_Mat_baseColor.png", "akhal_hair_atlas.png", 1024, mode="RGBA")

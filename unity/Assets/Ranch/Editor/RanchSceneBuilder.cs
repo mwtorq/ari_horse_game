@@ -172,7 +172,11 @@ namespace Ranch.EditorTools
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
             SetBool(so, "m_UseSRPBatcher", true);
-            SetInt(so, "m_AdditionalLightsRenderingMode", 0);
+            // Lamps (the barn's, and any the world adds) are lit per pixel, at most two on one object and
+            // without shadows. They were switched off before, which is why the barn aisle stayed dark.
+            SetInt(so, "m_AdditionalLightsRenderingMode", 1);
+            SetInt(so, "m_AdditionalLightsPerObjectLimit", 2);
+            SetBool(so, "m_AdditionalLightShadowsSupported", false);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GraphicsSettings.defaultRenderPipeline = urp;
@@ -378,7 +382,7 @@ namespace Ranch.EditorTools
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = new Color(1f, 0.86f, 0.66f);
-                light.intensity = 8f;           // 4.5 still left the aisle a dark brown in the build screenshot
+                light.intensity = 6f;
                 light.range = home ? 12f : 16f;
                 light.shadows = LightShadows.None;
             }
