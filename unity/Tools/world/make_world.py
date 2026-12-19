@@ -466,32 +466,35 @@ def signpost(x, z, boards):
         yaw = yaw_to(ax - x, az - z) - 90.0       # board's arrow tip is its local +X
         put("SignBoard", x, z, r=yaw, s=1.55, col=0, dy=3.25 - 0.48 * k, cell=cell(name + "|" + miles((x, z), dest)))
 
-# --- town: stone wall ring with 4 gates and towers, plaza with fountain, clock tower, shops and homes
+# --- town: (optional stone wall ring with 4 gates and towers,) plaza with fountain, clock tower, shops and homes
 C = P["town"]
 RW, SIDES = P["townR"] - 2.0, 32
 seg = 2 * RW * math.sin(math.pi / SIDES)
 base_y = ground(*C)
-for k in range(SIDES):
-    th = 2 * math.pi * k / SIDES
-    cx, cz = C[0] + RW * math.cos(th), C[1] + RW * math.sin(th)
-    tang = (-math.sin(th), math.cos(th))
-    yaw = yaw_to(*tang)
-    if k % 8 == 0:                                   # gate side: arch in the middle, short walls each side
-        # Sunk so the gate's stone sill is under the street; col 4 = side piers only, the archway stays open (B157).
-        put("FortGate", cx, cz, r=yaw, s=[1.0, 0.92, 1.0], col=4, y=base_y - 0.7)
-        for sgn in (-1, 1):
-            fl = (seg - 7.41) / 2
-            off = (7.41 + fl) / 2 * sgn
-            put("FortWallShort", cx + tang[0] * off, cz + tang[1] * off, r=yaw, s=[1.0, 0.75, (fl + 0.3) / 7.41], col=1, y=base_y - 0.2)
-    else:
-        put("FortWall", cx, cz, r=yaw, s=[1.0, 0.75, (seg + 0.35) / 14.82], col=1, y=base_y - 0.2)
-for k in range(SIDES):
-    if k % 8 in (1, 7) or k % 8 == 4:   # towers flank each gate, and one at each diagonal
-        th = 2 * math.pi * (k + (0.22 if k % 8 == 7 else -0.22 if k % 8 == 1 else 0.0)) / SIDES    # clear of the archway
-        if k % 8 == 4:
-            th = 2 * math.pi * (k - 0.5) / SIDES
-        put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
-            col=2, y=base_y - 0.3)
+# User, Dec 19: "Remove the walls surrounding town" (B196). The town is open; its streets run straight out to the roads.
+TOWN_WALLS = False
+if TOWN_WALLS:
+    for k in range(SIDES):
+        th = 2 * math.pi * k / SIDES
+        cx, cz = C[0] + RW * math.cos(th), C[1] + RW * math.sin(th)
+        tang = (-math.sin(th), math.cos(th))
+        yaw = yaw_to(*tang)
+        if k % 8 == 0:                                   # gate side: arch in the middle, short walls each side
+            # Sunk so the gate's stone sill is under the street; col 4 = side piers only, the archway stays open (B157).
+            put("FortGate", cx, cz, r=yaw, s=[1.0, 0.92, 1.0], col=4, y=base_y - 0.7)
+            for sgn in (-1, 1):
+                fl = (seg - 7.41) / 2
+                off = (7.41 + fl) / 2 * sgn
+                put("FortWallShort", cx + tang[0] * off, cz + tang[1] * off, r=yaw, s=[1.0, 0.75, (fl + 0.3) / 7.41], col=1, y=base_y - 0.2)
+        else:
+            put("FortWall", cx, cz, r=yaw, s=[1.0, 0.75, (seg + 0.35) / 14.82], col=1, y=base_y - 0.2)
+    for k in range(SIDES):
+        if k % 8 in (1, 7) or k % 8 == 4:   # towers flank each gate, and one at each diagonal
+            th = 2 * math.pi * (k + (0.22 if k % 8 == 7 else -0.22 if k % 8 == 1 else 0.0)) / SIDES    # clear of the archway
+            if k % 8 == 4:
+                th = 2 * math.pi * (k - 0.5) / SIDES
+            put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
+                col=2, y=base_y - 0.3)
 put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.16)      # proud of the terrain, which wobbles a few cm
 put("Fountain", C[0], C[1], col=2, y=base_y + 0.16)
 for k in range(8):                                   # street lamps around the plaza
@@ -633,6 +636,14 @@ put("Grandstand", Rc[0], Rc[1] - rz_ - 15, r=0, col=2)
 # Named empty markers for the ranch thread's timed shows (race and barrel rounds): face = yaw of the marker's forward.
 def marker(name, x, z, face=0.0):
     return {"name": name, "x": round(x, 2), "y": round(ground(x, z), 2), "z": round(z, 2), "face": face}
+# Names on the player's map (shown once that part of the map is uncovered). The sea city is flagged hidden: it is
+# drawn only after the player has been inside it.
+map_places = [{"name": n, "x": float(P[k][0]), "z": float(P[k][1]), "hidden": k == "mercity"} for n, k in [
+    ("Your Ranch", "ranch"), ("Town", "town"), ("Heather's Farm", "farm_heather"), ("Arianna's Farm", "farm_arianna"),
+    ("Liz's Farm", "farm_liz"), ("Willow's Farm", "farm_willow"), ("Dressage Arena", "dressage"), ("Jump Ring", "jump"),
+    ("Racetrack", "racetrack"), ("Barrel Pen", "barrel"), ("Beach", "beach"), ("Forest", "forest"),
+    ("Dark Forest", "darkForest"), ("Cave", "cave"), ("Gem Mine", "mine"), ("City", "city"), ("Desert", "desert"),
+    ("Tundra", "tundra"), ("Sea City", "mercity")]]
 markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
            marker("RaceCenter", Rc[0], Rc[1]),
            marker("BarrelStart", Bc[0], Bc[1] - 25.0, 0.0),        # the pen's gate (south side), facing in
@@ -747,7 +758,7 @@ zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fal
 road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
 json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
-           "portals": portals, "sea": sea, "markers": markers,
+           "portals": portals, "sea": sea, "markers": markers, "mapPlaces": map_places, "half": float(HALF),
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
@@ -783,22 +794,44 @@ ln = np.sqrt(nx * nx + ny * ny + nz * nz)
 nrm = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
 Image.fromarray(np.uint8(np.round(nrm * 255))).save(os.path.join(OUT, "..", "Art", "Textures", "world_water_ripple.png"))
 
+# The player's world map (Assets/World/Art/Textures/world_map.jpg, north up) and the preview are the same painting:
+# ground colors by layer with soft relief, sea by depth (flat beyond 30 m, so the hidden sea city leaves no trace),
+# and a dot per third tree.
+MAP_PX = 2048
+col = np.array([[0.36, 0.52, 0.20], [0.50, 0.58, 0.26], [0.55, 0.45, 0.32], [0.80, 0.70, 0.30],
+                [0.22, 0.28, 0.14], [0.86, 0.74, 0.50], [0.90, 0.84, 0.66], [0.48, 0.46, 0.44], [0.95, 0.96, 0.98]])
+rgb = np.tensordot(np.moveaxis(W, 0, -1), col, axes=1)
+ls = np.clip(0.75 + (-gx * 0.6 + gy * 0.6) * 1.2, 0.35, 1.3)[..., None]
+rgb = rgb * ls
+water = (h < 0)[..., None]
+deep = np.clip(-h / 30, 0, 1)[..., None]
+rgb = np.where(water, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
+img = np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)    # north up
+im = Image.fromarray(img).resize((MAP_PX, MAP_PX), Image.LANCZOS)
+px = im.load()
+for x, z, p, s, r in trees[::3]:
+    u, v = int((x + HALF) / (2 * HALF) * MAP_PX), int((HALF - z) / (2 * HALF) * MAP_PX)
+    if 0 <= u < MAP_PX and 0 <= v < MAP_PX:
+        px[u, v] = (12, 26, 12) if p in (5, 6) else ((150, 90, 30) if p == 7 else (40, 70, 25))
+# roads, the town and the show grounds drawn on top, so the map reads as a map
+from PIL import ImageDraw as _MapDraw
+_d = _MapDraw.Draw(im)
+def _uv(x, z):
+    return ((x + HALF) / (2 * HALF) * MAP_PX, (HALF - z) / (2 * HALF) * MAP_PX)
+for _w, _c in ((5, (112, 96, 70)), (3, (226, 204, 156))):
+    for rd in ROADS:
+        _d.line([_uv(x, z) for x, z in rd["pts"]], fill=_c, width=_w, joint="curve")
+_u, _v = _uv(*P["town"])
+_r = 64 / (2 * HALF) * MAP_PX
+_d.ellipse((_u - _r, _v - _r, _u + _r, _v + _r), fill=(196, 186, 170), outline=(96, 84, 70))
+for _k in ("dressage", "jump", "barrel", "racetrack"):
+    _u, _v = _uv(*P[_k])
+    _r = (58 if _k == "racetrack" else 30) / (2 * HALF) * MAP_PX
+    _d.rectangle((_u - _r, _v - _r * 0.6, _u + _r, _v + _r * 0.6), fill=(214, 190, 140), outline=(110, 86, 60))
+for _k in [k for k in P if k.startswith("farm_")]:
+    _u, _v = _uv(*P[_k])
+    _d.rectangle((_u - 4, _v - 3, _u + 4, _v + 3), fill=(150, 52, 40), outline=(60, 30, 24))
+im.save(os.path.join(OUT, "..", "Art", "Textures", "world_map.jpg"), quality=86)
 if PREVIEW:
-    from PIL import Image
-    col = np.array([[0.36, 0.52, 0.20], [0.50, 0.58, 0.26], [0.55, 0.45, 0.32], [0.80, 0.70, 0.30],
-                    [0.22, 0.28, 0.14], [0.86, 0.74, 0.50], [0.90, 0.84, 0.66], [0.48, 0.46, 0.44], [0.95, 0.96, 0.98]])
-    rgb = np.tensordot(np.moveaxis(W, 0, -1), col, axes=1)
-    ls = np.clip(0.75 + (-gx * 0.6 + gy * 0.6) * 1.2, 0.35, 1.3)[..., None]
-    rgb = rgb * ls
-    water = (h < 0)[..., None]
-    deep = np.clip(-h / 30, 0, 1)[..., None]
-    rgb = np.where(water, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
-    img = np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)    # north up
-    im = Image.fromarray(img).resize((1300, 1300), Image.LANCZOS)
-    px = im.load()
-    for x, z, p, s, r in trees[::3]:
-        u, v = int((x + HALF) / (2 * HALF) * 1300), int((HALF - z) / (2 * HALF) * 1300)
-        if 0 <= u < 1300 and 0 <= v < 1300:
-            px[u, v] = (12, 26, 12) if p in (5, 6) else ((150, 90, 30) if p == 7 else (40, 70, 25))
-    im.save(PREVIEW)
+    im.resize((1300, 1300), Image.LANCZOS).save(PREVIEW)
     print("preview", PREVIEW)

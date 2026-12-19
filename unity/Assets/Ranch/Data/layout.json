@@ -1960,28 +1960,31 @@
    "model": "WaterTrough",
    "kind": "trough",
    "pos": [
-    13.0,
-    9.0
+    -0.3,
+    7.35
    ],
-   "rot": 20.0
+   "rot": 0.0,
+   "inBarn": true
   },
   {
    "model": "WaterPump",
    "kind": "pump",
    "pos": [
-    14.7,
-    9.9
+    -1.9,
+    7.45
    ],
-   "rot": 110.0
+   "rot": -90.0,
+   "inBarn": true
   },
   {
-   "model": "HayStack",
+   "model": "",
    "kind": "hay",
    "pos": [
-    7.4,
-    13.6
+    -4.0,
+    7.1
    ],
-   "rot": -25.0
+   "rot": 0.0,
+   "inBarn": true
   },
   {
    "model": "JumpRail",

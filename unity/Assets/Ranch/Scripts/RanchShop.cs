@@ -92,6 +92,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            if (RanchMap.IsOpen) return;
             if (label == null)
             {
                 label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };

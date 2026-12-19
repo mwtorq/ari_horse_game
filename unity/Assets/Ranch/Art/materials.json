@@ -617,19 +617,19 @@
  "terrain": [
   {
    "key": "grass",
-   "base": "Textures/terrain_grass_diff.jpg",
+   "base": "Textures/terrain_grass_matte.png",
    "normal": "Textures/terrain_grass_nor.jpg",
    "tile": 3.4
   },
   {
    "key": "path",
-   "base": "Textures/terrain_path_diff.jpg",
+   "base": "Textures/terrain_path_matte.png",
    "normal": "Textures/terrain_path_nor.jpg",
    "tile": 3.0
   },
   {
    "key": "dry",
-   "base": "Textures/terrain_dry_diff.jpg",
+   "base": "Textures/terrain_dry_matte.png",
    "normal": "Textures/terrain_grass_nor.jpg",
    "tile": 5.3
   }
