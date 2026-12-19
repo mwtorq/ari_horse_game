@@ -11,6 +11,9 @@ namespace Creator
     public class PlayerLook : MonoBehaviour
     {
         public GameObject riderF, riderM;
+        [Tooltip("The boy figure is loaded from Resources only when picked, so the girl-only game never keeps both in memory (B233).")]
+        public string riderMResource = "CreatorRider_M";
+        bool riderMLoaded;
         [Tooltip("The starter horse. Found by name at run time when empty.")]
         public RanchHorse starter;
         public string starterObjectName = "AkhalTekeHorse";
@@ -70,9 +73,33 @@ namespace Creator
         {
             get
             {
+                if (IsBoy) LoadBoy();
                 var f = IsBoy ? riderM : riderF;
                 return f != null ? f : (riderF != null ? riderF : riderM);
             }
+        }
+
+        void LoadBoy()
+        {
+            if (riderM != null || riderMLoaded) return;
+            riderMLoaded = true;                                    // try once
+            var prefab = Resources.Load<GameObject>(riderMResource);
+            if (prefab == null) { Debug.LogWarning("[Creator] boy rider missing from Resources: " + riderMResource); return; }
+            riderM = Instantiate(prefab);
+            riderM.name = "RiderM";
+            riderM.SetActive(false);
+        }
+
+        /// <summary>Lets go of the boy figure when the girl is picked (after the creator closes), and frees its
+        /// meshes and textures.</summary>
+        public void DropUnused()
+        {
+            if (IsBoy || riderM == null) return;
+            if (Player != null && Player.riderFigure == riderM.transform) return;
+            Destroy(riderM);
+            riderM = null;
+            riderMLoaded = false;
+            Resources.UnloadUnusedAssets();
         }
 
         public RiderAppearance Appearance => Figure != null ? Figure.GetComponent<RiderAppearance>() : null;
