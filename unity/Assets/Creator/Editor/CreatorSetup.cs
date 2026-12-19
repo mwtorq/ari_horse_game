@@ -12,6 +12,7 @@ namespace Creator.EditorTools
     /// </summary>
     public static class CreatorSetup
     {
+        const string ResDir = "Assets/Creator/Resources";
         const string Tex = "Assets/Ranch/Art/Textures/", MorganTex = "Assets/Breeds/Art/Textures/";
 
         // Same order as CreatorLook.Coats: bay, tan, black, brown, chestnut, white.
@@ -30,15 +31,19 @@ namespace Creator.EditorTools
         public static void Install(RanchPlayer player, GameObject riderF)
         {
             if (player == null) { Debug.LogWarning("[Creator] no player"); return; }
-            GameObject riderM = null;
-            var mPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(People.EditorTools.PeopleBuilder.PrefabDir + "/Rider_M.prefab");
-            if (mPrefab != null)
+            // The boy figure lives in Resources (git-ignored copy) and is loaded only when picked, so a game
+            // with the girl does not hold both figures in memory (B233, 3 GB iPad).
+            bool boy = false;
+            string src = People.EditorTools.PeopleBuilder.PrefabDir + "/Rider_M.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(src) != null)
             {
-                riderM = (GameObject)PrefabUtility.InstantiatePrefab(mPrefab);
-                riderM.name = "RiderM";
-                riderM.SetActive(false);
+                if (!AssetDatabase.IsValidFolder(ResDir)) AssetDatabase.CreateFolder("Assets/Creator", "Resources");
+                AssetDatabase.DeleteAsset(ResDir + "/CreatorRider_M.prefab");
+                boy = AssetDatabase.CopyAsset(src, ResDir + "/CreatorRider_M.prefab");
+                AssetDatabase.SaveAssets();
             }
-            else Debug.LogWarning("[Creator] Rider_M prefab missing");
+            if (!boy) Debug.LogWarning("[Creator] Rider_M prefab missing or not copied");
+            GameObject riderM = null;
 
             var look = player.GetComponent<PlayerLook>();
             if (look == null) look = player.gameObject.AddComponent<PlayerLook>();
@@ -66,7 +71,7 @@ namespace Creator.EditorTools
                 Vector3 keep = look.starter.transform.localScale;
                 if (Breeds.EditorTools.BreedSetup.Apply(look.starter, "Morgan")) look.starter.transform.localScale = keep;
             }
-            Debug.Log($"[Creator] installed: boy rider {(riderM != null ? "yes" : "no")}, coats {found}/{n}, starter {(look.starter != null ? look.starter.name : "found at run time")}");
+            Debug.Log($"[Creator] installed: boy rider in Resources {(boy ? "yes" : "no")}, coats {found}/{n}, starter {(look.starter != null ? look.starter.name : "found at run time")}");
         }
     }
 }

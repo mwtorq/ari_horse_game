@@ -192,7 +192,7 @@ namespace Creator
             if (!withNames && !CreatorLook.Done) RanchStore.SetInt(PlayerLook.OwnedKey, 1);
             CreatorLook.Done = true;
             Saves.Breadcrumb.Mark("creator: ownership");
-            if (look != null) look.ApplyOwnership();
+            if (look != null) { look.ApplyOwnership(); look.DropUnused(); }
             Saves.Breadcrumb.Mark("creator: close keyboard and camera");
             CloseKeyboard();
             if (cam != null)
