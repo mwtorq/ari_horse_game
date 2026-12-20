@@ -461,6 +461,9 @@ namespace Ranch
             Did("feed");
         }
 
+        /// <summary>A short note shown after a horse's name in the care panel (Backlog.HorseSex: mare, gelding or stallion).</summary>
+        public static System.Func<RanchHorse, string> NameNote;
+
         /// <summary>A horse was washed at the wash rack (Backlog.HorseWash darkens its coat while it dries).</summary>
         public static System.Action<RanchHorse> Washed;
 
@@ -564,7 +567,8 @@ namespace Ranch
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
             GUI.color = Color.white;
-            GUI.Label(new Rect(x, y, w, u * 1.2f), h.Needs.displayName, label);
+            string note = NameNote != null ? NameNote(h) : null;                       // "Mare", "Gelding" (Backlog.HorseSex)
+            GUI.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
             // Any horse of yours can be given a name: the button opens the keyboard, Done keeps what was typed.
             if (h.Tamed)
             {
