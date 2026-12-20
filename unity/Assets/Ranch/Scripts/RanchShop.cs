@@ -109,6 +109,8 @@ namespace Ranch
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.3f, h);
         }
 
+        GUIStyle topStyle, listStyle;
+
         static Rect TasksButtonRect()
         {
             return RanchHud.MenuSlot(1);          // on the three-dot list (B324)
@@ -148,7 +150,9 @@ namespace Ranch
                 float ih = u * 1.25f, gap = u * 0.45f, hy0 = Screen.height * 0.012f + u * 0.2f;
                 bool hasGems = RanchWallet.Gems > 0;
                 string coinText = RanchWallet.Coins.ToString(), gemText = RanchWallet.Gems.ToString(), lv = "Lv " + level;
-                var leftStyle = new GUIStyle(title) { alignment = TextAnchor.MiddleLeft };
+                if (topStyle == null) topStyle = new GUIStyle(title) { alignment = TextAnchor.MiddleLeft };
+                var leftStyle = topStyle;
+                leftStyle.fontSize = title.fontSize;
                 float wc = leftStyle.CalcSize(new GUIContent(coinText)).x + 4f, wgt = leftStyle.CalcSize(new GUIContent(gemText)).x + 4f;
                 float wl = leftStyle.CalcSize(new GUIContent(lv)).x + 4f;
                 float total = ih + gap * 0.5f + wc + gap * 2f + (hasGems ? ih + gap * 0.5f + wgt + gap * 2f : 0f) + wl;
@@ -176,7 +180,9 @@ namespace Ranch
                 int done = 0;
                 foreach (var t in today) if (RanchTasks.Done(t)) done++;
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                var menuButton = new GUIStyle(button) { fontSize = Mathf.Max(12, Screen.height / 38) };
+                if (listStyle == null) listStyle = new GUIStyle(button);
+                var menuButton = listStyle;
+                menuButton.fontSize = Mathf.Max(12, Screen.height / 38);
                 if (RanchHud.MenuOpen && GUI.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; RanchHud.MenuOpen = false; }
                 GUI.color = Color.white;
                 if (tasksOpen)

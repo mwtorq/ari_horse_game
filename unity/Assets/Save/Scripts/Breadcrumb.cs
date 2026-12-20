@@ -36,7 +36,7 @@ namespace Saves
                     string last = File.ReadAllText(path).Trim();
                     if (last.Length > 0 && !last.StartsWith(Closed, StringComparison.Ordinal))
                     {
-                        LastCrash = last.Length > 200 ? last.Substring(0, 200) : last;
+                        LastCrash = last.Length > 260 ? last.Substring(0, 260) : last;
                         Debug.LogWarning("[Save] the last session ended during: " + LastCrash);
                     }
                 }
@@ -91,7 +91,7 @@ namespace Saves
             try { used = Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024); } catch { }
             if (used > peak) peak = used;
             return SystemInfo.deviceModel + ", " + SystemInfo.systemMemorySize + " MB, " + used + " MB in use (peak "
-                + peak + "), " + Screen.width + "x" + Screen.height + ", " + Mathf.RoundToInt(Time.realtimeSinceStartup / 60f) + " min";
+                + peak + "), " + Ranch.RanchMemory.Report() + ", " + Screen.width + "x" + Screen.height + ", " + Mathf.RoundToInt(Time.realtimeSinceStartup / 60f) + " min";
         }
 
         static void Write(string text)
