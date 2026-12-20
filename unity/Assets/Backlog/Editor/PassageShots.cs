@@ -49,9 +49,19 @@ namespace Backlog.EditorTools
                 cam.transform.LookAt(at + Vector3.up * 0.9f);
                 clip.SampleAnimation(anim.gameObject, best);
                 render(cam, Path.Combine(dir, "passage-before.png"));
+                // A skinned mesh is skinned once a frame in the editor, at its first render: bones moved after that
+                // do not show. So the lifted pose goes on a fresh copy in the same place.
+                UnityEngine.Object.DestroyImmediate(horse);
+                horse = FoalShots.Copy(src, at, Quaternion.LookRotation(right, Vector3.up), 1f);
+                horse.name = "PassageShotCopy";
+                anim = horse.GetComponentInChildren<Animator>();
+                anim.enabled = false;
+                lift = horse.AddComponent<PassageLift>();
+                lift.Prime(clip, anim.gameObject);
+                clip.SampleAnimation(anim.gameObject, best);
                 lift.LiftNow(1f);
                 render(cam, Path.Combine(dir, "passage-after.png"));
-                Debug.Log($"[Backlog] passage stills at t={best:0.00}s of {clip.name}, fore lift {top:0.00}");
+                Debug.Log($"[Backlog] passage stills at t={best:0.00}s of {clip.name}, fore lift {top:0.00} -> {lift.ForeLift():0.00}, {lift.Describe()}");
             }
             catch (Exception e) { Debug.LogWarning("[Backlog] passage stills failed: " + e); }
             finally

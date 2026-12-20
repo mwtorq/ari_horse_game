@@ -192,6 +192,15 @@ namespace Backlog
             Apply(weight);
         }
 
+        /// <summary>Editor stills log: the legs found, their joints and how far each is in the air.</summary>
+        public string Describe()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append(legs.Length).Append(" legs");
+            foreach (var leg in legs) sb.Append(" | ").Append(leg.fore ? "fore " : "hind ").Append(leg.bones.Length).Append(" joints, swing ").Append(leg.swing.ToString("0.00"));
+            return sb.ToString();
+        }
+
         /// <summary>Height of the left fore hoof above its lowest point (for picking a stride phase in the stills).</summary>
         public float ForeLift()
         {
