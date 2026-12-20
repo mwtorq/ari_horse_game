@@ -263,11 +263,65 @@ namespace Opening.EditorTools
                 foreach (var s in shots)
                 {
                     stage.screenColor = s == OpeningStage.Shot.PhoneClose ? new Color(0.55f, 0.65f, 0.45f) : new Color(0.35f, 0.42f, 0.5f);
+                    if (stage.ui != null)
+                    {
+                        stage.ui.page = s == OpeningStage.Shot.PhoneClose ? OpeningPhoneUI.Page.Messages
+                                      : s == OpeningStage.Shot.OverShoulder ? OpeningPhoneUI.Page.Call : OpeningPhoneUI.Page.Video;
+                        stage.ui.since = 14f; stage.ui.replyShown = true; stage.ui.alpha = 1f;
+                    }
                     stage.Go(s, 0f);
                     stage.Update(0f);
                     if (stage.rider != null) stage.rider.Pose(0f);
                     stage.Update(0f);
+                    Canvas.ForceUpdateCanvases();
                     Render(cam, Path.Combine(dir, "opening-" + s.ToString().ToLowerInvariant() + ".png"), 1600, 900);
+                }
+                // Her face through the call: crying at the news, smiling at the end (needs the rider's face shapes).
+                if (stage.face != null && stage.face.Has)
+                {
+                    foreach (var (mood, name) in new[] { (OpeningFace.Mood.Cry, "cry"), (OpeningFace.Mood.Amazed, "amazed"), (OpeningFace.Mood.Smile, "smile") })
+                    {
+                        stage.face.Set(mood, 0f);
+                        stage.Go(OpeningStage.Shot.Face, 0f);
+                        stage.Update(0f);
+                        if (stage.rider != null) stage.rider.Pose(0f);
+                        stage.Update(0f);
+                        Render(cam, Path.Combine(dir, "opening-face-" + name + ".png"), 1600, 900);
+                    }
+                    stage.face.Set(OpeningFace.Mood.Calm, 0f);
+                }
+                // The phone's own pages close up, as the rider sees them, and the hands from the side.
+                if (stage.ui != null)
+                {
+                    foreach (var pg in new[] { OpeningPhoneUI.Page.Video, OpeningPhoneUI.Page.Ringing })
+                    {
+                        stage.ui.page = pg;
+                        stage.Go(OpeningStage.Shot.PhoneClose, 0f);
+                        stage.Update(0f);
+                        if (stage.rider != null) stage.rider.Pose(0f);
+                        stage.Update(0f);
+                        Canvas.ForceUpdateCanvases();
+                        Render(cam, Path.Combine(dir, "opening-phone-" + pg.ToString().ToLowerInvariant() + ".png"), 1600, 900);
+                    }
+                    if (stage.phone != null)
+                    {
+                        // Hands check: the phone's front from below her chin (her side of the glass), then its edge.
+                        var ph = stage.phone;
+                        var keep0 = stage.phoneFacesCamera;
+                        stage.phoneFacesCamera = 0f;
+                        stage.ui.page = OpeningPhoneUI.Page.Video;
+                        stage.Update(0f);
+                        if (stage.rider != null) { stage.rider.logHands = 2; stage.rider.Pose(0f); }
+                        Vector3 eye = ph.position + ph.forward * 0.24f - Vector3.up * 0.12f + ph.right * 0.06f;
+                        cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ph.position - eye, ph.up));
+                        cam.fieldOfView = 40f;
+                        Canvas.ForceUpdateCanvases();
+                        Render(cam, Path.Combine(dir, "opening-hands-front.png"), 1200, 900);
+                        Vector3 side = ph.position + ph.right * 0.32f - ph.forward * 0.06f + ph.up * 0.04f;
+                        cam.transform.SetPositionAndRotation(side, Quaternion.LookRotation(ph.position - side, Vector3.up));
+                        Render(cam, Path.Combine(dir, "opening-hands-side.png"), 1200, 900);
+                        stage.phoneFacesCamera = keep0;
+                    }
                 }
                 // Lighting check for the skin: the face again with only the window light, then with only the lamp.
                 stage.Go(OpeningStage.Shot.Face, 0f); stage.Update(0f);
