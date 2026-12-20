@@ -39,7 +39,7 @@ namespace Backlog
         }
 
         void Awake() { RanchPlayer.ExtraOver += Over; }
-        void OnDestroy() { RanchPlayer.ExtraOver -= Over; }
+        void OnDestroy() { RanchPlayer.ExtraOver -= Over; RanchPlayer.RefuseRide -= RefuseRide; }
 
         void Start()
         {

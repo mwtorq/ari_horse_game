@@ -32,6 +32,15 @@ namespace Ranch
         static readonly Item WateringCan = new Item { id = "can", name = "Watering can", what = "waters 6 garden beds; fill it at the pump (keeps)", price = 15, pack = 1 };
         // Stall auto-care machine (Backlog.BarnChores, backlog B265; older ask D4: level 3, 225 coins).
         static readonly Item AutoCare = new Item { id = "autocare", name = "Stall auto-care machine", what = "feeds and waters every horse in its stall; set up in the barn's food room (keeps)", price = 225, pack = 1, level = 3 };
+        // Tack (Backlog.BarnChores tack room): bought once, then any of your horses can wear it. The Western
+        // saddle, Western bridle and halter come with every ranch; English starters also get the English set.
+        static readonly Item SaddleEnglish = new Item { id = "tack_saddle_english", name = "English saddle", what = "close-contact saddle with a pad, leathers and irons (keeps)", price = 120, pack = 1 };
+        static readonly Item SaddleWestern = new Item { id = "tack_saddle_western", name = "Western saddle", what = "deep seat and horn for long rides (keeps)", price = 150, pack = 1 };
+        static readonly Item BridleEnglish = new Item { id = "tack_bridle_english", name = "English bridle", what = "black snaffle bridle with browband and noseband (keeps)", price = 45, pack = 1 };
+        static readonly Item BridleWestern = new Item { id = "tack_bridle_western", name = "Western bridle", what = "brown headstall with split reins (keeps)", price = 40, pack = 1 };
+        static readonly Item Martingale = new Item { id = "tack_martingale", name = "Running martingale", what = "keeps the head from coming up too high (keeps)", price = 30, pack = 1 };
+        static readonly Item Pads = new Item { id = "tack_pads", name = "Saddle pads", what = "navy and burgundy pads for the English saddle; a white one comes with it (keeps)", price = 25, pack = 1 };
+        static readonly Item Halter = new Item { id = "tack_halter", name = "Rope halter", what = "for leading and turnout; ride in a bridle (keeps)", price = 10, pack = 1 };
         // Boosted horse food and water (Backlog.HorseBoosts, design point 12; backlog B314).
         static readonly Item SweetFeed = new Item { id = "sweetfeed", name = "Sweet feed", what = "3 scoops: fills a horse up, keeps it fed longer and its sprints last longer for a while", price = 24, pack = 3 };
         static readonly Item Electrolytes = new Item { id = "electrolytes", name = "Electrolyte water mix", what = "3 doses: quenches a horse fully and keeps it watered longer for a game day", price = 18, pack = 3 };
@@ -62,7 +71,7 @@ namespace Ranch
         {
             if (shop.Contains("Treat")) return new[] { Treats, Snack, SweetFeed, Electrolytes, MerTreats };
             if (shop.Contains("Garden")) return new[] { Carrots, CarrotSeeds, LettuceSeeds, WateringCan, Rake, Nutrients, FastGrow, BigGrow };
-            if (shop.Contains("Tack")) return new[] { Brush };
+            if (shop.Contains("Tack")) return new[] { SaddleEnglish, SaddleWestern, BridleEnglish, BridleWestern, Martingale, Pads, Halter, Brush };
             if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba, AutoCare, Rig };
             return new Item[0];
         }
@@ -200,7 +209,7 @@ namespace Ranch
             foreach (var it in open.items)
             {
                 if (it.id == "mertreat" && RanchStore.GetInt("mer_owned", 0) != 1) continue;
-                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig") && RanchWallet.Count(it.id) > 0;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig" || it.id.StartsWith("tack_")) && RanchWallet.Count(it.id) > 0;
                 bool locked = it.level > 0 && RanchWallet.Level < it.level;
                 string have = it.id == "treat" || it.id == "mertreat" || it.id == "sweetfeed" || it.id == "electrolytes" || it.id == "nutrients" || it.id == "fastgrow" || it.id == "biggrow" ? $"   (you have {RanchWallet.Count(it.id)})" : "";
                 GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);

@@ -491,7 +491,7 @@ namespace Ranch
             return null;
         }
 
-        /// <summary>A tame horse that can't be ridden yet (Backlog.Breeding: a foal too young for a rider) returns
+        /// <summary>A tame horse that can't be ridden yet (Backlog.Breeding: a foal too young for a rider; Backlog.BarnChores: a horse in just a halter) returns
         /// the line to show; null lets the rider on.</summary>
         public static System.Func<RanchHorse, string> RefuseRide;
 
