@@ -77,11 +77,14 @@ namespace Ranch
         Terrain[] land;
         float landAt;
         Transform player;
+        Vector3 lastSpot;
 
         void StreamLand()
         {
             if (!Tiny && Shed < 2) return;
-            if (Time.unscaledTime < landAt) return;
+            // Every quarter second, and at once after a jump in position (fast travel, trailer, a call to the barn).
+            bool jumped = player != null && (player.position - lastSpot).sqrMagnitude > 30f * 30f;
+            if (Time.unscaledTime < landAt && !jumped) return;
             landAt = Time.unscaledTime + 0.25f;
             if (land == null || land.Length == 0 || land[0] == null)
             {
@@ -97,6 +100,7 @@ namespace Ranch
             Camera cam = Camera.main;
             if (player == null && cam == null) return;
             Vector3 a = player != null ? player.position : cam.transform.position;
+            lastSpot = a;
             Vector3 b = cam != null ? cam.transform.position : a;
             float reach = Shed >= 2 ? NearReachShed : NearReach;
             int drawn = 0;
