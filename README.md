@@ -173,7 +173,8 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Title screen** with Continue, New game and Profiles. Several profiles per device, each with its own rider name and farm name (default Emerald Pasture). New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
-- **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
+- **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad). On 3 GB devices only the land within about 1 km is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it. The crash line carries those iOS figures.
+- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting; coins and gems are icons with numbers.
 
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.
@@ -222,11 +223,13 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera. No on-screen stick.
 - **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
-- **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and the neck and head bend into turns.
+- **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
+- **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
 - **Dressage in free play:** pressing Dressage while riding starts a passage: a slow, springy trot with each leg lifted high while it is in the air (raised-leg lift in progress, B315). It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
 - **Jumping** from a trot or faster, with a **timing bar** that shows the takeoff window. Jump in the green for a clean jump; outside it the top rail falls.
 - **Tack per horse,** set in the tack room: saddle or bareback, and an English martingale on or off.
-- **Wading and swimming** in the sea, slower in deep water, with an **Exit water** button that puts you on the nearest shore.
+- **Wading and swimming** in the sea, slower in deep water. You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
+- **Drinking from the sea:** a thirsty horse standing in shallow water lowers its head and refills its water.
 - **Scuba set** (sold at Mark's Equipment): Dive and Up buttons take a swimmer down to the sea bed.
 - The rider sits astride and follows the horse's back, leaning with the pace.
 

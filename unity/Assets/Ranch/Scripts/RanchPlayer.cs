@@ -30,7 +30,8 @@ namespace Ranch
 
         CharacterController body;
         float yaw, pitch, fallSpeed;
-        float wetUntil, shoreStall;
+        float wetUntil, shoreStall, sipNoteAt;
+        int sipsSeen = -1;
         Vector3 mountWas;
         int moveFinger = -1, lookFinger = -1;
         Vector2 stickOrigin, stickNow, lookSmoothed;
@@ -277,6 +278,7 @@ namespace Ranch
         {
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             mount = h;
+            sipsSeen = -1;
             jumpsSeen = h.JumpsTaken;
             h.Mount();
             body.enabled = false;
@@ -384,6 +386,11 @@ namespace Ranch
                 string favorNote = mount.LastJumpClean ? RanchQuests.Report("jump") : "";
                 Say(taskNote.Length > 0 ? taskNote : favorNote.Length > 0 ? favorNote : jumpNote);
             }
+            if (mount.SeaSips != sipsSeen)
+            {
+                if (sipsSeen >= 0 && Time.time > sipNoteAt) { sipNoteAt = Time.time + 12f; Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " drinks."); }
+                sipsSeen = mount.SeaSips;
+            }
             if (mount.Swimming && !swam) { swam = true; Did("swim"); }
             else if (!mount.Swimming && swam && Time.time > swimNoteAt) { swam = false; swimNoteAt = Time.time + 20f; }
             if (mount.TryAdopt())
@@ -433,7 +440,6 @@ namespace Ranch
         bool OverButton(Vector2 gui)
         {
             if (RanchHud.OverMenu(gui, 4)) return true;
-            if (inWater && WaterButtonRect().Contains(gui)) return true;
             if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
@@ -618,6 +624,8 @@ namespace Ranch
             return new Rect(u * 1.2f + u * 9f - u * 2.6f, u * 1.2f, u * 2.9f, u * 1.15f);
         }
 
+        GUIStyle needsLabel, needsButton;
+
         static bool NeedsLow(RanchHorse h)
         {
             return h != null && h.Needs != null && (h.Needs.hunger < 0.4f || h.Needs.thirst < 0.4f || h.Needs.coat < 0.25f);
@@ -633,7 +641,11 @@ namespace Ranch
             if (h.Tamed && !brief && ExtraStats != null) ExtraStats(h, extraNames, extraValues);              // turn, obedience, calm (Backlog.HorseStats)
             GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (brief ? 5.4f : h.Tamed ? 8.1f + 1.25f * extraNames.Count : 5.6f)), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
+            // Styles are made once and kept: a new one every draw call piled up native memory (B233).
+            if (needsLabel == null) needsLabel = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft };
+            var label = needsLabel;
+            label.fontSize = Mathf.RoundToInt(u * 0.8f);
+            label.fontStyle = FontStyle.Bold;
             GUI.color = Color.white;
             string note = NameNote != null ? NameNote(h) : null;                       // "Mare", "Gelding" (Backlog.HorseSex)
             GUI.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
@@ -645,7 +657,9 @@ namespace Ranch
                     if (naming.status == TouchScreenKeyboard.Status.Done) { h.Needs.Rename(naming.text); Say("Named " + h.Needs.displayName + "."); }
                     if (naming.status != TouchScreenKeyboard.Status.Visible) { naming = null; namingHorse = null; }
                 }
-                var small = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(u * 0.62f) };
+                if (needsButton == null) needsButton = new GUIStyle(GUI.skin.button);
+                var small = needsButton;
+                small.fontSize = Mathf.RoundToInt(u * 0.62f);
                 if (GUI.Button(NameButtonRect(), "Name", small))
                 {
                     if (TouchScreenKeyboard.isSupported)
@@ -844,11 +858,6 @@ namespace Ranch
                 Vector3 spot = mount != null ? mount.transform.position : transform.position;
                 inWater = RanchWater.SurfaceDepth(spot) > RanchWater.WadeDepth;
                 hasScuba = RanchWallet.Count("scuba") > 0;
-            }
-            if (inWater)
-            {
-                GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(WaterButtonRect(), "Exit water", buttonStyle)) { ExitWater(); GUI.color = Color.white; return; }
             }
             // Scuba (B108): on foot, swimming, with the set from Mark's Equipment. Hold to go down or come up.
             if (Event.current.type == EventType.Repaint) diveDir = 0;
