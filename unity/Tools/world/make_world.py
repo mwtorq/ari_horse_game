@@ -465,11 +465,12 @@ def miles(a, b):
 
 def signpost(x, z, boards):
     """boards: [(name, (dest x, z), (aim x, z) or None)] -- each arrow points at aim (the road's next bend)."""
-    put("Signpost", x, z, r=0, s=[1.3, 1.25, 1.3], col=1)
+    put("Signpost", x, z, r=0, s=[1.5, 1.42, 1.5], col=1)
     for k, (name, dest, aim) in enumerate(boards):
         ax, az = aim if aim else dest
         yaw = yaw_to(ax - x, az - z) - 90.0       # board's arrow tip is its local +X
-        put("SignBoard", x, z, r=yaw, s=1.55, col=0, dy=3.25 - 0.48 * k, cell=cell(name + "|" + miles((x, z), dest)))
+        put("SignBoard", x, z, r=yaw, s=2.0, col=0, dy=3.35 - 0.62 * k,       # big boards (B291)
+             cell=cell(name + "|" + miles((x, z), dest)))
 
 # --- town: (optional stone wall ring with 4 gates and towers,) plaza with fountain, clock tower, shops and homes
 C = P["town"]
