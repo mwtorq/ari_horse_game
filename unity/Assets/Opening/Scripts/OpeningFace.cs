@@ -35,6 +35,7 @@ namespace Opening
                 if (any) parts.Add((r, idx));
             }
             if (parts.Count == 0) Debug.Log("[Opening] rider has no face shapes; the face stays still");
+            else Debug.Log($"[Opening] face shapes on {parts.Count} meshes: " + string.Join(", ", parts.ConvertAll(p => p.r.name)));
             Set(Mood.Calm, 0f);
         }
 
