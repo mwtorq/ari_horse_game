@@ -26,7 +26,7 @@ Changes made: meshes reduced from about 162k to about 31k triangles, facial morp
 
 The Sleipner horse used in the first Milestone 1 run was removed: its licence does not allow publishing the files in a repository. Any further model must be free and licensed for redistribution in a public repo, and must be recorded here before it is committed.
 
-The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
+The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. The saddles on the tack room racks (`Models/BarnRooms.fbx`) are the same paint horse saddle, by `Tools/blender/build_barnrooms.py`. Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
 
 ## Horse breeds (derived from the two horses above)
 
@@ -132,6 +132,22 @@ No attribution is required. It is recorded here for provenance.
 | watering_can_metal_01 (model) | watering can by the garden beds, part of `Models/GardenBeds.fbx` (reduced to 2.4k triangles, textures 512 px) | [polyhaven.com/a/watering_can_metal_01](https://polyhaven.com/a/watering_can_metal_01) |
 | farm_soil (texture) | soil in the garden beds (`Textures/garden_soil_*.jpg`, 512 px) | [polyhaven.com/a/farm_soil](https://polyhaven.com/a/farm_soil) |
 | brushed_concrete (texture) | wash rack pad, `Textures/wash_concrete_*.jpg` (512 px) | [polyhaven.com/a/brushed_concrete](https://polyhaven.com/a/brushed_concrete) |
+| Barrel_02 (model) | blue feed drums in the barn's food room, part of `Models/BarnRooms.fbx` (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/Barrel_02](https://polyhaven.com/a/Barrel_02) |
+| metal_trash_can (model) | metal grain cans in the food room (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/metal_trash_can](https://polyhaven.com/a/metal_trash_can) |
+| wooden_crate_02 (model) | tack trunk in the tack room (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/wooden_crate_02](https://polyhaven.com/a/wooden_crate_02) |
+| steel_frame_shelves_01 (model) | tack room shelves (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/steel_frame_shelves_01](https://polyhaven.com/a/steel_frame_shelves_01) |
+| leather_cleaner_can (model) | leather cleaner cans on the tack room shelves (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/leather_cleaner_can](https://polyhaven.com/a/leather_cleaner_can) |
+| metal_jug (model) | jug on the tack room shelves (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/metal_jug](https://polyhaven.com/a/metal_jug) |
+| wooden_bucket_02 (model) | buckets in the tack and food rooms (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/wooden_bucket_02](https://polyhaven.com/a/wooden_bucket_02) |
+| wooden_stool_01 (model) | tack room stool (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/wooden_stool_01](https://polyhaven.com/a/wooden_stool_01) |
+| rusted_spade_01 (model) | spade in the food room (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/rusted_spade_01](https://polyhaven.com/a/rusted_spade_01) |
+| power_box_01 (model) | control box of the stall auto-care machine, `Models/AutoCare.fbx` (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/power_box_01](https://polyhaven.com/a/power_box_01) |
+| garden_hose_wall_mounted_01 (model) | second hose reel, on the barn aisle's back wall, part of `Models/BarnRooms.fbx` (reduced, textures 512 px, by `Tools/blender/build_barnrooms.py`) | [polyhaven.com/a/garden_hose_wall_mounted_01](https://polyhaven.com/a/garden_hose_wall_mounted_01) |
+| brown_leather (texture) | bridles, halter and martingale leather (`Textures/br_leather_*.jpg`), 512 px, by `Tools/blender/build_barnrooms.py` | [polyhaven.com/a/brown_leather](https://polyhaven.com/a/brown_leather) |
+| brown_mud_02 (texture) | manure heap, wheelbarrow load and stall droppings (`Textures/br_manure_*.jpg`, tinted), 512 px, by `Tools/blender/build_barnrooms.py` | [polyhaven.com/a/brown_mud_02](https://polyhaven.com/a/brown_mud_02) |
+| green_metal_rust (texture) | wheelbarrow tray (`Textures/br_barrow_*.jpg`), 512 px, by `Tools/blender/build_barnrooms.py` | [polyhaven.com/a/green_metal_rust](https://polyhaven.com/a/green_metal_rust) |
+| hessian_230 (texture) | feed sacks (`Textures/br_hessian_*.jpg`), 512 px, by `Tools/blender/build_barnrooms.py` | [polyhaven.com/a/hessian_230](https://polyhaven.com/a/hessian_230) |
+| poly_wool_herringbone (texture) | horse blankets (`Textures/br_wool_*.jpg`, tinted navy and red), 512 px, by `Tools/blender/build_barnrooms.py` | [polyhaven.com/a/poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) |
 | House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decal (grime) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
 ## Caladea Bold font — Apache License 2.0
@@ -189,3 +205,20 @@ Changes: scaled to life size and re-exported by `Tools/blender/build_cat.py`; a 
 ## Town notice board (B235)
 
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering is rendered with the DejaVu Serif fonts (Bitstream Vera license, free to use; no font files are in this repository). The live lines on the poster use Unity's built-in LegacyRuntime font.
+
+## Economy: farm stand and things to gather (B80, B82)
+
+Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy.py`. They use these Poly Haven assets (CC0, no attribution required; downloads not in this repository), textures at 512 px or less in `Assets/Economy/Art/Textures/econ_*`:
+
+| Asset | Used for | Source |
+|-------|----------|--------|
+| wicker_basket_01 (model) | baskets on the farm stand counter (reduced to 2.2k triangles) | [polyhaven.com/a/wicker_basket_01](https://polyhaven.com/a/wicker_basket_01) |
+| wooden_crate_01 (model) | open crates on and under the farm stand counter (lid left off) | [polyhaven.com/a/wooden_crate_01](https://polyhaven.com/a/wooden_crate_01) |
+| food_apple_01 (model) | apples on show at the farm stand (reduced to 240 triangles each) | [polyhaven.com/a/food_apple_01](https://polyhaven.com/a/food_apple_01) |
+| yellow_onion (model) | onions on show at the farm stand (reduced to 200 triangles each) | [polyhaven.com/a/yellow_onion](https://polyhaven.com/a/yellow_onion) |
+| standing_chalkboard_01 (model) | the farm stand's A-frame OPEN / CLOSED board | [polyhaven.com/a/standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) |
+| dry_branches_medium_01 (model) | firewood to gather in the forests | [polyhaven.com/a/dry_branches_medium_01](https://polyhaven.com/a/dry_branches_medium_01) |
+| celandine_01 (model) | wild herbs to gather | [polyhaven.com/a/celandine_01](https://polyhaven.com/a/celandine_01) |
+| lambis_shell (model) | seashells to gather on the beach | [polyhaven.com/a/lambis_shell](https://polyhaven.com/a/lambis_shell) |
+
+The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in DejaVu Serif Bold, Bitstream Vera license). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.

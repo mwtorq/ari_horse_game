@@ -91,7 +91,10 @@ namespace Ranch
             return slept;
         }
 
-        /// <summary>"Day 3  7:40 AM".</summary>
+        /// <summary>Names the day for the label; Rider.Seasons sets it ("Spring, day 3", B78).</summary>
+        public static System.Func<int, string> DayName;
+
+        /// <summary>"Day 3  7:40 AM", or "Spring, day 3  7:40 AM" with the seasons.</summary>
         public string Label
         {
             get
@@ -99,7 +102,7 @@ namespace Ranch
                 int minutes = Mathf.FloorToInt(hour * 60f) % 1440;
                 int h = minutes / 60, m = minutes % 60;
                 int h12 = h % 12 == 0 ? 12 : h % 12;
-                return $"Day {day}  {h12}:{m:00} {(h < 12 ? "AM" : "PM")}";
+                return $"{(DayName != null ? DayName(day) : "Day " + day)}  {h12}:{m:00} {(h < 12 ? "AM" : "PM")}";
             }
         }
 

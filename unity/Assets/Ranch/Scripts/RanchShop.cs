@@ -10,11 +10,13 @@ namespace Ranch
     /// </summary>
     public class RanchShop : MonoBehaviour
     {
-        class Item { public string id, name, what; public int price, pack; }
+        class Item { public string id, name, what; public int price, pack, level; }
         class Shop { public string name; public Vector3 at; public Item[] items; }
 
         static readonly Item Carrots = new Item { id = "treat", name = "Bunch of carrots", what = "3 treats for a horse", price = 12, pack = 3 };
         static readonly Item Treats = new Item { id = "treat", name = "Horse treats", what = "8 treats for a horse", price = 28, pack = 8 };
+        // Mer treats (backlog B110): only on sale once you own a mer-horse (Backlog.MerHorses sets mer_owned).
+        static readonly Item MerTreats = new Item { id = "mertreat", name = "Kelp crunch mer treats", what = "6 treats for a mer-horse", price = 30, pack = 6 };
         static readonly Item Snack = new Item { id = "snack", name = "Trail snack", what = "you walk and run faster for 3 minutes", price = 20, pack = 1 };
         // Ranch repair supplies (RanchRepairs).
         static readonly Item Boards = new Item { id = "boards", name = "Fence boards", what = "6 boards for fixing fences, gates and the porch", price = 18, pack = 6 };
@@ -28,6 +30,8 @@ namespace Ranch
         static readonly Item CarrotSeeds = new Item { id = "seed_carrot", name = "Carrot seeds", what = "plants one garden bed; 3 watered days to 4 carrots (horse treats)", price = 6, pack = 1 };
         static readonly Item LettuceSeeds = new Item { id = "seed_lettuce", name = "Lettuce seeds", what = "plants one garden bed; 2 watered days to 6 heads Frank buys", price = 8, pack = 1 };
         static readonly Item WateringCan = new Item { id = "can", name = "Watering can", what = "waters 6 garden beds; fill it at the pump (keeps)", price = 15, pack = 1 };
+        // Stall auto-care machine (Backlog.BarnChores, backlog B265; older ask D4: level 3, 225 coins).
+        static readonly Item AutoCare = new Item { id = "autocare", name = "Stall auto-care machine", what = "feeds and waters every horse in its stall; set up in the barn's food room (keeps)", price = 225, pack = 1, level = 3 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
         /// <summary>A shop with its own screen (Backlog.HorseDealer for Rosa's Horse Sales): true when it opened.</summary>
@@ -46,10 +50,10 @@ namespace Ranch
 
         static Item[] ItemsFor(string shop)
         {
-            if (shop.Contains("Treat")) return new[] { Treats, Snack };
+            if (shop.Contains("Treat")) return new[] { Treats, Snack, MerTreats };
             if (shop.Contains("Garden")) return new[] { Carrots, CarrotSeeds, LettuceSeeds, WateringCan };
             if (shop.Contains("Tack")) return new[] { Brush };
-            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba };
+            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba, AutoCare };
             return new Item[0];
         }
 
@@ -185,11 +189,13 @@ namespace Ranch
             }
             foreach (var it in open.items)
             {
-                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can") && RanchWallet.Count(it.id) > 0;
-                string have = it.id == "treat" ? $"   (you have {RanchWallet.Count("treat")})" : "";
+                if (it.id == "mertreat" && RanchStore.GetInt("mer_owned", 0) != 1) continue;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare") && RanchWallet.Count(it.id) > 0;
+                bool locked = it.level > 0 && RanchWallet.Level < it.level;
+                string have = it.id == "treat" || it.id == "mertreat" ? $"   (you have {RanchWallet.Count(it.id)})" : "";
                 GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
-                GUI.enabled = !owned && RanchWallet.Coins >= it.price;
-                if (GUI.Button(new Rect(p.xMax - pad - p.width * 0.3f, y + row * 0.1f, p.width * 0.3f, row * 0.8f), owned ? "Owned" : $"Buy  {it.price}", button))
+                GUI.enabled = !owned && !locked && RanchWallet.Coins >= it.price;
+                if (GUI.Button(new Rect(p.xMax - pad - p.width * 0.3f, y + row * 0.1f, p.width * 0.3f, row * 0.8f), owned ? "Owned" : locked ? $"Level {it.level}" : $"Buy  {it.price}", button))
                     Buy(it);
                 GUI.enabled = true;
                 y += row * 1.1f;

@@ -8,7 +8,8 @@ namespace Backlog.EditorTools
     /// <summary>
     /// CI stills for the backlog thread's additions, written next to the ranch screenshot:
     /// ranch-wash-rack-*-before.png / -after.png (the wash rack hidden, then shown, from the same camera) and
-    /// ranch-mower.png, and ranch-garden-*-before.png / -after.png (the kitchen garden, B247, with grown crops).
+    /// ranch-mower.png, ranch-garden-*-before.png / -after.png (the kitchen garden, B247, with grown crops), and
+    /// mer-horse-side.png / -front.png / -back.png (a mer-horse in the sea city, B109).
     /// </summary>
     public static class BacklogShots
     {
@@ -45,6 +46,9 @@ namespace Backlog.EditorTools
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); }
             MowerShot(dir, render);
             GardenShots(dir, render);
+            MerHorseShots(dir, render);
+            try { BarnGearShots.Shots(dir, render); }                   // B260-B266
+            catch (Exception e) { Debug.LogWarning("[Backlog] barn gear shots failed: " + e); }
         }
 
         /// <summary>ranch-mower.png: the push reel mower (B245) standing on the grass ahead of where the player starts.
@@ -123,6 +127,51 @@ namespace Backlog.EditorTools
                     if (bed == null) continue;
                     foreach (Transform c in bed) c.gameObject.SetActive(false);
                 }
+                cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            }
+        }
+
+        /// <summary>mer-horse-side.png and -front.png: a dressed mer-horse copy on a sea-city street, in the
+        /// underwater light the game uses there. The copy is removed afterwards.</summary>
+        static void MerHorseShots(string dir, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            var sea = UnityEngine.Object.FindFirstObjectByType<World.WorldSea>();
+            if (cam == null || sea == null || sea.cityRadius <= 0f) { Debug.Log("[Backlog] no sea city in this scene: mer-horse stills skipped"); return; }
+            Vector3 at = Vector3.zero;
+            bool found = false;
+            for (int k = 0; k < 24 && !found; k++)
+            {
+                float a = k * 37f * Mathf.Deg2Rad, r = sea.cityRadius * (0.2f + 0.04f * k);
+                found = Backlog.MerHorses.Street(sea.cityCenter + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r, out at);
+            }
+            if (!found) { Debug.Log("[Backlog] no open street in the sea city: mer-horse stills skipped"); return; }
+            var keepPos = cam.transform.position;
+            var keepRot = cam.transform.rotation;
+            GameObject m = null;
+            try
+            {
+                m = Backlog.MerHorses.MakeForShot(at, 0f);
+                if (m == null) return;
+                var t = m.transform;
+                var views = new[]
+                {
+                    ("side", at + t.right * 4.4f + t.forward * 0.6f + Vector3.up * 1.5f, at + Vector3.up * 1.1f),
+                    ("front", at + t.forward * 3.6f - t.right * 1.6f + Vector3.up * 1.7f, at + t.forward * 0.6f + Vector3.up * 1.4f),
+                    ("back", at - t.forward * 4.2f + t.right * 1.4f + Vector3.up * 1.9f, at - t.forward * 0.9f + Vector3.up * 1.0f),
+                };
+                foreach (var v in views)
+                {
+                    cam.transform.position = v.Item2;
+                    cam.transform.LookAt(v.Item3);
+                    sea.Apply(cam, true);
+                    render(cam, Path.Combine(dir, $"mer-horse-{v.Item1}.png"));
+                    sea.Apply(cam, false);
+                }
+            }
+            finally
+            {
+                if (m != null) UnityEngine.Object.DestroyImmediate(m);
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
         }

@@ -31,7 +31,7 @@ namespace People
         bool walking, hasTalking;
         float moveSpeed;
         bool engaged, greetTalking;
-        float greetUntil, nextGreet, lookWeight;
+        float greetUntil, nextGreet, lookWeight, lift;
         Vector3 player;
         Animator anim;
         static readonly int SpeedId = Animator.StringToHash("Speed");
@@ -159,6 +159,7 @@ namespace People
         void OnAnimatorIK(int layer)
         {
             if (anim == null || !anim.isHuman) return;
+            KeepFeetOnGround();
             var to = player - transform.position;
             float d = to.magnitude;
             bool look = player != Vector3.zero && d < lookDistance && Vector3.Dot(transform.forward, to.normalized) > 0.15f;
@@ -166,6 +167,29 @@ namespace People
             if (lookWeight <= 0.001f) return;
             anim.SetLookAtWeight(lookWeight, 0.15f, 0.8f, 0f, 0.6f);
             anim.SetLookAtPosition(player);
+        }
+
+        /// <summary>Ground lift (B300). The shared clips were recorded on other bodies; on some people (Frank) the
+        /// lower foot dips a few centimetres into the ground during the walk. Lift the body and both foot goals so the
+        /// lower sole never goes below this person's ground (the root, which stands on the terrain). At most 12 cm.</summary>
+        void KeepFeetOnGround()
+        {
+            var l = anim.GetIKPosition(AvatarIKGoal.LeftFoot);
+            var r = anim.GetIKPosition(AvatarIKGoal.RightFoot);
+            float sole = Mathf.Min(l.y - anim.leftFeetBottomHeight, r.y - anim.rightFeetBottomHeight);
+            float need = Mathf.Clamp(transform.position.y - sole, 0f, 0.12f);
+            lift = Mathf.MoveTowards(lift, need, Time.deltaTime * 0.6f);
+            if (lift < 0.0005f) return;
+            var up = Vector3.up * lift;
+            anim.bodyPosition += up;
+            anim.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 1f);
+            anim.SetIKPositionWeight(AvatarIKGoal.RightFoot, 1f);
+            anim.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 1f);
+            anim.SetIKRotationWeight(AvatarIKGoal.RightFoot, 1f);
+            anim.SetIKRotation(AvatarIKGoal.LeftFoot, anim.GetIKRotation(AvatarIKGoal.LeftFoot));
+            anim.SetIKRotation(AvatarIKGoal.RightFoot, anim.GetIKRotation(AvatarIKGoal.RightFoot));
+            anim.SetIKPosition(AvatarIKGoal.LeftFoot, l + up);
+            anim.SetIKPosition(AvatarIKGoal.RightFoot, r + up);
         }
 
         void SetSpeed(float s)

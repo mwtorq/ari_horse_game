@@ -461,8 +461,32 @@ namespace Ranch
             Did("feed");
         }
 
+        /// <summary>A short note shown after a horse's name in the care panel (Backlog.HorseSex: mare, gelding or stallion).</summary>
+        public static System.Func<RanchHorse, string> NameNote;
+
         /// <summary>A horse was washed at the wash rack (Backlog.HorseWash darkens its coat while it dries).</summary>
         public static System.Action<RanchHorse> Washed;
+
+        /// <summary>A horse that won't take hay or treats (Backlog.MerHorses: mer-horses eat only kelp) returns
+        /// the line to show; null lets the food through.</summary>
+        public static System.Func<RanchHorse, string> RefuseFood;
+
+        static string Refused(RanchHorse h)
+        {
+            if (RefuseFood == null || h == null) return null;
+            foreach (System.Func<RanchHorse, string> f in RefuseFood.GetInvocationList())
+            {
+                string no = f(h);
+                if (no != null) return no;
+            }
+            return null;
+        }
+
+        /// <summary>Gets off the ridden horse, if any (Backlog.MerHorses: a mer-horse can't leave the sea).</summary>
+        public void GetOff()
+        {
+            if (mount != null) DismountHorse();
+        }
 
         /// <summary>The wash rack the horse is standing on, or null.</summary>
         RanchStation WashRackAt(RanchHorse h)
@@ -543,7 +567,8 @@ namespace Ranch
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
             GUI.color = Color.white;
-            GUI.Label(new Rect(x, y, w, u * 1.2f), h.Needs.displayName, label);
+            string note = NameNote != null ? NameNote(h) : null;                       // "Mare", "Gelding" (Backlog.HorseSex)
+            GUI.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
             // Any horse of yours can be given a name: the button opens the keyboard, Done keeps what was typed.
             if (h.Tamed)
             {
@@ -800,7 +825,7 @@ namespace Ranch
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Screen.height / 22);
                 var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
-                string gait = mount.Sprinting ? "Sprint" : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
+                string gait = mount.Sprinting ? "Sprint" : !string.IsNullOrEmpty(mount.styleName) ? mount.styleName : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
                 GUI.color = Color.white;
@@ -841,6 +866,8 @@ namespace Ranch
                         GUI.enabled = true;
                         if (carryingHay && GUI.Button(ActionRect(1), "Feed hay", buttonStyle))
                         {
+                            string no = Refused(nearHorse);
+                            if (no != null) { Say(no); GUI.color = Color.white; return; }
                             hay = Mathf.Max(0, hay - 1);
                             nearHorse.Befriend(0.5f, 1f);
                             nearHorse.Eat(6f);
@@ -868,6 +895,8 @@ namespace Ranch
                 int treats = RanchWallet.Count("treat");
                 if (treats > 0 && nearHorse != null && GUI.Button(ActionRect(3), "Treat (" + treats + ")", buttonStyle))
                 {
+                    string no = Refused(nearHorse);
+                    if (no != null) { Say(no); GUI.color = Color.white; return; }
                     RanchWallet.Add("treat", -1);
                     nearHorse.Eat(2.5f);
                     string name = nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse";

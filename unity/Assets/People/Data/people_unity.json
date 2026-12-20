@@ -4816,6 +4816,474 @@
    "transparent": false,
    "hairTint": false,
    "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_GreenFlannel",
+   "baseMap": "RiderF_Shirt_GreenFlannel_col.jpg",
+   "normalMap": "RiderF_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_SkyTee",
+   "baseMap": "RiderF_Shirt_SkyTee_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_RoseTee",
+   "baseMap": "RiderF_Shirt_RoseTee_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_CreamSweater",
+   "baseMap": "RiderF_Shirt_CreamSweater_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Pants_BlackJeans",
+   "baseMap": "RiderF_Pants_BlackJeans_col.jpg",
+   "normalMap": "RiderF_Pants_Jeans_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_NavyShowCoat",
+   "baseMap": "RiderF_Shirt_NavyShowCoat_col.jpg",
+   "normalMap": "RiderF_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.22,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_BlackShowCoat",
+   "baseMap": "RiderF_Shirt_BlackShowCoat_col.jpg",
+   "normalMap": "RiderF_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.24,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_HunterShowCoat",
+   "baseMap": "RiderF_Shirt_HunterShowCoat_col.jpg",
+   "normalMap": "RiderF_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.22,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_WhiteShowShirt",
+   "baseMap": "RiderF_Shirt_WhiteShowShirt_col.jpg",
+   "normalMap": "RiderF_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shirt_WesternShowShirt",
+   "baseMap": "RiderF_Shirt_WesternShowShirt_col.jpg",
+   "normalMap": "RiderF_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Pants_WhiteBreeches",
+   "baseMap": "RiderF_Pants_WhiteBreeches_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Pants_GrayBreeches",
+   "baseMap": "RiderF_Pants_GrayBreeches_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_F",
+   "name": "M_Shoes_BlackTall",
+   "baseMap": "RiderF_Shoes_BlackTall_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.55,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_GreenFlannel",
+   "baseMap": "RiderM_Shirt_GreenFlannel_col.jpg",
+   "normalMap": "RiderM_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_SkyTee",
+   "baseMap": "RiderM_Shirt_SkyTee_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_RoseTee",
+   "baseMap": "RiderM_Shirt_RoseTee_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_CreamSweater",
+   "baseMap": "RiderM_Shirt_CreamSweater_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Pants_BlackJeans",
+   "baseMap": "RiderM_Pants_BlackJeans_col.jpg",
+   "normalMap": "RiderM_Pants_Jeans_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_NavyShowCoat",
+   "baseMap": "RiderM_Shirt_NavyShowCoat_col.jpg",
+   "normalMap": "RiderM_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.22,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_BlackShowCoat",
+   "baseMap": "RiderM_Shirt_BlackShowCoat_col.jpg",
+   "normalMap": "RiderM_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.24,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_HunterShowCoat",
+   "baseMap": "RiderM_Shirt_HunterShowCoat_col.jpg",
+   "normalMap": "RiderM_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.22,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_WhiteShowShirt",
+   "baseMap": "RiderM_Shirt_WhiteShowShirt_col.jpg",
+   "normalMap": "RiderM_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shirt_WesternShowShirt",
+   "baseMap": "RiderM_Shirt_WesternShowShirt_col.jpg",
+   "normalMap": "RiderM_Shirt_Button_nor.png",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Pants_WhiteBreeches",
+   "baseMap": "RiderM_Pants_WhiteBreeches_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Pants_GrayBreeches",
+   "baseMap": "RiderM_Pants_GrayBreeches_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Rider_M",
+   "name": "M_Shoes_BlackTall",
+   "baseMap": "RiderM_Shoes_BlackTall_col.jpg",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.55,
+   "alphaClip": 0.0,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
   }
  ],
  "riders": [
@@ -5043,6 +5511,151 @@
      "material": "M_Hair_bun",
      "materialOn": [
       "Hair_bun"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "greenFlannel",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_GreenFlannel",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "skyTee",
+     "meshes": [
+      "Shirt_Tee"
+     ],
+     "material": "M_Shirt_SkyTee",
+     "materialOn": [
+      "Shirt_Tee"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "roseTee",
+     "meshes": [
+      "Shirt_Tee"
+     ],
+     "material": "M_Shirt_RoseTee",
+     "materialOn": [
+      "Shirt_Tee"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "creamSweater",
+     "meshes": [
+      "Shirt_Sweater"
+     ],
+     "material": "M_Shirt_CreamSweater",
+     "materialOn": [
+      "Shirt_Sweater"
+     ]
+    },
+    {
+     "category": "pants",
+     "id": "blackJeans",
+     "meshes": [
+      "Pants_Jeans"
+     ],
+     "material": "M_Pants_BlackJeans",
+     "materialOn": [
+      "Pants_Jeans"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "navyShowCoat",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_NavyShowCoat",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "blackShowCoat",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_BlackShowCoat",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "hunterShowCoat",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_HunterShowCoat",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "whiteShowShirt",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_WhiteShowShirt",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "westernShowShirt",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_WesternShowShirt",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "pants",
+     "id": "whiteBreeches",
+     "meshes": [
+      "Pants_Jods"
+     ],
+     "material": "M_Pants_WhiteBreeches",
+     "materialOn": [
+      "Pants_Jods"
+     ]
+    },
+    {
+     "category": "pants",
+     "id": "grayBreeches",
+     "meshes": [
+      "Pants_Jods"
+     ],
+     "material": "M_Pants_GrayBreeches",
+     "materialOn": [
+      "Pants_Jods"
+     ]
+    },
+    {
+     "category": "shoes",
+     "id": "blackTallBoots",
+     "meshes": [
+      "Shoes_Western",
+      "Shoes_WesternShaft"
+     ],
+     "material": "M_Shoes_BlackTall",
+     "materialOn": [
+      "Shoes_Western",
+      "Shoes_WesternShaft"
      ]
     }
    ],
@@ -5288,6 +5901,151 @@
      "material": "M_Hair_shortPonytail",
      "materialOn": [
       "Hair_shortPonytail"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "greenFlannel",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_GreenFlannel",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "skyTee",
+     "meshes": [
+      "Shirt_Tee"
+     ],
+     "material": "M_Shirt_SkyTee",
+     "materialOn": [
+      "Shirt_Tee"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "roseTee",
+     "meshes": [
+      "Shirt_Tee"
+     ],
+     "material": "M_Shirt_RoseTee",
+     "materialOn": [
+      "Shirt_Tee"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "creamSweater",
+     "meshes": [
+      "Shirt_Sweater"
+     ],
+     "material": "M_Shirt_CreamSweater",
+     "materialOn": [
+      "Shirt_Sweater"
+     ]
+    },
+    {
+     "category": "pants",
+     "id": "blackJeans",
+     "meshes": [
+      "Pants_Jeans"
+     ],
+     "material": "M_Pants_BlackJeans",
+     "materialOn": [
+      "Pants_Jeans"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "navyShowCoat",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_NavyShowCoat",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "blackShowCoat",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_BlackShowCoat",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "hunterShowCoat",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_HunterShowCoat",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "whiteShowShirt",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_WhiteShowShirt",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "shirt",
+     "id": "westernShowShirt",
+     "meshes": [
+      "Shirt_Button"
+     ],
+     "material": "M_Shirt_WesternShowShirt",
+     "materialOn": [
+      "Shirt_Button"
+     ]
+    },
+    {
+     "category": "pants",
+     "id": "whiteBreeches",
+     "meshes": [
+      "Pants_Jods"
+     ],
+     "material": "M_Pants_WhiteBreeches",
+     "materialOn": [
+      "Pants_Jods"
+     ]
+    },
+    {
+     "category": "pants",
+     "id": "grayBreeches",
+     "meshes": [
+      "Pants_Jods"
+     ],
+     "material": "M_Pants_GrayBreeches",
+     "materialOn": [
+      "Pants_Jods"
+     ]
+    },
+    {
+     "category": "shoes",
+     "id": "blackTallBoots",
+     "meshes": [
+      "Shoes_Western",
+      "Shoes_WesternShaft"
+     ],
+     "material": "M_Shoes_BlackTall",
+     "materialOn": [
+      "Shoes_Western",
+      "Shoes_WesternShaft"
      ]
     }
    ],
