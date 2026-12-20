@@ -9,8 +9,8 @@ namespace Rider
     /// The year (backlog B78): four seasons of seven game days each, and every new game starts on the first
     /// day of spring. The clock reads "Spring, day 3  7:40 AM". Each season changes the land the way a real
     /// ranch year does: fresh green in spring, a warmer, sun-dried green in summer, gold and rust leaves with
-    /// tawny grass in fall, and dormant tan grass with bare-looking brown leaves in winter. It only retints
-    /// materials and terrain layers that are already loaded, so it costs no memory (3 GB iPad, B233).
+    /// tawny grass in fall, and dormant tan grass with dry brown leaves in winter. It retints loaded materials, and
+    /// in fall and winter swaps the grass ground textures for seasonal copies (about 5 MB, 3 GB iPad B233).
     /// Puts itself on the player when the ranch scene loads.
     /// </summary>
     public class Seasons : MonoBehaviour
@@ -98,17 +98,22 @@ namespace Rider
 
             class MatKeep { public Texture map; public Color color; }
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
-            static readonly Dictionary<TerrainLayer, Vector4> layers = new Dictionary<TerrainLayer, Vector4>();
+            static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
             static Texture autumnLeaves;
 
             /// <summary>Leaf cards of the broadleaf trees (shared by the ranch and the world).</summary>
             static bool IsLeaf(string n) => n.StartsWith("leaf_cards");
             static bool IsAutumnLeaf(string n) => n.StartsWith("leaf_autumn");
-            /// <summary>Grass layers of the ground. Paths, fields of dirt, sand, rock and snow keep their color.</summary>
-            static bool IsGrassLayer(string n)
+            /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
+            /// layer name: the ranch's "Layer_grass" and "Layer_dry", the world's "grass", "meadow" and "forest".
+            /// Paths, fields, sand, rock and snow keep theirs. Null for other layers.</summary>
+            static string GroundKey(string n)
             {
                 n = n.ToLowerInvariant();
-                return n.Contains("grass") || n.Contains("meadow") || n.Contains("forest");
+                if (n == "layer_grass") return "ranch_grass";
+                if (n == "layer_dry") return "ranch_dry";
+                if (n == "grass" || n == "meadow" || n == "forest") return "world_" + n;
+                return null;
             }
 
             static void Keep(Material m)
@@ -155,8 +160,8 @@ namespace Rider
                         if (dp.usePrototypeMesh) FromObject(dp.prototype, true, dp.prototype != null ? dp.prototype.name : "");
                     foreach (var l in td.terrainLayers)
                     {
-                        if (l == null || !IsGrassLayer(l.name)) continue;
-                        if (!layers.ContainsKey(l)) layers[l] = l.diffuseRemapMax;
+                        if (l == null || GroundKey(l.name) == null) continue;
+                        if (!layers.ContainsKey(l)) layers[l] = l.diffuseTexture;
                         if (!ground.Contains(l)) ground.Add(l);
                     }
                 }
@@ -190,24 +195,25 @@ namespace Rider
                 {
                     Color c = s == Season.Summer ? new Color(1.02f, 0.98f, 0.84f) :
                               s == Season.Fall ? new Color(1.08f, 0.9f, 0.66f) :
-                              s == Season.Winter ? new Color(0.98f, 0.86f, 0.68f) : Color.white;
+                              s == Season.Winter ? new Color(0.9f, 0.74f, 0.54f) : Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
                 foreach (var m in flowers)
                 {
-                    Color c = s == Season.Fall ? new Color(0.9f, 0.76f, 0.55f) :
-                              s == Season.Winter ? new Color(0.72f, 0.62f, 0.5f) : Color.white;
+                    // Spent flowers: seed heads in fall, dry stalks in winter.
+                    Color c = s == Season.Fall ? new Color(0.82f, 0.66f, 0.46f) :
+                              s == Season.Winter ? new Color(0.5f, 0.42f, 0.33f) : Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
-                // Ground: URP's terrain shader multiplies each layer by its diffuse remap. Dormant grass is
-                // tan, not white: no snow on the ranch (snow stays in the tundra).
+                // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
+                // seasonal copy of their texture in fall and winter (loaded only then). Dormant grass is tan, not
+                // white: no snow on the ranch (snow stays in the tundra).
                 foreach (var l in ground)
                 {
-                    Vector4 b = layers[l];
-                    Vector4 c = s == Season.Summer ? new Vector4(1.03f, 0.99f, 0.86f, 1f) :
-                                s == Season.Fall ? new Vector4(1.08f, 0.92f, 0.7f, 1f) :
-                                s == Season.Winter ? new Vector4(1.02f, 0.9f, 0.74f, 1f) : Vector4.one;
-                    l.diffuseRemapMax = Vector4.Scale(b, c);
+                    Texture2D t = null;
+                    if (s == Season.Fall || s == Season.Winter)
+                        t = Resources.Load<Texture2D>("Seasons/" + GroundKey(l.name) + "_" + s.ToString().ToLowerInvariant());
+                    l.diffuseTexture = t != null ? t : layers[l];
                 }
                 // Far ground is drawn from each tile's base map, which has to be baked again to match.
                 if (ground.Count > 0)
@@ -225,7 +231,7 @@ namespace Rider
                     if (kv.Key.HasProperty(BaseColor)) kv.Key.SetColor(BaseColor, kv.Value.color);
                 }
                 foreach (var kv in layers)
-                    if (kv.Key != null) kv.Key.diffuseRemapMax = kv.Value;
+                    if (kv.Key != null && kv.Value != null) kv.Key.diffuseTexture = kv.Value;
                 if (layers.Count > 0)
                     foreach (var t in Terrain.activeTerrains)
                         if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
