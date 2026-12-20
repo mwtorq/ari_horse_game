@@ -10,13 +10,164 @@ A Horse Chapter is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](
 
 Status as of December 20, 2026: in active development. Everything listed under "What's in the game" is built and merged into the `ongoing` branch, so it is in the dev download, unless it is marked *in progress*. Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check. The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 
+## Screenshots
+
+These are stills rendered by the Unity build itself on CI (run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913), December 20, 2026), not captures from a phone. Work is still in progress.
+
+| | |
+|---|---|
+| ![Riding the paint horse at the ranch](docs/screenshots/rider-paint-horse.jpg) | ![The opening: a call from Mom in the New York apartment](docs/screenshots/opening-phone.jpg) |
+| Riding the paint horse past the barn | The opening: Mom's call in the New York apartment |
+| ![The ranch house, rundown at the start](docs/screenshots/house-rundown.jpg) | ![The ranch house after repairs](docs/screenshots/house-repaired.jpg) |
+| The house at the start, worn from years of neglect | The same house after you repair it |
+| ![Inside the walk-in barn](docs/screenshots/barn-aisle.jpg) | ![The farm kitchen in the ranch house](docs/screenshots/house-kitchen.jpg) |
+| The barn aisle and stalls, before repairs | The farm kitchen in the walk-in house |
+| ![A wild herd near the ranch](docs/screenshots/wild-herd.jpg) | ![The kitchen garden](docs/screenshots/kitchen-garden.jpg) |
+| A wild herd you can tame | The kitchen garden's raised beds |
+| ![The farm stand by the ranch gate](docs/screenshots/farm-stand.jpg) | ![Rosa's show pen in town](docs/screenshots/rosa-show-pen.jpg) |
+| Your farm stand by the gate | Horses for sale in Rosa's show pen |
+| ![The town plaza](docs/screenshots/town-plaza.jpg) | ![The championship notice board](docs/screenshots/notice-board.jpg) |
+| The country town plaza and clock tower | The championship notice board |
+| ![Show clothes from Ray's](docs/screenshots/show-clothes.jpg) | ![A mer-horse in the hidden sea city](docs/screenshots/mer-horse.jpg) |
+| A navy show coat from Ray's Clothing | A mer-horse in the hidden city under the sea |
+
+## The game
+
+### The story
+You are a young rider living in a small New York City apartment. One evening at dusk, sitting on the couch with the city humming outside, your phone rings. It's Mom. Great-Grandma Nina has passed away, and she left you her farm in the country, a few hours' drive from the city. Mom sends photos: the farm as it was fifteen years ago, when you rode an old lesson horse there at age five, and the farm as it is now, worn and overgrown. Nina's horse is still there, waiting for you. Mom also passes on something Nina used to say: the town out there was like stepping into another world. There were strange lights some nights, horses that seemed to understand every word, and land that kept its secrets.
+
+You pack up and drive out. The car comes up the country lane, you step out into the yard, and the game is yours from there.
+
+### Who you play
+Before the story starts you design your rider in the character creator: a girl or a boy, with your choice of skin tone, hair style and color, and a riding outfit. You also design your one starter horse, "Nana's horse," a Morgan. You pick its color, whether it is a mare, gelding or stallion, and Western or English tack. Then you name yourself, the horse and the farm (Emerald Pasture by default). Every option is unlocked from the start. The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
+
+### What you do
+A Horse Chapter is about **caring for horses, riding them, competing with them and building up the ranch**, all in one large world that you are free to roam. There is no single path. On any day you choose what to do.
+
+**The core loop**
+1. **Care:** feed, water, brush, wash and muck out after your horses. A well-kept horse is happy and performs. A hungry or thirsty horse won't gallop.
+2. **Ride and train:** take your horses out across the land. Galloping builds a horse's speed, and clean jumps build its jumping. Practice dressage moves anywhere.
+3. **Earn:** win shows and championships, do daily tasks and favors for the townsfolk, gather things in the wild, grow crops and sell at shops or your own farm stand.
+4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses. Fill the barn by taming wild horses or buying from Rosa (breeding foals is coming). Level up toward level 50.
+
+**A day on the ranch**
+A game day lasts 24 real minutes, from sunrise to midnight. You wake up in the ranch house. You feed and water the horses, perhaps turning one out to graze, and then the day is free. You might:
+- enter a show
+- ride to town to shop and talk to people
+- gather firewood, herbs, shells or crystals
+- swim at the beach
+- explore toward the far regions
+- do the day's tasks and favors
+- fuss over a horse with a wash, a brush and new tack
+
+You can sleep from 6 PM on. If you are still up at midnight, the day ends and you wake at home. The calendar runs through spring, summer, fall and winter, seven game days each, and the land changes color with them.
+
+**The ranch, from rundown to restored**
+The farm starts in the state of the "now" photo. Fence runs and the gate are broken, the barn roof has holes and stall gates hang off, the pump is seized and the trough leaks, and there are weeds and junk piles in the yard. The house was lived in until recently, so it is worn but not wrecked. You buy boards, nails and paint and fix the ranch spot by spot, until it looks like the photo from fifteen years ago. Along the way the ranch grows with you. You get a walk-in barn with six stalls, then a tack room, a food room, a wash rack, a kitchen garden and a farm stand. Later you can add an auto-care machine and hire stablehands.
+
+**Horses**
+Every horse has its own name, breed, coat, sex and talents. There are ten breeds, from a Shetland pony to a Clydesdale, and they include the American Saddlebred with its rack gait. Wild herds roam the open land a short ride from the ranch. Calm a wild horse, feed it, and ride it home to keep it. Rosa's Horse Sales in town has new horses every few days. Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+
+**Shows and championships**
+Each sport has a venue out in the countryside, with a host:
+- Hilary runs the jumping ring.
+- Bob runs the racetrack.
+- Olivia runs the barrel pen.
+- Abby runs the dressage arena.
+
+Rounds pay ribbons, coins and XP. Every two to five game days, the notice board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms. Prizes are coins and gems.
+
+**The secret**
+Somewhere in the northwest a cave runs from the forest toward the sea. At the back of it lies a hidden city on the sea floor that no map or overview gives away. Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid. They can only be won over with kelp. Once you own a mer-horse, Mary starts selling mer treats.
+
+### The world
+The world is a large, continuous mainland of about 7.8 km, laid out from the user's own map, with no labels on the land. Your ranch sits near the middle. Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the four show venues and a beach a short ride away. Forests and a darker pine forest lie between them. Farther out:
+- a busy **city** with a gem mine nearby to the northeast
+- **desert** dunes to the southwest
+- snowy **tundra** to the southeast
+- the sea, the cave and the hidden underwater city to the northwest
+
+Signposts mark the road forks. The map screen starts fogged and fills in as you explore, and once you have found a place you can fast-travel there with your horse.
+
+<p align="center"><img src="docs/screenshots/world-map.jpg" alt="The in-game world map" width="640"></p>
+
+*The in-game world map (the image the Map button shows, before the fog of discovery is drawn over it). North is up. The ranch and town are in the middle, with roads to the farms and venues around them. The sea and the coast are to the northwest, the gem mine (the round clearing) and the city to the northeast, desert to the southwest, tundra to the southeast, and the dark forest to the northeast of town. Like the game, the map does not show the hidden city under the sea.*
+
+![A bird's-eye view of the world in Unity](docs/screenshots/world-overview.jpg)
+
+*A bird's-eye view of the generated world from the Unity build (CI run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913)).*
+
+### The people
+| Who | Where | Role |
+|---|---|---|
+| Mom | On the phone | Tells you about the farm in the opening |
+| Frank | Garden center | Seeds and gardening; buys your lettuce and herbs |
+| Rosa | Horse Sales | Sells horses; her stock stands in a show pen behind the shop |
+| Juan | Breeding Barn | Horse breeding (*in progress*) |
+| Mary | Treats | Horse treats, trail snacks, mer treats |
+| Gary | Tack shop | Grooming and tack |
+| Ray | Clothing | Everyday and show clothes |
+| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine |
+| Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
+| Bob, Abby, Hilary, Olivia | Racetrack, dressage, jumping, barrels | Show hosts |
+| Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, speed and jumping training |
+| Marina, Nereus, Coralyn | Underwater city | Merfolk |
+
+Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day.
+
+### Progression
+- **Coins** are the everyday currency. **XP** is slower to earn and raises your level, up to 50. **Gems** are rare, won at championships.
+- Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
+- Long-term goals: restore the whole ranch, fill the barn with trained horses of every breed, win championships in every sport, discover every place on the map, and find the city under the sea.
+
+### The look
+Realism is the hard bar. The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride. It must never look blocky, voxel, bubbly or chibi. The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame. Every model, texture and sound is free (CC0, CC BY or MIT) and credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
+
+### The full design and how much is built
+The game's scope is the 42-point design in [`docs/game-design-42.md`](docs/game-design-42.md) plus the request backlog. This is where each point stands:
+
+| # | Design point | Status |
+|---|---|---|
+| 1 | Daily tasks | Built |
+| 2 | Coins (common) and XP (harder) | Built |
+| 3 | Near a horse: feed, mount, brush, lead | Built (touch buttons) |
+| 4 | Coins buy tack, outfits, food, ranch upgrades | Outfits, food, repairs and upgrades built; buying saddles and bridles not yet |
+| 5 | Care area: wash, brush, feed, clothes, tack | Built (wash rack, tack room, Ray's) |
+| 6 | Dismount when stopped | Built |
+| 7 | Barn starts with empty stalls | Built (six stalls) |
+| 8 | Tame, breed and buy horses | Tame and buy built; breeding in progress |
+| 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
+| 10 | Shows: jumping, dressage, barrels, racing | Jumping, barrels and racing built; dressage test in progress |
+| 11 | Jumping with a timing bar | Built |
+| 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Mostly built; boosted feed and garden extras in progress; jumps and barrels to buy not yet |
+| 13 | Free water, hay and grain; horses must eat and drink | Built |
+| 14 | Pasture turnout | Built |
+| 15 | Trailer to far shows | Open question (fast travel already brings your horse) |
+| 16 | Horse stats: speed, jumping, turn, obedience, calmness | Speed and jumping built; the rest in progress |
+| 17 | Regular rotating shows | Built (championships every 2 to 5 game days) |
+| 18 | Shows townspeople ask you to do | Partly (favors include jumping) |
+| 19 | Shows at places on the map | Built |
+| 20 | One daily favor per townsperson | Built |
+| 21 | Up to 50 levels | Built |
+| 22 | Breeding better horses costs more | In progress |
+| 23 | Map unlocks as you explore | Built (fog of war) |
+| 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
+| 25 | Farm crops that grow | Built |
+| 26 to 29 | Daily schedule: wake, feed and water, turnout, free roam | Built |
+| 30 to 39 | Townsfolk, farm owners, show hosts, stablehands | Built, except Juan's breeding (in progress) |
+| 40 | Gaits plus dressage moves | Built |
+| 41 | Gallop locked in jumping; barrel fast-turn button | Fast turn built |
+| 42 | Sprint uses energy | Built (no sprint in dressage or water) |
+
+Still wanted beyond the 42 points: cloud accounts and saves across devices (scaffold in `accounts-api/`, parked), more realistic gaits, jumping and horse faces, and a richer underwater city.
+
 ## Download the dev build
 
 The latest build of the `ongoing` branch is published to the prerelease **[`unity-dev-latest`](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest)** as `AHorseChapter-dev-unsigned.ipa`. Install it with SideStore. The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
 Feature-branch builds go to `unity-dev-preview`, and the world map branch goes to `unity-dev-world`. Use those only for testing a branch.
 
-## What's in the game
+## What's in the game (feature by feature)
 
 ### Start, profiles and saves
 - **Title screen** with Continue, New game and Profiles. Several profiles per device, each with its own rider name and farm name (default Emerald Pasture). New game asks to confirm; profiles can be deleted.
