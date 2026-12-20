@@ -37,6 +37,8 @@ namespace Ranch
         /// </summary>
         public static float SurfaceDepth(Vector3 p)
         {
+            // Feet clear of the sea (a pier deck, a bridge): no water to wade in, whatever lies under the boards.
+            if (p.y > 0.25f) return 0f;
             float d = Depth(p);
             if (d > 0f || p.y > 1f || p.y < -DiveLimit - 4f) return d;
             return Land(p.x, p.z, out float y) && y < -SwimDepth - 0.5f ? -y : d;
