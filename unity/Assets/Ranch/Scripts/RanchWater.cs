@@ -37,6 +37,8 @@ namespace Ranch
         /// </summary>
         public static float SurfaceDepth(Vector3 p)
         {
+            // Feet clear of the sea (a pier deck, a bridge): no water to wade in, whatever lies under the boards.
+            if (p.y > 0.25f) return 0f;
             float d = Depth(p);
             if (d > 0f || p.y > 1f || p.y < -DiveLimit - 4f) return d;
             return Land(p.x, p.z, out float y) && y < -SwimDepth - 0.5f ? -y : d;
@@ -82,9 +84,36 @@ namespace Ranch
                     if (!Land(p.x + dir.x * 2f, p.z + dir.z * 2f, out float y1) || y1 < 0.3f) continue;
                     if (!Land(p.x + dir.x * 4f, p.z + dir.z * 4f, out float y2) || y2 < 0.3f) continue;
                     if (Mathf.Abs(y2 - y1) > 2f) continue;                          // a cliff face
-                    shore = new Vector3(p.x + dir.x * 3f, Mathf.Max(y1, y2) + 0.15f, p.z + dir.z * 3f);
+                    // the ground height at the very spot (not a guess from its neighbors: a spot set under the
+                    // ground falls through it, and the safety net then puts the swimmer back in the water)
+                    if (!Land(p.x + dir.x * 3f, p.z + dir.z * 3f, out float y3) || y3 < 0.15f) continue;
+                    shore = new Vector3(p.x + dir.x * 3f, y3 + 0.3f, p.z + dir.z * 3f);
                     return true;
                 }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Dry ground straight ahead of someone at the water's edge, within reach (B325: "you should be able to
+        /// just exit on flat sand rather than having to jump out"). Used when a bank stops a walker or a horse that
+        /// is pushing toward the shore: they are set on top of the bank.
+        /// </summary>
+        public static bool ShoreAhead(Vector3 from, Vector3 dir, out Vector3 shore, float reach = 12f, float climb = 6f)
+        {
+            shore = from;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 1e-4f) return false;
+            dir.Normalize();
+            for (float d = 1f; d <= reach; d += 1f)
+            {
+                Vector3 p = from + dir * d;
+                if (!Land(p.x, p.z, out float y0) || y0 < 0.1f) continue;
+                if (!Land(p.x + dir.x * 1.5f, p.z + dir.z * 1.5f, out float y1) || y1 < 0.1f) continue;
+                if (y0 - from.y > climb || Mathf.Abs(y1 - y0) > 2.5f) return false;       // a cliff, not a bank
+                if (!Land(p.x + dir.x * 0.75f, p.z + dir.z * 0.75f, out float y2) || y2 < 0.1f) continue;
+                shore = new Vector3(p.x + dir.x * 0.75f, y2 + 0.3f, p.z + dir.z * 0.75f);
+                return true;
             }
             return false;
         }

@@ -96,6 +96,12 @@ namespace World.EditorTools
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
             { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
             { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
+            // the beach (B342)
+            { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
+            { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
+            { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
+            { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
+            { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             // shop interiors (B172)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
@@ -317,7 +323,7 @@ namespace World.EditorTools
             }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
-            if (key == "m_kelp")
+            if (key == "m_kelp" || key == "t_dunegrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;

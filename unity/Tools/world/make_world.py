@@ -113,6 +113,7 @@ ocean = polygon_mask(OCEAN)
 sd = ndimage.distance_transform_edt(~ocean).astype(np.float32) * D - ndimage.distance_transform_edt(ocean).astype(np.float32) * D
 sd += fbm(700, 3, seed=1) * 150 + fbm(160, 2, seed=2) * 30          # ragged, natural shoreline
 land = sd > 0
+SD = sd                            # kept under a second name: a later loop reuses "sd" for shop doors
 
 # The beach the coast lane runs to: the nearest shore west-south-west of the barrel pen.
 def _shore(x, z, dx, dz):
@@ -124,6 +125,8 @@ def _shore(x, z, dx, dz):
     raise SystemExit("no shore found")
 P["beach"] = _shore(-300.0, -432.0, -1.0, 0.0)
 BEACH = P["beach"]
+# The Beach place (B342): within about 300 m of the lane's end the shore is a wide, flat sand beach with low dunes.
+beach_zone = 1 - smoothstep(190, 320, np.hypot(X - BEACH[0], Z - BEACH[1]))
 print("shore margin (m)", {k_: int(sd[int((P[k_][1] + HALF) / D), int((P[k_][0] + HALF) / D)]) for k_ in ("racetrack", "barrel", "farm_liz", "town")})
 print("beach", BEACH, "from the south gate %.0f m" % math.hypot(BEACH[0] + 150, BEACH[1] + 300))
 
@@ -147,7 +150,7 @@ ROADS = [
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
 ]
 
-desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(-20, 40, sd)
+desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(0, 120, sd)   # dunes ramp in from the shore
 tundra = blob(*P["tundra"], 1050, 330, seed=6, soft=180)
 forest = blob(*P["forest"], 640, 260, seed=7, soft=140)
 dark = np.maximum(blob(*P["darkForest"], 620, 220, seed=8, soft=90), blob(2500, 900, 380, 160, seed=9, soft=90))
@@ -171,8 +174,12 @@ pads += [("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("rac
 # ------------------------------------------------------------------ height (meters above sea level)
 h = 20 + 11 * fbm(1100, 3, seed=11) + 4.5 * fbm(300, 3, seed=12) + 1.0 * fbm(70, 2, seed=13)
 h += 14 * np.maximum(0, fbm(700, 2, seed=14))                                   # rolling knolls
-h = np.where(land, h * smoothstep(0, 450, sd) + 1.2 + 0.035 * np.clip(sd, 0, 60), h)
+# The shoreline is a continuous gentle slope (B292): land starts 0.15 m above the water and the sea bed 0.15 m
+# below it, with no noise in the first meters. It used to be a step from +1.2 m to -2 m (a bank to jump up).
+h = np.where(land, h * smoothstep(0, 450, sd) + 0.15 + 1.05 * smoothstep(0, 40, sd) + 0.035 * np.clip(sd, 0, 60), h)
 ocean_floor = -2.0 - 34 * smoothstep(0, 700, -sd) + 2.0 * fbm(200, 2, seed=15)
+shore_bed = -0.15 - 0.045 * np.clip(-sd, 0, 200)
+ocean_floor = shore_bed + (ocean_floor - shore_bed) * smoothstep(40, 160, -sd)
 h = np.where(land, h, ocean_floor)
 
 # Rocky coastal ridge by the cave: the land rises to cliffs between the normal forest and the sea.
@@ -197,13 +204,40 @@ h += south_edge * (50 + 90 * (1 - np.abs(fbm(400, 3, seed=22))))
 h += dark * 10 * np.abs(fbm(260, 2, seed=23))                                    # a little relief under the pines
 
 # Pads: level ground for the town, farms, venues; roads cut a gentle bench.
+# More caves (B343). Only the north-west cave (P["cave"]) has the passage to the sea city; the others end in rock.
+# Each site is the nearest spot to its rough position that is on land, off the roads and pads, and not too steep.
+_gy, _gx = np.gradient(ndimage.gaussian_filter(h, 12 / D), D)
+_slope0 = np.degrees(np.arctan(np.hypot(_gx, _gy)))
+_rgy, _rgx = np.gradient(ndimage.gaussian_filter(np.minimum(road_d, 600).astype(np.float32), 20 / D), D)
+CAVES = []                      # (key, map name, mouth position, yaw the mouth looks along)
+for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380)), ("cave_frost", "Frost Cave", (2150, -2180)),
+                                 ("cave_canyon", "Canyon Cave", (-1850, -1900)), ("cave_cliff", "Sea Cliff Cave", (-1180, 1450)),
+                                 ("cave_hill", "Hilltop Cave", (250, 1600)), ("cave_fox", "Fox Hollow Cave", (250, -1150))]:
+    ok_ = (sd > 140) & (road_d > 30) & (road_d < 420) & (_slope0 < 14) & (np.hypot(X - nx_, Z - nz_) < 420)
+    for _n, c_, r_, _f in pads:
+        ok_ &= np.hypot(X - c_[0], Z - c_[1]) > r_ + 70
+    if not ok_.any():
+        raise SystemExit("no site for " + key_)
+    k_ = int(np.argmin(np.where(ok_, np.hypot(X - nx_, Z - nz_), 1e9)))
+    ci_, cj_ = divmod(k_, N)
+    fx_, fz_ = -float(_rgx[ci_, cj_]), -float(_rgy[ci_, cj_])          # toward the nearest road
+    fl_ = math.hypot(fx_, fz_)
+    if fl_ < 1e-4:
+        fx_, fz_, fl_ = -float(X[ci_, cj_]), -float(Z[ci_, cj_]), math.hypot(float(X[ci_, cj_]), float(Z[ci_, cj_]))
+    fx_, fz_ = fx_ / fl_, fz_ / fl_
+    mouth_ = [round(float(X[ci_, cj_]), 1), round(float(Z[ci_, cj_]), 1)]
+    P[key_] = [round(mouth_[0] - 16 * fx_, 1), round(mouth_[1] - 16 * fz_, 1)]     # pad center, behind the mouth
+    pads.append((key_, P[key_], 30, 25))
+    CAVES.append((key_, label_, mouth_, math.degrees(math.atan2(fx_, fz_))))
+    print("cave", key_, mouth_, "road %.0f m" % road_d[ci_, cj_])
+
 smooth = ndimage.gaussian_filter(h, 40 / D)
 for name, c, r, fall in pads:
     d = np.hypot(X - c[0], Z - c[1])
     w = 1 - smoothstep(r, r + fall, d)
     ci, cj = int((c[1] + HALF) / D), int((c[0] + HALF) / D)
     target = float(smooth[ci, cj])
-    if name == "cave":
+    if name.startswith("cave"):
         target = float(h[ci, cj])
     h = h * (1 - w) + target * w
 road_level = ndimage.gaussian_filter(h, 14 / D)
@@ -233,12 +267,21 @@ h = edge_h * (1 - wb) + h * wb
 # The stitch above tilts the land out to 360 m from the ranch, which reaches the town, the near farms and the
 # venues: level each of them again so every building sits on its floor and every arena is flat.
 for name, c, r, fall in pads:
-    if name in ("city", "mine", "cave", "mercity"):
+    if name in ("city", "mine", "mercity") or name.startswith("cave"):
         continue
     r0, r1 = (74, 112) if name == "town" else (r * 0.9, r + fall * 0.7)
     d_p = np.hypot(X - c[0], Z - c[1])
     w_p = 1 - smoothstep(r0, r1, d_p)
     h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
+# Shore (B292). The stitch above lifts the sea bed near the ranch (it left sea bed above the water at the beach), so
+# pin the waterline to the shoreline everywhere: sea bed no higher than a 4.5% slope down from -0.15 m, land no
+# lower than a 2% slope up from +0.15 m. Cliffs and hills stay as they are (these are only a cap and a floor).
+h = np.where(sd < 0, np.minimum(h, -0.15 - 0.045 * np.clip(-sd, 0, 60)), np.maximum(h, 0.15 + 0.02 * np.clip(sd, 0, 40)))
+# The Beach place (B342): 100 m of nearly flat sand, then low dunes, then the land behind; shallow water to wade in.
+dune = 1.4 * smoothstep(55, 85, sd) * (1 - smoothstep(125, 165, sd)) * (0.35 + 0.65 * np.abs(fbm(38, 2, seed=61)))
+beach_prof = np.where(sd > 0, 0.15 + 0.02 * sd + dune, -0.15 + 0.045 * sd)
+beach_w = beach_zone * smoothstep(-110, -60, sd) * (1 - smoothstep(120, 175, sd))
+h = h * (1 - beach_w) + beach_prof * beach_w
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -285,7 +328,7 @@ W[L["sand"]] = desert * 3.0
 dcore = smoothstep(0.12, 0.55, desert)
 W[L["grass"]] *= (1 - dcore) * (1 - 0.9 * smoothstep(0.2, 0.6, tundra))
 W[L["meadow"]] *= (1 - dcore) * (1 - smoothstep(0.2, 0.6, tundra))
-beach = (1 - smoothstep(30, 60 + 25 * fbm(120, 2, seed=32), sd)) * (1 - cliffs * smoothstep(10, 30, sd))
+beach = (1 - smoothstep(45, 85 + 25 * fbm(120, 2, seed=32), sd)) * (1 - cliffs * smoothstep(10, 30, sd))
 W[L["beach"]] = np.where(sd < 4, 3.0, beach * 3.0)
 rock = smoothstep(26, 40, slope) + cliffs * smoothstep(12, 30, sd) * smoothstep(14, 26, slope) * 2
 W[L["rock"]] = rock * 3.0 * (1 - 0.75 * tundra)
@@ -298,7 +341,7 @@ W[L["path"]] += city_ground * 9.0
 for k_ in ("grass", "meadow", "forest", "field"):
     W[L[k_]] *= 1 - city_ground
 for name, c, r, fall in pads:
-    if name in ("town", "city", "cave", "mercity"):
+    if name in ("town", "city", "mercity") or name.startswith("cave"):
         continue
     d = np.hypot(X - c[0], Z - c[1])
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
@@ -329,6 +372,12 @@ rx_, rz_ = P["racetrackR"]
 el = np.hypot((X - P["racetrack"][0]) / rx_, (Z - P["racetrack"][1]) / rz_)
 track_band = 1 - smoothstep(5.0, 6.5, np.abs(el - 1) * (rx_ + rz_) / 2)
 W[L["path"]] += track_band * 10.0
+# The Beach place: sand from the water to behind the dunes, no turf, and the lane fades out on the sand (B342).
+beach_sand = beach_zone * (1 - smoothstep(120, 160, sd + 18 * fbm(60, 2, seed=62)))
+W[L["beach"]] += beach_sand * 9.0
+for k_ in ("grass", "meadow", "forest", "field"):
+    W[L[k_]] *= 1 - 0.97 * beach_sand
+W[L["path"]] *= 1 - 0.85 * beach_sand
 # Sea bed: sand, never turf (the mer-city floor and the shallows showed grass through the water).
 on_land = smoothstep(-8, -1, sd)
 for k_ in ("grass", "meadow", "forest", "field"):
@@ -344,7 +393,8 @@ clear *= smoothstep(6, 14, road_d)
 for name, c, r, fall in pads:
     d = np.hypot(X - c[0], Z - c[1])
     clear *= smoothstep(r, r + 15, d)
-clear *= smoothstep(15, 40, sd) * (1 - desert) * (fields < 0.05)
+clear *= smoothstep(45, 95, sd) * (1 - desert) * (fields < 0.05)       # woods stop short of the sand (B342)
+clear *= 1 - beach_zone * (1 - smoothstep(150, 200, sd))
 clear *= np.maximum(np.abs(X) > 330, np.abs(Z) > 330)            # the ranch places its own trees
 groves = np.clip((fbm(240, 3, seed=40) + 0.12) * 3.4, 0, 1)         # woods between farms, not wall to wall
 dens_broad = np.clip(forest * 1.0 + groves * 0.55 * (1 - dark), 0, 1) * (1 - tundra * 0.9)
@@ -571,6 +621,62 @@ signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["
 signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1300, -850)), ("Town", C, (780, -410))])
 signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (150, -900)), ("Town", C, (410, -400))])
 
+# --- the Beach place (B342): a pier with a rowboat, umbrellas and loungers, driftwood, rocks and dune grass
+def sd_at(x, z):
+    return float(SD[int(np.clip((z + HALF) / D, 0, N - 1)), int(np.clip((x + HALF) / D, 0, N - 1))])
+_sds = ndimage.gaussian_filter(SD, 30 / D)
+_bi, _bj = int((BEACH[1] + HALF) / D), int((BEACH[0] + HALF) / D)
+b_in = np.array([_sds[_bi, _bj + 4] - _sds[_bi, _bj - 4], _sds[_bi + 4, _bj] - _sds[_bi - 4, _bj]], np.float64)
+b_in /= np.linalg.norm(b_in)                                   # unit vector pointing inland (x, z)
+b_al = np.array([-b_in[1], b_in[0]])                           # along the shore
+def bp(u, v):
+    """Beach frame: u meters along the shore, v meters inland of the lane's end (negative = toward the water)."""
+    return float(BEACH[0] + b_al[0] * u + b_in[0] * v), float(BEACH[1] + b_al[1] * u + b_in[1] * v)
+def to_sd(u, want, v0=0.0):
+    """Walk in or out from (u, v0) to where the distance to the shoreline is `want`."""
+    v = v0
+    for _ in range(400):
+        e = want - sd_at(*bp(u, v))
+        if abs(e) < 1.0:
+            break
+        v += float(np.clip(e, -3, 3))
+    return bp(u, v)
+sea_yaw = yaw_to(-b_in[0], -b_in[1])                           # facing the water
+put("FarmSign", *to_sd(7, 70), r=sea_yaw + 180, col=1, cell=cell("Beach"))
+px_, pz_ = to_sd(48, 3)
+put("Pier", px_, pz_, r=sea_yaw, col=2, y=0.0)                 # deck 0.85 m above the water, 30 m out
+bx_, bz_ = to_sd(36, 9)
+put("Rowboat", bx_, bz_, r=sea_yaw + 28, col=1, dy=-0.05)
+brng = np.random.default_rng(93)
+for k_, (u_, sdw_) in enumerate([(-16, 26), (-31, 34), (-48, 24), (14, 30), (27, 38)]):
+    ux_, uz_ = to_sd(u_, sdw_)
+    put("BeachUmbrellaRed" if k_ % 2 == 0 else "BeachUmbrellaBlue", ux_, uz_, r=float(brng.uniform(0, 360)), col=0)
+    for side_ in (-1, 1):
+        if side_ == 1 and k_ % 2:
+            continue
+        put("BeachChair", ux_ + b_al[0] * 1.3 * side_ - b_in[0] * 0.5, uz_ + b_al[1] * 1.3 * side_ - b_in[1] * 0.5,
+            r=sea_yaw + float(brng.uniform(-14, 14)), col=1)
+n_drift = n_rock = n_grass = 0
+for _ in range(4000):
+    if n_drift >= 8 and n_rock >= 12 and n_grass >= 150:
+        break
+    u_, v_ = float(brng.uniform(-230, 230)), float(brng.uniform(-40, 190))
+    x_, z_ = bp(u_, v_)
+    if math.hypot(x_ - BEACH[0], z_ - BEACH[1]) > 250 or road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 5:
+        continue
+    d_ = sd_at(x_, z_)
+    roll_ = float(brng.uniform())
+    if n_drift < 8 and 6 < d_ < 45 and roll_ < 0.2:
+        put("Driftwood", x_, z_, r=float(brng.uniform(0, 360)), s=float(brng.uniform(0.8, 1.5)), col=1, dy=-0.04)
+        n_drift += 1
+    elif n_rock < 12 and -4 < d_ < 30 and abs(u_) > 95 and roll_ < 0.5:
+        put("BeachRock", x_, z_, r=float(brng.uniform(0, 360)), s=float(brng.uniform(0.7, 2.2)), col=1, dy=-0.15)
+        n_rock += 1
+    elif n_grass < 150 and 64 < d_ < 150:
+        put("DuneGrass", x_, z_, r=float(brng.uniform(0, 360)), s=float(brng.uniform(0.8, 1.6)), col=0)
+        n_grass += 1
+print("beach props: driftwood", n_drift, "rocks", n_rock, "dune grass", n_grass, "inland", b_in.round(2))
+
 # --- neighbor farms: house, barn, a silo or windmill, a rail paddock and haystacks (frame faces the road in)
 FARMS = [("farm_heather", "Heather's Farm", (410, 400), "Windmill"), ("farm_arianna", "Arianna's Farm", (780, 420), "Silo"),
          ("farm_liz", "Liz's Farm", (410, -400), "Silo"), ("farm_willow", "Willow's Farm", (780, -410), "Windmill")]
@@ -650,6 +756,8 @@ map_places = [{"name": n, "x": float(P[k][0]), "z": float(P[k][1]), "hidden": k 
     ("Racetrack", "racetrack"), ("Barrel Pen", "barrel"), ("Beach", "beach"), ("Forest", "forest"),
     ("Dark Forest", "darkForest"), ("Cave", "cave"), ("Gem Mine", "mine"), ("City", "city"), ("Desert", "desert"),
     ("Tundra", "tundra"), ("Sea City", "mercity")]]
+# Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
+map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False} for _k, label_, mouth_, _y in CAVES]
 markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
            marker("RaceCenter", Rc[0], Rc[1]),
            marker("BarrelStart", Bc[0], Bc[1] - 25.0, 0.0),        # the pen's gate (south side), facing in
@@ -682,6 +790,10 @@ signpost(Mn[0] - m_pp[0] * 7 + m_al[0] * 6, Mn[1] - m_pp[1] * 7 + m_al[1] * 6,
 
 Cv = P["cave"]
 put("CaveMouth", Cv[0] + 16, Cv[1], r=90, col=2, y=ground(*Cv) - 0.35)      # the mouth looks east, up the trail
+# More caves (B343): the same rock outcrop, turned and sized differently, with no passage. Nothing tells them apart
+# from the one that leads to the sea city.
+for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
+    put("CaveMouth", mouth_[0], mouth_[1], r=yaw_, s=[1.0, 0.86, 0.9, 1.12, 0.95, 1.05][k_ % 6], col=2, y=ground(*P[key_]) - 0.35)
 
 Ct = P["city"]
 c_y = ground(*Ct)

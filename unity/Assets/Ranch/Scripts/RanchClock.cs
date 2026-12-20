@@ -150,13 +150,13 @@ namespace Ranch
 
         GUIStyle labelStyle;
 
-        // The time of day, small, under the Look button in the top right corner.
+        // The time of day, small, left of the three-dot button in the top right corner.
         void OnGUI()
         {
             if (labelStyle == null) labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
             float h = Mathf.Max(30f, Screen.height * 0.075f);
             labelStyle.fontSize = Mathf.Max(12, Screen.height / 40);
-            var r = new Rect(Screen.width - h * 6.2f, h * 1.62f, h * 5.3f, h * 0.7f);
+            var r = new Rect(Screen.width - h * 2.2f - h * 5.3f, h * 0.5f, h * 5.3f, h);          // left of the three-dot button
             string text = Label;
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
