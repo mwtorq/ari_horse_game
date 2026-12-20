@@ -304,12 +304,7 @@ namespace Summon
 
         static Rect CallRect()
         {
-            // Under the Map button, left of the clock (the Map button sits left of the Look button).
-            float h = Mathf.Max(30f, Screen.height * 0.075f);
-            float lookX = Screen.width - h * 4.6f - h * 0.9f;
-            float mapX = lookX - h * 2.2f - h * 0.4f;
-            float w = h * 2.9f;
-            return new Rect(mapX + h * 2.2f - w - h * 0.4f, h * 0.5f + h * 1.6f, w, h);
+            return RanchHud.MenuSlot(2);          // on the three-dot list, top right (ranch thread, B324)
         }
 
         Rect PickRect(int count)
@@ -325,7 +320,7 @@ namespace Summon
         {
             if (Hidden) return false;
             if (picking) return true;                      // the picker takes every touch while it is open
-            return CallRect().Contains(gui);
+            return (RanchHud.MenuOpen || coming != null) && CallRect().Contains(gui);
         }
 
         void OnGUI()
@@ -343,8 +338,9 @@ namespace Summon
             button.fontSize = Mathf.Max(12, Screen.height / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.85f);
             string text = coming != null ? "Calling..." : "Call horse";
-            if (GUI.Button(CallRect(), text, button))
+            if ((RanchHud.MenuOpen || coming != null) && GUI.Button(CallRect(), text, button))
             {
+                RanchHud.MenuOpen = false;
                 if (yours.Count == 1) Whistle(yours[0]);
                 else picking = !picking;
             }

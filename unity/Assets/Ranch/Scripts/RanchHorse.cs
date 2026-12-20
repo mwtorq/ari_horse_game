@@ -213,6 +213,9 @@ namespace Ranch
         float eatUntil;
         float heading, steer, fallSpeed, lean, pitchTilt;
         int shownGait = 1;
+        float wetUntil;
+        /// <summary>True in the sea and for a few seconds after leaving it.</summary>
+        public bool AtWater => Time.time < wetUntil;
         float strideTempo = 1f, neckBend;
         Transform[] neck;
         float restUntil;
@@ -502,7 +505,9 @@ namespace Ranch
             }
             Swimming = sea > RanchWater.SwimDepth && !Jumping;
             // In the water a steep bank must not trap the horse: it can climb out anywhere short of a wall.
-            body.slopeLimit = sea > RanchWater.WadeDepth ? 80f : 45f;
+            // The bank above the waterline counts too: the easy climb lasts a few seconds after the last water.
+            if (sea > 0.05f) wetUntil = Time.time + 4f;
+            body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
             float rate = want > Speed ? 2.6f : 4.2f;
