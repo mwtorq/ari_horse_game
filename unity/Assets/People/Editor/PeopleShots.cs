@@ -95,15 +95,16 @@ namespace People.EditorTools
                                 var hand = Bone(anim, HumanBodyBones.LeftHand);
                                 if (i == 0) hand0 = hand; else moved = Mathf.Max(moved, (hand - hand0).magnitude);
                                 Side(cam, anim);
-                                render(cam, Path.Combine(dir, $"people-{tag}-walk-{i}{suf}.png"));
+                                Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-walk-{i}{suf}.png"), pre == "");
                             }
-                            float min = float.MaxValue, maxLow = float.MinValue;
+                            float min = float.MaxValue, maxLow = float.MinValue, mmin = float.MaxValue, mmax = float.MinValue;
                             for (int i = 0; i < 24; i++)
                             {
                                 Pose(anim, pre + "Walk", i / 24f);
                                 float f = LowestFoot(anim); min = Mathf.Min(min, f); maxLow = Mathf.Max(maxLow, f);
+                                float m = LowestVertex(anim); mmin = Mathf.Min(mmin, m); mmax = Mathf.Max(mmax, m);
                             }
-                            Debug.Log($"[People] walk probe{suf} {name}: lowest foot over the cycle from {min:F3} to {maxLow:F3} m (0 = on the ground), hand swing {moved:F2} m, clip {wc.name}");
+                            Debug.Log($"[People] walk probe{suf} {name}: lowest foot joint-sole from {min:F3} to {maxLow:F3} m, lowest shoe vertex from {mmin:F3} to {mmax:F3} m (0 = on the ground, before the run-time ground lift), hand swing {moved:F2} m");
                         }
                         if (clips.TryGetValue(pre + "Talk", out var tc))
                         {
@@ -111,7 +112,7 @@ namespace People.EditorTools
                             for (int i = 0; i < 12; i++) { Pose(anim, pre + "Talk", i / 12f); min = Mathf.Min(min, LowestFoot(anim)); }
                             Pose(anim, pre + "Talk", 0.3f);
                             Side(cam, anim, front: true);
-                            render(cam, Path.Combine(dir, $"people-{tag}-talk{suf}.png"));
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-talk{suf}.png"), pre == "");
                             Debug.Log($"[People] talk probe{suf} {name}: lowest foot over the clip {min:F3} m");
                         }
                     }
@@ -119,7 +120,7 @@ namespace People.EditorTools
                     {
                         Pose(anim, "Idle", 0.25f);
                         Face(cam, anim);
-                        render(cam, Path.Combine(dir, $"people-{tag}-face.png"));
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-face.png"), true);
                         Debug.Log($"[People] idle probe {name}: lowest foot {LowestFoot(anim):F3} m");
                     }
                 }
@@ -140,6 +141,63 @@ namespace People.EditorTools
             anim.Play(state, 0, normalized);
             anim.Update(0f);
             anim.Update(0f);   // the first update after Rebind only enters the state
+        }
+
+        // Skinning only runs in the player loop, so a posed person renders in the bind pose in a batch-mode editor.
+        // Bake each skinned mesh as posed and render the copies instead. lift: the run-time ground lift of
+        // PersonWander.KeepFeetOnGround (raise the person until the lower sole is at the ground, at most 12 cm).
+        static void Shoot(Animator anim, Camera cam, Action<Camera, string> render, string path, bool lift)
+        {
+            float up = 0f;
+            if (lift)
+            {
+                var l = anim.GetBoneTransform(HumanBodyBones.LeftFoot); var r = anim.GetBoneTransform(HumanBodyBones.RightFoot);
+                if (l != null && r != null)
+                    up = Mathf.Clamp(anim.transform.position.y - Mathf.Min(l.position.y - anim.leftFeetBottomHeight, r.position.y - anim.rightFeetBottomHeight), 0f, 0.12f);
+            }
+            var copies = Bake(anim, up);
+            try { render(cam, path); }
+            finally { Unbake(anim, copies); }
+        }
+
+        static readonly List<SkinnedMeshRenderer> Hidden = new List<SkinnedMeshRenderer>();
+
+        static List<GameObject> Bake(Animator anim, float up)
+        {
+            var list = new List<GameObject>();
+            foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var go = new GameObject("baked " + smr.name);
+                go.transform.SetPositionAndRotation(smr.transform.position + Vector3.up * up, smr.transform.rotation);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                smr.enabled = false; Hidden.Add(smr);
+                list.Add(go);
+            }
+            return list;
+        }
+
+        static void Unbake(Animator anim, List<GameObject> copies)
+        {
+            foreach (var go in copies) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+            foreach (var smr in Hidden) if (smr != null) smr.enabled = true;
+            Hidden.Clear();
+        }
+
+        static float LowestVertex(Animator anim)
+        {
+            var copies = Bake(anim, 0f);
+            float y = float.MaxValue;
+            foreach (var go in copies)
+            {
+                var m = go.transform.localToWorldMatrix;
+                foreach (var v in go.GetComponent<MeshFilter>().sharedMesh.vertices) y = Mathf.Min(y, m.MultiplyPoint3x4(v).y);
+            }
+            Unbake(anim, copies);
+            return y == float.MaxValue ? 0f : y - anim.transform.position.y;
         }
 
         static Vector3 Bone(Animator a, HumanBodyBones b) { var t = a.GetBoneTransform(b); return t != null ? t.position : Vector3.zero; }
