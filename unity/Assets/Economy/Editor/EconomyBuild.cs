@@ -167,6 +167,27 @@ namespace Economy.EditorTools
             return t.terrainData.GetSteepness((x - p.x) / s.x, (z - p.z) / s.z);
         }
 
+        /// <summary>How much of the ground here is painted with terrain layers whose names hold one of these words (0 to 1).</summary>
+        static float LayerWeight(float x, float z, string[] kinds)
+        {
+            var t = TerrainAt(x, z);
+            if (t == null || kinds == null || kinds.Length == 0) return 1f;
+            var td = t.terrainData;
+            var layers = td.terrainLayers;
+            if (layers == null || layers.Length == 0) return 1f;
+            Vector3 o = t.transform.position, s = td.size;
+            int ax = Mathf.Clamp(Mathf.RoundToInt((x - o.x) / s.x * (td.alphamapWidth - 1)), 0, td.alphamapWidth - 1);
+            int az = Mathf.Clamp(Mathf.RoundToInt((z - o.z) / s.z * (td.alphamapHeight - 1)), 0, td.alphamapHeight - 1);
+            var a = td.GetAlphamaps(ax, az, 1, 1);
+            float w = 0f;
+            for (int l = 0; l < layers.Length && l < a.GetLength(2); l++)
+            {
+                string n = layers[l] != null ? layers[l].name.ToLowerInvariant() : "";
+                foreach (var k in kinds) if (n.Contains(k)) { w += a[0, 0, l]; break; }
+            }
+            return w;
+        }
+
         /// <summary>True when nothing but terrain is at this spot (no building, rock, fence or water above it).</summary>
         static bool Clear(float x, float z, float y)
         {
@@ -276,15 +297,15 @@ namespace Economy.EditorTools
         {
             var pen = new GameObject(RosaPen.PenName).transform;
             pen.SetParent(root, false);
-            pen.position = RosaPoint(0f, 9.75f);
+            pen.position = RosaPoint(0f, 8.6f);
             pen.rotation = Quaternion.Euler(0f, RosaYaw, 0f);
-            // 12 m along the back of the shop, 7.5 m deep (between the shop and the houses behind it).
-            Vector3 c0 = RosaPoint(-6f, 6f), c1 = RosaPoint(6f, 6f), c2 = RosaPoint(6f, 13.5f), c3 = RosaPoint(-6f, 13.5f);
+            // 12 m along the back of the shop, 5.4 m deep (clear of the porches of the houses behind it).
+            Vector3 c0 = RosaPoint(-6f, 5.9f), c1 = RosaPoint(6f, 5.9f), c2 = RosaPoint(6f, 11.3f), c3 = RosaPoint(-6f, 11.3f);
             Fence(pen, c0, c1);
             Fence(pen, c1, c2);
             Fence(pen, c2, c3);
             // The side toward the clock tower lane has the gate (closed: the horses are only on show).
-            Vector3 g0 = RosaPoint(-6f, 13.5f), g1 = RosaPoint(-6f, 9.9f), g2 = RosaPoint(-6f, 6f);
+            Vector3 g0 = RosaPoint(-6f, 11.3f), g1 = RosaPoint(-6f, 9.5f), g2 = RosaPoint(-6f, 5.9f);
             Fence(pen, g0, g1);
             var gate = RanchPiece("FenceGate", pen);
             if (gate != null)
@@ -301,7 +322,7 @@ namespace Economy.EditorTools
             var trough = RanchPiece("WaterTrough", pen);
             if (trough != null)
             {
-                Vector3 t = RosaPoint(4.6f, 12.6f);
+                Vector3 t = RosaPoint(5.0f, 10.4f);
                 trough.transform.SetPositionAndRotation(t, Quaternion.Euler(0f, RosaYaw + 90f, 0f));
                 var col = trough.AddComponent<BoxCollider>();
                 col.center = new Vector3(0f, 0.31f, 0f);
@@ -314,7 +335,7 @@ namespace Economy.EditorTools
                 }
             }
             // Five slots, two rows, each horse broadside to the shop's back lane and the gate.
-            var slots = new[] { (-3.6f, 7.9f, 70f), (0.2f, 8.1f, -105f), (3.8f, 8.0f, 80f), (-1.8f, 11.4f, -80f), (2.0f, 11.6f, 100f) };
+            var slots = new[] { (-3.9f, 7.3f, 80f), (0.0f, 7.4f, -100f), (3.6f, 7.2f, 85f), (-2.0f, 9.9f, -80f), (1.8f, 10.0f, 95f) };
             for (int i = 0; i < slots.Length; i++)
             {
                 var s = new GameObject("PenSlot" + i).transform;
@@ -322,7 +343,7 @@ namespace Economy.EditorTools
                 s.position = RosaPoint(slots[i].Item1, slots[i].Item2);
                 s.rotation = Quaternion.Euler(0f, RosaYaw + slots[i].Item3, 0f);
             }
-            ClearDetail(pen, 6.2f, 4.0f);
+            ClearDetail(pen, 6.2f, 2.9f);
             Debug.Log($"[Economy] Rosa's show pen at {pen.position}");
         }
 
@@ -334,28 +355,31 @@ namespace Economy.EditorTools
             holder.SetParent(root, false);
             int id = 1, placed = 0;
             // (item, model, center x, z, radius, count, amount, seed)
-            var areas = new (string item, string model, float x, float z, float r, int n, int amount, int seed)[]
+            // Ground kinds are terrain layer names (World/Editor/WorldBuilder.LayerArt); shells only on the sand.
+            string[] forest = { "forest" }, sand = { "beach", "sand" }, any = null, meadow = { "meadow", "grass", "field" };
+            var areas = new (string item, string model, float x, float z, float r, int n, int amount, int seed, string[] ground)[]
             {
-                ("wood", "GatherFirewood", -420f, 1450f, 75f, 10, 2, 11),
-                ("herb", "GatherHerbs", -420f, 1450f, 70f, 8, 1, 12),
-                ("mushroom", "GatherMushrooms", -420f, 1450f, 70f, 7, 1, 13),
-                ("wood", "GatherFirewood", 1750f, 1500f, 70f, 6, 2, 21),
-                ("mushroom", "GatherMushrooms", 1750f, 1500f, 70f, 7, 1, 22),
-                ("shell", "GatherShells", -516f, -432f, 45f, 10, 1, 31),
-                ("crystal", "GatherCrystals", -1055f, 1930f, 26f, 4, 1, 41),
-                ("crystal", "GatherCrystals", 2150f, 2050f, 42f, 7, 1, 42),
-                ("herb", "GatherHerbs", 0f, 0f, 170f, 8, 1, 51),          // meadows around the ranch (outside 70 m)
+                ("wood", "GatherFirewood", -420f, 1450f, 75f, 10, 2, 11, forest),
+                ("herb", "GatherHerbs", -420f, 1450f, 70f, 8, 1, 12, any),
+                ("mushroom", "GatherMushrooms", -420f, 1450f, 70f, 7, 1, 13, forest),
+                ("wood", "GatherFirewood", 1750f, 1500f, 70f, 6, 2, 21, forest),
+                ("mushroom", "GatherMushrooms", 1750f, 1500f, 70f, 7, 1, 22, forest),
+                ("shell", "GatherShells", -516f, -432f, 170f, 10, 1, 31, sand),
+                ("crystal", "GatherCrystals", -1055f, 1930f, 26f, 4, 1, 41, any),
+                ("crystal", "GatherCrystals", 2150f, 2050f, 42f, 7, 1, 42, any),
+                ("herb", "GatherHerbs", 0f, 0f, 170f, 8, 1, 51, meadow),  // meadows around the ranch (outside 70 m)
             };
             foreach (var a in areas)
             {
                 var rng = new System.Random(a.seed);
                 int got = 0;
-                for (int tries = 0; tries < a.n * 30 && got < a.n; tries++)
+                for (int tries = 0; tries < a.n * 80 && got < a.n; tries++)
                 {
                     double ang = rng.NextDouble() * Math.PI * 2, rr = Math.Sqrt(rng.NextDouble()) * a.r;
                     if (a.x == 0f && a.z == 0f && rr < 70f) continue;
                     float x = a.x + (float)(Math.Cos(ang) * rr), z = a.z + (float)(Math.Sin(ang) * rr);
                     if (TerrainAt(x, z) == null || Slope(x, z) > 24f) continue;
+                    if (a.ground != null && LayerWeight(x, z, a.ground) < (tries < a.n * 20 ? 0.5f : 0.25f)) continue;
                     float y = Ground(x, z);
                     if (!Clear(x, z, y)) continue;
                     var go = Place(a.model, new Vector3(x, y - 0.02f, z), (float)(rng.NextDouble() * 360.0), holder, $"Gather {a.item} {id}");
