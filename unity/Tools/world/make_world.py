@@ -756,8 +756,13 @@ map_places = [{"name": n, "x": float(P[k][0]), "z": float(P[k][1]), "hidden": k 
     ("Racetrack", "racetrack"), ("Barrel Pen", "barrel"), ("Beach", "beach"), ("Forest", "forest"),
     ("Dark Forest", "darkForest"), ("Cave", "cave"), ("Gem Mine", "mine"), ("City", "city"), ("Desert", "desert"),
     ("Tundra", "tundra"), ("Sea City", "mercity")]]
+# All caves are marked on the map from the start with the same marker (B345). The first cave keeps the data name
+# "Cave" (other code looks it up) and shows a name like the rest, so nothing tells the caves apart.
+for mp_ in map_places:
+    if mp_["name"] == "Cave":
+        mp_["cave"], mp_["label"] = True, "Mossy Cave"
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
-map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False} for _k, label_, mouth_, _y in CAVES]
+map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES]
 markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
            marker("RaceCenter", Rc[0], Rc[1]),
            marker("BarrelStart", Bc[0], Bc[1] - 25.0, 0.0),        # the pen's gate (south side), facing in
