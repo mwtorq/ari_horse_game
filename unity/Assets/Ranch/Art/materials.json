@@ -1615,6 +1615,125 @@
    "cull": "off",
    "alphaClip": 0.0,
    "instancing": false
+  },
+  {
+   "name": "tack_english_leather",
+   "base": "Textures/br_leather_diff.jpg",
+   "normal": "Textures/br_leather_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.3,
+    0.17,
+    0.1
+   ],
+   "smoothness": 0.42,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_english_black",
+   "base": "Textures/br_leather_diff.jpg",
+   "normal": "Textures/br_leather_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.09,
+    0.075,
+    0.065
+   ],
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_iron",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.78,
+    0.78,
+    0.76
+   ],
+   "smoothness": 0.7,
+   "metallic": 0.9,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_pad_white",
+   "base": "Textures/br_hessian_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.25,
+    1.25,
+    1.2
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_pad_navy",
+   "base": "Textures/br_hessian_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.16,
+    0.19,
+    0.38
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_pad_burgundy",
+   "base": "Textures/br_hessian_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.55,
+    0.1,
+    0.14
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_halter_red",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.55,
+    0.07,
+    0.06
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
   }
  ],
  "terrain": [

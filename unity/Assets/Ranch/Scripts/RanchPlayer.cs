@@ -259,6 +259,8 @@ namespace Ranch
 
         void MountHorse(RanchHorse h)
         {
+            string no = RefuseRide != null ? RefuseRide(h) : null;            // Backlog.BarnChores: no bridle on
+            if (no != null) { Say(no); return; }
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             mount = h;
             jumpsSeen = h.JumpsTaken;
@@ -470,6 +472,10 @@ namespace Ranch
         /// <summary>A horse that won't take hay or treats (Backlog.MerHorses: mer-horses eat only kelp) returns
         /// the line to show; null lets the food through.</summary>
         public static System.Func<RanchHorse, string> RefuseFood;
+
+        /// <summary>A horse that can't be ridden yet returns the line to show (Backlog.BarnChores: a tamed horse in
+        /// just a halter needs a bridle from the tack room); null lets you on.</summary>
+        public static System.Func<RanchHorse, string> RefuseRide;
 
         static string Refused(RanchHorse h)
         {
