@@ -47,6 +47,8 @@ namespace Backlog.EditorTools
             MowerShot(dir, render);
             GardenShots(dir, render);
             MerHorseShots(dir, render);
+            try { BarnGearShots.Shots(dir, render); }                   // B260-B266
+            catch (Exception e) { Debug.LogWarning("[Backlog] barn gear shots failed: " + e); }
         }
 
         /// <summary>ranch-mower.png: the push reel mower (B245) standing on the grass ahead of where the player starts.
