@@ -205,3 +205,20 @@ Changes: scaled to life size and re-exported by `Tools/blender/build_cat.py`; a 
 ## Town notice board (B235)
 
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering is rendered with the DejaVu Serif fonts (Bitstream Vera license, free to use; no font files are in this repository). The live lines on the poster use Unity's built-in LegacyRuntime font.
+
+## Economy: farm stand and things to gather (B80, B82)
+
+Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy.py`. They use these Poly Haven assets (CC0, no attribution required; downloads not in this repository), textures at 512 px or less in `Assets/Economy/Art/Textures/econ_*`:
+
+| Asset | Used for | Source |
+|-------|----------|--------|
+| wicker_basket_01 (model) | baskets on the farm stand counter (reduced to 2.2k triangles) | [polyhaven.com/a/wicker_basket_01](https://polyhaven.com/a/wicker_basket_01) |
+| wooden_crate_01 (model) | open crates on and under the farm stand counter (lid left off) | [polyhaven.com/a/wooden_crate_01](https://polyhaven.com/a/wooden_crate_01) |
+| food_apple_01 (model) | apples on show at the farm stand (reduced to 240 triangles each) | [polyhaven.com/a/food_apple_01](https://polyhaven.com/a/food_apple_01) |
+| yellow_onion (model) | onions on show at the farm stand (reduced to 200 triangles each) | [polyhaven.com/a/yellow_onion](https://polyhaven.com/a/yellow_onion) |
+| standing_chalkboard_01 (model) | the farm stand's A-frame OPEN / CLOSED board | [polyhaven.com/a/standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) |
+| dry_branches_medium_01 (model) | firewood to gather in the forests | [polyhaven.com/a/dry_branches_medium_01](https://polyhaven.com/a/dry_branches_medium_01) |
+| celandine_01 (model) | wild herbs to gather | [polyhaven.com/a/celandine_01](https://polyhaven.com/a/celandine_01) |
+| lambis_shell (model) | seashells to gather on the beach | [polyhaven.com/a/lambis_shell](https://polyhaven.com/a/lambis_shell) |
+
+The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in DejaVu Serif Bold, Bitstream Vera license). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.

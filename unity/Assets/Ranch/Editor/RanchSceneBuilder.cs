@@ -157,6 +157,14 @@ namespace Ranch.EditorTools
                 // The championship notice board on the town plaza (B235).
                 try { BuildNoticeBoard(world); }
                 catch (Exception e) { Debug.LogWarning("[Ranch] notice board skipped: " + e); }
+                // Economy thread (unity/Assets/Economy): farm stand, Rosa's show pen, things to gather (B80, B82, B46).
+                try
+                {
+                    var econ = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("Economy.EditorTools.EconomyBuild")).FirstOrDefault(t => t != null);
+                    econ?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] economy skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
