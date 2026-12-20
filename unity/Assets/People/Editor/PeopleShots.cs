@@ -117,7 +117,49 @@ namespace People.EditorTools
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
+            RiderFaces(dir, cam, render);
             Debug.Log("[People] motion shots -> " + dir);
+        }
+
+        static readonly string[] FaceShapes = { "Face_Sad", "Face_Smile", "Face_Surprise", "Face_BrowsUp", "Face_EyesClosed", "Face_MouthOpen", "Face_Cry" };
+
+        // The riders' expression blend shapes (B305) at full weight, one still each: people-rider_<f|m>-<shape>.png.
+        static void RiderFaces(string dir, Camera cam, Action<Camera, string> render)
+        {
+            foreach (var model in new[] { "Rider_F", "Rider_M" })
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{model}.prefab");
+                if (prefab == null) { Debug.LogWarning("[People] shots: no prefab " + model); continue; }
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                var anim = go.GetComponent<Animator>();
+                try
+                {
+                    if (anim != null && anim.isHuman) { anim.Rebind(); anim.Play("Idle", 0, 0.2f); anim.Update(0f); anim.Update(0f); }
+                    var smrs = go.GetComponentsInChildren<SkinnedMeshRenderer>();
+                    var found = new List<string>();
+                    foreach (var shape in new[] { "" }.Concat(FaceShapes))
+                    {
+                        int on = 0;
+                        foreach (var r in smrs)
+                        {
+                            var m = r.sharedMesh; if (m == null) continue;
+                            for (int i = 0; i < m.blendShapeCount; i++)
+                            {
+                                bool hit = m.GetBlendShapeName(i) == shape;
+                                r.SetBlendShapeWeight(i, hit ? 100f : 0f);
+                                if (hit) on++;
+                            }
+                        }
+                        if (shape != "") found.Add($"{shape} x{on}");
+                        if (anim != null) Face(cam, anim);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-{(shape == "" ? "neutral" : shape.ToLowerInvariant())}.png"), false);
+                    }
+                    Debug.Log($"[People] face shapes {model}: {string.Join(", ", found)} (meshes carrying each)");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(go); }
+            }
         }
 
         static float HandTravel(Animator anim, string state, float calm)

@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
 
         void OnPreprocessTexture()
         {
@@ -47,7 +47,8 @@ namespace People.EditorTools
             string file = Path.GetFileNameWithoutExtension(assetPath);
             mi.importCameras = false;
             mi.importLights = false;
-            mi.importBlendShapes = false;
+            // Riders carry the seven Face_* expression shapes (B305, driven by the opening story); nobody else has any.
+            mi.importBlendShapes = file.StartsWith("Rider_");
             mi.isReadable = false;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
@@ -90,6 +91,15 @@ namespace People.EditorTools
                 c.keepOriginalPositionXZ = true;
             }
             mi.clipAnimations = clips;
+        }
+
+        // The Blender FBX exporter bakes every shape key's value into every clip. Left in, the rider's Idle and
+        // RideSit would hold all faces at 0 every frame and override a script that sets them.
+        void OnPostprocessAnimation(GameObject root, AnimationClip clip)
+        {
+            if (!assetPath.StartsWith(ArtRoot)) return;
+            foreach (var b in AnimationUtility.GetCurveBindings(clip))
+                if (b.propertyName.StartsWith("blendShape.")) AnimationUtility.SetEditorCurve(clip, b, null);
         }
     }
 }
