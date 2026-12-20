@@ -121,6 +121,16 @@ namespace Opening
         {
             if (stage == null) return;
             stageT += Time.unscaledDeltaTime;
+            if (stage.ui != null)
+            {
+                var ui = stage.ui;
+                ui.page = phone == Phone.Video ? OpeningPhoneUI.Page.Video : phone == Phone.Ringing ? OpeningPhoneUI.Page.Ringing
+                        : phone == Phone.Call ? OpeningPhoneUI.Page.Call : phone == Phone.Messages ? OpeningPhoneUI.Page.Messages
+                        : OpeningPhoneUI.Page.Off;
+                ui.since = Time.unscaledTime - phoneSince;
+                ui.replyShown = replyShown;
+                ui.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ui.since / 0.35f));
+            }
             stage.Update(stageT);
             if (buzz > 0f && stage.phone != null)
             {
@@ -186,6 +196,9 @@ namespace Opening
             string horse = StarterHorseName();
 
             SaveCamera();
+            // The family car waits out of sight (and out of Mom's photos) until the drive in.
+            FamilyCar.Borrow(true);
+            FamilyCar.Show(false);
             // The farm's spots set their look on the first frame; the photos come after it.
             yield return null;
             // Devices with about 3 GB (the 9th-gen iPad) close the app while the 3D apartment loads on top of the
@@ -211,6 +224,7 @@ namespace Opening
                 catch (Exception e) { Debug.LogWarning("[Opening] apartment failed, painted panels instead: " + e); stage = null; }
             }
             if (stage == null) { yield return RunPanels(me, farm, horse); yield break; }
+            if (stage.ui != null) stage.ui.SetPhotos(farmThen, farmNow);
 
             cityOn = true;
             StartCoroutine(City());
@@ -418,9 +432,19 @@ namespace Opening
             End();
         }
 
+        bool carParked;
+
         void End()
         {
             EndStage();
+            // Give the family car back: parked by the house (where the drive ends) and drivable.
+            if (FamilyCar.Drive != null)
+            {
+                FamilyCar.Show(true);
+                if (!carParked) FamilyCar.ParkAtHouse();
+                FamilyCar.Borrow(false);
+                FamilyCar.Drive.SaveParked();
+            }
             if (cam != null && camSaved)
             {
                 cam.SetParent(camParent, false);
@@ -677,6 +701,13 @@ namespace Opening
         {
             if (!camSaved) SaveCamera();
             if (cam == null) return null;
+            if (FamilyCar.Car != null)
+            {
+                // The car that stays at the ranch afterwards.
+                FamilyCar.Show(true);
+                FamilyCar.Borrow(true);
+                return FamilyCar.Car;
+            }
             var src = Resources.Load<GameObject>(OpeningCar.ResourcePath);
             if (src == null) return null;
             var go = Instantiate(src);
@@ -782,7 +813,8 @@ namespace Opening
             flying = true;
             yield return Fade(1f, 0.8f);
             if (carSrc != null) { carSrc.Stop(); Destroy(carSrc); }
-            Destroy(car.gameObject);
+            if (car != FamilyCar.Car) Destroy(car.gameObject);
+            else carParked = true;      // it stays where it stopped, by the house
             if (camera3d != null) camera3d.fieldOfView = camFov;
             OpeningFade.FromBlack(1.2f);
             End();
@@ -949,43 +981,21 @@ namespace Opening
         /// up on screen (painted panels, or when the 3D phone is out of view). Returns the screen rect.</summary>
         Rect DrawPhone()
         {
-            if (phone == Phone.None) { if (stage != null) stage.uiOn = false; return Rect.zero; }
+            if (phone == Phone.None) return Rect.zero;
             float W = Screen.width, H = Screen.height;
             if (stage != null)
             {
                 Rect s3 = stage.ScreenRect();
-                // The picture is drawn into the phone's own screen texture (see OpeningStage.screenRT), so it
-                // stays on the 3D phone exactly. Taps still go through the screen's rectangle on the display.
-                bool onRT = stage.screenRT != null;
-                if (onRT && Event.current.type == EventType.Repaint)
+                if (stage.ui != null)
                 {
-                    var rt = stage.screenRT;
-                    var prev = RenderTexture.active;
-                    RenderTexture.active = rt;
-                    GL.PushMatrix();
-                    GL.LoadPixelMatrix(0, rt.width, rt.height, 0);
-                    GL.Clear(true, true, Color.black);
-                    var rr = new Rect(0, 0, rt.width, rt.height);
-                    PhoneStyles(rr);
-                    float on = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - phoneSince) / 0.35f));
-                    var was = GUI.color;
-                    GUI.color = new Color(1f, 1f, 1f, on);
-                    PhoneContent(rr, false);
-                    GUI.color = was;
-                    GL.PopMatrix();
-                    RenderTexture.active = prev;
-                    stage.uiOn = true;
-                    if (s3.width > 4f && s3.height > 4f)
+                    // The picture is real geometry on the 3D phone (OpeningPhoneUI); here only the taps on it.
+                    if (Event.current.type == EventType.MouseDown && camera3d != null && fullPhoto == null)
                     {
-                        // Also straight over the screen on the display: drawing into the texture did not show
-                        // on the user's device, and this sits exactly on the screen while it faces the camera.
-                        PhoneStyles(s3);
-                        GUI.color = new Color(1f, 1f, 1f, on);
-                        PhoneContent(s3, false);
-                        GUI.color = was;
-                        return s3;
+                        var mp = Event.current.mousePosition;
+                        string hit = stage.ui.Hit(camera3d, new Vector2(mp.x, H - mp.y));
+                        if (hit != null && hit != "screen" && PhoneTap(hit)) Event.current.Use();
                     }
-                    if (phone != Phone.Ringing && !replyShown) return Rect.zero;
+                    if (s3.width > 4f && s3.height > 4f) return s3;
                 }
                 else if (s3.width > 4f && s3.height > 4f)
                 {
@@ -1092,6 +1102,20 @@ namespace Opening
                     if (GUI.Button(Scale(rb, 1.4f), GUIContent.none, GUIStyle.none)) replied = true;
                 }
             }
+        }
+
+        /// <summary>A tap on a control of the 3D phone's screen.</summary>
+        bool PhoneTap(string what)
+        {
+            switch (what)
+            {
+                case "accept": if (phone == Phone.Ringing) { answered = true; return true; } break;
+                case "decline": if (phone == Phone.Ringing) { Decline(); return true; } break;
+                case "then": if (phone == Phone.Messages) { fullPhoto = farmThen; fullCaption = "Then: the summer you were five"; sawThen = true; Sfx("Opening/Phone/tap", 0.5f); return true; } break;
+                case "now": if (phone == Phone.Messages) { fullPhoto = farmNow; fullCaption = "Now: the farm today"; sawNow = true; Sfx("Opening/Phone/tap", 0.5f); return true; } break;
+                case "reply": if (phone == Phone.Messages && replyShown) { replied = true; return true; } break;
+            }
+            return false;
         }
 
         void Decline()

@@ -36,11 +36,9 @@ namespace Opening
         public Shot current = Shot.Wide;
         public float phoneFacesCamera = 1f;      // 1: screen toward the camera; 0: toward the rider's eyes
         public Color screenColor = new Color(0.35f, 0.42f, 0.5f);
-        /// <summary>What the phone shows: the story draws its phone UI into this each frame (uiOn), and the 3D
-        /// screen glows with it, so the picture sits on the phone itself instead of floating over it.</summary>
-        public RenderTexture screenRT;
-        public bool uiOn;
-        static readonly int BaseMap = Shader.PropertyToID("_BaseMap"), EmissionMap = Shader.PropertyToID("_EmissionMap");
+        /// <summary>What the phone shows: a small canvas lying on the 3D screen (OpeningPhoneUI). The story sets
+        /// its page; the screen under it goes dark while a page is up.</summary>
+        public OpeningPhoneUI ui;
         public float handheld = 1f;
 
         public static OpeningStage Create(Camera camera, Transform riderSource)
@@ -63,8 +61,6 @@ namespace Opening
                 set.phoneScreen.sharedMaterial = screenMat;
                 screenMat.EnableKeyword("_EMISSION");
                 screenMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                screenRT = new RenderTexture(400, 864, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Phone screen", useMipMap = false, antiAliasing = 1 };
-                screenRT.Create();
             }
 
             var lampGo = new GameObject("Lamp light");
@@ -84,6 +80,17 @@ namespace Opening
             glow.intensity = 0.05f;
             glow.range = 0.7f;
             glow.shadows = LightShadows.None;
+
+            if (phone != null)
+            {
+                try
+                {
+                    ui = new OpeningPhoneUI(phone, set.phoneScreen, set.phoneWidth, set.phoneHeight, set.phoneThickness,
+                                            Resources.Load<Texture2D>("Opening/lesson"), Resources.Load<Texture2D>("Opening/then"),
+                                            Resources.Load<Texture2D>("Opening/now"));
+                }
+                catch (Exception e) { Debug.LogWarning("[Opening] phone screen UI failed: " + e); ui = null; }
+            }
 
             if (riderSource != null) rider = SeatRider(riderSource);
             SaveAndLight();
@@ -178,7 +185,7 @@ namespace Opening
             }
             if (cam != null) { cam.nearClipPlane = camNear; cam.farClipPlane = camFar; cam.fieldOfView = camFov; }
             Kill(screenMat);
-            if (screenRT != null) { screenRT.Release(); Kill(screenRT); screenRT = null; }
+            if (ui != null) { ui.Dispose(); ui = null; }
             foreach (var m in ownMats) Kill(m);
             ownMats.Clear();
             Kill(root);
@@ -218,11 +225,11 @@ namespace Opening
                 case Shot.OverShoulder:
                     // Behind the left shoulder, placed from where her head really is (she leans back into the
                     // cushions, so a spot fixed to the seat ended up inside her head).
-                    pos = HeadPos - f * 0.40f - r * 0.30f + up * 0.10f;
+                    pos = HeadPos - f * 0.55f - r * 0.38f + up * 0.12f;   // clear of her hair and ponytail too
                     look = PhoneHome + up * 0.12f + r * 0.08f; fov = 48f; break;
                 case Shot.PhoneClose:
                     // Beside her left cheek, looking down at the phone in her hands.
-                    pos = HeadPos - r * 0.30f - f * 0.12f + up * 0.05f;   // far enough that her cheek isn't in frame
+                    pos = HeadPos - r * 0.36f - f * 0.16f + up * 0.06f;   // far enough that her cheek and hair stay out of the lens
                     look = PhoneHome + up * 0.01f; fov = 40f; break;
                 default: // Face: in front and to the left, low, the face lit by the phone and lamp
                     pos = seat + f * 1.25f - r * 0.6f + up * 0.62f;
@@ -252,6 +259,7 @@ namespace Opening
         {
             if (set == null) return;
             PlacePhone(t);
+            if (ui != null) ui.Refresh();
             if (cam != null)
             {
                 // Shots framed on her head follow it as the pose settles.
@@ -259,6 +267,24 @@ namespace Opening
                 float u = Mathf.Clamp01((Time.unscaledTime - moveStart) / moveSecs);
                 float e = u * u * (3f - 2f * u);
                 Vector3 p = Vector3.Lerp(fromPos, toPos, e), l = Vector3.Lerp(fromLook, toLook, e);
+                // A move whose straight line would pass through her head (face shot to over the shoulder, say)
+                // swings round it instead, keeping its distance.
+                if (rider != null && u < 1f)
+                {
+                    Vector3 hc0 = HeadPos - Vector3.up * 0.06f;
+                    Vector3 seg = toPos - fromPos;
+                    float along = seg.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector3.Dot(hc0 - fromPos, seg) / seg.sqrMagnitude) : 0f;
+                    if ((fromPos + seg * along - hc0).magnitude < 0.5f)
+                    {
+                        Vector3 a = fromPos - hc0, b = toPos - hc0;
+                        if (Vector3.Dot(a.normalized, b.normalized) < -0.95f) a += Vector3.up * 0.2f;
+                        float ra = Mathf.Max(0.5f, a.magnitude), rb = Mathf.Max(0.5f, b.magnitude);
+                        Vector3 dir = Vector3.Slerp(a.normalized, b.normalized, e);
+                        float lift = Mathf.Sin(e * Mathf.PI) * 0.12f;      // a touch over the top of her head
+                        p = hc0 + dir.normalized * Mathf.Lerp(ra, rb, e) + Vector3.up * lift;
+                        if (e > 0.98f) p = Vector3.Lerp(p, toPos, (e - 0.98f) / 0.02f);
+                    }
+                }
                 // A light handheld drift, so the frame breathes like a real camera.
                 float k = handheld * (current == Shot.PhoneClose ? 0.4f : 1f);
                 p += new Vector3(Mathf.Sin(t * 0.53f) * 0.008f, Mathf.Sin(t * 0.71f + 1f) * 0.006f, Mathf.Sin(t * 0.37f + 2f) * 0.006f) * k;
@@ -268,7 +294,7 @@ namespace Opening
                 {
                     Vector3 hc = HeadPos - Vector3.up * 0.06f;
                     Vector3 v = p - hc;
-                    const float keep = 0.30f;
+                    const float keep = 0.34f;
                     if (v.sqrMagnitude < keep * keep)
                     {
                         if (v.sqrMagnitude < 1e-6f) v = -Fwd;
@@ -280,11 +306,9 @@ namespace Opening
             }
             if (screenMat != null)
             {
-                bool show = uiOn && screenRT != null;
-                screenMat.SetTexture(BaseMap, show ? screenRT : null);
-                screenMat.SetTexture(EmissionMap, show ? screenRT : null);
-                screenMat.SetColor(BaseColor, show ? new Color(0.03f, 0.03f, 0.03f, 1f) : new Color(0.01f, 0.01f, 0.012f, 1f));
-                screenMat.SetColor(EmissionColor, show ? Color.white * 0.95f : screenColor * 0.9f);
+                bool show = ui != null && ui.page != OpeningPhoneUI.Page.Off;
+                screenMat.SetColor(BaseColor, new Color(0.01f, 0.01f, 0.012f, 1f));
+                screenMat.SetColor(EmissionColor, show ? Color.black : screenColor * 0.9f);
             }
             if (glow != null && phone != null)
             {
