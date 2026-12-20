@@ -167,10 +167,13 @@ namespace Backlog
             return new Offer { breed = b.name, kind = kind, coat = coat, coatName = coatName, price = price, level = level, beginner = beginner, about = about };
         }
 
+        /// <summary>True when this offer in the current stock has been bought (Economy.RosaPen takes it off show).</summary>
+        public bool IsSold(Offer o) => RanchStore.GetInt(SoldTag(stockPeriod, o), 0) == 1;
+
         static string SoldTag(int period, Offer o) => SoldKey + period + "_" + o.breed.Replace(" ", "") + "_" + o.kind + "_" + o.price;
 
         /// <summary>A herd horse of this breed to copy, preferring a grown one. Null when none is in the scene.</summary>
-        static RanchHorse Template(string breed)
+        public static RanchHorse Template(string breed)
         {
             RanchHorse best = null;
             foreach (var hb in FindObjectsByType<HorseBreed>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))

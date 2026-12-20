@@ -8,6 +8,8 @@
 /MemoryCaptures/
 /Assets/Ranch/Generated/
 /Assets/Ranch/Generated.meta
+/Assets/Economy/Generated/
+/Assets/Economy/Generated.meta
 *.csproj
 *.sln
 .vs/

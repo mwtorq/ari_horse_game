@@ -227,6 +227,7 @@ namespace Backlog
             {
                 cut -= 25;
                 RanchWallet.Earn(0, 1);
+                RanchWallet.Add("cut_grass", 1);      // clippings for the backpack: Mark buys them (Economy.Goods, B80)
             }
             if (cutToday == 40) player.Did("mow");
         }

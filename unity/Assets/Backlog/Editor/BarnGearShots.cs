@@ -49,8 +49,9 @@ namespace Backlog.EditorTools
                 {
                     var st = gear.stalls[0].transform;
                     Vector3 lp = barn.InverseTransformPoint(st.position);
-                    // stand in the aisle in front of the stall, looking in at its outer wall
-                    Vector3 eye = new Vector3(Mathf.Sign(lp.x) * 0.4f, 1.75f, lp.z - 1.6f), look = new Vector3(lp.x * 1.25f, 0.6f, lp.z + 0.4f);
+                    // stand high in the stall's front corner by the gate, looking down at the bedding and the outer wall
+                    float sx = Mathf.Sign(lp.x);
+                    Vector3 eye = new Vector3(lp.x - sx * 1.1f, 2.3f, lp.z - 1.3f), look = new Vector3(lp.x + sx * 0.7f, 0.3f, lp.z + 0.4f);
                     cam.transform.position = barn.TransformPoint(eye);
                     cam.transform.LookAt(barn.TransformPoint(look));
                     render(cam, Path.Combine(dir, "ranch-stall-care-before.png"));

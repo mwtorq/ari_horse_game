@@ -35,8 +35,23 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Ranch] notice board shots failed: " + e); }
                 try { Backlog.EditorTools.BacklogShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B244
                 catch (Exception e) { Debug.LogWarning("[Backlog] shots failed: " + e); }
+                try { Economy.EditorTools.EconomyBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B80, B82, B46
+                catch (Exception e) { Debug.LogWarning("[Economy] shots failed: " + e); }
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
+                // People thread's posed stills (walk, talk, idle), by reflection so this builds before their class lands.
+                try
+                {
+                    string peopleDir = Path.GetDirectoryName(Path.GetFullPath(shot));
+                    Type peopleShots = null;
+                    foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        peopleShots = asm.GetType("People.EditorTools.PeopleShots");
+                        if (peopleShots != null) break;
+                    }
+                    peopleShots?.GetMethod("Shots")?.Invoke(null, new object[] { peopleDir, (Action<Camera, string>)((cam, path) => Render(cam, path, 1280, 720)) });
+                }
+                catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
             }
             catch (Exception e)
             {

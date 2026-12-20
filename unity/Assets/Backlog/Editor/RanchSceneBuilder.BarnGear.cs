@@ -77,6 +77,16 @@ namespace Ranch.EditorTools
 
             refs.reel = Marker(root, "HoseReel", BL(2.32f, 7.55f, 1.12f));
             refs.heap = Marker(root, "ManureHeap", BL(L.x[0] + 2.6f, L.y[1] + 3.4f, 0f));
+
+            // No terrain grass growing up through the lean-to's plank floor, or through the manure heap.
+            var clear = new GameObject("GroundClear").transform;
+            clear.SetParent(root, false);
+            clear.localPosition = BL((L.x[0] + L.x[1]) / 2f, (L.y[0] + L.y[1]) / 2f, 0f);
+            int cells = ClearGroundCover(clear, (L.x[1] - L.x[0]) / 2f, (L.y[1] - L.y[0]) / 2f, 0.3f);
+            clear.localPosition = BL(L.x[0] + 2.6f, L.y[1] + 3.4f, 0f);
+            cells += ClearGroundCover(clear, 1.5f, 1.25f, 0.2f);
+            UnityEngine.Object.DestroyImmediate(clear.gameObject);
+            Debug.Log("[Backlog] barn gear: ground cover cleared in " + cells + " cells");
             if (HasModel("Wheelbarrow"))
             {
                 var holder = new GameObject("Wheelbarrow").transform;
