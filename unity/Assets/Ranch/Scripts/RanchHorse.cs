@@ -212,6 +212,9 @@ namespace Ranch
         float safeAt;
         float eatUntil;
         float heading, steer, fallSpeed, lean, pitchTilt;
+        int shownGait = 1;
+        float strideTempo = 1f, neckBend;
+        Transform[] neck;
         float restUntil;
         Vector3 wanderGoal;
         bool wandering, grazing;
@@ -347,6 +350,7 @@ namespace Ranch
             body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
             animator = GetComponentInChildren<Animator>();
             Needs = GetComponent<HorseNeeds>();
+            FindNeck();
             foreach (var st in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
                 if (st.kind == RanchStation.Kind.Trough) trough = st;
             var jumps = FindObjectsByType<RanchJump>(FindObjectsSortMode.None);
@@ -459,8 +463,8 @@ namespace Ranch
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            if (Ridden) Leader = null;
-            else if (Leader != null) Follow();
+            if (Ridden) { Leader = null; called = false; }
+            else if (Leader != null) { if (called) ComeToCall(); else Follow(); }
             else Wander();
             if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
             if (Needs != null && Tamed)
@@ -552,13 +556,42 @@ namespace Ranch
                 // The pace the horse means to go, not the measured one: frame-to-frame noise in the measured
                 // speed made the blend between standing and walking flicker, which read as twitching.
                 bool dressage = Ridden && !Jumping && !Swimming && animPace >= 0f;
-                animator.SetFloat(SpeedId, dressage ? animPace : Speed, 0.1f, dt);
-                // Past a gallop the stride quickens with the pace, so the hooves do not slide.
-                float top = gaitSpeeds[gaitSpeeds.Length - 1];
-                animator.speed = Jumping ? 1f : Mathf.Clamp(Speed / Mathf.Max(0.1f, top), 1f, 1.4f) * (dressage ? animRate : 1f);
+                if (dressage)
+                {
+                    animator.SetFloat(SpeedId, animPace, 0.1f, dt);
+                    animator.speed = animRate;
+                }
+                else
+                {
+                    // A horse is always in one gait. The blend shows the gait whose pace is nearest the ground
+                    // speed (with a margin, so it does not flip back and forth), and the stride tempo makes up
+                    // the difference, so the hooves keep pace with the ground between gaits instead of the legs
+                    // showing a mix of walk and trot.
+                    int topGait = gaitSpeeds.Length - 1;
+                    shownGait = Mathf.Clamp(shownGait, 1, topGait);
+                    while (shownGait < topGait && Speed > Mathf.Sqrt(gaitSpeeds[shownGait] * gaitSpeeds[shownGait + 1]) * 1.06f) shownGait++;
+                    while (shownGait > 1 && Speed < Mathf.Sqrt(gaitSpeeds[shownGait - 1] * gaitSpeeds[shownGait]) * 0.94f) shownGait--;
+                    float pace = Mathf.Max(0.1f, gaitSpeeds[shownGait]);
+                    // Moving off and pulling up: the walk fades in over the first half of its pace.
+                    float shown = shownGait == 1 ? pace * Mathf.SmoothStep(0f, 1f, Speed / (pace * 0.5f)) : pace;
+                    animator.SetFloat(SpeedId, shown, 0.14f, dt);
+                    float tempo = Speed < pace * 0.5f ? 0.75f : Mathf.Clamp(Speed / pace, 0.68f, 1.5f);
+                    strideTempo = Mathf.MoveTowards(strideTempo, tempo, 2.5f * dt);
+                    animator.speed = Jumping ? 1f : strideTempo;
+                }
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, grazing && Speed < 0.05f);
             }
+        }
+
+        /// <summary>Puts the horse on a spot at a halt, facing that way (used by the horse call, Summon/HorseCall).</summary>
+        public void PlaceAt(Vector3 spot, float yaw)
+        {
+            PlaceAt(spot);
+            heading = yaw;
+            transform.rotation = Quaternion.Euler(0f, heading, 0f);
+            Airborne = false;
+            Jumping = false;
         }
 
         /// <summary>Puts the horse on a spot at a halt (used by "Exit water").</summary>
@@ -607,6 +640,36 @@ namespace Ranch
             }
         }
 
+        void FindNeck()
+        {
+            // The neck chain, from the withers to the head, by bone name (both horse rigs name them neck and head).
+            var chain = new System.Collections.Generic.List<Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>())
+            {
+                if (t.parent == null || t.name.IndexOf("head", System.StringComparison.OrdinalIgnoreCase) < 0 ||
+                    t.parent.name.IndexOf("neck", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                chain.Add(t);
+                for (var n = t.parent; n != null && n.name.IndexOf("neck", System.StringComparison.OrdinalIgnoreCase) >= 0; n = n.parent) chain.Add(n);
+                break;
+            }
+            neck = chain.ToArray();
+        }
+
+        /// <summary>After the animation has posed the horse: it looks where it is going, so the neck and head
+        /// bend into a turn (more at a walk than at a gallop).</summary>
+        void LateUpdate()
+        {
+            if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;
+            float dt = Time.deltaTime;
+            float want = Speed > 0.3f && !Jumping && !grazing ? steer * Mathf.Lerp(26f, 12f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
+            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3.5f * dt));
+            if (Mathf.Abs(neckBend) < 0.3f) return;
+            Vector3 up = transform.up;
+            float each = neckBend / neck.Length;
+            // From the withers outward, so each joint adds its share on top of the one before.
+            for (int i = neck.Length - 1; i >= 0; i--) neck[i].Rotate(up, each, Space.World);
+        }
+
         void TiltToGround(float dt)
         {
             if (model == null) return;
@@ -633,6 +696,7 @@ namespace Ranch
         /// is let go becomes the middle of its turnout: it grazes around that spot.</summary>
         public void Lead(Transform who)
         {
+            called = false;
             if (who == null && Leader != null)
             {
                 home = transform.position;
@@ -645,6 +709,41 @@ namespace Ranch
             }
             Leader = who;
             if (who != null) { wandering = false; grazing = false; fleeUntil = 0f; }
+        }
+
+        /// <summary>True while the horse is answering a whistle (Summon/HorseCall, B280). It goes to its Leader at
+        /// whatever pace the gap needs, does not drop off like a lead rope, and at your side it stops and waits.</summary>
+        [System.NonSerialized] public bool called;
+
+        /// <summary>Answer a whistle from this person (null cancels).</summary>
+        public void Call(Transform who)
+        {
+            if (Ridden) return;
+            if (who == null) { if (called) { called = false; Lead(null); } return; }
+            Lead(who);
+            called = true;
+            restUntil = 0f;
+        }
+
+        void ComeToCall()
+        {
+            Vector3 to = Leader.position - transform.position;
+            to.y = 0f;
+            float gap = to.magnitude;
+            if (gap < 3.2f)
+            {
+                // Arrived: stand here, close by. The spot becomes its turnout until you ride or lead it.
+                Lead(null);
+                homeRadius = Mathf.Min(homeRadius, 5f);
+                restUntil = Time.time + Random.Range(14f, 22f);
+                return;
+            }
+            float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float off = Mathf.DeltaAngle(heading, want);
+            steer = Mathf.MoveTowards(steer, Mathf.Clamp(off / 30f, -1f, 1f), 5f * Time.deltaTime);
+            // Gallop in from far off, ease to a canter and a trot as it nears you, and walk the last steps.
+            // Facing away and close, it walks round instead of wheeling at speed.
+            Gait = Mathf.Abs(off) > 110f && gap < 10f ? 1 : gap > 45f ? 4 : gap > 16f ? 3 : gap > 7f ? 2 : 1;
         }
 
         void Follow()

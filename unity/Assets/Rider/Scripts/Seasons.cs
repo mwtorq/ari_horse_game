@@ -191,11 +191,19 @@ namespace Rider
                               Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, k.color * c);
                 }
+                // Ground cover: the lawn, tall grass and wildflower tufts share one card atlas. In fall and winter it
+                // takes a seasonal copy (tawny grass and faded flowers; then dormant tan grass with no flowers at
+                // all), so the tint below only trims it. A multiply alone can't turn green blades tan.
+                Texture2D tufts = null;
+                if (s == Season.Fall || s == Season.Winter)
+                    tufts = Resources.Load<Texture2D>("Seasons/ground_tuft_" + s.ToString().ToLowerInvariant() + "_atlas");
                 foreach (var m in grass)
                 {
+                    bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
+                    if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
                     Color c = s == Season.Summer ? new Color(1.02f, 0.98f, 0.84f) :
-                              s == Season.Fall ? new Color(1.08f, 0.9f, 0.66f) :
-                              s == Season.Winter ? new Color(0.9f, 0.74f, 0.54f) : Color.white;
+                              s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
+                              s == Season.Winter ? (swap ? new Color(0.96f, 0.94f, 0.9f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
                 foreach (var m in flowers)

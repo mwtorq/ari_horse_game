@@ -141,6 +141,9 @@ namespace People.EditorTools
                 bool fem = p.sex == "female";
                 wander.strideSpeed = fem ? 1.222f : 1.012f;
                 wander.strideHip = fem ? 0.923f : 0.895f;
+                // Measured in Blender on the Rocketbox clips: stroll and brisk walk speed over the usual walk.
+                wander.strollSpeed = fem ? 0.769f : 0.673f;
+                wander.briskSpeed = fem ? 1.066f : 1.337f;
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
@@ -291,17 +294,59 @@ namespace People.EditorTools
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Talking", AnimatorControllerParameterType.Bool);
+            // Variety (B303): PersonWander picks an idle every few seconds, a walk style per person, and switches
+            // between talking and listening while in a conversation. TalkOffset starts the talk clip at a random point.
+            foreach (var n in new[] { "IdleVar", "WalkVar", "TalkVar" }) ctrl.AddParameter(n, AnimatorControllerParameterType.Int);
+            ctrl.AddParameter("TalkOffset", AnimatorControllerParameterType.Float);
             var sm = ctrl.layers[0].stateMachine;
-            var idle = sm.AddState("Idle"); idle.motion = NpcClip(model, tag + "_Idle");
-            var walk = sm.AddState("Walk"); walk.motion = NpcClip(model, tag + "_Walk");
-            var talk = sm.AddState("Talk"); talk.motion = NpcClip(model, tag + "_Talk");
-            idle.iKOnFeet = walk.iKOnFeet = talk.iKOnFeet = true;   // plant the feet where the clip puts them
+            AnimatorState State(string name, string clip)
+            {
+                var st = sm.AddState(name); st.motion = NpcClip(model, tag + "_" + clip);
+                st.iKOnFeet = true;   // plant the feet where the clip puts them
+                return st;
+            }
+            var idles = new[] { State("Idle", "Idle"), State("Idle2", "Idle2"), State("Idle3", "Idle3") };
+            var walks = new[] { State("Walk", "Walk"), State("Walk2", "Walk2"), State("Walk3", "Walk3") };
+            var talk = State("Talk", "Talk"); talk.cycleOffsetParameter = "TalkOffset"; talk.cycleOffsetParameterActive = true;
+            var listen = State("Listen", "Listen"); listen.cycleOffsetParameter = "TalkOffset"; listen.cycleOffsetParameterActive = true;
             // Look-at IK for PersonWander (heads follow the player nearby).
             var layers = ctrl.layers; layers[0].iKPass = true; ctrl.layers = layers;
-            sm.defaultState = idle;
-            WalkTransitions(idle, walk);
-            var t = idle.AddTransition(talk); t.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); t.duration = 0.3f; t.hasExitTime = false;
-            var b = talk.AddTransition(idle); b.AddCondition(AnimatorConditionMode.IfNot, 0f, "Talking"); b.duration = 0.3f; b.hasExitTime = false;
+            sm.defaultState = idles[0];
+            AnimatorStateTransition Any(AnimatorState to, float dur)
+            {
+                var t = sm.AddAnyStateTransition(to);
+                t.canTransitionToSelf = false; t.hasExitTime = false; t.duration = dur;
+                return t;
+            }
+            var tk = Any(talk, 0.4f); tk.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); tk.AddCondition(AnimatorConditionMode.Equals, 0f, "TalkVar");
+            var ls = Any(listen, 0.6f); ls.AddCondition(AnimatorConditionMode.If, 0f, "Talking"); ls.AddCondition(AnimatorConditionMode.Equals, 1f, "TalkVar");
+            for (int k = 0; k < walks.Length; k++)
+            {
+                var t = Any(walks[k], 0.25f);
+                t.AddCondition(AnimatorConditionMode.IfNot, 0f, "Talking");
+                t.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+                t.AddCondition(AnimatorConditionMode.Equals, k, "WalkVar");
+            }
+            for (int k = 0; k < idles.Length; k++)
+            {
+                var t = Any(idles[k], 0.6f);
+                t.AddCondition(AnimatorConditionMode.IfNot, 0f, "Talking");
+                t.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+                t.AddCondition(AnimatorConditionMode.Equals, k, "IdleVar");
+            }
+            // Calm arms: an arms-only layer holding the standing idle. PersonWander raises its weight while talking,
+            // so the Rocketbox talk gestures (up to 68 cm of hand travel) come out at a normal conversational size.
+            var mask = new AvatarMask();
+            for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++) mask.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
+            foreach (var bp in new[] { AvatarMaskBodyPart.LeftArm, AvatarMaskBodyPart.RightArm, AvatarMaskBodyPart.LeftFingers, AvatarMaskBodyPart.RightFingers })
+                mask.SetHumanoidBodyPartActive(bp, true);
+            mask.name = "Arms";
+            AssetDatabase.AddObjectToAsset(mask, ctrl);
+            ctrl.AddLayer("Calm");
+            layers = ctrl.layers;
+            layers[1].avatarMask = mask; layers[1].defaultWeight = 0f; layers[1].blendingMode = AnimatorLayerBlendingMode.Override;
+            ctrl.layers = layers;
+            var calm = layers[1].stateMachine.AddState("Idle"); calm.motion = idles[0].motion;
             npcCtrls[path] = ctrl;
             return ctrl;
         }

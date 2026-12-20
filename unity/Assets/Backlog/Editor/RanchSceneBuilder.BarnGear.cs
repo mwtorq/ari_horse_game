@@ -87,6 +87,23 @@ namespace Ranch.EditorTools
             cells += ClearGroundCover(clear, 1.5f, 1.25f, 0.2f);
             UnityEngine.Object.DestroyImmediate(clear.gameObject);
             Debug.Log("[Backlog] barn gear: ground cover cleared in " + cells + " cells");
+
+            // The rundown yard's "Pull the weeds" patch by the barn reaches into the lean-to: move any tuft that
+            // would grow through the plank floor out past the lean-to's outer wall.
+            int moved = 0;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (t.name != "Weeds") continue;
+                Vector3 lp = barn.InverseTransformPoint(t.position);
+                float bx = -lp.x, by = -lp.z;                                   // back to the barn model's Blender frame
+                if (bx < L.x[0] - 0.3f || bx > L.x[1] + 0.3f || by < L.y[0] - 0.3f || by > L.y[1] + 0.3f) continue;
+                float nx = L.x[1] + 0.45f + (bx - L.x[0]) * 0.25f;
+                Vector3 w = barn.TransformPoint(BL(nx, by, 0f));
+                w.y = GroundY(w);
+                t.position = w;
+                moved++;
+            }
+            if (moved > 0) Debug.Log("[Backlog] barn gear: moved " + moved + " weed tufts out of the lean-to");
             if (HasModel("Wheelbarrow"))
             {
                 var holder = new GameObject("Wheelbarrow").transform;
