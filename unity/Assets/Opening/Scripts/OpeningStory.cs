@@ -121,6 +121,17 @@ namespace Opening
         {
             if (stage == null) return;
             stageT += Time.unscaledDeltaTime;
+            if (stage.face != null) stage.face.talking = line.Length > 0 && speaker.Length > 0 && speaker == meName;
+            if (stage.ui != null)
+            {
+                var ui = stage.ui;
+                ui.page = phone == Phone.Video ? OpeningPhoneUI.Page.Video : phone == Phone.Ringing ? OpeningPhoneUI.Page.Ringing
+                        : phone == Phone.Call ? OpeningPhoneUI.Page.Call : phone == Phone.Messages ? OpeningPhoneUI.Page.Messages
+                        : OpeningPhoneUI.Page.Off;
+                ui.since = Time.unscaledTime - phoneSince;
+                ui.replyShown = replyShown;
+                ui.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ui.since / 0.35f));
+            }
             stage.Update(stageT);
             if (buzz > 0f && stage.phone != null)
             {
@@ -184,8 +195,12 @@ namespace Opening
             string me = p != null ? p.playerName : "Me";
             string farm = p != null ? p.farmName : Profiles.DefaultFarm;
             string horse = StarterHorseName();
+            meName = me;
 
             SaveCamera();
+            // The family car waits out of sight (and out of Mom's photos) until the drive in.
+            FamilyCar.Borrow(true);
+            FamilyCar.Show(false);
             // The farm's spots set their look on the first frame; the photos come after it.
             yield return null;
             // Devices with about 3 GB (the 9th-gen iPad) close the app while the 3D apartment loads on top of the
@@ -211,6 +226,7 @@ namespace Opening
                 catch (Exception e) { Debug.LogWarning("[Opening] apartment failed, painted panels instead: " + e); stage = null; }
             }
             if (stage == null) { yield return RunPanels(me, farm, horse); yield break; }
+            if (stage.ui != null) stage.ui.SetPhotos(farmThen, farmNow);
 
             cityOn = true;
             StartCoroutine(City());
@@ -226,6 +242,7 @@ namespace Opening
             // 2. Over the shoulder, onto the video.
             stage.Go(OpeningStage.Shot.OverShoulder, 3.2f);
             SetPhone(Phone.Video);
+            Feel(OpeningFace.Mood.Nostalgic, 2f);
             stage.screenColor = new Color(0.52f, 0.62f, 0.42f);
             yield return Say("", "I watch it whenever I miss the smell of hay.", 3.6f);
             stage.Go(OpeningStage.Shot.PhoneClose, 3f);
@@ -234,6 +251,7 @@ namespace Opening
 
             // 3. Mom calls. It has to be answered.
             SetPhone(Phone.Ringing);
+            Feel(OpeningFace.Mood.Curious, 0.8f);
             stage.screenColor = new Color(0.22f, 0.3f, 0.42f);
             Say(null, null);
             Buzz();
@@ -250,23 +268,38 @@ namespace Opening
             Sfx("Opening/Phone/tap", 0.6f);
             SetPhone(Phone.Call);
             stage.Go(OpeningStage.Shot.OverShoulder, 1.8f);
+            Feel(OpeningFace.Mood.Calm, 0.8f);
             yield return Say("Mom", "Hi sweetheart. Are you sitting down?", 3.5f);
+            Feel(OpeningFace.Mood.Worried, 0.9f);
             yield return Say(me, "I'm on the couch. Mom, what's wrong?", 3.5f);
             stage.Go(OpeningStage.Shot.Face, 2.6f);
-            yield return Say("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.", 5f);
+            Say("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.");
+            Feel(OpeningFace.Mood.Shock, 0.4f);
+            yield return Wait(1.8f);
+            Feel(OpeningFace.Mood.Sad, 1.6f);
+            yield return Say("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.", 3.4f);
+            Feel(OpeningFace.Mood.Cry, 1.2f);
             yield return Say(me, "Oh, Mom…", 2.8f);
             yield return Say("Mom", "She was ninety-eight, and she talked about you right up to the end. Her little rider.", 5f);
+            Feel(OpeningFace.Mood.Moved, 2f);
             stage.Go(OpeningStage.Shot.OverShoulder, 2.4f);
             yield return Say("Mom", "Honey… she left you the farm. " + farm + ". All of it.", 4.6f);
-            if (!string.IsNullOrEmpty(horse)) yield return Say("Mom", "And Nana's horse, " + horse + ", is still there in the barn. Waiting for you.", 4.6f);
+            Feel(OpeningFace.Mood.Amazed, 0.8f);
+            if (!string.IsNullOrEmpty(horse))
+            {
+                yield return Say("Mom", "And Nana's horse, " + horse + ", is still there in the barn. Waiting for you.", 4.6f);
+                Feel(OpeningFace.Mood.Moved, 1.2f);
+            }
             yield return Say(me, "Me? The whole farm?", 3f);
             if (skip) { yield return Finish(farm); yield break; }
             // The town is not quite like anywhere else (a hint only; what is out there stays a secret).
             stage.Go(OpeningStage.Shot.Face, 3f);
+            Feel(OpeningFace.Mood.Curious, 1.5f);
             yield return Say("Mom", "You remember what Nina always said about that town?", 4f);
             yield return Say(me, "That it isn't like anywhere else?", 3.2f);
             yield return Say("Mom", "She swore it was like stepping into another world. Strange lights some nights. Horses that seem to understand every word.", 6f);
             yield return Say("Mom", "The old folks there still say the land keeps its secrets, and only tells them to people it trusts.", 5.6f);
+            Feel(OpeningFace.Mood.Smile, 1.2f);
             yield return Say(me, "Mom, you sound just like her.", 3.2f);
             yield return Say("Mom", "Maybe she was right. You'll see for yourself. I'm sending you some pictures. It isn't quite how you remember it.", 5.4f);
             if (skip) { yield return Finish(farm); yield break; }
@@ -276,13 +309,16 @@ namespace Opening
             Sfx("Opening/Phone/message", 0.7f);
             stage.screenColor = new Color(0.62f, 0.64f, 0.66f);
             stage.Go(OpeningStage.Shot.PhoneClose, 2.2f);
+            Feel(OpeningFace.Mood.Nostalgic, 1.5f);
             Say("", "Tap a photo to look closer.");
             float shownAt = Time.unscaledTime;
             while (!skip && !(sawThen && sawNow) && Time.unscaledTime - shownAt < 40f) yield return null;
             while (fullPhoto != null && !skip) yield return null;
             if (skip) { yield return Finish(farm); yield break; }
+            Feel(OpeningFace.Mood.Worried, 1.2f);
             yield return Say("Mom", "The barn lost its paint, and the yard's a mess since her knees gave out.", 4.6f);
             yield return Say("Mom", "But Nina always said you'd be the one to bring it back.", 4.2f);
+            Feel(OpeningFace.Mood.Resolve, 1.5f);
             replyShown = true;
             Say("", "Answer Mom.");
             while (!replied && !skip) yield return null;
@@ -293,6 +329,7 @@ namespace Opening
             SetPhone(Phone.None);
             stage.screenColor = new Color(0.08f, 0.09f, 0.1f);
             yield return Say(me, "Then I'm coming home, Mom. I'm moving to the farm.", 4.4f);
+            Feel(OpeningFace.Mood.Smile, 2f);
             stage.Go(OpeningStage.Shot.Window, 6f);
             yield return Say("", "Out there, past all of this, something was waiting for me. I could almost feel it.", 4.6f);
 
@@ -418,9 +455,22 @@ namespace Opening
             End();
         }
 
+        bool carParked;
+        string meName = "";
+
+        void Feel(OpeningFace.Mood m, float secs = 1.2f) { if (stage != null && stage.face != null) stage.face.Set(m, secs); }
+
         void End()
         {
             EndStage();
+            // Give the family car back: parked by the house (where the drive ends) and drivable.
+            if (FamilyCar.Drive != null)
+            {
+                FamilyCar.Show(true);
+                if (!carParked) FamilyCar.ParkAtHouse();
+                FamilyCar.Borrow(false);
+                FamilyCar.Drive.SaveParked();
+            }
             if (cam != null && camSaved)
             {
                 cam.SetParent(camParent, false);
@@ -613,6 +663,12 @@ namespace Opening
             tapped = false;
         }
 
+        IEnumerator Wait(float secs)
+        {
+            float until = Time.unscaledTime + secs;
+            while (!skip && Time.unscaledTime < until) yield return null;
+        }
+
         IEnumerator Fade(float to, float secs)
         {
             float from = black, t0 = Time.unscaledTime;
@@ -677,6 +733,13 @@ namespace Opening
         {
             if (!camSaved) SaveCamera();
             if (cam == null) return null;
+            if (FamilyCar.Car != null)
+            {
+                // The car that stays at the ranch afterwards.
+                FamilyCar.Show(true);
+                FamilyCar.Borrow(true);
+                return FamilyCar.Car;
+            }
             var src = Resources.Load<GameObject>(OpeningCar.ResourcePath);
             if (src == null) return null;
             var go = Instantiate(src);
@@ -782,7 +845,8 @@ namespace Opening
             flying = true;
             yield return Fade(1f, 0.8f);
             if (carSrc != null) { carSrc.Stop(); Destroy(carSrc); }
-            Destroy(car.gameObject);
+            if (car != FamilyCar.Car) Destroy(car.gameObject);
+            else carParked = true;      // it stays where it stopped, by the house
             if (camera3d != null) camera3d.fieldOfView = camFov;
             OpeningFade.FromBlack(1.2f);
             End();
@@ -949,43 +1013,21 @@ namespace Opening
         /// up on screen (painted panels, or when the 3D phone is out of view). Returns the screen rect.</summary>
         Rect DrawPhone()
         {
-            if (phone == Phone.None) { if (stage != null) stage.uiOn = false; return Rect.zero; }
+            if (phone == Phone.None) return Rect.zero;
             float W = Screen.width, H = Screen.height;
             if (stage != null)
             {
                 Rect s3 = stage.ScreenRect();
-                // The picture is drawn into the phone's own screen texture (see OpeningStage.screenRT), so it
-                // stays on the 3D phone exactly. Taps still go through the screen's rectangle on the display.
-                bool onRT = stage.screenRT != null;
-                if (onRT && Event.current.type == EventType.Repaint)
+                if (stage.ui != null)
                 {
-                    var rt = stage.screenRT;
-                    var prev = RenderTexture.active;
-                    RenderTexture.active = rt;
-                    GL.PushMatrix();
-                    GL.LoadPixelMatrix(0, rt.width, rt.height, 0);
-                    GL.Clear(true, true, Color.black);
-                    var rr = new Rect(0, 0, rt.width, rt.height);
-                    PhoneStyles(rr);
-                    float on = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - phoneSince) / 0.35f));
-                    var was = GUI.color;
-                    GUI.color = new Color(1f, 1f, 1f, on);
-                    PhoneContent(rr, false);
-                    GUI.color = was;
-                    GL.PopMatrix();
-                    RenderTexture.active = prev;
-                    stage.uiOn = true;
-                    if (s3.width > 4f && s3.height > 4f)
+                    // The picture is real geometry on the 3D phone (OpeningPhoneUI); here only the taps on it.
+                    if (Event.current.type == EventType.MouseDown && camera3d != null && fullPhoto == null)
                     {
-                        // Also straight over the screen on the display: drawing into the texture did not show
-                        // on the user's device, and this sits exactly on the screen while it faces the camera.
-                        PhoneStyles(s3);
-                        GUI.color = new Color(1f, 1f, 1f, on);
-                        PhoneContent(s3, false);
-                        GUI.color = was;
-                        return s3;
+                        var mp = Event.current.mousePosition;
+                        string hit = stage.ui.Hit(camera3d, new Vector2(mp.x, H - mp.y));
+                        if (hit != null && hit != "screen" && PhoneTap(hit)) Event.current.Use();
                     }
-                    if (phone != Phone.Ringing && !replyShown) return Rect.zero;
+                    if (s3.width > 4f && s3.height > 4f) return s3;
                 }
                 else if (s3.width > 4f && s3.height > 4f)
                 {
@@ -1092,6 +1134,20 @@ namespace Opening
                     if (GUI.Button(Scale(rb, 1.4f), GUIContent.none, GUIStyle.none)) replied = true;
                 }
             }
+        }
+
+        /// <summary>A tap on a control of the 3D phone's screen.</summary>
+        bool PhoneTap(string what)
+        {
+            switch (what)
+            {
+                case "accept": if (phone == Phone.Ringing) { answered = true; return true; } break;
+                case "decline": if (phone == Phone.Ringing) { Decline(); return true; } break;
+                case "then": if (phone == Phone.Messages) { fullPhoto = farmThen; fullCaption = "Then: the summer you were five"; sawThen = true; Sfx("Opening/Phone/tap", 0.5f); return true; } break;
+                case "now": if (phone == Phone.Messages) { fullPhoto = farmNow; fullCaption = "Now: the farm today"; sawNow = true; Sfx("Opening/Phone/tap", 0.5f); return true; } break;
+                case "reply": if (phone == Phone.Messages && replyShown) { replied = true; return true; } break;
+            }
+            return false;
         }
 
         void Decline()
