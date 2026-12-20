@@ -13,7 +13,13 @@ namespace World
     /// </summary>
     public class WorldMap : MonoBehaviour
     {
-        [Serializable] public class Place { public string name; public float x, z; public bool hidden; }
+        [Serializable] public class Place
+        {
+            public string name; public float x, z; public bool hidden;
+            public bool cave;        // caves are marked on the map from the start, all alike (B345)
+            public string label;     // name shown to the player when it differs from the data name
+            public string Shown => string.IsNullOrEmpty(label) ? name : label;
+        }
 
         public Texture2D map;                      // north up, covers [-half, half] on x and z
         public float half = 3900f;
@@ -166,7 +172,7 @@ namespace World
                 if (!here) continue;
                 found |= 1 << i;
                 dirtySave = true;
-                toast = "You found " + (pl.name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? pl.name : Article(pl.name)) +
+                toast = "You found " + (pl.Shown.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? pl.Shown : Article(pl.Shown)) +
                         ". You can travel here from the map now.";
                 toastUntil = Time.unscaledTime + 6f;
                 Save();
@@ -264,7 +270,7 @@ namespace World
             Physics.SyncTransforms();
             Reveal(spot, revealRadius);
             fadeUntil = Time.unscaledTime + 0.7f;
-            toast = "You are at " + Article(pl.name) + ".";
+            toast = "You are at " + Article(pl.Shown) + ".";
             toastUntil = Time.unscaledTime + 4f;
             picked = -1;
             Close();
@@ -403,7 +409,7 @@ namespace World
             {
                 var p = places[pi];
                 bool can = Found(pi);
-                if (p.hidden ? !foundSeaCity : !(can || Seen(p.x, p.z))) continue;
+                if (p.hidden ? !foundSeaCity : !(can || p.cave || Seen(p.x, p.z))) continue;
                 if (p.x < x0 || p.x > x0 + span || p.z < z0 || p.z > z0 + span) continue;
                 var s = ToScreen(p.x, p.z);
                 float d = u * (can ? 0.34f : 0.2f);
@@ -422,11 +428,17 @@ namespace World
                 GUI.DrawTexture(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f), pixel);
                 GUI.color = can ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.72f, 0.72f, 0.7f, 1f);
                 GUI.DrawTexture(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), pixel);
+                if (p.cave)
+                {
+                    // every cave carries the same dark mouth, so none stands out
+                    GUI.color = new Color(0.06f, 0.05f, 0.05f, 1f);
+                    GUI.DrawTexture(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
+                }
                 var r = new Rect(s.x - u * 6f, s.y + d, u * 12f, u * 0.9f);
                 GUI.color = new Color(0f, 0f, 0f, 0.8f);
-                GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), p.name, label);
+                GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), p.Shown, label);
                 GUI.color = Color.white;
-                GUI.Label(r, p.name, label);
+                GUI.Label(r, p.Shown, label);
             }
 
             if (v != null && vp.x >= x0 && vp.x <= x0 + span && vp.z >= z0 && vp.z <= z0 + span)
@@ -455,7 +467,7 @@ namespace World
             if (Found(picked) && picked < places.Length)
             {
                 float tw = u * 9f;
-                GUI.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].name, title);
+                GUI.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].Shown, title);
                 if (GUI.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), "Travel here", button))
                     TravelTo(picked);
             }
