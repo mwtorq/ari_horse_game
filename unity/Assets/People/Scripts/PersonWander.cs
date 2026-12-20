@@ -23,6 +23,10 @@ namespace People
         public float greetDistance = 3.2f;
         [Tooltip("Within this distance the person's head follows the player (Animator look-at IK).")]
         public float lookDistance = 9f;
+        [Tooltip("Ground speed of walk styles 1 and 2 (stroll, brisk) relative to style 0, measured on the clips.")]
+        public float strollSpeed = 0.77f, briskSpeed = 1.07f;
+        [Tooltip("Weight of the arms-only calm layer while talking: lower = bigger gestures.")]
+        public float calmArms = 0.45f;
         [Tooltip("No updates beyond this distance from the main camera.")]
         public float activeDistance = 120f;
 
@@ -32,6 +36,9 @@ namespace People
         float moveSpeed;
         bool engaged, greetTalking;
         float greetUntil, nextGreet, lookWeight, lift;
+        bool hasVars; float nextIdle, nextTalk, calm;
+        static readonly int IdleVarId = Animator.StringToHash("IdleVar"), WalkVarId = Animator.StringToHash("WalkVar"),
+            TalkVarId = Animator.StringToHash("TalkVar"), TalkOffsetId = Animator.StringToHash("TalkOffset");
         Vector3 player;
         Animator anim;
         static readonly int SpeedId = Animator.StringToHash("Speed");
@@ -43,13 +50,27 @@ namespace People
             anim = GetComponent<Animator>();
             if (anim != null && anim.runtimeAnimatorController != null)
                 foreach (var p in anim.parameters)
+                {
                     if (p.nameHash == TalkingId) hasTalking = true;
+                    if (p.nameHash == WalkVarId) hasVars = true;
+                }
             // Match ground speed to the stride: a Humanoid walk scales with the person's hip height.
             if (strideSpeed > 0f && anim != null && anim.isHuman)
             {
                 var hips = anim.GetBoneTransform(HumanBodyBones.Hips);
                 float hip = hips != null ? (hips.position.y - transform.position.y) : 0f;
                 if (hip > 0.3f) walkSpeed = strideSpeed * hip / strideHip;
+            }
+            // Each person has their own walk: mostly the usual one, some stroll, a few walk briskly (B303).
+            if (hasVars)
+            {
+                float r = Random.value;
+                int style = r < 0.5f ? 0 : r < 0.8f ? 1 : 2;
+                anim.SetInteger(WalkVarId, style);
+                walkSpeed *= style == 1 ? strollSpeed : style == 2 ? briskSpeed : 1f;
+                anim.SetInteger(IdleVarId, Random.Range(0, 2));
+                anim.SetFloat(TalkOffsetId, Random.value);
+                nextIdle = Time.time + Random.Range(3f, 12f);
             }
             home = transform.position;
             yawHome = transform.eulerAngles.y;
@@ -72,6 +93,7 @@ namespace People
         {
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            Vary();
             if (cam != null && Greet(cam.transform.position)) return;
             if (radius <= 0.05f || Talking())
             {
@@ -103,7 +125,7 @@ namespace People
 
             var dir = to / dist;
             var want = Quaternion.LookRotation(dir, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, 150f * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, 110f * Time.deltaTime);
             // Only walk once roughly facing the way; a person turns before stepping off.
             float facing = Vector3.Dot(transform.forward, dir);
             float speed = facing > 0.7f ? walkSpeed : 0f;
@@ -121,6 +143,33 @@ namespace People
             if (Ground(next, out float y)) next.y = y;
             transform.position = next;
             SetSpeed(facing > 0.7f ? walkSpeed : 0f);
+        }
+
+        /// <summary>Small changes that keep a crowd from looking like copies (B303): a standing person shifts between
+        /// idles now and then (looking around only briefly), a person in a conversation alternates talking and
+        /// listening, and talk gestures are toned down by the arms-only Calm layer.</summary>
+        void Vary()
+        {
+            if (!hasVars) return;
+            bool talking = Talking();
+            if (talking)
+            {
+                if (Time.time > nextTalk)
+                {
+                    bool speak = anim.GetInteger(TalkVarId) == 1 ? Random.value < 0.7f : Random.value < 0.35f;
+                    anim.SetInteger(TalkVarId, speak ? 0 : 1);
+                    nextTalk = Time.time + (speak ? Random.Range(3f, 8f) : Random.Range(2.5f, 6f));
+                }
+            }
+            else if (Time.time > nextIdle && !walking)
+            {
+                float r = Random.value;
+                int v = r < 0.5f ? 0 : r < 0.82f ? 1 : 2;
+                anim.SetInteger(IdleVarId, v);
+                nextIdle = Time.time + (v == 2 ? 4.4f : Random.Range(6f, 15f));   // the look-around clip is 4.5 s
+            }
+            calm = Mathf.MoveTowards(calm, talking ? calmArms : 0f, Time.deltaTime * 1.5f);
+            if (anim.layerCount > 1) anim.SetLayerWeight(1, calm);
         }
 
         /// <summary>Stop, turn to the player and say hello when they come close. True while engaged.</summary>
@@ -145,6 +194,7 @@ namespace People
                 if (hasTalking && !busyTalking && Time.time > nextGreet)
                 {
                     anim.SetBool(TalkingId, true);
+                    if (hasVars) { anim.SetInteger(TalkVarId, 0); anim.SetFloat(TalkOffsetId, Random.value); nextTalk = Time.time + 10f; }
                     greetTalking = true;
                     greetUntil = Time.time + Random.Range(2f, 3.2f);
                     nextGreet = Time.time + 25f;
