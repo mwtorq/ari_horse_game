@@ -1,0 +1,146 @@
+"""Ray's Clothing (backlog B273): extra everyday and show looks for the two riders.
+
+  python3 -I make_wardrobe.py <makehuman_data_dir> <unity/Assets/People>
+
+Adds options to Data/people_manifest.json and Data/people_unity.json and writes their textures into
+Art/Textures. No new meshes: every look is a new cloth texture on a garment the rider already has
+(Shirt_Button, Shirt_Tee, Shirt_Sweater, Pants_Jeans, Pants_Jods, Shoes_Western), so it costs texture memory
+only. Run it again after make_textures.py and make_unity_data.py, which rewrite the rider options.
+
+Folds and seams come from the garment itself: the MakeHuman ambient occlusion map for the button top
+(female_elegantsuit01, male_casualsuit02 from makehuman_system_assets, CC0), and the riders' own textures
+divided by the tint make_textures.py gave them for the tee, sweater, jods and boots. A fine procedural weave
+(wool, twill or denim) gives the cloth a surface at arm's length. Never a flat color.
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image, ImageFilter
+
+MH, PEOPLE = sys.argv[1], sys.argv[2]
+TEX = os.path.join(PEOPLE, 'Art', 'Textures')
+DATA = os.path.join(PEOPLE, 'Data')
+SIZE = 1024
+rng = np.random.default_rng(7)
+
+# The tints make_textures.py used, to recover each garment's shading from the game texture.
+TINT = {'Shirt_HorseTee': [0.93, 0.91, 0.86], 'Shirt_HorseSweater': [0.6, 0.47, 0.33], 'Pants_Jods': [0.8, 0.69, 0.5],
+        'Shoes_Western': [0.45, 0.27, 0.14]}
+BUTTON_SRC = {'F': 'clothes/female_elegantsuit01/female_elegantsuit01', 'M': 'clothes/male_casualsuit02/male_casualsuit02'}
+
+
+def load(path, mode='RGB'):
+    im = Image.open(path).convert(mode)
+    return im.resize((SIZE, SIZE), Image.LANCZOS) if im.size != (SIZE, SIZE) else im
+
+
+def recovered(tag, name):
+    """Shading (about 1.0 on average) from a rider texture that was shading * tint."""
+    a = np.asarray(load(os.path.join(TEX, f'Rider{tag}_{name}_col.jpg')), np.float32) / 255
+    t = np.array(TINT[name], np.float32)
+    g = (a / t[None, None]).mean(-1)
+    m = g[g > 0.05].mean()
+    return np.clip(g / m, 0, 1.6)
+
+
+def button_shading(tag):
+    ao = np.asarray(load(os.path.join(MH, BUTTON_SRC[tag] + '_ao.png'), 'L'), np.float32) / 255
+    ao = np.asarray(Image.fromarray((ao * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255
+    sh = ao ** 0.7
+    m = sh[sh > 0.05].mean()
+    return np.clip(sh / m, 0, 1.4)
+
+
+def weave(kind, amount):
+    """Fine cloth surface: 1.0 on average."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    n = rng.normal(0, 1, (SIZE, SIZE)).astype(np.float32)
+    n = np.asarray(Image.fromarray(((n * 0.15 + 0.5).clip(0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255 - 0.5
+    if kind == 'twill':       # diagonal ribs, as on breeches and denim
+        w = 0.5 * np.sin((x + y) * 2 * np.pi / 3.2) + n * 1.4
+    elif kind == 'wool':      # soft felted wool of a show coat
+        w = n * 1.6 + 0.25 * np.sin(x * 2 * np.pi / 2.6) * np.sin(y * 2 * np.pi / 2.6)
+    elif kind == 'jersey':    # cotton knit of a tee
+        w = 0.35 * np.sin(x * 2 * np.pi / 2.2) + n
+    else:                     # leather grain
+        w = np.asarray(Image.fromarray(((n * 2 + 0.5).clip(0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255 - 0.5
+        w = w * 2.2
+    return 1 + amount * w
+
+
+def plaid(kind, periods):
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    fu, fv = (x / SIZE * periods) % 1.0, (y / SIZE * periods) % 1.0
+    if kind == 'green':   # hunter green and navy flannel with a thin gold line
+        a, b, line_c = np.array([0.1, 0.27, 0.15]), np.array([0.05, 0.08, 0.14]), np.array([0.72, 0.6, 0.28])
+        k = ((fu < 0.48).astype(np.float32) + (fv < 0.48).astype(np.float32)) / 2
+        out = a[None, None] * (1 - k[..., None]) + b[None, None] * k[..., None]
+        line = ((np.abs(fu - 0.74) < 0.016) | (np.abs(fv - 0.74) < 0.016)).astype(np.float32)
+        return out * (1 - line[..., None]) + line_c[None, None] * line[..., None] * 0.7
+    raise ValueError(kind)
+
+
+def save(arr, name):
+    Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8), 'RGB').save(os.path.join(TEX, name), quality=90)
+    return name
+
+
+# id -> (category, label, meshes, material, how): every option a rider can buy at Ray's.
+LOOKS = [
+    # everyday
+    ('greenFlannel', 'shirt', ['Shirt_Button'], 'M_Shirt_GreenFlannel', ('button', 'plaid', 'green', 0.2)),
+    ('skyTee', 'shirt', ['Shirt_Tee'], 'M_Shirt_SkyTee', ('tee', 'solid', [0.45, 0.63, 0.8], 0.15)),
+    ('roseTee', 'shirt', ['Shirt_Tee'], 'M_Shirt_RoseTee', ('tee', 'solid', [0.82, 0.52, 0.58], 0.15)),
+    ('creamSweater', 'shirt', ['Shirt_Sweater'], 'M_Shirt_CreamSweater', ('sweater', 'solid', [0.86, 0.81, 0.7], 0.1)),
+    ('blackJeans', 'pants', ['Pants_Jeans'], 'M_Pants_BlackJeans', ('jeans', 'denim', [0.17, 0.17, 0.19], 0.2)),
+    # show
+    ('navyShowCoat', 'shirt', ['Shirt_Button'], 'M_Shirt_NavyShowCoat', ('button', 'wool', [0.09, 0.12, 0.24], 0.22)),
+    ('blackShowCoat', 'shirt', ['Shirt_Button'], 'M_Shirt_BlackShowCoat', ('button', 'wool', [0.07, 0.07, 0.075], 0.24)),
+    ('hunterShowCoat', 'shirt', ['Shirt_Button'], 'M_Shirt_HunterShowCoat', ('button', 'wool', [0.1, 0.2, 0.13], 0.22)),
+    ('whiteShowShirt', 'shirt', ['Shirt_Button'], 'M_Shirt_WhiteShowShirt', ('button', 'cotton', [0.9, 0.9, 0.88], 0.2)),
+    ('westernShowShirt', 'shirt', ['Shirt_Button'], 'M_Shirt_WesternShowShirt', ('button', 'cotton', [0.6, 0.1, 0.12], 0.3)),
+    ('whiteBreeches', 'pants', ['Pants_Jods'], 'M_Pants_WhiteBreeches', ('jods', 'twill', [0.9, 0.89, 0.85], 0.15)),
+    ('grayBreeches', 'pants', ['Pants_Jods'], 'M_Pants_GrayBreeches', ('jods', 'twill', [0.5, 0.5, 0.5], 0.15)),
+    ('blackTallBoots', 'shoes', ['Shoes_Western', 'Shoes_WesternShaft'], 'M_Shoes_BlackTall', ('boots', 'leather', [0.07, 0.065, 0.06], 0.55)),
+]
+
+man = json.load(open(os.path.join(DATA, 'people_manifest.json')))
+uni = json.load(open(os.path.join(DATA, 'people_unity.json')))
+made = 0
+for tag in ('F', 'M'):
+    model = f'Rider_{tag}'
+    P = f'Rider{tag}_'
+    shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
+             'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': recovered(tag, 'Pants_Jods'),
+             'boots': recovered(tag, 'Shoes_Western')}
+    jeans = np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255
+    normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
+    mats = man['materials'][model]
+    r = man['riders'][model]
+    urider = next(x for x in uni['riders'] if x['model'] == model)
+    for oid, cat, meshes, mname, (part, kind, col, smooth) in LOOKS:
+        if part == 'jeans':
+            # Black denim: the jeans' own wear and seams, from their luminance, in near-black.
+            g = jeans.mean(-1)
+            g = g / g[g > 0.05].mean()
+            arr = np.clip(g, 0, 1.8)[..., None] * np.array(col)[None, None] * weave('twill', 0.05)[..., None]
+        elif kind == 'plaid':
+            arr = plaid(col, 22 if tag == 'F' else 34) * (shade[part] * weave('twill', 0.04))[..., None]
+        else:
+            surf = {'wool': ('wool', 0.03), 'cotton': ('jersey', 0.035), 'solid': ('jersey', 0.04), 'twill': ('twill', 0.018),
+                    'leather': ('leather', 0.08), 'denim': ('twill', 0.05)}[kind]
+            arr = (shade[part] * weave(*surf))[..., None] * np.array(col, np.float32)[None, None]
+        base = save(arr, f'{P}{mname[2:]}_col.jpg'); made += 1
+        spec = {'base': base, 'smoothness': smooth}
+        if part in normals and os.path.exists(os.path.join(TEX, normals[part])): spec['normal'] = normals[part]
+        mats[mname] = spec
+        opt = {'meshes': meshes, 'material': mname, 'materialOn': meshes}
+        r['options'].setdefault(cat, {})[oid] = opt
+        # the Unity table (arrays only)
+        urider['options'] = [o for o in urider['options'] if o['id'] != oid] + [{'category': cat, 'id': oid, **opt}]
+        uni['materials'] = [m for m in uni['materials'] if not (m['model'] == model and m['name'] == mname)] + [{
+            'model': model, 'name': mname, 'baseMap': base, 'normalMap': spec.get('normal', ''), 'color': [1, 1, 1, 1],
+            'smoothness': smooth, 'alphaClip': 0.0, 'doubleSided': False, 'transparent': False, 'hairTint': False, 'variants': []}]
+
+json.dump(man, open(os.path.join(DATA, 'people_manifest.json'), 'w'), indent=1)
+json.dump(uni, open(os.path.join(DATA, 'people_unity.json'), 'w'), indent=1)
+print('RESULT wardrobe textures', made)
