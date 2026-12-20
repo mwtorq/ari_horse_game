@@ -21,6 +21,7 @@ namespace Ranch
             new Task { id = "pet", text = "Stroke a wild horse", need = 1, coins = 20, xp = 15 },
             new Task { id = "town", text = "Visit a shop in town", need = 1, coins = 20, xp = 15 },
             new Task { id = "swim", text = "Swim with a horse", need = 1, coins = 20, xp = 15 },
+            new Task { id = "dressage", text = "Ride a dressage move (piaffe, passage or pirouette)", need = 1, coins = 20, xp = 15 },
         };
 
         static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;

@@ -35,6 +35,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Ranch] notice board shots failed: " + e); }
                 try { Backlog.EditorTools.BacklogShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B244
                 catch (Exception e) { Debug.LogWarning("[Backlog] shots failed: " + e); }
+                try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
+                catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
             }
             catch (Exception e)
             {

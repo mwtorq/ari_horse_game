@@ -420,6 +420,15 @@ namespace Ranch
         /// quickly standing or walking, slowly at a trot, and hardly at all while still galloping.</summary>
         public float Stamina { get; private set; } = 1f;
         public bool Sprinting { get; private set; }
+
+        /// <summary>Dressage (Backlog.Dressage, design point 40): set each frame while a move is held, reset to -1 / 1 / 0.
+        /// paceOverride is the ground speed (m/s), animPace the speed the gait blend is shown at (a trot in place for
+        /// piaffe), animRate the stride tempo (slow and suspended for passage), spin degrees a second (pirouette), and
+        /// noSprint keeps the horse from sprinting (design point 42).</summary>
+        [System.NonSerialized] public float paceOverride = -1f, animPace = -1f, animRate = 1f, spin;
+        [System.NonSerialized] public bool noSprint;
+        /// <summary>Shown in place of the gait name while a dressage move or collected gait is held ("Piaffe").</summary>
+        [System.NonSerialized] public string styleName;
         public const float SprintPace = 1.3f, SprintSeconds = 12f;
 
         /// <summary>Flat out, or back to a gallop. Needs a fit horse with some energy left; goes straight up to a gallop.</summary>
@@ -466,7 +475,7 @@ namespace Ranch
                 if (Ridden && Gait == gaitSpeeds.Length - 1) Needs.TrainSpeed(dt * 0.0003f);      // about ten minutes of gallop for two points
             }
             // Sprint: faster than a gallop while the energy lasts; then the horse drops back by itself.
-            if (Sprinting && (!Ridden || Swimming || Gait < gaitSpeeds.Length - 1)) Sprinting = false;
+            if (Sprinting && (!Ridden || Swimming || noSprint || Gait < gaitSpeeds.Length - 1)) Sprinting = false;
             if (Sprinting)
             {
                 if (!Jumping) want *= SprintPace;
@@ -488,6 +497,7 @@ namespace Ranch
             // In the water a steep bank must not trap the horse: it can climb out anywhere short of a wall.
             body.slopeLimit = sea > RanchWater.WadeDepth ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
+            if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
@@ -496,6 +506,7 @@ namespace Ranch
             float turnRate = Mathf.Lerp(75f, 38f, Mathf.InverseLerp(1.5f, 11f, Speed));
             if (Speed < 0.3f) turnRate = 40f;
             heading += steer * turnRate * dt;
+            if (Ridden && !Swimming) heading += spin * dt;
             transform.rotation = Quaternion.Euler(0f, heading, 0f);
 
             // The body is long: stop the chest at fences before the controller capsule gets there.
@@ -537,11 +548,12 @@ namespace Ranch
             {
                 // The pace the horse means to go, not the measured one: frame-to-frame noise in the measured
                 // speed made the blend between standing and walking flicker, which read as twitching.
-                animator.SetFloat(SpeedId, Speed, 0.1f, dt);
+                bool dressage = Ridden && !Jumping && !Swimming && animPace >= 0f;
+                animator.SetFloat(SpeedId, dressage ? animPace : Speed, 0.1f, dt);
                 // Past a gallop the stride quickens with the pace, so the hooves do not slide.
                 float top = gaitSpeeds[gaitSpeeds.Length - 1];
-                animator.speed = Jumping ? 1f : Mathf.Clamp(Speed / Mathf.Max(0.1f, top), 1f, 1.4f);
-                animator.SetFloat(TurnId, Speed > 0.3f ? steer : 0f, 0.2f, dt);
+                animator.speed = Jumping ? 1f : Mathf.Clamp(Speed / Mathf.Max(0.1f, top), 1f, 1.4f) * (dressage ? animRate : 1f);
+                animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, grazing && Speed < 0.05f);
             }
         }
