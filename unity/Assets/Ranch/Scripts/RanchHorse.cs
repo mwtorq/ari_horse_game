@@ -213,6 +213,9 @@ namespace Ranch
         float eatUntil;
         float heading, steer, fallSpeed, lean, pitchTilt;
         int shownGait = 1;
+        float wetUntil;
+        /// <summary>True in the sea and for a few seconds after leaving it.</summary>
+        public bool AtWater => Time.time < wetUntil;
         float strideTempo = 1f, neckBend;
         Transform[] neck;
         float restUntil;
@@ -502,7 +505,9 @@ namespace Ranch
             }
             Swimming = sea > RanchWater.SwimDepth && !Jumping;
             // In the water a steep bank must not trap the horse: it can climb out anywhere short of a wall.
-            body.slopeLimit = sea > RanchWater.WadeDepth ? 80f : 45f;
+            // The bank above the waterline counts too: the easy climb lasts a few seconds after the last water.
+            if (sea > 0.05f) wetUntil = Time.time + 4f;
+            body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
             float rate = want > Speed ? 2.6f : 4.2f;
@@ -655,14 +660,17 @@ namespace Ranch
             neck = chain.ToArray();
         }
 
-        /// <summary>After the animation has posed the horse: it looks where it is going, so the neck and head
-        /// bend into a turn (more at a walk than at a gallop).</summary>
+        /// <summary>After the animation has posed the horse: a slight look into a real turn. Kept small (7 degrees
+        /// at a walk, 4 at a gallop) and only past a clear steer: the first version bent up to 26 degrees for any
+        /// small sideways push of the finger, which held the head turned sideways while riding (B322).</summary>
         void LateUpdate()
         {
             if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;
             float dt = Time.deltaTime;
-            float want = Speed > 0.3f && !Jumping && !grazing ? steer * Mathf.Lerp(26f, 12f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
-            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3.5f * dt));
+            if (dt <= 0f) return;          // paused: the animation is not re-posing the bones, so nothing may be added
+            float hard = Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)) * Mathf.Sign(steer);
+            float want = Speed > 0.3f && !Jumping && !grazing ? hard * Mathf.Lerp(7f, 4f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
+            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3f * dt));
             if (Mathf.Abs(neckBend) < 0.3f) return;
             Vector3 up = transform.up;
             float each = neckBend / neck.Length;

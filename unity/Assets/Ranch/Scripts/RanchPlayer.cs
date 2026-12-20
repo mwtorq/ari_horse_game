@@ -30,6 +30,8 @@ namespace Ranch
 
         CharacterController body;
         float yaw, pitch, fallSpeed;
+        float wetUntil, shoreStall;
+        Vector3 mountWas;
         int moveFinger = -1, lookFinger = -1;
         Vector2 stickOrigin, stickNow, lookSmoothed;
         Vector3 velocity;
@@ -168,7 +170,10 @@ namespace Ranch
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.SurfaceDepth(transform.position);
             bool swim = sea > RanchWater.SwimDepth;
-            body.slopeLimit = sea > RanchWater.WadeDepth ? 80f : 50f;      // a steep bank must not trap a swimmer
+            // A steep bank must not trap a swimmer, and the bank goes on above the waterline: the easy climb lasts a
+            // few seconds after the last water.
+            if (sea > 0.05f) wetUntil = Time.time + 4f;
+            body.slopeLimit = Time.time < wetUntil ? 80f : 50f;
             speed = swim ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
@@ -193,6 +198,17 @@ namespace Ranch
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;
             moved.y = 0f;
+            // Pushing at the shore and getting nowhere: step up onto the bank ahead, no jump and no button (B325).
+            bool stalled = dt > 0f && Time.time < wetUntil && transform.position.y < 1f && wish.sqrMagnitude > 0.25f && moved.magnitude / dt < wish.magnitude * 0.3f;
+            shoreStall = stalled ? shoreStall + dt : 0f;
+            if (shoreStall > 0.45f && RanchWater.ShoreAhead(transform.position, wish, out Vector3 bank))
+            {
+                body.enabled = false;
+                transform.position = bank;
+                body.enabled = true;
+                fallSpeed = 0f;
+                shoreStall = 0f;
+            }
             if (dt > 0f && moved.magnitude / dt < velocity.magnitude * 0.5f) velocity = moved / dt;
 
             // Subtle step bob so walking does not feel like gliding.
@@ -341,6 +357,18 @@ namespace Ranch
         {
             // Stick left and right steers. A push up or down steps one gait, then needs a release.
             mount.Steer(Mathf.Abs(move.x) > 0.15f ? move.x : 0f);
+            // A horse asked to go, at the water's edge, and held by the bank: set it on top of the bank (B325).
+            Vector3 mountNow = mount.transform.position;
+            Vector3 went = mountNow - mountWas;
+            went.y = 0f;
+            mountWas = mountNow;
+            bool held = dt > 0f && mount.AtWater && mountNow.y < 1f && mount.Gait > 0 && !mount.Jumping && went.magnitude / dt < 0.35f;
+            shoreStall = held ? shoreStall + dt : 0f;
+            if (shoreStall > 0.7f)
+            {
+                shoreStall = 0f;
+                if (RanchWater.ShoreAhead(mountNow, mount.transform.forward, out Vector3 bank, 14f)) mount.PlaceAt(bank);
+            }
             if (!gaitLatch && Mathf.Abs(move.y) > 0.65f && Mathf.Abs(move.y) > Mathf.Abs(move.x))
             {
                 mount.StepGait(move.y > 0f ? 1 : -1);
@@ -385,6 +413,16 @@ namespace Ranch
             view.rotation = Quaternion.LookRotation(focus - view.position, Vector3.up);
         }
 
+        // Keyboard up and down arrows step the gait like the two arrow buttons (B323). Read in OnGUI as key events,
+        // once per press.
+        static bool StepKey(int dir)
+        {
+            Event e = Event.current;
+            if (e.type != EventType.KeyDown || e.keyCode != (dir > 0 ? KeyCode.UpArrow : KeyCode.DownArrow)) return false;
+            e.Use();
+            return true;
+        }
+
         Rect ActionRect(int slot)
         {
             float h = Mathf.Max(44f, Screen.height * 0.12f);
@@ -394,12 +432,11 @@ namespace Ranch
 
         bool OverButton(Vector2 gui)
         {
-            if (LookButtonRect().Contains(gui)) return true;
-            if (RanchMap.Available && MapButtonRect().Contains(gui)) return true;
+            if (RanchHud.OverMenu(gui, 4)) return true;
             if (inWater && WaterButtonRect().Contains(gui)) return true;
             if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             var shown = mount != null ? mount : nearHorse;
-            if (shown != null && shown.Tamed && NameButtonRect().Contains(gui)) return true;
+            if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
             if (ExtraOver != null)
                 foreach (System.Func<Vector2, bool> f in ExtraOver.GetInvocationList()) if (f(gui)) return true;
@@ -491,7 +528,7 @@ namespace Ranch
             return null;
         }
 
-        /// <summary>A tame horse that can't be ridden yet (Backlog.Breeding: a foal too young for a rider) returns
+        /// <summary>A tame horse that can't be ridden yet (Backlog.Breeding: a foal too young for a rider; Backlog.BarnChores: a horse in just a halter) returns
         /// the line to show; null lets the rider on.</summary>
         public static System.Func<RanchHorse, string> RefuseRide;
 
@@ -581,22 +618,27 @@ namespace Ranch
             return new Rect(u * 1.2f + u * 9f - u * 2.6f, u * 1.2f, u * 2.9f, u * 1.15f);
         }
 
-        void DrawNeeds(RanchHorse h)
+        static bool NeedsLow(RanchHorse h)
+        {
+            return h != null && h.Needs != null && (h.Needs.hunger < 0.4f || h.Needs.thirst < 0.4f || h.Needs.coat < 0.25f);
+        }
+
+        void DrawNeeds(RanchHorse h, bool brief = false)
         {
             if (h == null || h.Needs == null || white == null) return;
             float u = Mathf.Max(18f, Screen.height * 0.035f);
             float x = u * 1.2f, y = u * 1.2f, w = u * 9f;
             GUI.color = new Color(0f, 0f, 0f, 0.38f);
             extraNames.Clear(); extraValues.Clear();
-            if (h.Tamed && ExtraStats != null) ExtraStats(h, extraNames, extraValues);              // turn, obedience, calm (Backlog.HorseStats)
-            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (h.Tamed ? 8.1f + 1.25f * extraNames.Count : 5.6f)), white);
+            if (h.Tamed && !brief && ExtraStats != null) ExtraStats(h, extraNames, extraValues);              // turn, obedience, calm (Backlog.HorseStats)
+            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (brief ? 5.4f : h.Tamed ? 8.1f + 1.25f * extraNames.Count : 5.6f)), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
             GUI.color = Color.white;
             string note = NameNote != null ? NameNote(h) : null;                       // "Mare", "Gelding" (Backlog.HorseSex)
             GUI.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
             // Any horse of yours can be given a name: the button opens the keyboard, Done keeps what was typed.
-            if (h.Tamed)
+            if (h.Tamed && !brief)
             {
                 if (naming != null && namingHorse == h)
                 {
@@ -616,7 +658,7 @@ namespace Ranch
             }
             string[] names = { "Fed", "Water", "Coat" };
             float[] values = { h.Needs.hunger, h.Needs.thirst, h.Needs.coat };
-            if (h.Tamed)
+            if (h.Tamed && !brief)
             {
                 // What this horse is good at: steady blue bars that grow with work, under the three needs.
                 var nl = new System.Collections.Generic.List<string> { "Fed", "Water", "Coat", "Speed", "Jumping" };
@@ -745,7 +787,8 @@ namespace Ranch
         {
             Rect look = LookButtonRect();
             float w = look.height * 3.4f;
-            return new Rect(Screen.width - w - look.height * 0.9f, look.y + look.height * 1.35f, w, look.height);
+            // left of the three-dot list, so the two never cover each other
+            return new Rect(Screen.width - w - look.height * 4.5f, look.y + look.height * 1.35f, w, look.height);
         }
 
         void ExitWater()
@@ -779,11 +822,21 @@ namespace Ranch
             {
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
-            if (RanchMap.Available)
+            // Top right: one small three-dot button; Map and the look setting are on its list (B324).
+            buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
+            GUI.color = new Color(1f, 1f, 1f, 0.8f);
+            if (GUI.Button(RanchHud.MenuRect(), RanchHud.Dots, buttonStyle)) RanchHud.MenuOpen = !RanchHud.MenuOpen;
+            if (RanchHud.MenuOpen)
             {
-                buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
-                GUI.color = new Color(1f, 1f, 1f, 0.8f);
-                if (GUI.Button(MapButtonRect(), "Map", buttonStyle)) { RanchMap.Toggle(); GUI.color = Color.white; return; }
+                GUI.color = new Color(1f, 1f, 1f, 0.92f);
+                if (RanchMap.Available && GUI.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { RanchHud.MenuOpen = false; RanchMap.Toggle(); GUI.color = Color.white; return; }
+                if (GUI.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
+                {
+                    dragScene = !dragScene;
+                    PlayerPrefs.SetInt("ranch_look_drag_scene", dragScene ? 1 : 0);
+                    PlayerPrefs.Save();
+                    Say(dragScene ? "Two fingers now drag the scene." : "Two fingers now turn the view.");
+                }
             }
             if (Time.time >= waterCheckAt)
             {
@@ -805,15 +858,6 @@ namespace Ranch
                 if (GUI.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;
                 if (diveDepth > 0.05f && GUI.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
             }
-            buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
-            GUI.color = new Color(1f, 1f, 1f, 0.8f);
-            if (GUI.Button(LookButtonRect(), dragScene ? "Look: drag the scene" : "Look: turn the view", buttonStyle))
-            {
-                dragScene = !dragScene;
-                PlayerPrefs.SetInt("ranch_look_drag_scene", dragScene ? 1 : 0);
-                PlayerPrefs.Save();
-            }
-
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
             buttonStyle.fontSize = Mathf.Max(14, Screen.height / 26);
             // A horse on the lead: the button stays up wherever you walk.
@@ -822,14 +866,14 @@ namespace Ranch
             if (mount != null)
             {
                 if (GUI.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump()) Say("Pick up a trot or faster to jump.");
-                if (GUI.Button(ActionRect(2), "Faster", buttonStyle))
+                if (GUI.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1))
                 {
                     int before = mount.Gait;
                     mount.StepGait(1);
                     if (mount.Gait == before && mount.Gait < RanchHorse.GaitNames.Length - 1)
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to gallop.");
                 }
-                if (GUI.Button(ActionRect(1), "Slower", buttonStyle)) mount.StepGait(-1);
+                if (GUI.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) mount.StepGait(-1);
                 // Sprint: one tap to go flat out, another to ease back. The bar on the button is the energy left.
                 Rect sr = ActionRect(4);
                 if (GUI.Button(sr, mount.Sprinting ? "Ease up" : "Sprint", buttonStyle))
@@ -966,7 +1010,8 @@ namespace Ranch
                 if (GUI.Button(ActionRect(0), what, buttonStyle) && !(feedStation && full)) UseStation(nearStation);
                 GUI.enabled = true;
             }
-            DrawNeeds(mount != null ? mount : nearHorse);
+            // Riding: the horse panel shows only when a need runs low; beside a horse on foot it shows in full (B324).
+            if (mount == null || NeedsLow(mount)) DrawNeeds(mount != null ? mount : nearHorse, mount != null);
 
             if (Time.time < noticeUntil && notice.Length > 0)
             {

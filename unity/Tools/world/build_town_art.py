@@ -29,6 +29,7 @@ UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timbe
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_siding_red": 1.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "t_beachrock": 1.6, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
@@ -1453,6 +1454,229 @@ def coral():
 
 
 # ------------------------------------------------------------------ main
+# ------------------------------------------------------------------ the beach (B342)
+def pier():
+    """Plank pier. Origin at the shoreline on the water surface; it runs 30 m out along -Y (the model front).
+    Deck top 0.85 m above the water; a ramp at the landward end comes down onto the sand."""
+    import random
+    rnd = random.Random(11)
+    m = Mesh("Pier")
+    top, half, L = 0.85, 1.3, 30.0
+    n = int(L / 0.24)
+    for i in range(n):
+        y = 2.0 - (i + 0.5) * (L + 2.0) / n
+        m.box("t_wood_old", (rnd.uniform(-0.03, 0.03), y, top - 0.03), (2 * half + rnd.uniform(0.0, 0.12), (L + 2.0) / n - 0.012, 0.06))
+    for x in (-half + 0.12, 0.0, half - 0.12):
+        m.box("t_timber", (x, -L / 2 + 1.0, top - 0.16), (0.14, L + 2.0, 0.2))
+    for i in range(8):
+        y = 1.2 - i * (L + 0.6) / 7
+        for x in (-half + 0.05, half - 0.05):
+            tall = 1.45 if i in (0, 7) or i % 2 == 0 else 0.25
+            m.cyl("t_timber", (x, y, -4.5), 0.13, 4.5 + top + tall, sides=9, r1=0.115)
+        m.box("t_timber", (0, y, top - 0.36), (2 * half + 0.2, 0.12, 0.18))
+    # landward ramp: 6.5 m long, from the deck down into the sand
+    for i in range(24):
+        t = (i + 0.5) / 24
+        m.box("t_wood_old", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
+    for x in (-half + 0.12, half - 0.12):
+        m.beam("t_timber", (x, 2.0, top - 0.17), (x, 8.5, top - 1.12), 0.14, 0.2)
+    # rope rails between the tall posts, and a ladder at the head
+    for x in (-half + 0.05, half - 0.05):
+        ys = [1.2 - i * (L + 0.6) / 7 for i in range(8) if i in (0, 7) or i % 2 == 0]
+        for a, b in zip(ys, ys[1:]):
+            k = 6
+            for j in range(k):
+                t0, t1 = j / k, (j + 1) / k
+                z0 = top + 1.2 - 0.9 * 4 * t0 * (1 - t0) * 0.35
+                z1 = top + 1.2 - 0.9 * 4 * t1 * (1 - t1) * 0.35
+                m.beam("t_rope", (x, a + (b - a) * t0, z0), (x, a + (b - a) * t1, z1), 0.045)
+    for x in (-0.28, 0.28):
+        m.box("t_timber", (x, -L - 0.08, top - 1.0), (0.07, 0.07, 2.6))
+    for k in range(7):
+        m.box("t_timber", (0, -L - 0.08, top - 2.1 + k * 0.32), (0.56, 0.05, 0.05))
+    return m.finish()
+
+
+def rowboat():
+    """Wooden rowing boat pulled up on the sand, 3.7 m long. Bow toward -Y."""
+    m = Mesh("Rowboat")
+    bm = m.bm
+    NS, NJ, Lh, H = 12, 6, 1.85, 0.58
+    def station(t, inset):
+        w = 0.72 * (1 - max(0.0, (t - 0.42) / 0.58) ** 2.3) * (0.74 + 0.26 * min(1.0, t / 0.42))
+        w = max(w - inset, 0.015)
+        keel = 0.04 + 0.30 * max(0.0, (t - 0.55) / 0.45) ** 2 + inset * 0.8
+        sheer = H + 0.10 * (2 * t - 1) ** 2
+        y = Lh - t * 2 * Lh
+        y = y - inset * (1 if t < 0.02 else 0) * 0.9 + (inset * 0.9 if t > 0.98 else 0)
+        pts = []
+        for j in range(-NJ, NJ + 1):
+            a = abs(j) / NJ * math.pi / 2
+            x = math.copysign(w * math.sin(a) ** 0.75, j) if j else 0.0
+            z = keel + (sheer - keel) * (1 - math.cos(a)) ** 1.15
+            pts.append(bm.verts.new((x, y, z)))
+        return pts
+    def shell(inset, mat, outward):
+        rows = [station(i / NS, inset) for i in range(NS + 1)]
+        faces = []
+        for i in range(NS):
+            for j in range(2 * NJ):
+                faces.append(bm.faces.new((rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j])))
+        faces.append(bm.faces.new(rows[0]))                       # the transom (stern, +Y)
+        bm.normal_update()
+        for f in faces:
+            c = f.calc_center_median()
+            out = c - Vector((0, c.y * 0.9, 0.42))
+            if (f.normal.dot(out) > 0) != outward:
+                f.normal_flip()
+        m._tag(faces, mat)
+        return rows
+    o = shell(0.0, "t_blue", True)
+    i_ = shell(0.045, "t_wood", False)
+    rim = []
+    for i in range(NS):
+        for j in (0, 2 * NJ):
+            rim.append(bm.faces.new((o[i][j], o[i + 1][j], i_[i + 1][j], i_[i][j])))
+    for j in range(2 * NJ):
+        f = bm.faces.new((o[0][j], o[0][j + 1], i_[0][j + 1], i_[0][j]))
+        rim.append(f)
+    bm.normal_update()
+    for f in rim[:2 * NS]:
+        if f.normal.z < 0:
+            f.normal_flip()
+    for f in rim[2 * NS:]:
+        bm.faces.remove(f)                                        # the transom ring is covered by the cap board below
+    m._tag(rim[:2 * NS], "t_wood")
+    m.box("t_wood", (0, Lh - 0.02, 0.50), (1.12, 0.07, 0.42))     # transom board
+    for y, w in ((0.95, 1.16), (0.0, 1.34), (-0.95, 0.98)):       # thwarts
+        m.box("t_wood", (0, y, 0.40), (w, 0.24, 0.035))
+    for sx in (-1, 1):                                            # oars laid across the thwarts
+        m.beam("t_wood_old", (sx * 0.20, 1.45, 0.45), (sx * 0.24, -0.55, 0.45), 0.045)
+        m.box("t_wood_old", (sx * 0.245, -0.8, 0.45), (0.14, 0.5, 0.02))
+    m.box("t_wood", (0, 0, 0.02), (0.06, 3.3, 0.08))              # keel
+    ob = m.finish(recalc=False)
+    ob.data.transform(Matrix.Rotation(math.radians(11), 4, 'Y'))  # heeled over on the sand
+    return ob
+
+
+def beach_umbrella(name, col):
+    m = Mesh(name)
+    m.cyl("t_white", (0, 0, -0.5), 0.028, 2.75, sides=8)
+    bm = m.bm
+    segs, R, zt, zr = 12, 1.45, 2.34, 1.92
+    tip = (0, 0, zt)
+    for k in range(segs):
+        a0, a1 = 2 * math.pi * k / segs, 2 * math.pi * (k + 1) / segs
+        p0 = (R * math.cos(a0), R * math.sin(a0), zr)
+        p1 = (R * math.cos(a1), R * math.sin(a1), zr)
+        mid0 = (0.55 * R * math.cos(a0), 0.55 * R * math.sin(a0), zt - 0.14)
+        mid1 = (0.55 * R * math.cos(a1), 0.55 * R * math.sin(a1), zt - 0.14)
+        mat = col if k % 2 == 0 else "t_canvas"
+        for quad in ((tip, mid0, mid1), (mid0, p0, p1, mid1)):
+            vs = [bm.verts.new(p) for p in quad]
+            f = bm.faces.new(vs)
+            g = bm.faces.new([bm.verts.new((p[0], p[1], p[2] - 0.012)) for p in quad][::-1])   # the underside
+            m._tag([f, g], mat)
+        m.beam("t_white", (0, 0, zt - 0.2), (p0[0], p0[1], zr - 0.01), 0.014)
+    m.cyl("t_white", (0, 0, zt), 0.035, 0.1, sides=8, r1=0.01)
+    ob = m.finish(recalc=False)
+    ob.data.transform(Matrix.Rotation(math.radians(7), 4, 'X'))
+    return ob
+
+
+def beach_chair():
+    """Wooden sun lounger with a canvas sling, head end toward +Y (it faces the water at -Y)."""
+    m = Mesh("BeachChair")
+    for x in (-0.3, 0.3):
+        m.box("t_wood", (x, -0.25, 0.26), (0.05, 1.45, 0.05))
+        m.beam("t_wood", (x, 0.45, 0.27), (x, 0.98, 0.78), 0.05)
+        m.beam("t_wood", (x, 0.92, 0.72), (x, 1.12, 0.0), 0.04)
+        for y in (-0.9, 0.3):
+            m.box("t_wood", (x, y, 0.12), (0.05, 0.05, 0.27))
+    for y in (-0.95, 0.45):
+        m.box("t_wood", (0, y, 0.26), (0.6, 0.05, 0.04))
+    m.box("t_wood", (0, 0.98, 0.78), (0.66, 0.04, 0.04))
+    m.box("t_canvas", (0, -0.25, 0.292), (0.54, 1.38, 0.016))
+    m.beam("t_canvas", (0, 0.45, 0.30), (0, 0.97, 0.80), 0.54, 0.016)
+    return m.finish()
+
+
+def _blob(m, mat, c, sz, seed, sub=3, rough=0.22, freq=1.1):
+    from mathutils import noise
+    r = bmesh.ops.create_icosphere(m.bm, subdivisions=sub, radius=1.0)
+    for v in r["verts"]:
+        d = v.co.normalized()
+        k = 1 + rough * noise.noise(d * freq + Vector((seed * 7.3, seed * 1.9, seed * 4.1))) \
+            + rough * 0.4 * noise.noise(d * freq * 3.1 + Vector((seed, 0, 0)))
+        v.co = Vector((c[0] + d.x * k * sz[0], c[1] + d.y * k * sz[1], c[2] + d.z * k * sz[2]))
+    m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
+
+
+def beach_rock():
+    m = Mesh("BeachRock")
+    _blob(m, "t_beachrock", (0, 0, 0.2), (0.95, 0.72, 0.56), 1, sub=4, rough=0.5, freq=1.7)
+    _blob(m, "t_beachrock", (0.85, 0.35, 0.05), (0.45, 0.38, 0.3), 2, sub=3, rough=0.5, freq=1.9)
+    _blob(m, "t_beachrock", (-0.7, -0.5, 0.02), (0.3, 0.36, 0.24), 3, sub=3, rough=0.5, freq=1.9)
+    return m.finish()
+
+
+def driftwood():
+    """A bleached log with two broken branch stubs, lying on the sand."""
+    from mathutils import noise
+    m = Mesh("Driftwood")
+    bm = m.bm
+    def limb(p0, p1, r0, r1, seed, n=9, sides=9):
+        p0, p1 = Vector(p0), Vector(p1)
+        ax = (p1 - p0).normalized()
+        u = ax.cross(Vector((0, 0, 1))).normalized()
+        w = ax.cross(u)
+        rings = []
+        for i in range(n + 1):
+            t = i / n
+            c = p0.lerp(p1, t) + u * 0.12 * math.sin(t * 3.1 + seed) + w * 0.05 * math.sin(t * 5 + seed * 2)
+            r = (r0 + (r1 - r0) * t) * (1 + 0.12 * noise.noise(Vector((t * 4, seed, 0))))
+            rings.append([bm.verts.new(c + (u * math.cos(a) + w * math.sin(a)) * r * (1 + 0.1 * math.sin(a * 3 + t * 9)))
+                          for a in [2 * math.pi * k / sides for k in range(sides)]])
+        fs = []
+        for i in range(n):
+            for k in range(sides):
+                fs.append(bm.faces.new((rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][(k + 1) % sides], rings[i + 1][k])))
+        fs.append(bm.faces.new(rings[0][::-1]))
+        fs.append(bm.faces.new(rings[-1]))
+        m._tag(fs, "t_driftwood")
+    limb((-1.5, 0, 0.13), (1.5, 0.2, 0.11), 0.15, 0.085, 1)
+    limb((0.3, 0.05, 0.14), (0.85, 0.55, 0.42), 0.06, 0.03, 2, n=4, sides=7)
+    limb((-0.6, 0.0, 0.14), (-0.95, -0.5, 0.30), 0.07, 0.035, 3, n=4, sides=7)
+    return m.finish()
+
+
+def dune_grass():
+    """A clump of marram grass: narrow arching blades up to 0.9 m (its material is drawn two-sided)."""
+    import random
+    rnd = random.Random(5)
+    m = Mesh("DuneGrass")
+    bm = m.bm
+    faces = []
+    for b in range(26):
+        a = rnd.uniform(0, 6.283)
+        x0, y0 = rnd.gauss(0, 0.13), rnd.gauss(0, 0.13)
+        Hh, lean, w0 = rnd.uniform(0.45, 0.95), rnd.uniform(0.15, 0.6), rnd.uniform(0.012, 0.02)
+        dx, dy = math.cos(a), math.sin(a)
+        px, py = -dy, dx
+        prev = None
+        for k in range(5):
+            t = k / 4
+            cx, cy = x0 + dx * lean * t * t, y0 + dy * lean * t * t
+            z = Hh * (t - 0.28 * t * t) - 0.04
+            w = w0 * (1 - t) + 0.002
+            cur = (bm.verts.new((cx - px * w, cy - py * w, z)), bm.verts.new((cx + px * w, cy + py * w, z)))
+            if prev:
+                faces.append(bm.faces.new((prev[0], prev[1], cur[1], cur[0])))
+            prev = cur
+    m._tag(faces, "t_dunegrass")
+    return m.finish(recalc=False)
+
+
 def main():
     copy_textures()
     siding_textures()
@@ -1532,6 +1756,18 @@ def main():
         export([city_building(name, tiers, fac, crown)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
+
+    # the beach (B342)
+    for name, fn, round_ in [("Pier", pier, False), ("Rowboat", rowboat, True),
+                             ("BeachUmbrellaRed", lambda: beach_umbrella("BeachUmbrellaRed", "t_red"), False),
+                             ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
+                             ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
+                             ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False)]:
+        clear()
+        ob = fn()
+        if round_:
+            soften(ob, angle=50.0)
+        export([ob], name, smooth=round_)
 
     # the hidden mer-city
     for name, fn in [("MerDome", mer_dome), ("MerSpire", mer_spire), ("MerColumn", mer_column),

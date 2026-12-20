@@ -271,7 +271,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - An **American country town** close to the ranch, without walls: a plaza, the shops, a brick clock tower, and homes you can walk into.
 - **Four neighbor farms** with their owners, a **dressage arena**, **jump ring**, **racetrack** and **barrel pen**, a **beach**, a **gem mine**, forests and a dark forest.
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
-- A **hidden underwater city** in the northwest, about 35 m down. Nothing shows from the surface; you find it only by walking to the back of the **cave** between the forest and the coast. Its own cave leads back.
+- A **hidden underwater city** in the northwest, about 35 m down. Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through. Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.
 - **World map screen** (Map button): places stay fogged until you discover them, then show in gold.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along. **(Checked on device: "fast travel worked".)**

@@ -32,6 +32,15 @@ namespace Ranch
         static readonly Item WateringCan = new Item { id = "can", name = "Watering can", what = "waters 6 garden beds; fill it at the pump (keeps)", price = 15, pack = 1 };
         // Stall auto-care machine (Backlog.BarnChores, backlog B265; older ask D4: level 3, 225 coins).
         static readonly Item AutoCare = new Item { id = "autocare", name = "Stall auto-care machine", what = "feeds and waters every horse in its stall; set up in the barn's food room (keeps)", price = 225, pack = 1, level = 3 };
+        // Tack (Backlog.BarnChores tack room): bought once, then any of your horses can wear it. The Western
+        // saddle, Western bridle and halter come with every ranch; English starters also get the English set.
+        static readonly Item SaddleEnglish = new Item { id = "tack_saddle_english", name = "English saddle", what = "close-contact saddle with a pad, leathers and irons (keeps)", price = 120, pack = 1 };
+        static readonly Item SaddleWestern = new Item { id = "tack_saddle_western", name = "Western saddle", what = "deep seat and horn for long rides (keeps)", price = 150, pack = 1 };
+        static readonly Item BridleEnglish = new Item { id = "tack_bridle_english", name = "English bridle", what = "black snaffle bridle with browband and noseband (keeps)", price = 45, pack = 1 };
+        static readonly Item BridleWestern = new Item { id = "tack_bridle_western", name = "Western bridle", what = "brown headstall with split reins (keeps)", price = 40, pack = 1 };
+        static readonly Item Martingale = new Item { id = "tack_martingale", name = "Running martingale", what = "keeps the head from coming up too high (keeps)", price = 30, pack = 1 };
+        static readonly Item Pads = new Item { id = "tack_pads", name = "Saddle pads", what = "navy and burgundy pads for the English saddle; a white one comes with it (keeps)", price = 25, pack = 1 };
+        static readonly Item Halter = new Item { id = "tack_halter", name = "Rope halter", what = "for leading and turnout; ride in a bridle (keeps)", price = 10, pack = 1 };
         // Boosted horse food and water (Backlog.HorseBoosts, design point 12; backlog B314).
         static readonly Item SweetFeed = new Item { id = "sweetfeed", name = "Sweet feed", what = "3 scoops: fills a horse up, keeps it fed longer and its sprints last longer for a while", price = 24, pack = 3 };
         static readonly Item Electrolytes = new Item { id = "electrolytes", name = "Electrolyte water mix", what = "3 doses: quenches a horse fully and keeps it watered longer for a game day", price = 18, pack = 3 };
@@ -62,7 +71,7 @@ namespace Ranch
         {
             if (shop.Contains("Treat")) return new[] { Treats, Snack, SweetFeed, Electrolytes, MerTreats };
             if (shop.Contains("Garden")) return new[] { Carrots, CarrotSeeds, LettuceSeeds, WateringCan, Rake, Nutrients, FastGrow, BigGrow };
-            if (shop.Contains("Tack")) return new[] { Brush };
+            if (shop.Contains("Tack")) return new[] { SaddleEnglish, SaddleWestern, BridleEnglish, BridleWestern, Martingale, Pads, Halter, Brush };
             if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba, AutoCare, Rig };
             return new Item[0];
         }
@@ -102,8 +111,7 @@ namespace Ranch
 
         static Rect TasksButtonRect()
         {
-            float h = Mathf.Max(30f, Screen.height * 0.075f);
-            return new Rect((Screen.width - h * 3.2f) / 2f, Screen.height * 0.012f + Mathf.Max(13, Screen.height / 30) * 1.9f, h * 3.2f, h);
+            return RanchHud.MenuSlot(1);          // on the three-dot list (B324)
         }
 
         static Rect PanelRect()
@@ -116,7 +124,7 @@ namespace Ranch
         public bool Over(Vector2 gui)
         {
             if (open != null || tasksOpen) return true;
-            if (TasksButtonRect().Contains(gui)) return true;
+            if (RanchHud.MenuOpen && TasksButtonRect().Contains(gui)) return true;
             return near != null && ShopButtonRect().Contains(gui);
         }
 
@@ -132,17 +140,34 @@ namespace Ranch
             int u = Mathf.Max(13, Screen.height / 30);
             label.fontSize = u; title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
-            // Coins and level, top center.
+            // Coins, gems and level, top center: a coin and a gem drawn as icons with their numbers (B324). The XP
+            // count moved to the tasks list.
             int level = RanchWallet.Level;
-            string gems = RanchWallet.Gems > 0 ? $"     Gems {RanchWallet.Gems}" : "";
-            string top = level >= RanchWallet.MaxLevel
-                ? $"Coins {RanchWallet.Coins}{gems}     Level {level}"
-                : $"Coins {RanchWallet.Coins}{gems}     Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
-            var tr = new Rect(Screen.width * 0.25f, Screen.height * 0.012f, Screen.width * 0.5f, u * 1.7f);
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(tr.x + 2f, tr.y + 2f, tr.width, tr.height), top, title);
-            GUI.color = Color.white;
-            GUI.Label(tr, top, title);
+            string xpLine = level >= RanchWallet.MaxLevel ? $"Level {level}" : $"Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
+            {
+                float ih = u * 1.25f, gap = u * 0.45f, hy0 = Screen.height * 0.012f + u * 0.2f;
+                bool hasGems = RanchWallet.Gems > 0;
+                string coinText = RanchWallet.Coins.ToString(), gemText = RanchWallet.Gems.ToString(), lv = "Lv " + level;
+                var leftStyle = new GUIStyle(title) { alignment = TextAnchor.MiddleLeft };
+                float wc = leftStyle.CalcSize(new GUIContent(coinText)).x + 4f, wgt = leftStyle.CalcSize(new GUIContent(gemText)).x + 4f;
+                float wl = leftStyle.CalcSize(new GUIContent(lv)).x + 4f;
+                float total = ih + gap * 0.5f + wc + gap * 2f + (hasGems ? ih + gap * 0.5f + wgt + gap * 2f : 0f) + wl;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    float off = pass == 0 ? 2f : 0f;
+                    float hx = (Screen.width - total) / 2f + off, hy = hy0 + off;
+                    GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.6f) : Color.white;
+                    GUI.DrawTexture(new Rect(hx, hy, ih, ih), RanchHud.Coin); hx += ih + gap * 0.5f;
+                    GUI.Label(new Rect(hx, hy, wc, ih), coinText, leftStyle); hx += wc + gap * 2f;
+                    if (hasGems)
+                    {
+                        GUI.DrawTexture(new Rect(hx, hy, ih, ih), RanchHud.Gem); hx += ih + gap * 0.5f;
+                        GUI.Label(new Rect(hx, hy, wgt, ih), gemText, leftStyle); hx += wgt + gap * 2f;
+                    }
+                    GUI.Label(new Rect(hx, hy, wl, ih), lv, leftStyle);
+                }
+                GUI.color = Color.white;
+            }
 
             // Today's tasks: a small button under the coins, and a list when pressed.
             if (open == null)
@@ -150,19 +175,22 @@ namespace Ranch
                 var today = RanchTasks.Today();
                 int done = 0;
                 foreach (var t in today) if (RanchTasks.Done(t)) done++;
-                GUI.color = new Color(1f, 1f, 1f, 0.8f);
-                if (GUI.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", button)) tasksOpen = !tasksOpen;
+                GUI.color = new Color(1f, 1f, 1f, 0.92f);
+                var menuButton = new GUIStyle(button) { fontSize = Mathf.Max(12, Screen.height / 38) };
+                if (RanchHud.MenuOpen && GUI.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; RanchHud.MenuOpen = false; }
                 GUI.color = Color.white;
                 if (tasksOpen)
                 {
                     Rect q = PanelRect();
                     q.height = u * 12.5f;
-                    q.y = TasksButtonRect().yMax + u * 0.4f;
+                    q.height = u * 14.5f;
+                    q.y = Screen.height * 0.012f + u * 2.2f;
                     GUI.color = new Color(0f, 0f, 0f, 0.78f);
                     GUI.DrawTexture(q, Texture2D.whiteTexture);
                     GUI.color = Color.white;
                     GUI.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Today's tasks", title);
-                    float ty = q.y + u * 2.6f;
+                    GUI.Label(new Rect(q.x, q.y + u * 2.3f, q.width, u * 1.6f), xpLine, title);
+                    float ty = q.y + u * 4.4f;
                     foreach (var t in today)
                     {
                         string state = RanchTasks.Done(t) ? "done" : t.need > 1 ? $"{RanchTasks.Progress(t)}/{t.need}" : "to do";
@@ -200,7 +228,7 @@ namespace Ranch
             foreach (var it in open.items)
             {
                 if (it.id == "mertreat" && RanchStore.GetInt("mer_owned", 0) != 1) continue;
-                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig") && RanchWallet.Count(it.id) > 0;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig" || it.id.StartsWith("tack_")) && RanchWallet.Count(it.id) > 0;
                 bool locked = it.level > 0 && RanchWallet.Level < it.level;
                 string have = it.id == "treat" || it.id == "mertreat" || it.id == "sweetfeed" || it.id == "electrolytes" || it.id == "nutrients" || it.id == "fastgrow" || it.id == "biggrow" ? $"   (you have {RanchWallet.Count(it.id)})" : "";
                 GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
